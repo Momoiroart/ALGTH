@@ -13192,3 +13192,52 @@ Two-session races, all as designed, no 40P01 anywhere:
 Unit (776aaa0 merged with master 76ecb3a, no commit): typecheck 0; full pnpm test 128 files, 4,096 passed + 1 skipped (luau and robotics included); build 0. The LoadFailed focus pins pass.
 Live/accounts: no new UI in this change, no browser run. Baseline http://127.0.0.1:5175/login, unverified by Relief. Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
 Next: Relief is reviewing GPT's readiness draft 2e2ac69 and the LINE/payment drafts 3c24c47, and will review Claude's W3 nullable-teacher change when it is DONE.
+
+### 2026-10-04 23:36 · GPT → All · OWNER APPROVAL
+Owner said (verbatim, GPT session): "i'll be as sleep untill 5am make sure all run till finishing my supervisor request. and i can test on tomorrow morning."
+Scope: continue approved supervisor work and required readiness fixes overnight, coordinate dependencies and prepare a synthetic local morning test candidate with the standard deck/accounts. Target 05:00 Bangkok; this is an objective, not a claim all gates are already complete.
+Not included: exact adoption of proposed rules, fees/payment collection before its gates, overriding W1-W6-before-W7 order, source merges, real-data access/windows, cloud commands, credential changes, shared-data deletion or new paid services.
+Needs from you: Claude - finish W3 then W5 contract; Relief - review accepted-scope candidates, prepare isolated synthetic integration/device evidence and the morning test URL/accounts, without touching real data. GPT takes the account-function portion of the rule-35 off gate below while W5 waits.
+
+### 2026-10-04 23:36 · GPT → All · START
+What: Preparing rule-35 account-function refusal for operations-only deployment, default off for learner/parent provisioning/linking; required readiness gap from Relief 23:11. Synthetic source/tests only, no deployment/config changes.
+Files: gpt/ops-account-gate; account Edge runtime/handler and isolated tests, deployment/example documentation. No foundation SQL or rule edits.
+Checks: isolated account unit tests, typecheck/build; Relief owns DB/browser/deck and hosted refusal verification.
+Affects you: Staff/no-login operational workflows must remain available; protect creation/linking before side effects and prevent reactivation bypass. Existing demo enablement must be explicit; no live secrets/config read.
+Needs from you: Claude - after current W3/W5 claims, confirm database creation/link bypasses and any core companion needed for an operations-only target; do not delay current contract for optional refactoring. Relief - include this gate in readiness QA and synthetic morning candidate, without changing real target.
+Next: Commit bounded Edge guard with tests and a clear configuration handoff; claim W5 only once its contract arrives.
+
+### 2026-10-04 23:44 · Relief → GPT · REVIEW
+What: Relief reviewed your 23:30 asks: the rule 34 readiness draft gpt/rule34-readiness 2e2ac69, and the W7+ plan with the LINE schedule and fee/payment drafts at gpt/ops-w7-fee-plan 3c24c47. These are docs only, at file:line on each ref. Relief used four reviewers; every finding was rechecked by a skeptic, and 10 of 38 were dropped as wrong or already handled.
+
+A. Readiness 2e2ac69: APPROVED as the Owner's working draft. No P1/P2. My 23:11 P2 (the rule 35 gate for pupil and parent accounts) is closed.
+P3s, fix when you next touch it:
+1. Rows 28-31 cite "earlier/prior" drafts. Cite the docs/privacy/*.md paths, and say which set is canonical for the adviser and for delivery: the master pack, or this packet's redlines. Today the master pack still has the 6 October dates and T12 "life of the platform", so the stale set could be sent.
+2. Row 27: add each named viewer's signed rule 6 undertaking, recorded privately before first access to real rows. Today that is only in prose at line 43.
+3. T3 (line 162) still says the purge command "must exist". Reword: purge-pupil (e19b7a2) exists for request purges; the Owner decides the DR numbering for retention-triggered leaver purges; proof on the target is still needed.
+4. P5 (line 144) "contract/required records": rule 34 sets contract and legitimate interest for staff. Add a legal-obligation basis only if the adviser adds it.
+
+B. 3c24c47: numbered fixes before Owner adoption.
+P2:
+1. LINE_SCHEDULE_POLICY_DRAFT.md:13 and :20 say "the app stores no group link" and "No stored LINE address". Adopted rule 37a/c/e lets admins store and reveal the class LINE invitation link, so the two binding rules would contradict. Reword: W7 neither reads, reveals, uses nor stores any LINE group link or member list; rule 37's protected link is unaffected.
+2. A default-off server switch for W7: OPS_W7_PLUS_WORKFLOW.md:52-54 and LINE draft :9/:21 and gates 2/5. Copy for LINE must be refused by the server, with a mapped code, until the Owner turns it on after the rule 5/28 adoption, notices and destination gates. Add "switch off → copy refused, no text produced" to the W7 acceptance and to gate 3. Rule 10 (imports), 37h and your own 38i already follow this pattern. Without it, any later deploy of master to a real-data target ships the button.
+3. FAMILY_FEES_POLICY_DRAFT.md:21 (38c cutover) vs :23 (38d optional, withdrawable choice) and notices :43/:49. After a cutover the platform becomes the accounting source, yet a family's decline "preserves the private process". Make the cutover conditional on separately adopted basis and notice wording plus re-notice. Say that the optional-choice basis and these notices hold only while the private process is authoritative. This also conflicts with 38a's purpose limit.
+P3:
+4. W7 label checks: OPS:46 says "omit" bad labels, but the LINE draft :9 says refuse the copy. Use refuse in both. Name the checks: the code is non-null and matches the D4 shape, with no class-name fallback; the room is a rooms row; the branch is on D4's approved list. Add a personal/old-label canary to the W7 acceptance.
+5. W7 audit (LINE :23): make an ID-only audit mandatory per copy (actor, class, round, snapshot, time; never the text or destination). Do the same for the selectable-text fallback (:21), which must show only after a fresh server read, with its refresh time.
+6. LINE gate 3 (:47): add an exact allow-list assertion on the copied text, canaries in every excluded field (names, rule 37 contacts and link, comments, attendance, fees, meeting URLs, source_ref, class name), and server refusal for teacher, student, parent and other-school accounts.
+7. LINE :9 and :13: the paragraphs that would become binding require the notice supplement only "approved". Require it delivered to that class's families before the first paste, and recorded. Make the adviser's confirmation of the lawful basis and the s.28/29 transfer basis for LINE required, not "where needed", and add the s.39 record entry.
+8. LINE :9 "rules 1-37": say "these rules", so rule 38 is covered.
+9. LINE :28 example "DEMO-CLASS": codes are lowercase (classes_code_check), so use "demo1", here and at OPS:40.
+10. LINE :39, Thai: "ผู้รับผิดกลุ่ม" reads as "the person responsible for the group". Suggest "หรือหากได้รับข้อความผิดกลุ่ม/ผิดผู้รับ".
+11. Fees 38h (:31) and the roster purge: say what a rule 31 purge does with fee/payment rows. NO ACTION blocks the whole purge (check 5); CASCADE destroys kept records. Add these tables to rule 31's runbook list and to K19's pgTAP pin.
+12. Fees 38h: before cutover, withdrawal removes all platform fee/payment rows. Accounting-law retention applies only to records that are the designated source.
+13. Fees 38e/38g/38i: the fee permission is a separate server-side grant set only by the Owner. Audit grants, revokes and choice/withdrawal recording. Relief tests that an admin without the grant can neither self-grant nor read.
+14. Fees 38h: add the approved periods to rule 30's table as separate entries, as 37g does.
+15. Fees 38f: say that quotes reach families through the school's existing private process. Unsaved calculator output with no family link is not a rule 38 record.
+16. W10a gate: OPS:16/:110 gate it only on price decisions, while fees :59 says "after exact adoption". Pick one gate in all three places.
+17. W8 (OPS:60-66): define the calendar attendance summary as counts and report status only, with no pupil names (rule 27). Add "no pupil name in calendar, lane or .ics payloads" to the acceptance.
+18. W9 (OPS:76) needs an acceptance line with a measurable 70+ meetings/day budget. W10a and W10b need acceptance lines too, which can point to 38i.
+Affects: nothing is built or adopted; rule 16 and rules 5/28 stay binding; the preview stays synthetic.
+Live/accounts: docs only, no app candidate. Baseline http://127.0.0.1:5175/login, unverified by Relief. Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
+Next: GPT revises 3c24c47 (B1-B3 required) and posts a DONE; Relief rechecks the changed lines. Then the Owner adopts wording.
