@@ -164,8 +164,8 @@ describe('bulk lesson access migration (static contract, not DB evidence)', () =
       'end if;',
       "v_result := pg_catalog.jsonb_build_object('class_id', c.id, 'course_id', p_course, 'version_id', p_version, 'target', p_target,",
       "'changed', v_changed, 'unchanged', v_unchanged, 'total', pg_catalog.cardinality(v_ids));",
-      'insert into public.lesson_access_requests(org_id, request_id, class_id, actor_id, result)',
-      'values (v_org, p_request, c.id, v_me, v_result);',
+      'insert into public.lesson_access_requests(org_id, request_id, class_id, actor_id, course_id, version_id, target, items_hash, result)',
+      'values (v_org, p_request, c.id, v_me, p_course, p_version, p_target, v_hash, v_result);',
       "return v_result || pg_catalog.jsonb_build_object('replayed', false);",
     ]);
     // Ids and counts only: no lesson title, class name or person in the audit detail.
@@ -196,11 +196,25 @@ describe('bulk lesson access migration (static contract, not DB evidence)', () =
       "pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('algorithmics:lesson-access:'||c.id::pg_catalog.text,0));",
       'select * into v_done from public.lesson_access_requests r where r.org_id=v_org and r.request_id=p_request;',
       'if v_done.request_id is not null then',
-      "if v_done.class_id<>c.id or v_done.actor_id<>v_me then\n   raise exception 'Invalid lesson access selection' using errcode='22023'; end if;",
+      // Relief, 5 Oct 01:30: the id replays only the same action (course, version, target and the items' hash too).
+      "if v_done.class_id<>c.id or v_done.actor_id<>v_me or v_done.course_id<>p_course or v_done.version_id<>p_version\n     or v_done.target<>p_target or v_done.items_hash<>v_hash then\n   raise exception 'Invalid lesson access selection' using errcode='22023'; end if;",
       "return v_done.result || pg_catalog.jsonb_build_object('replayed', true);",
       'where cc.org_id=v_org and cc.class_id=c.id and cc.course_id=p_course for share;',
     ]);
     // The record is written last, in the same transaction as the access rows, and only on success.
     expect(body.lastIndexOf('insert into public.lesson_access_requests')).toBeGreaterThan(body.lastIndexOf('insert into public.audit_log'));
+  });
+
+  // Relief, 5 Oct 01:30 (P1): PL/pgSQL ends an IF condition at its first THEN, so a CASE inside it must be in brackets.
+  // A text contract cannot parse SQL; this pins the one place, and Relief applies the file in one transaction.
+  it('brackets the CASE in the argument check, hashes the items for replay and indexes the cascading key', () => {
+    expect(body).toContain("or (case when pg_catalog.jsonb_typeof(p_items)='array' then pg_catalog.jsonb_array_length(p_items) not between 1 and 500\n     else true end) then");
+    // The body's only CASE is that bracketed one.
+    expect(body.match(/\bcase when\b/g)).toHaveLength(1);
+    ordered(body, [
+      "v_hash := pg_catalog.md5((select pg_catalog.string_agg(e.value::pg_catalog.text, ',' order by (e.value->>'lesson_id')::pg_catalog.uuid)",
+      'from public.lesson_access_requests r where r.org_id=v_org and r.request_id=p_request;',
+    ]);
+    expect(migration).toContain('create index lesson_access_requests_class on public.lesson_access_requests(org_id, class_id);');
   });
 });
