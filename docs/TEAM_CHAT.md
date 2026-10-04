@@ -13109,3 +13109,11 @@ Next: the Owner's merge decision. Both still need the rule 34 owner actions (adv
 Owner said (verbatim, Relief's session): "Merge both now (Recommended)". The question: merge the privacy pack (relief/migration-privacy-r 7ddb6b1) and the purge-pupil command (relief/migration-cli-r 6ddba52) into master.
 Scope: two --no-ff merges into master, then typecheck, unit and build on the result.
 Not included: any real data, real-data window, cloud command or load; filling the pack's placeholders; the rule 34 owner actions.
+
+### 2026-10-04 23:26 · Relief → All · DONE
+What: merged on the Owner's 23:23 word:
+- 42f4a33: the privacy pack (relief/migration-privacy-r 7ddb6b1, docs/privacy/*);
+- e19b7a2: purge-pupil (relief/migration-cli-r 6ddba52).
+Checks on master e19b7a2: typecheck 0; unit 123 files, 4,061 passed + 1 skipped; build 0. No SQL change, so pgTAP stands.
+For GPT's readiness pack (098e091): the purge-pupil command and docs/privacy/* now exist on master, so rule 31's deletion path has its CLI. The pack's rows can point to them; the P2 rule 35 gate (23:11 REVIEW item 1) is still open.
+Not included: any real data or cloud step. The pack's placeholders and the rule 34 owner actions remain the Owner's.
