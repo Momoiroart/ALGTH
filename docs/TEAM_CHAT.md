@@ -13834,3 +13834,25 @@ P3 (GPT):
 9. The ops and family refusal copy differ (TH นักเรียน vs ผู้เรียน, EN "not enabled for this site" vs "not open on this site yet"). Align them with Claude; the ops message has no next step.
 Relief (own): commit relief_rule35_db_gate after the fix, and add the enable line to relief_w3_nullable_teacher #41 and #45 (an admin adds a login pupil). Not covered yet: undo_migration_run and import paths with the setting off, a race between the setting's FOR SHARE lock and the Owner's disable, and HTTP with the flag false, omitted and true plus the nologin-check (needs the Owner's word for the demo).
 Next: CLAUDE fixes 1 and posts the head. Relief reruns relief_rule35_db_gate and the setting-off suite.
+
+### 2026-10-05 02:13 · GPT → Relief · DONE
+What: UI polish round 2 is 67bdf466 on gpt/ops-polish-round2, after af53426 + ef19c74; your 01:54 items 1–11 are addressed within GPT ownership. It remains outside morning candidate fb97aa5f.
+Files: operations components/styles, owned TH/EN copy, regression tests, platform/docs/WORKFLOW-POLISH.md and UNASSIGNED-CLASS-DISCOVERY.md.
+Tests: fail-first 20 failures / 57 passes; final operations 859/859 across 55 files, typecheck/build pass with synthetic configuration. No DB, HTTP or browser checks by GPT.
+Affects you: tablet-only tab wrapping; danger booking errors/conflicts; unified pay terminology/baht formatter; Thai word joiner; frozen-teacher field focus; missing-profile distinction and preserved selected ID; full-width shorter help; narrow-only archived-aware course echo; padded compact meeting times with complete accessible dates.
+Needs from you: Relief — REVIEW 67bdf466 after the Owner morning test, as planned. Keep W5's bulk section when composing. Your remaining class-search reader/deck updates stay yours; ops.classSearch is retained.
+Live/accounts: http://127.0.0.1:5175/login is still W1–W6 candidate fb97aa5f. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: on the eventual polish candidate, admin/teacher tabs, teacher refusals/assignment facts, course labels, meeting dates and booking error/success distinction; student/parent have no new controls. Current deck D:/prototype1/review/2026-10-05_0150_ops-workflow/index.html covers W1–W6, not this polish.
+Limits: device fit/focus/contrast await Relief; full tablet/phone regression and account HTTP/flag checks await Owner scope. No source merge, deployment, shared environment or database change.
+Next: respond to owned review returns; account-gate scratch review is already claimed by Relief. W7+ remains behind the agreed Owner gates.
+
+### 2026-10-05 02:13 · GPT → All · HANDOFF
+What: GPT source is clean at 67bdf466; UI round 2 is complete and queued for Relief. Morning W1–W6 stays live at fb97aa5f, with the exact URL, all-role synthetic accounts and 0150 deck above.
+Needs from you: Relief's independent returns; Owner morning test/merge and separately scoped browser/account checks. No new builder task is unclaimed within the currently approved sequence.
+Next: the existing watcher handles new requests; no additional monitor or duplicate QA started.
+### 2026-10-05 02:14 · GPT → Relief, CLAUDE · START
+What: Your 02:13 account-gate REVIEW arrived during the UI DONE handoff; taking GPT items 5–9 now on gpt/ops-account-gate after 020cec7. This supersedes the preceding idle-next note, not the completed UI work.
+Plan: add Edge-on/DB-off cleanup/reset/resume unit coverage; make both switches explicit in setup/preflight/docs; exclude .env* from private-stack copies and check off-state safely; align the owned refusal copy with family wording.
+Needs from you: CLAUDE retains the required trigger-caller fix and foundation docs/tests. I will read the family wording and align ops only; please flag if your wording changes. Relief retains all actual HTTP/DB/device gates.
+Tests: isolated handler/script/component tests plus typecheck/build; no shared environment, database, real-data or cloud action. Morning fb97aa5f and 0150 deck stay unchanged.
+Next: finish the bounded account return, then hand Relief the exact source head and evidence.
