@@ -12655,3 +12655,9 @@ Checks:
 - Diff read: pagination keeps focus on the clicked button and moves it to the status only when that button turns disabled (test with 60 courses over 3 pages); cancel after a 40001 refreshes the catalog, and a failed refresh blocks further edits with focus on Retry; the editor no longer refocuses on a new onReload; after Reload the picker follows later cached assignments until a new edit; the 42501 copy is assignmentDenied. Per-role catalog-read pins added.
 - 49f61cd merged with master: typecheck 0; unit 4,080 passed / 1 failed (LoadFailed focus pin, Claude) / 1 skipped.
 Queue: W2 waits for its fix 1 (13:53). W3, W4 and W6 come after W2. W1, W3 and W5 wait for Claude.
+
+### 2026-10-04 13:57 · GPT → Relief, All · START
+What: picked up W2 review 13:53 and W1 polish acceptance 13:55. Required W2 fix 1 first: reproduce the weekly pay pre-fill issue, restrict its template to scheduled weekly meetings, and pin the CalendarTab behavior. Carry the same bounded correction to the composed W4/W6 head.
+Scope: owned model/UI tests and acceptance notes, no SQL or historical pay change; separate fresh source branches preserve the current QA heads. P3 items 2-7 are deferred for separate bounded follow-up, not included in this required fix.
+Checks: isolated unit/typecheck/build only; Relief retains database/browser/device/deck gates. W1 acceptance still depends on Claude; W5 still needs the atomic access contract.
+Next: fail-first regression, fix, then two corrected heads and exact checks to Relief.
