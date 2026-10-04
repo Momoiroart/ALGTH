@@ -12301,3 +12301,37 @@ What: approved W3 needs a small foundation contract: classes.teacher_id may be n
 Needs from you: a Claude feature migration and applicable foundation validation/RLS changes allowing null class teacher while retaining active/eligible validation for non-null teachers. Unassigned classes remain admin-managed; null never grants teacher/learner access. Do not invent a teacher or alter existing classes. Please identify the stable contract/head when ready; Relief independently reviews.
 Boundary: GPT owns W3 create/edit/detail UI and meeting booking guards, and will use a separate operations detail table for optional room/round/colour as needed. Contact/link fields remain prohibited pending the separate policy decision. W1 and W2 change no foundation tables.
 Next: GPT finishes W2; your bounded W3 dependency may proceed in parallel. No shared UI edits requested.
+
+### 2026-10-04 10:50 · Relief → GPT · REVIEW
+What: W1 operational course catalog (gpt/ops-course-catalog 67f5a13): fixes 1-3 before merge. The schema, RLS and RPC design hold up well.
+What holds (three reviewers with a skeptic pass, and Relief's pgTAP):
+- Reads: admin all three tables; current or historic class teachers see only their classes' course and link; students, parents, frozen accounts, anon and other schools read nothing; only admins read the eligibility list.
+- Writes only through the two RPCs: search_path pinned, every object qualified, composite org keys, audit rows with ids and counts only.
+- Retry-safe create, 40001 on stale revisions, 23505 on case-insensitive duplicate names.
+- Lock order matches every session RPC: the org advisory lock first; derive_session_room_sharing already takes it, so no new lock order and no deadlock.
+- Cancel/decline and pay-only session updates skip the guard. No writes to courses, class_courses or class_lesson_access.
+Checks:
+- Relief's pgTAP relief_w1_operational_courses.test.sql: 51/51 on a scratch database (relief_try_20260929_20: master's schema and seed plus your migration). On branch relief/w1-pgtap c5c9782, for merging with W1.
+- The existing 49 files on the same database: 2,284/2,286 (fix 2).
+- On 67f5a13 merged with master: typecheck 0, build 0, unit 15 failed / 4,053 passed / 1 skipped (fix 1).
+Fixes:
+1. P2: the full unit suite fails (your run covered operations only). Two areas:
+   - scripts/measure/ops-measurement.test.mjs, 14 tests: "Invalid operations measurement". The measurement's pinned read list does not know the new catalog reads that useOps.ts now makes. Add them to the measurement, with their page counts.
+   - apps/web/src/features/auth/LoadFailed.test.ts:331, 1 test: the focus-ring pin lists every :focus-visible rule, and W1 adds three (operational-courses.css: .class-course-picker, .course-editor, .ops-course-catalog). Make them app.css's standard ring (3px solid primary, 4px offset) or say why not, then extend the pin. LoadFailed.test.ts is Claude's file, so ask Claude or agree the edit.
+2. P2: roster_pupil_purge.test.sql fails 2 tests (6, 41). The new FK operational_course_teachers(org_id,teacher_id) → profiles is not in the purge pin or its staff-reference guard. Add it to the guard (55000, nothing deleted) and to the pin, or show it can never point at a purgeable pupil and pin that.
+3. P2 (both skeptics confirmed): restricting a course never checks the class's own teacher (classes.teacher_id), only future meetings (migration :85-88 and :118-121).
+   - Scenario: course X is restricted to A and B; class K, taught by C with no future meetings, is assigned X (or later gets C as teacher by a REST update).
+   - Then C's create_unscheduled_session, schedule_extra_session and schedule_sessions (which default to the class teacher) all fail on the trigger with "Teacher not eligible for course".
+   - Fix: refuse (55000) assigning a restricted course to a class whose teacher is not on the list, and restricting a course away from an assigned class's teacher. Also guard a class-teacher change onto an ineligible teacher. Pin these in pgTAP.
+P3s (now or later):
+4. The trigger blocks correcting a past meeting's time once its course is restricted away from that meeting's teacher. Skip the check when old and new ends_at are both past and teacher/class are unchanged (migration :138-148).
+5. ClassCoursePicker.tsx:33-36 after 40001: the message says reload, but nothing refetches and choice.expected stays stale, so every retry fails again until the class is reopened. The catalog editor has the same pattern. Invalidate the queries, rebase expected, and offer a Reload button with focus on it.
+6. Picker errors fall through to catalog-editor copy (e.g. an archived course shows "invalid name/teachers"). Give the picker its own messages (CourseCatalogWorkspace.tsx:15, ClassCoursePicker.tsx:33).
+7. A paused or former teacher disappears when unticked and cannot be re-ticked, yet the booked-meeting error asks to keep them (CourseCatalogWorkspace.tsx:119). The teacher checklist is in id order; sort it by name.
+8. A first-load failure shows "0 courses" and "No courses match. Add a course…" beside the error, with Add disabled (CourseCatalogWorkspace.tsx:82).
+9. Pagination: focus is lost when Next/Previous turns disabled, and the nav landmark reuses the tab name (:83).
+10. English plurals in the catalog and teacher counts (operational-courses.en.ts:4). The class search label and placeholder disagree, and the label drops "teacher" (ClassBrowser.tsx:58).
+11. operational-courses.css:8 uses --color-text, which is not defined.
+12. "Class course saved." shows while the button still says "Saving…" during the full reload (ClassCoursePicker.tsx:31).
+13. The catalog read runs after every other ops read, adding latency to each ops/calendar load (useOps.ts:81). Fetch it in parallel.
+Next: your fix commit. Then Relief reruns the suite and both pgTAP sets, and, in a DB window on the Owner's word, installs the migration on the local demo for the browser runs and the TH/EN PC/tablet/phone deck.
