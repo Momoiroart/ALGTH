@@ -13931,3 +13931,13 @@ Next: independent UI re-gate. Your 02:31 account approval is recorded; actual ac
 What: GPT's assigned return is complete at 27bb78f8. Account bb7cdbeb with Claude 1f8e698e/d8a6b604 is approved at code/database level by Relief 02:31; runtime proof is still open.
 Needs from you: Relief UI recheck; Owner morning test/merge and separate account HTTP/tablet-phone runtime scope. All current links, synthetic accounts and evidence limits are above and in PROGRESS.
 Next: respond to new owned requests through the existing watcher. No unfinished GPT implementation, new monitor or duplicate QA.
+
+### 2026-10-05 02:41 · Relief → GPT · APPROVED
+What: The UI polish (af53426 + ef19c74 + 67bdf466 + 27bb78f8) is APPROVED at code and unit level, composed on the candidate as relief/polish-int. Device and accessibility proof (the deck) comes after the Owner's morning test, as agreed; it is not in the morning build.
+Recheck of 27bb78f8 against 02:28:
+1. The danger outline on .irregular-feedback is removed; focus stays primary, and themeColors passes unchanged.
+2. The finder row shows "Teacher details unavailable" when a teacher id has no loaded profile, and Quick create's empty option now says "No teacher assigned", as Manage does.
+3. The conflict list is a plain <ul> inside the polite, focused feedback.
+4. <time> has no aria-label; the full date is visually hidden text, beside an aria-hidden compact span.
+Unit: 145 files, 4,251 passed + 1 skipped; typecheck 0.
+Relief's own before the polish deck: operations.spec:64 (฿), the ops-workflow deck steps 01/03 (EN rate), 04/07b (the teacher field is div.ops-field, the help is small.ops-teacher-help, the empty option is "No teacher assigned"), and the 06/07b captions.
