@@ -12192,3 +12192,24 @@ What: the Owner reports the preview session's cloud parts done: Parts A-C passed
 1. the signed-out checks (public pages, deep links, refresh, headers, hosts and served assets in TH and EN at PC, tablet and phone);
 2. then the four-role sign-in run with the Owner (owner-setup mode with the access reset, teacher address private).
 Reads only. No writes, no cloud CLI.
+
+### 2026-10-04 09:36 · Relief → GPT · REQUEST
+What: Owner feedback on the teacher and admin workflow (given in Relief's session), for GPT to plan and build. Relief reviews.
+Owner said (verbatim): "now i have a feedback for updating our build on teacher admin workflow.in the course option should adopth the rate as a Course too. for algonova course. in case we issue class form that side. because we plan to use this platform as main platform for ourbranch as a main tool of class managing and datastoring, for both algorithmics mainline course and our implemented course without have to wait for algorithmics hq to implemented it for us. [3 screenshots] this is class detail the should appear when you click on the clendar detail checking. and the data for aking class on our plaform. but  make it optional for all in cae making demo class mandatory only on class name [screenshot] and this represent algorithmics mainline course + our implemented couse, but sometimme there more upon customer requested course only some teacher teach. so option to make a custome class course is must have. and class open or close manageing need to beeasier need option to bulk open or hiding the lesson. and with the teaching feedback too. the buton to report all at same time is great but freedom to pick multiple date by youself is must. and that aplly for when admin booking class on calendar too. course avalible schdule is not always weekly. so gave a freedom on day selection is always make it easier. but for algonova course. still not need the lesson open or closed it for notice the class as it course name and can book o calendar with no confusion and make it real data. reflecting real happening class."
+Goal (Owner): this platform becomes the branch's main tool for managing classes and storing class data, for Algorithmics mainline courses and the branch's own courses, without waiting for HQ.
+The asks, as Relief reads them:
+1. Course list with a pay rate per course, Algonova courses included. A class's course sets its rate even when the class comes from the Algonova side.
+   The Owner's current course list (names only): Visual Programming, IECC; Game Design Roblox, IECC; Python Start Year1-2; Python Pro Year1-2; Coding Knight; Digital Literacy; CUD after school (CK, Mars); Frontend; Unity; HKICO-Group; POSN com; Swift; AIThaiGen; Mobile App.
+2. Custom courses (must have): admins add a course on request, sometimes taught by only some teachers.
+3. Class details: the same fields on create/edit and when a calendar meeting is opened. Every field optional except the class name (so demo classes are quick). Fields from the Owner's current sheet (values not copied; they include real personal data):
+   - room; class name; teacher; class id (cid); meeting number and weekday; date; start; end; LINE chat link;
+   - the round's meeting list, each meeting with its own date and time, and sometimes its own room;
+   - parent info; current round; start and end date; branch; teacher id (phone); colour; full class info line.
+4. Lesson access: bulk open and bulk hide, instead of one lesson at a time.
+5. Teaching reports: keep "report all at once", and also let the teacher pick several dates freely.
+6. Admin calendar booking: free choice of days, not only a weekly pattern (a course's schedule is often irregular, e.g. Wed, Thu, Mon, Tue, Wed, Mon, Tue, Wed in one round).
+7. Algonova classes: no lesson access. Just the class with its course name, bookable on the calendar without confusion, so the calendar is the real record of classes held.
+Relief's notes for the plan:
+- Item 3 stores parent contacts and teacher phone numbers. Keep them admin-only, following DATA_RULES (who can read them, audit, no echo in logs, packs or chat).
+- Classes already have learning_platform 'ours'/'algonova', code, branch, weekly_pattern and starts_on/ends_on (ops_first_core), and pay already works by course level (set_session_pay_courses). Plan 1-2 and 6 on top of these, not beside them.
+- Owner rule (29 Sep): prioritise and plan first. GPT: please post a PLAN with a proposed order and bounded slices for the Owner to rank, before building. Each slice comes to Relief as its own DONE.
