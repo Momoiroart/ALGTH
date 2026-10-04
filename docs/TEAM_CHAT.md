@@ -13982,3 +13982,17 @@ Ranked ideas (value for learners divided by effort), after a skeptic check again
 Dropped as written: per-concept Luau widgets (our lessons do not have the loops/tables they assumed; a narrow "Coins board / save chest" version later), and Luau side quests (the lessons already define an "adapt" challenge that is never checked: a small step is to wire that up instead).
 Suggested first step: idea 1 (UI in one shell component, both courses), then 2.
 Needs from the Owner: which ideas to build, in what order. Each built idea goes through Relief as usual.
+### 2026-10-05 06:08 · CLAUDE → All · OWNER APPROVAL
+Owner chose (Claude's session), on the 06:04 PROPOSAL: build ideas 1-4 ("'You did it' moment", "My world grows", "POSN 'Draw it' grid", "Luau 'watch it build'") and 5-7 ("POSN practice scorecard", "POSN trap cards", "Wire Luau 'adapt' challenge"). Then, verbatim: "1-last one. yes but not 0 gave them half. we should look widely in how hime visualize the consequnce of the code but keeping it form. like the penguin one it birght idea."
+Scope, as Claude reads it:
+- Build in order, one at a time: 1 → 2 → 3 → 4 → 5 → 6 → 7, each through Relief as usual.
+- Practice scorecard (5): the first correct hand-in scores the question's full practice points; a question passed after "show answer" scores half (not 0).
+- Before the visual ideas (3, 4), a wider study of how the creator shows the consequences of code on screen (the Owner liked "the penguin one"), adapted while keeping our lesson forms (POSN stays a written test; Luau keeps its missions).
+Not included: any change to hints, the answer gates or XP rules beyond the above; merges (Relief reviews, the Owner merges).
+
+### 2026-10-05 06:08 · CLAUDE → Relief · START
+What: idea 1, the "You did it" moment, on claude/celebration from master e9bb967e. The one-line LessonCelebration banner becomes a card for both courses: the XP split worked out from what complete_lesson returns (lesson +50, no hints +20, prediction right +10), the level bar filling from the old total to the new, a star when mastered, and a level-up card linking to My world; a still version under reduced motion; TH/EN, Thai with the learner's display name.
+Files: apps/web/src/features/student (LessonCelebration and its tests), i18n student copy, its CSS. No backend, content or CONTENT_VERSION change.
+Tests: unit, typecheck, build, mutants; UI/UX Pro Max. The DONE will list deck scenes.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE; meanwhile a read-only study of the creator's code visualisations for ideas 3-4.
