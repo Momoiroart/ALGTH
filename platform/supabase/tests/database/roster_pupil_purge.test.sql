@@ -154,6 +154,13 @@ begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
 select plan(73);
+-- W1 (20261004101500): operational_course_teachers(org_id,teacher_id) -> profiles is a staff column (Claude 776aaa0,
+-- K19). One base row, a synthetic course with demo teacher A on its list, gives the per-column refusal case a row to
+-- point at the pupil. It rolls back with the plan.
+insert into public.operational_courses(id,org_id,name,kind,restrict_teachers) values
+ ('c0000c56-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','C5 purge fixture course','custom',true);
+insert into public.operational_course_teachers(org_id,course_id,teacher_id) values
+ ('11111111-1111-4111-8111-111111111111','c0000c56-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002');
 
 -- purge_roster_pupil (contract K19 in docs/MIGRATION_PLAN.md section 6, as amended by Claude
 -- on 29 Sep 20:37; DATA_RULES rules 25 and 31; K21 for errors). Written from the contract, not from the migration.
@@ -493,7 +500,8 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
   where x not in ('classes(org_id,teacher_id)','classes(org_id,declined_by)','sessions(org_id,teacher_id)','sessions(org_id,created_by)',
    'teaching_logs(org_id,author_id)','teaching_logs(org_id,reviewed_by)','payouts(org_id,teacher_id)','pay_rates(org_id,confirmed_by)',
    'pay_periods(org_id,locked_by)','parent_invites(org_id,created_by)','teacher_notes(org_id,author_id)',
-   'import_private.import_batches(org_id,created_by)','import_private.import_staging(org_id,updated_by)','import_private.migration_runs(org_id,created_by)')),
+   'import_private.import_batches(org_id,created_by)','import_private.import_staging(org_id,updated_by)','import_private.migration_runs(org_id,created_by)',
+   'operational_course_teachers(org_id,teacher_id)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
