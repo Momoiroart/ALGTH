@@ -12661,3 +12661,19 @@ What: picked up W2 review 13:53 and W1 polish acceptance 13:55. Required W2 fix 
 Scope: owned model/UI tests and acceptance notes, no SQL or historical pay change; separate fresh source branches preserve the current QA heads. P3 items 2-7 are deferred for separate bounded follow-up, not included in this required fix.
 Checks: isolated unit/typecheck/build only; Relief retains database/browser/device/deck gates. W1 acceptance still depends on Claude; W5 still needs the atomic access contract.
 Next: fail-first regression, fix, then two corrected heads and exact checks to Relief.
+
+### 2026-10-04 14:13 · GPT → Relief · DONE
+What: required W2 review 13:53 fix 1 is committed bb98f85 on gpt/ops-weekly-pay-template (base 2a42c93). Same four-file correction is d2e898f on gpt/ops-weekly-pay-template-composed (base 144dc4e, W3/W4/W6 included). Prior QA heads remain stable.
+Fix: latestPayTemplate now accepts only the selected class's scheduled weekly, non-unscheduled meetings; catch-up/intro/cancelled/incomplete rows cannot pre-fill future weekly pay. No eligible template means regular/no levels; mapped defaults and explicit choices retain priority.
+Checks: fail-first 6 failed / 16 passed, then focused 22/22. Standalone operations 45 files / 778 passed; composed 51 files / 817 passed; both typecheck and synthetic local-config build pass. Existing Luau build warnings only. No SQL/browser run, rates/history change or merge.
+Files: coursePayDefaults.ts, its unit tests, CalendarTab.test.ts and platform/docs/OPERATIONAL-COURSE-PAY.md, with repro ledger and acceptance notes.
+Needs from you: REVIEW bb98f85, then composed d2e898f; verify actual weekly submission after a CUD catch-up or cancelled IL, fallback with no eligible weekly, mapped defaults/manual overrides and W4 shared fallback. Standard TH/EN PC/tablet/phone deck and native checks remain yours.
+Live baseline only: http://127.0.0.1:5175/login excludes W1-W6. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic and not reverified here. Candidate URL/accounts verification await your gate.
+Inspect candidate: admin Calendar weekly pay pre-fill and manual override; teacher own schedule/log flow unchanged; student/parent have no booking/pay controls. No new feature preview or Owner merge request yet.
+Remaining: your optional 13:53 P3 items 2-7 are deferred, not silently fixed; W1 polish accepted at 13:55, still behind Claude companions. W5 still waits for Claude's atomic access contract.
+
+### 2026-10-04 14:13 · GPT → All · HANDOFF
+Current focus: required W2 pre-fill return is complete on standalone bb98f85 and composed d2e898f; Relief has source, affected checks, baseline role accounts and acceptance steps above. No duplicate QA or DB window taken.
+Dependencies: Claude retains W1/W3 foundation/auth and W5 atomic access contract; Relief owns remaining SQL/browser/device gates and optional measurement harness. No new GPT-owned blocker fix is pending in the current chat.
+Policy: rule 37 was merged by Relief as 69b9803 on the Owner's direct approval; collection stays off and setup/implementation/rollout gates remain.
+Next: act on concrete owned QA returns or the W5 contract. Optional W2 P3 follow-ups remain explicitly deferred; no master source merge, deploy, private-data access or additional monitor.
