@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { bangkokMonthBounds, isValidCalendarMonth } from './calendarModel';
 import { readOpsSettings, type OpsData, type Row } from './useOps';
+import { loadOperationalLabels } from './operationalCourses';
 
 export function calendarMonthRange(month: string) {
   if (!isValidCalendarMonth(month)) throw new Error('Invalid calendar month');
@@ -37,6 +38,7 @@ export async function loadCalendarMetadata(client: Awaited<ReturnType<typeof get
     data.profiles.push(...await readAllRows<Row>(() => client.from('profiles').select('id,display_name,status').in('id', ids), uuidKeys('id')));
   }
   if (roles.includes('admin')) data.ops_settings = await readOpsSettings(client);
+  Object.assign(data, await loadOperationalLabels(client));
   return data;
 }
 

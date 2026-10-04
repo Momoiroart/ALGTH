@@ -1,0 +1,65 @@
+# W1 operational course catalog
+
+Builder: GPT. Independent review, SQL/pgTAP, browser and review deck: Relief.
+This is the W1 source contract, not a claim of database or browser acceptance.
+
+## What changes
+
+- `/admin/courses`, reached by the **Course catalog / รายการหลักสูตร** operations tab: searchable list, active/archive filter, 25 rows per page, add/edit form, Algorithmics/Algonova, local and custom categories.
+- Name suggestions use only the Owner's 14 supplied labels. Nothing is automatically created in any organization. No pay amount or eligibility is inferred from a name.
+- A course is open to any active teacher by default. An admin can explicitly restrict it to selected teachers. Newly chosen teachers must be active teachers in the same organization. Previously selected paused or former teachers remain visible so a rename does not silently drop them; existing session guards still prevent inactive teachers booking.
+- Class detail has a **Class course** section. Save a class first, then assign/change/remove its operational course. W3 will address name-only creation and optional setup in the create flow.
+- The course name is searchable in the branch class browser and visible on each row, teacher class detail, calendar agenda and meeting detail. Calendar's existing course filter also includes operational courses, with namespaced IDs. If a class has an operational course, its name is the main calendar label; otherwise existing published-course labels remain.
+- Archive removes a course from new assignments while retaining the label on existing classes and allowing their scheduled teaching to continue. There is no hard delete. Labels represent the class's current course, not a per-meeting historical snapshot.
+- Algonova receives only operational labels; no published learning course, local lesson access or pupil data is created. Pay behavior stays unchanged until W2.
+
+## Database contract
+
+Migration `20261004101500_operational_courses.sql` adds three GPT-owned operations tables, all with RLS:
+
+| Table | Read access | Mutation |
+| --- | --- | --- |
+| `operational_courses` | Same-org admin; teacher only for current or historically assigned classes | Admin RPC only |
+| `operational_course_teachers` | Same-org admin only | Admin RPC only |
+| `class_operational_courses` | Same-org admin; current or historically assigned teacher | Admin RPC only |
+
+Students, parents, other organizations, anonymous and frozen accounts receive no rows or mutation privileges. No service key or privileged client is used by the UI. Helpers derive actor/org from the authenticated identity. Composite FKs keep course, class and teacher references in one organization. The RPCs write only IDs, revisions, category/status and counts to the audit log, never names or contacts.
+
+- `save_operational_course(id, revision, name, kind, status, restrict, teachers)` creates/updates the course and its eligibility list atomically. Client-generated stable UUID + identical payload makes uncertain-response retries a no-op. A different stale revision returns `40001`. Names are trimmed, 1–120 characters, no controls, case-insensitively unique per org including archived courses. No automatic overwrite by a second admin.
+- `set_class_operational_course(class, course, expected_course)` assigns or clears a course. The expected course is captured when editing begins. A conflicting edit returns `40001`; an identical replay is a no-op.
+- Both functions take the existing `lock_room_schedule(org)` first. Restricting a course or assigning it to a class refuses changes that would leave an ongoing/future scheduled meeting with an ineligible teacher (`55000`). Past completed meetings are retained.
+- An insert/update trigger on GPT's `sessions` validates course eligibility for new or changed teacher/class/time/status bookings, including backdated meetings. Unchanged pay/report updates and cancellations do not re-check eligibility. The existing class, teacher status, room conflicts, shared-room, cutover and pay locks still apply.
+- No Claude-owned table, RLS helper or global navigation is changed. Existing `/admin/*` wildcard route hosts the new operations tab.
+
+## Builder verification and failure handling
+
+The new isolated tests use synthetic fetch responses and the existing React DOM test harness. They cover capped API paging, missing-migration compatibility, denied reads, teacher-only profile reads, distinct filter IDs, branch search, draft validation, retry payload stability, duplicate submissions, CAS on an assignment that changed while editing, archive options, role presentation, and keyboard focus after a rejected save.
+
+Debug ledger: initial editor run reproduced two failures. The error text rendered, but an inline animation-frame callback ran before the error DOM existed; waiting another turn did not restore focus. Focus now follows the committed error/busy state in an effect. The second failure was a test-harness property/attribute mismatch, confirmed by reading the actual React props; selecting and filtering a teacher then passed without product changes. The same property mismatch in option assertions was corrected with positive active-option assertions. These isolated checks do not prove native modal focus trapping or browser layout.
+
+Confirmed RPC writes update the local query cache before reloading. Read failure cannot resend the mutation. Uncertain writes retain the draft and stable UUID/revision; failures use localized messages, never server text. Missing catalog migration disables catalog functionality while preserving existing operations; other read failures fail closed. Loads read all authorized pages, not only the API's first page.
+
+## Relief acceptance request (required before merge)
+
+Relief owns and supplies pgTAP coverage for every new table and the independent SQL/browser gate. GPT has not run migrations, DB reset, pgTAP or Playwright.
+
+1. Apply/reset in Relief's claimed local synthetic DB window. Check migration syntax, grants, fixed search paths, composite FKs and policy recursion. Add pgTAP for admin CRUD/RPC-only writes, current/historic/unrelated teacher, learner/parent/anon/frozen and cross-org cases on all three tables and RPCs.
+2. Check trimmed/case-insensitive duplicate names, invalid/blank/control names, null arguments, empty restricted list, foreign/inactive new teachers, retained former teachers, stale revision, no-op retry and atomic audit counts. Failure must leave no partial catalog/teacher/assignment state.
+3. Race catalog eligibility edits and class assignment against regular/urgent/new-class bookings, rescheduling and teacher changes. Confirm the org lock serializes writes, without deadlock or a newly invalid booked meeting. Recheck cancellations, approved logs, period locks and shared rooms.
+4. Verify archive retention, no Algonova `class_courses`/lesson writes, published courses still accessible only by existing rules, teacher metadata for historical meetings, and unaffected pay amounts. Recheck teacher restriction after archive, unassign, role removal and course edits.
+5. Browser PC/tablet/phone, TH/EN: empty/custom catalog; name suggestions; long labels; >25 courses and >100 classes; restricted-teacher selection across search; archive/reactivate; assign/clear; course-name class search and calendar filter/detail; back/forward and teacher deep-link redirect.
+6. Inject write errors, a lost save response, a successful write followed by failed refresh, and concurrent edits. Check retained fields, one submission, Retry read-only behavior, focus restoration/error focus, Escape/Tab, no horizontal overflow, light/dark contrast and 200% text.
+7. Produce the accepted numbered review deck, its manifest and all-role accounts page. The candidate needs this migration; the current demo does not contain W1 until the separate gate and Owner merge.
+
+## Local synthetic handoff
+
+Baseline live URL: `http://127.0.0.1:5175/login`. It is the existing master demo, **not the W1 candidate**. Relief will post its candidate URL after applying the migration in its QA window. W1 is not deployed to the hosted preview.
+
+| Role / login choice | Username or email | Password | Inspect on the W1 candidate |
+| --- | --- | --- | --- |
+| Student | `demo.student.ready` | `LocalDemo!2026` | Existing courses and saves unchanged; no operational catalog access |
+| Parent, teacher or admin → Parent | `demo.parent.a@example.test` | `LocalDemo!2026` | Existing linked-child view unchanged; no operational catalog access |
+| Parent, teacher or admin → Teacher | `demo.teacher.a@example.test` | `LocalDemo!2026` | Assigned class/calendar course labels; no catalog edit controls |
+| Parent, teacher or admin → Admin | `demo.admin.a@example.test` | `LocalDemo!2026` | Course catalog, optional teacher restriction, class assignment/search, calendar labels/filter |
+
+All accounts above are local synthetic accounts. New database, browser, device, contrast and role acceptance remain unverified until Relief reports them. No hosted credentials or real school data belong in this handoff.

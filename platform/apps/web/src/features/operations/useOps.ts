@@ -7,6 +7,7 @@ import { opsTh } from '../../i18n/ops.th';
 import type { OpsCopy } from '../../i18n/ops.en';
 import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { opsSettingsRows } from './classFacts';
+import { loadOperationalLabels, type OperationalLabels } from './operationalCourses';
 
 // Every read goes through RLS with the signed-in user's session; there is no
 // privileged client here. Rows are loosely typed because they come straight
@@ -18,7 +19,7 @@ const tables = [
 ] as const;
 // Admin-only extras: legacy pupil refs, school switches, and pay-period locks.
 // Only the first two support older backends; lock visibility must fail closed.
-export type OpsData = Record<(typeof tables)[number], Row[]> & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
+export type OpsData = Record<(typeof tables)[number], Row[]> & OperationalLabels & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -46,7 +47,7 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
     if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
     return readAllRows<Row>(() => client.from(t).select('*'), composite[t] ?? uuidKeys('id'));
   }));
-  const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as OpsData;
+  const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as unknown as OpsData;
   if (roles.includes('admin')) {
     // Refs and settings may be absent on an older backend; pay_periods is required.
     // A failed ops_settings read is null so the pay-lock panel stays hidden.
@@ -77,6 +78,7 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
       }
     }
   }
+  Object.assign(data, await loadOperationalLabels(client));
   return data;
 }
 
@@ -133,6 +135,7 @@ export function useOpsAction(refetch: () => unknown) {
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (message === 'Teacher not eligible for course') return copy.courseTeacherIneligible;
   if (code === 'P0001' && message === 'Session has not ended') return copy.errors.sessionNotEnded;
   if (code === '55000' && message === 'Resolve unpriced reports before locking pay period') return copy.errors.unpricedPeriod;
   if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;

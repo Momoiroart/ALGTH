@@ -1,5 +1,6 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { ClassCoursePicker } from './ClassCoursePicker';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
@@ -371,6 +372,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
         {algonova && <span className="ops-badge" data-status="algonova">{copy.learnsOnAlgonova}</span>}
       </div></div>
+      <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
       {algonova && <p className="ops-muted ops-class-note">{admin || teacherIncomeShown() ? copy.algonovaHelp : copy.algonovaHelpNoPay}</p>}
       {pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
         <div><strong>{t.reviewPending}</strong><p>{admin ? t.reviewAdminHelp : t.reviewTeacherHelp}</p></div>

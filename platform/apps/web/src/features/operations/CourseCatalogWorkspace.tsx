@@ -1,0 +1,149 @@
+import { useEffect, useId, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '../auth/AuthProvider';
+import { getSupabaseClient } from '../../lib/backend-client';
+import { operationalCoursesEn, type OperationalCourseCopy } from '../../i18n/operational-courses.en';
+import { operationalCoursesTh } from '../../i18n/operational-courses.th';
+import { readAllRows, uuidKeys } from './pagedRead';
+import { COURSE_NAME_SUGGESTIONS, courseDraft, courseDraftError, courseSaveArgs, loadOperationalLabels, type CourseDraft, type CourseKind, type OperationalCourse } from './operationalCourses';
+import type { Row } from './useOps';
+import './operational-courses.css';
+
+export const useCourseCopy = () => useAuth().locale === 'en' ? operationalCoursesEn : operationalCoursesTh;
+export function courseError(error: unknown, copy: OperationalCourseCopy): string {
+  const code = (error as { code?: string })?.code;
+  return code === '40001' ? copy.changed : code === '23505' ? copy.duplicate : code === '55000' ? copy.booked
+    : code === '22023' || code === '23514' ? copy.invalid : code === '42501' ? copy.denied : copy.failed;
+}
+export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSupabaseClient>>) {
+  const labels = await loadOperationalLabels(client);
+  if (labels.operational_courses === null) return { courses: null, links: [] as Row[], teachers: [] as Row[] };
+  const [links, roles] = await Promise.all([
+    readAllRows<Row>(() => client.from('operational_course_teachers').select('*'), uuidKeys('org_id', 'course_id', 'teacher_id')),
+    readAllRows<Row>(() => client.from('user_roles').select('user_id,org_id,role').eq('role', 'teacher'), uuidKeys('org_id', 'user_id')),
+  ]);
+  // Only teachers and retained selections, never pupil or parent profiles.
+  const ids = [...new Set([...roles.map(r => r.user_id), ...links.map(link => link.teacher_id)])];
+  const profiles: Row[] = [];
+  for (let offset = 0; offset < ids.length; offset += 100) {
+    profiles.push(...await readAllRows<Row>(() => client.from('profiles').select('id,display_name,status').in('id', ids.slice(offset, offset + 100)), uuidKeys('id')));
+  }
+  // Include previously selected teachers after pause/role removal, so a rename
+  // does not silently remove them. They still cannot make new bookings inactive.
+  const teachers: Row[] = profiles.filter(p => roles.some(r => r.user_id === p.id) || links.some(link => link.teacher_id === p.id))
+    .map(p => ({ ...p, available: p.status === 'active' && roles.some(r => r.user_id === p.id) }));
+  return { courses: labels.operational_courses ?? [], links, teachers };
+}
+
+export function CourseCatalogWorkspace() {
+  const auth = useAuth(), copy = useCourseCopy(), client = useQueryClient();
+  const key = ['operational-course-catalog', auth.session?.user.id, auth.profile?.org_id];
+  const query = useQuery({ queryKey: key, enabled: !!auth.profile && auth.roles.includes('admin'),
+    queryFn: async () => loadCourseCatalog(await getSupabaseClient()) });
+  const [draft, setDraft] = useState<CourseDraft | null>(null);
+  const [saved, setSaved] = useState(false);
+  const [search, setSearch] = useState(''), [status, setStatus] = useState('active'), [page, setPage] = useState(1);
+  const [focusId, setFocusId] = useState('');
+  const closing = useRef(false);
+  const list = useRef<HTMLUListElement>(null), add = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null);
+  const id = useId();
+  const restoreFocus = () => requestAnimationFrame(() => {
+    if (query.isError) retry.current?.focus();
+    else (Array.from(list.current?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(b => b.dataset.courseId === focusId) ?? add.current)?.focus();
+  });
+  const close = () => { closing.current = true; setDraft(null); };
+  useEffect(() => { if (!draft && closing.current) { closing.current = false; restoreFocus(); } }, [draft]);
+  // Keep a pending form mounted on a read failure, with its own close/retry
+  // controls still usable. The list is stale and cannot launch another edit.
+  if (!auth.roles.includes('admin')) return null;
+  if (query.isPending && !query.data) return <p role="status">{copy.tab}…</p>;
+  const courses = query.data?.courses ?? [];
+  const found = courses.filter(c => (!status || c.status === status) && c.name.toLocaleLowerCase(auth.locale).includes(search.trim().toLocaleLowerCase(auth.locale)))
+    .sort((a, b) => a.name.localeCompare(b.name, auth.locale) || a.id.localeCompare(b.id));
+  const pages = Math.max(1, Math.ceil(found.length / 25)), current = Math.min(page, pages);
+  return <section className="ops-course-catalog" aria-labelledby={`${id}-title`}>
+    <header className="course-catalog-header"><div><h2 id={`${id}-title`}>{copy.title}</h2><p>{copy.help}</p></div>
+      <button ref={add} type="button" className="primary" disabled={!query.data?.courses || query.isError} onClick={() => {
+        setFocusId(''); setSaved(false); setDraft(courseDraft(undefined, [], crypto.randomUUID()));
+      }}>{copy.add}</button></header>
+    {saved && <p role="status" className="ops-message">{copy.saved}</p>}
+    {query.isError && <div role="alert" className="ops-refresh-error"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={() => void query.refetch().then(r => { if (!r.isError) requestAnimationFrame(() => add.current?.focus()); })}>{copy.retry}</button></div>}
+    {query.data?.courses === null ? <p role="status">{copy.unavailable}</p> : <>
+      <div className="course-catalog-filters"><label className="ops-field">{copy.search}<input type="search" value={search} maxLength={120} onChange={e => { setSearch(e.target.value); setPage(1); }} /></label>
+        <label className="ops-field">{copy.status}<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">{copy.all}</option><option value="active">{copy.active}</option><option value="archived">{copy.archived}</option></select></label></div>
+      <p role="status">{copy.count(found.length)}</p>
+      <ul ref={list} className="course-catalog-list">{found.slice((current - 1) * 25, current * 25).map(course => <li key={course.id}>
+        <div><strong>{course.name}</strong><span>{copy.kinds[course.kind]} · {course.status === 'active' ? copy.active : copy.archived}</span></div>
+        <span>{course.restrict_teachers ? copy.teacherCount(query.data!.links.filter(link => link.course_id === course.id).length) : copy.everyone}</span>
+        <button type="button" data-course-id={course.id} aria-label={copy.editNamed(course.name)} disabled={query.isError} onClick={() => {
+          setFocusId(course.id); setSaved(false); setDraft(courseDraft(course, query.data!.links, course.id));
+        }}>{copy.edit}</button>
+      </li>)}</ul>
+      {!found.length && query.data && <p>{copy.empty}</p>}
+      {pages > 1 && <nav className="ops-toolbar" aria-label={copy.tab}><button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>{copy.previous}</button><span role="status">{copy.page(current, pages)}</span><button type="button" disabled={current === pages} onClick={() => setPage(current + 1)}>{copy.next}</button></nav>}
+      <p className="ops-muted">{copy.noLessons}</p>
+    </>}
+    {draft && <CourseEditor initial={draft} teachers={query.data?.teachers ?? []} copy={copy} onClose={close} onSave={async value => {
+      const result = await (await getSupabaseClient()).rpc('save_operational_course', courseSaveArgs(value));
+      if (result.error) throw result.error;
+      if (!result.data?.id) throw new Error('No receipt');
+      // The RPC response confirms the write. A later refresh failure is a read
+      // error; it must never resend the mutation or misreport the save as failed.
+      const course = result.data as OperationalCourse;
+      client.setQueryData(key, (old: Awaited<ReturnType<typeof loadCourseCatalog>> | undefined) => old ? {
+        ...old, courses: [...(old.courses ?? []).filter(c => c.id !== course.id), course],
+        links: [...old.links.filter(link => link.course_id !== course.id), ...(value.restricted ? value.teachers : []).map(teacher_id => ({ course_id: course.id, teacher_id, org_id: course.org_id }))],
+      } : old);
+      setSaved(true); close();
+      void client.invalidateQueries({ queryKey: key });
+      void client.invalidateQueries({ queryKey: ['operations'] });
+      void client.invalidateQueries({ queryKey: ['calendar-metadata'] });
+    }} />}
+  </section>;
+}
+
+export function CourseEditor({ initial, teachers, copy, onSave, onClose }: {
+  initial: CourseDraft; teachers: Row[]; copy: OperationalCourseCopy; onSave: (value: CourseDraft) => Promise<void>; onClose: () => void;
+}) {
+  const [draft, setDraft] = useState(initial), [search, setSearch] = useState('');
+  const [busy, setBusy] = useState(false), [error, setError] = useState(''), [invalid, setInvalid] = useState<'name' | 'teachers' | null>(null);
+  const saving = useRef(false), dialog = useRef<HTMLDialogElement>(null), errorRef = useRef<HTMLParagraphElement>(null), nameRef = useRef<HTMLInputElement>(null);
+  const id = useId();
+  useEffect(() => { dialog.current?.showModal(); nameRef.current?.focus(); }, []);
+  // Focus only after the error exists in the committed DOM and the controls
+  // have been re-enabled; a fast rejected promise can beat an inline RAF.
+  useEffect(() => {
+    if (error && !busy) (invalid === 'name' ? nameRef.current : errorRef.current)?.focus();
+  }, [error, busy, invalid]);
+  const selected = new Set(draft.teachers);
+  const visibleTeachers = teachers.filter(t => (t.available || selected.has(t.id)) && String(t.display_name).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  return <dialog ref={dialog} className="course-editor" aria-labelledby={`${id}-title`} onCancel={e => { if (saving.current) e.preventDefault(); }} onClose={onClose}>
+    <header><h2 id={`${id}-title`}>{initial.revision ? copy.edit : copy.add}</h2><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{copy.close}</button></header>
+    <form noValidate onSubmit={async e => {
+      e.preventDefault(); if (saving.current) return;
+      const issue = courseDraftError(draft); setInvalid(issue); setError('');
+      if (issue) { setError(issue === 'name' ? copy.nameError : copy.teachersError); return; }
+      saving.current = true; setBusy(true);
+      try { await onSave(draft); } catch (reason) { setError(courseError(reason, copy)); }
+      finally { saving.current = false; setBusy(false); }
+    }}>
+      <fieldset disabled={busy} className="ops-workspace">
+        <label className="ops-field">{copy.name}<input ref={nameRef} value={draft.name} maxLength={120} required autoComplete="off" list={`${id}-names`} aria-invalid={invalid === 'name' || undefined} aria-describedby={invalid === 'name' ? `${id}-error` : undefined} onChange={e => setDraft({ ...draft, name: e.target.value })} /></label>
+        <datalist id={`${id}-names`}>{COURSE_NAME_SUGGESTIONS.map(name => <option key={name} value={name} />)}</datalist>
+        <div className="course-catalog-filters"><label className="ops-field">{copy.kind}<select value={draft.kind} onChange={e => setDraft({ ...draft, kind: e.target.value as CourseKind })}>{Object.entries(copy.kinds).map(([value, name]) => <option value={value} key={value}>{name}</option>)}</select></label>
+          <label className="ops-field">{copy.status}<select value={draft.status} onChange={e => setDraft({ ...draft, status: e.target.value as CourseDraft['status'] })}><option value="active">{copy.active}</option><option value="archived">{copy.archived}</option></select></label></div>
+        {draft.status === 'archived' && <p className="ops-muted">{copy.archiveHelp}</p>}
+        <label className="ops-field">{copy.teachers}<select value={draft.restricted ? 'selected' : 'all'} onChange={e => setDraft({ ...draft, restricted: e.target.value === 'selected' })}><option value="all">{copy.everyone}</option><option value="selected">{copy.selected}</option></select></label>
+        {draft.restricted && <fieldset className="course-teachers" aria-describedby={`${id}-teacher-help`}>
+          <legend>{copy.teacherCount(draft.teachers.length)}</legend><p id={`${id}-teacher-help`}>{copy.teacherHelp}</p>
+          <label className="ops-field">{copy.findTeacher}<input type="search" value={search} onChange={e => setSearch(e.target.value)} /></label>
+          <div className="course-teacher-list">{visibleTeachers.map(t => <label key={t.id} className="ops-check"><input type="checkbox" checked={selected.has(t.id)} onChange={e => setDraft({ ...draft, teachers: e.target.checked ? [...draft.teachers, t.id] : draft.teachers.filter(value => value !== t.id) })} /><span>{t.display_name}{!t.available && <small>{copy.keepTeacher}</small>}</span></label>)}</div>
+          {!visibleTeachers.length && <p>{copy.noTeachers}</p>}
+          {draft.teachers.filter(value => !teachers.some(t => t.id === value)).map(value => <label key={value} className="ops-check"><input type="checkbox" checked onChange={() => setDraft({ ...draft, teachers: draft.teachers.filter(v => v !== value) })} />{copy.unavailableTeacher}</label>)}
+        </fieldset>}
+      </fieldset>
+      {error && <p ref={errorRef} id={`${id}-error`} tabIndex={-1} role="alert" className="course-form-error">{error}</p>}
+      <footer><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{copy.cancel}</button><button className="primary" disabled={busy}>{busy ? copy.saving : copy.save}</button></footer>
+    </form>
+  </dialog>;
+}

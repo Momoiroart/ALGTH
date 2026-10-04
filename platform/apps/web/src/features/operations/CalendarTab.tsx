@@ -18,6 +18,7 @@ import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { calendarCourseCatalog, courseNameFor } from './operationalCourses';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 
 type RpcError = { code?: string; message?: string };
@@ -94,7 +95,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
     setDialogError('');
     return run(async () => {
       const result = await fn();
-      if (result.error) setDialogError(errorText?.(result.error) ?? (result.error.code === '23P01' ? copy.conflict : copy.saveError));
+      if (result.error) setDialogError(errorText?.(result.error) ?? friendlyError(result.error, copy));
       return result;
     }, undefined, { showFailureMessage: false }).then(ok => { if (ok) dialog.current?.close(); else { setDialogError(value => value || copy.saveError); requestAnimationFrame(() => dialogErrorElement.current?.focus()); } });
   };
@@ -109,14 +110,13 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const changeFilter = (key: keyof CalendarFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
-  const courseName = (classId: string) => (data.class_courses ?? []).filter((cc) => cc.class_id === classId)
-    .map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean)
-    .map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ');
+  const courseName = (classId: string) => courseNameFor(data, classId, auth.locale);
+  const catalog = calendarCourseCatalog(data);
   const visibleSessions = data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id);
-  const filtered = filterCalendarSessions(visibleSessions, data.classes, data.class_courses ?? [], filters)
+  const filtered = filterCalendarSessions(visibleSessions, data.classes, catalog.links, filters)
     .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus));
   const calendarClasses = data.classes.filter((c) => admin || c.teacher_id === auth.session?.user.id || visibleSessions.some((s) => s.class_id === c.id));
-  const calendarCourses = (data.courses ?? []).filter((c) => (data.class_courses ?? []).some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
+  const calendarCourses = catalog.courses.filter((c) => catalog.links.some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
   const filterIdentity = `${auth.session?.user.id}:${auth.profile?.org_id}`;
   const selectedClassOption = useSelectedFilterOption(calendarClasses, filters.classId, filterIdentity);
   const selectedCourseOption = useSelectedFilterOption(calendarCourses, filters.courseId, filterIdentity);
@@ -189,7 +189,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{copy.teacher}</dt><dd><MeetingTeacher profiles={data.profiles} teacherId={selected.teacher_id} paused={copy.frozen} /></dd>
             <dt>{copy.room}</dt><dd>{roomName(selected.room_id)}{(selected.room_shared === true || selectedRoom?.allow_shared === true) && <span className="ops-badge calendar-shared-room">{denseCopy.sharedRoom}</span>}</dd>
             <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
-            <dt>{calendarCopy.course}</dt><dd>{(data.class_courses ?? []).filter((cc) => cc.class_id === selected.class_id).map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean).map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ') || '—'}</dd>
+            <dt>{calendarCopy.course}</dt><dd>{courseName(selected.class_id) || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
             <dt>{calendarCopy.sessionTypePay}</dt><dd>{(copy.kinds as Record<string, string>)[selected.kind] ?? selected.kind} · {(copy.payKinds as Record<string, string>)[selected.pay_kind] ?? selected.pay_kind}</dd>
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>

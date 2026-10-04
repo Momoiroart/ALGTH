@@ -5,15 +5,17 @@ import { AuditTab, PayTab } from './PayTab';
 import { CalendarWorkspace } from './CalendarWorkspace';
 import { ClassesTab } from './ClassesTab';
 import { LogsTab } from './LogsTab';
+import { CourseCatalogWorkspace, useCourseCopy } from './CourseCatalogWorkspace';
 import { ImportWorkspace } from './imports/ImportWorkspace';
 import { importApi } from './imports/api';
 import { useOpsAction, useOpsCopy, useOpsData } from './useOps';
 import { teacherIncomeShown } from './classFacts';
 import './operations.css';
 
-type Tab = 'classes' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports';
+type Tab = 'classes' | 'calendar' | 'logs' | 'pay' | 'audit' | 'imports' | 'courses';
 const segments: Record<Tab, { teach: string; admin: string }> = {
   classes: { teach: 'classes', admin: 'classes' },
+  courses: { teach: '', admin: 'courses' },
   calendar: { teach: 'calendar', admin: 'calendar' },
   logs: { teach: 'logs', admin: 'logs' },
   pay: { teach: 'income', admin: 'pay' },
@@ -23,6 +25,7 @@ const segments: Record<Tab, { teach: string; admin: string }> = {
 
 export function tabFromPath(path: string): Tab {
   const part = path.split('/')[2] ?? '';
+  if (part === 'courses') return 'courses';
   if (part === 'calendar') return 'calendar';
   if (part === 'logs') return 'logs';
   if (part === 'income' || part === 'pay') return 'pay';
@@ -33,13 +36,13 @@ export function tabFromPath(path: string): Tab {
 
 /** Teacher (/teach/*) and admin (/admin/*) operations workspace. */
 export function OperationsPage({ admin = false }: { admin?: boolean }) {
-  const copy = useOpsCopy();
+  const copy = useOpsCopy(), courseCopy = useCourseCopy();
   const auth = useAuth();
   const location = useLocation();
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
   const base = admin ? '/admin' : '/teach';
-  const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || (t !== 'audit' && t !== 'imports' && (t !== 'pay' || teacherIncomeShown())));
+  const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || (t !== 'audit' && t !== 'imports' && t !== 'courses' && (t !== 'pay' || teacherIncomeShown())));
 
   useLayoutEffect(() => {
     const nav = tabsRef.current;
@@ -62,7 +65,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
     return () => observer.disconnect();
   }, [location.pathname, auth.locale]);
 
-  if (!admin && (tab === 'imports' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
+  if (!admin && (tab === 'imports' || tab === 'courses' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
 
   return (
     <section className="ops-page">
@@ -73,18 +76,18 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
       <nav ref={tabsRef} className="ops-tabs" aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
-            {copy.tabs[t]}
+            {t === 'courses' ? courseCopy.tab : copy.tabs[t]}
           </NavLink>
         ))}
       </nav>
-      {tab === 'imports'
+      {tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
     </section>
   );
 }
 
-function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'imports'>; admin: boolean }) {
+function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'imports' | 'courses'>; admin: boolean }) {
   const copy = useOpsCopy();
   const query = useOpsData();
   const action = useOpsAction(() => query.refetch());
