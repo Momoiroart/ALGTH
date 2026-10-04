@@ -30,7 +30,8 @@ const teacherOther = '00000000-0000-4000-8000-000000000003';
 const roomPk1 = 'b1000000-0000-4000-8000-000000000001';
 const scope = 'Temporary synthetic fixture rows (names start "Review W"), removed after the run; seeded demo accounts. Class lists and calendars also show the demo’s own retained rows (including two odd-looking class names created earlier on the demo, such as "6i6i76i76i"), which are not part of this change.';
 /** The seeded demo base rate as each language formats it. */
-const rateText = (l: Locale) => (l === 'en' ? 'THB 500.00 / 90 min' : '฿500.00 / 90 นาที');
+// Since GPT's UI polish the shared baht formatter (narrowSymbol) shows ฿ in both languages.
+const rateText = (l: Locale) => (l === 'en' ? '฿500.00 / 90 min' : '฿500.00 / 90 นาที');
 test.describe.configure({ mode: 'serial' });
 
 const text = (l: Locale) => ({
@@ -196,7 +197,7 @@ for (const locale of ['en', 'th'] as const) {
       expect(readLocalSql(`select teacher_id from public.classes where id='${cls}'`)).toBe(teacherA);
       await shot(page, info, locale, '04-ineligible-teacher', 'Admin: a teacher off the course list is refused',
         `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.wf.manageClass}" → choose Demo Teacher Other → "${t.wf.saveClass}". Inspect: the message under the form and "${t.course.assignment}" above. Expected: "${t.ops.courseTeacherIneligible}"; the class keeps Demo Teacher A (checked in the database after the refusal); "${t.course.assignment}" still shows "${restrictedName}". Evidence scope: ${scope} The refusal comes from the live database guard, not a browser mock.`,
-        [{ loc: picker, label: `"${t.course.assignment}" showing "${restrictedName}"` }, { loc: manage.locator('label.ops-field', { has: page.locator('select[name=teacher]') }), label: `"${t.wf.assignedTeacher}" with Demo Teacher Other chosen (not saved)` },
+        [{ loc: picker, label: `"${t.course.assignment}" showing "${restrictedName}"` }, { loc: manage.locator('div.ops-field', { has: page.locator('select[name=teacher]') }), label: `"${t.wf.assignedTeacher}" with Demo Teacher Other chosen (not saved)` },
           { loc: refusal, label: 'the refusal message' }]);
     } finally { cleanup(); }
   });
@@ -221,10 +222,11 @@ for (const locale of ['en', 'th'] as const) {
       await create.locator('.quick-class-form details > summary').click();
       // W3 (Claude's 115900): no teacher is chosen; the class is saved with its name only.
       await expect(create.locator('select[name=teacher]')).toHaveValue('');
+      await expect(create.locator('select[name=teacher] option:checked')).toHaveText(t.browser.noTeacher);
       await shot(page, info, locale, '05-quick-class', 'Admin: create a class from its name',
-        `Location: admin → ${t.ops.tabs.classes} → "${t.ops.newClass}". Inspect: the short form. Expected: only "${t.ops.className}" is required; "${t.details.optional}" holds teacher (left at "${t.details.unassigned}"), code, branch, platform and the class start/end dates, with the note "${t.details.datesHelp}". "${t.ops.createClass}" saves the class with its name only and no teacher (checked in the database). Evidence scope: ${scope}`,
+        `Location: admin → ${t.ops.tabs.classes} → "${t.ops.newClass}". Inspect: the short form. Expected: only "${t.ops.className}" is required; "${t.details.optional}" holds teacher (left at "${t.browser.noTeacher}"), code, branch, platform and the class start/end dates, with the note "${t.details.datesHelp}". "${t.ops.createClass}" saves the class with its name only and no teacher (checked in the database). Evidence scope: ${scope}`,
         [{ loc: create.locator('> summary'), label: `the "${t.ops.newClass}" heading` }, { loc: create.locator('input[name=name]'), label: `"${t.ops.className}", the only required field` },
-          { loc: create.locator('.quick-class-form details > summary'), label: `"${t.details.optional}"` }, { loc: create.locator('select[name=teacher]'), label: `the teacher left at "${t.details.unassigned}"` },
+          { loc: create.locator('.quick-class-form details > summary'), label: `"${t.details.optional}"` }, { loc: create.locator('select[name=teacher]'), label: `the teacher left at "${t.browser.noTeacher}"` },
           { loc: create.locator('.quick-class-form details p.ops-muted'), label: 'the note on class dates' },
           { loc: create.getByRole('button', { name: t.ops.createClass }), label: `the "${t.ops.createClass}" button` }]);
       await create.getByRole('button', { name: t.ops.createClass }).click();
@@ -255,10 +257,11 @@ for (const locale of ['en', 'th'] as const) {
       await panel.getByRole('button', { name: t.details.save }).click();
       await expect(panel.getByRole('status').filter({ hasText: t.details.saved })).toBeVisible();
       await expect(panel.locator('.class-detail-facts')).toContainText('PK.1');
+      await expect(page.locator('.ops-class-facts')).toContainText(t.browser.noTeacher);
       await shot(page, info, locale, '06-class-details', 'Admin: class details after saving',
-        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.edit}" → room PK.1, round 3 → "${t.details.save}". Inspect: "${t.details.title}". Expected: "${t.details.saved}"; "${t.details.round}" 3; "${t.details.room}" PK.1; "${t.details.colour}" "${t.details.noColour}"; the info line starts with the class name; no teacher appears because the class has none (the class facts line shows no "${t.browser.noTeacher}" text yet; noted to GPT as a P3). Evidence scope: ${scope} Saved through the live set_class_operations_details RPC with no class teacher.`,
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.edit}" → room PK.1, round 3 → "${t.details.save}". Inspect: "${t.details.title}". Expected: "${t.details.saved}"; "${t.details.round}" 3; "${t.details.room}" PK.1; "${t.details.colour}" "${t.details.noColour}"; the info line starts with the class name; the class facts line above says "${t.browser.noTeacher}" because the class has none ("${t.details.teacherUnavailable}" appears only when a set teacher's profile cannot be loaded). Evidence scope: ${scope} Saved through the live set_class_operations_details RPC with no class teacher.`,
         [{ loc: panel.locator('.class-info-line'), label: 'the info line with the class name' }, { loc: panel.getByRole('status').filter({ hasText: t.details.saved }), label: `"${t.details.saved}"` },
-          { loc: panel.locator('.class-detail-facts'), label: 'round 3, room PK.1 and colour' }]);
+          { loc: panel.locator('.class-detail-facts'), label: 'round 3, room PK.1 and colour' }, { loc: page.locator('.ops-class-facts'), label: `the class facts with "${t.browser.noTeacher}"` }]);
 
       // 07 Round meetings: three future meetings booked in round 3 are numbered by date when the list opens.
       runLocalSql(`insert into public.sessions(org_id,class_id,teacher_id,starts_at,ends_at,course_levels) values
@@ -278,12 +281,14 @@ for (const locale of ['en', 'th'] as const) {
       // 07b Manage class on a class with no teacher: "not assigned" and GPT's help on clearing a teacher.
       const manage = page.locator('details.ops-panel', { has: page.locator('summary', { hasText: t.wf.manageClass }) });
       await manage.locator('> summary').click();
-      const teacherField = manage.locator('label.ops-field', { has: page.locator('select[name=teacher]') });
+      const teacherField = manage.locator('div.ops-field', { has: page.locator('select[name=teacher]') });
+      const teacherHelp = manage.locator('small.ops-teacher-help');
       await expect(manage.locator('select[name=teacher]')).toHaveValue('');
-      await expect(teacherField.locator('small')).toHaveText(t.details.clearTeacherHelp);
+      await expect(manage.locator('select[name=teacher] option:checked')).toHaveText(t.browser.noTeacher);
+      await expect(teacherHelp).toHaveText(t.details.clearTeacherHelp);
       await shot(page, info, locale, '07b-manage-no-teacher', 'Admin: managing a class with no teacher',
-        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.wf.manageClass}". Inspect: "${t.wf.assignedTeacher}". Expected: "${t.details.unassigned}" is selected and the help under it says "${t.details.clearTeacherHelp}". Nothing is saved. A class still waiting for admin review keeps its teacher (that option is disabled there; not pictured). Evidence scope: ${scope}`,
-        [{ loc: manage.locator('> summary'), label: `"${t.wf.manageClass}"` }, { loc: teacherField, label: `"${t.wf.assignedTeacher}" with "${t.details.unassigned}" and its help` }]);
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.wf.manageClass}". Inspect: "${t.wf.assignedTeacher}". Expected: "${t.browser.noTeacher}" is selected, and the full-width help below the form fields says "${t.details.clearTeacherHelp}". Nothing is saved. A class still waiting for admin review keeps its teacher (that option is disabled there; not pictured). Evidence scope: ${scope}`,
+        [{ loc: manage.locator('> summary'), label: `"${t.wf.manageClass}"` }, { loc: teacherField, label: `"${t.wf.assignedTeacher}" with "${t.browser.noTeacher}"` }, { loc: teacherHelp, label: 'the help on removing a teacher' }]);
     } finally { cleanup(); }
   });
 
@@ -334,6 +339,7 @@ for (const locale of ['en', 'th'] as const) {
       await booking.getByRole('button', { name: t.booking.check }).click();
       const feedback = booking.locator('.irregular-feedback');
       await expect(feedback).toContainText(t.booking.ready);
+      await expect(feedback).toHaveAttribute('data-feedback', 'ready');
       await expect(feedback).toContainText(t.details.roundNumber(2));
       expect(readLocalSql(`select count(*) from public.sessions where class_id='${cls}'`)).toBe('0');
       await shot(page, info, locale, '09-booking-preview', 'Admin: check dates before booking',
@@ -343,6 +349,7 @@ for (const locale of ['en', 'th'] as const) {
       // 10 Booked: one atomic batch, numbered in round 2.
       await booking.getByRole('button', { name: t.booking.book(3) }).click();
       await expect(feedback.getByRole('status')).toHaveText(t.booking.saved(3));
+      await expect(feedback).toHaveAttribute('data-feedback', 'success');
       expect(readLocalSql(`select string_agg(round_number||'.'||round_meeting_number||':'||pay_kind||':'||array_to_string(course_levels,','),' ' order by starts_at) from public.sessions where class_id='${cls}'`))
         .toBe('2.1:regular:coding-knight 2.2:regular:coding-knight 2.3:regular:coding-knight');
       await shot(page, info, locale, '10-booking-done', 'Admin: three meetings booked at once',

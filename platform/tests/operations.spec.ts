@@ -61,7 +61,7 @@ test('a teacher sees only their own pay and cannot confirm rates', async ({ page
   await page.goto('/teach/income');
   const visual = page.locator('.pay-visual');
   await expect(visual.locator('article')).toHaveCount(3);
-  await expect(visual.locator('.pay-amount')).toContainText('THB');
+  await expect(visual.locator('.pay-amount')).toContainText('฿'); // shared baht formatter (narrowSymbol) since the UI polish
   await expect(visual.locator('.pay-ring')).toHaveAttribute('aria-label', /classes reported/);
   await expect(page.getByRole('button', { name: 'Confirm', exact: true })).toHaveCount(0);
   await expect(page.locator('.ops-tabs a')).toHaveCount(4);
