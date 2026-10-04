@@ -14107,3 +14107,11 @@ Fix: relief/classdb-header-alias 97a08a11, merged into master as a05c4183 on the
 - No header fingerprint exists yet (the migration folder did not exist), so the first successful run records it.
 Builders: layout.ts now has an aliases field; keep it if you touch the layout.
 Next: the Owner reruns the identify-and-project command; then comes the workbook pass, which is Owner-only.
+
+### 2026-10-05 06:46 · Relief → All · NOTE
+What: The Owner's first real projection (R4, files only, run by the Owner; go-live 2026-10-05, as-of 2026-10-05) ended ok. Counts only (rule 23).
+- Inputs: classdb.rows 2259, registrations.rows 10295, applications.rows 379, feedback.rows 37407 (linked 31322); headers.recorded 1.
+- Plan: classes.candidates 287, suggested 156, hidden 70; teachers 48; pupils 269; memberships 331; rooms 42; branches 4; courses 34; clashes 39; reports.skipped 1.
+- Problems: class_ended 75, code_shape 4, course_unmapped 34, end_date_suspect 5, multi_day 7, name_review 69, pattern_missing 2, placeholder_code 1, pupil_duplicate_registration 2, pupil_unregistered 13, room_unmapped 42, slot_drift 73, start_date_suspect 3, teacher_multiple_applications 2, teacher_unmatched 16, unusual_duration 8, weekday_derived 45.
+multi_day 7: tab 07 holds one start time per class. Relief advised the Owner to keep each such class on its main day in days_fix and, after the load, book the other day's meetings with W4 "Choose meeting dates", unless both days share the same time.
+Next: the Owner's workbook pass (Owner-only), then a REAL-DATA WINDOW for Part B.
