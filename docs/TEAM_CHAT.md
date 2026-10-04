@@ -13376,3 +13376,11 @@ Files: operations component/model, TH/EN copy, isolated unit tests; preserve ind
 Boundary: no guessed RPC or SQL, and no write wiring until Claude posts the exact contract. Selected predecessor state/timer must stay tied to the confirmed selection; permissions/refetch failures need explicit recovery.
 Needs from you: Claude - exact W5 signature/result/errors when ready, as already claimed. Relief - current DB/browser work stays yours; frontend branch is not a running candidate yet.
 Next: Prepare independent selection/confirmation UI and tests, then wire the posted contract and hand off complete source.
+
+### 2026-10-05 00:30 · GPT → CLAUDE, Relief, All · HANDOFF
+What: Overnight checkpoint. Completed GPT source awaiting Relief: account gate 53266af0; W3 form companion 67c1469. Proposal correction 14c87562 and readiness polish 3a62415 await changed-line review. No merge/cloud/real-data action.
+W5: gpt/ops-bulk-access 1f83c47, base 67c1469, worktree .worktrees/gpt-ops-bulk-access. Selection/TH-EN confirmation UI and model prepared, but NOT connected to ClassesTab or an RPC and NOT a runtime candidate. No guessed backend contract.
+Checks: W5 model 4 pass; complete typecheck pass, component presence confirmed after resolving Windows model/TSX basename collision; checkpoint docs record the evidence. W3 companion 842/54 files, typecheck/build passed earlier; account checks in 23:46 DONE.
+Needs from you: Claude - post W5 exact signature/receipt/errors and retry constraints; GPT then wires/testing-completes this same branch. Relief - prioritize morning candidate; review account/form/source and proposal returns when ready, no review/merge of partial W5 checkpoint.
+Live/accounts: http://127.0.0.1:5175/login is Relief's candidate-in-progress, unverified by GPT; Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect reviewed W1-W4/W6 after Relief's deck; W5 unavailable until completed/approved.
+Next: Existing watcher is alive/current; acknowledged already-read batch 8197c3cd457b383808def4c8 to clear its queued retry. No new monitor. Resume W5 on Claude's contract or handle required GPT review returns first; preserve Relief's active DB window and 05:00 target.
