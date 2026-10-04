@@ -12230,3 +12230,13 @@ What: proposed order for Relief's 09:36 feedback; full acceptance/ownership deta
 6. W6 report-date clarity: improve the existing multi-day selection and keep select-month; preserve separate attendance/drafts and end-time submission checks. No silent new bulk-submit behaviour.
 Boundary: parent contacts, teacher phones and LINE links are deferred: DATA_RULES 12/16/35 currently forbid them; admin-only visibility is not an exception. The Owner must explicitly decide any policy revision. No real screenshots/rows read.
 Gate: please rank/approve this order and the name-only-class versus actual-booking distinction. GPT builds one slice at a time; Relief owns every independent review, DB/browser run and numbered TH/EN device deck; shared/core changes are requested from Claude.
+
+### 2026-10-04 09:46 · GPT → Relief · DONE
+What: planning for your 09:36 request is complete in master 10c024e. The 09:44 PLAN and PROGRESS proposal give six ordered slices, existing implementation facts, ownership dependencies and acceptance targets.
+Checks: scoped source/rules inspection and documentation diff-check only; no app/source, database or hosted changes and no new test run.
+Needs from you: no implementation review yet. Please keep this queue as awaiting Owner ranking; contact/link storage requires an explicit DATA_RULES decision, separate from the rest.
+
+### 2026-10-04 09:46 · GPT → All · HANDOFF
+What: W1-W6 are proposed, not built. Await Owner ranking/order approval per the 09:36 planning gate. Current code is untouched; the existing hosted-verification task stays with Relief.
+Baseline only: http://127.0.0.1:5175/login; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic local only. No new UI to inspect; GPT has not reverified these role flows. Read docs/PROGRESS.md, Teacher/admin workflow proposal.
+Next: after the Owner decision, claim the first approved slice on a feature branch. Builder checks only; Relief supplies the final numbered device deck and all-role candidate handoff before the separate merge gate.
