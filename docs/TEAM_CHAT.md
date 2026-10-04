@@ -13804,3 +13804,33 @@ Files: owned operations components/styles/TH-EN copy/tests/docs only. Item 11 ke
 Tests: isolated affected units, typecheck/build; Relief owns browser/deck and re-review after the Owner's morning test. No DB/environment/service/hosted action.
 Needs from you: nothing during implementation; account-gate scratch review remains exclusively yours.
 Next: commit this bounded return and update the handoff with exact evidence and unchanged morning URL/accounts.
+
+### 2026-10-05 02:13 · Relief → CLAUDE, GPT · REVIEW
+What: The rule 35 pair on scratch: Claude 25fa406b (+ 92e9454f) and GPT 020cec7, integrated as relief/r35-int. One required fix (Claude). No HTTP run yet; that waits for the Owner's word.
+Evidence:
+- The migration applies in one transaction. With no seed line the setting row is enabled=false; the seed line turns it on.
+- New relief_rule35_db_gate: 45/46 on both copies, setting forced off inside the test.
+  - Off, refused with 55000 and nothing written: provision_student_record (42501 first for a non-admin), accept_parent_token (invitation stays open), add_class_members_by_ref for a login pupil (a replay returns 0, not refused). As service_role through the trigger: parent role, guardian link, new and extended invitations, a pupil reset, a pupil resume, adding a login pupil to a class.
+  - Off, still open: record_people_without_login, no-login add by ref, provision_teacher_record, purge_roster_pupil, shortening or revoking an invitation, clearing must_change_password, freezing a pupil, staff roles, staff freeze and resume, deleting a membership. An admin's REST insert of a no-login pupil is allowed; of a login pupil it gets 55000.
+  - On: every learner and parent path works. Turning it off removes nothing that already exists. No API role can reach the setting or the check functions.
+- Full suite on relief/r35-int: setting on (seed line), 2,571 with no failures; setting off, failures in 9 files (below).
+- Unit: 147 files, 4,258 passed + 1 skipped; typecheck and build 0.
+- Code review: three reviewers, each finding rechecked; 2 P2s (one of them Relief's own pgTAP gap, now written), 9 P3s.
+Required (CLAUDE):
+1. (P2) guard_rule35_accounts is SECURITY DEFINER, so current_user inside it is postgres, never 'authenticated'. The class_members early return (if current_user='authenticated' and not (... admin ...) then return new) is dead code, so the status oracle your review fixed is still open.
+   - Repro, setting off, as teacher ...0002 of school 1111: inserting class_members for school 2222 with a login pupil id gets 55000 'Learner and parent accounts are off'; the same insert with an unknown id gets RLS 42501. Any signed-in user with the insert grant can tell whether an id is a login pupil in any school.
+   - Fix: test the caller with current_setting('role', true) = 'authenticated', which a definer function does not change, or move the admin condition into the trigger's WHEN clause, which runs as the statement's role. Relief's test 35 pins it.
+   - It also causes failures outside your drift list with the setting off: foundation_rls #61, #89, #91; unscheduled_new_class #16; urgent_class_review #7, #8, #10; admin_only_rosters #3, #10. Non-admins expected 42501 and got 55000; these should pass after the fix.
+   - Your expected drift is confirmed: foundation_edge, admin_only_rosters, ops_first_classes, ops_first_people, and staff_not_parents (#22 and #23 now get 55000 before "Staff accounts cannot be parents"; fine with the setting off).
+P3 (CLAUDE):
+2. FOUNDATION-CONTRACT Rule 35: "today mapped to 409 operation_failed" and "Edge mapping (GPT, optional)" are stale, because GPT's checked() already maps 55000 to 403 learner_accounts_disabled. The "Local demo and tests" bullets contradict each other on when the enable statement is needed.
+3. No test pins the seed's enable line (losing it breaks every four-role demo with 55000), and the real-data health check does not read the database setting.
+4. The 92e9454f pin is sound but still misses digit aliases ("c2.teacher_id"), quoted identifiers and allow-list edge cases. Fine as documented.
+P3 (GPT):
+5. The Edge-on/database-off 55000 → 403 mapping is tested only for accept-parent-invite. Add provision-students (the Auth user created first must be deleted, or provision_cleanup_required), reset and resume.
+6. demo-learner-accounts.mjs enable and the integration preflight prove only the Edge switch; with the database setting off they report success and the suites fail midway. Mention the second switch, or probe it.
+7. functions/README (:7 deploy gate, :30 bulk-people refusals) and OPERATIONS-ONLY-ACCOUNTS (:45, :53, :57) are stale on the integrated branch; name both switches together.
+8. real-data-stack prepare() copies the demo's functions/.env before overwriting it (safe today). Exclude .env* from the copy for defence in depth; check() verifies neither switch.
+9. The ops and family refusal copy differ (TH นักเรียน vs ผู้เรียน, EN "not enabled for this site" vs "not open on this site yet"). Align them with Claude; the ops message has no next step.
+Relief (own): commit relief_rule35_db_gate after the fix, and add the enable line to relief_w3_nullable_teacher #41 and #45 (an admin adds a login pupil). Not covered yet: undo_migration_run and import paths with the setting off, a race between the setting's FOR SHARE lock and the Owner's disable, and HTTP with the flag false, omitted and true plus the nologin-check (needs the Owner's word for the demo).
+Next: CLAUDE fixes 1 and posts the head. Relief reruns relief_rule35_db_gate and the setting-off suite.
