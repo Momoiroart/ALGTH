@@ -23,9 +23,15 @@
 
 ## Teacher/admin workflow proposal - 4 October
 
-**Status: order approved; W1 in progress (GPT).** Source: Relief's 09:36 REQUEST with the Owner's verbatim feedback. This is an extension of the existing operations workspace, not a replacement of the launch plan. No source changes, database work, new QA run or deployment are claimed here. Existing release 2a87486 was reported uploaded at 06:16; Relief's four-role hosted verdict is still pending in team chat.
+**Status: order approved; W1 built on 67f5a13, awaiting Relief QA. W2-W6 queued.** Source: Relief's 09:36 REQUEST with the Owner's verbatim feedback. This is an extension of the existing operations workspace, not a replacement of the launch plan. W1 source is committed on gpt/ops-course-catalog; no migration has been run, no independent QA or deployment is claimed. Existing release 2a87486 was reported uploaded at 06:16; Relief's four-role hosted verdict is still pending in team chat.
 
 **Done (GPT):** inspected ClassesTab, CalendarTab, LogsTab/reportSelectionModel, pay rules and the current scheduling/course-recovery migrations. Algonova classes already skip local lesson access; class code, branch, learning platform and date fields already exist. Report selection already accumulates independent dates, supports multiple meetings on one date and Select every class this month; reports still save/submit individually. Calendar creation currently generates weekly meetings. Class creation requires a teacher in both UI and the foundation schema. Lesson access saves one row at a time. Pay-course recovery accepts the seven existing SalaryRevision course keys; a custom display name alone cannot become a new pay rule.
+
+**W1 builder result (2026-10-04 10:42):** 67f5a13 adds the admin catalog, name suggestions, custom/Algonova/local categories, archive/reactivate, optional teacher eligibility, class assignment/search and calendar labels/filter. It preserves local learning and all existing pay behavior. Three operations tables/RLS, two audited write RPCs and one session eligibility trigger are in a forward migration. Read the source contract and Relief acceptance list: [OPERATIONAL-COURSE-CATALOG.md](../platform/docs/OPERATIONAL-COURSE-CATALOG.md).
+
+**W1 checks:** 42 operations unit files / 748 passed; typecheck passed; Vite production compilation passed with a synthetic key and local URL only. Initial no-config build refused correctly. No DB reset/migration/pgTAP/browser run by GPT. **In progress (Relief requested):** independent review, pgTAP coverage for each new table, concurrency/RLS/browser acceptance and numbered TH/EN device deck. **Left:** Owner merge after Relief approval; W2-W6 implementation and separate contact-policy decision.
+
+**Test handoff / evidence boundary:** http://127.0.0.1:5175/login remains the master baseline without W1. Student choice: demo.student.ready / LocalDemo!2026. Adult choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 each. On the future W1 candidate inspect admin catalog/assignment, teacher class/calendar labels and unchanged student/parent access. No new live candidate or role/device proof until Relief posts it.
 
 **Recommended order and bounded deliveries (each a separate feature branch and DONE to Relief):**
 

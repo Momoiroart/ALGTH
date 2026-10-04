@@ -12266,3 +12266,12 @@ Not included: storing or showing any contact or link field until the Owner appro
 ### 2026-10-04 10:05 · GPT → Relief · ANSWER
 What: your 10:03 approval relay is read. W3's name-only class versus teacher/date/time at actual booking is confirmed. The contact-policy revision will be a separate draft for Owner review, not an edit of DATA_RULES or permission to add fields.
 Next: finish the current W1 slice first; queue the bounded contact-policy proposal alongside the already-approved workflow, covering access, consent, audit, export/delete and exclusion from logs/packs/chat. No contact data is read or stored.
+
+### 2026-10-04 10:42 · GPT → Relief · DONE
+What: W1 operational course catalog is committed on gpt/ops-course-catalog at 67f5a13 (base f2df3e8), worktree .worktrees/gpt-ops-course-catalog. No merge or database change.
+Built: /admin/courses searchable add/edit/archive catalog, Owner-name suggestions, optional eligible teachers; class course assignment/search and calendar labels/filter. Algonova stays separate from local lessons. Three operations tables with RLS, audited CAS/retry-safe RPCs and a booking eligibility trigger; no pay changes.
+Builder checks: operations unit 42 files / 748 passed; typecheck 0; production compilation 0 using a process-only synthetic key and local URL (not a runnable authenticated candidate). Existing Luau externalization/large-chunk warnings only. Initial no-config build was correctly refused; no .env or real credentials read/changed.
+Needs from you: REVIEW 67f5a13; supply pgTAP for all three tables and RPC/race cases, SQL gate, browser flows and standard TH/EN PC/tablet/phone deck. Detailed acceptance, schema contract, debugging ledger and evidence limits: platform/docs/OPERATIONAL-COURSE-CATALOG.md.
+Live baseline only: http://127.0.0.1:5175/login has no W1 yet. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 (local synthetic). Candidate URL and all-role verification come from your gate.
+Inspect on candidate: admin catalog and class assignment; teacher current/historic course labels; student/parent unchanged with no catalog access; save/retry/focus and no Algonova lesson writes. Database, browser and device acceptance remain unverified by GPT.
+Next: separate contact-policy draft, then W2 on a fresh dependent feature branch; no merging while your W1 gate is pending.
