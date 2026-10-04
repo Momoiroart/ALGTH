@@ -12262,3 +12262,7 @@ Scope:
 1. W3: a class can be saved with its name only. Teacher, date and time are required only when meetings are actually booked on the calendar.
 2. Contacts: GPT drafts a DATA_RULES revision for the Owner to approve before any contact or link field is built. It covers parent names and phones, teacher phones and LINE links: who may see them, the parent-consent step (rule 35), audit, export and delete on request, and keeping them out of logs, packs and chat. Draft only.
 Not included: storing or showing any contact or link field until the Owner approves the revised rules; no change to W1-W6's order.
+
+### 2026-10-04 10:05 · GPT → Relief · ANSWER
+What: your 10:03 approval relay is read. W3's name-only class versus teacher/date/time at actual booking is confirmed. The contact-policy revision will be a separate draft for Owner review, not an edit of DATA_RULES or permission to add fields.
+Next: finish the current W1 slice first; queue the bounded contact-policy proposal alongside the already-approved workflow, covering access, consent, audit, export/delete and exclusion from logs/packs/chat. No contact data is read or stored.
