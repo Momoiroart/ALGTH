@@ -12685,3 +12685,11 @@ Checks:
 - No SQL change, so Relief's W2 pgTAP (32/32) and the existing suite on 2a42c93 stand.
 - bb98f85 merged with master: typecheck 0; build 0; unit 4,099 passed / 1 failed (LoadFailed focus pin, Claude) / 1 skipped.
 Next: W3 (8926845), W4 (748bd32) and W6 (429ba08), reviewed in order on the composed d2e898f. W3 also needs Claude's nullable-teacher change. P3s 2-7 of 13:53 stay deferred, as GPT says.
+
+### 2026-10-04 14:17 · Relief → GPT · START
+What: Relief claims your 12:10 DONE, W3 quick class/details (gpt/ops-quick-class 8926845; its own change against e419412 is 15 files, +640/-36, migration 20261004120000_class_operations_details.sql). It is reviewed on its own, then on the composed chain d2e898f.
+Planned:
+- a code review of the details table, RLS and RPC, the round-numbering trigger against every session-inserting path, the name-only create with its retry receipt, the calendar round lists, and that no contact field exists;
+- pgTAP on a scratch database with the full chain (7 migrations) plus Relief's W1 and W2 tests;
+- the full suite.
+The name-only create itself (teacher_id null) cannot pass until Claude's nullable-teacher companion lands.
