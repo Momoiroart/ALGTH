@@ -5,7 +5,7 @@ import type { PlayerModule, PlayerProps } from '../players';
 
 // initialCompleted is for players that use it; the Luau player does not yet. learnerName (the display
 // name) passes through: Thai lesson text addresses the learner by it only in a {learner} slot. finishSlot stays
-// out: in Luau's one-screen layout the page banner already shows the next step, while the output box that would
+// out: in Luau's one-screen layout the "You did it" card at the page's top already shows the next step, while the output box that would
 // hold it scrolls and hides behind the phone and tablet tabs (Relief's 2 Oct 15:03 P3 #2).
 function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {
   const auth = useAuth();

@@ -7,7 +7,7 @@ import { registerPendingSave } from '../../lib/pending-saves';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
-import { LessonCelebration, LessonFinished, LessonNextStep, type Award } from './LessonCelebration';
+import { LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
 import { courseMapKey, finishStep, mapLink, useCourseMap } from './courseMap';
 import { players, type Evidence, type PlayerModule } from './players';
 
@@ -43,9 +43,9 @@ export default function LessonPage() {
   if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
   const source = query.data && player.data?.find(query.data.slug);
   if (!query.data || !source || !player.data) return <><Link to="/learn/courses">← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
-  return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player}/>;
+  return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>;
 }
-function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: NonNullable<ReturnType<PlayerModule['find']>>; Player: PlayerModule['Player'] }) {
+function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedState; lesson: NonNullable<ReturnType<PlayerModule['find']>>; Player: PlayerModule['Player']; finishInResult: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient(); const [params] = useSearchParams();
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
@@ -53,6 +53,8 @@ function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: Non
     return saved.progress?.content_version === saved.content_version ? saved.progress.draft_code : lesson.starter;
   });
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
+  // The star on the "You did it" card: finished without the answer shown, the course map's "mastered".
+  const [mastered, setMastered] = useState(false);
   // The next step after a finished lesson needs the course map, asked for only once the lesson is finished: on this
   // visit (doneAt: when complete_lesson answered a first finish) or before it (finishedAs). finishStep takes only a map
   // loaded since that finish, in the picked class.
@@ -132,10 +134,13 @@ function SavedLesson({ saved, lesson, Player }: { saved: SavedState; lesson: Non
     queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>completedInCache(old,evidence,saved.content_version));
     // A repeat pass (alreadyCompleted) changes nothing on the map: the next step stays, and the map is not asked again.
     // After a first finish the map refreshes in the background; the player is not held for it (Relief 11:47 P2 #3, P3 #4).
-    if(mounted.current){if(first)setDoneAt(Date.now());setAward(response);}
+    // A later pass (alreadyCompleted) turns the card into its quiet version: no XP, so it never seems to pay twice.
+    if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));}setAward(response);}
     if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});
     // The XP and badges Home shows (useHighlights); the old 'student-summary' key had no query (Relief 15:03 P3 #5).
     void queries.invalidateQueries({queryKey:['student-highlights',user]});
   };
-  return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} next={next} classId={classId}/> : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} finishSlot={award ? <LessonNextStep t={t} next={next} classId={classId}/> : undefined}/></div>;
+  // The "You did it" card goes where the learner is after passing: under POSN's result (finishInResult), else at the top.
+  const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} next={next} classId={classId}/> : undefined;
+  return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} finishSlot={finishInResult ? celebration : undefined}/></div>;
 }

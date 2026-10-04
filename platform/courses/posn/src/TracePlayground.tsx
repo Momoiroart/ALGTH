@@ -292,11 +292,12 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
-            {attempts > 0 && sheet.last && lastMarks && (
+            {/* Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place. */}
+            {attempts > 0 && sheet.last && lastMarks ? (
               <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
                 checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={props.finishSlot}
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
-            )}
+            ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>}
             <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef}
               onReveal={revealHint} onAskAnswer={() => askConfirm('answer')}
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>

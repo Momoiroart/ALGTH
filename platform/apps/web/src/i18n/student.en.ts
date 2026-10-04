@@ -17,6 +17,10 @@ export const studentEn = {
   worldTitle: 'My world', worldBody: 'Your world grows as you finish lessons. Decorating arrives soon.', backToLessons: 'Back to my lessons',
   notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your work is kept on this device.', saved: 'Saved',
   trySaveAgain: 'Try saving again', didIt: 'You did it!', alreadyInStory: 'Already in your learning story', level: 'Level', visitWorld: 'Visit my world',
+  // The "You did it" card (LessonCelebration): the XP parts complete_lesson gives, the level line and a new level.
+  xpEarned: 'XP earned', xpLesson: 'Lesson finished', xpNoHints: 'No hints used', xpPrediction: 'Prediction right',
+  levelToNext: (level: number, xp: number, next: number) => `Level ${level} · ${xp} XP to Level ${next}`,
+  levelUp: (level: number) => `Level ${level}!`, levelUpBody: 'A new level reached.', levelUpWorld: 'See my world',
   explorerType: 'Explorer type', kindNames: ['Human', 'Robot', 'Alien'], robotColor: 'Robot color', alienColor: 'Alien color',
   faceLabel: 'Face', hairLabel: 'Hair', outfitColor: 'Outfit color', lowerLabel: 'Bottoms', lowers: ['Trousers', 'Skirt'],
   screenLabel: 'Screen face', screenFaces: ['Smile', 'Visor', 'Pixel'], antennaLabel: 'Antenna', antennaStyles: ['One antenna', 'Two antennas', 'Dish'],

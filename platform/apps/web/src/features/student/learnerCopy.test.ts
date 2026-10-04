@@ -41,17 +41,17 @@ describe('student shell text and the learner’s display name', () => {
     expect(html(studentEn.didIt, 'Mew')).toBe('You did it!');
   });
   it('the lesson-complete banner renders the praise through LearnerText, never the raw slot', () => {
-    expect(banner(studentTh, 'น้องมิว')).toContain(`ทำได้แล้ว ${name('น้องมิว')}! +50 XP · เลเวล 1`);
+    expect(banner(studentTh, 'น้องมิว')).toContain(`ทำได้แล้ว ${name('น้องมิว')}! +50 XP`);
     for (const none of ['', null, undefined, '   ']) {
       expect(banner(studentTh, none)).toContain('ทำได้แล้ว! +50 XP');
       expect(banner(studentTh, none)).not.toContain('learner-name');
     }
-    expect(banner(studentEn, 'Mew')).toContain('You did it! +50 XP · Level 1');
+    expect(banner(studentEn, 'Mew')).toContain('You did it! +50 XP');
     expect(banner(studentEn, 'Mew')).not.toContain('Mew');
     for (const t of [studentTh, studentEn]) for (const learner of ['น้องมิว', '', null]) expect(banner(t, learner)).not.toContain(LEARNER_SLOT);
-    expect(banner(studentTh, 'น้องมิว')).toContain('class="lesson-celebration" role="status"');
+    expect(banner(studentTh, 'น้องมิว')).toContain('class="lesson-celebration" data-kind="award" role="status"');
     // The whole sentence sits in one inline span, so the flex row never spaces the name as its own item.
-    expect(banner(studentTh, 'น้องมิว')).toContain(`<span class="lesson-celebration-text">ทำได้แล้ว ${name('น้องมิว')}! +50 XP · เลเวล 1</span>`);
+    expect(banner(studentTh, 'น้องมิว')).toContain(`<span class="lesson-celebration-text">ทำได้แล้ว ${name('น้องมิว')}! +50 XP</span>`);
   });
   it('treats the name as text, never HTML', () => {
     expect(html(studentTh.didIt, '<img src=x onerror=alert(1)>')).toBe(`ทำได้แล้ว ${name('&lt;img src=x onerror=alert(1)&gt;')}!`);

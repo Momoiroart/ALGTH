@@ -1,0 +1,180 @@
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { describe, expect, it } from 'vitest';
+import { studentEn } from '../../i18n/student.en';
+import { studentTh } from '../../i18n/student.th';
+import { levelProgress, xpSplit } from './celebration';
+import { LessonCelebration, type Award } from './LessonCelebration';
+import type { FinishNext } from './courseMapModel';
+
+// The "You did it" card (the Owner's idea 1, 5 Oct). Synthetic values only. complete_lesson's rules
+// (supabase/migrations/20260926020000_learning.sql): 50 for the lesson, +20 with no hint and no shown answer, +10 for a
+// right locked prediction; level = floor(total / 200) + 1.
+const award = (xpAwarded: number, totalXp: number, alreadyCompleted = false): Award => ({ completed: true, alreadyCompleted, xpAwarded, totalXp, level: Math.floor(totalXp / 200) + 1 });
+const card = (t: typeof studentEn, value: Award, extra: { name?: string | null; mastered?: boolean; compact?: boolean; next?: FinishNext } = {}) =>
+  renderToStaticMarkup(createElement(MemoryRouter, null, createElement(LessonCelebration, { award: value, t, ...extra })));
+const items = (html: string) => [...html.matchAll(/<li><svg[^>]*>.*?<\/svg><span>([^<]*)<\/span><b>([^<]*)<\/b><\/li>/g)].map(([, label, xp]) => `${label} ${xp}`);
+const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
+const locales = [['en', studentEn], ['th', studentTh]] as const;
+
+describe('the XP split, from xpAwarded alone', () => {
+  it('splits each of the four totals complete_lesson gives', () => {
+    expect(xpSplit(50)).toEqual([{ part: 'lesson', xp: 50 }]);
+    expect(xpSplit(60)).toEqual([{ part: 'lesson', xp: 50 }, { part: 'prediction', xp: 10 }]);
+    expect(xpSplit(70)).toEqual([{ part: 'lesson', xp: 50 }, { part: 'noHints', xp: 20 }]);
+    expect(xpSplit(80)).toEqual([{ part: 'lesson', xp: 50 }, { part: 'noHints', xp: 20 }, { part: 'prediction', xp: 10 }]);
+  });
+  it('invents nothing for a total no rule gives: no split at all', () => {
+    for (const xp of [0, -10, 40, 55, 65, 90, 100, 52.5, Number.NaN]) expect(xpSplit(xp), String(xp)).toEqual([]);
+  });
+});
+
+describe('the level bar, by the real level rule', () => {
+  it('matches complete_lesson’s level for every total from 0 to 1,000', () => {
+    for (let total = 0; total <= 1000; total += 10) expect(levelProgress(total, 0).level, String(total)).toBe(Math.floor(total / 200) + 1);
+  });
+  it('fills from the total before to the total now, and says what the next level needs', () => {
+    expect(levelProgress(50, 50)).toEqual({ level: 1, from: 0, to: 0.25, toNext: 150, levelUp: false });
+    expect(levelProgress(190, 70)).toEqual({ level: 1, from: 0.6, to: 0.95, toNext: 10, levelUp: false });
+    expect(levelProgress(120, 0), 'a repeat finish: nothing moves').toEqual({ level: 1, from: 0.6, to: 0.6, toNext: 80, levelUp: false });
+  });
+  it('the total before never goes below 0, and a negative award counts as none', () => {
+    expect(levelProgress(30, 50), 'an award larger than the total').toEqual({ level: 1, from: 0, to: 0.15, toNext: 170, levelUp: false });
+    expect(levelProgress(120, -20)).toEqual({ level: 1, from: 0.6, to: 0.6, toNext: 80, levelUp: false });
+  });
+  it('a new level: from the old place in the old level to the new place in the new one', () => {
+    expect(levelProgress(230, 80)).toEqual({ level: 2, from: 0.75, to: 0.15, toNext: 170, levelUp: true });
+    expect(levelProgress(200, 50), 'landing exactly on 200').toEqual({ level: 2, from: 0.75, to: 0, toNext: 200, levelUp: true });
+    expect(levelProgress(450, 60)).toEqual({ level: 3, from: 0.95, to: 0.25, toNext: 150, levelUp: true });
+  });
+});
+
+describe('the card, in both languages', () => {
+  it('the praise with the large check, the total, the labelled parts, the level line', () => {
+    const en = card(studentEn, award(80, 80), { name: 'Mew' });
+    expect(en).toContain('<span class="lesson-celebration-text">You did it! +80 XP</span>');
+    expect(en, 'English keeps "you" (the Owner, 28 Sep)').not.toContain('Mew');
+    expect(en, 'the large check, 40 px').toMatch(/<p class="lesson-celebration-head"><svg[^>]*width="40"[^>]*class="lucide lucide-circle-check [^"]*lesson-celebration-check" aria-hidden="true">/);
+    expect(items(en)).toEqual(['Lesson finished +50 XP', 'No hints used +20 XP', 'Prediction right +10 XP']);
+    expect(en).toContain('<ul class="lesson-celebration-xp" aria-label="XP earned">');
+    expect(en).toContain('<span>Level 1 · 120 XP to Level 2</span>');
+    const th = card(studentTh, award(60, 260), { name: 'น้องมิว' });
+    expect(th).toContain('<span class="lesson-celebration-text">ทำได้แล้ว <span class="learner-name" translate="no">น้องมิว</span>! +60 XP</span>');
+    expect(items(th)).toEqual(['เรียนจบบทนี้ +50 XP', 'ทายผลถูก +10 XP']);
+    expect(th).toContain('<span>เลเวล 2 · อีก 140 XP ถึงเลเวล 3</span>');
+    expect(card(studentTh, award(70, 70), { name: null })).toContain('<span class="lesson-celebration-text">ทำได้แล้ว! +70 XP</span>');
+  });
+  it('a total with no split shows the total alone, with no list', () => {
+    const html = card(studentEn, award(55, 55));
+    expect(html).toContain('You did it! +55 XP');
+    expect(html).not.toContain('lesson-celebration-xp');
+  });
+  it('the star, with its word, only when the lesson is mastered', () => {
+    for (const [, t] of locales) {
+      const star = card(t, award(70, 70), { mastered: true });
+      expect(star).toMatch(new RegExp(`<p class="lesson-celebration-star"><svg[^>]*aria-hidden="true"[^>]*>.*?</svg>${t.mastered}</p>`));
+      expect(card(t, award(50, 50), { mastered: false })).not.toContain('lesson-celebration-star');
+      expect(card(t, award(50, 50))).not.toContain('lesson-celebration-star');
+    }
+  });
+  it('the bar starts at the total before and rests at the total now (its still, final state)', () => {
+    expect(card(studentEn, award(80, 230))).toContain('<span class="lesson-celebration-bar" aria-hidden="true"><span style="--from:0.75;--to:0.15" data-level-up="true"></span></span>');
+    expect(card(studentEn, award(50, 100))).toContain('<span class="lesson-celebration-bar" aria-hidden="true"><span style="--from:0.25;--to:0.5"></span></span>');
+  });
+  it('a new level: a "Level N!" card that links to My world, which then leaves the next step’s own world link out', () => {
+    for (const [, t] of locales) {
+      const html = card(t, award(80, 230), { next: { kind: 'courseDone' } });
+      expect(html).toContain(`<strong>${t.levelUp(2)}</strong> ${t.levelUpBody}</span><a href="/learn/world" data-discover="true">${t.levelUpWorld} →</a></p>`);
+      expect(hrefs(html)).toEqual(['/learn/world', '/learn/courses']);
+      expect(card(t, award(80, 180))).not.toContain('lesson-celebration-levelup');
+    }
+    expect(studentEn.levelUp(2)).toBe('Level 2!');
+    expect(studentTh.levelUp(2)).toBe('เลเวล 2!');
+  });
+  it('a repeat finish is the quiet card: no XP, no bar, no star, no level-up card; the level line stays', () => {
+    for (const [, t] of locales) {
+      const html = card(t, award(0, 230, true), { mastered: true, next: { kind: 'courseDone' } });
+      expect(html).toContain(`<div class="lesson-celebration" data-kind="repeat" role="status" aria-atomic="false">`);
+      expect(html).toContain(t.alreadyInStory);
+      expect(html).toContain(`<span>${t.levelToNext(2, 170, 3)}</span>`);
+      for (const part of ['XP</span>', 'lesson-celebration-xp', 'lesson-celebration-bar', 'lesson-celebration-star', 'lesson-celebration-levelup', 'data-level-up']) expect(html, part).not.toContain(part);
+      expect(hrefs(html)).toEqual(['/learn/courses', '/learn/world']);
+      // alreadyCompleted decides, even beside XP (complete_lesson sends 0 then): still quiet, no new level, no move.
+      const odd = card(t, award(80, 230, true));
+      expect(odd).toContain('data-kind="repeat"');
+      expect(odd).toContain(`<span>${t.levelToNext(2, 170, 3)}</span>`);
+      for (const part of ['lesson-celebration-levelup', 'lesson-celebration-bar', 'lesson-celebration-xp', 'XP</b>', '+80 XP']) expect(odd, part).not.toContain(part);
+      // No XP is a repeat too, even when complete_lesson does not say alreadyCompleted.
+      const none = card(t, award(0, 120));
+      expect(none).toContain('data-kind="repeat"');
+      expect(none).not.toContain('+0 XP');
+    }
+  });
+  it('the compact card (above Luau’s one-screen layout): the same words and parts, a smaller check', () => {
+    for (const [, t] of locales) {
+      const full = card(t, award(80, 230), { mastered: true, next: { kind: 'courseDone' } });
+      const compact = card(t, award(80, 230), { mastered: true, compact: true, next: { kind: 'courseDone' } });
+      expect(compact.startsWith('<div class="lesson-celebration" data-kind="award" data-compact="true" role="status" aria-atomic="false">')).toBe(true);
+      expect(compact).toMatch(/<p class="lesson-celebration-head"><svg[^>]*width="24"/);
+      expect(compact.replace(' data-compact="true"', '').replace(/width="24" height="24"/, 'width="40" height="40"'), 'nothing else differs').toBe(full);
+      expect(full).not.toContain('data-compact');
+    }
+  });
+  it('a level-up while the course map cannot be loaded: no empty row of actions under the level-up card', () => {
+    for (const [, t] of locales) {
+      expect(card(t, award(80, 230))).not.toContain('lesson-celebration-actions');
+      expect(hrefs(card(t, award(80, 230)))).toEqual(['/learn/world']);
+      expect(hrefs(card(t, award(80, 180))), 'no level-up: the world link alone, as before').toEqual(['/learn/world']);
+      expect(card(t, award(80, 180))).toContain('lesson-celebration-actions');
+    }
+  });
+});
+
+describe('one polite announcement', () => {
+  it('one live region, polite (status) and not atomic; nothing else in the card announces', () => {
+    const html = card(studentEn, award(80, 230), { mastered: true, next: { kind: 'next', lesson: { id: 'lesson-2', slug: 'lesson-2', title: { en: 'Two', th: 'Two' }, courseId: 'luau', moduleId: 'unit-1', sortOrder: 2, state: 'ready' } } });
+    expect(html.match(/role="/g)).toHaveLength(1);
+    expect(html.startsWith('<div class="lesson-celebration" data-kind="award" role="status" aria-atomic="false">')).toBe(true);
+    expect(html).not.toMatch(/aria-live|role="alert"/);
+  });
+  it('every word is final from the first render, and the moving bar and the icons are hidden from assistive technology', () => {
+    const html = card(studentTh, award(80, 230), { mastered: true });
+    expect(html).toContain(studentTh.levelToNext(2, 170, 3));
+    for (const svg of html.match(/<svg[^>]*>/g)!) expect(svg).toContain('aria-hidden="true"');
+    expect(html).toContain('class="lesson-celebration-bar" aria-hidden="true"');
+  });
+});
+
+describe('the card’s stylesheet', () => {
+  const css = readFileSync(new URL('./student.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const block = css.slice(css.indexOf('/* The "You did it" card'), css.indexOf('/* Home: short greeting'));
+  it('fills the bar over about 600 ms with transform, and rests on the final state', () => {
+    expect(block).toContain('.lesson-celebration-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--to));animation:celebration-fill .6s ease-out both}');
+    expect(block).toContain('@keyframes celebration-fill{from{transform:scaleX(var(--from))}}');
+    expect(block).toContain('@keyframes celebration-level-up{0%{transform:scaleX(var(--from))}50%{transform:scaleX(1)}50.1%{transform:scaleX(0)}100%{transform:scaleX(var(--to))}}');
+    expect(block).not.toMatch(/width:var\(--/);
+  });
+  it('reduced motion: every animation of the card off, so the still final state shows', () => {
+    const reduced = block.slice(block.lastIndexOf('@media(prefers-reduced-motion:reduce)'));
+    expect(reduced).toContain('.lesson-celebration-actions a.lesson-next,.lesson-celebration-bar span,.lesson-celebration[data-kind=award] .lesson-celebration-check,.lesson-celebration-levelup{animation:none}');
+    const animated = [...block.matchAll(/([^{}]+)\{[^{}]*animation:celebration/g)].map(([, selector]) => selector.trim());
+    expect(animated).toEqual(['.lesson-celebration-bar span', '.lesson-celebration[data-kind=award] .lesson-celebration-check', '.lesson-celebration-levelup']);
+  });
+  it('theme tokens only (no raw colour but the shared on-primary fallback), 44 px links, no focus rule of its own', () => {
+    expect(block.match(/#[0-9a-f]{3,8}\b/gi)).toEqual(['#fff']);
+    expect(block).toContain('var(--color-on-primary,#fff)');
+    expect(block).toContain('.lesson-celebration-levelup a{display:inline-flex;align-items:center;min-height:44px;');
+    expect(block).not.toContain(':focus');
+  });
+  it('the compact card keeps the 44 px links and the reduced-motion rule; it only packs the parts closer', () => {
+    const compact = [...block.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]*data-compact[^{}]*)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ selector: selector!.trim(), body: body! }));
+    expect(compact.length).toBeGreaterThan(0);
+    for (const { selector, body } of compact) {
+      expect(body, selector).not.toMatch(/animation|font-size:1[0-5]px/);
+      if (/ a\b|actions/.test(selector)) expect(body, `${selector}: links keep 44 px`).not.toContain('min-height');
+    }
+    expect(compact.map(rule => rule.selector), 'nothing compact touches a link').not.toContainEqual(expect.stringMatching(/ a\b/));
+  });
+});

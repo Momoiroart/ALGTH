@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { lessons } from '../../courses/luau/src/lessons';
+import { traceCopy } from '../../courses/posn/src/copy';
 import { lines } from '../../courses/posn/src/trace-core';
 import { posn2560q1, posn2560q2 } from '../../courses/posn/src/lessons/theory2560';
 import type { CompiledTrace } from '../../courses/posn/src/types';
@@ -18,6 +19,8 @@ import { capture } from './support';
 // no second XP); waiting (a locked lesson left in the course); this course done (another course still open); a slow
 // and a failed course-map load. Run in a DB window only: REVIEW_TOPIC=lesson-next PW_PORT=<free port> pnpm review lesson-next.review
 // Synthetic learners only, each removed after its test (freshLearner); answers are the compiled programs' output.
+// Idea 1 (5 Oct, claude/celebration): the step now sits in the "You did it" card, under POSN's score and in Luau's compact
+// card at the top; Practise again after a POSN pass keeps the card and its step where the result was (scene 08b).
 
 type Locale = 'en' | 'th';
 const copy = { en: studentEn, th: studentTh } as const;
@@ -79,17 +82,17 @@ for (const locale of ['en', 'th'] as const) {
     await signIn(page, made.username, locale);
     await handIn(page, q1);
     const result = page.locator('.trace-result[data-passed]');
-    const slotNext = result.locator('.lesson-next-step a.lesson-next');
+    const slotNext = result.locator('.lesson-celebration a.lesson-next');
     await expect(slotNext).toHaveText(next, { timeout: 30_000 });
     await expect(page.locator(`#${q1.id}-result`)).toBeFocused();
-    await expect(page.locator('.lesson-celebration a.lesson-next')).toHaveText(next);
+    await expect(page.locator('.lesson-celebration'), 'one card, under the score; none at the top').toHaveCount(1);
     await page.waitForTimeout(600);
     const where = await slotNext.evaluate(element => { const box = element.getBoundingClientRect(); return { top: Math.round(box.top), bottom: Math.round(box.bottom), viewport: window.innerHeight, scrollY: Math.round(window.scrollY) }; });
     info.annotations.push({ type: 'next-step-position', description: JSON.stringify(where) });
     // Soft: the picture below is the evidence either way, and the rest of the scene still runs.
     expect.soft(await inView(slotNext), `the next step is on screen where the hand-in leaves the learner (${JSON.stringify(where)})`).toBe(true);
     await shot(page, info, locale, '01-posn-pass-next', 'POSN hand-in: the next step inside the result card',
-      `Location: a learner with POSN 2560 Q1 and Q2 open hands in the right answer to Q1. Inspect: the screen exactly where the hand-in leaves it (no scrolling by the test). Expected: the result card ("exactly right") with, at its foot, “${next}” as the filled button and “${world}” beside it, both on screen; the keyboard focus ring is on the result heading. Evidence scope: local demo backend, synthetic learner; viewport image.`);
+      `Location: a learner with POSN 2560 Q1 and Q2 open hands in the right answer to Q1. Inspect: the screen exactly where the hand-in leaves it (no scrolling by the test). Expected: the result card ("exactly right") with, under the score, the “You did it” card (large check, praise and XP, the XP parts, the level bar and line), then “${next}” as the filled button and “${world}” beside it, both on screen; the keyboard focus ring is on the result heading. Evidence scope: local demo backend, synthetic learner; viewport image.`);
 
     await slotNext.click();
     await expect(page).toHaveURL(new RegExp(`/learn/lesson/${q2.db}$`));
@@ -122,7 +125,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.luau-output .lesson-next-step')).toHaveCount(0);
     expect(await inView(banner.locator('a.lesson-next')), 'the banner’s Next is on screen right after the pass, without scrolling').toBe(true);
     await shot(page, info, locale, '04-luau-pass-banner', 'Luau lesson 1 passed: the banner with Next lesson, on screen',
-      `Location: Luau lesson 1 "Find the missing platform", the fixed code run once (tablet and phone: the Code tab the run started from). Inspect: the screen as the run leaves it (no scrolling by the test). Expected: the banner with the praise, the XP and level, then “${next}” (filled) and “${world}”, both on screen; no second copy of the step under the output. Evidence scope: local demo backend, synthetic learner.`);
+      `Location: Luau lesson 1 "Find the missing platform", the fixed code run once (tablet and phone: the Code tab the run started from). Inspect: the screen as the run leaves it (no scrolling by the test). Expected: the compact “You did it” card at the top (small check, praise and XP, the XP parts on one line, the level bar and line), then “${next}” (filled) and “${world}”, both on screen; no second copy of the step under the output. Evidence scope: local demo backend, synthetic learner.`);
 
     // A repeat pass: the banner's step stays on screen the whole time (no remove-and-add), and no second XP. (The step
     // under the output may move with the new run's output; only the banner is watched.)
@@ -158,8 +161,8 @@ for (const locale of ['en', 'th'] as const) {
     await signIn(page, waiting.username, locale);
     await handIn(page, q1);
     const result = page.locator('.trace-result[data-passed]');
-    await expect(result.locator('.lesson-next-step')).toContainText(t.nextWaiting, { timeout: 30_000 });
-    await expect(result.locator('.lesson-next-step a.lesson-next')).toHaveText(t.backToLessons);
+    await expect(result.locator('.lesson-celebration')).toContainText(t.nextWaiting, { timeout: 30_000 });
+    await expect(result.locator('.lesson-celebration a.lesson-next')).toHaveText(t.backToLessons);
     await shot(page, info, locale, '07-waiting', 'Nothing open left in POSN, one lesson locked: waiting',
       `Location: a learner with POSN Q1 open and Q2 locked hands in Q1. Expected under the result: “${t.nextWaiting}”, the filled button “${t.backToLessons}” and “${world}”; no lesson is offered. Evidence scope: local demo backend.`);
     await page.locator('.account-signout').click();
@@ -167,11 +170,23 @@ for (const locale of ['en', 'th'] as const) {
     const done = learner(slotFor(18, locale, info), [[q1.db, 'open']]);
     await signIn(page, done.username, locale);
     await handIn(page, q1);
-    await expect(result.locator('.lesson-next-step')).toContainText(t.courseDone, { timeout: 30_000 });
-    await expect(result.locator('.lesson-next-step a.lesson-next')).toHaveText(t.backToLessons);
+    await expect(result.locator('.lesson-celebration')).toContainText(t.courseDone, { timeout: 30_000 });
+    await expect(result.locator('.lesson-celebration a.lesson-next')).toHaveText(t.backToLessons);
     await expect(page.locator('.lesson-celebration')).not.toContainText(t.allDone);
     await shot(page, info, locale, '08-course-done', 'POSN finished while Luau lessons are open: this course done',
       `Location: a learner whose only POSN lesson is Q1, with Luau lessons 1–5 still open, hands in Q1. Expected: “${t.courseDone}” (this course only, never “${t.allDone}”), then “${t.backToLessons}” and “${world}”. Evidence scope: local demo backend.`);
+
+    // Practise again clears the hand-in (the result goes); the card and its step stay where the result was.
+    await page.locator('.trace-explain .trace-btn', { hasText: traceCopy[locale].practiseAgain }).click();
+    await page.locator('dialog.trace-confirm button', { hasText: traceCopy[locale].confirmPractiseYes }).click();
+    await expect(page.locator('.trace-result')).toHaveCount(0);
+    const kept = page.locator('.trace-finish .lesson-celebration');
+    await expect(kept).toHaveCount(1);
+    await expect(kept.locator('a.lesson-next')).toHaveText(t.backToLessons);
+    await expect(page.locator('.lesson-celebration'), 'still one card').toHaveCount(1);
+    await kept.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '08b-practise-again', 'Practise again after the pass: the card and its step stay',
+      `Location: the same lesson after “${traceCopy[locale].practiseAgain}” and “${traceCopy[locale].confirmPractiseYes}”. Expected: an empty working space and answer box, no result card, and in its place the same “You did it” card with “${t.courseDone}”, “${t.backToLessons}” and “${world}”; exactly one card on the page. Evidence scope: local demo backend.`);
   });
 
   test(`${locale} POSN: a slow course map, then a failed one`, async ({ page }, info) => {

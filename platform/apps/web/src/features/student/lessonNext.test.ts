@@ -9,7 +9,7 @@ import { studentEn } from '../../i18n/student.en';
 import { studentTh } from '../../i18n/student.th';
 import * as courseMap from './courseMap';
 import * as highlights from './highlights';
-import { LessonCelebration, LessonFinished, LessonNextStep } from './LessonCelebration';
+import { LessonCelebration, LessonFinished } from './LessonCelebration';
 import { completedInCache, type SavedState } from './LessonPage';
 import type { Evidence } from './players';
 import { StudentHome } from './StudentHome';
@@ -22,7 +22,6 @@ const lesson = (id: string, state: LessonState): MapLesson => ({ id, slug: id, t
 const render = (element: ReactElement, url = '/learn/lesson/lesson-1') => renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [url] }, element));
 const banner = (t: typeof studentEn, next?: FinishNext, classId?: string) => render(createElement(LessonCelebration, { award, t, name: null, next, classId }));
 const reopened = (state: 'mastered' | 'completed', t: typeof studentEn, next?: FinishNext) => render(createElement(LessonFinished, { state, t, next }));
-const slot = (t: typeof studentEn, next?: FinishNext, classId?: string) => render(createElement(LessonNextStep, { t, next, classId }));
 const links = (html: string) => [...html.matchAll(/<a ([^>]*)>([^<]*)<\/a>/g)].map(([, attrs, text]) => ({ href: attrs!.match(/href="([^"]*)"/)?.[1], primary: /class="lesson-next"/.test(attrs!), text }));
 const world = (t: typeof studentEn) => ({ href: '/learn/world', primary: false, text: `${t.visitWorld} →` });
 const locales = [studentEn, studentTh] as const;
@@ -78,7 +77,7 @@ describe('the finish banner’s next step', () => {
     expect(links(banner(studentEn, { kind: 'courseDone' }, 'class-b'))[0]!.href).toBe('/learn/courses?class=class-b');
   });
   it('the praise is one live region that is not atomic: the next step, arriving later, is read out without the praise again', () => {
-    expect(banner(studentEn, next)).toContain('<div class="lesson-celebration" role="status" aria-atomic="false">');
+    expect(banner(studentEn, next)).toContain('<div class="lesson-celebration" data-kind="award" role="status" aria-atomic="false">');
   });
   it('a finished lesson opened again: its state and the same next step, with no praise, XP or live region', () => {
     for (const t of locales) {
@@ -90,16 +89,6 @@ describe('the finish banner’s next step', () => {
       expect(links(mastered)).toEqual([{ href: '/learn/lesson/lesson-2', primary: true, text: `${t.nextLesson} →` }, world(t)]);
       expect(reopened('completed', t, { kind: 'waiting' })).toContain(`<span class="lesson-celebration-text">${t.stateCompleted}</span><span class="lesson-celebration-note">${t.nextWaiting}</span>`);
       expect(links(reopened('completed', t))).toEqual([world(t)]);
-    }
-  });
-  it('the copy the players show under a passed result: the same step, in its own block, not a live region (P1)', () => {
-    for (const t of locales) {
-      const html = slot(t, next, 'class-b');
-      expect(html.startsWith('<div class="lesson-next-step">')).toBe(true);
-      expect(html).not.toContain('role=');
-      expect(links(html)).toEqual([{ href: '/learn/lesson/lesson-2?class=class-b', primary: true, text: `${t.nextLesson} →` }, world(t)]);
-      expect(slot(t, { kind: 'courseDone' })).toContain(`<span class="lesson-celebration-note">${t.courseDone}</span>`);
-      expect(slot(t, { kind: 'pending' })).toBe('<div class="lesson-next-step"><span class="lesson-celebration-actions"></span></div>');
     }
   });
 });
@@ -198,7 +187,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   });
   it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');
-    expect(complete).toContain('if(mounted.current){if(first)setDoneAt(Date.now());setAward(response);}');
+    expect(complete).toContain('if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));}setAward(response);}');
     expect(complete).toContain('if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
     expect(page).not.toContain("queryKey:['student-lessons'");
   });
@@ -215,9 +204,16 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(page).toContain('const { next, classId } = finishStep(map, doneAt, picked, saved.id);');
     expect(page).toContain('<Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link>');
   });
-  it('the praise and next step after a finish, the same step under the player’s passed result, and the state for a lesson finished before', () => {
-    expect(page).toContain('{award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} next={next} classId={classId}/> : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}');
-    expect(page).toContain('finishSlot={award ? <LessonNextStep t={t} next={next} classId={classId}/> : undefined}');
+  it('the "You did it" card after a finish, once: under the passed result of a player that shows finishSlot (POSN), else at the top; the state for a lesson finished before', () => {
+    expect(page).toContain('const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} next={next} classId={classId}/> : undefined;');
+    expect(page).toContain('{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}');
+    expect(page).toContain('finishSlot={finishInResult ? celebration : undefined}');
+    expect(page).toContain('Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>');
+    expect(page.match(/<LessonCelebration /g), 'one card element, placed in one of the two spots').toHaveLength(1);
+  });
+  it('POSN shows finishSlot under its score and says so (finishInResult); Luau does not', () => {
+    expect(readFileSync(new URL('./players/trace.tsx', import.meta.url), 'utf8')).toContain('Player: TracePlayer, finishInResult: true };');
+    expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).not.toContain('finishInResult');
   });
   it('Luau leaves the step to the banner of its one-screen layout; only POSN shows it under the result (Relief 15:03 P3 #2)', () => {
     expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {');

@@ -7,4 +7,5 @@ function TracePlayer({ slug, ...props }: PlayerProps) {
   return <TracePlayground lesson={lesson} {...props}/>;
 }
 
-export const player: PlayerModule = { find: slug => traceLessons.find(lesson => lesson.id === slug), Player: TracePlayer };
+// The result shows the finish card under its score (finishSlot), so the page does not show it at the top too.
+export const player: PlayerModule = { find: slug => traceLessons.find(lesson => lesson.id === slug), Player: TracePlayer, finishInResult: true };

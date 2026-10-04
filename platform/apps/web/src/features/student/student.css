@@ -21,12 +21,49 @@
 /* The next step: the primary action filled, the world link beside it. The row keeps its 44 px from the start and fills
    once the next step is known; on a phone the two actions share a full-width row. */
 .lesson-celebration-note{font-weight:600}.lesson-celebration-actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px}.lesson-celebration-actions a.lesson-next{background:var(--color-primary);color:var(--color-on-primary,#fff);padding:0 16px;animation:lesson-next-in .2s ease-out}
-.lesson-celebration[data-kind=finished]{background:var(--color-surface);border:1px solid var(--color-border)}.lesson-celebration[data-kind=finished] .lesson-celebration-actions a:not(.lesson-next),.lesson-next-step .lesson-celebration-actions a:not(.lesson-next){border:1px solid var(--color-border)}
-/* The same next step under the score of a passed POSN result (LessonNextStep), near the card's top. */
-.lesson-next-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 4px;color:var(--color-ink);font-weight:800}.lesson-next-step .lesson-celebration-actions{margin-left:0}
+.lesson-celebration[data-kind=finished]{background:var(--color-surface);border:1px solid var(--color-border)}.lesson-celebration[data-kind=finished] .lesson-celebration-actions a:not(.lesson-next){border:1px solid var(--color-border)}
 @keyframes lesson-next-in{from{opacity:0}}
-@media(max-width:700px){.lesson-celebration-actions{margin-left:0;width:100%}.lesson-celebration-actions a{flex:1 1 auto;justify-content:center}}
-@media(prefers-reduced-motion:reduce){.lesson-celebration-actions a.lesson-next{animation:none}}
+/* The "You did it" card (LessonCelebration): the praise with a large check, the XP parts, the star, the level bar and
+   line, a level-up card, then the next step. One row of blocks on a wide screen, stacked on a phone. Under POSN's score
+   (inside the result card) it keeps the same look. Colours are theme tokens; the icons sit beside words, never alone. */
+.lesson-celebration[data-kind=award]{align-items:flex-start;gap:12px 28px;padding:16px 20px;border:2px solid var(--color-primary);margin-top:4px}
+.lesson-celebration-head{display:flex;align-items:center;gap:12px;margin:0;flex:1 1 260px;min-width:0;font-size:20px}
+.lesson-celebration[data-kind=repeat] .lesson-celebration-head{font-size:inherit;gap:8px;flex:0 1 auto}
+.lesson-celebration-check{flex:none}
+.lesson-celebration-xp{list-style:none;margin:0;padding:0;display:grid;gap:4px;flex:0 1 auto;font-weight:700}
+.lesson-celebration-xp li{display:flex;align-items:center;gap:8px;min-height:28px}
+.lesson-celebration-xp b{margin-left:auto;padding-left:12px;font-weight:800}
+.lesson-celebration-star{display:flex;align-items:center;gap:8px;margin:0;flex:0 1 auto;font-weight:800}
+.lesson-celebration-level{display:grid;gap:6px;flex:1 1 220px;min-width:0;font-weight:700}
+.lesson-celebration[data-kind=repeat] .lesson-celebration-level{flex:0 1 auto}
+.lesson-celebration-bar{display:block;height:14px;border-radius:99px;background:var(--color-surface);border:1px solid var(--color-border);overflow:hidden}
+.lesson-celebration-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--to));animation:celebration-fill .6s ease-out both}
+.lesson-celebration-bar span[data-level-up]{animation-name:celebration-level-up}
+.lesson-celebration[data-kind=award] .lesson-celebration-check{animation:celebration-pop .3s ease-out both}
+.lesson-celebration-levelup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;flex:1 1 100%;padding:10px 14px;border-radius:14px;background:var(--color-surface);border:1px solid var(--color-border);animation:celebration-rise .3s ease-out .6s both}
+.lesson-celebration-levelup strong{font-size:18px}
+.lesson-celebration-levelup a{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 14px;border-radius:14px;background:var(--color-primary);color:var(--color-on-primary,#fff);text-decoration:none;font-weight:800}
+.lesson-celebration[data-kind=award] .lesson-celebration-actions{flex:1 1 100%;justify-content:flex-end}
+.lesson-celebration[data-kind=award] .lesson-celebration-actions a:not(.lesson-next){border:1px solid var(--color-border)}
+/* The compact card above Luau's one-screen layout (data-compact): the same parts on as few rows as fit, a smaller check,
+   the XP parts on one line and the level-up beside the bar, so a pass moves the code and world down as little as it can. */
+.lesson-celebration[data-compact][data-kind=award]{align-items:center;gap:6px 18px;padding:8px 16px}
+.lesson-celebration[data-compact] .lesson-celebration-head{flex:0 1 auto;font-size:inherit;gap:8px}
+.lesson-celebration[data-compact] .lesson-celebration-xp{display:flex;flex-wrap:wrap;gap:2px 14px}
+.lesson-celebration[data-compact] .lesson-celebration-xp li{min-height:0;gap:4px}
+.lesson-celebration[data-compact] .lesson-celebration-xp b{margin-left:0;padding-left:2px}
+.lesson-celebration[data-compact] .lesson-celebration-level{flex:1 1 160px;gap:2px}
+.lesson-celebration[data-compact] .lesson-celebration-bar{height:8px}
+.lesson-celebration[data-compact] .lesson-celebration-levelup{flex:0 1 auto;padding:0;background:none;border:0}
+.lesson-celebration[data-compact][data-kind=award] .lesson-celebration-actions{flex:0 1 auto;margin-left:auto}
+/* The bar fills from the total before to the total now; across a new level it fills up, starts again and fills on. */
+@keyframes celebration-fill{from{transform:scaleX(var(--from))}}
+@keyframes celebration-level-up{0%{transform:scaleX(var(--from))}50%{transform:scaleX(1)}50.1%{transform:scaleX(0)}100%{transform:scaleX(var(--to))}}
+@keyframes celebration-pop{from{transform:scale(.6);opacity:0}}
+@keyframes celebration-rise{from{transform:translateY(8px);opacity:0}}
+@media(max-width:700px){.lesson-celebration-actions{margin-left:0;width:100%}.lesson-celebration-actions a{flex:1 1 auto;justify-content:center}.lesson-celebration[data-kind=award]{padding:14px 16px}.lesson-celebration-head{font-size:18px}.lesson-celebration-levelup a{flex:1 1 100%;justify-content:center;margin-left:0}}
+/* Reduced motion: the still final state (the bar at the total now, the check and the level-up card in place). */
+@media(prefers-reduced-motion:reduce){.lesson-celebration-actions a.lesson-next,.lesson-celebration-bar span,.lesson-celebration[data-kind=award] .lesson-celebration-check,.lesson-celebration-levelup{animation:none}}
 
 /* Home: short greeting, next lesson, progress picture, unit summary. */
 .student-hero.compact{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:18px 24px;margin-bottom:18px}

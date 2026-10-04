@@ -211,4 +211,12 @@ describe('the app’s next step under a passed result', () => {
     expect(render({ initialAttempts: 1, initialPrediction: 'more', initialCode: serializeWorksheet(slip), finishSlot })).not.toContain('synthetic-next-step');
     expect(card(render({ initialCompleted: true, initialAttempts: 1, initialCode: serializeWorksheet(slip) }))).not.toContain('synthetic-next-step');
   });
+  it('a passed lesson with no hand-in on the sheet (Practise again cleared it): the step stays, once, where the result was', () => {
+    const page = render({ initialCompleted: true, initialAttempts: 1, finishSlot });
+    expect(card(page), 'no result card').toBe('');
+    expect(page).toContain('<div class="trace-finish"><p class="synthetic-next-step">Next lesson (synthetic)</p></div>');
+    expect(page.match(/synthetic-next-step/g)).toHaveLength(1);
+    expect(page.indexOf('trace-finish'), 'in the panel, after the answer box').toBeGreaterThan(page.indexOf('class="trace-answer'));
+    expect(render({ initialAttempts: 1, finishSlot }), 'not passed: nothing').not.toContain('synthetic-next-step');
+  });
 });
