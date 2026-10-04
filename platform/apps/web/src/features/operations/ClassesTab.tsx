@@ -1,6 +1,7 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { QuickClassCreate } from './QuickClassCreate';
+import { BulkLessonAccessSection } from './BulkLessonAccessSection';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
 import { validClassDates } from './classDetails';
 import { classDetailsEn } from '../../i18n/class-details.en';
@@ -565,6 +566,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       )}
 
       {canManageAccounts && !algonova && <><h3>{copy.lessonAccess}</h3>
+      <BulkLessonAccessSection data={data} classId={current}>
       <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">
         {lessons.map((l) => {
@@ -595,7 +597,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
             </form>
           );
         })}
-      </div></>}
+      </div></BulkLessonAccessSection></>}
       </>}
     </>
   );

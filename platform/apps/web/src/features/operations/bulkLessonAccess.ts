@@ -2,7 +2,7 @@ import type { OpsData, Row } from './useOps';
 
 export type AccessState = 'hidden' | 'locked' | 'open';
 export type BulkTarget = 'hidden' | 'open';
-export type AccessSnapshot = { lessonId: string; state: AccessState | null; openAt: string | null };
+export type AccessSnapshot = { lessonId: string; state: AccessState; openAt: string | null };
 export type LessonSelection = ReadonlyMap<string, AccessSnapshot>;
 export type AccessCourse = { courseId: string; versionId: string; version: string; title: Row; lessons: Row[] };
 
@@ -23,15 +23,10 @@ export function accessCourses(data: OpsData, classId: string): AccessCourse[] {
   });
 }
 
-function normalizedTime(value: unknown): string | null {
-  if (value == null) return null;
-  const time = new Date(String(value));
-  return Number.isNaN(time.valueOf()) ? String(value) : time.toISOString();
-}
-
 export function accessSnapshot(rows: readonly Row[], classId: string, lessonId: string): AccessSnapshot {
   const row = rows.find(r => r.class_id === classId && r.lesson_id === lessonId);
-  return { lessonId, state: row ? row.state : null, openAt: normalizedTime(row?.open_at) };
+  // Keep PostgREST's exact microseconds for compare-and-set. Date is display-only.
+  return { lessonId, state: row?.state ?? 'locked', openAt: row?.open_at ?? null };
 }
 
 /** Keep the predecessor the user selected; do not silently adopt later server changes. */
@@ -48,11 +43,20 @@ export function selectLessons(selection: LessonSelection, lessons: readonly Row[
 }
 
 export function selectionChanged(selection: LessonSelection, lessons: readonly Row[], access: readonly Row[], classId: string): boolean {
+  return changedSelectionIds(selection, lessons, access, classId).length > 0;
+}
+
+export function changedSelectionIds(selection: LessonSelection, lessons: readonly Row[], access: readonly Row[], classId: string): string[] {
   const allowed = new Set(lessons.map(l => l.id));
-  return [...selection].some(([id, before]) => {
+  return [...selection].filter(([id, before]) => {
     const current = accessSnapshot(access, classId, id);
     return !allowed.has(id) || current.state !== before.state || current.openAt !== before.openAt;
-  });
+  }).map(([id]) => id);
+}
+
+/** Only call after the user reviews the refreshed values and explicitly accepts them. */
+export function acceptLatestSelection(selection: LessonSelection, lessons: readonly Row[], access: readonly Row[], classId: string) {
+  return selectLessons(new Map(), lessons, [...selection.keys()], true, access, classId);
 }
 
 export function selectedScheduledCount(selection: LessonSelection): number {

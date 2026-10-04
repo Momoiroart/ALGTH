@@ -10,5 +10,7 @@
 .ops-bulk-lesson { padding: 6px 0; align-items: flex-start; overflow-wrap: anywhere; }
 .ops-bulk-lesson input { flex: none; margin-top: 5px; }
 .ops-bulk-lesson small { display: block; color: var(--color-muted); }
+.ops-bulk-lesson .ops-bulk-changed { color: var(--color-text); font-weight: 700; }
+.ops-bulk-access > button { margin: 4px 8px 8px 0; }
 .ops-bulk-confirm { border-left: 3px solid var(--color-primary); border-radius: 8px; background: var(--color-primary-soft); padding: 14px; }
 .ops-bulk-confirm p { margin: 8px 0; overflow-wrap: anywhere; }

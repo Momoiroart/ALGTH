@@ -1,13 +1,14 @@
-import { useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { useAuth } from '../auth/AuthProvider';
 import { localized, type OpsData } from './useOps';
 import { bulkAccessEn, type BulkAccessCopy } from '../../i18n/bulk-access.en';
 import { bulkAccessTh } from '../../i18n/bulk-access.th';
-import { accessCourses, accessSnapshot, selectedScheduledCount, selectLessons, selectionChanged,
-  type AccessCourse, type AccessSnapshot, type BulkTarget, type LessonSelection } from './bulkLessonAccess';
+import { acceptLatestSelection, accessCourses, accessSnapshot, changedSelectionIds, selectedScheduledCount, selectLessons,
+  type AccessCourse, type BulkTarget, type LessonSelection } from './bulkLessonAccess';
+import { BULK_LIMIT, bulkFailure, prepareBulkRequest, type BulkReceipt, type BulkRequest } from './bulkAccessRequest';
 import './bulk-lesson-access.css';
 
-export type ApplyBulkAccess = (course: AccessCourse, selection: readonly AccessSnapshot[], target: BulkTarget) => Promise<void>;
+export type ApplyBulkAccess = (request: BulkRequest) => Promise<BulkReceipt>;
 
 function SelectionBox({ count, total, disabled, onChange, children }: {
   count: number; total: number; disabled: boolean; onChange: (checked: boolean) => void; children: ReactNode;
@@ -18,13 +19,14 @@ function SelectionBox({ count, total, disabled, onChange, children }: {
     disabled={disabled || total === 0} onChange={e => onChange(e.target.checked)} />{children}</label>;
 }
 
-export function BulkLessonAccessPanel({ data, classId, onApply, onReload }: {
-  data: OpsData; classId: string; onApply: ApplyBulkAccess; onReload: () => Promise<void>;
+export function BulkLessonAccessPanel({ data, classId, onApply, onReload, onBusy }: {
+  data: OpsData; classId: string; onApply: ApplyBulkAccess; onReload: () => Promise<OpsData>; onBusy: (busy: boolean) => void;
 }) {
   const auth = useAuth(), copy = auth.locale === 'en' ? bulkAccessEn : bulkAccessTh;
   const id = useId(), [choice, setChoice] = useState(''), [busy, setBusy] = useState(false);
   const courses = accessCourses(data, classId);
   const selected = courses.find(c => `${c.courseId}:${c.versionId}` === choice);
+  const changeBusy = useCallback((value: boolean) => { setBusy(value); onBusy(value); }, [onBusy]);
   return <section className="ops-panel ops-bulk-access" aria-labelledby={`${id}-title`}>
     <h4 id={`${id}-title`}>{copy.title}</h4>
     {courses.length === 0 ? <p>{copy.noCourses}</p> : <>
@@ -32,20 +34,22 @@ export function BulkLessonAccessPanel({ data, classId, onApply, onReload }: {
         <option value="">{copy.chooseCourse}</option>{courses.map(c => <option key={c.courseId} value={`${c.courseId}:${c.versionId}`}>
           {localized(c.title, auth.locale)} · {c.version}</option>)}
       </select></label>
+      {choice && !selected && <p role="alert">{copy.courseChanged}</p>}
       {selected && <CourseSelection key={`${classId}:${choice}:${auth.session?.user.id}`} course={selected} data={data} classId={classId}
-        copy={copy} locale={auth.locale} onApply={onApply} onReload={onReload} onBusy={setBusy} />}
+        copy={copy} locale={auth.locale} onApply={onApply} onReload={onReload} onBusy={changeBusy} />}
     </>}
   </section>;
 }
 
 function CourseSelection({ course, data, classId, copy, locale, onApply, onReload, onBusy }: {
   course: AccessCourse; data: OpsData; classId: string; copy: BulkAccessCopy; locale: 'en' | 'th';
-  onApply: ApplyBulkAccess; onReload: () => Promise<void>; onBusy: (busy: boolean) => void;
+  onApply: ApplyBulkAccess; onReload: () => Promise<OpsData>; onBusy: (busy: boolean) => void;
 }) {
   const [selection, setSelection] = useState<LessonSelection>(new Map());
   const [confirm, setConfirm] = useState<BulkTarget | null>(null);
   const [busy, setBusy] = useState<'saving' | 'reloading' | null>(null);
-  const [error, setError] = useState(''), [mustReload, setMustReload] = useState(false), [saved, setSaved] = useState<number | null>(null);
+  const [error, setError] = useState(''), [mustReload, setMustReload] = useState(false), [review, setReview] = useState(false);
+  const [receipt, setReceipt] = useState<BulkReceipt | null>(null), [pending, setPending] = useState<BulkRequest | null>(null);
   const guard = useRef(false), mounted = useRef(true), confirmHeading = useRef<HTMLHeadingElement>(null);
   const message = useRef<HTMLParagraphElement>(null), status = useRef<HTMLParagraphElement>(null), first = useRef<HTMLButtonElement>(null), restoreFocus = useRef(false);
   const id = useId();
@@ -57,15 +61,15 @@ function CourseSelection({ course, data, classId, copy, locale, onApply, onReloa
   }, [confirm, busy]);
   useEffect(() => { if (confirm) confirmHeading.current?.focus(); }, [confirm]);
   useEffect(() => { if (error) message.current?.focus(); }, [error]);
-  const changed = selectionChanged(selection, course.lessons, data.class_lesson_access, classId);
-  const blocked = !!busy || mustReload || changed;
+  const changed = changedSelectionIds(selection, course.lessons, data.class_lesson_access, classId);
+  const blocked = !!busy || mustReload || changed.length > 0 || pending !== null;
   const ids = course.lessons.map(l => l.id as string);
   const groups = [...new Set(course.lessons.map(l => l.module_id))].map(moduleId => ({
     id: moduleId, title: localized(data.modules.find(m => m.id === moduleId)?.title, locale) || copy.module,
     lessons: course.lessons.filter(l => l.module_id === moduleId),
   }));
   const pick = (picked: string[], checked: boolean) => {
-    setSaved(null); setSelection(old => selectLessons(old, course.lessons, picked, checked, data.class_lesson_access, classId));
+    setReceipt(null); setSelection(old => selectLessons(old, course.lessons, picked, checked, data.class_lesson_access, classId));
   };
   const changeBusy = (value: typeof busy) => { setBusy(value); onBusy(value !== null); };
   const reload = async () => {
@@ -73,53 +77,84 @@ function CourseSelection({ course, data, classId, copy, locale, onApply, onReloa
     guard.current = true; changeBusy('reloading'); setError(''); setConfirm(null);
     try {
       await onReload();
-      if (mounted.current) { restoreFocus.current = true; setSelection(new Map()); setMustReload(false); setSaved(null); }
+      if (mounted.current) {
+        restoreFocus.current = true;
+        if (receipt) { setSelection(new Map()); setMustReload(false); setReview(false); }
+        else { setReview(true); setMustReload(true); }
+      }
     } catch { if (mounted.current) { setError(copy.loadFailed); setMustReload(true); } }
     finally { guard.current = false; if (mounted.current) changeBusy(null); }
   };
-  const save = async () => {
-    if (guard.current || blocked || !confirm || selection.size === 0) return;
+  const save = async (retry?: BulkRequest) => {
+    if (guard.current || (!retry && (blocked || !confirm || selection.size === 0 || selection.size > BULK_LIMIT))) return;
     guard.current = true; changeBusy('saving'); setError('');
-    const count = selection.size;
     try {
-      await onApply(course, [...selection.values()], confirm);
-      if (mounted.current) { restoreFocus.current = true; setSelection(new Map()); setConfirm(null); setSaved(count); }
+      const request = retry ?? prepareBulkRequest(classId, course, [...selection.values()], confirm!);
+      setPending(request);
+      const saved = await onApply(request);
+      if (!mounted.current) return;
+      setReceipt(saved); setPending(null); setConfirm(null);
+      // A confirmed receipt is never re-sent just because the subsequent read failed.
+      changeBusy('reloading');
+      try {
+        await onReload();
+        if (mounted.current) { restoreFocus.current = true; setSelection(new Map()); setMustReload(false); setReview(false); }
+      } catch {
+        if (mounted.current) { setMustReload(true); setError(copy.savedLoadFailed); }
+      }
     } catch (reason) {
-      const code = (reason as { code?: string } | null)?.code;
       if (mounted.current) {
-        setMustReload(true); setConfirm(null);
-        setError(code === '40001' ? copy.changed : code === '42501' ? copy.denied : code === '22023' ? copy.invalid
-          : code === 'PGRST202' || code === '42883' ? copy.unavailable : copy.failed);
+        const failure = bulkFailure(reason);
+        const retryable = failure === 'uncertain' || failure === 'busy';
+        setMustReload(!retryable); setConfirm(null);
+        if (!retryable) setPending(null);
+        setError(failure === 'uncertain' ? copy.failed : copy[failure]);
       }
     } finally { guard.current = false; if (mounted.current) changeBusy(null); }
   };
-  if (course.lessons.length === 0) return <p>{copy.noLessons}</p>;
+  const acceptLatest = () => {
+    setSelection(acceptLatestSelection(selection, course.lessons, data.class_lesson_access, classId));
+    setPending(null); setReview(false); setMustReload(false); setConfirm(null); setError('');
+    // Adoption is explicit; the next confirmation draws a new request id.
+    status.current?.focus();
+  };
+  const removed = [...selection.keys()].filter(id => !ids.includes(id)).length;
   return <>
+    {course.lessons.length === 0 && <p>{copy.noLessons}</p>}
     <fieldset className="ops-bulk-picks" disabled={blocked || confirm !== null}>
       <legend className="ops-bulk-sr-only">{copy.title}</legend>
       <div className="ops-bulk-tools"><SelectionBox count={selection.size} total={ids.length} disabled={blocked || confirm !== null} onChange={checked => pick(ids, checked)}>{copy.selectAll}</SelectionBox>
-        <button type="button" disabled={selection.size === 0} onClick={() => { setSelection(new Map()); setSaved(null); }}>{copy.clear}</button></div>
+        <button type="button" disabled={selection.size === 0} onClick={() => { setSelection(new Map()); setReceipt(null); }}>{copy.clear}</button></div>
       {groups.map(group => <fieldset key={group.id} className="ops-bulk-module"><legend>
         <SelectionBox count={group.lessons.filter(l => selection.has(l.id)).length} total={group.lessons.length} disabled={blocked || confirm !== null}
           onChange={checked => pick(group.lessons.map(l => l.id), checked)}>{group.title}</SelectionBox>
       </legend><div className="ops-bulk-lessons">{group.lessons.map(lesson => {
         const state = accessSnapshot(data.class_lesson_access, classId, lesson.id);
         return <label key={lesson.id} className="ops-check ops-bulk-lesson"><input type="checkbox" checked={selection.has(lesson.id)}
-          onChange={e => pick([lesson.id], e.target.checked)} /><span>{localized(lesson.title, locale)}<small>{copy.states[state.state ?? 'locked']}{state.openAt ? ` · ${copy.timed}` : ''}</small></span></label>;
+          onChange={e => pick([lesson.id], e.target.checked)} /><span>{localized(lesson.title, locale)}<small>{copy.states[state.state]}{state.openAt ? ` · ${copy.timed}: ${new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(state.openAt))}` : ''}</small>
+          {changed.includes(lesson.id) && <small className="ops-bulk-changed">{copy.changedItem}</small>}</span></label>;
       })}</div></fieldset>)}
     </fieldset>
-    <p ref={status} tabIndex={-1} role="status" aria-live="polite">{saved !== null ? copy.saved(saved) : busy ? copy[busy] : copy.selected(selection.size)}</p>
+    <p ref={status} tabIndex={-1} role="status" aria-live="polite">{busy ? copy[busy] : receipt ? copy.saved(receipt.changed, receipt.unchanged) : copy.selected(selection.size)}</p>
+    {receipt?.replayed && <p className="ops-muted">{copy.replayed}</p>}
     {error && <p ref={message} role="alert" tabIndex={-1} className="ops-flag">{error}</p>}
-    {changed && !error && <p role="alert" className="ops-flag">{copy.changed}</p>}
-    {(mustReload || changed) && <button type="button" disabled={!!busy} onClick={() => void reload()}>{copy.reload}</button>}
-    {confirm && !mustReload && !changed ? <section className="ops-bulk-confirm" aria-labelledby={`${id}-confirm`}>
+    {changed.length > 0 && !error && !receipt && <p role="alert" className="ops-flag">{copy.changed}</p>}
+    {selection.size > BULK_LIMIT && <p role="alert">{copy.limit(BULK_LIMIT)}</p>}
+    {pending && !review && !confirm && <button type="button" disabled={!!busy} onClick={() => void save(pending)}>{copy.retry}</button>}
+    {(mustReload || changed.length > 0 || pending) && !review && <button type="button" disabled={!!busy} onClick={() => void reload()}>{copy.reload}</button>}
+    {review && <section className="ops-bulk-confirm" aria-label={copy.reviewTitle}>
+      <p>{copy.reviewTitle}</p><p>{copy.reviewHelp}</p>
+      {removed > 0 && <p>{copy.removed(removed)}</p>}
+      <button type="button" disabled={!!busy} onClick={acceptLatest}>{copy.useLatest(selection.size - removed)}</button>
+    </section>}
+    {confirm && !mustReload && changed.length === 0 ? <section className="ops-bulk-confirm" aria-labelledby={`${id}-confirm`}>
       <h4 id={`${id}-confirm`} ref={confirmHeading} tabIndex={-1}>{copy.confirmTitle}</h4>
       <p>{(confirm === 'open' ? copy.confirmOpen : copy.confirmHide)(selection.size, localized(course.title, locale))}</p>
       {selectedScheduledCount(selection) > 0 && <p>{copy.schedules(selectedScheduledCount(selection))}</p>}
       <p className="ops-muted">{copy.preserve}</p>
       <div className="ops-toolbar"><button type="button" disabled={!!busy} onClick={() => { restoreFocus.current = true; setConfirm(null); }}>{copy.cancel}</button>
-        <button type="button" className="primary" disabled={blocked} onClick={() => void save()}>{busy ? copy.saving : copy.confirm}</button></div>
-    </section> : <div className="ops-toolbar"><button ref={first} type="button" className="primary" disabled={blocked || selection.size === 0} onClick={() => setConfirm('open')}>{copy.open}</button>
-      <button type="button" disabled={blocked || selection.size === 0} onClick={() => setConfirm('hidden')}>{copy.hide}</button></div>}
+        <button type="button" className="primary" disabled={blocked || selection.size > BULK_LIMIT} onClick={() => void save()}>{busy ? copy.saving : copy.confirm}</button></div>
+    </section> : <div className="ops-toolbar"><button ref={first} type="button" className="primary" disabled={blocked || selection.size === 0 || selection.size > BULK_LIMIT} onClick={() => setConfirm('open')}>{copy.open}</button>
+      <button type="button" disabled={blocked || selection.size === 0 || selection.size > BULK_LIMIT} onClick={() => setConfirm('hidden')}>{copy.hide}</button></div>}
   </>;
 }

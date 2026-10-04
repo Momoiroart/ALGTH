@@ -25,11 +25,11 @@ describe('bulk access selection boundaries', () => {
     expect(accessCourses({ ...data, classes: [{ ...data.classes[0], learning_platform: 'algonova' }] }, 'class1')).toEqual([]);
     expect(accessCourses({ ...data, classes: [{ ...data.classes[0], declined_at: '2026-10-05' }] }, 'class1')).toEqual([]);
   });
-  it('module/all selection cannot inject a lesson outside the explicit course and distinguishes absent from locked', () => {
+  it('module/all selection cannot inject a lesson outside the explicit course; absent matches locked', () => {
     const picked = selectLessons(new Map(), lessons, ['a', 'b', 'old', 'foreign', 'a'], true, access, 'class1');
     expect([...picked.keys()]).toEqual(['a', 'b']);
-    expect(picked.get('b')).toEqual({ lessonId: 'b', state: null, openAt: null });
-    expect(picked.get('a')).toEqual({ lessonId: 'a', state: 'locked', openAt: '2026-10-06T03:00:00.000Z' });
+    expect(picked.get('b')).toEqual({ lessonId: 'b', state: 'locked', openAt: null });
+    expect(picked.get('a')).toEqual({ lessonId: 'a', state: 'locked', openAt: '2026-10-06T10:00:00+07:00' });
     expect(selectedScheduledCount(picked)).toBe(1);
     expect(selectLessons(picked, lessons, ['a'], false, access, 'class1').has('a')).toBe(false);
     expect(picked.size).toBe(2);
@@ -41,12 +41,15 @@ describe('bulk access selection boundaries', () => {
     expect(selectionChanged(picked, lessons, changed, 'class1')).toBe(true);
     expect(selectionChanged(picked, lessons, [{ ...access[0], open_at: null }], 'class1')).toBe(true);
     expect(selectionChanged(picked, lessons.slice(1), access, 'class1')).toBe(true);
-    expect(selectionChanged(picked, lessons, [...access, { class_id: 'class1', lesson_id: 'b', state: 'locked', open_at: null }], 'class1')).toBe(true);
+    expect(selectionChanged(picked, lessons, [...access, { class_id: 'class1', lesson_id: 'b', state: 'locked', open_at: null }], 'class1')).toBe(false);
   });
-  it('equivalent server timezone text and unrelated class changes do not invalidate the selected snapshot', () => {
+  it('preserves raw timestamps without dropping microseconds; unrelated class changes have no effect', () => {
     const picked = selectLessons(new Map(), lessons, ['a'], true, access, 'class1');
-    expect(selectionChanged(picked, lessons, [{ ...access[0], open_at: '2026-10-06T03:00:00Z' },
+    expect(selectionChanged(picked, lessons, [access[0],
       { class_id: 'other', lesson_id: 'a', state: 'hidden', open_at: null }], 'class1')).toBe(false);
-    expect(accessSnapshot(access, 'other', 'a').state).toBe(null);
+    expect(accessSnapshot(access, 'other', 'a').state).toBe('locked');
+    const precise = '2026-10-06T03:00:00.123456+00:00';
+    expect(accessSnapshot([{ ...access[0], open_at: precise }], 'class1', 'a').openAt).toBe(precise);
+    expect(selectionChanged(picked, lessons, [{ ...access[0], open_at: precise }], 'class1')).toBe(true);
   });
 });

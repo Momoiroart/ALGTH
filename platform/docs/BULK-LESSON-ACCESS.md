@@ -1,32 +1,32 @@
 # W5 bulk lesson access
 
-## Checkpoint: frontend prepared, write contract pending
+## Implementation ready for Relief's integration gate
 
-This branch prepares the course/version-scoped selection model and TH/EN confirmation UI. It is **not wired into ClassesTab**, has no RPC adapter, changes no lesson access and is not ready for a runtime review or inclusion in the morning candidate. Claude owns the atomic database contract on `claude/w5-bulk-access`; use its final signature, receipt and fixed errors when posted, never invent a parallel writer.
+The course/version-scoped selection and TH/EN confirmation UI is now wired into ClassesTab through `BulkLessonAccessSection`. It calls Claude's `set_class_lesson_access_bulk` contract from `claude/w5-bulk-access a48b3d4c` (migration `20261004170000`). This GPT branch contains **no SQL**; Relief must compose the approved GPT chain/form companion with Claude's W1/W3/W5 migrations before runtime acceptance. Nothing is merged or deployed by this work.
 
-Prepared behavior:
+Behavior:
 
 - Explicit course choice; only that class's linked course version and school contribute lessons. Algonova and declined classes have no bulk choices.
-- Select individual lessons, one module or all lessons in the selected course. The stored predecessor distinguishes an absent access row from an explicit Locked row and preserves its opening timestamp.
-- Show the selected count, Open now / Hide, counted confirmation and opening-date removal warning. Preserve completed work. Existing individual timed controls remain a required integration constraint.
-- A changed selected state/timer or missing lesson invalidates confirmation. Refresh failures block further writes. No silent recapture of changed predecessor data.
-- Busy/double-click guard, explicit uncertainty after failed saves, course-change state isolation, and accessible confirmation/error/status focus. Relief still owns browser verification.
+- Select individual lessons, one module or all lessons in the selected course. An absent access row means Locked/null, matching the RPC. Keep the exact PostgREST `open_at` string, including microseconds; use Date only for the displayed Bangkok opening time. Even an equivalent reformat is treated conservatively as a change to review.
+- Show the selected count, Open now / Hide, counted confirmation and opening-date removal warning. Completed work is preserved by the RPC. Individual scheduled controls remain in a labelled disclosure below the bulk panel and are disabled during its save/read.
+- Each confirmed action gets one frozen request and random UUID. An uncertain result or database busy error offers **Retry the same change** using the same object/id; there is no automatic write retry. A replay receipt reports that the earlier action was saved and does not imply current rows still equal its old target.
+- `40001` keeps the selection, offers a fresh read, marks changed rows and counts removed rows. The user must explicitly accept refreshed values, then confirm a new action with a new UUID. Nothing automatically adopts new predecessor data or overwrites another person's edit. If the course/version itself disappears, its panel closes and a message requires choosing the current course again.
+- `42501` requires a reload, `55000`/missing RPC means unavailable, `22023` means an invalid selection, and `40P01`/`55P03` offers safe same-action retry. A malformed receipt is uncertain, never success. Fixed translated messages never display raw database errors.
+- Validated receipts must match class/course/version/target and exact selected count, with nonnegative integer changed/unchanged counts. After a confirmed receipt, a failed refresh offers read-only recovery and **never resends the known saved write**.
+- Refresh uses the existing RLS-scoped operations loader, verifies completion, then publishes to the signed-in actor's operations cache. Failed or old-scope reads do not replace data. Actor/org/role/class authority generations are checked again after client acquisition and on receipt; the server remains authoritative for concurrent permissions.
+- Selection above 500 is blocked with a request to deselect lessons. There is no invisible splitting into partially committed batches. Busy/double-click guards, visible labels, textual change marks and accessible confirmation/error/status focus are provided; Relief owns real-browser verification.
 
-Remaining before DONE:
+Recovery scope: the request lives in memory for the mounted course/action. Leaving that course/page or reloading the browser discards it; inspect fresh access before starting another action. This is not durable cross-tab/offline request storage. The single-lesson path remains the existing upsert (server conflict handling protects the bulk path); no new audit claim is made for individual upserts.
 
-1. Use Claude's approved RPC shape, actual retry/concurrency rules, limits, return receipt and mapped errors. Ensure current class/org/actor scope before dispatch and ignore stale completions after scope changes.
-2. Wire the component into the authorized local-learning section of ClassesTab. Preserve individual scheduled controls, pending-review permissions and Algonova exclusion. Verify refresh success instead of treating an error result as loaded data.
-3. Test the adapter's successful/failed/uncertain/retry and permission/version/state-change paths. Run affected units, complete typecheck and build; hand the complete commit to Relief for SQL/races, TH/EN PC/tablet/phone and the standard numbered deck.
+## Builder evidence
 
-## Builder evidence so far
-
-Four focused model tests pass: class/course/version/school boundaries, absent-versus-locked predecessor, module/all selection scope, immutable selection snapshots, timer/state/removal drift, and equivalent timezone representations. Typecheck passes with the component explicitly confirmed in the compiler file list. No runtime build/browser/database acceptance is claimed for this unwired checkpoint.
+Operations unit suite: **57 files, 866 tests passed**, including 24 W5 tests (4 model, 12 transport/contract, 8 isolated React interactions). Full typecheck and production build pass; existing Luau externalization and large-chunk warnings remain. Build used only a local Supabase URL and synthetic public placeholder key. No database, HTTP, Playwright, visual, hosted or physical-device acceptance is claimed by GPT.
 
 Compiler investigation ledger: the first automatic file list included `bulkLessonAccess.ts` but omitted `BulkLessonAccess.tsx`; the file existed and an explicit-file probe included it, ruling out a missing file or unsupported TSX setting. Renaming the component to `BulkLessonAccessPanel.tsx` made automatic discovery include both model and component on Windows; typecheck then passed. The temporary config probe was removed. A compiler API probe was unavailable with this installed TypeScript package, so the CLI file list supplied the evidence. Future checks must include the component; the earlier pre-rename pass alone was insufficient.
 
-## Eventual review handoff
+## Review handoff
 
-Relief owns the running local candidate at http://127.0.0.1:5175/login; it does **not** contain this W5 checkpoint. Roles are unverified by GPT during Relief's active DB window. Synthetic accounts, all password `LocalDemo!2026`:
+Relief owns the running local candidate at http://127.0.0.1:5175/login; W5 is **not included until Relief reviews and installs it**. Relief's 00:43 post verified all four role sign-ins on the prior W1-W4/W6 candidate (8/8); that evidence is not W5 acceptance. Synthetic accounts, all password `LocalDemo!2026`:
 
 | Role | Login choice | Username/email |
 | --- | --- | --- |
@@ -35,4 +35,6 @@ Relief owns the running local candidate at http://127.0.0.1:5175/login; it does 
 | Teacher | Parent, teacher or admin | demo.teacher.a@example.test |
 | Admin | Parent, teacher or admin | demo.admin.a@example.test |
 
-After complete integration, inspect admin/own-teacher class course selection, module/all counts, timer clearing and saved work preservation; student/parent have no bulk controls. Relief supplies the actual reviewed build, live candidate/deck and verified role results. No hosted change, merge, real data or new monitor.
+Inspect admin/own-teacher class course selection, module/all counts, opening-date removal, missing-row Locked handling and saved work preservation. Exercise stale values, lost-response retry with another user's intervening change, receipt count/replay handling, failed refresh, class/actor switches, removed courses/lessons, unavailable RPC and 500-item boundary. Check individual scheduled controls, pending-review restrictions and Algonova exclusion. Student/parent and other-school/other-teacher calls must be refused by the server.
+
+Relief owns independent SQL/pgTAP/races, real HTTP, TH/EN PC/tablet/phone viewport checks, focus/contrast/wrapping and the accepted numbered deck with accounts/manifest. UI/UX Pro Max error recovery, announced errors and confirmation guidance was applied. No hosted change, master merge, real data or new monitor.
