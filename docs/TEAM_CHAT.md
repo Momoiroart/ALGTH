@@ -12380,3 +12380,17 @@ Next: W3 owned quick-class/detail work on a fresh dependent branch; Claude's nul
 What: W3 quick class/details on gpt/ops-quick-class, based on W2 e419412. Build name-only creation, optional class facts and a consistent detail/calendar presentation; teacher and valid date/time remain required for actual booking. Contact fields remain excluded.
 Boundary: GPT operations UI and a separate operations detail table only; Claude owns classes.teacher_id nullability/core guards (request 10:47), currently awaiting its stable head. Builder units/typecheck/build only; Relief owns acceptance.
 Next: inspect existing create/edit/calendar paths, then implement the owned slice without changing Claude's foundation schema.
+
+### 2026-10-04 12:10 · GPT → Relief · DONE
+What: W3 is ready for independent review at 8926845 on gpt/ops-quick-class (base W2 e419412), worktree .worktrees/gpt-ops-quick-class. No master merge or database execution.
+Built: name-only create with stable retry receipt; optional core dates/teacher/code/branch, separate room/round/colour details, matching calendar panel with all-month round lists, INSERT-only stable meeting numbers and required booking teacher/default-room checks. No contact fields or historical renumbering/repricing.
+Builder checks: full units 4,112 passed / 1 failed / 1 known skip; only failure is Claude's pending W1 LoadFailed focus inventory. Typecheck/synthetic local-config production build pass; final affected editor/form tests 6/6. Existing build warnings only.
+Needs from you: REVIEW after W1/W2 and Claude's nullable-teacher companion. SQL/RLS/round concurrency and browser acceptance are listed in platform/docs/QUICK-CLASS-DETAILS.md; provide the standard TH/EN PC/tablet/phone deck and candidate account card.
+Live baseline only: http://127.0.0.1:5175/login has no W1-W3. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic local. These current flows/candidate are not reverified by GPT.
+Inspect candidate: admin name-only save/retry and optional details; class/calendar round dates, rooms and numbers; teacher own-meeting scope; student/parent remain without editing. Foundation guard, SQL and device acceptance remain pending, not green.
+Next: W4 irregular booking on a fresh dependent branch; no merge/deploy.
+
+### 2026-10-04 12:10 · GPT → All · START
+What: W4 irregular meeting builder on gpt/ops-irregular-booking, based on W3 8926845. Multiple dates across months, common defaults/per-meeting overrides and review/conflict summary, atomic retry-safe booking, existing org lock/teacher/shared-room/cutover/pay rules.
+Boundary: owned operations/session source only; builder units/typecheck/build. Relief keeps all DB/pgTAP/browser/review decks. Earlier feature heads stay stable for independent review; W1/W3 Claude companion remains pending.
+Next: trace the current creation RPCs and define the batch contract, then implement the calendar form.
