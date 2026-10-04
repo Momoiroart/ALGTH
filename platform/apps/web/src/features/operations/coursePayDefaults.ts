@@ -1,6 +1,7 @@
 import { COURSE_RATES } from './domain';
 import type { OperationalCourse } from './operationalCourses';
 import type { Row } from './useOps';
+import type { getSupabaseClient } from '../../lib/backend-client';
 
 export const COURSE_PAY_KEYS = Object.keys(COURSE_RATES);
 export type CoursePayKind = 'regular' | 'IL' | 'CUD';
@@ -42,6 +43,14 @@ export interface BookingPayChoice { kind: CoursePayKind; levels: string[]; useCo
 export function latestPayTemplate(sessions: Row[], classId: string) {
   return sessions.filter(s => s.class_id === classId && s.kind === 'weekly' && s.status === 'scheduled' && !s.unscheduled)
     .sort((a, b) => b.starts_at.localeCompare(a.starts_at) || String(b.id).localeCompare(String(a.id)))[0];
+}
+/** One eligible template across all dates, never the calendar's visible month. */
+export async function loadLatestPayTemplate(client: Awaited<ReturnType<typeof getSupabaseClient>>, classId: string): Promise<Row | null> {
+  const result = await client.from('sessions').select('id,pay_kind,course_levels')
+    .eq('class_id', classId).eq('kind', 'weekly').eq('status', 'scheduled').eq('unscheduled', false)
+    .order('starts_at', { ascending: false }).order('id', { ascending: false }).limit(1).maybeSingle();
+  if (result.error) throw new Error('Pay template unavailable');
+  return result.data;
 }
 export function bookingPayChoice(course: OperationalCourse | undefined, template?: Row): BookingPayChoice {
   const inherited = inheritedCoursePay(course);

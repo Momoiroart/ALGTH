@@ -6,7 +6,7 @@ import type { OperationalCourse } from './operationalCourses';
 
 export function BookingPayFields({ choice, onChange, onReset, course, rates, day }: {
   choice: BookingPayChoice; onChange: (value: BookingPayChoice) => void; onReset: () => void;
-  course?: OperationalCourse; rates: Row[]; day: string;
+  course?: OperationalCourse; rates?: Row[]; day: string;
 }) {
   const copy = useCoursePayCopy(), ops = useOpsCopy(), id = useId();
   const draft = { courseId: course?.id ?? '', revision: course?.revision ?? 0, kind: choice.kind, levels: choice.levels };
@@ -22,8 +22,10 @@ export function BookingPayFields({ choice, onChange, onReset, course, rates, day
     </fieldset>}
     {inheritedCoursePay(course) && !choice.useCourse && <button type="button" onClick={onReset}>{copy.useDefaults}</button>}
     <p className="ops-muted">{copy.inheritedHelp}</p>
-    <p><CourseRateSummary draft={draft} rates={rates} day={day} /></p>
-    {!confirmedCourseRate(draft, rates, day) && <p>{validRateDay(day) ? copy.noRate : copy.chooseDate}</p>}
+    {rates === undefined ? <p className="ops-muted">{copy.ratesElsewhere}</p> : <>
+      <p><CourseRateSummary draft={draft} rates={rates} day={day} /></p>
+      {!confirmedCourseRate(draft, rates, day) && <p>{validRateDay(day) ? copy.noRate : copy.chooseDate}</p>}
+    </>}
     {choice.kind === 'IL' && <p id={`${id}-il`}>{copy.il}</p>}
   </fieldset>;
 }

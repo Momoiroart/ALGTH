@@ -2,32 +2,78 @@ import { dom, find, reactProps, removeDom, resetDom, settle } from './payDialogT
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IrregularClassDraft } from './IrregularBooking';
 import { irregularBookingEn as copy } from '../../i18n/irregular-booking.en';
+import { coursePayEn as payCopy } from '../../i18n/course-pay.en';
 import type { OpsData } from './useOps';
-const mock = vi.hoisted(() => ({ rpc: vi.fn() }));
+const mock = vi.hoisted(() => ({ rpc: vi.fn(), template: vi.fn() }));
+vi.mock('./coursePayDefaults', async original => ({ ...await original<typeof import('./coursePayDefaults')>(), loadLatestPayTemplate: mock.template }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ rpc: mock.rpc }) }));
 vi.mock('./classDetails', async original => ({ ...await original<typeof import('./classDetails')>(), loadClassDetails: async () => ({ available: true, details: null }) }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session: { user: { id: 'admin' } }, profile: { org_id: 'org' } }) }));
 const row = { id: 'class', name: 'Synthetic class', teacher_id: 'teacher' };
 const data = { classes: [row], profiles: [{ id: 'teacher', status: 'active', display_name: 'Synthetic Teacher' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }], rooms: [] } as unknown as OpsData;
-let root: Root | undefined, client: QueryClient;
+let root: Root | undefined, client: QueryClient, lockCallback = vi.fn();
+const rerender = async (source: OpsData) => {
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(IrregularClassDraft, { row, data: source, onLocked: lockCallback }))); await settle(); });
+  for (let i = 0; i < 3; i++) await act(settle);
+};
 const mount = async (source = data) => {
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(['class-details', 'org', 'admin', 'class'], { available: true, details: null });
-  const onLocked = vi.fn();
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(IrregularClassDraft, { row, data: source, onLocked }))); await settle(); });
-  return onLocked;
+  lockCallback = vi.fn(); await rerender(source);
+  return lockCallback;
 };
 const click = (text: string) => act(async () => { await reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === text)).onClick(); await settle(); });
 const day = () => act(async () => { await reactProps(find(e => e.tagName === 'BUTTON' && e.getAttribute('class') === 'calendar-date')).onClick(); await settle(); });
 const preview = (count = 1, issues: unknown[] = []) => ({ data: { rows: Array.from({ length: count }, () => ({})), issues, round: null, settings: { details_revision: 0, course_id: null, course_revision: null } } });
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); mock.rpc.mockReset(); resetDom(); });
 afterAll(removeDom);
+beforeEach(() => mock.template.mockReset().mockResolvedValue(null));
 describe('irregular booking interaction', () => {
   const catalog = { ...data, operational_courses: [{ id: 'course', org_id: 'org', name: 'Synthetic mapped', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: 'regular', default_course_levels: ['python-pro'] }], class_operational_courses: [{ class_id: 'class', course_id: 'course' }] };
+  const payKind = () => reactProps(find(e => e.tagName === 'SELECT' && reactProps(e).name === 'payKind')).value;
+  it('visibly marks a picked date as well as setting its pressed state', async () => {
+    await mount(); await day();
+    const picked = find(e => e.tagName === 'BUTTON' && e.getAttribute('class') === 'calendar-date');
+    expect(picked?.textContent).toContain('✓'); expect(reactProps(picked)['aria-pressed']).toBe(true);
+  });
+  it('does not claim a missing rate when the calendar did not load rates', async () => {
+    await mount(catalog); await day();
+    expect(dom.document.body.textContent).not.toContain(payCopy.noRate);
+    expect(dom.document.body.textContent).not.toContain(payCopy.pending);
+    expect(dom.document.body.textContent).toContain('Check confirmed rates in Income & pay.');
+  });
+  it('keeps draft pay when the main calendar changes to an empty month', async () => {
+    const template = { id: 'weekly', class_id: 'class', kind: 'weekly', status: 'scheduled', unscheduled: false, starts_at: '2026-10-01T10:00:00Z', pay_kind: 'IL' };
+    mock.template.mockResolvedValue(template);
+    await mount({ ...data, sessions: [template] }); await day(); expect(payKind()).toBe('IL');
+    await rerender({ ...data, sessions: [] }); expect(payKind()).toBe('IL');
+  });
+  it('reads the latest eligible weekly template outside the visible month once', async () => {
+    mock.template.mockResolvedValue({ pay_kind: 'CUD', course_levels: [] });
+    await mount({ ...data, sessions: [] }); expect(payKind()).toBe('CUD');
+    await rerender({ ...data, sessions: [] }); expect(mock.template).toHaveBeenCalledOnce();
+  });
+  it('blocks booking on a failed template read and recovers without inventing pay', async () => {
+    mock.template.mockRejectedValueOnce(new Error('synthetic offline')).mockResolvedValue({ pay_kind: 'CUD', course_levels: [] });
+    await mount(); expect(dom.document.body.textContent).toContain(copy.templateFailed);
+    expect(find(e => e.tagName === 'SELECT' && reactProps(e).name === 'payKind')).toBeNull();
+    await click(copy.check); expect(mock.rpc).not.toHaveBeenCalled();
+    await click('Retry'); await act(settle); await act(settle);
+    expect(payKind()).toBe('CUD');
+    expect(reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === copy.check)).disabled).toBe(false);
+  });
+  it('keeps a manual pay choice across background calendar data and template changes', async () => {
+    mock.template.mockResolvedValue({ pay_kind: 'IL', course_levels: [] });
+    await mount();
+    await act(async () => reactProps(find(e => e.tagName === 'SELECT' && reactProps(e).name === 'payKind')).onChange({ target: { value: 'CUD' } }));
+    mock.template.mockResolvedValue({ pay_kind: 'regular', course_levels: ['python-start'] });
+    await act(async () => { await client.invalidateQueries({ queryKey: ['booking-pay-template'] }); await settle(); });
+    await rerender({ ...data, sessions: [] }); expect(payKind()).toBe('CUD'); expect(mock.template).toHaveBeenCalledOnce();
+  });
   it('preserves an explicit CUD choice for a mapped regular class and refreshes operations after booking', async () => {
     mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({ data: { count: 1, session_ids: ['session'] } });
     await mount(catalog); client.setQueryData(['operations', 'admin'], data);
@@ -60,13 +106,20 @@ describe('irregular booking interaction', () => {
     await click(copy.retry); expect(mock.rpc.mock.calls[1]).toEqual(mock.rpc.mock.calls[2]);
     expect(dom.document.body.textContent).toContain(copy.saved(1));
   });
-  it('requires changes and another check when preview reports a conflict', async () => {
-    mock.rpc.mockResolvedValue(preview(1, [{ row: 1, reason: 'teacher-conflict' }]));
+  it.each(['teacher-conflict', 'pay-locked'])('requires changes and another check when preview reports %s', async reason => {
+    mock.rpc.mockResolvedValue(preview(1, [{ row: 1, reason }]));
     await mount(); await day(); await click(copy.check);
-    expect(dom.document.body.textContent).toContain(copy.issues['teacher-conflict']);
+    expect(dom.document.body.textContent).toContain(copy.issues[reason]);
     expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.book(1))).toBeNull();
     await click(copy.edit); expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.check)).not.toBeNull();
     expect(mock.rpc).toHaveBeenCalledOnce();
+  });
+  it('explains a pay-period lock that races the booking attempt', async () => {
+    mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({ error: { code: '42501', message: 'Pay period is locked' } });
+    await mount(); await day(); await click(copy.check); await click(copy.book(1));
+    expect(dom.document.body.textContent).toContain(copy.issues['pay-locked']);
+    expect(dom.document.body.textContent).not.toContain(copy.denied);
+    expect(dom.document.body.textContent).toContain(copy.selected(1));
   });
   it('a newly detected server conflict returns to checking without losing dates', async () => {
     mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({ error: { code: '23P01' } });

@@ -13,6 +13,7 @@ export const coursePayEn = {
   manualChoice: 'Meeting-specific pay choice', useDefaults: 'Use course defaults',
   chooseDate: 'Choose a valid meeting date to check its rate.', unmappedHelp: 'No course default is set. Existing meeting or template pay inputs are retained.',
   batchRates: 'Rate preview uses the first selected date. Each meeting uses the confirmed rate effective on its own date.',
+  ratesElsewhere: 'Rates are not loaded here. Check confirmed rates in Income & pay.',
   sourceAtBooking: 'Course defaults used at booking', revision: (n: number) => `revision ${n}`,
   keyNames: { 'coding-knight': 'Coding Knight', 'mars-academy': 'Mars Academy', 'game-design': 'Game Design',
     'unity-game-design': 'Unity Game Design', 'python-start': 'Python Start', 'python-pro': 'Python Pro', 'front-end': 'Front End' },

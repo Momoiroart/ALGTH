@@ -10,10 +10,9 @@ import { batchArgs, isDefiniteBatchFailure, parseBatchPreview, validBatch, type 
 import { loadClassDetails } from './classDetails';
 import { bangkokMonth } from './calendarModel';
 import { bangkokInputToIso, formatBangkok } from './domain';
-import { bookingPayArgs, bookingPayChoice, latestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
+import { bookingPayArgs, bookingPayChoice, inheritedCoursePay, loadLatestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
 import { BookingPayFields } from './BookingPayFields';
 import { operationalCourseFor } from './operationalCourses';
-import { useCoursePayCopy } from './CoursePayEditor';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { SessionCalendar } from './SessionCalendar';
 import './irregular-booking.css';
@@ -33,14 +32,23 @@ export function IrregularBooking({ data, disabled = false }: { data: OpsData; di
 }
 
 export function IrregularClassDraft({ row, data, disabled = false, onLocked }: { row: Row; data: OpsData; disabled?: boolean; onLocked: (value: boolean) => void }) {
-  const auth = useAuth(), client = useQueryClient(), ops = useOpsCopy(), payCopy = useCoursePayCopy();
+  const auth = useAuth(), client = useQueryClient(), ops = useOpsCopy();
   const copy = auth.locale === 'en' ? irregularBookingEn : irregularBookingTh, detailCopy = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
   const details = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, row.id], retry: false,
     queryFn: async () => loadClassDetails(await getSupabaseClient(), row.id) });
   const teachers = data.profiles.filter(p => p.status === 'active' && data.user_roles.some(r => r.role === 'teacher' && r.user_id === p.id));
   const course = operationalCourseFor(data, row.id);
-  const [payEdit, setPayEdit] = useState<BookingPayChoice | null>(null);
-  const payChoice = payEdit ?? bookingPayChoice(course, latestPayTemplate(data.sessions ?? [], row.id));
+  const [initialCourse] = useState(course);
+  const [payChoice, setPayChoice] = useState<BookingPayChoice | null>(() => inheritedCoursePay(course) ? bookingPayChoice(course) : null);
+  const template = useQuery({ queryKey: ['booking-pay-template', auth.profile?.org_id, auth.session?.user.id, row.id],
+    enabled: payChoice === null, retry: false, staleTime: 0,
+    queryFn: async () => loadLatestPayTemplate(await getSupabaseClient(), row.id) });
+  useEffect(() => {
+    // Capture once, after the fresh read. Calendar navigation and background
+    // metadata refresh must not rewrite this draft's pay choice.
+    if (payChoice === null && template.isSuccess && !template.isFetching)
+      setPayChoice(bookingPayChoice(initialCourse, template.data ?? undefined));
+  }, [payChoice, template.isSuccess, template.isFetching, template.data, initialCourse]);
   const [month, setMonth] = useState(() => bangkokMonth(Date.now()));
   const [defaults, setDefaults] = useState({ time: '10:00', minutes: 90, teacher: teachers.some(t => t.id === row.teacher_id) ? row.teacher_id as string : '', room: null as string | null });
   const [meetings, setMeetings] = useState<MeetingDraft[]>([]), [round, setRound] = useState('');
@@ -50,7 +58,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   const attempt = useRef<{ p_request: string; args: ReturnType<typeof batchArgs>; settings: Record<string, unknown> } | null>(null), guard = useRef(false);
   const feedback = useRef<HTMLDivElement>(null), checkButton = useRef<HTMLButtonElement>(null), id = useId();
   const roomId = defaults.room ?? (data.rooms.some(r => r.active && r.id === details.data?.details?.default_room_id) ? details.data?.details?.default_room_id ?? '' : '');
-  const setupReady = details.isSuccess && details.data.available;
+  const setupReady = details.isSuccess && details.data.available && payChoice !== null;
   const locked = disabled || !!busy || uncertain || saved > 0 || !!prepared;
   useEffect(() => { onLocked(meetings.length > 0 || !!busy || uncertain); }, [meetings.length, busy, uncertain, onLocked]);
   useEffect(() => () => onLocked(false), [onLocked]);
@@ -60,7 +68,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   const change = (day: string, field: Partial<MeetingDraft>) => setMeetings(rows => rows.map(m => m.day === day ? { ...m, ...field } : m));
   const beginEdit = () => { setPrepared(null); attempt.current = null; setError(''); setTimeout(() => checkButton.current?.focus(), 0); };
   const check = async () => {
-    if (guard.current || disabled || !setupReady || uncertain) return;
+    if (guard.current || disabled || !setupReady || !payChoice || uncertain) return;
     const pay = bookingPayArgs(payChoice);
     const draft = { classId: row.id, round, kind, payKind: pay.p_pay_kind, levels: pay.p_course_levels, meetings };
     if (!validBatch(draft)) { setError(copy.invalid); return; }
@@ -82,7 +90,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
       for (const key of ['calendar', 'calendar-metadata', 'operations', 'class-meetings']) void client.invalidateQueries({ queryKey: [key] });
     } catch (reason) {
       if (isDefiniteBatchFailure(reason)) { attempt.current = null; setPrepared(null); setUncertain(false);
-        const code = (reason as { code?: string }).code; setError(code === '42501' ? copy.denied : code === '55P03' || code === '40P01' ? copy.busy : copy.changed);
+        const { code, message } = reason as { code?: string; message?: string }; setError(code === '42501' ? message === 'Pay period is locked' ? copy.issues['pay-locked'] : copy.denied : code === '55P03' || code === '40P01' ? copy.busy : copy.changed);
       } else { setUncertain(true); setError(copy.uncertain); }
     } finally { guard.current = false; setBusy(null); }
   };
@@ -91,6 +99,8 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     {details.isPending && <p role="status">{copy.settingsLoading}</p>}
     {details.isError && <div role="alert"><p>{copy.settingsFailed}</p><button disabled={details.isFetching} onClick={() => void details.refetch()}>{detailCopy.retry}</button></div>}
     {details.isSuccess && !details.data.available && <p>{detailCopy.unavailable}</p>}
+    {payChoice === null && (template.isPending || template.isFetching) && <p role="status">{copy.templateLoading}</p>}
+    {payChoice === null && template.isError && <div role="alert"><p>{copy.templateFailed}</p><button disabled={template.isFetching} onClick={() => void template.refetch()}>{detailCopy.retry}</button></div>}
     <fieldset className="ops-workspace" disabled={locked || !setupReady}>
       <legend>{copy.defaults}</legend><p className="ops-muted">{copy.commonHelp}</p>
       <div className="ops-form-grid">
@@ -101,8 +111,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <label className="ops-field">{copy.round}<input type="number" min={1} max={9999} value={round} onChange={e => setRound(e.target.value)} aria-describedby={`${id}-round`} /><small id={`${id}-round`}>{copy.roundHelp} {details.data?.details?.current_round ?? detailCopy.unassigned}</small></label>
         <label className="ops-field">{ops.sessionType}<select value={kind} onChange={e => setKind(e.target.value)}>{Object.entries(ops.kinds).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
       </div>
-      <BookingPayFields course={course} choice={payChoice} onChange={setPayEdit} onReset={() => setPayEdit(null)} rates={data.pay_rates ?? []} day={ordered[0]?.day ?? ''} />
-      {!!meetings.length && <p className="ops-muted">{payCopy.batchRates}</p>}
+      {payChoice && <BookingPayFields course={course} choice={payChoice} onChange={setPayChoice} onReset={() => setPayChoice(bookingPayChoice(course))} day={ordered[0]?.day ?? ''} />}
       <div className="irregular-booking-layout">
         <SessionCalendar sessions={[]} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
           setError(''); if (meetings.some(m => m.day === day)) setMeetings(rows => rows.filter(m => m.day !== day));

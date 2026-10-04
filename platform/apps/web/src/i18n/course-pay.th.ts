@@ -14,6 +14,7 @@ export const coursePayTh: CoursePayCopy = {
   manualChoice: 'กำหนดค่าสอนเฉพาะการจองนี้', useDefaults: 'ใช้ค่าเริ่มต้นของหลักสูตร',
   chooseDate: 'เลือกวันที่สอนให้ถูกต้องเพื่อตรวจอัตรา', unmappedHelp: 'ยังไม่กำหนดค่าเริ่มต้นของหลักสูตร จึงใช้ข้อมูลค่าสอนของคาบหรือต้นแบบเดิม',
   batchRates: 'ตัวอย่างอัตราใช้วันแรกที่เลือก แต่ละคาบใช้อัตราที่ยืนยันและมีผลในวันที่สอนของคาบนั้น',
+  ratesElsewhere: 'หน้านี้ยังไม่ได้โหลดอัตราค่าสอน ตรวจสอบอัตราที่ยืนยันแล้วในรายได้และค่าสอน',
   sourceAtBooking: 'ค่าเริ่มต้นหลักสูตรที่ใช้ตอนจอง', revision: n => `การแก้ไขครั้งที่ ${n}`,
   keyNames: { 'coding-knight': 'Coding Knight', 'mars-academy': 'Mars Academy', 'game-design': 'Game Design',
     'unity-game-design': 'Unity Game Design', 'python-start': 'Python Start', 'python-pro': 'Python Pro', 'front-end': 'Front End' },
