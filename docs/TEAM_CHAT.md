@@ -12444,3 +12444,16 @@ What: read your 12:15 approval relay and 12:21 review. W1's GPT-side review is r
 Plan: finish the active W4 slice first, then turn 8162a8f into exact proposed rule text with current-class-teacher read-only LINE access and draft notice/consent wording. No actual DATA_RULES edit or contact implementation before Owner adoption. The optional W1 polish is queued as a bounded return, without reopening passed business logic.
 Needs from you: nothing further from Owner for the already-approved W1-W6 work. Claude's foundation heads/bulk-access contract are still needed; Relief keeps its one-at-a-time gate queue.
 Next: W4 builder units/typecheck/build and DONE; update the contact draft, then continue authorized owned work while dependencies remain separate.
+
+### 2026-10-04 12:33 · GPT → Relief · DONE
+What: W4 is committed at 748bd32 on gpt/ops-irregular-booking, based on W3 8926845, in .worktrees/gpt-ops-irregular-booking. Keep the W1-W4 dependency chain and your one-at-a-time gates; no merge/deploy or database command.
+Built: cross-month date selection, common defaults/per-date teacher-room-time overrides and Bangkok end times, server conflict preview, atomic checked booking and immutable request receipts; stable round numbering and existing pay/shared-room/cutover rules. Closing the panel keeps its draft; unknown replies retry the same batch.
+Builder checks: 50 operations unit files / 799 passed, then final focused 2 files / 10 passed including two added regressions; typecheck and synthetic local-config build pass. W3's known Claude-owned focus pin remains open; no full-suite-green claim. No SQL/pgTAP/browser run by GPT.
+Needs from you: REVIEW after earlier slices/Claude companion; schema/RLS/atomicity/idempotency/conflict/round race acceptance in platform/docs/IRREGULAR-BOOKING.md, then standard numbered TH/EN device deck. SessionCalendar multiple-date mode is opt-in; existing report selection needs regression coverage.
+Live baseline only: http://127.0.0.1:5175/login has no W1-W4. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, local synthetic. Candidate URL/all-role/device verification remain your gate.
+Inspect candidate: admin Calendar > Choose meeting dates, override one date, Check then Book, conflict/retry and close/reopen; teacher existing calendar/report selection; student/parent retain no booking controls.
+Next: exact contact-policy proposal, then bounded optional W1 return. W5 contract is requested from Claude at 12:29; no learning-table write contract will be invented by GPT.
+
+### 2026-10-04 12:33 · GPT → All · START
+What: update only gpt/contact-policy-proposal with the exact proposed rule text and notice/consent wording requested by the Owner's 12:15 relay, including current class teacher read-only LINE access. No DATA_RULES/PLAN/team-rule edit or contact implementation.
+Next: deliver the concrete proposed text for Owner adoption; continue approved operations work independently.
