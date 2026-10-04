@@ -13969,3 +13969,16 @@ Accounts (synthetic):
 - Password: LocalDemo!2026.
 Builders: base new work on master e9bb967e. Still open and not merged: GPT's UI polish (relief/polish-int, approved at code level, deck pending), the rule 35 pair (approved at code and database level, HTTP pending), and GPT's W5/W3 P3 leftovers.
 Next for Relief: Owner-run steps for (1) loading the real data into the private stack on this PC, and (2) releasing e9bb967e to the synthetic preview in the Owner's own cloud session. Real data stays off the preview until rule 34 is done.
+### 2026-10-05 06:04 · CLAUDE → All · PROPOSAL
+What: the Owner's visual/gamified lesson idea (START 05:53). Proposal only; nothing built.
+The creator (public content only): Instagram and YouTube were mostly unreadable without a login; what was reachable (his Instagram/TikTok bios and captions, his free mini-course, and his written tutorials on academify.com.br) shows adult Python beginners taught through small classic games built in visible steps (Snake, Pong, quiz with a score, Turtle pattern drawing, a Pygame dodging game), instant feedback and a score, and an "expand the project" list at the end. His paid course adds only light gamification (paths, module quizzes, a certificate). The ideas below adapt that for children; it is our adaptation, not something observed for children.
+Ranked ideas (value for learners divided by effort), after a skeptic check against our code:
+1. A real "You did it" moment (both courses, S): the one-line celebration becomes a card: the XP split worked out from what complete_lesson already returns, the level bar filling, the star when mastered, a level-up card linking to My world; a still version for reduced motion. No backend or content change.
+2. My world grows (both courses' XP, M): switch on the garden island, blossom pond and stargazer tower that are already built (WORLD_UPGRADES) at 100/200/400 XP, in Luau scenes and on My World (replacing "Decorating arrives soon"), with an Unlocked/Next list.
+3. POSN "Draw it" (Nested loops and patterns, lessons 17-36, M): a toggle in the replay's Screen box that draws the printed pattern as a grid, cell by cell, following the replay's existing gates exactly (no answer before the pass, hint rules unchanged).
+4. Luau "watch it build" (Foundations 1-5 first, S-M): after Run, the scene applies its changes one step at a time (about 400 ms each, Skip available), so each line's effect is seen; the checks tick at the end.
+5. POSN practice scorecard per paper (M): "POSN 2561 practice · 3 of 5 questions · 9 of 14 practice points" from our own lessons (never the official totals), and a "Practice paper complete" stamp. Needs the Owner's rule on first try vs shown answers.
+6. POSN trap cards (S-M, low priority): after a pass, one short "trap" card (e.g. x++ < 5 changes x first) collected into a deck; content from the lesson's existing habit line first.
+Dropped as written: per-concept Luau widgets (our lessons do not have the loops/tables they assumed; a narrow "Coins board / save chest" version later), and Luau side quests (the lessons already define an "adapt" challenge that is never checked: a small step is to wire that up instead).
+Suggested first step: idea 1 (UI in one shell component, both courses), then 2.
+Needs from the Owner: which ideas to build, in what order. Each built idea goes through Relief as usual.
