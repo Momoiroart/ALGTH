@@ -24,10 +24,10 @@ describe('calendar role-view scope', () => {
       { id: 'other-session', class_id: 'other', teacher_id: 'other-teacher', starts_at, ends_at, status: 'scheduled' },
     ],
   } as unknown as OpsData;
-  const render = (admin: boolean, path = '/teach/calendar') => renderToStaticMarkup(
+  const render = (admin: boolean, path = '/teach/calendar', source = data) => renderToStaticMarkup(
     createElement(QueryClientProvider, { client: new QueryClient() },
       createElement(MemoryRouter, { initialEntries: [path] },
-        createElement(CalendarTab, { data, admin, run: async () => true }))));
+        createElement(CalendarTab, { data: source, admin, run: async () => true }))));
   it('shows only assigned sessions in the teacher view of a dual-role user', () => {
     const html = render(false);
     expect(html).toContain('My synthetic class');
@@ -41,6 +41,17 @@ describe('calendar role-view scope', () => {
   it('initializes a permitted class deep link and rejects another teacher class', () => {
     expect(render(false, '/teach/calendar?class=mine')).toContain('value="mine" selected=""');
     expect(render(false, '/teach/calendar?class=other')).not.toContain('Other synthetic class');
+  });
+  it('shows inherited pay in new bookings, enforces IL duration, and keeps manual controls for a class without a catalog', () => {
+    const mapped = { ...data, operational_courses: [{ id: 'course', org_id: 'org', name: 'Synthetic intro', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: 'IL', default_course_levels: [] }], class_operational_courses: [{ class_id: 'mine', course_id: 'course' }] };
+    const html = render(true, '/admin/calendar', mapped);
+    expect(html).toContain('Pay comes from the class course');
+    expect(html).toContain('IL meetings must be 60 minutes');
+    expect(html).not.toContain('name="payKind"'); expect(html).not.toContain('name="level"');
+    expect(html.match(/<input\b[^>]*name="minutes"[^>]*>/)?.[0]).toContain('value="60"');
+    expect(render(true, '/admin/calendar')).toContain('name="payKind"');
+    const pending = render(true, '/admin/calendar', { ...mapped, operational_courses: mapped.operational_courses.map(c => ({ ...c, default_pay_kind: null })) });
+    expect(pending).toContain('Pending rate'); expect(pending).not.toContain('name="payKind"');
   });
 });
 

@@ -116,7 +116,15 @@ export function CourseCatalogWorkspace() {
       void client.invalidateQueries({ queryKey: ['operations'] });
       void client.invalidateQueries({ queryKey: ['calendar-metadata'] });
     }} />}
-    {payDraft && <CoursePayEditor course={payDraft} rates={query.data?.rates ?? []} onClose={closePay} errorText={error => courseError(error, copy)} onSaved={course => {
+    {payDraft && <CoursePayEditor course={payDraft} rates={query.data?.rates ?? []} onClose={closePay} onConflict={() => {
+      void client.invalidateQueries({ queryKey: key, refetchType: 'none' });
+    }} onReload={async () => {
+      const result = await query.refetch();
+      if (result.isError || !result.data?.courses) throw new Error('Catalog reload failed');
+      const fresh = result.data.courses.find(c => c.id === payDraft.id);
+      if (!fresh || !hasCoursePay(fresh)) throw new Error('Course unavailable');
+      return fresh;
+    }} onSaved={course => {
       client.setQueryData(key, (old: Awaited<ReturnType<typeof loadCourseCatalog>> | undefined) => old ? { ...old, courses: [...(old.courses ?? []).filter(c => c.id !== course.id), course] } : old);
       setPaySaved(true); closePay();
       void client.invalidateQueries({ queryKey: key });

@@ -15,6 +15,9 @@ import { ExtraWithdrawal } from './ExtraWithdrawal';
 import { canWithdrawExtra } from './extraWithdrawalModel';
 import { payReportHref } from './payRecoveryModel';
 import { urgentStart, urgentRpc, nextExtraTime, type UrgentPurpose } from './urgentScheduling';
+import { operationalCourseFor, type OperationalLabels } from './operationalCourses';
+import { inheritedCoursePay } from './coursePayDefaults';
+import { useCoursePayCopy } from './CoursePayEditor';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
 
@@ -161,7 +164,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
           </div>
           <DayChoiceDialog day={dayChoice} sessions={sessionsByDay.get(dayChoice) ?? []} pickedIds={pickedIds} title={title}
             locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.plannedExtra} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
-          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={customPurpose === 'schedule' ? currentClasses.filter(c => c.status === 'active') : currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run}
+          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={customPurpose === 'schedule' ? currentClasses.filter(c => c.status === 'active') : currentClasses} sessions={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run} courseLabels={data}
             onClose={() => setCustomOpen(false)} onCreated={session => {
               if (customPurpose === 'schedule') {
                 setCustomOpen(false); setExtraCreated(session);
@@ -356,7 +359,8 @@ function DayChoiceDialog({ day, sessions, pickedIds, title, locale, copy, unsche
 }
 
 /** Urgent class that is not on the calendar yet: create the session, then report it like any other. */
-export function CustomClassDialog({ open, purpose = 'report', classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated }: { open: boolean; purpose?: UrgentPurpose; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void }) {
+export function CustomClassDialog({ open, purpose = 'report', classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated, courseLabels = {} }: { open: boolean; purpose?: UrgentPurpose; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void; courseLabels?: OperationalLabels }) {
+  const payCopy = useCoursePayCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   const errorMessage = useRef<HTMLParagraphElement>(null);
   const initialized = useRef(false);
@@ -372,7 +376,10 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
   const [error, setError] = useState('');
   const [errorField, setErrorField] = useState('');
   const payTemplate = sessions.filter(s => s.class_id === classId && !s.unscheduled).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
-  const noPayTemplate = mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));
+  const course = mode === 'existing' ? operationalCourseFor(courseLabels, classId) : undefined;
+  const inherited = inheritedCoursePay(course);
+  const effectiveMinutes = inherited?.kind === 'IL' ? '60' : minutes;
+  const noPayTemplate = inherited ? inherited.pending : mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));
   const today = bangkokDay(Date.now());
   const defaultUnavailable = purpose === 'schedule' && !!defaultClass && !classes.some(c => c.id === defaultClass);
   const showClassNotice = defaultUnavailable && mode === 'existing' && !classes.some(c => c.id === classId);
@@ -428,7 +435,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
       const dateError = start.error === 'date' || (start.error === 'today' && date !== today) || (start.error === 'future' && date > today);
       invalid(form, dateError ? 'date' : 'time', message); return;
     }
-    const duration = Number(minutes);
+    const duration = Number(effectiveMinutes);
     if (!Number.isInteger(duration) || duration < 15 || duration > 480) { invalid(form, 'minutes', copy.customMinutesError); return; }
     if (roomId && !rooms.some(r => r.id === roomId)) { invalid(form, 'room', copy.customRoomError); return; }
     submitting.current = true; setBusy(true); setError(''); setErrorField('');
@@ -446,8 +453,8 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
       // Keep the returned ID selected until the operations data recovers.
       if (created?.id) { initialized.current = false; onCreated({ ...created, class_name: mode === 'new' ? trimmed : classes.find(c => c.id === classId)?.name }); }
       else {
-        const message = urgentClassError(serverError, copy);
-        const field = serverError?.message === 'Invalid class name' ? 'class-name' : serverError?.message === 'Class access denied' ? 'class' : serverError?.message === 'Room unavailable' ? 'room' : '';
+        const message = serverError?.message === 'IL meeting must be 60 minutes' ? payCopy.il : urgentClassError(serverError, copy);
+        const field = serverError?.message === 'IL meeting must be 60 minutes' ? 'minutes' : serverError?.message === 'Invalid class name' ? 'class-name' : serverError?.message === 'Class access denied' ? 'class' : serverError?.message === 'Room unavailable' ? 'room' : '';
         if (field) invalid(form, field, message); else setError(message);
       }
     } finally { submitting.current = false; setBusy(false); }
@@ -472,9 +479,10 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
           : <div className="ops-field report-class-field"><label htmlFor="report-custom-class-name">{copy.customName}</label><input id="report-custom-class-name" name="class-name" required maxLength={120} value={name} disabled={busy} onChange={e => { setName(e.target.value); clearFieldError('class-name'); }} {...errorProps('class-name')} />{fieldError('class-name')}</div>}
         <p id="report-custom-help" className="ops-muted report-custom-help">{mode === 'new' ? (purpose === 'schedule' ? copy.extraNewHelp : copy.customNewHelp) : copy.customExistingHelp}</p>
         {noPayTemplate && <p className="report-notice report-custom-help report-no-pay">{copy.customNoPay}</p>}
+        {inherited && <p className="report-notice report-custom-help">{payCopy.inherited}: <strong>{course?.name}</strong>{inherited.kind === 'IL' ? ` · ${payCopy.il}` : ''}</p>}
         <div className="ops-field"><label htmlFor="report-custom-date">{copy.customDate}</label><input id="report-custom-date" type="date" name="date" required min={minDate} max={maxDate} value={date} disabled={busy} onChange={e => { setDate(e.target.value); clearFieldError('date'); }} {...errorProps('date')} />{fieldError('date')}</div>
         <div className="ops-field"><label htmlFor="report-custom-time">{copy.customTime}</label><input id="report-custom-time" type="time" name="time" required step={60} value={time} disabled={busy} onChange={e => { setTime(e.target.value); clearFieldError('time'); }} {...errorProps('time')} />{fieldError('time')}</div>
-        <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={15} max={480} step={1} value={minutes} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
+        <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={inherited?.kind === 'IL' ? 60 : 15} max={inherited?.kind === 'IL' ? 60 : 480} step={1} value={effectiveMinutes} readOnly={inherited?.kind === 'IL'} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
         <div className="ops-field"><label htmlFor="report-custom-room">{copy.customRoom}</label><select id="report-custom-room" name="room" value={rooms.some(r => r.id === roomId) ? roomId : ''} disabled={busy} onChange={e => { setRoomId(e.target.value); clearFieldError('room'); }} {...errorProps('room')}><option value="">{copy.noRoom}</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''}</option>)}</select>{fieldError('room')}</div>
         {error && !errorField && <p ref={errorMessage} id="report-custom-error" className="ops-flag" role="alert" tabIndex={-1}>{error}</p>}
         <div className="ops-toolbar report-custom-actions"><button className="primary" disabled={busy}>{busy ? copy.customCreating : purpose === 'schedule' ? copy.extraCreate : copy.customCreate}</button><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button></div>

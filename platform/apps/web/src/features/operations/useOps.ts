@@ -142,6 +142,7 @@ export function useOpsAction(refetch: () => unknown) {
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
   if (message === 'Teacher not eligible for course') return copy.courseTeacherIneligible;
+  if (message === 'IL meeting must be 60 minutes') return copy.reasons['il-duration'];
   if (code === 'P0001' && message === 'Session has not ended') return copy.errors.sessionNotEnded;
   if (code === '55000' && message === 'Resolve unpriced reports before locking pay period') return copy.errors.unpricedPeriod;
   if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;

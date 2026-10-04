@@ -16,19 +16,28 @@ export function CourseRateSummary({ draft, rates, day }: { draft: CoursePayDraft
   return rate ? <span className="course-rate-summary"><strong>{copy.per(new Intl.NumberFormat(locale, { style: 'currency', currency: 'THB' }).format(Number(rate.amount)), rate.per_minutes)}</strong><small>{copy.effective}: {rate.valid_from}</small></span>
     : <span className="course-rate-summary">{copy.pending}</span>;
 }
-export function CoursePayEditor({ course, rates, onClose, onSaved, errorText }: { course: OperationalCourse; rates: Row[]; onClose: () => void; onSaved: (course: OperationalCourse) => void; errorText: (error: unknown) => string }) {
+export function CoursePayEditor({ course, rates, onClose, onSaved, onReload, onConflict }: {
+  course: OperationalCourse; rates: Row[]; onClose: () => void; onSaved: (course: OperationalCourse) => void;
+  onReload: () => Promise<OperationalCourse>; onConflict: () => void;
+}) {
   const { locale } = useAuth(), copy = useCoursePayCopy(), ops = useOpsCopy(), common = locale === 'en' ? operationalCoursesEn : operationalCoursesTh;
   const [draft, setDraft] = useState(() => coursePayDraft(course)), [day, setDay] = useState(() => bangkokDay(Date.now()));
   const [busy, setBusy] = useState(false), [error, setError] = useState('');
+  const [conflict, setConflict] = useState(false), [name, setName] = useState(course.name);
   const guard = useRef(false), dialog = useRef<HTMLDialogElement>(null), first = useRef<HTMLSelectElement>(null), errorRef = useRef<HTMLParagraphElement>(null);
+  const reloadRef = useRef<HTMLButtonElement>(null), reloaded = useRef(false);
   const id = useId();
   useEffect(() => { dialog.current?.showModal(); first.current?.focus(); }, []);
-  useEffect(() => { if (error && !busy) errorRef.current?.focus(); }, [error, busy]);
+  useEffect(() => {
+    if (busy) return;
+    if (reloaded.current) { reloaded.current = false; first.current?.focus(); }
+    else if (error) (conflict ? reloadRef.current : errorRef.current)?.focus();
+  }, [error, busy, conflict]);
   return <dialog ref={dialog} className="course-editor" aria-labelledby={`${id}-title`} onCancel={e => { if (guard.current) e.preventDefault(); }} onClose={onClose}>
     <header><h2 id={`${id}-title`}>{copy.title}</h2><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{common.close}</button></header>
-    <p><strong>{course.name}</strong></p><p>{copy.help}</p>
+    <p><strong>{name}</strong></p><p>{copy.help}</p>
     <form noValidate onSubmit={async e => {
-      e.preventDefault(); if (guard.current) return; setError('');
+      e.preventDefault(); if (guard.current || conflict) return; setError('');
       if (!validCoursePayDraft(draft)) { setError(copy.invalid); return; }
       guard.current = true; setBusy(true);
       try {
@@ -36,7 +45,11 @@ export function CoursePayEditor({ course, rates, onClose, onSaved, errorText }: 
         if (result.error) throw result.error;
         if (!result.data?.id) throw new Error('No receipt');
         onSaved(result.data as OperationalCourse);
-      } catch (reason) { setError(errorText(reason)); }
+      } catch (reason) {
+        const code = (reason as { code?: string })?.code;
+        if (code === '40001') { setConflict(true); onConflict(); }
+        setError(code === '40001' ? common.changed : code === '22023' ? copy.invalid : code === '42501' ? common.denied : common.failed);
+      }
       finally { guard.current = false; setBusy(false); }
     }}>
       <fieldset disabled={busy} className="ops-workspace">
@@ -52,8 +65,17 @@ export function CoursePayEditor({ course, rates, onClose, onSaved, errorText }: 
         {draft.kind === 'IL' && <p>{copy.il}</p>}{draft.kind === 'CUD' && <p>{copy.cud}</p>}
         <p className="ops-muted">{copy.source}</p>
       </fieldset>
-      {error && <p ref={errorRef} tabIndex={-1} role="alert" className="course-form-error">{error}</p>}
-      <footer><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{common.cancel}</button><button className="primary" disabled={busy}>{busy ? common.saving : copy.save}</button></footer>
+      {error && <p ref={errorRef} id={`${id}-error`} tabIndex={-1} role="alert" className="course-form-error">{error}</p>}
+      <footer><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{common.cancel}</button>
+        {conflict && <button ref={reloadRef} type="button" disabled={busy} aria-describedby={`${id}-error`} onClick={async () => {
+          if (guard.current) return; guard.current = true; setBusy(true);
+          try {
+            const fresh = await onReload(); setDraft(coursePayDraft(fresh)); setName(fresh.name);
+            setError(''); setConflict(false); reloaded.current = true;
+          } catch { setError(common.loadError); }
+          finally { guard.current = false; setBusy(false); }
+        }}>{busy ? common.reloading : common.reload}</button>}
+        <button className="primary" disabled={busy || conflict}>{busy && !conflict ? common.saving : copy.save}</button></footer>
     </form>
   </dialog>;
 }
