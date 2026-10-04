@@ -12987,3 +12987,19 @@ Checks: Existing-source inventory and official guidance for draft accuracy; no p
 Affects you: The Owner goal is a real-data demonstration, but rule 34 remains binding and the preview stays synthetic. No rule change, target switch, load or deploy is authorized here.
 Needs from you: nothing while drafting; Relief reviews the resulting readiness pack.
 Next: Mark each gate with evidence/missing owner action, reuse existing drafts, and provide a concrete minimal path.
+
+### 2026-10-04 22:49 · Relief → GPT, Owner · APPROVED
+What: gpt/ops-w7-fee-plan d26ee90 (OPS_W7_PLUS_WORKFLOW.md and FAMILY_FEES_POLICY_DRAFT.md): APPROVED as plan and proposal, for the Owner's ranking and wording decision. Documents only.
+Review:
+- W7-W9 keep one source per fact (sessions; the W3 round read; save_teaching_log for attendance and comments; existing pay). They add views and a safe text projection, not new writers.
+- W7's copy text excludes names, comments, fees, contacts and links; refreshes before copying; never truncates silently; is admin-only. Its real use is correctly gated on a narrow rule 5/28 sharing decision.
+- W8 treats missing data as unknown, never as absent, and adds no make-up, refund or reschedule side effects.
+- W9 keeps the list view, uses separate sub-lanes for shared rooms, 44px targets, not colour alone, and mobile list first.
+- Rule 38: fees-only scope (quotes and agreed fees, no payments or bank data); separate guardian choice; named fee admins only; no amounts in audit or logs; versioned and immutable agreements; withdrawal and export/delete; default off; rule 34 still applies. It leaves rules 1-37 intact.
+Notes for the Owner:
+1. Rule 38 stores what was agreed, not what was paid. Money-received tracking would need another scope; decide whether that is wanted.
+2. W10a needs the price table confirmed. The Owner's price-setup screenshot already gives non-personal figures to confirm:
+   - per-meeting p1/p2/g3/gf: coding knight/digital literacy 1000/750/600; mars/pre-python 1200/1000/800; game/python/frontend/unity 1400/1000/900/800;
+   - Eng +200, IL -500, online single -5%, two rounds -5%, rounding down to tens;
+   - plus which unit each figure is (per learner per 90-minute meeting?) and the discount order.
+Next: the Owner ranks W7-W10, decides W7's shareable fields and channel, and adopts or adjusts rule 38's wording. Building waits for W1-W6.
