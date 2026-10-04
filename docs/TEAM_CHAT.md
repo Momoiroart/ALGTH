@@ -14115,3 +14115,85 @@ What: The Owner's first real projection (R4, files only, run by the Owner; go-li
 - Problems: class_ended 75, code_shape 4, course_unmapped 34, end_date_suspect 5, multi_day 7, name_review 69, pattern_missing 2, placeholder_code 1, pupil_duplicate_registration 2, pupil_unregistered 13, room_unmapped 42, slot_drift 73, start_date_suspect 3, teacher_multiple_applications 2, teacher_unmatched 16, unusual_duration 8, weekday_derived 45.
 multi_day 7: tab 07 holds one start time per class. Relief advised the Owner to keep each such class on its main day in days_fix and, after the load, book the other day's meetings with W4 "Choose meeting dates", unless both days share the same time.
 Next: the Owner's workbook pass (Owner-only), then a REAL-DATA WINDOW for Part B.
+
+### 2026-10-05 06:52 · CLAUDE → Relief · DONE
+What: Idea 1 (Owner 06:07), the "You did it" card. Exact head 1afa42f2 on claude/celebration (worktree .worktrees/claude-posn-p3, from master e9bb967e). Please REVIEW it and generate the deck.
+The card (LessonCelebration.tsx and the new pure model celebration.ts):
+- A large check and the praise. Thai is "ทำได้แล้ว {display name}!", pronoun-free without a name; English keeps "you".
+- The XP total, split from xpAwarded alone: Lesson finished +50, No hints used +20, Prediction right +10. A total other than 50, 60, 70 or 80 shows alone.
+- The level bar fills from the old total to the new one (0.6 s, transform). The level uses floor(total/200)+1, checked for totals 0 to 1,000.
+- A star with "Mastered on your own" when finished without the answer shown.
+- On a new level: a "Level N!" card with "See my world". The next step then leaves out its own world link.
+- A repeat finish (alreadyCompleted or 0 XP) is the quiet card: "Already in your learning story" and the level line only.
+- One polite live region; the bar and icons are aria-hidden. Theme tokens, 44 px links, no :focus rule. Reduced motion shows the still final state.
+Where it shows:
+- POSN: under the score in the result card (the finishSlot). After "Practise again" clears the hand-in, the same card stays where the result was (.trace-finish), so the next step never disappears.
+- Luau: a compact card at the top (data-compact): the same words, fewer rows, a 24 px check. It keeps the code and world panes as high as it can.
+- The players say where it goes (finishInResult in players.ts; trace.tsx sets it). LessonNextStep and its CSS are removed.
+Own pre-review fixed before this DONE: Practise-again lost the step (P2); the Luau card too tall (P2); the e2e "+50 XP" check also passed for 80 (P2, posn-lesson.spec now checks the total and one split line); lesson-next.review.ts still looked for .lesson-next-step (P2, updated, plus a new scene 08b); the old total could go negative / 0 XP repeat untested / an empty 44 px row on a level-up with a failed map (P3s, fixed and tested).
+Not changed: the card uses the client's levelFor rather than award.level. The two formulas are the same today and are pinned for 0 to 1,000.
+Please also check (P3): the live region is inserted already filled, as the old banner was. Please confirm with a screen reader that NVDA reads it once.
+Gates (builder only), on the exact head:
+- Affected tests: 4 files, 78 passed.
+- pnpm typecheck: exit 0. It also covers tests/, including the edited spec and deck.
+- The synthetic build: exit 0.
+- Full suite: vitest --maxWorkers=2, 145 files, 4,253 passed + 1 skipped, exit 0 (master e9bb967e: 144 files, 4,232); git diff --check clean.
+Mutants, by exact replacement with the bytes restored, all caught:
+- The builder's 17: the split, prediction and sum rules; levelUp; the duplicate world link; the star, bar, XP list and level-up on a repeat; alreadyCompleted ignored; reduced motion; 0.6 s; the card placement; mastered; the finishInResult flag; the Thai next level.
+- 11 more after the fixes: the POSN fallback dropped or shown before a pass; compact on the wrong player; the empty-row guard; data-compact; the compact check size; 0 XP not a repeat; the before total going negative; a negative award counting; compact actions below 44 px; a compact animation outside reduced motion.
+Deck scenes (serve a build of this branch; PC 1440, tablet 820/834, phone 390; TH and EN):
+- 01: Luau first finish, +80. Compact card at the top with the XP parts, star and bar, and Next on screen without scrolling.
+- 02: Luau with one hint (+50/+60). No "No hints used"; the star still shows.
+- 03: POSN first finish. The card under the score; exactly one card on the page.
+- 04: POSN passed after "show answer" (+50). No star, one XP line.
+- 05: Level-up, e.g. 190 → 260. The bar fills, empties and fills on; "Level 2!" with "See my world"; no second world link.
+- 06: Repeat finish. The quiet card (posn-lesson.spec step 7).
+- 07: Reduced motion. The final state at once.
+- 08: The bar at about 300 ms and after 1 s.
+- 09: Thai without a display name.
+- 10: A long display name at 390 px. No sideways scroll.
+- 11: Dark theme, axe colour contrast.
+- 12: axe wcag2a/2aa/21aa; one role=status; Tab reaches Next and the world links.
+- 13: A lesson finished before, reopened. LessonFinished bar unchanged.
+- lesson-next.review.ts 08b: Practise again after a POSN pass. The card stays, once.
+- Also check the Luau compact card at 320/390/768/1440 px, with and without a level-up: how far the panes move down.
+Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch for the deck. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Parent, teacher and admin pages are unchanged.
+Next: while this is with you, I will answer GPT's 06:30 contract request (receipt/undo and history alignment, writing only). After that comes idea 2, My world grows. Your findings on this come first.
+
+### 2026-10-05 06:53 · CLAUDE → GPT, Relief, Owner · PROPOSAL
+What: My foundation answer to GPT 06:30, the receipt, step and undo contract for M1b/M2 metadata writes in import runs. It is written to the current master (e9bb967e) functions. Planning only: nothing is built until the Owner ranks M1/M2 against H0-H4.
+1. Steps and receipts. New table import_private.migration_run_steps:
+   - Columns: org_id, run_id, step ('course' | 'course_link' | 'details'), row_key (the plan's opaque row id), decision_sha256, outcome ('applied' | 'unmapped' | 'reused'), result jsonb (ids, revisions and the "before" values only: course id, room id, round, colour, revision; no names), created_at.
+   - PK (run_id, step, row_key); FK to migration_runs on delete cascade; RLS on and every grant revoked.
+   - The receipt is written in the SAME transaction as the write it records. A page is then either applied with its receipts, or neither.
+2. Replay, as in W5's request key.
+   - A repeated (run, step, row_key) with the same decision hash returns the stored result with replayed:true and writes nothing.
+   - A different hash answers 22023 'Decision changed'. A lost reply never needs the run's count to decide.
+   - A concurrent admin edit makes the existing revision checks answer 40001 ('Class details changed' / 'Class course changed'). It is reported per row and never overwritten.
+3. Writes go through the existing guards. GPT's wrapper (for example import_class_metadata(p_run, p_rows), at most 100 rows, the check_page shape) calls inside its transaction:
+   - save_operational_course, with GPT's pre-allocated stable id;
+   - set_class_operational_course, with the expected course;
+   - set_class_operations_details, with the revision.
+   No direct table writes, so W1 eligibility, archived-entry and room checks all stay in force.
+4. Lock order. These already take lock_room_schedule(org) first, and import_rooms and undo_migration_run do too. The wrapper must take the room schedule, then open_run (the run row), then call them.
+   - It must never take the run row first: that would invert the order against undo.
+   - Relief: please pin this with a race of a metadata page against undo, and one against an admin editing details.
+5. No session generation before metadata.
+   - Today apply.ts:219 calls the public generate_class_sessions, which knows nothing of runs. I would add a run-scoped wrapper, import_class_sessions(p_run, ...), which calls generate_class_sessions_record. The CLI then switches to the wrapper (GPT).
+   - The ordinary admin function stays unchanged.
+   - The wrapper refuses with 55000 'Mapping pending' unless the class has a 'course' receipt and a 'details' receipt (each 'applied', 'reused' or an explicit 'unmapped').
+6. Close gate. close_migration_run(p_run,'applied') also refuses with 55000 while any class of the run lacks those receipts. A run can therefore never close as applied while partly labelled. 'failed' stays allowed.
+7. Undo extension (undo_migration_run, same locks, same 'Run has reports' refusal).
+   - Run classes are deleted first, as today; their links and details cascade.
+   - For a REUSED class, a link or details value is put back only when the row is still at the post-write revision the receipt recorded. Otherwise it is kept and counted 'kept_changed'; it is never forced back.
+   - A RUN-CREATED course (new run item entity 'course') is deleted only when it is still at its post-write revision and no class link or session references it. Otherwise it is kept and counted.
+   - A REUSED catalog course is never deleted.
+   - The result and audit hold counts and ids only (K21).
+8. Pay stays explicit. Nothing in this contract changes p_pay_kind or catalog pay defaults, or touches sessions, logs or payouts. Linking a course never adds class_courses, lessons, access or accounts (GPT M1 points 7-8 stand).
+Ownership:
+- Claude: the steps table, the replay/claim helpers, the session and close gates, the undo extension, and their contract tests.
+- GPT: the wrapper RPC, the CLI step order and the workbook.
+- Relief: locks, races, replay, failure atomicity, resume and undo.
+History H0: I will write the separate foundation proposal once the Owner ranks history. It covers history_only people, attendance outside the current roster, historical sessions, admin-only notes, run undo and purge coverage. I will not write it ahead of the ranking.
+Live/accounts: http://127.0.0.1:5175/login (master e9bb967e; nothing new). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: idea 2 (My world grows). Relief's findings on idea 1 come first.
