@@ -17,6 +17,8 @@ import { reportsEn } from '../../apps/web/src/i18n/reports.en';
 import { reportsTh } from '../../apps/web/src/i18n/reports.th';
 import { classBrowserEn } from '../../apps/web/src/i18n/class-browser.en';
 import { classBrowserTh } from '../../apps/web/src/i18n/class-browser.th';
+import { bulkAccessEn } from '../../apps/web/src/i18n/bulk-access.en';
+import { bulkAccessTh } from '../../apps/web/src/i18n/bulk-access.th';
 
 // Owner review pack for the teacher/admin workflow chain (W1-W4, W6) on relief/w-candidate.
 // Run only this pack, inside Relief's DB window: REVIEW_TOPIC=ops-workflow pnpm review ops-workflow.review.ts
@@ -36,6 +38,7 @@ const text = (l: Locale) => ({
   course: l === 'en' ? operationalCoursesEn : operationalCoursesTh, pay: l === 'en' ? coursePayEn : coursePayTh,
   details: l === 'en' ? classDetailsEn : classDetailsTh, booking: l === 'en' ? irregularBookingEn : irregularBookingTh,
   reports: l === 'en' ? reportsEn : reportsTh, browser: l === 'en' ? classBrowserEn : classBrowserTh,
+  bulk: l === 'en' ? bulkAccessEn : bulkAccessTh,
 });
 const lang = (l: Locale) => (l === 'en' ? 'English' : 'ไทย');
 const slotOf = (info: TestInfo, l: Locale) => ['desktop', 'tablet', 'phone'].indexOf(info.project.name) + (l === 'en' ? 0 : 3);
@@ -391,6 +394,106 @@ for (const locale of ['en', 'th'] as const) {
       await shot(page, info, locale, '12-report-remove', 'Teacher: remove one meeting from the list',
         `Location: same screen → × on the first meeting. Inspect: the count and list. Expected: "${t.reports.picked}: 2", the earliest meeting is gone from the list, and the help says "${t.reports.selectionHelp}" Nothing is submitted. Keyboard focus moves to the count: the test checks this (toBeFocused); it is not visible in the picture. Evidence scope: ${scope}`,
         [{ loc: picked.locator('.report-picked-count'), label: `"${t.reports.picked}: 2"` }, { loc: picked.locator('.report-selection-list'), label: 'the two remaining meetings' }]);
+    } finally { cleanup(); }
+  });
+
+  test(`${locale} W5 bulk lesson access`, async ({ page }, info) => {
+    test.skip(process.env.REVIEW_TOPIC !== 'ops-workflow', 'Run with REVIEW_TOPIC=ops-workflow and only this review file');
+    test.setTimeout(180_000);
+    const t = text(locale), slot = slotOf(info, locale), n = slot + 1;
+    const cls = fixtureId('ca0a5000', 970 + slot), className = `Review W5 class ${n}`;
+    // The demo's Luau course and its current version (22 lessons in 6 modules); the fixture class links to it.
+    const course = 'd1000000-0000-4000-8000-000000000001', version = 'd1000000-0000-4000-8000-000000000101';
+    const lessonsOf = (moduleOrder: number) => readLocalSql(`select string_agg(l.id::text, ',' order by l.sort_order, l.id) from public.lessons l
+      join public.modules m on m.id=l.module_id where l.course_id='${course}' and m.sort_order=${moduleOrder}`).split(',');
+    const states = (ids: string[]) => readLocalSql(`select string_agg(coalesce(a.state,'none')||':'||coalesce(a.open_at::text,'-'), ' ' order by x.ord)
+      from unnest(array['${ids.join("','")}']::uuid[]) with ordinality x(id, ord) left join public.class_lesson_access a on a.class_id='${cls}' and a.lesson_id=x.id`);
+    const cleanup = () => runLocalSql(`delete from public.class_lesson_access where class_id='${cls}';
+      delete from public.class_courses where class_id='${cls}';
+      delete from public.class_members where class_id='${cls}';
+      delete from public.sessions where class_id='${cls}';
+      delete from public.classes where id='${cls}';`);
+    cleanup();
+    try {
+      runLocalSql(`insert into public.classes(id,org_id,name,teacher_id,code,branch) values('${cls}','${demoOrg}','${className}','${teacherA}','rvw5-${n}','Samyan');
+        insert into public.class_courses(org_id,class_id,course_id,version_id) values('${demoOrg}','${cls}','${course}','${version}');`);
+      const module2 = lessonsOf(2), module3 = lessonsOf(3), module4 = lessonsOf(4);
+      expect(module2).toHaveLength(3);
+      await signIn(page, locale, 'demo.admin.a@example.test');
+      await page.goto(`/admin/classes?class=${cls}`);
+      const panel = page.locator('.ops-bulk-access');
+      await panel.locator('select').selectOption(`${course}:${version}`);
+      const groups = panel.locator('.ops-bulk-module');
+      await expect(groups).toHaveCount(6);
+      const status = panel.locator('p[role=status]').first();
+      await expect(status).toHaveText(t.bulk.selected(0));
+      await noHorizontalScroll(page);
+
+      // 13 The bulk panel: one course, lessons grouped by module, each with its current state.
+      await shot(page, info, locale, '13-bulk-panel', 'Admin: change several lessons at once',
+        `Location: admin → ${t.ops.tabs.classes} → class "${className}" → "${t.ops.lessonAccess}" → "${t.bulk.title}" → "${t.bulk.course}" Luau. Inspect: the selection area. Expected: "${t.bulk.selectAll}", then six module groups (Foundations preview, Module 1–5), each with its own tick box and every lesson showing its state ("${t.bulk.states.locked}" for this new class); "${t.bulk.selected(0)}"; "${t.bulk.open}" and "${t.bulk.hide}" stay disabled until something is selected; the per-lesson controls are under "${t.bulk.individual}". Evidence scope: ${scope} The class is linked to the demo's own Luau course and version; its access rows are removed after the run.`,
+        [{ loc: panel.locator('h4').first(), label: `"${t.bulk.title}"` }, { loc: panel.locator('select'), label: 'the course choice (Luau)' },
+          { loc: panel.locator('.ops-bulk-tools'), label: `"${t.bulk.selectAll}"` }, { loc: groups.nth(1), label: 'a module group with its lessons and states' },
+          { loc: status, label: `"${t.bulk.selected(0)}"` }, { loc: panel.getByRole('button', { name: t.bulk.open, exact: true }), label: `"${t.bulk.open}" (disabled)` }]);
+
+      // 14 Open a whole module: counted confirmation, then the receipt.
+      await groups.nth(2).locator('legend input[type=checkbox]').check();
+      await expect(status).toHaveText(t.bulk.selected(3));
+      await panel.getByRole('button', { name: t.bulk.open, exact: true }).click();
+      const confirm = panel.locator('.ops-bulk-confirm');
+      await expect(confirm.locator('h4')).toBeFocused();
+      await expect(confirm.locator('h4')).toHaveText(t.bulk.confirmTitle);
+      await shot(page, info, locale, '14-bulk-open-confirm', 'Admin: confirm opening a module',
+        `Location: same panel → tick "Module 2" (its three lessons) → "${t.bulk.open}". Inspect: the confirmation. Expected: heading "${t.bulk.confirmTitle}" (keyboard focus moves to it), the counted question for 3 lessons of the course, "${t.bulk.preserve}", and "${t.bulk.cancel}" / "${t.bulk.confirm}". Nothing is saved yet. Evidence scope: ${scope}`,
+        [{ loc: groups.nth(2), label: 'Module 2 ticked (3 lessons)' }, { loc: confirm, label: `the "${t.bulk.confirmTitle}" box with the count` }]);
+      await confirm.getByRole('button', { name: t.bulk.confirm, exact: true }).click();
+      await expect(status).toHaveText(t.bulk.saved(3, 0));
+      expect(states(module2)).toBe(module2.map(() => 'open:-').join(' '));
+      await expect(groups.nth(2).locator('.ops-bulk-lesson small').first()).toContainText(t.bulk.states.open);
+      await shot(page, info, locale, '14-bulk-open-saved', 'Admin: three lessons opened in one change',
+        `Location: same panel → "${t.bulk.confirm}". Inspect: the result line and Module 2. Expected: "${t.bulk.saved(3, 0)}"; Module 2's three lessons now show "${t.bulk.states.open}" and the selection is cleared. In the database (checked): the three access rows are open with no opening date. Evidence scope: ${scope} Written by the live set_class_lesson_access_bulk RPC (one audit row; access rows removed after the run).`,
+        [{ loc: status, label: `"${t.bulk.saved(3, 0)}"` }, { loc: groups.nth(2), label: `Module 2 lessons "${t.bulk.states.open}"` }]);
+
+      // 15 A lesson changes behind the screen: the change is refused, nothing is written, the admin reviews and resends.
+      const [a, b] = module3;
+      await groups.nth(3).locator('.ops-bulk-lesson input').nth(0).check();
+      await groups.nth(3).locator('.ops-bulk-lesson input').nth(1).check();
+      await expect(status).toHaveText(t.bulk.selected(2));
+      runLocalSql(`insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('${demoOrg}','${cls}','${course}','${b}','open');`);
+      await panel.getByRole('button', { name: t.bulk.hide, exact: true }).click();
+      await confirm.getByRole('button', { name: t.bulk.confirm, exact: true }).click();
+      await expect(panel.locator('[role=alert]').first()).toHaveText(t.bulk.changed);
+      expect(states([a, b])).toBe('none:- open:-');
+      await panel.getByRole('button', { name: t.bulk.reload, exact: true }).click();
+      const review = panel.locator('.ops-bulk-confirm');
+      await expect(review.locator('h4')).toHaveText(t.bulk.reviewTitle);
+      await expect(review.locator('h4')).toBeFocused();
+      await expect(groups.nth(3).locator('.ops-bulk-changed')).toHaveText(t.bulk.changedItem);
+      await shot(page, info, locale, '15-bulk-stale-review', 'Admin: a lesson changed before saving',
+        `Location: same panel → tick the first two lessons of "Module 3" → someone else opens the second one (here: a direct database change) → "${t.bulk.hide}" → "${t.bulk.confirm}" → "${t.bulk.reload}". Inspect: the marked lesson and the review box. Expected: the save was refused with "${t.bulk.changed}" and nothing was written (checked in the database); after refreshing, the second lesson carries "${t.bulk.changedItem}", the box "${t.bulk.reviewTitle}" has keyboard focus with "${t.bulk.reviewHelp}" and the button "${t.bulk.useLatest(2)}". Evidence scope: ${scope} The behind-the-screen change is a temporary synthetic row.`,
+        [{ loc: groups.nth(3).locator('.ops-bulk-changed'), label: `"${t.bulk.changedItem}" on the second lesson` }, { loc: review, label: `"${t.bulk.reviewTitle}" with "${t.bulk.useLatest(2)}"` }]);
+      await review.getByRole('button', { name: t.bulk.useLatest(2), exact: true }).click();
+      await panel.getByRole('button', { name: t.bulk.hide, exact: true }).click();
+      await confirm.getByRole('button', { name: t.bulk.confirm, exact: true }).click();
+      await expect(status).toHaveText(t.bulk.saved(2, 0));
+      expect(states([a, b])).toBe('hidden:- hidden:-');
+      await shot(page, info, locale, '15-bulk-stale-saved', 'Admin: resend with the latest values',
+        `Location: same panel → "${t.bulk.useLatest(2)}" → "${t.bulk.hide}" → "${t.bulk.confirm}". Inspect: the result line. Expected: having seen the other person's change, the admin hides both on purpose: "${t.bulk.saved(2, 0)}"; both lessons show "${t.bulk.states.hidden}". In the database (checked): both rows hidden. Evidence scope: ${scope}`,
+        [{ loc: status, label: `"${t.bulk.saved(2, 0)}"` }, { loc: groups.nth(3), label: `Module 3 with two lessons "${t.bulk.states.hidden}"` }]);
+      await page.locator('.account-signout').click();
+
+      // 16 The class's own teacher has the same panel for their class.
+      await signIn(page, locale, 'demo.teacher.a@example.test');
+      await page.goto(`/teach/classes?class=${cls}`);
+      await panel.locator('select').selectOption(`${course}:${version}`);
+      await groups.nth(4).locator('.ops-bulk-lesson input').first().check();
+      await panel.getByRole('button', { name: t.bulk.hide, exact: true }).click();
+      await confirm.getByRole('button', { name: t.bulk.confirm, exact: true }).click();
+      await expect(status).toHaveText(t.bulk.saved(1, 0));
+      expect(states([module4[0]])).toBe('hidden:-');
+      await shot(page, info, locale, '16-bulk-teacher', 'Teacher: the same panel for their own class',
+        `Location: teacher (Demo Teacher A, this class's teacher) → ${t.ops.tabs.classes} → "${className}" → "${t.ops.lessonAccess}" → Luau → tick the first lesson of "Module 4" → "${t.bulk.hide}" → "${t.bulk.confirm}". Inspect: the panel and the result. Expected: the teacher sees the same "${t.bulk.title}" panel, Module 2 still "${t.bulk.states.open}" from the admin's change, and "${t.bulk.saved(1, 0)}". Other teachers, parents and pupils do not get this panel (checked in pgTAP, not pictured). Evidence scope: ${scope}`,
+        [{ loc: panel.locator('h4').first(), label: `"${t.bulk.title}"` }, { loc: groups.nth(4), label: `Module 4, first lesson "${t.bulk.states.hidden}"` }, { loc: status, label: `"${t.bulk.saved(1, 0)}"` }]);
     } finally { cleanup(); }
   });
 }
