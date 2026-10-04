@@ -24,7 +24,9 @@ type Locale = 'en' | 'th';
 const teacherA = '00000000-0000-4000-8000-000000000002';
 const teacherOther = '00000000-0000-4000-8000-000000000003';
 const roomPk1 = 'b1000000-0000-4000-8000-000000000001';
-const scope = 'Temporary synthetic fixture rows (names start "Review W"), removed after the run; seeded demo accounts.';
+const scope = 'Temporary synthetic fixture rows (names start "Review W"), removed after the run; seeded demo accounts. Class lists and calendars also show the demo’s own retained rows (including two odd-looking class names created earlier on the demo, such as "6i6i76i76i"), which are not part of this change.';
+/** The seeded demo base rate as each language formats it. */
+const rateText = (l: Locale) => (l === 'en' ? 'THB 500.00 / 90 min' : '฿500.00 / 90 นาที');
 test.describe.configure({ mode: 'serial' });
 
 const text = (l: Locale) => ({
@@ -60,12 +62,57 @@ async function signIn(page: Page, locale: Locale, user: string) {
   await page.locator('form .auth-primary').click();
   await page.waitForURL(/\/(teach|admin)$/);
 }
-/** Bring `target` to the middle of the screen (above fixed phone navigation), then capture. */
-async function shot(page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string, target?: Locator, fullPage = info.project.name !== 'phone') {
-  if (target) { await expect(target).toBeVisible(); await target.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' })); }
+type Key = { loc: Locator; label: string };
+/** Viewport-only capture (fixed navigation is present). The step's key items are sorted by page position and grouped
+ * greedily: scroll the first item of a group to the top of the visible frame (below a fixed header, above fixed phone
+ * navigation; inside an open dialog, the dialog's own scroll area), then add following items while each is fully in
+ * frame. One group = one screen; a step that needs more screens gets ids -a, -b, ... and "(1 of 2)" titles, and each
+ * screen's check names what that screen shows. Every key item is asserted in the viewport before its capture. */
+async function shot(page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string, keys: Key[]) {
+  for (const key of keys) await expect(key.loc).toBeVisible();
   await settle(page);
-  if (target) await expect(target).toBeInViewport();
-  await capture(page, info, { id: `${id}-${locale}`, title: `${title} (${lang(locale)})`, check, fullPage });
+  const handles = await Promise.all(keys.map(key => key.loc.elementHandle()));
+  const order = await page.evaluate(els => els.map((el, index) => {
+    const box = el!.getBoundingClientRect(), dialog = el!.closest('dialog[open]');
+    return { index, top: dialog ? box.top - dialog.getBoundingClientRect().top + dialog.scrollTop : box.top + scrollY };
+  }).sort((a, b) => a.top - b.top).map(item => item.index), handles);
+  const sorted = order.map(index => ({ ...keys[index], handle: handles[index]! }));
+  // Scroll one element to the top of its frame, or report whether it lies fully inside its frame.
+  const frame = (el: Element, mode: string) => {
+    const dialog = el.closest('dialog[open]');
+    let top = 0, bottom = innerHeight;
+    if (dialog) { const d = dialog.getBoundingClientRect(); top = d.top + 8; bottom = d.bottom - 8; }
+    else for (const node of document.querySelectorAll('body *')) {
+      const style = getComputedStyle(node);
+      if (style.position !== 'fixed' && style.position !== 'sticky') continue;
+      if (node.matches('.skip-link') || node.closest('dialog') || style.visibility === 'hidden' || style.display === 'none') continue;
+      const r = node.getBoundingClientRect();
+      if (!r.height || r.height > innerHeight * 0.4 || r.width < innerWidth * 0.5) continue;
+      if (r.top <= 1 && r.bottom > 0) top = Math.max(top, r.bottom);
+      if (r.bottom >= innerHeight - 1 && r.top < innerHeight) bottom = Math.min(bottom, r.top);
+    }
+    const box = el.getBoundingClientRect();
+    if (mode === 'check') return box.top >= top - 1 && box.bottom <= bottom + 1;
+    const delta = box.top - top - 12;
+    if (dialog) dialog.scrollTop += delta; else scrollBy({ top: delta, behavior: 'instant' });
+    return true;
+  };
+  const groups: (typeof sorted)[] = [];
+  for (let i = 0; i < sorted.length;) {
+    await sorted[i].handle.evaluate(frame, 'scroll');
+    let j = i + 1;
+    while (j < sorted.length && await sorted[j].handle.evaluate(frame, 'check')) j++;
+    groups.push(sorted.slice(i, j)); i = j;
+  }
+  for (const [n, group] of groups.entries()) {
+    await group[0].handle.evaluate(frame, 'scroll');
+    await page.evaluate(() => { const active = document.activeElement; if (active instanceof HTMLElement && active.matches('.skip-link')) active.blur(); });
+    await settle(page);
+    for (const key of group) await expect(key.loc).toBeInViewport();
+    const many = groups.length > 1, part = many ? `-${String.fromCharCode(97 + n)}` : '';
+    const shows = `${many ? `Screen ${n + 1} of ${groups.length}` : 'This screen'} shows: ${group.map(key => key.label).join('; ')}.`;
+    await capture(page, info, { id: `${id}${part}-${locale}`, title: `${title}${many ? ` (${n + 1} of ${groups.length})` : ''} (${lang(locale)})`, check: `${check} ${shows}`, fullPage: false });
+  }
 }
 const noHorizontalScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
 
@@ -98,10 +145,11 @@ for (const locale of ['en', 'th'] as const) {
       const rows = catalog.locator('.course-catalog-list > li');
       await expect(rows.filter({ hasText: restrictedName })).toContainText(t.course.teacherCount(1));
       await expect(rows.filter({ hasText: openName })).toContainText(t.course.everyone);
+      await expect(rows.filter({ hasText: openName })).toContainText(rateText(locale));
       await noHorizontalScroll(page);
       await shot(page, info, locale, '01-course-catalog', 'Admin: course catalog',
-        `Location: admin → ${t.course.tab} → type "Review W1" in "${t.course.search}". Inspect: the two course rows. Expected: "${restrictedName}" shows "${t.course.teacherCount(1)}"; "${openName}" shows "${t.course.everyone}" and its pay default (${t.pay.keyNames['coding-knight']}); each row has Edit and Pay defaults buttons; no sideways scrolling. Evidence scope: ${scope}`,
-        rows.filter({ hasText: restrictedName }));
+        `Location: admin → ${t.course.tab} → type "Review W1" in "${t.course.search}". Inspect: the two course rows. Expected: "${restrictedName}" shows "${t.course.teacherCount(1)}"; "${openName}" shows "${t.course.everyone}" and its pay default (${t.pay.keyNames['coding-knight']}, ${rateText(locale)}); each row has Edit and Pay defaults buttons; no sideways scrolling. Evidence scope: ${scope}`,
+        [{ loc: rows.filter({ hasText: restrictedName }), label: `the "${restrictedName}" row` }, { loc: rows.filter({ hasText: openName }), label: `the "${openName}" row with its pay default` }]);
 
       // 02 Course editor: selected teachers only, with the eligible teacher ticked.
       await rows.filter({ hasText: restrictedName }).getByRole('button', { name: t.course.editNamed(restrictedName) }).click();
@@ -111,7 +159,8 @@ for (const locale of ['en', 'th'] as const) {
       await expect(editor.locator('.course-teacher-list label', { hasText: 'Demo Teacher Other' }).locator('input')).not.toBeChecked();
       await shot(page, info, locale, '02-course-editor', 'Admin: who can teach a course',
         `Location: admin → ${t.course.tab} → "${t.course.edit}" on "${restrictedName}". Inspect: "${t.course.teachers}" and the teacher list. Expected: "${t.course.selected}" is chosen, the legend says "${t.course.teacherCount(1)}", Demo Teacher A is ticked and Demo Teacher Other is not; the help says assigned class teachers and upcoming meetings must stay eligible. Nothing is saved (closed with Cancel). Evidence scope: ${scope}`,
-        editor.locator('.course-teachers'), false);
+        [{ loc: editor.locator('header h2'), label: 'the dialog title' }, { loc: editor.locator('select').nth(2), label: `"${t.course.teachers}" set to "${t.course.selected}"` },
+          { loc: editor.locator('.course-teachers legend'), label: `the legend "${t.course.teacherCount(1)}"` }, { loc: editor.locator('.course-teacher-list'), label: 'the teacher list with Demo Teacher A ticked' }]);
       await editor.getByRole('button', { name: t.course.cancel }).click();
       await expect(editor).toHaveCount(0);
 
@@ -122,8 +171,10 @@ for (const locale of ['en', 'th'] as const) {
       await expect(payEditor.locator('.course-teachers label', { hasText: t.pay.keyNames['coding-knight'] }).locator('input')).toBeChecked();
       await expect(payEditor.locator('.course-rate-summary').first()).toContainText('90');
       await shot(page, info, locale, '03-course-pay', 'Admin: course pay defaults',
-        `Location: admin → ${t.course.tab} → "${t.pay.edit}" on "${openName}". Inspect: "${t.pay.kind}", the ticked course key and "${t.pay.base}". Expected: ${t.ops.payKinds.regular} with ${t.pay.keyNames['coding-knight']} ticked and a confirmed base rate of ฿500 / 90 min (the seeded demo rate) for today's date; the note says existing meetings and approved pay keep their recorded inputs. Nothing is saved (closed with Cancel). Evidence scope: ${scope} The rate is retained demo data.`,
-        payEditor.locator('form'), false);
+        `Location: admin → ${t.course.tab} → "${t.pay.edit}" on "${openName}". Inspect: "${t.pay.kind}", the ticked course key and "${t.pay.base}". Expected: ${t.ops.payKinds.regular} with ${t.pay.keyNames['coding-knight']} ticked and a confirmed base rate of "${rateText(locale)}" (the seeded demo rate) for today's date; the note says existing meetings and approved pay keep their recorded inputs. Nothing is saved (closed with Cancel). Evidence scope: ${scope} The rate is retained demo data.`,
+        [{ loc: payEditor.locator('header h2'), label: 'the dialog title' }, { loc: payEditor.locator('> p strong').first(), label: `the course name "${openName}"` },
+          { loc: payEditor.locator('form select').first(), label: `"${t.pay.kind}" ${t.ops.payKinds.regular}` }, { loc: payEditor.locator('form .course-teachers'), label: `${t.pay.keyNames['coding-knight']} ticked` },
+          { loc: payEditor.locator('.course-rate-summary').first(), label: `"${t.pay.base}" ${rateText(locale)}` }, { loc: payEditor.locator('form p.ops-muted').last(), label: 'the note on recorded inputs' }]);
       await payEditor.getByRole('button', { name: t.course.cancel }).click();
       await expect(payEditor).toHaveCount(0);
 
@@ -140,7 +191,8 @@ for (const locale of ['en', 'th'] as const) {
       expect(readLocalSql(`select teacher_id from public.classes where id='${cls}'`)).toBe(teacherA);
       await shot(page, info, locale, '04-ineligible-teacher', 'Admin: a teacher off the course list is refused',
         `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.wf.manageClass}" → choose Demo Teacher Other → "${t.wf.saveClass}". Inspect: the message under the form and "${t.course.assignment}" above. Expected: "${t.ops.courseTeacherIneligible}"; the class keeps Demo Teacher A (checked in the database after the refusal); "${t.course.assignment}" still shows "${restrictedName}". Evidence scope: ${scope} The refusal comes from the live database guard, not a browser mock.`,
-        refusal);
+        [{ loc: picker, label: `"${t.course.assignment}" showing "${restrictedName}"` }, { loc: manage.locator('select[name=teacher]'), label: 'the teacher select (Demo Teacher Other chosen, not saved)' },
+          { loc: refusal, label: 'the refusal message' }]);
     } finally { cleanup(); }
   });
 
@@ -165,8 +217,10 @@ for (const locale of ['en', 'th'] as const) {
       // Claude's nullable-teacher change (W3 companion) is not in this candidate, so a teacher is chosen here.
       await create.locator('select[name=teacher]').selectOption(teacherA);
       await shot(page, info, locale, '05-quick-class', 'Admin: create a class from its name',
-        `Location: admin → ${t.ops.tabs.classes} → "${t.ops.newClass}". Inspect: the short form. Expected: only "${t.ops.className}" is required; "${t.details.optional}" holds teacher, code, branch, platform and the class start/end dates, with the note "${t.details.datesHelp}". In this candidate a teacher is still chosen: creating with no teacher needs Claude's W3 nullable-teacher change, which is not merged yet (the form then says "${t.details.nullablePending}"). Evidence scope: ${scope}`,
-        create.locator('.quick-class-form'));
+        `Location: admin → ${t.ops.tabs.classes} → "${t.ops.newClass}". Inspect: the short form. Expected: only "${t.ops.className}" is required; "${t.details.optional}" holds teacher, code, branch, platform and the class start/end dates, with the note "${t.details.datesHelp}". In this candidate a teacher is still chosen: creating with no teacher needs Claude's W3 nullable-teacher change, which is not merged yet (without it the form would say "${t.details.nullablePending}"; that message is not pictured). Evidence scope: ${scope}`,
+        [{ loc: create.locator('> summary'), label: `the "${t.ops.newClass}" heading` }, { loc: create.locator('input[name=name]'), label: `"${t.ops.className}", the only required field` },
+          { loc: create.locator('.quick-class-form details > summary'), label: `"${t.details.optional}"` }, { loc: create.locator('.quick-class-form details p.ops-muted'), label: 'the note on class dates' },
+          { loc: create.getByRole('button', { name: t.ops.createClass }), label: `the "${t.ops.createClass}" button` }]);
       await create.getByRole('button', { name: t.ops.createClass }).click();
       await expect(page).toHaveURL(/\/admin\/classes\?class=/);
       const classId = readLocalSql(`select id from public.classes where org_id='${demoOrg}' and name='${sqlText(className)}'`);
@@ -183,7 +237,8 @@ for (const locale of ['en', 'th'] as const) {
       await expect(panel.locator('.class-detail-facts')).toContainText('PK.1');
       await shot(page, info, locale, '06-class-details', 'Admin: class details after saving',
         `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.edit}" → room PK.1, round 3 → "${t.details.save}". Inspect: "${t.details.title}". Expected: "${t.details.saved}"; "${t.details.round}" 3; "${t.details.room}" PK.1; "${t.details.colour}" "${t.details.noColour}"; the info line starts with the class name and teacher. Evidence scope: ${scope} Saved through the live set_class_operations_details RPC.`,
-        panel);
+        [{ loc: panel.locator('.class-info-line'), label: 'the info line with class name and teacher' }, { loc: panel.getByRole('status').filter({ hasText: t.details.saved }), label: `"${t.details.saved}"` },
+          { loc: panel.locator('.class-detail-facts'), label: 'round 3, room PK.1 and colour' }]);
 
       // 07 Round meetings: three future meetings booked in round 3 are numbered by date when the list opens.
       runLocalSql(`insert into public.sessions(org_id,class_id,teacher_id,starts_at,ends_at,course_levels) values
@@ -197,7 +252,8 @@ for (const locale of ['en', 'th'] as const) {
       await expect(disclosure.locator('.class-meeting-list > li').last()).toContainText(`${t.details.meeting} 3`);
       await shot(page, info, locale, '07-round-meetings', 'Admin: meetings in the current round',
         `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.meetings} · ${t.details.roundNumber(3)}". Inspect: the numbered list. Expected: ${t.details.meeting} 1, 2 and 3 in date order (one week apart, 05:30–07:00 Bangkok), each with weekday, date/time, teacher Demo Teacher A and status; the note explains that make-ups count and cancelled meetings do not. Evidence scope: ${scope} The three meetings were inserted as fixtures; numbers come from the live class_round_meetings read.`,
-        disclosure);
+        [{ loc: disclosure.locator('> summary'), label: `"${t.details.meetings} · ${t.details.roundNumber(3)}"` }, { loc: disclosure.locator('.class-meeting-list > li').first(), label: `${t.details.meeting} 1` },
+          { loc: disclosure.locator('.class-meeting-list > li').last(), label: `${t.details.meeting} 3` }]);
     } finally { cleanup(); }
   });
 
@@ -239,7 +295,10 @@ for (const locale of ['en', 'th'] as const) {
       // 08 Dates picked across a month, each with its own editable row.
       await shot(page, info, locale, '08-booking-dates', 'Admin: choose meeting dates',
         `Location: admin → ${t.ops.tabs.calendar} → "${t.booking.title}" → class "${className}" → start time 06:15 → days 6, 13 and 21 of ${month}. Inspect: the ticked days and "${t.booking.selected(3)}". Expected: three numbered meetings (${t.booking.item(1)}–${t.booking.item(3)}) in date order, each with its own time, length, teacher (Demo Teacher A) and room; pay shows "${courseName} · ${t.pay.inherited}". Nothing is booked yet. Evidence scope: ${scope}`,
-        booking.locator('.irregular-booking-layout'));
+        [{ loc: booking.locator('.course-inherited-pay'), label: `the pay line "${courseName} · ${t.pay.inherited}"` }, { loc: calendar.locator('.calendar-navigation'), label: `the month (${month})` },
+          ...days.map(day => ({ loc: calendar.locator(`.calendar-date:has(time[datetime="${day}"])`), label: `ticked day ${day.slice(8)}` })),
+          { loc: booking.locator('.irregular-booking-layout h3'), label: `"${t.booking.selected(3)}"` },
+          { loc: booking.locator('.irregular-meetings > li').first(), label: t.booking.item(1) }, { loc: booking.locator('.irregular-meetings > li').last(), label: t.booking.item(3) }]);
 
       // 09 Preview: conflicts checked on the server before anything is written.
       await booking.getByRole('button', { name: t.booking.check }).click();
@@ -249,7 +308,7 @@ for (const locale of ['en', 'th'] as const) {
       expect(readLocalSql(`select count(*) from public.sessions where class_id='${cls}'`)).toBe('0');
       await shot(page, info, locale, '09-booking-preview', 'Admin: check dates before booking',
         `Location: same screen → "${t.booking.check}". Inspect: the message under the list and the buttons. Expected: "${t.booking.ready}", "${t.booking.previewHelp}" and "${t.details.roundNumber(2)}" (the class's current round); buttons "${t.booking.edit}" and "${t.booking.book(3)}". The database still has no meeting for this class (checked). Evidence scope: ${scope} Checked by the live preview_session_batch RPC.`,
-        feedback);
+        [{ loc: feedback, label: 'the check result with the round and the Edit / Book buttons' }]);
 
       // 10 Booked: one atomic batch, numbered in round 2.
       await booking.getByRole('button', { name: t.booking.book(3) }).click();
@@ -258,7 +317,7 @@ for (const locale of ['en', 'th'] as const) {
         .toBe('2.1:regular:coding-knight 2.2:regular:coding-knight 2.3:regular:coding-knight');
       await shot(page, info, locale, '10-booking-done', 'Admin: three meetings booked at once',
         `Location: same screen → "${t.booking.book(3)}". Inspect: the confirmation. Expected: "${t.booking.saved(3)}" and "${t.booking.another}". In the database (checked): three meetings in round 2 numbered 1–3 by date, each Regular · Coding Knight from the course default. Evidence scope: ${scope} Written by the live book_session_batch RPC; the meetings and their receipt are removed after the run.`,
-        feedback);
+        [{ loc: feedback.getByRole('status'), label: `"${t.booking.saved(3)}"` }, { loc: feedback, label: 'the confirmation area' }]);
     } finally { cleanup(); }
   });
 
@@ -293,7 +352,9 @@ for (const locale of ['en', 'th'] as const) {
       // 11 Three meetings from two months in one list, each with its own report form.
       await shot(page, info, locale, '11-report-selection', 'Teacher: report several days at once',
         `Location: teacher → ${t.ops.tabs.logs} → "${t.reports.selectClass}" "${className}" → tap day 12 of ${late}, then the previous month → days 8 and 22 of ${early}. Inspect: "${t.reports.selectSession}". Expected: "${t.reports.picked}: 3"; the list shows the three meetings in date order across both months, each with a remove (×) button; ticked days carry ✓ and the legend "${t.reports.selectedDayLegend}"; one report form per meeting below. Nothing is submitted. Evidence scope: ${scope}`,
-        picked.locator('.report-selection-list'));
+        [{ loc: page.locator('.report-selection-legend'), label: `the legend "${t.reports.selectedDayLegend}"` },
+          ...meetings.slice(0, 2).map(day => ({ loc: days.locator(`.calendar-date:has(time[datetime="${day}"])`), label: `ticked day ${day.slice(8)} of ${early}` })),
+          { loc: picked.locator('.report-picked-count'), label: `"${t.reports.picked}: 3"` }, { loc: picked.locator('.report-selection-list'), label: 'the three meetings with × buttons' }]);
 
       // 12 Removing one meeting changes only the list.
       await picked.getByRole('button', { name: new RegExp(`^${t.reports.removePicked}`) }).first().click();
@@ -301,8 +362,8 @@ for (const locale of ['en', 'th'] as const) {
       await expect(picked.locator('.report-picked-count')).toHaveText(`${t.reports.picked}: 2`);
       await expect(picked.locator('.report-picked-count')).toBeFocused();
       await shot(page, info, locale, '12-report-remove', 'Teacher: remove one meeting from the list',
-        `Location: same screen → × on the first meeting. Inspect: the count and list. Expected: "${t.reports.picked}: 2", the earliest meeting is gone from the list, keyboard focus moves to the count, and the help says "${t.reports.selectionHelp}" Nothing is submitted. Evidence scope: ${scope}`,
-        picked.locator('.report-picked-count'));
+        `Location: same screen → × on the first meeting. Inspect: the count and list. Expected: "${t.reports.picked}: 2", the earliest meeting is gone from the list, and the help says "${t.reports.selectionHelp}" Nothing is submitted. Keyboard focus moves to the count: the test checks this (toBeFocused); it is not visible in the picture. Evidence scope: ${scope}`,
+        [{ loc: picked.locator('.report-picked-count'), label: `"${t.reports.picked}: 2"` }, { loc: picked.locator('.report-selection-list'), label: 'the two remaining meetings' }]);
     } finally { cleanup(); }
   });
 }
