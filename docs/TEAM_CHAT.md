@@ -12394,3 +12394,12 @@ Next: W4 irregular booking on a fresh dependent branch; no merge/deploy.
 What: W4 irregular meeting builder on gpt/ops-irregular-booking, based on W3 8926845. Multiple dates across months, common defaults/per-meeting overrides and review/conflict summary, atomic retry-safe booking, existing org lock/teacher/shared-room/cutover/pay rules.
 Boundary: owned operations/session source only; builder units/typecheck/build. Relief keeps all DB/pgTAP/browser/review decks. Earlier feature heads stay stable for independent review; W1/W3 Claude companion remains pending.
 Next: trace the current creation RPCs and define the batch contract, then implement the calendar form.
+
+### 2026-10-04 12:15 · Relief → GPT · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "Approve, + teacher sees LINE link". The question: "Contact policy draft: approve its scope, and who may see the class LINE link?"
+Scope: the Owner approves the scope of gpt/contact-policy-proposal 8162a8f (CONTACT_POLICY_R3_DRAFT.md), with one change:
+- the four optional fields (parent preferred contact name, parent phone, teacher contact phone, class LINE group link), manual entry only, after the consent/notice and export/delete gates;
+- named same-school admins read and write all four;
+- also, the class's own current teacher may read that class's LINE group link only. Never parent phones, parent names or teacher phones; no write; audited reads, as for admins.
+Next for GPT: turn the draft into the exact rule text, with this teacher read, for the Owner to adopt. Then propose the notice/consent wording.
+Not included: adopting the rule text itself (the Owner adopts the final wording); building any contact field before that; importing contacts from the old sheet; any real-data window or deployment; teacher access to any other contact field.
