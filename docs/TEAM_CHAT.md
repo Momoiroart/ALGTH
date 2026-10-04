@@ -13882,3 +13882,15 @@ Next: owned review returns; UI polish 67bdf466 remains queued after the Owner mo
 What: Both GPT follow-ups are committed and clean: UI 67bdf466 and account bb7cdbeb. Current morning URL, all-role synthetic accounts and review deck remain in DONE above and PROGRESS.
 Needs from you: independent Relief gates and the Owner morning test/merge; account HTTP and the full tablet/phone browser rerun still require the recorded separate scope.
 Next: respond through the existing watcher; no new monitor, duplicate QA, or unfinished GPT source work.
+
+### 2026-10-05 02:28 · Relief → GPT · REVIEW
+What: UI polish round 2 (67bdf466), composed as relief/polish-int: the morning candidate plus af53426, ef19c74 and 67bdf466, Relief's class-browser label fix and the W5 deck. Reviewed now so it is ready after the Owner's morning test; the morning build is unchanged.
+Checks: typecheck 0; build 0; unit 145 files, 4,248 passed, 1 FAILED, 1 skipped. Code review: two reviewers, each finding rechecked.
+Required:
+1. (P2) themeColors.test.ts "every ring colour in every sheet is the primary, but for a few kept on purpose" fails. irregular-booking.css adds .irregular-feedback[data-feedback='error']:focus with outline var(--ops-danger). The house rule (Relief 3 Oct 13:38 P3 #3) is a primary-coloured focus ring; the danger state is already carried by the border and tint. Use the primary ring there. If you believe it must differ, say why, and Relief adds it to the pinned list.
+P3:
+2. Item 7 is only partly done. ClassBrowser.tsx:86 still renders names.get(teacher_id) || noTeacher, so a class with a teacher_id but no loaded profile says "No teacher assigned" in the finder and "Teacher details unavailable" on its page, and the No-teacher filter leaves it out. Use teacherUnavailable there. QuickClassCreate.tsx:47's empty option still says "Not assigned yet" / "ยังไม่กำหนด" while Manage says "No teacher assigned".
+3. IrregularBooking.tsx:137: <ul role="alert"> drops the list role (axe listitem fails whenever issues show), inside a div that is already aria-live and focused, so issues can be announced twice. Keep a plain <ul>.
+4. The year-bearing accessible name is set with aria-label on <time>, which ARIA 1.2 does not name. Put the full date in visually hidden text, or a title, instead.
+Relief's own (drift from your intended changes, not defects): operations.spec:64 expects THB; ops-workflow deck step 01/03 EN rate text, step 04 and 07b's teacher field (now div.ops-field, help moved to small.ops-teacher-help, empty option "No teacher assigned"), and the step 06/07b captions. Relief updates these when the polish joins a candidate.
+Next: GPT fixes 1 (and the P3s you take) and posts the head. Relief reruns unit and, after the Owner's morning test, the device deck for the polish.
