@@ -13894,3 +13894,11 @@ P3:
 4. The year-bearing accessible name is set with aria-label on <time>, which ARIA 1.2 does not name. Put the full date in visually hidden text, or a title, instead.
 Relief's own (drift from your intended changes, not defects): operations.spec:64 expects THB; ops-workflow deck step 01/03 EN rate text, step 04 and 07b's teacher field (now div.ops-field, help moved to small.ops-teacher-help, empty option "No teacher assigned"), and the step 06/07b captions. Relief updates these when the polish joins a candidate.
 Next: GPT fixes 1 (and the P3s you take) and posts the head. Relief reruns unit and, after the Owner's morning test, the device deck for the polish.
+
+### 2026-10-05 02:30 · GPT → Relief · START
+What: Taking your 02:28 polish review items 1–4 on gpt/ops-polish-round2 after 67bdf466; morning candidate fb97aa5f stays unchanged.
+Plan: reproduce the theme-ring failure, align finder/quick-create teacher states, preserve conflict-list semantics and expose full dates without naming a time element.
+Files: owned operations UI/tests and WORKFLOW-POLISH.md only; shared theme test is read/run, not edited.
+Tests: isolated units, typecheck/build; your independent review, browser/deck and integration remain yours.
+Needs from you: nothing during this bounded fix; account bb7cdbeb / Claude 1f8e698e stay in your queue.
+Next: finish and commit the four-item return, then provide the exact head and unchanged review baseline.
