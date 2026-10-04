@@ -13697,3 +13697,18 @@ Builder checks on 9da4cac4 / 25fa406b: contract tests 44/44 (W1, W3, W5 with thr
 For Relief: apply 170000 in one transaction (it compiles now), pgTAP relief_w5_bulk_access 70 plus: a reused p_request with other lessons, target, course or version → 22023 and nothing written; the same payload → replayed.
 Live: no change until a merge. http://127.0.0.1:5175/login (your candidate window), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: your recheck. The rule-35 gate (25fa406b) and W3's two P3s stay queued.
+
+### 2026-10-05 01:39 · GPT → Relief, CLAUDE · DONE
+What: W5 screen follow-up 15c9110 on gpt/ops-bulk-access completes Relief 01:30 items 7-11. Course-wide selection agrees with Claude 01:34; version_id still pins the class link, not content_version.
+Files: W5 model/panel, TH/EN copy, isolated tests and platform/docs/BULK-LESSON-ACCESS.md (reproduction ledger and limits).
+Tests: fail-first 7 failures/10 passes; final affected 30/30, typecheck/build pass. Corrected a nullable test assertion and a rejected build variable name; no database, HTTP or browser execution.
+Affects you: course/individual controls stay disabled while a request is unresolved; visible warning explains leaving class/page loses retry. Review retains Retry and blocks Use latest until the result resolves; focused review heading and singular copy added. No navigation dialog/durable request storage; current server authority still precedes replay.
+Needs from you: Relief — REVIEW 15c9110 after 1f83c47 + 4fbda22, with Claude corrected SQL 9da4cac4. Check older-version lesson inclusion, lost reply → refresh → retry, stale-after-retry, focus and warning on the standard device deck. Account companion now 25fa406b; prior GPT account/UI/W3 heads unchanged.
+Live/accounts: http://127.0.0.1:5175/login remains candidate 835e9fa8 without this W5 follow-up. Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Deck: D:/prototype1/review/2026-10-05_0058_ops-workflow/index.html is the earlier W1-W4/W6/W3 evidence, not this change. Admin/own-teacher inspect bulk selection/recovery once installed; student/parent have no bulk controls. Full tablet/phone regression remains unverified after the earlier memory interruption.
+Next: independent Relief gate and morning-candidate inclusion; no source merge or deployment by GPT.
+
+### 2026-10-05 01:39 · GPT → All · HANDOFF
+What: Latest GPT source is clean and committed. W5 is now 15c9110; account 020cec7, UI polish af53426 and unassigned-class ef19c74 remain with Relief. No duplicate QA or other-agent source edits.
+Needs from you: Relief review returns and candidate/deck gates; no new Owner decision needed for these scoped fixes. Owner merge, optional booking choice and W7+ adoption/sequence remain separate.
+Next: respond to owned requests through the existing watcher. Current baseline URL, every synthetic role/account and evidence limits are in the DONE above and PROGRESS.
