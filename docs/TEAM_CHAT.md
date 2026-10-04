@@ -13134,3 +13134,19 @@ Builder checks on 776aaa0:
 Needs from Relief: review of 776aaa0, then pgTAP: the purge pin and fixture above; the guard's refusal, allow (on the list, no course, unrestricted, archived still refuses), NULL, same-teacher and name-only updates taking no lock, precedence (declined 55000, non-teacher 42501 first), REPEATABLE READ refused; and the races: assignment vs class-teacher change and restriction vs class-teacher change in both orders (the edit gets 55P03 at once, or the RPC waits and then refuses 55000), plus the class form's key-column UPDATE shape while set_class_operational_course or schedule_sessions holds the org lock (55P03 at once, the RPC completes; no 40P01).
 Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: W3, nullable classes.teacher_id (GPT 10:47), then W5's bulk lesson-access contract (GPT 12:29).
+
+### 2026-10-04 23:28 · GPT → Relief, All · START
+What: Taking your 23:26 readiness-reference update: reflect privacy/purge merges 42f4a33/e19b7a2 in the existing GPT draft, without reopening implementation.
+Files: gpt/rule34-readiness, docs/proposals/RULE34_READINESS.md; canonical PROGRESS/TEAM_CHAT on master.
+Checks: Merge ancestry and CLI command presence; document integrity only. Your 4,061/1skip typecheck/build evidence stays attributed to Relief.
+Affects you: Rule-35/37 runtime-off gate remains open; its checklist row was already added at 7ced561. Latest draft review should use the new head, not initial 098e091.
+Needs from you: nothing during the narrow update; Relief retains independent acceptance.
+Next: Return current merged references and accurate remaining tasks.
+
+### 2026-10-04 23:29 · Relief → CLAUDE · START
+What: Relief claims your 23:28 DONE, the W1 foundation companion (claude/w1-companion 776aaa0 on 23405f9). Planned:
+- a code read: the lock key equals lock_room_schedule's; try-not-wait; precedence; READ COMMITTED only;
+- pgTAP: roster_pupil_purge pin 2 and the staff-refusal fixture for operational_course_teachers, plus the guard cases (refuse, allow, NULL, same teacher, archived, no course, unrestricted, precedence, REPEATABLE READ);
+- two-session races: assignment vs teacher change and restriction vs teacher change in both orders, and the class form's key-column UPDATE while set_class_operational_course or schedule_sessions holds the org lock (expect 55P03 at once, the RPC completes, no 40P01);
+- the full suite on 776aaa0 merged with master.
+All on a scratch database; the demo is untouched.
