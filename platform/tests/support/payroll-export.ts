@@ -60,6 +60,8 @@ export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherI
     'classes', 'profiles', 'user_roles', 'class_members', 'student_profiles', 'courses', 'course_versions',
     'lessons', 'modules', 'class_courses', 'class_lesson_access', 'lesson_progress', 'rooms', 'sessions',
     'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log', 'person_refs', 'ops_settings', 'pay_periods',
+    // W1: every operations load also reads the course catalog and its class links.
+    'operational_courses', 'class_operational_courses',
   ].map(table => [table, []]));
   rows.classes = [
     { id: ids.classA, org_id: payrollDemo.org, code: 'sy-payroll-qa', name: '+Payroll "Group", ไทย',

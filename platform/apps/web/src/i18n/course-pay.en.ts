@@ -1,0 +1,21 @@
+export const coursePayEn = {
+  title: 'Course pay defaults', edit: 'Pay defaults', editNamed: (name: string) => `Pay defaults for ${name}`,
+  help: 'Default pay inputs for new meetings. Admins can choose different inputs when booking. Existing meetings and approved pay stay as recorded.',
+  kind: 'Pay rule', unmapped: 'No course default · keep meeting inputs', pending: 'Pending rate', levels: 'Courses for pay',
+  levelHelp: 'Choose 1–4 existing keys. Mixed courses use the highest confirmed base rate, not a sum.',
+  invalid: 'Choose 1–4 different course keys.', date: 'Check rate on date (Bangkok)',
+  base: 'Confirmed base rate', effective: 'Effective from', per: (amount: string, minutes: number) => `${amount} / ${minutes} min`,
+  source: 'Rates come from confirmed Income & pay entries. Attendance, English and assistant adjustments apply when a report is approved.',
+  noRate: 'No confirmed rate for this date. Meetings can still be booked; unresolved pay cannot be exported or paid.',
+  il: 'Record the real meeting length. IL pay expects 60 minutes; another length is flagged for admin review.', cud: 'CUD follows its existing pay rule and has no attendance or English bonus.',
+  save: 'Save pay defaults', saved: 'Pay defaults saved. Existing meetings were not changed.',
+  inherited: 'Using course defaults', inheritedHelp: 'Choose a different pay rule for a special meeting. This changes new bookings only; existing meetings may have different pay inputs.',
+  manualChoice: 'Meeting-specific pay choice', useDefaults: 'Use course defaults',
+  chooseDate: 'Choose a valid meeting date to check its rate.', unmappedHelp: 'No course default is set. Existing meeting or template pay inputs are retained.',
+  batchRates: 'Rate preview uses the first selected date. Each meeting uses the confirmed rate effective on its own date.',
+  ratesElsewhere: 'Rates are not loaded here. Check confirmed rates in Income & pay.',
+  sourceAtBooking: 'Course defaults used at booking', revision: (n: number) => `revision ${n}`,
+  keyNames: { 'coding-knight': 'Coding Knight', 'mars-academy': 'Mars Academy', 'game-design': 'Game Design',
+    'unity-game-design': 'Unity Game Design', 'python-start': 'Python Start', 'python-pro': 'Python Pro', 'front-end': 'Front End' },
+};
+export type CoursePayCopy = typeof coursePayEn;

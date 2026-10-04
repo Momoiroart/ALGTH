@@ -10,6 +10,7 @@ export const opsEn = {
   retry: 'Try again',
   saved: 'Saved',
   saveError: 'Could not save. Check your permission, the required fields and schedule conflicts. Nothing partial was saved.',
+  courseTeacherIneligible: 'That teacher is not eligible for the class course. Choose a listed teacher or ask an admin to update the course.',
   conflict: 'That time clashes with another class in the same room or for the same teacher. Nothing was saved.',
   // Classes
   classLabel: 'Class',

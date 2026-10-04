@@ -7,6 +7,7 @@ import { CalendarTab, MeetingTeacher, MeetingTeacherSelect } from './CalendarTab
 import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+import { coursePayEn } from '../../i18n/course-pay.en';
 
 // RLS legitimately returns all school sessions to a user who holds both roles.
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({
@@ -24,10 +25,10 @@ describe('calendar role-view scope', () => {
       { id: 'other-session', class_id: 'other', teacher_id: 'other-teacher', starts_at, ends_at, status: 'scheduled' },
     ],
   } as unknown as OpsData;
-  const render = (admin: boolean, path = '/teach/calendar') => renderToStaticMarkup(
+  const render = (admin: boolean, path = '/teach/calendar', source = data) => renderToStaticMarkup(
     createElement(QueryClientProvider, { client: new QueryClient() },
       createElement(MemoryRouter, { initialEntries: [path] },
-        createElement(CalendarTab, { data, admin, run: async () => true }))));
+        createElement(CalendarTab, { data: source, admin, run: async () => true }))));
   it('shows only assigned sessions in the teacher view of a dual-role user', () => {
     const html = render(false);
     expect(html).toContain('My synthetic class');
@@ -38,9 +39,53 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).toContain('Other synthetic class');
   });
+  it('directs weekly bookings to Income & pay when calendar rates are not loaded', () => {
+    const html = render(true, '/admin/calendar', { ...data, pay_rates: [] });
+    expect(html).toContain(coursePayEn.ratesElsewhere.replaceAll('&', '&amp;'));
+    expect(html).not.toContain(coursePayEn.pending);
+    expect(html).not.toContain(coursePayEn.noRate);
+  });
+  it('requires an explicit teacher when booking a name-only class', () => {
+    const source = { ...data, classes: [{ ...data.classes[0], teacher_id: null }],
+      profiles: [{ id: 'me', display_name: 'Synthetic Teacher', status: 'active' }], user_roles: [{ user_id: 'me', role: 'teacher' }] };
+    const html = render(true, '/admin/calendar', source);
+    expect(html.match(/<select\b[^>]*name="teacher"[^>]*>/)?.[0]).toContain('required=""');
+    expect(html).toContain('<option value="" selected="">');
+    expect(html).toContain('Choose a teacher and a date/time when you book meetings.');
+  });
   it('initializes a permitted class deep link and rejects another teacher class', () => {
     expect(render(false, '/teach/calendar?class=mine')).toContain('value="mine" selected=""');
     expect(render(false, '/teach/calendar?class=other')).not.toContain('Other synthetic class');
+  });
+  it('prefills course defaults while keeping pay controls and actual duration editable', () => {
+    const mapped = { ...data, operational_courses: [{ id: 'course', org_id: 'org', name: 'Synthetic intro', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: 'IL', default_course_levels: [] }], class_operational_courses: [{ class_id: 'mine', course_id: 'course' }] };
+    const html = render(true, '/admin/calendar', mapped);
+    expect(html).toContain(coursePayEn.inherited);
+    expect(html).toContain(coursePayEn.il);
+    expect(html).toContain('name="payKind"');
+    expect(html.match(/<input\b[^>]*name="minutes"[^>]*>/)?.[0]).toContain('value="90"');
+    expect(html.match(/<input\b[^>]*name="minutes"[^>]*>/)?.[0]).toContain('max="480"');
+    expect(render(true, '/admin/calendar')).toContain('name="payKind"');
+    const pending = render(true, '/admin/calendar', { ...mapped, operational_courses: mapped.operational_courses.map(c => ({ ...c, default_pay_kind: null })) });
+    expect(pending).toContain('name="payKind"'); expect(pending).toContain('name="level"');
+  });
+  it.each(['legacy', 'unmapped'])('prefills %s weekly bookings only from scheduled weekly meetings', catalog => {
+    const source = { ...data, operational_courses: catalog === 'legacy' ? [] : [{ id: 'course', org_id: 'org', name: 'Synthetic unmapped', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: null }],
+      class_operational_courses: catalog === 'legacy' ? [] : [{ class_id: 'mine', course_id: 'course' }],
+      sessions: [
+        { id: 'weekly', class_id: 'mine', teacher_id: 'me', starts_at: '2026-01-01T03:00:00Z', ends_at: '2026-01-01T04:30:00Z', kind: 'weekly', status: 'scheduled', pay_kind: 'regular', course_levels: ['python-pro'] },
+        { id: 'catchup', class_id: 'mine', teacher_id: 'me', starts_at: '2026-02-01T03:00:00Z', ends_at: '2026-02-01T04:30:00Z', kind: 'catchup', status: 'scheduled', pay_kind: 'CUD', course_levels: [] },
+        { id: 'cancelled', class_id: 'mine', teacher_id: 'me', starts_at: '2026-03-01T03:00:00Z', ends_at: '2026-03-01T04:00:00Z', kind: 'weekly', status: 'cancelled', pay_kind: 'IL', course_levels: [] },
+      ] };
+    const html = render(true, '/admin/calendar', source);
+    const paySelect = html.match(/<select\b[^>]*name="payKind"[^>]*>(.*?)<\/select>/)?.[1];
+    expect(paySelect).toContain('<option value="regular" selected="">');
+    const selectedLevels = [...html.matchAll(/<input\b[^>]*name="level"[^>]*>/g)].filter(([input]) => input.includes('checked=""'));
+    expect(selectedLevels).toHaveLength(1);
+    expect(selectedLevels[0][0]).toContain('value="python-pro"');
+    const fallback = render(true, '/admin/calendar', { ...source, sessions: source.sessions.filter(s => s.id !== 'weekly') });
+    expect(fallback.match(/<select\b[^>]*name="payKind"[^>]*>(.*?)<\/select>/)?.[1]).toContain('<option value="regular" selected="">');
+    expect([...fallback.matchAll(/<input\b[^>]*name="level"[^>]*>/g)].filter(([input]) => input.includes('checked=""'))).toHaveLength(0);
   });
 });
 

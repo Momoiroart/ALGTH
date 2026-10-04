@@ -7,6 +7,7 @@ export const OPERATION_TABLES = Object.freeze([
   'classes', 'profiles', 'user_roles', 'class_members', 'student_profiles', 'courses', 'course_versions',
   'lessons', 'modules', 'class_courses', 'class_lesson_access', 'lesson_progress', 'rooms', 'sessions',
   'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log', 'person_refs', 'ops_settings', 'pay_periods',
+  'operational_courses', 'class_operational_courses',
 ]);
 const READ_RPCS = Object.freeze(['get_teaching_context', 'my_pay_summary']);
 const MAX = Number.MAX_SAFE_INTEGER;

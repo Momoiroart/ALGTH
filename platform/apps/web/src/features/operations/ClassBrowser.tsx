@@ -6,6 +6,8 @@ import { branchCounts, classPage, classStatus, CLASS_PAGE_SIZE, filterBrowserCla
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { classBrowserTh } from '../../i18n/class-browser.th';
 import './class-browser.css';
+import { operationalCourseFor } from './operationalCourses';
+import { useCourseCopy } from './CourseCatalogWorkspace';
 
 export function ClassBrowser({ classes, data, filter, onFilter, selected, browsing, onOpen, searchRef }: {
   classes: Row[]; data: OpsData; filter: BrowserFilter; onFilter: (filter: BrowserFilter) => void;
@@ -13,10 +15,11 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
   searchRef: RefObject<HTMLInputElement | null>;
 }) {
   const { locale } = useAuth(), ops = useOpsCopy(), copy = locale === 'en' ? classBrowserEn : classBrowserTh;
-  const ids = useId();
+  const ids = useId(), courseCopy = useCourseCopy();
+  const courseNames = new Map(classes.map(c => [c.id, operationalCourseFor(data, c.id)?.name ?? '']));
   const filterKey = JSON.stringify(filter);
   const [position, setPosition] = useState({ key: filterKey, page: 1 });
-  const rows = filterBrowserClasses(classes, data.profiles, filter);
+  const rows = filterBrowserClasses(classes, data.profiles, filter, courseNames);
   const result = classPage(rows, position.key === filterKey ? position.page : 1);
   const resultsRef = useRef<HTMLDivElement>(null);
   const pageHeading = useRef<HTMLParagraphElement>(null);
@@ -52,8 +55,8 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
               <span>{branch === '' ? ops.allBranches : branch === NO_BRANCH ? ops.noBranch : branch}</span><strong>{count}</strong>
             </button>)}
         </div>
-        <label className="ops-field class-browser-search">{ops.classSearch}
-          <input ref={searchRef} type="search" value={filter.query} placeholder={copy.searchPlaceholder} maxLength={60} autoComplete="off" onChange={e => onFilter({ ...filter, query: e.target.value })} />
+        <label className="ops-field class-browser-search">{courseCopy.courseSearch}
+          <input ref={searchRef} type="search" value={filter.query} placeholder={courseCopy.courseSearchPlaceholder} maxLength={60} autoComplete="off" onChange={e => onFilter({ ...filter, query: e.target.value })} />
         </label>
         <label className="ops-field">{copy.status}<select value={filter.status} onChange={e => onFilter({ ...filter, status: e.target.value as BrowserFilter['status'] })}>
           {Object.entries(copy.statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
@@ -79,7 +82,7 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
           <ul className="class-browser-list">{result.rows.map(row => <li key={row.id} className="class-browser-row" data-selected={selected?.id === row.id || undefined}>
             <div className="class-browser-identity"><button type="button" data-class-id={row.id} aria-label={copy.open(row.code || row.name)} onClick={() => { lastOpened.current = row.id; onOpen(row.id); }}>
               <strong>{row.code || row.name}</strong><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="m9 5 7 7-7 7" /></svg>
-            </button>{row.code && <span>{row.name}</span>}<small>{row.branch || ops.noBranch}</small></div>
+            </button>{row.code && <span>{row.name}</span>}<small>{row.branch || ops.noBranch}</small>{courseNames.get(row.id) && <span>{courseNames.get(row.id)}</span>}</div>
             <div className="class-browser-time"><span>{names.get(row.teacher_id) || copy.noTeacher}</span><small>{weeklyText(row.weekly_pattern, locale) || ops.noWeekly}</small></div>
             <span className="class-browser-pupils">{copy.pupils(pupilCounts.get(row.id) ?? 0)}</span>
             <div className="class-browser-state"><span className="ops-badge" data-status={classStatus(row)}>{copy.statuses[classStatus(row)]}</span><small>{row.learning_platform === 'algonova' ? ops.learnsOnAlgonova : ops.platformOurs}</small></div>

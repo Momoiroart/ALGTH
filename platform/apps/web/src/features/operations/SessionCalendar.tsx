@@ -14,11 +14,15 @@ export interface SessionCalendarProps {
   summaryOnly?: boolean;
   /** Days that hold something the user has picked (the report list), shown with a check ring. */
   markedDays?: Set<string>;
+  /** Optional report-selection annotation; date focus and selection are distinct. */
+  markedDayLabel?: string;
+  /** Date-picking mode: each marked day is a toggled selection, not a session count. */
+  multipleDates?: boolean;
   /** Preserve dates while telling assistive technology that counts are unknown. */
   unavailableText?: string;
 }
 
-export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession, summaryOnly = false, markedDays, unavailableText }: SessionCalendarProps) {
+export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession, summaryOnly = false, markedDays, markedDayLabel, multipleDates = false, unavailableText }: SessionCalendarProps) {
   const copy = locale === 'en' ? calendarEn : calendarTh;
   const id = useId();
   const [monthInputType] = useState<'month' | 'text'>(() => {
@@ -49,7 +53,7 @@ export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, 
     <div className="calendar-weekdays" aria-hidden="true">{copy.weekdays.map((day) => <span key={day}>{day}</span>)}</div>
     <div className="calendar-days">
       {monthDays(month).map((day, i) => day ? <div key={day} className="calendar-day" data-today={day === today} data-selected={day === selectedDate} data-marked={markedDays?.has(day) || undefined}>
-        <button type="button" className="calendar-date" data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={`${copy.chooseDay}: ${formatDay(day)} · ${unavailableText ?? `${groups.get(day)?.length ?? 0} ${copy.sessionCount}`}${groups.get(day)?.some((s) => s.status === 'cancelled') ? ` · ${copy.statuses.cancelled}` : ''}`} aria-pressed={day === selectedDate} onClick={() => onSelectDate?.(day)}><time dateTime={day}>{Number(day.slice(-2))}</time>{!unavailableText && !!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}</button>
+        <button type="button" className="calendar-date" data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={multipleDates ? `${copy.chooseDay}: ${formatDay(day)}` : `${copy.chooseDay}: ${formatDay(day)} · ${unavailableText ?? `${groups.get(day)?.length ?? 0} ${copy.sessionCount}`}${groups.get(day)?.some((s) => s.status === 'cancelled') ? ` · ${copy.statuses.cancelled}` : ''}${markedDayLabel && markedDays?.has(day) ? ` · ${markedDayLabel}` : ''}`} aria-pressed={multipleDates ? !!markedDays?.has(day) : day === selectedDate} onClick={() => onSelectDate?.(day)}><time dateTime={day}>{Number(day.slice(-2))}</time>{(multipleDates || markedDayLabel) && markedDays?.has(day) && <span className="report-selected-mark" aria-hidden="true">✓</span>}{!unavailableText && !!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}</button>
         {!summaryOnly && <div className="calendar-day-sessions">{(groups.get(day) ?? []).map((s) => <button type="button" key={s.id} className="calendar-session" data-status={s.status} onClick={() => onSelectSession ? onSelectSession(s) : onSelectDate?.(day)}>
           <span>{time(s.starts_at)}–{time(s.ends_at)}</span><strong>{titleForSession(s)}</strong><small>{copy.statuses[s.status] ?? s.status}</small>
         </button>)}</div>}

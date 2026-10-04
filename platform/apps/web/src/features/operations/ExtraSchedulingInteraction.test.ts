@@ -6,11 +6,34 @@ import { CustomClassDialog } from './LogsTab';
 import { rpc } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
+import { coursePayEn } from '../../i18n/course-pay.en';
 
 vi.mock('./useOps', () => ({ rpc: vi.fn() }));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en' }) }));
 let root: Root | null = null;
 afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); vi.resetAllMocks(); vi.useRealTimers(); });
 afterAll(removeDom);
+
+it.each(['schedule', 'report'] as const)('preserves the actual IL duration for %s instead of shortening the recorded meeting', async purpose => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-02T03:00:00Z'));
+  vi.mocked(rpc).mockResolvedValue({ data: { id: 'extra', class_id: 'active' }, error: null } as Awaited<ReturnType<typeof rpc>>);
+  const onCreated = vi.fn();
+  root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+  await act(async () => {
+    root!.render(createElement(CustomClassDialog, { open: true, purpose,
+      classes: [{ id: 'active', name: 'Synthetic active class', status: 'active' }], sessions: [], rooms: [],
+      defaultClass: 'active', defaultDay: '', copy: reportsEn, run: async fn => !(await fn()).error, onClose: () => {}, onCreated,
+      courseLabels: { operational_courses: [{ id: 'course', org_id: 'org', name: 'Synthetic intro', kind: 'custom', status: 'active', restrict_teachers: false, revision: 1, default_pay_kind: 'IL', default_course_levels: [] }], class_operational_courses: [{ class_id: 'active', course_id: 'course' }] },
+    })); await settle();
+  });
+  expect(dom.document.body.textContent).toContain(coursePayEn.inherited);
+  expect(dom.document.body.textContent).not.toContain(reportsEn.customNoPay);
+  expect(reactProps(find(el => el.getAttribute('id') === 'report-custom-minutes')).value).toBe('90');
+  expect(reactProps(find(el => el.getAttribute('id') === 'report-custom-minutes')).readOnly).toBeUndefined();
+  await act(async () => { await reactProps(find(el => el.tagName === 'FORM')).onSubmit({ preventDefault() {}, currentTarget: {} }); await settle(); });
+  expect(rpc).toHaveBeenCalledWith(purpose === 'schedule' ? 'schedule_extra_session' : 'create_unscheduled_session', expect.objectContaining({ p_class: 'active', p_minutes: 90 }));
+  expect(onCreated).toHaveBeenCalledOnce();
+});
 
 it.each([reportsEn, reportsTh])('requires an explicit replacement for an unavailable scheduling class, with its name in the receipt', async copy => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-02T03:00:00Z'));

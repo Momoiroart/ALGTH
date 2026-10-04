@@ -1,5 +1,12 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
+import { QuickClassCreate } from './QuickClassCreate';
+import { BulkLessonAccessSection } from './BulkLessonAccessSection';
+import { ClassDetailsPanel } from './ClassDetailsPanel';
+import { validClassDates } from './classDetails';
+import { classDetailsEn } from '../../i18n/class-details.en';
+import { classDetailsTh } from '../../i18n/class-details.th';
+import { ClassCoursePicker } from './ClassCoursePicker';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
@@ -53,6 +60,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   useEffect(() => { if (newCard.error) newCardErrorRef.current?.focus(); }, [newCard.error]);
   const copy = useOpsCopy();
   const locale = auth.locale;
+  const detailCopy = locale === 'en' ? classDetailsEn : classDetailsTh;
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const location = useLocation();
@@ -180,33 +188,10 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const formNote = (form: FormNote['form']) => note?.form === form && (
     <p id={`${ids}-${form}-note`} className={note.kind === 'error' ? 'ops-flag ops-form-note' : 'ops-muted ops-form-note'} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>
   );
-  const newClass = admin ? (
-    <details key="new-class" className="ops-panel">
-      <summary>{copy.newClass}</summary>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget), className = String(f.get('name') ?? '').trim();
-          if (!className) { setNote({ form: 'create', kind: 'error', text: copy.nameRequired, field: 'name' }); focusAfter('createName'); return; }
-          submitForm('create', async () => {
-            const c = await getSupabaseClient();
-            return c.from('classes').insert({ org_id: auth.profile!.org_id, name: className, teacher_id: f.get('teacher'), ...classValues(f) });
-          }, copy.saved, undefined, e.currentTarget);
-        }}
-      >
-        <label className="ops-field">{copy.className}
-          <input ref={createName} name="name" required maxLength={120} aria-describedby={describedByFor(ids, 'create', `${ids}-class-name-help`, note)} aria-invalid={invalid('create', 'name')} />
-          <small id={`${ids}-class-name-help`} className="ops-muted">{copy.classNameHelp}</small>
-        </label>
-        <label className="ops-field">{copy.teacher}
-          <select name="teacher" required>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select>
-        </label>
-        {classFields('create')}
-        <button>{copy.createClass}</button>
-        {formNote('create')}
-      </form>
-    </details>
-  ) : null;
+  const newClass = admin ? <QuickClassCreate key={auth.session?.user.id} teachers={teachers} onCreated={id => {
+    setClassId(id); setBrowsing(false); navigate(base + '/classes?class=' + encodeURIComponent(id), { replace: true }); setDetailFocus(n => n + 1);
+    void run(async () => ({ error: null }), copy.saved);
+  }} /> : null;
   const finder = admin ? <ClassBrowser key="finder" classes={visibleClasses} data={data} filter={filter} onFilter={setFilter}
     selected={selected} browsing={browsing || !selected} searchRef={searchInput}
     onOpen={id => { setClassId(id); setBrowsing(false); navigate(`${base}/classes?class=${encodeURIComponent(id)}`, { replace: true }); setDetailFocus(n => n + 1); }} /> : null;
@@ -371,6 +356,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
         {algonova && <span className="ops-badge" data-status="algonova">{copy.learnsOnAlgonova}</span>}
       </div></div>
+      <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
       {algonova && <p className="ops-muted ops-class-note">{admin || teacherIncomeShown() ? copy.algonovaHelp : copy.algonovaHelpNoPay}</p>}
       {pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
         <div><strong>{t.reviewPending}</strong><p>{admin ? t.reviewAdminHelp : t.reviewTeacherHelp}</p></div>
@@ -422,15 +408,21 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>
+      <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={selected} data={data} admin={admin} />
       {!declined && <>{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
-        <form key={current + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{
+        <form key={current + selected.name + selected.starts_on + selected.ends_on + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{
           e.preventDefault(); const f=new FormData(e.currentTarget);
+          if (!String(f.get('name') ?? '').trim()) { setNote({ form: 'manage', kind: 'error', text: copy.nameRequired }); return; }
+          if (!validClassDates(String(f.get('starts_on') ?? ''), String(f.get('ends_on') ?? ''))) { setNote({ form: 'manage', kind: 'error', text: detailCopy.invalidDates }); return; }
           // Switching a class with courses to learn.algonova.id is refused (23503, K7): say what to do first (P3 #7).
           const toAlgonova = f.get('learning_platform') === 'algonova' && !algonova;
-          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({teacher_id:f.get('teacher'),status:f.get('status'),...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
+          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({name:String(f.get('name')).trim(),teacher_id:f.get('teacher') || null,status:f.get('status'),starts_on:f.get('starts_on') || null,ends_on:f.get('ends_on') || null,...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
             copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
         }}>
-          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required defaultValue={selected.teacher_id}>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select></label>
+          <label className="ops-field">{copy.className}<input name="name" required maxLength={120} defaultValue={selected.name} /></label>
+          <label className="ops-field">{detailCopy.starts}<input type="date" name="starts_on" defaultValue={selected.starts_on ?? ''} /></label>
+          <label className="ops-field">{detailCopy.ends}<input type="date" name="ends_on" defaultValue={selected.ends_on ?? ''} /></label>
+          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required={pendingReview} aria-describedby={`${ids}-teacher-help`} defaultValue={selected.teacher_id ?? ''}><option value="" disabled={pendingReview}>{detailCopy.unassigned}</option>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select><small id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small></label>
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
           {classFields('manage', selected)}
           <button ref={manageSave}>{t.saveClass}</button>
@@ -574,6 +566,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       )}
 
       {canManageAccounts && !algonova && <><h3>{copy.lessonAccess}</h3>
+      <BulkLessonAccessSection data={data} classId={current}>
       <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">
         {lessons.map((l) => {
@@ -604,7 +597,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
             </form>
           );
         })}
-      </div></>}
+      </div></BulkLessonAccessSection></>}
       </>}
     </>
   );

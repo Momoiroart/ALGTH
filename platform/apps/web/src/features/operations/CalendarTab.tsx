@@ -1,3 +1,8 @@
+import { loadClassDetails } from './classDetails';
+import { IrregularBooking } from './IrregularBooking';
+import { classDetailsEn } from '../../i18n/class-details.en';
+import { classDetailsTh } from '../../i18n/class-details.th';
+import { ClassDetailsPanel } from './ClassDetailsPanel';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
@@ -16,8 +21,12 @@ import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, moveMinePanel
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
-import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
+import { bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { calendarCourseCatalog, courseNameFor, operationalCourseFor } from './operationalCourses';
+import { bookingPayArgs, bookingPayChoice, latestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
+import { BookingPayFields } from './BookingPayFields';
+import { useCoursePayCopy } from './CoursePayEditor';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 
 type RpcError = { code?: string; message?: string };
@@ -59,6 +68,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const queryClient = useQueryClient();
   const location = useLocation();
   const copy = useOpsCopy();
+  const payCopy = useCoursePayCopy();
+  const [bookingClass, setBookingClass] = useState('');
   const now = Date.now();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
@@ -94,7 +105,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
     setDialogError('');
     return run(async () => {
       const result = await fn();
-      if (result.error) setDialogError(errorText?.(result.error) ?? (result.error.code === '23P01' ? copy.conflict : copy.saveError));
+      if (result.error) setDialogError(errorText?.(result.error) ?? friendlyError(result.error, copy));
       return result;
     }, undefined, { showFailureMessage: false }).then(ok => { if (ok) dialog.current?.close(); else { setDialogError(value => value || copy.saveError); requestAnimationFrame(() => dialogErrorElement.current?.focus()); } });
   };
@@ -109,14 +120,13 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const changeFilter = (key: keyof CalendarFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
-  const courseName = (classId: string) => (data.class_courses ?? []).filter((cc) => cc.class_id === classId)
-    .map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean)
-    .map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ');
+  const courseName = (classId: string) => courseNameFor(data, classId, auth.locale);
+  const catalog = calendarCourseCatalog(data);
   const visibleSessions = data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id);
-  const filtered = filterCalendarSessions(visibleSessions, data.classes, data.class_courses ?? [], filters)
+  const filtered = filterCalendarSessions(visibleSessions, data.classes, catalog.links, filters)
     .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus));
   const calendarClasses = data.classes.filter((c) => admin || c.teacher_id === auth.session?.user.id || visibleSessions.some((s) => s.class_id === c.id));
-  const calendarCourses = (data.courses ?? []).filter((c) => (data.class_courses ?? []).some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
+  const calendarCourses = catalog.courses.filter((c) => catalog.links.some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
   const filterIdentity = `${auth.session?.user.id}:${auth.profile?.org_id}`;
   const selectedClassOption = useSelectedFilterOption(calendarClasses, filters.classId, filterIdentity);
   const selectedCourseOption = useSelectedFilterOption(calendarCourses, filters.courseId, filterIdentity);
@@ -152,6 +162,21 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  const bookingClasses = data.classes.filter(c => c.status === 'active');
+  const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
+  const bookingCourse = operationalCourseFor(data, bookingClassId);
+  const [chosenPay, setChosenPay] = useState<{ classId: string; value: BookingPayChoice } | null>(null);
+  const [bookingStart, setBookingStart] = useState('');
+  const payChoice = chosenPay && chosenPay.classId === bookingClassId ? chosenPay.value : bookingPayChoice(bookingCourse, latestPayTemplate(data.sessions, bookingClassId));
+  const detailCopy = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
+  const bookingDetails = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, bookingClassId],
+    enabled: admin && !!bookingClassId && !!auth.session?.user.id, retry: false,
+    queryFn: async () => loadClassDetails(await getSupabaseClient(), bookingClassId) });
+  const [chosenRoom, setChosenRoom] = useState<{ classId: string; room: string } | null>(null);
+  const defaultRoom = bookingDetails.data?.details?.default_room_id;
+  const bookingRoom = chosenRoom && chosenRoom.classId === bookingClassId ? chosenRoom.room : data.rooms.some(r => r.active && r.id === defaultRoom) ? defaultRoom ?? '' : '';
+  const checkingRoom = bookingDetails.isFetching || bookingDetails.isError;
+
   // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time) once Starts is changed, so a typo
   // cannot move a meeting before the switch; update_session refuses it as well (migration 20260930070000).
   const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at;
@@ -189,13 +214,15 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{copy.teacher}</dt><dd><MeetingTeacher profiles={data.profiles} teacherId={selected.teacher_id} paused={copy.frozen} /></dd>
             <dt>{copy.room}</dt><dd>{roomName(selected.room_id)}{(selected.room_shared === true || selectedRoom?.allow_shared === true) && <span className="ops-badge calendar-shared-room">{denseCopy.sharedRoom}</span>}</dd>
             <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
-            <dt>{calendarCopy.course}</dt><dd>{(data.class_courses ?? []).filter((cc) => cc.class_id === selected.class_id).map((cc) => data.courses.find((c) => c.id === cc.course_id)).filter(Boolean).map((c) => c!.title?.[auth.locale] ?? c!.title?.en ?? c!.slug).join(' · ') || '—'}</dd>
+            <dt>{calendarCopy.course}</dt><dd>{courseName(selected.class_id) || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
             <dt>{calendarCopy.sessionTypePay}</dt><dd>{(copy.kinds as Record<string, string>)[selected.kind] ?? selected.kind} · {(copy.payKinds as Record<string, string>)[selected.pay_kind] ?? selected.pay_kind}</dd>
+            {admin && selected.course_pay_source_id && <><dt>{payCopy.sourceAtBooking}</dt><dd>{data.operational_courses?.find(c => c.id === selected.course_pay_source_id)?.name ?? selected.course_pay_source_id} · {payCopy.revision(selected.course_pay_source_revision)}</dd></>}
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
+          {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText} />}
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
@@ -306,28 +333,31 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              const level = String(f.get('level') || '');
+              if (checkingRoom || !String(f.get('teacher') ?? '')) return;
               void run(() => rpc('schedule_sessions', {
                 p_class: f.get('class'), p_room: f.get('room') || null, p_teacher: f.get('teacher') || null,
                 p_first_start: bangkokInputToIso(String(f.get('start'))), p_minutes: Number(f.get('minutes')), p_weeks: Number(f.get('weeks')),
-                p_kind: f.get('kind'), p_pay_kind: f.get('payKind'), p_course_levels: level ? [level] : [],
+                p_kind: f.get('kind'), ...bookingPayArgs(payChoice),
               }));
             }}
           >
-            <label className="ops-field">{copy.classLabel}<select name="class" required>{data.classes.filter((c) => c.status === 'active').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            <label className="ops-field">{copy.teacher}<select name="teacher"><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
-            <label className="ops-field">{copy.room}<select name="room"><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-            <label className="ops-field">{copy.firstStart}<input type="datetime-local" name="start" required /></label>
+            <label className="ops-field">{copy.classLabel}<select name="class" required value={bookingClassId} onChange={e => setBookingClass(e.target.value)}>{bookingClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+            <label className="ops-field">{copy.teacher}<select key={bookingClassId} name="teacher" required defaultValue={teachers.some(t => t.id === bookingClasses.find(c => c.id === bookingClassId)?.teacher_id) ? bookingClasses.find(c => c.id === bookingClassId)?.teacher_id : ''}><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
+            <label className="ops-field">{copy.room}<select name="room" value={bookingRoom} onChange={e => setChosenRoom({ classId: bookingClassId, room: e.target.value })}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+            <label className="ops-field">{copy.firstStart}<input type="datetime-local" name="start" required value={bookingStart} onChange={e => setBookingStart(e.target.value)} /></label>
             <label className="ops-field">{copy.minutes}<input type="number" name="minutes" min={15} max={480} step={15} defaultValue={90} required /></label>
             <label className="ops-field">{copy.weeks}<input type="number" name="weeks" min={1} max={52} defaultValue={12} required /></label>
             <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue="weekly">{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <label className="ops-field">{copy.payKind}<select name="payKind">{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <label className="ops-field">{copy.courseLevel}<select name="level"><option value="">—</option>{Object.keys(COURSE_RATES).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
-            <button>{copy.addSessions}</button>
+            <BookingPayFields course={bookingCourse} choice={payChoice} onChange={value => setChosenPay({ classId: bookingClassId, value })} onReset={() => setChosenPay(null)} day={bookingStart.slice(0, 10)} />
+            <p className="ops-muted">{detailCopy.bookingHelp}</p>
+            {bookingDetails.isFetching && <p role="status">{detailCopy.roomLoading}</p>}
+            {bookingDetails.isError && <div role="alert"><p>{detailCopy.roomError}</p><button type="button" disabled={bookingDetails.isFetching} onClick={() => void bookingDetails.refetch()}>{copy.retry}</button></div>}
+            <button disabled={checkingRoom}>{copy.addSessions}</button>
           </form>
           </fieldset>
         </details>
       )}
+      {admin && <IrregularBooking key={auth.session?.user.id} data={data} disabled={mutationsDisabled} />}
       {admin && <fieldset disabled={mutationsDisabled} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );

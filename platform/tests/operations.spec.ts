@@ -109,7 +109,8 @@ test('teacher picks several days, reports an unscheduled class, and the admin se
     await choose.getByRole('button', { name: 'Add to my list' }).click();
     await calendar.locator(`.calendar-date:has(time[datetime="${single}"])`).click();
     // One form per picked meeting (each also holds a pupil-comments panel of the same class).
-    const forms = page.locator('.report-picked details.ops-panel[data-session-id]');
+    // Since W6 a removed meeting's form stays mounted but hidden, so its draft survives re-picking: count visible forms.
+    const forms = page.locator('.report-picked details.ops-panel[data-session-id]:visible');
     await expect(forms).toHaveCount(3);
     await expect(calendar.locator(`.calendar-day[data-marked] time[datetime="${single}"]`)).toHaveCount(1);
     await forms.nth(2).getByRole('button', { name: 'Remove from list' }).click();

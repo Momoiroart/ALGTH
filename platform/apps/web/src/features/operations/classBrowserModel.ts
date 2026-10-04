@@ -13,13 +13,13 @@ export function classStatus(row: Row): Exclude<BrowserStatus, 'all'> {
 }
 
 /** Already-authorized rows only. Search is memory-only, including the teacher's display name. */
-export function filterBrowserClasses(classes: readonly Row[], profiles: readonly Row[], filter: BrowserFilter): Row[] {
+export function filterBrowserClasses(classes: readonly Row[], profiles: readonly Row[], filter: BrowserFilter, courseNames: ReadonlyMap<string, string> = new Map()): Row[] {
   const names = new Map(profiles.map(p => [p.id, p.display_name ?? '']));
   return classes.filter(c => {
     if (filter.branch === NO_BRANCH && c.branch) return false;
     if (filter.teacher && c.teacher_id !== filter.teacher) return false;
     if (filter.status !== 'all' && classStatus(c) !== filter.status) return false;
-    return matchesClass({ ...c, name: `${c.name ?? ''} ${names.get(c.teacher_id) ?? ''}` }, {
+    return matchesClass({ ...c, name: `${c.name ?? ''} ${names.get(c.teacher_id) ?? ''} ${courseNames.get(c.id) ?? ''}` }, {
       ...filter, branch: filter.branch === NO_BRANCH ? '' : filter.branch,
     });
   }).sort((a, b) => Number(classStatus(b) === 'review') - Number(classStatus(a) === 'review')

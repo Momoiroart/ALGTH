@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import { opsEn } from '../apps/web/src/i18n/ops.en';
+import { operationalCoursesEn } from '../apps/web/src/i18n/operational-courses.en';
 import { browserBranches, browserTeacherName, largeClassFixture } from './support/class-browser';
 import { seedPassword } from './support/local-db';
 
@@ -59,7 +60,7 @@ test('hundreds of classes: branch totals stay visible, pages are bounded, and no
     await expect(browser(page).getByRole('button', { name: 'Previous page', exact: true })).toBeEnabled();
     // Filtering from the last page must clamp to a valid first page.
     await branchButton(page, opsEn.noBranch).click();
-    const search = browser(page).getByLabel(opsEn.classSearch);
+    const search = browser(page).getByLabel(operationalCoursesEn.courseSearch);
     await search.fill(fixture.items[360].code);
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText(fixture.items[360].name);
@@ -76,7 +77,7 @@ test('search by code, teacher and Thai; combine status/teacher/platform without 
     await login(page);
     await page.goto('/admin/classes');
     await branchButton(page, 'Samyan').click();
-    const search = browser(page).getByLabel(opsEn.classSearch);
+    const search = browser(page).getByLabel(operationalCoursesEn.courseSearch);
     await search.fill(fixture.items[119].code.toUpperCase());
     await expect(rows(page)).toHaveCount(1);
     await expect(rows(page)).toContainText('ชั้นเรียนทดลองไทย');
