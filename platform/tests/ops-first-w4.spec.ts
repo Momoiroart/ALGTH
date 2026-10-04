@@ -41,7 +41,7 @@ test('classes: typing in the search keeps focus, and Clear the search returns it
     runLocalSql(`insert into public.classes(id,org_id,name,teacher_id) values('${c}','${demoOrg}','W4 search ${info.project.name}','${teacherA}');`);
     await login(page, 'demo.admin.a@example.test');
     await page.goto('/admin/classes');
-    const search = page.getByRole('search').getByLabel('Find a class by code, name or branch');
+    const search = page.getByRole('search').getByLabel('Find a class by code, name, course, teacher or branch');
     await search.click();
     for (const key of ['z', 'z']) {
       await page.keyboard.type(key);

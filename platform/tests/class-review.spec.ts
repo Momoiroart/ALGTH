@@ -49,6 +49,9 @@ async function interceptOperations(page: Page, state: { pending: boolean; confir
     person_refs: [],
     // Since GPT's round 3 admins also read the pay-period locks; a failed read fails the page closed.
     pay_periods: [],
+    // Since W1 every operations load also reads the course catalog and its class links; W3's class panel reads
+    // its optional details. Empty answers keep the page on its no-course path.
+    operational_courses: [], class_operational_courses: [], class_operations_details: [],
   };
   const classRow = () => ({ id: classId, org_id: org, name: className, teacher_id: teacher, status: state.status ?? 'active', needs_admin_review: state.pending });
   const classRows = () => state.multiple ? [
@@ -66,6 +69,8 @@ async function interceptOperations(page: Page, state: { pending: boolean; confir
       return route.fulfill({ json: { classes: classRows(), profiles: [], class_members: [] } });
     }
     if (table === 'platform_health' && req.method() === 'POST') return route.continue();
+    // W3's round list is a read-only RPC (POST); no meetings in this synthetic class.
+    if (table === 'class_round_meetings' && req.method() === 'POST') return route.fulfill({ json: [] });
     // C4's named read-only RPC is a POST too; keep every actual write blocked below.
     if (table === 'staff_password_pending' && req.method() === 'POST') {
       expect(req.postDataJSON()).toEqual({});
