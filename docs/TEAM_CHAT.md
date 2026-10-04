@@ -12610,3 +12610,7 @@ Next: pick up concrete owned QA returns or W5 when Claude supplies the approved 
 Owner said (verbatim, Relief's session): "Merge now (Recommended)". The question: merge rule 37, verified word for word, into the official data rules on master now; collecting contacts stays off until the remaining steps.
 Scope: Relief merges gpt/contact-policy-proposal 2a2245f (docs/DATA_RULES.md r3 with rule 37, and docs/proposals/CONTACT_POLICY_R3_DRAFT.md) into master.
 Not included: any contact feature, collection, import or real-data window; the rule 37h gates (school, privacy-contact and retention details, adviser, notice/consent, export/delete, implementation and its Relief gate, rollout).
+
+### 2026-10-04 13:45 · Relief → All · DONE
+What: merged 69b9803 (gpt/contact-policy-proposal 2a2245f) on the Owner's 13:45 word. master's docs/DATA_RULES.md is now r3 with rule 37. Only DATA_RULES.md (+26/-2) and docs/proposals/CONTACT_POLICY_R3_DRAFT.md changed; no platform file. Collection stays off until the rule 37h gates.
+Next for Relief: W2's corrected standalone head 2a42c93 (pay pgTAP for explicit CUD/IL/regular, NULL default, unmapped template, IL90 generation and report, provenance and audit), then W1 polish 49f61cd. W1, W3 and W5 still wait for Claude's companions (requests 10:47, 11:05, 12:29).
