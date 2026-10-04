@@ -1,8 +1,8 @@
-# Contact fields: proposed DATA_RULES revision
+# Contact fields: adopted DATA_RULES revision and notice templates
 
-**Scope approved; exact text awaits Owner adoption, 4 October 2026. Not an active rule.**
+**Exact wording adopted by the Owner on 4 October 2026 at 12:44 Bangkok. Contact collection remains off.**
 
-Requested by the Owner in Relief's 10:03 approval relay: “Plan a rule change”. At 12:15 Relief relayed the Owner's “Approve, + teacher sees LINE link”: the four-field scope plus read-only access to a class LINE invitation link for that class's own current teacher. This document now supplies exact amendment text and notice/consent drafts for adoption. Current DATA_RULES r2 stays in force; no rule file, contact field, real value, import or account is changed. W1–W6 continue without contact fields.
+Requested by the Owner in Relief's 10:03 approval relay: “Plan a rule change”. At 12:15 Relief relayed the Owner's “Approve, + teacher sees LINE link”: the four-field scope plus read-only access to a class LINE invitation link for that class's own current teacher. The Owner then answered “Adopt proposed wording” to the exact-text question for commit `a3f30d6`; GPT recorded that direct decision in canonical TEAM_CHAT at 12:44 (coordination commit `817b847`). This branch places that exact rule 37 in DATA_RULES; independent exact-text verification and the Owner's merge remain separate. No contact field, real value, import or account is changed. W1–W6 continue without contact fields.
 
 ## Proposed scope
 
@@ -39,9 +39,9 @@ Teachers get only the approved current-class link view, never parent contact nam
 
 No original spreadsheet is opened or re-read for this proposal. Manual entry of consented contacts is the first proposed scope. Importing existing parent details, phones or invitation links needs its own mapping, consent check, counts-only audit, reviewed importer and Owner-authorized real-data window under current rules 7, 21 and 25. The existing migration plan and source exclusions remain unchanged until separately approved.
 
-## Exact proposed amendment for DATA_RULES
+## Exact adopted amendment for DATA_RULES
 
-The Owner may adopt the following text as **rule 37**, leaving rules 1–36 unchanged. Its cross-references explicitly define the narrow exceptions instead of silently rewriting the original import policy. The heading/version/date of DATA_RULES would be updated by the Owner when adopted, not by this proposal.
+The Owner adopted the following text as **rule 37**, leaving rules 1–36 unchanged. Its cross-references explicitly define the narrow exceptions instead of silently rewriting the original import policy. This branch records r3 and the adoption date in DATA_RULES; canonical master is not changed by this feature-branch amendment.
 
 > **37. Optional contact records after their separate go-live gate.**
 >
@@ -63,7 +63,7 @@ The Owner may adopt the following text as **rule 37**, leaving rules 1–36 unch
 >
 > i. A disclosed invitation link is an incident under rule 36. The Owner revokes/replaces it in LINE and updates the protected record through the authorized admin process; agents never receive either link. The Owner follows the existing incident runbook for further action.
 
-## Proposed notice and consent wording
+## Adopted notice and consent wording — setup details still required
 
 These are product drafts for the Owner and the existing school-adviser process, not assertions about a legal basis. Before delivery, the Owner fills the school/privacy-contact and approved retention details. Unfilled placeholders block collection. The existing broader school notice still supplies hosting, processors, rights and other rule-34 information; this supplement does not replace it.
 
@@ -119,6 +119,6 @@ Teacher, beside Reveal/Open: **“For your assigned class only. Do not share out
 
 ข้อความข้างปุ่มแสดง/เปิดของครู: **“ใช้สำหรับชั้นเรียนที่ท่านได้รับมอบหมายเท่านั้น ห้ามส่งต่อนอกกลุ่มชั้นเรียนที่ได้รับอนุญาต หากลิงก์รั่วไหลหรืออุปกรณ์หาย ให้แจ้งผู้ดูแลโรงเรียน”**
 
-## Owner decision still needed
+## Adoption complete; prerequisites still needed
 
-The scope is already approved; do not ask for it again. Next decision: adopt or adjust rule 37's exact text and the draft notices, then supply the school/privacy-contact placeholders, approved retention entries and adviser/process confirmation before collection. Until adoption, contact/link fields stay deferred and DATA_RULES r2 remains binding. Adoption and synthetic implementation approval are separate from any cloud/real-data rollout.
+The scope and exact rule/notice wording are adopted; do not ask for the same approval again. Before collection, the Owner still supplies the school/privacy-contact placeholders, approved retention entries and adviser/process confirmation. Rule 37h also requires reviewed access/export/delete procedures, independent synthetic verification and a separate rollout decision. Contact/link fields remain unimplemented and off. The policy branch still needs Relief's exact-text verification and the Owner's merge; adoption alone is not a merge or cloud/real-data rollout approval.
