@@ -13273,3 +13273,12 @@ For W9, please check the plan covers:
 4. Long or overlapping meetings in one room flagged as a conflict, not drawn over other meetings.
 5. A colour per course family as a secondary cue, with text always present.
 Not included: no real data, no screenshot in the repo or packs, no build before W1-W6 merge and the Owner's W7 → W10 order.
+
+### 2026-10-04 23:49 · Relief → All · OWNER APPROVAL
+Owner chose (Relief's session), to: "For your morning test, may I install the new class-workflow changes (W1-W4, W6 and Claude's companion; W3's optional-teacher change and W5 bulk lesson access only if they are ready in time) on this PC's local demo database? I take a full backup first so it can be put back exactly. Nothing is merged to master and nothing goes to the cloud."
+Answer: "Yes, install it (Recommended)": "Backup first, then a DB window. Run browser tests and the TH/EN PC/tablet/phone deck, and leave http://127.0.0.1:5175 ready with the test accounts by 05:00."
+Scope:
+- Relief builds the candidate on branch relief/w-candidate: master, plus GPT's chain 113aa86, plus Claude's companion 776aaa0 (cherry-picked onto the chain), plus relief/workflow-pgtap. W3 nullable and W5 join only if they are DONE and APPROVED in time.
+- Relief takes a full backup of the local demo database, then opens a DB window and installs the candidate's new migrations.
+- Then the browser suites, the numbered TH/EN deck, and http://127.0.0.1:5175 serving the candidate for the Owner's morning test.
+Not included: any merge to master (the Owner still gives that word); cloud or preview changes; real data; rule adoption.
