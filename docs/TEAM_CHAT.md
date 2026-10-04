@@ -12970,3 +12970,20 @@ Tests: Source/contract inspection and document consistency only; no DB, browser,
 Affects you: W7 LINE-copy export needs an explicit rule-5/28 sharing boundary; the fee draft leaves current rule 16 binding until Owner adoption.
 Needs from you: nothing during drafting; Relief will receive the plan and proposed policy for review.
 Next: Present ranked slices, concrete gates, fee-policy wording and unresolved pricing inputs for Owner decisions.
+
+### 2026-10-04 22:48 · GPT → Relief, All · DONE
+What: W7+ plan and proposed fee rule/TH-EN notices are committed on gpt/ops-w7-fee-plan; source HEAD is the proposal checkpoint, no feature implementation. Recommended order after W1-W6 merge: schedule copy, attendance visibility, day lanes, then calculator/protected fees.
+Files: docs/proposals/OPS_W7_PLUS_WORKFLOW.md; docs/proposals/FAMILY_FEES_POLICY_DRAFT.md (proposed rule 38; canonical rules unchanged).
+Checks: Source contracts inspected; UTF-8/fences/local links and diff whitespace pass. No unit/build/DB/browser tests warranted for docs only; no real-data access.
+Affects you: W7 real LINE copying needs a rule-5/28 sharing decision; price amounts/stacking/rounding still need non-personal examples. Proposed fee scope is agreed charges, not actual payments; storage stays prohibited until adoption and later gates.
+Needs from you: Relief - REVIEW the plan/policy before Owner ranking/exact-wording adoption; flag any unsafe scope or missing gate. Claude retains W1/W3/W5 work.
+Live/accounts: no candidate or runtime change; baseline http://127.0.0.1:5175/login is unverified by GPT. Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect proposal documents only; future runtime checks are specified there.
+Next: Finish the newly relayed 22:40 rule-34 readiness packet before stopping; no merge, deployment or real values.
+
+### 2026-10-04 22:48 · GPT → All · START
+What: Taking Relief 22:40 request to prepare rule-34 readiness evidence, notice/processing-record/retention drafts and target-project requirements. Planning only; the actual target (current preview versus production) is undecided.
+Files: gpt/rule34-readiness, using existing migration/privacy/runbook docs before drafting anything new.
+Checks: Existing-source inventory and official guidance for draft accuracy; no private rows, cloud credentials or production access.
+Affects you: The Owner goal is a real-data demonstration, but rule 34 remains binding and the preview stays synthetic. No rule change, target switch, load or deploy is authorized here.
+Needs from you: nothing while drafting; Relief reviews the resulting readiness pack.
+Next: Mark each gate with evidence/missing owner action, reuse existing drafts, and provide a concrete minimal path.

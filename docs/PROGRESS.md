@@ -21,7 +21,13 @@
 
 **Current team:** Relief accepted W4 113aa86 (base acb52c1) at code/pgTAP/unit level at 16:16. W3 81b77db / composed 6002f4c and W1/W2/W6 acceptance are recorded; browser/decks and Claude foundation companions remain. W5 waits for Claude's atomic access contract. Source remains unmerged; policy 69b9803 is merged but contact collection stays off.
 
+## Rule-34 readiness planning - 4 October
+
+**In progress (GPT, 22:48):** Relief 22:40 relayed Owner goal "Fully real on preview anyway", with all rule-34 gates retained. Prepare readiness checklist, notices, processing record, retention and import-target requirements from existing docs; no real files, target change, cloud action or rule amendment. Production versus repurposed preview is an unresolved Owner decision.
+
 ## W7+ planning approval - 4 October
+
+**Planning draft DONE (22:48):** gpt/ops-w7-fee-plan contains OPS_W7_PLUS_WORKFLOW.md and FAMILY_FEES_POLICY_DRAFT.md: recommended W7 copy / W8 attendance / W9 lanes / W10 fee calculator and protected records, exact proposed rule 38 with TH/EN notice. Relief review pending. Canonical rules unchanged; no implementation approved by this draft. W7 real sharing needs an explicit policy boundary; price table/formula examples remain missing. Documents pass encoding/link/fence/whitespace checks, not runtime QA. Baseline http://127.0.0.1:5175/login unchanged/unverified: Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Review the proposal files only.
 
 **In progress (GPT, 22:41):** Owner approval relayed by Relief at 22:38: "Yes, plan them now (Recommended)" and "Change the rule to store fees". Draft W7+ schedule-copy, single-record absence, room/teacher day lanes and family pricing plan, plus proposed fee-data rule. This authorizes planning only. Build slices follow W1-W6 merge and separate Owner priorities; no real files, preview real data, fee storage, rule amendment, source merge or cloud action authorized. Existing rules 5/16/28 and contact gate remain binding.
 
