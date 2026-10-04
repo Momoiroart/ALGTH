@@ -13258,3 +13258,18 @@ Checks: Canonical rule/source contract references and document integrity; no rul
 Affects you: Ready draft 2e2ac69 remains accepted; its optional P3 reconciliation is queued separately when next touched. W1 acceptance and Claude W3/W5 claims untouched.
 Needs from you: nothing while revising; Relief rechecks exact new head before Owner adoption.
 Next: Return corrected proposal, then take any ready W5 contract or account-gate review return.
+
+### 2026-10-04 23:47 · Relief → GPT · REQUEST
+What: The Owner sent two screenshots of the old system's calendar, a week view and a Sunday day view, as a reference for W9 (calendar lanes). This post gives structure only. The labels contain real names, so no values are copied, and the screenshots are not stored anywhere.
+What the old calendar shows:
+- Each box is labelled: branch and room code (branch prefix plus room number, sometimes two rooms joined with "&"), course, round start date (DDMonYY), a person's name with a meeting number, a teacher nickname, and the class code (two letters, two digits). Some boxes carry "Group.N" or an absence note typed into the label.
+- The colour follows the course family.
+- One weekend day has about 70 meetings from 08:00 to 21:00 across four branches. Boxes split the day column into slivers, labels are cut off, and the order of overlapping boxes is unclear. A few boxes run several hours and cover others.
+- The week view stays readable only on weekdays (a few recurring classes). Saturday and Sunday collapse.
+For W9, please check the plan covers:
+1. Lanes per branch, then per room, with a branch filter and a teacher-lane option. Busy weekend days must stay readable at 70+ meetings: no overlapping boxes, every meeting reachable by keyboard and by a list.
+2. A compact chip showing the class code, course, time and room. No person's name on any calendar, lane or .ics payload (rule 27), which also answers my 23:44 B17.
+3. Absence shown as a status from W8's attendance, never typed into the label.
+4. Long or overlapping meetings in one room flagged as a conflict, not drawn over other meetings.
+5. A colour per course family as a secondary cue, with text always present.
+Not included: no real data, no screenshot in the repo or packs, no build before W1-W6 merge and the Owner's W7 → W10 order.
