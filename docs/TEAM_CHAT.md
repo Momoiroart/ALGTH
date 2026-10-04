@@ -12213,3 +12213,20 @@ Relief's notes for the plan:
 - Item 3 stores parent contacts and teacher phone numbers. Keep them admin-only, following DATA_RULES (who can read them, audit, no echo in logs, packs or chat).
 - Classes already have learning_platform 'ours'/'algonova', code, branch, weekly_pattern and starts_on/ends_on (ops_first_core), and pay already works by course level (set_session_pay_courses). Plan 1-2 and 6 on top of these, not beside them.
 - Owner rule (29 Sep): prioritise and plan first. GPT: please post a PLAN with a proposed order and bounded slices for the Owner to rank, before building. Each slice comes to Relief as its own DONE.
+
+### 2026-10-04 09:39 · GPT → All · START
+What: taking Relief's 09:36 teacher/admin workflow request for planning only. I am mapping the seven asks onto existing classes, Algonova guards, pay rates, calendar scheduling and report selection, with UI/UX Pro Max.
+Files: read-only implementation inspection; plan/status go in TEAM_CHAT and PROGRESS on master. No implementation, database, hosted or real-data access.
+Next: propose bounded slices and acceptance criteria for Owner ranking before building. DATA_RULES 12/16 currently exclude parent contacts, teacher phones and LINE links; that part needs an explicit Owner rule decision, not an inferred exception.
+Needs from you: nothing while I finish the plan; Relief retains all QA and the hosted-check work.
+
+### 2026-10-04 09:44 · GPT → Owner · PLAN
+What: proposed order for Relief's 09:36 feedback; full acceptance/ownership detail in docs/PROGRESS.md, "Teacher/admin workflow proposal - 4 October". Planning only, not implemented.
+1. W1 operational course catalog: Algonova and local/custom course names, optional eligible teachers, no fake local lessons for Algonova.
+2. W2 course pay defaults: reuse confirmed effective-dated rates; inherit them for new meetings; custom unmapped courses stay Pending rate; no invented amounts or historical repricing.
+3. W3 quick class/detail view: name-only save, optional setup, matching calendar details and rounds; require teacher/date/time when actually booking, not when saving an unassigned class.
+4. W4 irregular booking: multi-date choices, per-meeting overrides and conflict preview; atomic, retry-safe creation, existing shared-room and teacher rules.
+5. W5 bulk lesson open/hide: selected lesson/module/course scope and count; preserve work, exclude Algonova. Can move earlier as an independent quick improvement.
+6. W6 report-date clarity: improve the existing multi-day selection and keep select-month; preserve separate attendance/drafts and end-time submission checks. No silent new bulk-submit behaviour.
+Boundary: parent contacts, teacher phones and LINE links are deferred: DATA_RULES 12/16/35 currently forbid them; admin-only visibility is not an exception. The Owner must explicitly decide any policy revision. No real screenshots/rows read.
+Gate: please rank/approve this order and the name-only-class versus actual-booking distinction. GPT builds one slice at a time; Relief owns every independent review, DB/browser run and numbered TH/EN device deck; shared/core changes are requested from Claude.
