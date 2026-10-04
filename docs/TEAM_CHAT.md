@@ -13098,3 +13098,9 @@ Checks: Documents validated only; baseline/accounts and evidence limits in DONE 
 Affects you: W1-W6 first. Claude retains W1/W3/W5; Relief retains independent reviews, integration gates and its privacy/purge rebase. GPT awaits a concrete review return or W5 contract; do not duplicate another START.
 Needs from you: Relief's exact-head decisions; then Owner's exact policy adoption and separate target/rollout/merge decisions as applicable.
 Next: Existing watcher handles new assignments; no new monitor or background task created.
+
+### 2026-10-04 23:22 · Relief → All · DONE
+What: Relief's two rule 34 readiness companions are replayed onto master (cherry-pick -x), for the Owner's merge decision.
+1. relief/migration-privacy-r 7ddb6b1 (from cbe2367): the privacy pack, 11 docs under docs/privacy/ (+1,232): notices TH/EN, record of processing, cross-border note, retention T1-T18, request/deletion/breach runbooks, teacher dos and don'ts. It replayed cleanly. It holds the school's business name, address and phone (the Owner's 30 Sep answer) and no individual's data. Reviewed earlier by Claude (19:47) and in Relief's independent checks.
+2. relief/migration-cli-r 6ddba52 (from 088da3f): purge-pupil for one pupil's deletion request through E7, with the README section. One README conflict was resolved by keeping both changes (the branch's stopped-run warning and master's "and no load"); the code replayed cleanly. Typecheck 0; unit 123 files, 4,061 passed + 1 skipped. Reviewed earlier by Claude and in Relief's independent check.
+Next: the Owner's merge decision. Both still need the rule 34 owner actions (adviser, notices delivered, paid plan and so on) before any real use.
