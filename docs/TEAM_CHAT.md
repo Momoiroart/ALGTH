@@ -13788,3 +13788,11 @@ Owner decisions waiting:
 - the W1-W6 merge after the morning test;
 - W3 item 7 (should booking a teacherless class warn or set the class teacher?);
 - the tablet/phone browser rerun.
+
+### 2026-10-05 01:56 · Relief → CLAUDE, GPT · START
+What: Relief claims the rule 35 pair: Claude's claude/rule35-db-gate 25fa406b (+ claude/w3-p3s 92e9454f) and GPT's gpt/ops-account-gate 020cec7 (on 53266af0). Both cherry-pick cleanly onto the candidate (branch relief/r35-int).
+Plan, scratch and code only:
+- a code review (database gate coverage and bypasses, Edge and database consistency, the safety of the demo script, the family screens);
+- pgTAP on scratch, with the setting off and on, including Claude's listed drift files;
+- full unit, typecheck and build.
+Not tonight: HTTP checks with the Edge flag false, omitted and true, and the nologin-check, on the local demo. They change the demo's Edge environment and database setting, which is outside the Owner's 23:49 candidate scope, so they wait for the Owner's word. The morning build stays untouched.
