@@ -1,0 +1,308 @@
+import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { demoOrg, fixtureId, readLocalSql, runLocalSql, seedPassword } from '../support/local-db';
+import { capture } from './support';
+import { opsEn } from '../../apps/web/src/i18n/ops.en';
+import { opsTh } from '../../apps/web/src/i18n/ops.th';
+import { workflowEn } from '../../apps/web/src/i18n/workflow.en';
+import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
+import { operationalCoursesEn } from '../../apps/web/src/i18n/operational-courses.en';
+import { operationalCoursesTh } from '../../apps/web/src/i18n/operational-courses.th';
+import { coursePayEn } from '../../apps/web/src/i18n/course-pay.en';
+import { coursePayTh } from '../../apps/web/src/i18n/course-pay.th';
+import { classDetailsEn } from '../../apps/web/src/i18n/class-details.en';
+import { classDetailsTh } from '../../apps/web/src/i18n/class-details.th';
+import { irregularBookingEn } from '../../apps/web/src/i18n/irregular-booking.en';
+import { irregularBookingTh } from '../../apps/web/src/i18n/irregular-booking.th';
+import { reportsEn } from '../../apps/web/src/i18n/reports.en';
+import { reportsTh } from '../../apps/web/src/i18n/reports.th';
+
+// Owner review pack for the teacher/admin workflow chain (W1-W4, W6) on relief/w-candidate.
+// Run only this pack, inside Relief's DB window: REVIEW_TOPIC=ops-workflow pnpm review ops-workflow.review.ts
+// Every test writes temporary synthetic rows (names start "Review W…") and removes them by exact id or exact
+// synthetic name in finally, pass or fail. Append-only audit rows stay. Existing demo rows are never changed.
+type Locale = 'en' | 'th';
+const teacherA = '00000000-0000-4000-8000-000000000002';
+const teacherOther = '00000000-0000-4000-8000-000000000003';
+const roomPk1 = 'b1000000-0000-4000-8000-000000000001';
+const scope = 'Temporary synthetic fixture rows (names start "Review W"), removed after the run; seeded demo accounts.';
+test.describe.configure({ mode: 'serial' });
+
+const text = (l: Locale) => ({
+  ops: l === 'en' ? opsEn : opsTh, wf: l === 'en' ? workflowEn : workflowTh,
+  course: l === 'en' ? operationalCoursesEn : operationalCoursesTh, pay: l === 'en' ? coursePayEn : coursePayTh,
+  details: l === 'en' ? classDetailsEn : classDetailsTh, booking: l === 'en' ? irregularBookingEn : irregularBookingTh,
+  reports: l === 'en' ? reportsEn : reportsTh,
+});
+const lang = (l: Locale) => (l === 'en' ? 'English' : 'ไทย');
+const slotOf = (info: TestInfo, l: Locale) => ['desktop', 'tablet', 'phone'].indexOf(info.project.name) + (l === 'en' ? 0 : 3);
+const sqlText = (value: string) => value.replace(/'/g, "''");
+/** A Bangkok wall time on a day `offset` days from today, as an ISO instant (Bangkok is UTC+7, no DST). */
+const bangkokAt = (offset: number, hhmm: string) => {
+  const day = new Date(Date.now() + 7 * 3600_000 + offset * 86400_000).toISOString().slice(0, 10);
+  return new Date(`${day}T${hhmm}:00+07:00`).toISOString();
+};
+const bangkokMonthShift = (months: number) => {
+  const now = new Date(Date.now() + 7 * 3600_000);
+  const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + months, 1));
+  return d.toISOString().slice(0, 7);
+};
+const settle = async (page: Page) => {
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))));
+};
+
+async function signIn(page: Page, locale: Locale, user: string) {
+  await page.goto('/login');
+  await page.locator('.language-switch select').selectOption(locale);
+  await page.locator('.auth-kind button').nth(1).click();
+  await page.locator('#login-identifier').fill(user);
+  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('form .auth-primary').click();
+  await page.waitForURL(/\/(teach|admin)$/);
+}
+/** Bring `target` to the middle of the screen (above fixed phone navigation), then capture. */
+async function shot(page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string, target?: Locator, fullPage = info.project.name !== 'phone') {
+  if (target) { await expect(target).toBeVisible(); await target.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' })); }
+  await settle(page);
+  if (target) await expect(target).toBeInViewport();
+  await capture(page, info, { id: `${id}-${locale}`, title: `${title} (${lang(locale)})`, check, fullPage });
+}
+const noHorizontalScroll = async (page: Page) => expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+
+for (const locale of ['en', 'th'] as const) {
+  test(`${locale} W1/W2 course catalog, eligibility and pay defaults`, async ({ page }, info) => {
+    test.skip(process.env.REVIEW_TOPIC !== 'ops-workflow', 'Run with REVIEW_TOPIC=ops-workflow and only this review file');
+    test.setTimeout(150_000);
+    const t = text(locale), slot = slotOf(info, locale), n = slot + 1;
+    const restricted = fixtureId('c0a10001', 970 + slot), open = fixtureId('c0a10002', 970 + slot), cls = fixtureId('ca0a1000', 970 + slot);
+    const restrictedName = `Review W1 restricted course ${n}`, openName = `Review W1 open course ${n}`, className = `Review W1 class ${n}`;
+    const cleanup = () => runLocalSql(`delete from public.class_operational_courses where org_id='${demoOrg}' and class_id='${cls}';
+      delete from public.classes where id='${cls}';
+      delete from public.operational_course_teachers where org_id='${demoOrg}' and course_id in ('${restricted}','${open}');
+      delete from public.operational_courses where id in ('${restricted}','${open}');`);
+    cleanup();
+    try {
+      runLocalSql(`insert into public.operational_courses(id,org_id,name,kind,restrict_teachers) values
+          ('${restricted}','${demoOrg}','${restrictedName}','custom',true),
+          ('${open}','${demoOrg}','${openName}','algonova',false);
+        update public.operational_courses set default_pay_kind='regular',default_course_levels=array['coding-knight'] where id='${open}';
+        insert into public.operational_course_teachers(org_id,course_id,teacher_id) values('${demoOrg}','${restricted}','${teacherA}');
+        insert into public.classes(id,org_id,name,teacher_id,code,branch) values('${cls}','${demoOrg}','${className}','${teacherA}','rvw1-${n}','Samyan');
+        insert into public.class_operational_courses(org_id,class_id,course_id) values('${demoOrg}','${cls}','${restricted}');`);
+      await signIn(page, locale, 'demo.admin.a@example.test');
+
+      // 01 Catalog list, filtered to this run's two synthetic courses.
+      await page.goto('/admin/courses');
+      const catalog = page.locator('.ops-course-catalog');
+      await catalog.locator('.course-catalog-filters input[type=search]').fill(`Review W1`);
+      const rows = catalog.locator('.course-catalog-list > li');
+      await expect(rows.filter({ hasText: restrictedName })).toContainText(t.course.teacherCount(1));
+      await expect(rows.filter({ hasText: openName })).toContainText(t.course.everyone);
+      await noHorizontalScroll(page);
+      await shot(page, info, locale, '01-course-catalog', 'Admin: course catalog',
+        `Location: admin → ${t.course.tab} → type "Review W1" in "${t.course.search}". Inspect: the two course rows. Expected: "${restrictedName}" shows "${t.course.teacherCount(1)}"; "${openName}" shows "${t.course.everyone}" and its pay default (${t.pay.keyNames['coding-knight']}); each row has Edit and Pay defaults buttons; no sideways scrolling. Evidence scope: ${scope}`,
+        rows.filter({ hasText: restrictedName }));
+
+      // 02 Course editor: selected teachers only, with the eligible teacher ticked.
+      await rows.filter({ hasText: restrictedName }).getByRole('button', { name: t.course.editNamed(restrictedName) }).click();
+      const editor = page.locator('dialog.course-editor[open]');
+      await expect(editor.locator('select').nth(2)).toHaveValue('selected');
+      await expect(editor.locator('.course-teacher-list label', { hasText: 'Demo Teacher A' }).locator('input')).toBeChecked();
+      await expect(editor.locator('.course-teacher-list label', { hasText: 'Demo Teacher Other' }).locator('input')).not.toBeChecked();
+      await shot(page, info, locale, '02-course-editor', 'Admin: who can teach a course',
+        `Location: admin → ${t.course.tab} → "${t.course.edit}" on "${restrictedName}". Inspect: "${t.course.teachers}" and the teacher list. Expected: "${t.course.selected}" is chosen, the legend says "${t.course.teacherCount(1)}", Demo Teacher A is ticked and Demo Teacher Other is not; the help says assigned class teachers and upcoming meetings must stay eligible. Nothing is saved (closed with Cancel). Evidence scope: ${scope}`,
+        editor.locator('.course-teachers'), false);
+      await editor.getByRole('button', { name: t.course.cancel }).click();
+      await expect(editor).toHaveCount(0);
+
+      // 03 Course pay defaults (W2).
+      await rows.filter({ hasText: openName }).getByRole('button', { name: t.pay.editNamed(openName) }).click();
+      const payEditor = page.locator('dialog.course-editor[open]');
+      await expect(payEditor.locator('select').first()).toHaveValue('regular');
+      await expect(payEditor.locator('.course-teachers label', { hasText: t.pay.keyNames['coding-knight'] }).locator('input')).toBeChecked();
+      await expect(payEditor.locator('.course-rate-summary').first()).toContainText('90');
+      await shot(page, info, locale, '03-course-pay', 'Admin: course pay defaults',
+        `Location: admin → ${t.course.tab} → "${t.pay.edit}" on "${openName}". Inspect: "${t.pay.kind}", the ticked course key and "${t.pay.base}". Expected: ${t.ops.payKinds.regular} with ${t.pay.keyNames['coding-knight']} ticked and a confirmed base rate of ฿500 / 90 min (the seeded demo rate) for today's date; the note says existing meetings and approved pay keep their recorded inputs. Nothing is saved (closed with Cancel). Evidence scope: ${scope} The rate is retained demo data.`,
+        payEditor.locator('form'), false);
+      await payEditor.getByRole('button', { name: t.course.cancel }).click();
+      await expect(payEditor).toHaveCount(0);
+
+      // 04 Class side: the course is shown on the class, and an ineligible class teacher is refused by the server.
+      await page.goto(`/admin/classes?class=${cls}`);
+      const picker = page.locator('.class-course-picker');
+      await expect(picker.locator('select')).toHaveValue(restricted);
+      const manage = page.locator('details.ops-panel', { has: page.locator('summary', { hasText: t.wf.manageClass }) });
+      await manage.locator('summary').click();
+      await manage.locator('select[name=teacher]').selectOption(teacherOther);
+      await manage.getByRole('button', { name: t.wf.saveClass }).click();
+      const refusal = manage.locator('.ops-form-note[role=alert]');
+      await expect(refusal).toHaveText(t.ops.courseTeacherIneligible);
+      expect(readLocalSql(`select teacher_id from public.classes where id='${cls}'`)).toBe(teacherA);
+      await shot(page, info, locale, '04-ineligible-teacher', 'Admin: a teacher off the course list is refused',
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.wf.manageClass}" → choose Demo Teacher Other → "${t.wf.saveClass}". Inspect: the message under the form and "${t.course.assignment}" above. Expected: "${t.ops.courseTeacherIneligible}"; the class keeps Demo Teacher A (checked in the database after the refusal); "${t.course.assignment}" still shows "${restrictedName}". Evidence scope: ${scope} The refusal comes from the live database guard, not a browser mock.`,
+        refusal);
+    } finally { cleanup(); }
+  });
+
+  test(`${locale} W3 name-first class, details and round meetings`, async ({ page }, info) => {
+    test.skip(process.env.REVIEW_TOPIC !== 'ops-workflow', 'Run with REVIEW_TOPIC=ops-workflow and only this review file');
+    test.setTimeout(150_000);
+    const t = text(locale), slot = slotOf(info, locale), n = slot + 1;
+    const className = `Review W3 class ${n}`;
+    const cleanup = () => runLocalSql(`delete from public.teaching_logs where session_id in (select s.id from public.sessions s join public.classes c on c.id=s.class_id where c.org_id='${demoOrg}' and c.name='${sqlText(className)}');
+      delete from public.sessions where class_id in (select id from public.classes where org_id='${demoOrg}' and name='${sqlText(className)}');
+      delete from public.classes where org_id='${demoOrg}' and name='${sqlText(className)}';`);
+    cleanup();
+    try {
+      await signIn(page, locale, 'demo.admin.a@example.test');
+      await page.goto('/admin/classes');
+
+      // 05 Quick create: a name first; optional setup folded away.
+      const create = page.locator('details.ops-panel', { has: page.locator('.quick-class-form') });
+      await create.locator('> summary').click();
+      await create.locator('input[name=name]').fill(className);
+      await create.locator('.quick-class-form details > summary').click();
+      // Claude's nullable-teacher change (W3 companion) is not in this candidate, so a teacher is chosen here.
+      await create.locator('select[name=teacher]').selectOption(teacherA);
+      await shot(page, info, locale, '05-quick-class', 'Admin: create a class from its name',
+        `Location: admin → ${t.ops.tabs.classes} → "${t.ops.newClass}". Inspect: the short form. Expected: only "${t.ops.className}" is required; "${t.details.optional}" holds teacher, code, branch, platform and the class start/end dates, with the note "${t.details.datesHelp}". In this candidate a teacher is still chosen: creating with no teacher needs Claude's W3 nullable-teacher change, which is not merged yet (the form then says "${t.details.nullablePending}"). Evidence scope: ${scope}`,
+        create.locator('.quick-class-form'));
+      await create.getByRole('button', { name: t.ops.createClass }).click();
+      await expect(page).toHaveURL(/\/admin\/classes\?class=/);
+      const classId = readLocalSql(`select id from public.classes where org_id='${demoOrg}' and name='${sqlText(className)}'`);
+      expect(classId).toMatch(/^[0-9a-f-]{36}$/);
+
+      // 06 Class details: room, round and colour saved through the details editor.
+      const panel = page.locator('.class-detail-panel');
+      await expect(panel.locator('.class-info-line')).toContainText(className);
+      await panel.getByRole('button', { name: t.details.edit }).click();
+      await panel.locator('form select').first().selectOption(roomPk1);
+      await panel.locator('form input[type=number]').fill('3');
+      await panel.getByRole('button', { name: t.details.save }).click();
+      await expect(panel.getByRole('status').filter({ hasText: t.details.saved })).toBeVisible();
+      await expect(panel.locator('.class-detail-facts')).toContainText('PK.1');
+      await shot(page, info, locale, '06-class-details', 'Admin: class details after saving',
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.edit}" → room PK.1, round 3 → "${t.details.save}". Inspect: "${t.details.title}". Expected: "${t.details.saved}"; "${t.details.round}" 3; "${t.details.room}" PK.1; "${t.details.colour}" "${t.details.noColour}"; the info line starts with the class name and teacher. Evidence scope: ${scope} Saved through the live set_class_operations_details RPC.`,
+        panel);
+
+      // 07 Round meetings: three future meetings booked in round 3 are numbered by date when the list opens.
+      runLocalSql(`insert into public.sessions(org_id,class_id,teacher_id,starts_at,ends_at,course_levels) values
+        ('${demoOrg}','${classId}','${teacherA}','${bangkokAt(40 + slot, '05:30')}','${bangkokAt(40 + slot, '07:00')}',array['coding-knight']),
+        ('${demoOrg}','${classId}','${teacherA}','${bangkokAt(47 + slot, '05:30')}','${bangkokAt(47 + slot, '07:00')}',array['coding-knight']),
+        ('${demoOrg}','${classId}','${teacherA}','${bangkokAt(54 + slot, '05:30')}','${bangkokAt(54 + slot, '07:00')}',array['coding-knight']);`);
+      const disclosure = panel.locator('details.class-round-disclosure');
+      await disclosure.locator('> summary').click();
+      await expect(disclosure.locator('.class-meeting-list > li')).toHaveCount(3);
+      await expect(disclosure.locator('.class-meeting-list > li').first()).toContainText(`${t.details.meeting} 1`);
+      await expect(disclosure.locator('.class-meeting-list > li').last()).toContainText(`${t.details.meeting} 3`);
+      await shot(page, info, locale, '07-round-meetings', 'Admin: meetings in the current round',
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.meetings} · ${t.details.roundNumber(3)}". Inspect: the numbered list. Expected: ${t.details.meeting} 1, 2 and 3 in date order (one week apart, 05:30–07:00 Bangkok), each with weekday, date/time, teacher Demo Teacher A and status; the note explains that make-ups count and cancelled meetings do not. Evidence scope: ${scope} The three meetings were inserted as fixtures; numbers come from the live class_round_meetings read.`,
+        disclosure);
+    } finally { cleanup(); }
+  });
+
+  test(`${locale} W4 multi-date booking`, async ({ page }, info) => {
+    test.skip(process.env.REVIEW_TOPIC !== 'ops-workflow', 'Run with REVIEW_TOPIC=ops-workflow and only this review file');
+    test.setTimeout(150_000);
+    const t = text(locale), slot = slotOf(info, locale), n = slot + 1;
+    const cls = fixtureId('ca0a4000', 970 + slot), course = fixtureId('c0a40001', 970 + slot);
+    const className = `Review W4 class ${n}`, courseName = `Review W4 course ${n}`;
+    const month = bangkokMonthShift(2), days = [`${month}-06`, `${month}-13`, `${month}-21`];
+    const cleanup = () => runLocalSql(`delete from public.session_booking_batches where org_id='${demoOrg}' and payload->>'class'='${cls}';
+      delete from public.teaching_logs where session_id in (select id from public.sessions where class_id='${cls}');
+      delete from public.sessions where class_id='${cls}';
+      delete from public.class_operational_courses where org_id='${demoOrg}' and class_id='${cls}';
+      delete from public.classes where id='${cls}';
+      delete from public.operational_courses where id='${course}';`);
+    cleanup();
+    try {
+      runLocalSql(`insert into public.operational_courses(id,org_id,name,kind) values('${course}','${demoOrg}','${courseName}','local');
+        update public.operational_courses set default_pay_kind='regular',default_course_levels=array['coding-knight'] where id='${course}';
+        insert into public.classes(id,org_id,name,teacher_id) values('${cls}','${demoOrg}','${className}','${teacherA}');
+        insert into public.class_operational_courses(org_id,class_id,course_id) values('${demoOrg}','${cls}','${course}');
+        insert into public.class_operations_details(org_id,class_id,current_round) values('${demoOrg}','${cls}',2);`);
+      await signIn(page, locale, 'demo.admin.a@example.test');
+      await page.goto('/admin/calendar');
+      const booking = page.locator('details.irregular-booking');
+      await booking.locator('> summary').click();
+      await booking.locator('> label.ops-field select').selectOption(cls);
+      const defaults = booking.locator('fieldset.ops-workspace').first();
+      await expect(defaults.locator('input[type=time]').first()).toBeEnabled();
+      await expect(booking.locator('.course-inherited-pay')).toContainText(courseName);
+      await defaults.locator('input[type=time]').first().fill('06:15');
+      const calendar = booking.locator('.session-calendar');
+      // Navigation buttons: Previous month, Next month, This month.
+      for (let i = 0; i < 2; i++) await calendar.locator('.calendar-navigation button').nth(1).click();
+      for (const day of days) await calendar.locator(`.calendar-date:has(time[datetime="${day}"])`).click();
+      await expect(booking.locator('.irregular-meetings > li')).toHaveCount(3);
+
+      // 08 Dates picked across a month, each with its own editable row.
+      await shot(page, info, locale, '08-booking-dates', 'Admin: choose meeting dates',
+        `Location: admin → ${t.ops.tabs.calendar} → "${t.booking.title}" → class "${className}" → start time 06:15 → days 6, 13 and 21 of ${month}. Inspect: the ticked days and "${t.booking.selected(3)}". Expected: three numbered meetings (${t.booking.item(1)}–${t.booking.item(3)}) in date order, each with its own time, length, teacher (Demo Teacher A) and room; pay shows "${courseName} · ${t.pay.inherited}". Nothing is booked yet. Evidence scope: ${scope}`,
+        booking.locator('.irregular-booking-layout'));
+
+      // 09 Preview: conflicts checked on the server before anything is written.
+      await booking.getByRole('button', { name: t.booking.check }).click();
+      const feedback = booking.locator('.irregular-feedback');
+      await expect(feedback).toContainText(t.booking.ready);
+      await expect(feedback).toContainText(t.details.roundNumber(2));
+      expect(readLocalSql(`select count(*) from public.sessions where class_id='${cls}'`)).toBe('0');
+      await shot(page, info, locale, '09-booking-preview', 'Admin: check dates before booking',
+        `Location: same screen → "${t.booking.check}". Inspect: the message under the list and the buttons. Expected: "${t.booking.ready}", "${t.booking.previewHelp}" and "${t.details.roundNumber(2)}" (the class's current round); buttons "${t.booking.edit}" and "${t.booking.book(3)}". The database still has no meeting for this class (checked). Evidence scope: ${scope} Checked by the live preview_session_batch RPC.`,
+        feedback);
+
+      // 10 Booked: one atomic batch, numbered in round 2.
+      await booking.getByRole('button', { name: t.booking.book(3) }).click();
+      await expect(feedback.getByRole('status')).toHaveText(t.booking.saved(3));
+      expect(readLocalSql(`select string_agg(round_number||'.'||round_meeting_number||':'||pay_kind||':'||array_to_string(course_levels,','),' ' order by starts_at) from public.sessions where class_id='${cls}'`))
+        .toBe('2.1:regular:coding-knight 2.2:regular:coding-knight 2.3:regular:coding-knight');
+      await shot(page, info, locale, '10-booking-done', 'Admin: three meetings booked at once',
+        `Location: same screen → "${t.booking.book(3)}". Inspect: the confirmation. Expected: "${t.booking.saved(3)}" and "${t.booking.another}". In the database (checked): three meetings in round 2 numbered 1–3 by date, each Regular · Coding Knight from the course default. Evidence scope: ${scope} Written by the live book_session_batch RPC; the meetings and their receipt are removed after the run.`,
+        feedback);
+    } finally { cleanup(); }
+  });
+
+  test(`${locale} W6 report several days across months`, async ({ page }, info) => {
+    test.skip(process.env.REVIEW_TOPIC !== 'ops-workflow', 'Run with REVIEW_TOPIC=ops-workflow and only this review file');
+    test.setTimeout(150_000);
+    const t = text(locale), slot = slotOf(info, locale), n = slot + 1;
+    const cls = fixtureId('ca0a6000', 970 + slot), className = `Review W6 class ${n}`;
+    // Past meetings in the previous two Bangkok months, early morning so they never overlap the demo teacher's classes.
+    const late = bangkokMonthShift(-1), early = bangkokMonthShift(-2);
+    const meetings = [`${early}-08`, `${early}-22`, `${late}-12`];
+    const cleanup = () => runLocalSql(`delete from public.teaching_logs where session_id in (select id from public.sessions where class_id='${cls}');
+      delete from public.sessions where class_id='${cls}';
+      delete from public.classes where id='${cls}';`);
+    cleanup();
+    try {
+      runLocalSql(`insert into public.classes(id,org_id,name,teacher_id) values('${cls}','${demoOrg}','${className}','${teacherA}');
+        insert into public.sessions(org_id,class_id,teacher_id,starts_at,ends_at,course_levels) values
+        ${meetings.map(day => `('${demoOrg}','${cls}','${teacherA}','${day}T05:30:00+07:00','${day}T07:00:00+07:00',array['coding-knight'])`).join(',\n')};`);
+      await signIn(page, locale, 'demo.teacher.a@example.test');
+      await page.goto('/teach/logs');
+      await page.locator('.report-picker select').first().selectOption(cls);
+      const days = page.locator('.report-days');
+      await days.locator(`.calendar-date:has(time[datetime="${meetings[2]}"])`).click();
+      await days.locator('.calendar-navigation button').first().click();
+      await days.locator(`.calendar-date:has(time[datetime="${meetings[0]}"])`).click();
+      await days.locator(`.calendar-date:has(time[datetime="${meetings[1]}"])`).click();
+      const picked = page.locator('.report-picked');
+      await expect(picked.locator('.report-selection-list > li')).toHaveCount(3);
+      await expect(picked.locator('.report-picked-count')).toHaveText(`${t.reports.picked}: 3`);
+
+      // 11 Three meetings from two months in one list, each with its own report form.
+      await shot(page, info, locale, '11-report-selection', 'Teacher: report several days at once',
+        `Location: teacher → ${t.ops.tabs.logs} → "${t.reports.selectClass}" "${className}" → tap day 12 of ${late}, then the previous month → days 8 and 22 of ${early}. Inspect: "${t.reports.selectSession}". Expected: "${t.reports.picked}: 3"; the list shows the three meetings in date order across both months, each with a remove (×) button; ticked days carry ✓ and the legend "${t.reports.selectedDayLegend}"; one report form per meeting below. Nothing is submitted. Evidence scope: ${scope}`,
+        picked.locator('.report-selection-list'));
+
+      // 12 Removing one meeting changes only the list.
+      await picked.getByRole('button', { name: new RegExp(`^${t.reports.removePicked}`) }).first().click();
+      await expect(picked.locator('.report-selection-list > li')).toHaveCount(2);
+      await expect(picked.locator('.report-picked-count')).toHaveText(`${t.reports.picked}: 2`);
+      await expect(picked.locator('.report-picked-count')).toBeFocused();
+      await shot(page, info, locale, '12-report-remove', 'Teacher: remove one meeting from the list',
+        `Location: same screen → × on the first meeting. Inspect: the count and list. Expected: "${t.reports.picked}: 2", the earliest meeting is gone from the list, keyboard focus moves to the count, and the help says "${t.reports.selectionHelp}" Nothing is submitted. Evidence scope: ${scope}`,
+        picked.locator('.report-picked-count'));
+    } finally { cleanup(); }
+  });
+}
