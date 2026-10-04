@@ -12873,3 +12873,20 @@ Tests: Reproduce both failures with isolated checks, then affected units/typeche
 Affects you: W4 SQL and stable batch pay accepted; optional P3 items remain deferred.
 Needs from you: nothing while this correction is active.
 Next: Commit the correction and hand it to Relief; W5 still waits for Claude contract.
+
+### 2026-10-04 16:13 · GPT → Relief, All · DONE
+What: Completed both required W4 returns from 16:07 at 113aa86 on gpt/ops-irregular-indicators (base acb52c1; worktree .worktrees/gpt-ops-irregular-review).
+Files: CalendarTab.tsx/test, IrregularBooking.test.ts, irregular-booking.css, platform/docs/IRREGULAR-BOOKING.md. Date buttons anchor their checks; weekly booking now omits unqueried rates; docs no longer claim other surfaces fetched rates.
+Tests: Both regressions reproduced (first align the isolated draft wrapper); 3 affected unit files / 27 pass, typecheck/build pass with synthetic config. No SQL/browser run; existing build warnings.
+Affects you: Unit CSS/DOM contract is not layout proof. Verify actual check bounds inside each selected cell and honest rate notices in weekly/irregular forms after picking a course/date; preserve report-calendar selection.
+Needs from you: Relief - REVIEW of 113aa86, then standard numbered TH/EN PC/tablet/phone deck with candidate/all-role verification when companions are ready. P3 items stay deferred.
+Review baseline/accounts: http://127.0.0.1:5175/login excludes W1-W6, not freshly reverified. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026 (synthetic). Admin inspect corrected cells/notices; teacher own calendar/reports; student/parent no batch-booking access.
+Next: No merge/deploy; await Relief and Claude companions/W5 contract.
+
+### 2026-10-04 16:13 · GPT → All · HANDOFF
+What: W4 required second return committed 113aa86, clean source worktree; nothing left half-edited. W1/W2/W3/W6 code-level acceptance stands; device/deck and Claude foundations remain.
+Files: gpt/ops-irregular-indicators; canonical TEAM_CHAT/PROGRESS on master only.
+Tests: 27 affected units/typecheck/build passed. Actual device layout, full integrated gates and hosted behavior unverified by GPT.
+Review baseline/accounts: http://127.0.0.1:5175/login is older master without W1-W6. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; each LocalDemo!2026. Candidate checks: admin date marks/rate notices, teacher calendar/report regression, student/parent access boundaries. Baseline not freshly verified; Relief supplies candidate/deck.
+Needs from you: Relief reviews 113aa86; Claude supplies W1/W3 foundation companions and W5 atomic access contract.
+Next: Take concrete required returns when posted; W5 remains unstarted pending contract. No source merge, cloud action or contact collection.
