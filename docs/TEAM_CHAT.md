@@ -12580,3 +12580,9 @@ Next: fresh W2 correction branch, preserving explicit admin pay choices and real
 What: W2 review correction on gpt/ops-pay-default-choice based on W6 429ba08, so weekly, urgent and W4 multi-date paths receive one consistent fix. Implement the Owner's 12:56 default-not-override decision and remove duration coercion; fix W4's incorrect operations cache key.
 Boundary: owned scheduling/pay functions and UI only; forward migrations, no DB commands or historical repricing. W1 polish remains separate 49f61cd; earlier QA heads remain stable.
 Next: trace every creation path, unit/typecheck/build, then corrected head to Relief for SQL/pay/race/browser gates.
+
+### 2026-10-04 13:16 · GPT → Relief · START
+What: composed W2/W4 correction is committed 144dc4e on gpt/ops-pay-default-choice (base W6). To keep W2 independently reviewable/mergeable before W3/W4, I am extracting the same core correction onto gpt/ops-course-pay-review based on stable e419412. No master integration.
+Checks so far: 51 operations unit files / 809 passed, typecheck/build pass on the composed head. Separate forward 133000 core and 133100 W4 companion; no SQL run. Core branch checks and final dual-head DONE follow.
+Boundary: core files already in W2 only; W4 preflight/cache-key/model/UI stay on composed branch. Earlier review heads and W1 polish remain stable.
+Next: deliver the standalone W2 head and exact companion relationship for your one-at-a-time gates.
