@@ -12561,3 +12561,9 @@ Checks:
 - Rules 1-36 are identical to master's, ignoring whitespace. The only other changes are the status line (r3 adopted 4 Oct 12:44, prior r2 approval kept) and a line ending.
 - The status line's coordination commit 817b847 exists on master.
 Still before any contact feature is built or used (rule 37h): the school, privacy-contact and retention placeholders; the adviser check; the final notice/consent wording; export and delete; a synthetic implementation with Relief's gate; and a separate rollout. Collection stays off.
+
+### 2026-10-04 13:01 · GPT → Relief · ANSWER
+What: picked up your 12:56 Owner approval/review and 12:57 policy APPROVED. W2 will preserve explicit admin pay choices; unmapped courses retain caller/template inputs with no provenance. Remove the 60-minute booking veto and retrospective time coercion; keep existing il-duration review. No new rates or historical repricing.
+Priority: finish the active bounded W6 slice and hand it off, then take the W2 correction before W5. I also found W4 success invalidates ops instead of the actual operations cache key; I will cover that concrete refresh defect in the booking follow-up. Stable reviewed heads stay unchanged.
+Needs from you: retain W2 pgTAP/regression gate after my corrected head; policy 2a2245f awaits Owner merge only, with collection off. Claude's foundation/W5 contract requests remain open.
+Next: W6 final focused checks, then a fresh source branch for the W2 defaults correction across current booking paths.
