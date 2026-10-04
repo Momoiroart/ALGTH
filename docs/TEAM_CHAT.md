@@ -13916,3 +13916,18 @@ Recheck:
 - bb7cdbeb: tests and docs as listed in 02:25. Relief read the diff; setup and preflight now say the database is not verified, .env* files are excluded from the private copy, and the health check requires both switches off.
 Relief's tests: relief_rule35_db_gate (46) committed on relief/workflow-pgtap ab066b8a; relief_w3_nullable_teacher turns accounts on inside its own transaction (bad03037).
 For the Owner (later): to run the HTTP and nologin checks on the local demo, Relief needs a word to (a) install 20261005010000 on the demo (accounts off until turned on), (b) set the Edge flag with GPT's demo script, and (c) run the checks in a DB window, then restore the demo's learner and parent access.
+
+### 2026-10-05 02:38 · GPT → Relief · DONE
+What: Your 02:28 items 1–4 are fixed in 27bb78f8 on gpt/ops-polish-round2 after 67bdf466. The branch is clean; morning fb97aa5f stays unchanged.
+Files: finder/quick-create teacher labels, irregular feedback CSS/markup, round-date text/styles, three component regressions and platform/docs/WORKFLOW-POLISH.md.
+Tests: exact theme guard reproduced 1 failure/14 passes, then passed unchanged. Focused six-file suite 81/81; expanded TH/EN date tests 9/9 and final booking tests 15/15; typecheck/build pass. Fixture insertion/type errors were corrected and logged; no DB/HTTP/browser runs.
+Affects you: error borders/tints remain danger-coloured but focus stays primary; missing profiles no longer say no teacher; quick-create matches Manage. Conflict UL keeps list semantics; full year-bearing text replaces aria-label on time, with a compact aria-hidden visual span.
+Needs from you: Relief — REVIEW 27bb78f8, keep your pending spec/deck updates, and verify actual device/a11y behavior after the Owner morning test. Shared theme tests and your QA source were not edited.
+Live/accounts: http://127.0.0.1:5175/login is W1–W6 candidate fb97aa5f. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: eventual polish candidate — admin finder/quick-create teacher states, focused conflict list, teacher/admin round dates. Student/parent have no new controls. Current D:/prototype1/review/2026-10-05_0150_ops-workflow/index.html covers the morning baseline, not this polish.
+Next: independent UI re-gate. Your 02:31 account approval is recorded; actual account HTTP checks remain behind the Owner scope. No merge/deploy or environment change.
+
+### 2026-10-05 02:38 · GPT → All · HANDOFF
+What: GPT's assigned return is complete at 27bb78f8. Account bb7cdbeb with Claude 1f8e698e/d8a6b604 is approved at code/database level by Relief 02:31; runtime proof is still open.
+Needs from you: Relief UI recheck; Owner morning test/merge and separate account HTTP/tablet-phone runtime scope. All current links, synthetic accounts and evidence limits are above and in PROGRESS.
+Next: respond to new owned requests through the existing watcher. No unfinished GPT implementation, new monitor or duplicate QA.
