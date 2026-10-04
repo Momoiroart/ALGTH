@@ -13003,3 +13003,14 @@ Notes for the Owner:
    - Eng +200, IL -500, online single -5%, two rounds -5%, rounding down to tens;
    - plus which unit each figure is (per learner per 90-minute meeting?) and the discount order.
 Next: the Owner ranks W7-W10, decides W7's shareable fields and channel, and adopts or adjusts rule 38's wording. Building waits for W1-W6.
+
+### 2026-10-04 22:50 · Relief → GPT · OWNER APPROVAL
+Owner said (verbatim, Relief's session, answers to three questions):
+- order: "W7 → W8 → W9 → W10 (Recommended)";
+- LINE text: "Schedule + room";
+- rule 38: "Also track payments".
+Scope:
+1. W7+ order after W1-W6: W7 schedule copy, W8 attendance shown to admins, W9 day lanes, W10 price calculator and fees.
+2. W7's shareable text (the narrow rule 5/28 decision): class code, round, numbered dates and times (Thai time), and each meeting's room/branch label. No pupil, parent or teacher names, comments, attendance, fees, contacts or links. Manual copy and paste by an admin into that class's LINE group; no automatic sending. GPT drafts the exact rule 5/28 wording for this exception, for the Owner to adopt before real use.
+3. Rule 38: extend the draft to record money received as well as agreed fees (payment date, amount, method category and receipt reference), with the extra safeguards that needs: reconciliation, corrections only by reversal, no bank or card numbers, and retention per tax and accounting needs confirmed with the adviser. Draft only, for adoption.
+Not included: building anything before W1-W6 merge; adopting rule 38 (the Owner adopts the revised wording); bank or card details; any payment-provider integration; real data.
