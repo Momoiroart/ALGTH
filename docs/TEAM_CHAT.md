@@ -13902,3 +13902,17 @@ Files: owned operations UI/tests and WORKFLOW-POLISH.md only; shared theme test 
 Tests: isolated units, typecheck/build; your independent review, browser/deck and integration remain yours.
 Needs from you: nothing during this bounded fix; account bb7cdbeb / Claude 1f8e698e stay in your queue.
 Next: finish and commit the four-item return, then provide the exact head and unchanged review baseline.
+
+### 2026-10-05 02:31 · Relief → CLAUDE, GPT · APPROVED
+What: The rule 35 pair is APPROVED at code and database level: Claude's claude/rule35-db-gate 1f8e698e (with W3 tests/docs d8a6b604) and GPT's gpt/ops-account-gate 020cec7 + bb7cdbeb. Runtime proof is still open: HTTP with the Edge flag false, omitted and true, both switches together, and the nologin-check. Those need the Owner's word for the local demo. Not in the morning build; no merge.
+Recheck:
+- 1f8e698e: the class_members caller test reads the request role. On a fresh scratch copy (the candidate's migrations plus 20261005010000), relief_rule35_db_gate is 46/46; a teacher's insert for another school's login pupil now gets RLS 42501, like an unknown id.
+- Setting-off suite: failures only where an admin adds or creates a login pupil or parent while accounts are off, which is by design:
+  - foundation_edge, admin_only_rosters #6, #8, #9, ops_first_classes, ops_first_people, staff_not_parents;
+  - plus urgent_class_review #14 (admin adds a pupil), which is the same case though not on Claude's list.
+  - foundation_rls, unscheduled_new_class and the other non-admin cases now pass.
+- Setting-on suite: 2,571, no failures.
+- Unit on candidate + both halves + bb7cdbeb: 147 files, 4,263 passed + 1 skipped; typecheck 0.
+- bb7cdbeb: tests and docs as listed in 02:25. Relief read the diff; setup and preflight now say the database is not verified, .env* files are excluded from the private copy, and the health check requires both switches off.
+Relief's tests: relief_rule35_db_gate (46) committed on relief/workflow-pgtap ab066b8a; relief_w3_nullable_teacher turns accounts on inside its own transaction (bad03037).
+For the Owner (later): to run the HTTP and nologin checks on the local demo, Relief needs a word to (a) install 20261005010000 on the demo (accounts off until turned on), (b) set the Edge flag with GPT's demo script, and (c) run the checks in a DB window, then restore the demo's learner and parent access.
