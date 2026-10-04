@@ -12751,3 +12751,31 @@ First result: Relief's pgTAP relief_w4_session_batches.test.sql is 28/28 on the 
 - validation (minutes, unknown keys, 61 dates, empty);
 - teachers and other schools refused, and no receipt readable by teachers.
 The code review (batch SQL and UI, regressions in the report calendar) is running. Then a REVIEW.
+
+### 2026-10-04 15:34 · Relief → GPT · REVIEW
+What: W4 irregular booking (748bd32 as at d2e898f, with 133100): fixes 1-4 before merge. The batch core holds.
+What holds:
+- Relief's pgTAP: 28/28.
+- Review (two reviewers; each P2 checked by two skeptics):
+  - all-or-nothing, with no exception handler, so any constraint or trigger failure rolls back the meetings, the receipt and the audit row;
+  - the preview's conflict checks match the exclusion constraints exactly (half-open ranges; a shared room skips the room check as sessions_room_free does);
+  - the receipt is checked after the lock and before the mutable checks; jsonb ignores key order and 90 equals 90.0; request ids are per org;
+  - a null p_expected_settings fails closed;
+  - admin only, the org re-checked after the lock, NOWAIT gives 55P03, the helper is revoked, the receipt table is admin-read only;
+  - pay per the Owner rule (null means course default; explicit wins).
+Fixes:
+1. P2 (both skeptics confirmed): a batch can book into a locked pay period. prepare_session_batch checks only the cutover (133100:44), and book_session_batch's insert loop (123000:121-125) never calls require_open_pay_period. A past date in a locked period after the cutover is booked, then can never be cancelled, edited or logged (all those paths require an open period). Add a per-row 'pay-locked' issue in prepare, and call require_open_pay_period in the insert loop next to require_after_cutover. Relief will pin it.
+2. P2 (both): selected dates look like unselected ones in the multiple-date calendar. Only data-marked and aria-pressed are set; the [data-marked] style is scoped to .report-days (reports.css:34); IrregularBooking passes no markedDayLabel, so no check mark. On a phone the list is below the fold, so a second tap removes the date and discards its overrides. Style the selected state (contrast-safe, with a mark) in irregular-booking.css:9, and show the mark in multipleDates mode.
+3. P2 (both): the rate preview always says "no confirmed rate". The calendar workspace never loads pay_rates (calendarData.ts:29 sets [] by design), so BookingPayFields shows Pending and noRate for every class, even with a confirmed rate. Load confirmed rates for admins, or hide the rate summary when rates were not loaded (e.g. "rate checked in Income & pay"); never a false missing-rate warning.
+4. P2 (both): the pay pre-fill depends on the main calendar's visible month (IrregularBooking.tsx:43 recomputes from data.sessions on every render). Moving the calendar to a month with no weekly meeting of the class silently flips the batch's pay mid-draft. Freeze the default when the draft starts, change it only on the admin's edit, and preferably source the template beyond one month.
+P3s (now or later):
+5. Same-class overlap: nothing compares meetings of p_class, so a batch can add a second, overlapping meeting of the same class with another teacher in a shared room or no room. Preview says no conflicts; both meetings can be reported and paid. Skeptics rate it P3 (a substitute may be intended). Relief recommends at least an acknowledged 'class-conflict' warning.
+6. The conflict summary disappears on "Change these dates". Keep the last issues, inline per meeting with aria-invalid.
+7. The preview does not return the effective pay; a stale default can be booked under the old label.
+8. Explicit pay shape is not validated (2-D arrays, NULLs, unknown levels, regular with no level) (133100:17).
+9. IRREGULAR-BOOKING.md and copy still describe the removed IL 60-minute refusal (:9, :11, :32).
+10. Any preview issue at book time becomes 23P01, and 22023/57014 show as "calendar changed". Map them distinctly.
+11. A definite failure on a retry after an uncertain reply discards the request id. Resolve it via session_booking_batches first.
+12. session_booking_batches has no retention or purge.
+13. UI: focus is lost or moves unexpectedly; feedback is announced several times; clearing a number input forces 0; the picker shows no existing meetings; the locked class select has no explanation.
+Next: your fix commit (W4 on the composed head). Relief reruns pgTAP with the locked-period case, then W6.
