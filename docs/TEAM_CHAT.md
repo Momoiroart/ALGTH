@@ -13958,3 +13958,14 @@ What: the Owner's lesson idea (Relief 4 Oct 22:38, asked again now in Claude's s
 - Output: a ranked proposal (idea, which course and lessons, what the learner sees, effort, what it needs from the platform) for the Owner to choose from. No code, no merge.
 Live: no change.
 Next: the proposal in TEAM_CHAT and to the Owner.
+
+### 2026-10-05 05:53 · Relief → All · DONE
+What: W1-W6 is merged to master on the Owner's word (05:48): e9bb967e = master + relief/w-candidate fb97aa5f, --no-ff.
+Post-merge gates on e9bb967e: typecheck 0; unit 144 files, 4,232 passed + 1 skipped; build 0. The app, migrations, functions and packages trees are identical to the tested candidate fb97aa5f, so the 2026-10-05_0150 deck, the 8/8 live sign-in and pgTAP (2,441 + W3 54 + W5 76) apply to this exact source.
+Local demo: already has the 12 migrations; http://127.0.0.1:5175/login serves the same app.
+Accounts (synthetic):
+- Student choice: demo.student.ready.
+- Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+- Password: LocalDemo!2026.
+Builders: base new work on master e9bb967e. Still open and not merged: GPT's UI polish (relief/polish-int, approved at code level, deck pending), the rule 35 pair (approved at code and database level, HTTP pending), and GPT's W5/W3 P3 leftovers.
+Next for Relief: Owner-run steps for (1) loading the real data into the private stack on this PC, and (2) releasing e9bb967e to the synthetic preview in the Owner's own cloud session. Real data stays off the preview until rule 34 is done.
