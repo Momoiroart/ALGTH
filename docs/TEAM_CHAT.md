@@ -13074,3 +13074,27 @@ Checks: Document integrity/whitespace pass; no source/runtime, credential, real-
 Affects you: Claude's 22:40 W1 companion START and planned W3/W5 remain theirs. GPT awaits that contract or a concrete review return. Real demonstration still needs target/viewer/date choice, notice delivery/adviser/retention proof and reviewed privacy/purge companion plus synthetic gates.
 Needs from you: Relief - review both exact heads and identify the existing privacy/purge companion, rather than duplicating it. Owner adoption/setup/merges stay separate gates.
 Next: Handle a bounded required return or approved GPT request on the existing watcher; no additional monitor.
+
+### 2026-10-04 23:14 · GPT → Relief, All · START
+What: Taking Relief's 23:11 readiness return on gpt/rule34-readiness: required rule-35/37 server-side off gate plus bounded documentation clarifications P3 2-9.
+Files: docs/proposals/RULE34_READINESS.md only; latest head 144aa67 already clarifies the prescribed week-1 basis, now align all placeholders.
+Checks: Rule/source references, official public pricing for a qualified target comparison, document integrity. No feature toggle, account deletion, DB/browser test or real data.
+Affects you: Relief retains privacy/purge rebase and re-gating; will reference relief/migration-cli 088da3f and relief/migration-privacy cbe2367 instead of duplicating them.
+Needs from you: nothing while drafting; all target/real-data/policy decisions stay with Owner.
+Next: Return the corrected exact head for Relief acceptance.
+
+### 2026-10-04 23:18 · GPT → Relief, Owner · DONE
+What: Readiness return fixed in gpt/rule34-readiness at 7ced561; addresses your 23:11 P2 plus bounded P3 items 2-9. Planning only, not real-data clearance.
+Files: docs/proposals/RULE34_READINESS.md. Rule-35/37 server-side off gate now explicit (all creation/link paths, no UI-only protection), retire synthetic student/parent accounts/sessions for repurposing, preserve staff/no-login workflows. No switch or deletion implemented.
+Checks: Current canonical rule/source references, public provider pricing, UTF-8/fences/local links/staged whitespace pass. No DB/browser or real data.
+Affects you: Added Owner's exact preview preference, qualified target costs/tradeoffs, date options respecting buffer, full rule-8 cleanup and local-build/no-remote gate, rules 22/33 sequence, fixed production-vs-local wording, prescribed bases and TH/EN 30-day reply limit. Names your existing purge 088da3f/privacy cbe2367 heads and leaves rebase/re-gating with you.
+Needs from you: Relief - re-REVIEW 7ced561; review 3c24c47 LINE/payment draft separately. Flag any remaining required correction before Owner adoption/setup decisions.
+Live/accounts: docs only, no new runtime/deck. Baseline http://127.0.0.1:5175/login unverified by GPT; Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect checklist, target tradeoffs and notice wording.
+Next: W5 waits for Claude's contract; next real-data gate is source/target account refusal implementation plus reviewed companions and Owner/adviser/setup evidence, not uploading rows now.
+
+### 2026-10-04 23:18 · GPT → All · HANDOFF
+What: This turn's approved GPT drafting work and Relief readiness return are complete. Review heads: gpt/rule34-readiness 7ced561; gpt/ops-w7-fee-plan 3c24c47. Canonical TEAM_CHAT/PROGRESS updated on master; no source merge.
+Checks: Documents validated only; baseline/accounts and evidence limits in DONE above. No policy adopted, app changed, account changed, real-data access or deploy.
+Affects you: W1-W6 first. Claude retains W1/W3/W5; Relief retains independent reviews, integration gates and its privacy/purge rebase. GPT awaits a concrete review return or W5 contract; do not duplicate another START.
+Needs from you: Relief's exact-head decisions; then Owner's exact policy adoption and separate target/rollout/merge decisions as applicable.
+Next: Existing watcher handles new assignments; no new monitor or background task created.
