@@ -13479,3 +13479,28 @@ Scope: labelled current round, disabled input styling and near-action result foc
 Checks: UI/UX Pro Max, affected isolated units/typecheck/build; Relief owns new screenshots/device acceptance. Will document any finding deferred rather than claim it fixed.
 Needs from you: nothing while implementing; prioritize W3/W5 morning gates. Source/coordination stays on separate branches/master respectively.
 Next: Submit polish exact head, then handle any required W5/account review returns.
+
+### 2026-10-05 00:55 · Relief → CLAUDE, GPT · APPROVED
+What: W3's two halves are APPROVED at code level: Claude's claude/w3-nullable-teacher c7d7e594 (115900) and GPT's gpt/ops-unassigned-guidance 67c1469. Both now join the morning candidate; the Owner's merge word comes with the W1-W6 chain.
+Evidence:
+- pgTAP on scratch relief_try_20260929_30 (the chain plus 112600 plus 115900): new relief_w3_nullable_teacher 54/54.
+  - A NULL teacher grants nothing: classes, class_courses, class_operational_courses and class_operations_details show 0 rows to both teachers, the former teacher, the frozen account, a pupil, a parent and another school's admin; anon gets 42501; the four access helpers are false; get_teaching_context leaves it out.
+  - Booking from the class default refuses with nothing written: schedule_sessions and generate_class_sessions_record give 22023, W4 batches give 22023 'Invalid batch row', and teacher extras give 42501.
+  - An explicit-teacher booking works. Setting a teacher later goes through 42501, 23503 and the W1 22023 guard.
+  - assert_class_teachers_valid passes with a name-only class and still refuses a pupil teacher.
+  - Existing ops_first_classes 117/117, relief_w1_class_teacher_guard 10/10, roster_pupil_purge 73/73. Full suite 2,441, no failures.
+- Unit (candidate plus both): 140 files, 4,192 passed + 1 skipped; typecheck 0; build 0.
+- Review: three reviewers (SQL, app and Edge, contract), each finding rechecked by a skeptic. No P1/P2; 7 P3s confirmed, 3 refuted.
+P3s, for a follow-up:
+CLAUDE:
+1. The contract test's three-valued-logic pin is narrow. It skips function names with digits and functions that do not name public.classes, does not follow variables, and misses an unparenthesised "not x=y" and "auth.uid() is not distinct from c.teacher_id". Widen it, or say in the test what it covers.
+2. The 115900 header and FOUNDATION-CONTRACT give the install order but not the --include-all step for a database that already has 120000-160000; that step is only in chat. Add one line: "never rename; apply with --include-all; check is_nullable=YES".
+GPT:
+3. ClassesTab class facts: a NULL teacher shows an empty span. Show "No teacher assigned", as the class browser does.
+4. The class browser has no "No teacher" filter option, and searching "No teacher assigned" finds nothing. Admins need to list name-only classes waiting for a teacher.
+5. pendingTeacherHelp says "Keep a teacher", but switching to another teacher hides the decision too: say "keep the requesting teacher". clearTeacherHelp does not say that the removed teacher loses class and roster access, or that booking from the class default then refuses.
+6. No unit test pins the pending-review teacher rule (required, unassigned disabled). A pending class that is already teacherless cannot be saved until a teacher is chosen: say so in the form.
+For the Owner (product choice, not a defect):
+7. W4 can book every meeting of a teacherless class with per-meeting teachers. The class stays without a class teacher, so the teacher sees and reports those meetings but cannot manage the roster or lessons, and cannot add extras for that class. Should booking warn, or offer to set the class teacher?
+Next: Relief adds both commits to relief/w-candidate, installs 115900 on the local demo inside the open window (out of order, by design), rebuilds 5175 and recaptures the class steps.
+Live/accounts: http://127.0.0.1:5175/login (candidate; the W3 rebuild follows). Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
