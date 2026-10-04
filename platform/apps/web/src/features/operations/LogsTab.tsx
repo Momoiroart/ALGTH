@@ -407,7 +407,6 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
   const payTemplate = sessions.filter(s => s.class_id === classId && !s.unscheduled).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
   const course = mode === 'existing' ? operationalCourseFor(courseLabels, classId) : undefined;
   const inherited = inheritedCoursePay(course);
-  const effectiveMinutes = inherited?.kind === 'IL' ? '60' : minutes;
   const noPayTemplate = inherited ? inherited.pending : mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));
   const today = bangkokDay(Date.now());
   const defaultUnavailable = purpose === 'schedule' && !!defaultClass && !classes.some(c => c.id === defaultClass);
@@ -464,7 +463,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
       const dateError = start.error === 'date' || (start.error === 'today' && date !== today) || (start.error === 'future' && date > today);
       invalid(form, dateError ? 'date' : 'time', message); return;
     }
-    const duration = Number(effectiveMinutes);
+    const duration = Number(minutes);
     if (!Number.isInteger(duration) || duration < 15 || duration > 480) { invalid(form, 'minutes', copy.customMinutesError); return; }
     if (roomId && !rooms.some(r => r.id === roomId)) { invalid(form, 'room', copy.customRoomError); return; }
     submitting.current = true; setBusy(true); setError(''); setErrorField('');
@@ -511,7 +510,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
         {inherited && <p className="report-notice report-custom-help">{payCopy.inherited}: <strong>{course?.name}</strong>{inherited.kind === 'IL' ? ` · ${payCopy.il}` : ''}</p>}
         <div className="ops-field"><label htmlFor="report-custom-date">{copy.customDate}</label><input id="report-custom-date" type="date" name="date" required min={minDate} max={maxDate} value={date} disabled={busy} onChange={e => { setDate(e.target.value); clearFieldError('date'); }} {...errorProps('date')} />{fieldError('date')}</div>
         <div className="ops-field"><label htmlFor="report-custom-time">{copy.customTime}</label><input id="report-custom-time" type="time" name="time" required step={60} value={time} disabled={busy} onChange={e => { setTime(e.target.value); clearFieldError('time'); }} {...errorProps('time')} />{fieldError('time')}</div>
-        <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={inherited?.kind === 'IL' ? 60 : 15} max={inherited?.kind === 'IL' ? 60 : 480} step={1} value={effectiveMinutes} readOnly={inherited?.kind === 'IL'} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
+        <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={15} max={480} step={1} value={minutes} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
         <div className="ops-field"><label htmlFor="report-custom-room">{copy.customRoom}</label><select id="report-custom-room" name="room" value={rooms.some(r => r.id === roomId) ? roomId : ''} disabled={busy} onChange={e => { setRoomId(e.target.value); clearFieldError('room'); }} {...errorProps('room')}><option value="">{copy.noRoom}</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''}</option>)}</select>{fieldError('room')}</div>
         {error && !errorField && <p ref={errorMessage} id="report-custom-error" className="ops-flag" role="alert" tabIndex={-1}>{error}</p>}
         <div className="ops-toolbar report-custom-actions"><button className="primary" disabled={busy}>{busy ? copy.customCreating : purpose === 'schedule' ? copy.extraCreate : copy.customCreate}</button><button type="button" disabled={busy} onClick={onClose}>{copy.cancel}</button></div>

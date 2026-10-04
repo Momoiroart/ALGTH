@@ -1,7 +1,7 @@
 import { bangkokInputToIso } from './domain';
 import { validRateDay } from './coursePayDefaults';
 export interface MeetingDraft { day: string; time: string; minutes: number; teacher: string; room: string }
-export interface BatchDraft { classId: string; round: string; kind: string; payKind: string; levels: string[]; meetings: MeetingDraft[] }
+export interface BatchDraft { classId: string; round: string; kind: string; payKind: string | null; levels: string[]; meetings: MeetingDraft[] }
 export interface BatchIssue { row: number; other_row?: number; reason: string }
 export interface BatchPreview { rows: Record<string, unknown>[]; issues: BatchIssue[]; round: number | null; settings: Record<string, unknown> }
 export function validMeeting(row: MeetingDraft) {

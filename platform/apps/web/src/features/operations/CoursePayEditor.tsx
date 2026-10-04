@@ -4,17 +4,22 @@ import { coursePayEn } from '../../i18n/course-pay.en';
 import { coursePayTh } from '../../i18n/course-pay.th';
 import { operationalCoursesEn } from '../../i18n/operational-courses.en';
 import { operationalCoursesTh } from '../../i18n/operational-courses.th';
-import { coursePayArgs, coursePayDraft, confirmedCourseRate, validCoursePayDraft, COURSE_PAY_KEYS, type CoursePayDraft } from './coursePayDefaults';
+import { coursePayArgs, coursePayDraft, confirmedCourseRate, validCoursePayDraft, validRateDay, COURSE_PAY_KEYS, type CoursePayDraft } from './coursePayDefaults';
 import { bangkokDay } from './calendarModel';
 import { rpc, useOpsCopy, type Row } from './useOps';
 import type { OperationalCourse } from './operationalCourses';
 
 export const useCoursePayCopy = () => useAuth().locale === 'en' ? coursePayEn : coursePayTh;
+export function CoursePayLabel({ draft }: { draft: CoursePayDraft }) {
+  const copy = useCoursePayCopy(), ops = useOpsCopy();
+  return <>{draft.kind ? `${ops.payKinds[draft.kind]}${draft.kind === 'regular' ? ` · ${draft.levels.map(key => copy.keyNames[key as keyof typeof copy.keyNames] ?? key).join(' / ')}` : ''}` : copy.unmapped}</>;
+}
 export function CourseRateSummary({ draft, rates, day }: { draft: CoursePayDraft; rates: Row[]; day: string }) {
   const { locale } = useAuth(), copy = useCoursePayCopy();
   const rate = confirmedCourseRate(draft, rates, day);
-  return rate ? <span className="course-rate-summary"><strong>{copy.per(new Intl.NumberFormat(locale, { style: 'currency', currency: 'THB' }).format(Number(rate.amount)), rate.per_minutes)}</strong><small>{copy.effective}: {rate.valid_from}</small></span>
-    : <span className="course-rate-summary">{copy.pending}</span>;
+  return <span className="course-rate-summary" role="status"><small><CoursePayLabel draft={draft} /></small>
+    {rate ? <><strong>{copy.per(new Intl.NumberFormat(locale, { style: 'currency', currency: 'THB' }).format(Number(rate.amount)), rate.per_minutes)}</strong><small>{copy.effective}: {rate.valid_from}</small></>
+      : draft.kind && <span>{validRateDay(day) ? copy.pending : copy.chooseDate}</span>}</span>;
 }
 export function CoursePayEditor({ course, rates, onClose, onSaved, onReload, onConflict }: {
   course: OperationalCourse; rates: Row[]; onClose: () => void; onSaved: (course: OperationalCourse) => void;
@@ -61,7 +66,7 @@ export function CoursePayEditor({ course, rates, onClose, onSaved, onReload, onC
         </fieldset>}
         <label className="ops-field">{copy.date}<input type="date" value={day} onChange={e => setDay(e.target.value)} /></label>
         <p><strong>{copy.base}: </strong><CourseRateSummary draft={draft} rates={rates} day={day} /></p>
-        {!confirmedCourseRate(draft, rates, day) && <p>{copy.noRate}</p>}
+        {!confirmedCourseRate(draft, rates, day) && <p>{!draft.kind ? copy.unmappedHelp : !validCoursePayDraft(draft) ? copy.invalid : !validRateDay(day) ? copy.chooseDate : copy.noRate}</p>}
         {draft.kind === 'IL' && <p>{copy.il}</p>}{draft.kind === 'CUD' && <p>{copy.cud}</p>}
         <p className="ops-muted">{copy.source}</p>
       </fieldset>

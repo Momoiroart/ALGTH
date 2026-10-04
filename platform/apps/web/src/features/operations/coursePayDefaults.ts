@@ -33,7 +33,22 @@ export function confirmedCourseRate(draft: CoursePayDraft, rates: Row[], day: st
   }
   return [...latest.values()].sort((a,b) => Number(b.amount) - Number(a.amount) || String(a.id).localeCompare(String(b.id)))[0];
 }
-/** New catalog-bound bookings always inherit the catalog inputs on the server.
- * Classes without a catalog keep their existing manual-pay controls. */
-export const inheritedCoursePay = (course: OperationalCourse | undefined) => course && hasCoursePay(course)
-  ? { kind: course.default_pay_kind ?? 'regular', levels: course.default_course_levels ?? [], pending: course.default_pay_kind == null } : null;
+/** An unmapped catalog is not a pay instruction. Teacher extras keep their template. */
+export const inheritedCoursePay = (course: OperationalCourse | undefined) => course?.default_pay_kind
+  ? { kind: course.default_pay_kind as CoursePayKind, levels: Array.isArray(course.default_course_levels) ? course.default_course_levels.map(String) : [], pending: false } : null;
+
+export interface BookingPayChoice { kind: CoursePayKind; levels: string[]; useCourse: boolean }
+export function latestPayTemplate(sessions: Row[], classId: string) {
+  return sessions.filter(s => s.class_id === classId && !s.unscheduled)
+    .sort((a, b) => b.starts_at.localeCompare(a.starts_at) || String(b.id).localeCompare(String(a.id)))[0];
+}
+export function bookingPayChoice(course: OperationalCourse | undefined, template?: Row): BookingPayChoice {
+  const inherited = inheritedCoursePay(course);
+  if (inherited) return { kind: inherited.kind, levels: [...inherited.levels], useCourse: true };
+  const kind = ['regular', 'IL', 'CUD'].includes(template?.pay_kind) ? template!.pay_kind as CoursePayKind : 'regular';
+  return { kind, levels: kind === 'regular' && Array.isArray(template?.course_levels) ? [...template!.course_levels] : [], useCourse: false };
+}
+/** NULL means use the current catalog default. A supplied kind is an explicit
+ * admin choice and survives the INSERT trigger, even for catalog-bound classes. */
+export const bookingPayArgs = (choice: BookingPayChoice) => ({ p_pay_kind: choice.useCourse ? null : choice.kind,
+  p_course_levels: choice.kind === 'regular' ? [...choice.levels] : [] });

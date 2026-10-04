@@ -7,6 +7,7 @@ import { CalendarTab, MeetingTeacher, MeetingTeacherSelect } from './CalendarTab
 import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
+import { coursePayEn } from '../../i18n/course-pay.en';
 
 // RLS legitimately returns all school sessions to a user who holds both roles.
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({
@@ -50,16 +51,17 @@ describe('calendar role-view scope', () => {
     expect(render(false, '/teach/calendar?class=mine')).toContain('value="mine" selected=""');
     expect(render(false, '/teach/calendar?class=other')).not.toContain('Other synthetic class');
   });
-  it('shows inherited pay in new bookings, enforces IL duration, and keeps manual controls for a class without a catalog', () => {
+  it('prefills course defaults while keeping pay controls and actual duration editable', () => {
     const mapped = { ...data, operational_courses: [{ id: 'course', org_id: 'org', name: 'Synthetic intro', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: 'IL', default_course_levels: [] }], class_operational_courses: [{ class_id: 'mine', course_id: 'course' }] };
     const html = render(true, '/admin/calendar', mapped);
-    expect(html).toContain('Pay comes from the class course');
-    expect(html).toContain('IL meetings must be 60 minutes');
-    expect(html).not.toContain('name="payKind"'); expect(html).not.toContain('name="level"');
-    expect(html.match(/<input\b[^>]*name="minutes"[^>]*>/)?.[0]).toContain('value="60"');
+    expect(html).toContain(coursePayEn.inherited);
+    expect(html).toContain(coursePayEn.il);
+    expect(html).toContain('name="payKind"');
+    expect(html.match(/<input\b[^>]*name="minutes"[^>]*>/)?.[0]).toContain('value="90"');
+    expect(html.match(/<input\b[^>]*name="minutes"[^>]*>/)?.[0]).toContain('max="480"');
     expect(render(true, '/admin/calendar')).toContain('name="payKind"');
     const pending = render(true, '/admin/calendar', { ...mapped, operational_courses: mapped.operational_courses.map(c => ({ ...c, default_pay_kind: null })) });
-    expect(pending).toContain('Pending rate'); expect(pending).not.toContain('name="payKind"');
+    expect(pending).toContain('name="payKind"'); expect(pending).toContain('name="level"');
   });
 });
 

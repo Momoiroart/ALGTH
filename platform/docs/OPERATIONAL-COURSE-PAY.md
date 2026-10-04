@@ -5,7 +5,7 @@ Depends on W1 catalog **and its pending Claude foundation companion**. This is a
 
 ## Admin flow
 
-Open `/admin/courses` → **Pay defaults** beside a course. Choose an existing regular/IL/CUD rule. Regular courses choose one to four of the existing SalaryRevision keys. The date field previews the latest confirmed rate effective on that Bangkok date, including its recorded time unit and effective date. Mixed keys use the highest base amount, never a sum. There is no amount entry or invented rate. An unmapped course, or a mapping without a confirmed rate on that date, shows **Pending rate**.
+Open `/admin/courses` → **Pay defaults** beside a course. Choose an existing regular/IL/CUD rule. Regular courses choose one to four existing pay-course keys. The date field previews the latest confirmed rate effective on that Bangkok date, including its recorded time unit and effective date. Mixed keys use the highest base amount, never a sum. There is no amount entry or invented rate. An unmapped course explicitly has **No course default**; a mapping without a confirmed rate shows **Pending rate**.
 
 Saving changes the course mapping only. The dialog preserves an uncertain write for a same-revision retry; a concurrent edit requires explicit Reload, which replaces unsaved mapping fields with the newest saved version. Reload failures keep that recovery action focused and do not write. Rate amounts still come from the existing Income & pay workflow.
 
@@ -15,14 +15,21 @@ Saving changes the course mapping only. The dialog preserves an uncertain write 
 
 The `aa_new_session_course_pay` **INSERT-only** trigger covers regular weekly booking, weekly-slot generation, urgent/extra existing-class booking and any other session creation path:
 
-- Catalog-assigned classes inherit their current mapping under the same org lock. Stale/manual template pay inputs cannot override it.
-- An unmapped assigned course stores regular + empty levels: existing pay checks return unresolved/no-rate rather than inventing a price.
+- Owner decision at 12:56 on 4 October supersedes W2's original override behavior. Admin booking pre-fills course defaults but preserves an explicit pay-kind/level choice. A NULL `p_pay_kind` requests current course defaults; a supplied kind is explicit. Weekly scheduling and generation now default that argument to NULL. Existing callers that supply regular/IL/CUD keep their choice.
+- Teacher-created unscheduled meetings have no pay-choice arguments in their public RPCs. Their existing `unscheduled` marker selects automatic mapped-course defaults, otherwise their existing template. It is not a new client-writable switch: session writes remain RPC-only.
+- An unmapped assigned course leaves caller/template pay inputs untouched and records no course-pay provenance. A booking that still lacks pay inputs remains subject to existing no-rate/payout/export checks.
 - No catalog assignment preserves existing/manual inputs. New urgent classes without an assignment retain the existing pending-pay behavior.
-- IL requires 60 minutes. Weekly and extra/urgent dialogs show inherited settings and supply that duration; a concurrent change to IL receives a localized correction message.
-- Course ID and revision are creation provenance, **not** an amount snapshot. A historic teacher retains access to the catalog label used by their own meeting, even if the class later changes courses.
+- Actual duration is editable and never shortened to 60 minutes. A non-60 IL meeting can be booked/generated; existing `il-duration` pay review flags remain authoritative. Batch conflict preview no longer treats this pay warning as a booking conflict.
+- Course ID and revision are creation provenance only when the default actually applies, **not** an amount snapshot. Explicit choices and unmapped fallback record no source. W1's class-scoped catalog read is restored; W2's unused extra former-course read is removed.
 - Existing sessions, imported history, teaching logs and approved/payable snapshots are not updated by this migration or by a catalog save. Existing explicit per-meeting correction and unpaid-report recalculation workflows remain in force. Changing catalog defaults never performs those actions.
 
 No new default amount, effective date, payroll formula, contact field or learning access is introduced. Existing booking conflicts, class eligibility, cutover, report approval and period-lock rules remain required.
+
+Forward correction: `20261004133000_course_pay_default_choice.sql` changes only owned functions, preserves grants/signatures, adds previous mapping values to the audit detail and uses class-row `FOR SHARE NOWAIT` in weekly/generation to avoid the class-row/org-lock inversion. Retry SQLSTATE 55P03 rather than waiting in a lock cycle. The W4-dependent companion is separate: `20261004133100_batch_pay_default_choice.sql`. Both remain unexecuted by GPT. No historical UPDATE is introduced.
+
+Weekly and multi-date UI keep editable pay controls, including mixed regular levels, course-default reset and a dated confirmed-rate preview. Typed duration survives class changes. Batch preview labels the first selected date and reminds that each meeting uses its own effective rate date. Booking success invalidates the actual `operations` cache. Thai/English copy distinguishes unmapped, invalid/date and missing-rate states and explains the IL review; rate changes announce through a status region. Catalog save feedback identifies the saved course and mapping.
+
+P3 follow-up not implemented: an audited bulk action or count for future meetings whose pay differs from a reassigned course. Existing meetings remain unchanged and the booking help says they may differ; no bulk repricing is authorized by this fix.
 
 ## Builder checks and limits
 
@@ -38,8 +45,8 @@ W1's full-suite run had 4,075 passes / one known skip / one failing Claude-owned
 2. Pin each insertion path: regular, weekly generator, retrospective urgent, same-day extra, new urgent class. Test mapped regular (including mixed keys), IL, CUD, unmapped, unassigned, archived course, stale UI/template and actor eligibility. Inspect exactly what pay inputs/provenance are saved.
 3. Race booking against mapping changes and class-course reassignment; no half-applied mapping or deadlock. Pair with W1 default-teacher/eligibility races. Check how the existing rate confirmation timing affects the displayed rate and server approval; approval remains authoritative.
 4. Snapshot existing sessions/logs/pay before catalog updates. Verify existing approved/paid/locked and imported data is unchanged, corrections still require their existing explicit audited workflow, and pending/no-rate still blocks payout/export as before.
-5. Teacher history after course reassignment: own session's source label remains readable, unrelated courses and all other-role catalog writes remain denied. Confirm creation provenance cannot be forged or changed by client writes.
-6. Standard numbered TH/EN PC/tablet/phone deck: catalog rate summary + date + mapping; concurrent-change Reload; unknown-save retry; weekly/extra inherited IL; pending/unmapped; no catalog/manual fallback; teacher labels and unchanged student/parent routes. Check keyboard/focus, long names, narrow screens, dark/light theme.
+5. Restore W1 class-scoped teacher read; formerly assigned courses are not exposed solely by W2 provenance. Confirm creation provenance cannot be forged or changed by client writes. Pin mapped default, explicit regular/CUD/IL, unmapped template fallback, 90-minute IL generator dry run/commit and teacher retrospective reports. Assert actual time and `il-duration` review, not a forced 60-minute record.
+6. Standard numbered TH/EN PC/tablet/phone deck: catalog rate summary + date + mapping; concurrent-change Reload; unknown-save retry; weekly/batch pay overrides and template fallback; real extra/urgent duration; teacher labels and unchanged student/parent routes. Check keyboard/focus, long names, narrow screens, dark/light theme.
 
 ## Local synthetic account card
 

@@ -21,10 +21,11 @@ import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, moveMinePanel
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
-import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
+import { bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { calendarCourseCatalog, courseNameFor, operationalCourseFor } from './operationalCourses';
-import { inheritedCoursePay } from './coursePayDefaults';
+import { bookingPayArgs, bookingPayChoice, latestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
+import { BookingPayFields } from './BookingPayFields';
 import { useCoursePayCopy } from './CoursePayEditor';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 
@@ -164,7 +165,9 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const bookingClasses = data.classes.filter(c => c.status === 'active');
   const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
   const bookingCourse = operationalCourseFor(data, bookingClassId);
-  const inherited = inheritedCoursePay(bookingCourse);
+  const [chosenPay, setChosenPay] = useState<{ classId: string; value: BookingPayChoice } | null>(null);
+  const [bookingStart, setBookingStart] = useState('');
+  const payChoice = chosenPay && chosenPay.classId === bookingClassId ? chosenPay.value : bookingPayChoice(bookingCourse, latestPayTemplate(data.sessions, bookingClassId));
   const detailCopy = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
   const bookingDetails = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, bookingClassId],
     enabled: admin && !!bookingClassId && !!auth.session?.user.id, retry: false,
@@ -330,30 +333,22 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              const level = String(f.get('level') || '');
               if (checkingRoom || !String(f.get('teacher') ?? '')) return;
               void run(() => rpc('schedule_sessions', {
                 p_class: f.get('class'), p_room: f.get('room') || null, p_teacher: f.get('teacher') || null,
                 p_first_start: bangkokInputToIso(String(f.get('start'))), p_minutes: Number(f.get('minutes')), p_weeks: Number(f.get('weeks')),
-                p_kind: f.get('kind'), p_pay_kind: inherited?.kind ?? f.get('payKind'), p_course_levels: inherited?.levels ?? (level ? [level] : []),
+                p_kind: f.get('kind'), ...bookingPayArgs(payChoice),
               }));
             }}
           >
             <label className="ops-field">{copy.classLabel}<select name="class" required value={bookingClassId} onChange={e => setBookingClass(e.target.value)}>{bookingClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label className="ops-field">{copy.teacher}<select key={bookingClassId} name="teacher" required defaultValue={teachers.some(t => t.id === bookingClasses.find(c => c.id === bookingClassId)?.teacher_id) ? bookingClasses.find(c => c.id === bookingClassId)?.teacher_id : ''}><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
             <label className="ops-field">{copy.room}<select name="room" value={bookingRoom} onChange={e => setChosenRoom({ classId: bookingClassId, room: e.target.value })}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-            <label className="ops-field">{copy.firstStart}<input type="datetime-local" name="start" required /></label>
-            <label className="ops-field">{copy.minutes}<input key={`${bookingClassId}:${String(inherited?.kind)}`} type="number" name="minutes" min={inherited?.kind === 'IL' ? 60 : 15} max={inherited?.kind === 'IL' ? 60 : 480} step={15} defaultValue={inherited?.kind === 'IL' ? 60 : 90} required /></label>
+            <label className="ops-field">{copy.firstStart}<input type="datetime-local" name="start" required value={bookingStart} onChange={e => setBookingStart(e.target.value)} /></label>
+            <label className="ops-field">{copy.minutes}<input type="number" name="minutes" min={15} max={480} step={15} defaultValue={90} required /></label>
             <label className="ops-field">{copy.weeks}<input type="number" name="weeks" min={1} max={52} defaultValue={12} required /></label>
             <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue="weekly">{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            {inherited ? <div className="course-inherited-pay"><strong>{payCopy.inherited}: {bookingCourse?.name}</strong>
-              <p>{inherited.pending ? payCopy.pending : (copy.payKinds as Record<string,string>)[String(inherited.kind)]}
-                {Array.isArray(inherited.levels) && inherited.levels.length > 0 && ` · ${inherited.levels.map(key => payCopy.keyNames[key as keyof typeof payCopy.keyNames] ?? key).join(' / ')}`}</p>
-              <p>{inherited.kind === 'IL' ? payCopy.il : payCopy.inheritedHelp}</p>
-            </div> : <>
-              <label className="ops-field">{copy.payKind}<select name="payKind">{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-              <label className="ops-field">{copy.courseLevel}<select name="level"><option value="">—</option>{Object.keys(COURSE_RATES).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
-            </>}
+            <BookingPayFields course={bookingCourse} choice={payChoice} onChange={value => setChosenPay({ classId: bookingClassId, value })} onReset={() => setChosenPay(null)} rates={data.pay_rates ?? []} day={bookingStart.slice(0, 10)} />
             <p className="ops-muted">{detailCopy.bookingHelp}</p>
             {bookingDetails.isFetching && <p role="status">{detailCopy.roomLoading}</p>}
             {bookingDetails.isError && <div role="alert"><p>{detailCopy.roomError}</p><button type="button" disabled={bookingDetails.isFetching} onClick={() => void bookingDetails.refetch()}>{copy.retry}</button></div>}

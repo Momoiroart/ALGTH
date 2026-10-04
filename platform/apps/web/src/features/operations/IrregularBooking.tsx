@@ -9,8 +9,9 @@ import { classDetailsTh } from '../../i18n/class-details.th';
 import { batchArgs, isDefiniteBatchFailure, parseBatchPreview, validBatch, type BatchPreview, type MeetingDraft } from './irregularBookingModel';
 import { loadClassDetails } from './classDetails';
 import { bangkokMonth } from './calendarModel';
-import { bangkokInputToIso, COURSE_RATES, formatBangkok } from './domain';
-import { inheritedCoursePay } from './coursePayDefaults';
+import { bangkokInputToIso, formatBangkok } from './domain';
+import { bookingPayArgs, bookingPayChoice, latestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
+import { BookingPayFields } from './BookingPayFields';
 import { operationalCourseFor } from './operationalCourses';
 import { useCoursePayCopy } from './CoursePayEditor';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
@@ -37,11 +38,13 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   const details = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, row.id], retry: false,
     queryFn: async () => loadClassDetails(await getSupabaseClient(), row.id) });
   const teachers = data.profiles.filter(p => p.status === 'active' && data.user_roles.some(r => r.role === 'teacher' && r.user_id === p.id));
-  const course = operationalCourseFor(data, row.id), inherited = inheritedCoursePay(course);
+  const course = operationalCourseFor(data, row.id);
+  const [payEdit, setPayEdit] = useState<BookingPayChoice | null>(null);
+  const payChoice = payEdit ?? bookingPayChoice(course, latestPayTemplate(data.sessions ?? [], row.id));
   const [month, setMonth] = useState(() => bangkokMonth(Date.now()));
-  const [defaults, setDefaults] = useState({ time: '10:00', minutes: inherited?.kind === 'IL' ? 60 : 90, teacher: teachers.some(t => t.id === row.teacher_id) ? row.teacher_id as string : '', room: null as string | null });
+  const [defaults, setDefaults] = useState({ time: '10:00', minutes: 90, teacher: teachers.some(t => t.id === row.teacher_id) ? row.teacher_id as string : '', room: null as string | null });
   const [meetings, setMeetings] = useState<MeetingDraft[]>([]), [round, setRound] = useState('');
-  const [kind, setKind] = useState('weekly'), [payKind, setPayKind] = useState('regular'), [level, setLevel] = useState('');
+  const [kind, setKind] = useState('weekly');
   const [prepared, setPrepared] = useState<{ args: ReturnType<typeof batchArgs>; preview: BatchPreview } | null>(null);
   const [busy, setBusy] = useState<'check' | 'book' | null>(null), [error, setError] = useState(''), [uncertain, setUncertain] = useState(false), [saved, setSaved] = useState(0);
   const attempt = useRef<{ p_request: string; args: ReturnType<typeof batchArgs>; settings: Record<string, unknown> } | null>(null), guard = useRef(false);
@@ -58,7 +61,8 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   const beginEdit = () => { setPrepared(null); attempt.current = null; setError(''); setTimeout(() => checkButton.current?.focus(), 0); };
   const check = async () => {
     if (guard.current || disabled || !setupReady || uncertain) return;
-    const draft = { classId: row.id, round, kind, payKind: String(inherited?.kind ?? payKind), levels: inherited ? (Array.isArray(inherited.levels) ? inherited.levels.map(String) : []) : (level ? [level] : []), meetings };
+    const pay = bookingPayArgs(payChoice);
+    const draft = { classId: row.id, round, kind, payKind: pay.p_pay_kind, levels: pay.p_course_levels, meetings };
     if (!validBatch(draft)) { setError(copy.invalid); return; }
     guard.current = true; setBusy('check'); setError(''); setPrepared(null); attempt.current = null;
     try { const args = batchArgs(draft), r = await rpc('preview_session_batch', args); if (r.error) throw r.error;
@@ -75,7 +79,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
       if (r.error) throw r.error;
       if (!Array.isArray(r.data?.session_ids) || r.data.count !== meetings.length || r.data.session_ids.length !== meetings.length) throw new Error('No receipt');
       setSaved(r.data.count); setUncertain(false); attempt.current = null;
-      for (const key of ['calendar', 'calendar-metadata', 'ops', 'class-meetings']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['calendar', 'calendar-metadata', 'operations', 'class-meetings']) void client.invalidateQueries({ queryKey: [key] });
     } catch (reason) {
       if (isDefiniteBatchFailure(reason)) { attempt.current = null; setPrepared(null); setUncertain(false);
         const code = (reason as { code?: string }).code; setError(code === '42501' ? copy.denied : code === '55P03' || code === '40P01' ? copy.busy : copy.changed);
@@ -97,8 +101,8 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <label className="ops-field">{copy.round}<input type="number" min={1} max={9999} value={round} onChange={e => setRound(e.target.value)} aria-describedby={`${id}-round`} /><small id={`${id}-round`}>{copy.roundHelp} {details.data?.details?.current_round ?? detailCopy.unassigned}</small></label>
         <label className="ops-field">{ops.sessionType}<select value={kind} onChange={e => setKind(e.target.value)}>{Object.entries(ops.kinds).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
       </div>
-      {inherited ? <p className="course-inherited-pay">{payCopy.inherited}: {course?.name} · {inherited.pending ? payCopy.pending : (ops.payKinds as Record<string, string>)[String(inherited.kind)]} {inherited.kind === 'IL' && payCopy.il}</p>
-        : <div className="ops-form-grid"><label className="ops-field">{ops.payKind}<select value={payKind} onChange={e => setPayKind(e.target.value)}>{Object.entries(ops.payKinds).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label><label className="ops-field">{ops.courseLevel}<select value={level} onChange={e => setLevel(e.target.value)}><option value="">{payCopy.pending}</option>{Object.keys(COURSE_RATES).map(key => <option key={key}>{key}</option>)}</select></label></div>}
+      <BookingPayFields course={course} choice={payChoice} onChange={setPayEdit} onReset={() => setPayEdit(null)} rates={data.pay_rates ?? []} day={ordered[0]?.day ?? ''} />
+      {!!meetings.length && <p className="ops-muted">{payCopy.batchRates}</p>}
       <div className="irregular-booking-layout">
         <SessionCalendar sessions={[]} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
           setError(''); if (meetings.some(m => m.day === day)) setMeetings(rows => rows.filter(m => m.day !== day));

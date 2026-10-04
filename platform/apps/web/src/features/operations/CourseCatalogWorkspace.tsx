@@ -8,7 +8,7 @@ import { readAllRows, uuidKeys } from './pagedRead';
 import { COURSE_NAME_SUGGESTIONS, courseDraft, courseDraftError, courseSaveArgs, loadOperationalLabels, type CourseDraft, type CourseKind, type OperationalCourse } from './operationalCourses';
 import type { Row } from './useOps';
 import './operational-courses.css';
-import { CoursePayEditor, CourseRateSummary, useCoursePayCopy } from './CoursePayEditor';
+import { CoursePayEditor, CourseRateSummary, CoursePayLabel, useCoursePayCopy } from './CoursePayEditor';
 import { coursePayDraft, hasCoursePay } from './coursePayDefaults';
 import { bangkokDay } from './calendarModel';
 
@@ -46,7 +46,7 @@ export function CourseCatalogWorkspace() {
     queryFn: async () => loadCourseCatalog(await getSupabaseClient()) });
   const [draft, setDraft] = useState<CourseDraft | null>(null);
   const [saved, setSaved] = useState(false);
-  const [payDraft, setPayDraft] = useState<OperationalCourse | null>(null), [paySaved, setPaySaved] = useState(false);
+  const [payDraft, setPayDraft] = useState<OperationalCourse | null>(null), [paySaved, setPaySaved] = useState<OperationalCourse | null>(null);
   const [search, setSearch] = useState(''), [status, setStatus] = useState('active'), [page, setPage] = useState(1);
   const [focusId, setFocusId] = useState('');
   const closing = useRef(false);
@@ -70,9 +70,9 @@ export function CourseCatalogWorkspace() {
   return <section className="ops-course-catalog" aria-labelledby={`${id}-title`}>
     <header className="course-catalog-header"><div><h2 id={`${id}-title`}>{copy.title}</h2><p>{copy.help}</p></div>
       <button ref={add} type="button" className="primary" disabled={!query.data?.courses || query.isError} onClick={() => {
-        setFocusId(''); setSaved(false); setPaySaved(false); setDraft(courseDraft(undefined, [], crypto.randomUUID()));
+        setFocusId(''); setSaved(false); setPaySaved(null); setDraft(courseDraft(undefined, [], crypto.randomUUID()));
       }}>{copy.add}</button></header>
-    {(saved || paySaved) && <p role="status" className="ops-message">{paySaved ? payCopy.saved : copy.saved}</p>}
+    {(saved || paySaved) && <p role="status" className="ops-message">{paySaved ? <>{payCopy.saved} <strong>{paySaved.name}: <CoursePayLabel draft={coursePayDraft(paySaved)} /></strong></> : copy.saved}</p>}
     {query.isError && <div role="alert" className="ops-refresh-error"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={() => void query.refetch().then(r => { if (!r.isError) requestAnimationFrame(() => add.current?.focus()); })}>{copy.retry}</button></div>}
     {query.data?.courses === null ? <p role="status">{copy.unavailable}</p> : query.data && <>
       <div className="course-catalog-filters"><label className="ops-field">{copy.search}<input type="search" value={search} maxLength={120} onChange={e => { setSearch(e.target.value); setPage(1); }} /></label>
@@ -83,9 +83,9 @@ export function CourseCatalogWorkspace() {
           {hasCoursePay(course) && <CourseRateSummary draft={coursePayDraft(course)} rates={query.data?.rates ?? []} day={bangkokDay(Date.now())} />}</div>
         <span>{course.restrict_teachers ? copy.teacherCount(query.data!.links.filter(link => link.course_id === course.id).length) : copy.everyone}</span>
         <div className="course-catalog-actions"><button type="button" data-course-id={course.id} aria-label={copy.editNamed(course.name)} disabled={query.isError} onClick={() => {
-          setFocusId(course.id); setSaved(false); setPaySaved(false); setDraft(courseDraft(course, query.data!.links, course.id));
+          setFocusId(course.id); setSaved(false); setPaySaved(null); setDraft(courseDraft(course, query.data!.links, course.id));
         }}>{copy.edit}</button>
-          {hasCoursePay(course) && <button type="button" data-course-id={`pay:${course.id}`} aria-label={payCopy.editNamed(course.name)} disabled={query.isError} onClick={() => { setFocusId(`pay:${course.id}`); setSaved(false); setPaySaved(false); setPayDraft(course); }}>{payCopy.edit}</button>}
+          {hasCoursePay(course) && <button type="button" data-course-id={`pay:${course.id}`} aria-label={payCopy.editNamed(course.name)} disabled={query.isError} onClick={() => { setFocusId(`pay:${course.id}`); setSaved(false); setPaySaved(null); setPayDraft(course); }}>{payCopy.edit}</button>}
         </div>
       </li>)}</ul>
       {!found.length && query.data && <p>{copy.empty}</p>}
@@ -126,7 +126,7 @@ export function CourseCatalogWorkspace() {
       return fresh;
     }} onSaved={course => {
       client.setQueryData(key, (old: Awaited<ReturnType<typeof loadCourseCatalog>> | undefined) => old ? { ...old, courses: [...(old.courses ?? []).filter(c => c.id !== course.id), course] } : old);
-      setPaySaved(true); closePay();
+      setPaySaved(course); closePay();
       void client.invalidateQueries({ queryKey: key });
       void client.invalidateQueries({ queryKey: ['operations'] });
       void client.invalidateQueries({ queryKey: ['calendar-metadata'] });

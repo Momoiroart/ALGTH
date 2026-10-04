@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { confirmedCourseRate, coursePayArgs, coursePayDraft, inheritedCoursePay, validCoursePayDraft, validRateDay, type CoursePayDraft } from './coursePayDefaults';
+import { confirmedCourseRate, coursePayArgs, coursePayDraft, inheritedCoursePay, bookingPayArgs, bookingPayChoice, latestPayTemplate, validCoursePayDraft, validRateDay, type CoursePayDraft } from './coursePayDefaults';
 import type { OperationalCourse } from './operationalCourses';
 
 const course: OperationalCourse = { id: 'synthetic-course', org_id: 'synthetic-org', name: 'Synthetic course', kind: 'custom', status: 'active', revision: 7, restrict_teachers: false };
@@ -40,10 +40,22 @@ describe('course defaults preserve the existing effective-date pay selection', (
   });
   it('distinguishes legacy manual inputs, an unmapped catalog, and mapped new-booking defaults', () => {
     expect(inheritedCoursePay(undefined)).toBeNull(); expect(inheritedCoursePay(course)).toBeNull();
-    expect(inheritedCoursePay({ ...course, default_pay_kind: null, default_course_levels: [] })).toEqual({ kind: 'regular', levels: [], pending: true });
+    expect(inheritedCoursePay({ ...course, default_pay_kind: null, default_course_levels: [] })).toBeNull();
     const mapped = { ...course, default_pay_kind: 'regular', default_course_levels: ['python-pro'] };
     const copy = coursePayDraft(mapped); copy.levels.push('coding-knight');
     expect(inheritedCoursePay(mapped)).toEqual({ kind: 'regular', levels: ['python-pro'], pending: false });
     expect(mapped.revision).toBe(7);
+  });
+  it('keeps an explicit admin choice, defaults only when requested and preserves unmapped template pay', () => {
+    const mapped = { ...course, default_pay_kind: 'regular', default_course_levels: ['python-pro'] };
+    const choice = bookingPayChoice(mapped);
+    expect(bookingPayArgs(choice)).toEqual({ p_pay_kind: null, p_course_levels: ['python-pro'] });
+    for (const kind of ['IL', 'CUD'] as const) expect(bookingPayArgs({ ...choice, kind, useCourse: false })).toEqual({ p_pay_kind: kind, p_course_levels: [] });
+    const template = latestPayTemplate([
+      { id: 'old', class_id: 'a', starts_at: '2000-01-01', pay_kind: 'regular', course_levels: ['python-start'] },
+      { id: 'extra', class_id: 'a', starts_at: '2000-03-01', unscheduled: true, pay_kind: 'IL' },
+      { id: 'current', class_id: 'a', starts_at: '2000-02-01', pay_kind: 'CUD', course_levels: [] },
+    ], 'a');
+    expect(bookingPayArgs(bookingPayChoice({ ...course, default_pay_kind: null }, template))).toEqual({ p_pay_kind: 'CUD', p_course_levels: [] });
   });
 });

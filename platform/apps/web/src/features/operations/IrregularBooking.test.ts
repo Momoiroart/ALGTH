@@ -13,12 +13,12 @@ vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session
 const row = { id: 'class', name: 'Synthetic class', teacher_id: 'teacher' };
 const data = { classes: [row], profiles: [{ id: 'teacher', status: 'active', display_name: 'Synthetic Teacher' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }], rooms: [] } as unknown as OpsData;
 let root: Root | undefined, client: QueryClient;
-const mount = async () => {
+const mount = async (source = data) => {
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   client.setQueryData(['class-details', 'org', 'admin', 'class'], { available: true, details: null });
   const onLocked = vi.fn();
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(IrregularClassDraft, { row, data, onLocked }))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(IrregularClassDraft, { row, data: source, onLocked }))); await settle(); });
   return onLocked;
 };
 const click = (text: string) => act(async () => { await reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === text)).onClick(); await settle(); });
@@ -27,6 +27,23 @@ const preview = (count = 1, issues: unknown[] = []) => ({ data: { rows: Array.fr
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); mock.rpc.mockReset(); resetDom(); });
 afterAll(removeDom);
 describe('irregular booking interaction', () => {
+  const catalog = { ...data, operational_courses: [{ id: 'course', org_id: 'org', name: 'Synthetic mapped', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: 'regular', default_course_levels: ['python-pro'] }], class_operational_courses: [{ class_id: 'class', course_id: 'course' }] };
+  it('preserves an explicit CUD choice for a mapped regular class and refreshes operations after booking', async () => {
+    mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({ data: { count: 1, session_ids: ['session'] } });
+    await mount(catalog); client.setQueryData(['operations', 'admin'], data);
+    await act(async () => reactProps(find(e => e.tagName === 'SELECT' && reactProps(e).name === 'payKind')).onChange({ target: { value: 'CUD' } }));
+    await day(); await click(copy.check);
+    expect(mock.rpc.mock.calls[0][1]).toMatchObject({ p_pay_kind: 'CUD', p_course_levels: [] });
+    await click(copy.book(1));
+    expect(mock.rpc.mock.calls[1][1]).toMatchObject({ p_pay_kind: 'CUD', p_course_levels: [] });
+    expect(client.getQueryState(['operations', 'admin'])?.isInvalidated).toBe(true);
+  });
+  it('asks the server for the course default without forcing a different meeting length', async () => {
+    mock.rpc.mockResolvedValue(preview());
+    await mount({ ...catalog, operational_courses: catalog.operational_courses.map(c => ({ ...c, default_pay_kind: 'IL', default_course_levels: [] })) });
+    await day(); await click(copy.check);
+    expect(mock.rpc.mock.calls[0][1]).toMatchObject({ p_pay_kind: null, p_meetings: [expect.objectContaining({ minutes: 90 })] });
+  });
   it('holds dates when changing month and sends one sorted batch', async () => {
     mock.rpc.mockResolvedValue(preview(2)); const onLocked = await mount(); await day();
     await act(async () => { await reactProps(find(e => e.tagName === 'INPUT' && /^\d{4}-\d{2}$/.test(String(reactProps(e).value)))).onChange({ target: { value: '2030-01' } }); await settle(); });
