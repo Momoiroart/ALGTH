@@ -1,4 +1,5 @@
 import { loadClassDetails } from './classDetails';
+import { IrregularBooking } from './IrregularBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
@@ -361,6 +362,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           </fieldset>
         </details>
       )}
+      {admin && <IrregularBooking key={auth.session?.user.id} data={data} disabled={mutationsDisabled} />}
       {admin && <fieldset disabled={mutationsDisabled} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );

@@ -1,0 +1,10 @@
+.irregular-booking { min-width:0; }
+.irregular-booking-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; align-items:start; margin-block:1rem; }
+.irregular-meetings { list-style:none; padding:0; display:grid; gap:1rem; }
+.irregular-meetings fieldset { border:1px solid var(--color-border); border-radius:12px; min-width:0; padding:.75rem; }
+.irregular-meetings legend { font-weight:700; overflow-wrap:anywhere; }
+.irregular-booking footer { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1rem; }
+.irregular-feedback { overflow-wrap:anywhere; }
+.irregular-feedback:empty { display:none; }
+.irregular-booking .calendar-date { min-height:44px; }
+@media(max-width:1023px) { .irregular-booking-layout { grid-template-columns:minmax(0,1fr); } }
