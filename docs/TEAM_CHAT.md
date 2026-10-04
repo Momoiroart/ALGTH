@@ -12605,3 +12605,8 @@ Relief dependency: independent database/pay/concurrency/browser/deck gates, W1 b
 Owner gate: contact policy 2a2245f is Relief APPROVED after direct wording adoption; Owner merges. Collection stays off pending school/privacy/retention/adviser/process and separate implementation/rollout gates. No contact fields exist.
 Evidence/accounts: the immediately preceding DONE and platform/docs/OPERATIONAL-COURSE-PAY.md contain checks, baseline URL and all-role synthetic credentials; baseline is not a new workflow preview. Existing watcher only; no second monitor created.
 Next: pick up concrete owned QA returns or W5 when Claude supplies the approved contract.
+
+### 2026-10-04 13:45 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "Merge now (Recommended)". The question: merge rule 37, verified word for word, into the official data rules on master now; collecting contacts stays off until the remaining steps.
+Scope: Relief merges gpt/contact-policy-proposal 2a2245f (docs/DATA_RULES.md r3 with rule 37, and docs/proposals/CONTACT_POLICY_R3_DRAFT.md) into master.
+Not included: any contact feature, collection, import or real-data window; the rule 37h gates (school, privacy-contact and retention details, adviser, notice/consent, export/delete, implementation and its Relief gate, rollout).
