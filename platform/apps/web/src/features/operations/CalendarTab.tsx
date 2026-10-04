@@ -18,7 +18,9 @@ import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { COURSE_RATES, bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
 import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
-import { calendarCourseCatalog, courseNameFor } from './operationalCourses';
+import { calendarCourseCatalog, courseNameFor, operationalCourseFor } from './operationalCourses';
+import { inheritedCoursePay } from './coursePayDefaults';
+import { useCoursePayCopy } from './CoursePayEditor';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 
 type RpcError = { code?: string; message?: string };
@@ -60,6 +62,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const queryClient = useQueryClient();
   const location = useLocation();
   const copy = useOpsCopy();
+  const payCopy = useCoursePayCopy();
+  const [bookingClass, setBookingClass] = useState('');
   const now = Date.now();
   const calendarCopy = auth.locale === 'en' ? calendarEn : calendarTh;
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
@@ -152,6 +156,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
   const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
+  const bookingClasses = data.classes.filter(c => c.status === 'active');
+  const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
+  const bookingCourse = operationalCourseFor(data, bookingClassId);
+  const inherited = inheritedCoursePay(bookingCourse);
   // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time) once Starts is changed, so a typo
   // cannot move a meeting before the switch; update_session refuses it as well (migration 20260930070000).
   const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at;
@@ -192,6 +200,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{calendarCopy.course}</dt><dd>{courseName(selected.class_id) || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
             <dt>{calendarCopy.sessionTypePay}</dt><dd>{(copy.kinds as Record<string, string>)[selected.kind] ?? selected.kind} · {(copy.payKinds as Record<string, string>)[selected.pay_kind] ?? selected.pay_kind}</dd>
+            {admin && selected.course_pay_source_id && <><dt>{payCopy.sourceAtBooking}</dt><dd>{data.operational_courses?.find(c => c.id === selected.course_pay_source_id)?.name ?? selected.course_pay_source_id} · {payCopy.revision(selected.course_pay_source_revision)}</dd></>}
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
@@ -310,19 +319,25 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               void run(() => rpc('schedule_sessions', {
                 p_class: f.get('class'), p_room: f.get('room') || null, p_teacher: f.get('teacher') || null,
                 p_first_start: bangkokInputToIso(String(f.get('start'))), p_minutes: Number(f.get('minutes')), p_weeks: Number(f.get('weeks')),
-                p_kind: f.get('kind'), p_pay_kind: f.get('payKind'), p_course_levels: level ? [level] : [],
+                p_kind: f.get('kind'), p_pay_kind: inherited?.kind ?? f.get('payKind'), p_course_levels: inherited?.levels ?? (level ? [level] : []),
               }));
             }}
           >
-            <label className="ops-field">{copy.classLabel}<select name="class" required>{data.classes.filter((c) => c.status === 'active').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+            <label className="ops-field">{copy.classLabel}<select name="class" required value={bookingClassId} onChange={e => setBookingClass(e.target.value)}>{bookingClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
             <label className="ops-field">{copy.teacher}<select name="teacher"><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
             <label className="ops-field">{copy.room}<select name="room"><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
             <label className="ops-field">{copy.firstStart}<input type="datetime-local" name="start" required /></label>
-            <label className="ops-field">{copy.minutes}<input type="number" name="minutes" min={15} max={480} step={15} defaultValue={90} required /></label>
+            <label className="ops-field">{copy.minutes}<input key={`${bookingClassId}:${String(inherited?.kind)}`} type="number" name="minutes" min={inherited?.kind === 'IL' ? 60 : 15} max={inherited?.kind === 'IL' ? 60 : 480} step={15} defaultValue={inherited?.kind === 'IL' ? 60 : 90} required /></label>
             <label className="ops-field">{copy.weeks}<input type="number" name="weeks" min={1} max={52} defaultValue={12} required /></label>
             <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue="weekly">{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <label className="ops-field">{copy.payKind}<select name="payKind">{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <label className="ops-field">{copy.courseLevel}<select name="level"><option value="">—</option>{Object.keys(COURSE_RATES).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
+            {inherited ? <div className="course-inherited-pay"><strong>{payCopy.inherited}: {bookingCourse?.name}</strong>
+              <p>{inherited.pending ? payCopy.pending : (copy.payKinds as Record<string,string>)[String(inherited.kind)]}
+                {Array.isArray(inherited.levels) && inherited.levels.length > 0 && ` · ${inherited.levels.map(key => payCopy.keyNames[key as keyof typeof payCopy.keyNames] ?? key).join(' / ')}`}</p>
+              <p>{inherited.kind === 'IL' ? payCopy.il : payCopy.inheritedHelp}</p>
+            </div> : <>
+              <label className="ops-field">{copy.payKind}<select name="payKind">{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+              <label className="ops-field">{copy.courseLevel}<select name="level"><option value="">—</option>{Object.keys(COURSE_RATES).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
+            </>}
             <button>{copy.addSessions}</button>
           </form>
           </fieldset>

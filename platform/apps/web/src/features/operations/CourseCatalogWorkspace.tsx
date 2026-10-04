@@ -8,6 +8,9 @@ import { readAllRows, uuidKeys } from './pagedRead';
 import { COURSE_NAME_SUGGESTIONS, courseDraft, courseDraftError, courseSaveArgs, loadOperationalLabels, type CourseDraft, type CourseKind, type OperationalCourse } from './operationalCourses';
 import type { Row } from './useOps';
 import './operational-courses.css';
+import { CoursePayEditor, CourseRateSummary, useCoursePayCopy } from './CoursePayEditor';
+import { coursePayDraft, hasCoursePay } from './coursePayDefaults';
+import { bangkokDay } from './calendarModel';
 
 export const useCourseCopy = () => useAuth().locale === 'en' ? operationalCoursesEn : operationalCoursesTh;
 export function courseError(error: unknown, copy: OperationalCourseCopy): string {
@@ -17,10 +20,11 @@ export function courseError(error: unknown, copy: OperationalCourseCopy): string
 }
 export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSupabaseClient>>) {
   const labels = await loadOperationalLabels(client);
-  if (labels.operational_courses === null) return { courses: null, links: [] as Row[], teachers: [] as Row[] };
-  const [links, roles] = await Promise.all([
+  if (labels.operational_courses === null) return { courses: null, links: [] as Row[], teachers: [] as Row[], rates: [] as Row[] };
+  const [links, roles, rates] = await Promise.all([
     readAllRows<Row>(() => client.from('operational_course_teachers').select('*'), uuidKeys('org_id', 'course_id', 'teacher_id')),
     readAllRows<Row>(() => client.from('user_roles').select('user_id,org_id,role').eq('role', 'teacher'), uuidKeys('org_id', 'user_id')),
+    readAllRows<Row>(() => client.from('pay_rates').select('*'), uuidKeys('id')),
   ]);
   // Only teachers and retained selections, never pupil or parent profiles.
   const ids = [...new Set([...roles.map(r => r.user_id), ...links.map(link => link.teacher_id)])];
@@ -32,16 +36,17 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
   // does not silently remove them. They still cannot make new bookings inactive.
   const teachers: Row[] = profiles.filter(p => roles.some(r => r.user_id === p.id) || links.some(link => link.teacher_id === p.id))
     .map(p => ({ ...p, available: p.status === 'active' && roles.some(r => r.user_id === p.id) }));
-  return { courses: labels.operational_courses ?? [], links, teachers };
+  return { courses: labels.operational_courses ?? [], links, teachers, rates };
 }
 
 export function CourseCatalogWorkspace() {
-  const auth = useAuth(), copy = useCourseCopy(), client = useQueryClient();
+  const auth = useAuth(), copy = useCourseCopy(), payCopy = useCoursePayCopy(), client = useQueryClient();
   const key = ['operational-course-catalog', auth.session?.user.id, auth.profile?.org_id];
   const query = useQuery({ queryKey: key, enabled: !!auth.profile && auth.roles.includes('admin'),
     queryFn: async () => loadCourseCatalog(await getSupabaseClient()) });
   const [draft, setDraft] = useState<CourseDraft | null>(null);
   const [saved, setSaved] = useState(false);
+  const [payDraft, setPayDraft] = useState<OperationalCourse | null>(null), [paySaved, setPaySaved] = useState(false);
   const [search, setSearch] = useState(''), [status, setStatus] = useState('active'), [page, setPage] = useState(1);
   const [focusId, setFocusId] = useState('');
   const closing = useRef(false);
@@ -52,7 +57,8 @@ export function CourseCatalogWorkspace() {
     else (Array.from(list.current?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(b => b.dataset.courseId === focusId) ?? add.current)?.focus();
   });
   const close = () => { closing.current = true; setDraft(null); };
-  useEffect(() => { if (!draft && closing.current) { closing.current = false; restoreFocus(); } }, [draft]);
+  const closePay = () => { closing.current = true; setPayDraft(null); };
+  useEffect(() => { if (!draft && !payDraft && closing.current) { closing.current = false; restoreFocus(); } }, [draft, payDraft]);
   // Keep a pending form mounted on a read failure, with its own close/retry
   // controls still usable. The list is stale and cannot launch another edit.
   if (!auth.roles.includes('admin')) return null;
@@ -64,20 +70,23 @@ export function CourseCatalogWorkspace() {
   return <section className="ops-course-catalog" aria-labelledby={`${id}-title`}>
     <header className="course-catalog-header"><div><h2 id={`${id}-title`}>{copy.title}</h2><p>{copy.help}</p></div>
       <button ref={add} type="button" className="primary" disabled={!query.data?.courses || query.isError} onClick={() => {
-        setFocusId(''); setSaved(false); setDraft(courseDraft(undefined, [], crypto.randomUUID()));
+        setFocusId(''); setSaved(false); setPaySaved(false); setDraft(courseDraft(undefined, [], crypto.randomUUID()));
       }}>{copy.add}</button></header>
-    {saved && <p role="status" className="ops-message">{copy.saved}</p>}
+    {(saved || paySaved) && <p role="status" className="ops-message">{paySaved ? payCopy.saved : copy.saved}</p>}
     {query.isError && <div role="alert" className="ops-refresh-error"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={() => void query.refetch().then(r => { if (!r.isError) requestAnimationFrame(() => add.current?.focus()); })}>{copy.retry}</button></div>}
     {query.data?.courses === null ? <p role="status">{copy.unavailable}</p> : <>
       <div className="course-catalog-filters"><label className="ops-field">{copy.search}<input type="search" value={search} maxLength={120} onChange={e => { setSearch(e.target.value); setPage(1); }} /></label>
         <label className="ops-field">{copy.status}<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">{copy.all}</option><option value="active">{copy.active}</option><option value="archived">{copy.archived}</option></select></label></div>
       <p role="status">{copy.count(found.length)}</p>
       <ul ref={list} className="course-catalog-list">{found.slice((current - 1) * 25, current * 25).map(course => <li key={course.id}>
-        <div><strong>{course.name}</strong><span>{copy.kinds[course.kind]} · {course.status === 'active' ? copy.active : copy.archived}</span></div>
+        <div><strong>{course.name}</strong><span>{copy.kinds[course.kind]} · {course.status === 'active' ? copy.active : copy.archived}</span>
+          {hasCoursePay(course) && <CourseRateSummary draft={coursePayDraft(course)} rates={query.data?.rates ?? []} day={bangkokDay(Date.now())} />}</div>
         <span>{course.restrict_teachers ? copy.teacherCount(query.data!.links.filter(link => link.course_id === course.id).length) : copy.everyone}</span>
-        <button type="button" data-course-id={course.id} aria-label={copy.editNamed(course.name)} disabled={query.isError} onClick={() => {
-          setFocusId(course.id); setSaved(false); setDraft(courseDraft(course, query.data!.links, course.id));
+        <div className="course-catalog-actions"><button type="button" data-course-id={course.id} aria-label={copy.editNamed(course.name)} disabled={query.isError} onClick={() => {
+          setFocusId(course.id); setSaved(false); setPaySaved(false); setDraft(courseDraft(course, query.data!.links, course.id));
         }}>{copy.edit}</button>
+          {hasCoursePay(course) && <button type="button" data-course-id={`pay:${course.id}`} aria-label={payCopy.editNamed(course.name)} disabled={query.isError} onClick={() => { setFocusId(`pay:${course.id}`); setSaved(false); setPaySaved(false); setPayDraft(course); }}>{payCopy.edit}</button>}
+        </div>
       </li>)}</ul>
       {!found.length && query.data && <p>{copy.empty}</p>}
       {pages > 1 && <nav className="ops-toolbar" aria-label={copy.tab}><button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>{copy.previous}</button><span role="status">{copy.page(current, pages)}</span><button type="button" disabled={current === pages} onClick={() => setPage(current + 1)}>{copy.next}</button></nav>}
@@ -95,6 +104,13 @@ export function CourseCatalogWorkspace() {
         links: [...old.links.filter(link => link.course_id !== course.id), ...(value.restricted ? value.teachers : []).map(teacher_id => ({ course_id: course.id, teacher_id, org_id: course.org_id }))],
       } : old);
       setSaved(true); close();
+      void client.invalidateQueries({ queryKey: key });
+      void client.invalidateQueries({ queryKey: ['operations'] });
+      void client.invalidateQueries({ queryKey: ['calendar-metadata'] });
+    }} />}
+    {payDraft && <CoursePayEditor course={payDraft} rates={query.data?.rates ?? []} onClose={closePay} errorText={error => courseError(error, copy)} onSaved={course => {
+      client.setQueryData(key, (old: Awaited<ReturnType<typeof loadCourseCatalog>> | undefined) => old ? { ...old, courses: [...(old.courses ?? []).filter(c => c.id !== course.id), course] } : old);
+      setPaySaved(true); closePay();
       void client.invalidateQueries({ queryKey: key });
       void client.invalidateQueries({ queryKey: ['operations'] });
       void client.invalidateQueries({ queryKey: ['calendar-metadata'] });
