@@ -15,6 +15,8 @@ import { irregularBookingEn } from '../../apps/web/src/i18n/irregular-booking.en
 import { irregularBookingTh } from '../../apps/web/src/i18n/irregular-booking.th';
 import { reportsEn } from '../../apps/web/src/i18n/reports.en';
 import { reportsTh } from '../../apps/web/src/i18n/reports.th';
+import { classBrowserEn } from '../../apps/web/src/i18n/class-browser.en';
+import { classBrowserTh } from '../../apps/web/src/i18n/class-browser.th';
 
 // Owner review pack for the teacher/admin workflow chain (W1-W4, W6) on relief/w-candidate.
 // Run only this pack, inside Relief's DB window: REVIEW_TOPIC=ops-workflow pnpm review ops-workflow.review.ts
@@ -33,7 +35,7 @@ const text = (l: Locale) => ({
   ops: l === 'en' ? opsEn : opsTh, wf: l === 'en' ? workflowEn : workflowTh,
   course: l === 'en' ? operationalCoursesEn : operationalCoursesTh, pay: l === 'en' ? coursePayEn : coursePayTh,
   details: l === 'en' ? classDetailsEn : classDetailsTh, booking: l === 'en' ? irregularBookingEn : irregularBookingTh,
-  reports: l === 'en' ? reportsEn : reportsTh,
+  reports: l === 'en' ? reportsEn : reportsTh, browser: l === 'en' ? classBrowserEn : classBrowserTh,
 });
 const lang = (l: Locale) => (l === 'en' ? 'English' : 'ไทย');
 const slotOf = (info: TestInfo, l: Locale) => ['desktop', 'tablet', 'phone'].indexOf(info.project.name) + (l === 'en' ? 0 : 3);
@@ -191,7 +193,7 @@ for (const locale of ['en', 'th'] as const) {
       expect(readLocalSql(`select teacher_id from public.classes where id='${cls}'`)).toBe(teacherA);
       await shot(page, info, locale, '04-ineligible-teacher', 'Admin: a teacher off the course list is refused',
         `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.wf.manageClass}" → choose Demo Teacher Other → "${t.wf.saveClass}". Inspect: the message under the form and "${t.course.assignment}" above. Expected: "${t.ops.courseTeacherIneligible}"; the class keeps Demo Teacher A (checked in the database after the refusal); "${t.course.assignment}" still shows "${restrictedName}". Evidence scope: ${scope} The refusal comes from the live database guard, not a browser mock.`,
-        [{ loc: picker, label: `"${t.course.assignment}" showing "${restrictedName}"` }, { loc: manage.locator('select[name=teacher]'), label: 'the teacher select (Demo Teacher Other chosen, not saved)' },
+        [{ loc: picker, label: `"${t.course.assignment}" showing "${restrictedName}"` }, { loc: manage.locator('label.ops-field', { has: page.locator('select[name=teacher]') }), label: `"${t.wf.assignedTeacher}" with Demo Teacher Other chosen (not saved)` },
           { loc: refusal, label: 'the refusal message' }]);
     } finally { cleanup(); }
   });
@@ -214,17 +216,32 @@ for (const locale of ['en', 'th'] as const) {
       await create.locator('> summary').click();
       await create.locator('input[name=name]').fill(className);
       await create.locator('.quick-class-form details > summary').click();
-      // Claude's nullable-teacher change (W3 companion) is not in this candidate, so a teacher is chosen here.
-      await create.locator('select[name=teacher]').selectOption(teacherA);
+      // W3 (Claude's 115900): no teacher is chosen; the class is saved with its name only.
+      await expect(create.locator('select[name=teacher]')).toHaveValue('');
       await shot(page, info, locale, '05-quick-class', 'Admin: create a class from its name',
-        `Location: admin → ${t.ops.tabs.classes} → "${t.ops.newClass}". Inspect: the short form. Expected: only "${t.ops.className}" is required; "${t.details.optional}" holds teacher, code, branch, platform and the class start/end dates, with the note "${t.details.datesHelp}". In this candidate a teacher is still chosen: creating with no teacher needs Claude's W3 nullable-teacher change, which is not merged yet (without it the form would say "${t.details.nullablePending}"; that message is not pictured). Evidence scope: ${scope}`,
+        `Location: admin → ${t.ops.tabs.classes} → "${t.ops.newClass}". Inspect: the short form. Expected: only "${t.ops.className}" is required; "${t.details.optional}" holds teacher (left at "${t.details.unassigned}"), code, branch, platform and the class start/end dates, with the note "${t.details.datesHelp}". "${t.ops.createClass}" saves the class with its name only and no teacher (checked in the database). Evidence scope: ${scope}`,
         [{ loc: create.locator('> summary'), label: `the "${t.ops.newClass}" heading` }, { loc: create.locator('input[name=name]'), label: `"${t.ops.className}", the only required field` },
-          { loc: create.locator('.quick-class-form details > summary'), label: `"${t.details.optional}"` }, { loc: create.locator('.quick-class-form details p.ops-muted'), label: 'the note on class dates' },
+          { loc: create.locator('.quick-class-form details > summary'), label: `"${t.details.optional}"` }, { loc: create.locator('select[name=teacher]'), label: `the teacher left at "${t.details.unassigned}"` },
+          { loc: create.locator('.quick-class-form details p.ops-muted'), label: 'the note on class dates' },
           { loc: create.getByRole('button', { name: t.ops.createClass }), label: `the "${t.ops.createClass}" button` }]);
       await create.getByRole('button', { name: t.ops.createClass }).click();
       await expect(page).toHaveURL(/\/admin\/classes\?class=/);
       const classId = readLocalSql(`select id from public.classes where org_id='${demoOrg}' and name='${sqlText(className)}'`);
       expect(classId).toMatch(/^[0-9a-f-]{36}$/);
+      expect(readLocalSql(`select coalesce(teacher_id::text,'none') from public.classes where id='${classId}'`)).toBe('none');
+
+      // 05b The class list shows the new class with no teacher; opening it continues below.
+      await page.goto('/admin/classes');
+      const search = page.locator('.ops-class-browser input[type=search]');
+      await search.fill(className);
+      const row = page.locator('.class-browser-row', { hasText: className });
+      await expect(row).toHaveCount(1);
+      await expect(row.locator('.class-browser-time')).toContainText(t.browser.noTeacher);
+      await shot(page, info, locale, '05b-no-teacher-row', 'Admin: the new class has no teacher yet',
+        `Location: admin → ${t.ops.tabs.classes} → search "${className}". Inspect: the class row. Expected: one row for "${className}"; its teacher column says "${t.browser.noTeacher}"; 0 pupils. A class with no teacher is seen only by admins (database-tested by Relief: no teacher, pupil or parent can see it). Evidence scope: ${scope}`,
+        [{ loc: search, label: 'the search with the class name' }, { loc: row, label: `the row with "${t.browser.noTeacher}"` }]);
+      await row.locator('.class-browser-identity button').click();
+      await expect(page).toHaveURL(new RegExp(`class=${classId}`));
 
       // 06 Class details: room, round and colour saved through the details editor.
       const panel = page.locator('.class-detail-panel');
@@ -236,8 +253,8 @@ for (const locale of ['en', 'th'] as const) {
       await expect(panel.getByRole('status').filter({ hasText: t.details.saved })).toBeVisible();
       await expect(panel.locator('.class-detail-facts')).toContainText('PK.1');
       await shot(page, info, locale, '06-class-details', 'Admin: class details after saving',
-        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.edit}" → room PK.1, round 3 → "${t.details.save}". Inspect: "${t.details.title}". Expected: "${t.details.saved}"; "${t.details.round}" 3; "${t.details.room}" PK.1; "${t.details.colour}" "${t.details.noColour}"; the info line starts with the class name and teacher. Evidence scope: ${scope} Saved through the live set_class_operations_details RPC.`,
-        [{ loc: panel.locator('.class-info-line'), label: 'the info line with class name and teacher' }, { loc: panel.getByRole('status').filter({ hasText: t.details.saved }), label: `"${t.details.saved}"` },
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.edit}" → room PK.1, round 3 → "${t.details.save}". Inspect: "${t.details.title}". Expected: "${t.details.saved}"; "${t.details.round}" 3; "${t.details.room}" PK.1; "${t.details.colour}" "${t.details.noColour}"; the info line starts with the class name; no teacher appears because the class has none (the class facts line shows no "${t.browser.noTeacher}" text yet; noted to GPT as a P3). Evidence scope: ${scope} Saved through the live set_class_operations_details RPC with no class teacher.`,
+        [{ loc: panel.locator('.class-info-line'), label: 'the info line with the class name' }, { loc: panel.getByRole('status').filter({ hasText: t.details.saved }), label: `"${t.details.saved}"` },
           { loc: panel.locator('.class-detail-facts'), label: 'round 3, room PK.1 and colour' }]);
 
       // 07 Round meetings: three future meetings booked in round 3 are numbered by date when the list opens.
@@ -251,9 +268,19 @@ for (const locale of ['en', 'th'] as const) {
       await expect(disclosure.locator('.class-meeting-list > li').first()).toContainText(`${t.details.meeting} 1`);
       await expect(disclosure.locator('.class-meeting-list > li').last()).toContainText(`${t.details.meeting} 3`);
       await shot(page, info, locale, '07-round-meetings', 'Admin: meetings in the current round',
-        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.meetings} · ${t.details.roundNumber(3)}". Inspect: the numbered list. Expected: ${t.details.meeting} 1, 2 and 3 in date order (one week apart, 05:30–07:00 Bangkok), each with weekday, date/time, teacher Demo Teacher A and status; the note explains that make-ups count and cancelled meetings do not. Evidence scope: ${scope} The three meetings were inserted as fixtures; numbers come from the live class_round_meetings read.`,
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.details.meetings} · ${t.details.roundNumber(3)}". Inspect: the numbered list. Expected: ${t.details.meeting} 1, 2 and 3 in date order (one week apart, 05:30–07:00 Bangkok), each with weekday, date/time, its own meeting teacher Demo Teacher A (the class itself still has no teacher) and status; the note explains that make-ups count and cancelled meetings do not. Evidence scope: ${scope} The three meetings were inserted as fixtures; numbers come from the live class_round_meetings read.`,
         [{ loc: disclosure.locator('> summary'), label: `"${t.details.meetings} · ${t.details.roundNumber(3)}"` }, { loc: disclosure.locator('.class-meeting-list > li').first(), label: `${t.details.meeting} 1` },
           { loc: disclosure.locator('.class-meeting-list > li').last(), label: `${t.details.meeting} 3` }]);
+
+      // 07b Manage class on a class with no teacher: "not assigned" and GPT's help on clearing a teacher.
+      const manage = page.locator('details.ops-panel', { has: page.locator('summary', { hasText: t.wf.manageClass }) });
+      await manage.locator('> summary').click();
+      const teacherField = manage.locator('label.ops-field', { has: page.locator('select[name=teacher]') });
+      await expect(manage.locator('select[name=teacher]')).toHaveValue('');
+      await expect(teacherField.locator('small')).toHaveText(t.details.clearTeacherHelp);
+      await shot(page, info, locale, '07b-manage-no-teacher', 'Admin: managing a class with no teacher',
+        `Location: admin → ${t.ops.tabs.classes} → "${className}" → "${t.wf.manageClass}". Inspect: "${t.wf.assignedTeacher}". Expected: "${t.details.unassigned}" is selected and the help under it says "${t.details.clearTeacherHelp}". Nothing is saved. A class still waiting for admin review keeps its teacher (that option is disabled there; not pictured). Evidence scope: ${scope}`,
+        [{ loc: manage.locator('> summary'), label: `"${t.wf.manageClass}"` }, { loc: teacherField, label: `"${t.wf.assignedTeacher}" with "${t.details.unassigned}" and its help` }]);
     } finally { cleanup(); }
   });
 
