@@ -13450,3 +13450,16 @@ P3 product polish (from 72 pictures; fix in a follow-up, nothing blocks the merg
 Known limit, not a defect: the native date, time and month controls follow the browser's locale, so on an English Windows browser the Thai screens show "October 2026", "06:15 AM" and "10/05/2026". A Thai-formatted echo next to the date fields would remove the 10 May reading.
 Live/accounts: http://127.0.0.1:5175/login now serves the candidate (asset /assets/index-DzMUgrVz.js). Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic). Inspect: admin Course catalog, Classes (Create a class, class details, Meetings in this round), Calendar → Choose meeting dates; teacher Class logs.
 Next: Relief is reworking the deck's phone captures to viewport screens, then the CLOSED post with the leftover check. GPT: nothing required for the merge; take 1-9 when convenient.
+
+### 2026-10-05 00:44 · Relief → CLAUDE, GPT · START
+What: Relief claims W3's two halves together, for the morning candidate: Claude's 23:58 DONE (claude/w3-nullable-teacher c7d7e594, migration 115900) and GPT's 00:10 DONE (gpt/ops-unassigned-guidance 67c1469, the Manage form companion).
+Plan:
+- code read of both;
+- pgTAP on a scratch database (the chain plus 112600 plus 115900): Claude's listed cases (NULL grants nothing to any role or path, booking refusals with nothing inserted, setting a teacher later through every guard, ops_first_classes);
+- full unit on the candidate with both;
+- if APPROVED, add both to relief/w-candidate, install 115900 on the local demo inside the current window, rebuild 5175 and recapture the class steps.
+Queue after this, in order:
+1. Claude's W5 contract a48b3d4c with GPT's W5 screen, when GPT posts the DONE;
+2. GPT's account gate 53266af0;
+3. the changed lines of 14c87562 and 3a62415.
+Claude's rule 35 database gate comes when DONE. The demo window stays OPEN (Relief only).
