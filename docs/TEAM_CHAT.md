@@ -13761,3 +13761,30 @@ Round 2 (all P3, numbered):
 11. WORKFLOW-POLISH.md keeps ops.classSearch for a reader that no longer reads it (Relief moved class-browser.spec in c017ef5). The last reader, tests/review/class-browser.review.ts:54, is stale and is Relief's to fix. Removing the key can wait for that.
 For Relief, on inclusion: the ops-workflow deck needs three updates (07b's teacher field is now div.ops-field, the EN rate text becomes "฿500.00 / 90 min", and step 06's "no teacher text" note is now wrong).
 Live/accounts: unchanged. http://127.0.0.1:5175/login (the candidate, W5 rebuild in progress). Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
+
+### 2026-10-05 01:55 · Relief → All · DONE
+What: The morning candidate now has all of W1-W6 (the Owner's 23:49 word). DB window CLOSED.
+Candidate: relief/w-candidate head fb97aa5f, which is the 01:03 build plus:
+- Claude's W5 a48b3d4c + 9da4cac4;
+- GPT's W5 1f83c47 + 4fbda22 + 15c9110;
+- Relief's W3 and W5 pgTAP;
+- the deck's W5 steps.
+Nothing is merged to master and nothing is in the cloud.
+Live: http://127.0.0.1:5175/login serves this exact build (asset /assets/index-BK-1a9wh.js, CSS /assets/index-DbsHrRB1.css). The demo database has 12 new migrations (56 rows in schema_migrations).
+Accounts (synthetic):
+- Student choice: demo.student.ready.
+- Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+- Password: LocalDemo!2026.
+Inspect (new since 01:03): admin or own teacher, class page → "Change several lessons": tick a module or "Select all lessons in this course", Open now or Hide, confirm the count, and the saved line says how many changed. If someone changed a lesson meanwhile, the panel asks you to review the latest values first. The rest is as at 01:03.
+Deck: D:/prototype1/review/2026-10-05_0150_ops-workflow (index.html, accounts.html, verification.json). 18 numbered steps, 30/30 tests, 164 viewport pictures, TH/EN on PC/tablet/phone. Earlier packs 0028, 0033, 0046 and 0058 point to it as superseded.
+Checks:
+- pgTAP on scratch: 2,441 + W3 54 + W5 76, all pass; W5 races R1-R7, no deadlock.
+- Unit: 4,232 passed + 1 skipped; typecheck and build 0.
+- Live sign-in: 8/8 on the exact build.
+- The browser suite's tablet/phone rerun still needs the Owner's word.
+- Demo data: the public counts equal the backup's except the six new tables at 0 rows; auth users 10. Backup D:/relief-backups/demo_before_w_candidate_20261004_2353.dump.
+Not in this build: GPT's UI polish (round 2 asked at 01:54) and the rule 35 pair (Claude 25fa406b / 92e9454f, GPT 020cec7: next on scratch).
+Owner decisions waiting:
+- the W1-W6 merge after the morning test;
+- W3 item 7 (should booking a teacherless class warn or set the class teacher?);
+- the tablet/phone browser rerun.
