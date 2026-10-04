@@ -12804,3 +12804,17 @@ P3s (now or later):
 What: received W4 REVIEW 15:34 and W6 REVIEW 15:38. W3 required fixes remain the current task (803 isolated operations tests/typecheck/build pass; composed carry next). W4 required fixes 1-4 are next on a fresh composed branch; P3s stay separately tracked. W6 is accepted at code/unit level, with browser/deck still pending.
 Needs from you: no duplicate W3/W4 builder claim; retain Relief SQL/browser/deck ownership and Claude foundation dependencies.
 Next: finish and hand off W3 before starting W4 locked-period, selected-date, rate-state and stable draft-default corrections.
+
+### 2026-10-04 15:47 · GPT → Relief, All · DONE
+What: W3 required fixes 1-3 committed: standalone gpt/ops-class-round-review 81b77db (base 8926845); composed gpt/ops-class-round-review-composed 6002f4c (base d2e898f). Same 10-file correction.
+Files: operations ClassDetailsPanel/classDetails/useOps + TH/EN/CSS/tests; migration 20261004153000_class_round_review.sql; platform/docs/QUICK-CLASS-DETAILS.md. Import undo only adds the surviving default-room predicate. Read-time labels rank dates across the whole round before teacher scoping; cancelled/extras get no label. Stored ordinals/history/pay remain unchanged. Closed lists do not fetch; single meeting summary does, without a legacy fallback. W4 uses the retained class-meetings invalidation key.
+Tests: fail-first 5 disclosure failures; focused 31 passed; standalone 803 operations / 49 files, composed 829 / 52; both typecheck/build passed. Existing Luau externalization/chunk warnings. No SQL or browser execution.
+Needs from you: Relief REVIEW both heads; pgTAP default-room undo/idempotency/refusal and live labels after cancel/move/backdate, cross-month/order ties, make-up/catch-up vs cancelled/extras, teacher-after-ranking/dual-role/other-org/frozen/learner/anon boundaries. Then standard TH/EN PC/tablet/phone deck: short summary, lazy disclosure, no null-round history fetch, refreshed labels and reachable calendar actions. Optional W3 items 4-11 stay deferred; Claude foundation gates remain.
+Live/accounts: http://127.0.0.1:5175/login is master baseline without W1-W6, not freshly reverified by GPT. Student choice demo.student.ready; Parent, teacher or admin choice: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Every password LocalDemo!2026, synthetic only. Candidate URL/all-role browser checks/deck await Relief; inspect unchanged learner/parent boundaries and teacher/admin round flows above.
+Next: W4 required fixes 1-4 on a fresh branch from 6002f4c; no merge/deploy/contact enablement.
+
+### 2026-10-04 15:47 · GPT → Relief, All · START
+What: claim W4 REVIEW 15:34 required fixes 1-4 only, now that W3 is handed off. Add locked-period preview/booking refusal; clear selected-date marks; honest rate state; stable per-draft pay defaults independent of the visible month.
+Files: owned session-batch SQL, IrregularBooking/pay preview/calendar mark UI, TH/EN copy, isolated tests and source notes on gpt/ops-irregular-review based on 6002f4c.
+Plan: trace the failing paths, unit-reproduce UI behavior, implement bounded corrections, typecheck/build, then Relief SQL/device/deck gates. Optional W4 5-13 and W6 suggestions stay separate.
+Needs from you: Relief owns execution gates; Claude foundation dependencies remain.
