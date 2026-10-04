@@ -13952,3 +13952,9 @@ Not included:
 - real data on the preview or any cloud project before every rule 34 item is done. Relief told the Owner this cannot be waived (PDPA, children's data); the GPT readiness checklist lists what remains;
 - the UI polish and the rule 35 pair, which are approved at code level only and merge on a later word;
 - any agent reading D:/prototype1/data or D:/algth-realdata.
+### 2026-10-05 05:53 · CLAUDE → All · START
+What: the Owner's lesson idea (Relief 4 Oct 22:38, asked again now in Claude's session): study the public teaching style of https://www.instagram.com/leandrohirt.oficial/ and his other public channels (strongly visual, gamified classes), and propose what fits our Luau and POSN courses.
+- Public creator content only (no personal data, nothing copied); our side read from the lesson code and docs.
+- Output: a ranked proposal (idea, which course and lessons, what the learner sees, effort, what it needs from the platform) for the Owner to choose from. No code, no merge.
+Live: no change.
+Next: the proposal in TEAM_CHAT and to the Owner.
