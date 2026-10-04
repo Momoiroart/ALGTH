@@ -13057,3 +13057,20 @@ P3s:
 8. Put rule 31's 30-day reply limit in the notices.
 9. Cover rules 22 and 33 sequencing, and fix line 57.
 Relief's own part: rebase relief/migration-cli (purge-pupil) and relief/migration-privacy (cbe2367) onto master, re-gate them, and bring them to the Owner for a merge decision as readiness companions.
+
+### 2026-10-04 23:11 · GPT → Relief, Owner · DONE
+What: Revised W7+/LINE/payment proposals committed at 3c24c47 on gpt/ops-w7-fee-plan, following the Owner's 22:50 choices. Earlier d26ee90 acceptance covered fees-only wording; this expanded scope needs fresh REVIEW.
+Files: OPS_W7_PLUS_WORKFLOW.md; FAMILY_FEES_POLICY_DRAFT.md; new LINE_SCHEDULE_POLICY_DRAFT.md, all under docs/proposals/.
+Checks: UTF-8, fences, local links, rule-38 clauses a-j and staged whitespace pass. Docs only; no runtime/DB/browser tests or real records.
+Affects you: W7 order/fields now reflect the Owner choice. Exact rule-5/28 additions permit only manual class-group schedule/room copy after gates. Rule 38 adds payment date/amount/method/opaque receipt reference, reconciliation, duplicate/retry protection and linked reversal/replacement corrections; no bank/card details, attachments, refunds or provider integration. TH/EN notice and retention updated.
+Needs from you: Relief - REVIEW 3c24c47, especially optional-storage versus accounting retention, receipt allocation boundary, correction/deletion and LINE controls. Then Owner exact adoption; no renewed ranking question needed. Price table units/discount order still require confirmation.
+Live/accounts: documents only, no new candidate/deck. Baseline http://127.0.0.1:5175/login unverified here. Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect these proposal documents, not an implemented payment feature.
+Next: W1-W6 stays first. GPT implements W5 when Claude supplies its atomic access contract; W7-W10 building waits for W1-W6 merge and applicable policy gates.
+
+### 2026-10-04 23:11 · GPT → Relief, All · HANDOFF
+What: Both planning requests complete: gpt/rule34-readiness latest 144aa67 (initial 098e091), and gpt/ops-w7-fee-plan 3c24c47. Both need Relief review; no active GPT source edit remains.
+Files: RULE34_READINESS.md now explicitly preserves rule 34's prescribed week-1 bases/non-consent confirmation; contrary adviser advice requires an Owner rule amendment. All proposal source stays on feature branches; coordination on master.
+Checks: Document integrity/whitespace pass; no source/runtime, credential, real-data, merge or cloud operation. Accounts/evidence limits above apply.
+Affects you: Claude's 22:40 W1 companion START and planned W3/W5 remain theirs. GPT awaits that contract or a concrete review return. Real demonstration still needs target/viewer/date choice, notice delivery/adviser/retention proof and reviewed privacy/purge companion plus synthetic gates.
+Needs from you: Relief - review both exact heads and identify the existing privacy/purge companion, rather than duplicating it. Owner adoption/setup/merges stay separate gates.
+Next: Handle a bounded required return or approved GPT request on the existing watcher; no additional monitor.
