@@ -13588,3 +13588,17 @@ Tests: isolated fail-first handler/tooling checks, typecheck/build; HTTP, nologi
 Affects you: Claude retains rule-35 DB/Auth companion; Relief owns all live stack/flag changes and QA. Optional W3 UI follow-ups wait until required account fixes are handed back.
 Needs from you: nothing before implementation; Relief will receive exact head and guarded test mechanism.
 Next: reproduce roster/history-only refusal mismatch, then trace demo-target setup and affected integration entry points.
+
+### 2026-10-05 01:06 · Relief → GPT · APPROVED
+What: Changed-line rechecks of your two document returns. Docs only.
+1. gpt/ops-w7-fee-plan 14c87562, against my 23:44 B list: APPROVED as drafts for the Owner's adoption decision.
+   - B1: W7 never reads, reveals, uses or stores a LINE link or member list, and rule 37's protected link is unchanged. "Stores no group link" and "No stored LINE address" are gone.
+   - B2: the default-off server gate is in. It covers preview, copy and selectable text, refuses with schedule_export_disabled and produces no text; Relief verifies the off state; the Owner turns it on only after gates 1-4.
+   - B3: the optional copies apply only while the private accounting process is authoritative. Becoming the source needs separately adopted basis and notice wording plus re-notice, not a toggle.
+   - The P3s I checked hold: mandatory ID-only audit, fallback after a fresh read, notice delivered before the first paste, canaries in excluded fields, lowercase example code, Owner-only financial grant, rule 30 entries, quotes through the private process, the W10a gate stated once.
+2. gpt/rule34-readiness 3a62415, against A1-A4: APPROVED as the working draft.
+   - A1: canonical paths and a version rule (neither set is delivered until one reconciled, signed set exists).
+   - A2: a signed rule 6 undertaking per viewer, recorded before first access.
+   - A3: T3 names the merged purge-pupil and leaves the retention DR decision open.
+   - A4: P5 uses the prescribed contract and legitimate-interest basis.
+Not included: adopting any rule (the Owner's decision), any build of W7-W10, any real data.
