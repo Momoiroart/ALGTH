@@ -50,15 +50,18 @@ function CourseSelection({ course, data, classId, copy, locale, onApply, onReloa
   const [busy, setBusy] = useState<'saving' | 'reloading' | null>(null);
   const [error, setError] = useState(''), [mustReload, setMustReload] = useState(false), [review, setReview] = useState(false);
   const [receipt, setReceipt] = useState<BulkReceipt | null>(null), [pending, setPending] = useState<BulkRequest | null>(null);
-  const guard = useRef(false), mounted = useRef(true), confirmHeading = useRef<HTMLHeadingElement>(null);
+  const guard = useRef(false), mounted = useRef(true), confirmHeading = useRef<HTMLHeadingElement>(null), reviewHeading = useRef<HTMLHeadingElement>(null);
   const message = useRef<HTMLParagraphElement>(null), status = useRef<HTMLParagraphElement>(null), first = useRef<HTMLButtonElement>(null), restoreFocus = useRef(false);
   const id = useId();
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; onBusy(false); }; }, [onBusy]);
+  // An unknown write outcome remains an active action even between network calls.
+  useEffect(() => { onBusy(busy !== null || pending !== null); }, [busy, pending, onBusy]);
   useLayoutEffect(() => {
     if (!confirm && !busy && restoreFocus.current) {
-      restoreFocus.current = false; (first.current?.disabled ? status.current : first.current)?.focus();
+      restoreFocus.current = false;
+      (review ? reviewHeading.current : first.current?.disabled ? status.current : first.current)?.focus();
     }
-  }, [confirm, busy]);
+  }, [confirm, busy, review]);
   useEffect(() => { if (confirm) confirmHeading.current?.focus(); }, [confirm]);
   useEffect(() => { if (error) message.current?.focus(); }, [error]);
   const changed = changedSelectionIds(selection, course.lessons, data.class_lesson_access, classId);
@@ -71,7 +74,7 @@ function CourseSelection({ course, data, classId, copy, locale, onApply, onReloa
   const pick = (picked: string[], checked: boolean) => {
     setReceipt(null); setSelection(old => selectLessons(old, course.lessons, picked, checked, data.class_lesson_access, classId));
   };
-  const changeBusy = (value: typeof busy) => { setBusy(value); onBusy(value !== null); };
+  const changeBusy = (value: typeof busy) => { setBusy(value); };
   const reload = async () => {
     if (guard.current) return;
     guard.current = true; changeBusy('reloading'); setError(''); setConfirm(null);
@@ -107,12 +110,13 @@ function CourseSelection({ course, data, classId, copy, locale, onApply, onReloa
         const failure = bulkFailure(reason);
         const retryable = failure === 'uncertain' || failure === 'busy';
         setMustReload(!retryable); setConfirm(null);
-        if (!retryable) setPending(null);
+        if (!retryable) { setPending(null); setReview(false); }
         setError(failure === 'uncertain' ? copy.failed : copy[failure]);
       }
     } finally { guard.current = false; if (mounted.current) changeBusy(null); }
   };
   const acceptLatest = () => {
+    if (guard.current || pending || busy) return;
     setSelection(acceptLatestSelection(selection, course.lessons, data.class_lesson_access, classId));
     setPending(null); setReview(false); setMustReload(false); setConfirm(null); setError('');
     // Adoption is explicit; the next confirmation draws a new request id.
@@ -138,14 +142,18 @@ function CourseSelection({ course, data, classId, copy, locale, onApply, onReloa
     <p ref={status} tabIndex={-1} role="status" aria-live="polite">{busy ? copy[busy] : receipt ? copy.saved(receipt.changed, receipt.unchanged) : copy.selected(selection.size)}</p>
     {receipt?.replayed && <p className="ops-muted">{copy.replayed}</p>}
     {error && <p ref={message} role="alert" tabIndex={-1} className="ops-flag">{error}</p>}
-    {changed.length > 0 && !error && !receipt && <p role="alert" className="ops-flag">{copy.changed}</p>}
+    {changed.length > 0 && !error && !receipt && !pending && <p role="alert" className="ops-flag">{copy.changed}</p>}
     {selection.size > BULK_LIMIT && <p role="alert">{copy.limit(BULK_LIMIT)}</p>}
-    {pending && !review && !confirm && <button type="button" disabled={!!busy} onClick={() => void save(pending)}>{copy.retry}</button>}
+    {pending && !confirm && <div role="status" className="ops-flag">
+      <p>{copy.pendingHelp}</p>
+      <button type="button" disabled={!!busy} onClick={() => void save(pending)}>{copy.retry}</button>
+    </div>}
     {(mustReload || changed.length > 0 || pending) && !review && <button type="button" disabled={!!busy} onClick={() => void reload()}>{copy.reload}</button>}
-    {review && <section className="ops-bulk-confirm" aria-label={copy.reviewTitle}>
-      <p>{copy.reviewTitle}</p><p>{copy.reviewHelp}</p>
+    {review && <section className="ops-bulk-confirm" aria-labelledby={`${id}-review`}>
+      <h4 id={`${id}-review`} ref={reviewHeading} tabIndex={-1} aria-describedby={`${id}-review-help`}>{copy.reviewTitle}</h4>
+      <p id={`${id}-review-help`}>{pending ? copy.pendingReviewHelp : copy.reviewHelp}</p>
       {removed > 0 && <p>{copy.removed(removed)}</p>}
-      <button type="button" disabled={!!busy} onClick={acceptLatest}>{copy.useLatest(selection.size - removed)}</button>
+      <button type="button" disabled={!!busy || pending !== null} onClick={acceptLatest}>{copy.useLatest(selection.size - removed)}</button>
     </section>}
     {confirm && !mustReload && changed.length === 0 ? <section className="ops-bulk-confirm" aria-labelledby={`${id}-confirm`}>
       <h4 id={`${id}-confirm`} ref={confirmHeading} tabIndex={-1}>{copy.confirmTitle}</h4>

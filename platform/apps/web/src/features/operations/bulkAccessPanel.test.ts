@@ -120,4 +120,69 @@ describe('bulk access isolated React interactions (not browser acceptance)', () 
     await click(copy.useLatest(0));
     expect(text()).toContain(copy.selected(0)); expect(apply).not.toHaveBeenCalled();
   });
+  it('keeps course switching disabled and warns before leaving a class with an uncertain request', async () => {
+    await mount(); apply.mockRejectedValueOnce(new Error('lost reply'));
+    await pickAll(); await click(copy.open); await click(copy.confirm);
+    expect(reactProps(find(e => e.tagName === 'SELECT')).disabled).toBe(true);
+    expect(text()).toContain('Retry before leaving this class or page. Leaving discards the retry');
+    expect(busy).toHaveBeenLastCalledWith(true);
+    await click(copy.retry);
+    expect(reactProps(find(e => e.tagName === 'SELECT')).disabled).toBe(false);
+  });
+  it('keeps the original retry through refreshed review, and cannot replace it with latest values', async () => {
+    await mount(); apply.mockRejectedValueOnce(new Error('lost reply'));
+    await pickAll(); await click(copy.open); await click(copy.confirm);
+    const original = apply.mock.calls[0][0];
+    source = { ...source, class_lesson_access: source.lessons.map(l => ({ class_id: 'class', lesson_id: l.id, state: 'open', open_at: null })) };
+    await render(); await click(copy.reload);
+    expect(text()).toContain(copy.retry);
+    const accept = find(e => e.tagName === 'BUTTON' && e.textContent === copy.useLatest(2));
+    expect(reactProps(accept).disabled).toBe(true);
+    await act(async () => { reactProps(accept).onClick(); await settle(); });
+    expect(text()).toContain(copy.retry);
+    apply.mockImplementationOnce(async (r: BulkRequest) => ({ ...successful(r), replayed: true }));
+    await click(copy.retry);
+    expect(apply.mock.calls[1][0]).toBe(original);
+    expect(text()).toContain(copy.replayed);
+    expect(text()).not.toContain(copy.reviewTitle);
+  });
+  it('focuses a labelled review heading with the required next step after a stale reload', async () => {
+    await mount(); apply.mockRejectedValueOnce({ code: '40001' });
+    await pickAll(); await click(copy.open); await click(copy.confirm); await click(copy.reload);
+    const heading = find(e => e.tagName === 'H4' && e.textContent === copy.reviewTitle);
+    expect(heading !== null).toBe(true);
+    expect(dom.document.activeElement === heading).toBe(true);
+    expect(heading?.getAttribute('aria-describedby')).toBeTruthy();
+    expect(text()).toContain(copy.reviewHelp);
+  });
+  it('retries after a refresh failure without enabling replacement of an unknown result', async () => {
+    await mount(); apply.mockRejectedValueOnce(new Error('lost reply')); reload.mockRejectedValueOnce(new Error('offline'));
+    await pickAll(); await click(copy.hide); await click(copy.confirm); await click(copy.reload);
+    const original = apply.mock.calls[0][0];
+    expect(text()).toContain(copy.retry);
+    expect(reactProps(find(e => e.tagName === 'SELECT')).disabled).toBe(true);
+    await click(copy.retry); expect(apply.mock.calls[1][0]).toBe(original);
+  });
+  it('uses singular English when one lesson or opening date is selected', () => {
+    expect(copy.selected(1)).toBe('1 lesson selected');
+    expect(copy.confirmOpen(1, 'Course')).toBe('Open 1 lesson in Course for this class?');
+    expect(copy.confirmHide(1, 'Course')).toBe('Hide 1 lesson in Course for this class?');
+    expect(copy.schedules(1)).toBe('1 opening date will be cleared.');
+    expect(copy.saved(1, 0)).toBe('Saved: 1 lesson changed, 0 already set.');
+    expect(copy.removed(1)).toBe('1 selected lesson is no longer available and will be removed from this selection.');
+    expect(copy.useLatest(1)).toBe('Use latest values for 1 lesson');
+    expect(copy.selected(0)).toBe('0 lessons selected');
+    expect(copy.selected(2)).toBe('2 lessons selected');
+  });
+  it('requires a new read after an unresolved retry returns a definitive stale refusal', async () => {
+    await mount(); apply.mockRejectedValueOnce(new Error('lost reply')).mockRejectedValueOnce({ code: '40001' });
+    await pickAll(); await click(copy.open); await click(copy.confirm); await click(copy.reload);
+    await click(copy.retry);
+    expect(text()).not.toContain(copy.reviewTitle);
+    expect(text()).not.toContain(copy.retry);
+    expect(reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === copy.open)).disabled).toBe(true);
+    await click(copy.reload); await click(copy.useLatest(2)); await click(copy.open); await click(copy.confirm);
+    expect(apply.mock.calls[1][0]).toBe(apply.mock.calls[0][0]);
+    expect(apply.mock.calls[2][0].p_request).not.toBe(apply.mock.calls[0][0].p_request);
+  });
 });

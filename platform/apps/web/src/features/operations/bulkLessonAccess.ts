@@ -6,7 +6,8 @@ export type AccessSnapshot = { lessonId: string; state: AccessState; openAt: str
 export type LessonSelection = ReadonlyMap<string, AccessSnapshot>;
 export type AccessCourse = { courseId: string; versionId: string; version: string; title: Row; lessons: Row[] };
 
-/** A version choice is explicit. Never offer stale lessons from another class/course/version. */
+/** Match the single-lesson path and pupil map: all lessons of the linked course.
+ * versionId pins the class-course assignment for the RPC, not lesson.content_version. */
 export function accessCourses(data: OpsData, classId: string): AccessCourse[] {
   const row = data.classes.find(c => c.id === classId);
   if (!row || row.learning_platform === 'algonova' || row.declined_at) return [];
@@ -14,7 +15,7 @@ export function accessCourses(data: OpsData, classId: string): AccessCourse[] {
     const course = data.courses.find(c => c.id === link.course_id && c.org_id === row.org_id);
     const version = data.course_versions.find(v => v.id === link.version_id && v.course_id === link.course_id && v.org_id === row.org_id);
     if (!course || !version) return [];
-    const lessons = data.lessons.filter(l => l.course_id === link.course_id && l.org_id === row.org_id && l.content_version === version.version)
+    const lessons = data.lessons.filter(l => l.course_id === link.course_id && l.org_id === row.org_id)
       .slice().sort((a, b) => {
         const moduleOrder = (l: Row) => data.modules.find(m => m.id === l.module_id)?.sort_order ?? 0;
         return moduleOrder(a) - moduleOrder(b) || a.sort_order - b.sort_order || String(a.id).localeCompare(String(b.id));
