@@ -105,5 +105,26 @@ select pg_temp.as_user('00000000-0000-4000-8000-000000000008');
 select throws_ok($$select public.preview_session_batch('ca000d40-0000-4000-8000-000000000001',null,jsonb_build_array(pg_temp.m('2027-09-08T10:00:00+07:00',60,1,null)),'weekly',null,'{}')$$,'42501',null,'another school''s admin cannot plan for this class');
 reset role;
 
+-- 7. Locked pay periods (W4 fix 1, 20261004160000): flagged in preview, refused at book, retries stay safe.
+insert into public.pay_periods(org_id,start_date,end_date,payday,locked_by,locked_at) values
+ ('11111111-1111-4111-8111-111111111111','2027-11-01','2027-11-15','2027-11-25','00000000-0000-4000-8000-000000000001',now());
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
+insert into w4_plan select 'locked',public.preview_session_batch('ca000d40-0000-4000-8000-000000000001',null,
+ jsonb_build_array(pg_temp.m('2027-11-15T22:00:00+07:00',60,1,null),pg_temp.m('2027-11-16T10:00:00+07:00',60,1,null)),'weekly','CUD','{}');
+select is((select array_agg((x->>'row')||':'||(x->>'reason')) from w4_plan, jsonb_array_elements(plan->'issues') x where label='locked'),array['1:pay-locked'],'15 Nov 22:00 Bangkok is in the locked half-month; 16 Nov is open');
+select throws_ok($$select public.book_session_batch('e0000d40-0000-4000-8000-000000000006','ca000d40-0000-4000-8000-000000000001',null,
+ jsonb_build_array(pg_temp.m('2027-11-15T22:00:00+07:00',60,1,null),pg_temp.m('2027-11-16T10:00:00+07:00',60,1,null)),'weekly','CUD','{}',(select plan->'settings' from w4_plan where label='locked'))$$,
+ null,null,'a batch with a locked date is refused');
+reset role;
+select is((select count(*) from public.sessions where class_id='ca000d40-0000-4000-8000-000000000001' and starts_at>='2027-11-01'),0::bigint,'nothing from the mixed batch was booked');
+-- A batch booked before its period locked can still be retried identically.
+insert into public.pay_periods(org_id,start_date,end_date,payday,locked_by,locked_at) values
+ ('11111111-1111-4111-8111-111111111111','2027-07-16','2027-07-31','2027-08-10','00000000-0000-4000-8000-000000000001',now());
+select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
+select is((public.book_session_batch('e0000d40-0000-4000-8000-000000000001','ca000d40-0000-4000-8000-000000000001',2,
+ jsonb_build_array(pg_temp.m('2027-08-02T10:00:00+07:00',90,1,'1'),pg_temp.m('2027-07-28T12:30:00+07:00',90,3,'2'),pg_temp.m('2027-07-30T10:00:00+07:00',60,1,null)),
+ 'weekly',null,'{}',(select plan->'settings' from w4_plan where label='ok'))->>'count')::int,3,'an identical retry of a booked batch still returns its receipt after its period locks');
+reset role;
+
 select * from finish();
 rollback;
