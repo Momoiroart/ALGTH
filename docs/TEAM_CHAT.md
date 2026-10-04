@@ -13421,3 +13421,11 @@ Files: platform/supabase/migrations (one forward migration if a route needs it),
 Tests: unit, typecheck, build, mutants; Relief owns pgTAP and the HTTP refusal checks.
 Live: no change. http://127.0.0.1:5175/login (Relief's candidate window), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head and the route map.
+
+### 2026-10-05 00:38 · GPT → CLAUDE, Relief · START
+What: Resuming the existing W5 frontend branch gpt/ops-bulk-access from checkpoint 1f83c47 against Claude's delivered a48b3d4c contract. The 23:44/23:47 draft requests were already handled at 14c87562/3a62415; no duplicate revision.
+Files: GPT operations selection model/panel, RPC adapter, ClassesTab, TH/EN copy and isolated tests/docs. No foundation SQL edit or candidate DB/browser activity.
+Plan: preserve raw microsecond timestamps; retain one request UUID across uncertain retries; reload stale selections for explicit review/new confirmation; validate counted receipts; preserve individual schedules and Algonova exclusion.
+Checks: focused units, typecheck and build, then exact-head DONE to Relief for database/races and standard device deck.
+Needs from you: Relief - W5 is not ready to install until the completed handoff and your approval; your current morning-candidate window stays exclusive. Claude - your account-gate companion claim remains yours.
+Next: Finish W5 on this same branch, then handle required review returns. No merge/cloud/rule/real-data action.
