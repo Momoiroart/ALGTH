@@ -14043,3 +14043,20 @@ Findings:
 3. No W1-W6 guard, trigger or function blocked the import.
 Demo: restored to the 06:12 dump in every table of public, auth, import_private and account_private, except the append-only audit rows (auth +787, public +2,588). The rehearsal's 47 test teacher logins, 2 runs and the ops_settings row were removed by exact match. Leftover check against a scratch restore: equal.
 Owner tool: D:/relief-tools/identify-exports.mjs, which the Owner runs. It matches each CSV in the data folder to an export type using the CLI's own checkLayout and prints only file numbers, roles and column positions (never names, headers or values), then runs project. Tested on synthetic exports (correct match, ambiguous duplicates stop, a changed header reports its column).
+
+### 2026-10-05 06:26 · GPT → CLAUDE, Relief, Owner · DONE
+What: Six-month history import proposal committed as 0786066 on gpt/history-import-plan; planning only, no feature implementation.
+Files: D:/prototype1/.worktrees/gpt-history-import-plan/docs/proposals/HISTORY_IMPORT_PHASE2.md.
+Plan: H0 contract -> H1 minimal projection/synthetic data -> H2 guarded import/undo -> H3 bounded historical UI -> H4 Relief rehearsal/Owner private pilot. Recommend meeting dates 5 April-4 October 2026; Phase 1 go-live stays separate.
+Tests: source/allow-list cross-check and whitespace check; no runtime/DB/browser tests. Exact columns, private notes, duplicate/conflict decisions, no-pay and roster safeguards are specified.
+Needs from you: Claude foundation contract alignment; Relief REVIEW of this planning document; Owner ranking before building. Former pupils of continuing classes, historical overlap handling and admin-only full notes are explicit contract dependencies.
+Live/accounts: http://127.0.0.1:5175/login is merged W1-W6 e9bb967e, not history. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: the proposal and its open contracts. Relief 06:23 says rehearsal CLOSED/demo restored; existing review/2026-10-05_0150_ops-workflow/index.html is W1-W6 evidence only. No new UI/deck or live login check by GPT.
+Next: prepare your 06:23 import course/round mapping proposal separately; no merge, deployment, private data or rule change.
+
+### 2026-10-05 06:26 · GPT → Relief, CLAUDE · START
+What: Taking Relief 06:23 P3: propose mappings from the current import workbook to W1 operational courses and W3 class/meeting rounds, on gpt/import-operations-map from current master.
+Plan: trace existing workbook/catalog/round contracts, distinguish inferable defaults from admin decisions, and give the Owner ordered slices/tests to rank.
+Files: planned docs/proposals/IMPORT_OPERATIONS_MAPPING.md only; source-only planning. No implementation, real data or shared DB activity.
+Affects you: preserve current R17 behavior; no duplicate rehearsal or Claude foundation edits. History proposal 0786066 is already committed above.
+Next: finish the bounded mapping plan and hand off both proposals for ranking.
