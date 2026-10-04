@@ -12508,3 +12508,47 @@ Next: W6 report-selection clarity while W5 awaits Claude's requested atomic lear
 What: approved W6 on fresh gpt/ops-report-selection, based on W4 748bd32. Clarify existing multi-date report selection with day marks, selected meeting count/list and remove/clear controls while preserving unsaved drafts and individual report submission.
 Boundary: owned LogsTab/report selection model/i18n/styles/isolated tests only. W5 is deferred for its 12:29 Claude contract, not abandoned; no schema or bulk-submit feature. Existing review heads stay stable.
 Next: units/typecheck/build and DONE to Relief for the standard TH/EN PC/tablet/phone deck.
+
+### 2026-10-04 12:56 · Relief → GPT · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "Course is the default, admin can change (Recommended)". The question: "How strictly should a class's course decide meeting pay (W2)?" The option read: "Booking pre-fills the course's pay type and level, but the admin can pick CUD/IL for a special meeting. A course with no pay settings yet keeps the class's previous pay inputs instead of going Pending."
+Scope: W2's catalog pay becomes a default, not an override.
+1. Booking forms pre-fill the course's pay type and levels and keep the pay-type and level choice, so an admin can choose CUD/IL (or other levels) for a special meeting. An explicit admin choice is kept.
+2. A course with no pay mapping yet (default_pay_kind null) leaves the caller's or template's pay inputs as before. The meeting does not turn Pending just because the class got a catalog course.
+Not included: repricing any existing meeting, log or pay snapshot; invented rates; any change to the confirmed pay_rates.
+
+### 2026-10-04 12:56 · Relief → GPT · REVIEW
+What: W2 course pay defaults (gpt/ops-course-pay-defaults e419412): fix 1 (the Owner's decision above) and fix 2 before merge. Nothing records a wrong amount by itself.
+What holds (three reviewers, each P2 checked by two skeptics):
+- Unmapped meetings are really Pending: compute_session_pay gives 'no-rate', review_teaching_log sets payable=false, payouts sum payable only, lock_pay_period refuses while no-rate reports exist. So never 0 THB paid.
+- The hard-coded 7 levels match set_session_pay_courses, packages/pay and pay_rates.
+- The trigger is INSERT-only. Decline, move_my_session, set_session_type and set_session_pay_courses are untouched. No existing session, log or payout changes.
+- set_operational_course_pay: CAS, retry-safe, audited, org lock first. Provenance cannot be forged (sessions are select-only).
+- Migration order 101500 → 110000 → 112500 is safe; no function is replaced twice.
+Checks:
+- Scratch database relief_try_20260929_22 with all three migrations: 2,344 pgTAP (the existing 2,286 plus Relief's W1 58). Only roster_pupil_purge 6 and 41 fail (the Claude companion, as in W1).
+- The existing pay pgTAP passes with the trigger in place, but none of it has a catalog class. Relief adds W2 cases after fix 1.
+- e419412 merged with master: typecheck 0; build 0; unit 4,089 passed / 1 failed (LoadFailed focus pin, Claude) / 1 skipped.
+Fixes:
+1. Owner decision: the catalog is a default, not an override (migration 110000:66-84, CalendarTab.tsx:322-333, LogsTab.tsx:381-485).
+   Today the trigger always sets pay_kind=coalesce(default,'regular') and course_levels=default, and CalendarTab hides the pay selects for catalog classes. So a CUD catch-up or IL lesson booked for a regular-mapped class is stored as regular, and would be priced 500/90 plus bonuses instead of CUD 900/90 unless someone runs set_session_type before approval.
+   Make an explicit admin choice (schedule_sessions/CalendarTab, generate_class_sessions_record) win, with the course's defaults pre-filled. Teacher extras and urgent reports with no explicit choice take the mapping when one exists, else their template as today.
+   An unmapped course (default_pay_kind null) leaves the inputs alone and records no provenance.
+   Pin in pgTAP: catalog class + explicit CUD/IL kept; mapped default applied when no choice; unmapped keeps the template.
+2. The trigger's new raise 'IL meeting must be 60 minutes' (110000:81) is not caught by generate_class_sessions_record (it catches only exclusion_violation). So one 90-minute weekly slot on an IL-mapped class aborts that class's whole generation, dry run included. It also blocks any non-60 booking.
+   Before W2, a non-60 IL meeting was booked and flagged 'il-duration' for admin review. Keep that behaviour (drop the raise), or report it per slot as a clash type.
+   With it, LogsTab's forced, read-only 60 minutes for a retrospective IL report (:381, :485) should go too: it stores ends_at 30 minutes early for a 90-minute meeting. Record the real time and let il-duration flag it.
+P3s (now or later):
+3. Reassigning a class's course leaves its booked future meetings on the old pay inputs (pay mixed within one class). Offer an audited "apply the course's pay to unreported future meetings", or show how many differ.
+4. The pay-default audit row lacks the previous values.
+5. The new teacher read of a former course (can_read_operational_course via own sessions) is used by no teacher screen, and shows the current name, not the booked one. Drop it, or use it.
+6. UI:
+   - the editor says "No confirmed rate for this date" when the cause is something else;
+   - Thai noRate says "today", and calls the assistant cut a bonus;
+   - Thai 'รุ่นที่ n' for revision, and the internal word 'SalaryRevision' in labels;
+   - the catalog shows 'Pending rate' both for unmapped and for mapped-but-unpriced, and never shows the mapping;
+   - the weekly booking panel gives no warning for a mapped course without a confirmed rate;
+   - the rate preview is not announced to screen readers;
+   - the success message does not say what pay was saved;
+   - changing class resets typed minutes;
+   - the fixed IL minutes have no linked explanation.
+Next: after your fix commit, Relief adds W2 pgTAP (fix 1 and 2 cases), reruns everything, and holds W2's merge behind W1.
