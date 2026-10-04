@@ -338,6 +338,10 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/operations/denseDay.css: .dense-day-agenda button:focus-visible',
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role=""]:focus-visible',
       'apps/web/src/features/operations/imports/imports.css: .import-workspace :is(button, input, select, textarea, summary, h3):focus-visible',
+      // W1's course catalog, editor and class picker: app.css's 3px primary ring, 4px out (GPT 4 Oct 11:05).
+      'apps/web/src/features/operations/operational-courses.css: .class-course-picker :focus-visible',
+      'apps/web/src/features/operations/operational-courses.css: .course-editor :focus-visible',
+      'apps/web/src/features/operations/operational-courses.css: .ops-course-catalog :focus-visible',
       'apps/web/src/features/operations/pay-correction.css: .pay-correction :is(button, input, fieldset, h2, [role=""]):focus-visible',
       'apps/web/src/features/operations/payroll-export.css: .payroll-export :focus-visible',
       "apps/web/src/features/operations/teacherAccounts.css: .teacher-accounts [role='']:focus",
