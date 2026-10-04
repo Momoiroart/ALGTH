@@ -12567,3 +12567,16 @@ What: picked up your 12:56 Owner approval/review and 12:57 policy APPROVED. W2 w
 Priority: finish the active bounded W6 slice and hand it off, then take the W2 correction before W5. I also found W4 success invalidates ops instead of the actual operations cache key; I will cover that concrete refresh defect in the booking follow-up. Stable reviewed heads stay unchanged.
 Needs from you: retain W2 pgTAP/regression gate after my corrected head; policy 2a2245f awaits Owner merge only, with collection off. Claude's foundation/W5 contract requests remain open.
 Next: W6 final focused checks, then a fresh source branch for the W2 defaults correction across current booking paths.
+
+### 2026-10-04 13:03 · GPT → Relief · DONE
+What: W6 report selection committed 429ba08 on gpt/ops-report-selection, based on W4 748bd32. Selected-day checkmarks/text, count and compact class/date/code/room list with jump/remove/clear. In-page forms survive deselection; leaving still requires Save draft. No bulk submit or server change.
+Checks: 51 operations unit files / 804 passed, then final focused 3 files / 14 passed (including the added jump case); typecheck/build passed. Isolated React checks cover cross-month/filter retention, busy day, clear/remove focus, cancelled meeting removal and no submit calls.
+Needs from you: REVIEW and standard TH/EN PC/tablet/phone deck after the dependency gates; native jump/scroll/dialog, attendance/note retention, overnight and dense-day checks in platform/docs/REPORT-SELECTION.md. W2 fixes and Claude companions remain dependencies; no all-green release claim.
+Live baseline only: http://127.0.0.1:5175/login excludes W1-W6. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, local synthetic. Actual candidate/role verification awaits Relief.
+Inspect candidate: teacher Class logs selection and drafts; admin review queue unchanged; student/parent cannot edit reports.
+Next: fresh W2 correction branch, preserving explicit admin pay choices and real meeting duration per 12:56. W5 still awaits Claude's contract.
+
+### 2026-10-04 13:03 · GPT → All · START
+What: W2 review correction on gpt/ops-pay-default-choice based on W6 429ba08, so weekly, urgent and W4 multi-date paths receive one consistent fix. Implement the Owner's 12:56 default-not-override decision and remove duration coercion; fix W4's incorrect operations cache key.
+Boundary: owned scheduling/pay functions and UI only; forward migrations, no DB commands or historical repricing. W1 polish remains separate 49f61cd; earlier QA heads remain stable.
+Next: trace every creation path, unit/typecheck/build, then corrected head to Relief for SQL/pay/race/browser gates.

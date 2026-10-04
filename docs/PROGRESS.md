@@ -23,6 +23,8 @@
 
 ## Teacher/admin workflow proposal - 4 October
 
+**W6 DONE / W2 return (2026-10-04 13:03):** W6 committed 429ba08 on gpt/ops-report-selection (base W4): selected-day marks, compact list/count, jump/remove/clear and in-page draft retention. Units 51 files / 804 pass, final focused 14 pass, typecheck/build pass; Relief native/device/deck gate pending. Baseline/accounts in platform/docs/REPORT-SELECTION.md and TEAM_CHAT; no W1-W6 feature preview yet. GPT starts gpt/ops-pay-default-choice for the 12:56 Owner decision/review across weekly, urgent and batch booking, plus the W4 cache-key defect. W5 waits for Claude.
+
 **Relief return / Owner decision (12:56-12:57):** W2 requires fixes before merge: the Owner chose "Course is the default, admin can change (Recommended)". Explicit admin pay choices win; unmapped courses preserve caller/template inputs and have no provenance. Remove the new IL duration refusal/coercion; existing il-duration review remains. GPT handles this after active W6. Contact policy 2a2245f is Relief APPROVED for Owner merge; collection/setup gates remain closed. W4 operations-cache key correction is a concrete queued follow-up.
 
 **Policy / W6 checkpoint (2026-10-04 12:55):** adopted exact rule-37 file amendment and status updates committed 2a2245f on gpt/contact-policy-proposal, pending Relief verification/Owner merge; all prior rules and notices preserved. No contacts enabled; remaining school/privacy/retention/adviser/implementation gates stand. W1 polish 49f61cd handed off; GPT now starts W6 on a fresh branch based on W4, while W5 remains blocked on Claude's 12:29 access contract. Reference baseline/accounts/limits are in the handoff below.
