@@ -1,8 +1,8 @@
 export const classDetailsEn = {
   title: 'Class details', optional: 'Optional setup', quickHelp: 'Start with a name. Add the rest here or later in class details.',
   unassigned: 'Not assigned yet', bookingHelp: 'Choose a teacher and a date/time when you book meetings.',
-  clearTeacherHelp: 'Removing the class teacher keeps booked meetings, their teachers and the pupil list unchanged.',
-  pendingTeacherHelp: 'Keep a teacher while this class awaits review so they can still see the decision.',
+  clearTeacherHelp: 'Removing the class teacher ends their access to this class and its pupil list. Booked meetings, their teachers and the pupil list stay unchanged. New bookings that use the class teacher need a teacher assigned first.',
+  pendingTeacherHelp: 'Keep the requesting teacher until review is complete; changing teachers hides the decision from them. If no teacher is assigned, choose one before saving.',
   starts: 'Class start date', ends: 'Class end date', datesHelp: 'These dates describe the class. They do not book meetings.',
   invalidDates: 'Use valid dates, with the end on or after the start.', round: 'Current round', room: 'Default room', colour: 'Class colour',
   noColour: 'No colour', colourHelp: 'An optional visual marker; the class name is always shown.',

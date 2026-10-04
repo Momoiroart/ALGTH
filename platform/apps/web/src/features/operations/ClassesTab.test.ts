@@ -10,6 +10,10 @@ import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import { classBrowserEn } from '../../i18n/class-browser.en';
+import { classBrowserTh } from '../../i18n/class-browser.th';
+import { classDetailsEn } from '../../i18n/class-details.en';
+import { classDetailsTh } from '../../i18n/class-details.th';
+import { NO_TEACHER } from './classBrowserModel';
 
 // ClassesTab reads the staff pending list with react-query (C4), inside the app's QueryClientProvider as here.
 const renderWithQuery = (node: ReactElement) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, node));
@@ -38,6 +42,36 @@ describe('class workspace empty state', () => {
     expect(html).not.toContain('<form');
     expect(html).not.toContain('Create class');
   });
+});
+
+describe('unassigned and pending class assignment guidance', () => {
+  for (const locale of ['en', 'th'] as const) for (const pending of [false, true]) for (const teacherId of [null, 'teacher']) {
+    it(`keeps pending teacher requirements and explains assignment (${locale}, review ${pending}, teacher ${teacherId})`, () => {
+      const copy = locale === 'en' ? classDetailsEn : classDetailsTh, browser = locale === 'en' ? classBrowserEn : classBrowserTh;
+      const data = {
+        classes: [{ id: 'selected', name: 'Synthetic class', status: 'active', teacher_id: teacherId, needs_admin_review: pending }],
+        profiles: [{ id: 'teacher', display_name: 'Synthetic teacher', status: 'active' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }],
+        ...Object.fromEntries(['class_members', 'student_profiles', 'courses', 'course_versions', 'lessons', 'modules', 'class_courses', 'class_lesson_access',
+          'lesson_progress', 'rooms', 'sessions', 'teaching_logs', 'attendance', 'pay_rates', 'payouts', 'audit_log'].map(table => [table, []])),
+      } as unknown as OpsData;
+      const identity = vi.spyOn(auth, 'useAuth').mockReturnValue({ locale, session: { user: { id: 'admin' } }, roles: ['admin'],
+        profile: { id: 'admin', org_id: 'synthetic-org', status: 'active' } } as ReturnType<typeof auth.useAuth>);
+      const render = (entry: string) => renderWithQuery(createElement(MemoryRouter, { initialEntries: [entry], children:
+        createElement(ClassesTab, { data, admin: true, run: async () => true }) }));
+      try {
+        const html = render('/admin/classes?class=selected');
+        const select = [...html.matchAll(/<select[^>]*name="teacher"[^>]*>[\s\S]*?<\/select>/g)].at(-1)?.[0] ?? '';
+        expect(select).not.toBe('');
+        expect(select.split('>')[0].includes('required=""')).toBe(pending);
+        const unassigned = select.match(/<option[^>]*value=""[^>]*>/)?.[0] ?? '';
+        expect(unassigned.includes('disabled=""')).toBe(pending);
+        expect(unassigned.includes('selected=""')).toBe(teacherId === null);
+        expect(html).toContain(pending ? copy.pendingTeacherHelp : copy.clearTeacherHelp);
+        expect(html).toContain(`<span>${teacherId ? 'Synthetic teacher' : browser.noTeacher}</span>`);
+        expect(render('/admin/classes')).toContain(`<option value="${NO_TEACHER}">${browser.noTeacher}</option>`);
+      } finally { identity.mockRestore(); }
+    });
+  }
 });
 
 describe('reviewed teacher class controls', () => {

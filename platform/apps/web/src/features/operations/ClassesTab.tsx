@@ -407,7 +407,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         {selected.branch && <span>{selected.branch}</span>}
         {Object.hasOwn(selected, 'weekly_pattern') && <span>{weeklyText(selected.weekly_pattern, locale) || copy.noWeekly}</span>}
         {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
-        <span>{name(selected.teacher_id)}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
+        <span>{name(selected.teacher_id) || (locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>

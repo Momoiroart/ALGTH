@@ -2,7 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { useAuth } from '../auth/AuthProvider';
 import { useOpsCopy, type OpsData, type Row } from './useOps';
 import { weeklyText } from './classFacts';
-import { branchCounts, classPage, classStatus, CLASS_PAGE_SIZE, filterBrowserClasses, NO_BRANCH, NO_BROWSER_FILTER, type BrowserFilter } from './classBrowserModel';
+import { branchCounts, classPage, classStatus, CLASS_PAGE_SIZE, filterBrowserClasses, NO_BRANCH, NO_TEACHER, NO_BROWSER_FILTER, type BrowserFilter } from './classBrowserModel';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { classBrowserTh } from '../../i18n/class-browser.th';
 import './class-browser.css';
@@ -62,7 +62,7 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
           {Object.entries(copy.statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
         </select></label>
         <label className="ops-field">{copy.teacher}<select value={filter.teacher} onChange={e => onFilter({ ...filter, teacher: e.target.value })}>
-          <option value="">{copy.allTeachers}</option>{teachers.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
+          <option value="">{copy.allTeachers}</option><option value={NO_TEACHER}>{copy.noTeacher}</option>{teachers.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}
         </select></label>
         <label className="ops-field">{ops.platformFilter}<select value={filter.platform} onChange={e => onFilter({ ...filter, platform: e.target.value as BrowserFilter['platform'] })}>
           <option value="all">{ops.platformAll}</option><option value="algonova">{ops.learnsOnAlgonova}</option><option value="ours">{ops.platformOurs}</option>
