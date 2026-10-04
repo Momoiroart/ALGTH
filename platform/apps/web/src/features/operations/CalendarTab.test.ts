@@ -39,6 +39,12 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).toContain('Other synthetic class');
   });
+  it('directs weekly bookings to Income & pay when calendar rates are not loaded', () => {
+    const html = render(true, '/admin/calendar', { ...data, pay_rates: [] });
+    expect(html).toContain(coursePayEn.ratesElsewhere.replaceAll('&', '&amp;'));
+    expect(html).not.toContain(coursePayEn.pending);
+    expect(html).not.toContain(coursePayEn.noRate);
+  });
   it('requires an explicit teacher when booking a name-only class', () => {
     const source = { ...data, classes: [{ ...data.classes[0], teacher_id: null }],
       profiles: [{ id: 'me', display_name: 'Synthetic Teacher', status: 'active' }], user_roles: [{ user_id: 'me', role: 'teacher' }] };

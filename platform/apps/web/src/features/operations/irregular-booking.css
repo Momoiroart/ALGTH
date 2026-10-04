@@ -6,7 +6,7 @@
 .irregular-booking footer { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:1rem; }
 .irregular-feedback { overflow-wrap:anywhere; }
 .irregular-feedback:empty { display:none; }
-.irregular-booking .calendar-date { min-height:44px; }
+.irregular-booking .calendar-date { position:relative; min-height:44px; }
 .irregular-booking .calendar-day[data-marked] .calendar-date { background:var(--color-primary); color:var(--color-on-primary); }
 .irregular-booking .report-selected-mark { font-weight:800; line-height:1; }
 @media(max-width:1023px) { .irregular-booking-layout { grid-template-columns:minmax(0,1fr); } }

@@ -348,7 +348,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <label className="ops-field">{copy.minutes}<input type="number" name="minutes" min={15} max={480} step={15} defaultValue={90} required /></label>
             <label className="ops-field">{copy.weeks}<input type="number" name="weeks" min={1} max={52} defaultValue={12} required /></label>
             <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue="weekly">{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-            <BookingPayFields course={bookingCourse} choice={payChoice} onChange={value => setChosenPay({ classId: bookingClassId, value })} onReset={() => setChosenPay(null)} rates={data.pay_rates ?? []} day={bookingStart.slice(0, 10)} />
+            <BookingPayFields course={bookingCourse} choice={payChoice} onChange={value => setChosenPay({ classId: bookingClassId, value })} onReset={() => setChosenPay(null)} day={bookingStart.slice(0, 10)} />
             <p className="ops-muted">{detailCopy.bookingHelp}</p>
             {bookingDetails.isFetching && <p role="status">{detailCopy.roomLoading}</p>}
             {bookingDetails.isError && <div role="alert"><p>{detailCopy.roomError}</p><button type="button" disabled={bookingDetails.isFetching} onClick={() => void bookingDetails.refetch()}>{copy.retry}</button></div>}

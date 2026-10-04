@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { dom, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
@@ -16,7 +17,7 @@ const row = { id: 'class', name: 'Synthetic class', teacher_id: 'teacher' };
 const data = { classes: [row], profiles: [{ id: 'teacher', status: 'active', display_name: 'Synthetic Teacher' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }], rooms: [] } as unknown as OpsData;
 let root: Root | undefined, client: QueryClient, lockCallback = vi.fn();
 const rerender = async (source: OpsData) => {
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(IrregularClassDraft, { row, data: source, onLocked: lockCallback }))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement('section', { className: 'irregular-booking' }, createElement(IrregularClassDraft, { row, data: source, onLocked: lockCallback })))); await settle(); });
   for (let i = 0; i < 3; i++) await act(settle);
 };
 const mount = async (source = data) => {
@@ -39,6 +40,14 @@ describe('irregular booking interaction', () => {
     await mount(); await day();
     const picked = find(e => e.tagName === 'BUTTON' && e.getAttribute('class') === 'calendar-date');
     expect(picked?.textContent).toContain('✓'); expect(reactProps(picked)['aria-pressed']).toBe(true);
+    const mark = find(e => e.getAttribute('class') === 'report-selected-mark');
+    expect(mark?.parentElement).toBe(picked);
+    expect(find(e => e.getAttribute('class') === 'irregular-booking')?.contains(picked)).toBe(true);
+    // This harness has no layout engine. Pin the CSS containing-block contract too;
+    // Relief verifies actual mark bounds against this date button in browser QA.
+    const css = readFileSync(new URL('./irregular-booking.css', import.meta.url), 'utf8');
+    const cellRule = css.match(/\.irregular-booking\s+\.calendar-date\s*\{([^}]+)\}/)?.[1];
+    expect(cellRule).toMatch(/\bposition\s*:\s*relative\s*;/);
   });
   it('does not claim a missing rate when the calendar did not load rates', async () => {
     await mount(catalog); await day();
