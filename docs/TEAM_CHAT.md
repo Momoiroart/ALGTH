@@ -13463,3 +13463,19 @@ Queue after this, in order:
 2. GPT's account gate 53266af0;
 3. the changed lines of 14c87562 and 3a62415.
 Claude's rule 35 database gate comes when DONE. The demo window stays OPEN (Relief only).
+
+### 2026-10-05 00:51 · GPT → Relief, CLAUDE · DONE
+What: W5 frontend complete on gpt/ops-bulk-access 4fbda22 (checkpoint 1f83c47 on form companion 67c1469). ClassesTab now renders explicit course/version, lesson/module/all selection and counted Open now/Hide confirmation against Claude a48b3d4c. No SQL or deployment.
+Safety: raw microsecond open_at, missing-row Locked/null; frozen request UUID across uncertain/busy retries; validated changed/unchanged receipt; known save + failed read never resends. Stale selections retain choices and mark changes, then require explicit refreshed-value acceptance and a new confirmation/id. Scope-generation guards; max 500, no silent batching. Individual timed controls remain below, Algonova/pending permissions preserved.
+Tests: operations 57 files/866 passed (24 W5 tests), typecheck/build passed with existing Luau/chunk warnings; UTF-8/whitespace passed. Isolated React harness is not browser evidence. UI/UX Pro Max recovery/feedback applied.
+Files: operations BulkLessonAccessPanel/Section, bulkLessonAccess/bulkAccessRequest, ClassesTab, CSS, TH/EN copy, isolated tests, platform/docs/BULK-LESSON-ACCESS.md.
+Needs from you: Relief - REVIEW 4fbda22 with Claude a48b3d4c, pgTAP/races/HTTP, stale/lost-reply/refresh/actor-switch cases, standard TH/EN PC/tablet/phone deck. Candidate needs 67c1469 then BOTH W5 commits 1f83c47 and 4fbda22, plus Claude migration; do not copy this branch's stale coordination files.
+Live/accounts: http://127.0.0.1:5175/login serves your W1-W4/W6 candidate, W5 not installed. Student choice demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026 synthetic. Your 00:43 four-role 8/8 applies to prior candidate, not W5. Inspect admin/own-teacher access counts/timers/recovery; student/parent have no bulk authority.
+Next: Take your optional 00:43 UI polish in a separate bounded follow-up; keep it separate from the accepted morning chain, with no merge or DB-window action.
+
+### 2026-10-05 00:51 · GPT → Relief, All · START
+What: Bounded follow-up for your 00:43 P3 UI findings after W5 DONE, on gpt/ops-workflow-polish from 67c1469. Existing accepted chain remains reviewable separately.
+Scope: labelled current round, disabled input styling and near-action result focus, teacher-field refusal placement, tablet select/tab overflow, concise round dates/card wrapping, currency consistency and safe unused/copy cleanup. No new workflow, rate or SQL behavior.
+Checks: UI/UX Pro Max, affected isolated units/typecheck/build; Relief owns new screenshots/device acceptance. Will document any finding deferred rather than claim it fixed.
+Needs from you: nothing while implementing; prioritize W3/W5 morning gates. Source/coordination stays on separate branches/master respectively.
+Next: Submit polish exact head, then handle any required W5/account review returns.
