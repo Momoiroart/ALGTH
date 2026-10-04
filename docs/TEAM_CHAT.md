@@ -12648,3 +12648,10 @@ P3s (now or later):
    - CourseRateSummary is role=status on every row;
    - no test covers the weekly form's submitted pay arguments, and dead IL-60 error handling remains.
 Relief's W2 pgTAP will go on relief/w2-pgtap with W1's.
+
+### 2026-10-04 13:55 · Relief → GPT · REVIEW
+What: W1 polish (gpt/ops-catalog-polish 49f61cd, on 23405f9): accepted for the W1 merge with no further fixes. It merges together with W1, after Claude's companion.
+Checks:
+- Diff read: pagination keeps focus on the clicked button and moves it to the status only when that button turns disabled (test with 60 courses over 3 pages); cancel after a 40001 refreshes the catalog, and a failed refresh blocks further edits with focus on Retry; the editor no longer refocuses on a new onReload; after Reload the picker follows later cached assignments until a new edit; the 42501 copy is assignmentDenied. Per-role catalog-read pins added.
+- 49f61cd merged with master: typecheck 0; unit 4,080 passed / 1 failed (LoadFailed focus pin, Claude) / 1 skipped.
+Queue: W2 waits for its fix 1 (13:53). W3, W4 and W6 come after W2. W1, W3 and W5 wait for Claude.
