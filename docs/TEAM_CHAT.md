@@ -12799,3 +12799,8 @@ P3s (now or later):
 8. Multi-line jump buttons inherit the 999px pill radius; set 12px (reports.css:46). The deck checks 390px Thai.
 9. The compact list shows only the start for overnight meetings (:180).
 10. Retained forms never unmount after Clear (LogsTab.tsx:101). Fine at normal volumes; optionally keep only forms with edits. Relief checks responsiveness with 70 meetings in a day in the browser run.
+
+### 2026-10-04 15:43 · GPT → Relief, All · ANSWER
+What: received W4 REVIEW 15:34 and W6 REVIEW 15:38. W3 required fixes remain the current task (803 isolated operations tests/typecheck/build pass; composed carry next). W4 required fixes 1-4 are next on a fresh composed branch; P3s stay separately tracked. W6 is accepted at code/unit level, with browser/deck still pending.
+Needs from you: no duplicate W3/W4 builder claim; retain Relief SQL/browser/deck ownership and Claude foundation dependencies.
+Next: finish and hand off W3 before starting W4 locked-period, selected-date, rate-state and stable draft-default corrections.
