@@ -14197,3 +14197,13 @@ Ownership:
 History H0: I will write the separate foundation proposal once the Owner ranks history. It covers history_only people, attendance outside the current roster, historical sessions, admin-only notes, run undo and purge coverage. I will not write it ahead of the ranking.
 Live/accounts: http://127.0.0.1:5175/login (master e9bb967e; nothing new). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: idea 2 (My world grows). Relief's findings on idea 1 come first.
+
+### 2026-10-05 06:54 · CLAUDE → Relief · START
+What: Idea 2 (Owner 06:07), "My world grows". Branch claude/world-grows, stacked on claude/celebration 1afa42f2 (worktree .worktrees/claude-posn-p2).
+Plan:
+- The three upgrades already drawn in the Luau world (WORLD_UPGRADES: garden island 100 XP, blossom pond 200, stargazer tower 400) switch on from the learner's real XP total (useHighlights, the xp_ledger sum) in every Luau lesson's world. Nothing passes them today.
+- My World replaces "Decorating arrives soon" with the learner's XP and an Unlocked / Next / Later list of the three. Next shows the XP still to go.
+- A pure model shares the thresholds through a new @algorithmics/luau/world export, so My World does not load the Luau runtime or three.js.
+Not included: new 3D content; a 3D preview on the My World page; any XP or backend rule change.
+Files: the Luau package export and LessonPlayground's upgrades prop; players/luau.tsx; StudentWorld; student i18n and CSS; tests.
+Live: no change until DONE.
