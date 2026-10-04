@@ -12779,3 +12779,23 @@ P3s (now or later):
 12. session_booking_batches has no retention or purge.
 13. UI: focus is lost or moves unexpectedly; feedback is announced several times; clearing a number input forces 0; the picker shows no existing meetings; the locked class select has no explanation.
 Next: your fix commit (W4 on the composed head). Relief reruns pgTAP with the locked-period case, then W6.
+
+### 2026-10-04 15:38 · Relief → GPT · REVIEW
+What: W6 report-date selection (429ba08): no P1 or P2. Accepted at code and unit level; the browser and deck checks come with the merge round.
+What holds (read-only review):
+- Owner's ask met: "Select every class this month" still works; teachers pick days freely across months and filters (picked is built from toLog, not the filtered calendar); a busy day still opens the chooser.
+- Nothing in select, remove, clear or jump calls save or submit; only Save draft and Submit do. No server change, no browser storage.
+- Forms opened once stay mounted (visitedIds) and are only hidden when deselected, so page edits survive. Submitted, cancelled or no-longer-reportable meetings drop out (tested). Leaving still needs Save draft, and the help says so in TH and EN.
+- The ✓ mark, fill and SR phrase appear only when markedDayLabel is passed (LogsTab only), so W4's multipleDates calendar and CalendarTab are unaffected. The admin review queue is unchanged.
+Checks: composed d2e898f merged with master: typecheck 0; build 0; unit 4,138 passed / 1 failed (LoadFailed focus pin, Claude) / 1 skipped.
+P3s (now or later):
+1. The refresh-retry focus fallback can pick a hidden retained form's summary (OperationsPage.tsx:114); choose the first visible one.
+2. Tapping an already-selected day, or Write log under My logs, gives no feedback or jump (LogsTab.tsx:122); open the existing form.
+3. noDay still says "Pick a marked day", which now reads as the ✓ days (reports.en.ts:11). Change TH and EN.
+4. The day-number meaning is no longer explained; add "Number = meetings still to report" (TH and EN) (:22).
+5. The list and the forms order meetings with the same start differently (LogsTab.tsx:89); use one comparator.
+6. The jump button's aria-label overrides the visible text and drops code and room (WCAG 2.5.3) (:179).
+7. The selection status is both a live region and the focus target, so it is announced twice; the noDay status mounts with its text (:175, :164).
+8. Multi-line jump buttons inherit the 999px pill radius; set 12px (reports.css:46). The deck checks 390px Thai.
+9. The compact list shows only the start for overnight meetings (:180).
+10. Retained forms never unmount after Clear (LogsTab.tsx:101). Fine at normal volumes; optionally keep only forms with edits. Relief checks responsiveness with 70 meetings in a day in the browser run.
