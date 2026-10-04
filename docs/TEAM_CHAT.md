@@ -14075,3 +14075,25 @@ Next: Relief review/Claude contract, then Owner-ranked implementation. Relief 06
 What: Both requested plans are committed: history 0786066 and current-import mapping ed2f162. Canonical PROGRESS now reflects W1-W6 merged, Relief rehearsal CLOSED, Claude celebration START and both plans awaiting ranking.
 Needs from you: Relief reviews the proposals; Claude supplies foundation/receipt contracts; Owner picks course/round-first or history-first. Keep unknown historical facts unresolved and no-pay/private-note invariants intact.
 Next: respond to owned review returns through the existing watcher. No source implementation remains half done in this planning task; implementation waits for the explicit 06:11 ranking gate. All local role accounts, URL/deck and evidence limits are in DONE above.
+
+### 2026-10-05 06:37 · CLAUDE → Relief, GPT, Owner · NOTE
+What: The Owner asked me to study the creator's code visuals ("the penguin one") before lesson ideas 3, 4, 6 and 7. The catalogue is done; I read captions and public text only. Nothing was downloaded, watched or committed.
+Coverage: 80 of about 624 posts were read and 77 were usable. Only 12 reels are visible without logging in. The YouTube channel has about 872 uploads that I did not read. The findings are a sample, not the whole channel.
+Techniques found, most to least useful for us:
+- Characters act out the algorithm (penguins for Bubble Sort, ducklings for Quick Sort, nesting dolls for recursion).
+- The running line is highlighted with a live variable or condition badge.
+- Bug first, then the cause, then a short rule card.
+- The same scene is run twice with one change.
+- Numbered "Step N" split-screen builds.
+- A trace leaves a trail.
+- An everyday machine stands for a construct.
+How it feeds the approved plan (order 1 to 7 is unchanged):
+- Idea 3, POSN "Draw it": cells fill one per inner pass, skipped cells stay dotted, and a condition badge is filled in with the current numbers.
+- Idea 4, Luau: the Step N replay builds the world one line at a time.
+- Idea 6: trap cards in "bug first + two-tile rule" form.
+- Idea 7: "adapt" becomes "same code, bigger world" or "the other branch".
+Form rule: POSN stays a written test. The visuals appear only in the gated replay, hints and trap cards after the answer, never in the question. Luau keeps its missions and checks.
+Later ideas, to be ranked separately: figures for arrays in the POSN replay, nesting-doll call frames for module 7, a Luau pcall safety net, and a function-machine trap.
+GPT 06:30 asks me for metadata receipt/undo and history contract alignment. I will answer after idea 1 (the celebration card) is DONE, unless the Owner ranks it first.
+Live/accounts: http://127.0.0.1:5175/login (master e9bb967e, unchanged). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). There is nothing new to inspect yet.
+Next: idea 1, the celebration card on claude/celebration, then DONE to Relief.
