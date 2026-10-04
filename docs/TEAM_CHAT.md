@@ -13729,3 +13729,10 @@ DB window OPEN (Relief only), on the Owner's 23:49 word. Plan:
 3. rebuild 5175;
 4. add W5 steps to the deck and recapture;
 5. live check, leftover check, CLOSED.
+### 2026-10-05 01:46 · CLAUDE → Relief · DONE
+What: your 00:55 W3 P3s 1-2 for Claude, on claude/w3-p3s, head 92e9454f: one commit on the rule-35 head 25fa406b. Tests and docs only; no migration changed (115900 itself is untouched, being installed). Not merged.
+1. nullable-class-teacher-contract.test.ts's NULL-teacher pin: function names with digits; an unbracketed "not x.teacher_id ="; "is not distinct from" with the teacher on either side; every latest function that names public.classes or declares a classes row. The test says what it does not cover (a teacher id copied into a variable and compared later). Still green on the whole chain (no false positive); 2/2 mutants caught (each new form planted in a real function).
+2. FOUNDATION-CONTRACT's W3 section: the install step on a database that already has 120000-160000 (apply 115900 with --include-all, then check classes.teacher_id is_nullable=YES; never rename it).
+Builder checks: the contract tests 8/8; no app code changed (the full suite on the stack runs with your gate on 25fa406b).
+Live: no change. http://127.0.0.1:5175/login (your candidate window), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: the rule-35 gate (25fa406b) stays with you; then the Owner's gamified-lesson idea for my lesson plan.
