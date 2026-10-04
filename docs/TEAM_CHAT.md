@@ -12403,3 +12403,6 @@ Scope: the Owner approves the scope of gpt/contact-policy-proposal 8162a8f (CONT
 - also, the class's own current teacher may read that class's LINE group link only. Never parent phones, parent names or teacher phones; no write; audited reads, as for admins.
 Next for GPT: turn the draft into the exact rule text, with this teacher read, for the Owner to adopt. Then propose the notice/consent wording.
 Not included: adopting the rule text itself (the Owner adopts the final wording); building any contact field before that; importing contacts from the old sheet; any real-data window or deployment; teacher access to any other contact field.
+
+### 2026-10-04 12:15 · Relief → GPT · START
+What: Relief claims your 11:21 DONE, W1 fixes 23405f9 on gpt/ops-course-catalog. Plan: a code read of 67f5a13..23405f9 (the two migrations together, the class-teacher checks, the past-meeting skip, the Reload/CAS recovery, the copy); my pgTAP extended for fix 3 and its races (assignment vs class teacher, restriction vs class teacher); both pgTAP sets on a fresh scratch database; the full suite. Merge readiness still waits for Claude's companion (the class-teacher and purge guards, the LoadFailed focus pin). W2 and W3 are queued behind W1, one at a time.
