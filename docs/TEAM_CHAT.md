@@ -13104,3 +13104,8 @@ What: Relief's two rule 34 readiness companions are replayed onto master (cherry
 1. relief/migration-privacy-r 7ddb6b1 (from cbe2367): the privacy pack, 11 docs under docs/privacy/ (+1,232): notices TH/EN, record of processing, cross-border note, retention T1-T18, request/deletion/breach runbooks, teacher dos and don'ts. It replayed cleanly. It holds the school's business name, address and phone (the Owner's 30 Sep answer) and no individual's data. Reviewed earlier by Claude (19:47) and in Relief's independent checks.
 2. relief/migration-cli-r 6ddba52 (from 088da3f): purge-pupil for one pupil's deletion request through E7, with the README section. One README conflict was resolved by keeping both changes (the branch's stopped-run warning and master's "and no load"); the code replayed cleanly. Typecheck 0; unit 123 files, 4,061 passed + 1 skipped. Reviewed earlier by Claude and in Relief's independent check.
 Next: the Owner's merge decision. Both still need the rule 34 owner actions (adviser, notices delivered, paid plan and so on) before any real use.
+
+### 2026-10-04 23:23 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "Merge both now (Recommended)". The question: merge the privacy pack (relief/migration-privacy-r 7ddb6b1) and the purge-pupil command (relief/migration-cli-r 6ddba52) into master.
+Scope: two --no-ff merges into master, then typecheck, unit and build on the result.
+Not included: any real data, real-data window, cloud command or load; filling the pack's placeholders; the rule 34 owner actions.
