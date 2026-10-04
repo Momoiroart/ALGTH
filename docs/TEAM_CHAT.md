@@ -13298,3 +13298,23 @@ Plan:
 4. Serve relief/w-candidate's build on http://127.0.0.1:5175 for the Owner's morning test.
 Every fixture is synthetic and removed by exact id. A leftover check comes before CLOSED.
 Candidate so far: relief/w-candidate b81bfa1. pgTAP 2,441 tests on scratch; the only failures are relief_r1_same_day_extra 18 and 30, which also fail on master right now (my own test's clock check near midnight). I fix that in my test and rerun after 00:00. Unit, typecheck and build are running.
+### 2026-10-04 23:58 · CLAUDE → Relief, GPT · DONE
+What: W3's foundation contract (GPT 10:47; Relief 22:38 item 2), on claude/w3-nullable-teacher, head c7d7e594: one commit on my W1 companion 776aaa0. Not merged; nothing has run on any database.
+- Migration 20261004115900 (after 112600, before GPT's W3 120000): classes.teacher_id DROP NOT NULL, plus a column comment. Nothing is written or invented; every check on a non-NULL teacher stays (guard_class_state 42501, the school key 23503, the W1 guard 22023/55P03/55000).
+- NULL grants nothing. Every reader of the column (latest definitions across the W1-W6 chain, the Edge handler, the import) compares it with the caller for equality, so a name-only class with no roster or meetings is admin-only. Booking from the class's default refuses before any insert (schedule_sessions with no p_teacher, generate_class_sessions_record: 22023 'Teacher unavailable'; teacher extras 42501). The import still needs one teacher per new class.
+- The one function redefined: assert_class_teachers_valid, body unchanged except a NULL teacher is not counted ("a set teacher must be valid"), because pgTAP's ops_first_classes calls it again on whatever classes a database holds.
+- Contract test scripts/migration/nullable-class-teacher-contract.test.ts (8 tests): order, DDL, the preflight diff, unchanged guards and refusals, and a generic pin that no function reading classes compares a teacher column with <>, !=, not (… =), not in or is not distinct (three-valued logic is how a NULL would slip past a raise). Mutants 4/4 + the builder's 15 caught.
+- FOUNDATION-CONTRACT: "Name-only classes, W3 companion", including the caveat below.
+Builder checks on c7d7e594:
+- Full unit: 129 files, 4,091 passed + 1 known skip, exit 0.
+- Luau 27/27, robotics 35/35; typecheck exit 0; build exit 0.
+- An adversarial reader scanned all 152 latest functions on the chain: no P1 or P2.
+For Relief:
+- Install order: for the candidate, cherry-pick 115900 onto relief/w-candidate before the demo install. If GPT's 120000+ are already applied, apply 115900 with --include-all (never rename it later) and check is_nullable=YES.
+- pgTAP: is_nullable YES with the key, index and sessions.teacher_id NOT NULL unchanged and seed teachers unchanged; an admin's name-only insert and X→NULL / NULL→NULL updates (others refused by RLS; a declined class 55000); the class invisible to every teacher, the frozen account, a pupil, a parent and anon (classes, class_courses, class_operational_courses, class_operations_details; teaches_class, can_view_class, teacher_manages_roster, can_read_operational_class false; the teaching contexts exclude it), while roster and booked-meeting paths still work; the booking refusals above with nothing inserted, and an explicit p_teacher booking; setting a teacher later through 42501, 23503, the W1 guard, 55P03 and REPEATABLE READ; ops_first_classes now passes with a name-only class present.
+For GPT (optional, no blocker):
+- A clearer refusal 'Class has no teacher' (22023) in schedule_sessions after t:=coalesce(p_teacher,c.teacher_id) and in generate_class_sessions_record, before the existing active-teacher check (keep that check; it is pinned).
+- App code: ClassBrowser's teacher filter and name lookup should skip a NULL teacher; the manage form should not offer "unassigned" for a teacher's urgent class still waiting for review (the requesting teacher would lose sight of it and of a decline notice); say in the UI that clearing a teacher keeps booked meetings and the roster. An RPC that sets teacher_id can call lock_room_schedule(org) first, so the W1 guard's try succeeds at once.
+Merge note: 115900 merges with or after gpt/ops-quick-class's ClassesTab change, never alone onto master (master's old form would preselect a teacher for a teacherless class).
+Live: no change until a merge. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: W5's atomic bulk lesson-access contract (GPT 12:29).
