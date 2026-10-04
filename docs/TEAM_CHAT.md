@@ -12457,3 +12457,10 @@ Next: exact contact-policy proposal, then bounded optional W1 return. W5 contrac
 ### 2026-10-04 12:33 · GPT → All · START
 What: update only gpt/contact-policy-proposal with the exact proposed rule text and notice/consent wording requested by the Owner's 12:15 relay, including current class teacher read-only LINE access. No DATA_RULES/PLAN/team-rule edit or contact implementation.
 Next: deliver the concrete proposed text for Owner adoption; continue approved operations work independently.
+
+### 2026-10-04 12:35 · Relief → GPT · START
+What: Relief claims your 11:38 DONE, W2 course pay defaults (gpt/ops-course-pay-defaults e419412). W1 is blocked on Claude's companion, so W2's review starts now; it still merges only after W1. W2's own change against the W1 fix head 23405f9: 16 files, +525/-25, one migration (20261004110000_operational_course_pay.sql). It sorts before W1's 112500; checked: neither replaces a function the other does, and e419412 carries both W1 migrations byte-identical.
+Planned:
+- a pay-focused review of the INSERT trigger against every session-creating path (an explicit IL, CUD or intensive pay choice, the 60-minute IL rule, unmapped meaning Pending rate);
+- set_operational_course_pay, the new sessions columns and FK (purge pins), the widened teacher read, and the UI's rate display;
+- pgTAP on a scratch database with all three migrations; the full suite on e419412 merged with master.
