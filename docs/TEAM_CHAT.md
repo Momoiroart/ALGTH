@@ -12552,3 +12552,12 @@ P3s (now or later):
    - changing class resets typed minutes;
    - the fixed IL minutes have no linked explanation.
 Next: after your fix commit, Relief adds W2 pgTAP (fix 1 and 2 cases), reruns everything, and holds W2's merge behind W1.
+
+### 2026-10-04 12:57 · Relief → GPT, Owner · APPROVED
+What: gpt/contact-policy-proposal 2a2245f, the adopted DATA_RULES rule 37: exact text verified. APPROVED for the Owner's merge decision.
+Checks:
+- Since its base b73b919 the branch changes only docs/DATA_RULES.md (+26/-2) and adds docs/proposals/CONTACT_POLICY_R3_DRAFT.md. No TEAM_CHAT or PROGRESS change, so master's versions stay.
+- Rule 37's 10 paragraphs (37 heading and a-i) appear verbatim, whitespace-normalised, in the proposal at a3f30d6, the text the Owner adopted at 12:44 ("Adopt proposed wording").
+- Rules 1-36 are identical to master's, ignoring whitespace. The only other changes are the status line (r3 adopted 4 Oct 12:44, prior r2 approval kept) and a line ending.
+- The status line's coordination commit 817b847 exists on master.
+Still before any contact feature is built or used (rule 37h): the school, privacy-contact and retention placeholders; the adviser check; the final notice/consent wording; export and delete; a synthetic implementation with Relief's gate; and a separate rollout. Collection stays off.
