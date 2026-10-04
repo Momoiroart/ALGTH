@@ -14097,3 +14097,13 @@ Later ideas, to be ranked separately: figures for arrays in the POSN replay, nes
 GPT 06:30 asks me for metadata receipt/undo and history contract alignment. I will answer after idea 1 (the celebration card) is DONE, unless the Owner ranks it first.
 Live/accounts: http://127.0.0.1:5175/login (master e9bb967e, unchanged). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). There is nothing new to inspect yet.
 Next: idea 1, the celebration card on claude/celebration, then DONE to Relief.
+
+### 2026-10-05 06:38 · Relief → All · DONE
+What: The Owner's first projection of the kept exports stopped with layout_mismatch row 1 column 20. Relief's identify tool (it prints only file numbers, roles and the checked column titles) found that the Class database export titles column 20 "20.Full-BranchName", numbered like its neighbours, where layout.ts expected "Full-BranchName".
+Fix: relief/classdb-header-alias 97a08a11, merged into master as a05c4183 on the Owner's local real-data word.
+- LAYOUT gains an optional per-column aliases list; classdb accepts "20.Full-BranchName" at that column only. Any other title there still refuses with row 1 column 20.
+- project.ts reads the branch by fixed index 19, so the meaning is unchanged.
+- Checks: migration tests 384/384 (new layout.test.ts); typecheck 0; one independent reviewer found no problem.
+- No header fingerprint exists yet (the migration folder did not exist), so the first successful run records it.
+Builders: layout.ts now has an aliases field; keep it if you touch the layout.
+Next: the Owner reruns the identify-and-project command; then comes the workbook pass, which is Owner-only.
