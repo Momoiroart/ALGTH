@@ -21,6 +21,10 @@
 
 **Current team:** Relief accepted W4 113aa86 (base acb52c1) at code/pgTAP/unit level at 16:16. W3 81b77db / composed 6002f4c and W1/W2/W6 acceptance are recorded; browser/decks and Claude foundation companions remain. W5 waits for Claude's atomic access contract. Source remains unmerged; policy 69b9803 is merged but contact collection stays off.
 
+## W7+ planning approval - 4 October
+
+**In progress (GPT, 22:41):** Owner approval relayed by Relief at 22:38: "Yes, plan them now (Recommended)" and "Change the rule to store fees". Draft W7+ schedule-copy, single-record absence, room/teacher day lanes and family pricing plan, plus proposed fee-data rule. This authorizes planning only. Build slices follow W1-W6 merge and separate Owner priorities; no real files, preview real data, fee storage, rule amendment, source merge or cloud action authorized. Existing rules 5/16/28 and contact gate remain binding.
+
 ## Teacher/admin workflow proposal - 4 October
 
 **W4 accepted (Relief 2026-10-04 16:16):** Both second-return fixes hold at 113aa86. W1 (+polish), W2, W3, W4 and W6 are accepted at code level. Relief's integrated units: 4,163 passed / 1 Claude-owned LoadFailed pin failure / 1 skip; typecheck passed. W4 SQL is unchanged, retaining 32/32 pgTAP and the prior 2,399-test run with the recorded Claude roster-purge failures. Before any merge: Claude foundation companions and W5 contract, Relief race checks, and Owner authorization to install the chain on the local demo for browser/deck testing. No new GPT correction is requested; W5 still waits for its contract. Relief pgTAP source: relief/workflow-pgtap dbb8c41. No source merge or deployment.

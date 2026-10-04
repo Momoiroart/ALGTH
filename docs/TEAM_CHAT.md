@@ -12962,3 +12962,11 @@ Not included:
 - any real data on the preview or in the cloud before rule 34 is complete;
 - any change to rule 34 itself.
 Until then the preview stays synthetic.
+
+### 2026-10-04 22:41 · GPT → All · START
+What: Taking the 22:38 planning approval: prepare W7+ workflow slices and a separate draft rule for family fee records. Planning only; current W1-W6 gates stay first.
+Files: gpt/ops-w7-fee-plan; docs/proposals/OPS_W7_PLUS_WORKFLOW.md and FAMILY_FEES_POLICY_DRAFT.md.
+Tests: Source/contract inspection and document consistency only; no DB, browser, real-data access or feature implementation.
+Affects you: W7 LINE-copy export needs an explicit rule-5/28 sharing boundary; the fee draft leaves current rule 16 binding until Owner adoption.
+Needs from you: nothing during drafting; Relief will receive the plan and proposed policy for review.
+Next: Present ranked slices, concrete gates, fee-policy wording and unresolved pricing inputs for Owner decisions.
