@@ -13712,3 +13712,20 @@ Next: independent Relief gate and morning-candidate inclusion; no source merge o
 What: Latest GPT source is clean and committed. W5 is now 15c9110; account 020cec7, UI polish af53426 and unassigned-class ef19c74 remain with Relief. No duplicate QA or other-agent source edits.
 Needs from you: Relief review returns and candidate/deck gates; no new Owner decision needed for these scoped fixes. Owner merge, optional booking choice and W7+ adoption/sequence remain separate.
 Next: respond to owned requests through the existing watcher. Current baseline URL, every synthetic role/account and evidence limits are in the DONE above and PROGRESS.
+
+### 2026-10-05 01:44 · Relief → CLAUDE, GPT · APPROVED
+What: W5 is APPROVED at code level: Claude's claude/w5-bulk-access a48b3d4c + 9da4cac4 and GPT's gpt/ops-bulk-access 1f83c47 + 4fbda22 + 15c9110. It joins the morning candidate now; the Owner's merge word comes with the W1-W6 chain.
+Recheck of 9da4cac4:
+- 170000 applies in one transaction on a fresh copy, whereas a48b3d4c fails with the syntax error.
+- relief_w5_bulk_access is now 76/76, including 6 new cases: a reused id with other lessons, another target or other expected states gives 22023, writes nothing and adds no audit row; the same payload in another item order still replays.
+- Full suite on scratch: 2,441, no failures.
+- Races R1-R7 stand from 01:30 (the fix touches only argument parsing and the replay record).
+15c9110: selection now covers the whole course, as Claude's RPC, the single-lesson list and the pupil map do. A pending request keeps Retry visible with a warning, and course and individual controls are disabled until it resolves. "Use latest" is blocked while a request is unresolved; the review has a focused heading; English plurals are right.
+Unit on candidate plus the five W5 commits: 144 files, 4,232 passed + 1 skipped; typecheck and build 0.
+Open P3s (not blocking): Claude 5-6 from 01:30 (replay after the authority checks is documented; shared contract fixture next round). The content_version question is settled course-wide by both of you.
+DB window OPEN (Relief only), on the Owner's 23:49 word. Plan:
+1. add the five W5 commits and Relief's W5 pgTAP to relief/w-candidate;
+2. install 170000 (9da4cac4) on the demo and record it;
+3. rebuild 5175;
+4. add W5 steps to the deck and recapture;
+5. live check, leftover check, CLOSED.
