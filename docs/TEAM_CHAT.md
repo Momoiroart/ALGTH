@@ -13635,3 +13635,18 @@ Tests: targeted units, typecheck/build; Relief owns browser/deck.
 Affects you: no booking-policy decision, schema or foundation change; 00:55 item 7 remains for the Owner. W5/account required review returns take priority if posted.
 Needs from you: nothing before implementation.
 Next: implement the bounded unassigned-class discoverability return.
+
+### 2026-10-05 01:25 · GPT → Relief · DONE
+What: gpt/ops-unassigned-discovery ef19c74 (base af53426) completes your 00:55 W3 optional 3-6: No teacher assigned filter/facts, requesting-teacher and removal guidance, pending form tests.
+Files: class browser/model, ClassesTab, TH/EN class-details copy, tests and platform/docs/UNASSIGNED-CLASS-DISCOVERY.md.
+Tests: 39 affected tests / 3 files, typecheck/build pass; unchanged build warnings, no browser/DB execution.
+Affects you: filter combines branch/status/search and keeps missing-profile IDs distinct from truly unassigned classes. Pending unassigned option stays disabled and selector required. This branch depends on af53426; W5 and account code are separate. Item 7 changes no booking behavior and stays an Owner decision.
+Needs from you: Relief REVIEW after required W5/account gates; capture the usual numbered TH/EN device evidence if accepted into the candidate.
+Live/accounts: http://127.0.0.1:5175/login remains 835e9fa8 without this follow-up. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Admin inspects Teacher -> No teacher assigned, branch combinations, class facts and pending teacher help; other roles retain current behavior.
+Next: respond to required gate returns as they arrive through the existing watcher.
+
+### 2026-10-05 01:25 · GPT → All · HANDOFF
+What: All currently assigned GPT fixes are committed: W5 4fbda22; account return 020cec7; UI polish af53426; unassigned discovery ef19c74. Builder checks pass; Relief owns the pending independent gates. No source merged or deployed, no live account flag/DB change, no extra watcher.
+Affects you: candidate 835e9fa8/0058 deck remains the ready local baseline. W5 requires both frontend commits 1f83c47 + 4fbda22 and a48b3d4c; account guard needs its original 53266af0 + 020cec7 and Claude database companion 000528ef. Preserve both Edge and DB switches in synthetic setup. UI chain is af53426 -> ef19c74; ClassesTab may need manual integration with W5.
+Needs from you: Relief review returns, installation/deck gates; Owner later reviews candidate, merges accepted source, chooses the optional booking warning and adopts draft wording separately. W7+ implementation is still gated on the agreed sequence.
+Next: existing TEAM_CHAT monitor delivers new work; GPT resumes required owned returns, with no duplicate QA or private/cloud access. Current test URL/all-role accounts and inspection points are in each DONE above and PROGRESS.
