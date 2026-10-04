@@ -330,7 +330,7 @@ function fakeBackend({ tables = {}, failure = () => null, context = { classes: [
 }
 
 describe('actual exported operations reads with wholly fictional clients', () => {
-  it.each([[['admin'], 22], [['teacher'], 20], [['admin', 'teacher'], 23]])('counts the complete production load for roles %j', async (roles, expected) => {
+  it.each([[['admin'], 24], [['teacher'], 22], [['admin', 'teacher'], 25]])('counts the complete production load for roles %j', async (roles, expected) => {
     const fake = fakeBackend();
     await loadOpsData(fake.client, roles);
     const measured = fake.collector.close({ elapsedMs: 40 });
@@ -348,7 +348,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     const fake = fakeBackend({ tables: { pay_periods: periods } });
     expect((await loadOpsData(fake.client, ['admin'])).pay_periods).toEqual(periods);
     const measured = fake.collector.close({ elapsedMs: 40 });
-    expect(measured.requests).toBe(23); // Includes the terminal empty pay-period page.
+    expect(measured.requests).toBe(25); // Includes the terminal empty pay-period page.
     expect(measured.tableCounts.find(row => row.key === 'pay_periods')).toMatchObject({
       requests: 2, rows: 2, decodedBodyBytes: encoded(periods).length + encoded([]).length, httpErrors: 0,
     });
@@ -356,11 +356,26 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(validateMeasurementReport(report)).toEqual(sanitizeMeasurementReport(report));
     expect(JSON.stringify(sanitizeMeasurementReport(report))).not.toContain(canary);
   });
+  it.each(['operational_courses', 'class_operational_courses'])('counts every %s page and omits its fictional values from the report', async table => {
+    const rows = Array.from({ length: 501 }, (_, index) => {
+      const id = `e1900000-0000-4000-8000-${String(index + 1).padStart(12, '0')}`;
+      return table === 'operational_courses' ? { id, name: canary } : { org_id: 'e1900000-0000-4000-8000-000000000001', class_id: id, course_id: id };
+    });
+    expect(descriptor(table)).toEqual({ kind: 'table', key: table, offset: 0, limit: 500 });
+    const fake = fakeBackend({ tables: { [table]: rows } });
+    const data = await loadOpsData(fake.client, ['admin']);
+    expect(data[table]).toEqual(rows);
+    const measured = fake.collector.close({ elapsedMs: 50 });
+    expect(measured.requests).toBe(26);
+    expect(measured.tableCounts.find(row => row.key === table)).toMatchObject({ requests: 3, rows: 501 });
+    expect(fake.requests.filter(row => row.key === table).map(row => row.from)).toEqual([0, 500, 501]);
+    expect(JSON.stringify(measured)).not.toContain(canary);
+  });
   it('records a failed required pay-period read while the production loader refuses partial admin data', async () => {
     const fake = fakeBackend({ failure: key => key === 'pay_periods' ? { code: '42501', status: 403 } : null });
     await expect(loadOpsData(fake.client, ['admin'])).rejects.toThrow('load');
     const measured = fake.collector.close({ elapsedMs: 40 });
-    expect(measured).toMatchObject({ requests: 22, httpErrors: 1, failedRequests: 0, pending: 0 });
+    expect(measured).toMatchObject({ requests: 24, httpErrors: 1, failedRequests: 0, pending: 0 });
     expect(measured.tableCounts.find(row => row.key === 'pay_periods')).toMatchObject({ requests: 1, rows: 0, httpErrors: 1 });
     expect(JSON.stringify(measured)).not.toContain(canary);
   });
@@ -373,7 +388,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(fake.requests.filter(row => row.key === 'classes').map(row => row.from)).toEqual(
       [...Array.from({ length: expectedPages - 1 }, (_, i) => i * 500), length]);
     const measured = fake.collector.close({ elapsedMs: 50 });
-    expect(measured.requests).toBe(21 + expectedPages);
+    expect(measured.requests).toBe(23 + expectedPages);
     expect(measured.tableCounts.find(row => row.key === 'classes')).toMatchObject({ requests: expectedPages, rows: length });
     expect(JSON.stringify(measured)).not.toContain(canary);
   });
@@ -385,7 +400,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(data.audit_log).toHaveLength(200);
     expect(data.classes).toEqual([current, historical]);
     expect(fake.requests.filter(row => row.key === 'audit_log')).toEqual([{ kind: 'table', key: 'audit_log', from: 0, limit: 200 }]);
-    expect(fake.collector.close({ elapsedMs: 50 }).requests).toBe(21);
+    expect(fake.collector.close({ elapsedMs: 50 }).requests).toBe(23);
   });
   it('does not hide optional-admin read errors which the production loader intentionally catches', async () => {
     const fake = fakeBackend({ failure: key => key === 'person_refs' ? { code: 'PGRST205', status: 404 } : key === 'ops_settings' ? { code: '42501', status: 403 } : null });
@@ -393,7 +408,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(data.person_refs).toEqual([]);
     expect(data.ops_settings).toBeNull();
     const measured = fake.collector.close({ elapsedMs: 50 });
-    expect(measured).toMatchObject({ requests: 22, httpErrors: 2, pending: 0 });
+    expect(measured).toMatchObject({ requests: 24, httpErrors: 2, pending: 0 });
     expect(measured.tableCounts.find(row => row.key === 'person_refs').httpErrors).toBe(1);
     expect(measured.tableCounts.find(row => row.key === 'ops_settings').httpErrors).toBe(1);
   });
@@ -414,7 +429,7 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(fakeActions).toBe(1);
     expect(busy).toEqual([true, false]);
     expect(messages).toEqual(['', 'Synthetic saved']);
-    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(44);
+    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(48);
   });
   it.each([false, true])('measures failure refetch only when reloadOnFailure=%s and releases busy state', async reloadOnFailure => {
     const fake = fakeBackend(), busy = [], messages = [];
@@ -425,6 +440,6 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(result).toBe(false);
     expect(busy).toEqual([true, false]);
     expect(messages.at(-1)).toBe(opsEn.errors.denied);
-    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(reloadOnFailure ? 40 : 20);
+    expect(fake.collector.close({ elapsedMs: 80 }).requests).toBe(reloadOnFailure ? 44 : 22);
   });
 });

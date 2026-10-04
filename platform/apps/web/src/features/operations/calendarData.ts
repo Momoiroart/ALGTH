@@ -19,6 +19,13 @@ export function calendarMonthRange(month: string) {
  * so a test can check the reads.
  */
 export async function loadCalendarMetadata(client: Awaited<ReturnType<typeof getSupabaseClient>>, roles: readonly string[]): Promise<OpsData> {
+  const [base, labels] = await Promise.allSettled([loadCalendarBase(client, roles), loadOperationalLabels(client)]);
+  if (base.status === 'rejected') throw base.reason;
+  if (labels.status === 'rejected') throw labels.reason;
+  return { ...base.value, ...labels.value };
+}
+
+async function loadCalendarBase(client: Awaited<ReturnType<typeof getSupabaseClient>>, roles: readonly string[]): Promise<OpsData> {
   const data: OpsData = { classes: [], profiles: [], user_roles: [], class_members: [], student_profiles: [], courses: [], course_versions: [], lessons: [], modules: [], class_courses: [], class_lesson_access: [], lesson_progress: [], rooms: [], sessions: [], teaching_logs: [], attendance: [], pay_rates: [], payouts: [], audit_log: [] };
   const tables = ['classes','user_roles','courses','class_courses','rooms'] as const;
   await Promise.all(tables.map(async table => {
@@ -38,7 +45,6 @@ export async function loadCalendarMetadata(client: Awaited<ReturnType<typeof get
     data.profiles.push(...await readAllRows<Row>(() => client.from('profiles').select('id,display_name,status').in('id', ids), uuidKeys('id')));
   }
   if (roles.includes('admin')) data.ops_settings = await readOpsSettings(client);
-  Object.assign(data, await loadOperationalLabels(client));
   return data;
 }
 

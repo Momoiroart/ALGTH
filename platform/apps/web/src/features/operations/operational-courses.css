@@ -10,7 +10,7 @@
 .course-rate-summary small { color:var(--color-muted); }
 .course-inherited-pay { grid-column:1 / -1; padding:12px; border-left:4px solid var(--color-primary); background:var(--color-primary-soft); }
 .course-inherited-pay p { margin:4px 0; }
-.course-editor { width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 48px); box-sizing:border-box; overflow:auto; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); color:var(--color-text); padding:20px; }
+.course-editor { width:min(640px,calc(100vw - 32px)); max-height:calc(100dvh - 48px); box-sizing:border-box; overflow:auto; border:1px solid var(--color-border); border-radius:20px; background:var(--color-surface); color:var(--color-ink); padding:20px; }
 .course-editor::backdrop { background:rgb(0 0 0 / .55); }
 .course-editor header, .course-editor footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; }
 .ops-page .course-editor h2 { margin:0; }
@@ -20,11 +20,11 @@
 .course-teacher-list { max-height:240px; overflow:auto; padding:4px; }
 .course-teacher-list label { padding:4px; }
 .course-teacher-list small { display:block; color:var(--color-muted); }
-.course-form-error { border-left:4px solid var(--color-primary); padding:12px; background:var(--color-primary-soft); color:var(--color-text); }
+.course-form-error { border-left:4px solid var(--color-primary); padding:12px; background:var(--color-primary-soft); color:var(--color-ink); }
 .class-course-picker { padding:4px 0 16px; border-bottom:1px solid var(--color-border); }
 .class-course-picker p { margin:4px 0; }
 .class-course-picker a { display:inline-flex; align-items:center; min-height:44px; }
-.course-editor :focus-visible, .class-course-picker :focus-visible, .ops-course-catalog :focus-visible { outline:3px solid var(--color-primary); outline-offset:3px; }
+.course-editor :focus-visible, .class-course-picker :focus-visible, .ops-course-catalog :focus-visible { outline:3px solid var(--color-primary, #663bc4); outline-offset:4px; }
 @media(max-width:600px) {
  .course-catalog-filters { grid-template-columns:minmax(0,1fr); gap:0; }
  .course-catalog-list li { grid-template-columns:minmax(0,1fr) auto; gap:8px; }

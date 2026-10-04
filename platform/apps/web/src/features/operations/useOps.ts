@@ -34,6 +34,13 @@ export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(awai
  * school's switches, where a missing table is [] and any other failed read is null.
  */
 export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
+  const [base, labels] = await Promise.allSettled([loadOpsBase(client, roles), loadOperationalLabels(client)]);
+  if (base.status === 'rejected') throw base.reason;
+  if (labels.status === 'rejected') throw labels.reason;
+  return { ...base.value, ...labels.value };
+}
+
+async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
   const composite: Partial<Record<typeof tables[number], CursorColumn[]>> = {
     student_profiles: uuidKeys('user_id'),
     user_roles: [...uuidKeys('user_id'), { column: 'role', kind: 'text' }, ...uuidKeys('org_id')],
@@ -78,7 +85,6 @@ export async function loadOpsData(client: OpsClient, roles: readonly string[]): 
       }
     }
   }
-  Object.assign(data, await loadOperationalLabels(client));
   return data;
 }
 

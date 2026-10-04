@@ -50,7 +50,7 @@ export function CourseCatalogWorkspace() {
   const [search, setSearch] = useState(''), [status, setStatus] = useState('active'), [page, setPage] = useState(1);
   const [focusId, setFocusId] = useState('');
   const closing = useRef(false);
-  const list = useRef<HTMLUListElement>(null), add = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null);
+  const list = useRef<HTMLUListElement>(null), add = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null), pageStatus = useRef<HTMLSpanElement>(null);
   const id = useId();
   const restoreFocus = () => requestAnimationFrame(() => {
     if (query.isError) retry.current?.focus();
@@ -74,7 +74,7 @@ export function CourseCatalogWorkspace() {
       }}>{copy.add}</button></header>
     {(saved || paySaved) && <p role="status" className="ops-message">{paySaved ? payCopy.saved : copy.saved}</p>}
     {query.isError && <div role="alert" className="ops-refresh-error"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={() => void query.refetch().then(r => { if (!r.isError) requestAnimationFrame(() => add.current?.focus()); })}>{copy.retry}</button></div>}
-    {query.data?.courses === null ? <p role="status">{copy.unavailable}</p> : <>
+    {query.data?.courses === null ? <p role="status">{copy.unavailable}</p> : query.data && <>
       <div className="course-catalog-filters"><label className="ops-field">{copy.search}<input type="search" value={search} maxLength={120} onChange={e => { setSearch(e.target.value); setPage(1); }} /></label>
         <label className="ops-field">{copy.status}<select value={status} onChange={e => { setStatus(e.target.value); setPage(1); }}><option value="">{copy.all}</option><option value="active">{copy.active}</option><option value="archived">{copy.archived}</option></select></label></div>
       <p role="status">{copy.count(found.length)}</p>
@@ -89,10 +89,18 @@ export function CourseCatalogWorkspace() {
         </div>
       </li>)}</ul>
       {!found.length && query.data && <p>{copy.empty}</p>}
-      {pages > 1 && <nav className="ops-toolbar" aria-label={copy.tab}><button type="button" disabled={current === 1} onClick={() => setPage(current - 1)}>{copy.previous}</button><span role="status">{copy.page(current, pages)}</span><button type="button" disabled={current === pages} onClick={() => setPage(current + 1)}>{copy.next}</button></nav>}
+      {pages > 1 && <nav className="ops-toolbar" aria-label={copy.pagination}><button type="button" disabled={current === 1} onClick={() => { setPage(current - 1); pageStatus.current?.focus(); }}>{copy.previous}</button><span ref={pageStatus} role="status" tabIndex={-1}>{copy.page(current, pages)}</span><button type="button" disabled={current === pages} onClick={() => { setPage(current + 1); pageStatus.current?.focus(); }}>{copy.next}</button></nav>}
       <p className="ops-muted">{copy.noLessons}</p>
     </>}
-    {draft && <CourseEditor initial={draft} teachers={query.data?.teachers ?? []} copy={copy} onClose={close} onSave={async value => {
+    {draft && <CourseEditor initial={draft} teachers={query.data?.teachers ?? []} copy={copy} onClose={close} onConflict={() => {
+      void client.invalidateQueries({ queryKey: key, refetchType: 'none' });
+    }} onReload={async () => {
+      const result = await query.refetch();
+      if (result.isError || !result.data?.courses) throw new Error('Catalog reload failed');
+      const course = result.data.courses.find(c => c.id === draft.id);
+      if (!course) throw new Error('Course unavailable');
+      return courseDraft(course, result.data.links, course.id);
+    }} onSave={async value => {
       const result = await (await getSupabaseClient()).rpc('save_operational_course', courseSaveArgs(value));
       if (result.error) throw result.error;
       if (!result.data?.id) throw new Error('No receipt');
@@ -118,29 +126,36 @@ export function CourseCatalogWorkspace() {
   </section>;
 }
 
-export function CourseEditor({ initial, teachers, copy, onSave, onClose }: {
+export function CourseEditor({ initial, teachers, copy, onSave, onClose, onReload, onConflict }: {
   initial: CourseDraft; teachers: Row[]; copy: OperationalCourseCopy; onSave: (value: CourseDraft) => Promise<void>; onClose: () => void;
+  onReload?: () => Promise<CourseDraft>; onConflict?: () => void;
 }) {
   const [draft, setDraft] = useState(initial), [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [invalid, setInvalid] = useState<'name' | 'teachers' | null>(null);
   const saving = useRef(false), dialog = useRef<HTMLDialogElement>(null), errorRef = useRef<HTMLParagraphElement>(null), nameRef = useRef<HTMLInputElement>(null);
+  const [conflict, setConflict] = useState(false);
+  const reloadRef = useRef<HTMLButtonElement>(null), retained = useRef(new Set(initial.teachers));
   const id = useId();
   useEffect(() => { dialog.current?.showModal(); nameRef.current?.focus(); }, []);
   // Focus only after the error exists in the committed DOM and the controls
   // have been re-enabled; a fast rejected promise can beat an inline RAF.
   useEffect(() => {
-    if (error && !busy) (invalid === 'name' ? nameRef.current : errorRef.current)?.focus();
-  }, [error, busy, invalid]);
+    if (error && !busy) (conflict && onReload ? reloadRef.current : invalid === 'name' ? nameRef.current : errorRef.current)?.focus();
+  }, [error, busy, invalid, conflict, onReload]);
   const selected = new Set(draft.teachers);
-  const visibleTeachers = teachers.filter(t => (t.available || selected.has(t.id)) && String(t.display_name).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()));
+  const visibleTeachers = teachers.filter(t => (t.available || retained.current.has(t.id) || selected.has(t.id)) && String(t.display_name).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
+    .sort((a, b) => String(a.display_name).localeCompare(String(b.display_name)) || a.id.localeCompare(b.id));
   return <dialog ref={dialog} className="course-editor" aria-labelledby={`${id}-title`} onCancel={e => { if (saving.current) e.preventDefault(); }} onClose={onClose}>
     <header><h2 id={`${id}-title`}>{initial.revision ? copy.edit : copy.add}</h2><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{copy.close}</button></header>
     <form noValidate onSubmit={async e => {
-      e.preventDefault(); if (saving.current) return;
+      e.preventDefault(); if (saving.current || conflict) return;
       const issue = courseDraftError(draft); setInvalid(issue); setError('');
       if (issue) { setError(issue === 'name' ? copy.nameError : copy.teachersError); return; }
       saving.current = true; setBusy(true);
-      try { await onSave(draft); } catch (reason) { setError(courseError(reason, copy)); }
+      try { await onSave(draft); } catch (reason) {
+        if ((reason as { code?: string })?.code === '40001') { setConflict(true); onConflict?.(); }
+        setError(courseError(reason, copy));
+      }
       finally { saving.current = false; setBusy(false); }
     }}>
       <fieldset disabled={busy} className="ops-workspace">
@@ -159,7 +174,17 @@ export function CourseEditor({ initial, teachers, copy, onSave, onClose }: {
         </fieldset>}
       </fieldset>
       {error && <p ref={errorRef} id={`${id}-error`} tabIndex={-1} role="alert" className="course-form-error">{error}</p>}
-      <footer><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{copy.cancel}</button><button className="primary" disabled={busy}>{busy ? copy.saving : copy.save}</button></footer>
+      <footer><button type="button" disabled={busy} onClick={() => dialog.current?.close()}>{copy.cancel}</button>
+        {conflict && onReload && <button ref={reloadRef} type="button" disabled={busy} aria-describedby={`${id}-error`} onClick={async () => {
+          if (saving.current) return; saving.current = true; setBusy(true);
+          try {
+            const fresh = await onReload(); setDraft(fresh); retained.current = new Set(fresh.teachers);
+            setSearch(''); setConflict(false); setError(''); setInvalid(null);
+            requestAnimationFrame(() => nameRef.current?.focus());
+          } catch { setError(copy.loadError); }
+          finally { saving.current = false; setBusy(false); }
+        }}>{busy ? copy.reloading : copy.reload}</button>}
+        <button className="primary" disabled={busy || conflict}>{busy && !conflict ? copy.saving : copy.save}</button></footer>
     </form>
   </dialog>;
 }

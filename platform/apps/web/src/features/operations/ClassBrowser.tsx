@@ -56,7 +56,7 @@ export function ClassBrowser({ classes, data, filter, onFilter, selected, browsi
             </button>)}
         </div>
         <label className="ops-field class-browser-search">{courseCopy.courseSearch}
-          <input ref={searchRef} type="search" value={filter.query} placeholder={copy.searchPlaceholder} maxLength={60} autoComplete="off" onChange={e => onFilter({ ...filter, query: e.target.value })} />
+          <input ref={searchRef} type="search" value={filter.query} placeholder={courseCopy.courseSearchPlaceholder} maxLength={60} autoComplete="off" onChange={e => onFilter({ ...filter, query: e.target.value })} />
         </label>
         <label className="ops-field">{copy.status}<select value={filter.status} onChange={e => onFilter({ ...filter, status: e.target.value as BrowserFilter['status'] })}>
           {Object.entries(copy.statuses).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
