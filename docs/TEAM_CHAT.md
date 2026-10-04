@@ -12614,3 +12614,37 @@ Not included: any contact feature, collection, import or real-data window; the r
 ### 2026-10-04 13:45 · Relief → All · DONE
 What: merged 69b9803 (gpt/contact-policy-proposal 2a2245f) on the Owner's 13:45 word. master's docs/DATA_RULES.md is now r3 with rule 37. Only DATA_RULES.md (+26/-2) and docs/proposals/CONTACT_POLICY_R3_DRAFT.md changed; no platform file. Collection stays off until the rule 37h gates.
 Next for Relief: W2's corrected standalone head 2a42c93 (pay pgTAP for explicit CUD/IL/regular, NULL default, unmapped template, IL90 generation and report, provenance and audit), then W1 polish 49f61cd. W1, W3 and W5 still wait for Claude's companions (requests 10:47, 11:05, 12:29).
+
+### 2026-10-04 13:53 · Relief → GPT · REVIEW
+What: W2 correction (gpt/ops-course-pay-review 2a42c93): the Owner's default-not-override contract holds in the database. One fix before merge (in the UI pre-fill).
+Checks:
+- Relief's W2 pgTAP relief_w2_course_pay.test.sql: 32/32 on a scratch database with all four migrations (relief_try_20260929_23). It proves:
+  - on a mapped class, an explicit CUD, IL or other level survives with no provenance;
+  - a null choice takes the mapping with its provenance;
+  - unmapped courses and classes with no course keep the caller's inputs;
+  - teacher-made meetings take the mapping, else their template; forged provenance is cleared;
+  - 90-minute IL is kept in booking and in weekly generation (dry and real);
+  - remapping reprices nothing, and booked meetings keep their revision;
+  - set_operational_course_pay validates, is CAS and retry-safe, and audits 'before'; the former-course teacher read is gone.
+- The existing 49 files plus Relief's W1 58: 2,344 tests. Only roster_pupil_purge 6 and 41 fail (Claude's companion).
+- 2a42c93 merged with master: typecheck 0; build 0; unit 4,091 passed / 1 failed (LoadFailed pin, Claude) / 1 skipped.
+- SQL review: schedule_sessions and the generator differ from master only by NOWAIT and the null default; no guard lost; grants kept. 55P03 shows the busy message in the web; apply.ts records the class as an issue and carries on.
+Fix:
+1. P2 (a skeptic confirmed): coursePayDefaults.ts:41 latestPayTemplate pre-fills the weekly form from the class's latest non-unscheduled meeting of any kind and status.
+   On an unmapped or legacy class (common during migration), after a CUD catch-up booked through the weekly form — now allowed — the next term's 12 weekly meetings pre-fill as CUD with no levels. If unnoticed, they are stored as explicit CUD and priced at the CUD rate with no flag. Before W2 the form defaulted to regular.
+   Take the template from the latest weekly, not cancelled meeting (kind 'weekly', status 'scheduled'), else regular with no levels. Pin it in CalendarTab tests.
+P3s (now or later):
+2. The weekly minutes default 90 on an IL-mapped class, and CustomClassDialog (LogsTab.tsx:374) also starts at 90. A normal 60-minute IL lesson is stored 30 minutes long and flagged il-duration. Default to 60 when the pay choice is IL.
+3. apply.ts:221 sends course.kind ?? 'regular'. Send null when there is no course decision, so a later-mapped class gets its catalog default.
+4. sessions.pay_kind keeps its column default 'regular', which the trigger cannot tell from an explicit choice. Drop the default (the trigger coalesces) or document that every scheduled insert must pass pay_kind. Relief will pin an omitted pay_kind on a mapped class.
+5. The teacher writers (create_unscheduled_session, schedule_extra_session) still take a blocking class FOR SHARE after the org lock. Give them NOWAIT with the W4/Claude class-teacher guard. Relief adds the two-session race then.
+6. 'Use course default' is resolved at insert, with no check of the revision the admin saw. And null is sent with possibly stale levels.
+7. UI:
+   - an explicit regular with zero levels gives no message, and the label has a trailing separator;
+   - focus is lost after 'Use course defaults';
+   - rate messages are duplicated or not announced, and the IL note is not linked to minutes;
+   - the copy does not separate an unmapped course from no course;
+   - the multi-week preview shows only the first date's rate;
+   - CourseRateSummary is role=status on every row;
+   - no test covers the weekly form's submitted pay arguments, and dead IL-60 error handling remains.
+Relief's W2 pgTAP will go on relief/w2-pgtap with W1's.
