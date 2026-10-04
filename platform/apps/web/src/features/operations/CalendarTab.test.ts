@@ -38,6 +38,14 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).toContain('Other synthetic class');
   });
+  it('requires an explicit teacher when booking a name-only class', () => {
+    const source = { ...data, classes: [{ ...data.classes[0], teacher_id: null }],
+      profiles: [{ id: 'me', display_name: 'Synthetic Teacher', status: 'active' }], user_roles: [{ user_id: 'me', role: 'teacher' }] };
+    const html = render(true, '/admin/calendar', source);
+    expect(html.match(/<select\b[^>]*name="teacher"[^>]*>/)?.[0]).toContain('required=""');
+    expect(html).toContain('<option value="" selected="">');
+    expect(html).toContain('Choose a teacher and a date/time when you book meetings.');
+  });
   it('initializes a permitted class deep link and rejects another teacher class', () => {
     expect(render(false, '/teach/calendar?class=mine')).toContain('value="mine" selected=""');
     expect(render(false, '/teach/calendar?class=other')).not.toContain('Other synthetic class');

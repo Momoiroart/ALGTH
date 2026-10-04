@@ -24,11 +24,11 @@ describe('class workspace empty state', () => {
   } satisfies OpsData;
   const render = (admin: boolean) => renderWithQuery(createElement(MemoryRouter, {children:createElement(AuthProvider, { locale: 'en', children:
     createElement(ClassesTab, { data, admin, run: async () => true }) })}));
-  it('allows an admin to create the first class using an available teacher', () => {
+  it('allows an admin to create the first class by name and optionally assign a teacher', () => {
     const html = render(true);
     expect(html).toContain('Create class');
     expect(html.match(/<input[^>]*name="name"[^>]*>/)?.[0]).toContain('required=""');
-    expect(html).toMatch(/<select[^>]*name="teacher"[^>]*required=""/);
+    expect(html.match(/<select[^>]*name="teacher"[^>]*>/)?.[0]).not.toContain('required=""');
     expect(html).toContain('<option value="teacher">Demo Teacher</option>');
     expect(html).not.toContain('id="accounts"');
   });
@@ -253,7 +253,7 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(html).toContain(opsTh.classNameHelp);
     expect(html).toContain(String.raw`pattern="[A-Za-z0-9][A-Za-z0-9._\-]*"`);
     expect(html).toContain('<option value="Ekkamai">Ekkamai</option>');
-    expect(html).toContain(`<option value="algonova">${opsTh.learnsOnAlgonova}</option>`);
+    expect(html).toContain(`<option value="algonova" selected="">${opsTh.learnsOnAlgonova}</option>`);
   });
 });
 

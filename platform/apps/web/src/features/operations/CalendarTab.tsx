@@ -1,3 +1,7 @@
+import { loadClassDetails } from './classDetails';
+import { classDetailsEn } from '../../i18n/class-details.en';
+import { classDetailsTh } from '../../i18n/class-details.th';
+import { ClassDetailsPanel } from './ClassDetailsPanel';
 import { useEffect, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
@@ -160,6 +164,15 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
   const bookingCourse = operationalCourseFor(data, bookingClassId);
   const inherited = inheritedCoursePay(bookingCourse);
+  const detailCopy = auth.locale === 'en' ? classDetailsEn : classDetailsTh;
+  const bookingDetails = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, bookingClassId],
+    enabled: admin && !!bookingClassId && !!auth.session?.user.id, retry: false,
+    queryFn: async () => loadClassDetails(await getSupabaseClient(), bookingClassId) });
+  const [chosenRoom, setChosenRoom] = useState<{ classId: string; room: string } | null>(null);
+  const defaultRoom = bookingDetails.data?.details?.default_room_id;
+  const bookingRoom = chosenRoom && chosenRoom.classId === bookingClassId ? chosenRoom.room : data.rooms.some(r => r.active && r.id === defaultRoom) ? defaultRoom ?? '' : '';
+  const checkingRoom = bookingDetails.isFetching || bookingDetails.isError;
+
   // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time) once Starts is changed, so a typo
   // cannot move a meeting before the switch; update_session refuses it as well (migration 20260930070000).
   const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at;
@@ -205,6 +218,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
+          {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText} />}
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
@@ -316,6 +330,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               e.preventDefault();
               const f = new FormData(e.currentTarget);
               const level = String(f.get('level') || '');
+              if (checkingRoom || !String(f.get('teacher') ?? '')) return;
               void run(() => rpc('schedule_sessions', {
                 p_class: f.get('class'), p_room: f.get('room') || null, p_teacher: f.get('teacher') || null,
                 p_first_start: bangkokInputToIso(String(f.get('start'))), p_minutes: Number(f.get('minutes')), p_weeks: Number(f.get('weeks')),
@@ -324,8 +339,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             }}
           >
             <label className="ops-field">{copy.classLabel}<select name="class" required value={bookingClassId} onChange={e => setBookingClass(e.target.value)}>{bookingClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
-            <label className="ops-field">{copy.teacher}<select name="teacher"><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
-            <label className="ops-field">{copy.room}<select name="room"><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
+            <label className="ops-field">{copy.teacher}<select key={bookingClassId} name="teacher" required defaultValue={teachers.some(t => t.id === bookingClasses.find(c => c.id === bookingClassId)?.teacher_id) ? bookingClasses.find(c => c.id === bookingClassId)?.teacher_id : ''}><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
+            <label className="ops-field">{copy.room}<select name="room" value={bookingRoom} onChange={e => setChosenRoom({ classId: bookingClassId, room: e.target.value })}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
             <label className="ops-field">{copy.firstStart}<input type="datetime-local" name="start" required /></label>
             <label className="ops-field">{copy.minutes}<input key={`${bookingClassId}:${String(inherited?.kind)}`} type="number" name="minutes" min={inherited?.kind === 'IL' ? 60 : 15} max={inherited?.kind === 'IL' ? 60 : 480} step={15} defaultValue={inherited?.kind === 'IL' ? 60 : 90} required /></label>
             <label className="ops-field">{copy.weeks}<input type="number" name="weeks" min={1} max={52} defaultValue={12} required /></label>
@@ -338,7 +353,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               <label className="ops-field">{copy.payKind}<select name="payKind">{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
               <label className="ops-field">{copy.courseLevel}<select name="level"><option value="">—</option>{Object.keys(COURSE_RATES).map((k) => <option key={k} value={k}>{k}</option>)}</select></label>
             </>}
-            <button>{copy.addSessions}</button>
+            <p className="ops-muted">{detailCopy.bookingHelp}</p>
+            {bookingDetails.isFetching && <p role="status">{detailCopy.roomLoading}</p>}
+            {bookingDetails.isError && <div role="alert"><p>{detailCopy.roomError}</p><button type="button" disabled={bookingDetails.isFetching} onClick={() => void bookingDetails.refetch()}>{copy.retry}</button></div>}
+            <button disabled={checkingRoom}>{copy.addSessions}</button>
           </form>
           </fieldset>
         </details>
