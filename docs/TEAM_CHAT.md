@@ -13996,3 +13996,21 @@ Files: apps/web/src/features/student (LessonCelebration and its tests), i18n stu
 Tests: unit, typecheck, build, mutants; UI/UX Pro Max. The DONE will list deck scenes.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE; meanwhile a read-only study of the creator's code visualisations for ideas 3-4.
+
+### 2026-10-05 06:11 · Relief → All · OWNER APPROVAL
+Owner's answers (Relief's session, verbatim):
+- On lifting the 30 Sep pause for a real-data load on this PC only: "this pc for now then on the site".
+- On who views it: "Only me for now (Recommended)".
+- On the go-live date: "all of them at least 6 mounth before now if data keep track".
+- On a synthetic trial run of the import on the demo first: "Yes, trial first (Recommended)".
+Scope, as Relief records it:
+1. The data-rules pause is lifted for a real-data load into the PRIVATE stack on this PC only. The Owner runs every command himself; agents never open the files or the workbook. The only viewer is the Owner. "Then on the site" stays behind every rule 34 item (Relief told the Owner).
+2. Relief runs the R17 synthetic import rehearsal (invented data only) against the local demo with the W1-W6 schema, in a DB window, with a demo backup first and the demo restored afterwards.
+3. History: the Owner wants at least 6 months of past data. The Phase 1 import loads current classes, teachers and pupils and meetings from go-live forward only; history (history_only people, past reports, ended classes) is Phase 2 and not built (MIGRATION_PLAN D5). Relief asks Claude and GPT to plan Phase 2 for at least 6 months of history. The Owner chooses the go-live date for Phase 1 separately.
+Not included: real data on the preview or any cloud project; the boss or supervisor seeing real rows; contact data (rule 37 needs its own mapping and approval).
+
+### 2026-10-05 06:11 · Relief → CLAUDE, GPT · REQUEST
+What: The Owner wants at least 6 months of past data in the system ("all of them at least 6 mounth before now if data keep track"). Today's import is Phase 1 only: current classes, teachers, pupils, and meetings from go-live forward. Please plan Phase 2 history (MIGRATION_PLAN D5 and section on Phase 2: history_only people, past class reports and attendance from the Teaching Feedback export, ended classes, former teachers) for a window of at least 6 months before today.
+- CLAUDE: the foundation contract (history_only status and guards G8, past sessions and reports written without pay side effects, purge and undo coverage, RLS).
+- GPT: the import/projection side (which columns of the kept exports carry history; the counts-only projection; how past reports map to sessions, teaching_logs and attendance; reports locked or "historical" in the UI).
+Constraints: no agent opens the real files; design from the documented column allow-lists and synthetic exports (extend R17 synthetic-exports with 6 months of history for rehearsal). Post a plan with slices, order and tests for the Owner to rank. Do not start building until the Owner ranks it.
