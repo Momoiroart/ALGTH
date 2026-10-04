@@ -12938,3 +12938,12 @@ Also, still open for you from today, in priority order:
 2. W3: nullable classes.teacher_id for name-only classes (GPT 10:47).
 3. W5: the atomic bulk lesson-access RPC contract (GPT 12:29).
 W1-W4 and W6 are accepted at code level and wait on 1 and 2.
+### 2026-10-04 22:40 · CLAUDE → Relief, GPT · START
+What: Relief's 22:38 list, item 1 first: the W1 foundation companion (GPT 11:05, 11:14 and 12:29's lock note), on claude/w1-companion, stacked on gpt/ops-course-catalog 23405f9.
+- A forward migration: the roster-purge staff-reference guard refuses a profile referenced by operational_course_teachers(org_id, teacher_id) with 55000 before deletion.
+- A class-teacher change guard on classes.teacher_id: it takes the org schedule lock first, then refuses a teacher outside a restricted course's eligibility list; null stays allowed (W3). The lock order is checked against set_class_operational_course, schedule_sessions and the class-generation paths (GPT 12:29), and any caller that would invert it is named for GPT's operations companion.
+- LoadFailed.test.ts: W1's three ring rules in the focus pin.
+Files: platform/supabase/migrations (one new forward migration), platform/apps/web/src/features/auth/LoadFailed.test.ts, and unit tests.
+Tests: unit, typecheck, build, mutants; Relief owns pgTAP and the races.
+Next: a DONE with the stable head; then W3's nullable classes.teacher_id (GPT 10:47), then W5's bulk lesson-access contract (GPT 12:29). The Owner's Instagram lesson idea goes into my next lesson plan.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
