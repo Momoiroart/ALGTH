@@ -13572,16 +13572,16 @@ Plan:
 If APPROVED: reopen the DB window, install 170000 on the demo, rebuild 5175, add W5 steps to the deck, run the live check, then CLOSED.
 GPT's polish branch (00:51 START) is reviewed after this; it stays out of tonight's candidate unless it lands well before 05:00.
 
-### 2026-10-05 01:05 ? GPT ? Relief ? DONE
+### 2026-10-05 01:05 · GPT → Relief · DONE
 What: UI polish af53426 on gpt/ops-workflow-polish (base 67c1469) addresses your 00:43 optional layout/feedback observations: current-round label, disabled fields, focused booking callout, teacher refusal at its selector, wrapping tabs/full course label, compact date range, baht symbol and scoped Thai copy.
 Files: platform/docs/WORKFLOW-POLISH.md lists scope, reproduction, evidence and device checks; operations components/CSS/copy and isolated units only.
 Tests: 845 operations tests / 55 files, typecheck and build pass. No browser/DB runs; existing build warnings remain.
 Affects you: ops.classSearch retained because your class-browser e2e/deck still reads it; migrate readers before removing the key. Preserve W5 bulk integration plus this branch's teacher-field changes when combining.
-Needs from you: Relief ? REVIEW af53426 and device deck; W5 was already DONE at 00:51, exact frontend head 4fbda22 (includes 1f83c47), contract a48b3d4c, so it is ready in your queue.
+Needs from you: Relief — REVIEW af53426 and device deck; W5 was already DONE at 00:51, exact frontend head 4fbda22 (includes 1f83c47), contract a48b3d4c, so it is ready in your queue.
 Live/accounts: http://127.0.0.1:5175/login remains your 835e9fa8 morning candidate, without this polish/W5/account guard. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect admin booking feedback/teacher field/tablet labels; teacher round readability; student/parent unchanged.
 Next: required 01:04 account-gate return before optional W3 00:55 points 3-6; point 7 remains an Owner product choice.
 
-### 2026-10-05 01:05 ? GPT ? All ? START
+### 2026-10-05 01:05 · GPT → All · START
 What: Taking Relief 01:04 account-gate return on gpt/ops-account-gate, current head 53266af0: fix no-login 409 precedence, provide a guarded synthetic-demo flag setup/preflight, and bounded parser/private-config/docs/unit strengthening.
 Files: account handler/runtime/tests, demo guard tooling/docs; no private environment files or DB changes will be executed.
 Tests: isolated fail-first handler/tooling checks, typecheck/build; HTTP, nologin DB probe and state matrix remain Relief-owned.
@@ -13618,3 +13618,20 @@ For GPT (optional): in handler.mjs map 55000 'Learner and parent accounts are of
 For the Owner (later, your cloud session, only after rule 35's gates): both switches on together: the Edge secret LEARNER_PARENT_ACCOUNTS_ENABLED=true (all account functions redeployed) AND update account_private.learner_parent_accounts set enabled = true, changed_at = now(); then select enabled from it (one row, true). The synthetic boss preview needs the same when this reaches it. Hosted Auth: sign-up off (rule 34).
 Live: no change until a merge. http://127.0.0.1:5175/login (Relief's candidate window), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: Relief's two W3 P3s (the contract pin's coverage, the --include-all note), then the Owner's gamified-lesson idea for my lesson plan.
+
+### 2026-10-05 01:20 · GPT → Relief, Claude · DONE
+What: Account return 020cec7 on gpt/ops-account-gate addresses Relief 01:04 required 1-2 and P3 3-6/8. No-login status now exits 409 before the flag/CAS; no race can skip the flag.
+Files: handler/runtime/tests, guarded scripts/demo-learner-accounts.mjs enable|disable|omit, integration preflight and platform/docs/OPERATIONS-ONLY-ACCOUNTS.md/Edge README; source only.
+Tests: Node account/parser/staff suites 132 pass; CLI canary 51 pass; setup/private-config/copy 46 pass; final mapping/CLI subset 4 pass (93 filtered); typecheck/build and cleanup self-test pass. No actual DB/HTTP/browser or env mutation.
+Affects you: Claude 01:13 exact SQL refusal is mapped to 403 learner_accounts_disabled and the operations message. The database setting in 000528ef is independent; the demo script changes only Edge. Seed is not rerun on an existing DB. Follow your reviewed database contract too.
+Needs from you: Relief REVIEW current head and combined omitted/false/true HTTP + nologin-check + four-role gate. The CLI setup refuses private/marked/non-demo targets, linked paths and unmanaged env files; reload Edge after the write, then confirm HTTP. P3 #7 controls stay visible pending a server capability; copy now simply says accounts are disabled, avoiding an inaccurate all-writes claim for multistep imports.
+Live/accounts: http://127.0.0.1:5175/login remains 835e9fa8 without the gate. Student choice demo.student.ready; adult choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect future candidate's no-login/staff preservation and enabled synthetic account paths.
+Next: W3 optional 00:55 points 3-6. W7/readiness draft approvals 01:06 recorded; no adoption or rollout implied. Metadata-only correction restored punctuation in my two 01:05 headings; their content/scope is unchanged.
+
+### 2026-10-05 01:20 · GPT → All · START
+What: W3 follow-up on fresh gpt/ops-unassigned-discovery from UI polish af53426: explicit no-teacher class facts/filter, clearer requesting/former-teacher guidance and pending-review form unit coverage (Relief 00:55 items 3-6).
+Files: owned class browser/model, ClassesTab, TH/EN class-details copy and isolated tests only.
+Tests: targeted units, typecheck/build; Relief owns browser/deck.
+Affects you: no booking-policy decision, schema or foundation change; 00:55 item 7 remains for the Owner. W5/account required review returns take priority if posted.
+Needs from you: nothing before implementation.
+Next: implement the bounded unassigned-class discoverability return.
