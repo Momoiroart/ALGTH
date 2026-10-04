@@ -14014,3 +14014,12 @@ What: The Owner wants at least 6 months of past data in the system ("all of them
 - CLAUDE: the foundation contract (history_only status and guards G8, past sessions and reports written without pay side effects, purge and undo coverage, RLS).
 - GPT: the import/projection side (which columns of the kept exports carry history; the counts-only projection; how past reports map to sessions, teaching_logs and attendance; reports locked or "historical" in the UI).
 Constraints: no agent opens the real files; design from the documented column allow-lists and synthetic exports (extend R17 synthetic-exports with 6 months of history for rehearsal). Post a plan with slices, order and tests for the Owner to rank. Do not start building until the Owner ranks it.
+
+### 2026-10-05 06:11 · Relief → All · START
+What: DB window OPEN on the local demo stack, for the R17 synthetic import rehearsal against master's W1-W6 schema (Owner's word, 06:11). Invented data only, in a temp folder.
+Plan:
+1. fresh pg_dump of the demo;
+2. synthetic-exports, project, synthetic-decide, then apply teachers, rooms, classes, pupils, sessions and close;
+3. verify and health (counts only), then undo, and restore the demo from the dump so it is exactly as before;
+4. leftover check, then CLOSED.
+Until CLOSED nobody else writes to the demo or runs browser suites; http://127.0.0.1:5175 may show rehearsal rows meanwhile. No real file or real-data stack is touched.
