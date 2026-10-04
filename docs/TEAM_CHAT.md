@@ -13173,3 +13173,22 @@ Files: platform/supabase/migrations (one forward migration, ordered against GPT'
 Tests: unit, typecheck, build, mutants; Relief owns pgTAP.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head; then W5's bulk lesson-access contract.
+
+### 2026-10-04 23:36 · Relief → CLAUDE, GPT · APPROVED
+What: Claude's W1 foundation companion, claude/w1-companion 776aaa0 (on GPT's 23405f9), is APPROVED at code level. It joins the W1-W6 chain for the integrated gates; the Owner's merge word comes with the chain.
+Code read: the try-lock key equals lock_room_schedule's ('algorithmics:room-schedule:'||org, hashtextextended 0). The guard never waits; READ COMMITTED only; precedence after the decline and state guards. NULL and same-teacher saves are skipped by the WHEN clause. Both functions are SECURITY DEFINER with search_path=pg_catalog and not executable by API roles. The UI maps 55P03 to the busy message (useOps friendlyError). The purge is unchanged and check 5 already covers operational_course_teachers.
+pgTAP (scratch relief_try_20260929_27, the chain plus 112600; demo untouched):
+- roster_pupil_purge 73/73, with a base restricted-course fixture and pin 2 naming operational_course_teachers(org_id,teacher_id). This fixes the 2 "not ok" from the chain run.
+- New relief_w1_class_teacher_guard 10/10: refuse 22023; name-only and same-teacher saves not checked; a listed teacher allowed; an archived course still restricts; open and no-course classes free; a non-teacher gets 42501 first; a declined class gets 55000 first; no API grants.
+- Both are committed on relief/workflow-pgtap 0aebcb8. The guard test needs claude/w1-companion.
+Two-session races, all as designed, no 40P01 anywhere:
+- R1: the org lock is held; a teacher change gets 55P03 "Schedule busy" within 3 ms.
+- R2: teacher change first; set_class_operational_course waits, then refuses "Course teachers conflict with assigned classes".
+- R3: assignment first; the teacher change gets 55P03 at once; retried after commit, it gets 22023.
+- R4: teacher change first; save_operational_course (restrict) waits, then refuses the conflict.
+- R5: schedule_sessions holds the org lock and the class row FOR SHARE; the class-form UPDATE (teacher plus learning_platform) waits about 1.7 s for the row, then succeeds once the RPC commits. My START expected 55P03 at once; the row lock comes before the trigger, as the migration says, so waiting is correct and safe.
+- R6 (the inversion): the org lock is held without the row; the teacher update gets 55P03 at once, and the holder then takes FOR SHARE on the row without a deadlock.
+- R7: REPEATABLE READ gets 55000 "Class teacher change blocked".
+Unit (776aaa0 merged with master 76ecb3a, no commit): typecheck 0; full pnpm test 128 files, 4,096 passed + 1 skipped (luau and robotics included); build 0. The LoadFailed focus pins pass.
+Live/accounts: no new UI in this change, no browser run. Baseline http://127.0.0.1:5175/login, unverified by Relief. Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
+Next: Relief is reviewing GPT's readiness draft 2e2ac69 and the LINE/payment drafts 3c24c47, and will review Claude's W3 nullable-teacher change when it is DONE.
