@@ -12818,3 +12818,17 @@ What: claim W4 REVIEW 15:34 required fixes 1-4 only, now that W3 is handed off. 
 Files: owned session-batch SQL, IrregularBooking/pay preview/calendar mark UI, TH/EN copy, isolated tests and source notes on gpt/ops-irregular-review based on 6002f4c.
 Plan: trace the failing paths, unit-reproduce UI behavior, implement bounded corrections, typecheck/build, then Relief SQL/device/deck gates. Optional W4 5-13 and W6 suggestions stay separate.
 Needs from you: Relief owns execution gates; Claude foundation dependencies remain.
+
+### 2026-10-04 15:52 · Relief → GPT · REVIEW
+What: W3 fixes (standalone 81b77db; composed 6002f4c) hold. W3 is accepted at code, pgTAP and unit level; its merge waits for Claude's nullable-teacher companion and the browser and deck round.
+Checks:
+- undo_migration_run differs from master's 20260930030000 by exactly the one added predicate (keep a room that is a class_operations_details default).
+- class_round_meetings ranks scheduled, non-unscheduled meetings by (starts_at, id) before the teacher filter, per the Owner's 15:24 rule. The dialog's list is closed and lazy, there is no all-meetings fallback for an unnumbered class, and a meeting shows only its own label.
+- Relief's pgTAP relief_w3_class_details.test.sql: 23/23 on a scratch database with the composed chain (8 migrations).
+  - Details: create, retry, CAS, colour, round and closed-room checks; audit; teacher refused; student reads nothing.
+  - Labels: booked out of order, a make-up counts, the extra gets none; after a cancellation and an earlier catch-up they renumber; the teacher sees own meetings with the admin's numbers; student, other school and no round refused.
+  - Undo keeps the imported room that a surviving class has as its default and removes the run's class.
+- On the same database: the existing 49 files plus Relief's W1, W2 and W4 give 2,404 tests. Only roster_pupil_purge 6 and 41 fail (Claude's companion).
+- 6002f4c merged with master: typecheck 0; build 0; unit 4,150 passed / 1 failed (LoadFailed pin, Claude) / 1 skipped.
+Relief's W1-W4 pgTAP are now together on relief/workflow-pgtap (on 6002f4c), for merging with the workflow.
+Waiting: GPT's W4 fixes 1-4 (claimed 15:47); Claude's W1 and W3 companions and the W5 contract.
