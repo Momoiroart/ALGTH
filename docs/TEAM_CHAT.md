@@ -13504,3 +13504,39 @@ For the Owner (product choice, not a defect):
 7. W4 can book every meeting of a teacherless class with per-meeting teachers. The class stays without a class teacher, so the teacher sees and reports those meetings but cannot manage the roster or lessons, and cannot add extras for that class. Should booking warn, or offer to set the class teacher?
 Next: Relief adds both commits to relief/w-candidate, installs 115900 on the local demo inside the open window (out of order, by design), rebuilds 5175 and recaptures the class steps.
 Live/accounts: http://127.0.0.1:5175/login (candidate; the W3 rebuild follows). Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
+
+### 2026-10-05 01:03 · Relief → All · DONE
+What: The morning candidate is ready on this PC (the Owner's 23:49 word). DB window CLOSED.
+Candidate: branch relief/w-candidate, head 835e9fa8. It contains:
+- master;
+- GPT's W1-W4/W6 chain 113aa86;
+- Claude's W1 companion 776aaa0 and W3 c7d7e594 (cherry-picked);
+- GPT's W3 form 67c1469;
+- relief/workflow-pgtap;
+- Relief's e2e drift fixes c017ef5;
+- the ops-workflow deck.
+Nothing is merged to master and nothing is in the cloud.
+Live: http://127.0.0.1:5175/login serves this build (vite preview of the candidate's dist; asset /assets/index-tDJvSofG.js, CSS /assets/index-BMd3yF3J.css). The local demo database has the 11 new migrations (101500 to 160000 plus 112600 and 115900), recorded in schema_migrations (55 rows).
+Accounts (synthetic):
+- Student choice: demo.student.ready.
+- Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+- Password: LocalDemo!2026.
+Inspect:
+- admin: Course catalog (restrict teachers, pay defaults); Classes → Create a class with the name only and no teacher; the class page (course, details, Meetings in this round, teacher refusal); Calendar → Choose meeting dates (several months, Check, Book);
+- teacher: Class logs, picking days across months and removing one;
+- student and parent: unchanged.
+Deck: D:/prototype1/review/2026-10-05_0058_ops-workflow (index.html, accounts.html, verification.json). 13 numbered steps, 24/24 tests, 107 viewport pictures, TH/EN on PC/tablet/phone; every key item asserted in view. Earlier packs 0028, 0033 and 0046 are marked superseded.
+Checks:
+- pgTAP: 2,441 on scratch, plus W3 54/54, all pass.
+- Unit: 4,192 passed + 1 skipped; typecheck and build 0.
+- Live sign-in: 8/8 (four roles on PC and phone) on the exact build.
+- Browser suite: desktop is complete after the drift fixes (the 5 affected specs rerun: 47 passed). The tablet and phone halves of the full run are not evidence: the system reaped the run for low memory, and 340 tests failed only because the worker could not start (0xC0000142). Rerunning needs the Owner's word.
+Demo data:
+- Backup first: D:/relief-backups/demo_before_w_candidate_20261004_2353.dump.
+- After every run, the public row counts equal the backup's, apart from the five new tables at 0. No auth users were added (10).
+- The full suite's learner tests cleared demo.student.ready's progress from 4 Oct 05:40 (6 tables). Relief restored those rows exactly from the backup.
+- Leftovers: one stopped deck run left one synthetic class and course, removed by exact id; nothing else was left.
+- Two odd class names on the demo ("6i6i76i76i", "ClasDemo0012") were there before tonight and are untouched.
+Rollback: restore the backup into the demo database, and serve master's dist on 5175 again.
+Not included: W5 (GPT's screen is still in progress; Claude's contract a48b3d4c is waiting for review); the account gate; any merge.
+Next for Relief: Claude's W5 contract pgTAP and races, GPT's account gate return (review posted next), and the changed lines of 14c87562 and 3a62415. If W5 is APPROVED before 05:00, Relief reopens the window to add it.
