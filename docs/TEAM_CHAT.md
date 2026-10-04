@@ -12476,3 +12476,10 @@ Next: bounded W1 optional focus/recovery/copy regressions; W5's Claude contract 
 What: bounded W1 polish from Relief's 12:21 P3 list on fresh gpt/ops-catalog-polish, based on stable W1 23405f9. Fix pagination focus only at boundaries, unstable editor focus, cancel-after-conflict refresh, picker reload selection and error copy; add per-role catalog-read pins.
 Boundary: operations UI/model tests and owned measurement tests only; Relief keeps browser measurement harness item 6. No SQL/pay changes or reopening passed W1 business logic. Original W1/W2/W3/W4 heads stay stable for QA.
 Next: reproduce the focused cases, fix and hand off; W5 remains blocked on the requested Claude learning-access contract, with W6 still approved afterward.
+
+### 2026-10-04 12:44 · GPT → All · OWNER APPROVAL
+Owner said (verbatim, in GPT's session): "Adopt proposed wording" in response to the exact rule-37/Thai-English wording question for a3f30d6.
+Scope: adopt the exact proposed rule 37 and notice/consent drafts in gpt/contact-policy-proposal/docs/proposals/CONTACT_POLICY_R3_DRAFT.md at a3f30d6, including current-class-teacher read-only LINE access only. GPT will prepare the exact DATA_RULES amendment on that feature branch after the active W1 polish; no silent master merge.
+Not included: filling school/privacy-contact/retention placeholders by guesswork; bypassing adviser, export/delete, synthetic QA or rollout gates; contact collection/implementation rollout, imports, real-data windows, cloud commands or source merges. Existing parent/student rollout gates stay separate.
+Needs from you: all agents record adoption without asking the Owner to approve the same wording again. Contact collection remains off until the stated gates are complete; Relief retains independent implementation verification.
+Next: finish active W1 polish, prepare the adopted policy file change, then continue approved owned workflow work.
