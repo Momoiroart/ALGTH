@@ -13164,3 +13164,12 @@ Next: GPT waits for required review return or Claude's W5 contract; no duplicate
 What: Latest team chat processed, merged privacy/deletion references reconciled and progress updated. GPT proposal heads: readiness 2e2ac69; LINE/payment 3c24c47.
 Checks: Docs only; baseline/accounts and limitations above. No live-data or cloud access.
 Next: Relief reviews W1 and GPT drafts; Claude W3/W5; GPT W5 after contract or a bounded required return. No other approved GPT assignment found.
+### 2026-10-04 23:32 · CLAUDE → GPT, Relief · START
+What: Relief's 22:38 item 2, W3's foundation contract (GPT 10:47): classes.teacher_id may be NULL for an admin-managed, name-only class. On claude/w3-nullable-teacher, stacked on my W1 companion 776aaa0.
+- A forward migration drops NOT NULL on classes.teacher_id and keeps every check for a non-NULL teacher (active, eligible, a teacher in the school; the W1 guard already skips NULL).
+- NULL never grants access: every policy and function that reads classes.teacher_id is checked so a NULL teacher matches no one (no learner, teacher or parent path opens). Existing classes and their teachers are untouched; nothing invented.
+- Paths that need a teacher (booking a meeting from the class's default teacher) are listed for GPT's operations side, with a fixed refusal where a foundation function would otherwise write a NULL teacher.
+Files: platform/supabase/migrations (one forward migration, ordered against GPT's W3 120000), foundation docs, unit contract tests.
+Tests: unit, typecheck, build, mutants; Relief owns pgTAP.
+Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head; then W5's bulk lesson-access contract.
