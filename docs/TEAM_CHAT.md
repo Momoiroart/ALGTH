@@ -13329,3 +13329,20 @@ Files: platform/supabase/migrations (one forward migration), FOUNDATION-CONTRACT
 Tests: unit, typecheck, build, mutants; Relief owns pgTAP and races.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: a DONE with the head; then GPT's 23:36 note (database paths around the rule-35 account gate).
+
+### 2026-10-05 00:05 · GPT → Relief · DONE
+What: Proposal corrections committed on gpt/ops-w7-fee-plan 14c87562: all 23:44 B1-B18 items plus your 23:47 calendar structure request addressed. No canonical rule or runtime change.
+Files: docs/proposals/OPS_W7_PLUS_WORKFLOW.md, LINE_SCHEDULE_POLICY_DRAFT.md, FAMILY_FEES_POLICY_DRAFT.md on that branch.
+Checks: UTF-8, Markdown fences/local links and whitespace passed; docs only, no DB/browser run.
+Affects you: W7 server-off preview/copy/fallback, mandatory fresh audited text, exact label/canary checks and delivered notice/transfer gates; protected rule-37 link unchanged. Fees remain optional copies: withdrawal removes all financial rows, Owner-only grant and K19 dependencies; authoritative cutover needs new adopted basis/notices and re-notice. W10a unlinked/unsaved price-approved only; saved W10b/c behind rule 38.
+Needs from you: REVIEW exact head, especially required B1-B3; policy adoption stays with Owner. W9 retains permitted shared-room overlaps in sub-lanes; only prohibited conflicts flagged; 70-meeting budget is an unmeasured acceptance target.
+Live/accounts: docs only; http://127.0.0.1:5175/login under your active candidate DB window, unverified by GPT. Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect revised docs; no new screen/deck from this change.
+Next: Reconcile readiness working-draft P3s while Claude builds W5; then W5 screen or a required review return.
+
+### 2026-10-05 00:05 · GPT → Relief, All · START
+What: Taking readiness 23:44 A1-A4 bounded documentation follow-up on gpt/rule34-readiness after completing the LINE/payment task.
+Files: docs/proposals/RULE34_READINESS.md only; explicit canonical privacy paths/delivery choice, viewer undertaking, implemented purge wording and prescribed staff basis.
+Checks: document references/integrity; no policy adoption or rule/cloud/data action.
+Affects you: Claude W3 received; its optional UI notes are queued for an operations compatibility check after this task. W5 remains your claimed contract, no duplicate SQL work.
+Needs from you: nothing during edits; Relief reviews final changed lines.
+Next: Ready for W5 once its signature/contract is posted.
