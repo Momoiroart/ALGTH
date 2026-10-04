@@ -69,6 +69,8 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const [month, setMonth] = useState(isValidCalendarMonth(initialMonth) ? initialMonth : fallbackMonth);
   const [selectedDate, setSelectedDate] = useState(initialSession ? bangkokDay(initialSession.starts_at) : '');
   const [pickedIds, setPickedIds] = useState<string[]>(initialSession ? [initialSession.id] : []);
+  const [visitedIds, setVisitedIds] = useState(pickedIds);
+  const selectionStatus = useRef<HTMLParagraphElement>(null);
   const [dayChoice, setDayChoice] = useState('');
   const [customOpen, setCustomOpen] = useState(searchParams.get('extra') === 'today');
   const [customPurpose, setCustomPurpose] = useState<UrgentPurpose>(searchParams.get('extra') === 'today' ? 'schedule' : 'report');
@@ -86,8 +88,21 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const calendarSessions = toLog.filter(s => !selectedClass || s.class_id === selectedClass);
   const picked = toLog.filter(s => pickedIds.includes(s.id)).sort((a, b) => a.starts_at.localeCompare(b.starts_at));
   const { sessionsByDay, monthSessions, markedDays } = reportSelection(calendarSessions, month, pickedIds);
-  const addPicked = (ids: string[]) => setPickedIds(prev => addReportSelection(prev, ids));
-  const togglePicked = (id: string) => setPickedIds(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
+  const addPicked = (ids: string[]) => {
+    setPickedIds(prev => addReportSelection(prev, ids));
+    setVisitedIds(prev => addReportSelection(prev, ids));
+  };
+  const removePicked = (id?: string) => {
+    setPickedIds(prev => id ? prev.filter(value => value !== id) : []);
+    requestAnimationFrame(() => selectionStatus.current?.focus());
+  };
+  // Removing a selection hides its form without discarding in-page edits. A
+  // submitted, cancelled or no-longer-authorized meeting still leaves toLog.
+  const retainedForms = toLog.filter(s => visitedIds.includes(s.id)).sort((a, b) => a.starts_at.localeCompare(b.starts_at) || a.id.localeCompare(b.id));
+  const openReport = (sessionId: string) => {
+    const form = reportArea.current?.querySelector<HTMLDetailsElement>(`[data-session-id="${sessionId}"]`);
+    if (form) { form.open = true; form.querySelector<HTMLElement>('summary')?.focus(); form.scrollIntoView({ block: 'nearest' }); }
+  };
   const [status, setStatus] = useState('');
   const linkedReviewClass = admin && data.classes.some(c => c.id === searchParams.get('class')) ? searchParams.get('class') : null;
   const reviewHeading = useRef<HTMLHeadingElement>(null);
@@ -144,7 +159,9 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
             <section aria-label={reportCopy.selectDays} className="report-days">
               <h2>{reportCopy.selectDays}</h2>
               <p className="ops-muted">{reportCopy.dayHint}</p>
-              <SessionCalendar summaryOnly sessions={calendarSessions} month={month} onMonthChange={setMonth} selectedDate={selectedDate} onSelectDate={chooseDay} markedDays={markedDays} locale={auth.locale} titleForSession={s => className(s.class_id)} />
+              <p className="report-selection-legend"><span aria-hidden="true">✓</span> {reportCopy.selectedDayLegend}</p>
+              <SessionCalendar summaryOnly sessions={calendarSessions} month={month} onMonthChange={setMonth} selectedDate={selectedDate} onSelectDate={chooseDay} markedDays={markedDays} markedDayLabel={reportCopy.selectedDayLegend} locale={auth.locale} titleForSession={s => className(s.class_id)} />
+              {selectedDate.startsWith(month) && !(sessionsByDay.get(selectedDate)?.length) && <p role="status" className="ops-muted">{reportCopy.noDay}</p>}
               <div className="report-days-actions">
                 <span className="report-count"><strong>{toLog.length}</strong> {reportCopy.toReport}</span>
                 {monthSessions.length > 0 && <button type="button" onClick={() => addPicked(monthSessions.map(s => s.id))}>{reportCopy.pickMonth} ({monthSessions.length})</button>}
@@ -153,12 +170,24 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
             <section ref={reportArea} aria-label={reportCopy.selectSession} className="report-picked">
               <header className="report-picked-head">
                 <h2>{reportCopy.selectSession}</h2>
-                {picked.length > 0 && <button type="button" onClick={() => setPickedIds([])}>{reportCopy.clearPicked}</button>}
+                {picked.length > 0 && <button type="button" onClick={() => removePicked()}>{reportCopy.clearPicked}</button>}
               </header>
-              {picked.length === 0 ? <p className="ops-muted">{reportCopy.pickedNone}</p> : <p className="report-picked-count">{reportCopy.picked}: <strong>{picked.length}</strong></p>}
-              {picked.map(s => (
+              <p ref={selectionStatus} role="status" tabIndex={-1} className="report-picked-count">{picked.length === 0 ? reportCopy.pickedNone : `${reportCopy.picked}: ${picked.length}`}</p>
+              <p className="ops-muted report-selection-help">{reportCopy.selectionHelp}</p>
+              {picked.length > 0 && <ul className="report-selection-list" aria-label={reportCopy.picked}>
+                {picked.map(s => <li key={s.id}>
+                  <button type="button" className="report-selection-jump" aria-label={`${copy.writeLog}: ${title(s)}`} onClick={() => openReport(s.id)}>
+                    <strong>{className(s.class_id)}</strong><span>{formatBangkok(s.starts_at, auth.locale)}</span>
+                    <small>{data.classes.find(c => c.id === s.class_id)?.code || ''}{data.rooms.find(r => r.id === s.room_id)?.name ? ` · ${data.rooms.find(r => r.id === s.room_id)!.name}` : ''}</small>
+                  </button>
+                  <button type="button" className="report-selection-remove" aria-label={`${reportCopy.removePicked}: ${title(s)}`} onClick={() => removePicked(s.id)}><X size={18} aria-hidden="true" /></button>
+                </li>)}
+              </ul>}
+              {retainedForms.map(s => (
+                <div key={s.id} hidden={!pickedIds.includes(s.id)}>
                 <LogForm key={s.id} initiallyOpen session={s} data={data} run={run} existing={myLogs.find(l => l.session_id === s.id)} title={title(s)}
-                  onRemove={() => togglePicked(s.id)} removeLabel={reportCopy.removePicked} />
+                  onRemove={() => removePicked(s.id)} removeLabel={reportCopy.removePicked} />
+                </div>
               ))}
             </section>
           </div>
