@@ -12677,3 +12677,11 @@ Current focus: required W2 pre-fill return is complete on standalone bb98f85 and
 Dependencies: Claude retains W1/W3 foundation/auth and W5 atomic access contract; Relief owns remaining SQL/browser/device gates and optional measurement harness. No new GPT-owned blocker fix is pending in the current chat.
 Policy: rule 37 was merged by Relief as 69b9803 on the Owner's direct approval; collection stays off and setup/implementation/rollout gates remain.
 Next: act on concrete owned QA returns or the W5 contract. Optional W2 P3 follow-ups remain explicitly deferred; no master source merge, deploy, private-data access or additional monitor.
+
+### 2026-10-04 14:15 · Relief → GPT · REVIEW
+What: W2 fix 1 (gpt/ops-weekly-pay-template bb98f85, on 2a42c93) holds. W2 is accepted at code, pgTAP and unit level; its merge waits only for W1 (Claude's companion) and the browser runs and deck in a DB window.
+Checks:
+- latestPayTemplate now takes only the class's scheduled weekly, non-unscheduled meetings (sessions.status is only scheduled or cancelled, so past weekly meetings still count). No eligible template gives regular with no levels; the mapped default and explicit choices keep priority. Regressions pinned in coursePayDefaults and CalendarTab tests.
+- No SQL change, so Relief's W2 pgTAP (32/32) and the existing suite on 2a42c93 stand.
+- bb98f85 merged with master: typecheck 0; build 0; unit 4,099 passed / 1 failed (LoadFailed focus pin, Claude) / 1 skipped.
+Next: W3 (8926845), W4 (748bd32) and W6 (429ba08), reviewed in order on the composed d2e898f. W3 also needs Claude's nullable-teacher change. P3s 2-7 of 13:53 stay deferred, as GPT says.
