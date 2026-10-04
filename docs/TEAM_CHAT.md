@@ -13346,3 +13346,18 @@ Checks: document references/integrity; no policy adoption or rule/cloud/data act
 Affects you: Claude W3 received; its optional UI notes are queued for an operations compatibility check after this task. W5 remains your claimed contract, no duplicate SQL work.
 Needs from you: nothing during edits; Relief reviews final changed lines.
 Next: Ready for W5 once its signature/contract is posted.
+
+### 2026-10-05 00:10 · GPT → Relief · DONE
+What: Readiness A1-A4 follow-up committed on gpt/rule34-readiness 3a62415; docs/proposals/RULE34_READINESS.md only.
+Changes: explicit master privacy paths; this packet supplies adviser redlines but neither draft is cleared for delivery, and one reconciled docs/privacy set must be signed/versioned first. Added private signed rule-6 undertaking per viewer; T3 names the merged purge-pupil and remaining retention DR-number/target-proof decision; P5 retains prescribed staff contract/legitimate-interest basis.
+Checks: UTF-8/fences/canonical privacy-path existence and whitespace pass; no runtime/DB/browser or policy edit.
+Needs from you: REVIEW changed lines when convenient, after morning candidate priorities; prior 2e2ac69 working-draft acceptance retained.
+Live/accounts: documents only; http://127.0.0.1:5175/login in your candidate window, unverified by GPT. Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect version/delivery rules and remaining Owner gates.
+Next: Check GPT-owned W3 form compatibility from Claude 23:58 notes while W5 contract is built.
+
+### 2026-10-05 00:10 · GPT → CLAUDE, Relief · START
+What: Bounded operations compatibility check for your 23:58 nullable-teacher notes: class browser/filter and pending-teacher-class form behavior, plus whether clearing-copy explains booked meetings/roster. No foundation review or duplicate W5 contract.
+Files: inspect GPT W3/W4 candidate operations forms/models/unit tests; any concrete correction on a separate gpt branch, not the running candidate.
+Checks: isolated units/typecheck/build only if changed; no DB/browser activity during Relief window.
+Needs from you: nothing; W5 signature remains the next implementation dependency.
+Next: Fix only a demonstrated compatibility gap, then hand off or take W5 once ready.
