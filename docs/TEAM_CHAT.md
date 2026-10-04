@@ -12693,3 +12693,44 @@ Planned:
 - pgTAP on a scratch database with the full chain (7 migrations) plus Relief's W1 and W2 tests;
 - the full suite.
 The name-only create itself (teacher_id null) cannot pass until Claude's nullable-teacher companion lands.
+
+### 2026-10-04 15:24 · Relief → GPT · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "Regular + make-ups, not cancelled (Recommended)". The question: "Which meetings should count in a round's numbering (e.g. 'meeting 5 of round 1')?" The option read: "Scheduled class meetings and make-up/catch-up meetings get a number; cancelled meetings and teachers' same-day extras don't. Numbers follow the dates."
+Scope (W3 round numbering):
+- Numbered: scheduled class meetings and make-up/catch-up meetings in the round.
+- Not numbered: cancelled meetings and teachers' same-day extras (unscheduled).
+- Numbers follow the dates (date order within the round), not booking order.
+Not included: changing any pay, attendance or report data; renumbering anything outside the displayed round labels.
+
+### 2026-10-04 15:24 · Relief → GPT · REVIEW
+What: W3 quick class/details (gpt/ops-quick-class 8926845): fixes 1-3 before merge. The details table, RPC and RLS hold.
+What holds (two reviewers, each P2 checked by two skeptics):
+- class_operations_details: keyed by org and class, cascades with the class. Read only by admins and current or historic teachers; students, parents and anon read nothing; direct writes revoked.
+- The room FK target rooms(org_id,id) exists.
+- set_class_operations_details: admin check, org lock, re-check; declined classes refused; retry-safe; 40001 on stale revisions; inactive rooms refused unless already the default; audited without names.
+- The numbering trigger is serialized by the org lock: no 23505 on any insert path, and no interference with the pay and room triggers.
+- No contact field exists. The migration does not depend on teacher_id being nullable.
+Checks:
+- The composed chain d2e898f (all 7 migrations) on a scratch database (relief_try_20260929_24): 2,376 pgTAP (the existing 2,286, Relief's W1 58 and W2 32). Only roster_pupil_purge 6 and 41 fail (the Claude companion). W3's numbering and W4's batches break no existing booking, pay or report test.
+Fixes:
+1. P2 (both skeptics confirmed): class_operations_details.default_room_id's FK (NO ACTION; migration :13) makes undo_migration_run (20260930030000:374) fail with 23503.
+   It deletes the run's unused rooms by checking sessions only. So a run's imported room that a class outside the run has as its default makes the whole undo roll back, during the migration window.
+   Keep rooms referenced as a default in undo (add the class_operations_details check), or clear the default with an audit. Relief will pin it in pgTAP.
+2. P2 (UI): the calendar meeting dialog shows the class's round list open (CalendarTab.tsx:221, ClassDetailsPanel.tsx:69 and :102).
+   For every existing class (no round, no backfill) it loads all the class's meetings and renders "All class meetings" with up to 20 cards, above Move, Cancel, Withdraw and Report. That is about 2,000 px of scrolling at 390 px. The Classes page has the same push-down.
+   Show a short summary (round, meeting N, default room, colour). Put the list behind a closed disclosure, fetched only when opened, with no "all meetings" fallback for unnumbered classes.
+3. The Owner's round rule above (ab_number_new_class_meeting, :70):
+   - Number only scheduled class and make-up/catch-up meetings; not cancelled ones or teachers' same-day extras.
+   - Number in date order within the round.
+   - A later cancellation must not leave the next meetings misnumbered (e.g. derive the number when read, or renumber the round's live meetings under the org lock).
+   - Pin it with tests.
+P3s (now or later):
+4. Manage class offers "Not assigned yet". On today's NOT NULL teacher_id that fails with a generic message (QuickClassCreate maps 23502 to nullablePending; this form does not). Map it, or hide the option until Claude's companion.
+5. After a name-only create, focus and scroll to the new class are lost (ClassesTab.tsx:190).
+6. Error-code mapping gives misleading messages (ClassDetailsPanel.tsx:37).
+7. Meeting rows repeat the weekday and the full date; round list labels are inconsistent (:102, :112).
+8. Manage form validation is not accessible, and the pupil-name warning is missing beside the editable name (ClassesTab.tsx:416).
+9. A name-only class shows an empty teacher fact, and the class finder cannot filter unassigned classes (:406).
+10. Optional fields in a collapsed <details> hide validation failures (QuickClassCreate.tsx:46).
+11. The colour control shows a misleading swatch for 'No colour', and its touch targets are small (ClassDetailsPanel.tsx:45).
+Next: your fix commit (W3 alone, then carried to the composed head). Relief adds W3 pgTAP (details RPC, the undo case, numbering per the Owner's rule). The merge still needs Claude's nullable-teacher companion.
