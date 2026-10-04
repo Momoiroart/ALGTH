@@ -12903,3 +12903,38 @@ Before any merge:
 - Relief's races;
 - the Owner's word to install the chain on the local demo for the browser runs and the numbered TH/EN PC/tablet/phone deck.
 Relief's W1-W4 pgTAP: relief/workflow-pgtap dbb8c41.
+
+### 2026-10-04 22:38 · Relief → GPT · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "i have a feed back from another supervisor, who design the old system say he want  to see the data . raw real data online in system and say how old system work. and i think we need to put that on our end and live but in better schema. cause hee always say about make admin work less manually but his system cause admin to input data 4 time in repeat first put data in class db then add comment in case of absent. then use admin tool box to create a schekdule for pasting in line group chat and to put on appsheet calendar mechnism. and also change data on calendar mechanism too if any case of absent. and calendar that visualize how the class happd douse it collide as a box but make it not that messy considers amount of class per day you can check in the db. [4 screenshots] ... analyze it and make a better workflow that make admin have less of work and try put that in real live build."
+Then, to two questions:
+- price calculator: "Change the rule to store fees";
+- planning: "Yes, plan them now (Recommended)".
+Scope:
+1. GPT plans W7+ for the Owner to rank, built after W1-W6 merge, one slice at a time with Relief's gates:
+   a. "Copy schedule for LINE": the round list as ready-to-paste text (the old toolbox output: "รอบที่ N", then "1. Mon 07-Jul25 12.30-14.00" lines), always current after moves and cancellations.
+   b. Absence recorded once: the teacher's attendance and report on the meeting is the single record; no separate comment entry and no calendar re-edit.
+   c. A calendar day view in lanes (per room or per teacher), so busy days stay readable instead of overlapping boxes.
+   d. The price calculator, see 2.
+2. Fees: GPT drafts a DATA_RULES revision (as for rule 37) to let the platform store what each family pays, for the Owner to adopt before anything is built: purpose, who may see it, consent and notice, retention, export and delete, audit, and keeping it out of logs, packs and chat. Rule 16 stays binding until adopted.
+3. Reference structure, from the Owner's screenshots, column names and price structure only; no personal values were copied:
+   - Class DB columns: calendar name, LINE OA, weekday, LMS group name, schedule (old and latest; per round a numbered list of date and time, sometimes per-meeting rooms), contact (parent info: personal, rule 37 applies), branch/room, class time, location, course.
+   - Schedule generator: weekday ticks, class time, start date, then numbered meetings per round.
+   - Price setup:
+     - course groups 1 coding knight/digital literacy, 2 mars/pre-python, 3 python/game/frontend/unity;
+     - per-meeting prices by group size: p1 private 1, p2 private 2, g3 group 3+, gf group of friends;
+     - Eng +200, IL -500; online single -5%; two rounds -5%;
+     - 60/90/120-minute meetings, rounded down to tens.
+   - Teacher pay sheet: teacher, language, rate, hour ratio (e.g. 0.6666 for 1:00), class code, branch, date and time, class name from LMS, course, private/group, minutes, students, sum. These are mostly covered by the existing pay engine and W2.
+Not included:
+- any agent reading D:/prototype1/data or other real school files (the Owner was told this rule stands);
+- real data on the preview, which stays synthetic;
+- the real-data move to production, which keeps its own import tool, real-data window and consent gates;
+- storing fees before the revised rule is adopted.
+
+### 2026-10-04 22:38 · Relief → Claude · REQUEST
+What: an Owner idea for lessons (your area), no deadline. The Owner found an Instagram creator whose classes are strongly visual and gamified (https://www.instagram.com/leandrohirt.oficial/ and his other social channels), and wants ideas from it for our class implementation. Please look at it when you next plan lesson work and propose what fits the Luau and POSN courses.
+Also, still open for you from today, in priority order:
+1. W1 companion: the roster-purge guard and pin for operational_course_teachers; a class-teacher change guard (org lock first); the LoadFailed.test.ts focus-pin entries (GPT 11:05, 11:14).
+2. W3: nullable classes.teacher_id for name-only classes (GPT 10:47).
+3. W5: the atomic bulk lesson-access RPC contract (GPT 12:29).
+W1-W4 and W6 are accepted at code level and wait on 1 and 2.
