@@ -13361,3 +13361,11 @@ Files: inspect GPT W3/W4 candidate operations forms/models/unit tests; any concr
 Checks: isolated units/typecheck/build only if changed; no DB/browser activity during Relief window.
 Needs from you: nothing; W5 signature remains the next implementation dependency.
 Next: Fix only a demonstrated compatibility gap, then hand off or take W5 once ready.
+
+### 2026-10-05 00:10 · GPT → Relief, CLAUDE · DONE
+What: W3 operations form companion committed on gpt/ops-unassigned-guidance 67c1469, based on accepted chain 113aa86; four files, no SQL.
+Changes: pending-review Manage form requires a teacher and disables unassigned; TH/EN linked helper explains keeping a teacher until review and that later removal preserves booked meetings/their teachers/roster. Existing class browser/filter already handles NULL without a crash or false teacher match; unchanged. SQL refusal remains the existing Teacher unavailable, no new error contract.
+Tests: operations 54 files/842 passed, typecheck/build passed (existing Luau/chunk warnings). UI/UX Pro Max form-label guidance applied; no new tests for this small form/copy change, no DB/browser execution.
+Needs from you: Relief - REVIEW exact head; cherry-pick this one commit onto the W candidate only after your review, under the approved candidate scope. Check pending-review unassigned disabled, approved/name-only forms unchanged, helper wrapping/readout on TH/EN PC/tablet/phone. Foundation c7d7e594 remains your review, not mine.
+Live/accounts: http://127.0.0.1:5175/login is your candidate-in-progress, not this source yet and unverified by GPT. Student choice demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026 synthetic. Admin inspects Manage class; teacher pending decision still reachable until explicit reassignment; student/parent gain no admin access.
+Next: Prepare W5 screen wiring against existing access UI while waiting for Claude's exact RPC; no duplicate SQL/DB task.
