@@ -33,6 +33,22 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 
 describe('class course assignment', () => {
+  it('explains lost class access without claiming that an admin login alone will fix it', async () => {
+    rpc.mockResolvedValue({ error: { code: '42501' } });
+    await render(labels('a')); await choose('b'); await submit();
+    expect(dom.document.body.textContent).toContain(operationalCoursesEn.assignmentDenied);
+    expect(reactProps(find(e => e.tagName === 'SELECT')).value).toBe('b');
+  });
+  it('follows later cached assignments after Reload until the user starts a new edit', async () => {
+    rpc.mockResolvedValueOnce({ error: { code: '40001' } }); await render(labels(null)); await choose('b'); await submit();
+    const fresh = labels('a'); fresh.operational_courses![0].name = 'Reloaded A';
+    vi.mocked(loadOperationalLabels).mockResolvedValue(fresh);
+    await act(async () => { await reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === operationalCoursesEn.reload)).onClick(); await settle(); });
+    expect(reactProps(find(e => e.tagName === 'SELECT')).value).toBe('a');
+    expect(find(e => e.tagName === 'SMALL' && e.getAttribute('class') === 'course-choice-label')?.textContent).toBe('Reloaded A');
+    await render(labels('b')); expect(reactProps(find(e => e.tagName === 'SELECT')).value).toBe('b');
+    expect(find(e => e.tagName === 'SMALL' && e.getAttribute('class') === 'course-choice-label')?.textContent).toBe('Synthetic B');
+  });
   it('retains the original null expected value when a competing assignment arrives while editing', async () => {
     rpc.mockResolvedValue({ error: { code: '40001' } });
     await render(labels(null)); await choose('b');

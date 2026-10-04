@@ -48,6 +48,12 @@ Conflict recovery tests cover a failed read followed by a successful Reload, wit
 
 Full builder unit result: **4,075 passed, 1 failed, 1 known skip (127 files)**. The sole failure is Claude's `features/auth/LoadFailed.test.ts` selector inventory, requested at 11:05; W1's three local rules now use the standard 3px primary ring and 4px offset. Typecheck and synthetic local-config production compilation pass. Relief still owns SQL/race/browser/device proof and the final green gate; no DB commands were run by GPT.
 
+## Optional recovery/focus return, 4 October
+
+The separate `gpt/ops-catalog-polish` branch preserves the stable W1-W4 review heads. It addresses Relief's 12:21 P3 items 1-5 and 7: pagination keeps focus on usable navigation buttons, editor callbacks no longer steal focus, cancelling a conflicting edit refreshes the catalog, reloaded assignments follow later cache changes, and assignment errors describe available recovery. Per-role measurement tests pin both catalog reads and exclude the restricted teacher-list read.
+
+Three isolated regressions failed before the changes and pass afterward. The cancel-after-conflict case also checks that a failed refresh disables stale edits. Builder checks: 44 affected unit files / 799 passed; typecheck passed. These are synthetic component/model checks, not native browser, keyboard-trap or device acceptance. Relief retains browser measurement harness item 6 and its existing W1 foundation/SQL/device gates.
+
 ## Relief acceptance request (required before merge)
 
 Relief owns and supplies pgTAP coverage for every new table and the independent SQL/browser gate. GPT has not run migrations, DB reset, pgTAP or Playwright.
@@ -62,7 +68,7 @@ Relief owns and supplies pgTAP coverage for every new table and the independent 
 
 ## Local synthetic handoff
 
-Baseline live URL: `http://127.0.0.1:5175/login`. It is the existing master demo, **not the W1 candidate**. Relief will post its candidate URL after applying the migration in its QA window. W1 is not deployed to the hosted preview.
+Current polish candidate: `gpt/ops-catalog-current`, on S3 return `6d27082b`, reapplying the final approved `49f61cd7`. Its base already includes W1 and the earlier review migration as `381ca113`. This reapply adds no SQL. It preserves current course-pay editing and the full selected-course label while fixing pagination focus, Cancel after a conflict, assignment Reload and access-denied wording. The source commit and verified local URL are in the master DONE; hosted preview is unchanged. The historical `5175` baseline is unverified now.
 
 | Role / login choice | Username or email | Password | Inspect on the W1 candidate |
 | --- | --- | --- | --- |

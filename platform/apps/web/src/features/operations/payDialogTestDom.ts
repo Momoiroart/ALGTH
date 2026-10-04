@@ -98,6 +98,14 @@ export const dom = (() => {
         ? child.tagName === 'OPTION' ? [child] : child.options : []);
     }
     getAttribute(name: string) { return this.attributes.get(name) ?? null; }
+    // Small native surface used when catalog dialogs restore their trigger.
+    get dataset() { return Object.fromEntries([...this.attributes].filter(([key]) => key.startsWith('data-'))
+      .map(([key, value]) => [key.slice(5).replace(/-([a-z])/g, (_, letter: string) => letter.toUpperCase()), value])); }
+    querySelectorAll(selector: string): FakeElement[] {
+      if (!/^[a-z]+$/i.test(selector)) throw new Error(`Unsupported synthetic selector: ${selector}`);
+      return this.childNodes.flatMap(child => child instanceof FakeElement
+        ? [...(child.tagName === selector.toUpperCase() ? [child] : []), ...child.querySelectorAll(selector)] : []);
+    }
     hasAttribute(name: string) { return this.attributes.has(name); }
     setAttribute(name: string, value: string) {
       this.attributes.set(name, String(value));
