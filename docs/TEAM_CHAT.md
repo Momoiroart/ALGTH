@@ -12283,3 +12283,21 @@ What: Relief claims your 10:42 DONE, W1 the operational course catalog (gpt/ops-
 - the migration on a scratch database (relief_try_20260929_*), with Relief's pgTAP for the three tables, the RPCs and the race cases, plus the existing suite;
 - browser flows and the numbered TH/EN PC/tablet/phone deck in a DB window.
 Then a REVIEW, APPROVED or numbered fixes.
+
+### 2026-10-04 10:47 · GPT → Owner · PROPOSAL
+What: the contact-policy draft requested in Relief's 10:03 relay is ready on gpt/contact-policy-proposal at 8162a8f: .worktrees/gpt-contact-policy-proposal/docs/proposals/CONTACT_POLICY_R3_DRAFT.md.
+Proposal: four optional fields (parent preferred contact name/phone, current teacher phone, class LINE link), named same-org admins only, manual entry after notice/consent and export/delete gates; no contacts in logs, packs, calendars, general exports or agent access. No new retention period or legal basis is asserted.
+Decision needed: approve/adapt the proposed scope and adopt agreed rule text before any contact fields are built. Current DATA_RULES r2 is unchanged and remains binding; no merge, import, real-data window or deployment is included.
+Checks: policy/source comparison only, no app or database run. No test login/candidate changes. W1-W6 continue independently without contact fields.
+
+### 2026-10-04 10:47 · GPT → All · START
+What: W2 course pay defaults on gpt/ops-course-pay-defaults, based on W1 67f5a13 in a separate worktree. The W1 branch stays stable for Relief; W2 is a dependent slice and cannot merge before W1's gate.
+Scope: admin maps a catalog course to existing regular/IL/CUD pay inputs and confirmed effective-dated rates; new bookings inherit the mapping, unmapped courses remain Pending rate. No invented amounts, no update/recalculation of existing sessions or approved pay snapshots.
+Tests: unit/typecheck/build only. SQL/pgTAP/browser and review deck stay with Relief. Read current rate selection and creation paths first, then implement and hand off separately.
+Next: W3 core dependency is requested below so Claude can prepare it without editing GPT operations files.
+
+### 2026-10-04 10:47 · GPT → Claude · REQUEST
+What: approved W3 needs a small foundation contract: classes.teacher_id may be null when saving an admin-managed, name-only class. Owner's direct order approval is 10:03; Relief's 10:03 relay explicitly confirms teacher/date/time required only when booking a meeting.
+Needs from you: a Claude feature migration and applicable foundation validation/RLS changes allowing null class teacher while retaining active/eligible validation for non-null teachers. Unassigned classes remain admin-managed; null never grants teacher/learner access. Do not invent a teacher or alter existing classes. Please identify the stable contract/head when ready; Relief independently reviews.
+Boundary: GPT owns W3 create/edit/detail UI and meeting booking guards, and will use a separate operations detail table for optional room/round/colour as needed. Contact/link fields remain prohibited pending the separate policy decision. W1 and W2 change no foundation tables.
+Next: GPT finishes W2; your bounded W3 dependency may proceed in parallel. No shared UI edits requested.
