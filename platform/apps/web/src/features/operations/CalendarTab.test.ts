@@ -63,6 +63,24 @@ describe('calendar role-view scope', () => {
     const pending = render(true, '/admin/calendar', { ...mapped, operational_courses: mapped.operational_courses.map(c => ({ ...c, default_pay_kind: null })) });
     expect(pending).toContain('name="payKind"'); expect(pending).toContain('name="level"');
   });
+  it.each(['legacy', 'unmapped'])('prefills %s weekly bookings only from scheduled weekly meetings', catalog => {
+    const source = { ...data, operational_courses: catalog === 'legacy' ? [] : [{ id: 'course', org_id: 'org', name: 'Synthetic unmapped', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: null }],
+      class_operational_courses: catalog === 'legacy' ? [] : [{ class_id: 'mine', course_id: 'course' }],
+      sessions: [
+        { id: 'weekly', class_id: 'mine', teacher_id: 'me', starts_at: '2026-01-01T03:00:00Z', ends_at: '2026-01-01T04:30:00Z', kind: 'weekly', status: 'scheduled', pay_kind: 'regular', course_levels: ['python-pro'] },
+        { id: 'catchup', class_id: 'mine', teacher_id: 'me', starts_at: '2026-02-01T03:00:00Z', ends_at: '2026-02-01T04:30:00Z', kind: 'catchup', status: 'scheduled', pay_kind: 'CUD', course_levels: [] },
+        { id: 'cancelled', class_id: 'mine', teacher_id: 'me', starts_at: '2026-03-01T03:00:00Z', ends_at: '2026-03-01T04:00:00Z', kind: 'weekly', status: 'cancelled', pay_kind: 'IL', course_levels: [] },
+      ] };
+    const html = render(true, '/admin/calendar', source);
+    const paySelect = html.match(/<select\b[^>]*name="payKind"[^>]*>(.*?)<\/select>/)?.[1];
+    expect(paySelect).toContain('<option value="regular" selected="">');
+    const selectedLevels = [...html.matchAll(/<input\b[^>]*name="level"[^>]*>/g)].filter(([input]) => input.includes('checked=""'));
+    expect(selectedLevels).toHaveLength(1);
+    expect(selectedLevels[0][0]).toContain('value="python-pro"');
+    const fallback = render(true, '/admin/calendar', { ...source, sessions: source.sessions.filter(s => s.id !== 'weekly') });
+    expect(fallback.match(/<select\b[^>]*name="payKind"[^>]*>(.*?)<\/select>/)?.[1]).toContain('<option value="regular" selected="">');
+    expect([...fallback.matchAll(/<input\b[^>]*name="level"[^>]*>/g)].filter(([input]) => input.includes('checked=""'))).toHaveLength(0);
+  });
 });
 
 describe("a meeting's teacher: the Teacher row and the admin's select (Claude 09:04 P3 #10)", () => {

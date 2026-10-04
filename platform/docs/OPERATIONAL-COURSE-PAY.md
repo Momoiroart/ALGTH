@@ -31,7 +31,19 @@ Weekly and multi-date UI keep editable pay controls, including mixed regular lev
 
 P3 follow-up not implemented: an audited bulk action or count for future meetings whose pay differs from a reassigned course. Existing meetings remain unchanged and the booking help says they may differ; no bulk repricing is authorized by this fix.
 
+## Weekly pre-fill review correction (4 October, 13:53)
+
+Required review fix 1 is isolated from the optional P3 list. For a legacy class or a catalog course with no mapping, a booking template must be a scheduled weekly meeting of the selected class, excluding unscheduled meetings. The newest qualifying row supplies the pay kind/levels; if none exists, use regular with no levels. A mapped course still supplies its defaults, and an explicit admin choice remains editable. Catch-up, intro, cancelled and incomplete rows must not silently become the next term's weekly pay. No rates, SQL functions, existing sessions or historical pay change in this correction.
+
+Regression ledger: the focused model and CalendarTab tests exercise the reported catch-up/cancelled inputs, with mapped-course priority and an eligible weekly CUD template as control cases. Fail-first run: 6 failed / 16 passed across these two files; catch-up, intro, cancelled and incomplete rows were incorrectly selected, while unrelated-class/unscheduled exclusions, mapped-course priority and the valid weekly CUD control passed. The isolated source path is latestPayTemplate -> bookingPayChoice -> CalendarTab pay select/submitted bookingPayArgs. Candidate eligibility explains all failures; changing rates, defaulting every class to regular, or reversing date order would contradict the passing controls. The fix adds only kind/status eligibility to the existing filter; the same focused run then passed all 22 tests. UI/UX Pro Max searches did not return a verified safe-default match; the existing visible labelled pay controls are preserved using its general forms guidance, with no layout or style changes.
+
+Relief: on an unmapped and a legacy class, add a newer CUD catch-up and a cancelled IL weekly meeting after an ordinary weekly meeting. Reopen weekly booking: regular and the ordinary weekly levels should be selected. With no eligible weekly meeting, regular/no levels should appear; a mapped course and a deliberate admin override must still work. Browser/native interaction and database acceptance remain Relief-owned.
+
+Optional 13:53 P3 items 2-7 remain outside this bounded correction, including IL initial minutes, the import caller, column defaults, remaining teacher lock paths, course-revision checks and additional pay-field feedback/focus work.
+
 ## Builder checks and limits
+
+The required 13:53 weekly pre-fill correction is on fresh `gpt/ops-weekly-pay-template` (base `2a42c93`): **45 operations unit files / 778 passed**. The same source/test correction on `gpt/ops-weekly-pay-template-composed` (base `144dc4e`) passes **51 files / 817 tests**, including W4's shared template helper and W6. Both typecheck and synthetic local-config builds pass. Only the template eligibility filter, two regression files and these notes change; no SQL, browser run or master merge. Existing Luau externalization/large-chunk warnings remain.
 
 Operations unit suite: **45 files / 768 passed**. Typecheck passes. Production compilation passes using process-only fictional publishable key plus local URL; no `.env`, cloud credential or live backend was read or changed. Existing Luau externalization/large-chunk build warnings remain.
 

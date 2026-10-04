@@ -52,10 +52,26 @@ describe('course defaults preserve the existing effective-date pay selection', (
     expect(bookingPayArgs(choice)).toEqual({ p_pay_kind: null, p_course_levels: ['python-pro'] });
     for (const kind of ['IL', 'CUD'] as const) expect(bookingPayArgs({ ...choice, kind, useCourse: false })).toEqual({ p_pay_kind: kind, p_course_levels: [] });
     const template = latestPayTemplate([
-      { id: 'old', class_id: 'a', starts_at: '2000-01-01', pay_kind: 'regular', course_levels: ['python-start'] },
+      { id: 'old', class_id: 'a', starts_at: '2000-01-01', kind: 'weekly', status: 'scheduled', pay_kind: 'regular', course_levels: ['python-start'] },
       { id: 'extra', class_id: 'a', starts_at: '2000-03-01', unscheduled: true, pay_kind: 'IL' },
-      { id: 'current', class_id: 'a', starts_at: '2000-02-01', pay_kind: 'CUD', course_levels: [] },
+      { id: 'current', class_id: 'a', starts_at: '2000-02-01', kind: 'weekly', status: 'scheduled', pay_kind: 'CUD', course_levels: [] },
     ], 'a');
     expect(bookingPayArgs(bookingPayChoice({ ...course, default_pay_kind: null }, template))).toEqual({ p_pay_kind: 'CUD', p_course_levels: [] });
+  });
+  it.each([
+    { kind: 'catchup', status: 'scheduled' },
+    { kind: 'intro', status: 'scheduled' },
+    { kind: 'weekly', status: 'cancelled' },
+    { kind: 'weekly', status: 'scheduled', unscheduled: true },
+    { kind: 'weekly', status: 'scheduled', class_id: 'other' },
+    { kind: undefined, status: undefined },
+  ])('ignores ineligible weekly pay templates: %j', overrides => {
+    const weekly = { id: 'weekly', class_id: 'a', starts_at: '2026-01-01', kind: 'weekly', status: 'scheduled', pay_kind: 'regular', course_levels: ['python-pro'] };
+    const newer = { ...weekly, id: 'newer', starts_at: '2026-02-01', pay_kind: 'CUD', course_levels: [], ...overrides };
+    const sessions = [newer, weekly];
+    expect(latestPayTemplate(sessions, 'a')).toEqual(weekly);
+    expect(sessions).toEqual([newer, weekly]);
+    expect(latestPayTemplate([newer], 'a')).toBeUndefined();
+    expect(bookingPayArgs(bookingPayChoice(undefined, latestPayTemplate([newer], 'a')))).toEqual({ p_pay_kind: 'regular', p_course_levels: [] });
   });
 });

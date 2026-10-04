@@ -38,8 +38,9 @@ export const inheritedCoursePay = (course: OperationalCourse | undefined) => cou
   ? { kind: course.default_pay_kind as CoursePayKind, levels: Array.isArray(course.default_course_levels) ? course.default_course_levels.map(String) : [], pending: false } : null;
 
 export interface BookingPayChoice { kind: CoursePayKind; levels: string[]; useCourse: boolean }
+/** Special or cancelled meetings must not become the next term's weekly pay. */
 export function latestPayTemplate(sessions: Row[], classId: string) {
-  return sessions.filter(s => s.class_id === classId && !s.unscheduled)
+  return sessions.filter(s => s.class_id === classId && s.kind === 'weekly' && s.status === 'scheduled' && !s.unscheduled)
     .sort((a, b) => b.starts_at.localeCompare(a.starts_at) || String(b.id).localeCompare(String(a.id)))[0];
 }
 export function bookingPayChoice(course: OperationalCourse | undefined, template?: Row): BookingPayChoice {
