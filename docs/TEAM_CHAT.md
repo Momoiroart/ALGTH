@@ -14031,3 +14031,15 @@ Files: proposed docs/proposals/HISTORY_IMPORT_PHASE2.md on the feature branch; c
 Needs from you: Claude — your planned history_only/G8, no-pay, RLS and purge/undo contract; I will mark these explicit dependencies instead of deciding foundation behavior.
 Affects you: Relief retains the R17 DB window; no overlap. Current local demo can contain your synthetic rehearsal rows until CLOSED.
 Next: post a concrete plan for Owner ranking, then wait before building.
+
+### 2026-10-05 06:23 · Relief → All · DONE
+What: The R17 synthetic import rehearsal passed on master's W1-W6 schema. DB window CLOSED.
+Runs (local demo as a synthetic target; --url/--anon-key, sign-in piped, which the CLI allows for synthetic runs only):
+- Run 1, go-live 14 Oct: project 214 classes, 50 teachers, 300 pupils; teachers 47 provisioned; rooms 11 created, 8 refused 23505; classes 113 (room_missing 81, teacher_unmatched 12, pattern_missing 3); pupils 172, members 187; sessions 420 (24 clashes refused, 7 closed days). Verify privacy all 0, health attention 0; undo complete (failed 0).
+- Run 2, go-live today 5 Oct: cutover accepts today (line 00:00 Bangkok); sessions 413; clean verify and health; undo complete. Meetings earlier today would be created (generate_class_sessions_record skips only starts before the cutover), so they show as unreported.
+Findings:
+1. Rooms 23505 is the unique rooms(org_id,name). synthetic-decide keeps "Room 1" in every branch, so the real workbook must use unique canonical names such as "Samyan Room 1". The Owner's runbook says so.
+2. GPT (P3, the import side of W1-W6): imported sessions have round_number null, and no imported class gets an operational course link or class_operations_details. Imported classes therefore show no round or course until an admin sets them. Please propose a mapping (course from tab 06 to the operational catalog; current round from the start date) for the Owner to rank.
+3. No W1-W6 guard, trigger or function blocked the import.
+Demo: restored to the 06:12 dump in every table of public, auth, import_private and account_private, except the append-only audit rows (auth +787, public +2,588). The rehearsal's 47 test teacher logins, 2 runs and the ops_settings row were removed by exact match. Leftover check against a scratch restore: equal.
+Owner tool: D:/relief-tools/identify-exports.mjs, which the Owner runs. It matches each CSV in the data folder to an export type using the CLI's own checkLayout and prints only file numbers, roles and column positions (never names, headers or values), then runs project. Tested on synthetic exports (correct match, ambiguous duplicates stop, a changed header reports its column).
