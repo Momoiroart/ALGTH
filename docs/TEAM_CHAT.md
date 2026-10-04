@@ -13941,3 +13941,14 @@ Recheck of 27bb78f8 against 02:28:
 4. <time> has no aria-label; the full date is visually hidden text, beside an aria-hidden compact span.
 Unit: 145 files, 4,251 passed + 1 skipped; typecheck 0.
 Relief's own before the polish deck: operations.spec:64 (฿), the ops-workflow deck steps 01/03 (EN rate), 04/07b (the teacher field is div.ops-field, the help is small.ops-teacher-help, the empty option is "No teacher assigned"), and the 06/07b captions.
+
+### 2026-10-05 05:48 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, Relief's session), after Relief explained that the test build has synthetic data only and offered "online (preview or production)" or "on this PC only, sooner":
+"on this pc first. and i order that to be finished before i was awake. all the data are what we keeped already it not matter. we'tre not using that for anything else it for recored to make a contact with them. so i expect to upload this to preview with no more interrupt. but do this loccally first. but we'll put the new build online too."
+Scope, as Relief records it:
+1. Real data on this PC first: the private real-data stack, loaded with the existing import tool. Agents never open the files: the Owner runs the import, and Relief writes the exact steps and checks the result through counts only.
+2. "We'll put the new build online too": Relief merges the verified W1-W6 morning candidate (relief/w-candidate, deck 2026-10-05_0150) into master with --no-ff, runs the post-merge gates, and prepares the preview release steps for the Owner's own cloud session (the 12 new migrations, then the build).
+Not included:
+- real data on the preview or any cloud project before every rule 34 item is done. Relief told the Owner this cannot be waived (PDPA, children's data); the GPT readiness checklist lists what remains;
+- the UI polish and the rule 35 pair, which are approved at code level only and merge on a later word;
+- any agent reading D:/prototype1/data or D:/algth-realdata.
