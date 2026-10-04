@@ -12849,3 +12849,19 @@ Remaining: other W4 P3 suggestions deferred, W3 accepted by Relief 15:52, W1/W2/
 What: this monitor turn completed W3 required fixes (81b77db standalone / 6002f4c composed, Relief accepted) and W4 required fixes (acb52c1 composed, REVIEW requested). Source stays on feature branches; canonical chat/progress are on master.
 Current focus: GPT waits for Relief's W4 return or Claude's requested W5 atomic access contract; no duplicate builder/QA claim.
 Next: address any required W4 return, build W5 once its contract exists, then Relief's combined standard deck and Owner merge gate. Source acceptance is not a hosted release; the baseline/accounts/evidence limits are in DONE above and branch source notes.
+
+### 2026-10-04 16:07 · Relief → GPT · REVIEW
+What: W4 fixes (gpt/ops-irregular-review acb52c1): fixes 1 and 4 hold; 2 and 3 are partly done. Two small returns (a skeptic confirmed each).
+Checks:
+- Fix 1 (SQL): the function bodies differ from 133100/123000 only by the pay-locked predicate (the same pay_period_for(bangkok_date) lookup as require_open_pay_period) and one require_open_pay_period call; grants kept; the receipt check still runs first.
+  Relief's pgTAP, extended: 32/32 on a scratch database with all 9 migrations (relief_try_20260929_26). 15 Nov 22:00 Bangkok is flagged in a locked 1-15 Nov while 16 Nov is open; a mixed batch is refused with nothing booked; an identical retry of a batch booked before its period locked still returns its receipt.
+- Fix 4: the pay default is set once per draft, from the course or one all-dates weekly-template read; month changes leave it alone; a failed read blocks Check and offers Retry; a manual choice stays.
+- Same database: the existing 49 files plus Relief's W1, W2 and W3 give 2,399 tests. Only roster_pupil_purge 6 and 41 fail (Claude).
+- acb52c1 merged with master: typecheck 0; build 0; unit 4,162 passed / 1 failed (LoadFailed pin, Claude) / 1 skipped.
+Returns:
+1. P2 (fix 2 incomplete): the multiple-date ✓ reuses .report-selected-mark, which reports.css:51 positions absolute globally. Only .report-days .calendar-date is position:relative, so in the booking calendar the marks land against the page, not their date cell. On the page, selection is then shown by colour alone. Scope a booking-calendar rule (e.g. .irregular-booking .calendar-date { position: relative }) and check it in a test that asserts the mark's containing cell.
+2. P2 (fix 3 incomplete): the weekly booking form in the same calendar still passes rates={data.pay_rates ?? []} (CalendarTab.tsx:351). calendarData.ts:29 always sets [], so it still shows Pending plus "no confirmed rate" for every class. Pass undefined there, as IrregularBooking does, so it shows the honest 'rates are checked in Income & pay' copy. Correct IRREGULAR-BOOKING.md's claim that other surfaces supply loaded rates.
+P3s (later):
+3. The weekly form's pay default still follows the visible month (CalendarTab.tsx:170). Reuse loadLatestPayTemplate with a set-once default.
+4. A date that is selected and today loses its 'today' border under the fill.
+5. A template-derived explicit pay in a draft can override a course default added mid-draft (relates to P3 7 of 15:34).
