@@ -8,6 +8,7 @@ Counts-only tooling for the move off the old system (MIGRATION_PLAN r2 sections 
 - `output.ts`: the only line shapes (`<key> <count>`, `ok`, the error line) and `Counts`. Keys are registered codes joined by dots. In a by-date breakdown, counts 1-4 print as `<5` (rule 23).
 - `codes.ts`: the registry of every printable code. A code is never built from data.
 - `errors.ts`: `MigrationError(code, {row, column})` and `mapError`. `mapError` maps SQLSTATE, PostgREST, Auth, Node system and parse errors to fixed codes. A database raise's exact fixed text maps through the caller's table (K21).
+- `options.ts` · `options(args, names, flags)`: every command's options. An unknown option, a positional, a missing value or an option given twice (`--user A --user B`) is `error usage`. Node's parseArgs would keep only the last of a repeat, so the command would act on it without a word.
 - `refs.ts`: `keyedRef('reg' | 'app', id, key)` gives the K11 refs `reg:<16 hex>` / `app:<16 hex>` (HMAC-SHA256 over kind NUL id after NFC, trim and upper-case). `parseRefKey` reads the 64-hex key file kept in `D:/algth-realdata`.
 - `files.ts`:
   - `sha256File`;
@@ -209,6 +210,40 @@ node scripts/migration/cli.ts sweep-classless --run <load run folder> --request 
 - It stops when none are left, or when only pupils that E7 already failed on remain. It prints `classless.removed` and `classless.failed`, never an ID. Run it again while failed is above 0.
 - A write: a listed production target is allowed only from the day before the run's go-live.
 
+## Deleting one pupil on request
+
+```powershell
+Set-PSReadLineOption -HistorySaveStyle SaveNothing
+node scripts/migration/cli.ts purge-pupil --user <pupil UUID> --request DR-YYYY-NNN --target production|real-data|test
+```
+
+- One deletion request, one pupil. It takes no run folder: load plans are deleted after go-live (DATA_RULES rule 30), and requests come later.
+- Targets as for `health`. `--target test`, or `--url` and `--anon-key`, is a synthetic target. Any other name is real and must be listed in `targets.json`, with the matching marker.
+  - Production works on any day, but only while it is listed, and only after its typed project ref.
+  - The privacy runbook runs three lines, `allow-production`, `purge-pupil` and `forbid-production`, in a window that saves no history (below).
+- Before it runs, the Owner picks the right pupil, on this PC only:
+  - In the Supabase dashboard, open Table Editor, then `profiles`, and search the display name. The row's `status` must be `roster_only`.
+  - If two rows have that name, tell them apart by class (`class_members`).
+  - Copy that row's `id`. Type it only into this command and the private request and purge logs (privacy runbook, step 4), never into chat, the repo or any other file. No agent ever sees it.
+- PowerShell saves every typed line, the ID included, to `%APPDATA%\Microsoft\Windows\PowerShell\PSReadLine\ConsoleHost_history.txt`. So run `Set-PSReadLineOption -HistorySaveStyle SaveNothing` first, as the block above does; it holds for that window only. Close the window afterwards; until then it still holds the line.
+- What it checks and does, as the signed-in admin:
+  1. It reads that one profile: `profiles`, columns `id` and `status`, filtered by the exact UUID. It needs exactly one row, with status `roster_only`. Anything else stops it with `error pupil_not_found`, and nothing else is called, so nothing is deleted. A wrong ID, another school's pupil and a pupil with a login all stop here.
+  2. E7 (`remove-nologin-people`) purges exactly this pupil, with reason 'request' and the DR number: the K19 purge, then the Auth user. The audit row `person.purged` keeps the DR number, with IDs and counts only.
+     - The pupil need not leave their class first: a purge by DR number also removes the pupil's class places and attendance marks (only an undo refuses a pupil in a class).
+  3. When E7 names the pupil as removed, it reads the same profile again. There must be no row; otherwise it ends with `error pupil_not_removed`. E7 alone would also name an ID that Auth does not know, so `purge.removed 1` means the record is really gone.
+- Refused before sign-in, with `error usage`: a missing or malformed UUID or DR number, `--run`, and an option typed twice (for example `--user A --user B`; every command refuses a repeat). An upper-case UUID is read as lower case.
+- The output, counts only, never a name, a ref or the UUID:
+  - removed: `purge.failed 0`, `purge.removed 1`, `ok`;
+  - not removed: `purge.failed 1`, `purge.removed 0`, `error pupil_not_removed`;
+  - any other ending prints only its error line, for example `error pupil_not_found`, `error edge_failed`, `error network_failed`, `error admin_required`, `error target_not_allowed`, `error target_marker_found`, `error terminal_required` or `error usage`.
+- On any error, run the same line once more: E7 is safe to repeat, so a purge whose Auth delete failed completes. If it fails again, tell the agents the code only.
+  - One exception, a lost reply. E7 may remove the pupil while its reply, or the read after it, is lost (for example `network_failed`, `timeout` or `http_failed`). The next try then stops at `pupil_not_found`, and no later run can print `purge.removed 1`.
+  - So if a try prints `error pupil_not_found` after a try that ended in another error, check in the dashboard: `profiles` has no row with that ID, and `audit_log` has a `person.purged` row whose `entity_id` is that ID and whose `detail` holds this request number. If both are true, the pupil was removed: log it and go on (template C). If not, stop and tell the agents the codes only.
+- Send the parent template C only after `purge.removed 1`, or after that dashboard check finds both true.
+- Tests:
+  - `apply-canary.test.ts` runs it against the fake target: the reads before and after E7, the E7 body and the counts; the refusals before sign-in (`--run`, repeats); a wrong or non-roster ID (`pupil_not_found`, no E7 call); a profile still there after E7 (`pupil_not_removed`); E7 replies that are not a removal; E7, read and network errors; a marked target.
+  - `apply.test.ts` pins the targets (production on any day while listed, the test rule) and a repeat refused by every command. `session.test.ts` pins the narrow read.
+
 ## No-login check (E1, E2 and G1 on a live target)
 
 One terminal only: two runs at once on one database get in each other's way (a false no-go, never harm).
@@ -234,7 +269,7 @@ node scripts/migration/cli.ts nologin-check --target production --run <load run 
 - After the six, ops_health is read again: the Auth user must still be locked and the pupil still a roster pupil in no class, so a refusal that changed something anyway is caught (`nologin_account_unsafe`; P3 #3). That read's bad count prints as `nologin.after_bad` (Claude 09:04 P3 #1).
 - The first answer that is not the expected refusal stops the checks. It prints `nologin.step n`, then `nologin_not_refused` for a success, or `nologin_probe_failed` for any other answer (another code, another status, a server error).
 - Then E7 removes the pupil with reason undo and no request number, also after a stopped check, except as below. E7 is idempotent per ID, so it is tried up to 3 times, 2 s and then 5 s apart, also after a server or network error (a purge whose Auth delete failed completes on the next call; P3 #1, Claude 09:04 P3 #3). The removal is confirmed by E7's reply naming the pupil, and by the classless count going back; an ops_health read that fails then counts as not removed.
-  - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. If that rerun ends in `ok`, then, before the first load, read `roster_pupils_without_class` with `health`: if it is above 0, run `sweep-classless` as below; if it is 0, nothing more. A `nologin.removed 0` here means stop and post the output, with no second rerun and no load.
+  - If the check is stopped (Ctrl+C or a closed window) during E7's wait, it prints nothing. Let it run until its last line (the waits alone take 7 s). If it was stopped anyway, run nologin-check again at once. A stopped run may have hidden a `nologin_not_refused` (Claude 19:04 P3 #3). So if that rerun ends in `ok`, then, before the first load, read `roster_pupils_without_class` with `health`: if it is above 0, run `sweep-classless` as below; if it is 0, nothing more. A `nologin.removed 0` here means stop and post the output, with no second rerun and no load. Any other ending is read as below.
 - The output, counts only: `health.nologin_bad_account_must_be_0 0`, `nologin.after_bad 0`, `nologin.expected 6`, `nologin.recorded 1`, `nologin.refused 6`, `nologin.removed 1`, `ok`.
 - Other failures:
   - `nologin_account_unsafe`: the Auth user is not locked, or the pupil is not a classless roster pupil, before the refusals (`health.nologin_bad_account_must_be_0` above 0) or after them (`nologin.after_bad` above 0). The pupil is removed.

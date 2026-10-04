@@ -1,7 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { link, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/csv.ts';
 import { classRow, runStep, STEPS, type ApplyState, type Clash, type Decisions, type Issue, type Step, type StepContext } from './apply.ts';
 import { isCode, type Code } from './codes.ts';
@@ -10,6 +9,7 @@ import { isRealInputs, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
 import { LAYOUT } from './layout.ts';
 import { addDays } from './parse.ts';
+import { options } from './options.ts';
 import { Counts } from './output.ts';
 import { privacyCounts } from './privacy.ts';
 import type { LoadPlan } from './project.ts';
@@ -21,15 +21,8 @@ import { readDecisions } from './workbook.ts';
 
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
-function options(args: readonly string[], names: readonly string[], flags: readonly string[] = []) {
-  try {
-    return parseArgs({ args: [...args], strict: true, allowPositionals: false, options: Object.fromEntries([
-      ...names.map(name => [name, { type: 'string' }]), ...flags.map(name => [name, { type: 'boolean' }])]) })
-      .values as Record<string, string | boolean | undefined> as Record<string, string | undefined>;
-  } catch {
-    throw new MigrationError('usage');
-  }
-}
+/** The Owner's deletion-request number, DR-YYYY-NNN (the runbook's format; E7 and the database check it too). */
+const REQUEST = /^DR-\d{4}-\d{3}$/;
 /** Writes JSON through a temp file and a rename, so an interrupted write never leaves half a file (review P3). */
 async function writeJson(path: string, value: unknown) {
   await writeFile(`${path}.tmp`, JSON.stringify(value, null, 1));
@@ -437,7 +430,7 @@ export async function sweepOrphansCommand(io: Io, args: readonly string[], place
  */
 export async function sweepClasslessCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
   const values = options(args, ['run', 'request', 'target', 'url', 'anon-key']);
-  if (!/^DR-\d{4}-\d{3}$/.test(values.request ?? '')) throw new MigrationError('usage');
+  if (!REQUEST.test(values.request ?? '')) throw new MigrationError('usage');
   const run = await openRunPlan(values.run, places);
   const { session } = await connect(run.real, values, places, { today: bangkokToday(now), goLive: run.plan.go_live });
   const failed = new Set<string>();
@@ -464,6 +457,54 @@ export async function sweepClasslessCommand(io: Io, args: readonly string[], pla
   counts.add('classless.removed', removed);
   counts.add('classless.failed', failed.size);
   for (const line of counts.lines()) io.out(line);
+}
+
+/**
+ * `purge-pupil --user UUID --request DR-YYYY-NNN (--target NAME | --target test | --url URL --anon-key KEY)`: one
+ * deletion request for one pupil (Claude 30 Sep 19:47, privacy pack P2 #2). No run folder: load plans are deleted
+ * after go-live (DATA_RULES rule 30), and requests come later. Targets as health and nologin-check without --run: a
+ * listed name other than 'test' is real, and a listed production target works on any day, after the typed project ref
+ * (the runbook lists it with allow-production just before, and forbid-production takes it off after). A malformed
+ * UUID or DR number is refused before sign-in; the UUID is read in lower case, the form E7 answers with.
+ * As the signed-in admin:
+ * - it reads that one profile (id and status). Exactly one row, roster_only, or pupil_not_found and nothing else is
+ *   called, so a wrong ID deletes nothing;
+ * - E7 purges exactly this pupil with reason 'request' and the Owner's DR number: K19's purge (for a request it also
+ *   takes the pupil's class places and attendance marks), then the Auth user;
+ * - once E7 names the pupil as removed, it reads the profile again, which must be gone. E7 also names an ID that Auth
+ *   does not know (its retry rule), so its reply alone proves nothing.
+ * Counts only, never the UUID: purge.failed 0 and purge.removed 1; otherwise purge.failed 1, purge.removed 0 and
+ * pupil_not_removed. It signs out on every path.
+ */
+export async function purgePupilCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
+  const values = options(args, ['user', 'request', 'target', 'url', 'anon-key']);
+  const user = (values.user ?? '').toLowerCase();
+  if (!UUID.test(user) || !REQUEST.test(values.request ?? '')) throw new MigrationError('usage');
+  const real = values.target !== undefined && values.target !== 'test';
+  const { session } = await connect(real, values, places, healthWhen(now));
+  let removed = false;
+  try {
+    const profile = () => session.selectById<unknown>('profiles', 'id,status', user);
+    if (!isRosterPupil(await profile(), user)) throw new MigrationError('pupil_not_found');
+    const reply = await session.edge<unknown>('remove-nologin-people', { user_ids: [user], reason: 'request', request: values.request });
+    // A failed purge, another person or a reply of another shape is not a removal, and then the profile is not read again.
+    if (removedBy(reply, user)) {
+      const after = await profile();
+      removed = Array.isArray(after) && after.length === 0;
+    }
+  } finally {
+    await session.signOut();
+  }
+  const counts = new Counts();
+  counts.add('purge.removed', removed ? 1 : 0);
+  counts.add('purge.failed', removed ? 0 : 1);
+  for (const line of counts.lines()) io.out(line);
+  if (!removed) throw new MigrationError('pupil_not_removed');
+}
+/** A profiles read that found exactly this pupil, with no login (roster_only). */
+function isRosterPupil(rows: unknown, user: string) {
+  const row = Array.isArray(rows) && rows.length === 1 ? rows[0] as Record<string, unknown> | null : null;
+  return row !== null && typeof row === 'object' && row.id === user && row.status === 'roster_only';
 }
 
 // nologin-check's synthetic pupil. The ref is fixed ('new:' and 16 hex, K11), so a rerun finds a pupil that an earlier

@@ -26,8 +26,10 @@ let sweepReply: unknown = undefined, classlessPages: unknown[][] = [], classless
 // E5 and E7 answer from their lists in call order, the last answer repeating.
 let nologinRecords: unknown[] = [], nologinAnswers: [number, unknown][] = [], nologinBodies: [string, unknown][] = [];
 let healthReplies: unknown[] = [], removeReplies: unknown[] | undefined = undefined, removeTimes: number[] = [];
+// purge-pupil's profile reads (GET profiles, one row by id): the answers in call order, the last repeating, and each query.
+let profileReplies: unknown[] = [], profileReads: string[] = [];
 const next = (list: unknown[]) => (list.length > 1 ? list.shift() : list[0]);
-// An E7 answer that is not a 200 reply: another status, or status 0 for a dropped connection (Claude 09:04 P3 #2).
+// An E7 or profile-read answer that is not a 200 reply: another status, or status 0 for a dropped connection (Claude 09:04 P3 #2).
 const rawReplies = new WeakSet<object>();
 const raw = (status: number, value: unknown = null) => { const reply = { status, value }; rawReplies.add(reply); return reply; };
 const PEOPLE = ['a0000000-0000-4000-8000-000000000001', 'a0000000-0000-4000-8000-000000000002'];
@@ -41,6 +43,12 @@ beforeAll(async () => {
       const path = request.url ?? '';
       seen.push(`${request.method} ${path.split('?')[0]}`);
       const send = (status: number, value: unknown) => { response.writeHead(status, { 'content-type': 'application/json' }); response.end(JSON.stringify(value)); };
+      // A 200 reply, or a raw() one: another status, or status 0 for a dropped connection.
+      const answer = (reply: unknown) => {
+        if (!reply || typeof reply !== 'object' || !rawReplies.has(reply)) return send(200, reply);
+        const { status, value } = reply as { status: number; value: unknown };
+        return status === 0 ? void request.socket.destroy() : send(status, value);
+      };
       if (path.startsWith('/auth/v1/token')) return send(200, { access_token: mark('access'), refresh_token: mark('refresh'), expires_in: 3600 });
       if (path.startsWith('/auth/v1/logout')) return send(204, {});
       if (path.startsWith('/rest/v1/ops_settings')) return send(200, [{ real_data_marker: mode === 'marked' ? 'real-data' : null }]);
@@ -55,6 +63,7 @@ beforeAll(async () => {
       // R16: a failing check, a registered key with a bad value and a marked key the CLI does not know.
       if (path === '/rest/v1/rpc/ops_health') return send(200, healthReplies.length ? healthReplies.shift() : healthReply);
       if (path === '/functions/v1/bulk-people') { nologinBodies.push(['POST bulk-people', JSON.parse(body)]); return send(200, next(nologinRecords)); }
+      if (request.method === 'GET' && path.startsWith('/rest/v1/profiles?')) { profileReads.push(path); return answer(next(profileReplies)); }
       if (['/functions/v1/reset-student-password', '/functions/v1/invite-parent', '/functions/v1/freeze-account', '/rest/v1/guardian_links'].includes(path)
         || path.startsWith('/rest/v1/profiles')) {
         nologinBodies.push([`${request.method} ${path.replace(/^\/(?:functions\/v1|rest\/v1)\//, '')}`, JSON.parse(body)]);
@@ -67,12 +76,7 @@ beforeAll(async () => {
       if (path === '/functions/v1/remove-nologin-people' && removeReplies !== undefined) {
         nologinBodies.push(['POST remove-nologin-people', JSON.parse(body)]);
         removeTimes.push(performance.now());
-        const reply = next(removeReplies);
-        if (reply && typeof reply === 'object' && rawReplies.has(reply)) {
-          const { status, value } = reply as { status: number; value: unknown };
-          return status === 0 ? void request.socket.destroy() : send(status, value);
-        }
-        return send(200, reply);
+        return answer(next(removeReplies));
       }
       if (path === '/functions/v1/remove-nologin-people') {
         classlessBodies.push(JSON.parse(body));
@@ -449,6 +453,123 @@ describe('R17 P2 canary: sweep-classless (Claude 06:21)', { timeout: 60_000 }, (
       expect(await sweep(['--run', folder, '--request', 'DR-2026-001'])).toEqual({ status: 1, out: [], err: ['error db_request_failed'] });
     }
     classlessPages = [];
+  });
+});
+
+// One deletion request for one pupil. The profile read answers from profileReplies (before E7, then after it), E7 from
+// removeReplies, and every body E7 gets goes to nologinBodies.
+describe('purge-pupil: one deletion request (Claude 30 Sep 19:47 privacy P2 #2; the profile read before and after E7)', { timeout: 60_000 }, () => {
+  const pupil = PEOPLE[0], other = PEOPLE[1], request = ['--request', 'DR-2026-007'];
+  const purge = (extra: string[], cwd?: string) => cliRun(['purge-pupil', ...extra, '--url', url, '--anon-key', 'synthetic-anon-key-000000'], cwd);
+  const row = (who = pupil, status = 'roster_only') => [{ id: who, status }];
+  const gone = { ok: true, removed: [pupil], failed: [] };
+  // E7's reply, and the profile reads in order: by default the pupil before E7, and no row after it.
+  const arm = (reply: unknown, profiles: unknown[] = [row(), []]) => { removeReplies = [reply]; profileReplies = profiles; nologinBodies = []; profileReads = []; };
+  const removal = (who = pupil) => ['POST remove-nologin-people', { user_ids: [who], reason: 'request', request: 'DR-2026-007' }];
+  // The one read the CLI makes: columns id and status, filtered by the exact lower-case UUID.
+  const read = `/rest/v1/profiles?select=id,status&id=eq.${pupil}`;
+  afterAll(() => { removeReplies = undefined; profileReplies = []; });
+
+  it('reads the profile, purges exactly this pupil through E7, finds the profile gone, and prints counts only, never the UUID', async () => {
+    mode = 'ok';
+    arm(gone);
+    const before = seen.length, cwd = mkdtempSync(join(temp, 'purge-cwd-'));
+    const result = await purge(['--user', pupil, ...request], cwd);
+    expect(result).toEqual({ status: 0, out: ['purge.failed 0', 'purge.removed 1', 'ok'], err: [] });
+    expect(JSON.stringify(result)).not.toContain(pupil.slice(-12));
+    expect(nologinBodies).toEqual([removal()]);
+    expect(profileReads).toEqual([read, read]);
+    expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'GET /rest/v1/profiles',
+      'POST /functions/v1/remove-nologin-people', 'GET /rest/v1/profiles', 'POST /auth/v1/logout']);
+    // No run folder, and nothing is written to disk.
+    expect(readdirSync(cwd)).toEqual([]);
+  });
+  it('reads an upper-case UUID as the lower-case one E7 answers with', async () => {
+    arm(gone);
+    expect(await purge(['--user', pupil.toUpperCase(), ...request])).toEqual({ status: 0, out: ['purge.failed 0', 'purge.removed 1', 'ok'], err: [] });
+    expect(nologinBodies).toEqual([removal()]);
+    expect(profileReads).toEqual([read, read]);
+  });
+  it('refuses a missing or malformed UUID or DR number, --run and a repeated option before it signs in', async () => {
+    const before = seen.length;
+    for (const extra of [request, ['--user', pupil.slice(0, -1), ...request], ['--user', pupil.replaceAll('-', ''), ...request],
+      ['--user', `{${pupil}}`, ...request], ['--user', `${pupil.slice(0, -1)}g`, ...request], ['--user', `${pupil},${other}`, ...request],
+      ['--user', pupil], ['--user', pupil, '--request', 'DR-26-1'], ['--user', pupil, '--request', 'dr-2026-007'],
+      ['--user', pupil, '--request', 'DR-2026-0071'], ['--user', pupil, ...request, other],
+      // No run folder any more (its load plan is deleted after go-live, DATA_RULES rule 30).
+      ['--run', temp, '--user', pupil, ...request],
+      // A repeat is refused, never read as its last value: another pupil first, the same pupil twice, a second DR
+      // number, and a second --url (the helper adds one).
+      ['--user', other, '--user', pupil, ...request], [`--user=${other}`, '--user', pupil, ...request], ['--user', pupil, '--user', pupil, ...request],
+      ['--user', pupil, ...request, '--request', 'DR-2026-008'], ['--user', pupil, ...request, '--url', url]])
+      expect(await purge(extra), JSON.stringify(extra)).toEqual({ status: 1, out: [], err: ['error usage'] });
+    expect(seen.length, 'no request reached the target').toBe(before);
+  });
+  it('stops with pupil_not_found before E7 unless the read finds exactly this pupil, roster_only; nothing is deleted', async () => {
+    // No row (a wrong ID, or another school's pupil), a pupil with a login or paused, another person, two rows, and
+    // replies of another shape.
+    for (const profiles of [[], row(pupil, 'active'), row(pupil, 'frozen'), row(other), [...row(), ...row()], [{ id: pupil }],
+      row()[0], null, [null], mark('page')]) {
+      arm(gone, [profiles]);
+      const before = seen.length;
+      expect(await purge(['--user', pupil, ...request]), JSON.stringify(profiles)).toEqual({ status: 1, out: [], err: ['error pupil_not_found'] });
+      expect(nologinBodies, 'E7 is never called').toEqual([]);
+      expect(profileReads).toEqual([read]);
+      expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'GET /rest/v1/profiles', 'POST /auth/v1/logout']);
+    }
+  });
+  it('ends with pupil_not_removed when E7 names the pupil but the profile is still there (E7 also names IDs Auth does not know)', async () => {
+    for (const after of [row(), row(pupil, 'active'), null, mark('page')]) {
+      arm(gone, [row(), after]);
+      const before = seen.length;
+      expect(await purge(['--user', pupil, ...request]), JSON.stringify(after))
+        .toEqual({ status: 1, out: ['purge.failed 1', 'purge.removed 0'], err: ['error pupil_not_removed'] });
+      expect(nologinBodies).toEqual([removal()]);
+      expect(profileReads).toEqual([read, read]);
+      expect(seen.slice(before).at(-1)).toBe('POST /auth/v1/logout');
+    }
+  });
+  it('a failed purge, another pupil or a reply of another shape is not counted as removed; it still signs out', async () => {
+    for (const reply of [{ ok: false, removed: [], failed: [{ id: pupil, code: 'purge_failed' }] },
+      { ok: false, removed: [], failed: [{ id: pupil, code: 'auth_delete_failed' }] }, { ok: true, removed: [other], failed: [] },
+      { ok: true, removed: pupil, failed: [] }, { ok: true }, null, [pupil], mark('reply')]) {
+      arm(reply);
+      const before = seen.length;
+      expect(await purge(['--user', pupil, ...request]), JSON.stringify(reply))
+        .toEqual({ status: 1, out: ['purge.failed 1', 'purge.removed 0'], err: ['error pupil_not_removed'] });
+      expect(nologinBodies).toEqual([removal()]);
+      // The profile is read again only after E7 names the pupil as removed.
+      expect(profileReads).toEqual([read]);
+      expect(seen.slice(before).at(-1)).toBe('POST /auth/v1/logout');
+    }
+  });
+  it('an E7 or read error, or a dropped connection, prints its code only, never a count', async () => {
+    for (const [reply, code] of [[raw(500, { error: mark('crash') }), 'edge_failed'], [raw(403, { error: 'admin_required' }), 'admin_required'],
+      [raw(0), 'network_failed']] as [unknown, string][]) {
+      arm(reply);
+      expect(await purge(['--user', pupil, ...request]), code).toEqual({ status: 1, out: [], err: [`error ${code}`] });
+      expect(nologinBodies).toEqual([removal()]);
+    }
+    // The read before E7 fails (E7 is never called), or the read after it.
+    for (const [profiles, code, bodies] of [[[raw(500, { message: mark('down') })], 'http_failed', []], [[raw(0)], 'network_failed', []],
+      [[row(), raw(0)], 'network_failed', [removal()]]] as [unknown[], string, unknown[]][]) {
+      arm(gone, profiles);
+      const before = seen.length;
+      expect(await purge(['--user', pupil, ...request]), code).toEqual({ status: 1, out: [], err: [`error ${code}`] });
+      expect(nologinBodies).toEqual(bodies);
+      expect(seen.slice(before).at(-1)).toBe('POST /auth/v1/logout');
+    }
+  });
+  it('refuses a target that carries the real-data marker before any read or E7, and signs out', async () => {
+    arm(gone);
+    mode = 'marked';
+    try {
+      const before = seen.length;
+      expect(await purge(['--user', pupil, ...request])).toEqual({ status: 1, out: [], err: ['error target_marker_found'] });
+      expect(seen.slice(before)).toEqual(['POST /auth/v1/token', 'GET /rest/v1/ops_settings', 'POST /auth/v1/logout']);
+      expect(nologinBodies).toEqual([]);
+      expect(profileReads).toEqual([]);
+    } finally { mode = 'ok'; }
   });
 });
 

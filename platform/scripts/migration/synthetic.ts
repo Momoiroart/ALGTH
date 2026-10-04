@@ -1,12 +1,12 @@
 import { randomBytes } from 'node:crypto';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
-import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/csv.ts';
 import { MigrationError } from './errors.ts';
 import { isInside, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
 import { LAYOUT, ROLES, type Role } from './layout.ts';
+import { options } from './options.ts';
 import { Counts } from './output.ts';
 import { addDays, isoWeekday, type IsoDate } from './parse.ts';
 import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
@@ -311,13 +311,4 @@ export async function syntheticDecideCommand(io: Io, args: readonly string[], pl
   const { files, writes } = await syntheticDecide(values.run, places);
   io.out(`files ${files}`);
   io.out(`writes ${writes}`);
-}
-
-function options(args: readonly string[], names: readonly string[]) {
-  try {
-    return parseArgs({ args: [...args], strict: true, allowPositionals: false, options: Object.fromEntries(names.map(name => [name, { type: 'string' }])) })
-      .values as Record<string, string | undefined>;
-  } catch {
-    throw new MigrationError('usage');
-  }
 }

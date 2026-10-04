@@ -1,12 +1,12 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { mkdir, readFile, realpath, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
-import { parseArgs } from 'node:util';
 import { parseCsv } from '../import/csv.ts';
 import { MigrationError } from './errors.ts';
 import { checkOutputRoot, isDrivePath, isInside, openRunFolder, PLACES, type Places } from './files.ts';
 import type { Io } from './handler.ts';
 import { ROLES, type Role } from './layout.ts';
+import { options } from './options.ts';
 import { project, tabHashes, type LoadPlan, type Previous } from './project.ts';
 import { isWeakRefKey, parseRefKey, refKeyFingerprint } from './refs.ts';
 import { TABS, VALIDATORS, type TabKey } from './tabs.ts';
@@ -100,19 +100,11 @@ async function readPrevious(folder: string): Promise<Previous> {
  * under D:/algth-realdata (DATA_RULES rules 2, 15 and 25).
  */
 export async function projectCommand(io: Io, args: readonly string[], places: Places = PLACES, now = new Date()) {
-  let values: Record<string, string | undefined>;
-  try {
-    values = parseArgs({
-      args: [...args], strict: true, allowPositionals: false,
-      options: Object.fromEntries(['classdb', 'registrations', 'applications', 'feedback', 'key', 'root', 'go-live', 'as-of', 'drift-from', 'previous'].map(name => [name, { type: 'string' }])),
-    }).values as Record<string, string | undefined>;
-  } catch {
-    throw new MigrationError('usage');
-  }
+  const values = options(args, ['classdb', 'registrations', 'applications', 'feedback', 'key', 'root', 'go-live', 'as-of', 'drift-from', 'previous']);
   const paths = Object.fromEntries(ROLES.map(role => [role, values[role]])) as Record<Role, string | undefined>;
   const { key: keyPath, root, previous } = values;
   if (ROLES.some(role => !paths[role]) || !keyPath || !root) throw new MigrationError('usage');
-  const options = { goLive: date(values['go-live']), asOf: date(values['as-of']), driftFrom: date(values['drift-from'] ?? '2026-08-01') };
+  const dates = { goLive: date(values['go-live']), asOf: date(values['as-of']), driftFrom: date(values['drift-from'] ?? '2026-08-01') };
   const sources = [...ROLES.map(role => paths[role]!), keyPath, ...(previous ? [previous] : [])];
   // A real run uses the one ref-key file under the real-data root, and never a weak or test key (rule 15).
   const { real } = await checkOutputRoot(root, sources, places);
@@ -130,7 +122,7 @@ export async function projectCommand(io: Io, args: readonly string[], places: Pl
   }
   const before = previous ? await readPrevious(previous) : undefined;
   // project checks every layout first, so a wrong file never becomes the recorded header fingerprint.
-  const { tabs, plan, counts } = project(inputs, { ...options, key }, before);
+  const { tabs, plan, counts } = project(inputs, { ...dates, key }, before);
   const headers = real ? await checkHeaders(inputs, key, places) : null;
   counts.add('files', ROLES.length);
   if (headers) counts.add(`headers.${headers}`);
@@ -143,7 +135,7 @@ export async function projectCommand(io: Io, args: readonly string[], places: Pl
   await writeFile(join(folder, 'load-plan.json'), planText, { flag: 'wx' });
   const manifest = {
     version: 1, command: 'project', run: basename(folder), created_at: now.toISOString(), files,
-    go_live: options.goLive, as_of: options.asOf, drift_from: options.driftFrom, previous: previous ? basename(previous) : null,
+    go_live: dates.goLive, as_of: dates.asOf, drift_from: dates.driftFrom, previous: previous ? basename(previous) : null,
     ref_key_fingerprint: refKeyFingerprint(key),
     // apply, verify and undo refuse a load plan changed after projection (review P3).
     load_plan_sha256: createHash('sha256').update(planText, 'utf8').digest('hex'),

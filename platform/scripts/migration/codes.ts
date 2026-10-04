@@ -48,6 +48,8 @@ const CODES = [
   'room_missing', 'pending', 'run_busy', 'tls_failed', 'run_open', 'room_shared_mismatch',
   // nologin-check (E1, E2 and G1 on a live target, Claude 30 Sep 06:50), printed as nologin.<key>.
   'nologin', 'expected', 'refused', 'leftover', 'after_bad', 'nologin_not_refused', 'nologin_probe_failed', 'nologin_account_unsafe', 'nologin_not_removed',
+  // purge-pupil (one deletion request, Claude 30 Sep 19:47 privacy P2 #2), printed as purge.removed and purge.failed.
+  'purge', 'pupil_not_found', 'pupil_not_removed',
   // migration_verify keys (MIGRATION_PLAN section 10), printed as verify.<key>.
   'classes_not_algonova', 'classes_without_code_must_be_0', 'classes_without_branch', 'classes_without_pattern',
   'classes_without_start', 'classes_without_sessions', 'sessions_outside_dates_must_be_0',
