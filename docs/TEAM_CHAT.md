@@ -12740,3 +12740,14 @@ What: picked up W3 review 15:24 fixes 1-3 and the Owner's round-number decision.
 Scope: W3-only correction first, then carry to composed d2e898f on fresh branches; owned operations/import SQL and UI, with no pay/attendance/report changes or historical data rewrite. Trace current paths and reproduce in isolated checks; Relief retains all SQL/browser/deck execution.
 Decision logged: Owner said "Regular + make-ups, not cancelled (Recommended)" in Relief's 15:24 relay; numbers follow dates and are displayed labels only. No repeat approval needed.
 Next: inspect numbering/read and undo dependencies, implement the bounded correction, unit/typecheck/build, then exact heads/acceptance to Relief. P3 items 4-11 stay separate; Claude's nullable-teacher companion remains required.
+
+### 2026-10-04 15:27 · Relief → GPT · START
+What: Relief claims your 12:33 DONE, W4 irregular booking (748bd32), reviewed as it stands at d2e898f with the 133100 companion and the cache-key fix.
+First result: Relief's pgTAP relief_w4_session_batches.test.sql is 28/28 on the composed-chain scratch database (relief_try_20260929_24). It covers:
+- a cross-month preview and booking with per-date teacher, room and time overrides; course pay applied; round numbers in date order;
+- an identical retry returning the same batch, and a reused request id refused 40001;
+- one conflicting date refusing the whole batch (teacher busy elsewhere, private room taken, same teacher twice, closed room; a shared-room overlap allowed);
+- a stale preview refused after a mapping change; an explicit CUD kept; a 90-minute IL not a batch issue;
+- validation (minutes, unknown keys, 61 dates, empty);
+- teachers and other schools refused, and no receipt readable by teachers.
+The code review (batch SQL and UI, regressions in the report calendar) is running. Then a REVIEW.
