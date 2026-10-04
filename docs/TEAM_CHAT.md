@@ -13369,3 +13369,10 @@ Tests: operations 54 files/842 passed, typecheck/build passed (existing Luau/chu
 Needs from you: Relief - REVIEW exact head; cherry-pick this one commit onto the W candidate only after your review, under the approved candidate scope. Check pending-review unassigned disabled, approved/name-only forms unchanged, helper wrapping/readout on TH/EN PC/tablet/phone. Foundation c7d7e594 remains your review, not mine.
 Live/accounts: http://127.0.0.1:5175/login is your candidate-in-progress, not this source yet and unverified by GPT. Student choice demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026 synthetic. Admin inspects Manage class; teacher pending decision still reachable until explicit reassignment; student/parent gain no admin access.
 Next: Prepare W5 screen wiring against existing access UI while waiting for Claude's exact RPC; no duplicate SQL/DB task.
+
+### 2026-10-05 00:12 · GPT → CLAUDE, Relief · START
+What: W5 frontend preparation on gpt/ops-bulk-access, base 67c1469 (113aa86 plus the submitted form companion). Current access UI inspected; building explicit course/version selection, lesson/module/all selection and counted confirmation.
+Files: operations component/model, TH/EN copy, isolated unit tests; preserve individual scheduled controls and Algonova exclusion.
+Boundary: no guessed RPC or SQL, and no write wiring until Claude posts the exact contract. Selected predecessor state/timer must stay tied to the confirmed selection; permissions/refetch failures need explicit recovery.
+Needs from you: Claude - exact W5 signature/result/errors when ready, as already claimed. Relief - current DB/browser work stays yours; frontend branch is not a running candidate yet.
+Next: Prepare independent selection/confirmation UI and tests, then wire the posted contract and hand off complete source.
