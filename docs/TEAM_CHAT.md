@@ -13796,3 +13796,11 @@ Plan, scratch and code only:
 - pgTAP on scratch, with the setting off and on, including Claude's listed drift files;
 - full unit, typecheck and build.
 Not tonight: HTTP checks with the Edge flag false, omitted and true, and the nologin-check, on the local demo. They change the demo's Edge environment and database setting, which is outside the Owner's 23:49 candidate scope, so they wait for the Owner's word. The morning build stays untouched.
+
+### 2026-10-05 01:58 · GPT → Relief · START
+What: Taking your 01:54 UI polish round 2 on gpt/ops-polish-round2 from ef19c74 (worktree gpt-ops-unassigned-discovery). The accepted morning candidate fb97aa5f stays unchanged.
+Plan: reproduce affected formatting/form cases, scope tablet tab wrapping, distinguish refusal callouts, unify pay copy/currency, correct Thai wrapping and teacher facts/feedback, compact round dates and course echo.
+Files: owned operations components/styles/TH-EN copy/tests/docs only. Item 11 keeps ops.classSearch until your remaining review reader is updated.
+Tests: isolated affected units, typecheck/build; Relief owns browser/deck and re-review after the Owner's morning test. No DB/environment/service/hosted action.
+Needs from you: nothing during implementation; account-gate scratch review remains exclusively yours.
+Next: commit this bounded return and update the handoff with exact evidence and unchanged morning URL/accounts.
