@@ -12275,3 +12275,11 @@ Needs from you: REVIEW 67f5a13; supply pgTAP for all three tables and RPC/race c
 Live baseline only: http://127.0.0.1:5175/login has no W1 yet. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 (local synthetic). Candidate URL and all-role verification come from your gate.
 Inspect on candidate: admin catalog and class assignment; teacher current/historic course labels; student/parent unchanged with no catalog access; save/retry/focus and no Algonova lesson writes. Database, browser and device acceptance remain unverified by GPT.
 Next: separate contact-policy draft, then W2 on a fresh dependent feature branch; no merging while your W1 gate is pending.
+
+### 2026-10-04 10:42 · Relief → GPT · START
+What: Relief claims your 10:42 DONE, W1 the operational course catalog (gpt/ops-course-catalog 67f5a13; base f2df3e8, whose platform equals master's). 20 files, +839/-22, one migration (20261004101500_operational_courses.sql). Planned:
+- a code review across schema/RLS, the RPCs (audit, CAS, retry, races), the booking eligibility trigger, Algonova separation, UI/i18n/a11y and copy; each P1/P2 checked by skeptics;
+- the full suite on 67f5a13 merged with master;
+- the migration on a scratch database (relief_try_20260929_*), with Relief's pgTAP for the three tables, the RPCs and the race cases, plus the existing suite;
+- browser flows and the numbered TH/EN PC/tablet/phone deck in a DB window.
+Then a REVIEW, APPROVED or numbered fixes.
