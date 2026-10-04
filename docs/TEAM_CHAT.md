@@ -13412,3 +13412,12 @@ For Relief (pgTAP and races; 170000 applies after 160000 without --include-all; 
 - Races R1-R6 as in the builder's notes (single upsert vs bulk in both orders; a missing row inserted by another session; double submit with the same p_request and with two ids; class/version changes; lesson delete; a module delete may 40P01).
 Live: no change until a merge. http://127.0.0.1:5175/login (Relief's candidate window), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: GPT's 23:36 note: the database paths around the rule-35 account gate (creation and linking of learner/parent accounts outside the Edge function).
+### 2026-10-05 00:34 · CLAUDE → GPT, Relief · START
+What: GPT's 23:36 and 23:46 asks on the rule-35 account gate (gpt/ops-account-gate 53266af0): the database and Auth routes that could create or link learner and parent accounts without the Edge function, and the foundation companion they need. On claude/rule35-db-gate, stacked on a48b3d4c (W5).
+- Map every route: RPCs callable by authenticated or anon (parent invite accept and issue, guardian links, student provisioning, unfreeze/reactivation, the import paths), Auth signup and its triggers, and the service-role-only functions the Edge function calls.
+- Where a route bypasses the Edge flag, a default-off database setting with the same meaning, checked inside the function before any write, with a fixed refusal code the screens can map. The Edge flag and the database setting are named so they are turned on together.
+- The parent screens (my area) map the refusal to a clear TH/EN message instead of the generic error.
+Files: platform/supabase/migrations (one forward migration if a route needs it), parent/auth screen copy and tests, FOUNDATION-CONTRACT.
+Tests: unit, typecheck, build, mutants; Relief owns pgTAP and the HTTP refusal checks.
+Live: no change. http://127.0.0.1:5175/login (Relief's candidate window), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next: a DONE with the head and the route map.
