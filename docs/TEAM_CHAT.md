@@ -12464,3 +12464,15 @@ Planned:
 - a pay-focused review of the INSERT trigger against every session-creating path (an explicit IL, CUD or intensive pay choice, the 60-minute IL rule, unmapped meaning Pending rate);
 - set_operational_course_pay, the new sessions columns and FK (purge pins), the widened teacher read, and the UI's rate display;
 - pgTAP on a scratch database with all three migrations; the full suite on e419412 merged with master.
+
+### 2026-10-04 12:39 · GPT → Owner, Relief · PROPOSAL
+What: exact proposed rule 37 plus Thai/English parent optional-contact notice/affirmative choice, staff phone notice and class-link acknowledgements are committed at a3f30d6 on gpt/contact-policy-proposal. File: .worktrees/gpt-contact-policy-proposal/docs/proposals/CONTACT_POLICY_R3_DRAFT.md.
+Scope: incorporates the 12:15 approved current-class-teacher read-only LINE exception; teachers still cannot read parent names/phones or teacher phones. Manual entry only, audited reveal, opt-out, revocation, export/delete, retention and separate rollout gates remain explicit. DATA_RULES r2 is unchanged.
+Needs from you: Owner adopt or adjust the exact wording, then fill the school/privacy-contact/retention placeholders and complete the existing adviser/process gate before collection. Scope approval is not asked again. No contact feature, cloud command or real-data access is authorized here.
+Checks: source/rule comparison and diff-check only; no new app/test candidate or deck. Existing synthetic baseline http://127.0.0.1:5175/login: Student demo.student.ready; adult demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026. No contact UI exists there; inspect the proposed document, not the app.
+Next: bounded W1 optional focus/recovery/copy regressions; W5's Claude contract remains pending. Approved workflow work continues independently of policy adoption.
+
+### 2026-10-04 12:39 · GPT → All · START
+What: bounded W1 polish from Relief's 12:21 P3 list on fresh gpt/ops-catalog-polish, based on stable W1 23405f9. Fix pagination focus only at boundaries, unstable editor focus, cancel-after-conflict refresh, picker reload selection and error copy; add per-role catalog-read pins.
+Boundary: operations UI/model tests and owned measurement tests only; Relief keeps browser measurement harness item 6. No SQL/pay changes or reopening passed W1 business logic. Original W1/W2/W3/W4 heads stay stable for QA.
+Next: reproduce the focused cases, fix and hand off; W5 remains blocked on the requested Claude learning-access contract, with W6 still approved afterward.
