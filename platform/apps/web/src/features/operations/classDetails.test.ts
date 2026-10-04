@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it } from 'vitest';
-import { classDetailsArgs, classDetailsDraft, classInfoLine, createClassOnce, loadClassDetails, loadClassMeetings, validClassDates, validClassDetails } from './classDetails';
+import { classDetailsArgs, classDetailsDraft, classInfoLine, createClassOnce, loadClassDetails, loadClassMeetings, loadRoundMeeting, validClassDates, validClassDetails } from './classDetails';
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const headers = { 'Content-Type': 'application/json' };
 const clientWith = (fetch: typeof globalThis.fetch) => createClient('https://synthetic.example.test', 'synthetic-key', {
@@ -59,15 +59,40 @@ describe('optional class facts', () => {
   });
   it('keyset-pages the whole round beyond the first API page and scopes teacher views', async () => {
     const calls: URL[] = [];
-    const client = clientWith(async input => {
+    const client = clientWith(async (input, init) => {
       const url = new URL(String(input)); calls.push(url);
+      expect(JSON.parse(String(init?.body))).toEqual({ p_class: uuid(1), p_round: 2 });
       return response(url.searchParams.has('or') ? [] : [{ id: uuid(3), starts_at: '2026-10-04T00:00:00Z' }]);
     });
     expect(await loadClassMeetings(client, uuid(1), 2, uuid(9))).toHaveLength(1);
     expect(calls).toHaveLength(2);
     for (const url of calls) {
-      expect(url.searchParams.get('class_id')).toBe(`eq.${uuid(1)}`); expect(url.searchParams.get('round_number')).toBe('eq.2');
+      expect(url.pathname).toBe('/rest/v1/rpc/class_round_meetings');
       expect(url.searchParams.get('teacher_id')).toBe(`eq.${uuid(9)}`); expect(url.searchParams.get('order')).toBe('id.asc');
     }
+  });
+  it('makes no history request without an explicit round', async () => {
+    let calls = 0;
+    expect(await loadClassMeetings(clientWith(async () => { calls++; return response([]); }), uuid(1), null)).toEqual([]);
+    expect(calls).toBe(0);
+  });
+  it('fetches only one selected meeting label without trusting its stored ordinal', async () => {
+    let calls = 0;
+    const result = await loadRoundMeeting(clientWith(async (input, init) => {
+      calls++; const url = new URL(String(input));
+      expect(url.pathname).toBe('/rest/v1/rpc/class_round_meetings');
+      expect(url.searchParams.get('id')).toBe(`eq.${uuid(3)}`);
+      expect(JSON.parse(String(init?.body))).toEqual({ p_class: uuid(1), p_round: 2 });
+      return response([{ id: uuid(3), round_meeting_number: 4 }]);
+    }), uuid(1), 2, uuid(3));
+    expect(result.round_meeting_number).toBe(4); expect(calls).toBe(1);
+  });
+  it.each([response([], 200), response({ code: '42501' }, 403)])('fails closed for a missing or denied label', async result => {
+    await expect(loadRoundMeeting(clientWith(async () => result), uuid(1), 2, uuid(3))).rejects.toThrow();
+  });
+  it('rejects a failed later page instead of showing a partial round', async () => {
+    await expect(loadClassMeetings(clientWith(async input => new URL(String(input)).searchParams.has('or')
+      ? response({ code: '42501' }, 403) : response([{ id: uuid(3), starts_at: '2026-10-04T00:00:00Z' }])
+    ), uuid(1), 2)).rejects.toThrow();
   });
 });

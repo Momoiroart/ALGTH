@@ -1,5 +1,7 @@
 .class-detail-panel { margin-block: 1rem; }
 .class-detail-panel h3 { margin-block: 0 .5rem; }
+.class-round-disclosure { margin-top:.75rem; }
+.class-round-disclosure > summary { min-height:44px; align-content:center; cursor:pointer; }
 .class-detail-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr)); gap:.75rem; margin:1rem 0; }
 .class-detail-facts div { min-width:0; }
 .class-detail-facts dt { color:var(--color-muted); font-size:.875rem; }

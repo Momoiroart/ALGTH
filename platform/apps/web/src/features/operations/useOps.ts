@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
@@ -131,10 +131,16 @@ export async function runAction(fn: () => PromiseLike<Result>, ui: { setBusy: (b
 /** Runs one write, shows a friendly status and reloads the data. */
 export function useOpsAction(refetch: () => unknown) {
   const copy = useOpsCopy();
+  const client = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const run = (fn: () => PromiseLike<Result>, success: string = copy.saved, options: ActionOptions = {}) =>
-    runAction(fn, { setBusy, setMessage, refetch, copy }, success, options);
+    runAction(fn, { setBusy, setMessage, refetch: () => {
+      // Moves, cancellations and bookings can renumber a round across months.
+      // Closed lists remain disabled; only visible labels/lists refetch.
+      void client.invalidateQueries({ queryKey: ['class-meetings'] });
+      return refetch();
+    }, copy }, success, options);
   return { busy, message, run };
 }
 

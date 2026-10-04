@@ -24,13 +24,22 @@ export async function loadClassDetails(client: Awaited<ReturnType<typeof getSupa
   return { available: true, details: result.data as ClassDetails | null };
 }
 export async function loadClassMeetings(client: Awaited<ReturnType<typeof getSupabaseClient>>, classId: string, round: number | null, teacherId?: string) {
+  // No unbounded, all-history fallback for legacy classes without a round.
+  if (round === null) return [];
+  // The server ranks the whole round before applying the teacher's own-row scope.
   const rows = await readAllRows<Row>(() => {
-    let query = client.from('sessions').select('id,class_id,teacher_id,room_id,starts_at,ends_at,status,round_number,round_meeting_number').eq('class_id', classId);
-    if (round !== null) query = query.eq('round_number', round);
-    if (teacherId) query = query.eq('teacher_id', teacherId);
-    return query;
+    const query = client.rpc('class_round_meetings', { p_class: classId, p_round: round });
+    // Preserve the teacher view for a user who also holds the admin role.
+    return teacherId ? query.eq('teacher_id', teacherId) : query;
   }, uuidKeys('id'));
   return rows.sort((a, b) => String(a.starts_at).localeCompare(String(b.starts_at)) || String(a.id).localeCompare(String(b.id)));
+}
+
+/** Fetch just the selected meeting's live label while the full list stays closed. */
+export async function loadRoundMeeting(client: Awaited<ReturnType<typeof getSupabaseClient>>, classId: string, round: number, meetingId: string) {
+  const result = await client.rpc('class_round_meetings', { p_class: classId, p_round: round }).eq('id', meetingId).maybeSingle();
+  if (result.error || !result.data) throw new Error('Meeting number unavailable');
+  return result.data as Row;
 }
 
 /** Only non-contact class facts. Never reconstruct a personal contact line. */

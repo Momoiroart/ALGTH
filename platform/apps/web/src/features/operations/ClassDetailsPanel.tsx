@@ -6,7 +6,7 @@ import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
-import { classDetailsArgs, classDetailsDraft, classInfoLine, loadClassDetails, loadClassMeetings, validClassDetails, type ClassDetails } from './classDetails';
+import { classDetailsArgs, classDetailsDraft, classInfoLine, loadClassDetails, loadClassMeetings, loadRoundMeeting, validClassDetails, type ClassDetails } from './classDetails';
 import { courseNameFor } from './operationalCourses';
 import { dateRange } from './classFacts';
 import { formatBangkok } from './domain';
@@ -64,12 +64,16 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
   const query = useQuery({ queryKey: key, enabled: !!auth.session?.user.id, retry: false,
     queryFn: async () => loadClassDetails(await getSupabaseClient(), row.id) });
   const details = query.data?.details;
-  const [editing, setEditing] = useState(false), [saved, setSaved] = useState(false), [all, setAll] = useState(false), [page, setPage] = useState(1);
+  const [editing, setEditing] = useState(false), [saved, setSaved] = useState(false), [expanded, setExpanded] = useState(false), [page, setPage] = useState(1);
   const heading = useRef<HTMLHeadingElement>(null), pageRef = useRef<HTMLSpanElement>(null), returned = useRef(false);
-  const round = all ? null : meeting ? meeting.round_number ?? null : details?.current_round ?? null;
-  const meetings = useQuery({ queryKey: ['class-meetings', auth.profile?.org_id, auth.session?.user.id, admin, row.id, round],
-    enabled: query.isSuccess && query.data.available, retry: false,
+  const round: number | null = meeting ? meeting.round_number ?? null : details?.current_round ?? null;
+  const roundKey = ['class-meetings', auth.profile?.org_id, auth.session?.user.id, admin, row.id, round];
+  const meetings = useQuery({ queryKey: [...roundKey, 'list'],
+    enabled: expanded && round !== null && query.isSuccess && query.data.available, retry: false,
     queryFn: async () => loadClassMeetings(await getSupabaseClient(), row.id, round, admin ? undefined : auth.session?.user.id) });
+  const label = useQuery({ queryKey: [...roundKey, 'label', meeting?.id],
+    enabled: !!meeting && round !== null && !!auth.session?.user.id, retry: false,
+    queryFn: async () => loadRoundMeeting(await getSupabaseClient(), row.id, round!, meeting!.id) });
   useEffect(() => { setPage(1); }, [round]);
   useEffect(() => { if (!editing && returned.current) { returned.current = false; heading.current?.focus(); } }, [editing]);
   const close = () => { returned.current = true; setEditing(false); };
@@ -79,14 +83,13 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
   const pages = Math.max(1, Math.ceil((meetings.data?.length ?? 0) / 20)), currentPage = Math.min(page, pages);
   return <section className="ops-panel class-detail-panel" aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`} ref={heading} tabIndex={-1}>{t.title}</h3>
-    <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>
+    {!meeting && <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>}
     <dl className="class-detail-facts">
-      <div><dt>{ops.teacher}</dt><dd>{name(row.teacher_id)}</dd></div>
-      <div><dt>{ops.classBranch}</dt><dd>{row.branch || t.unassigned}</dd></div>
-      <div><dt>{t.starts} / {t.ends}</dt><dd>{dateRange(row.starts_on, row.ends_on, auth.locale, ops.from) || t.unassigned}</dd></div>
+      {!meeting && (row.starts_on || row.ends_on) && <div><dt>{t.starts} / {t.ends}</dt><dd>{dateRange(row.starts_on, row.ends_on, auth.locale, ops.from)}</dd></div>}
       {query.isSuccess && query.data.available && <>
+        <div><dt>{meeting ? t.meetingRound : t.round}</dt><dd>{round ?? t.unassigned}</dd></div>
+        {meeting && <div><dt>{t.meeting}</dt><dd>{round === null ? t.notNumbered : label.isFetching || label.isPending ? t.numberLoading : label.isError ? t.numberUnavailable : label.data?.round_meeting_number ?? t.notNumbered}</dd></div>}
         <div><dt>{t.room}</dt><dd>{room(details?.default_room_id ?? '')}</dd></div>
-        <div><dt>{t.round}</dt><dd>{details?.current_round ?? t.unassigned}</dd></div>
         <div><dt>{t.colour}</dt><dd>{details?.colour ? <><span className="class-detail-colour" style={{ background: details.colour }} />{details.colour}</> : t.noColour}</dd></div>
       </>}
     </dl>
@@ -94,27 +97,29 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
     {query.isError && <div role="alert"><p>{t.loadError}</p><button disabled={query.isFetching} onClick={async () => { await query.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>}
     {query.isSuccess && !query.data.available && <p>{t.unavailable}</p>}
     {query.data?.available && <>
+      {meeting && round !== null && label.isError && <div role="alert"><p>{t.numberError}</p><button disabled={label.isFetching} onClick={() => void label.refetch()}>{t.retry}</button></div>}
       {admin && !row.declined_at && !editing && <button disabled={disabled || query.isError} onClick={() => { setSaved(false); setEditing(true); }}>{t.edit}</button>}
       {saved && <p role="status">{t.saved}</p>}
       {editing && <ClassDetailsEditor key={row.id} classId={row.id} details={details ?? null} rooms={data.rooms} onClose={close}
         onSaved={value => { client.setQueryData(key, { available: true, details: value }); setSaved(true); close(); }}
         onReload={async () => { const fresh = await query.refetch(); if (fresh.isError || !fresh.data?.available) throw new Error('reload'); return fresh.data.details; }} />}
-      <details open><summary>{round === null ? t.allMeetings : `${t.meetings} · ${t.roundNumber(round)}`}</summary>
+      {round === null ? <p className="ops-muted">{t.noRound}</p> : <details className="class-round-disclosure" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary>{t.meetings} · {t.roundNumber(round)}</summary>
+        {expanded && <>
         {!admin && <p>{t.ownMeetings}</p>}
-        <label className="ops-check"><input type="checkbox" checked={all} onChange={e => setAll(e.target.checked)} />{t.allMeetings}</label>
         <p className="ops-muted">{t.older}</p>
-        {meetings.isPending && <p role="status">{t.loading}</p>}
+        {(meetings.isPending || meetings.isFetching) && <p role="status">{t.loading}</p>}
         {meetings.isError ? <div role="alert"><p>{t.meetingError}</p><button disabled={meetings.isFetching} onClick={async () => { await meetings.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>
-          : meetings.isSuccess && <>
+          : meetings.isSuccess && !meetings.isFetching && <>
             {!meetings.data.length && <p>{t.noMeetings}</p>}
             <ol className="class-meeting-list">{meetings.data.slice((currentPage - 1) * 20, currentPage * 20).map(m => <li key={m.id}>
-              <strong>{m.round_number == null ? t.unassigned : `${t.roundNumber(m.round_number)} · ${t.meeting} ${m.round_meeting_number}`}</strong>
+              <strong>{m.round_meeting_number == null ? t.notNumbered : `${t.meeting} ${m.round_meeting_number}`}</strong>
               <span>{new Intl.DateTimeFormat(auth.locale, { weekday: 'long', timeZone: 'Asia/Bangkok' }).format(new Date(m.starts_at))} · {formatBangkok(m.starts_at, auth.locale)} – {formatBangkok(m.ends_at, auth.locale)}</span>
               <span>{t.teacher}: {name(m.teacher_id)} · {ops.room}: {room(m.room_id)}</span><span>{statusCopy.statuses[m.status] ?? m.status}</span>
             </li>)}</ol>
             {pages > 1 && <nav className="class-detail-pagination" aria-label={t.allMeetings}><button disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); pageRef.current?.focus(); }}>{t.previous}</button><span ref={pageRef} tabIndex={-1} aria-live="polite">{t.page(currentPage, pages)}</span><button disabled={currentPage === pages} onClick={() => { setPage(currentPage + 1); pageRef.current?.focus(); }}>{t.next}</button></nav>}
           </>}
-      </details>
+        </>}
+      </details>}
     </>}
   </section>;
 }
