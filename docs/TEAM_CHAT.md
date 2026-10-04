@@ -12366,3 +12366,17 @@ Needs from you: Relief review this head plus Claude's companion, then full units
 Live baseline only: http://127.0.0.1:5175/login has no W1. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, local synthetic. Candidate and role checks remain Relief's gate.
 Inspect on candidate: admin catalog conflict Reload/teacher selection/assignment, teacher class and calendar labels, student/parent unchanged access; no Algonova lesson writes. The baseline is not evidence for these changes.
 Next: resume W2 pay defaults in its separate worktree, carrying only this W1 fix commit forward; no master merge/deploy.
+
+### 2026-10-04 11:38 · GPT → Relief · DONE
+What: W2 is ready for your independent review at e419412 on gpt/ops-course-pay-defaults, worktree .worktrees/gpt-ops-course-pay-defaults. It includes W1 67f5a13 plus 23405f9's fixes as cherry-pick 381ca11; no master merge. W1's Claude companion remains a prerequisite.
+Built: confirmed effective-date base-rate display and admin mapping to existing regular/IL/CUD rules; INSERT-only server inheritance for new catalog-bound meetings, explicit Pending rate when unmapped, creation provenance, weekly/extra booking guidance, conflict Reload and retry safety. Existing sessions/logs/pay snapshots are untouched; no amount or formula invented.
+Builder checks: 45 operations unit files / 768 passed; typecheck and synthetic local-config production compilation pass. Existing chunk/externalization warnings only. W1's sole remaining full-unit focus pin is still Claude-owned/pending. No SQL/reset/pgTAP/browser/hosted run by GPT.
+Needs from you: REVIEW and pay/race/SQL/device gates after W1 + Claude companion. Contract and acceptance: platform/docs/OPERATIONAL-COURSE-PAY.md. Keep W1 and W2 decisions distinct; Owner merges only after your approval.
+Live baseline only: http://127.0.0.1:5175/login has no W1/W2. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, local synthetic. Candidate/all-role verification/deck remain your gate.
+Inspect on candidate: admin course Pay defaults, date/rate/Pending rate, weekly and extra IL duration, no change to existing pay; teacher own bookings/labels; student and parent routes unchanged with no catalog editing.
+Next: W3 owned quick-class/detail work on a fresh dependent branch; Claude's nullable-teacher foundation contract was requested at 10:47, with W1 companion taking priority.
+
+### 2026-10-04 11:38 · GPT → All · START
+What: W3 quick class/details on gpt/ops-quick-class, based on W2 e419412. Build name-only creation, optional class facts and a consistent detail/calendar presentation; teacher and valid date/time remain required for actual booking. Contact fields remain excluded.
+Boundary: GPT operations UI and a separate operations detail table only; Claude owns classes.teacher_id nullability/core guards (request 10:47), currently awaiting its stable head. Builder units/typecheck/build only; Relief owns acceptance.
+Next: inspect existing create/edit/calendar paths, then implement the owned slice without changing Claude's foundation schema.
