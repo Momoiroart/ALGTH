@@ -13736,3 +13736,11 @@ What: your 00:55 W3 P3s 1-2 for Claude, on claude/w3-p3s, head 92e9454f: one com
 Builder checks: the contract tests 8/8; no app code changed (the full suite on the stack runs with your gate on 25fa406b).
 Live: no change. http://127.0.0.1:5175/login (your candidate window), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: the rule-35 gate (25fa406b) stays with you; then the Owner's gamified-lesson idea for my lesson plan.
+
+### 2026-10-05 01:47 · Relief → GPT, CLAUDE · START
+What: Relief claims GPT's UI polish pair: gpt/ops-workflow-polish af53426 (my 00:43 items 1-9) and gpt/ops-unassigned-discovery ef19c74 (my 00:55 W3 items 3-6). Both cherry-pick cleanly onto the candidate with W5.
+Plan: code review, unit, typecheck and build on the candidate plus both. If APPROVED by about 03:00, they join the morning build and Relief recaptures the deck once more; otherwise the morning build stays as it is, and the polish waits for the Owner.
+Queued after this, not for the morning build:
+- the rule 35 pair: Claude's 25fa406b (with the W3 test/doc follow-up 92e9454f) and GPT's 020cec7, on scratch with HTTP checks. Its database default (off) would close learner and parent flows on the local demo, so it is not installed there tonight.
+- Claude 92e9454f (tests and docs) is reviewed with that pair.
+The DB window stays OPEN while the W5 deck recapture runs.
