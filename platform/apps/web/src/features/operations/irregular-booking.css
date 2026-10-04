@@ -7,7 +7,6 @@
 .irregular-feedback { overflow-wrap:anywhere; margin-top:1rem; padding:12px 16px; border:1px solid var(--color-border); border-left:4px solid var(--color-primary); border-radius:12px; background:var(--color-primary-soft); scroll-margin-block:100px; }
 .irregular-feedback:focus { outline:3px solid var(--color-primary); outline-offset:3px; }
 .irregular-feedback[data-feedback='error'] { border-color:var(--ops-danger); background:color-mix(in srgb, var(--ops-danger) 10%, var(--color-surface)); }
-.irregular-feedback[data-feedback='error']:focus { outline-color:var(--ops-danger); }
 .irregular-feedback p:first-child { margin-top:0; font-weight:700; }
 .irregular-feedback p:last-child { margin-bottom:0; }
 .irregular-booking input:disabled, .irregular-booking select:disabled { background:var(--color-background); color:var(--color-muted); border-style:dashed; cursor:not-allowed; }

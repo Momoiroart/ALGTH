@@ -70,7 +70,11 @@ describe('unassigned and pending class assignment guidance', () => {
         expect(html).toContain(`<span>${teacherId === 'missing-profile' ? (locale === 'en' ? 'Teacher details unavailable' : 'ไม่พบข้อมูลครู') : teacherId ? 'Synthetic teacher' : browser.noTeacher}</span>`);
         if (teacherId === 'missing-profile') expect(select).toContain('value="missing-profile" selected=""');
         expect(select).toContain(browser.noTeacher);
-        expect(render('/admin/classes')).toContain(`<option value="${NO_TEACHER}">${browser.noTeacher}</option>`);
+        const finder = render('/admin/classes');
+        expect(finder).toContain(`<option value="${NO_TEACHER}">${browser.noTeacher}</option>`);
+        expect(finder).toContain(`<div class="class-browser-time"><span>${teacherId === 'missing-profile' ? copy.teacherUnavailable : teacherId ? 'Synthetic teacher' : browser.noTeacher}</span>`);
+        const quickTeacher = finder.match(/<select[^>]*name="teacher"[^>]*>[\s\S]*?<\/select>/)?.[0] ?? '';
+        expect(quickTeacher).toContain(`>${browser.noTeacher}</option>`);
       } finally { identity.mockRestore(); }
     });
   }

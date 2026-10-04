@@ -122,6 +122,12 @@ describe('irregular booking interaction', () => {
     await mount(); await day(); await click(copy.check);
     expect(dom.document.body.textContent).toContain(copy.issues[reason]);
     expect(find(e => e.getAttribute('data-feedback') === 'error') !== null).toBe(true);
+    const list = find(e => e.tagName === 'UL' && e.textContent.includes(copy.issues[reason]));
+    expect(list).not.toBeNull();
+    expect(list?.getAttribute('role')).toBeNull();
+    const feedback = find(e => e.getAttribute('data-feedback') === 'error');
+    expect(list?.parentElement).toBe(feedback);
+    expect(feedback?.getAttribute('aria-live')).toBe('polite');
     expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.book(1))).toBeNull();
     await click(copy.edit); expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.check)).not.toBeNull();
     expect(mock.rpc).toHaveBeenCalledOnce();

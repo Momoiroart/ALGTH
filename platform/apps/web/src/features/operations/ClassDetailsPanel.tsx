@@ -113,7 +113,10 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
             {!meetings.data.length && <p>{t.noMeetings}</p>}
             <ol className="class-meeting-list">{meetings.data.slice((currentPage - 1) * 20, currentPage * 20).map(m => <li key={m.id}>
               <strong>{m.round_meeting_number == null ? t.notNumbered : `${t.meeting} ${m.round_meeting_number}`}</strong>
-              <time dateTime={m.starts_at} aria-label={formatMeetingSpan(m.starts_at, m.ends_at, auth.locale, true)} title={formatMeetingSpan(m.starts_at, m.ends_at, auth.locale, true)}>{formatMeetingSpan(m.starts_at, m.ends_at, auth.locale)}</time>
+              <time dateTime={m.starts_at} title={formatMeetingSpan(m.starts_at, m.ends_at, auth.locale, true)}>
+                <span aria-hidden="true">{formatMeetingSpan(m.starts_at, m.ends_at, auth.locale)}</span>
+                <span className="class-meeting-full-date">{formatMeetingSpan(m.starts_at, m.ends_at, auth.locale, true)}</span>
+              </time>
               <span>{t.teacher}: {name(m.teacher_id)} · {ops.room}: {room(m.room_id)}</span><span>{statusCopy.statuses[m.status] ?? m.status}</span>
             </li>)}</ol>
             {pages > 1 && <nav className="class-detail-pagination" aria-label={t.allMeetings}><button disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); pageRef.current?.focus(); }}>{t.previous}</button><span ref={pageRef} tabIndex={-1} aria-live="polite">{t.page(currentPage, pages)}</span><button disabled={currentPage === pages} onClick={() => { setPage(currentPage + 1); pageRef.current?.focus(); }}>{t.next}</button></nav>}

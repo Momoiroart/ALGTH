@@ -12,6 +12,7 @@
 .class-meeting-list { list-style:none; padding:0; display:grid; gap:.5rem; }
 .class-meeting-list li { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:.25rem 1rem; border:1px solid var(--color-border); border-radius:12px; padding:.75rem; overflow-wrap:anywhere; }
 .class-meeting-list strong { grid-column:1 / -1; }
+.class-meeting-full-date { position:absolute; width:1px; height:1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .class-detail-colour { display:inline-block; width:1rem; height:1rem; border:1px solid var(--color-border); border-radius:50%; margin-inline-end:.4rem; vertical-align:middle; }
 .quick-class-form > fieldset { border:0; padding:0; margin:0; min-width:0; }
 .quick-class-form details { margin-block:.75rem; }

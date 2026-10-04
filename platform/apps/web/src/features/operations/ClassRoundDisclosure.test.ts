@@ -4,10 +4,11 @@ import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
+import { formatMeetingSpan } from './domain';
 import { useOpsAction, type OpsData, type Row } from './useOps';
-const mock = vi.hoisted(() => ({ details: vi.fn(), meetings: vi.fn(), label: vi.fn() }));
+const mock = vi.hoisted(() => ({ details: vi.fn(), meetings: vi.fn(), label: vi.fn(), locale: 'en' as 'en' | 'th' }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({}) }));
-vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', profile: { org_id: 'org' }, session: { user: { id: 'admin' } } }) }));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: mock.locale, profile: { org_id: 'org' }, session: { user: { id: 'admin' } } }) }));
 vi.mock('./classDetails', async original => ({ ...await original<typeof import('./classDetails')>(), loadClassDetails: mock.details, loadClassMeetings: mock.meetings, loadRoundMeeting: mock.label }));
 const details = { org_id: 'org', class_id: 'class', default_room_id: null, current_round: 2, colour: null, revision: 1 };
 const data = { profiles: [], rooms: [], sessions: [], classes: [], courses: [], class_courses: [], course_versions: [] } as unknown as OpsData;
@@ -26,10 +27,24 @@ async function mount(selected?: Row) {
   for (let i = 0; i < 3; i++) await act(settle);
 }
 const toggle = async (open: boolean) => { await act(async () => { reactProps(find(e => e.tagName === 'DETAILS')).onToggle({ currentTarget: { open } }); await settle(); }); await act(settle); };
-beforeEach(() => { mock.details.mockResolvedValue({ available: true, details }); mock.meetings.mockResolvedValue([]); mock.label.mockResolvedValue({ ...meeting, round_meeting_number: 3 }); });
+beforeEach(() => { mock.locale = 'en'; mock.details.mockResolvedValue({ available: true, details }); mock.meetings.mockResolvedValue([]); mock.label.mockResolvedValue({ ...meeting, round_meeting_number: 3 }); });
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); vi.clearAllMocks(); resetDom(); });
 afterAll(removeDom);
 describe('round disclosure', () => {
+  it.each(['en', 'th'] as const)('exposes the complete meeting date as text without naming the time element (%s)', async locale => {
+    mock.locale = locale;
+    const starts_at = '2026-11-13T22:30:00Z', ends_at = '2026-11-14T00:00:00Z';
+    mock.meetings.mockResolvedValue([{ ...meeting, starts_at, ends_at }]);
+    await mount(meeting); await toggle(true);
+    const time = find(e => e.tagName === 'TIME');
+    expect(time).not.toBeNull();
+    expect(time?.getAttribute('aria-label')).toBeNull();
+    const complete = find(e => e.parentElement === time && e.getAttribute('aria-hidden') !== 'true');
+    expect(complete?.textContent).toBe(formatMeetingSpan(starts_at, ends_at, locale, true));
+    expect(complete?.textContent).toContain(locale === 'en' ? '2026' : '2569');
+    const compact = find(e => e.parentElement === time && e.getAttribute('aria-hidden') === 'true');
+    expect(compact?.textContent).toBe(formatMeetingSpan(starts_at, ends_at, locale));
+  });
   it('starts closed and does not fetch the meeting list before opening', async () => {
     await mount(meeting);
     expect(reactProps(find(e => e.tagName === 'DETAILS')).open).toBe(false);

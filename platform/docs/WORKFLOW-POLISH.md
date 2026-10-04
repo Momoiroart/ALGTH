@@ -1,14 +1,14 @@
 # Operations workflow polish
 
 Builder: GPT. Current branch: `gpt/ops-polish-round2`, based on `ef19c74` (includes `af53426`).
-Scope: Relief's 5 October 00:43 polish, 00:55 unassigned-class follow-up, and 01:54 round-2 findings 1–11. This branch stays outside the morning candidate until Relief re-reviews after the Owner's test.
+Scope: Relief's 5 October 00:43 polish, 00:55 unassigned-class follow-up, 01:54 round-2 findings 1–11 and 02:28 review return items 1–4. This branch stays outside the morning candidate until Relief completes its gate after the Owner's test.
 
 ## Changes to inspect
 
-- Irregular booking labels the current round, visibly distinguishes disabled timing fields, and presents results in a focused callout. Errors/conflicts have a danger border/tint as well as explicit alert text; success retains its status text and primary tint.
+- Irregular booking labels the current round, visibly distinguishes disabled timing fields, and presents results in a focused callout. Errors/conflicts have a danger border/tint and explicit messages; all feedback keeps the primary focus ring. Conflict items retain native list semantics inside the existing live region; success retains its status text and primary tint.
 - Manage-class eligibility and frozen-teacher refusals appear at the teacher selector and focus it after saving finishes. Duplicate-code refusals still focus the code field. Missing profile details are distinct from an unassigned teacher, and the saved teacher ID remains selected.
 - Operations tabs wrap only at tablet widths (640–1023 px); phones retain the horizontal strip and active-tab reveal. The operational-course picker echoes the full selected option, including its archived marker, only below 1024 px and only when assigned.
-- Round meetings use a short Bangkok date with padded times. Both dates remain across midnight and both years across a year boundary; accessible labels and tooltips always include the year. Booking legends can wrap inside their border.
+- Round meetings use a short Bangkok date with padded times. Both dates remain across midnight and both years across a year boundary. Full date text, visually hidden but available to assistive technology, and tooltips include the year; the compact visual span is hidden from assistive technology to avoid reading both versions. The time element has no aria-label. Booking legends can wrap inside their border.
 - All four pay surfaces share the same baht-symbol formatter; no calculation or rate changes. The Thai pay-course family, including quoted button names, consistently uses หลักสูตร. Algonova notes use a word joiner inside ราย\u2060ชื่อ to prevent Thai segmentation splitting that word. Default CSS wrapping values alone did not solve it.
 - Teacher-removal guidance sits across the form grid, below its fields, and states that pupils stay in the class and existing meetings retain their teachers.
 
@@ -29,6 +29,16 @@ Reproduce from this branch's `platform/`: `pnpm exec vitest run apps/web/src/fea
 This branch does not contain W5 or the account gate. Integrating W5 may touch `ClassesTab.tsx`; preserve its bulk section and this branch's teacher-field behavior. The 00:55 W3 items 3–6 are included through `ef19c74`.
 
 ## Review handoff
+
+### 02:28 return: cause and reproduction
+
+The error-state outline override introduced a non-primary ring; removing that override restores the existing primary rule while keeping the danger border/tint. The finder treated a missing profile as no assignment, unlike Manage; it now checks teacher_id first. Quick creation shares the same no-teacher label. The conflict list's alert role replaced its native list semantics, so it now relies on its existing focused/live parent. Full date text replaces the unsupported name on time without lengthening the visible date.
+
+Reproduction: unchanged themeColors.test.ts failed 1/15 with exactly the danger-outline exception. The expanded TH/EN workspace tests reproduced the finder/quick-create differences (12 cases); the date-render test reproduced aria-label on time. The initial conflict assertion was inserted into the uncertain-save test by mistake; moving it to the preview-conflict path reproduced 2 failures/13 passes with role=alert, while the retry control stayed green. Source tracing isolated independent CSS, fallback and markup defects; no runtime flags or database state were involved.
+
+Why the earlier check missed these: only operations tests were run, excluding the shared theme guard; teacher assertions covered Manage but not finder/quick-create; formatter output did not validate time semantics. The return runs the existing theme guard unchanged, extends the actual TH/EN workspace and meeting renders, and checks native conflict-list markup. Focused checks passed 81/81; the expanded TH/EN date file passed 9/9. A fake-DOM parent type then failed typecheck; the assertion now locates the typed feedback node and checks parent identity as well as its live attribute. Its final booking file passed 15/15, then typecheck and synthetic build passed. Existing bundle/externalization warnings remain; browser/assistive-technology behavior remains Relief's gate.
+
+Return command from platform/: `pnpm exec vitest run apps/web/src/features/operations/ClassesTab.test.ts apps/web/src/features/operations/QuickClassCreate.test.ts apps/web/src/features/operations/IrregularBooking.test.ts apps/web/src/features/operations/ClassRoundDisclosure.test.ts apps/web/src/features/operations/domain.test.ts apps/web/src/features/shell/themeColors.test.ts --maxWorkers=1`, then typecheck/build. Relief retains its operations.spec and deck wording/selector updates from the 02:28 review.
 
 Live baseline: http://127.0.0.1:5175/login, Relief's `relief/w-candidate` at `fb97aa5f`, with W1–W6. The current numbered deck is `D:/prototype1/review/2026-10-05_0150_ops-workflow/index.html` (18 steps / 164 images); it does **not** evidence this polish. Relief owns the served candidate; this branch has not been installed by GPT. Prior four-role checks do not verify these changes. Hosted preview is unchanged.
 

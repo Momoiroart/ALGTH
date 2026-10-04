@@ -134,7 +134,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     </fieldset>
     <div ref={feedback} tabIndex={-1} className="irregular-feedback" data-feedback={error || (!saved && prepared?.preview.issues.length) ? 'error' : saved ? 'success' : 'ready'} aria-live="polite">
       {error && <p role="alert">{error}</p>}
-      {prepared && !saved && <>{prepared.preview.issues.length ? <ul role="alert">{prepared.preview.issues.map((issue, i) => <li key={i}>{copy.item(issue.row)}{issue.other_row && ` / ${copy.item(issue.other_row)}`}: {copy.issues[issue.reason] ?? copy.unknownIssue}</li>)}</ul> : <p>{copy.ready}</p>}<p>{copy.previewHelp}</p>
+      {prepared && !saved && <>{prepared.preview.issues.length ? <ul>{prepared.preview.issues.map((issue, i) => <li key={i}>{copy.item(issue.row)}{issue.other_row && ` / ${copy.item(issue.other_row)}`}: {copy.issues[issue.reason] ?? copy.unknownIssue}</li>)}</ul> : <p>{copy.ready}</p>}<p>{copy.previewHelp}</p>
         {prepared.preview.round && <p>{detailCopy.roundNumber(prepared.preview.round)}</p>}</>}
       {!!saved && <p role="status">{copy.saved(saved)}</p>}
     </div>
