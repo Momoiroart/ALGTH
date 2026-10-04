@@ -30,7 +30,7 @@ it.each(['en', 'th'] as const)('names an unresolved meeting and links directly t
   expect(html).toContain('class="payroll-unpriced-meetings"');
   expect(html).toContain('Synthetic class');
   expect(html).toContain('href="/admin/pay?from=2026-10-01&amp;to=2026-10-15&amp;class=class&amp;report=report#pay-report-report"');
-  expect(html).toContain(locale === 'en' ? 'Use “Set course for pay”, then “Recalculate pay”.' : 'กด “กำหนดคอร์สสำหรับค่าสอน” แล้วกด “คำนวณค่าสอนใหม่”');
+  expect(html).toContain(locale === 'en' ? 'Use “Set course for pay”, then “Recalculate pay”.' : 'กด “กำหนดหลักสูตรสำหรับค่าสอน” แล้วกด “คำนวณค่าสอนใหม่”');
   expect(html).toContain('10:00');
 });
 
@@ -73,6 +73,7 @@ it.each(['en', 'th'] as const)('keeps a valid priced export available in %s', lo
   expect(html.match(/<button\b[^>]*>/)?.[0]).not.toContain('disabled');
   expect(html).not.toContain('role="alert"');
   expect(html).toContain('class="payroll-export-summary"');
+  expect(html).toContain('฿125.35');
   expect(html).not.toContain('<small>');
 });
 

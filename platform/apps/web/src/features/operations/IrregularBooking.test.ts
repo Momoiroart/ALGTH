@@ -111,14 +111,17 @@ describe('irregular booking interaction', () => {
     mock.rpc.mockResolvedValueOnce(preview()).mockRejectedValueOnce(new Error('synthetic lost response')).mockResolvedValue({ data: { count: 1, session_ids: ['session'] } });
     await mount(); await day(); await click(copy.check); await click(copy.book(1));
     expect(dom.document.body.textContent).toContain(copy.uncertain);
+    expect(find(e => e.getAttribute('data-feedback') === 'error') !== null).toBe(true);
     expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.edit)).toBeNull();
     await click(copy.retry); expect(mock.rpc.mock.calls[1]).toEqual(mock.rpc.mock.calls[2]);
     expect(dom.document.body.textContent).toContain(copy.saved(1));
+    expect(find(e => e.getAttribute('data-feedback') === 'success') !== null).toBe(true);
   });
   it.each(['teacher-conflict', 'pay-locked'])('requires changes and another check when preview reports %s', async reason => {
     mock.rpc.mockResolvedValue(preview(1, [{ row: 1, reason }]));
     await mount(); await day(); await click(copy.check);
     expect(dom.document.body.textContent).toContain(copy.issues[reason]);
+    expect(find(e => e.getAttribute('data-feedback') === 'error') !== null).toBe(true);
     expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.book(1))).toBeNull();
     await click(copy.edit); expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.check)).not.toBeNull();
     expect(mock.rpc).toHaveBeenCalledOnce();

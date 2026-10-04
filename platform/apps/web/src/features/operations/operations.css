@@ -10,7 +10,9 @@
 .ops-page select, .ops-page input:not([type='checkbox']), .ops-page textarea { border-radius: 14px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; padding: 8px 12px; width: 100%; box-sizing: border-box; }
 .ops-page input[type='checkbox'] { width: 22px; height: 22px; min-height: 0; accent-color: var(--color-primary); }
 
-.ops-tabs { display: flex; flex-wrap: wrap; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+.ops-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
+@media (min-width:640px) and (max-width:1023px) { .ops-tabs { flex-wrap:wrap; } }
+.ops-teacher-help { grid-column:1 / -1; }
 .ops-tabs a { flex: none; min-height: 44px; display: inline-flex; align-items: center; padding: 0 18px; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; text-decoration: none; }
 .ops-tabs a[aria-current='page'] { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
 

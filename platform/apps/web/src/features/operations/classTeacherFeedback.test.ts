@@ -23,8 +23,9 @@ let root: Root | undefined, cache: QueryClient;
 const originalFormData = globalThis.FormData;
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; cache?.clear(); globalThis.FormData = originalFormData; resetDom(); });
 afterAll(removeDom);
-it.each(['teacher', 'code'])('routes a class save refusal to the relevant %s field', async field => {
-  mock.error = field === 'teacher' ? { code: '22023', message: 'Teacher not eligible for course' } : { code: '23505', message: 'Class code already used' };
+it.each(['teacher', 'frozen', 'code'])('routes a class save refusal to the relevant %s field', async kind => {
+  const field = kind === 'code' ? 'code' : 'teacher';
+  mock.error = kind === 'frozen' ? { code: '42501', message: 'Class teacher not allowed' } : field === 'teacher' ? { code: '22023', message: 'Teacher not eligible for course' } : { code: '23505', message: 'Class code already used' };
   globalThis.FormData = class { get(name: string) { return ({ name: 'Synthetic', teacher: 'teacher', status: 'active', learning_platform: 'ours', code: 'demo1' } as Record<string, string>)[name] ?? ''; } } as unknown as typeof FormData;
   cache = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
@@ -38,7 +39,7 @@ it.each(['teacher', 'code'])('routes a class save refusal to the relevant %s fie
   expect(dom.document.activeElement === target).toBe(true);
   expect(reactProps(target)['aria-invalid']).toBe(true);
   if (field === 'teacher') {
-    expect(target.parentElement?.textContent).toContain(opsEn.courseTeacherIneligible);
+    expect(target.parentElement?.textContent).toContain(kind === 'frozen' ? opsEn.errors.teacherNotAllowed : opsEn.courseTeacherIneligible);
     expect(reactProps(target)['aria-describedby']).toMatch(/-manage-note/);
     const code = find(e => e.tagName === 'INPUT' && form.contains(e) && reactProps(e).name === 'code');
     expect(reactProps(code)['aria-describedby']).not.toMatch(/-manage-note/);

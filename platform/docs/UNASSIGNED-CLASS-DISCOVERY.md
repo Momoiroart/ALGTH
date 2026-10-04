@@ -4,6 +4,7 @@ GPT follow-up to Relief's 5 October 00:55 optional items 3–6. Branch `gpt/ops-
 
 - Classes → Teacher filter now includes **No teacher assigned**, in Thai and English. It combines with branch/status/text filters and the existing 25-row paging. A nonempty teacher ID whose profile is unavailable is still assigned, and is not accidentally included.
 - Opening an unassigned class shows the same status in its facts, rather than an empty span.
+- Round 2 (`gpt/ops-polish-round2`): the facts and Manage selector agree on this status only for an empty teacher ID. An assigned ID with an unavailable profile says “Teacher details unavailable” and remains selected, avoiding an accidental clear during another edit. The shorter removal help spans the form width.
 - Removing the class teacher explains the loss of class/roster access, preservation of booked meetings, and assignment required for new bookings that use the class teacher.
 - Pending-review help specifies the **requesting** teacher and warns that changing them hides the decision from them. A pending class with no teacher explicitly asks the admin to choose one before saving. The existing required selector and disabled unassigned choice are preserved.
 

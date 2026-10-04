@@ -31,6 +31,8 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
   if (!data.operational_courses) return data.operational_courses === null && admin ? <p className="ops-muted">{copy.unavailable}</p> : null;
   if (!admin) return current ? <p><strong>{copy.assignment}: </strong>{current.name}</p> : null;
   const value = choice?.value ?? current?.id ?? '';
+  const chosen = data.operational_courses.find(c => c.id === value);
+  const optionText = (course: NonNullable<typeof chosen>) => `${course.name}${course.status === 'archived' ? ` · ${copy.assignedArchived}` : ''}`;
   return <section className="class-course-picker" aria-labelledby={`${id}-title`}>
     <h3 ref={heading} tabIndex={-1} id={`${id}-title`}>{copy.assignment}</h3><p className="ops-muted">{copy.assignmentHelp}</p>
     <form className="ops-inline" onSubmit={async e => {
@@ -58,8 +60,8 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
       finally { guard.current = false; setBusy(false); }
     }}>
       <label>{copy.choose}<select ref={selectRef} disabled={busy || reloadNeeded} value={value} onChange={e => { setChoice({ value: e.target.value, expected: choice ? choice.expected : current?.id ?? null }); setSaved(false); setError(''); }}>
-        <option value="">{copy.unassigned}</option>{data.operational_courses.filter(c => c.status === 'active' || c.id === current?.id).sort((a,b) => a.name.localeCompare(b.name)).map(c => <option key={c.id} value={c.id}>{c.name}{c.status === 'archived' ? ` · ${copy.assignedArchived}` : ''}</option>)}
-      </select><small className="course-choice-label" aria-hidden="true">{data.operational_courses.find(c => c.id === value)?.name ?? copy.unassigned}</small></label>
+        <option value="">{copy.unassigned}</option>{data.operational_courses.filter(c => c.status === 'active' || c.id === current?.id).sort((a,b) => a.name.localeCompare(b.name)).map(c => <option key={c.id} value={c.id}>{optionText(c)}</option>)}
+      </select>{chosen && <small className="course-choice-label" aria-hidden="true">{optionText(chosen)}</small>}</label>
       <button disabled={busy || reloadNeeded || value === (current?.id ?? '')}>{busy && !reloadNeeded ? copy.saving : copy.assign}</button>
       <Link to="/admin/courses">{copy.manage}</Link>
     </form>

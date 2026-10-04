@@ -45,7 +45,7 @@ describe('class workspace empty state', () => {
 });
 
 describe('unassigned and pending class assignment guidance', () => {
-  for (const locale of ['en', 'th'] as const) for (const pending of [false, true]) for (const teacherId of [null, 'teacher']) {
+  for (const locale of ['en', 'th'] as const) for (const pending of [false, true]) for (const teacherId of [null, 'teacher', 'missing-profile']) {
     it(`keeps pending teacher requirements and explains assignment (${locale}, review ${pending}, teacher ${teacherId})`, () => {
       const copy = locale === 'en' ? classDetailsEn : classDetailsTh, browser = locale === 'en' ? classBrowserEn : classBrowserTh;
       const data = {
@@ -67,7 +67,9 @@ describe('unassigned and pending class assignment guidance', () => {
         expect(unassigned.includes('disabled=""')).toBe(pending);
         expect(unassigned.includes('selected=""')).toBe(teacherId === null);
         expect(html).toContain(pending ? copy.pendingTeacherHelp : copy.clearTeacherHelp);
-        expect(html).toContain(`<span>${teacherId ? 'Synthetic teacher' : browser.noTeacher}</span>`);
+        expect(html).toContain(`<span>${teacherId === 'missing-profile' ? (locale === 'en' ? 'Teacher details unavailable' : 'ไม่พบข้อมูลครู') : teacherId ? 'Synthetic teacher' : browser.noTeacher}</span>`);
+        if (teacherId === 'missing-profile') expect(select).toContain('value="missing-profile" selected=""');
+        expect(select).toContain(browser.noTeacher);
         expect(render('/admin/classes')).toContain(`<option value="${NO_TEACHER}">${browser.noTeacher}</option>`);
       } finally { identity.mockRestore(); }
     });

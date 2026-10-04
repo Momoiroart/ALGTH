@@ -85,6 +85,9 @@ describe('class course assignment', () => {
     await render(labels('archived'));
     expect(find(e => e.tagName === 'SELECT')?.options.map(o => reactProps(o).value)).toContain('archived');
     expect(dom.document.body.textContent).toContain(operationalCoursesEn.assignedArchived);
+    expect(find(e => e.tagName === 'SMALL' && e.getAttribute('class') === 'course-choice-label')?.textContent).toBe(`Synthetic old · ${operationalCoursesEn.assignedArchived}`);
+    await render(labels(null));
+    expect(find(e => e.tagName === 'SMALL' && e.getAttribute('class') === 'course-choice-label')).toBeNull();
   });
   it('shows only a label to teachers and no write form when the catalog is unavailable', async () => {
     await render(labels('a'), false);

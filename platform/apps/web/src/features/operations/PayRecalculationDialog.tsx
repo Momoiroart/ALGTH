@@ -3,7 +3,7 @@ import { payCorrectionEn, type PayCorrectionCopy } from '../../i18n/payCorrectio
 import { payCorrectionTh } from '../../i18n/payCorrection.th';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
-import { formatBangkok } from './domain';
+import { formatBangkok, bahtFormatter } from './domain';
 import { rpc, type ActionOptions } from './useOps';
 import { correctionError, parsePayPreview, validCorrectionReason, type PayPreview, type PaySnapshot } from './payCorrectionModel';
 import './calendar.css';
@@ -13,7 +13,7 @@ type Run = (fn: () => PromiseLike<{ error: { code?: string } | null }>, success?
 
 export function PayComparison({ before, after, locale, copy }: { before: PaySnapshot; after: PaySnapshot; locale: 'en' | 'th'; copy: PayCorrectionCopy }) {
   const reasons = (locale === 'en' ? opsEn : opsTh).reasons;
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB' });
+  const money = bahtFormatter(locale);
   return <div className="pay-correction-comparison">{[[copy.before, before], [copy.after, after]].map(([label, raw]) => {
     const pay = raw as PaySnapshot;
     return <section key={label as string}><h3>{label as string}</h3><strong>{money.format(pay.payable ? Number(pay.amount) : 0)}</strong>

@@ -43,7 +43,7 @@
 .ops-staff-list li { display:grid; gap:6px; padding:10px 0; border-top:1px solid var(--color-border); }
 @media(min-width:640px) { .ops-staff-list li { grid-template-columns:minmax(0,1fr) minmax(200px,280px); align-items:start; } .ops-staff-list .ops-student-actions { margin-top:0; } }
 .ops-badge[data-status='algonova'] { background:var(--color-surface); color:var(--color-primary); border:1px solid var(--color-primary); }
-.ops-class-note { max-width:65ch; margin:6px 0 10px; line-height:1.6; word-break:normal; overflow-wrap:normal; }
+.ops-class-note { max-width:65ch; margin:6px 0 10px; line-height:1.6; }
 .ops-no-match { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:12px 0; }
 .ops-no-match button { min-height:44px; }
 .ops-class-review { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px 20px; margin:12px 0; padding:16px 18px; border:1px solid var(--color-primary); border-radius:18px; background:var(--color-primary-soft); }

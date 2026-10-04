@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useSearchParams } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
-import { formatBangkok, bangkokToday, COURSE_RATES } from './domain';
+import { formatBangkok, bangkokToday, COURSE_RATES, bahtFormatter } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row, type ActionOptions } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
@@ -67,7 +67,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const groups = groupReports(visibleLogs, data.sessions, data.classes);
   const filteredGroups = groupReports(admin ? visibleLogs : visibleLogs.filter(l => (!statusFilter || displayStatus(l) === statusFilter) && (!classFilter || data.sessions.find(s => s.id === l.session_id)?.class_id === classFilter)), data.sessions, data.classes);
-  const money = new Intl.NumberFormat(auth.locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB' });
+  const money = bahtFormatter(auth.locale);
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const branchLabel = !filters.branch ? adminCopy.allBranches : filters.branch === UNASSIGNED_BRANCH ? adminCopy.unassigned : filters.branch;
   const scopeLabel = `${filters.start} – ${filters.end} · ${branchLabel} · ${filters.teacherId ? name(filters.teacherId) || filters.teacherId : adminCopy.allTeachers} · ${filters.classId ? data.classes.find(c => c.id === filters.classId)?.name ?? adminCopy.unavailable : adminCopy.allClasses}`;

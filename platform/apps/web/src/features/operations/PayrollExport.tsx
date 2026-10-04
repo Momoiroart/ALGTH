@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import type { OpsData } from './useOps';
-import { bangkokToday, payPeriodFor, downloadText, formatBangkok } from './domain';
+import { bangkokToday, payPeriodFor, downloadText, formatBangkok, bahtFormatter } from './domain';
 import { buildPayrollExport, canDownloadPayroll, payrollCSV, payrollFilename, type PayrollExportResult } from './payrollExportModel';
 import { payrollEn } from '../../i18n/payroll.en';
 import { payrollTh } from '../../i18n/payroll.th';
@@ -14,7 +14,7 @@ export function PayrollExport({ data, locale, prepared }: { data: OpsData; local
   const copy = locale === 'en' ? payrollEn : payrollTh;
   const [dates, setDates] = useState(() => { const period = payPeriodFor(bangkokToday()); return { start: period.start, end: period.end }; });
   const result = useMemo(() => prepared?.result ?? buildPayrollExport(data, dates.start, dates.end), [prepared?.result, data, dates.start, dates.end]);
-  const money = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB' });
+  const money = bahtFormatter(locale);
   const formatDay = (date: string) => new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH',
     { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T12:00:00Z`));
   const error = prepared?.blocked || (result.invalidRange ? copy.invalid : result.issueCount ? copy.issues.replace('{count}', String(result.issueCount))

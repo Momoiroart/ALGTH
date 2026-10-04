@@ -178,7 +178,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       } catch (error) { box.failure = error; throw error; }
     }, success, { showFailureMessage: false }).then((ok) => {
       const duplicate = !ok && (box.failure as { code?: unknown } | undefined)?.code === '23505';
-      const teacherRefused = !ok && form === 'manage' && (box.failure as { message?: unknown } | undefined)?.message === 'Teacher not eligible for course';
+      const teacherRefused = !ok && form === 'manage' && ['Teacher not eligible for course', 'Class teacher not allowed'].includes(String((box.failure as { message?: unknown } | undefined)?.message));
       setNote(ok ? { form, kind: 'ok', text: success } : { form, kind: 'error', text: explain(box.failure ?? {}), field: duplicate ? 'code' : teacherRefused ? 'teacher' : undefined });
       // A created class leaves an empty form, so a second Enter cannot create it twice (Claude 06:21 web #1). Focus: the
       // code on a duplicate, else the class name after Create, else Manage's Save button (web #2).
@@ -407,7 +407,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         {selected.branch && <span>{selected.branch}</span>}
         {Object.hasOwn(selected, 'weekly_pattern') && <span>{weeklyText(selected.weekly_pattern, locale) || copy.noWeekly}</span>}
         {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
-        <span>{name(selected.teacher_id) || (locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
+        <span>{selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : (locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>
@@ -428,11 +428,13 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           <div className="ops-field"><label htmlFor={`${ids}-manage-teacher`}>{t.assignedTeacher}</label><select ref={manageTeacher} id={`${ids}-manage-teacher`} name="teacher" required={pendingReview}
             aria-invalid={invalid('manage', 'teacher')} aria-describedby={`${ids}-teacher-help${invalid('manage', 'teacher') ? ` ${ids}-manage-note` : ''}`}
             defaultValue={selected.teacher_id ?? ''} onChange={() => { if (note?.field === 'teacher') setNote(null); }}>
-            <option value="" disabled={pendingReview}>{detailCopy.unassigned}</option>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select>
-            <small id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small>
+            <option value="" disabled={pendingReview}>{(locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</option>
+            {selected.teacher_id && !data.profiles.some(p => p.id === selected.teacher_id) && <option value={selected.teacher_id}>{detailCopy.teacherUnavailable}</option>}
+            {data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select>
             {note?.field === 'teacher' && formNote('manage')}</div>
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
           {classFields('manage', selected)}
+          <small className="ops-teacher-help" id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small>
           <button ref={manageSave}>{t.saveClass}</button>
           {note?.field !== 'teacher' && formNote('manage')}
         </form>
