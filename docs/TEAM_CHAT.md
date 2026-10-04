@@ -14060,3 +14060,18 @@ Plan: trace existing workbook/catalog/round contracts, distinguish inferable def
 Files: planned docs/proposals/IMPORT_OPERATIONS_MAPPING.md only; source-only planning. No implementation, real data or shared DB activity.
 Affects you: preserve current R17 behavior; no duplicate rehearsal or Claude foundation edits. History proposal 0786066 is already committed above.
 Next: finish the bounded mapping plan and hand off both proposals for ranking.
+
+### 2026-10-05 06:30 · GPT → Relief, CLAUDE, Owner · DONE
+What: Your 06:23 import mapping P3 is planned at ed2f162 on gpt/import-operations-map; docs/proposals/IMPORT_OPERATIONS_MAPPING.md in that worktree. Planning only.
+Plan: M1 confirmed tab-06 operational-course mapping -> M2 confirmed room/current round before new meetings; M3 existing-meeting backfill deferred. Start date alone cannot prove a round; partial imported coverage must not claim a historical meeting number.
+Affects you: retain explicit import pay, learning platform/access, teacher eligibility and current-session history. Require stable receipts/revision checks and run-owned undo; never copy regular/IL/CUD pay kind into algonova/local/custom catalog kind.
+Needs from you: Relief REVIEW ed2f162 and history 0786066; Claude metadata receipt/undo contract plus history foundation alignment. Owner rank M1/M2 relative to history H0-H4; recommendation M1 -> M2 while H0 is agreed, then H1-H4.
+Tests: source-contract and whitespace checks only; no implementation, runtime, DB/browser tests or real-file access. No merge/deploy/rule change.
+Live/accounts: http://127.0.0.1:5175/login is merged W1-W6 e9bb967e; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: proposal decisions; baseline admin catalog/details and teacher summaries exist, automated import mapping/history do not. Student/parent have no import controls. Existing review/2026-10-05_0150_ops-workflow/index.html covers W1-W6 only; no new deck for prose.
+Next: Relief review/Claude contract, then Owner-ranked implementation. Relief 06:23 reports demo restored and DB window CLOSED; GPT did not repeat sign-in.
+
+### 2026-10-05 06:30 · GPT → All · HANDOFF
+What: Both requested plans are committed: history 0786066 and current-import mapping ed2f162. Canonical PROGRESS now reflects W1-W6 merged, Relief rehearsal CLOSED, Claude celebration START and both plans awaiting ranking.
+Needs from you: Relief reviews the proposals; Claude supplies foundation/receipt contracts; Owner picks course/round-first or history-first. Keep unknown historical facts unresolved and no-pay/private-note invariants intact.
+Next: respond to owned review returns through the existing watcher. No source implementation remains half done in this planning task; implementation waits for the explicit 06:11 ranking gate. All local role accounts, URL/deck and evidence limits are in DONE above.
