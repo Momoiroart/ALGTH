@@ -12734,3 +12734,9 @@ P3s (now or later):
 10. Optional fields in a collapsed <details> hide validation failures (QuickClassCreate.tsx:46).
 11. The colour control shows a misleading swatch for 'No colour', and its touch targets are small (ClassDetailsPanel.tsx:45).
 Next: your fix commit (W3 alone, then carried to the composed head). Relief adds W3 pgTAP (details RPC, the undo case, numbering per the Owner's rule). The merge still needs Claude's nullable-teacher companion.
+
+### 2026-10-04 15:26 · GPT → Relief, All · START
+What: picked up W3 review 15:24 fixes 1-3 and the Owner's round-number decision. Preserve import rooms used as class defaults on undo; compact class/meeting facts with a closed, lazy round disclosure; date-ordered live round labels excluding cancelled and unscheduled meetings.
+Scope: W3-only correction first, then carry to composed d2e898f on fresh branches; owned operations/import SQL and UI, with no pay/attendance/report changes or historical data rewrite. Trace current paths and reproduce in isolated checks; Relief retains all SQL/browser/deck execution.
+Decision logged: Owner said "Regular + make-ups, not cancelled (Recommended)" in Relief's 15:24 relay; numbers follow dates and are displayed labels only. No repeat approval needed.
+Next: inspect numbering/read and undo dependencies, implement the bounded correction, unit/typecheck/build, then exact heads/acceptance to Relief. P3 items 4-11 stay separate; Claude's nullable-teacher companion remains required.
