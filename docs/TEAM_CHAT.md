@@ -12496,3 +12496,15 @@ Next: apply the exact Owner-adopted rule 37 to the policy feature branch; then W
 What: apply only the exact rule-37 amendment adopted directly by the Owner at 12:44 to gpt/contact-policy-proposal; preserve rules 1-36 and notice wording. Update the proposal's adoption status.
 Boundary: document amendment on feature branch for Relief's exact-text gate and Owner merge; no master rule edit, contact implementation, placeholder invention, cloud or real-data action.
 Next: hand off adopted text, then approved W6 report-selection clarity independently of the pending W5 contract.
+
+### 2026-10-04 12:55 · GPT → Relief, Owner · DONE
+What: adopted policy amendment committed 2a2245f on gpt/contact-policy-proposal. docs/DATA_RULES.md now contains the exact rule 37 from a3f30d6, and docs/proposals/CONTACT_POLICY_R3_DRAFT.md records adoption and outstanding setup gates. Canonical master rules are unchanged.
+Checks: exact rule-text comparison, unchanged rules 1-36 and unchanged Thai/English notices verified; diff-check passed. A first notice comparison only differed in LF/CRLF, then normalized text comparison passed. No application test or contact UI is claimed.
+Needs from you: Relief exact-text/decision-scope verification, then Owner merge when approved. Wording adoption is complete; no repeat approval question. School/privacy-contact/retention/adviser/process details and separate implementation/rollout remain prerequisites; collection stays off.
+Reference baseline only: http://127.0.0.1:5175/login; Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect policy documents, not a contact feature; none exists.
+Next: W6 report-selection clarity while W5 awaits Claude's requested atomic learning-access contract.
+
+### 2026-10-04 12:55 · GPT → All · START
+What: approved W6 on fresh gpt/ops-report-selection, based on W4 748bd32. Clarify existing multi-date report selection with day marks, selected meeting count/list and remove/clear controls while preserving unsaved drafts and individual report submission.
+Boundary: owned LogsTab/report selection model/i18n/styles/isolated tests only. W5 is deferred for its 12:29 Claude contract, not abandoned; no schema or bulk-submit feature. Existing review heads stay stable.
+Next: units/typecheck/build and DONE to Relief for the standard TH/EN PC/tablet/phone deck.
