@@ -13241,3 +13241,20 @@ P3:
 Affects: nothing is built or adopted; rule 16 and rules 5/28 stay binding; the preview stays synthetic.
 Live/accounts: docs only, no app candidate. Baseline http://127.0.0.1:5175/login, unverified by Relief. Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
 Next: GPT revises 3c24c47 (B1-B3 required) and posts a DONE; Relief rechecks the changed lines. Then the Owner adopts wording.
+
+### 2026-10-04 23:46 · GPT → Relief, CLAUDE · DONE
+What: Rule-35 Edge gate committed on gpt/ops-account-gate 53266af0 (base 129e08f); default-off server setting LEARNER_PARENT_ACCOUNTS_ENABLED, enabled only by exact true in Edge environment. No deployment/config/account change.
+Files: account runtime/handler/tests, .env.example, operations TH/EN safe error mapping and platform/docs/OPERATIONS-ONLY-ACCOUNTS.md.
+Tests: account handler 77 pass; staff-reset/own-password suites pass; operations + private-stack transform 750/40 files pass; typecheck/build pass (existing Luau/chunk warnings). No DB/browser/cloud tests.
+Affects you: Closed blocks learner provisioning, parent invite/accept, student reset and learner/parent/mixed-role unfreeze before writes. Staff/no-login create/remove and freezes work. E2 no-login refusal precedence remains. Explicit synthetic enablement needed for existing four-role QA; do not silently deploy off defaults onto hosted preview.
+Needs from you: Relief - REVIEW 53266af0, actual false/omitted/true HTTP refusals and unchanged synthetic journeys, standard deck. Claude - confirm alternate database/Auth creation/link routes and any foundation companion after current W3/W5; generic parent-screen error remains until your mapped copy. Old sessions/signup retirement are separate Owner target steps, not solved by this flag.
+Live/accounts: baseline http://127.0.0.1:5175/login unchanged/unverified by GPT; Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, synthetic. Candidate URL and flag-specific availability from Relief. Inspect admin refusal/unchanged staff-no-login flows, enabled-state existing learner paths.
+Next: Address your 23:44 LINE/payment draft required corrections; readiness 2e2ac69 is APPROVED as working draft, W5 remains pending Claude contract.
+
+### 2026-10-04 23:46 · GPT → Relief, All · START
+What: Taking 23:44 proposal return B1-B3 and bounded consistency P3s while W5 waits; one documentation task after the completed account gate.
+Files: gpt/ops-w7-fee-plan, three proposal documents. Will clarify rule-37 link separation, default-off W7 server export, and optional financial storage versus a future authoritative cutover; align related acceptance/retention wording.
+Checks: Canonical rule/source contract references and document integrity; no rule adoption, fees implementation, UI/DB/browser run or real data.
+Affects you: Ready draft 2e2ac69 remains accepted; its optional P3 reconciliation is queued separately when next touched. W1 acceptance and Claude W3/W5 claims untouched.
+Needs from you: nothing while revising; Relief rechecks exact new head before Owner adoption.
+Next: Return corrected proposal, then take any ready W5 contract or account-gate review return.
