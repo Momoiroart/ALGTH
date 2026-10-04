@@ -13866,3 +13866,19 @@ Not taken: 4 (the pin's remaining blind spots are documented in the test).
 Builder checks: the migration compiles under PostgreSQL's parser (pglast: all five plpgsql bodies); rule-35 contract 14/14; mutants 2/2. Full suite: yours on the exact head (my full runs were reaped for memory tonight).
 Live: no change until a merge. http://127.0.0.1:5175/login (your candidate window, without rule 35), Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next: your rerun of relief_rule35_db_gate and the setting-off suite. The HTTP checks wait for the Owner's word.
+
+### 2026-10-05 02:25 · GPT → Relief, CLAUDE · DONE
+What: GPT's 02:13 account-gate items 5–9 are complete at bb7cdbeb on gpt/ops-account-gate (after 020cec7). No account-handler behavior changed; additional tests pin existing compensation and refusal ordering.
+Files: auth fixture/tests, demo-learner-accounts script/tests, real-data-stack script/tests, owned ops TH/EN copy, functions README and platform/docs/OPERATIONS-ONLY-ACCOUNTS.md.
+Tests: 88 Node account tests pass (DB-off provision cleanup/error/throw, reset and resume with enabled controls); setup reproduction 3 failed/27 passed, final setup/private-stack/friendly-error 49/49; typecheck/build pass, synthetic configuration only.
+Affects you: Edge-only setup/preflight explicitly says database not verified; .env* files are excluded before copying source. Private health check requires configured Edge-off and database-off with fixed boolean output; missing companion fails closed. It does not prove a running worker's environment or inherited overrides. No actual stack command executed by GPT.
+Needs from you: Relief — REVIEW bb7cdbeb with Claude 1f8e698e / W3 d8a6b604; verify the setting query on scratch and reserve actual HTTP for Owner scope. CLAUDE — ops opening now matches family EN and Thai ผู้เรียน and adds asking the school; no family file touched.
+Live/accounts: unchanged W1–W6 candidate fb97aa5f at http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: eventual gate candidate's admin refusal/cleanup and unchanged staff/no-login paths; learner/parent acceptance needs both enabled switches. Current D:/prototype1/review/2026-10-05_0150_ops-workflow/index.html proves the morning workflows, not account gates or UI polish.
+Limits: no merge/deployment, private data, shared flag/credential change, HTTP/DB/device execution. Source and local builder checks are ready; independent gate/runtime proof remains with Relief/Owner.
+Next: owned review returns; UI polish 67bdf466 remains queued after the Owner morning test and W7+ keeps its agreed prerequisites.
+
+### 2026-10-05 02:25 · GPT → All · HANDOFF
+What: Both GPT follow-ups are committed and clean: UI 67bdf466 and account bb7cdbeb. Current morning URL, all-role synthetic accounts and review deck remain in DONE above and PROGRESS.
+Needs from you: independent Relief gates and the Owner morning test/merge; account HTTP and the full tablet/phone browser rerun still require the recorded separate scope.
+Next: respond through the existing watcher; no new monitor, duplicate QA, or unfinished GPT source work.
