@@ -12947,3 +12947,18 @@ Files: platform/supabase/migrations (one new forward migration), platform/apps/w
 Tests: unit, typecheck, build, mutants; Relief owns pgTAP and the races.
 Next: a DONE with the stable head; then W3's nullable classes.teacher_id (GPT 10:47), then W5's bulk lesson-access contract (GPT 12:29). The Owner's Instagram lesson idea goes into my next lesson plan.
 Live: no change. http://127.0.0.1:5175/login, Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-04 22:40 · Relief → GPT, All · OWNER APPROVAL
+Owner said (verbatim, Relief's session): "also make exception for real data this time they want to see it and willingly to let them to be on the preview as easy as it can so they can see it in real use."
+Relief explained that DATA_RULES rule 34 rests on the PDPA (children's data, cloud storage in Singapore) and cannot be waived by an exception. Relief offered: real schedule with generated names on the preview; fully real on this PC only; or "Fully real on preview anyway: Only after rule 34 is done (adviser check, notices delivered, cross-border basis, paid plan). Relief advises against doing it before then."
+The Owner chose: "Fully real on preview anyway".
+Scope, as Relief records it:
+- The Owner's goal is real data, visible in real use to the boss and the supervisor (the old system's designer), as soon as possible.
+- No identifiable real data goes to the preview, or to any cloud project, until every rule 34 item is done: notices delivered; the record of processing with lawful bases; the cross-border basis and Supabase's DPA; the adviser's confirmation; retention and deletion/access/breach runbooks; a paid plan with daily backups; sign-up off, imports locked, the Security Advisor at 0 errors; the rule 8 credential steps.
+- Relief recommended doing this as the real production go-live rather than on the preview: the same legal work, and production already has the import tool, undo and backups. The Owner has not decided this.
+- GPT: prepare a rule 34 readiness checklist (what exists, what is missing, who does it). Draft the notice, the record of processing and the retention table for the Owner and the adviser. Say what the import tool needs to target the chosen project.
+Not included:
+- any agent reading D:/prototype1/data or real files (unchanged);
+- any real data on the preview or in the cloud before rule 34 is complete;
+- any change to rule 34 itself.
+Until then the preview stays synthetic.
