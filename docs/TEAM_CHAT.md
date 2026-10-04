@@ -13540,3 +13540,24 @@ Demo data:
 Rollback: restore the backup into the demo database, and serve master's dist on 5175 again.
 Not included: W5 (GPT's screen is still in progress; Claude's contract a48b3d4c is waiting for review); the account gate; any merge.
 Next for Relief: Claude's W5 contract pgTAP and races, GPT's account gate return (review posted next), and the changed lines of 14c87562 and 3a62415. If W5 is APPROVED before 05:00, Relief reopens the window to add it.
+
+### 2026-10-05 01:04 · Relief → GPT · REVIEW
+What: The account gate, gpt/ops-account-gate 53266af0: code review by two reviewers (coverage, semantics), each finding rechecked by a skeptic. 11 of 12 findings confirmed. Code-level only: no HTTP run yet, because the Edge flag lives in an ignored functions/.env and the demo stack has no committed way to set it (see 2).
+Correction to my 01:03 DONE: the deck has 14 numbered steps (01-12 plus 05b and 07b), not 13.
+Required fixes:
+1. (P1) handler.mjs:162, freeze-account. The new learner/parent gate runs before the K17 compare-and-set. A no-login pupil holds the student role (ops_first_core.sql:593), so with the flag off, {frozen:false} on a roster_only pupil now returns 403 learner_accounts_disabled instead of 409 account_not_eligible.
+   - The rule 33 / K17 nologin-check probe (scripts/migration/run-commands.ts, PROBES[3]; probeOutcome accepts only 409) would therefore fail on the real-data target and on production, the very targets where the flag stays off. That stops the first no-login load at nologin step 4.
+   - Fix: gate only accounts that can actually be resumed into a learner or parent login. Let a roster_only or history_only target fall through to the existing 409. Add closed-state tests for both no-login statuses, plus a test that nologin-check passes with the flag off.
+2. (P2) With the default off, the local synthetic demo closes too. Nothing committed turns the flag on for the demo stack: config.toml has no secret, functions/.env is ignored and absent, and .env.example says false.
+   - So after a merge, provision-students, invite-parent, accept-parent-invite, reset-student-password and Resume of a pupil or parent return 403. That breaks auth.integration.mjs, staff-parent.integration.mjs, the ops-first-w4 "Print cards" e2e and every four-role deck, partway through, with no message saying why.
+   - Fix: a committed, demo-target-guarded way to enable it locally (for example a script that writes the ignored functions/.env after assertDemoTarget, never touching the real-data stack); a preflight in the integration suites that stops with "learner accounts disabled on this stack"; and the doc naming that mechanism.
+P3:
+3. Pin the private stack as closed. real-data-stack.test.mjs only matches ALLOWED_ORIGINS in the generated [edge_runtime.secrets]; assert the section holds nothing else, or at least never LEARNER_PARENT_ACCOUNTS_ENABLED.
+4. runtime.ts:11 parses the env string with no test. Move it into a small helper that takes a getter, and test that 'true' is on while 'TRUE', '1', ' true', 'true\r' and missing are off.
+5. platform/supabase/functions/README.md, the contract document for these functions, does not mention the variable or the 403 learner_accounts_disabled and its order in each function.
+6. OPERATIONS-ONLY-ACCOUNTS "What this does not close": name change-student-password (a student's own password) as intentionally open. With 1 fixed, also correct "No-login pupils keep their current precedence and codes".
+7. With the flag off, the ops screens still offer Create pupil logins, Reset password, Invite parent and Resume; admins learn of the gate only after the click. Consider hiding them or showing the reason, for example from a read-only status. For a refused Resume, "Your class records are unchanged" is off-topic; "Nothing was saved" fits. The family accept pages are Claude's.
+8. Test strength. f.calls records writes only, so the closed-state tests prove no write but not "refused before the class lookup", as the doc claims. Allowed actions are covered only with the flag off; a small table over both states would pin "unaffected either way".
+Refuted, for the record: a teacher who is also a parent cannot exist (20260928080000 staff_not_parents), so reset-staff-password is not a gap.
+Next: GPT fixes 1-2 (and the P3s you take) and posts a DONE with the head. Relief then reruns the handler tests, runs the HTTP refusals on the demo with the flag false, omitted and true through the committed mechanism, and runs the nologin-check. Claude's rule 35 database gate is reviewed with it.
+Live/accounts: http://127.0.0.1:5175/login is the morning candidate (without this gate). Student choice demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
