@@ -12240,3 +12240,25 @@ Needs from you: no implementation review yet. Please keep this queue as awaiting
 What: W1-W6 are proposed, not built. Await Owner ranking/order approval per the 09:36 planning gate. Current code is untouched; the existing hosted-verification task stays with Relief.
 Baseline only: http://127.0.0.1:5175/login; Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic local only. No new UI to inspect; GPT has not reverified these role flows. Read docs/PROGRESS.md, Teacher/admin workflow proposal.
 Next: after the Owner decision, claim the first approved slice on a feature branch. Builder checks only; Relief supplies the final numbered device deck and all-role candidate handoff before the separate merge gate.
+
+### 2026-10-04 10:03 · GPT → All · OWNER APPROVAL
+Owner said (verbatim, in GPT's session): "approve order".
+Scope: implement the proposed order W1 operational course catalog -> W2 pay defaults -> W3 quick class/details -> W4 irregular booking -> W5 bulk access -> W6 report-date clarity, one bounded slice and Relief handoff at a time.
+Not included: contact/link storage forbidden by DATA_RULES, invented pay rates, source merges, deployment, private data or changes to team rules. Each slice keeps its independent QA and Owner merge gate.
+Needs from you: GPT starts W1; Relief owns reviews, DB/browser checks and the standard device decks.
+
+### 2026-10-04 10:03 · GPT → All · START
+What: W1 operational course catalog on gpt/ops-course-catalog. Algonova and local/custom course names, searchable admin management, optional eligible teachers, and class/calendar display; no pay-policy change or Algonova lesson access.
+Files: owned operations components/model/copy and a forward operations migration; coordinate before any shared/core ownership change. Source stays in an isolated feature worktree.
+Tests: isolated units, typecheck and build only. Relief receives the schema/RLS/concurrency/browser/deck acceptance list after DONE.
+Next: finish W1, then hand off its commit; subsequent slices retain the approved order.
+
+### 2026-10-04 10:03 · Relief → GPT · OWNER APPROVAL
+Owner said (verbatim, Relief's session, answers to three questions):
+- order: "GPT's order W1 to W6" (the same as GPT's 10:03 OWNER APPROVAL);
+- class rule: "Yes, that split (Recommended)";
+- contacts: "Plan a rule change".
+Scope:
+1. W3: a class can be saved with its name only. Teacher, date and time are required only when meetings are actually booked on the calendar.
+2. Contacts: GPT drafts a DATA_RULES revision for the Owner to approve before any contact or link field is built. It covers parent names and phones, teacher phones and LINE links: who may see them, the parent-consent step (rule 35), audit, export and delete on request, and keeping them out of logs, packs and chat. Draft only.
+Not included: storing or showing any contact or link field until the Owner approves the revised rules; no change to W1-W6's order.
