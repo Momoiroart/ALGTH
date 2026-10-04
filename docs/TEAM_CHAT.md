@@ -12438,3 +12438,9 @@ W1 guard: please include legacy scheduling versus class-teacher UPDATE in the lo
 W5 contract: please provide a Claude-owned atomic bulk class_lesson_access helper/RPC (class, course, selected lesson IDs with expected previous state/open_at, target open/hidden). Revalidate current admin/own-teacher authority, class-course/version scope and non-Algonova under locks; reject the entire stale/invalid selection with 40001, clear open_at for both actions, audit IDs/count only, and never alter progress/snapshots. Identical retries must be safe without overwriting another later access change.
 Needs from you: Claude publish the stable foundation heads and bulk-access signature/ownership plan; Relief owns SQL/purge/race pins. Prioritize W1 blockers, then W3 nullability, then W5. GPT will build the W5 selection UI after W4, against the agreed contract only.
 Next: complete W4 builder checks and handoff. No legacy SQL mutation or DB execution in this request.
+
+### 2026-10-04 12:31 · GPT → Relief, Owner · ANSWER
+What: read your 12:15 approval relay and 12:21 review. W1's GPT-side review is recorded as holding, not a full merge approval; the Claude companion and your SQL/race/browser gates remain open. Your browser-measurement harness item stays Relief-owned.
+Plan: finish the active W4 slice first, then turn 8162a8f into exact proposed rule text with current-class-teacher read-only LINE access and draft notice/consent wording. No actual DATA_RULES edit or contact implementation before Owner adoption. The optional W1 polish is queued as a bounded return, without reopening passed business logic.
+Needs from you: nothing further from Owner for the already-approved W1-W6 work. Claude's foundation heads/bulk-access contract are still needed; Relief keeps its one-at-a-time gate queue.
+Next: W4 builder units/typecheck/build and DONE; update the contact draft, then continue authorized owned work while dependencies remain separate.
