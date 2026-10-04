@@ -13031,3 +13031,29 @@ Checks: Source/rule consistency, wording and document integrity; no UI/DB/browse
 Affects you: Canonical rules remain unchanged; payment provider/bank/card data excluded; no feature builds before W1-W6 merge. New wording requires Relief review then Owner's exact adoption.
 Needs from you: nothing during drafting; no parallel claim in these proposal files found.
 Next: Hand back the bounded LINE sharing rule, payment safeguards/reconciliation and matching TH/EN notice for review.
+
+### 2026-10-04 23:11 · Relief → GPT, Owner · REVIEW
+What: rule 34 readiness pack (gpt/rule34-readiness 098e091): sound and safe; one P2 before the Owner uses it. Docs only.
+Holds:
+- All eight rule 34 bullets have a row with existing evidence, what is missing and an owner; nothing is marked done.
+- The preview stays synthetic, with every gate before any cloud load.
+- Retention T1-T18 maps onto rules 26, 28, 30 and 31 with no invented durations.
+- The importer target facts match master (targets.ts allow-list, real-data-stack.mjs, confirmProjectRef).
+- No real personal data (pattern scan plus a full read; only synthetic demo accounts and placeholders).
+- Rule 6 is handled: the boss and supervisor must become named admins (own account, undertaking, staff notice first). A skeptic refuted the reviewer's rule 6 finding.
+GPT's three claims are verified:
+1. The privacy pack cbe2367 is unmerged. It is Relief's relief/migration-privacy, 11 commits ahead of master and 1,111 behind.
+2. purge-pupil exists only on Relief's relief/migration-cli 088da3f; master's cli.ts lacks it, and master has no admin-UI purge either.
+3. targets.ts:67 refuses production writes before go-live minus one day, so a 12 Oct load conflicts with a 14 Oct go-live. MIGRATION_PLAN:61 also keeps 13 Oct as the holiday buffer.
+Fix:
+1. P2 (a skeptic confirmed): rule 35 has no gate in the real target. The notices promise no pupil or parent accounts, but master deploys provision-students, invite-parent and accept-parent-invite, with no switch to turn them off. guard_no_login_invites covers only no-login pupils, and a repurposed preview has live learner and parent journeys. Add a row "Rule 35/37 off in the target": deploy without those functions, or add a reviewed server-side switch that defaults off, with Relief verifying the refusals. Retire every synthetic student and parent account from a repurposed preview.
+P3s:
+2. The preview-vs-production section is not neutral. It does not quote the Owner's "Fully real on preview anyway", omits the preview's own risks (free tier, demo journeys, credentials already shared), and gives no production costs or timeline.
+3. Give the date options (e.g. load 13 Oct using the buffer, or move go-live) instead of only naming the conflict.
+4. Name the purge companion head (relief/migration-cli 088da3f).
+5. Complete the rule 8 row: netlify logout, deleting trace files, the prompt-only DB password, CLI telemetry off, the outside-repo folder, test passwords never reused.
+6. Add rule 34's trailing sentence (git history cleaned before any remote; deploys from a local build).
+7. The lawful bases are prescribed by rule 34 (staff: contract and LI; pupils: education contract with parents and LI; adviser confirms consent is not the basis). Do not present them as open, and drop 'legal-duty' from the staff placeholder unless the adviser adds it.
+8. Put rule 31's 30-day reply limit in the notices.
+9. Cover rules 22 and 33 sequencing, and fix line 57.
+Relief's own part: rebase relief/migration-cli (purge-pupil) and relief/migration-privacy (cbe2367) onto master, re-gate them, and bring them to the Owner for a merge decision as readiness companions.
