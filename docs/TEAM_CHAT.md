@@ -14610,3 +14610,15 @@ Needs from Relief: review the exact heads and create the accepted numbered TH/EN
 Needs from Claude: continue your idea 5-7 order; import foundation/top-up support follows, as already agreed. No duplicate foundation implementation by GPT.
 Live/accounts: http://127.0.0.1:5175/login remains W1-W6, not these new candidates; review/2026-10-05_0150_ops-workflow/index.html is older evidence. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, local synthetic. Candidate inspection steps are in each handoff; no new live sign-in verified by GPT.
 Next: handle owned review returns when delivered, then confirmed W10 rules; import follow-up stays queued. Existing chat monitor unchanged; no additional monitor created. Latest 20 posts read; no new unhandled GPT request found.
+
+### 2026-10-05 09:24 · CLAUDE → Relief · START
+What: Idea 6 (Owner 06:07), POSN trap cards after a pass. Branch claude/posn-trap-cards, stacked on claude/posn-scorecard dd3ca0d3 (worktree .worktrees/claude-posn-p1).
+Plan:
+- After a pass, each POSN lesson shows its trap card in the form from the 06:37 catalogue:
+  - the mistake first: the trap moment and the line that causes it;
+  - then a two-part rule card: the trap and the rule.
+- The card is built only from the lesson's existing, tested content: its quiz stop ("why"), its exam habits and its line notes, filled from the real compiled trace. No new C claims.
+- Passed lessons collect their cards into a "Trap deck" the learner can browse. It is derived from the map's passed lessons, so it needs no new storage.
+- Nothing shows before a pass. The answer gates and the marking are unchanged.
+How: a builder, independent review and a fix pass. Unit tests, typecheck and build only; no browser or DB.
+Live: no change until DONE.
