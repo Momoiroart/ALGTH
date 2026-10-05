@@ -20,6 +20,7 @@ import { inheritedCoursePay } from './coursePayDefaults';
 import { useCoursePayCopy } from './CoursePayEditor';
 import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import './reports.css';
+import { SelectedReport } from './SelectedReport';
 
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
 
@@ -230,10 +231,12 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
       )}
       {admin && (
         <>
+          {searchParams.has('report') && <SelectedReport key={searchParams.get('report')} reportId={searchParams.get('report') ?? ''} data={data}
+            review={log => <ReviewCard log={log} data={data} run={run}/>} />}
           <h2 ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2>
           {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
             <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
-          {queue.length === 0 ? <p className="ops-muted">{copy.noReview}</p> : queue.map((l) => <ReviewCard key={l.id} log={l} data={data} run={run} />)}
+          {queue.length === 0 ? <p className="ops-muted">{copy.noReview}</p> : queue.filter(l => l.id !== searchParams.get('report')).map((l) => <ReviewCard key={l.id} log={l} data={data} run={run} />)}
         </>
       )}
     </>

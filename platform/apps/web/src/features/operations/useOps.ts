@@ -139,6 +139,10 @@ export function useOpsAction(refetch: () => unknown) {
       // Moves, cancellations and bookings can renumber a round across months.
       // Closed lists remain disabled; only visible labels/lists refetch.
       void client.invalidateQueries({ queryKey: ['class-meetings'] });
+      // Attendance keeps its single save/review path. Refresh visible summaries
+      // and the existing move/withdraw report gate after a successful write.
+      void client.invalidateQueries({ queryKey: ['meeting-reports'] });
+      void client.invalidateQueries({ queryKey: ['calendar-session-report'] });
       return refetch();
     }, copy }, success, options);
   return { busy, message, run };
