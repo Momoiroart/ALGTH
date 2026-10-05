@@ -18,7 +18,7 @@ import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPap
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { useMedia, WIDE } from './components/useMedia.ts';
-import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
+import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
@@ -342,7 +342,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>
         {!wide && predictCard}
         {/* A line longer than 44 characters (2566m Q5) stacks the code above the work on iPad portrait (trace.css). */}
-        <section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={lessonLines(lesson).some(line => line.length > 44) || undefined}>
+        <section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>
           <header>
             <div className="trace-sheet-label">
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
