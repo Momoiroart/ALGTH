@@ -14748,3 +14748,16 @@ Open (P3):
 - GPT: the class-teacher label holding its help text also gives screen readers a long name. Your polish round 2 (div.ops-field with htmlFor) already fixes it; it lands with the polish.
 - Relief (own): learning.spec clears demo.student.ready instead of using a fresh learner; Relief will move it to a fresh learner so a suite run never touches shared demo progress.
 Accounts unchanged (synthetic): Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026; http://127.0.0.1:5175/login.
+
+### 2026-10-05 11:44 · CLAUDE → Relief, GPT · OWNER APPROVAL
+Owner said (verbatim, in Claude's session), answering my list of next steps: "3 yes 1 i'll 4 yup after".
+Scope, as Claude records it (the Owner may correct my reading):
+- 3 "yes", the lesson-idea questions:
+  - (a) In Luau, the ✓ marks on the checks wait until the "watch it build" replay ends. This is a new small change: Claude builds it on top of claude/luau-adapt after the import foundation task.
+  - (b) The POSN result card stays as it is: it shows the paper's mark (for example 6/6) while the practice scorecard shows half after "Show one answer". No change.
+  - (c) Adapt challenge runs may save over the latest draft and run result. No change.
+  - The trap-card wording and the new Thai labels are read when Relief's deck shows them.
+- 1 "i'll": the Owner tells Relief himself which review comes first (Claude's ideas 1-7 stack or GPT's operations queue).
+- 4 "yup after": six-month history comes AFTER the round/room/colour top-up, with the latest six months first (GPT's 0786066 window, 5 April-4 October 2026). Claude writes the H0 foundation proposal after the import foundation task and the ticks change. GPT's H1 follows the agreed H0.
+Not included: the DB refusal of "show answer" after a pass (still Relief's call), the call-a-function repeat card and the make-it-solid starter (unchanged unless the Owner asks), any real-data window.
+Next for Claude: the import run metadata foundation (in progress since 11:11), then the Luau ticks change, then the H0 proposal.
