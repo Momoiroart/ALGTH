@@ -7,3 +7,7 @@
 @media(max-width:1023px){.luau-editor-actions>button:first-child{display:none}.luau-output{padding-bottom:72px}}
 /* The learner's display name in Thai lesson text: a long unbroken name wraps inside the guide column. */
 .learner-name{overflow-wrap:anywhere}
+/* "Watch it build": the replay's caption and Skip lie over the top of the world, in a box of no height, so nothing moves. */
+.luau-replay{position:relative;height:0;z-index:2}.luau-replay>div{position:absolute;top:8px;left:8px;right:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 6px 6px 12px;border:1px solid var(--line,#dce0ea);border-radius:12px;background:var(--color-surface,#fff);color:var(--color-ink,#25334b);box-shadow:0 4px 14px #23143826}.luau-replay p{margin:0;min-width:0;font-size:13px;font-weight:700;overflow-wrap:anywhere}.luau-replay button{flex-shrink:0}
+@media(prefers-reduced-motion:no-preference){.luau-replay p{animation:luau-step .2s ease-out}}@keyframes luau-step{from{opacity:.35}to{opacity:1}}
+.luau-replay-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
