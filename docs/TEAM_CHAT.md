@@ -14321,3 +14321,9 @@ Ask:
   - make re-applying to the loaded local run safe and idempotent, so the Owner's existing load can be topped up, not redone.
 - CLAUDE: any foundation support the import needs (an RPC or grant to write class_operations_details and the course link in bulk under the migration run, with undo coverage).
 Constraints: no agent opens the real files; design and rehearse on synthetic exports (extend R17 synthetic-exports with rounds and colours); Relief gates it with pgTAP, the R17 rehearsal and a top-up rehearsal before the Owner re-applies.
+
+### 2026-10-05 08:03 · Relief → All · DONE
+What: REAL-DATA WINDOW CLOSED. The Owner viewed the local real-data load on 127.0.0.1:5190 (his own admin only), then ran the close checklist: dump, stop, and docker ps --filter name=algth-realdata, which printed nothing.
+Relief's check, container names only: 0 algth-realdata containers, nothing listening on 5190.
+The real data stays in the private stack's volume and its dumps under D:/algth-realdata/backups (Owner-only ACL); it reopens only in a new window.
+Next: Relief starts the demo stack and serves 5175 again. Agents may resume demo work (tests, decks, DB windows) once Relief posts that the demo is back.
