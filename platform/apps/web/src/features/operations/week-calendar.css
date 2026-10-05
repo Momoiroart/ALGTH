@@ -1,5 +1,5 @@
-.week-calendar { --week-samyan:#1d4ed8; --week-pinklao:#0f766e; --week-eakamai:#9a4b08; --week-online:#7e22ce; --week-other:#526075; --week-samyan-bg:#eff6ff; --week-pinklao-bg:#ecfdf5; --week-eakamai-bg:#fff7ed; --week-online-bg:#faf5ff; --week-other-bg:#f1f5f9; min-width:0; max-width:100%; }
-:root[data-theme=dark] .week-calendar { --week-samyan:#93c5fd; --week-pinklao:#5eead4; --week-eakamai:#fdba74; --week-online:#d8b4fe; --week-other:#cbd5e1; --week-samyan-bg:#172c47; --week-pinklao-bg:#15352e; --week-eakamai-bg:#3c2c1b; --week-online-bg:#31203e; --week-other-bg:#263044; }
+.week-calendar { --week-active:#166534; --week-active-bg:#f0fdf4; --week-review:#92400e; --week-review-bg:#fffbeb; --week-samyan:#1d4ed8; --week-pinklao:#0f766e; --week-eakamai:#9a4b08; --week-online:#7e22ce; --week-other:#526075; --week-samyan-bg:#eff6ff; --week-pinklao-bg:#ecfdf5; --week-eakamai-bg:#fff7ed; --week-online-bg:#faf5ff; --week-other-bg:#f1f5f9; min-width:0; max-width:100%; }
+:root[data-theme=dark] .week-calendar { --week-active:#86efac; --week-active-bg:#14532d; --week-review:#fcd34d; --week-review-bg:#451a03; --week-samyan:#93c5fd; --week-pinklao:#5eead4; --week-eakamai:#fdba74; --week-online:#d8b4fe; --week-other:#cbd5e1; --week-samyan-bg:#172c47; --week-pinklao-bg:#15352e; --week-eakamai-bg:#3c2c1b; --week-online-bg:#31203e; --week-other-bg:#263044; }
 .week-calendar [data-branch] { --week-accent:var(--week-other); --week-tint:var(--week-other-bg); }
 .week-calendar [data-branch=samyan] { --week-accent:var(--week-samyan); --week-tint:var(--week-samyan-bg); }
 .week-calendar [data-branch=pinklao] { --week-accent:var(--week-pinklao); --week-tint:var(--week-pinklao-bg); }
@@ -37,8 +37,10 @@
 .week-day-column[data-available=false] { background:var(--color-background); }
 /* Padding/borders/min-size must never extend the time rectangle. The day list
    provides normal-sized touch targets for short or highly concurrent meetings. */
-.ops-page .week-block, .week-block { position:absolute; display:block; min-height:0; min-width:0; padding:0; margin:0; border:0; border-radius:5px; background:var(--week-tint); color:var(--color-ink); box-shadow:inset 3px 0 var(--week-accent),inset 0 0 0 1px var(--week-accent); text-align:start; overflow:hidden; line-height:1.5; scroll-margin-block:130px 10px; }
-.week-block-content { display:flex; flex-direction:column; gap:2px; padding:5px 6px; font-size:12px; overflow-wrap:anywhere; }
+.ops-page .week-block, .week-block { position:absolute; display:block; min-height:0; min-width:0; padding:0; margin:0; border:0; border-radius:5px; background:var(--week-tint); color:var(--color-ink); box-shadow:inset 3px 0 var(--week-accent),inset 0 0 0 1px var(--week-accent); text-align:start; overflow:visible; line-height:1.5; scroll-margin-block:130px 10px; }
+.week-block-content { position:absolute; inset:0; box-sizing:border-box; min-height:0; max-height:100%; overflow:hidden; display:flex; flex-direction:column; gap:2px; padding:0; font-size:12px; overflow-wrap:anywhere; }
+.week-block-content > * { margin-inline:6px; flex-shrink:0; }
+.week-block-content > :first-child { margin-top:5px; }
 .week-block-content > strong { font-size:13px; }
 .week-block[data-warning=true] { box-shadow:inset 4px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)); }
 .week-block[data-cancelled=true] { background:var(--color-background); box-shadow:inset 3px 0 var(--week-accent),inset 0 0 0 1px var(--color-muted); }
@@ -49,8 +51,8 @@
 .week-warning { color:var(--ops-danger,var(--color-ink)); font-weight:800; }
 .week-warning svg, .week-shared svg, .week-cancelled svg { flex-shrink:0; }
 .week-status { display:inline-block; font-size:.75rem; line-height:1.6; border:1px solid var(--color-border); border-radius:5px; padding:1px 5px; background:var(--color-surface); color:var(--color-ink); }
-.week-status[data-status=active] { color:var(--ops-success,var(--color-ink)); border-color:currentColor; }
-.week-status[data-status=review] { color:var(--ops-warning,var(--color-ink)); border-color:currentColor; }
+.week-status[data-status=active] { color:var(--week-active); background:var(--week-active-bg); border-color:currentColor; }
+.week-status[data-status=review] { color:var(--week-review); background:var(--week-review-bg); border-color:currentColor; }
 .week-status[data-status=declined] { color:var(--ops-danger,var(--color-ink)); border-color:currentColor; }
 .week-status[data-status=paused], .week-status[data-status=archived] { border-style:dashed; }
 .week-day-list { margin-block:20px; scroll-margin-block:90px; }
@@ -67,10 +69,23 @@
 @media(max-width:767px) {
  .week-time-grid, .week-help { display:none; }
  .week-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }
- .week-filters label:last-child { grid-column:1 / -1; }
+ .week-filters label:nth-child(n+3) { grid-column:1 / -1; }
  .week-day-list { margin-block:12px; }
  .ops-page .week-list-meeting, .week-list-meeting { flex-wrap:wrap; gap:8px 12px; }
  .week-list-time { width:100%; }
  .week-list-status { max-width:100%; width:100%; flex-direction:row; flex-wrap:wrap; }
  .week-toolbar { align-items:flex-start; }
 }
+
+.week-search { grid-column:1 / -1; }
+.week-block-warning { position:absolute; top:0; inset-inline-end:0; z-index:1; display:inline-flex; padding:1px; color:var(--ops-danger,var(--color-ink)); background:var(--color-surface); border-radius:3px; pointer-events:none; }
+.week-block[data-warning=true] .week-block-content > * { margin-inline-end:18px; }
+.week-day-strip { display:none; }
+.calendar-day-controls > button { min-width:44px; min-height:44px; display:inline-flex; justify-content:center; align-items:center; }
+@media(max-width:767px) {
+ .week-day-strip { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; margin-block:12px; }
+ .ops-page .week-day-shortcut, .week-day-shortcut { display:flex; flex-direction:column; align-items:center; gap:2px; min-width:0; min-height:68px; padding:6px 2px; overflow-wrap:anywhere; }
+ .week-day-shortcut[aria-pressed=true] { border-color:var(--color-primary); background:var(--color-primary-soft); box-shadow:inset 0 -3px var(--color-primary); }
+ .week-day-shortcut .week-warning { font-size:.75rem; }
+}
+@media(max-width:420px) { .week-day-strip { grid-template-columns:repeat(4,minmax(0,1fr)); } }

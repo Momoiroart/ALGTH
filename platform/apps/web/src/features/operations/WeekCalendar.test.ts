@@ -5,12 +5,15 @@ import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { WeekCalendar, type WeekCalendarProps } from './WeekCalendar';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
+import { DenseDayAgenda } from './DenseDayAgenda';
+import { buildSafeDay } from './dayLanesModel';
+import { readFileSync } from 'node:fs';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const sessions = [1, 2, 3].map(n => ({ id: uuid(n), class_id: uuid(100 + n), teacher_id: uuid(200 + n), room_id: n === 3 ? null : uuid(301),
   starts_at: `2026-10-05T10:0${n}:00+07:00`, ends_at: `2026-10-05T10:0${n + 1}:00+07:00`, status: n === 2 ? 'cancelled' : 'scheduled' }));
 const fixture = (): WeekCalendarProps => ({
-  sessions, classes: sessions.map((s, i) => ({ id: s.class_id, code: `DEMO-${i + 1}`, status: 'active', needs_admin_review: i === 2, branch: i === 2 ? 'Online' : 'Samyan' })),
+  sessions, classes: sessions.map((s, i) => ({ id: s.class_id, code: `DEMO-${i + 1}`, course_name: 'Python', status: 'active', needs_admin_review: i === 2, branch: i === 2 ? 'Online' : 'Samyan' })),
   profiles: sessions.map(s => ({ id: s.teacher_id, display_name: `Demo teacher ${s.teacher_id.slice(-3)}` })),
   rooms: [{ id: uuid(301), name: 'SY.1', branch: 'Samyan', allow_shared: true }, { id: uuid(302), name: 'PK.1', branch: 'Pinklao' }],
   selectedDate: '2026-10-05', locale: 'en', filters: {}, onFilters: vi.fn(), onDate: vi.fn(), onOpenDay: vi.fn(), onSelect: vi.fn(),
@@ -35,6 +38,7 @@ describe('Week calendar actions and readable alternatives', () => {
     expect(reactProps(blocks[2])['data-branch']).toBe('online');
     expect(reactProps(blocks[2])['aria-label']).toContain(locale === 'en' ? weekCalendarEn.review : weekCalendarTh.review);
     expect(reactProps(list[0])['aria-label']).toContain('SY.1');
+    expect(reactProps(list[0])['aria-label']).toContain('Python');
     await act(async () => { reactProps(blocks[0]).onClick(); reactProps(list[0]).onClick(); await settle(); });
     expect(props.onSelect).toHaveBeenCalledTimes(2);
     expect(vi.mocked(props.onSelect).mock.calls[0][0]).toEqual(vi.mocked(props.onSelect).mock.calls[1][0]);
@@ -92,5 +96,63 @@ describe('Week calendar actions and readable alternatives', () => {
     await act(async () => { reactProps(input).onChange({ target: { value: '2026-02-31' } }); await settle(); });
     expect(props.onDate).not.toHaveBeenCalled();
     expect(reactProps(find(e => e.tagName === 'BUTTON' && reactProps(e)['aria-label'] === weekCalendarEn.previous)).disabled).toBe(true);
+  });
+  it('keeps the day navigation node and focus through a Sat-to-Sun pending read and recovery', async () => {
+    const props = { ...fixture(), selectedDate: '2026-10-10' }; await render(props);
+    const next = find(e => e.tagName === 'BUTTON' && reactProps(e)['aria-label'] === weekCalendarEn.nextDay)!;
+    next.focus(); await click(weekCalendarEn.nextDay);
+    expect(props.onDate).toHaveBeenLastCalledWith('2026-10-11');
+    await render({ ...props, selectedDate: '2026-10-11', unavailableText: 'Loading new week' });
+    expect(find(e => e.tagName === 'BUTTON' && reactProps(e)['aria-label'] === weekCalendarEn.nextDay) === next).toBe(true);
+    expect(dom.document.activeElement).toBe(next);
+    expect(buttons('week-list-meeting')).toHaveLength(0);
+    await render({ ...props, selectedDate: '2026-10-11' });
+    expect(dom.document.activeElement).toBe(next);
+  });
+  it('shows both clash reasons and keeps the marker icon outside clipped secondary text', async () => {
+    const props = fixture(); props.sessions = [
+      { ...sessions[0], room_shared: false }, { ...sessions[0], id: uuid(9), room_shared: false },
+    ]; await render(props);
+    expect(buttons('week-list-meeting')[0].textContent).toContain(weekCalendarEn.teacherConflict);
+    expect(buttons('week-list-meeting')[0].textContent).toContain(weekCalendarEn.roomConflict);
+    const block = buttons('week-block')[0];
+    expect(elementsIn(block).some(e => e.tagName === 'SPAN' && reactProps(e).className === 'week-block-warning' && e.parentElement === block)).toBe(true);
+    expect(reactProps(block).style.height).toBe(1.5);
+  });
+  it('offers seven selected-day shortcuts with counts and conflict summaries', async () => {
+    const props = fixture(); props.sessions = [sessions[0], { ...sessions[0], id: uuid(9) }]; await render(props);
+    const strip = buttons('week-day-shortcut'); expect(strip).toHaveLength(7);
+    expect(reactProps(strip[1])['aria-label']).toContain('2 meetings with conflicts');
+    expect(reactProps(strip[1])['aria-pressed']).toBe(true);
+    await act(async () => { reactProps(strip[6]).onClick(); await settle(); });
+    expect(props.onDate).toHaveBeenCalledWith('2026-10-10');
+    await render({ ...props, unavailableText: 'Loading' });
+    expect(reactProps(buttons('week-day-shortcut')[1])['aria-label']).not.toContain('2 meetings');
+  });
+  it('uses the same explicit Online fallback in Day and Week, and honors controlled Day filters', async () => {
+    const props = fixture();
+    expect(buildSafeDay(props).find(e => e.session.id === sessions[2].id)?.branchKey).toBe('branch:online');
+    await render(props);
+    const onFilters = vi.fn();
+    await act(async () => { root!.render(createElement(DenseDayAgenda, { ...props, onSelectSession: vi.fn(),
+      filters: { branchKey: 'branch:samyan', roomId: uuid(301), query: 'DEMO-1' }, onFilters })); await settle(); });
+    const cards = buttons('dense-day-session'); expect(cards).toHaveLength(1); expect(cards[0].textContent).toContain('DEMO-1');
+    const select = find(e => e.tagName === 'SELECT');
+    await act(async () => { reactProps(select).onChange({ target: { value: 'branch:online' } }); await settle(); });
+    expect(onFilters).toHaveBeenCalledWith({ branchKey: 'branch:online', roomId: '', query: 'DEMO-1' });
+  });
+  it('uses selected-day Thai wording and distinct contrast-safe status tokens in both themes', () => {
+    expect(weekCalendarTh.exportDay).toBe('ส่งออกตารางวันที่เลือก');
+    expect(weekCalendarTh.earlier).toBe('เริ่มก่อนวันที่เลือก'); expect(weekCalendarTh.later).toBe('จบหลังวันที่เลือก');
+    const css = readFileSync(new URL('./week-calendar.css', import.meta.url), 'utf8');
+    const luminance = (hex: string) => hex.match(/\w\w/g)!.map(v => parseInt(v,16)/255).map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4).reduce((sum,v,i) => sum+v*[.2126,.7152,.0722][i],0);
+    for (const theme of [css.match(/^\.week-calendar \{([^}]+)/)![1], css.match(/:root\[data-theme=dark\] \.week-calendar \{([^}]+)/)![1]]) {
+      const token = (name:string) => theme.match(new RegExp(`--week-${name}:#([a-f0-9]{6})`))?.[1] ?? '';
+      expect(token('active')).not.toBe(token('review'));
+      for (const status of ['active','review']) {
+        const a=luminance(token(status)), b=luminance(token(`${status}-bg`));
+        expect((Math.max(a,b)+.05)/(Math.min(a,b)+.05)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
   });
 });

@@ -8,6 +8,7 @@ export const weekCalendarEn = {
   allRooms: 'All rooms', branchColours: 'Branch colours', other: 'Other / unassigned',
   status: 'Class status', unknownStatus: 'Status unavailable', review: 'Awaiting review', declined: 'Declined',
   previousDay: 'Previous day', nextDay: 'Next day', openDay: 'Open Day view',
+  dayOverview: 'Choose a day: meeting counts and conflicts',
   noSessions: 'No meetings this week.', noMatches: 'No meetings match these filters.',
   count: (n: number) => `${n} ${n === 1 ? 'meeting' : 'meetings'}`,
   conflicts: (n: number) => `${n} ${n === 1 ? 'meeting with a conflict' : 'meetings with conflicts'}`,

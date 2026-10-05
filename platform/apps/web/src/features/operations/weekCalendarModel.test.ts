@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarWeek } from './weekCalendarModel';
+import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek } from './weekCalendarModel';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const day = '2026-10-05';
@@ -19,6 +19,13 @@ const fixture = (sessions: Meeting[] = [meeting(1)]) => ({
 const monday = (input: ReturnType<typeof fixture>) => buildWeekCalendar(input).days[1];
 
 describe('Bangkok week navigation and read windows', () => {
+  it('moves Day navigation across month, year and leap boundaries and stops at supported bounds', () => {
+    expect(moveCalendarDay('2026-10-31',1)).toBe('2026-11-01');
+    expect(moveCalendarDay('2026-12-31',1)).toBe('2027-01-01');
+    expect(moveCalendarDay('2024-03-01',-1)).toBe('2024-02-29');
+    expect(moveCalendarDay('1970-01-01',-1)).toBe('');
+    expect(moveCalendarDay('2100-12-31',1)).toBe('');
+  });
   it('covers a complete Sunday-first week across month boundaries', () => {
     const week = calendarWeek('2026-10-01');
     expect(week.days.map(d => d.date)).toEqual(['2026-09-27', '2026-09-28', '2026-09-29', '2026-09-30', '2026-10-01', '2026-10-02', '2026-10-03']);

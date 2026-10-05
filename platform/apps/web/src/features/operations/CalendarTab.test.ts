@@ -41,6 +41,11 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).toContain('Other synthetic class');
   });
+  it('provides previous and next controls in Day view', () => {
+    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: false, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));
+    expect(html).toContain('aria-label="Previous day"'); expect(html).toContain('aria-label="Next day"');
+  });
   it.each([false, true])('preserves role scope in the new Week view (admin=%s)', admin => {
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
       createElement(MemoryRouter, null, createElement(CalendarTab, {

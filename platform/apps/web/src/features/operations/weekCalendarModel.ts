@@ -1,6 +1,6 @@
 import { isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
-import { buildSafeDay, dayConflicts, safeRoom, type Conflict } from './dayLanesModel';
-import { denseBranchIdentity, filterDenseDay, type DenseDayEntry, type DenseDayInput } from './denseDayModel';
+import { buildSafeDay, dayConflicts, type Conflict } from './dayLanesModel';
+import { filterDenseDay, type DenseDayEntry, type DenseDayInput } from './denseDayModel';
 
 const DAY = 86_400_000;
 const MINUTE = 60_000;
@@ -42,6 +42,12 @@ export function moveCalendarWeek(date: string, direction: -1 | 1): string {
   return calendarWeek(bounded).days[0].date === calendarWeek(date).days[0].date ? '' : bounded;
 }
 
+export function moveCalendarDay(date: string, direction: -1 | 1): string {
+  if (!isCalendarDate(date)) return '';
+  const target = key(Date.parse(`${date}T00:00:00Z`) + direction * DAY);
+  return isCalendarDate(target) ? target : '';
+}
+
 export interface WeekCard {
   entry: DenseDayEntry;
   /** Exact clipped minutes since this day's Bangkok midnight; no minimum height. */
@@ -58,7 +64,7 @@ export interface WeekFilters {
   teacherId?: string;
   query?: string;
   /** Existing class/course/status filters may reduce visible IDs, never the
-   * authorized conflict source. The caller still enforces teacher-only scope. */
+   * authorized conflict source. The caller enforces teacher display scope here. */
   visibleIds?: ReadonlySet<string>;
 }
 
@@ -93,16 +99,9 @@ function partition(cards: WeekCard[]): WeekCard[] {
 export function buildWeekCalendar(input: DenseDayInput, filters: WeekFilters = {},
   courseForSession?: Parameters<typeof buildSafeDay>[1]) {
   const week = calendarWeek(input.selectedDate);
-  const classes = new Map(input.classes.map(row => [row.id, row]));
   let from = 8 * 60, to = 21 * 60;
   const days = week.days.map(day => {
-    const entries = day.available ? buildSafeDay({ ...input, selectedDate: day.date }, courseForSession).map(entry => {
-      // An online class may have no physical room. Use only its explicit stored
-      // branch as a fallback; never infer a branch from class titles or colours.
-      if (entry.branchName) return entry;
-      const branch = denseBranchIdentity(safeRoom({ branch: classes.get(entry.classId)?.branch }).branch);
-      return { ...entry, branchKey: branch.key, branchName: branch.name };
-    }) : [];
+    const entries = day.available ? buildSafeDay({ ...input, selectedDate: day.date }, courseForSession) : [];
     const flags = dayConflicts(entries);
     const visible = filterDenseDay(entries, filters).filter(entry =>
       (!filters.roomId || entry.session.room_id === filters.roomId)

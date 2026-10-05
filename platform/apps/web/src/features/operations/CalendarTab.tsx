@@ -3,7 +3,8 @@ import { IrregularBooking } from './IrregularBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { BookingClassTeacher } from './BookingClassTeacher';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
@@ -31,7 +32,7 @@ import { BookingPayFields } from './BookingPayFields';
 import { useCoursePayCopy } from './CoursePayEditor';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 import { WeekCalendar, type CalendarView } from './WeekCalendar';
-import { buildWeekCalendar, isCalendarDate, type WeekFilters } from './weekCalendarModel';
+import { buildWeekCalendar, isCalendarDate, moveCalendarDay, type WeekFilters } from './weekCalendarModel';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
@@ -138,11 +139,13 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const changeFilter = (key: keyof CalendarFilters, value: string) => setFilters((current) => ({ ...current, [key]: value }));
   const className = (id: string) => data.classes.find((c) => c.id === id)?.name ?? '';
   const roomName = (id: string | null) => (id && data.rooms.find((r) => r.id === id)?.name) || copy.noRoom;
-  const courseName = (classId: string) => courseNameFor(data, classId, auth.locale);
-  const catalog = calendarCourseCatalog(data);
-  const visibleSessions = data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id);
-  const filtered = filterCalendarSessions(visibleSessions, data.classes, catalog.links, filters)
-    .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus));
+  const courseName = useCallback((classId: string) => courseNameFor(data, classId, auth.locale), [data, auth.locale]);
+  const resolveCourse = useCallback((session: Row) => courseName(session.class_id), [courseName]);
+  const catalog = useMemo(() => calendarCourseCatalog(data), [data]);
+  const visibleSessions = useMemo(() => data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id), [data.sessions, admin, auth.session?.user.id]);
+  const filtered = useMemo(() => filterCalendarSessions(visibleSessions, data.classes, catalog.links, filters)
+    .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus)), [visibleSessions, data.classes, data.profiles, catalog.links, filters, accountStatus]);
+  const weekDisplayFilters = useMemo(() => ({ ...weekFilters, visibleIds: new Set(filtered.map(s => s.id)) }), [weekFilters, filtered]);
   const calendarClasses = data.classes.filter((c) => admin || c.teacher_id === auth.session?.user.id || visibleSessions.some((s) => s.class_id === c.id));
   const calendarCourses = catalog.courses.filter((c) => catalog.links.some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
   const filterIdentity = `${auth.session?.user.id}:${auth.profile?.org_id}`;
@@ -178,7 +181,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
     if (selectedId && !selected) { dialog.current?.close(); setSelectedId(null); onStaleDialogClosed?.(); }
   }, [selectedId, selected, onStaleDialogClosed]);
   const selectedRoom = selected && data.rooms.find((room) => room.id === selected.room_id);
-  const selectedBranch = denseBranchIdentity(selectedRoom?.branch);
+  const selectedBranch = denseBranchIdentity(safeRoom(selectedRoom).branch || safeRoom(data.classes.find(c => c.id === selected?.class_id)).branch);
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
   const bookingClasses = data.classes.filter(c => c.status === 'active');
   const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
@@ -208,8 +211,9 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const cutoverMin = cutoverInputMin(cutover, originalStart, startTyped);
 
   const exportCalendar = () => {
-    const weekIds = view === 'week' ? new Set(buildWeekCalendar({ sessions: visibleSessions, classes: data.classes, rooms: data.rooms,
-      profiles: data.profiles, selectedDate, locale: auth.locale }, weekFilters).days.flatMap(day => day.cards.map(card => card.entry.session.id))) : null;
+    const weekIds = view !== 'month' ? new Set(buildWeekCalendar({ sessions: data.sessions, classes: data.classes, rooms: data.rooms,
+      profiles: data.profiles, selectedDate, locale: auth.locale }, weekDisplayFilters, resolveCourse).days
+      .filter(day => view === 'week' || day.date === selectedDate).flatMap(day => day.cards.map(card => card.entry.session.id))) : null;
     const mine = filtered.filter((s) => s.status === 'scheduled'
       && (!weekIds || weekIds.has(s.id))
       && (view !== 'day' || (Date.parse(s.starts_at) < Date.parse(`${selectedDate}T00:00:00+07:00`) + 86_400_000 && Date.parse(s.ends_at) > Date.parse(`${selectedDate}T00:00:00+07:00`))));
@@ -229,14 +233,16 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
         <label>{calendarCopy.classStatus}<select value={filters.classStatus} onChange={(e) => changeFilter('classStatus', e.target.value)}><option value="">{calendarCopy.all}</option>{Object.entries(calendarCopy.classStatuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
         <label>{calendarCopy.sessionStatus}<select value={filters.sessionStatus} onChange={(e) => changeFilter('sessionStatus', e.target.value)}><option value="">{calendarCopy.all}</option>{Object.entries(calendarCopy.statuses).map(([key, label]) => <option key={key} value={key}>{label}</option>)}</select></label>
       </div>
-      {view === 'week' ? <WeekCalendar sessions={visibleSessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
-        selectedDate={selectedDate} locale={auth.locale} filters={{ ...weekFilters, visibleIds: new Set(filtered.map(s => s.id)) }} onFilters={({ branchKey, roomId }) => setWeekFilters({ branchKey, roomId })}
+      {view === 'week' ? <WeekCalendar sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
+        selectedDate={selectedDate} locale={auth.locale} filters={weekDisplayFilters} onFilters={({ branchKey, roomId, query }) => setWeekFilters({ branchKey, roomId, query })}
         onDate={changeDate} onOpenDay={date => { changeDate(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} onSelect={session => setSelectedId(session.id)}
-        unavailableText={unavailableText} courseForSession={session => courseName(session.class_id)} /> : view === 'day' ? <>
+        unavailableText={unavailableText} courseForSession={resolveCourse} /> : view === 'day' ? <>
         <div className="calendar-day-controls"><label>{weekCopy.date}<input ref={dayDateControl} data-calendar-anchor type="date" value={selectedDate} min={`${MIN_CALENDAR_MONTH}-01`} max={`${MAX_CALENDAR_MONTH}-31`} onChange={e => changeDate(e.target.value)} /></label>
-          <button type="button" onClick={() => changeDate(bangkokDay(Date.now()))}>{weekCopy.today}</button></div>
-        <DenseDayAgenda admin={admin} allSessions={visibleSessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
-          selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={session => courseName(session.class_id)} />
+          <button type="button" aria-label={weekCopy.previousDay} disabled={!moveCalendarDay(selectedDate, -1)} onClick={() => changeDate(moveCalendarDay(selectedDate, -1))}><ChevronLeft size={18} aria-hidden="true" /></button>
+          <button type="button" onClick={() => changeDate(bangkokDay(Date.now()))}>{weekCopy.today}</button>
+          <button type="button" aria-label={weekCopy.nextDay} disabled={!moveCalendarDay(selectedDate, 1)} onClick={() => changeDate(moveCalendarDay(selectedDate, 1))}><ChevronRight size={18} aria-hidden="true" /></button></div>
+        <DenseDayAgenda admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
+          filters={weekFilters} onFilters={setWeekFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />
       </> : <div className="ops-calendar-layout">
         <SessionCalendar summaryOnly unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
         <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
