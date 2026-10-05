@@ -140,8 +140,21 @@
 @media(max-width:700px){.home-lower{grid-template-columns:1fr;gap:12px;margin-top:16px}.home-panel{padding:18px;border-radius:22px}}
 .course-map{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}.course-map-side{position:sticky;top:16px;display:grid;gap:12px}.course-map-class{display:grid;gap:6px;font-weight:700;color:var(--color-muted);font-size:14px}.course-map-class select{min-height:44px;border:1px solid var(--color-border);border-radius:14px;padding:8px 12px;background:var(--color-surface);color:var(--color-ink);font:inherit}
 .unit-tabs{display:grid;gap:6px;padding:10px;border-radius:24px;background:var(--color-surface);border:1px solid var(--color-border)}.unit-tab{display:grid;gap:4px;padding:12px 14px;border-radius:16px;color:var(--color-ink);text-decoration:none;border:2px solid transparent}.unit-tab:hover{background:var(--color-primary-soft)}.unit-tab:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}.unit-tab[aria-current=page]{background:var(--color-primary-soft);border-color:var(--color-primary)}.unit-tab-title{font-weight:800;overflow-wrap:anywhere}.unit-tab small{display:flex;align-items:center;gap:6px;color:var(--color-muted);font-weight:700}.unit-tab[data-locked] .unit-tab-title{color:var(--color-muted)}.unit-tab-bar{height:6px;border-radius:99px;background:var(--color-border);overflow:hidden}.unit-tab-bar span{display:block;height:100%;background:var(--color-primary);border-radius:inherit}
-.course-map-main{min-width:0}.course-map-main>h2{margin:0;font-size:clamp(22px,2.4vw,30px)}.course-map-main .course-map-counts{margin-top:12px}
+.course-map-main{min-width:0}.course-map-unit>h2{margin:0;font-size:clamp(22px,2.4vw,30px)}.course-map-main .course-map-counts{margin-top:12px}
 @media(max-width:900px){.course-map{grid-template-columns:1fr;gap:14px}.course-map-side{position:static}.unit-tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px;gap:6px;border-radius:18px}.unit-tab{flex:0 0 auto;min-width:150px;max-width:220px;scroll-snap-align:start;padding:10px 12px}}
+/* The POSN practice scorecard (idea 5): the rule once in a note, then one card per paper in a grid, stacked on a phone.
+   A complete paper carries the primary border and its stamp (icon and words); the bar is decoration beside the words. */
+.practice-papers{display:grid;gap:14px;margin-top:28px}.practice-papers header{display:grid;gap:8px}.practice-papers h2{margin:0;font-size:22px}
+.practice-note{display:flex;align-items:flex-start;gap:8px;margin:0;max-width:75ch;color:var(--color-muted);font-weight:600}.practice-note svg{flex:none;margin-top:2px;color:var(--color-primary)}
+.practice-papers ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.practice-paper{display:grid;gap:6px;align-content:start;min-width:0;padding:16px 18px;border-radius:22px;border:1px solid var(--color-border);background:var(--color-surface)}
+.practice-paper h3{margin:0;font-size:18px;overflow-wrap:anywhere}.practice-paper p{margin:0}
+.practice-paper-name{color:var(--color-muted);font-size:15px;overflow-wrap:anywhere}.practice-paper-name::first-letter{text-transform:uppercase}
+.practice-paper-count,.practice-paper-points{font-weight:800;color:var(--color-ink)}
+.practice-paper-bar{display:block;height:10px;margin:4px 0;border-radius:99px;background:var(--color-background);border:1px solid var(--color-border);overflow:hidden}
+.practice-paper-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--progress))}
+.practice-paper[data-complete]{border:2px solid var(--color-primary)}
+.practice-paper-stamp{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:4px 12px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-weight:800}
 /* Owner 28 Sep: more fun, less static. One-time entrance motion, colour per unit, a living explorer.
    Everything that moves is switched off for reduced motion at the end of this block. */
 @keyframes fun-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}

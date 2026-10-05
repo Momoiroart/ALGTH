@@ -7,6 +7,7 @@ import { ThemePreferences } from '../shell/ThemePreferences';
 import { Avatar } from './Avatar';
 import { LearnerText } from './LearnerText';
 import { Onboarding } from './Onboarding';
+import { PracticePapers } from './PracticePapers';
 import { WorldPlaces } from './WorldPlaces';
 import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, useCourseMap, withClass, type CourseMap, type LessonState, type MapLesson } from './courseMap';
 import { EmptyCourseMap, LearnsElsewhere } from './LearnsElsewhere';
@@ -69,15 +70,20 @@ function CourseMapView() {
         {modules.map(module => tab(module.id, module.title[auth.locale] || module.title.en, source.filter(lesson => lesson.moduleId === module.id)))}
       </nav>
     </aside>
-    <section className="course-map-main" aria-labelledby="unit-heading">
-      <h2 id="unit-heading">{activeModule ? unitTitle(activeModule) : t.allUnits}</h2>
-      <dl className="course-map-counts">
-        <div><dt>{t.countTotal}</dt><dd>{counts.total}</dd></div><div><dt>{t.countLearning}</dt><dd>{counts.learning}</dd></div>
-        <div><dt>{t.countCompleted}</dt><dd>{counts.completed}</dd></div><div><dt>{t.countLocked}</dt><dd>{counts.locked}</dd></div>
-      </dl>
-      {counts.locked > 0 && <p className="locked-note"><Lock size={16}/>{t.lockedNote}</p>}
-      {!lessons.length ? <DataState empty={t.noLessons}/> : <div className="lesson-grid">{lessons.map((lesson, index) => <LessonTile key={lesson.id} lesson={lesson} index={index} classId={classId}/>)}</div>}
-    </section>
+    <div className="course-map-main">
+      <section className="course-map-unit" aria-labelledby="unit-heading">
+        <h2 id="unit-heading">{activeModule ? unitTitle(activeModule) : t.allUnits}</h2>
+        <dl className="course-map-counts">
+          <div><dt>{t.countTotal}</dt><dd>{counts.total}</dd></div><div><dt>{t.countLearning}</dt><dd>{counts.learning}</dd></div>
+          <div><dt>{t.countCompleted}</dt><dd>{counts.completed}</dd></div><div><dt>{t.countLocked}</dt><dd>{counts.locked}</dd></div>
+        </dl>
+        {counts.locked > 0 && <p className="locked-note"><Lock size={16}/>{t.lockedNote}</p>}
+        {!lessons.length ? <DataState empty={t.noLessons}/> : <div className="lesson-grid">{lessons.map((lesson, index) => <LessonTile key={lesson.id} lesson={lesson} index={index} classId={classId}/>)}</div>}
+      </section>
+      {/* The POSN practice scorecard (idea 5): every paper's questions in the class picked, whatever the unit, so it sits
+          after the unit's region, not in it (Relief's P3). */}
+      <PracticePapers lessons={source} t={t} locale={auth.locale}/>
+    </div>
   </div>;
 }
 

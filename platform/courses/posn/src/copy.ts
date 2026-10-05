@@ -42,7 +42,7 @@ export const traceCopy = {
     // star, add a note).
     hint2Full: 'Hint 2 shows the full solution, answer included.',
     watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Show one answer opens after both hints.',
-    confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson.',
+    confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson and passing it now earns half its practice points.',
     confirmYes: 'Open it', confirmNo: 'Not now', workedTitle: 'Worked answer', computerTable: 'The computer’s table',
     workedScreen: 'What the program prints:', workedScreenSpaces: 'What the program prints (each · is one space):',
     replayTitle: 'Computer’s turn', watchComputer: 'Watch the computer trace it', replaySource: 'Recorded from this C program compiled with {compiler}. Your browser only replays it.',
@@ -245,7 +245,7 @@ export const traceCopy = {
     hintsTitle: 'คำใบ้', hintsUsed: 'ใช้แล้ว {n} จาก 2', revealHint: 'เปิดคำใบ้ที่ {n} จาก 2', hintCost: 'ใช้คำใบ้แล้วยังได้ XP แต่จะไม่ได้โบนัส +20 ของการไม่ใช้คำใบ้',
     hint2Full: 'คำใบ้ที่ 2 แสดงวิธีทำทั้งหมด รวมถึงคำตอบด้วย',
     watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'ปุ่มดูตัวอย่างคำตอบจะเปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
-    confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้',
+    confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้ และข้อนี้เมื่อทำผ่านจะได้คะแนนฝึกครึ่งหนึ่ง',
     confirmYes: 'เปิดเลย', confirmNo: 'ยังก่อน', workedTitle: 'ตัวอย่างคำตอบ', computerTable: 'ตารางของคอมพิวเตอร์',
     workedScreen: 'สิ่งที่โปรแกรมพิมพ์ออกมา:', workedScreenSpaces: 'สิ่งที่โปรแกรมพิมพ์ออกมา (· แต่ละจุดคือช่องว่าง 1 ช่อง):',
     replayTitle: 'ถึงตาคอมพิวเตอร์', watchComputer: 'ดูคอมพิวเตอร์ไล่โค้ด', replaySource: 'บันทึกจากโปรแกรม C นี้ที่คอมไพล์ด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',

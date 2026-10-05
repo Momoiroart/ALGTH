@@ -45,5 +45,14 @@ export const studentEn = {
   // Every class of the student learns on learn.algonova.id (ops-first): said instead of noLessons.
   elsewhereTitle: 'Your class learns on learn.algonova.id', elsewhereBody: 'Your lessons are on that site, so none appear here.',
   elsewhereLink: 'Open learn.algonova.id', newTab: 'opens in a new tab',
+  // The POSN practice scorecard (PracticePapers, idea 5): per paper, questions passed and practice points (never the
+  // official score). Points arrive written out ("4.5"), so a half is never rounded away.
+  practiceTitle: 'Practice papers',
+  // Keyed to the one button that halves the points (hints are free), and to what each card counts: the paper's questions
+  // in the lessons here, in every unit (Relief's P3s on idea 5).
+  practiceNote: 'A question passed without “Show one answer” earns its full practice points (hints are fine); one passed after “Show one answer” earns half. Each card counts only that paper’s questions in the lessons here, in every unit. Practice points are for practice only, not an official exam score.',
+  practicePassed: (passed: number, total: number) => `${passed} of ${total} ${total === 1 ? 'question' : 'questions'} passed`,
+  practiceScore: (earned: string, possible: string) => `${earned} of ${possible} practice ${possible === '1' ? 'point' : 'points'}`,
+  practiceComplete: 'Practice paper complete',
 };
 export type StudentCopy = typeof studentEn;

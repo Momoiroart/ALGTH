@@ -1,4 +1,5 @@
-// Hints are open from the start: two hints, then "Show one answer" (confirmed; costs the no-hint bonus).
+// Hints are open from the start: two hints, then "Show one answer" (confirmed; costs the no-hint bonus and half the
+// practice points; after a pass it opens at once and costs nothing: TracePlayground's showAnswer).
 import type { RefObject } from 'react';
 import { Eye, Lightbulb, Play } from 'lucide-react';
 import { BOX } from '../box.ts';

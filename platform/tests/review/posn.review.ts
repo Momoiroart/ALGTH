@@ -127,7 +127,7 @@ for (const locale of ['en', 'th'] as const) {
     await page.getByRole('button', { name: fill(t.revealHint, { n: 2 }) }).click();
     await page.getByRole('button', { name: t.showAnswer }).click();
     await expect(page.locator('dialog.trace-confirm[open]')).toBeVisible();
-    await shot(page, info, locale, '08a-confirm', 'Show one answer asks first', 'A dialog: "Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson." with "Open it" / "Not now".');
+    await shot(page, info, locale, '08a-confirm', 'Show one answer asks first', 'A dialog: "Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson and passing it now earns half its practice points." with "Open it" / "Not now".');
     await page.locator('dialog.trace-confirm[open]').getByRole('button', { name: t.confirmYes }).click();
     await expect(page.locator('.trace-worked')).toBeVisible();
     await page.locator('.trace-worked').scrollIntoViewIfNeeded();

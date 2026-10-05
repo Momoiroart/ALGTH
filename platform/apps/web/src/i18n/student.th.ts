@@ -45,4 +45,9 @@ export const studentTh: StudentCopy = {
   badgesTitle: 'ตรา', recentTitle: 'บทเรียนที่เรียนจบ', mastered: 'ทำได้เองแล้ว', finished: 'เรียนจบแล้ว',
   elsewhereTitle: 'ชั้นเรียนนี้เรียนบน learn.algonova.id', elsewhereBody: 'บทเรียนอยู่บนเว็บไซต์นั้น จึงไม่แสดงที่นี่',
   elsewhereLink: 'เปิด learn.algonova.id', newTab: 'เปิดในแท็บใหม่',
+  practiceTitle: 'คะแนนฝึกรายชุดข้อสอบ',
+  practiceNote: 'ข้อที่ทำผ่านโดยไม่กด “ดูตัวอย่างคำตอบ” ได้คะแนนฝึกเต็ม (ใช้คำใบ้ได้) ข้อที่ผ่านหลังกด “ดูตัวอย่างคำตอบ” ได้ครึ่งหนึ่ง แต่ละการ์ดนับเฉพาะข้อจากชุดนั้นที่อยู่ในบทเรียนที่นี่ ครบทุกหน่วย คะแนนฝึกมีไว้ฝึกเท่านั้น ไม่ใช่คะแนนสอบจริง',
+  practicePassed: (passed: number, total: number) => `ผ่าน ${passed} จาก ${total} ข้อ`,
+  practiceScore: (earned: string, possible: string) => `คะแนนฝึก ${earned} จาก ${possible} คะแนน`,
+  practiceComplete: 'ฝึกครบทุกข้อที่มีแล้ว',
 };

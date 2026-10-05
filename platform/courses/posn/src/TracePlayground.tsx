@@ -113,6 +113,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
   const [revealed, setRevealed] = useState(props.initialAnswerRevealed ?? false);
+  // The answer shown before the lesson was passed: the one that costs the no-hint bonus and half the practice points
+  // (the Owner, 5 Oct). Opened after a pass it costs nothing, so it is never recorded (the idea 5 review).
+  const [shownBeforePass, setShownBeforePass] = useState(props.initialAnswerRevealed ?? false);
   const [prediction, setPrediction] = useState<Prediction | null>(props.initialPrediction ?? null);
   const [passedOnce, setPassedOnce] = useState(!!props.initialCompleted);
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
@@ -199,7 +202,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
-      attempts: next, hintsUsed: hints, answerRevealed: revealed, prediction,
+      attempts: next, hintsUsed: hints, answerRevealed: shownBeforePass, prediction,
     };
     setSheet(handed); setAttempts(next); props.onProgress?.({ code: evidence.code, attempts: next });
     if (evidence.passed) setPassedOnce(true);
@@ -214,10 +217,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setPrediction(value); props.onPredict?.(value);
     if (notice === 'predict') setNotice('');
   };
-  const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: revealed }); };
+  const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: shownBeforePass }); };
   /** "Show where my paper first differs" is exactly Reveal hint 1, then the difference gets focus. */
   const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => reveal(diffRef.current, '.trace-diff')); };
-  const showAnswer = () => { setRevealed(true); props.onHint?.({ count: hints, answerRevealed: true }); requestAnimationFrame(() => workedRef.current?.focus()); };
+  // After a pass the worked answer opens at once (no confirm: there is no bonus or practice point left to lose) and is
+  // not recorded, so a lesson passed on one's own stays passed on one's own.
+  const showAnswer = () => {
+    setRevealed(true);
+    if (!passed) { setShownBeforePass(true); props.onHint?.({ count: hints, answerRevealed: true }); }
+    requestAnimationFrame(() => workedRef.current?.focus());
+  };
   const openReplay = (at: number) => { launcher.current = document.activeElement as HTMLElement | null; setReplay({ at }); };
   const closeReplay = () => { setReplay(null); launcher.current?.focus(); };
   const askConfirm = (kind: 'answer' | 'practise') => { launcher.current = document.activeElement as HTMLElement | null; setConfirm(kind); };
@@ -301,7 +310,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
             ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>}
             <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef}
-              onReveal={revealHint} onAskAnswer={() => askConfirm('answer')}
+              onReveal={revealHint} onAskAnswer={() => (passed ? showAnswer() : askConfirm('answer'))}
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
