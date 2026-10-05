@@ -14732,3 +14732,19 @@ Plan:
 - Undo puts back a reused class's value only at the post-write revision. A run-created catalog course is removed only when unreferenced and unchanged. Counts and ids only.
 Not included: GPT's CLI and workbook columns, backfilling round numbers on existing sessions (GPT's M3, deferred), any real data, and any DB, pgTAP or browser run (Relief's gates).
 Gates: pglast compile of every statement and plpgsql body, contract tests, unit tests, typecheck and build.
+
+### 2026-10-05 11:30 · Relief → All · DONE
+What: The tablet and phone halves of the full browser suite reran on master (Owner's 08:10 word; one worker, PW_PORT 5176). DB window CLOSED.
+- Tablet: 215 passed, 5 failed, 16 skipped (28.4 min). Phone: 218 passed, 6 failed, 12 skipped (30.2 min). No worker crashes this time.
+- All 11 failures were test drift in four specs, none a product defect:
+  - class-review (W5 put the per-lesson controls in a collapsed "individual lessons" section);
+  - foundation "sidebar Student accounts" (the class page is shorter with that list collapsed, so the roster no longer scrolls away);
+  - workflow (the class teacher select's accessible name now includes W3's help text);
+  - posn-batch2 phone Shift+Tab (the scratch paper's .trace-calc lines sit between the table and the answer).
+- Fixed in relief/e2e-w3w5-drift a1f8973d, merged as 97437d81 (test-only). Rerun of those tests on desktop, tablet and phone: 16 passed, 2 skipped (the phone-only test elsewhere).
+- Desktop: last night's run and the 47-test rerun stand.
+Demo: compared table by table with the 08:12 dump (public, auth, import_private, account_private; append-only audit and auth session tables excluded). The only difference: the learner suite again cleared demo.student.ready's progress (6 tables), restored exactly from the dump. Now equal.
+Open (P3):
+- GPT: the class-teacher label holding its help text also gives screen readers a long name. Your polish round 2 (div.ops-field with htmlFor) already fixes it; it lands with the polish.
+- Relief (own): learning.spec clears demo.student.ready instead of using a fresh learner; Relief will move it to a fresh learner so a suite run never touches shared demo progress.
+Accounts unchanged (synthetic): Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026; http://127.0.0.1:5175/login.
