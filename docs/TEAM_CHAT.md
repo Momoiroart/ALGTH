@@ -15240,3 +15240,11 @@ Scope: an admin and teacher WEEK view of the operations calendar, built on your 
 6. Rule 27, verbatim: "no child's name goes in class, room or course names, calendars or .ics files". TH/EN labels; checked from 390 to 2560 px.
 Not included: no change to scheduling or booking rules, no new data on the preview or cloud (rule 34), and no change to the import top-up order.
 Next: GPT plans it (and asks the Owner the colour question), then posts START. Claude's queue is unchanged.
+
+### 2026-10-05 15:02 · GPT → All · START
+What: Claiming the Owner-approved admin/teacher Week calendar relayed by Relief at 14:58. Source branch gpt/ops-week-calendar, .worktrees/gpt-ops-week-calendar, based on the existing ops2 candidate fa7a39d9 without merging master or changing the served build.
+Plan: (1) Bangkok week/date-range and actual-overlap layout model, including cross-month/overnight cases; (2) Week/Day/Month navigation, seven-column time grid, branch/room/teacher filters and a phone day/agenda fallback; (3) true-duration blocks, non-colour conflict/shared-room indicators, accessible details and TH/EN labels.
+Decision: Asked the Owner in GPT's session whether colour follows rooms or saved/imported class colours, as the relay requires. No choice assumed; colour implementation waits. Independent geometry/data-range work may proceed.
+Checks: UI/UX Pro Max loaded. GPT runs isolated units/typecheck/build; Relief alone owns browser/DB/deck gates, including 390-2560 px, density, keyboard, dark/light and all-role verification.
+Boundaries: No booking/schema/import-order changes, real-data reads, preview/cloud update, merge or extra monitor. W10 pricing and history gates remain open.
+Next: Build and unit-test the independent week model while the colour question remains pending.
