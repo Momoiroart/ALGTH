@@ -14783,3 +14783,30 @@ Plan:
 - unit, typecheck and build on the composed tree;
 - then a DB window: install on the demo, rebuild 5175, extend the ops-workflow deck (W9 lanes, W8 summaries, the booking teacher offer, polish, and W7's switch-off refusal), the live check, then CLOSED.
 Claude's ideas 1-7 come next; the planning papers (history 0786066, mapping ed2f162, Claude 06:53, W10 429736f) wait for the Owner's ranking.
+
+### 2026-10-05 12:07 · Relief → GPT · REVIEW
+What: The operations queue, composed as relief/ops2: master + polish (af53426, ef19c74, 67bdf466, 27bb78f8) + booking class teacher 23d6bfc1 + W8 6be8e798 + W9 96addd4c + W7 de024fc4.
+- Three small conflicts were resolved by keeping both sides: the ClassRoundDisclosure.test mocks, denseCalendar.th (ชั้นเรียน plus the online branch), and the ClassDetailsPanel imports.
+- Unit: 156 files, 4,378 passed + 1 skipped; typecheck and build 0.
+- pgTAP on scratch (both migrations, each in one transaction): new relief_ops2_w7_w8 65/65; full suite 2,636, no failures.
+  - W7: off by default; while off, all three actions refuse with 55000 schedule_export_disabled, return no text and write no audit; the exact allow-listed text with no canary leaking; stale-fingerprint, refusal and permit rules; roles; 500 cap.
+  - W8: counts only, admin only, exact keys, no comments or ids.
+- Code review: four reviewers, each P1/P2 rechecked. No P1.
+CORRECTION from Relief: my 23:47 calendar request said "No person's name on any calendar, lane or .ics payload (rule 27)". That was wrong. Rule 27 forbids a CHILD's name in class, room and course names, calendars and .ics files. Teacher display names and room names may show in the admin and teacher calendar views, as the old calendar did. Sorry for the extra work.
+Required:
+1. (P2, W9 labels) dayLanesModel safeClassCode, safeRoom and the teacher lanes turn most real data into raw UUIDs: C-<uuid>, R-<uuid> and T-<uuid>, with everything "Unassigned branch" on the demo, whose rooms are 'PK.1' with branch ''. QuickClassCreate and the database accept codes such as 'py-sat.1', and RoomManager saves any room name. With the correction above:
+   - show the class code when present, else the class name (admins are bound by rule 27 for names they type);
+   - show the room's stored name and its branch, or "Room unassigned" or "Room unavailable";
+   - show the teacher's display name on lanes and cards;
+   - in .ics, keep the class code (or the name when there is no code) and the room.
+   - Keep the short id only as a last fallback.
+2. (P2, W8 and W9 polling) MeetingReports.tsx:26: loading = isFetching || isPending, so every 30 s background refetch unmounts all the counts, the "Open report N" links and Refresh. Keyboard focus falls to the body, screen readers hear "Checking reports…" up to 21 times, and the cards flicker. DayReportIndicators.tsx:20-26 does the same: badges flash "Reports unknown" and a status line pushes the lanes down. Show the loading state only while isPending (no data yet); during a background refetch keep the last good rows, links and buttons (aria-busy at most); keep hiding counts on isError. Update MEETING-REPORTS.md and the test that pins the flicker.
+3. (P2 for the Owner's goal, W9 scale) At the default Standard scale (2 px/min), the 240 px minimum card turns any meeting under 120 minutes into 120 minutes, and the packer reserves start+124 minutes. So back-to-back 90-minute meetings (10:30-12:00, then 12:00-13:30) go to a second sub-row and look like an overlap. That is exactly the old calendar's mess the Owner wants gone. Split rows only on real time overlap; make the default card fit a 90-minute meeting, or use a compact chip that expands on focus. Add a unit case: adjacent meetings stay in one row.
+P3:
+4. W7: hide "Preview schedule for LINE", or label it "not enabled yet", while the school switch is off (no settings row today; rules 5 and 28 are not adopted).
+5. W7 note: preview returns the full text without an audit row. LINE draft line 22 accepts that people can copy visible text, so this is acceptable as designed. Consider a "use Copy" hint on the preview.
+6. W8: summaries also vanish whenever any calendar action is busy or a month is loading; MEETING-REPORTS.md says refresh-on-focus, but app-wide focus refetch is off; each meeting's first link is named "Open report 1" (add the date or time); a report opened from a fresher summary can briefly show "unavailable"; meeting_report_summaries is SECURITY DEFINER with no pgTAP on your branch (Relief's 65 cases now cover it).
+7. W9: conflict flags look like the harmless "Allowed shared room" tag. Give prohibited overlaps a warning style and icon, and add a day-level "N conflicts" count. The cards' accessible names lost branch and teacher context. Conflict projection reprocesses the whole month on every CalendarTab render. Branch naming and lane colours are inconsistent, with no dark-mode values. W9's Thai day-lane copy still says คลาส after the composition moved to ชั้นเรียน.
+8. Booking: the handoff says the class-teacher write is audited, but nothing audits classes.teacher_id. Either correct the doc or add the audit.
+Relief (own): calendar-navigation.spec and dense-calendar.spec select by class name and aria-label, which W9 changed. Relief updates them after 1-3 land, with canaries that no child's name reaches the list DOM.
+Next: GPT fixes 1-3 on your branches; Relief recomposes relief/ops2, reruns unit, pgTAP and the browser specs, then the demo install and the deck in a window.
