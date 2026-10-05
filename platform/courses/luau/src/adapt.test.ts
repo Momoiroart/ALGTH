@@ -307,6 +307,62 @@ describe('in the player: a run after the card, and what it never calls', () => {
   });
 });
 
+// Relief's 12:23 item 3: "Show one answer" after a pass, as POSN's player does it (answer-after-pass.test.ts there).
+describe('in the player: "Show one answer" after a pass is never recorded', () => {
+  const lesson = byId('find-the-platform'); const all = lesson.hints.length;
+  const answerButton = () => find(node => node.nodeName === 'BUTTON' && node.textContent === t.answer)!;
+  const solutionShown = () => !!find(node => node.nodeName === 'PRE' && node.textContent === lesson.solution);
+  const asked: string[] = [];
+  const confirmYes = () => { asked.length = 0; (window as unknown as { confirm: (text: string) => boolean }).confirm = text => { asked.push(text); return true; }; };
+  it('passed before this visit: opens at once (no confirm), calls no use_lesson_hint, and later runs say not shown', async () => {
+    const calls = await open(lesson, { initialCompleted: true, initialHints: all, initialAttempts: 2 });
+    await press(answerButton()); // window.confirm throws here: nothing may ask
+    expect([solutionShown(), calls.hints]).toEqual([true, []]);
+    await run(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect(calls.runs.map(evidence => evidence.answerRevealed)).toEqual([false]);
+  });
+  it('passed on this visit (saved): the same, so the pass made on one’s own stays mastered', async () => {
+    const calls = await open(lesson, { initialHints: all });
+    await run(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect(calls.completes.map(evidence => evidence.answerRevealed)).toEqual([false]);
+    await press(answerButton());
+    expect([solutionShown(), calls.hints]).toEqual([true, []]);
+    await run(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect(calls.runs.map(evidence => evidence.answerRevealed)).toEqual([false, false]);
+  });
+  it('before a pass: confirmed, then recorded (index 3), and every later run and pass says it was shown', async () => {
+    confirmYes();
+    const calls = await open(lesson, { initialHints: all });
+    await press(answerButton());
+    expect([asked, solutionShown(), calls.hints]).toEqual([[t.confirmAnswer], true, [{ count: all, answerRevealed: true }]]);
+    await run(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect([calls.runs.map(evidence => evidence.answerRevealed), calls.completes.map(evidence => evidence.answerRevealed)]).toEqual([[true], [true]]);
+  });
+  it('a pass whose save failed is not a pass yet: the answer is confirmed and recorded, as the server has no pass either', async () => {
+    confirmYes();
+    const calls = await open(lesson, { initialHints: all, onComplete: () => Promise.reject(new Error('synthetic offline')) });
+    await run(ran(lesson, { Platform: { Transparency: 0 } }));
+    await press(answerButton());
+    expect([asked.length, calls.hints]).toEqual([1, [{ count: all, answerRevealed: true }]]);
+  });
+  it('an answer shown before an earlier pass stays recorded on every later run', async () => {
+    const calls = await open(lesson, { initialCompleted: true, initialHints: all, initialAnswerRevealed: true });
+    expect(solutionShown()).toBe(true);
+    await run(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect(calls.runs.map(evidence => evidence.answerRevealed)).toEqual([true]);
+  });
+  for (const hints of [0, all - 1]) {
+    it(`after a pass the hint lock stays: with ${hints} of ${all} hints the button is disabled`, async () => {
+      await open(lesson, { initialCompleted: true, initialHints: hints });
+      expect('disabled' in answerButton().attributes).toBe(true);
+    });
+  }
+  it('after a pass with every hint, the button is enabled', async () => {
+    await open(lesson, { initialCompleted: true, initialHints: all });
+    expect('disabled' in answerButton().attributes).toBe(false);
+  });
+});
+
 describe('the wiring (by source)', () => {
   const playground = readFileSync(new URL('./LessonPlayground.tsx', import.meta.url), 'utf8');
   const player = readFileSync(new URL('../../../apps/web/src/features/student/players/luau.tsx', import.meta.url), 'utf8');
@@ -326,6 +382,11 @@ describe('the wiring (by source)', () => {
     expect(playground).not.toMatch(/scrollIntoView|window\.scroll/);
     expect(playground).toContain("const [passed,setPassed] = useState(!!props.initialCompleted); const adaptShown = adaptOpen(lesson,passed);");
     expect(playground).toContain('{adaptShown&&<AdaptCard adapt={lesson.adapt!} lessonId={lesson.id} locale={locale} learner={learner} hintOpen={adaptHint} onToggleHint={()=>setAdaptHint(open=>!open)} done={adaptDone}/>}');
+  });
+  it('every record of the shown answer reads shownBeforePass, never the open worked answer (revealed) itself', () => {
+    // The hint button cannot be pressed after a reveal (every hint is used by then), so its value is pinned here.
+    expect(playground.match(/answerRevealed:shownBeforePass/g)).toHaveLength(2);
+    expect(playground).not.toMatch(/answerRevealed:revealed/);
   });
   it('the app hands the player initialCompleted (lesson_progress.status completed)', () => {
     expect(player).toContain('upgrades={upgrades} initialCompleted={_completed} cosmetics=');
