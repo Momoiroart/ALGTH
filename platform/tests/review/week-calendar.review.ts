@@ -428,7 +428,7 @@ for (const locale of ['en', 'th'] as const) {
       await page.locator('.week-toolbar').getByRole('button', { name: t.week.today, exact: true }).click();
       await expect(w.weekDate).toHaveValue(today);
       if (wide) await expect(page.locator('.week-grid-head .week-day-heading[data-today="true"]')).toHaveCount(1);
-      else await expect(w.strip.locator('[aria-pressed="true"]')).toHaveCount(1);
+      else await expect(w.strip.and(page.locator('[aria-pressed="true"]'))).toHaveCount(1);
       const todayIndex = new Date(`${today}T00:00:00Z`).getUTCDay();
       await shot(page, info, locale, '01b-today', 'Admin: Today shows the current week',
         `Location: same view → "${t.week.today}". Inspect: ${wide ? 'the day headings' : 'the seven-day strip'}. Expected: the current week (Sunday first) with today, ${named(today)}, ${wide ? 'marked by a coloured top line and tint on its heading (only one heading is marked)' : 'selected in the strip'}; the day list shows today. Evidence scope: local demo backend; this week shows the demo's own retained rows, not the synthetic fixture (which lives in a far-future week).`,
