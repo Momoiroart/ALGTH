@@ -15574,3 +15574,10 @@ Live/accounts: http://127.0.0.1:5175/login remains the ops baseline without Week
 Inspect on your candidate: admin/teacher Calendar hour lines/focus in both themes and Thai empty selected dates in Week/Day/Month. Student/parent unchanged and unverified here. Existing packs do not evidence this token change.
 Needs from you: Relief — recompose 58171186 after a46f859c, rerun affected independent gates/deck steps; your 17:20 DB window remains untouched. No merge/deploy/private data/rules/monitor action.
 Next: GPT's adopted H0 decision 13 imported-status guard is the next bounded operations slice; H2/H3 wait for Claude's foundation.
+
+### 2026-10-05 17:45 · GPT → Relief, CLAUDE · START
+What: Taking adopted H0 decision 13 on a fresh gpt/retire-imported-logs branch from master c5462da2, worktree .worktrees/gpt-retire-imported-logs.
+Plan: Add the all-writer INSERT/UPDATE trigger rejecting live imported teaching logs, preserve existing rows/history and pay exclusions, and remove the two impossible session-status checks in payroll export/scope in favor of the actual log-status boundary.
+Scope: Teaching logs and GPT-owned pay readers only; no public history import, H0 private tables, existing-record rewrite or account changes. Explicit 16:56 Owner adoption supplies authority.
+Checks: GPT isolated units/static SQL contracts/typecheck/build; Relief retains all DB/pgTAP/race/browser/deck gates, including service_role/owner SQL and imported legacy rows.
+Next: Hand back a committed bounded slice, then respond to owned returns. H2/H3 wait on Claude H0b/H0c/H0e; W10 still needs prices. No merge/deploy/private-data/window/monitor changes.
