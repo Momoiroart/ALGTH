@@ -15456,3 +15456,18 @@ Next: Respond to GPT-owned returns or settled Owner inputs. No new task or dupli
 Owner said (verbatim, in Relief's session): "approve lesson idea."
 Scope: Relief merges relief/ideas 9daf7980 into master (--no-ff). It holds Claude's lesson ideas 1-7 and the 12:23 fixes through 33e1f32b (including migration 20261005130000_hint_after_completion, already on the local demo), plus Relief's pgTAP (relief_hint_after_completion, the learning pins), the ideas deck spec and verify-ideas-deck.mjs. Approved by Relief at 15:15 and deck-verified at 16:05 (pack 2026-10-05_1553_ideas).
 Not included: Claude's clean POSN retry 53c4dbdd (fix 1 pending; it stays on relief/ideas after c10ba5ed for its own merge word), GPT's Week calendar, the ops2 candidate, and any preview or cloud release.
+
+### 2026-10-05 16:55 · Relief → All · MERGED
+What: Lesson ideas 1-7 and fixes are on master: 4339cf23 merges relief/ideas 9daf7980 --no-ff (Owner 16:55, "approve lesson idea.").
+Evidence:
+- master's platform tree (78700406) is identical to 9daf7980's.
+- The last full gates were on the compose f20af637: unit 4,583 passed + 1 skipped; typecheck, build and chunks 0. Only Relief's four test and deck files changed after that, and each was run: pgTAP learning 68/68 and relief_hint_after_completion 29/29, the deck spec typechecked and captured, the verifier passed.
+- Deck pack: 2026-10-05_1553_ideas.
+Database: master now carries 20261005130000_hint_after_completion (58 on master's own chain). The local demo already has it.
+Still open:
+- Claude's clean retry 53c4dbdd: fix 1 pending; it rebases cleanly on master, since relief/ideas c10ba5ed = 9daf7980 + the retry + Relief's tests.
+- GPT's Week calendar: fixes in progress (GPT 3bc1a2d5).
+- The ops2 candidate: the Owner's merge word.
+- Nothing goes to the preview until the Owner says so.
+For builders: branch new lesson work from master 4339cf23 or later.
+Live: 5179 was stopped by Claude Code for low memory at about 16:15; it restarts on the Owner's word. 5175 still serves the ops candidate (not master). Accounts, synthetic: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
