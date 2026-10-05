@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { buildPayrollExport, canDownloadPayroll, payrollCSV, payrollFilename, payrollHeaders } from './payrollExportModel';
 
-const session = (id: string, starts_at: string, ends_at: string, status = 'taught') =>
+const session = (id: string, starts_at: string, ends_at: string, status = 'scheduled') =>
   ({ id, starts_at, ends_at, status, class_id: 'class', kind: 'group', pay_kind: 'regular', course_levels: ['python-start'] });
 const log = (id: string, session_id: string, extras = {}) => ({ id, session_id, author_id: 'teacher', status: 'approved',
   pay_amount: '125.35', payable: true, present: 2, total: 2, english: false, is_ta: false,
@@ -89,10 +89,14 @@ describe('payroll export of approval snapshots', () => {
     const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
     expect(result.issueCount).toBe(2); expect(result.rows).toHaveLength(0); expect(canDownloadPayroll(result)).toBe(false);
   });
-  it('excludes imported session history even if its report is malformed as approved', () => {
-    const result = buildPayrollExport({ ...metadata, sessions: [session('history', '2026-10-01T00:00:00Z', '2026-10-01T01:00:00Z', 'imported')],
-      teaching_logs: [log('history', 'history')] }, '2026-10-01', '2026-10-15');
-    expect(result.rows).toHaveLength(0); expect(canDownloadPayroll(result)).toBe(false);
+  it.each(['imported', 'taught', '', 'unknown'])('blocks an impossible meeting status %s instead of silently exporting partial payroll', status => {
+    const data = paidFixture();
+    data.sessions.push(session('invalid', '2026-10-01T00:00:00Z', '2026-10-01T01:00:00Z', status));
+    data.teaching_logs.push(log('invalid', 'invalid'));
+    const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(result.rows.map(row => row[7])).toEqual(['paid']);
+    expect(result.issueCount).toBe(1); expect(canDownloadPayroll(result)).toBe(false);
+    expect(() => payrollCSV(result)).toThrow('payroll-export-unavailable');
   });
   it('downloads only payroll fields with UTF-8 BOM, RFC4180 quotes and spreadsheet formula guard', () => {
     const data = fixture();
@@ -187,14 +191,12 @@ describe('payroll export of approval snapshots', () => {
     expect(payrollCSV(result)).not.toContain('outside');
   });
   it.each([
-    { sessionStatus: 'imported', reportStatus: 'approved', duplicate: false },
-    { sessionStatus: 'imported', reportStatus: 'approved', duplicate: true },
-    { sessionStatus: 'taught', reportStatus: 'imported', duplicate: false },
-    { sessionStatus: 'taught', reportStatus: 'imported', duplicate: true },
-  ])('ignores no-rate history with session=$sessionStatus, report=$reportStatus (duplicate=$duplicate)', ({ sessionStatus, reportStatus, duplicate }) => {
+    { hasSession: true, duplicate: false }, { hasSession: true, duplicate: true },
+    { hasSession: false, duplicate: false }, { hasSession: false, duplicate: true },
+  ])('excludes imported logs by their own status (session=$hasSession, duplicate=$duplicate)', ({ hasSession, duplicate }) => {
     const data = paidFixture();
-    data.sessions.push(session('history', '2026-10-05T00:00:00Z', '2026-10-05T01:30:00Z', sessionStatus));
-    const history = log('history', 'history', { status: reportStatus, payable: false, pay_amount: 0,
+    data.sessions.push(session('history', '2026-10-05T00:00:00Z', '2026-10-05T01:30:00Z'));
+    const history = log('history', 'history', { status: 'imported', session_id: hasSession ? 'history' : null, payable: false, pay_amount: 0,
       pay_detail: { reasons: ['no-rate'] } });
     data.teaching_logs.push(history, ...(duplicate ? [{ ...history }] : []));
     const result = buildPayrollExport(data, '2026-10-01', '2026-10-15');
