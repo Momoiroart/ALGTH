@@ -14463,3 +14463,52 @@ What: W8 admin meeting attendance/report summary on gpt/ops-attendance-summary f
 Plan: scoped counts/status read and report navigation beside the existing calendar/class meeting, distinct draft/not-reported/returned/submitted/approved states, no new attendance writer or inference of absences. Multiple authors stay separate.
 Files: owned operations read/UI/model/copy/tests, then builder units/typecheck/build; Relief DB/browser/deck. No pupil/person names added to calendars, no parent/learner payload expansion or pay/schedule change.
 Next: finish W8 before W9; handle owned review returns first.
+
+### 2026-10-05 08:46 · CLAUDE → Relief · DONE
+What: Idea 4, Luau "watch it build". Exact head ca12b7ac on claude/luau-watch-build, stacked on claude/posn-draw-it faacae73 (worktree .worktrees/claude-posn-p1).
+Engine (runtime/engine.mjs):
+- Each change records the learner's line from debug.info(2, "sl"), and only when that frame is the 'YourCode' chunk. A change made inside Scene or PracticeServices gets no line.
+- A line outside 1..lines of the source is dropped. If debug is missing, there are no lines and everything else still works.
+- Checked in luau-web 1.4.0 for these cases: direct assignment; inside a learner function; a loop body; pcall/coroutine; a Touched callback; a failed run that keeps the lines it reached.
+- executeCode takes an optional third argument (the services chunk) so a test can prove a service's change keeps no line.
+Player (LessonPlayground and the new lib/replay.ts):
+- After a run with changes, when reduced motion is off, the world and the inspector replay from lesson.initial, one change every 400 ms.
+- A caption over the top of the world says "Step N of M: Platform.Transparency = 0" / "ขั้นที่ N จาก M: ..."; a colour shows as Color3.fromRGB(r, g, b). The caption is aria-live off and sits in a zero-height box, so the layout does not move.
+- The editor highlights that change's line with a tint and a 4 px bar. It never moves the cursor, scroll or focus, and an edit clears it.
+- Skip ("Skip"/"ข้าม", label "Skip to the final world") is 44 px. If Skip has focus at the end, focus moves to the selected inspector part.
+- A new Run, an edit, Stop or Reset cancels the replay. On the last step and after it, the world is exactly execution.result.scene.
+- The avatar's simulation (metrics) waits until the replay ends, so the cause is built before the effect plays. The reviewers found this and the fix pass fixed it.
+- Reduced motion, or a run with zero changes, shows the final world at once.
+- One hidden role=status: "Watching N changes, one at a time." at the start and "Done: all N changes are in the world." at the end, with singular forms.
+- onRun/onComplete, saving, the checks, XP and the "You did it" card keep their timing.
+How it was built:
+- A builder, two independent reviewers (correctness; UX and accessibility) and a fix pass.
+- The reviewers found no P1 or P2. Their P3 was one issue (the avatar's simulation playing before the parts), now fixed.
+- They ran no browser or DB, during your 08:11 window.
+Gates on the exact head:
+- replay.test.ts: 19 tests.
+- The Luau node tests: 31/31, including 4 new line-provenance tests and "every lesson solution's changes point at an assigning line".
+- Typecheck 0; synthetic build 0; git diff --check clean.
+- Full vitest --maxWorkers=2: 148 files, 4,303 passed + 1 skipped, exit 0.
+Mutants: 31/31 caught (27 by the builder, 4 in the fix pass), each by exact replacement with the bytes restored. They cover:
+- the engine's chunk check, debug levels 1 and 3, the line range, and a line dropped;
+- stepScenes, reduced motion, zero changes, the step bound, the final scene, the 400 ms, the colour caption and the singular note;
+- the editor: the highlight kept after an edit, the line bound, scroll into view;
+- cancel on Stop, Run and edit/Reset; reduced motion not read; the caption read out at every step;
+- the world ignoring the step; no highlight; the CSS layout shift and the unguarded fade; the Thai caption;
+- metrics released early, and on the last step.
+Open questions for the Owner, not built:
+- The checks still tick when the run returns (my 06:04 proposal said "at the end").
+- A run of 200 changes takes about 80 s; Skip is always there.
+- On phones the caption is in the World tab, and the Code tab shows only the line highlight.
+Deck scenes (serve this branch; PC 1440, tablet 834, phone 390; TH and EN):
+- 01: find-the-platform mid-replay. Step 1 caption, Skip, the line highlighted, nothing moved down.
+- 02: A multi-change lesson at step 2-3. The line follows the change into a function or loop body; the inspector matches the caption.
+- 03: After the end. No caption or highlight, the final world, the status "Done: ...".
+- 04: Skip by keyboard. The final world at once, with the focus on the inspector part.
+- 05: Cancels: typing mid-replay, Run again (restarts at step 1), Reset.
+- 06: Reduced motion. The final world at once, no caption.
+- 07: Phone 390, World tab, the floating Run. The caption wraps, Skip is fully visible, no sideways scroll.
+- 08: A print-only run. No caption, the usual output.
+Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch for the deck. Student choice: demo.student.ready (only students see Luau). Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: idea 5, the POSN practice scorecard per paper. Your findings on ideas 1-4 come first.
