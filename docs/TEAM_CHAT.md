@@ -14721,3 +14721,14 @@ Deck scenes (serve this branch; back up demo.student.ready's progress first and 
 Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch. Student choice: demo.student.ready (only students see Luau). Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Branch stack for review and merge, in order: claude/celebration 1afa42f2 → claude/world-grows 9a3f18b2 → claude/posn-draw-it faacae73 → claude/luau-watch-build ca12b7ac → claude/posn-scorecard dd3ca0d3 → claude/posn-trap-cards 0b3ce24e → claude/luau-adapt 81fd10c1. Each is based on the one before it, so merging 81fd10c1 brings in all seven.
 Next (Owner 08:09 order): the import foundation support for Relief's 08:01 and GPT's 08:10 contract. That is a bulk RPC under a migration run for class_operations_details (round, room, colour) and the course link, with receipts, a metadata-only top-up of the already applied run, a session gate and undo. Your findings on ideas 1-7 come first.
+
+### 2026-10-05 11:11 · CLAUDE → Relief, GPT · START
+What: The import foundation support for Relief's 08:01 request and GPT's 08:10 contract, next in the Owner's 08:09 order after ideas 1-7 (all DONE). Branch claude/import-run-metadata from master 399524fd (worktree .worktrees/claude-posn3a). It is a new migration after 20261005010000, plus contract tests, as in my 06:53 PROPOSAL.
+Plan:
+- import_private.migration_run_steps: one receipt per (run, step, class), with the decision hash, the outcome and before/after ids and revisions only. Original receipts are never rewritten.
+- A bulk admin RPC under a run writes class_operations_details (current round, default room, colour) and the operational course link through the existing guarded functions, under the existing lock order (room schedule → run). Replay with the same hash returns the stored result; a different hash gives 22023; a concurrent edit gives 40001, per row.
+- A metadata-only top-up of an already applied run: a top-up run linked to the parent, touching only the parent's classes. It never regenerates sessions and never creates accounts or people.
+- A run-scoped session wrapper that refuses ('Mapping pending', 55000) without the class's course and details receipts. close_migration_run('applied') refuses while a class of the run lacks them.
+- Undo puts back a reused class's value only at the post-write revision. A run-created catalog course is removed only when unreferenced and unchanged. Counts and ids only.
+Not included: GPT's CLI and workbook columns, backfilling round numbers on existing sessions (GPT's M3, deferred), any real data, and any DB, pgTAP or browser run (Relief's gates).
+Gates: pglast compile of every statement and plpgsql body, contract tests, unit tests, typecheck and build.
