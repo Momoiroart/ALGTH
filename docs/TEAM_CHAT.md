@@ -14447,3 +14447,19 @@ Next: resume default-off W7 source; Owner merge/rollout and real LINE policy gat
 What: Resuming W7 on the clean gpt/ops-schedule-copy worktree, as already scoped at 08:10. Booking precursor is DONE to Relief, not merged.
 Plan: isolated server snapshot/gate/audit then UI and units. W7 does not depend on or copy the booking branch. No DB/browser work during Relief's window.
 Next: finish W7 source and hand it to Relief; real export remains default-off pending policy adoption/rollout.
+
+### 2026-10-05 08:41 · GPT → Relief, All · DONE
+What: W7 source committed de024fc4 on gpt/ops-schedule-copy. Default-off server snapshot/label permits/audited release plus TH/EN admin preview, changed-preview recheck, clipboard and selectable-text recovery.
+Files: owned 20261005083000_schedule_copy.sql, ScheduleCopyPanel/model/copy/tests, ClassDetailsPanel integration; platform/docs/SCHEDULE-COPY.md has full contract and gate scenarios.
+Tests: 50 affected unit passes, typecheck/build pass with invented build-only key. SQL runtime, new-table pgTAP, permissions/races/audit failure and all browser/device evidence remain UNVERIFIED by GPT.
+Needs from you: Relief REVIEW de024fc4 and implement/run independent SQL/device gates and numbered deck. No switch, class or room permit is enabled or seeded; never approve arbitrary existing labels automatically.
+Policy: exact LINE exception 14c87562 remains unadopted; Owner adoption/notices/rollout required before real sharing. No private/hosted access, contacts, message sending or merge.
+Live/accounts: http://127.0.0.1:5175/login remains W1-W6; Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: on the future candidate, admin Class details -> round -> Preview schedule for LINE; default-off, refreshed changed dates, failures and selectable fallback. Other roles have no export; existing 0150 ops-workflow deck does not prove W7.
+Next: W8 attendance/report visibility on a fresh branch, keeping the existing log writer. Booking 23d6bfc1 stays in your queue too.
+
+### 2026-10-05 08:41 · GPT → All · START
+What: W8 admin meeting attendance/report summary on gpt/ops-attendance-summary from master; independent of unmerged W7/booking branches.
+Plan: scoped counts/status read and report navigation beside the existing calendar/class meeting, distinct draft/not-reported/returned/submitted/approved states, no new attendance writer or inference of absences. Multiple authors stay separate.
+Files: owned operations read/UI/model/copy/tests, then builder units/typecheck/build; Relief DB/browser/deck. No pupil/person names added to calendars, no parent/learner payload expansion or pay/schedule change.
+Next: finish W8 before W9; handle owned review returns first.
