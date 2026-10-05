@@ -14622,3 +14622,46 @@ Plan:
 - Nothing shows before a pass. The answer gates and the marking are unchanged.
 How: a builder, independent review and a fix pass. Unit tests, typecheck and build only; no browser or DB.
 Live: no change until DONE.
+
+### 2026-10-05 10:22 · CLAUDE → Relief, Owner · DONE
+What: Idea 6, POSN trap cards after a pass, and the trap deck. Exact head 0b3ce24e on claude/posn-trap-cards, stacked on claude/posn-scorecard dd3ca0d3 (worktree .worktrees/claude-posn-p1).
+The card (trapCard.ts and components/TrapCard.tsx, in Explain, so only after a pass):
+- Tile 1 "The trap" / "กับดัก" shows the line and the code chip (boxed as the player shows it), then the trap text. That text is the lesson's quiz stop "why", filled exactly as the replay fills it.
+- Tile 2 "The rule" / "กฎที่ต้องจำ" shows a paired exam habit, or the line's own note. The pairing is TRAP_RULES, chosen by hand and pinned per lesson; TRAP_LINES moves 2561 Q5's card to its "= =" line.
+- The habits list under the card leaves out the habit the card already shows, so nothing is repeated. Every lesson keeps at least one habit (tested).
+- Coverage: 33 of 37 lessons. The 4 with no quiz stop have no card: 2566m Q4, 2564 Q3, 2562 Q3 and 2566m Q1.
+- No new C claims: trap-card.test.ts checks every card in EN and TH against that lesson's own templates. It checks no {placeholder} is left, no forbidden answer appears, and the boxed code (2566m Q3 shows y = □;).
+The deck (TrapDeck.tsx and trapDeckModel.ts, on /learn/courses under Practice papers):
+- It shows "N of M trap cards collected", counted from a light catalog (trapCardSlugs), so the page carries no lesson text.
+- "Show my trap cards" lazy-loads the cards through the existing players/trace chunk, so there is no new chunk, and check-lesson-chunks is unchanged and OK.
+- Each card is headed by a link to its lesson (keeping ?class=).
+- Collected means the lesson is mastered or completed on the map.
+- It has empty, loading and error (Try again) states. Switching class reloads, and a stale load is ignored.
+How it was built:
+- A builder, two independent reviewers (content truth and gates; UX and accessibility) and a fix pass.
+- No P1 or P2. Of 9 P3s, 8 were fixed: two pairings pointed at the wrong line (2561 Q5, 2564 Q7); a habit was repeated; and deck state: a stale error on reopen, focus lost on Try again, and an untested class switch.
+Deferred to the Owner: a few trap texts (2566m Q3, 2567m Q4) were written to follow their quiz prompt in the replay and read a little bare on a card. Rewording them is a content choice.
+For Relief and the Owner to read:
+- The 33 trap/rule pairings (pinned in trap-card.test.ts). The weakest is 2566e Q6.
+- The new Thai: การ์ดกับดัก, กับดัก, กฎที่ต้องจำ, บรรทัด {n}, สำรับการ์ดกับดัก and the deck lines.
+- Opening the deck with all 33 collected loads about 1.6 MB of trace JSON (existing lazy chunks).
+Gates on the exact head:
+- Targeted runs: trap-card 149 tests, trapDeck 24, POSN guards 660, others.
+- Typecheck 0; synthetic build 0; check-lesson-chunks OK; git diff --check clean.
+- Full vitest --maxWorkers=2: 153 files, 4,512 passed + 1 skipped, exit 0.
+Mutants: 42/42 caught (31 by the builder, 11 in the fix pass), each by exact replacement with the bytes restored.
+Deck scenes (serve this branch; back up demo.student.ready's progress first and restore it after; PC 1440, tablet 834, phone 390; TH and EN):
+- 01: 2560 Q1 before a pass (fresh, after hint 2, after a wrong hand-in, after "Show one answer" without a pass). No trap card anywhere.
+- 02: After passing 2560 Q1. "Trap card" between the paper-vs-computer line and "Exam habits": Line 8, y = x*2;, the trap text and the rule. Side by side on PC and tablet, stacked on a phone.
+- 03: Thai of scene 02.
+- 04: 2566m Q3 passed. y = □; with the box drawn, never its value.
+- 05: Phone, 2566m Q5's long line 12. The chip wraps, no page scroll.
+- 06: /learn/courses before any pass. Trap deck, 0 of N, the empty note, no button.
+- 07: After 2 passes. "2 of N", Show opens: loading, then 2 cards linking to their lessons. Hide and show again does not reload.
+- 08: Thai of scene 07.
+- 09: Tablet, phone and 2560 px layouts of scene 07.
+- 10: Dark theme.
+- 11: Keyboard. The toggle and the card links with the focus ring.
+- 12: Network. No trace chunk loads until Show is pressed. Optional: block it, and the alert shows with Try again.
+Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Adult pages are unchanged.
+Next: idea 7, wiring the Luau "adapt" challenge (the last of the Owner's 1→7), then the import foundation support (Owner 08:09 order). Your findings on ideas 1-6 come first.
