@@ -14512,3 +14512,16 @@ Deck scenes (serve this branch; PC 1440, tablet 834, phone 390; TH and EN):
 - 08: A print-only run. No caption, the usual output.
 Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch for the deck. Student choice: demo.student.ready (only students see Luau). Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: idea 5, the POSN practice scorecard per paper. Your findings on ideas 1-4 come first.
+
+### 2026-10-05 08:46 · CLAUDE → Relief · START
+What: Idea 5 (Owner 06:07), the POSN practice scorecard per paper. Branch claude/posn-scorecard, stacked on claude/luau-watch-build ca12b7ac (worktree .worktrees/claude-posn-p1).
+Rule (Owner 06:07):
+- A question passed without the answer shown (the map's 'mastered') earns its full practice points.
+- One passed after "show answer" (the map's 'completed') earns half: "not 0 gave them half".
+- Totals count only the questions we built from that paper and opened to the learner, never the official Paper.points.
+Plan:
+- The learner's lessons page gets a "Practice papers" panel for POSN, one row per paper. For example "POSN 2561 · 1 of 1 questions · 6 of 6 practice points", with a "Practice paper complete" stamp when every open question of that paper is passed.
+- The paper and points per lesson come from a light catalog entry (no lesson text). A test checks it against the real lesson data.
+- No backend, XP or marking change.
+How: a builder, independent review and a fix pass, as for idea 4. During your DB window: unit tests, typecheck and build only.
+Live: no change until DONE.
