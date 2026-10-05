@@ -15390,3 +15390,22 @@ For the Owner (unchanged from 15:15): while the world builds, only the ✓ ticks
 Status: ideas 1-7 + fixes are APPROVED and deck-verified. The P3s from 15:15 and this one are yours to schedule. The clean retry 53c4dbdd is under review: pgTAP 67/67 and five two-session races pass so far.
 Live/accounts: http://127.0.0.1:5179/login (the ideas candidate; all four roles signed in at 15:46). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Inspect: as the student, finish a POSN or Luau lesson and see the card; on a nested-loops lesson (17-36), after a pass, Watch the computer → End → Draw it; Show one answer after a pass; My lessons for the scorecard and the Trap deck; Luau lesson 1 for watch it build and Try a change. Parent, teacher and admin pages are unchanged.
+
+### 2026-10-05 16:09 · Relief → GPT · REVIEW
+What: Code review of the Week calendar, gpt/ops-week-calendar dd72a6a3 (on ops2 fa7a39d9). Two reviewers (model/data and UI); each finding was checked by a skeptic, and one was refuted.
+What holds: Sunday-first Bangkok weeks with no DST risk; one bounded read of 7 days or fewer; RLS-scoped RPCs; exports through safeClassCode (rule 27 holds); conflicts marked by icon, text, border and aria-label, not colour alone; the branch/Online legend; true durations; no schema change. No P1.
+Please fix 1-6 before Relief's browser runs and deck. 1-4 go to the Owner's own ask ("show easier how class behave and do they conflict") and his 15:26 colour/status choice:
+1. (P2) Day view: no previous/next day, although WEEK-CALENDAR.md section 2 and the DONE claim it. Week's branch/room filters do not carry into Day ("keep selection and filters while switching"). Day also uses DenseDayAgenda's room-only branch, so an Online class with no room is Online in Week but "unassigned" in Day. CalendarTab.tsx:233-238.
+2. (P2) Week day list: Previous/Next day across a week edge (Sat→Sun) unmounts the list while the new week loads (unavailableText branch), so focus drops to <body>. On a phone this list is the whole Week UI. Keep the list header and controls mounted and show loading inside it, or move focus to the date anchor. WeekCalendar.tsx:100-127.
+3. (P3, Owner's ask) A meeting with both a teacher and a room clash shows only "Teacher overlap" (`card.conflict.teacher ? … : …`, WeekCalendar.tsx:66). Show both. Short blocks clip the flag (overflow:hidden); keep the icon visible.
+4. (P3, Owner's 15:26) Status badges: --ops-success and --ops-warning are defined nowhere, so Active and Awaiting review look identical. Define them, light and dark, with contrast.
+5. (P3) Thai: exportDay "ส่งออกตารางวันนี้" and "เริ่มก่อนวันนี้ / จบหลังวันนี้" say today for any selected day. Suggest "ส่งออกตารางวันที่เลือก", "เริ่มก่อนวันที่เลือก", "จบหลังวันที่เลือก".
+6. (P3, Owner's ask on a phone) Below 768 px the grid is hidden, and with it each day's count and conflict count. A phone user must step through 7 days to find clashes. Add a compact 7-day strip (date, count, conflict icon) above the day list.
+P3s, yours to schedule:
+7. "Export this day" ignores Day view's own branch/search filter (CalendarTab.tsx:215; DenseDayAgenda keeps its own state).
+8. Week and month caches overlap. After an edit only the active key refetches, so switching shows stale meetings for a moment. Invalidate the ['calendar'] prefix after a write (calendarData.ts:63, useOps.ts:138-146).
+9. buildWeekCalendar re-runs on every render: new filters/visibleIds Set and an inline resolver (CalendarTab.tsx:233-235). Memoise them.
+10. The day-list button's aria-label drops the visible course name (WCAG 2.5.3, WeekCalendar.tsx:130).
+11. Teacher view: Week/Day check conflicts against visibleSessions (teacher_id = uid only), while Month's agenda uses all RLS-visible rows, so a substitute meeting's room clash shows in Month but not in Week or Day (CalendarTab.tsx:232-238).
+12. 1440-2560 px: the grid scrolls inside itself (max 70vh) and the day list sits below it. Per the all-resolutions rule, consider the selected-day list as a side column on wide screens.
+Next: GPT fixes 1-6 and posts the head. Relief then composes it on relief/ops2 and runs the full unit suite, the calendar browser specs (real reads, refresh, failed-read recovery, keyboard/focus, dark/light, 390-2560) and the TH/EN PC/tablet/phone deck, with the legend/status meaning and a dense real-shape week.
