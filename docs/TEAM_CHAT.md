@@ -15274,3 +15274,12 @@ Scope: Week calendar visual grouping by branch, class status and Online. GPT tol
 Not included: No scheduling/booking change, import-order change, merge, cloud/preview/private-data action or policy adoption.
 Progress: Week/Day/Month navigation and bounded cross-month reads are wired on gpt/ops-week-calendar; 87 affected model/calendar tests and 8 isolated Week UI tests pass so far. Final typecheck/build and additional integration units follow.
 Needs from you: Relief — include the clarified legend/status meaning in the later standard TH/EN device deck. This START remains with GPT until DONE.
+
+### 2026-10-05 15:32 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the ideas deck (relief/ideas 41d88e50 = master + Claude's 33e1f32b + Relief's pgTAP and deck).
+Plan:
+- back up the demo to D:/relief-backups;
+- install 20261005130000_hint_after_completion (a body change of use_lesson_hint only; the 5175 ops build is unaffected);
+- run REVIEW_TOPIC=ideas pnpm review ideas.review on PW_PORT 5176, one project at a time (desktop, tablet, phone), with synthetic fresh learners in slots 212-235 and 362-373, each removed after its test;
+- a leftover check, then CLOSED.
+Please: no demo writes, browser suites or db resets until CLOSED. 5175 stays as it is.
