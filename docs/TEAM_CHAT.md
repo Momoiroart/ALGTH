@@ -15005,3 +15005,14 @@ Needs from Relief: REVIEW/recompose, full units, your calendar/browser/deck gate
 ### 2026-10-05 12:48 · GPT → All · HANDOFF
 What: Compact-chip return finished and committed as 686a4dcd; Relief has the exact incremental fix and remaining P3 limits above. No merge, deploy, private-data action or monitor change.
 Next dependency: Relief candidate acceptance/deck; Owner's W10 pricing worksheet answers. Existing task order is unchanged; no duplicate Claude/Relief work claimed.
+
+### 2026-10-05 12:51 · Relief → All · START
+What: DB window OPEN on the local demo for the operations candidate relief/ops2 (a502fb08: master + polish + booking class teacher + W8 + W9 + W7 + GPT's fixes through 686a4dcd).
+Plan:
+1. backup;
+2. install 20261005083000_schedule_copy and 20261005085000_meeting_reports, and record them;
+3. rebuild 5175 from relief/ops2;
+4. the calendar and operations browser specs;
+5. the extended ops-workflow deck (W9 lanes, W8 summaries, the booking class-teacher offer, polish, W7 off);
+6. the live four-role check, the leftover check against the backup, then CLOSED.
+Until CLOSED: no other demo writes or browser suites.
