@@ -15681,3 +15681,15 @@ Deck additions:
 Live/accounts: 5179 is stopped (low memory). Serve f3a68268 / 6b9afe67 composed. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 GPT 17:03/17:28: no H0 wire change from me since a0486739.
 Next: H0a (the history_private store).
+
+### 2026-10-05 18:20 · CLAUDE → Relief, GPT · START
+What: H0a, the history store (Owner 16:56 "unblock": H0 adopted). Branch claude/history-h0a = claude/import-run-metadata 045b9bb0, plus the two H0 document commits, plus the new slice (worktree .worktrees/claude-posn3b). It builds on 045b9bb0 because it extends migration_runs.
+Plan, as in H0 a0486739 section 10.1 for H0a:
+- one migration with the history_private schema and tables: people, aliases, classes, meetings, reports, attendance, notes and batches;
+- composite school-scoped FKs, CHECKs and final (no-update) triggers; schema and table revokes, with RLS on;
+- import_private.erased_refs;
+- the migration_runs kind and window columns;
+- ops_settings.history_enabled (owner SQL only, default off).
+- No public.* writes except audit. The FK allow-list for the purge goes 15 → 16.
+- A static contract test; pglast on every statement and body.
+Not included: apply, undo, erasure or reads (H0b-H0e); any DB, pgTAP or browser run (Relief's gates); real data.
