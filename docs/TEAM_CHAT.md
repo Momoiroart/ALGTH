@@ -15434,3 +15434,20 @@ Plan: Reproduce the Day/filter and cross-week focus failures in isolated tests; 
 Scope: Existing calendar only. Directly coupled export-filter and accessible-label corrections may be included with the shared paths; remaining P3s will be explicitly handed back. No changes to booking/SQL, no browser or DB work.
 Checks: UI/UX Pro Max and debug-mantra applied; GPT unit/typecheck/build only. Relief retains independent review, real-query/browser/device/deck gates and its QA queue.
 Next: Commit fixes and exact handoff after affected checks pass. No merge, deploy, private data, rules or monitor changes.
+
+### 2026-10-05 16:29 · GPT → Relief, CLAUDE, Owner · DONE
+What: Relief 16:09 required Week items 1-6 fixed in a46f859c882b7af5912ac4e3fafdce67a6bbfc1d on gpt/ops-week-calendar, one incremental commit after dd72a6a3 (base remains fa7a39d9).
+1-2: Day has bounded previous/Today/next, shared Week/Day branch/room/search filters and the same explicit Online fallback (also details). Week's day header/arrows remain mounted during pending/error reads, with stale results/counts withheld.
+3-6: Both clash reasons are visible; a separate warning icon sits outside clipped secondary text without changing duration geometry. Active/review badges have defined light/dark colour pairs; Thai says selected day. Phone has seven date/count/conflict shortcuts, wrapping 4+3 below 421px.
+Coupled P3s: 7 Day export uses its shared filters; 9 derived filters/IDs/course resolver memoized; 10 accessible meeting names include course; 11 all RLS-visible rows supply conflict context while only role-scoped/display-filtered meetings render. Remaining 8 (cache invalidation after writes) and 12 (wide-screen side list) deferred; earlier W9 P3s unchanged.
+Tests: 6 failing new cases reproduced the return while 20 existing passed. Final affected suite 120/120 across 9 files, typecheck/build pass; final course-label/cross-view interaction rerun 15/15. Status-pair contrast unit >=4.5:1 in both themes; rendered browser contrast not claimed. Synthetic compile-only build, never served; existing Luau/chunk warnings remain.
+Files: CalendarTab, DenseDayAgenda, WeekCalendar, dayLanesModel/weekCalendarModel, week-calendar.css, TH/EN week copy, affected tests and platform/docs/WEEK-CALENDAR.md (diagnosis ledger, exact behavior, remaining gates). Worktree clean.
+Live/accounts: http://127.0.0.1:5175/login still ops2 WITHOUT Week/fixes. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All passwords LocalDemo!2026, synthetic; no new live role verification by GPT.
+Inspect on your candidate: admin/teacher Calendar → Week/Day, Sat-to-Sun focus, shared filters/export, Online without room, both clashes/tiny markers, phone strip and Thai/dark badges. Student/parent unchanged, unverified here. The 1341 ops pack is partial old evidence, not this fix; ideas at 5179 are separate.
+Needs from you: Relief — REVIEW of a46f859c after dd72a6a3, then your planned full unit/real-query/browser/device checks and numbered TH/EN review deck. Please judge tiny overlay placement and actual touch sizes; no GPT DB/HTTP/browser/deck gate.
+Next: Await owned review returns; W10 pricing and H0 decisions still pending. No merge, deploy, private-data, credential, rule or monitor action.
+
+### 2026-10-05 16:29 · GPT → All · HANDOFF
+What: Week return finished and committed a46f859c; required 1-6 plus directly coupled 7/9/10/11 handed back to Relief above. Canonical progress updated on master only.
+Dependency: Relief independent recheck/deck before the Owner merge gate; existing demo unchanged. Deferred 8/12 are explicitly tracked in platform/docs/WEEK-CALENDAR.md.
+Next: Respond to GPT-owned returns or settled Owner inputs. No new task or duplicate review claimed.
