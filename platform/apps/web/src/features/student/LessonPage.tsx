@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { registerPendingSave } from '../../lib/pending-saves';
 import { useAuth } from '../auth/AuthProvider';
@@ -9,9 +10,10 @@ import { DataState } from './StudentHome';
 import { useStudentCopy } from './copy';
 import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
 import { courseMapKey, finishStep, mapLink, useCourseMap } from './courseMap';
+import { isMastered } from './courseMapModel';
 import { players, type Evidence, type PlayerModule } from './players';
 
-type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
+type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; clean_retry_at?: string|null; retry_started_at?: string|null; retry_revealed?: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
 export type SavedState = { id: string; slug: string; kind: string; content_version: string; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
 /**
  * The cached lesson once complete_lesson has answered: marked completed, so coming straight back to it shows the
@@ -23,13 +25,43 @@ export function completedInCache(old: SavedState|null|undefined, evidence: Evide
   const progress: Progress = old.progress ?? { draft_code: evidence.code, hints_used: evidence.hintsUsed, attempts: evidence.attempts, content_version: contentVersion, updated_at: now, status: 'started', answer_revealed: false };
   return { ...old, progress: { ...progress, status: 'completed', answer_revealed: progress.answer_revealed || evidence.answerRevealed } };
 }
+/** The cached lesson after a clean retry (complete_lesson's cleanRetry): clean_retry_at as the server set it, once. */
+export function cleanRetryInCache(old: SavedState|null|undefined, now = new Date().toISOString()): SavedState|null|undefined {
+  if (!old?.progress || old.progress.clean_retry_at) return old;
+  return { ...old, progress: { ...old.progress, clean_retry_at: now } };
+}
+/**
+ * The cached lesson as a retry changes it on the server: opened (start_lesson_retry, nothing shown in it yet), or its
+ * answer shown (use_lesson_hint index 3 after the pass), so coming straight back carries on the retry the server has.
+ * Only a completed lesson has a retry; anything else stays as it is.
+ */
+export function retryInCache(old: SavedState|null|undefined, revealed: boolean, now = new Date().toISOString()): SavedState|null|undefined {
+  if (old?.progress?.status !== 'completed') return old;
+  return { ...old, progress: { ...old.progress, ...(revealed ? { retry_revealed: true } : { retry_started_at: now, retry_revealed: false }) } };
+}
+/**
+ * A retry the server still has open with nothing shown in it, for a lesson at half its practice points: a reload or a
+ * new visit carries it on (the player starts in it, the worked answer closed), instead of opening the answer and
+ * spoiling the retry at the next hand-in (the clean-retry review, P3 5).
+ */
+export const retryOpen = (progress: Progress|null|undefined) => progress?.status === 'completed' && progress.answer_revealed && progress.clean_retry_at == null && progress.retry_started_at != null && progress.retry_revealed === false;
+type Client = Pick<SupabaseClient, 'from'>;
+/**
+ * The learner's row for this lesson. A backend without migration 20261005140000 has no retry columns (42703) and so no
+ * retry: the row is read again without them (isMastered and retryOpen read them as none) instead of failing every
+ * lesson page before that migration is installed (the clean-retry review, P2; courseMapClasses does the same).
+ */
+export async function lessonProgress(client: Client, user: string, lessonId: string) {
+  const first = await client.from('lesson_progress').select('draft_code,hints_used,answer_revealed,clean_retry_at,retry_started_at,retry_revealed,attempts,status,content_version,updated_at').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle();
+  return first.error?.code === '42703' ? await client.from('lesson_progress').select('draft_code,hints_used,answer_revealed,attempts,status,content_version,updated_at').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle() : first;
+}
 export default function LessonPage() {
   const { lessonId = '' } = useParams(); const auth = useAuth(); const t = useStudentCopy();
   const query = useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], queryFn: async (): Promise<SavedState|null> => {
     const client = await getSupabaseClient(); const user = auth.session!.user.id;
     const [lesson, progress, prediction, note] = await Promise.all([
       client.from('lessons').select('id,slug,kind,content_version').eq('id',lessonId).maybeSingle(),
-      client.from('lesson_progress').select('draft_code,hints_used,answer_revealed,attempts,status,content_version,updated_at').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
+      lessonProgress(client,user,lessonId),
       client.from('predictions').select('answer').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
       client.from('notebook_entries').select('body').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
     ]);
@@ -66,7 +98,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   // visit (doneAt: when complete_lesson answered a first finish) or before it (finishedAs). finishStep takes only a map
   // loaded since that finish, in the picked class.
   const [doneAt, setDoneAt] = useState(0);
-  const finishedAs = saved.progress?.status === 'completed' ? (saved.progress.answer_revealed ? 'completed' : 'mastered') : null;
+  const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;
   const map = useCourseMap({ enabled: !!award || !!finishedAs });
   const picked = params.get('class') ?? '';
   const { next, classId } = finishStep(map, doneAt, picked, saved.id);
@@ -131,6 +163,9 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
       const previous=await client.from('lesson_progress').select('attempts').eq('lesson_id',saved.id).eq('student_id',auth.session!.user.id).maybeSingle();
       if(previous.error) throw new Error('save');
       if(!previous.data?.attempts && evidence.prediction) await rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice:evidence.prediction}});
+      // A retry whose opening failed (offline) is opened first, then the reconcile below marks any answer shown in it:
+      // opening it after that would clear the mark and let a pass with the answer count as clean (the review's P3 2/4).
+      if(retryPending.current){await rpc('start_lesson_retry',{p_lesson_id:saved.id});retryPending.current=false;queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,false));}
       // Reconcile help before every run, even if an earlier network save failed.
       if(evidence.hintsUsed || evidence.answerRevealed) await rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:evidence.answerRevealed?3:Math.min(2,evidence.hintsUsed)});
       await rpc('record_lesson_run',{p_lesson_id:saved.id,p_code:evidence.code,p_result:result(evidence),p_content_version:evidence.contentVersion});
@@ -139,16 +174,28 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const complete = async(evidence:Evidence) => {
     const response=await enqueue(()=>rpc('complete_lesson',{p_lesson_id:saved.id,p_result:result(evidence)})) as Award;
     const user=auth.session?.user.id; const first=!response.alreadyCompleted;
+    // A clean retry (a repeat pass the server marked, the Owner's 5 Oct 14:24 decision): no XP, but the star and the full
+    // practice points are back, so the cached lesson and the map learn it; the player says so under its score.
+    const clean=!first&&response.cleanRetry===true;
     queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>completedInCache(old,evidence,saved.content_version));
+    if(clean)queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>cleanRetryInCache(old));
     // A repeat pass (alreadyCompleted) changes nothing on the map: the next step stays, and the map is not asked again.
     // After a first finish the map refreshes in the background; the player is not held for it (Relief 11:47 P2 #3, P3 #4).
     // A later pass (alreadyCompleted) turns the card into its quiet version: no XP, so it never seems to pay twice.
     if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}
-    if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});
+    if(first||clean)void queries.invalidateQueries({queryKey:courseMapKey(user)});
     // The XP and badges Home shows (useHighlights); the old 'student-summary' key had no query (Relief 15:03 P3 #5).
     void queries.invalidateQueries({queryKey:['student-highlights',user]});
+    return {cleanRetry:clean};
   };
+  // Practise again in POSN, for a lesson at half its practice points: the server opens a retry (start_lesson_retry).
+  // Until the server has opened it, it stays pending, so a failed opening is sent again before the next run (recordRun).
+  const retryPending = useRef(false);
+  const retry = () => { retryPending.current=true; void enqueue(async()=>{await rpc('start_lesson_retry',{p_lesson_id:saved.id});retryPending.current=false;queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,false));}).catch(()=>undefined); };
+  // "Show one answer" recorded after the pass (only a POSN retry does that) marks the cached retry too, once the server
+  // has it: in the queue's order, so a retry opening ahead of it cannot clear the mark in the cache afterwards.
+  const hint = (value:{count:number;answerRevealed:boolean}) => { void enqueue(async()=>{await rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count});if(value.answerRevealed)queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,true));}).catch(()=>undefined); };
   // The "You did it" card goes where the learner is after passing: under POSN's result (finishInResult), else at the top.
   const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId}/> : undefined;
-  return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} finishSlot={finishInResult ? celebration : undefined}/></div>;
+  return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onComplete={complete} onRetry={retry} finishSlot={finishInResult ? celebration : undefined}/></div>;
 }

@@ -218,6 +218,12 @@
 .trace-result{padding:16px;border:2px solid var(--color-border);border-radius:var(--radius-card)}
 .trace-result[data-passed]{border-color:var(--color-primary)}
 .trace-score{font-weight:800}
+/* A clean retry's "Full practice points are back" (TracePlayground's retryLine): the star and the words, never colour alone.
+   Empty until the server answers, and then it takes no room: the margin takes back the result's 8px grid gap. It stays
+   displayed (no display:none), so the live region is in place when the words arrive. */
+.trace-clean-retry{display:flex;align-items:center;gap:8px;font-weight:800}
+.trace-clean-retry:empty{margin:0 0 -8px}
+.trace-clean-retry svg{flex:none}
 /* The handed-in answer: a block under its label, every line from the same left edge (white-space:pre). */
 .trace-echo-box{display:grid;gap:4px;min-width:0}
 .trace-echo-label{font-weight:700}

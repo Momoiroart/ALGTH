@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { studentEn } from '../../i18n/student.en';
 import { studentTh } from '../../i18n/student.th';
 import { childClasses, childClassMembers } from '../family/FamilyPage';
-import { courseMapClasses, learnsElsewhere } from './courseMap';
+import { courseMapClasses, courseMapProgress, learnsElsewhere } from './courseMap';
 import { AlgonovaLink, EmptyCourseMap } from './LearnsElsewhere';
 
 type Result = { data: unknown; error: { code: string } | null };
@@ -45,6 +45,27 @@ describe('the course map lists only classes that learn here', () => {
     const { calls, client } = fakeClient([{ data: null, error: { code: '42501' } }]);
     expect(await courseMapClasses(client)).toEqual({ error: { code: '42501' }, here: [], elsewhere: [] });
     expect(calls).toEqual(withPlatform);
+  });
+});
+
+// The clean-retry review's P2: before migration 20261005140000 there is no clean_retry_at (42703); the map still loads.
+describe('the course map reads lesson progress with the clean retry mark when the backend has it', () => {
+  const asked = (columns: string) => [['from', 'lesson_progress'], ['select', columns], ['eq', 'student_id', 'synthetic-student']];
+  const done = { lesson_id: 'l1', status: 'completed', answer_revealed: true };
+  it('asks for clean_retry_at with the rest', async () => {
+    const { calls, client } = fakeClient([{ data: [{ ...done, clean_retry_at: null }], error: null }]);
+    expect(await courseMapProgress(client, 'synthetic-student')).toEqual({ data: [{ ...done, clean_retry_at: null }], error: null });
+    expect(calls).toEqual(asked('lesson_id,status,answer_revealed,clean_retry_at'));
+  });
+  it('without the column (42703) asks again without it: no lesson has a clean retry there', async () => {
+    const { calls, client } = fakeClient([{ data: null, error: { code: '42703' } }, { data: [done], error: null }]);
+    expect(await courseMapProgress(client, 'synthetic-student')).toEqual({ data: [done], error: null });
+    expect(calls).toEqual([...asked('lesson_id,status,answer_revealed,clean_retry_at'), ...asked('lesson_id,status,answer_revealed')]);
+  });
+  it('keeps any other error, so the map still reports it', async () => {
+    const { calls, client } = fakeClient([{ data: null, error: { code: '42501' } }]);
+    expect(await courseMapProgress(client, 'synthetic-student')).toEqual({ data: null, error: { code: '42501' } });
+    expect(calls).toEqual(asked('lesson_id,status,answer_revealed,clean_retry_at'));
   });
 });
 
