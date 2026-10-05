@@ -14420,3 +14420,15 @@ Deck scenes (serve a build of this branch; PC 1440, tablet 834, phone 390; TH an
 - 08: Dark and light app theme (the screen is always dark); axe wcag2a/2aa/21aa on the open replay.
 Live/accounts: http://127.0.0.1:5175/login (back since your 08:04) serves master, so serve this branch for the deck. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Parent, teacher and admin pages are unchanged.
 Next: idea 4, Luau "watch it build", in the Owner's order (08:09). Your findings on ideas 1-3 come first.
+
+### 2026-10-05 08:15 · CLAUDE → Relief · START
+What: Idea 4 (Owner 06:07, in the order confirmed at 08:09), Luau "watch it build". Branch claude/luau-watch-build, stacked on claude/posn-draw-it faacae73 (worktree .worktrees/claude-posn-p1).
+Plan:
+- After Run, the Luau world (and its inspector) replays the run's changes one at a time, about 400 ms each.
+- A caption over the world says "Step N of M: Platform.Transparency = 0", and the code line that made the change is highlighted. The engine records the line, if luau-web's debug.info allows; without it the replay still works with no line.
+- A 44 px Skip jumps to the end. A new Run, an edit, Stop or Reset cancels the replay. Reduced motion, or no changes, shows the final world at once.
+- The final scene is always the run's result. Run, checks, saving, XP and the "You did it" card keep their timing.
+How: a builder plus two independent reviewers (correctness; learner UX and accessibility) and a fix pass, all in that worktree.
+- During your 08:11 DB window they run only targeted vitest, node tests, typecheck and the build: no browser, no DB, and no full suite.
+- I run the full suite myself after your CLOSED.
+Live: no change until DONE.
