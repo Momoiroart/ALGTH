@@ -71,7 +71,10 @@ assert(new Set(manifest.map(entry => entry.file)).size === manifest.length, 'No 
 assert.deepEqual(manifest.map(entry => entry.file).sort(), expected.sort(), 'Every step must be pictured in both languages at all three sizes (the 320 px steps on the phone only)');
 const original = await readFile(join(packDir, 'index.html'), 'utf8');
 const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');
-const imageChecks = [], hashes = new Set();
+// Steps that are meant to look exactly like an earlier step: after a clean retry My lessons is the same picture as a
+// first-try pass (33 = 17), and the 320 px legend step shows the same screen as step 11. Every other picture is unique.
+const sameAs = { '33-retry-full-points': '17-scorecard-full', '39-draw-legend-320': '11-draw-2563-q3-320' };
+const imageChecks = [], hashes = new Map(), intendedTwins = [];
 for (const entry of manifest) {
   const [, project, id, locale] = /^(desktop|tablet|phone)\/(\d\d[a-z]?-[a-z0-9-]+)-(th|en)\.png$/.exec(entry.file);
   assert(project === entry.project && entry.id === `${id}-${locale}`, 'Capture path, project and id must agree');
@@ -84,7 +87,11 @@ for (const entry of manifest) {
   assert(bytes.length > 24 && bytes.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'Every capture must be a nonempty PNG');
   assert.deepEqual([bytes.readUInt32BE(16), bytes.readUInt32BE(20)], sizeOf(project, id), 'Every capture must use its exact viewport');
   const hash = sha256(bytes);
-  assert(!hashes.has(hash), `No two pictures may be the same image (${entry.file})`); hashes.add(hash);
+  const twin = hashes.get(hash);
+  if (twin !== undefined) {
+    assert(twin === `${project}/${sameAs[id]}-${locale}.png`, `No two pictures may be the same image (${entry.file} and ${twin})`);
+    intendedTwins.push({ file: entry.file, sameAs: twin });
+  } else hashes.set(hash, entry.file);
   imageChecks.push({ file: entry.file, project, locale, viewport: { width: sizeOf(project, id)[0], height: sizeOf(project, id)[1] }, bytes: bytes.length, sha256: hash });
 }
 
@@ -165,6 +172,7 @@ const verification = {
     { name: 'account card', result: 'passed', checks: accountChecks },
   ],
   images: imageChecks,
+  intendedTwins,
   limits: [
     'Live reads and writes on the local synthetic demo; each fresh learner is removed after its test (leftover check by Relief).',
     'Browser emulation (desktop 1440x900; mobile emulation at 834x1112, 390x844 and 320x844), not physical devices; screen readers not tested.',
