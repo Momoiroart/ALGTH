@@ -40,7 +40,6 @@ type Locale = 'en' | 'th';
 const teacherA = '00000000-0000-4000-8000-000000000002';
 const teacherOther = '00000000-0000-4000-8000-000000000003';
 const roomPk1 = 'b1000000-0000-4000-8000-000000000001';
-const teacherFirst = '00000000-0000-4000-8000-000000000011';
 const adminA = '00000000-0000-4000-8000-000000000001';
 const demoPupils = ['00000000-0000-4000-8000-000000000004', '00000000-0000-4000-8000-000000000005'];
 const scope = 'Temporary synthetic fixture rows (names start "Review W"), removed after the run; seeded demo accounts. Class lists and calendars also show the demo’s own retained rows (including two odd-looking class names created earlier on the demo, such as "6i6i76i76i"), which are not part of this change.';
@@ -76,6 +75,12 @@ const reveal = (card: Locator) => card.evaluate(el => {
   if (!view || !row || getComputedStyle(view).overflowX === 'visible') return;
   view.scrollLeft = Math.max(0, (el as HTMLElement).offsetLeft - 16);
   view.scrollTop = Math.max(0, row.offsetTop - 60);
+});
+/** On a PC the day list scrolls inside its own box; bring a row near the top of that box (below its sticky heading). */
+const revealInList = (row: Locator) => row.evaluate(el => {
+  const box = el.closest<HTMLElement>('.dense-day-groups');
+  if (!box || getComputedStyle(box).overflowY === 'visible') return;
+  box.scrollTop += el.getBoundingClientRect().top - box.getBoundingClientRect().top - 64;
 });
 const bangkokMonthShift = (months: number) => {
   const now = new Date(Date.now() + 7 * 3600_000);
@@ -546,7 +551,8 @@ for (const locale of ['en', 'th'] as const) {
       { id: fixtureId('b0a90004', 970 + slot), name: `Review W9 PK-B ${n}`, branch: 'Pinklao', shared: false },
     ];
     type Meeting = { key?: string; room: number; teacher: string; cls: number; from: string; to: string; cancelled?: boolean };
-    // 25 meetings, 08:00-21:00 Bangkok. Every teacher and private room is free of overlaps, as the database requires.
+    // 22 meetings, 08:00-21:00 Bangkok, for the demo's three active teachers (Demo Teacher A, Demo Teacher Other and
+    // Demo Admin A). Every teacher and private room is free of overlaps, as the database requires.
     const plan: Meeting[] = [
       // Samyan SY-A (private): Demo Teacher A all day; 10:30-12:00 and 12:00-13:30 touch but do not overlap.
       { room: 0, teacher: teacherA, cls: 0, from: '08:00', to: '09:30' },
@@ -557,26 +563,23 @@ for (const locale of ['en', 'th'] as const) {
       { room: 0, teacher: teacherA, cls: 0, from: '17:30', to: '19:00' },
       // Samyan SY-shared (sharing allowed): two different teachers overlap 09:30-10:30.
       { key: 'sharedFirst', room: 1, teacher: teacherOther, cls: 1, from: '09:00', to: '10:30' },
-      { key: 'sharedSecond', room: 1, teacher: teacherFirst, cls: 2, from: '09:30', to: '11:00' },
-      { room: 1, teacher: adminA, cls: 1, from: '11:00', to: '12:30' },
+      { key: 'sharedSecond', room: 1, teacher: adminA, cls: 2, from: '09:30', to: '11:00' },
       { room: 1, teacher: teacherOther, cls: 2, from: '13:00', to: '14:30' },
       { room: 1, teacher: teacherOther, cls: 1, from: '15:00', to: '16:30' },
-      { room: 1, teacher: teacherFirst, cls: 0, from: '18:00', to: '19:30' },
-      { room: 1, teacher: teacherFirst, cls: 1, from: '19:30', to: '21:00' },
+      { room: 1, teacher: adminA, cls: 0, from: '18:00', to: '19:30' },
+      { room: 1, teacher: adminA, cls: 1, from: '19:30', to: '21:00' },
       // Pinklao PK-A (private).
-      { room: 2, teacher: teacherFirst, cls: 1, from: '08:00', to: '09:30' },
-      { room: 2, teacher: adminA, cls: 2, from: '09:30', to: '11:00' },
-      { room: 2, teacher: teacherFirst, cls: 0, from: '11:00', to: '12:30' },
-      { room: 2, teacher: adminA, cls: 0, from: '12:30', to: '14:00' },
-      // 60 minutes, saved for Demo Teacher First; the browser's copy gives it to Demo Teacher A (see the route below).
-      { key: 'clashB', room: 2, teacher: teacherFirst, cls: 2, from: '14:30', to: '15:30' },
+      { room: 2, teacher: adminA, cls: 1, from: '08:00', to: '09:30' },
+      { room: 2, teacher: adminA, cls: 0, from: '11:00', to: '12:30' },
+      // 60 minutes, saved for Demo Admin A; the browser's copy gives it to Demo Teacher A (see the route below).
+      { key: 'clashB', room: 2, teacher: adminA, cls: 2, from: '14:30', to: '15:30' },
       { room: 2, teacher: teacherOther, cls: 0, from: '17:00', to: '18:30' },
       { room: 2, teacher: teacherA, cls: 1, from: '19:00', to: '20:30' },
       // Pinklao PK-B (private): a cancelled 60-minute meeting over Demo Teacher A's 10:30 blocks nothing.
       { key: 'cancelled', room: 3, teacher: teacherA, cls: 2, from: '10:00', to: '11:00', cancelled: true },
       { room: 3, teacher: teacherOther, cls: 1, from: '11:00', to: '12:30' },
-      { room: 3, teacher: teacherFirst, cls: 1, from: '13:00', to: '14:30' },
-      { room: 3, teacher: teacherFirst, cls: 2, from: '16:00', to: '17:30' },
+      { room: 3, teacher: adminA, cls: 1, from: '13:00', to: '14:30' },
+      { room: 3, teacher: adminA, cls: 2, from: '16:00', to: '17:30' },
       { room: 3, teacher: teacherOther, cls: 2, from: '19:30', to: '21:00' },
     ];
     const ids = plan.map((_, i) => fixtureId(`5e09${String(i + 1).padStart(4, '0')}`, 970 + slot));
@@ -588,7 +591,7 @@ for (const locale of ['en', 'th'] as const) {
       delete from public.sessions where id in (${quoted(ids)}) or class_id in (${classIds});
       delete from public.classes where id in (${classIds});
       delete from public.rooms where id in (${quoted(rooms.map(r => r.id))});`);
-    const injected = 'The teacher overlap cannot be stored: the database refuses one teacher in two overlapping meetings (sessions_teacher_free). For these pictures only, the browser’s copy of the calendar read gives the 14:30–15:30 Pinklao meeting (saved for Demo Teacher First) to Demo Teacher A; nothing is written.';
+    const injected = 'The teacher overlap cannot be stored: the database refuses one teacher in two overlapping meetings (sessions_teacher_free). For these pictures only, the browser’s copy of the calendar read gives the 14:30–15:30 Pinklao meeting (saved for Demo Admin A) to Demo Teacher A; nothing is written.';
     cleanup();
     try {
       runLocalSql(`insert into public.rooms(id,org_id,name,branch,capacity,active,allow_shared) values
@@ -613,8 +616,10 @@ for (const locale of ['en', 'th'] as const) {
       const views = agenda.locator('.day-view-switch');
       const branch = agenda.locator('.dense-day-branch select');
       const conflictTotal = agenda.locator('.day-conflict-total');
-      const card = (key: string) => agenda.locator(`.day-lane-card[data-session-id="${id(key)}"]`);
-      const sameLane = (first: string, second: string) => agenda.locator('.day-lane-row', { has: card(first) }).locator(`[data-session-id="${id(second)}"]`);
+      const cardSelector = (key: string) => `.day-lane-card[data-session-id="${id(key)}"]`;
+      const card = (key: string) => agenda.locator(cardSelector(key));
+      // A `has` locator is matched inside each row, so it must be a bare selector, not one rooted at the agenda.
+      const sameLane = (first: string, second: string) => agenda.locator('.day-lane-row', { has: page.locator(cardSelector(first)) }).locator(cardSelector(second));
       const top = async (loc: Locator) => (await loc.boundingBox())!.y;
       // At 640px and wider the lanes are a timeline; on phones each lane is a list of cards in time order.
       const wide = (page.viewportSize()?.width ?? 0) >= 640;
@@ -643,7 +648,7 @@ for (const locale of ['en', 'th'] as const) {
       if (wide) expect(await top(card('sharedSecond'))).toBeGreaterThan(await top(card('sharedFirst')) + 40);
       await reveal(card('sharedFirst'));
       await shot(page, info, locale, '17b-lanes-shared-room', 'Admin: two classes share an allowed room',
-        `Location: same view, room "${rooms[1].name}" (sharing allowed). Inspect: the 09:00–10:30 (Demo Teacher Other) and 09:30–11:00 (Demo Teacher First) meetings. Expected: they really overlap, so the second sits on its own row under the first; both say "${t.lanes.shared}" and neither has a warning: different teachers may share an allowed room.${phoneNote} Evidence scope: ${scope}`,
+        `Location: same view, room "${rooms[1].name}" (sharing allowed). Inspect: the 09:00–10:30 (Demo Teacher Other) and 09:30–11:00 (Demo Admin A) meetings. Expected: they really overlap, so the second sits on its own row under the first; both say "${t.lanes.shared}" and neither has a warning: different teachers may share an allowed room.${phoneNote} Evidence scope: ${scope}`,
         [{ loc: card('sharedFirst'), label: `09:00–10:30 "${t.lanes.shared}"` }, { loc: card('sharedSecond'), label: `09:30–11:00 on a second row, "${t.lanes.shared}"` }]);
 
       // 17c A cancelled 60-minute meeting keeps its marker on a compact card.
@@ -697,11 +702,17 @@ for (const locale of ['en', 'th'] as const) {
       const cancelledRow = agenda.locator('.dense-day-session[data-status=cancelled]');
       await expect(cancelledRow).toHaveCount(1);
       await expect(cancelledRow.locator('.dense-day-badge').first()).toHaveText(t.dense.cancelled);
+      const samyanCount = plan.filter(m => m.room < 2).length, pinklaoCount = plan.length - samyanCount;
+      // On a PC the list scrolls inside its own box (65% of the window high); bring each marked row into it.
+      await revealInList(clashRows.first());
       await shot(page, info, locale, '17f-lanes-list', 'Admin: the same day as a list',
-        `Location: same day → "${t.lanes.list}". Inspect: the total, the warning line and the marked rows. Expected: "${plan.length} ${t.dense.sessions}" in two branch groups (${t.dense.branchNames['branch:samyan']} 13, ${t.dense.branchNames['branch:pinklao']} 12); the 14:00 Samyan and 14:30 Pinklao rows say "${t.lanes.teacherConflict}"; the 10:00 Pinklao row says "${t.dense.cancelled}". Evidence scope: ${scope} ${injected}`,
+        `Location: same day → "${t.lanes.list}". Inspect: the total, the warning line and the marked Samyan row. Expected: "${plan.length} ${t.dense.sessions}" in two branch groups (${t.dense.branchNames['branch:samyan']} ${samyanCount}, ${t.dense.branchNames['branch:pinklao']} ${pinklaoCount}); the 14:00 Samyan row says "${t.lanes.teacherConflict}". Evidence scope: ${scope} ${injected}`,
         [{ loc: agenda.locator('.dense-day-total'), label: `${plan.length} ${t.dense.sessions}` }, { loc: conflictTotal, label: `"${t.lanes.conflicts(2)}"` },
-          { loc: clashRows.first(), label: `14:00 Samyan "${t.lanes.teacherConflict}"` }, { loc: cancelledRow, label: `10:00 Pinklao "${t.dense.cancelled}"` },
-          { loc: clashRows.last(), label: `14:30 Pinklao "${t.lanes.teacherConflict}"` }]);
+          { loc: clashRows.first(), label: `14:00 Samyan "${t.lanes.teacherConflict}"` }]);
+      await revealInList(cancelledRow);
+      await shot(page, info, locale, '17g-lanes-list-pinklao', 'Admin: the list, Pinklao',
+        `Location: same list, the ${t.dense.branchNames['branch:pinklao']} group. Inspect: the marked rows. Expected: the 10:00 row says "${t.dense.cancelled}" with no warning; the 14:30 row says "${t.lanes.teacherConflict}". Evidence scope: ${scope} ${injected}`,
+        [{ loc: cancelledRow, label: `10:00 "${t.dense.cancelled}"` }, { loc: clashRows.last(), label: `14:30 "${t.lanes.teacherConflict}"` }]);
     } finally { cleanup(); }
   });
 
