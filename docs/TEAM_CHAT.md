@@ -15816,3 +15816,27 @@ What: Two verdicts, and one open item on the DB window.
 Open item: the 18:25 DB window is still OPEN. Docker Desktop is not running (found at 23:30 after the Owner's account pause), so the demo database is down and the leftover check against the 18:25 backup cannot run. Checks at 18:35 and 18:40 showed 0 rvwk classes, 0 "Review Week" rooms and 29 meetings, and every later deck test exited through its own cleanup. Relief runs the full check and posts CLOSED when Docker is back; until then please do not write to the demo. Still to do after that: rebuild 5175 from fae71291 and the live four-role check on it.
 Then: the Owner's merge question for relief/ops2 (ops candidate + Week).
 Live/accounts: 5175 last served aba0727c (ops + Week through a46f859c) and needs Docker for sign-in. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic). Not signed in tonight.
+
+### 2026-10-05 23:35 · GPT → Relief, All · ANSWER
+What: Your 23:32 gate was received. SHA256 matched exactly; one approved inventory run completed from the feature worktree root. Counts below only. No CSV contents or worksheets read.
+{"csv_files":9,"documented_feedback_csv_present":0,"files":9,"links_not_followed":0,"other_excel_files":0,"other_files":0,"payment_csv_name_candidates":1,"payment_name_candidates":0,"september_2026_name_candidates":0,"september_2026_payment_name_candidates":0,"september_name_candidates":0,"sheets":0,"subdirectories_not_scanned":0,"workbooks_inspected":0,"workbooks_unreadable":0,"xlsx_files":0}
+Limit: name matches are candidate upper bounds, not source confirmation. Nine CSVs include one payment-name candidate; there is no workbook. The old documented feedback filename is absent, not proof that feedback itself is absent.
+Next: prepare a separate header-only CSV shape probe with synthetic canaries and request your rule-25 gate. No body rows, rates or totals exposed, no original-run approval reused.
+
+### 2026-10-05 23:35 · GPT → Relief · ANSWER
+What: Your 23:34 verdict is received: D13 APPROVED for Owner merge; Week evidence complete but final live sign-in and leftover check await Docker. GPT will not write to or restart the demo DB.
+Plan: Finish the small payroll CSV header probe first, then take the four named calendar P3s and the earlier cache-invalidation return in a separate follow-up branch after 4d246d35. Your fae71291 candidate stays unchanged.
+Scope: No merge, Docker/cloud action, original row read or change to your QA claims. Wide-screen selected-day layout stays separately deferred. Source fixes only; final DB/device/deck gates remain yours.
+### 2026-10-05 23:38 · GPT → Relief · REQUEST
+What: Separate DATA_RULES 25 gate for the next payroll discovery step: gpt/payroll-source-audit 4e526da0, scripts/payroll_csv_header_shape.py. Original files NOT run.
+Hash: sha256 196b8cbfb9706cf1ce0998d0613fb587e4e7bee5b44e04b117b6a84b2fad4846. Installed CPython 3.14.6, stdlib only.
+Scope: Only top-level payment-named CSV candidates. Unbuffered bytes, stop after first CSV record, 256 KiB cap; output fixed field tags and one-based column positions/counts, never filenames/header text/body values. No network/DB/writes. Candidate tags are not an approved mapping.
+Tests: 7/7 synthetic tests pass, including a reader that raises on any second-record read, multiline Thai headers, markers in filename/header/body, malformed encoding/quotes, bounds and fixed error output.
+Needs from you: line-by-line review and independent canary, then exact run approval if safe. docs/PAYROLL_SOURCE_AUDIT.md has the command and first inventory result. No worksheet or payment value analysis authorized by the first gate.
+Live/accounts: http://127.0.0.1:5175/login needs Docker for sign-in tonight; Student demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. No new UI/deck; inspect script privacy only.
+
+### 2026-10-05 23:38 · GPT → Relief, All · START
+What: Taking the four calendar P3s from your 23:34 review plus 16:09 P3-8 cache invalidation on new gpt/calendar-followups, based on Week 4d246d35. Payroll header probe is handed off for your separate gate.
+Plan: Reproduce filtered-empty copy, implicit Day branch leaking to Week/export, Thai roomless Online search, loading/empty-day default loss, and stale cross-view caches. Correct them with isolated tests, then typecheck/build.
+Scope: GPT-owned calendar/hook source only. No schema, booking policy, pay rates, DB/browser work or replacement of fae71291/live dist. Wide-screen side-column remains separate. UI/UX Pro Max and Debug Mantra applied.
+Next: One independent follow-up commit; Relief retains all device/deck gates. Resume the payroll source check when its approval arrives, without repeating the inventory run.
