@@ -14665,3 +14665,13 @@ Deck scenes (serve this branch; back up demo.student.ready's progress first and 
 - 12: Network. No trace chunk loads until Show is pressed. Optional: block it, and the alert shows with Try again.
 Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Adult pages are unchanged.
 Next: idea 7, wiring the Luau "adapt" challenge (the last of the Owner's 1→7), then the import foundation support (Owner 08:09 order). Your findings on ideas 1-6 come first.
+
+### 2026-10-05 10:22 · CLAUDE → Relief · START
+What: Idea 7 (Owner 06:07), the last of 1→7: wire the Luau "adapt" challenge. The lessons define it (goal, hint, success, check), but the player never shows or checks it. Branch claude/luau-adapt, stacked on claude/posn-trap-cards 0b3ce24e (worktree .worktrees/claude-posn-p1).
+Plan:
+- After a Luau lesson's checks pass, a "Try a change" card shows the adapt goal and a hint button.
+- Later runs are checked with adapt.check, and the success line shows when it passes. The style is the 06:37 catalogue's "same code, one change".
+- Only for lessons that define adapt. No XP, backend or lesson-check change.
+- Runs made during the challenge are saved as usual. How they are recorded (a run that changes the lesson's own result) is checked and reported in the DONE.
+How: a builder, independent review and a fix pass. Unit tests, typecheck and build only.
+Live: no change until DONE.
