@@ -5,7 +5,8 @@ import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { studentEn } from '../../i18n/student.en';
 import { studentTh } from '../../i18n/student.th';
-import { LESSON_XP, levelProgress, NO_HINTS_XP, PREDICTION_XP, xpSplit } from './celebration';
+import { WORLD_UPGRADES } from '@algorithmics/luau/world';
+import { LESSON_XP, levelProgress, NO_HINTS_XP, PREDICTION_XP, placeOpened, xpSplit } from './celebration';
 import { XP_PER_LEVEL } from './highlights';
 import { LessonCelebration, type Award } from './LessonCelebration';
 import type { FinishNext } from './courseMapModel';
@@ -105,15 +106,48 @@ describe('the card, in both languages', () => {
     expect(card(studentEn, award(80, 230))).toContain('<span class="lesson-celebration-bar" aria-hidden="true"><span style="--from:0.75;--to:0.15" data-level-up="true"></span></span>');
     expect(card(studentEn, award(50, 100))).toContain('<span class="lesson-celebration-bar" aria-hidden="true"><span style="--from:0.25;--to:0.5"></span></span>');
   });
-  it('a new level: a "Level N!" card that links to My world, which then leaves the next step’s own world link out', () => {
-    for (const [, t] of locales) {
+  it('a new level that opens a place: a "Level N!" card naming the place and linking to My world, which then leaves the next step’s own world link out', () => {
+    for (const [locale, t] of locales) {
       const html = card(t, award(80, 230), { next: { kind: 'courseDone' } });
-      expect(html).toContain(`<strong>${t.levelUp(2)}</strong> ${t.levelUpBody}</span><a href="/learn/world" data-discover="true">${t.levelUpWorld} →</a></p>`);
+      const pond = WORLD_UPGRADES.find(place => place.id === 'pond')!.name;
+      expect(html).toContain(`<strong>${t.levelUp(2)}</strong> ${t.levelUpBody} ${t.placeOpened(pond)}</span><a href="/learn/world" data-discover="true">${t.levelUpWorld} →</a></p>`);
+      expect(html).toContain(pond[locale]);
       expect(hrefs(html)).toEqual(['/learn/world', '/learn/courses']);
       expect(card(t, award(80, 180))).not.toContain('lesson-celebration-levelup');
     }
     expect(studentEn.levelUp(2)).toBe('Level 2!');
     expect(studentTh.levelUp(2)).toBe('เลเวล 2!');
+    expect(studentEn.placeOpened({ en: 'Blossom pond', th: 'สระดอกไม้' })).toBe('New place unlocked: Blossom pond.');
+    expect(studentTh.placeOpened({ en: 'Blossom pond', th: 'สระดอกไม้' })).toBe('ปลดล็อกที่ใหม่แล้ว: สระดอกไม้');
+  });
+  // Relief's 12:23 P3 7: the places open at 100, 200 and 400 XP, not every 200, so "See my world" comes only with one.
+  it('a new level that opens no place (600, 800 …): the "Level N!" card with no link; the next step keeps its world link', () => {
+    for (const [, t] of locales) {
+      const html = card(t, award(80, 630), { next: { kind: 'courseDone' } });
+      expect(html).toContain(`<p class="lesson-celebration-levelup"><svg`);
+      expect(html).toMatch(new RegExp(`<span><strong>${t.levelUp(4)}</strong> ${t.levelUpBody}</span></p>`));
+      expect(html).not.toContain(t.levelUpWorld);
+      expect(hrefs(html)).toEqual(['/learn/courses', '/learn/world']);
+    }
+  });
+  it('a place opened without a new level (the garden at 100): the card names it and links to My world', () => {
+    for (const [, t] of locales) {
+      const html = card(t, award(70, 110), { next: { kind: 'courseDone' } });
+      const garden = WORLD_UPGRADES.find(place => place.id === 'garden')!.name;
+      expect(html).toContain(`<span>${t.placeOpened(garden)}</span><a href="/learn/world" data-discover="true">${t.levelUpWorld} →</a></p>`);
+      expect(html).not.toContain('<strong>');
+      expect(hrefs(html)).toEqual(['/learn/world', '/learn/courses']);
+    }
+  });
+  it('which place an award opens, from the total before and after it', () => {
+    expect(WORLD_UPGRADES.map(place => place.xp)).toEqual([100, 200, 400]);
+    const opened = (total: number, xp: number) => placeOpened(total, xp)?.id ?? null;
+    expect([opened(100, 50), opened(149, 50), opened(150, 50), opened(99, 50)]).toEqual(['garden', 'garden', null, null]);
+    expect([opened(200, 80), opened(230, 80), opened(280, 80), opened(400, 50), opened(450, 70)]).toEqual(['pond', 'pond', null, 'lookout', 'lookout']);
+    expect([opened(630, 80), opened(800, 80), opened(1000, 80)], 'nothing new after 400').toEqual([null, null, null]);
+    expect(opened(210, 160), 'two at once: the highest').toBe('pond');
+    expect([opened(230, 0), opened(230, -5), opened(Number.NaN, 50)]).toEqual([null, null, null]);
+    expect(card(studentEn, award(0, 230, true)), 'a repeat opens nothing').not.toContain('lesson-celebration-levelup');
   });
   it('a repeat finish is the quiet card: no XP, no bar, no star, no level-up card; the level line stays', () => {
     for (const [, t] of locales) {

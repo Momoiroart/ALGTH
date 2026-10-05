@@ -5,8 +5,9 @@
 // The card shows, from complete_lesson's answer alone (celebration.ts): the XP split into its labelled parts, the level
 // bar filling from the total before to the total now (CSS, about 600 ms; under reduced motion the still final state),
 // the level line, a star when the lesson is mastered (finished without the answer shown, as the course map counts it)
-// and, when the award reached a new level, a "Level N!" card with the link to My world. A repeat finish (no XP) is the
-// quiet card: the praise, "already in your learning story" and the level line, nothing that moves.
+// and, when the award reached a new level or opened a place in My world, a card that says so; it links to My world only
+// when a place opened (Relief's 12:23 P3 7: places open at 100, 200 and 400 XP, not every level). A repeat finish (no
+// XP) is the quiet card: the praise, "already in your learning story" and the level line, nothing that moves.
 // The compact card (above Luau's one-screen layout) is one live region, polite and not atomic: every word is final from
 // the first render (only the bar's paint moves, and it is hidden from assistive technology), so the card is read out
 // once; the next step, arriving later, is read out on its own without the praise again. The full card inside POSN's
@@ -20,7 +21,7 @@ import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import { BookCheck, CheckCircle2, LightbulbOff, PartyPopper, Star, Target } from 'lucide-react';
 import type { StudentCopy } from '../../i18n/student.en';
-import { levelProgress, xpSplit, type XpPart } from './celebration';
+import { levelProgress, placeOpened, xpSplit, type XpPart } from './celebration';
 import { lessonLink, mapLink, type FinishNext } from './courseMapModel';
 import { LearnerText } from './LearnerText';
 
@@ -59,6 +60,7 @@ export function LessonCelebration({ award, t, name, mastered = false, compact = 
   const bar = levelProgress(award.totalXp, repeat ? 0 : award.xpAwarded);
   const parts = repeat ? [] : xpSplit(award.xpAwarded);
   const levelUp = bar.levelUp; // never on a repeat: its bar starts and ends at the same total
+  const place = repeat ? null : placeOpened(award.totalXp, award.xpAwarded);
   const fill = { '--from': String(bar.from), '--to': String(bar.to) } as CSSProperties;
   // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
   return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
@@ -72,8 +74,8 @@ export function LessonCelebration({ award, t, name, mastered = false, compact = 
       {!repeat && <span className="lesson-celebration-bar" aria-hidden="true"><span style={fill} data-level-up={levelUp || undefined}/></span>}
       <span>{t.levelToNext(bar.level, bar.toNext, bar.level + 1)}</span>
     </div>
-    {levelUp && <p className="lesson-celebration-levelup"><PartyPopper size={24} aria-hidden="true"/><span><strong>{t.levelUp(bar.level)}</strong> {t.levelUpBody}</span><Link to="/learn/world">{t.levelUpWorld} →</Link></p>}
-    <NextStep t={t} next={next} classId={classId} world={!levelUp}/>
+    {(levelUp || place) && <p className="lesson-celebration-levelup"><PartyPopper size={24} aria-hidden="true"/><span>{levelUp && <><strong>{t.levelUp(bar.level)}</strong> {t.levelUpBody}</>}{levelUp && place && ' '}{place && t.placeOpened(place.name)}</span>{place && <Link to="/learn/world">{t.levelUpWorld} →</Link>}</p>}
+    <NextStep t={t} next={next} classId={classId} world={!place}/>
   </div>;
 }
 

@@ -1,6 +1,8 @@
 // The "You did it" card's numbers (the Owner's idea 1, 5 Oct), worked out only from what complete_lesson returns
 // (supabase/migrations/20260926020000_learning.sql): xpAwarded = 50 for the lesson, +20 with no hint and no shown
 // answer, +10 for a locked prediction that was right; totalXp after the award; a level every 200 XP (highlights.ts).
+// celebration.test.ts reads these numbers back from complete_lesson's SQL.
+import { WORLD_UPGRADES } from '@algorithmics/luau/world';
 import { levelFor, XP_PER_LEVEL } from './highlights';
 
 export const LESSON_XP = 50;
@@ -30,4 +32,14 @@ export function levelProgress(totalXp: number, xpAwarded: number) {
   const now = Math.max(0, totalXp); const before = Math.max(0, now - Math.max(0, xpAwarded));
   const level = levelFor(now); const into = now - (level - 1) * XP_PER_LEVEL;
   return { level, from: (before % XP_PER_LEVEL) / XP_PER_LEVEL, to: into / XP_PER_LEVEL, toNext: XP_PER_LEVEL - into, levelUp: level > levelFor(before) };
+}
+
+/**
+ * The place in My world this award opened (Relief's 12:23 P3 7): the highest WORLD_UPGRADES threshold crossed from the
+ * total before the award to the total now, or null. The places open at 100, 200 and 400 XP, not every level, so the
+ * card links to the world only when there is something new in it.
+ */
+export function placeOpened(totalXp: number, xpAwarded: number) {
+  const now = Math.max(0, totalXp); const before = Math.max(0, now - Math.max(0, xpAwarded));
+  return [...WORLD_UPGRADES].reverse().find(place => before < place.xp && now >= place.xp) ?? null;
 }

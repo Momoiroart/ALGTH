@@ -23,6 +23,7 @@ export const studentEn = {
   worldPlaces: 'Places in my world', worldXp: (xp: number) => `${xp} XP so far`, worldAllOpen: 'every place is unlocked!',
   placeUnlocked: 'Unlocked', placeToGo: (xp: number) => `Next: ${xp} XP to go`, placeAt: (xp: number) => `Opens at ${xp} XP`,
   levelUp: (level: number) => `Level ${level}!`, levelUpBody: 'A new level reached.', levelUpWorld: 'See my world',
+  placeOpened: (name: { en: string; th: string }) => `New place unlocked: ${name.en}.`,
   explorerType: 'Explorer type', kindNames: ['Human', 'Robot', 'Alien'], robotColor: 'Robot color', alienColor: 'Alien color',
   faceLabel: 'Face', hairLabel: 'Hair', outfitColor: 'Outfit color', lowerLabel: 'Bottoms', lowers: ['Trousers', 'Skirt'],
   screenLabel: 'Screen face', screenFaces: ['Smile', 'Visor', 'Pixel'], antennaLabel: 'Antenna', antennaStyles: ['One antenna', 'Two antennas', 'Dish'],
