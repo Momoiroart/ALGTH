@@ -64,6 +64,30 @@ above the view. Day has previous, Today and next controls with bounded dates.
 
 ## Builder checks and Relief gates
 
+### Required A/B return (5 October 17:10)
+
+Relief reproduced a full-suite failure in the shared theme gradient contract.
+On the builder branch the same file failed 1 / passed 14: the hour-line gradient
+used `--color-border`, which is not a verified focus-ring backdrop. The ordinary
+border is not the failing path. Substituting only the gradient stops with
+`--color-primary-soft` makes all 15 cases pass without changing shared tests,
+exceptions or focus rings. This token already has the theme's contrast sweep.
+Both Thai empty-state dictionaries now say the selected day instead of today.
+
+Final A/B checks: full `pnpm test` with `VITEST_MAX_WORKERS=1` passes all 159
+Vitest files (4,430 passed, 1 skipped), plus Luau 27/27 and Robotics 35/35.
+Typecheck and build also pass. The build uses synthetic compile-only credentials
+and must not be served. No shared test, browser evidence or database was changed;
+Relief retains the affected deck rerun and independent review.
+
+Relief's six further P3s remain scheduled: Day conflict totals should reflect
+visible rows; teacher-empty Week should use role-scoped rows; controlled Day
+lanes need the documented branch default; roomless Online search needs the
+fallback in its search text; short warning overlays can cover adjacent blocks;
+and Thai strip/earlier-later accessible names need the visible labels. Earlier
+cache invalidation and wide-screen side-list items also remain. This narrow
+return changes only A/B so the current deck candidate can be updated precisely.
+
 GPT: isolated model/query tests, typecheck and build. Regression cases include
 cross-month/year and leap weeks, bounds, adjacency, nested and chained overlaps,
 70 concurrent sessions, sub-minute geometry, overnight clipping, filtered-away
