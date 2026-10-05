@@ -49,10 +49,10 @@ select is((select count(*) from public.xp_ledger),1::bigint,'one award ledger ro
 select is((select count(*) from public.student_achievements),1::bigint,'first lesson achievement');
 select throws_ok($$update public.xp_ledger set amount=80$$,'42501',null,'client cannot mutate XP');
 select throws_ok($$update public.lesson_progress set hints_used=0$$,'42501',null,'client cannot erase hint history');
-select lives_ok($$select public.use_lesson_hint('f1000000-0000-4000-8000-000000000001',3)$$,'answer revelation recorded');
+select lives_ok($$select public.use_lesson_hint('f1000000-0000-4000-8000-000000000001',3)$$,'answer after the pass is safe and not recorded (20261005130000)');
 select lives_ok($$select public.use_lesson_hint('f1000000-0000-4000-8000-000000000001',1)$$,'revisiting first hint safe');
-select is((select hints_used from public.lesson_progress),3,'hint history monotonic');
-select ok((select answer_revealed from public.lesson_progress),'answer revealed retained');
+select is((select hints_used from public.lesson_progress),1,'hint history monotonic (the post-pass answer is not counted)');
+select ok(not (select answer_revealed from public.lesson_progress),'a lesson passed without the answer stays mastered');
 select lives_ok($$select public.save_notebook('f1000000-0000-4000-8000-000000000001','Synthetic note')$$,'save own notebook');
 select throws_ok($$select public.record_learning_time('f1000000-0000-4000-8000-000000000001',121)$$,'22023',null,'unbounded timer rejected');
 select lives_ok($$select public.record_learning_time('f1000000-0000-4000-8000-000000000001',120)$$,'timer accepts bounded interval');
