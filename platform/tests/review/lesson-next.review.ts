@@ -153,9 +153,12 @@ for (const locale of ['en', 'th'] as const) {
     await page.waitForTimeout(1_500);
     expect(await page.evaluate(() => (window as unknown as { __nextRemoved: number }).__nextRemoved), 'Next was never removed during the repeat pass').toBe(0);
     await expect(banner.locator('a.lesson-next')).toHaveText(next);
+    // Relief's 12:23 P3 8: the run after the card first showed folds it to its head and the next step.
+    await expect(banner).toHaveAttribute('data-collapsed', 'true');
+    await expect(banner.locator('.lesson-celebration-level')).toHaveCount(0);
     await top(page);
-    await shot(page, info, locale, '06-repeat-pass', 'A repeat pass: no flicker, no second XP',
-      `Location: the same lesson run again with the passing code. Expected: the banner now says “${t.alreadyInStory}” (no new XP) and “${next}” stayed in place throughout (checked: never removed from the page). Evidence scope: local demo backend.`);
+    await shot(page, info, locale, '06-repeat-pass', 'A repeat pass: no flicker, no second XP, the card folded',
+      `Location: the same lesson run again with the passing code. Expected: the banner, folded to one line since this is the run after it first showed (no XP parts, level bar or level line), now says “${t.alreadyInStory}” (no new XP) and “${next}” stayed in place throughout (checked: never removed from the page); the panes below sit higher than in step 04. Evidence scope: local demo backend.`);
   });
 
   test(`${locale} POSN: waiting for the teacher, and this course done while Luau is open`, async ({ page }, info) => {

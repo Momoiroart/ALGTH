@@ -55,6 +55,10 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
   // The star on the "You did it" card: finished without the answer shown, the course map's "mastered".
   const [mastered, setMastered] = useState(false);
+  // The compact card (Luau, at the top) folds to its head and next step at the learner's next run after it showed: its
+  // first view is over, and the fixed-height columns get their room back (Relief's 12:23 P3 8). A run, not an edit, so
+  // nothing moves under the learner's typing.
+  const [folded, setFolded] = useState(false);
   // The next step after a finished lesson needs the course map, asked for only once the lesson is finished: on this
   // visit (doneAt: when complete_lesson answered a first finish) or before it (finishedAs). finishStep takes only a map
   // loaded since that finish, in the picked class.
@@ -116,6 +120,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>old?{...old,note:value}:old);pendingNote.current=value;setPending(true);clearTimeout(noteTimer.current);noteTimer.current=setTimeout(()=>{void flush();},700);};
   const result = (evidence:Evidence) => ({checks:evidence.checks.map(check=>({id:check.id,passed:check.passed})),runtimeError:evidence.result.error || null});
   const recordRun = async (evidence:Evidence) => {
+    if(award&&!finishInResult)setFolded(true);
     // The run itself stores this code as the draft on the server.
     clearTimeout(draftTimer.current); pendingCode.current=null; if(pendingNote.current===null) setPending(false);
     await enqueue(async()=>{
@@ -141,6 +146,6 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     void queries.invalidateQueries({queryKey:['student-highlights',user]});
   };
   // The "You did it" card goes where the learner is after passing: under POSN's result (finishInResult), else at the top.
-  const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} next={next} classId={classId}/> : undefined;
+  const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId}/> : undefined;
   return <div className="lesson-page"><header className="lesson-header"><Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><span className="save-notice" role="status">{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span>{error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>}</header>{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={value=>{void enqueue(()=>rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count})).catch(()=>undefined);}} onRun={recordRun} onComplete={complete} finishSlot={finishInResult ? celebration : undefined}/></div>;
 }

@@ -15,7 +15,7 @@ import type { FinishNext } from './courseMapModel';
 // (supabase/migrations/20260926020000_learning.sql): 50 for the lesson, +20 with no hint and no shown answer, +10 for a
 // right locked prediction; level = floor(total / 200) + 1.
 const award = (xpAwarded: number, totalXp: number, alreadyCompleted = false): Award => ({ completed: true, alreadyCompleted, xpAwarded, totalXp, level: Math.floor(totalXp / 200) + 1 });
-const card = (t: typeof studentEn, value: Award, extra: { name?: string | null; mastered?: boolean; compact?: boolean; next?: FinishNext } = {}) =>
+const card = (t: typeof studentEn, value: Award, extra: { name?: string | null; mastered?: boolean; compact?: boolean; collapsed?: boolean; next?: FinishNext } = {}) =>
   renderToStaticMarkup(createElement(MemoryRouter, null, createElement(LessonCelebration, { award: value, t, ...extra })));
 const items = (html: string) => [...html.matchAll(/<li><svg[^>]*>.*?<\/svg><span>([^<]*)<\/span><b>([^<]*)<\/b><\/li>/g)].map(([, label, xp]) => `${label} ${xp}`);
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
@@ -176,6 +176,27 @@ describe('the card, in both languages', () => {
       expect(compact).toMatch(/<p class="lesson-celebration-head"><svg[^>]*width="24"/);
       expect(compact.replace(' data-compact="true" role="status" aria-atomic="false"', '').replace(/width="24" height="24"/, 'width="40" height="40"'), 'nothing else differs').toBe(full);
       expect(full).not.toContain('data-compact');
+    }
+  });
+  // Relief's 12:23 P3 8: after its first view, the compact card folds to its head and the next step.
+  it('collapsed (the compact card only): the one-line head and the next step; parts, star, level and place card go', () => {
+    const next: FinishNext = { kind: 'next', lesson: { id: 'lesson-2', slug: 'lesson-2', title: { en: 'Two', th: 'Two' }, courseId: 'luau', moduleId: 'unit-1', sortOrder: 2, state: 'ready' } };
+    for (const [, t] of locales) {
+      for (const value of [award(80, 230), award(80, 630), award(70, 70), award(0, 230, true)]) {
+        const open = card(t, value, { mastered: true, compact: true, next });
+        const folded = card(t, value, { mastered: true, compact: true, collapsed: true, next });
+        expect(folded.startsWith(`<div class="lesson-celebration" data-kind="${value.xpAwarded ? 'award' : 'repeat'}" data-compact="true" data-collapsed="true" role="status" aria-atomic="false"><p class="lesson-celebration-head">`)).toBe(true);
+        for (const part of ['lesson-celebration-xp', 'lesson-celebration-star', 'lesson-celebration-level', 'lesson-celebration-bar']) expect(folded, part).not.toContain(part);
+        // The same head, and the next step's own row as it was: folding only takes parts away (a live region reads none).
+        const head = (html: string) => html.match(/<p class="lesson-celebration-head">[\s\S]*?<\/p>/)![0];
+        const actions = (html: string) => html.match(/<span class="lesson-celebration-actions">[\s\S]*?<\/span>(?=<\/div>$)/)?.[0];
+        expect(head(folded)).toBe(head(open));
+        expect(actions(folded)).toBe(actions(open));
+        expect(hrefs(folded)[0]).toBe('/learn/lesson/lesson-2');
+        for (const href of hrefs(folded)) expect(hrefs(open)).toContain(href);
+      }
+      // Inside POSN's result (not compact) it never folds.
+      expect(card(t, award(80, 230), { collapsed: true, next })).toBe(card(t, award(80, 230), { next }));
     }
   });
   it('a level-up while the course map cannot be loaded: no empty row of actions under the level-up card', () => {

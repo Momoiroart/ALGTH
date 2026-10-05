@@ -206,7 +206,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(page).toContain('<Link to={mapLink(picked)}><ArrowLeft size={18}/>{t.myLessons}</Link>');
   });
   it('the "You did it" card after a finish, once: under the passed result of a player that shows finishSlot (POSN), else at the top; the state for a lesson finished before', () => {
-    expect(page).toContain('const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} next={next} classId={classId}/> : undefined;');
+    expect(page).toContain('const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId}/> : undefined;');
     expect(page).toContain('{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId}/>}');
     expect(page).toContain('finishSlot={finishInResult ? celebration : undefined}');
     expect(page).toContain('Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>');
@@ -218,6 +218,11 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   });
   it('Luau leaves the step to the banner of its one-screen layout; only POSN shows it under the result (Relief 15:03 P3 #2)', () => {
     expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {');
+  });
+  it('the compact card folds at the learner’s next run after it showed, never inside POSN’s result (Relief’s 12:23 P3 8)', () => {
+    expect(page).toContain('const [folded, setFolded] = useState(false);');
+    expect(page.replace(/\r\n/g, '\n')).toContain('const recordRun = async (evidence:Evidence) => {\n    if(award&&!finishInResult)setFolded(true);');
+    expect(page.match(/setFolded\(/g)).toHaveLength(1);
   });
   it('the browser review checks the card that exists, not a class nothing renders (Relief’s 12:23 item 4)', () => {
     const review = readFileSync(new URL('../../../../../tests/review/lesson-next.review.ts', import.meta.url), 'utf8');

@@ -54,27 +54,31 @@ const partLabel = (t: StudentCopy, part: XpPart['part']) => ({ lesson: t.xpLesso
  * The card. LessonPage puts it where the learner is when the lesson is passed: at the top of Luau's one-screen layout,
  * and under the score of POSN's result (the player's finishSlot), because POSN scrolls its result into view and a tall
  * sheet leaves the top of the page above the screen (Relief 11:47 P1).
+ * collapsed (the compact card only): after its first view, LessonPage folds it to its one-line head and the next step
+ * (Relief's 12:23 P3 8), so Luau's fixed-height columns get their room back. Folding only removes parts, which a live
+ * region does not read out; the next step and its links stay where they were.
  */
-export function LessonCelebration({ award, t, name, mastered = false, compact = false, next, classId }: { award: Award; t: StudentCopy; name?: string | null; mastered?: boolean; compact?: boolean } & Next) {
+export function LessonCelebration({ award, t, name, mastered = false, compact = false, collapsed = false, next, classId }: { award: Award; t: StudentCopy; name?: string | null; mastered?: boolean; compact?: boolean; collapsed?: boolean } & Next) {
   const repeat = award.alreadyCompleted || award.xpAwarded <= 0;
   const bar = levelProgress(award.totalXp, repeat ? 0 : award.xpAwarded);
   const parts = repeat ? [] : xpSplit(award.xpAwarded);
   const levelUp = bar.levelUp; // never on a repeat: its bar starts and ends at the same total
   const place = repeat ? null : placeOpened(award.totalXp, award.xpAwarded);
   const fill = { '--from': String(bar.from), '--to': String(bar.to) } as CSSProperties;
+  const folded = compact && collapsed;
   // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
-  return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
+  return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} data-collapsed={folded || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
     <p className="lesson-celebration-head"><CheckCircle2 className="lesson-celebration-check" size={repeat ? 21 : compact ? 24 : 40} aria-hidden="true"/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {repeat ? t.alreadyInStory : `+${award.xpAwarded} XP`}</span></p>
-    {parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) => {
+    {!folded && parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) => {
       const Icon = partIcon[part];
       return <li key={part}><Icon size={18} aria-hidden="true"/><span>{partLabel(t, part)}</span><b>+{xp} XP</b></li>;
     })}</ul>}
-    {!repeat && mastered && <p className="lesson-celebration-star"><Star size={20} fill="currentColor" aria-hidden="true"/>{t.mastered}</p>}
-    <div className="lesson-celebration-level">
+    {!folded && !repeat && mastered && <p className="lesson-celebration-star"><Star size={20} fill="currentColor" aria-hidden="true"/>{t.mastered}</p>}
+    {!folded && <div className="lesson-celebration-level">
       {!repeat && <span className="lesson-celebration-bar" aria-hidden="true"><span style={fill} data-level-up={levelUp || undefined}/></span>}
       <span>{t.levelToNext(bar.level, bar.toNext, bar.level + 1)}</span>
-    </div>
-    {(levelUp || place) && <p className="lesson-celebration-levelup"><PartyPopper size={24} aria-hidden="true"/><span>{levelUp && <><strong>{t.levelUp(bar.level)}</strong> {t.levelUpBody}</>}{levelUp && place && ' '}{place && t.placeOpened(place.name)}</span>{place && <Link to="/learn/world">{t.levelUpWorld} →</Link>}</p>}
+    </div>}
+    {!folded && (levelUp || place) && <p className="lesson-celebration-levelup"><PartyPopper size={24} aria-hidden="true"/><span>{levelUp && <><strong>{t.levelUp(bar.level)}</strong> {t.levelUpBody}</>}{levelUp && place && ' '}{place && t.placeOpened(place.name)}</span>{place && <Link to="/learn/world">{t.levelUpWorld} →</Link>}</p>}
     <NextStep t={t} next={next} classId={classId} world={!place}/>
   </div>;
 }
