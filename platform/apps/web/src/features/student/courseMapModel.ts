@@ -19,7 +19,13 @@ export type CourseMap = {
   byClass: Map<string, MapLesson[]>;
 };
 export type MapRow = { id: string; slug: string; title: Text; course_id: string; course_slug: string; module_id: string; sort_order: number; content_version: string; class_id: string; access_state: 'open' | 'locked' };
-export type ProgressRow = { lesson_id: string; status: 'started' | 'completed'; answer_revealed: boolean };
+export type ProgressRow = { lesson_id: string; status: 'started' | 'completed'; answer_revealed: boolean; clean_retry_at?: string | null };
+/**
+ * A completed lesson is mastered when it was passed without "Show one answer" first, or when a later retry was passed
+ * cleanly (clean_retry_at, migration 20261005140000: the Owner's 5 Oct 14:24 decision, full practice points back). The
+ * one rule for the map, the scorecard, the trap deck and LessonPage.
+ */
+export const isMastered = (progress: Pick<ProgressRow, 'answer_revealed' | 'clean_retry_at'>) => !progress.answer_revealed || progress.clean_retry_at != null;
 
 export type ClassRow = { id: string; name: string; learning_platform?: string | null };
 /** Splits the student's classes by where they learn. A row without learning_platform comes from a backend before
@@ -52,7 +58,7 @@ export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_v
 
 /** Only the server's safe map decides what exists: locked lessons arrive as titles, never content. */
 export function lessonState(access: 'open' | 'locked', progress?: ProgressRow): LessonState {
-  if (progress?.status === 'completed') return progress.answer_revealed ? 'completed' : 'mastered';
+  if (progress?.status === 'completed') return isMastered(progress) ? 'mastered' : 'completed';
   if (access === 'locked') return 'locked';
   return progress ? 'current' : 'ready';
 }

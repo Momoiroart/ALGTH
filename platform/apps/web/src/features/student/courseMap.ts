@@ -32,7 +32,7 @@ export function useCourseMap({ enabled = true }: { enabled?: boolean } = {}) {
         client.from('modules').select('id,course_id,title,sort_order'),
         courseMapClasses(client),
         client.from('class_courses').select('class_id,course_id'),
-        client.from('lesson_progress').select('lesson_id,status,answer_revealed').eq('student_id', auth.session!.user.id),
+        client.from('lesson_progress').select('lesson_id,status,answer_revealed,clean_retry_at').eq('student_id', auth.session!.user.id),
       ]);
       if (map.error || courses.error || modules.error || classes.error || classCourses.error || progress.error) throw new Error('load');
       const rows = map.data as MapRow[]; const done = progress.data as ProgressRow[];

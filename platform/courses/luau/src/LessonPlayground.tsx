@@ -25,7 +25,8 @@ export interface LessonPlaygroundProps {
   onProgress?: (value: { code: string; attempts: number }) => void;
   onPredict?: (value: 'pass'|'more'|'unsure') => void;
   onHint?: (value: { count: number; answerRevealed: boolean }) => void;
-  onComplete?: (evidence: LearningEvidence<RunResult>) => Promise<void> | void;
+  /** What it resolves with is not read here (the app's answer says whether a POSN retry was clean). */
+  onComplete?: (evidence: LearningEvidence<RunResult>) => Promise<unknown> | void;
   onRun?: (evidence: LearningEvidence<RunResult>) => Promise<void> | void;
 }
 const defaultCosmetics: Cosmetics = { shirt: '#663bc4', pants: '#2f5b9c', hat: null, props: [] };

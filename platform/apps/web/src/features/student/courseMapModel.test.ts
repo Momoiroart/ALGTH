@@ -1,6 +1,8 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, test } from 'vitest';
-import { buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow } from './courseMapModel';
+import { buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isMastered, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow, type ProgressRow } from './courseMapModel';
+import { practiceShare } from './practiceScorecard';
+import { collects } from './trapDeckModel';
 
 const version = 'luau-2026-09-v1';
 const row = (slug: string, classId: string, access: 'open' | 'locked', extra: Partial<MapRow> = {}): MapRow => ({
@@ -34,6 +36,25 @@ describe('course map per class', () => {
     expect(all.map(l => l.state)).toEqual(['mastered', 'current']);
     expect(nextLesson(all)?.slug).toBe('use-a-variable');
     expect(buildLessons(rows, [{ ...progress[0], answer_revealed: true }], order)[0].state).toBe('completed');
+  });
+  // The Owner, 5 Oct 14:24: a clean retry (clean_retry_at, migration 20261005140000) brings the star back.
+  test('mastered = completed and (no answer shown first, or a clean retry since); a clean mark alone never finishes a lesson', () => {
+    const done = { lesson_id: 'lesson-find-the-platform', status: 'completed' as const };
+    const state = (row: Omit<ProgressRow, 'lesson_id' | 'status'> & { status?: 'started' | 'completed' }) => buildLessons(rows, [{ ...done, ...row }], order)[0].state;
+    expect(state({ answer_revealed: true, clean_retry_at: '2026-10-05T14:30:00.000Z' })).toBe('mastered');
+    expect(state({ answer_revealed: true, clean_retry_at: null })).toBe('completed');
+    expect(state({ answer_revealed: true })).toBe('completed');
+    expect(state({ answer_revealed: false, clean_retry_at: null })).toBe('mastered');
+    expect(state({ answer_revealed: false, clean_retry_at: '2026-10-05T14:30:00.000Z' })).toBe('mastered');
+    expect(state({ answer_revealed: true, clean_retry_at: '2026-10-05T14:30:00.000Z', status: 'started' })).toBe('current');
+    expect([isMastered({ answer_revealed: true, clean_retry_at: '' }), isMastered({ answer_revealed: true, clean_retry_at: undefined })], 'any server time counts; none does not').toEqual([true, false]);
+  });
+  test('the clean mark reaches the practice scorecard and the stars through the map state', () => {
+    const lessons = buildLessons(rows, [{ lesson_id: 'lesson-find-the-platform', status: 'completed', answer_revealed: true, clean_retry_at: '2026-10-05T14:30:00.000Z' }], order);
+    expect(countLessons(lessons).completed).toBe(1);
+    expect(lessons.filter(lesson => lesson.state === 'mastered').map(lesson => lesson.slug)).toEqual(['find-the-platform']);
+    expect(practiceShare[lessons[0].state], 'full practice points').toBe(1);
+    expect(collects[lessons[0].state], 'the trap card stays collected').toBe(true);
   });
   test('lessons this app build cannot play are never offered', () => {
     const extra = [

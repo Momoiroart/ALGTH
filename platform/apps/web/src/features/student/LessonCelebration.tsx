@@ -27,7 +27,8 @@ import { levelProgress, placeOpened, xpSplit, type XpPart } from './celebration'
 import { lessonLink, mapLink, type FinishNext } from './courseMapModel';
 import { LearnerText } from './LearnerText';
 
-export type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number };
+/** complete_lesson's answer. cleanRetry (a repeat pass only, 20261005140000): the pass was a clean retry; no XP with it. */
+export type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number; cleanRetry?: boolean };
 type Next = { next?: FinishNext; classId?: string };
 
 /**

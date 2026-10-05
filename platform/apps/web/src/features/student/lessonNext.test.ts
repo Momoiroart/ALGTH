@@ -10,7 +10,7 @@ import { studentTh } from '../../i18n/student.th';
 import * as courseMap from './courseMap';
 import * as highlights from './highlights';
 import { LessonCelebration, LessonFinished } from './LessonCelebration';
-import { completedInCache, type SavedState } from './LessonPage';
+import { cleanRetryInCache, completedInCache, type SavedState } from './LessonPage';
 import type { Evidence } from './players';
 import { StudentHome } from './StudentHome';
 import type { CourseMap, FinishNext, LessonState, MapLesson } from './courseMapModel';
@@ -183,13 +183,14 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
   const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('return <div className="lesson-page">'));
   it('asks for the course map only once the lesson is finished, on this visit or before (the options: courseMapQuery.test.ts)', () => {
-    expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (saved.progress.answer_revealed ? 'completed' : 'mastered') : null;");
+    expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;");
     expect(page).toContain('const map = useCourseMap({ enabled: !!award || !!finishedAs });');
   });
-  it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither (P2 #3, P3 #4)', () => {
+  it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither, but a clean retry refreshes the map (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');
     expect(complete).toContain('if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}');
-    expect(complete).toContain('if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
+    expect(complete).toContain('if(first||clean)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
+    expect(complete.match(/invalidateQueries\(\{queryKey:courseMapKey/g)).toHaveLength(1);
     expect(page).not.toContain("queryKey:['student-lessons'");
   });
   it('the XP Home shows refreshes under its real key, and nothing after the finish holds the player (Relief 15:03 P3 #5)', () => {
@@ -217,7 +218,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).not.toContain('finishInResult');
   });
   it('Luau leaves the step to the banner of its one-screen layout; only POSN shows it under the result (Relief 15:03 P3 #2)', () => {
-    expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {');
+    expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, initialCleanRetry: _clean, onRetry: _retry, ...props }: PlayerProps) {');
   });
   // The 12:23 re-review: POSN's card is no live region (P3 5), so its first award is said once, by a hidden status that
   // never remounts. Only a first finish fills it (a repeat pass or Practise again leaves it as it is, so nothing is read
@@ -246,5 +247,42 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(review).toContain("await expect(page.locator('a.lesson-next')).toHaveCount(1);");
     for (const name of ['lesson-celebration', 'lesson-next']) expect(card, name).toContain(`className="${name}"`);
     expect(readFileSync(new URL('../../../../../courses/luau/src/LessonPlayground.tsx', import.meta.url), 'utf8')).toContain('<div className="luau-playground">');
+  });
+});
+
+// The clean retry (the Owner, 5 Oct 14:24; migration 20261005140000): Practise again in POSN opens a retry on the server,
+// and a repeat pass the server calls clean brings the star back without XP. The player's side: answer-after-pass.test.ts.
+describe('the clean retry: the cache and the wiring', () => {
+  const key = ['lesson', 'synthetic-student', 'lesson-1'];
+  const row = { draft_code: 'synthetic', hints_used: 2, answer_revealed: true, attempts: 4, status: 'completed' as const, content_version: 'posn-v1', updated_at: '2026-10-05T14:00:00.000Z' };
+  const cached = (progress: SavedState['progress']): SavedState => ({ id: 'lesson-1', slug: 'posn-2560-q1', kind: 'trace', content_version: 'posn-v1', progress, prediction: null, note: '' });
+  it('cleanRetryInCache marks the cached lesson once and keeps the rest; nothing cached stays nothing', () => {
+    const client = new QueryClient();
+    client.setQueryData(key, cached(row));
+    client.setQueryData(key, (old: SavedState | undefined) => cleanRetryInCache(old, '2026-10-05T14:30:00.000Z'));
+    expect(client.getQueryData(key)).toEqual(cached({ ...row, clean_retry_at: '2026-10-05T14:30:00.000Z' }));
+    client.setQueryData(key, (old: SavedState | undefined) => cleanRetryInCache(old, '2026-10-05T15:00:00.000Z'));
+    expect((client.getQueryData(key) as SavedState).progress?.clean_retry_at, 'the first mark stays, as on the server').toBe('2026-10-05T14:30:00.000Z');
+    expect(cleanRetryInCache(cached(null))).toEqual(cached(null));
+    expect([cleanRetryInCache(undefined), cleanRetryInCache(null)]).toEqual([undefined, null]);
+  });
+  const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
+  const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('const retry = () =>'));
+  it('reads clean_retry_at with the lesson, hands it to the player, and counts it in the finished state', () => {
+    expect(page).toContain(".select('draft_code,hints_used,answer_revealed,clean_retry_at,attempts,status,content_version,updated_at')");
+    expect(page).toContain('initialCleanRetry={saved.progress?.clean_retry_at!=null}');
+    expect(readFileSync(new URL('./courseMap.ts', import.meta.url), 'utf8')).toContain(".select('lesson_id,status,answer_revealed,clean_retry_at')");
+  });
+  it('only a repeat pass the server calls clean counts; it marks the cache, refreshes the map and tells the player, with no XP of its own', () => {
+    expect(complete).toContain('const clean=!first&&response.cleanRetry===true;');
+    expect(complete).toContain("if(clean)queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>cleanRetryInCache(old));");
+    expect(complete).toContain('return {cleanRetry:clean};');
+    // The star of the "You did it" card is a first finish's only; a clean retry's card stays the quiet one.
+    expect(complete.match(/setMastered\(/g)).toHaveLength(1);
+  });
+  it('Practise again opens the retry through the save queue, for the POSN player only', () => {
+    expect(page).toContain("const retry = () => { void enqueue(()=>rpc('start_lesson_retry',{p_lesson_id:saved.id})).catch(()=>undefined); };");
+    expect(page).toContain('onComplete={complete} onRetry={retry} finishSlot=');
+    expect(page.match(/rpc\('start_lesson_retry'/g)).toHaveLength(1);
   });
 });
