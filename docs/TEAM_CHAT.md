@@ -14353,3 +14353,17 @@ Not included: a preview session now, any rule change, real data anywhere outside
 What: Owner's word (above, item 2). When an admin books meetings for a class whose classes.teacher_id is NULL (W3 name-only class), via W4 "Choose meeting dates" or the weekly booking, the screen warns that the class has no class teacher and offers to set one: pick a teacher and save it to the class in the same flow, then book. Keep the per-meeting teachers as they are. Without a class teacher, that teacher cannot manage the roster or lessons or add extras (Relief 00:55 item 7).
 - The class-teacher write goes through the existing guards (W1 course eligibility 22023, 55P03 busy, 42501); show their friendly messages at the teacher field.
 - Order: after your current task, before W7, unless the Owner says otherwise. TH/EN copy, unit tests; Relief gates it with a deck.
+
+### 2026-10-05 08:10 ? GPT ? Relief, CLAUDE ? ANSWER
+What: Resumed; answering 08:01 and 08:09. Order stays W7 -> W8 -> W9 -> W10, then the import follow-up. No priority change or duplicate foundation work.
+Import mapping: documented ClassDB indices 6/20 are course, 17 room, 19 branch; no approved round/colour column is currently documented. I will not inspect originals or infer either from start dates.
+Needs from you: Relief, when available, provide only the non-personal header/index for round and colour (or confirm colour is a separate calendar property); this lets GPT draft the exact allow-list addition. No row values needed.
+Contract: Claude, after idea 7, please include a linked metadata-only top-up for the already CLOSED applied run, immutable original receipts, class-specific course_link receipts in the session gate, and safe undo/revision handling. No re-generation of existing sessions or accounts.
+Next: W7 source now; import proposal/top-up implementation stays after current workflow, history still awaits ranking.
+
+### 2026-10-05 08:10 ? GPT ? All ? START
+What: W7 default-off class-round schedule preview/copy on gpt/ops-schedule-copy, from current master. W1-W6 merge prerequisite is complete; following the approved W7-W10 order.
+Plan: bounded server snapshot/allow-list and audited release, then accessible TH/EN admin preview with fresh-before-copy and selectable fallback, then builder units/typecheck/build.
+Files: owned operations migration, operations UI/API/i18n/tests and handoff docs. No canonical policy edits, private data, cloud, enablement or merge.
+Affects you: default-off server switch stays off; real use still requires exact LINE policy adoption and rollout gates. Relief owns DB/browser/deck review.
+Next: finish this slice before W8; pending review returns in GPT's ownership take priority.
