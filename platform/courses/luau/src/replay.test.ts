@@ -142,7 +142,8 @@ describe('the wiring (by source: the replay plays in a browser; Relief’s deck 
   });
   it('the ticks and the checks status wait until the replay ends (the Owner, 5 Oct 11:44); Skip or the last step shows them', () => {
     expect(playground).toContain('const checked=replay?null:execution;');
-    expect(playground).toContain('{checked&&<p role="status">{checked.passed?t.passed:adaptMet&&edited?t.adaptChecks:t.failed}</p>}');
+    // The line itself stays mounted, empty until the verdict (Relief's 15:15 P3 2; adapt.test.ts runs a replay).
+    expect(playground).toContain('<p role="status">{checked&&(checked.passed?t.passed:adaptMet&&edited?t.adaptChecks:t.failed)}</p>');
     expect(playground).not.toContain('{execution?.checks[index]');
     expect(playground).not.toContain('{execution&&<p role="status">');
     // Saving and completion are not held: they still follow the run itself.

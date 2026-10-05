@@ -153,6 +153,32 @@ describe('"Show one answer" after a pass (Relief P2, idea 5)', () => {
     await press(button(t.showAnswer));
     expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
   });
+  // Relief's 15:15 P3 1: pressed while the pass was still saving, it asked with the before-a-pass cost and was recorded
+  // (index 3), which the server then ignores, so the cached map could say the answer was shown. It now waits, as
+  // Practise again does, and once the pass is saved it opens at once, unrecorded.
+  it('waits while a hand-in is saving, then opens at once and is not recorded', async () => {
+    let answer: (value: { cleanRetry: boolean }) => void = () => {};
+    const calls = await open({ initialCode: right, onComplete: () => new Promise(resolve => { answer = resolve; }) });
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    const waiting = button(t.showAnswer);
+    expect(waiting.attributes['aria-disabled']).toBe('true');
+    expect(waiting.attributes['aria-describedby']).toBe(`${lesson.id}-hand-in`);
+    expect(page.all().find(node => node.attributes.id === `${lesson.id}-hand-in`)?.textContent).toBe(t.handingIn);
+    await press(waiting);
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, false, []]);
+    await act(async () => { answer({ cleanRetry: false }); });
+    const ready = button(t.showAnswer);
+    expect([ready.attributes['aria-disabled'], ready.attributes['aria-describedby']]).toEqual([undefined, undefined]);
+    await press(ready);
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+  });
+  it('with a hint still to use it stays locked while saving, and says why as before', async () => {
+    let answer: () => void = () => {};
+    await open({ initialCode: right, initialHints: 1, onComplete: () => new Promise<void>(resolve => { answer = resolve; }) });
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    expect(button(t.showAnswer).attributes['aria-describedby']).toBe(`${lesson.id}-answer-locked`);
+    await act(async () => { answer(); });
+  });
   it('an answer shown before an earlier pass stays recorded on every later hand-in', async () => {
     const calls = await open({ initialCompleted: true, initialAnswerRevealed: true });
     expect(worked()).toBe(true);

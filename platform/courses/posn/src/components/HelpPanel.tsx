@@ -11,13 +11,18 @@ import { ComputerTable } from './ComputerTable.tsx';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
 
-export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, workedRef, onReveal, onAskAnswer, onWatchHint, onWatchAll }: {
+export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, workedRef, answerWaits = false, onReveal, onAskAnswer, onWatchHint, onWatchAll }: {
   ctx: Ctx; hints: number; revealed: boolean; facts: Record<string, string | number>;
+  /**
+   * A hand-in is saving: "Show one answer" waits, as Practise again does (Relief's 15:15 P3 1). Pressed then, it asked
+   * with the before-a-pass cost and was recorded, although the pass being saved may make the server ignore it.
+   */
+  answerWaits?: boolean;
   /** The round each hint's replay reaches (1-based), and whether it stops just before that round ends (trace-core reach). */
   hintReach: { round: number; cut: boolean }[]; mine: string[][]; workedRef: RefObject<HTMLHeadingElement | null>;
   onReveal: () => void; onAskAnswer: () => void; onWatchHint: (index: number) => void; onWatchAll: () => void;
 }) {
-  const { id, t, lesson, locale, trace } = ctx; const locked = hints < 2;
+  const { id, t, lesson, locale, trace } = ctx; const locked = hints < 2; const waits = !locked && answerWaits;
   // The Owner (3 Oct 11:41): hint 2 keeps the star, and Reveal hint 2 says that it is the full solution, in a lesson
   // whose hint 2 has math.
   const fullNext = hints === 1 && !!lesson.hints[1].math?.length;
@@ -71,7 +76,9 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
       <div className="trace-row">
         {hints < 2 && <button type="button" className="trace-btn" onClick={onReveal} aria-describedby={fullNext ? `${id}-hint2-full` : undefined}><Lightbulb size={18} aria-hidden="true"/>{fill(t.revealHint, { n: hints + 1 })}</button>}
         {!revealed && (
-          <button type="button" className="trace-btn" aria-disabled={locked || undefined} aria-describedby={locked ? `${id}-answer-locked` : undefined}
+          // Waiting, it points at Hand in, which reads "Handing in…" (no new words), and the player ignores it, as Practise
+          // again does.
+          <button type="button" className="trace-btn" aria-disabled={locked || waits || undefined} aria-describedby={locked ? `${id}-answer-locked` : waits ? `${id}-hand-in` : undefined}
             onClick={locked ? undefined : onAskAnswer}><Eye size={18} aria-hidden="true"/>{t.showAnswer}</button>
         )}
       </div>
