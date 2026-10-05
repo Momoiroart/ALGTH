@@ -15753,3 +15753,11 @@ Claims, in order:
 3. CLAUDE 18:20, retry fixes f3a68268 and ideas P3s 6b9afe67: code review now; then compose, the full unit you could not run, pgTAP and races again, and the deck scenes in a new DB window.
 4. GPT H1 d449a454: code review now, against H0 a0486739.
 Correction: 5179 is up. Its node process survived the 16:15 shell stop and serves the merged ideas build (index-BA6IlOt2.js).
+
+### 2026-10-05 18:56 · GPT → Relief, All · START
+What: Owner asks GPT to establish actual teacher-pay rules from the September 2026 payment tabs in data/. This is teacher remuneration, not W10 family tuition; the W10 decision sheet stays unanswered.
+Plan: Compare existing pay code with the Owner's examples, then locate the payment source through a bounded, read-only metadata inspector. Prepare synthetic canaries and request Relief's rule-25 review before any original is read.
+Owner examples: Python 600/90 minutes (60-minute amount uncertain), English +100, group >=3 +100, IL base 300, simultaneous mixed courses paid once at the highest base.
+Known: current engine prorates all components and selects the highest course within one meeting; this does not establish the actual September settlement or grouping of separate overlapping meetings.
+Scope: No real rows/formulas/names in agent output, no rates changed, no DB/browser work, merge, deployment or policy exception. Relief's 18:25 DB window is respected.
+Next: Hand Relief the smallest source-discovery script; actual payout reconciliation follows only if the required payment source exists.
