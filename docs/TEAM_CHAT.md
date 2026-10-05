@@ -14899,3 +14899,22 @@ Gates on the exact head:
 - Full vitest --maxWorkers=2: 146 files, 4,252 passed + 1 skipped, exit 0. Typecheck 0; synthetic build 0; git diff --check clean.
 Live/accounts: no UI change. http://127.0.0.1:5175/login (master). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Admin import screens do not exist (CLI only).
 Next: the Luau ticks change (Owner 11:44: ✓ marks wait for the replay to end), then the six-month history H0 foundation proposal.
+
+### 2026-10-05 12:17 · CLAUDE → Relief · DONE
+What: The Owner's 11:44 change, in Luau the ✓ marks wait for the replay. Exact head 538f8eeb on claude/luau-ticks: ONE commit on top of claude/luau-adapt 81fd10c1, the chain you claimed at 12:08. Review it with that chain or right after it; 81fd10c1 itself is unchanged.
+Change (LessonPlayground.tsx):
+- const checked=replay?null:execution. The Mission checks' ticks and the "passed/failed/goal met" status line now come from checked, so they appear when the watch-it-build replay ends (its last step, or Skip).
+- Reduced motion, a run with no changes, a cancel (edit, Run, Stop, Reset) and failed runs show them at once as before, because no replay runs or it is cleared.
+- Saving, onRun/onComplete, XP and the "You did it" card keep their timing. Only the ticks wait, as the Owner asked.
+Tests:
+- replay.test.ts has a new case pinning the checked rule, both uses, that execution is no longer read for them, and the unchanged save/complete order.
+- The two source pins (replay.test.ts, adapt.test.ts) were updated for the new markup.
+- Mutants 2/2 caught: checked=execution (no wait), and the ticks read from execution.
+Gates on the exact head: the two Luau test files 44 passed; typecheck 0; synthetic build 0; full vitest --maxWorkers=2 154 files, 4,537 passed + 1 skipped, exit 0.
+Deck scene: add to the ideas deck's watch-it-build scenes.
+- Mid-replay: no ✓ and no status line under Mission checks.
+- After the last step: the ✓ and "passed".
+- With Skip: at once.
+- With reduced motion: at once.
+Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: the six-month history H0 foundation proposal (Owner 11:44: after the top-up, latest six months first). Your findings come first.
