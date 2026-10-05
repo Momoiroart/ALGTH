@@ -9,7 +9,7 @@ export const denseCalendarTh: DenseCalendarCopy = {
   teacher: 'ครู', room: 'ห้องเรียน', course: 'หลักสูตร', sharedRoom: 'ห้องเรียนใช้ร่วมกัน',
   missingClass: 'ไม่สามารถแสดงข้อมูลชั้นเรียนได้', missingTeacher: 'ไม่สามารถแสดงข้อมูลครูได้',
   missingRoom: 'ยังไม่ได้กำหนดห้องเรียน', scheduled: 'ตามกำหนด', details: 'ดูรายละเอียดคาบเรียน',
-  noSessions: 'ไม่มีคาบเรียนในวันนี้', noMatches: 'ไม่มีชั้นเรียนตรงกับตัวกรองที่เลือก', clearFilters: 'แสดงทุกชั้นเรียน',
+  noSessions: 'ไม่มีคาบเรียนในวันที่เลือก', noMatches: 'ไม่มีชั้นเรียนตรงกับตัวกรองที่เลือก', clearFilters: 'แสดงทุกชั้นเรียน',
   timezone: 'เวลาประเทศไทย · UTC+7',
   previousDay: 'วันก่อนหน้า', laterDay: 'วันถัดไป',
   manageRoom: 'เลือกห้องที่ต้องการจัดการ', saveRoom: 'บันทึกห้องเรียน',

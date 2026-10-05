@@ -34,6 +34,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
   const classes = new Map(input.classes.map(row => [row.id, row]));
   const format = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(input.locale === 'th' ? 'th-TH' : 'en-GB',
     { timeZone: 'Asia/Bangkok', ...options }).format(new Date(`${date}T12:00:00+07:00`));
+  const shortDayLabel = (date: string) => `${format(date, { weekday: 'short' })} ${format(date, { day: 'numeric' })}`;
   const today = bangkokDay(Date.now());
   const selected = layout.days.find(day => day.date === input.selectedDate)!;
   const previous = moveCalendarWeek(input.selectedDate, -1), next = moveCalendarWeek(input.selectedDate, 1);
@@ -55,11 +56,11 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
     const key = classStatus(row);
     return { key, label: key === 'review' ? t.review : key === 'declined' ? t.declined : cc.classStatuses[key] ?? t.unknownStatus };
   };
-  const cardLabel = (card: WeekCard) => [card.entry.classCode || dc.missingClass, card.entry.courseName, card.entry.startTime, card.entry.endTime,
-    branch(card.entry.branchKey), card.entry.roomName, card.entry.teacherName || dc.missingTeacher, status(card).label,
+  const cardLabel = (card: WeekCard) => [card.entry.classCode || dc.missingClass, card.entry.courseName, `${card.entry.startTime}–${card.entry.endTime}`,
+    branch(card.entry.branchKey), card.entry.roomName, card.entry.teacherName || dc.missingTeacher, `${t.status}: ${status(card).label}`,
     card.entry.session.status === 'cancelled' ? t.cancelled : '',
     card.conflict.teacher ? t.teacherConflict : '', card.conflict.room ? t.roomConflict : '',
-    card.conflict.shared ? t.shared : '', card.entry.startsBeforeDay ? t.before : '', card.entry.endsOnLaterDay ? t.after : ''].filter(Boolean).join(' · ');
+    card.conflict.shared ? t.shared : '', card.entry.startsBeforeDay ? `${t.earlier}: ${t.before}` : '', card.entry.endsOnLaterDay ? `${t.later}: ${t.after}` : ''].filter(Boolean).join(' · ');
   const flags = (card: WeekCard) => <>
     {card.entry.session.status === 'cancelled' && <span className="week-cancelled"><CircleSlash size={14} aria-hidden="true" />{t.cancelled}</span>}
     {(card.conflict.teacher || card.conflict.room) && <span className="week-warning"><TriangleAlert size={14} aria-hidden="true" />
@@ -97,7 +98,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
     <p className="ops-muted">{cc.timezone} · {t.scope}</p>
     <nav className="week-day-strip" aria-label={t.dayOverview}>
       {layout.days.map((day, index) => <button type="button" key={index} className="week-day-shortcut" disabled={!day.available}
-        aria-pressed={day.date === input.selectedDate} aria-label={[format(day.date, { dateStyle: 'full' }),
+        aria-pressed={day.date === input.selectedDate} aria-label={[shortDayLabel(day.date), format(day.date, { dateStyle: 'full' }),
           !day.available ? t.unavailableDay : unavailableText || t.count(day.cards.length), !unavailableText && day.conflictCount ? t.conflicts(day.conflictCount) : ''].filter(Boolean).join(' · ')}
         onClick={() => onDate(day.date)}>
         <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
@@ -108,7 +109,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
     {!unavailableText && <>
       <div className="week-time-grid" role="region" aria-label={t.title} aria-describedby={`${id}-help`} tabIndex={0}>
         <div className="week-grid-head"><span aria-hidden="true" />{layout.days.map(day => <div key={day.date} className="week-day-heading" data-today={day.date === today}>
-          <button type="button" disabled={!day.available} aria-label={`${t.openDay}: ${format(day.date, { dateStyle: 'full' })}`} onClick={() => onOpenDay(day.date)}>
+          <button type="button" disabled={!day.available} aria-label={`${t.openDay}: ${shortDayLabel(day.date)} · ${format(day.date, { dateStyle: 'full' })}`} onClick={() => onOpenDay(day.date)}>
             <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
           </button>
           {day.available ? <><small>{t.count(day.cards.length)}</small>{day.conflictCount > 0 && <small className="week-warning"><TriangleAlert size={14} aria-hidden="true" />{t.conflicts(day.conflictCount)}</small>}</> : <small>{t.unavailableDay}</small>}
@@ -129,7 +130,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
           </div>)}
         </div>
       </div>
-      {count === 0 && <p className="week-empty">{input.sessions.length ? t.noMatches : t.noSessions}</p>}
+      {count === 0 && <p className="week-empty">{layout.days.some(day => day.scopeCount > 0) ? t.noMatches : t.noSessions}</p>}
     </>}
       <section className="week-day-list" id={`${id}-list`} tabIndex={-1} aria-labelledby={`${id}-list-title`}>
         <header><div><h3 id={`${id}-list-title`}>{t.list}</h3><p>{format(input.selectedDate, { dateStyle: 'full' })}{!unavailableText && <> · {t.count(selected.cards.length)}</>}</p></div>
