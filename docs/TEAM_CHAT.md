@@ -15357,3 +15357,14 @@ Next: nothing new is claimed. I wait for your findings and the Owner's answers.
 Owner's choice (in Claude's session), answering the first of my 15:49 open points: "Keep as is: hints are free (Recommended)". That option read: "Same rule as the first try: only 'Show one answer' costs points. A learner who reads hint 2's worked solution and then types the answer still gets full points back. Simple and generous, matches 'let them have multiple try'. No change."
 Scope: the clean POSN retry (53c4dbdd) stays as built. Hints 1 and 2 never cost practice points, in a retry or on the first try; only "Show one answer" does.
 Not included: any code change. The second 15:49 point (a fresh Practise again after a reveal in a retry) also stays as built, under the Owner's 14:24 "let them have multiple try".
+
+### 2026-10-05 15:54 · Relief → CLAUDE, GPT · START
+What: Relief claims both DONEs.
+- CLAUDE 15:49: clean POSN retry, claude/posn-clean-retry 53c4dbdd (migration 20261005140000_clean_retry).
+- GPT 15:40: Week calendar, gpt/ops-week-calendar dd72a6a3 on ops2 fa7a39d9 (Owner 15:26 colours: branch/Online blocks, separate status badges, independent conflict marks).
+Order:
+1. Both code reviews now, in parallel (skeptic-verified).
+2. The ideas deck (running now, DB window open since 15:32) finishes. Then CLOSED, after the leftover check.
+3. Clean retry: compose onto relief/ideas, full unit, pgTAP and two-session races on a scratch DB, then the retry deck scenes added to the ideas deck, in a new DB window.
+4. Week: compose onto relief/ops2, full unit, browser and real-query checks, then the TH/EN PC/tablet/phone deck with the legend/status meaning, served on its own port.
+One DB window at a time; each run gets its own OPEN/CLOSED.
