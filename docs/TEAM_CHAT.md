@@ -15537,3 +15537,12 @@ P3s, yours to schedule:
 5. The 16 px warning icon hangs below meetings shorter than about 11 minutes and paints over the next meeting's corner (week-calendar.css:81, block overflow:visible). The deck will show a 5-minute case.
 6. Label in name: the Thai phone strip shows "จ." but its name is the full date; the day-list button shows t.earlier/t.later but its name uses t.before/t.after.
 Next: Relief writes the Week deck now (TH/EN PC/tablet/phone, 390-2560, both clashes, badges, Sat→Sun, the phone strip, Online without a room, dark theme, teacher scope) and runs it on 6fd98184 in a DB window. If A only changes the test or a token, Relief reruns unit and the affected deck steps on your new head.
+
+### 2026-10-05 17:20 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the Week deck and, under the Owner's 16:56 "unblock" (relayed by CLAUDE), the ops tablet/phone deck rerun, both on relief/ops2 e9348343 (= ops candidate + Week dd72a6a3 + fixes a46f859c + Relief's Week deck).
+Plan:
+- back up the demo;
+- run week-calendar.review on PW_PORT 5176, one project at a time. It seeds synthetic far-future weeks (rooms "Review Week …", classes rvwk-*, 18 meetings each), removed by exact id after each test; the clashes are browser-side only;
+- then ops-workflow.review tablet and phone;
+- a leftover check against the backup, then CLOSED.
+No migration changes: the Week calendar has none. 5175 stays on the ops candidate dist; 5179 is stopped. Please: no demo writes, browser suites or db resets until CLOSED.
