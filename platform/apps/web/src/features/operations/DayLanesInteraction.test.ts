@@ -1,8 +1,8 @@
 import { dom,elementsIn,find,reactProps,removeDom,resetDom,settle } from './payDialogTestDom';
-import { act,createElement } from 'react';
+import { act,createElement,useState } from 'react';
 import { createRoot,type Root } from 'react-dom/client';
 import { afterAll,afterEach,describe,expect,it,vi } from 'vitest';
-import { DenseDayAgenda } from './DenseDayAgenda';
+import { DenseDayAgenda, type DayAgendaFilters } from './DenseDayAgenda';
 import { DayLanes } from './DayLanes';
 import { buildSafeDay } from './dayLanesModel';
 import { readFileSync } from 'node:fs';
@@ -65,5 +65,34 @@ describe('shared day state and native detail actions',()=>{
     expect(new Set(cards().map(c=>reactProps(c)['data-session-id'])).size).toBe(70);
     expect(cards().every(c=>c.tagName==='BUTTON'&&reactProps(c).type==='button')).toBe(true);
     await click('More space');expect(cards()).toHaveLength(70);
+  });
+  it('counts only displayed conflicted meetings while retaining hidden meetings as conflict context',async()=>{
+    await mount();
+    await act(async()=>{root!.render(createElement(DenseDayAgenda,{...props,sessions:[sessions[0]],onSelectSession:vi.fn()}));await settle();});
+    expect(cards()).toHaveLength(1);
+    expect(elementsIn(dom.document.body).filter(e=>e.tagName==='P'&&reactProps(e).className==='day-conflict day-conflict-total')).toHaveLength(0);
+    const other={...sessions[0],id:uuid(999),room_id:uuid(301)};
+    await act(async()=>{root!.render(createElement(DenseDayAgenda,{...props,sessions:[sessions[0]],allSessions:[sessions[0],other],onSelectSession:vi.fn()}));await settle();});
+    expect(find(e=>e.tagName==='P'&&reactProps(e).className==='day-conflict day-conflict-total')!.textContent).toContain('1 meeting with a conflict');
+    await act(async()=>{reactProps(find(e=>e.tagName==='INPUT')).onChange({target:{value:'no match'}});await settle();});
+    expect(elementsIn(dom.document.body).filter(e=>e.tagName==='P'&&reactProps(e).className==='day-conflict day-conflict-total')).toHaveLength(0);
+  });
+  it.each([undefined,''] as const)('defaults controlled lanes only before an explicit branch choice (%s)',async branchKey=>{
+    await mount();
+    function Controlled() {
+      const [filters,onFilters]=useState<DayAgendaFilters>(branchKey===undefined?{}:{branchKey});
+      return createElement(DenseDayAgenda,{...props,filters,onFilters,onSelectSession:vi.fn()});
+    }
+    await act(async()=>{root!.render(createElement(Controlled));await settle();});
+    await click('Rooms');expect(cards()).toHaveLength(branchKey===undefined?24:70);
+    if(branchKey===undefined) await click('Show all classes');
+    await click('Teachers');expect(cards()).toHaveLength(70);
+  });
+  it('keeps an explicit room carried from Week when first opening lanes',async()=>{
+    await mount();const onFilters=vi.fn();
+    await act(async()=>{root!.render(createElement(DenseDayAgenda,{...props,filters:{roomId:uuid(301)},onFilters,onSelectSession:vi.fn()}));await settle();});
+    expect(cards()).toHaveLength(23);
+    await click('Rooms');expect(cards()).toHaveLength(23);
+    expect(onFilters).not.toHaveBeenCalled();
   });
 });

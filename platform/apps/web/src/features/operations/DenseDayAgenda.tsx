@@ -50,9 +50,13 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   // Resource IDs, sharing and time alone decide conflicts. A caller's inline
   // course resolver must not invalidate this unfiltered-month calculation.
   const conflicts = useMemo(() => dayConflicts(buildSafeDay({ sessions:conflictSessions,classes:[],profiles:[],rooms:props.rooms,selectedDate:props.selectedDate,locale:'en' })), [conflictSessions,props.rooms,props.selectedDate]);
-  const conflictCount = [...conflicts.values()].filter(value=>value.teacher || value.room).length;
   const branches = useMemo(() => groupDenseDay(entries), [entries]);
   const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }).filter(e => !roomId || e.session.room_id === roomId), [entries, query, branchKey, roomId]);
+  // Unshown meetings supply context, never extra items in the visible total.
+  const conflictCount = filtered.filter(entry => {
+    const conflict = conflicts.get(entry.session.id);
+    return conflict?.teacher || conflict?.room;
+  }).length;
   const groups = useMemo(() => groupDenseDay(filtered), [filtered]);
   const branchName = (group: DenseBranchGroup) => group.key === denseUnassignedBranch ? copy.unassigned
     : copy.branchNames[group.key] ?? group.name;
@@ -98,7 +102,11 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
       </select></label>}
     </div>
     <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>{
-      if(!props.filters && !branchChosen && mode!=='list' && !branchKey) { changeFilters({ ...filters, branchKey: branches[0]?.key ?? '', roomId: '' }); setBranchChosen(true); }
+      // An explicit controlled empty key means the user chose All branches in
+      // Week/Day. An absent key means no choice yet, just like the local state.
+      if(!branchChosen && mode!=='list' && !branchKey && !roomId && props.filters?.branchKey===undefined && branches.length>0 && !props.unavailableText) {
+        changeFilters({ ...filters, branchKey: branches[0].key, roomId: '' }); setBranchChosen(true);
+      }
       setView(mode);
     }}>{laneCopy[mode]}</button>)}</div>
     {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}

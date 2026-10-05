@@ -155,4 +155,49 @@ describe('Week calendar actions and readable alternatives', () => {
       }
     }
   });
+  it('describes a role-scoped empty week as empty, not a failed filter', async () => {
+    const props = fixture();
+    await render({ ...props, filters: { visibleIds: new Set() } });
+    expect(find(e => e.tagName === 'P' && reactProps(e).className === 'week-empty')!.textContent).toBe(weekCalendarEn.noSessions);
+    await render({ ...props, filters: { teacherId: uuid(999) } });
+    expect(find(e => e.tagName === 'P' && reactProps(e).className === 'week-empty')!.textContent).toBe(weekCalendarEn.noSessions);
+    await render({ ...props, filters: { visibleIds: new Set([sessions[0].id]), query: 'no match' } });
+    expect(find(e => e.tagName === 'P' && reactProps(e).className === 'week-empty')!.textContent).toBe(weekCalendarEn.noMatches);
+  });
+  it.each(['en', 'th'] as const)('keeps visible weekday abbreviations and continuation text in accessible names in %s', async locale => {
+    const props = fixture(), t = locale === 'th' ? weekCalendarTh : weekCalendarEn;
+    props.sessions = [{ ...sessions[0], starts_at: '2026-10-04T23:00:00+07:00', ends_at: '2026-10-05T01:00:00+07:00' }];
+    await render({ ...props, locale });
+    const weekday = new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB', { weekday: 'short', timeZone: 'Asia/Bangkok' })
+      .format(new Date('2026-10-05T12:00:00+07:00'));
+    expect(reactProps(buttons('week-day-shortcut')[1])['aria-label']).toContain(weekday);
+    const list = buttons('week-list-meeting')[0];
+    expect(list.textContent).toContain(t.earlier);
+    expect(reactProps(list)['aria-label']).toContain(t.earlier);
+    await render({ ...props, locale, selectedDate: '2026-10-04' });
+    expect(reactProps(buttons('week-list-meeting')[0])['aria-label']).toContain(t.later);
+  });
+  it('bounds the separate warning overlay within even a short or narrow event rectangle', () => {
+    // Static geometry constraint only; Relief measures rendered 5-minute and
+    // crowded columns. Removing either cap lets a 16px badge cover neighbors.
+    const css = readFileSync(new URL('./week-calendar.css', import.meta.url), 'utf8');
+    const badge = css.match(/\.week-block-warning \{([^}]+)\}/)![1];
+    expect(badge).toContain('max-block-size:100%');
+    expect(badge).toContain('max-inline-size:100%');
+    expect(badge).toContain('box-sizing:border-box');
+    expect(badge).toContain('padding:0');
+    expect(badge).toContain('overflow:hidden');
+  });
+  it('keeps narrow-column class codes on one line while retaining the complete accessible code',async()=>{
+    const props=fixture(), code='DEMO-LONG-CODE-0123456789';props.classes[0].code=code;
+    await render(props);
+    expect(reactProps(buttons('week-block')[0])['aria-label']).toContain(code);
+    expect(reactProps(buttons('week-block')[0]).title).toContain(code);
+    expect(buttons('week-list-meeting')[0].textContent).toContain(code);
+    const css=readFileSync(new URL('./week-calendar.css',import.meta.url),'utf8');
+    const codeStyle=css.match(/\.week-block-content > strong \{([^}]+)\}/)![1];
+    expect(codeStyle).toContain('white-space:nowrap');
+    expect(codeStyle).toContain('text-overflow:ellipsis');
+    expect(codeStyle).toContain('overflow:hidden');
+  });
 });

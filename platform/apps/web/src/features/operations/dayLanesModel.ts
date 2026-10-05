@@ -45,7 +45,9 @@ export function buildSafeDay(input: DenseDayInput, courseForSession?: (s: Row) =
     // Online classes may have no room. Only explicit administrative branch
     // metadata is a fallback; never derive a branch from a title or colour.
     const branch=denseBranchIdentity(e.branchName || safeRoom(classes.get(e.classId)).branch);
-    return {...e,branchKey:branch.key,branchName:branch.name,roomName:e.roomName || (e.session.room_id?t.roomUnavailable:t.roomUnassigned)};
+    const roomName=e.roomName || (e.session.room_id?t.roomUnavailable:t.roomUnassigned);
+    return {...e,branchKey:branch.key,branchName:branch.name,roomName,
+      searchText:`${e.searchText} ${branch.name} ${roomName}`.normalize('NFKC').toLocaleLowerCase()};
   });
 }
 export type Conflict = { teacher:boolean; room:boolean; shared:boolean };

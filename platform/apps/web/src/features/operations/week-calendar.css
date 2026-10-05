@@ -42,7 +42,7 @@
 .week-block-content { position:absolute; inset:0; box-sizing:border-box; min-height:0; max-height:100%; overflow:hidden; display:flex; flex-direction:column; gap:2px; padding:0; font-size:12px; overflow-wrap:anywhere; }
 .week-block-content > * { margin-inline:6px; flex-shrink:0; }
 .week-block-content > :first-child { margin-top:5px; }
-.week-block-content > strong { font-size:13px; }
+.week-block-content > strong { font-size:13px; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .week-block[data-warning=true] { box-shadow:inset 4px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)); }
 .week-block[data-cancelled=true] { background:var(--color-background); box-shadow:inset 3px 0 var(--week-accent),inset 0 0 0 1px var(--color-muted); }
 .week-block[data-cancelled=true] strong { text-decoration:line-through; }
@@ -79,7 +79,8 @@
 }
 
 .week-search { grid-column:1 / -1; }
-.week-block-warning { position:absolute; top:0; inset-inline-end:0; z-index:1; display:inline-flex; padding:1px; color:var(--ops-danger,var(--color-ink)); background:var(--color-surface); border-radius:3px; pointer-events:none; }
+.week-block-warning { position:absolute; top:0; inset-inline-end:0; z-index:1; display:inline-flex; inline-size:16px; block-size:16px; max-inline-size:100%; max-block-size:100%; box-sizing:border-box; padding:0; overflow:hidden; color:var(--ops-danger,var(--color-ink)); background:var(--color-surface); border-radius:3px; pointer-events:none; }
+.week-block-warning svg { inline-size:100%; block-size:100%; min-inline-size:0; min-block-size:0; }
 .week-block[data-warning=true] .week-block-content > * { margin-inline-end:18px; }
 .week-day-strip { display:none; }
 .calendar-day-controls > button { min-width:44px; min-height:44px; display:inline-flex; justify-content:center; align-items:center; }

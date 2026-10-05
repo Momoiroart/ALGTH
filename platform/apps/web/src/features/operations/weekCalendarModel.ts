@@ -103,9 +103,9 @@ export function buildWeekCalendar(input: DenseDayInput, filters: WeekFilters = {
   const days = week.days.map(day => {
     const entries = day.available ? buildSafeDay({ ...input, selectedDate: day.date }, courseForSession) : [];
     const flags = dayConflicts(entries);
-    const visible = filterDenseDay(entries, filters).filter(entry =>
-      (!filters.roomId || entry.session.room_id === filters.roomId)
-      && (!filters.visibleIds || filters.visibleIds.has(entry.session.id)));
+    const scoped = entries.filter(entry => (!filters.visibleIds || filters.visibleIds.has(entry.session.id))
+      && (!filters.teacherId || entry.teacherId === filters.teacherId));
+    const visible = filterDenseDay(scoped, filters).filter(entry => !filters.roomId || entry.session.room_id === filters.roomId);
     const midnight = Date.parse(`${day.date}T00:00:00+07:00`);
     const cards = visible.map((entry): WeekCard => ({
       entry,
@@ -118,7 +118,7 @@ export function buildWeekCalendar(input: DenseDayInput, filters: WeekFilters = {
       from = Math.min(from, Math.floor(card.start / 60) * 60);
       to = Math.max(to, Math.ceil(card.end / 60) * 60);
     }
-    return { ...day, cards: partition(cards),
+    return { ...day, cards: partition(cards), scopeCount: scoped.length,
       // Affected visible meetings, not conflict pairs; shared rooms aren't warnings.
       conflictCount: cards.filter(card => card.conflict.teacher || card.conflict.room).length };
   });

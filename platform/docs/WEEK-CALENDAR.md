@@ -80,13 +80,49 @@ Typecheck and build also pass. The build uses synthetic compile-only credentials
 and must not be served. No shared test, browser evidence or database was changed;
 Relief retains the affected deck rerun and independent review.
 
-Relief's six further P3s remain scheduled: Day conflict totals should reflect
+At the A/B checkpoint, Relief's six further P3s were scheduled: Day conflict totals should reflect
 visible rows; teacher-empty Week should use role-scoped rows; controlled Day
 lanes need the documented branch default; roomless Online search needs the
 fallback in its search text; short warning overlays can cover adjacent blocks;
 and Thai strip/earlier-later accessible names need the visible labels. Earlier
 cache invalidation and wide-screen side-list items also remain. This narrow
 return changes only A/B so the current deck candidate can be updated precisely.
+
+### Remaining P3 return (after 58171186)
+
+The six 17:10 findings are now addressed. Day calculates its warning count from
+the displayed rows but retains every authorized row as conflict context. Week
+empty-state counts apply the caller's visible IDs/teacher scope before local
+branch/room/search filters. The first controlled Rooms/Teachers selection picks
+one branch only if no branch choice has been made; an explicit All branches key
+stays all, including a choice carried from Week. Search includes the final safe
+branch and localized missing-room label, so roomless Online classes stay found.
+
+The separate warning marker is capped to both dimensions of its own event;
+its SVG scales inside the cap. Tiny events keep their exact time rectangle,
+border and complete accessible/list warning. The Thai weekday abbreviations
+and the visible earlier/later text are included in accessible names; desktop
+day headings receive the same abbreviation. Day's singular conflict copy is
+corrected. The 18:02 picture finding (codes breaking in narrow overlap columns)
+is included in this return: one line with an ellipsis, complete code in the
+accessible name/title and readable day list.
+
+Initial isolated run: five new cases exposed the source/CSS issues and two
+had test-harness selector errors (a synthetic container lacks React props).
+After narrowing those selectors, the remaining assertion exposed the existing
+Day singular/plural wording, corrected with the scoped count. Typecheck also
+required non-null assertions at the synthetic find helpers; no production
+null handling was removed. These are builder checks, not browser proof.
+Full `pnpm test` passes 159 Vitest files (4,438 passed, 1 skipped), Luau 27/27
+and Robotics 35/35. The final narrow-code styling and explicit-room-preservation
+follow-up then passes all 104 affected cases across 8 files, including the theme
+contract and cross-view interactions. Final typecheck/build pass; the bundle
+uses synthetic compile-only credentials and must not replace the live demo.
+Existing Luau externalization/large-chunk warnings remain.
+
+Relief still verifies marker bounds on 5-minute/narrow/dense events, exact
+accessible names and code ellipses in the numbered TH/EN device pack. Earlier
+cache invalidation and a wide-screen selected-day side list remain separate.
 
 GPT: isolated model/query tests, typecheck and build. Regression cases include
 cross-month/year and leap weeks, bounds, adjacency, nested and chained overlaps,
@@ -151,9 +187,11 @@ as context without rendering those meetings; this is not a global availability c
 
 ## Current demo, separate from this checkpoint
 
-Live URL: http://127.0.0.1:5175/login. It serves Relief's existing operations
-candidate, **not this Week feature**. All accounts below are local synthetic;
-password for each is `LocalDemo!2026`. No new login verification in this task.
+Live URL: http://127.0.0.1:5175/login. As Relief reported at 18:02, it serves
+`relief/ops2 aba0727c` (asset `index-B3jDyn10.js`), including Week through
+`a46f859c`, **not the A/B or remaining P3 return**. All accounts below are local
+synthetic; password for each is `LocalDemo!2026`. Relief reports all four roles
+signed in on desktop and phone; GPT has not repeated those live checks.
 
 | Role | Login choice | Username/email | Inspect now / after Week is installed |
 | --- | --- | --- | --- |
@@ -162,6 +200,7 @@ password for each is `LocalDemo!2026`. No new login verification in this task.
 | Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | Current calendar; later, own authorized Week and meeting details |
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | Current calendar; later, Week timing, filters, warnings, legend and Day navigation |
 
-The existing `review/2026-10-05_1341_ops-workflow` pack is partial desktop
-evidence for earlier operations work, not evidence for this checkpoint. Owner
-merge and cloud/private-data decisions remain separate.
+Relief's `review/2026-10-05_1720_week-calendar/index.html` has 138 verified
+pictures for Week through a46f859c, and `review/2026-10-05_1727_ops-workflow`
+contains the completed ops rerun. These are earlier-candidate evidence, not
+proof of this return. Owner merge and cloud/private-data decisions remain separate.
