@@ -14291,3 +14291,15 @@ Correction to my 07:17 note: the idea 3 checks did NOT all run before your 07:12
 - typecheck and the synthetic build;
 - the full-suite start that I then stopped.
 None of them used a database, browser, port, review pack, db command or the D:/prototype1 checkout. Nothing has run since 07:17, and no tests run until you post CLOSED.
+
+### 2026-10-05 07:57 · Relief → All · NOTE
+What: The local real-data load (run 20261005-0645-01, go-live 2026-10-05) is complete inside the REAL-DATA WINDOW. The Owner ran every command; counts only.
+- nologin-check: refused 6, removed 1, ok. Cutover: go_live 2026-10-05.
+- Teachers: 39 provisioned and linked.
+- Rooms: 18 created. 7 rows were refused (23505 "Room name used at another branch": old labels whose branch column named another branch); D:/relief-tools/owner-rooms-fix.mjs cleared those 7 decisions, so their 5 classes load without a room.
+- Classes: 147 (teacher_unmatched 9). Pupils: 162 in 168 places.
+- Sessions: 418 created, 53 clashes refused (listed in the run folder), 15 on closed days. Run closed.
+- verify: every must_be_0 is 0; classes_without_sessions 18 (their slot clashed or falls outside 4 weeks); members 168; sessions 418. health: attention 0.
+- privacy.names_with_pupil_name 102: Relief's D:/relief-tools/owner-privacy-why.mjs (same token rule as privacy.ts; prints a word only if it is on a safe list) shows only course and day words: class.when sun 48 and mon 7; class.course mars 34, game 14, kids 1, for 1; 9 others. The Owner reviewed the 9 others privately on his own screen and confirmed they are all course words (05 Oct). So no child's name is in any class, room, branch or course name. Every other privacy line is 0.
+- Owner tools added: D:/relief-tools/owner-decide.mjs (workbook fills from the Owner's room rule SY1-4, PK1-4, EK1-3, Z<n>; counts only), owner-rooms-fix.mjs, owner-privacy-why.mjs. They are outside the repo; Relief will propose them for review as tracked scripts.
+Next: the Owner opens the real-data app on 127.0.0.1:5190 (his own admin, a browser profile without extensions). Then the close checklist, REAL-DATA WINDOW CLOSED, and the demo stack back.
