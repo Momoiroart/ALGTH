@@ -1,5 +1,5 @@
 import { useId, useMemo, useState, type ReactNode } from 'react';
-import { ChevronRight, MapPin, Search, Users } from 'lucide-react';
+import { ChevronRight, MapPin, Search, TriangleAlert, Users } from 'lucide-react';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import {
@@ -36,7 +36,11 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const [branchChosen,setBranchChosen] = useState(false);
   const laneCopy = props.locale==='en'?dayLanesEn:dayLanesTh;
   const entries = useMemo(() => buildSafeDay(props,props.courseForSession), [props.sessions, props.classes, props.rooms, props.profiles, props.selectedDate, props.locale,props.courseForSession]);
-  const conflicts = useMemo(() => dayConflicts(buildSafeDay({ ...props,sessions:props.allSessions ?? props.sessions },props.courseForSession)), [props.allSessions,props.sessions,props.classes,props.rooms,props.profiles,props.selectedDate,props.courseForSession]);
+  const conflictSessions = props.allSessions ?? props.sessions;
+  // Resource IDs, sharing and time alone decide conflicts. A caller's inline
+  // course resolver must not invalidate this unfiltered-month calculation.
+  const conflicts = useMemo(() => dayConflicts(buildSafeDay({ sessions:conflictSessions,classes:[],profiles:[],rooms:props.rooms,selectedDate:props.selectedDate,locale:'en' })), [conflictSessions,props.rooms,props.selectedDate]);
+  const conflictCount = [...conflicts.values()].filter(value=>value.teacher || value.room).length;
   const branches = useMemo(() => groupDenseDay(entries), [entries]);
   const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }), [entries, query, branchKey]);
   const groups = useMemo(() => groupDenseDay(filtered), [filtered]);
@@ -58,6 +62,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
       <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true"/><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}</small></h3>
       <ul className="dense-day-list">{group.entries.map(entry=><li key={entry.session.id}><button type="button" className="dense-day-session" data-status={entry.session.status}
         onClick={()=>props.onSelectSession(entry.session)}>
+        <span className="day-lane-sr">{branchName(group)}</span>
         <span className="dense-day-time"><span><time dateTime={entry.session.starts_at}>{entry.startTime}</time>{entry.startsBeforeDay && <small>{copy.previousDay}</small>}</span><span>–</span><span><time dateTime={entry.session.ends_at}>{entry.endTime}</time>{entry.endsOnLaterDay && <small>{copy.laterDay}</small>}</span></span>
         <span className="dense-day-class"><strong>{entry.classCode || copy.missingClass}</strong><span className="dense-day-identity"><span title={entry.classId}>{copy.classId}: {denseShortClassId(entry.classId)}</span><span>{entry.courseName || laneCopy.otherCourse}</span></span></span>
         <span className="dense-day-people"><span>{copy.teacher}: {entry.teacherName || laneCopy.unassigned}</span><span>{copy.room}: {entry.roomName || copy.missingRoom}</span></span>
@@ -84,6 +89,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
     }}>{laneCopy[mode]}</button>)}</div>
     {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
     <p className="ops-muted">{laneCopy.scope}</p>
+    {!props.unavailableText && conflictCount>0 && <p className="day-conflict day-conflict-total"><TriangleAlert size={18} aria-hidden="true"/>{laneCopy.conflicts(conflictCount)}</p>}
     <div className="dense-day-result-line">
       <p role={props.unavailableText ? undefined : 'status'} aria-live={props.unavailableText ? 'off' : 'polite'} aria-atomic="true">{props.unavailableText ?? <>{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}</>}</p>
       {(query || branchKey) && <button type="button" onClick={() => { setQuery(''); setBranchKey(''); setBranchChosen(true); }}>{copy.clearFilters}</button>}

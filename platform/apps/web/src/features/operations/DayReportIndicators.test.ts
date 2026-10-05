@@ -1,11 +1,21 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe,expect,it,vi } from 'vitest';
-import { DayReportIndicator,loadDayReportSummaries } from './DayReportIndicators';
+import { DayReportIndicator,DayReportIndicators,loadDayReportSummaries } from './DayReportIndicators';
 import type { ReportSummary } from './meetingReportsModel';
 const row:ReportSummary={ id:'synthetic',status:'submitted',present:4,absent:2,unrecorded:1,guests:3 };
+const state=vi.hoisted(()=>({ data:[{session_id:'meeting',reports:[] as unknown[]}],isPending:false,isFetching:false,isError:false }));
+vi.mock('@tanstack/react-query',()=>({useQuery:()=>state}));
+vi.mock('../auth/AuthProvider',()=>({useAuth:()=>({roles:['admin'],profile:{org_id:'org'},session:{user:{id:'admin'}},locale:'en'})}));
 const render=(rows?:ReportSummary[])=>renderToStaticMarkup(createElement(DayReportIndicator,{ rows,locale:'en' }));
 describe('count-only lane badge',()=>{
+ it('keeps last good counts during background fetching without announcing loading, then hides them on error',()=>{
+  state.data=[{session_id:'meeting',reports:[row]}];state.isFetching=true;
+  const page=()=>renderToStaticMarkup(createElement(DayReportIndicators,{ids:['meeting'],children:render=>createElement('button',{},render('meeting'))}));
+  expect(page()).toContain('Recorded absent: 2');expect(page()).not.toContain('role="status"');expect(page()).not.toContain('Reports unknown');
+  state.isError=true;expect(page()).not.toContain('Recorded absent: 2');expect(page()).toContain('Reports unknown');
+  state.isError=false;state.isFetching=false;
+ });
  it('distinguishes unknown, none and draft from an absence',()=>{
   expect(render()).toContain('Reports unknown');expect(render([])).toContain('Not reported');
   const draft=render([{ ...row,status:'draft',present:null,absent:null,unrecorded:null,guests:null }]);expect(draft).toContain('Draft');expect(draft).not.toContain('absent');

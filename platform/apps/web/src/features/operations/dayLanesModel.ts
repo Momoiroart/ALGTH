@@ -1,21 +1,17 @@
 import { buildDenseDay, type DenseDayEntry, type DenseDayInput } from './denseDayModel';
 import { reportUuid } from './meetingReportsModel';
+import { dayLanesEn } from '../../i18n/day-lanes.en';
+import { dayLanesTh } from '../../i18n/day-lanes.th';
 type Row = Record<string, any>;
 const minute = 60_000;
-export const opaqueCode = (prefix: string, id: unknown) => reportUuid(id) ? `${prefix}-${id.toLowerCase()}` : '';
-export const safeClassCode = (row?: Row) => /^[a-z]{2,12}[0-9]{2,12}$/i.test(row?.code ?? row?.class_code ?? '')
-  ? String(row?.code ?? row?.class_code).toUpperCase() : opaqueCode('C',row?.id);
+const text = (v: unknown) => typeof v==='string' ? v.trim() : '';
+export const opaqueCode = (prefix: string, id: unknown) => reportUuid(id) ? `${prefix}-${id.slice(-8).toLowerCase()}` : '';
+// Rule 27 prohibits child names in administrative labels. Valid stored codes,
+// class/room labels and staff display names are permitted (Relief 12:07).
+export const safeClassCode = (row?: Row) => text(row?.code) || text(row?.class_code) || text(row?.name) || opaqueCode('C',row?.id);
 export function safeRoom(row?: Row) {
-  const name = String(row?.name ?? '').toUpperCase().replace(/\./g,'');
-  const branch = String(row?.branch ?? '').toLowerCase();
-  if (/^SY[1-4]$/.test(name) && branch==='samyan') return { name,branch:'Samyan' };
-  if (/^PK[1-4]$/.test(name) && branch==='pinklao') return { name,branch:'Pinklao' };
-  if (/^EK[1-3]$/.test(name) && ['ekkamai','eakamai'].includes(branch)) return { name,branch:'Eakamai' };
-  if (/^Z[1-9][0-9]{0,3}$/.test(name) && branch==='online') return { name,branch:'Online' };
-  // Retain the lane by opaque room ID, but never echo an unapproved old label.
-  const canonical = ['samyan','pinklao','eakamai','ekkamai','online'].includes(branch)
-    ? branch==='ekkamai' ? 'Eakamai' : branch[0].toUpperCase()+branch.slice(1) : '';
-  return { name:opaqueCode('R',row?.id),branch:canonical };
+  const branch=text(row?.branch), canonical:Record<string,string>={samyan:'Samyan',pinklao:'Pinklao',ekkamai:'Eakamai',eakamai:'Eakamai',online:'Online'};
+  return {name:text(row?.name),branch:canonical[branch.toLowerCase()] ?? branch};
 }
 const courses: Record<string,string> = {
   'visual programming, iecc':'Visual Programming', 'visual programming':'Visual Programming',
@@ -32,17 +28,20 @@ export function safeCourseName(value: unknown) {
 }
 export const courseColour = (name: string) => /python|posn/i.test(name) ? 'var(--color-primary)' : /game|roblox|luau|unity/i.test(name) ? 'var(--lane-game)' : /mars|knight|visual/i.test(name) ? 'var(--lane-creative)' : 'var(--color-muted)';
 
-/** Project before building labels/search text: no person/class free-text names,
- * old labels, typed absence notes or comments enter the day-view model. */
+/** Minimal calendar projection: administrative labels and teacher names only;
+ * pupil fields, notes, attendance and comments never enter labels or search. */
 export function buildSafeDay(input: DenseDayInput, courseForSession?: (s: Row) => string): DenseDayEntry[] {
-  return buildDenseDay({ ...input,
+  const t=input.locale==='th'?dayLanesTh:dayLanesEn;
+  const rooms=new Map(input.rooms.map(r=>[r.id,r])), classes=new Map(input.classes.map(c=>[c.id,c])), profiles=new Map(input.profiles.map(p=>[p.id,p]));
+  const result=buildDenseDay({ ...input,
     classes:input.classes.map(c => ({ id:c.id,name:safeClassCode(c),code:safeClassCode(c),course_name:safeCourseName(c.course_name) })),
-    profiles:[...new Set(input.sessions.map(s=>s.teacher_id).filter(Boolean))].map(id => ({ id,display_name:opaqueCode('T',id) })),
+    profiles:[...new Set(input.sessions.map(s=>s.teacher_id).filter(Boolean))].map(id => ({ id,display_name:text(profiles.get(id)?.display_name)||opaqueCode('T',id) })),
     rooms:input.rooms.map(r => ({ id:r.id,...safeRoom(r) })),
     sessions:input.sessions.map(s => ({ id:s.id,class_id:s.class_id,teacher_id:s.teacher_id,room_id:s.room_id,
-      starts_at:s.starts_at,ends_at:s.ends_at,status:s.status,room_shared:typeof s.room_shared==='boolean' ? s.room_shared : input.rooms.find(r=>r.id===s.room_id)?.allow_shared,
-      course_name:safeCourseName(courseForSession?.(s) || s.course_name || input.classes.find(c=>c.id===s.class_id)?.course_name) })),
+      starts_at:s.starts_at,ends_at:s.ends_at,status:s.status,room_shared:typeof s.room_shared==='boolean' ? s.room_shared : rooms.get(s.room_id)?.allow_shared,
+      course_name:safeCourseName(courseForSession?.(s) || s.course_name || classes.get(s.class_id)?.course_name) })),
   });
+  return result.map(e=>({...e,roomName:e.roomName || (e.session.room_id?t.roomUnavailable:t.roomUnassigned)}));
 }
 export type Conflict = { teacher:boolean; room:boolean; shared:boolean };
 /** Compare actual intervals against ALL authorized day meetings before filters.
@@ -62,16 +61,20 @@ export function dayConflicts(entries: DenseDayEntry[]) {
   return result;
 }
 export type LaneCard = { entry:DenseDayEntry; start:number; end:number; width:number; track:number };
-export type DayLane = { key:string; label:string; branch:string; cards:LaneCard[]; tracks:number };
+export type DayLane = { key:string; label:string; branch:string; branchName:string; cards:LaneCard[]; tracks:number };
 export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|'teachers', pixelsPerMinute=2) {
   const start=Date.parse(`${day}T00:00:00+07:00`);
+  // Keep a 44px hit area without extending a card past its actual interval.
+  // Very short meetings zoom the entire time axis consistently, not one card.
+  const durations=entries.map(e=>Math.min(1440,(Date.parse(e.session.ends_at)-start)/minute)-Math.max(0,(Date.parse(e.session.starts_at)-start)/minute)).filter(n=>Number.isFinite(n)&&n>0);
+  pixelsPerMinute=Math.max(pixelsPerMinute,48/Math.min(24,...durations));
   const groups=new Map<string,DayLane>(); let earliest=8*60,latest=21*60;
   for(const entry of entries) {
     const from=Math.max(0,(Date.parse(entry.session.starts_at)-start)/minute),to=Math.min(1440,(Date.parse(entry.session.ends_at)-start)/minute);
     if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from) continue;
     const key=mode==='rooms' ? `${entry.branchKey}/${entry.session.room_id||'unassigned'}` : entry.teacherId||'unassigned';
-    const lane=groups.get(key) ?? { key,label:mode==='rooms'?entry.roomName:opaqueCode('T',entry.teacherId),branch:mode==='rooms'?entry.branchKey:'',cards:[],tracks:0 };
-    lane.cards.push({ entry,start:from,end:to,width:Math.max(240,(to-from)*pixelsPerMinute),track:0 }); groups.set(key,lane);
+    const lane=groups.get(key) ?? { key,label:mode==='rooms'?entry.roomName:entry.teacherName,branch:mode==='rooms'?entry.branchKey:'',branchName:mode==='rooms'?entry.branchName:'',cards:[],tracks:0 };
+    lane.cards.push({ entry,start:from,end:to,width:Math.max(44,(to-from)*pixelsPerMinute-4),track:0 }); groups.set(key,lane);
     earliest=Math.min(earliest,Math.floor(from/60)*60); latest=Math.max(latest,Math.ceil(to/60)*60);
   }
   const lanes=[...groups.values()].sort((a,b)=>a.branch.localeCompare(b.branch)||a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
@@ -80,11 +83,11 @@ export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|
     const occupied:number[]=[];
     lane.cards.sort((a,b)=>a.start-b.start || a.end-b.end || a.entry.session.id.localeCompare(b.entry.session.id));
     for(const card of lane.cards) {
-      // Minimum readable card width can exceed actual duration. Partition that
-      // visual extent too; adjacent actual times are still NOT a conflict.
+      // Only actual half-open time intervals allocate another row. Card widths
+      // and the 4px visual gap never turn adjacent meetings into overlaps.
       let track=occupied.findIndex(end=>end<=card.start);
       if(track<0) track=occupied.length;
-      card.track=track; occupied[track]=card.start+(card.width+8)/pixelsPerMinute;
+      card.track=track; occupied[track]=card.end;
       extent=Math.max(extent,occupied[track]);
     }
     lane.tracks=occupied.length;

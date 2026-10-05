@@ -7,26 +7,35 @@ const day='2026-10-05';
 const at=(h:number,m=0)=>`${day}T${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:00+07:00`;
 const meeting=(n:number,from=10,to=11)=>({ id:uuid(n),class_id:uuid(100+n),teacher_id:uuid(200+n),room_id:uuid(300),starts_at:at(from),ends_at:at(to),status:'scheduled',room_shared:undefined as boolean|undefined });
 const fixture=(sessions=[meeting(1)])=>({ selectedDate:day,sessions,classes:sessions.map((s,i)=>({ id:s.class_id,code:`AA${10+i}`,name:'CANARY child',course_name:'Python' })),profiles:sessions.map(s=>({ id:s.teacher_id,display_name:'CANARY teacher' })),rooms:[{ id:uuid(300),name:'SY1',branch:'Samyan',allow_shared:true },{ id:uuid(301),name:'PK1',branch:'Pinklao',allow_shared:false }] });
-describe('non-personal day projection',()=>{
-  it('drops names, notes, arbitrary old labels and callback content before search/render/export',()=>{
-    const input=fixture(); input.rooms[0].name='CANARY'; input.classes[0].code='CANARY name';
-    Object.assign(input.sessions[0],{ note:'CANARY',pupil_name:'CANARY',comment:'CANARY',course_name:'CANARY' });
-    const rows=buildSafeDay(input,()=> 'CANARY');
-    expect(JSON.stringify(rows)).not.toContain('CANARY'); expect(filterDenseDay(rows,{ query:'CANARY' })).toHaveLength(0);
-    const ics=exportICS(input.sessions.map(s=>({ ...s,name:safeClassCode(input.classes[0]),room:safeRoom(input.rooms[0]).name })));
-    expect(ics).not.toContain('CANARY'); expect(rows[0].teacherName).toBe(`T-${input.sessions[0].teacher_id}`);
+describe('calendar labels and minimal payload',()=>{
+  it('keeps permitted class codes, stored rooms and teachers; drops pupil/comment fields',()=>{
+    const input=fixture(); input.rooms[0].name='Workshop 1'; input.classes[0].code='py-sat.1';
+    input.profiles[0].display_name='Demo Teacher';
+    Object.assign(input.sessions[0],{ note:'CHILD_CANARY',pupil_name:'CHILD_CANARY',comment:'CHILD_CANARY' });
+    const rows=buildSafeDay(input);
+    expect(rows[0].classCode).toBe('py-sat.1'); expect(rows[0].roomName).toBe('Workshop 1');
+    expect(rows[0].teacherName).toBe('Demo Teacher');
+    expect(JSON.stringify(rows)).not.toContain('CHILD_CANARY');
+    expect(filterDenseDay(rows,{query:'Demo Teacher'})).toHaveLength(1);
+    const ics=exportICS(input.sessions.map(s=>({...s,name:safeClassCode(input.classes[0]),room:safeRoom(input.rooms[0]).name})));
+    expect(ics).toContain('py-sat.1');expect(ics).toContain('Workshop 1');expect(ics).not.toContain('CHILD_CANARY');
   });
-  it('keeps unknown room IDs as separate lanes; never parses multi-room labels',()=>{
-    const input=fixture([meeting(1),{ ...meeting(2),room_id:uuid(301) },{ ...meeting(3),room_id:'' }]);
-    input.rooms[0].name='SY1 & SY2'; input.rooms[1].name='SY1 & SY2';
+  it('falls back from code to permitted name, then a short ID only as last resort',()=>{
+    expect(safeClassCode({id:uuid(1),code:'',name:'Weekend Python'})).toBe('Weekend Python');
+    expect(safeClassCode({id:uuid(1)})).toBe('C-00000001');
+  });
+  it('keeps distinct room IDs without parsing multi-room or custom stored names',()=>{
+    const input=fixture([meeting(1),{...meeting(2),room_id:uuid(301)},{...meeting(3),room_id:''}]);
+    input.rooms[0].name='SY1 & SY2';input.rooms[1].name='SY1 & SY2';
     const layout=buildDayLanes(buildSafeDay(input),day,'rooms');
-    expect(layout.lanes).toHaveLength(3); expect(layout.lanes.flatMap(l=>l.cards)).toHaveLength(3);
-    expect(layout.lanes.map(l=>l.label)).not.toContain('SY1 & SY2');
+    expect(layout.lanes).toHaveLength(3);expect(layout.lanes.filter(l=>l.label==='SY1 & SY2')).toHaveLength(2);
   });
-  it('accepts the two known Ekkamai spellings and Online while retaining missing room meetings',()=>{
-    expect(safeRoom({ id:uuid(1),name:'EK.2',branch:'Ekkamai' })).toEqual({ name:'EK2',branch:'Eakamai' });
-    expect(safeRoom({ id:uuid(1),name:'Z3',branch:'Online' })).toEqual({ name:'Z3',branch:'Online' });
-    expect(buildSafeDay(fixture([{ ...meeting(1),room_id:'' }]))[0].branchKey).toBe('unassigned');
+  it('uses demo room spelling and explicit branch; does not invent a missing branch',()=>{
+    expect(safeRoom({id:uuid(1),name:'PK.1',branch:''})).toEqual({name:'PK.1',branch:''});
+    expect(safeRoom({id:uuid(1),name:'EK.2',branch:'Ekkamai'})).toEqual({name:'EK.2',branch:'Eakamai'});
+    const rows=buildSafeDay(fixture([{...meeting(1),room_id:''}]));
+    expect(rows[0].roomName).toBe('Room unassigned');
+    expect(buildSafeDay(fixture([{...meeting(1),room_id:uuid(999)}]))[0].roomName).toBe('Room unavailable');
   });
 });
 describe('resource conflicts use actual unfiltered intervals',()=>{
@@ -56,16 +65,22 @@ describe('readable timeline partitioning',()=>{
     for(const scale of [2,4]) {
       const layout=buildDayLanes(rows,day,mode,scale); expect(layout.lanes.flatMap(l=>l.cards)).toHaveLength(70);
       for(const lane of layout.lanes) for(const a of lane.cards) for(const b of lane.cards) {
-        expect(a.width).toBeGreaterThanOrEqual(240);
+        expect(a.width).toBeGreaterThanOrEqual(44);
         if(a===b || a.track!==b.track) continue;
         expect(a.start*scale+a.width<=b.start*scale || b.start*scale+b.width<=a.start*scale).toBe(true);
       }
     }
   });
-  it('uses subrows for adjacent tiny cards without falsely labelling actual overlap',()=>{
+  it('keeps adjacent tiny cards in one actual-time row with usable compact targets',()=>{
     const input=fixture([{ ...meeting(1),starts_at:at(10),ends_at:at(10,5) },{ ...meeting(2),starts_at:at(10,5),ends_at:at(10,10) }]);
     const rows=buildSafeDay(input),layout=buildDayLanes(rows,day,'rooms');
-    expect(layout.lanes[0].tracks).toBe(2); expect([...dayConflicts(rows).values()].every(c=>!c.room&&!c.teacher&&!c.shared)).toBe(true);
+    expect(layout.lanes[0].tracks).toBe(1); expect([...dayConflicts(rows).values()].every(c=>!c.room&&!c.teacher&&!c.shared)).toBe(true);
+  });
+  it.each([2,4])('keeps adjacent 90-minute meetings on one row at scale %s',scale=>{
+    const rows=buildSafeDay(fixture([{...meeting(1),starts_at:at(10,30),ends_at:at(12)},{...meeting(2),starts_at:at(12),ends_at:at(13,30)}]));
+    const layout=buildDayLanes(rows,day,'rooms',scale);
+    expect(layout.lanes[0].tracks).toBe(1);
+    expect(layout.lanes[0].cards.every(c=>c.width<=90*scale)).toBe(true);
   });
   it('clips overnight meetings to this day without dropping them or hiding long meetings',()=>{
     const input=fixture([{ ...meeting(1),starts_at:'2026-10-04T23:00:00+07:00',ends_at:at(3) },{ ...meeting(2),starts_at:at(23),ends_at:'2026-10-06T01:00:00+07:00' },meeting(3,8,21)]);

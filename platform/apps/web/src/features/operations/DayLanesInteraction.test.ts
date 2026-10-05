@@ -5,7 +5,7 @@ import { afterAll,afterEach,describe,expect,it,vi } from 'vitest';
 import { DenseDayAgenda } from './DenseDayAgenda';
 const uuid=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const sessions=Array.from({ length:70 },(_,n)=>({ id:uuid(n),class_id:uuid(100+n),teacher_id:uuid(200+n),room_id:uuid(300+n%3),starts_at:'2026-10-05T10:00:00+07:00',ends_at:'2026-10-05T11:30:00+07:00',status:'scheduled' }));
-const props={ sessions,allSessions:sessions,classes:Array.from({ length:110 },(_,n)=>({ id:uuid(100+n),code:`AA${100+n}`,name:'PRIVATE CLASS' })),profiles:sessions.map(s=>({ id:s.teacher_id,display_name:'PRIVATE TEACHER' })),
+const props={ sessions,allSessions:sessions,classes:Array.from({ length:110 },(_,n)=>({ id:uuid(100+n),code:`AA${100+n}`,name:'CHILD_CANARY' })),profiles:sessions.map(s=>({ id:s.teacher_id,display_name:'Demo Teacher' })),
   rooms:[{ id:uuid(300),name:'SY1',branch:'Samyan',allow_shared:true },{ id:uuid(301),name:'PK1',branch:'Pinklao' },{ id:uuid(302),name:'EK1',branch:'Eakamai' }],selectedDate:'2026-10-05',locale:'en' as const };
 let root:Root|undefined;
 async function mount() {
@@ -19,8 +19,11 @@ const cards=()=>elementsIn(dom.document.body).filter(e=>e.tagName==='BUTTON' && 
 afterEach(async()=>{if(root) await act(async()=>root!.unmount());root=undefined;resetDom();});afterAll(removeDom);
 describe('shared day state and native detail actions',()=>{
   it('starts with all 70 in the list, defaults the first timeline to one branch, preserves explicit filters',async()=>{
-    await mount(); expect(cards()).toHaveLength(70); expect(dom.document.body.textContent).not.toContain('PRIVATE');
+    await mount(); expect(cards()).toHaveLength(70); expect(dom.document.body.textContent).not.toContain('CHILD_CANARY');
+    expect(cards()[0].textContent).toContain('Demo Teacher');expect(cards()[0].textContent).toContain('Samyan');
+    expect(dom.document.body.textContent).toContain('46 meetings with conflicts');
     await click('Rooms');expect(cards()).toHaveLength(24);
+    expect(cards()[0].textContent).toContain('Demo Teacher');expect(cards()[0].textContent).toContain('Samyan');
     const select=find(e=>e.tagName==='SELECT');
     await act(async()=>{reactProps(select).onChange({ target:{ value:'branch:pinklao' } });await settle();});
     await click('Teachers'); expect(cards()).toHaveLength(23); expect(reactProps(select).value).toBe('branch:pinklao');

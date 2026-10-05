@@ -17,13 +17,13 @@ export function DayReportIndicators({ ids,children }: { ids:string[]; children:(
   const auth=useAuth(),allowed=auth.roles.includes('admin') && !!auth.profile?.org_id && !!auth.session?.user.id;
   const keys=[...new Set(ids)].sort(),t=auth.locale==='en'?dayLanesEn:dayLanesTh;
   const query=useQuery({ queryKey:['meeting-reports',auth.profile?.org_id,auth.session?.user.id,allowed,'day',keys],
-    enabled:allowed && keys.length>0,retry:false,staleTime:0,gcTime:0,refetchInterval:30_000,refetchIntervalInBackground:false,
+    enabled:allowed && keys.length>0,retry:false,staleTime:0,gcTime:0,refetchInterval:30_000,refetchIntervalInBackground:false,refetchOnWindowFocus:true,
     queryFn:async()=>loadDayReportSummaries(await getSupabaseClient(),keys) });
   const rows=new Map(query.data?.map(r=>[r.session_id,r.reports]));
   return <>
-    {allowed && (query.isFetching || query.isPending) && <p role="status">{t.reportsLoading}</p>}
+    {allowed && query.isPending && <p className="day-lane-sr" role="status">{t.reportsLoading}</p>}
     {allowed && query.isError && <p role="status">{t.reportsFailed}</p>}
-    {children(id=>allowed?<DayReportIndicator rows={query.isError || query.isFetching ? undefined : rows.get(id)} locale={auth.locale}/>:null)}
+    {children(id=>allowed?<DayReportIndicator rows={query.isError ? undefined : rows.get(id)} locale={auth.locale}/>:null)}
   </>;
 }
 export function DayReportIndicator({ rows,locale }: { rows?:MeetingReports['reports'];locale:'en'|'th' }) {
