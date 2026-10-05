@@ -45,11 +45,14 @@ function Playground(props: LessonPlaygroundProps) {
   const [busy,setBusy] = useState(false); const [saving,setSaving] = useState(false); const [error,setError] = useState(''); const [resetKey,setResetKey] = useState(0);
   // "Try a change" (lesson idea 7): the lesson's adapt challenge shows once the lesson is passed and saved, before this visit
   // or on it after onComplete has finished, and stays when the code changes. Each run after it shows is also checked with
-  // adapt.check; the first that meets it says "Done" (kept) and is announced once. Such a run is recorded as any run (onRun;
-  // onComplete only when it also meets the lesson's own checks, as call-a-function's does). Mission checks then say the goal
-  // was met and the lesson stays finished, not "try one small change", and the recap stays; the ticks show the lesson's checks.
+  // adapt.check; the first that meets it once the code has been edited on this visit says "Done" (kept for the visit) and
+  // is announced once. Such a run is recorded as any run (onRun; onComplete only when it also meets the lesson's own
+  // checks, as call-a-function's does). Mission checks then say the goal was met and the lesson stays finished, not "try
+  // one small change", and the recap stays; the ticks show the lesson's checks.
   const [passed,setPassed] = useState(!!props.initialCompleted); const adaptShown = adaptOpen(lesson,passed);
   const [adaptHint,setAdaptHint] = useState(false); const [adaptDone,setAdaptDone] = useState(false); const [adaptStatus,setAdaptStatus] = useState('');
+  // The code edited on this visit (any change, Reset included): until then a run never turns the card Done (adaptNewlyDone).
+  const [edited,setEdited] = useState(false);
   const adaptMet = adaptShown&&!!execution&&adaptPassed(lesson.adapt,execution.result);
   // When the card opens on this visit, or turns Done, below the guide pane's fold, the pane (only) scrolls it into view.
   const [adaptReveal,setAdaptReveal] = useState(0);
@@ -62,10 +65,10 @@ function Playground(props: LessonPlaygroundProps) {
   const cancelReplay=()=>{setReplay(null);setReplayStatus('');};
   const finishReplay=(total:number)=>{if(skipButton.current&&skipButton.current===document.activeElement)explorer.current?.querySelector<HTMLButtonElement>('button[aria-pressed="true"]')?.focus();setReplay(null);setReplayStatus(replayNote(locale,'replayDone',total));};
   useEffect(()=>{if(!replay)return;const timer=setTimeout(()=>{const next=nextStep(replay);if(next)setReplay(next);else finishReplay(replay.total);},REPLAY_STEP_MS);return()=>clearTimeout(timer);},[replay]);
-  const change = (value:string) => {if(value.length>20000)return;generation.current++;runtime.current?.dispose();runtime.current=createLuauRuntime(lesson);setBusy(false);setExecution(null);cancelReplay();setError('');setCode(value);onProgress?.({code:value,attempts});};
+  const change = (value:string) => {if(value.length>20000)return;setEdited(true);generation.current++;runtime.current?.dispose();runtime.current=createLuauRuntime(lesson);setBusy(false);setExecution(null);cancelReplay();setError('');setCode(value);onProgress?.({code:value,attempts});};
   const run = async()=>{
     if(busy||saving||!code.trim()||!runtime.current)return;const ticket=++generation.current;const next=attempts+1;setAttempts(next);setBusy(true);setError('');cancelReplay();onProgress?.({code,attempts:next});
-    try {const outcome=await runtime.current.run(code);if(!mounted.current||ticket!==generation.current)return;setExecution(outcome);const steps=startReplay(outcome.result.changes.length,prefersReducedMotion());setReplay(steps);if(steps)setReplayStatus(replayNote(locale,'replayStart',steps.total));setBusy(false);const evidence={...outcome,lessonId:lesson.id,code,attempts:next,hintsUsed:hints,answerRevealed:shownBeforePass,prediction};if(adaptNewlyDone(adaptShown,adaptDone,lesson.adapt,outcome.result)){setAdaptDone(true);setAdaptStatus(adaptNote(locale,fillLearner(lesson.adapt!.success[locale],learner)));setAdaptReveal(value=>value+1);}let stored=true;setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}catch{stored=false;if(mounted.current&&ticket===generation.current)setError(t.saveError);}finally{if(mounted.current)setSaving(false);}if(stored&&outcome.passed&&mounted.current&&!passed){setPassed(true);if(lesson.adapt)setAdaptReveal(value=>value+1);}}catch{if(mounted.current&&ticket===generation.current){setError(t.error);setBusy(false);}}
+    try {const outcome=await runtime.current.run(code);if(!mounted.current||ticket!==generation.current)return;setExecution(outcome);const steps=startReplay(outcome.result.changes.length,prefersReducedMotion());setReplay(steps);if(steps)setReplayStatus(replayNote(locale,'replayStart',steps.total));setBusy(false);const evidence={...outcome,lessonId:lesson.id,code,attempts:next,hintsUsed:hints,answerRevealed:shownBeforePass,prediction};if(adaptNewlyDone(adaptShown,edited,adaptDone,lesson.adapt,outcome.result)){setAdaptDone(true);setAdaptStatus(adaptNote(locale,fillLearner(lesson.adapt!.success[locale],learner)));setAdaptReveal(value=>value+1);}let stored=true;setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}catch{stored=false;if(mounted.current&&ticket===generation.current)setError(t.saveError);}finally{if(mounted.current)setSaving(false);}if(stored&&outcome.passed&&mounted.current&&!passed){setPassed(true);if(lesson.adapt)setAdaptReveal(value=>value+1);}}catch{if(mounted.current&&ticket===generation.current){setError(t.error);setBusy(false);}}
   };
   const stop=()=>{generation.current++;runtime.current?.dispose();runtime.current=createLuauRuntime(lesson);setBusy(false);cancelReplay();};
   const scenes=useMemo(()=>execution?stepScenes(lesson.initial,execution.result.changes):[],[execution,lesson.initial]);

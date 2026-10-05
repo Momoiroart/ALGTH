@@ -44,12 +44,13 @@ describe('the model: when the card shows and when a run meets the challenge', ()
     expect(adaptPassed({ check: () => { throw new Error('synthetic'); } }, ran(lesson, {}))).toBe(false);
     expect(adaptPassed(undefined, ran(lesson, { Platform: { Transparency: 1 } }))).toBe(false);
   });
-  it('is newly done only on the first run that meets it after the card showed', () => {
+  it('is newly done only on the first run that meets it after the card showed and the code was edited on this visit', () => {
     const meets = ran(lesson, { Platform: { Transparency: 1 } }); const misses = ran(lesson, {});
-    expect(adaptNewlyDone(true, false, lesson.adapt, meets)).toBe(true);
-    expect(adaptNewlyDone(false, false, lesson.adapt, meets), 'before the card').toBe(false);
-    expect(adaptNewlyDone(true, true, lesson.adapt, meets), 'already done').toBe(false);
-    expect(adaptNewlyDone(true, false, lesson.adapt, misses)).toBe(false);
+    expect(adaptNewlyDone(true, true, false, lesson.adapt, meets)).toBe(true);
+    expect(adaptNewlyDone(false, true, false, lesson.adapt, meets), 'before the card').toBe(false);
+    expect(adaptNewlyDone(true, false, false, lesson.adapt, meets), 'not edited on this visit (a restored draft)').toBe(false);
+    expect(adaptNewlyDone(true, true, true, lesson.adapt, meets), 'already done').toBe(false);
+    expect(adaptNewlyDone(true, true, false, lesson.adapt, misses)).toBe(false);
   });
   it('the announcement, in English and Thai', () => {
     expect(adaptNote('en', 'You flipped the value!')).toBe('Try a change: done. You flipped the value!');
@@ -236,7 +237,8 @@ describe('in the player: a run after the card, and what it never calls', () => {
     // A run that misses it says nothing new: the lesson's checks say what they always say.
     await run(ran(lesson, { Platform: { Transparency: .5 } }));
     expect([cardShown(), doneLine(), status().textContent, checksLine(), recapShown()]).toEqual([true, undefined, '', t.failed, false]);
-    // The run that meets it: Done with the success line, announced in the one hidden status.
+    // The run that meets it (after an edit on this visit): Done with the success line, announced in the one hidden status.
+    await edit('-- synthetic change');
     await run(ran(lesson, { Platform: { Transparency: 1 } }));
     expect(doneLine()).toBe(`${t.adaptDone} ${success}`);
     expect(status().textContent).toBe(`Try a change: done. ${success}`);
@@ -261,17 +263,32 @@ describe('in the player: a run after the card, and what it never calls', () => {
     expect(calls.completes.map(evidence => evidence.attempts)).toEqual([2, 7]);
     expect(doneLine()).toBe(`${t.adaptDone} ${success}`);
   });
-  it('passed before this visit: the card shows at once and the first run that meets it is done, with no onComplete', async () => {
+  it('passed before this visit: the card shows at once; the first run that meets it after an edit is done, with no onComplete', async () => {
     const calls = await open(lesson, { initialCompleted: true, initialAttempts: 4, locale: 'th' });
     expect(find(node => node.nodeName === 'H2' && node.textContent === th.adapt)).toBeDefined();
+    await edit('-- synthetic change');
     await run(ran(lesson, { Platform: { Transparency: 1 } }));
     expect(status().textContent).toBe('ลองเปลี่ยนโค้ดดู: เสร็จแล้ว Mew สลับค่าได้แล้ว! วัตถุเดิมแต่ผลต่างออกไป');
     expect(find(node => node.nodeName === 'B' && node.textContent === th.adaptDone)).toBeDefined();
     expect(calls.runs.map(evidence => [evidence.attempts, evidence.passed])).toEqual([[5, false]]);
     expect(calls.completes).toEqual([]);
   });
+  // Relief's 12:23 P3 6: a reload restores the draft, which may already meet the challenge. One unchanged Run stays quiet
+  // (no Done, no announcement); the Mission checks line still says what the run met. The first edit opens it again.
+  it('after a reload, a restored draft that meets it stays quiet until the code is edited on this visit', async () => {
+    const calls = await open(lesson, { initialCompleted: true, initialAttempts: 3 });
+    await run(ran(lesson, { Platform: { Transparency: 1 } }));
+    await run(ran(lesson, { Platform: { Transparency: 1 } }));
+    expect([doneLine(), status().textContent, checksLine(), recapShown()]).toEqual([undefined, '', t.adaptChecks, true]);
+    await edit('-- synthetic change');
+    await edit('-- synthetic code');
+    await run(ran(lesson, { Platform: { Transparency: 1 } }));
+    expect([doneLine(), status().textContent]).toEqual([`${t.adaptDone} You flipped the value! Same object, different result.`, 'Try a change: done. You flipped the value! Same object, different result.']);
+    expect(calls.runs.map(evidence => evidence.attempts)).toEqual([4, 5, 6]);
+  });
   it('a run with an error never meets it, whatever its scene', async () => {
     await open(lesson, { initialCompleted: true });
+    await edit('-- synthetic change');
     await run(ran(lesson, { Platform: { Transparency: 1 } }, false));
     expect([doneLine(), status().textContent]).toEqual([undefined, '']);
   });
@@ -281,8 +298,9 @@ describe('in the player: a run after the card, and what it never calls', () => {
     const calls = await open(both);
     await run(ran(both, { Platform: solid, Platform2: solid, Gate: solid }));
     expect([find(node => node.nodeName === 'H2' && node.textContent === t.adapt) !== undefined, doneLine(), calls.completes.length]).toEqual([true, undefined, 1]);
-    // Run again with the card shown: done. It also passes the lesson's own checks, so it goes to onRun and onComplete as any
+    // Edit, then run again with the card shown: done. It also passes the lesson's own checks, so it goes to onRun and onComplete as any
     // pass does (complete_lesson answers a repeat with 0 XP; the page then shows its quiet card: deferred to the Owner).
+    await edit('-- synthetic change');
     await run(ran(both, { Platform: solid, Platform2: solid, Gate: solid }));
     expect(doneLine()).toBe(`${t.adaptDone} One function, three parts! That is the power of reusing code.`);
     expect([calls.completes.length, checksLine()]).toEqual([2, t.passed]);
@@ -368,7 +386,7 @@ describe('the wiring (by source)', () => {
   const player = readFileSync(new URL('../../../apps/web/src/features/student/players/luau.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('./playground.css', import.meta.url), 'utf8');
   it('onComplete only for the lesson’s own pass (unchanged); the card opens only once that pass is saved', () => {
-    expect(playground).toContain('if(adaptNewlyDone(adaptShown,adaptDone,lesson.adapt,outcome.result)){setAdaptDone(true);setAdaptStatus(adaptNote(locale,fillLearner(lesson.adapt!.success[locale],learner)));setAdaptReveal(value=>value+1);}let stored=true;setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}catch{stored=false;if(mounted.current&&ticket===generation.current)setError(t.saveError);}finally{if(mounted.current)setSaving(false);}if(stored&&outcome.passed&&mounted.current&&!passed){setPassed(true);if(lesson.adapt)setAdaptReveal(value=>value+1);}');
+    expect(playground).toContain('if(adaptNewlyDone(adaptShown,edited,adaptDone,lesson.adapt,outcome.result)){setAdaptDone(true);setAdaptStatus(adaptNote(locale,fillLearner(lesson.adapt!.success[locale],learner)));setAdaptReveal(value=>value+1);}let stored=true;setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}catch{stored=false;if(mounted.current&&ticket===generation.current)setError(t.saveError);}finally{if(mounted.current)setSaving(false);}if(stored&&outcome.passed&&mounted.current&&!passed){setPassed(true);if(lesson.adapt)setAdaptReveal(value=>value+1);}');
     expect(playground.match(/onComplete\?\./g)).toHaveLength(1);
     expect(playground.match(/setPassed\(/g)).toHaveLength(1);
     expect(playground.match(/setAdaptDone\(/g)).toHaveLength(1);
