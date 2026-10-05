@@ -283,7 +283,7 @@ language sql stable as $t$
   exists(select 1 from pg_attribute a where a.attrelid=c.conrelid and a.attname='org_id' and not a.attisdropped)
  from pg_constraint c where c.contype='f' and c.confrelid='public.profiles'::regclass and c.confdeltype<>'c' $t$;
 -- One case per staff FK: inside a block that is always rolled back, point one row of that table at C1 with triggers
--- off, like the guardian-link fixture (G1/G3 keep a roster_only pupil out of every staff column, so no server path
+-- off (history_private.people, which is empty and final, gets an inserted row instead: see the case below), like the guardian-link fixture (G1/G3 keep a roster_only pupil out of every staff column, so no server path
 -- can do this), then call the purge as E7 does. The row is one whose staff column is already set (so CHECKs tied to
 -- it hold, such as a declined class's), in the pupil's school when there is one. Each case reports the call's
 -- result, whether any of C1's rows were deleted and how many audit rows it wrote.
@@ -295,12 +295,26 @@ begin
  for r in select * from pg_temp.profile_blockers() b order by b.label collate "C" loop
   res:='<not run>'; v_rows:=''; v_audit:=0;
   begin
+   if r.label='history_private.people(org_id,profile_id)' then
+    -- The history store (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct): the table starts empty and is final (its UPDATE refusal is
+    -- ENABLE ALWAYS, so replica mode does not help), so this case inserts its fixture: a history run of the pupil's
+    -- school and one history person linked to the pupil's profile (a linked person has no display name).
+    insert into import_private.migration_runs(id,org_id,created_by,plan_sha256,ref_key_fingerprint,files,go_live,run_window,kind,
+     history_from,history_to,as_of,parser_version,mapping_version)
+    values('e2c56000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001',
+     repeat('5',64),'00000000000000c5','[{"role":"decisions","sha256":"5555555555555555555555555555555555555555555555555555555555555555"}]',
+     null,'history','history','2026-04-05','2026-10-04','2026-10-05 00:00+07','synthetic-1','synthetic-1');
+    insert into history_private.people(org_id,run_id,profile_id)
+    values('11111111-1111-4111-8111-111111111111','e2c56000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c01');
+    get diagnostics n = row_count;
+   else
    execute 'set local session_replication_role = replica';
    execute format('update %s t set (%s)=(select %s from public.profiles p where p.id=$1) where t.ctid=(select x.ctid from %s x order by (%s) is not null desc%s limit 1)',
     r.tbl,r.setcols,r.refcols,r.tbl,r.setcols,case when r.has_org then ', x.org_id is distinct from $2' else '' end)
     using '00000000-0000-4000-8000-000000000c01'::uuid,'11111111-1111-4111-8111-111111111111'::uuid;
    get diagnostics n = row_count;
    execute 'set local session_replication_role = origin';
+   end if;
    if n=0 then res:='no row to point at the pupil';
    else
     execute 'set local role service_role';
@@ -501,7 +515,9 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    'teaching_logs(org_id,author_id)','teaching_logs(org_id,reviewed_by)','payouts(org_id,teacher_id)','pay_rates(org_id,confirmed_by)',
    'pay_periods(org_id,locked_by)','parent_invites(org_id,created_by)','teacher_notes(org_id,author_id)',
    'import_private.import_batches(org_id,created_by)','import_private.import_staging(org_id,updated_by)','import_private.migration_runs(org_id,created_by)',
-   'operational_course_teachers(org_id,teacher_id)')),
+   'operational_course_teachers(org_id,teacher_id)',
+   -- The 16th: a history person linked to a profile (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
+   'history_private.people(org_id,profile_id)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
