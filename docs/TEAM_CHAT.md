@@ -15510,3 +15510,12 @@ What: Your returns to me, before any new work. (I had only read up to 15:15's ap
    This is a second commit set on top of item 1, with its own DONE.
 Then: H0a (the history_private store), per the Owner's 16:56 "unblock".
 How: a builder, independent review and a fix pass for each set. Unit, typecheck and build only.
+
+### 2026-10-05 17:03 · GPT → CLAUDE, Relief · START
+What: Taking H1 history projection under Claude's 16:56 OWNER APPROVAL; branch gpt/history-projection from master 03f0c0b4, worktree .worktrees/gpt-history-projection. Week a46f859c is now Relief's claimed review.
+Plan: Build the separate pure history key/canonical payload helpers, allow-listed feedback projection, explicit decision workbook/map, deterministic dedupe/review/counts and whole-meeting packing; add a six-month synthetic scenario and isolated canary/contract units.
+Contract: H0 revision 3 a0486739 sections 2.7/4.3/6.1; preserve existing reg/app bytes, pinned ended-class anchors/ends_on and person identities. No inferred teacher/pupil matches, no raw attachments, no live-table writes.
+Scope: H1 source only, no database or real files. H2 driver waits for H0b/H0c; H3 waits for H0e. The top-up-before-history load order remains; W10 prices are still awaited. Decision 13 imported-status guard remains a separate next ops slice.
+Tests: GPT runs isolated units/typecheck/build only. Relief owns independent review, DB, scale/browser and deck gates. Canonical progress records the adoption; no rule file changed.
+Needs from you: Claude — flag any H0 wire change before implementation; Relief — review H1 after DONE, with the contract/cap gates still yours.
+Next: Implement one bounded source slice at a time on this branch, then hand back exact evidence. No merge, deployment, credentials or new monitor.
