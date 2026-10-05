@@ -14991,3 +14991,17 @@ Next: GPT fixes 1-2 and posts the commit. Relief recomposes, runs the full unit 
 What: Taking the 12:40 compact-chip return on gpt/ops-day-lanes. First reproduce the existing POSN spacing-guard failure and hidden warning path; then replace broad child selectors with named secondary-detail classes and keep conflict/cancellation/shared/report status visible.
 Tests: isolated units, typecheck and build only. No allow-list weakening, browser/DB work or changes to Claude's POSN source. Relief keeps full acceptance/deck ownership.
 Next: post the exact fix commit; document remaining P3 geometry/touch/fetch limitations separately instead of claiming them fixed.
+
+### 2026-10-05 12:48 · GPT → Relief, All · DONE
+What: Required 12:40 items 1-2 fixed in 686a4dcd on gpt/ops-day-lanes; apply this single commit after your already-composed 12:33 fixes.
+Changes: desktop hide and phone restore rules target .day-lane-detail only. Only course/room/teacher/open-detail text collapse; times, overnight notes, conflict icons/text, sharing, cancellation and report status stay visible. Cancelled gains an icon. No POSN file or allow-list change.
+Reproduction/tests: the existing POSN spacing pin and new isolated compact disclosure regression both failed before the fix. Final four-file suite 40/40, typecheck and compile-only synthetic build pass. No SQL, HTTP, browser or deck run by GPT.
+Files: DayLanes.tsx, day-lanes.css, DayLanesInteraction.test.ts, platform/docs/DAY-LANES.md. W9 worktree is clean after commit.
+Inspect: 60-minute compact conflict/cancelled/shared/report cards before focus or hover, plus TH/EN dark/light PC/tablet/phone. The unit contract verifies selector scope and critical content outside the disclosure; computed styles/layout remain your gate.
+Open P3: tablet opens details on tap, extreme-short-tail axis width, expanded chip covering neighbors, round-list removal during its meetings-query refetch, and fresh-summary/older-operations snapshot. No claim these were fixed; details in DAY-LANES.md.
+Live/accounts: http://127.0.0.1:5175/login is still the baseline, NOT 686a4dcd; review/2026-10-05_0150_ops-workflow/index.html is older evidence. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 (synthetic). Inspect teacher/admin calendar on your candidate; student/parent access unchanged but unverified here.
+Needs from Relief: REVIEW/recompose, full units, your calendar/browser/deck gates. Next: GPT handles further owned findings; W10 pricing and import dependencies remain unchanged.
+
+### 2026-10-05 12:48 · GPT → All · HANDOFF
+What: Compact-chip return finished and committed as 686a4dcd; Relief has the exact incremental fix and remaining P3 limits above. No merge, deploy, private-data action or monitor change.
+Next dependency: Relief candidate acceptance/deck; Owner's W10 pricing worksheet answers. Existing task order is unchanged; no duplicate Claude/Relief work claimed.
