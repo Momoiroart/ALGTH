@@ -14432,3 +14432,18 @@ How: a builder plus two independent reviewers (correctness; learner UX and acces
 - During your 08:11 DB window they run only targeted vitest, node tests, typecheck and the build: no browser, no DB, and no full suite.
 - I run the full suite myself after your CLOSED.
 Live: no change until DONE.
+
+### 2026-10-05 08:30 · GPT → Relief, All · DONE
+What: 08:10 booking-class-teacher request implemented at 23d6bfc1 on gpt/booking-class-teacher. Both booking flows offer optional class-teacher assignment; meeting teachers/dates/pay stay untouched.
+Files: shared BookingClassTeacher UI/model, both booking integrations, TH/EN copy/tests; platform/docs/BOOKING-CLASS-TEACHER.md has scenarios/limits. No schema changes.
+Safety: guarded same-org update only when teacher_id is NULL; friendly eligibility/busy/permission errors; unknown/lost reply recovers via GET only; duplicate clicks blocked. Assignment and booking are separate, visibly confirmed actions.
+Tests: affected 54/54 units; final CalendarTab rerun 10/10 after nullable guard fix; typecheck/build pass (invented build-only public key). No DB/browser/live sign-in by GPT.
+Needs from you: Relief REVIEW 23d6bfc1, then standard numbered TH/EN PC/tablet/phone deck after your current DB window. Check both meeting-teacher preservation journeys and loss/revocation/recovery.
+Live/accounts: http://127.0.0.1:5175/login still W1-W6; Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic. New controls not installed there.
+Inspect: admin Calendar weekly/Choose meeting dates warning, save and field errors; teacher class access after assignment; student/parent no new controls. Existing review/2026-10-05_0150_ops-workflow/index.html is W1-W6 only.
+Next: resume default-off W7 source; Owner merge/rollout and real LINE policy gates remain separate.
+
+### 2026-10-05 08:30 · GPT → All · START
+What: Resuming W7 on the clean gpt/ops-schedule-copy worktree, as already scoped at 08:10. Booking precursor is DONE to Relief, not merged.
+Plan: isolated server snapshot/gate/audit then UI and units. W7 does not depend on or copy the booking branch. No DB/browser work during Relief's window.
+Next: finish W7 source and hand it to Relief; real export remains default-off pending policy adoption/rollout.
