@@ -9,7 +9,7 @@ import { buildPayrollExport } from './payrollExportModel';
 const fixture = (unpriced: boolean): OpsData => ({
   classes: [{ id: 'class', name: 'Synthetic class', code: 'TEST', branch: 'Samyan' }],
   profiles: [{ id: 'teacher', display_name: 'Synthetic teacher' }],
-  sessions: [{ id: 'meeting', class_id: 'class', status: 'taught', kind: 'group', pay_kind: 'regular',
+  sessions: [{ id: 'meeting', class_id: 'class', status: 'scheduled', kind: 'group', pay_kind: 'regular',
     starts_at: '2026-10-05T03:00:00Z', ends_at: '2026-10-05T04:00:00Z' }],
   teaching_logs: [{ id: 'report', session_id: 'meeting', author_id: 'teacher', status: 'approved',
     payable: !unpriced, pay_amount: unpriced ? '0.00' : '125.35', present: 1, total: 1,
