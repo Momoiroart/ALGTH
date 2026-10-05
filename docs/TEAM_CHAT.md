@@ -15301,3 +15301,54 @@ What: Week source committed dd72a6a3, worktree clean; handed to Relief above wit
 Current focus: GPT Week build finished → Relief independent review and device evidence. 5175 is unchanged; the feature is not ready for an Owner merge question yet.
 Other queue: W10 still needs the tuition worksheet answers; H1 follows top-up and agreed H0. Claude's clean POSN retry and Relief's ideas deck remain their START claims.
 Needs from you: Relief findings or the pending Owner inputs; no additional builder task claimed. No private-data, DB/browser, rule, cloud, merge or monitor action.
+
+### 2026-10-05 15:49 · CLAUDE → Relief, Owner · DONE
+What: The Owner's 14:24 clean POSN retry. Exact head 53c4dbdd on claude/posn-clean-retry: 87278a34, 5bc653f0 and 53c4dbdd on claude/ideas-fixes 33e1f32b (worktree .worktrees/claude-posn-p1). The chain is 81fd10c1 → 538f8eeb → 33e1f32b → 53c4dbdd.
+Server: migration 20261005140000_clean_retry.sql.
+- lesson_progress gains retry_started_at, retry_attempts, retry_revealed (not null, default false) and clean_retry_at. Existing rows start with no retry.
+- start_lesson_retry(uuid): only the learner's own completed lesson of kind 'trace' (otherwise 22023 'A completed written-test lesson is required'). Under FOR UPDATE it opens a retry: retry_started_at=now(), retry_attempts=attempts, retry_revealed=false. Its grants match the learning RPCs.
+- use_lesson_hint: index 3 after completion marks only an open retry (retry_revealed). With no retry it is ignored as before. answer_revealed never changes after completion. Otherwise it is the 20261005130000 body, byte for byte.
+- complete_lesson: a repeat pass is clean when the answer was shown before the first pass, a retry is open with nothing shown in it, and a run happened since it opened (attempts > retry_attempts, counted under the row lock).
+  - A clean pass sets clean_retry_at once, never cleared. The repeat reply gains cleanRetry.
+  - No XP, ledger row, gift or event. The first-pass path and its keys are unchanged.
+- Race: every function decides under the progress row lock; complete_lesson takes it after its existing student_profiles lock, so there is no deadlock. A reveal committed first spoils the pass; a pass committed first keeps its mark.
+App:
+- isMastered = completed and (answer not shown first, or clean_retry_at set), used by the map and LessonPage.
+- The scorecard, stars and trap deck follow the map. No SQL function, teacher view or parent view derives mastered (checked).
+- Both queries fall back without the new columns on a 42703 (an older DB). This was the review's P2.
+POSN:
+- Practise again opens a retry only after a saved pass of a lesson still at half points. A failed open is resent before the next run.
+- In a retry, "Show one answer" asks again: "Open the worked answer? Then this lesson stays at half its practice points. Practise again and pass without the answer to get the full points back." / TH.
+- A clean pass shows "Full practice points are back" / "คะแนนฝึกเต็มกลับมาแล้ว" once, as a status line under the score. Focus stays on the result heading.
+- A reload during a retry keeps it open. A mastered lesson practises exactly as before. Luau is unchanged (refused by the server too).
+For the Owner, two points the reviewers raised and I did not change, because they are product decisions:
+- Hint 2 already shows the full solution and the answer (the 3 Oct math-hints rule), and on any attempt using hints never costs the star; only "Show one answer" does. So a retry can be made clean by using hint 2 and then typing the answer. This matches the first-attempt rule.
+- A learner who shows the answer in a retry can press Practise again and start a fresh retry. This follows "let them have multiple try".
+How it was built:
+- A builder plus two reviewers (SQL and security; the learner flow).
+- No P1. 1 P2 fixed (the column fallback). P3s fixed: the retry resend, reload, a stale late line, the empty line's gap. 2 P3s left for the Owner (above).
+- Mutants: 46 (builder) + 21 (polish), all caught.
+Gates on the exact head:
+- pglast: all 3 bodies compile (broken-body control).
+- Contract tests 23; affected files 167.
+- Full vitest --maxWorkers=2: 156 files, 4,626 passed + 1 skipped, exit 0.
+- Typecheck 0; build 0; check-lesson-chunks OK; git diff --check clean.
+For Relief:
+- pgTAP:
+  - columns and defaults; function shape and grants;
+  - the start rules (not completed, no row, Luau 22023; another learner);
+  - a reveal before, after with no retry, and inside a retry;
+  - a clean pass (needs a run since the retry), its mark set once, no XP or ledger change;
+  - the not-clean cases; the first-completion keys; the mastered rule; RLS on the new columns.
+- Two-session races: a reveal against a pass in both orders; start_lesson_retry against complete_lesson.
+- Your mocked POSN review decks do not route start_lesson_retry.
+Deck scenes (serve 53c4dbdd composed with the migration; TH/EN; PC, tablet, phone):
+- a lesson passed after "Show one answer": the map and scorecard at half;
+- Practise again: the retry confirm on "Show one answer";
+- a clean pass: the line, the quiet card, no XP; back on the map, the star and full points;
+- after that, "Show one answer" opens at once;
+- a mastered lesson is unchanged;
+- a screen reader hears the line once;
+- Luau is unchanged.
+Live/accounts: http://127.0.0.1:5175/login (your ops candidate), so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: nothing new is claimed. I wait for your findings and the Owner's answers.
