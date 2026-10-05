@@ -1063,6 +1063,13 @@ for (const locale of ['en', 'th'] as const) {
     if (phone) expect.soft(wide.tabindex, 'phone 390: 2563 Q3 is wider than its Screen, so it is a tab stop').toBe('0');
     await shot(page, info, locale, '38b-draw-tab-stop-2563-q3', 'Draw it tab stop: POSN 2563 Q3 (a wide pattern)',
       `Location: student → POSN 2563 Q3 → the compiled output handed in → “${tc.watchComputer}” → “${tc.end}” → “${tc.drawIt}”, then by keyboard: focus on “${tc.drawIt}” and one press of Tab. Inspect: the Screen box (“${tc.screen}”) and where the focus ring is. Expected: ${outcome(wide)}.`);
+    // CLAUDE 853203a3 (Relief's 23:41 P3): a focused Screen keeps the focus when a step to Start leaves nothing drawn.
+    const screen = page.locator('dialog.trace-replay .trace-screen');
+    await screen.focus();
+    await page.keyboard.press('Home');
+    await page.waitForTimeout(300);
+    expect.soft(await screen.evaluate(element => element === document.activeElement), 'after Home the focus is still on the Screen, not on the page').toBe(true);
+    expect.soft(await page.evaluate(() => !!document.activeElement?.closest('dialog.trace-replay')), 'the focus stays inside the replay dialog').toBe(true);
 
     if (phone) {
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
