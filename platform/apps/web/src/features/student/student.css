@@ -11,6 +11,18 @@
 .student-actions .primary-action{background:var(--color-primary);color:var(--color-on-primary,#fff)}
 .student-actions .all-done{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:800;color:var(--color-primary)}
 .world-preview .world-name{font-size:20px;font-weight:800;color:var(--color-ink)}
+/* My World's places (idea 2): one card each, side by side when they fit, stacked on a phone. Unlocked cards carry the
+   primary border and a tick, the next one a bar towards it, later ones stay plain with a lock and their XP. */
+.world-places{display:grid;gap:14px}.world-places header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.world-places h2{margin:0;font-size:22px}.world-xp{margin:0;font-weight:800;color:var(--color-primary)}
+.world-places ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.world-place{display:flex;gap:14px;align-items:flex-start;min-width:0;padding:18px;border-radius:22px;border:1px solid var(--color-border);background:var(--color-surface)}
+.world-place>div{min-width:0;display:grid;gap:6px}.world-place h3{margin:0;font-size:18px;overflow-wrap:anywhere}.world-place p{margin:0;color:var(--color-muted)}
+.world-place-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--color-primary-soft);color:var(--color-primary)}
+.world-place[data-state=unlocked]{border:2px solid var(--color-primary)}.world-place[data-state=later] .world-place-icon{background:var(--color-background);color:var(--color-muted)}
+.world-places .world-place-state{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--color-ink)}.world-place[data-state=unlocked] .world-place-state{color:var(--color-primary)}
+.world-place-bar{display:block;height:10px;border-radius:99px;background:var(--color-background);border:1px solid var(--color-border);overflow:hidden}
+.world-place-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--progress))}
 @media (max-width:640px){.course-map-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lesson-celebration{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:10px 16px;border-radius:18px;background:var(--color-primary-soft);color:var(--color-ink);font-weight:800}
 .lesson-celebration svg{color:var(--color-primary)}

@@ -145,7 +145,9 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       activeUpgrades=ids;clearGroup(expansion);flowers.length=0;
       if(ids.includes('garden')){
         box(expansion,9,.65,5,'#87aa76',0,-.15,-8);
-        box(expansion,2.8,.65,5.8,'#bbad88',0,-.15,-4);
+        // The path stops just behind the lesson platforms (they reach z = -1.625): never under them, so a lesson's
+        // missing platform shows no path in its gap, and the two tops never fight at one height.
+        box(expansion,2.8,.65,5.2,'#bbad88',0,-.15,-4.3);
         box(expansion,7,1.5,3.8,'#75634c',0,-1.2,-8);
         for(let i=0;i<8;i++){const x=(i%4-1.5)*1.6,z=-7-Math.floor(i/4)*1.8;box(expansion,.12,.6,.12,'#75634c',x,.45,z);flowers.push(spawn(expansion,new THREE.OctahedronGeometry(.35),i%2?'#fec8d2':'#d14673',x,.9,z));}
       }
