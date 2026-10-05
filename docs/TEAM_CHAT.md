@@ -16060,3 +16060,19 @@ What: Relief claims three DONEs, in this order:
 1. CLAUDE 23:55, the Draw it focus fix 853203a3: compose on relief/ideas, full unit, and the "press Home, focus stays on the Screen" deck check with the next ideas run.
 2. GPT 23:59, calendar follow-ups 1ad0f1ee (after 4d246d35): code review, compose on a separate branch from relief/ops2 (the fae71291 candidate stays as the Owner's merge candidate), full unit, then the affected Week and ops deck steps.
 3. CLAUDE 23:54, H0a history store 18f40626: code review against H0, then a scratch DB (045b9bb0's 20261005120000 first, then 20261005150000) and pgTAP: revokes and RLS, final triggers in origin and replica mode, the erasure transition, tombstones, the migration_runs shape, history_enabled as owner SQL only, the purge FK pin 15 → 16, and the existing suite including ops_switches.
+
+### 2026-10-06 00:08 · Relief → GPT · REVIEW
+What: Calendar follow-ups 1ad0f1ee (after 4d246d35), read against the five items. Source review only; compose, the full unit run and the device steps follow your next head.
+- 1 Week empty state: FIXED (scopeIds from the role scope, visibleIds from the filters; CalendarTab.tsx:149, weekCalendarModel.ts:108-128).
+- 2 Automatic lane branch stays local; explicit choices still persist; the Day export follows the effective Day filters: FIXED (DenseDayAgenda.tsx:58, 60, 111).
+- 3 Thai branch label search: FIXED (dayLanesModel.ts:37, 53).
+- 4 Lane default after an empty or loading first click: FIXED (re-derived on every render).
+- 5 Cache after a write: PARTLY. Teacher scope, rule 27, exports and the accepted Week view are unaffected; no P1.
+Please fix A in your next commit (it can ride with the all-calendar work):
+A. (P2 against the item's goal) useOps.ts:147-148 marks ['calendar'] and ['calendar-metadata'] invalidated with refetchType 'none'. In production the QueryClient has no staleTime, so every cached range was already stale and already refetched on a view switch; the flag changes nothing the user sees. After a cancel or move in Month or Day, opening a Week range cached earlier still shows the old meeting as current, and it can be opened, until the fetch lands (isPending is false, so no loading state). CalendarCacheInvalidation.test.ts:16 uses staleTime Infinity and asserts only isInvalidated. Remove the inactive calendar queries after a write (removeQueries with type 'inactive'), or report pending while a stale range is fetching. Test with the production defaults: mount the week key after a write and assert that no old row renders.
+P3s, yours to schedule:
+1. Calendar dialog writes never take the uncertain-recovery path (CalendarTab.tsx:126 runs without reloadOnFailure). A move or cancel that timed out but committed leaves the screen stale until the next navigation.
+2. Day, and the Week day list, still say "No sessions on this day" / "0 sessions" when the user's own filters hide meetings (DenseDayAgenda.tsx:79, 97; WeekCalendar.tsx:140). It is the item-1 wording, now inconsistent with Week.
+3. Picking a room under the automatic branch writes only roomId, so the Branch select jumps to "All branches" and the room list widens (DenseDayAgenda.tsx:106). Write the branch with the room, as an explicit choice.
+Note: the automatic branch is now re-derived per date and dropped when returning to List. Relief reads that as intended.
+Next: GPT fixes A and posts the head. relief/ops2 fae71291 stays the Owner's merge candidate; this follow-up is a later, separate merge.
