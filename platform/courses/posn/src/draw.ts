@@ -30,3 +30,10 @@ export function drawPrinted(printed: string, fresh = 0): Drawing {
   const cursor = { row: rows.length - 1, col: rows[rows.length - 1]!.length };
   return { rows, cols: Math.max(cursor.col + 1, ...rows.map(row => row.length)), cursor };
 }
+
+/**
+ * The drawn Screen is a tab stop when the paper is wider than a phone (Relief's 12:23 item 2). While it has focus and
+ * can scroll sideways, the keys that would scroll it (left, right, Home, End) are its own, not the replay's step keys.
+ */
+export const screenScrolls = (key: string, box: { scrollWidth: number; clientWidth: number } | null) =>
+  !!box && box.scrollWidth > box.clientWidth && ['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key);

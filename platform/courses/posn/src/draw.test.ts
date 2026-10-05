@@ -6,7 +6,7 @@ import { lessonWords, ProseContext } from './components/Prose.tsx';
 import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
-import { drawable, drawPrinted, type Drawing } from './draw.ts';
+import { drawable, drawPrinted, screenScrolls, type Drawing } from './draw.ts';
 import { traceLessons } from './lessons.ts';
 import { deriveRounds, lessonLines, states } from './trace-core.ts';
 import type { Reason } from './trace-core.ts';
@@ -84,12 +84,14 @@ describe('in Computer’s turn', () => {
     expect(off).toContain(`<button type="button" class="trace-btn" aria-pressed="false"><svg`);
     expect(off).toContain(`<span>${traceCopy.en.drawIt}</span></button>`);
     expect(off).not.toContain('trace-draw');
+    expect(off, 'not drawn: the text wraps, nothing to scroll, no tab stop').toContain(`<output class="trace-screen" aria-labelledby="${q3.id}-screen">`);
     expect(screen(replay(q3, firstOut, { drawn: true }))).toContain('aria-pressed="true"');
     expect(screen(replay(q3, firstOut, { locale: 'th' }))).toContain(`<span>${traceCopy.th.drawIt}</span>`);
   });
   it('on: the same characters on squared paper, hidden from screen readers, which keep the text; the legend under it', () => {
     const html = screen(replay(q3, total, { drawn: true }));
-    expect(html).toContain('<output class="trace-screen" data-drawn=""');
+    // A tab stop named "Screen" while drawn, since the paper may scroll sideways on a phone (Relief's 12:23 item 2).
+    expect(html).toContain(`<output class="trace-screen" data-drawn="" tabindex="0" aria-labelledby="${q3.id}-screen">`);
     expect(html).toMatch(/<span translate="no" lang="en" dir="ltr" class="trace-sr">B C D E ↵/);
     expect(html).toContain('<span class="trace-draw" aria-hidden="true" translate="no" style="--cols:8">');
     expect(cells(html).join('')).toBe('B.C.D.E.C.D.E.F.D.E.F.G.E.F.G.H.F.G.H.I.|________');
@@ -126,10 +128,50 @@ describe('the player keeps it between replays, never saved; the styles', () => {
     expect(player).toContain('drawn={drawn} onDraw={() => setDrawn(value => !value)}');
     expect(player.match(/setDrawn/g)).toHaveLength(2);
   });
-  it('a space is dotted, a fresh cell filled, the cursor outlined, never colour alone; the paper scrolls inside the screen only', () => {
+  it('a space is dotted, a fresh cell filled, the cursor a thick dashed edge, never colour alone; the paper scrolls inside the screen only', () => {
     expect(css).toContain('.trace-draw-cell[data-kind=space]{border-style:dotted;');
     expect(css).toContain('.trace-draw-cell[data-cursor]{border:2px dashed #b9c8ff}');
     expect(css).toContain('.trace-screen[data-drawn]{overflow-x:auto}');
     expect(css).toContain('grid-template-columns:auto repeat(var(--cols),minmax(14px,1.75em))');
+  });
+  it('a space this step printed stays dotted: the fresh rule fills the cell and never sets the edge’s style', () => {
+    expect(css).toContain('.trace-draw-cell[data-fresh]{background:#3d4f8a;border-color:#b9c8ff}');
+    const fresh = css.match(/\.trace-draw-cell\[data-fresh\]\{[^}]*\}/g)!;
+    expect(fresh).toHaveLength(1);
+    expect(fresh[0]).not.toMatch(/border-style|border:/);
+  });
+  it('the paper is never wider than the screen, so its cells shrink toward 14 px before it scrolls (Relief’s 12:23 item 2)', () => {
+    const rule = css.match(/\.trace-draw\{[^}]*\}/)![0];
+    expect(rule).toContain('width:max-content;max-width:100%;');
+    expect(rule).not.toContain('max-width:none');
+  });
+});
+
+describe('the legend names each cell by how it looks (Relief’s 12:23 item 1)', () => {
+  it('English: a dotted edge, filled, a thick dashed edge; no "outlined" (every cell has an edge)', () => {
+    expect(traceCopy.en.drawLegend).toBe('Each square holds one printed character. A square with a dotted edge is a space; filled squares were just printed; the square with a thick dashed edge is where the next character goes.');
+    expect(traceCopy.en.drawLegend).not.toMatch(/outlined|highlighted/);
+  });
+  it('Thai: ขอบจุด is a space, ระบายสี was just printed, ขอบประหนา is the next cell; เส้นประ never names the space again', () => {
+    expect(traceCopy.th.drawLegend).toBe('หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องขอบจุดคือเว้นวรรค ช่องที่ระบายสีเพิ่งพิมพ์ออกมา และช่องขอบประหนาคือตำแหน่งของตัวถัดไป');
+    expect(traceCopy.th.drawLegend).not.toMatch(/เส้นประคือ|ที่มีกรอบ|ไฮไลต์/);
+  });
+  it('the Thai legend is under the drawn screen in a Thai replay', () => {
+    const q3 = lessonOf('posn-2564-q3');
+    expect(screen(replay(q3, traceOf(q3.id).steps.length, { drawn: true, locale: 'th' }))).toContain(`<p class="trace-help">${traceCopy.th.drawLegend}</p>`);
+  });
+});
+
+describe('the drawn screen’s own keys', () => {
+  const wide = { scrollWidth: 600, clientWidth: 320 }; const fits = { scrollWidth: 320, clientWidth: 320 };
+  it('scrolls itself with left, right, Home and End only while it is wider than it shows', () => {
+    for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) expect(screenScrolls(key, wide), key).toBe(true);
+    for (const key of ['PageUp', 'PageDown', 'ArrowUp', ' ']) expect(screenScrolls(key, wide), key).toBe(false);
+    expect(screenScrolls('ArrowRight', fits), 'nothing to scroll: the replay steps as before').toBe(false);
+    expect(screenScrolls('ArrowRight', null), 'focus elsewhere').toBe(false);
+  });
+  it('the replay asks it before its step keys', () => {
+    const dialog = readFileSync(new URL('./components/ReplayDialog.tsx', import.meta.url), 'utf8');
+    expect(dialog).toContain("if (target.closest('input, textarea, select') || screenScrolls(event.key, target.closest<HTMLElement>('.trace-screen[data-drawn]'))) return;");
   });
 });

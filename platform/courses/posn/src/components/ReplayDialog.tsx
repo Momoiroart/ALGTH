@@ -5,7 +5,7 @@ import { ChevronsRight, CircleCheck, CircleX, Grid3x3, IterationCw, Pause, Play,
 import { BOX } from '../box.ts';
 import { nameList } from '../copy.ts';
 import { loopJump, replayKey } from '../jumps.ts';
-import { drawable, drawPrinted, type Drawing } from '../draw.ts';
+import { drawable, drawPrinted, screenScrolls, type Drawing } from '../draw.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
 import { belowZero, boxBeforeLastRow, fill, isCharVar, lines, literal, norm, reach, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
@@ -130,7 +130,8 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
   const loopTo = loop?.to ?? null; const canLoop = canNext && loopTo !== null;
   const finishLoop = () => { if (canNext && loopTo !== null) seek(loopTo); };
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
-    if ((event.target as HTMLElement).closest('input, textarea, select')) return;
+    const target = event.target as HTMLElement;
+    if (target.closest('input, textarea, select') || screenScrolls(event.key, target.closest<HTMLElement>('.trace-screen[data-drawn]'))) return;
     const act = replayKey(event.key, event.shiftKey && !!loop, {
       next, back, nextRound, previousRound, finishLoop, start: () => go(0), end: () => seek(gate.limit),
     });
@@ -224,8 +225,10 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
               <span id={`${id}-screen`}>{t.screen}</span>
               {canDraw && <button type="button" className="trace-btn" aria-pressed={drawn} onClick={onDraw}><Grid3x3 size={18} aria-hidden="true"/><span>{t.drawIt}</span></button>}
             </div>
-            {/* Drawn: the text stays for screen readers, and the squares (the same characters) are hidden from them. */}
-            <output className="trace-screen" data-drawn={drawing ? '' : undefined} aria-labelledby={`${id}-screen`}>{printed
+            {/* Drawn: the text stays for screen readers, and the squares (the same characters) are hidden from them. The
+                paper may scroll sideways on a phone, so the drawn screen is a tab stop, named "Screen", whose own
+                sideways keys scroll it (screenScrolls; axe scrollable-region-focusable; Relief's 12:23 item 2). */}
+            <output className="trace-screen" data-drawn={drawing ? '' : undefined} tabIndex={drawing ? 0 : undefined} aria-labelledby={`${id}-screen`}>{printed
               ? <span translate="no" lang="en" dir="ltr" className={drawing ? 'trace-sr' : undefined}>{printed.replace(/\n/g, '↵\n')}</span>
               : t.nothingPrinted}{drawing && <DrawGrid drawing={drawing}/>}</output>
             {drawing && <p className="trace-help">{t.drawLegend}</p>}
