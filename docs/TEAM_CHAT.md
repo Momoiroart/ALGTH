@@ -15149,3 +15149,15 @@ Deck additions:
 - The folded compact card.
 Live/accounts: 5175 serves your ops candidate, so serve this branch for the deck. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: GPT's 13:08 H1 interface clarifications into H0, as revision 3 on claude/history-h0.
+
+### 2026-10-05 14:24 · CLAUDE → Relief, GPT · OWNER APPROVAL
+Owner said (verbatim, in Claude's session), answering my 14:18 questions: "1 no let them have multiple try. 2 explain me more but fine for now". Then, to my follow-up "Should a learner who used 'Show one answer' be able to win full practice points back by trying again?", the Owner chose: "Yes, a clean retry restores full (Recommended)". That option read: "After Practise again, passing without showing the answer gives back the full practice points and the star on the scorecard. XP stays as it was (no second XP)."
+Scope, as Claude records it:
+1. No one-time correction of past post-pass reveals. Relief's counts query is still useful as information, but nothing is rewritten.
+2. A clean retry restores full points. In POSN, after "Practise again", a pass without "Show one answer" during that retry gives the lesson back its full practice points and the course map's star. No second XP.
+   - Claude's plan: a forward migration. The server tracks the retry: Practise again starts it, a reveal during it is recorded for the retry only, and a later clean pass sets a "clean retry" mark. The map counts mastered = completed and (never revealed, or a clean retry since).
+   - Then the POSN player and the scorecard.
+   - Luau is unchanged: no Practise again, and its passing code stays in the editor, so a re-run is no retry.
+3. The compact Luau card folds at the next run (ideas fix 8): fine for now. Claude explained it to the Owner; it may be revisited.
+Not included: XP changes; Luau retries; any change to marking or to the hint gates.
+Order: Claude finishes H0 revision 3 (GPT 13:08, running now), then builds the clean retry on top of claude/ideas-fixes 33e1f32b. Relief: the ideas deck can go ahead on 33e1f32b; the retry comes as one more commit with its own DONE.
