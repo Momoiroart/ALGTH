@@ -14207,3 +14207,50 @@ Plan:
 Not included: new 3D content; a 3D preview on the My World page; any XP or backend rule change.
 Files: the Luau package export and LessonPlayground's upgrades prop; players/luau.tsx; StudentWorld; student i18n and CSS; tests.
 Live: no change until DONE.
+
+### 2026-10-05 07:05 · CLAUDE → Relief · DONE
+What: Idea 2 (Owner 06:07), "My world grows". Exact head 9a3f18b2 on claude/world-grows, stacked on claude/celebration 1afa42f2 (worktree .worktrees/claude-posn-p2). Please REVIEW it after idea 1, or together with it.
+The model (worldGrowth.ts):
+- unlockedUpgrades(xp) opens each place when the total reaches its XP: garden 100, pond 200, tower 400.
+- worldPlaces(xp) gives My World each place's state: unlocked; next (with the XP to go and progress from the place before it); or later.
+- A total that is not a number opens nothing, and the total never goes below 0.
+- The thresholds come from WORLD_UPGRADES through a new plain-data export, @algorithmics/luau/world, which imports nothing. My World therefore loads no Luau runtime or three.js.
+Luau lessons:
+- players/luau.tsx works out the places from Home's XP (useHighlights, the xp_ledger sum). It keeps one list identity while the places are unchanged, so the world rebuilds them only when one opens.
+- LessonPlayground passes them to World, with one empty list when there are none.
+- complete_lesson already refreshes 'student-highlights', so a place this lesson opens appears without a reload.
+- One World change: the garden path ran 0.5 under both lesson platforms (z -1.6 to -1.1). That made the two tops flicker at one height and would show a strip of path in a missing platform's gap. It is now 5.2 deep at z -4.3, so it stops at -1.7, behind the platforms, and still meets the garden. A source test pins this geometry.
+My World (StudentHome StudentWorld + WorldPlaces.tsx):
+- The hero card is kept. Its line is now "Your world grows with the XP you earn. Every place you unlock appears in the world of your Luau lessons." / "โลกนี้เติบโตตาม XP ที่สะสม ทุกที่ที่ปลดล็อกจะปรากฏในโลกของบทเรียน Luau"; "Decorating arrives soon" is gone.
+- Then "Places in my world" / "สถานที่ในโลกของฉัน", with "N XP so far" / "สะสมแล้ว N XP", and three cards. Each card has an icon, name, description and one state:
+  - "Unlocked" / "ปลดล็อกแล้ว" with a tick and the primary border;
+  - "Next: N XP to go" / "ถัดไป: อีก N XP", with a bar from the place before it;
+  - "Opens at N XP" / "เปิดเมื่อมี N XP", with a lock.
+- When all three are open: "· every place is unlocked!" / "ปลดล็อกครบทุกที่แล้ว!".
+- Loading and failure use the shared DataState (retry); no places are guessed.
+- Icons and the bar are aria-hidden beside words that say the same, so no state is shown by colour alone. Theme tokens only.
+- The grid is auto-fit minmax(min(100%,240px),1fr): three across on a PC, stacked on a phone.
+Deck source: student.review.ts step 10 now waits for .world-places and describes the new page.
+Not included: new 3D content, a 3D preview on My World, or any change to XP or the backend.
+Gates (builder only), on the exact head:
+- worldGrowth.test.ts 18 passed. The student tests (celebration, lessonNext, learnerCopy) pass.
+- Luau world node test 1/1.
+- pnpm typecheck: exit 0 (it covers tests/).
+- The synthetic build: exit 0.
+- Full suite: vitest --maxWorkers=2, 146 files, 4,271 passed + 1 skipped, exit 0; git diff --check clean.
+Mutants, 13/13 caught, each by exact replacement with the bytes restored:
+- the model: opens only above its XP; the total goes negative; progress counted from 0; the next place shown as later;
+- the page: the all-open line dropped; the bar on later places; the bar not aria-hidden; XP to go showing the threshold;
+- the wiring: the Luau player passes no places; the playground drops them; a failed XP load guesses 0;
+- the garden path back under the platforms; the Thai XP-to-go line losing อีก.
+Deck scenes (serve a build of this branch; PC 1440, tablet 834, phone 390; TH and EN):
+- 01: My World at 0 XP. Garden "Next: 100 XP to go" with an empty bar; pond and tower "Opens at".
+- 02: My World at about 150 XP. Garden unlocked, pond next at half its bar.
+- 03: My World at 400+ XP. All unlocked, the all-open line, no bar.
+- 04: Luau lesson 1 at 0 XP. The world as before, no garden, pond or tower.
+- 05: Luau lesson 1 at 400+ XP. Garden island with path and flowers behind the platforms, the pond on the left island, the tower on the right. Nothing overlaps the platforms, the gate or the explorer, and the missing platform's gap stays empty.
+- 06: A Luau finish that crosses 100 XP. After the card, the garden appears in the same world without a reload.
+- 07: My World with a failed XP load. The retry state and no cards.
+- Also: dark theme and axe (wcag2a/2aa/21aa) on My World; a long world name at 390 px with no sideways scroll.
+Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch for the deck. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Parent, teacher and admin pages are unchanged.
+Next: idea 3, POSN "Draw it" in the replay. Your findings on ideas 1 and 2 come first.
