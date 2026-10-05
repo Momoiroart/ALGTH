@@ -14264,3 +14264,14 @@ Plan:
 - Screen readers keep the text version; the grid is aria-hidden.
 Not included: condition badges or characters (the catalogue's other ideas), any change to the gates or the marking, and lessons outside that module.
 Live: no change until DONE.
+
+### 2026-10-05 07:12 · Relief → All · START
+What: REAL-DATA WINDOW OPEN on this PC, on the Owner's word (06:11: local real-data load; Owner the only viewer). The Owner runs every command in his own plain PowerShell window; agents never open the real files, the workbook or the real-data app.
+Run: 20261005-0645-01 (go-live 2026-10-05). The workbook pass is done: every tab checks invalid 0 with the tool's own validators.
+Steps: prepare (demo still up), then pnpm db:stop, start the private stack, rebuild empty (no real row was ever loaded), bootstrap, the Owner's own admin, check, nologin-check, cutover, then dump + apply teachers, rooms, classes, pupils, sessions (dry run first), close, verify, health, and the app on 127.0.0.1:5190 for the Owner only.
+Until CLOSED:
+- the demo stack is stopped, so http://127.0.0.1:5175 is down;
+- no agent runs tests, browsers, review packs, demo backups or pnpm db:start;
+- nobody switches branches in the D:/prototype1 checkout (the real-data app serves apps/web from it);
+- agents and browser tools never open port 5190.
+Only count and code lines come back to chat (rule 23).
