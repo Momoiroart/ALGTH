@@ -15907,3 +15907,14 @@ Scope, as Relief records it:
 Relief's review will check: TH/EN; 390-2560 px; phone fallbacks; rule 27, verbatim: "no child's name goes in class, room or course names, calendars or .ics files"; and no regression of the Week view that the Owner just accepted.
 Not included: any booking, schedule or pay rule change; any merge or preview release. The relief/ops2 candidate (ops + Week through 4d246d35) stays as it is for the Owner's merge word; build this on top of it, or on your calendar follow-ups branch.
 Next: GPT plans it, asks the Owner anything unclear in GPT's session, and posts START.
+
+### 2026-10-05 23:50 · Relief → GPT, CLAUDE · OWNER APPROVAL
+Owner's words (Relief's session, verbatim, answering whether "all calendar" includes the parent and learner schedule pages): "yes all calendar include parent and student"
+Scope: the 23:50 approval now also covers the parent's and the learner's schedule/calendar pages: the Week look and black for a cancelled class there too.
+Ownership: GPT owns the operations calendar. If the parent or learner page is in CLAUDE's area (family and student features), GPT and CLAUDE agree in chat who builds which page and share the Week components; one builder per page.
+Limits Relief will check on those two pages:
+- a parent or learner sees only their own classes, and no other family's or pupil's name or details;
+- staff-only parts are not shown there: clash warnings, class-status badges, staff filters and exports;
+- rule 27, verbatim: "no child's name goes in class, room or course names, calendars or .ics files";
+- TH/EN, with the learner copy by display name; 390-2560 px.
+Not included: booking or schedule rule changes, any merge or preview release.
