@@ -1,4 +1,4 @@
-import { buildDenseDay, type DenseDayEntry, type DenseDayInput } from './denseDayModel';
+import { buildDenseDay, denseBranchIdentity, type DenseDayEntry, type DenseDayInput } from './denseDayModel';
 import { reportUuid } from './meetingReportsModel';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
@@ -41,7 +41,12 @@ export function buildSafeDay(input: DenseDayInput, courseForSession?: (s: Row) =
       starts_at:s.starts_at,ends_at:s.ends_at,status:s.status,room_shared:typeof s.room_shared==='boolean' ? s.room_shared : rooms.get(s.room_id)?.allow_shared,
       course_name:safeCourseName(courseForSession?.(s) || s.course_name || classes.get(s.class_id)?.course_name) })),
   });
-  return result.map(e=>({...e,roomName:e.roomName || (e.session.room_id?t.roomUnavailable:t.roomUnassigned)}));
+  return result.map(e=>{
+    // Online classes may have no room. Only explicit administrative branch
+    // metadata is a fallback; never derive a branch from a title or colour.
+    const branch=denseBranchIdentity(e.branchName || safeRoom(classes.get(e.classId)).branch);
+    return {...e,branchKey:branch.key,branchName:branch.name,roomName:e.roomName || (e.session.room_id?t.roomUnavailable:t.roomUnassigned)};
+  });
 }
 export type Conflict = { teacher:boolean; room:boolean; shared:boolean };
 /** Compare actual intervals against ALL authorized day meetings before filters.

@@ -6,6 +6,7 @@ import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { bangkokMonthBounds, isValidCalendarMonth } from './calendarModel';
 import { readOpsSettings, type OpsData, type Row } from './useOps';
 import { loadOperationalLabels } from './operationalCourses';
+import { calendarWeek } from './weekCalendarModel';
 
 export function calendarMonthRange(month: string) {
   if (!isValidCalendarMonth(month)) throw new Error('Invalid calendar month');
@@ -48,19 +49,20 @@ async function loadCalendarBase(client: Awaited<ReturnType<typeof getSupabaseCli
   return data;
 }
 
-/** Calendar reads omit learner data, payroll and history outside the visible month. */
-export function useCalendarData(month: string) {
+/** Calendar reads omit learner data, payroll and history outside the visible
+ * month or week. One bounded week query includes both months at a boundary. */
+export function useCalendarData(month: string, weekDate?: string) {
   const auth = useAuth();
   const identity = [auth.session?.user.id, auth.profile?.org_id];
+  const range = weekDate ? calendarWeek(weekDate) : calendarMonthRange(month);
   const metadata = useQuery({
     queryKey: ['calendar-metadata', ...identity], enabled: !!auth.profile,
     queryFn: async () => loadCalendarMetadata(await getSupabaseClient(), auth.roles),
   });
   const meetings = useQuery({
-    queryKey: ['calendar', ...identity, month], enabled: !!auth.profile,
+    queryKey: ['calendar', ...identity, range.from, range.to], enabled: !!auth.profile,
     queryFn: async () => {
       const client = await getSupabaseClient();
-      const range = calendarMonthRange(month);
       // Meeting times can move while pages are loading; only the immutable id is a safe cursor.
       const sessions = await readAllRows<Row>(() => client.rpc('get_calendar_sessions',{p_from:range.from,p_to:range.to}), uuidKeys('id'));
       let classes: Row[] = [];
@@ -70,7 +72,7 @@ export function useCalendarData(month: string) {
         classes = context.data?.classes ?? [];
       }
       // Preserve names/status for assigned session teachers even if their teacher
-      // role was removed later. The IDs come only from this month's RLS result.
+      // role was removed later. The IDs come only from this window's RLS result.
       const profiles: Row[] = [];
       const teacherIds = [...new Set(sessions.map(row => row.teacher_id))];
       for (let offset = 0; offset < teacherIds.length; offset += 100) {

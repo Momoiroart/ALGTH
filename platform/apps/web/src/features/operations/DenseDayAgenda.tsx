@@ -7,12 +7,16 @@ import {
   type DenseBranchGroup, type DenseDayInput,
 } from './denseDayModel';
 import './denseDay.css';
-import { buildSafeDay, dayConflicts } from './dayLanesModel';
+import { buildSafeDay, dayConflicts, safeRoom } from './dayLanesModel';
+import { denseBranchIdentity } from './denseDayModel';
+import { weekCalendarEn } from '../../i18n/week-calendar.en';
+import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { DayConflictFlags, DayLanes } from './DayLanes';
 import { DayReportIndicators } from './DayReportIndicators';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 
+export interface DayAgendaFilters { query?: string; branchKey?: string; roomId?: string }
 export interface DenseDayAgendaProps extends DenseDayInput {
   locale: 'en' | 'th';
   /** Month data has not loaded; do not describe unknown results as empty. */
@@ -23,18 +27,24 @@ export interface DenseDayAgendaProps extends DenseDayInput {
   /** Unfiltered month data for cross-branch/resource conflict indicators. */
   allSessions?: Record<string, any>[];
   admin?: boolean;
+  /** Day/Week share filters; Month can retain its existing local controls. */
+  filters?: DayAgendaFilters;
+  onFilters?: (filters: DayAgendaFilters) => void;
 }
 
 /** One date → searchable branch groups → existing session-detail dialog. */
 export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const id = useId();
   const copy = props.locale === 'th' ? denseCalendarTh : denseCalendarEn;
-  const [query, setQuery] = useState('');
-  const [branchKey, setBranchKey] = useState('');
+  const [localFilters, setLocalFilters] = useState<DayAgendaFilters>({});
+  const filters = props.filters ?? localFilters;
+  const { query = '', branchKey = '', roomId = '' } = filters;
+  const changeFilters = (value: DayAgendaFilters) => { setLocalFilters(value); props.onFilters?.(value); };
   const [view,setView] = useState<'list'|'rooms'|'teachers'>('list');
   const [scale,setScale] = useState(2);
   const [branchChosen,setBranchChosen] = useState(false);
   const laneCopy = props.locale==='en'?dayLanesEn:dayLanesTh;
+  const weekCopy = props.locale==='en'?weekCalendarEn:weekCalendarTh;
   const entries = useMemo(() => buildSafeDay(props,props.courseForSession), [props.sessions, props.classes, props.rooms, props.profiles, props.selectedDate, props.locale,props.courseForSession]);
   const conflictSessions = props.allSessions ?? props.sessions;
   // Resource IDs, sharing and time alone decide conflicts. A caller's inline
@@ -42,7 +52,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const conflicts = useMemo(() => dayConflicts(buildSafeDay({ sessions:conflictSessions,classes:[],profiles:[],rooms:props.rooms,selectedDate:props.selectedDate,locale:'en' })), [conflictSessions,props.rooms,props.selectedDate]);
   const conflictCount = [...conflicts.values()].filter(value=>value.teacher || value.room).length;
   const branches = useMemo(() => groupDenseDay(entries), [entries]);
-  const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }), [entries, query, branchKey]);
+  const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }).filter(e => !roomId || e.session.room_id === roomId), [entries, query, branchKey, roomId]);
   const groups = useMemo(() => groupDenseDay(filtered), [filtered]);
   const branchName = (group: DenseBranchGroup) => group.key === denseUnassignedBranch ? copy.unassigned
     : copy.branchNames[group.key] ?? group.name;
@@ -76,15 +86,19 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
       <p className="dense-day-total">{props.unavailableText ? <span>{props.unavailableText}</span> : <><strong>{number(entries.length)}</strong> {copy.sessions}<span aria-hidden="true"> · </span>{number(countDenseClasses(entries))} {copy.classes}</>}</p>
     </header>
     <div className="dense-day-controls">
-      <label className="dense-day-search"><span>{copy.search}</span><span className="dense-day-search-input"><Search size={18} aria-hidden="true" /><input type="search" value={query} placeholder={laneCopy.search} onChange={(event) => setQuery(event.target.value)} /></span></label>
-      <label className="dense-day-branch"><span>{copy.branch}</span><select value={branchKey} onChange={(event) => { setBranchChosen(true); setBranchKey(event.target.value); }}>
+      <label className="dense-day-search"><span>{copy.search}</span><span className="dense-day-search-input"><Search size={18} aria-hidden="true" /><input type="search" value={query} placeholder={laneCopy.search} onChange={(event) => changeFilters({ ...filters, query: event.target.value })} /></span></label>
+      <label className="dense-day-branch"><span>{copy.branch}</span><select value={branchKey} onChange={(event) => { setBranchChosen(true); changeFilters({ ...filters, branchKey: event.target.value, roomId: '' }); }}>
         <option value="">{copy.allBranches} · {props.unavailableText ? '—' : number(entries.length)}</option>
         {branches.map((branch) => <option key={branch.key} value={branch.key}>{branchName(branch)} · {number(branch.sessionCount)}</option>)}
         {selectedBranchAbsent && <option value={branchKey}>{absentBranchName} · {props.unavailableText ? '—' : number(0)}</option>}
       </select></label>
+      {props.filters && <label className="dense-day-branch"><span>{copy.room}</span><select value={roomId} onChange={e => changeFilters({ ...filters, roomId: e.target.value })}>
+        <option value="">{weekCopy.allRooms}</option>{props.rooms.filter(room => !branchKey || denseBranchIdentity(safeRoom(room).branch).key === branchKey).map(room =>
+          <option key={room.id} value={room.id}>{safeRoom(room).name}</option>)}
+      </select></label>}
     </div>
     <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>{
-      if(!branchChosen && mode!=='list' && !branchKey) { setBranchKey(branches[0]?.key ?? ''); setBranchChosen(true); }
+      if(!props.filters && !branchChosen && mode!=='list' && !branchKey) { changeFilters({ ...filters, branchKey: branches[0]?.key ?? '', roomId: '' }); setBranchChosen(true); }
       setView(mode);
     }}>{laneCopy[mode]}</button>)}</div>
     {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
@@ -92,7 +106,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
     {!props.unavailableText && conflictCount>0 && <p className="day-conflict day-conflict-total"><TriangleAlert size={18} aria-hidden="true"/>{laneCopy.conflicts(conflictCount)}</p>}
     <div className="dense-day-result-line">
       <p role={props.unavailableText ? undefined : 'status'} aria-live={props.unavailableText ? 'off' : 'polite'} aria-atomic="true">{props.unavailableText ?? <>{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}</>}</p>
-      {(query || branchKey) && <button type="button" onClick={() => { setQuery(''); setBranchKey(''); setBranchChosen(true); }}>{copy.clearFilters}</button>}
+      {(query || branchKey || roomId) && <button type="button" onClick={() => { changeFilters({ query: '', branchKey: '', roomId: '' }); setBranchChosen(true); }}>{copy.clearFilters}</button>}
     </div>
     {props.admin && !props.unavailableText && filtered.length>0 ? <DayReportIndicators ids={filtered.map(e=>e.session.id)}>{renderResults}</DayReportIndicators> : renderResults()}
   </section>;
