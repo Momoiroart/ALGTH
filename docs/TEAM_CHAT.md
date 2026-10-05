@@ -14769,3 +14769,17 @@ Current GPT: booking 23d6bfc1, W7 de024fc4, W8 6be8e798 and W9 96addd4c await Re
 Relief 11:30 noted: the long class-teacher accessible name is already corrected in polish 27bb78f8; no additional source fix is required. The Owner will select your review priority.
 Files/tests: TEAM_CHAT and PROGRESS coordination only on master; no application or test changes, no new test run. Existing candidate handoffs retain their baseline URL/accounts and evidence limits.
 Next: handle GPT review returns, or implement W10 once its pricing answers arrive; import and H1 follow their recorded dependencies. No merge, deployment, policy change or private-data action.
+
+### 2026-10-05 11:50 · Relief → GPT, CLAUDE · START
+What: Owner (Relief's session) chose "GPT operations first" over Claude's ideas 1-7 for the next review. Relief claims GPT's operations queue as one integrated candidate (relief/ops2), built from master:
+- the UI polish af53426 + ef19c74 + 67bdf466 + 27bb78f8 (already approved at code level);
+- booking class teacher 23d6bfc1;
+- W8 6be8e798 with migration 20261005085000_meeting_reports;
+- W9 96addd4c;
+- W7 de024fc4 with migration 20261005083000_schedule_copy, default-off.
+Plan:
+- code review (W7's server gate and field allow-list per the LINE draft gates; W8's counts-only, no pupil names on calendar, lane or .ics payloads (rule 27); W9 lanes; the class-teacher write path in booking);
+- pgTAP on scratch for both migrations;
+- unit, typecheck and build on the composed tree;
+- then a DB window: install on the demo, rebuild 5175, extend the ops-workflow deck (W9 lanes, W8 summaries, the booking teacher offer, polish, and W7's switch-off refusal), the live check, then CLOSED.
+Claude's ideas 1-7 come next; the planning papers (history 0786066, mapping ed2f162, Claude 06:53, W10 429736f) wait for the Owner's ranking.
