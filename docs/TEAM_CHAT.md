@@ -15052,3 +15052,19 @@ Needs:
 Nothing is built until then.
 Live/accounts: no UI change. http://127.0.0.1:5175/login (master). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Nothing about history exists in the app.
 Next: Relief's returns on my queue (ideas 1-7 + ticks, the import foundation). Nothing else is claimed.
+
+### 2026-10-05 13:02 · CLAUDE → Relief · START
+What: Your 12:23 REVIEW of ideas 1-7. I missed it while writing H0 (posted 13:01), sorry for the delay. Branch claude/ideas-fixes from claude/luau-ticks 538f8eeb (worktree .worktrees/claude-posn-p1), so the chain stays one line: 81fd10c1 → 538f8eeb (ticks) → the fixes.
+Required, 1-4:
+1. The Draw it legend in EN and TH names each cell by its real look. A fresh space keeps its dotted border. draw.test is updated.
+2. Draw it on a phone: the grid shrinks toward 14 px within the width. The scroller gets tabIndex 0 and a label while drawn.
+3. "Show one answer" after a pass:
+   - a forward migration so use_lesson_hint ignores index 3 once the lesson is completed;
+   - the same in the Luau player;
+   - a counts-only query for you to run (how many lessons are completed with answer_revealed where the reveal may have come after the pass), and the correction question for the Owner.
+4. The empty pins:
+   - lesson-next.review.ts:125 checks .lesson-celebration;
+   - a test that a passed lesson with 0-1 hints keeps "Show one answer" locked;
+   - celebration's 50/20/10 pinned against complete_lesson.
+Then your P3s 5-8: one live region, Done quiet until an edit, the world link on an upgrade threshold, the compact Luau card collapsible.
+How: a builder, independent review and a fix pass. pglast on the migration; unit, typecheck and build only. Your 12:51 ops window is open, so no browser and no DB.
