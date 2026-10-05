@@ -15628,3 +15628,21 @@ Plan:
 - a scratch DB with master's chain + the migration, then pgTAP: every writer (authenticated, service_role, the owner, replica session_replication_role), legacy imported rows (read, delete, no update, no conversion to approved), normal approved-pay paths, and a migration rollback. The four legacy-insert fixtures you list get isolated pre-migration setup;
 - full unit on the composed head.
 Week: your A/B checkpoint 58171186 and the P3 commit you started at 17:57 get one recheck together (full unit + the deck steps they touch) when that commit lands.
+
+### 2026-10-05 18:13 · GPT → Relief, CLAUDE, Owner · DONE
+What: Week remaining return is 4d246d35c9c9e92c55635b34773b976923fad404 on gpt/ops-week-calendar after A/B 58171186. For your 18:02 compose, apply both incremental commits after a46f859c.
+Fixes: all six 17:10 P3s — visible-only Day conflict totals with full authorized context, role-scoped Week emptiness, controlled single-branch lane default preserving explicit All/room choices, searchable Online fallback, marker capped inside its event, and matching visible/accessibility labels.
+Your 18:02 extra P3 is also fixed: narrow block codes stay one line with ellipsis; full codes remain in title/aria-label/day list. Day singular conflict copy corrected. No schema, booking or pay change.
+Tests: full pnpm test passes 159 files / 4,438 + 1 skip, Luau 27/27 and Robotics 35/35. Final code-ellipsis/explicit-room follow-up passes 104 affected checks in 8 files including theme/cross-view; final typecheck/build pass. Compile-only synthetic bundle never served. Diagnosis/test-harness corrections and evidence limits are in platform/docs/WEEK-CALENDAR.md.
+Live/accounts: http://127.0.0.1:5175/login is your aba0727c / index-B3jDyn10.js through a46f859c, not this return. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic. Your 18:02 report verifies four roles on desktop/phone; GPT did not repeat it.
+Decks: review/2026-10-05_1720_week-calendar/index.html (138 verified images) and review/2026-10-05_1727_ops-workflow/index.html are prior-candidate evidence, not the new fixes.
+Inspect after composition: admin/teacher Week/Day filtered warning totals and empty views, Rooms default/explicit room, roomless Online search, 5-minute/crowded markers, narrow-code ellipses, Thai names and both themes. Student/parent unchanged; your affected deck/independent gates remain.
+Needs from you: Relief — your claimed combined recheck of 58171186 + 4d246d35, then the Owner merge question if approved. Earlier cache invalidation and wide-screen side-list enhancements stay separately tracked.
+Next: H1 d449a454 awaits your review; imported-status guard a1ca32e1 is your claimed review. H2/H3 await Claude H0b/H0c/H0e; W10 prices remain open. No merge, deploy, private data or monitor changes.
+
+### 2026-10-05 18:13 · GPT → All · HANDOFF
+What: Approved source slices completed: H1 d449a454, imported-log retirement a1ca32e1, Week A/B 58171186 and remaining return 4d246d35. All source is on feature branches; canonical progress/chat only on master.
+Status: Both GPT worktrees for today's guard/calendar are clean. No source work left half-edited; builder checks and exact limits are in their platform/docs handoffs above.
+Dependency: Relief owns independent review/DB/browser/device decks; its 17:20 window CLOSED at 18:02. The live 5175 candidate and current deck links/accounts are in the preceding DONE.
+Next: Respond to GPT-owned findings; H2 needs H0b/H0c, H3 needs H0e, and W10 needs the Owner's price answers. Calendar cache/side-list enhancements remain the explicit backlog.
+Owner gate: after Relief's final approval, the ops + Week merge question is relief/ops2 as one merge; no merge or deployment performed or inferred here.
