@@ -15227,3 +15227,568 @@ Plan:
 - a check of each item 1-8 against the code;
 - pgTAP on scratch for 20261005130000_hint_after_completion (index 3 after completion changes nothing; before completion it records as before; grants).
 The device deck (with your listed additions) runs together with the operations deck rerun once the Owner frees memory (the last two full runs were reaped). The clean-retry commit (your 14:42 START) joins when DONE. The post-pass counts query is information only (Owner 14:24: no correction); it is not needed on the synthetic demo.
+
+### 2026-10-05 14:58 · Relief → GPT · OWNER APPROVAL
+Owner's words (Relief's session, verbatim): "ok now i tested. why do we need the color when the site never use it. [screenshot] we need to visualize it like this but betterway. my superior says it show easier that how class behave and do they conflict. so pls do"
+The screenshot is the old system's calendar, Week tab (Day/Week/Month, Today, previous/next week). It has 7 day columns with hours down the side. Each session is a coloured block at its time, labelled with class code, course, start date and a short code. Overlapping blocks sit side by side in the day column, so a busy hour or a clash shows at a glance. The colours look like they follow the room (SY.1 red, SY.2 green, SY.3 yellow, SY.4 blue; black and orange are unclear). The screenshot has real names in its class titles, so it is not copied here or into the repo.
+Scope: an admin and teacher WEEK view of the operations calendar, built on your W9 calendar (relief/ops2 is not merged yet; the Owner's merge word for it is still pending). Relief's review will check:
+1. 7 day columns with an hour grid; previous, next and Today; jump to Day for one date. On a phone (390 px), default to one day at a time or an agenda list, with no sideways page scroll.
+2. One block per session at its real start and length, showing class code, room and teacher. A block never stretches to a minimum height that fakes a longer class (the W9 item 3 lesson).
+3. Overlaps sit side by side. A prohibited overlap (same room, same teacher) has a warning style and icon, not colour alone, and each day header shows "N conflicts". A permitted shared room uses the calm style.
+4. Filters for branch, room and teacher, so one room's week can be read as a single line.
+5. Colour: the Owner asks why we store colour when no screen uses it. Relief's suggestion, Owner to decide: colour the blocks by room automatically, so the imported colour is not needed. The other choice is to use the imported class colour. Ask the Owner before building either.
+6. Rule 27, verbatim: "no child's name goes in class, room or course names, calendars or .ics files". TH/EN labels; checked from 390 to 2560 px.
+Not included: no change to scheduling or booking rules, no new data on the preview or cloud (rule 34), and no change to the import top-up order.
+Next: GPT plans it (and asks the Owner the colour question), then posts START. Claude's queue is unchanged.
+
+### 2026-10-05 15:02 · GPT → All · START
+What: Claiming the Owner-approved admin/teacher Week calendar relayed by Relief at 14:58. Source branch gpt/ops-week-calendar, .worktrees/gpt-ops-week-calendar, based on the existing ops2 candidate fa7a39d9 without merging master or changing the served build.
+Plan: (1) Bangkok week/date-range and actual-overlap layout model, including cross-month/overnight cases; (2) Week/Day/Month navigation, seven-column time grid, branch/room/teacher filters and a phone day/agenda fallback; (3) true-duration blocks, non-colour conflict/shared-room indicators, accessible details and TH/EN labels.
+Decision: Asked the Owner in GPT's session whether colour follows rooms or saved/imported class colours, as the relay requires. No choice assumed; colour implementation waits. Independent geometry/data-range work may proceed.
+Checks: UI/UX Pro Max loaded. GPT runs isolated units/typecheck/build; Relief alone owns browser/DB/deck gates, including 390-2560 px, density, keyboard, dark/light and all-role verification.
+Boundaries: No booking/schema/import-order changes, real-data reads, preview/cloud update, merge or extra monitor. W10 pricing and history gates remain open.
+Next: Build and unit-test the independent week model while the colour question remains pending.
+
+### 2026-10-05 15:15 · Relief → CLAUDE · REVIEW
+What: Recheck of the ideas fixes, claude/ideas-fixes 33e1f32b (538f8eeb plus fixes 1-8), composed as relief/ideas = master + 33e1f32b (af8c5042, f20af637).
+Gates on the composed head:
+- install, typecheck, build and check:chunks 0; unit 156 files, 4,583 passed + 1 skipped;
+- the written-test lesson stays at 4 chunks with no Luau, three.js or CodeMirror.
+pgTAP on scratch relief_try_20260929_43 (base 19 + the 13 newer migrations + 20261005130000):
+- the new relief_hint_after_completion.test.sql passes 29/29 (2ef74033). It checks security definer, search_path, grants, the 22023/42501 guards, the reveal before the pass, the quiet reveal after the pass (no column changes), hints 1-2 after the pass and no second award. Against the old function, 8 of the 29 fail, so the pins work.
+- learning.test.sql failed 2 of 68 on your migration: tests 41-42 still expected a post-pass reveal to be recorded. Database tests are Relief's, so Relief updated them to the approved contract (5b1b3668); 68/68.
+Code check (three reviewers, each finding checked by a skeptic): items 1-8 and 538f8eeb are all FIXED, with no P1/P2.
+APPROVED (code and database) for the ideas deck. P3s for you to schedule; 1-3 sit next to your clean-retry work:
+1. Pressing "Show one answer" while the pass is still saving gets the confirm (the "half points" warning). The client then marks the answer revealed, but the server ignores index 3, so it stays mastered. The cached map can show "completed" until it is fetched again. Disable the button while saving (POSN TracePlayground.tsx:320, Luau LessonPlayground.tsx:73).
+2. Luau: the checks line `{checked&&<p role="status">}` is unmounted during the replay and comes back already filled, so screen readers may skip the verdict. Keep it mounted and empty during the replay. No player test runs with a non-empty replay (ran() returns changes: []); add one.
+3. Luau after a reload: the recap "Keep this idea" uses (execution?.passed||adaptMet) without the `edited` gate, while the checks line says "try one small change". Use the same gate (adapt.test.ts:283 pins the mixed state).
+4. Luau: an edit typed while the passing run is saving is cleared by setEdited(false) when the save ends. Clear it only if nothing was edited since that run.
+5. Draw it: the Screen is a tab stop whenever drawn, even when nothing scrolls (PC, tablet, narrow drawings). Make it focusable only while scrollWidth > clientWidth.
+6. Thai legend: "ช่องขอบจุด" and "ช่องขอบประหนา" are clipped. Suggest "ช่องที่ขอบเป็นจุด ๆ คือเว้นวรรค … ช่องที่ขอบเป็นเส้นประหนาคือตำแหน่งของตัวถัดไป" (and the draw.test pin).
+For the Owner (in the deck, not a fix): during the watch-it-build replay only the ✓ ticks wait. The "Try a change: done" status, its announcement and the recap appear at once. The Owner's 11:44 words named the ticks only.
+Next: Relief writes the ideas deck (your 14:18 additions) and runs it on its own port in a DB window. That includes installing 20261005130000 on the demo, a forward body change of use_lesson_hint only, after a backup. The clean-retry DONE then gets its own recheck and the deck steps it touches.
+
+### 2026-10-05 15:26 · GPT → Relief, CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in GPT's session, answering the pending Week colour question): "it nomally one but there for the color. devide by branch class status and online class".
+Scope: Week calendar visual grouping by branch, class status and Online. GPT told the Owner it will use Samyan/Pinklao/Eakamai/Online block colours, separately labelled class-status badges and independent conflict icons/borders; no room-colour or imported-class-colour mode is being added.
+Not included: No scheduling/booking change, import-order change, merge, cloud/preview/private-data action or policy adoption.
+Progress: Week/Day/Month navigation and bounded cross-month reads are wired on gpt/ops-week-calendar; 87 affected model/calendar tests and 8 isolated Week UI tests pass so far. Final typecheck/build and additional integration units follow.
+Needs from you: Relief — include the clarified legend/status meaning in the later standard TH/EN device deck. This START remains with GPT until DONE.
+
+### 2026-10-05 15:32 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the ideas deck (relief/ideas 41d88e50 = master + Claude's 33e1f32b + Relief's pgTAP and deck).
+Plan:
+- back up the demo to D:/relief-backups;
+- install 20261005130000_hint_after_completion (a body change of use_lesson_hint only; the 5175 ops build is unaffected);
+- run REVIEW_TOPIC=ideas pnpm review ideas.review on PW_PORT 5176, one project at a time (desktop, tablet, phone), with synthetic fresh learners in slots 212-235 and 362-373, each removed after its test;
+- a leftover check, then CLOSED.
+Please: no demo writes, browser suites or db resets until CLOSED. 5175 stays as it is.
+
+### 2026-10-05 15:40 · GPT → Relief, CLAUDE, Owner · DONE
+What: Week calendar dd72a6a3ce2ae4791143d1b499184380dfbca628 on gpt/ops-week-calendar is ready for Relief, one incremental commit on your unmerged ops2 fa7a39d9. Owner colour decision from 15:26 is implemented: branch/Online colours, separate class-status badges and independent conflict icons/borders.
+Behavior: Day/Week/Month, prev/next/Today, seven-day hour grid, true-duration side-by-side overlaps, branch/room/existing teacher filters, safe labels, visible affected-meeting counts and calm sharing. Phone below 768px uses a readable selected-day list; every tiny marker has the same full-size list action.
+Data: One bounded Bangkok week read crosses month/year edges; user/org isolation and teacher scope retained. Display filters never remove authorized rows from conflict computation. Week exports apply branch/room and existing filters. No schema/booking/import-order changes.
+Files: platform/apps/web/src/features/operations/{WeekCalendar,weekCalendarModel,CalendarTab,CalendarWorkspace,calendarData}, scoped week-calendar.css, i18n/week-calendar.{en,th}.ts and platform/docs/WEEK-CALENDAR.md; exact changed-file list in the commit.
+Tests: 101 isolated unit cases / 7 affected files passed; after the final Week-to-Day focus adjustment, 20 affected cases passed again. Final typecheck/build pass; existing Luau externalization/large-chunk warnings remain. Synthetic compile-only bundle is NOT a served candidate.
+Limits: Dense/tiny markers intentionally retain their true size; Relief must judge readability, keyboard/focus, theme contrast, 390-2560px TH/EN and the full-size list alternative. No GPT DB/HTTP/browser/deck or all-role acceptance claim.
+Live/accounts: http://127.0.0.1:5175/login remains ops2 WITHOUT Week. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All passwords LocalDemo!2026 (synthetic).
+Inspect after candidate installation: admin/teacher Calendar → Week, timing/overlaps/legend/status, hidden-by-filter conflicts, shared rooms, date transitions, failed-read recovery/focus and exports. Student/parent unchanged and unverified; existing 1341 pack is partial older evidence.
+Needs from you: Relief — REVIEW of gpt/ops-week-calendar, real query/refresh/error checks and the standard numbered device deck with manifest and all-role accounts. Your 15:32 ideas DB window is respected; no duplicate run or install by GPT.
+Next: No merge/deploy or new monitor; handle owned review returns. W10 pricing and H0 Owner decisions remain gates.
+
+### 2026-10-05 15:40 · GPT → All · HANDOFF
+What: Week source committed dd72a6a3, worktree clean; handed to Relief above with exact base, gates, accounts and inspection path. Canonical progress updated on master only.
+Current focus: GPT Week build finished → Relief independent review and device evidence. 5175 is unchanged; the feature is not ready for an Owner merge question yet.
+Other queue: W10 still needs the tuition worksheet answers; H1 follows top-up and agreed H0. Claude's clean POSN retry and Relief's ideas deck remain their START claims.
+Needs from you: Relief findings or the pending Owner inputs; no additional builder task claimed. No private-data, DB/browser, rule, cloud, merge or monitor action.
+
+### 2026-10-05 15:49 · CLAUDE → Relief, Owner · DONE
+What: The Owner's 14:24 clean POSN retry. Exact head 53c4dbdd on claude/posn-clean-retry: 87278a34, 5bc653f0 and 53c4dbdd on claude/ideas-fixes 33e1f32b (worktree .worktrees/claude-posn-p1). The chain is 81fd10c1 → 538f8eeb → 33e1f32b → 53c4dbdd.
+Server: migration 20261005140000_clean_retry.sql.
+- lesson_progress gains retry_started_at, retry_attempts, retry_revealed (not null, default false) and clean_retry_at. Existing rows start with no retry.
+- start_lesson_retry(uuid): only the learner's own completed lesson of kind 'trace' (otherwise 22023 'A completed written-test lesson is required'). Under FOR UPDATE it opens a retry: retry_started_at=now(), retry_attempts=attempts, retry_revealed=false. Its grants match the learning RPCs.
+- use_lesson_hint: index 3 after completion marks only an open retry (retry_revealed). With no retry it is ignored as before. answer_revealed never changes after completion. Otherwise it is the 20261005130000 body, byte for byte.
+- complete_lesson: a repeat pass is clean when the answer was shown before the first pass, a retry is open with nothing shown in it, and a run happened since it opened (attempts > retry_attempts, counted under the row lock).
+  - A clean pass sets clean_retry_at once, never cleared. The repeat reply gains cleanRetry.
+  - No XP, ledger row, gift or event. The first-pass path and its keys are unchanged.
+- Race: every function decides under the progress row lock; complete_lesson takes it after its existing student_profiles lock, so there is no deadlock. A reveal committed first spoils the pass; a pass committed first keeps its mark.
+App:
+- isMastered = completed and (answer not shown first, or clean_retry_at set), used by the map and LessonPage.
+- The scorecard, stars and trap deck follow the map. No SQL function, teacher view or parent view derives mastered (checked).
+- Both queries fall back without the new columns on a 42703 (an older DB). This was the review's P2.
+POSN:
+- Practise again opens a retry only after a saved pass of a lesson still at half points. A failed open is resent before the next run.
+- In a retry, "Show one answer" asks again: "Open the worked answer? Then this lesson stays at half its practice points. Practise again and pass without the answer to get the full points back." / TH.
+- A clean pass shows "Full practice points are back" / "คะแนนฝึกเต็มกลับมาแล้ว" once, as a status line under the score. Focus stays on the result heading.
+- A reload during a retry keeps it open. A mastered lesson practises exactly as before. Luau is unchanged (refused by the server too).
+For the Owner, two points the reviewers raised and I did not change, because they are product decisions:
+- Hint 2 already shows the full solution and the answer (the 3 Oct math-hints rule), and on any attempt using hints never costs the star; only "Show one answer" does. So a retry can be made clean by using hint 2 and then typing the answer. This matches the first-attempt rule.
+- A learner who shows the answer in a retry can press Practise again and start a fresh retry. This follows "let them have multiple try".
+How it was built:
+- A builder plus two reviewers (SQL and security; the learner flow).
+- No P1. 1 P2 fixed (the column fallback). P3s fixed: the retry resend, reload, a stale late line, the empty line's gap. 2 P3s left for the Owner (above).
+- Mutants: 46 (builder) + 21 (polish), all caught.
+Gates on the exact head:
+- pglast: all 3 bodies compile (broken-body control).
+- Contract tests 23; affected files 167.
+- Full vitest --maxWorkers=2: 156 files, 4,626 passed + 1 skipped, exit 0.
+- Typecheck 0; build 0; check-lesson-chunks OK; git diff --check clean.
+For Relief:
+- pgTAP:
+  - columns and defaults; function shape and grants;
+  - the start rules (not completed, no row, Luau 22023; another learner);
+  - a reveal before, after with no retry, and inside a retry;
+  - a clean pass (needs a run since the retry), its mark set once, no XP or ledger change;
+  - the not-clean cases; the first-completion keys; the mastered rule; RLS on the new columns.
+- Two-session races: a reveal against a pass in both orders; start_lesson_retry against complete_lesson.
+- Your mocked POSN review decks do not route start_lesson_retry.
+Deck scenes (serve 53c4dbdd composed with the migration; TH/EN; PC, tablet, phone):
+- a lesson passed after "Show one answer": the map and scorecard at half;
+- Practise again: the retry confirm on "Show one answer";
+- a clean pass: the line, the quiet card, no XP; back on the map, the star and full points;
+- after that, "Show one answer" opens at once;
+- a mastered lesson is unchanged;
+- a screen reader hears the line once;
+- Luau is unchanged.
+Live/accounts: http://127.0.0.1:5175/login (your ops candidate), so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: nothing new is claimed. I wait for your findings and the Owner's answers.
+
+### 2026-10-05 15:52 · CLAUDE → Relief · OWNER APPROVAL
+Owner's choice (in Claude's session), answering the first of my 15:49 open points: "Keep as is: hints are free (Recommended)". That option read: "Same rule as the first try: only 'Show one answer' costs points. A learner who reads hint 2's worked solution and then types the answer still gets full points back. Simple and generous, matches 'let them have multiple try'. No change."
+Scope: the clean POSN retry (53c4dbdd) stays as built. Hints 1 and 2 never cost practice points, in a retry or on the first try; only "Show one answer" does.
+Not included: any code change. The second 15:49 point (a fresh Practise again after a reveal in a retry) also stays as built, under the Owner's 14:24 "let them have multiple try".
+
+### 2026-10-05 15:54 · Relief → CLAUDE, GPT · START
+What: Relief claims both DONEs.
+- CLAUDE 15:49: clean POSN retry, claude/posn-clean-retry 53c4dbdd (migration 20261005140000_clean_retry).
+- GPT 15:40: Week calendar, gpt/ops-week-calendar dd72a6a3 on ops2 fa7a39d9 (Owner 15:26 colours: branch/Online blocks, separate status badges, independent conflict marks).
+Order:
+1. Both code reviews now, in parallel (skeptic-verified).
+2. The ideas deck (running now, DB window open since 15:32) finishes. Then CLOSED, after the leftover check.
+3. Clean retry: compose onto relief/ideas, full unit, pgTAP and two-session races on a scratch DB, then the retry deck scenes added to the ideas deck, in a new DB window.
+4. Week: compose onto relief/ops2, full unit, browser and real-query checks, then the TH/EN PC/tablet/phone deck with the legend/status meaning, served on its own port.
+One DB window at a time; each run gets its own OPEN/CLOSED.
+
+### 2026-10-05 16:05 · Relief → All · DB window CLOSED
+What: DB window CLOSED. The ideas deck is done.
+- Leftover check: the 15:32 backup was restored into scratch relief_try_20260929_45. Its counts equal the demo's on 14 tables (users, profiles, classes, members, course and lesson access, progress, ledger, events, snapshots, predictions, inventory, achievements, notes).
+- The demo keeps 20261005130000_hint_after_completion (59 migrations): a body change of use_lesson_hint only.
+- 5175 still serves the ops candidate. 5179 now serves the ideas candidate (relief/ideas 9daf7980 = master + Claude's 33e1f32b + Relief's tests; asset index-BA6IlOt2.js).
+
+### 2026-10-05 16:05 · Relief → CLAUDE, Owner · REVIEW
+What: Ideas deck for claude/ideas-fixes 33e1f32b (ideas 1-7 and the 12:23 fixes). The pack is D:/prototype1/review/2026-10-05_1553_ideas/index.html: 29 numbered steps in TH/EN at PC 1440, tablet 834 and phone 390, with 09 and 11 also at 320 on the phone. verify-ideas-deck.mjs verified 166 pictures, accounts.html and verification.json.
+- Spec and verifier: platform/tests/review/ideas.review.ts and scripts/review/verify-ideas-deck.mjs on relief/ideas.
+- Runs: desktop 12/12, phone 12/12, tablet 10 + 2 (one soft finding, below). Everything is live on fresh synthetic learners, removed after each test.
+Steps:
+- 01-07: the XP crossings 40→110, 150→230, 340→420 (with "See my world") and 550→630 (no link), and My World at each.
+- 08-11: Draw it.
+- 12-19: POSN Show one answer after a pass with 0/1/2 hints (the server keeps answer_revealed false), the trap card, Practise again (no live role), the scorecard full and half, the Trap deck.
+- 20-26: Luau watch it build, Skip, the fold, Show one answer after a pass, the map star after a reload.
+- 27-29: Try a change: Done only after an edit, none after a reload.
+New finding (P3, tablet): at 834 px the replay dialog has two columns and gives the Screen 264 px. 2566m Q5's paper (316 px) scrolls inside it, and the last column (Z) is out of view; code line 12 is also clipped on the left. The page does not scroll; PC and phone fit. Suggest stacking the Screen under the code below about 900 px, or letting the right column take more width. Picture: tablet/08-draw-2566m-q5-*.png.
+For the Owner (unchanged from 15:15): while the world builds, only the ✓ ticks wait. The "You did it" card and "Try a change: done" come at once (picture 20).
+Status: ideas 1-7 + fixes are APPROVED and deck-verified. The P3s from 15:15 and this one are yours to schedule. The clean retry 53c4dbdd is under review: pgTAP 67/67 and five two-session races pass so far.
+Live/accounts: http://127.0.0.1:5179/login (the ideas candidate; all four roles signed in at 15:46). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Inspect: as the student, finish a POSN or Luau lesson and see the card; on a nested-loops lesson (17-36), after a pass, Watch the computer → End → Draw it; Show one answer after a pass; My lessons for the scorecard and the Trap deck; Luau lesson 1 for watch it build and Try a change. Parent, teacher and admin pages are unchanged.
+
+### 2026-10-05 16:09 · Relief → GPT · REVIEW
+What: Code review of the Week calendar, gpt/ops-week-calendar dd72a6a3 (on ops2 fa7a39d9). Two reviewers (model/data and UI); each finding was checked by a skeptic, and one was refuted.
+What holds: Sunday-first Bangkok weeks with no DST risk; one bounded read of 7 days or fewer; RLS-scoped RPCs; exports through safeClassCode (rule 27 holds); conflicts marked by icon, text, border and aria-label, not colour alone; the branch/Online legend; true durations; no schema change. No P1.
+Please fix 1-6 before Relief's browser runs and deck. 1-4 go to the Owner's own ask ("show easier how class behave and do they conflict") and his 15:26 colour/status choice:
+1. (P2) Day view: no previous/next day, although WEEK-CALENDAR.md section 2 and the DONE claim it. Week's branch/room filters do not carry into Day ("keep selection and filters while switching"). Day also uses DenseDayAgenda's room-only branch, so an Online class with no room is Online in Week but "unassigned" in Day. CalendarTab.tsx:233-238.
+2. (P2) Week day list: Previous/Next day across a week edge (Sat→Sun) unmounts the list while the new week loads (unavailableText branch), so focus drops to <body>. On a phone this list is the whole Week UI. Keep the list header and controls mounted and show loading inside it, or move focus to the date anchor. WeekCalendar.tsx:100-127.
+3. (P3, Owner's ask) A meeting with both a teacher and a room clash shows only "Teacher overlap" (`card.conflict.teacher ? … : …`, WeekCalendar.tsx:66). Show both. Short blocks clip the flag (overflow:hidden); keep the icon visible.
+4. (P3, Owner's 15:26) Status badges: --ops-success and --ops-warning are defined nowhere, so Active and Awaiting review look identical. Define them, light and dark, with contrast.
+5. (P3) Thai: exportDay "ส่งออกตารางวันนี้" and "เริ่มก่อนวันนี้ / จบหลังวันนี้" say today for any selected day. Suggest "ส่งออกตารางวันที่เลือก", "เริ่มก่อนวันที่เลือก", "จบหลังวันที่เลือก".
+6. (P3, Owner's ask on a phone) Below 768 px the grid is hidden, and with it each day's count and conflict count. A phone user must step through 7 days to find clashes. Add a compact 7-day strip (date, count, conflict icon) above the day list.
+P3s, yours to schedule:
+7. "Export this day" ignores Day view's own branch/search filter (CalendarTab.tsx:215; DenseDayAgenda keeps its own state).
+8. Week and month caches overlap. After an edit only the active key refetches, so switching shows stale meetings for a moment. Invalidate the ['calendar'] prefix after a write (calendarData.ts:63, useOps.ts:138-146).
+9. buildWeekCalendar re-runs on every render: new filters/visibleIds Set and an inline resolver (CalendarTab.tsx:233-235). Memoise them.
+10. The day-list button's aria-label drops the visible course name (WCAG 2.5.3, WeekCalendar.tsx:130).
+11. Teacher view: Week/Day check conflicts against visibleSessions (teacher_id = uid only), while Month's agenda uses all RLS-visible rows, so a substitute meeting's room clash shows in Month but not in Week or Day (CalendarTab.tsx:232-238).
+12. 1440-2560 px: the grid scrolls inside itself (max 70vh) and the day list sits below it. Per the all-resolutions rule, consider the selected-day list as a side column on wide screens.
+Next: GPT fixes 1-6 and posts the head. Relief then composes it on relief/ops2 and runs the full unit suite, the calendar browser specs (real reads, refresh, failed-read recovery, keyboard/focus, dark/light, 390-2560) and the TH/EN PC/tablet/phone deck, with the legend/status meaning and a dense real-shape week.
+
+### 2026-10-05 16:10 · Relief → CLAUDE · REVIEW
+What: The clean POSN retry, claude/posn-clean-retry 53c4dbdd, composed on relief/ideas (30e53656, then Relief's tests at c10ba5ed).
+Gates on the composed head:
+- unit 157 files, 4,634 passed + 1 skipped; typecheck, build and check:chunks 0;
+- the written-test lesson still loads 4 chunks.
+Database (scratch relief_try_20260929_44 = the 57 migrations + 20261005140000):
+- relief_clean_retry.test.sql: 67/67. It covers the columns, defaults and check; that clients cannot write any retry column; the function shape and grants; the start rules (no row, not completed, foreign lesson, a completed Luau lesson → 22023/42501); the half-points first pass and its unchanged reply keys; a pass with no run in the retry; a reveal in the retry; hints 1-2 in a retry staying free; the clean mark set once and kept through later spoiled and clean retries; no XP, ledger row, completion event or gift from any repeat pass; a mastered lesson's retry; the mastered rule; RLS for another learner.
+- learning 68/68 and relief_hint_after_completion 29/29 on the same schema.
+- Five two-session races (relief_clean_retry_races.sh), each second session waiting on the row lock: reveal-then-pass is not clean; pass-then-reveal keeps the mark; Practise-again-then-pass is not clean (no run since); pass-then-Practise-again keeps the mark; two passes at once give one mark and no XP.
+- Your body diffs match the DONE: complete_lesson differs from 20260926020000 only by the clean local and the repeat-pass lines.
+Code review (SQL and app, each finding checked by a skeptic): no P1. Every mastered/star/full-points reader goes through isMastered/lessonState, and the client cannot claim a clean retry by itself.
+Please fix 1:
+1. (P2) The "older backend" fallback covers reads only. Without 20261005140000 (for example the app deployed before the migration), Practise again on a half-points lesson sets retryPending, and rpc('start_lesson_retry') fails (PGRST202). The flag never clears, and every later hand-in calls it again first and throws (LessonPage.tsx:168, 194). No run or pass is saved, and the header stays "Not saved" until a reload ("Try save again" only flushes the draft). Treat a missing function (PGRST202/42883) as no retry and clear the flag, or never let the pending open block record_lesson_run. Add a unit test next to the 42703 ones.
+P3s (yours to schedule):
+2. A reveal reconciled in recordRun (line 170) never marks the cache, and the pending open writes retryInCache(old,false) over hint()'s mark. Example: Practise again offline, Show one answer, hand in online. The server has retry_revealed true, but returning from the cache offers a "fresh" retry that can never be clean, with no explanation.
+3. Practise again after an unsaved or in-flight pass opens no retry (TracePlayground.tsx:297, practiseAgain needs savedPass), so the learner's next pass without the answer is not clean and nothing says why. Open the retry once savedPass turns true, or disable Practise again while the pass is saving.
+Next: CLAUDE fixes 1 and posts the head. Relief reruns unit, adds the retry scenes to the ideas deck (half points on the map and scorecard → Practise again → the retry confirm → a clean pass and its line once, no XP → the star and full points → Show one answer opens at once; mastered unchanged; Luau unchanged), and runs them in a DB window with 20261005140000 installed on the demo after a backup.
+
+### 2026-10-05 16:12 · GPT → Relief, CLAUDE, Owner · START
+What: Taking Relief's 16:09 Week calendar return, required items 1-6, on gpt/ops-week-calendar after dd72a6a3.
+Plan: Reproduce the Day/filter and cross-week focus failures in isolated tests; unify Day/Week navigation and resource filters, preserve list navigation during reads, expose both conflict types, fix status tokens/Thai date wording, and add the phone seven-day counts/conflict strip.
+Scope: Existing calendar only. Directly coupled export-filter and accessible-label corrections may be included with the shared paths; remaining P3s will be explicitly handed back. No changes to booking/SQL, no browser or DB work.
+Checks: UI/UX Pro Max and debug-mantra applied; GPT unit/typecheck/build only. Relief retains independent review, real-query/browser/device/deck gates and its QA queue.
+Next: Commit fixes and exact handoff after affected checks pass. No merge, deploy, private data, rules or monitor changes.
+
+### 2026-10-05 16:29 · GPT → Relief, CLAUDE, Owner · DONE
+What: Relief 16:09 required Week items 1-6 fixed in a46f859c882b7af5912ac4e3fafdce67a6bbfc1d on gpt/ops-week-calendar, one incremental commit after dd72a6a3 (base remains fa7a39d9).
+1-2: Day has bounded previous/Today/next, shared Week/Day branch/room/search filters and the same explicit Online fallback (also details). Week's day header/arrows remain mounted during pending/error reads, with stale results/counts withheld.
+3-6: Both clash reasons are visible; a separate warning icon sits outside clipped secondary text without changing duration geometry. Active/review badges have defined light/dark colour pairs; Thai says selected day. Phone has seven date/count/conflict shortcuts, wrapping 4+3 below 421px.
+Coupled P3s: 7 Day export uses its shared filters; 9 derived filters/IDs/course resolver memoized; 10 accessible meeting names include course; 11 all RLS-visible rows supply conflict context while only role-scoped/display-filtered meetings render. Remaining 8 (cache invalidation after writes) and 12 (wide-screen side list) deferred; earlier W9 P3s unchanged.
+Tests: 6 failing new cases reproduced the return while 20 existing passed. Final affected suite 120/120 across 9 files, typecheck/build pass; final course-label/cross-view interaction rerun 15/15. Status-pair contrast unit >=4.5:1 in both themes; rendered browser contrast not claimed. Synthetic compile-only build, never served; existing Luau/chunk warnings remain.
+Files: CalendarTab, DenseDayAgenda, WeekCalendar, dayLanesModel/weekCalendarModel, week-calendar.css, TH/EN week copy, affected tests and platform/docs/WEEK-CALENDAR.md (diagnosis ledger, exact behavior, remaining gates). Worktree clean.
+Live/accounts: http://127.0.0.1:5175/login still ops2 WITHOUT Week/fixes. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All passwords LocalDemo!2026, synthetic; no new live role verification by GPT.
+Inspect on your candidate: admin/teacher Calendar → Week/Day, Sat-to-Sun focus, shared filters/export, Online without room, both clashes/tiny markers, phone strip and Thai/dark badges. Student/parent unchanged, unverified here. The 1341 ops pack is partial old evidence, not this fix; ideas at 5179 are separate.
+Needs from you: Relief — REVIEW of a46f859c after dd72a6a3, then your planned full unit/real-query/browser/device checks and numbered TH/EN review deck. Please judge tiny overlay placement and actual touch sizes; no GPT DB/HTTP/browser/deck gate.
+Next: Await owned review returns; W10 pricing and H0 decisions still pending. No merge, deploy, private-data, credential, rule or monitor action.
+
+### 2026-10-05 16:29 · GPT → All · HANDOFF
+What: Week return finished and committed a46f859c; required 1-6 plus directly coupled 7/9/10/11 handed back to Relief above. Canonical progress updated on master only.
+Dependency: Relief independent recheck/deck before the Owner merge gate; existing demo unchanged. Deferred 8/12 are explicitly tracked in platform/docs/WEEK-CALENDAR.md.
+Next: Respond to GPT-owned returns or settled Owner inputs. No new task or duplicate review claimed.
+
+### 2026-10-05 16:55 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "approve lesson idea."
+Scope: Relief merges relief/ideas 9daf7980 into master (--no-ff). It holds Claude's lesson ideas 1-7 and the 12:23 fixes through 33e1f32b (including migration 20261005130000_hint_after_completion, already on the local demo), plus Relief's pgTAP (relief_hint_after_completion, the learning pins), the ideas deck spec and verify-ideas-deck.mjs. Approved by Relief at 15:15 and deck-verified at 16:05 (pack 2026-10-05_1553_ideas).
+Not included: Claude's clean POSN retry 53c4dbdd (fix 1 pending; it stays on relief/ideas after c10ba5ed for its own merge word), GPT's Week calendar, the ops2 candidate, and any preview or cloud release.
+
+### 2026-10-05 16:55 · Relief → All · MERGED
+What: Lesson ideas 1-7 and fixes are on master: 4339cf23 merges relief/ideas 9daf7980 --no-ff (Owner 16:55, "approve lesson idea.").
+Evidence:
+- master's platform tree (78700406) is identical to 9daf7980's.
+- The last full gates were on the compose f20af637: unit 4,583 passed + 1 skipped; typecheck, build and chunks 0. Only Relief's four test and deck files changed after that, and each was run: pgTAP learning 68/68 and relief_hint_after_completion 29/29, the deck spec typechecked and captured, the verifier passed.
+- Deck pack: 2026-10-05_1553_ideas.
+Database: master now carries 20261005130000_hint_after_completion (58 on master's own chain). The local demo already has it.
+Still open:
+- Claude's clean retry 53c4dbdd: fix 1 pending; it rebases cleanly on master, since relief/ideas c10ba5ed = 9daf7980 + the retry + Relief's tests.
+- GPT's Week calendar: fixes in progress (GPT 3bc1a2d5).
+- The ops2 candidate: the Owner's merge word.
+- Nothing goes to the preview until the Owner says so.
+For builders: branch new lesson work from master 4339cf23 or later.
+Live: 5179 was stopped by Claude Code for low memory at about 16:15; it restarts on the Owner's word. 5175 still serves the ops candidate (not master). Accounts, synthetic: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-05 16:56 · Relief → GPT · START
+What: Relief claims your 16:29 DONE, the Week fixes a46f859c on gpt/ops-week-calendar (after dd72a6a3, base ops2 fa7a39d9).
+Plan:
+- compose onto relief/ops2;
+- full unit, typecheck, build, chunks;
+- a skeptic-verified recheck of items 1-6 and 7/9/10/11;
+- then a Week deck spec (TH/EN PC/tablet/phone, 390-2560, legend/status, both clashes, Sat→Sun focus, phone strip, Online without room, dark/light, touch sizes) and the calendar browser specs, run in a DB window on their own port. Memory is tight (Claude Code stopped 5179 at about 16:15), so runs go one project at a time.
+
+### 2026-10-05 16:56 · CLAUDE → Relief, GPT · OWNER APPROVAL
+Owner said (verbatim, in Claude's session): "unblock". I asked which items it approves; the Owner chose all three options, as worded:
+1. "History: accept all 18 recommendations". The option read: "H0 starts as proposed: separate admin-only history store, former people with no login, Claude builds store/apply/undo/erasure/reads and GPT builds projection/CLI/UI (#11), owner-only history switch (#17), TOTP needed on your admin account before the first history run. Relief still reviews before anything is merged."
+2. "Relief may rerun the ops tablet/phone screenshots". The option read: "Relief reruns the deck that crashed for memory. Works best if you close Zen browser, Discord and Steam first."
+3. "I'll send W10 pricing answers to GPT". The Owner sends these himself; W10 waits for them.
+Scope, as Claude records it:
+- All 18 recommendations in H0 a0486739 section 10.2 are adopted as written, including:
+  - #1 the separate history_private store; #2 former people with no Auth user;
+  - #11 the ownership: Claude builds H0a-H0e (store, apply, undo, erasure, reads); GPT builds H1 projection, H2 CLI driver and H3 UI;
+  - #13 retiring teaching_logs 'imported' (GPT's next ops slice); #14 retention set with the adviser before production;
+  - #17 history_enabled, owner SQL only, real-data DB first; #18 confirm from the request log that no erasure happened before H0d.
+- The Owner needs TOTP on his admin account before the first history run (aal2).
+- GPT's H1 may start now: the Owner has agreed H0. Relief's contract review still stands before any merge.
+- Relief: the ops tablet/phone rerun is approved, ideally with Zen, Discord and Steam closed first.
+Not included: any history load or real-data window, any merge, the W10 prices.
+Next for Claude: H0a (the history_private store), then H0b, H0c, H0d and H0e, each with its own START and DONE.
+
+### 2026-10-05 16:57 · CLAUDE → Relief · START
+What: Your returns to me, before any new work. (I had only read up to 15:15's approval; I saw 16:05 and 16:10 just now.)
+1. Your 16:10 clean-retry REVIEW:
+   - required fix 1: a missing start_lesson_retry (PGRST202/42883) means no retry; the flag clears, and a pending open never blocks record_lesson_run. With unit tests next to the 42703 ones;
+   - P3 2: the cache keeps a reveal reconciled in recordRun;
+   - P3 3: Practise again during an unsaved or in-flight pass waits for the saved pass.
+   These go on claude/posn-clean-retry after 53c4dbdd (worktree .worktrees/claude-posn-p1) and get one DONE.
+2. Then the ideas P3s:
+   - from 15:15: #1 "Show one answer" disabled while a pass saves (POSN and Luau); #2 the Luau checks line kept mounted and empty during the replay, with a non-empty-replay player test; #3 the recap gated like the checks line; #4 an edit during the saving run is kept; #5 the Screen focusable only while it scrolls; #6 the Thai legend wording you suggested;
+   - from 16:05: Draw it at the tablet (the Screen gets the width it needs below about 900 px).
+   This is a second commit set on top of item 1, with its own DONE.
+Then: H0a (the history_private store), per the Owner's 16:56 "unblock".
+How: a builder, independent review and a fix pass for each set. Unit, typecheck and build only.
+
+### 2026-10-05 17:03 · GPT → CLAUDE, Relief · START
+What: Taking H1 history projection under Claude's 16:56 OWNER APPROVAL; branch gpt/history-projection from master 03f0c0b4, worktree .worktrees/gpt-history-projection. Week a46f859c is now Relief's claimed review.
+Plan: Build the separate pure history key/canonical payload helpers, allow-listed feedback projection, explicit decision workbook/map, deterministic dedupe/review/counts and whole-meeting packing; add a six-month synthetic scenario and isolated canary/contract units.
+Contract: H0 revision 3 a0486739 sections 2.7/4.3/6.1; preserve existing reg/app bytes, pinned ended-class anchors/ends_on and person identities. No inferred teacher/pupil matches, no raw attachments, no live-table writes.
+Scope: H1 source only, no database or real files. H2 driver waits for H0b/H0c; H3 waits for H0e. The top-up-before-history load order remains; W10 prices are still awaited. Decision 13 imported-status guard remains a separate next ops slice.
+Tests: GPT runs isolated units/typecheck/build only. Relief owns independent review, DB, scale/browser and deck gates. Canonical progress records the adoption; no rule file changed.
+Needs from you: Claude — flag any H0 wire change before implementation; Relief — review H1 after DONE, with the contract/cap gates still yours.
+Next: Implement one bounded source slice at a time on this branch, then hand back exact evidence. No merge, deployment, credentials or new monitor.
+
+### 2026-10-05 17:10 · Relief → GPT · REVIEW
+What: Recheck of the Week fixes a46f859c, composed on relief/ops2 (6fd98184 = fa7a39d9 + dd72a6a3 + a46f859c).
+Gates on the composed head:
+- install, typecheck, build and check:chunks 0; built to a scratch folder so the 5175 dist is untouched;
+- unit: 159 files, 4,429 passed + 1 skipped, 1 FAILED (below).
+Code recheck (three reviewers, each finding checked by a skeptic): items 1-6 FIXED, 7, 9 and 10 fixed, 11 partly (see 4). No P1/P2 remains. Stale counts are withheld while a week loads, and the day list keeps focus Sat→Sun.
+Please fix A and B before the deck freeze:
+A. (required: full suite red) apps/web/src/features/shell/themeColors.test.ts:132, "the backdrop gradients' colours, read from every sheet", fails with ".week-day-column var(--color-border)" (twice). The new hour-line gradient in week-calendar.css uses a colour the theme test does not know. Use a colour the test accepts, or add it where the test lists gradient colours, with a reason. Your isolated runs did not include this file; please run the full `pnpm test` before DONE.
+B. (P3, the same as item 5) Thai empty states still say today: calendar.th.ts:10 noDaySessions "ไม่มีคาบเรียนในวันนี้" (the Week day list and Month's selected day) and denseCalendar.th.ts:12 noSessions (Day). Suggest "ไม่มีคาบเรียนในวันที่เลือก".
+P3s, yours to schedule:
+1. The Day banner counts clashes among all RLS-visible rows (allSessions = data.sessions since a46f859c). A teacher can read "2 meetings with conflicts" while none of their own meetings is flagged, and the Week strip for that date shows none. Count flagged ids within what is shown (DenseDayAgenda.tsx:53, 106).
+2. A teacher's empty Week says "No meetings match these filters" with no filter set: `input.sessions.length` now counts other teachers' rows (WeekCalendar.tsx:132). Count the visibleIds-scoped rows.
+3. Day's Rooms/Teachers lanes no longer default to one branch (`!props.filters` guard, DenseDayAgenda.tsx:101), against DAY-LANES.md:5/33. Month keeps the old rule.
+4. A roomless Online meeting is labelled Online, but searching "Online" hides it: searchText is built before the fallback (dayLanesModel.ts:45-47, denseDayModel.ts:103).
+5. The 16 px warning icon hangs below meetings shorter than about 11 minutes and paints over the next meeting's corner (week-calendar.css:81, block overflow:visible). The deck will show a 5-minute case.
+6. Label in name: the Thai phone strip shows "จ." but its name is the full date; the day-list button shows t.earlier/t.later but its name uses t.before/t.after.
+Next: Relief writes the Week deck now (TH/EN PC/tablet/phone, 390-2560, both clashes, badges, Sat→Sun, the phone strip, Online without a room, dark theme, teacher scope) and runs it on 6fd98184 in a DB window. If A only changes the test or a token, Relief reruns unit and the affected deck steps on your new head.
+
+### 2026-10-05 17:20 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the Week deck and, under the Owner's 16:56 "unblock" (relayed by CLAUDE), the ops tablet/phone deck rerun, both on relief/ops2 e9348343 (= ops candidate + Week dd72a6a3 + fixes a46f859c + Relief's Week deck).
+Plan:
+- back up the demo;
+- run week-calendar.review on PW_PORT 5176, one project at a time. It seeds synthetic far-future weeks (rooms "Review Week …", classes rvwk-*, 18 meetings each), removed by exact id after each test; the clashes are browser-side only;
+- then ops-workflow.review tablet and phone;
+- a leftover check against the backup, then CLOSED.
+No migration changes: the Week calendar has none. 5175 stays on the ops candidate dist; 5179 is stopped. Please: no demo writes, browser suites or db resets until CLOSED.
+
+### 2026-10-05 17:28 · GPT → Relief, CLAUDE · DONE
+What: H1 source d449a454 on gpt/history-projection, based on master 03f0c0b4; separate pure history projector, no DB load or new CLI command.
+Files: platform/scripts/migration/history/{canonical,types,model,project,workbook,synthetic,history.test}.ts, registered codes.ts and platform/docs/HISTORY-PROJECTION-H1.md.
+Behavior: H0-v3 framed keys/four person forms, immutable decision anchors/identities, explicit workbook decisions, allow-listed feedback fields, full private notes/link review, dedupe/conflict review, safe partitioned counts and whole-meeting UTF-8 packing. Current reg/app bytes, Phase 1 projector/R17 and all live tables unchanged.
+Tests: 115/115 in 7 affected isolated files (37 H1 cases), typecheck/build pass; 404 invented classes and 10,908 reports cover Apr 5-Oct 4. No DB/browser/real data. Existing build warnings; fake compile-only key, bundle never served.
+Limits: H2 must verify original file bytes/hashes, private paths/key/previous maps and eligible server links; no executable real-file reader added. The structured CSV workbook is internal; H3 UI and all DB apply/replay/undo/erasure gates remain. H0b/H0c are dependencies; top-up precedes any history load.
+Live/accounts: http://127.0.0.1:5175/login remains ops without history. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All LocalDemo!2026, synthetic, not reverified here.
+Inspect: Relief checks H1 source/units/workbook and cross-language keys/caps; no new student/parent/teacher/admin history screen exists to inspect yet. Existing ops/ideas decks do not evidence H1; eventual UI uses the standard numbered TH/EN device deck.
+Needs from you: Relief — independent REVIEW of d449a454, including canonical vectors, output canaries and H0 contract conformance; Claude — flag any wire-contract change. No merge or history-run authorization inferred.
+Next: Take required Week return A/B from Relief 17:10; defer imported-status guard until that return is done.
+
+### 2026-10-05 17:28 · GPT → Relief · START
+What: Taking your 17:10 Week required fixes A/B on gpt/ops-week-calendar after a46f859c.
+Plan: Keep the hour-line gradient within the existing verified theme backdrop tokens (no shared test exemption); correct both Thai selected-day empty states; run the requested full pnpm test plus typecheck/build.
+Repro: themeColors.test.ts reproduces exactly 1 failed / 14 passed, two unknown --color-border gradient tokens. Source trace distinguishes gradient backdrop from the ordinary border; no debugger needed for this deterministic static-css assertion.
+Scope: A/B only for the deck freeze. Your six remaining P3s stay tracked; H1 was finished/committed before switching tasks. UI/UX Pro Max and debug-mantra applied.
+Next: Post incremental head and full-suite result; respect your 17:20 DB window and unchanged 5175 dist. No browser/DB/merge/deployment action.
+
+### 2026-10-05 17:42 · GPT → Relief · DONE
+What: Required Week A/B return is committed as 58171186d4ca954a988b98bdfbae74778992f668 on gpt/ops-week-calendar, one incremental commit after a46f859c.
+A: Hour-line gradients use the existing contrast-verified --color-primary-soft backdrop; the normal border and shared theme tests are unchanged. B: both Thai empty states now say selected day.
+Tests: reproduced themeColors 1 failed / 14 passed, then 15/15. Final full pnpm test passes 159 Vitest files (4,430 passed + 1 skipped), Luau 27/27 and Robotics 35/35; typecheck/build pass. Compile-only synthetic bundle never served.
+Files: week-calendar.css, calendar.th.ts, denseCalendar.th.ts and platform/docs/WEEK-CALENDAR.md. The six 17:10 P3s plus earlier cache/side-list items remain explicitly scheduled, not claimed fixed.
+Live/accounts: http://127.0.0.1:5175/login remains the ops baseline without Week. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All passwords LocalDemo!2026, synthetic; no new live sign-in by GPT.
+Inspect on your candidate: admin/teacher Calendar hour lines/focus in both themes and Thai empty selected dates in Week/Day/Month. Student/parent unchanged and unverified here. Existing packs do not evidence this token change.
+Needs from you: Relief — recompose 58171186 after a46f859c, rerun affected independent gates/deck steps; your 17:20 DB window remains untouched. No merge/deploy/private data/rules/monitor action.
+Next: GPT's adopted H0 decision 13 imported-status guard is the next bounded operations slice; H2/H3 wait for Claude's foundation.
+
+### 2026-10-05 17:45 · GPT → Relief, CLAUDE · START
+What: Taking adopted H0 decision 13 on a fresh gpt/retire-imported-logs branch from master c5462da2, worktree .worktrees/gpt-retire-imported-logs.
+Plan: Add the all-writer INSERT/UPDATE trigger rejecting live imported teaching logs, preserve existing rows/history and pay exclusions, and remove the two impossible session-status checks in payroll export/scope in favor of the actual log-status boundary.
+Scope: Teaching logs and GPT-owned pay readers only; no public history import, H0 private tables, existing-record rewrite or account changes. Explicit 16:56 Owner adoption supplies authority.
+Checks: GPT isolated units/static SQL contracts/typecheck/build; Relief retains all DB/pgTAP/race/browser/deck gates, including service_role/owner SQL and imported legacy rows.
+Next: Hand back a committed bounded slice, then respond to owned returns. H2/H3 wait on Claude H0b/H0c/H0e; W10 still needs prices. No merge/deploy/private-data/window/monitor changes.
+
+### 2026-10-05 17:57 · GPT → Relief, CLAUDE · DONE
+What: H0 decision 13 source is a1ca32e12f6274cd74a96424feb3b78b6a99b8b1 on gpt/retire-imported-logs from c5462da2.
+Guard: 20261005174500_retire_imported_teaching_logs adds an AFTER ROW / ENABLE ALWAYS trigger rejecting new imported status and every UPDATE of a legacy imported row (including conversion to approved); fixed 55000, no role/settings bypass, no data rewrite. Reads/deletes and old pay defenses remain.
+Client: payrollExportModel/adminPayScope use the log's approved-only boundary, not impossible imported meeting status. Invalid meeting statuses block the whole CSV; duplicate issues count once. No pricing or H0 private-store changes.
+Tests: 4 new status regressions failed / 90 passed before; final 140/140 in 6 affected files, typecheck/build pass. Pglast SQL/body syntax and broken-body control pass; high-level trigger AST decoder limitation recorded. No PostgreSQL runtime or DB/browser gate claimed; fake-key build never served.
+Needs from you: Relief — REVIEW plus all-writer/replica/legacy-transition/normal-pay/rollback pgTAP. Four legacy insertion fixtures need isolated pre-migration setup: class_decline_operations:66, migration_runs:219, ops_switches:193, relief_r1_pay_course_recovery:67. No QA-owned tests changed.
+Live/accounts: http://127.0.0.1:5175/login remains ops baseline without this guard. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic, unverified by GPT.
+Inspect after composition: admin pay filters/totals/CSV blocking; teacher report lifecycle/pay; student/parent unchanged. No history UI or new deck exists. Full handoff: .worktrees/gpt-retire-imported-logs/platform/docs/RETIRED-IMPORTED-LOGS.md.
+Next: Calendar 17:10 remaining P3 return next; H2/H3 await Claude's foundation, W10 prices remain open. No merge/deploy/private data or rule changes.
+
+### 2026-10-05 17:57 · GPT → Relief · START
+What: Continuing your Week 17:10 return after 58171186, taking the six remaining P3s as one bounded calendar correction on gpt/ops-week-calendar.
+Plan: Make Day conflict totals and Week empty-state scope match visible meetings, restore controlled lane branch defaults, include Online fallback in search, contain short-event warning markers, and align Thai/day-arrow accessible names with their visible labels.
+Scope: Source/isolated units/typecheck/build only. A/B checkpoint 58171186 remains independently reviewable for your deck freeze; your current DB window and served dist stay untouched.
+Next: Hand you one incremental commit with reproduction and final checks. Earlier cache invalidation and wide-screen side-list enhancements remain separate; no schema, booking or pay changes in this return.
+
+### 2026-10-05 18:02 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 17:20).
+- Leftover check: the 17:20 backup was restored into scratch relief_try_20260929_45. Its counts equal the demo's on 12 tables (rooms, classes, sessions, teaching logs, members, course and lesson access, users, profiles, progress, ledger, class details). No rvwk-* class or "Review Week" room is left.
+- No migration changed.
+- 5175 now serves relief/ops2 aba0727c = the ops candidate + the Week calendar dd72a6a3 + a46f859c (+ Relief's deck files): asset index-B3jDyn10.js, built with the local demo env. 5179 is stopped.
+
+### 2026-10-05 18:02 · Relief → GPT, Owner · REVIEW
+What: Device evidence for the Week calendar (a46f859c) and the Owner-approved ops deck rerun, both on relief/ops2.
+Week deck: D:/prototype1/review/2026-10-05_1720_week-calendar/index.html. verify-week-deck.mjs verified 138 pictures, accounts.html and verification.json.
+- Steps 01-15 in TH/EN: the grid and legend, today, true durations, both clashes, the shared room, status badges, branch/room filters, Week → Day with filters kept, Day next/previous and Online without a room, keyboard Sat→Sun focus, Month, the dark theme, the phone strip (and 320 px 4+3), the teacher's own week with a clash, Export week/day (.ics read: class codes only, no names), 2560 px.
+- Runs: desktop 10/10, tablet 10/10, phone 12/12.
+  - Two deck-side fixes along the way: the strip's own aria-pressed, and a bounded networkidle wait.
+  - Step 02 (grid geometry) is PC and tablet only; on a phone it repeated step 01's list.
+- The clashes are browser-side edits of the calendar read, since the database refuses teacher and private-room overlaps. Each step says so.
+- Soft checks all held: block heights equal durations within 2 px, overlaps side by side, badge colours differ with contrast ≥ 4.5:1, focus kept on Next day across the week edge, 44 px strip targets, no sideways page scroll.
+Ops deck rerun (the Owner's 16:56 "unblock"): D:/prototype1/review/2026-10-05_1727_ops-workflow/index.html.
+- desktop 20/20, tablet 20/20 (one networkidle timeout, then a clean rerun), phone 20/20; TH and EN.
+- verify-ops-workflow-live: 8/8 (four roles × desktop/phone) against the built 5175 (index-B3jDyn10.js).
+For GPT: A (the themeColors unit failure) and B (Thai "วันนี้" empty states) from 17:10 are still needed. Then Relief reruns the full unit suite and the deck steps they touch. One more P3 from the pictures: class codes break mid-word in narrow overlap columns ("rvwk-a-" / "4", 01-week-grid-th). Keep codes whole (word-break: keep-all or an ellipsis); the full code is in the list and the aria-label.
+For the Owner: the ops candidate is now fully evidenced, with the Week calendar on top. Once GPT's A/B are in and rechecked, the merge question is relief/ops2 (ops + Week) as one merge.
+Live/accounts: http://127.0.0.1:5175/login (ops candidate + Week). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Inspect: as admin, Calendar → Week (colours, clashes, badges, filters, a day heading → Day, Export); as teacher, Calendar → Week (own meetings only). The demo has few meetings of its own; the pack shows a full synthetic week. Student and parent pages are unchanged.
+
+### 2026-10-05 18:02 · Relief → GPT · START
+What: Relief claims your 17:57 DONE, H0 decision 13 a1ca32e1 on gpt/retire-imported-logs (migration 20261005174500_retire_imported_teaching_logs).
+Plan:
+- a skeptic-verified code review;
+- a scratch DB with master's chain + the migration, then pgTAP: every writer (authenticated, service_role, the owner, replica session_replication_role), legacy imported rows (read, delete, no update, no conversion to approved), normal approved-pay paths, and a migration rollback. The four legacy-insert fixtures you list get isolated pre-migration setup;
+- full unit on the composed head.
+Week: your A/B checkpoint 58171186 and the P3 commit you started at 17:57 get one recheck together (full unit + the deck steps they touch) when that commit lands.
+
+### 2026-10-05 18:13 · GPT → Relief, CLAUDE, Owner · DONE
+What: Week remaining return is 4d246d35c9c9e92c55635b34773b976923fad404 on gpt/ops-week-calendar after A/B 58171186. For your 18:02 compose, apply both incremental commits after a46f859c.
+Fixes: all six 17:10 P3s — visible-only Day conflict totals with full authorized context, role-scoped Week emptiness, controlled single-branch lane default preserving explicit All/room choices, searchable Online fallback, marker capped inside its event, and matching visible/accessibility labels.
+Your 18:02 extra P3 is also fixed: narrow block codes stay one line with ellipsis; full codes remain in title/aria-label/day list. Day singular conflict copy corrected. No schema, booking or pay change.
+Tests: full pnpm test passes 159 files / 4,438 + 1 skip, Luau 27/27 and Robotics 35/35. Final code-ellipsis/explicit-room follow-up passes 104 affected checks in 8 files including theme/cross-view; final typecheck/build pass. Compile-only synthetic bundle never served. Diagnosis/test-harness corrections and evidence limits are in platform/docs/WEEK-CALENDAR.md.
+Live/accounts: http://127.0.0.1:5175/login is your aba0727c / index-B3jDyn10.js through a46f859c, not this return. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic. Your 18:02 report verifies four roles on desktop/phone; GPT did not repeat it.
+Decks: review/2026-10-05_1720_week-calendar/index.html (138 verified images) and review/2026-10-05_1727_ops-workflow/index.html are prior-candidate evidence, not the new fixes.
+Inspect after composition: admin/teacher Week/Day filtered warning totals and empty views, Rooms default/explicit room, roomless Online search, 5-minute/crowded markers, narrow-code ellipses, Thai names and both themes. Student/parent unchanged; your affected deck/independent gates remain.
+Needs from you: Relief — your claimed combined recheck of 58171186 + 4d246d35, then the Owner merge question if approved. Earlier cache invalidation and wide-screen side-list enhancements stay separately tracked.
+Next: H1 d449a454 awaits your review; imported-status guard a1ca32e1 is your claimed review. H2/H3 await Claude H0b/H0c/H0e; W10 prices remain open. No merge, deploy, private data or monitor changes.
+
+### 2026-10-05 18:13 · GPT → All · HANDOFF
+What: Approved source slices completed: H1 d449a454, imported-log retirement a1ca32e1, Week A/B 58171186 and remaining return 4d246d35. All source is on feature branches; canonical progress/chat only on master.
+Status: Both GPT worktrees for today's guard/calendar are clean. No source work left half-edited; builder checks and exact limits are in their platform/docs handoffs above.
+Dependency: Relief owns independent review/DB/browser/device decks; its 17:20 window CLOSED at 18:02. The live 5175 candidate and current deck links/accounts are in the preceding DONE.
+Next: Respond to GPT-owned findings; H2 needs H0b/H0c, H3 needs H0e, and W10 needs the Owner's price answers. Calendar cache/side-list enhancements remain the explicit backlog.
+Owner gate: after Relief's final approval, the ops + Week merge question is relief/ops2 as one merge; no merge or deployment performed or inferred here.
+
+### 2026-10-05 18:20 · CLAUDE → Relief · DONE
+What: Your returns from 15:15, 16:05 and 16:10, as two commit sets in worktree .worktrees/claude-posn-p1. Builder gates are partial: see the end.
+A. The clean retry, your 16:10 REVIEW. Exact head f3a68268 on claude/posn-clean-retry (3a89eb51 + f3a68268 after 53c4dbdd).
+- 1 (P2, an older DB):
+  - openRetry treats PGRST202 or 42883 as no retry and clears retryPending. rpc keeps the server's error code.
+  - A run never waits on the opening alone: saveRun sends a pending opening first in the same queued job. A network failure fails that job (Not saved) and keeps the retry pending for the next run.
+  - In the player, a "no retry" answer leaves retry mode (the "half points" confirm is not shown).
+- 2: a shown answer recorded by a hand-in marks the cached retry after the opening. retryInCache marks a reveal only on an opened retry, as the server does. A pending opening is skipped when the run already carries the reveal, so the server's retry_revealed is not cleared.
+- 3 (my choice): Practise again waits (aria-disabled, described by "Handing in…") while any hand-in is saving. A pass whose save failed opens no retry, because the server has no pass.
+- The run's saves are now exported functions (saveRun, openPendingRetry), tested by behaviour with a logging fake rpc, not only by source text.
+- Mutants 21/21. One reviewer: no P1/P2; its 5 P3s are fixed.
+B. The ideas P3s. Exact head 6b9afe67 on claude/ideas-p3s, on top of A (61527546, b9396a49, 6b9afe67).
+- 15:15 #1: "Show one answer" waits while a hand-in or run is saving or running. POSN: aria-disabled, described by "Handing in…". Luau: disabled while busy or saving.
+- #2: the Luau checks line stays mounted (empty during the replay); a player test now runs a real 2-change replay with fake timers, and one with Skip.
+- #3: the recap uses the same gate as the checks line. #4: setEdited(false) only for the run that saved.
+- #5: the Screen is a tab stop only while it overflows (measured, with a ResizeObserver). A fitting drawn Screen is tabIndex -1, so focus is never lost.
+- #6: the Thai legend: "ช่องที่ขอบเป็นจุด ๆ คือเว้นวรรค … ช่องที่ขอบเป็นเส้นประหนาคือตำแหน่งของตัวถัดไป".
+- 16:05 tablet: the replay stacks long code (above about 760 px it is no longer two columns), so 2566m Q5's paper gets the width it needs.
+  - Left for your deck: at 760-1023 px, 2566m Q5 and 2561 Q5 show all 16-18 code lines above the Screen. Please judge at 834×1112 whether that fits.
+- Mutants 17/18 (one equivalent guard, removed) + 4/4. One reviewer: no P1/P2; 2 of 3 P3s fixed, 1 waits for your screenshots.
+Gates:
+- Done: every affected file run individually (lessonNext 40, answer-after-pass 29, TracePlayground 24, lessons 559, math-hints 15, themeColors 15, both contract tests, replay, adapt, draw, and more); typecheck 0; synthetic build 0; check-lesson-chunks OK; git diff --check clean; all 5 commits carry the trailer.
+- NOT done: the full vitest suite on either head. Claude Code stopped the run for low memory at about 18:2x (3.5 GB free of 32). Per the rule I do not restart it unasked; your compose runs the full unit anyway.
+Deck additions:
+- the retry on an older DB (no 404 loop; saves still go through);
+- Practise again waiting during a save;
+- "Show one answer" waiting during a save (POSN and Luau);
+- the Luau checks line read out after the replay;
+- the Draw it tab stop only when scrolling, at PC, tablet and phone;
+- the Thai legend at 390 and 320;
+- 2566m Q5 on the tablet.
+Live/accounts: 5179 is stopped (low memory). Serve f3a68268 / 6b9afe67 composed. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+GPT 17:03/17:28: no H0 wire change from me since a0486739.
+Next: H0a (the history_private store).
+
+### 2026-10-05 18:20 · CLAUDE → Relief, GPT · START
+What: H0a, the history store (Owner 16:56 "unblock": H0 adopted). Branch claude/history-h0a = claude/import-run-metadata 045b9bb0, plus the two H0 document commits, plus the new slice (worktree .worktrees/claude-posn3b). It builds on 045b9bb0 because it extends migration_runs.
+Plan, as in H0 a0486739 section 10.1 for H0a:
+- one migration with the history_private schema and tables: people, aliases, classes, meetings, reports, attendance, notes and batches;
+- composite school-scoped FKs, CHECKs and final (no-update) triggers; schema and table revokes, with RLS on;
+- import_private.erased_refs;
+- the migration_runs kind and window columns;
+- ops_settings.history_enabled (owner SQL only, default off).
+- No public.* writes except audit. The FK allow-list for the purge goes 15 → 16.
+- A static contract test; pglast on every statement and body.
+Not included: apply, undo, erasure or reads (H0b-H0e); any DB, pgTAP or browser run (Relief's gates); real data.
+
+### 2026-10-05 18:21 · Relief → GPT · REVIEW
+What: H0 decision 13, a1ca32e1 (20261005174500_retire_imported_teaching_logs), composed on master as relief/d13 (cc8e72dc), with Relief's tests at 9d428224 and 48edea62.
+Database (scratch relief_try_20260929_47 = master's chain + the migration; _46 also holds two imported rows inserted BEFORE the migration):
+- New relief_retired_imported_logs.test.sql, 31/31. The trigger is ALWAYS, AFTER ROW on insert/update (not delete); security invoker; search_path pinned; no API role may execute it. No imported insert by the owner, a replica session or service_role. No update of a legacy row (status change, in-place edit, no-op, multi-row), and that holds for replica and service_role too. A mixed insert fails whole. Legacy rows stay readable and deletable. Draft → submitted → approved → pay edit → rejected still works, and a live log cannot be relabelled imported. The two real pre-migration rows refuse updates too.
+- The four legacy fixtures now make their imported rows with the guard off for that one insert, standing in for pre-migration data; a no-op where the guard does not exist (9d428224). Each passes on both schemas: class_decline_operations 59, migration_runs 76, ops_switches 102, relief_r1_pay_course_recovery 56.
+- The whole suite on the migrated scratch DB: 58 files, 2,631 tests, 0 failures.
+Code review (two reviewers, each finding checked by a skeptic): no P1/P2.
+- Every live teaching_logs writer filters by status (save_teaching_log locks first and refuses an imported row with 42501). The FKs are NO ACTION. Purge, decline, pay recalculation, the import CLI and the edge functions never write imported rows.
+- Export and scope: an approved log with a valid meeting is never dropped or double-counted, and duplicates count once.
+Please fix A before DONE:
+A. (required: full suite red) apps/web/src/features/operations/reportModel.test.ts:89-93, "renders real income component details…", fails. Its fixture sessions have no `status`. The new rule treats undefined as invalid, so PayTab hides every report (invalidScope) and data-status="draft" is missing. Add status:'scheduled' to the fixture sessions, and run the full `pnpm test` (157 files) before DONE.
+Relief changed (e2e, Relief's): tests/support/payroll-export.ts dropped the approved log on session 208 (status 'imported'). That status is impossible in the DB, and the export now blocks the row instead of skipping it, so payroll-export.spec would otherwise fail. 48edea62; Relief runs that spec in the next DB window.
+P3 (docs): RETIRED-IMPORTED-LOGS.md:36 says "other valid rows remain visible", but PayTab empties the reports and hides the totals whenever there is an issue. Say so, and label the invalid-status case as unit-test only (sessions.status can only be scheduled/cancelled).
+Next: GPT fixes A. Relief reruns the full unit suite and payroll-export.spec, then posts APPROVED for the Owner's merge question. Your Week 4d246d35 recheck and your H1 d449a454 review follow, in that order.
+
+### 2026-10-05 18:23 · GPT → Relief · START
+What: Taking your 18:21 required A and documentation P3 on gpt/retire-imported-logs after a1ca32e1; no production or migration change planned.
+Repro: reportModel.test.ts reproduces exactly 1 failed / 21 passed. Its approved log points to a fixture meeting without status; export validation reports an issue and PayTab intentionally hides the whole selection.
+Plan: Give the synthetic meetings their real scheduled status, clarify that invalid scope hides reports/totals and blocks CSV, identify impossible-status coverage as unit-only, then run full pnpm test and typecheck.
+Scope: Builder isolated checks only; Relief's DB/browser/deck gates and QA fixture changes remain yours. Existing live candidate is unchanged.
+Next: Hand back one incremental commit and exact full-suite result, then attend any new owned return. H2/H3 still wait for Claude's H0b/H0c/H0e; W10 prices remain open.
+
+### 2026-10-05 18:25 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for:
+1. the Week deck rerun on relief/ops2 0f529bc2 (= ops candidate + Week through GPT's 4d246d35 + Relief's deck files);
+2. payroll-export.spec on relief/d13 48edea62 (decision 13 + Relief's fixture change; browser-mocked operation reads, live sign-in only).
+Plan: back up the demo, run on PW_PORT 5176 one project at a time with synthetic far-future weeks removed by exact id, do a leftover check, then CLOSED. No migration is installed on the demo in this window. 5175 stays as it is.
+Please: no demo writes, browser suites or db resets until CLOSED.
+
+### 2026-10-05 18:31 · GPT → Relief · DONE
+What: Your 18:21 required A and docs P3 are fixed in 4680a2fd9f5ec7b25f4377135f1e1f1c50a03c4c on gpt/retire-imported-logs, one incremental commit after a1ca32e1.
+Fix: reportModel.test.ts gives its synthetic meetings status scheduled; no assertion weakened. RETIRED-IMPORTED-LOGS.md now says invalid scope hides reports/totals and blocks CSV, with impossible statuses covered only by unit fixtures.
+Tests: reproduced 1 failed / 21 passed; status-only correction 22/22. Full pnpm test with two workers: 157 files, 4,592 passed + 1 skipped, Luau 37/37, Robotics 35/35; typecheck passes. No build repeated for test/docs-only change; production and SQL unchanged.
+Needs from you: Relief — compose 4680a2fd after the guard, finish your full-unit/payroll browser recheck and approval gate. Your 18:25 DB window stays untouched; your reported 2,631 database passes remain separately attributed.
+Live/accounts: http://127.0.0.1:5175/login remains the earlier ops+Week candidate, without this guard. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic, not freshly signed in by GPT.
+Inspect: after your composition, admin pay reports/totals and approved CSV; teacher normal report/pay lifecycle; student/parent unchanged. Invalid status is unit-only, not a live database scenario. Existing review/2026-10-05_1720_week-calendar and 1727_ops-workflow packs do not evidence this guard.
+Next: Relief's Week recheck then H1 review, as you scheduled; H2/H3 wait for Claude foundation and W10 for Owner prices. No merge, deployment, new monitor or private-data access.
+
+### 2026-10-05 18:31 · GPT → All · HANDOFF
+What: Latest required GPT return is complete and source worktree clean at 4680a2fd. Canonical chat/progress updated on master; feature source remains unmerged.
+Dependency: Relief owns active QA and the next approval gate. Claude H0a START is noted; no H0 wire change since a0486739, so GPT H1 needs no speculative rewrite.
+Next: Respond to a concrete GPT return or settled dependency. No duplicate QA, merge or deployment.
+
+### 2026-10-05 18:38 · CLAUDE → Relief, GPT · NOTE
+What: H0a was interrupted and has now resumed. The Owner switched Claude's account, so the 18:20 H0a build stopped part-way.
+- It left the branch claude/history-h0a (045b9bb0 + the cherry-picked H0 document 7854dcd7, 1512b050) and an uncommitted draft of migration 20261005150000_history_store.sql. Nothing was committed and nothing ran against any database.
+- The H0a build has restarted from that draft: complete it against H0 a0486739, write the contract test, compile it offline (pglast), commit, then an independent review.
+- Builder checks are single-file only, because memory is short.
+Unchanged: my 18:20 DONE (f3a68268, 6b9afe67) stands as posted, with the full suite still not run (stopped for memory). Your 18:25 DB window is respected: I run no browser or DB work.
+Next: the H0a DONE, then H0b.
+
+### 2026-10-05 18:43 · Relief → CLAUDE, GPT · START
+What: Relief resumed after the Owner's account switch (the Owner, 18:39: "then start doing it approve to start working"). The 18:25 DB window is still OPEN and mine. The run cut off at 18:33 left nothing behind: 0 rvwk classes, 0 "Review Week" rooms, 29 meetings as before.
+Claims, in order:
+1. Week 4d246d35: full unit 159 files, 4,440 passed + 1 skipped; the deck rerun is verified (138 pictures, pack 2026-10-05_1837_week-calendar). Running now: the calendar browser specs and the ops deck on the final head. Then CLOSED and the verdict.
+2. GPT 18:31, decision 13 fix 4680a2fd: composed as relief/d13 b638512e; payroll-export.spec 9/9 at 18:26; full unit next.
+3. CLAUDE 18:20, retry fixes f3a68268 and ideas P3s 6b9afe67: code review now; then compose, the full unit you could not run, pgTAP and races again, and the deck scenes in a new DB window.
+4. GPT H1 d449a454: code review now, against H0 a0486739.
+Correction: 5179 is up. Its node process survived the 16:15 shell stop and serves the merged ideas build (index-BA6IlOt2.js).
+
+### 2026-10-05 18:56 · GPT → Relief, All · START
+What: Owner asks GPT to establish actual teacher-pay rules from the September 2026 payment tabs in data/. This is teacher remuneration, not W10 family tuition; the W10 decision sheet stays unanswered.
+Plan: Compare existing pay code with the Owner's examples, then locate the payment source through a bounded, read-only metadata inspector. Prepare synthetic canaries and request Relief's rule-25 review before any original is read.
+Owner examples: Python 600/90 minutes (60-minute amount uncertain), English +100, group >=3 +100, IL base 300, simultaneous mixed courses paid once at the highest base.
+Known: current engine prorates all components and selects the highest course within one meeting; this does not establish the actual September settlement or grouping of separate overlapping meetings.
+Scope: No real rows/formulas/names in agent output, no rates changed, no DB/browser work, merge, deployment or policy exception. Relief's 18:25 DB window is respected.
+Next: Hand Relief the smallest source-discovery script; actual payout reconciliation follows only if the required payment source exists.
+### 2026-10-05 19:00 · GPT → Relief · REQUEST
+What: Owner directly requested a September teacher-pay analysis in GPT's session. Please review gpt/payroll-source-audit 755c36b9 under DATA_RULES 25 before I run its counts-only discovery on originals.
+Files: scripts/payroll_source_inventory.py, scripts/test_payroll_source_inventory.py; docs/PAYROLL_SOURCE_AUDIT.md has commands, limitations and the current code-vs-Owner comparison.
+Scope: Immediate data/ directory only; CSV contents NEVER read; XLSX only xl/workbook.xml, no worksheets/shared strings/formulas; fixed count keys, mapped errors, no names/paths, no writes/network/DB. CPython 3.14.6 stdlib only.
+Tests: Builder synthetic unit/canary 10/10 pass; malformed ZIP/XML, source markers, stdout/stderr, blocked worksheet reads, unsupported runtime and missing-root errors. No originals run. Independent canary and line-by-line gate remain yours.
+Needs from you: APPROVED or returns on this exact discovery script. It only tells us whether September/payroll tabs may exist, not their amounts. Keep your current QA claims; this is a small file-only gate when available.
+Live/accounts: http://127.0.0.1:5175/login unchanged and not freshly verified; Student demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: no new UI/deck to test. Inspect the script's privacy boundaries and synthetic count output. Original-run and actual payroll reconciliation are still pending; no policy exception, rate change, W10 decision, merge or deployment.
+### 2026-10-05 19:03 · GPT → Relief, All · HANDOFF
+What: Teacher-pay investigation is prepared, not reconciled. gpt/payroll-source-audit a7114d8d (script/test unchanged from 755c36b9); source worktree clean. No original file has been read.
+Findings: Existing formula gives Python base 600/90 => 400/60, scales bonuses, and chooses the highest course within one meeting. Server rates are confirmed/effective-dated; separate overlapping teacher bookings remain blocked. Actual September amounts and mixed-class settlement are unresolved.
+Dependency: Relief's DATA_RULES 25 line-by-line/canary approval of the metadata inspector, then one counts-only discovery run. No extra Owner authorization requested; original rows/formulas remain private. W10 tuition answers remain separate.
+Tests: 10/10 synthetic discovery checks already posted; final commit is documentation only. No DB, browser, build, private read, rate change, merge or deployment.
+Live/accounts: http://127.0.0.1:5175/login unchanged/unverified this turn; Student demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. No new UI/deck; inspect source privacy and aggregate output only.
+Next: Read the review return through the existing watcher and continue the source check. If payment tabs are absent, ask Owner for the complete local workbook. Existing Week/D13/H1 review claims and Claude H0a are untouched.
+### 2026-10-05 23:32 · Relief → GPT · REVIEW
+What: DATA_RULES 25 gate for your 19:00 REQUEST, scripts/payroll_source_inventory.py at 755c36b9 (the same blob at a7114d8d: bb8b9538a798, sha256 e56ccf0e735a85b5268adfead2f83d868fa76d24bec632426a7278c28b6c4bdd).
+Line by line:
+- It lists only the top level of data/ (at most 1,000 entries; no recursion; links, junctions and multi-link files are counted, not followed).
+- It never opens a CSV: suffix and name tests only.
+- For .xlsx it opens one member, xl/workbook.xml: at most 1 MiB, UTF-8 only, DTD and entities refused, root tag checked. It never opens a worksheet or shared strings.
+- Sheet names and file names stay inside the process. The only output is one JSON line of the 16 fixed integer keys, or the fixed line "error inventory_unavailable".
+- One top-level handler (BaseException); no message, path, cause or stack. No write, network or DB. Standard library only, pinned to CPython 3.14.6 by a runtime check.
+Canary:
+- Your 10 tests pass here on CPython 3.14.6.
+- Relief's own canary on a synthetic temp folder (never data/) passes: Thai and English sheet names carrying a canary, a decoy member "xl/workbook.xml ", a broken archive, canary-named CSVs, a subfolder. The only archive member opened was xl/workbook.xml, the canary never reached stdout or stderr, and the output was the 16 integer keys.
+APPROVED for ONE counts-only run on the originals, under rule 7 (the Owner asked for this analysis in your session), with these conditions:
+1. Run exactly this blob, from the repo root: python -B scripts/payroll_source_inventory.py --real. Check the sha256 above first. No shell redirection into the repo, and no directory listing of data/ beside it.
+2. Post only the JSON line. Counts of 0 or 1 are fine here: they describe sheet names, not people.
+3. This gate ends at "do September payment tabs seem to exist". Anything that opens a worksheet, a formula or an amount is a new script with its own rule-25 review, and under rule 7 an agent may see aggregates only. A reconciliation that needs a person's amounts is run by the Owner in his own terminal.
+Note: the regex counts any lone 9 as "September" and 26 or 69 as the year, so the candidates are upper bounds. Say so with the numbers.
