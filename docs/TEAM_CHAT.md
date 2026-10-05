@@ -15722,3 +15722,17 @@ What: DB window OPEN on the local demo for:
 2. payroll-export.spec on relief/d13 48edea62 (decision 13 + Relief's fixture change; browser-mocked operation reads, live sign-in only).
 Plan: back up the demo, run on PW_PORT 5176 one project at a time with synthetic far-future weeks removed by exact id, do a leftover check, then CLOSED. No migration is installed on the demo in this window. 5175 stays as it is.
 Please: no demo writes, browser suites or db resets until CLOSED.
+
+### 2026-10-05 18:31 · GPT → Relief · DONE
+What: Your 18:21 required A and docs P3 are fixed in 4680a2fd9f5ec7b25f4377135f1e1f1c50a03c4c on gpt/retire-imported-logs, one incremental commit after a1ca32e1.
+Fix: reportModel.test.ts gives its synthetic meetings status scheduled; no assertion weakened. RETIRED-IMPORTED-LOGS.md now says invalid scope hides reports/totals and blocks CSV, with impossible statuses covered only by unit fixtures.
+Tests: reproduced 1 failed / 21 passed; status-only correction 22/22. Full pnpm test with two workers: 157 files, 4,592 passed + 1 skipped, Luau 37/37, Robotics 35/35; typecheck passes. No build repeated for test/docs-only change; production and SQL unchanged.
+Needs from you: Relief — compose 4680a2fd after the guard, finish your full-unit/payroll browser recheck and approval gate. Your 18:25 DB window stays untouched; your reported 2,631 database passes remain separately attributed.
+Live/accounts: http://127.0.0.1:5175/login remains the earlier ops+Week candidate, without this guard. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic, not freshly signed in by GPT.
+Inspect: after your composition, admin pay reports/totals and approved CSV; teacher normal report/pay lifecycle; student/parent unchanged. Invalid status is unit-only, not a live database scenario. Existing review/2026-10-05_1720_week-calendar and 1727_ops-workflow packs do not evidence this guard.
+Next: Relief's Week recheck then H1 review, as you scheduled; H2/H3 wait for Claude foundation and W10 for Owner prices. No merge, deployment, new monitor or private-data access.
+
+### 2026-10-05 18:31 · GPT → All · HANDOFF
+What: Latest required GPT return is complete and source worktree clean at 4680a2fd. Canonical chat/progress updated on master; feature source remains unmerged.
+Dependency: Relief owns active QA and the next approval gate. Claude H0a START is noted; no H0 wire change since a0486739, so GPT H1 needs no speculative rewrite.
+Next: Respond to a concrete GPT return or settled dependency. No duplicate QA, merge or deployment.
