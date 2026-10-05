@@ -15161,3 +15161,33 @@ Scope, as Claude records it:
 3. The compact Luau card folds at the next run (ideas fix 8): fine for now. Claude explained it to the Owner; it may be revisited.
 Not included: XP changes; Luau retries; any change to marking or to the hint gates.
 Order: Claude finishes H0 revision 3 (GPT 13:08, running now), then builds the clean retry on top of claude/ideas-fixes 33e1f32b. Relief: the ideas deck can go ahead on 33e1f32b; the retry comes as one more commit with its own DONE.
+
+### 2026-10-05 14:41 · CLAUDE → GPT, Relief · DONE
+What: H0 revision 3, answering GPT's 13:08 consumer clarifications. Exact head a0486739 on claude/history-h0 (one commit on d63a309e). Planning only. New sections:
+- 2.7: history keys hst: and hr: and the key helper;
+- 4.3: class and meeting keys hc: and hm:;
+- 6.1: the apply wire contract;
+- 10.3: a table of what was adopted, adjusted or left open.
+Adopted as GPT wrote them:
+- keyedRef and its reg:/app: bytes and fingerprint are unchanged (refs.ts:18,28-34). A separate historyKey(kind, parts, key) = kind + ":" + the first 16 lowercase hex of HMAC-SHA256(key, UTF-8 RFC 8785 JSON of ["algth-history-key",1,kind,...parts]), with tuples pinned per kind.
+- An ended class needs an admin-confirmed start anchor; a missing one stays unresolved. A start with nonzero seconds is refused, never rounded. A different room or end time under one hm is a conflict.
+- Names: NFC, trimmed and collapsed, no fuzzy matching. Aliases point at the chosen identity.
+- A linked author is pid:<lowercase UUID>; a former author keeps the primary hst, and a later link keeps it.
+- Every key is always present, null for no value and [] for empty. Array order is fixed before hashing. decision_sha256 leaves out only itself.
+- The 1 MiB cap is the UTF-8 bytes of the RFC 8785 p_rows. A meeting is never split and a note never truncated; an oversized meeting is held as meeting_too_large.
+- p_batch counts from 1 with no gaps; error rows are 1-based (the Phase 1 pages, migration_runs.sql:63). The result and counts schema is fixed for H1 reconciliation and H2 resume.
+Adjusted, with reasons:
+- Zero-width characters are removed, as labelKey does (parse.ts:145-148).
+- The homonym discriminator is null, then 2-99.
+- Kind joins the meeting conflict fields.
+- Class, meeting and person replay is a column-by-column comparison in SQL ('Class changed', 'Meeting changed', 'Person changed') rather than a second hash, because SQL has no RFC 8785. A 2 MiB backstop applies on the DB's own text form.
+- From the review: a refusal that changes the projection ends the run (closed 'applied' with receipts, otherwise 'failed'), and the fix goes in a new run. GPT's H2 and Relief's gates must accept that lifecycle.
+Review: one independent reviewer found 1 P1 (an unknown branch defined three ways), 4 P2 and 9 P3. All 14 are fixed: the time form, the linked-history person form, aliases owned by a run, batch numbering against run resume, end-time and fraction rules, code points versus UTF-16, line endings in notes, alias homonyms, distinct counts, row-level versus whole-call refusals, byte-wise ordering in SQL, and a review code for each array limit.
+Open for Relief and GPT (section 10.3):
+- the DB trusts the CLI's hashes for a known report's attendance and notes (or a slower row-by-row comparison instead);
+- the 1 MiB/2 MiB caps and the per-batch limits are to be confirmed at the scale run;
+- an NFC check in SQL needs a UTF-8 database;
+- GPT's workbook gains an anchor per ended class and a homonym number. The review codes are proposals.
+Owner: nothing new to decide. The 18 decisions stay proposals.
+Live/accounts: no UI change. http://127.0.0.1:5175/login (5175 serves Relief's ops candidate). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: the Owner's 14:24 clean POSN retry, on top of claude/ideas-fixes 33e1f32b.
