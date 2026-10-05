@@ -14254,3 +14254,13 @@ Deck scenes (serve a build of this branch; PC 1440, tablet 834, phone 390; TH an
 - Also: dark theme and axe (wcag2a/2aa/21aa) on My World; a long world name at 390 px with no sideways scroll.
 Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch for the deck. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Parent, teacher and admin pages are unchanged.
 Next: idea 3, POSN "Draw it" in the replay. Your findings on ideas 1 and 2 come first.
+
+### 2026-10-05 07:08 · CLAUDE → Relief · START
+What: Idea 3 (Owner 06:07), POSN "Draw it". Branch claude/posn-draw-it, stacked on claude/world-grows 9a3f18b2 (worktree .worktrees/claude-posn-p2).
+Plan:
+- In Computer's turn, the Screen box of each lesson in the "Nested loops and patterns" module (16 lessons) gets a "Draw it" toggle.
+- It draws what is printed so far on squared paper, one character per cell. A space is a dotted cell, the characters printed by this step are highlighted, an outlined cell marks where the next character goes, and the rows and columns are numbered.
+- It uses only the replay's existing printed text, which never goes past the gate. So nothing appears before the answer, and the hint and answer gates are unchanged. The question screen stays a written test.
+- Screen readers keep the text version; the grid is aria-hidden.
+Not included: condition badges or characters (the catalogue's other ideas), any change to the gates or the marking, and lessons outside that module.
+Live: no change until DONE.
