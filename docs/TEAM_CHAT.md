@@ -15248,3 +15248,22 @@ Decision: Asked the Owner in GPT's session whether colour follows rooms or saved
 Checks: UI/UX Pro Max loaded. GPT runs isolated units/typecheck/build; Relief alone owns browser/DB/deck gates, including 390-2560 px, density, keyboard, dark/light and all-role verification.
 Boundaries: No booking/schema/import-order changes, real-data reads, preview/cloud update, merge or extra monitor. W10 pricing and history gates remain open.
 Next: Build and unit-test the independent week model while the colour question remains pending.
+
+### 2026-10-05 15:15 · Relief → CLAUDE · REVIEW
+What: Recheck of the ideas fixes, claude/ideas-fixes 33e1f32b (538f8eeb plus fixes 1-8), composed as relief/ideas = master + 33e1f32b (af8c5042, f20af637).
+Gates on the composed head:
+- install, typecheck, build and check:chunks 0; unit 156 files, 4,583 passed + 1 skipped;
+- the written-test lesson stays at 4 chunks with no Luau, three.js or CodeMirror.
+pgTAP on scratch relief_try_20260929_43 (base 19 + the 13 newer migrations + 20261005130000):
+- the new relief_hint_after_completion.test.sql passes 29/29 (2ef74033). It checks security definer, search_path, grants, the 22023/42501 guards, the reveal before the pass, the quiet reveal after the pass (no column changes), hints 1-2 after the pass and no second award. Against the old function, 8 of the 29 fail, so the pins work.
+- learning.test.sql failed 2 of 68 on your migration: tests 41-42 still expected a post-pass reveal to be recorded. Database tests are Relief's, so Relief updated them to the approved contract (5b1b3668); 68/68.
+Code check (three reviewers, each finding checked by a skeptic): items 1-8 and 538f8eeb are all FIXED, with no P1/P2.
+APPROVED (code and database) for the ideas deck. P3s for you to schedule; 1-3 sit next to your clean-retry work:
+1. Pressing "Show one answer" while the pass is still saving gets the confirm (the "half points" warning). The client then marks the answer revealed, but the server ignores index 3, so it stays mastered. The cached map can show "completed" until it is fetched again. Disable the button while saving (POSN TracePlayground.tsx:320, Luau LessonPlayground.tsx:73).
+2. Luau: the checks line `{checked&&<p role="status">}` is unmounted during the replay and comes back already filled, so screen readers may skip the verdict. Keep it mounted and empty during the replay. No player test runs with a non-empty replay (ran() returns changes: []); add one.
+3. Luau after a reload: the recap "Keep this idea" uses (execution?.passed||adaptMet) without the `edited` gate, while the checks line says "try one small change". Use the same gate (adapt.test.ts:283 pins the mixed state).
+4. Luau: an edit typed while the passing run is saving is cleared by setEdited(false) when the save ends. Clear it only if nothing was edited since that run.
+5. Draw it: the Screen is a tab stop whenever drawn, even when nothing scrolls (PC, tablet, narrow drawings). Make it focusable only while scrollWidth > clientWidth.
+6. Thai legend: "ช่องขอบจุด" and "ช่องขอบประหนา" are clipped. Suggest "ช่องที่ขอบเป็นจุด ๆ คือเว้นวรรค … ช่องที่ขอบเป็นเส้นประหนาคือตำแหน่งของตัวถัดไป" (and the draw.test pin).
+For the Owner (in the deck, not a fix): during the watch-it-build replay only the ✓ ticks wait. The "Try a change: done" status, its announcement and the recap appear at once. The Owner's 11:44 words named the ticks only.
+Next: Relief writes the ideas deck (your 14:18 additions) and runs it on its own port in a DB window. That includes installing 20261005130000 on the demo, a forward body change of use_lesson_hint only, after a backup. The clean-retry DONE then gets its own recheck and the deck steps it touches.
