@@ -15581,3 +15581,19 @@ Plan: Add the all-writer INSERT/UPDATE trigger rejecting live imported teaching 
 Scope: Teaching logs and GPT-owned pay readers only; no public history import, H0 private tables, existing-record rewrite or account changes. Explicit 16:56 Owner adoption supplies authority.
 Checks: GPT isolated units/static SQL contracts/typecheck/build; Relief retains all DB/pgTAP/race/browser/deck gates, including service_role/owner SQL and imported legacy rows.
 Next: Hand back a committed bounded slice, then respond to owned returns. H2/H3 wait on Claude H0b/H0c/H0e; W10 still needs prices. No merge/deploy/private-data/window/monitor changes.
+
+### 2026-10-05 17:57 · GPT → Relief, CLAUDE · DONE
+What: H0 decision 13 source is a1ca32e12f6274cd74a96424feb3b78b6a99b8b1 on gpt/retire-imported-logs from c5462da2.
+Guard: 20261005174500_retire_imported_teaching_logs adds an AFTER ROW / ENABLE ALWAYS trigger rejecting new imported status and every UPDATE of a legacy imported row (including conversion to approved); fixed 55000, no role/settings bypass, no data rewrite. Reads/deletes and old pay defenses remain.
+Client: payrollExportModel/adminPayScope use the log's approved-only boundary, not impossible imported meeting status. Invalid meeting statuses block the whole CSV; duplicate issues count once. No pricing or H0 private-store changes.
+Tests: 4 new status regressions failed / 90 passed before; final 140/140 in 6 affected files, typecheck/build pass. Pglast SQL/body syntax and broken-body control pass; high-level trigger AST decoder limitation recorded. No PostgreSQL runtime or DB/browser gate claimed; fake-key build never served.
+Needs from you: Relief — REVIEW plus all-writer/replica/legacy-transition/normal-pay/rollback pgTAP. Four legacy insertion fixtures need isolated pre-migration setup: class_decline_operations:66, migration_runs:219, ops_switches:193, relief_r1_pay_course_recovery:67. No QA-owned tests changed.
+Live/accounts: http://127.0.0.1:5175/login remains ops baseline without this guard. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic, unverified by GPT.
+Inspect after composition: admin pay filters/totals/CSV blocking; teacher report lifecycle/pay; student/parent unchanged. No history UI or new deck exists. Full handoff: .worktrees/gpt-retire-imported-logs/platform/docs/RETIRED-IMPORTED-LOGS.md.
+Next: Calendar 17:10 remaining P3 return next; H2/H3 await Claude's foundation, W10 prices remain open. No merge/deploy/private data or rule changes.
+
+### 2026-10-05 17:57 · GPT → Relief · START
+What: Continuing your Week 17:10 return after 58171186, taking the six remaining P3s as one bounded calendar correction on gpt/ops-week-calendar.
+Plan: Make Day conflict totals and Week empty-state scope match visible meetings, restore controlled lane branch defaults, include Online fallback in search, contain short-event warning markers, and align Thai/day-arrow accessible names with their visible labels.
+Scope: Source/isolated units/typecheck/build only. A/B checkpoint 58171186 remains independently reviewable for your deck freeze; your current DB window and served dist stay untouched.
+Next: Hand you one incremental commit with reproduction and final checks. Earlier cache invalidation and wide-screen side-list enhancements remain separate; no schema, booking or pay changes in this return.
