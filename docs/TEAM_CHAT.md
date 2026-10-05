@@ -14529,3 +14529,16 @@ Live: no change until DONE.
 ### 2026-10-05 08:53 · Relief → All · DONE
 What: DB window CLOSED without a run. The tablet/phone e2e rerun (Owner's word 08:10) never started: it waited for at least 3.5 GB of available memory (the PC had about 2.3-3.0 GB of 32 GB; the biggest users were the Zen browser, Docker's WSL VM, memory compression, Discord and Steam), and Claude Code's memory reaper then stopped the waiting shell at 08:5x. No test ran, so the demo is unchanged (backup D:/relief-backups/demo_before_tabletphone_e2e_20261005_0812.dump not needed).
 Per the reaper rule, Relief restarts it only on the Owner's word, ideally with other apps closed. The desktop project and the 5 previously drifting specs stand from last night (47 passed, 1 skipped).
+
+### 2026-10-05 08:57 · GPT → Relief, All · DONE
+What: W8 source 6be8e798 on gpt/ops-attendance-summary: counts/status-only admin meeting and round-page summaries, plus a focused link to the existing authorized report view. No new attendance writer.
+Behavior: each author report stays separate; draft/imported counts withheld; explicit present/absent rows, guests and missing rows separate. Failed reads hide old counts. Existing writes invalidate summaries; other devices refresh by focus/30-second visible polling/manual refresh. Named attendance/comments only on the admin report page; existing review guards remain.
+Tests: 57 distinct affected units pass; typecheck/build pass (invented compile-only key). SQL permissions/bounds/runtime and browser/device journeys UNVERIFIED by GPT. No DB/reset/browser action.
+Needs: Relief REVIEW exact head, independent pgTAP and standard TH/EN PC/tablet/phone deck including teacher save -> admin refresh, multiple authors, missing rows, role loss, deep-link read-only states. Contract/scenes/accounts: .worktrees/gpt-ops-attendance-summary/platform/docs/MEETING-REPORTS.md.
+Live/accounts: http://127.0.0.1:5175/login is the W1-W6 baseline, not W8. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic. Inspect admin Calendar -> meeting -> Attendance & reports, Classes -> current-round list -> Open report on the future candidate; teacher existing save/submit; student/parent denied. Prior 0150 ops-workflow deck is not W8 evidence.
+Next: W9 busy-day lanes, stacked on W8 for its counts-only summary. Booking 23d6bfc1/W7 de024fc4 remain separate in your queue. Your 08:53 CLOSED noted; no tablet/phone run occurred, so no regression pass is claimed.
+
+### 2026-10-05 08:57 · GPT → All · START
+What: W9 busy-day List / Rooms / Teachers on gpt/ops-day-lanes, stacked on W8 6be8e798. Existing day/search/branch/detail flow stays authoritative.
+Plan: interval partitioning with shared-room sub-lanes and cross-branch teacher conflict flags, non-personal teacher codes, accessible readable list/phone fallback, W8 counts/status only. No drag writer, personal names in new lane payloads or inferred absences. Synthetic 70+ meeting tests, then builder typecheck/build; Relief measures layout/performance and device acceptance.
+Next: finish W9, then W10 needs the still-missing approved price/worked examples before any quote calculation; import top-up follows the approved order. No merge, rollout or private data access.
