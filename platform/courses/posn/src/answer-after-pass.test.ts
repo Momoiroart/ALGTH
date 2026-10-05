@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -254,6 +255,59 @@ describe('a clean retry (the Owner, 5 Oct 14:24)', () => {
     expect(worked()).toBe(false);
     await type(right); await press(button(t.handIn));
     expect([calls.runs, passes, line()?.textContent]).toEqual([[false], [false], t.cleanRetry]);
+  });
+  // The review's P3 6: a clean reply that lands after Practise again (a slow save) brings the points back, but its line
+  // does not appear under a later result.
+  it('a clean reply after the next Practise again gives the points back without the line under a later result', async () => {
+    let answer: (value: { cleanRetry: boolean }) => void = () => {};
+    const { calls, retries } = await retry({ onComplete: () => new Promise(resolve => { answer = resolve; }) });
+    await practise(); await type(right);
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    await practise();
+    expect(retries, 'still at half points when pressed: a second retry').toEqual([1, 1]);
+    await act(async () => { answer({ cleanRetry: true }); });
+    await type('synthetic wrong'); await press(button(t.handIn));
+    expect(calls.runs).toEqual([false, false]);
+    expect(line()?.textContent).toBe('');
+    // The points are back all the same: the answer opens at once and is not recorded.
+    await press(button(t.showAnswer));
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+  });
+  // The review's P3 5: a reload or a new visit during a retry the server still has open with nothing shown in it.
+  describe('a retry carried on from the server (initialRetry)', () => {
+    it('starts in the retry: the worked answer closed, Show one answer confirmed with the retry’s cost, then recorded', async () => {
+      const { calls } = await retry({ initialRetry: true });
+      expect(worked()).toBe(false);
+      await press(button(t.showAnswer));
+      expect(dialog()?.textContent).toContain(t.confirmAnswerRetry);
+      await confirm(t.confirmYes);
+      expect([worked(), calls.hints]).toEqual([true, [{ count: 2, answerRevealed: true }]]);
+    });
+    it('a pass with nothing shown says so, and the clean pass shows the line', async () => {
+      const { calls, retries, passes } = await retry({ initialRetry: true });
+      await type(right); await press(button(t.handIn));
+      expect([calls.runs, passes, retries]).toEqual([[false], [false], []]);
+      expect(line()?.textContent).toBe(t.cleanRetry);
+    });
+    // Shown before the pass: the answer opens at load and every hand-in says so, as before.
+    for (const [name, extra, shown] of [
+      ['already back to full points', { initialCleanRetry: true }, true],
+      ['passed on its own', { initialAnswerRevealed: false }, false],
+      ['not passed yet', { initialCompleted: false }, true],
+    ] as const) {
+      it(`is ignored for a lesson ${name}`, async () => {
+        const { calls } = await retry({ initialRetry: true, ...extra });
+        expect(worked()).toBe(shown);
+        await type('synthetic wrong'); await press(button(t.handIn));
+        expect([calls.runs, line()]).toEqual([[shown], undefined]);
+      });
+    }
+  });
+  it('the empty line takes back the result’s grid gap and stays displayed for the live region', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-scratch,.trace-answer,.trace-result,.trace-hints{display:grid;gap:8px;min-width:0}');
+    expect(css).toContain('.trace-clean-retry:empty{margin:0 0 -8px}');
+    expect(css).not.toMatch(/\.trace-clean-retry[^{]*\{[^}]*display:none/);
   });
   for (const [name, extra] of [
     ['passed on its own (mastered)', { initialAnswerRevealed: false }],

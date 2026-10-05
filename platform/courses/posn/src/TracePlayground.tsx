@@ -52,6 +52,11 @@ export interface TracePlaygroundProps {
    * counts in full again, so nothing more is at stake in a retry.
    */
   initialCleanRetry?: boolean;
+  /**
+   * A retry the server still has open with nothing shown in it (a reload or a new visit during it): the player starts in
+   * it, the worked answer closed, so "Show one answer" asks again instead of spoiling the retry at the next hand-in.
+   */
+  initialRetry?: boolean;
   /** "Practise again" after a saved pass of a lesson still at half its practice points: the app opens a retry
    * (start_lesson_retry). A pass of that retry without "Show one answer" gives the full points back (the Owner, 5 Oct). */
   onRetry?: () => void;
@@ -125,7 +130,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
-  const [revealed, setRevealed] = useState(props.initialAnswerRevealed ?? false);
+  // A retry carried on from the server (initialRetry), only for a saved pass still at half its practice points.
+  const [startsInRetry] = useState(() => !!props.initialRetry && !!props.initialCompleted && !!props.initialAnswerRevealed && !props.initialCleanRetry);
+  const [revealed, setRevealed] = useState((props.initialAnswerRevealed ?? false) && !startsInRetry);
   // The answer shown before the lesson was passed: the one that costs the no-hint bonus and half the practice points
   // (the Owner, 5 Oct). Opened after a pass it costs nothing, so it is never recorded (the idea 5 review).
   const [shownBeforePass, setShownBeforePass] = useState(props.initialAnswerRevealed ?? false);
@@ -139,11 +146,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // pass. In it "Show one answer" is confirmed and recorded again, for the retry only (use_lesson_hint marks the retry,
   // never answer_revealed), and what the retry reports says whether it was shown in the retry (shownInRetry), not before
   // the first pass. A pass with nothing shown in it gives the full practice points back (complete_lesson's cleanRetry).
-  const [retrying, setRetrying] = useState(false); const [shownInRetry, setShownInRetry] = useState(false);
+  const [retrying, setRetrying] = useState(startsInRetry); const [shownInRetry, setShownInRetry] = useState(false);
   // The full points are back (clean_retry_at before this visit, or a clean pass on it): nothing is at stake any more.
   const [cleanBack, setCleanBack] = useState(!!props.initialCleanRetry);
   // "Full practice points are back" under the score of the pass that brought them back; the next Practise again clears it.
   const [cleanLine, setCleanLine] = useState(false);
+  // Counts Practise again, so a clean reply that lands after it (a slow save) brings the points back without saying so
+  // under a later result.
+  const round = useRef(0);
   const answerShown = retrying ? shownInRetry : shownBeforePass;
   // Opening the answer costs something: before the server has the pass, or in a retry while the lesson counts half.
   const costly = !savedPass || (retrying && !cleanBack);
@@ -225,7 +235,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     if (saving) return;
     if (!sheet.answer.trim()) { setNotice('empty'); answerRef.current?.focus(); return; } // no run is recorded
     if (!prediction && attempts === 0 && !nudged && !skipNudge) { setNudged(true); setNotice('predict'); return; }
-    setNotice(''); const ticket = ++generation.current; const next = attempts + 1;
+    setNotice(''); const ticket = ++generation.current; const lap = round.current; const next = attempts + 1;
     const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
     const marks = checks.map(check => check.test(sheet.answer));
     const evidence: LearningEvidence<TraceResult> = {
@@ -242,7 +252,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       if (evidence.passed) {
         const reply = await props.onComplete?.(evidence);
         // Said once, for the pass that brought the points back (the server calls every later pass of that retry clean too).
-        if (mounted.current) { setSavedPass(true); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); setCleanLine(true); } }
+        if (mounted.current) { setSavedPass(true); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
       }
     }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
@@ -285,7 +295,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // A retry opens only for a saved pass of a lesson at half points; the worked answer closes, so showing it is a choice
   // again. A lesson passed on its own (or already back to full points) practises as before: nothing is at stake.
   const practiseAgain = () => {
-    update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false);
+    update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); round.current++;
     if (savedPass && shownBeforePass && !cleanBack && props.onRetry) { setRetrying(true); setShownInRetry(false); setRevealed(false); props.onRetry(); }
   };
   const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };

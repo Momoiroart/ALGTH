@@ -21,6 +21,8 @@ export interface PlayerProps {
   /** The clean retry (the Owner, 5 Oct 14:24), for POSN only: lesson_progress.clean_retry_at is set, and Practise again
    * opens a retry (start_lesson_retry). The Luau player gets neither (players/luau.tsx). */
   initialCleanRetry?: boolean;
+  /** A retry still open on the server with nothing shown in it (LessonPage's retryOpen): the player carries it on. */
+  initialRetry?: boolean;
   onRetry?: () => void;
   /** The "You did it" card with the next step (LessonCelebration), for a player whose passed result is where the
    * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the

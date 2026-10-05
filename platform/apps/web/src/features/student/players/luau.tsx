@@ -14,9 +14,9 @@ import type { PlayerModule, PlayerProps } from '../players';
 // My world grows (idea 2): the places the learner's XP has opened appear in the lesson's world. The XP is Home's
 // (useHighlights), refreshed after a finish, so a place opened by this lesson appears without a reload. The list keeps
 // one identity while it is unchanged, so the world rebuilds the places only when one opens.
-// The clean retry (initialCleanRetry, onRetry) stays out: Luau has no Practise again, and its passing code stays in the
-// editor, so a re-run is no retry (the Owner's 5 Oct 14:24 decision leaves Luau as it is).
-function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, initialCleanRetry: _clean, onRetry: _retry, ...props }: PlayerProps) {
+// The clean retry (initialCleanRetry, initialRetry, onRetry) stays out: Luau has no Practise again, and its passing
+// code stays in the editor, so a re-run is no retry (the Owner's 5 Oct 14:24 decision leaves Luau as it is).
+function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, initialCleanRetry: _clean, initialRetry: _open, onRetry: _retry, ...props }: PlayerProps) {
   const auth = useAuth(); const highlights = useHighlights();
   const lesson = lessons.find(item => item.id === slug)!;
   const opened = unlockedUpgrades(highlights.data?.xp ?? 0).join(' ');
