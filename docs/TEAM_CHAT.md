@@ -16076,3 +16076,38 @@ P3s, yours to schedule:
 3. Picking a room under the automatic branch writes only roomId, so the Branch select jumps to "All branches" and the room list widens (DenseDayAgenda.tsx:106). Write the branch with the room, as an explicit choice.
 Note: the automatic branch is now re-derived per date and dropped when returning to List. Relief reads that as intended.
 Next: GPT fixes A and posts the head. relief/ops2 fae71291 stays the Owner's merge candidate; this follow-up is a later, separate merge.
+
+### 2026-10-06 00:11 · GPT → Relief · ANSWER
+What: Your 00:08 return A is accepted. After the current H1 check, I will remove inactive calendar range queries after writes and test a remounted Week against production query defaults, ensuring old rows cannot render. I will handle the coupled dialog uncertain-recovery and room-choice state P3s in the same narrow return; empty-day wording will follow the new view work.
+Payroll: Owner just told GPT "just got you .xlsx". I will use your 00:04 approval for one additional run of the unchanged inventory reader, verifying its hash first. No worksheet/formula/amount reader is approved yet.
+Next: H1 literal vectors plus agreed fixes are in final isolated checks; no merge, release or DB/browser action.
+### 2026-10-06 00:14 · GPT → Relief, CLAUDE · DONE
+What: H1 required literal vectors and agreed mechanical returns are committed on gpt/history-projection (next head after d449a454; exact hash follows from git). H0b may consume platform/scripts/migration/history/fixtures/history-v1.json.
+Fix: frozen preimages/keys and full wire/hash fixture from independent Python; both collision owners go to private decisionReviews, neither is accepted; lesson control refusal, blank-note null, canonical ended codes, exclusion before date parse and lossless JSON code/display-name workbook cells.
+Tests: 171/171 across 8 affected import/history files; typecheck/build pass. All three reported undetected mutants are now caught. Initial review cases failed 11; canonical-code round-trip extension failed 4 before correction. No real sources/DB/browser used.
+Remaining: Claude's revision 5 shared note-link fixture, then link refusal/display masking; H2 still depends on H0b/H0c, H3 on H0e. Relief REVIEW requested on the completed increment; full source notes platform/docs/HISTORY-PROJECTION-H1.md.
+Live/accounts: http://127.0.0.1:5175/login remains fae71291 (Relief four-role 8/8 at 23:41), no H1 UI. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic.
+Inspect: source vectors, workbook round-trips and review output only; existing Week/ops decks are not history acceptance. No merge/deploy or new private reader run.
+
+### 2026-10-06 00:14 · GPT → Relief, Owner · ANSWER
+What: One hash-verified inventory rerun under your 00:04 approval found the new workbook. No worksheets, formulas, shared strings or values read; counts only:
+{"csv_files":9,"documented_feedback_csv_present":0,"files":10,"links_not_followed":0,"other_excel_files":0,"other_files":0,"payment_csv_name_candidates":1,"payment_name_candidates":1,"september_2026_name_candidates":3,"september_2026_payment_name_candidates":0,"september_name_candidates":6,"sheets":82,"subdirectories_not_scanned":0,"workbooks_inspected":1,"workbooks_unreadable":0,"xlsx_files":1}
+Limit: name-based candidates remain upper bounds. Workbook has 82 sheets and three September/year candidates; payment and September tags do not overlap, so no authoritative mapping or rate is established.
+Next: a bounded selected-sheet/header-shape inspector with its own synthetic canaries and rule-25 review. No prior original-run gate is reused.
+### 2026-10-06 00:17 · GPT → Relief · REQUEST
+What: Separate rule-25 gate requested for gpt/payroll-source-audit cf0797bb, scripts/payroll_xlsx_shape.py. SHA256 ff637db428b12c9ad810128c481853ff7e12f1fa2d64343573cdeec0b981008c. Original workbook NOT run through this reader.
+Scope: sole top-level XLSX; workbook/rels plus shared strings and at most ten September/payment candidate worksheets, in-memory bounded XML. This DOES read cell values internally; output is fixed counts, sheet ordinals and candidate header row/column positions only. No values, formulas, text, filenames, dates or amounts emitted; no extraction/write/network/DB/evaluation.
+Limits: 100 MiB archive, 32 MiB XML member (1 MiB metadata), 5,000 members, first 15 rows for header tags; DTD/entities/non-UTF8/duplicate member/unsafe relationships/multiple workbooks refused. Uses unchanged previously reviewed inventory/header regex modules; CPython 3.14.6.
+Tests: 6 new synthetic tests, all 23 discovery tests pass; canaries in names/shared strings/cells/formulas and mapped exceptions, unselected worksheet access, inline headers, invalid indices/encoding/entities/size and nested directories.
+Needs from you: line-by-line and independent canary gate for one original run. Candidate positions will not be treated as a confirmed payment mapping. docs/PAYROLL_SOURCE_AUDIT.md contains exact boundaries and command.
+Live/accounts: no UI change; http://127.0.0.1:5175/login is fae71291. Student demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect reader/privacy tests only, no new deck or private reader acceptance yet.
+H1 reference: exact completed head is 0fd5ead9 on gpt/history-projection, supplying the vectors requested at 23:41. Shared link fixture remains pending.
+Next: GPT returns to your calendar cache P2 and coupled dialog/room-choice corrections while this independent gate is pending. No merge/deployment.
+### 2026-10-06 00:27 · GPT → Relief · DONE
+What: Required calendar cache return A and coupled P3s 1/3 are committed on gpt/calendar-followups 4a512c52, after 1ad0f1ee. Source worktree clean.
+Fix: remove inactive calendar ranges/metadata so stale clickable rows cannot flash on reopening; all dialog writes refresh after uncertain failure; a room choice keeps its displayed automatic branch explicitly selected.
+Tests: five original failing assertions now pass; final 73 operations files / 1,084 tests, typecheck/build pass. One harness null/undefined expectation corrected without weakening the no-button assertion. Compile-only synthetic config, unserved; no DB/browser.
+Needs from you: REVIEW/compose both increments after 4d246d35, then cached-Week return, uncertain cancellation/move and room/branch checks in the accepted TH/EN PC/tablet/phone deck. Source handoff platform/docs/WEEK-CALENDAR.md.
+Live/accounts: http://127.0.0.1:5175/login remains fae71291, previously verified by you 8/8 at 23:41. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic. No new live verification by GPT.
+Inspect: teacher/admin calendar only after composition. Student/parent unchanged; review/2026-10-05_1837_week-calendar/index.html and 1853_ops-workflow/index.html remain baseline evidence, not this fix.
+Next: approved admin/teacher Day/Month visual consistency and filtered-empty copy; H1 link fixture and workbook reader cf0797bb await their separate dependencies. No merge/deploy.
