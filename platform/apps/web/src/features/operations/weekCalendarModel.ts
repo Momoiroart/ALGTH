@@ -59,6 +59,8 @@ export interface WeekCard {
 }
 
 export interface WeekFilters {
+  /** Role-visible meetings before optional user filters, for honest empties. */
+  scopeIds?: ReadonlySet<string>;
   branchKey?: string;
   roomId?: string;
   teacherId?: string;
@@ -103,9 +105,14 @@ export function buildWeekCalendar(input: DenseDayInput, filters: WeekFilters = {
   const days = week.days.map(day => {
     const entries = day.available ? buildSafeDay({ ...input, selectedDate: day.date }, courseForSession) : [];
     const flags = dayConflicts(entries);
-    const scoped = entries.filter(entry => (!filters.visibleIds || filters.visibleIds.has(entry.session.id))
-      && (!filters.teacherId || entry.teacherId === filters.teacherId));
-    const visible = filterDenseDay(scoped, filters).filter(entry => !filters.roomId || entry.session.room_id === filters.roomId);
+    const scopeIds = filters.scopeIds ?? filters.visibleIds;
+    const scoped = entries.filter(entry => (!scopeIds || scopeIds.has(entry.session.id))
+      // Standalone callers historically use teacherId as their role scope.
+      // CalendarTab supplies explicit scopeIds before all user filters.
+      && (filters.scopeIds !== undefined || !filters.teacherId || entry.teacherId === filters.teacherId));
+    const visible = filterDenseDay(scoped, filters).filter(entry => (!filters.visibleIds || filters.visibleIds.has(entry.session.id))
+      && (!filters.teacherId || entry.teacherId === filters.teacherId)
+      && (!filters.roomId || entry.session.room_id === filters.roomId));
     const midnight = Date.parse(`${day.date}T00:00:00+07:00`);
     const cards = visible.map((entry): WeekCard => ({
       entry,

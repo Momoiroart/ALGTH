@@ -95,4 +95,17 @@ describe('shared day state and native detail actions',()=>{
     await click('Rooms');expect(cards()).toHaveLength(23);
     expect(onFilters).not.toHaveBeenCalled();
   });
+  it.each(['empty','loading'])('defaults the active lanes when a first %s day becomes available',async initial=>{
+    await mount();
+    await act(async()=>{root!.render(createElement(DenseDayAgenda,{...props,sessions:[],unavailableText:initial==='loading'?'Loading':undefined,onSelectSession:vi.fn()}));await settle();});
+    await click('Rooms'); expect(cards()).toHaveLength(0);
+    await act(async()=>{root!.render(createElement(DenseDayAgenda,{...props,onSelectSession:vi.fn()}));await settle();});
+    expect(cards()).toHaveLength(24);
+  });
+  it('keeps automatic branch selection local rather than notifying shared filters',async()=>{
+    await mount(); const onFilters=vi.fn();
+    await act(async()=>{root!.render(createElement(DenseDayAgenda,{...props,filters:{},onFilters,onSelectSession:vi.fn()}));await settle();});
+    await click('Rooms'); expect(cards()).toHaveLength(24);
+    expect(onFilters).not.toHaveBeenCalled();
+  });
 });

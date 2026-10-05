@@ -88,6 +88,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const view = controlledView ?? localView;
   const changeView = (value: CalendarView) => { setLocalView(value); onViewChange?.(value); };
   const [weekFilters, setWeekFilters] = useState<WeekFilters>({});
+  const [dayDisplayFilters, setDayDisplayFilters] = useState<WeekFilters>({});
   const [localMonth, setLocalMonth] = useState(() => bangkokMonth(now));
   const [localDate, setLocalDate] = useState(() => bangkokDay(now));
   const month = controlledMonth ?? localMonth;
@@ -145,7 +146,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const visibleSessions = useMemo(() => data.sessions.filter((s) => admin || s.teacher_id === auth.session?.user.id), [data.sessions, admin, auth.session?.user.id]);
   const filtered = useMemo(() => filterCalendarSessions(visibleSessions, data.classes, catalog.links, filters)
     .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus)), [visibleSessions, data.classes, data.profiles, catalog.links, filters, accountStatus]);
-  const weekDisplayFilters = useMemo(() => ({ ...weekFilters, visibleIds: new Set(filtered.map(s => s.id)) }), [weekFilters, filtered]);
+  const weekDisplayFilters = useMemo(() => ({ ...weekFilters, scopeIds: new Set(visibleSessions.map(s => s.id)), visibleIds: new Set(filtered.map(s => s.id)) }), [weekFilters, visibleSessions, filtered]);
   const calendarClasses = data.classes.filter((c) => admin || c.teacher_id === auth.session?.user.id || visibleSessions.some((s) => s.class_id === c.id));
   const calendarCourses = catalog.courses.filter((c) => catalog.links.some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
   const filterIdentity = `${auth.session?.user.id}:${auth.profile?.org_id}`;
@@ -212,7 +213,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
 
   const exportCalendar = () => {
     const weekIds = view !== 'month' ? new Set(buildWeekCalendar({ sessions: data.sessions, classes: data.classes, rooms: data.rooms,
-      profiles: data.profiles, selectedDate, locale: auth.locale }, weekDisplayFilters, resolveCourse).days
+      profiles: data.profiles, selectedDate, locale: auth.locale }, view === 'day' ? { ...weekDisplayFilters, ...dayDisplayFilters } : weekDisplayFilters, resolveCourse).days
       .filter(day => view === 'week' || day.date === selectedDate).flatMap(day => day.cards.map(card => card.entry.session.id))) : null;
     const mine = filtered.filter((s) => s.status === 'scheduled'
       && (!weekIds || weekIds.has(s.id))
@@ -242,7 +243,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           <button type="button" onClick={() => changeDate(bangkokDay(Date.now()))}>{weekCopy.today}</button>
           <button type="button" aria-label={weekCopy.nextDay} disabled={!moveCalendarDay(selectedDate, 1)} onClick={() => changeDate(moveCalendarDay(selectedDate, 1))}><ChevronRight size={18} aria-hidden="true" /></button></div>
         <DenseDayAgenda admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
-          filters={weekFilters} onFilters={setWeekFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />
+          filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />
       </> : <div className="ops-calendar-layout">
         <SessionCalendar summaryOnly unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
         <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>

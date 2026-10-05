@@ -143,6 +143,9 @@ export function useOpsAction(refetch: () => unknown) {
       // and the existing move/withdraw report gate after a successful write.
       void client.invalidateQueries({ queryKey: ['meeting-reports'] });
       void client.invalidateQueries({ queryKey: ['calendar-session-report'] });
+      // A write may affect any cached range/view, not only the active month.
+      void client.invalidateQueries({ queryKey: ['calendar'], refetchType: 'none' });
+      void client.invalidateQueries({ queryKey: ['calendar-metadata'], refetchType: 'none' });
       return refetch();
     }, copy }, success, options);
   return { busy, message, run };

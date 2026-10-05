@@ -1,4 +1,61 @@
 # Operations Week calendar
+## Calendar follow-up return (5 October 23:58)
+
+Source: `gpt/calendar-followups`, based on `4d246d35`. This follow-up fixes
+Relief's four 23:34 P3s and the earlier cache-invalidation P3. The accepted
+Week appearance is unchanged; the newly approved all-calendar visual scope is
+separate work.
+
+- Week distinguishes an empty authorized scope from user filters hiding meetings.
+  Explicit scope IDs precede class/course/teacher/status filtering; standalone
+  callers keep their existing teacher-scope behavior.
+- An automatic lane branch stays local to Day. Only deliberate selections carry
+  between Day and Week. Day export uses the effective displayed branch; Week
+  export uses the user's shared filters.
+- Lane defaults are derived when data arrives, including after an initially
+  empty/loading date. An explicit All branches or room choice remains respected.
+- Roomless Online meetings are searchable by their visible Thai branch label
+  as well as the canonical English label; no private fields enter search.
+- Successful writes and uncertain-write recovery invalidate every cached calendar
+  range and metadata before the existing active-view refresh. Refused writes
+  without recovery do not invalidate unrelated caches.
+
+Evidence: fail-first 8 failures / 26 passes across four files; one new empty-copy
+selector needed narrowing to a paragraph before it reproduced the actual text
+failure. The broader run then caught the historical standalone teacher-scope
+contract, which was preserved. Final operations units: **72 files / 1,081 pass**;
+**typecheck and build pass**. Build uses loopback/dummy publishable configuration
+and is compile-only, unserved. Luau externalization/chunk-size warnings remain.
+An initial build configuration was correctly refused for a non-Supabase domain;
+no code or validation was weakened to build.
+
+Cause: scope counts were computed after display filters; lane click handling
+persisted an implicit default and ran only once; search omitted the translated
+fallback label; write refresh only refreshed the active cache key. Existing
+explicit-filter, role-isolation and refused-write cases act as controls. No
+browser debugger/DB was used; reproduction is real React plus synthetic DOM
+and QueryClient, with source tracing of those state/query paths.
+
+Relief: independently check Day/Week exports, loading-to-loaded lane defaults,
+Thai search, role-empty copy and returning to a previously cached range after
+writes; create the standard TH/EN PC/tablet/phone evidence after composition.
+
+Live baseline: http://127.0.0.1:5175/login, Relief `fae71291`, asset
+`index-jOGe_jhY.js`, four-role desktop/phone 8/8 at 23:41. It does **not** include
+this follow-up. Relief opened a separate DB window at 23:54; GPT makes no DB or
+browser claim. Existing packs `review/2026-10-05_1837_week-calendar/index.html`
+and `review/2026-10-05_1853_ops-workflow/index.html` are baseline evidence only.
+
+All accounts are local synthetic, password `LocalDemo!2026`:
+
+| Role | Login choice | Username/email | Inspect after composition |
+| --- | --- | --- | --- |
+| Student | Student | `demo.student.ready` | Existing learning unchanged |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | Existing linked-child view unchanged |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | Own scope, Day/Week filters and export |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | Filters, Thai Online search, loading defaults, cache refresh |
+
+The material below records earlier checkpoints and their historical evidence.
 
 Owner scope: Relief's 5 October 2026 14:58 approval relay. Branch
 `gpt/ops-week-calendar`, based on the unmerged operations candidate `fa7a39d9`.

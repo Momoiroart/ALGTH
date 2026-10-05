@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight, MapPin, Search, TriangleAlert, Users } from 'lucide-react';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
@@ -30,6 +30,8 @@ export interface DenseDayAgendaProps extends DenseDayInput {
   /** Day/Week share filters; Month can retain its existing local controls. */
   filters?: DayAgendaFilters;
   onFilters?: (filters: DayAgendaFilters) => void;
+  /** Effective Day-only filters for export; automatic defaults stay local. */
+  onDisplayFilters?: (filters: DayAgendaFilters) => void;
 }
 
 /** One date → searchable branch groups → existing session-detail dialog. */
@@ -38,7 +40,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const copy = props.locale === 'th' ? denseCalendarTh : denseCalendarEn;
   const [localFilters, setLocalFilters] = useState<DayAgendaFilters>({});
   const filters = props.filters ?? localFilters;
-  const { query = '', branchKey = '', roomId = '' } = filters;
+  const { query = '', roomId = '' } = filters;
   const changeFilters = (value: DayAgendaFilters) => { setLocalFilters(value); props.onFilters?.(value); };
   const [view,setView] = useState<'list'|'rooms'|'teachers'>('list');
   const [scale,setScale] = useState(2);
@@ -51,6 +53,11 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   // course resolver must not invalidate this unfiltered-month calculation.
   const conflicts = useMemo(() => dayConflicts(buildSafeDay({ sessions:conflictSessions,classes:[],profiles:[],rooms:props.rooms,selectedDate:props.selectedDate,locale:'en' })), [conflictSessions,props.rooms,props.selectedDate]);
   const branches = useMemo(() => groupDenseDay(entries), [entries]);
+  // Derive the lane default once data is available, even if the first click
+  // happened while loading. An explicit empty key preserves All branches.
+  const branchKey = filters.branchKey ?? (!branchChosen && view !== 'list' && !roomId && !props.unavailableText ? branches[0]?.key ?? '' : '');
+  const onDisplayFilters = props.onDisplayFilters;
+  useEffect(() => { onDisplayFilters?.({ query, branchKey, roomId }); }, [onDisplayFilters, query, branchKey, roomId]);
   const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }).filter(e => !roomId || e.session.room_id === roomId), [entries, query, branchKey, roomId]);
   // Unshown meetings supply context, never extra items in the visible total.
   const conflictCount = filtered.filter(entry => {
@@ -101,14 +108,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
           <option key={room.id} value={room.id}>{safeRoom(room).name}</option>)}
       </select></label>}
     </div>
-    <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>{
-      // An explicit controlled empty key means the user chose All branches in
-      // Week/Day. An absent key means no choice yet, just like the local state.
-      if(!branchChosen && mode!=='list' && !branchKey && !roomId && props.filters?.branchKey===undefined && branches.length>0 && !props.unavailableText) {
-        changeFilters({ ...filters, branchKey: branches[0].key, roomId: '' }); setBranchChosen(true);
-      }
-      setView(mode);
-    }}>{laneCopy[mode]}</button>)}</div>
+    <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
     {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
     <p className="ops-muted">{laneCopy.scope}</p>
     {!props.unavailableText && conflictCount>0 && <p className="day-conflict day-conflict-total"><TriangleAlert size={18} aria-hidden="true"/>{laneCopy.conflicts(conflictCount)}</p>}

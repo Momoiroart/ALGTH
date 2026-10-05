@@ -45,6 +45,14 @@ describe('calendar labels and minimal payload',()=>{
     expect(filterDenseDay(rows,{query:'ONLINE Room unassigned'})).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain('PRIVATE_CANARY');
   });
+  it('finds roomless Online meetings using the displayed Thai branch name',()=>{
+    const input=fixture([{...meeting(1),room_id:''}]);
+    Object.assign(input.classes[0],{branch:'Online',note:'PRIVATE_CANARY'});
+    const rows=buildSafeDay({...input,locale:'th'});
+    expect(filterDenseDay(rows,{query:'ออนไลน์'})).toHaveLength(1);
+    expect(filterDenseDay(rows,{query:'Online'})).toHaveLength(1);
+    expect(JSON.stringify(rows)).not.toContain('PRIVATE_CANARY');
+  });
 });
 describe('resource conflicts use actual unfiltered intervals',()=>{
   it('flags a teacher at another branch even when that branch is filtered away',()=>{
