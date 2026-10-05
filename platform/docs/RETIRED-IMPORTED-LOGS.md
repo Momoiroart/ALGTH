@@ -33,8 +33,11 @@ Relief must prove these properties on the actual local PostgreSQL version.
 Payroll export and admin pay scope use the teaching log's approved-only status
 boundary. They no longer check a nonexistent imported session status. An
 approved record with a meeting status other than scheduled/cancelled is an
-export issue, not a silent exclusion. Other valid rows remain visible but the
-whole CSV stays blocked. Duplicate and missing-class issues count once.
+export issue, not a silent exclusion. If the selected scope has any issue,
+PayTab hides its reports and totals, shows the unavailable-total state, and
+blocks the whole CSV until the issue is resolved. Duplicate and missing-class
+issues count once. Invalid meeting statuses are exercised in unit fixtures
+only: the database allows only scheduled/cancelled sessions.
 Legacy imported logs, with or without a meeting, never enter payable totals.
 Current booking, pay rates, approval snapshots and public history import are
 unchanged. H0's separate `history_private` store remains Claude's work.
@@ -50,6 +53,27 @@ Pglast 8.4 accepts all four SQL statements and the PL/pgSQL body; a broken-body
 control is rejected. Its high-level trigger-AST JSON decoder failed, so the raw
 PL/pgSQL parser was used for syntax only. This is not runtime compilation proof.
 No database, real data, browser, migration application or live role test by GPT.
+
+### Review return — 5 October, Relief 18:21
+
+The real PayTab render test in `reportModel.test.ts` omitted `sessions.status`.
+Its approved report therefore raised an export issue; `invalidScope` emptied
+all report groups. This was a malformed synthetic fixture, not a reason to
+weaken the application guard. The earlier six-file run missed this consumer.
+
+- Repro: that file failed 1/22, with the draft report missing. Source tracing
+  connected export validation to PayTab's report/totals suppression.
+- Differential: adding only `status: 'scheduled'` to the fixture meetings
+  passes 22/22 without changing the dates, pay values, assertions or runtime.
+- Full `pnpm test` with `VITEST_MAX_WORKERS=2`: 157 Vitest files, 4,592 passed
+  and 1 skipped; Luau 37/37; Robotics 35/35. Typecheck passes. No build rerun
+  for this test/document-only correction; production source is unchanged.
+- Relief independently reported 2,631/2,631 database checks across 58 files
+  on its scratch composition, including 31 guard checks. Its full-unit and
+  payroll-browser return gate remains required; no merge approval is inferred.
+
+The wording above now records the whole invalid selection being hidden and
+the impossible-status cases being unit-only, as requested in the same review.
 
 Relief gates before approval:
 
