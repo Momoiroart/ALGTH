@@ -349,13 +349,32 @@ describe('a clean retry (the Owner, 5 Oct 14:24)', () => {
     await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
     const waiting = button(t.practiseAgain);
     expect(waiting.attributes['aria-disabled']).toBe('true');
+    // Why it waits, with no new words: it points at Hand in, which reads "Handing in…" (the 16:10 fix 1 review's P3).
+    expect(waiting.attributes['aria-describedby']).toBe(`${lesson.id}-hand-in`);
+    expect(page.all().find(node => node.attributes.id === `${lesson.id}-hand-in`)?.textContent).toBe(t.handingIn);
     await press(waiting);
     expect([!!dialog(), retries]).toEqual([false, []]);
     await act(async () => { answer({ cleanRetry: false }); });
     expect(button(t.practiseAgain).attributes['aria-disabled']).toBeUndefined();
+    expect(button(t.practiseAgain).attributes['aria-describedby']).toBeUndefined();
     await practise();
     expect([retries, worked()]).toEqual([[1], false]);
   });
+  // The 16:10 fix 1 review's P3: on a backend without 20261005140000 the app answers that no retry opened (onRetry false).
+  // The player stayed in the retry, and Show one answer promised full points a pass could never give back.
+  for (const opened of [true, false]) {
+    it(`a retry the app ${opened ? 'opened stays' : 'could not open is left: the answer opens again, at once and unrecorded'}`, async () => {
+      let answer: (value: boolean) => void = () => {};
+      const { calls, passes } = await retry({ onRetry: () => new Promise<boolean>(resolve => { answer = resolve; }) });
+      await practise();
+      expect(worked(), 'in the retry until the app answers').toBe(false);
+      await act(async () => { answer(opened); });
+      expect(worked()).toBe(!opened);
+      // Left, a pass is the lesson's as before (the answer shown first, no retry line); kept, it is the retry's.
+      await type(right); await press(button(t.handIn));
+      expect([calls.hints, calls.runs, passes, line()?.textContent]).toEqual(opened ? [[], [false], [false], t.cleanRetry] : [[], [true], [true], undefined]);
+    });
+  }
   it('a pass whose save failed opens no retry (the server has no pass to retry)', async () => {
     const retries: number[] = [];
     await open({ initialCode: serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: right }), onRetry: () => { retries.push(1); }, onComplete: () => Promise.reject(new Error('offline')) });

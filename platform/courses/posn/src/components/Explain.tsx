@@ -43,7 +43,8 @@ export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractis
         {recapKeys.map(key => <div key={key}><dt>{t[key]}</dt><dd><Prose text={fill(lesson.recap[key][locale], facts)}/></dd></div>)}
       </dl>
       <div className="trace-row">
-        <button type="button" className="trace-btn" aria-disabled={practiseWaits || undefined} onClick={onPractise}><RotateCcw size={18} aria-hidden="true"/>{t.practiseAgain}</button>
+        {/* While it waits, it points at Hand in, which then reads "Handing in…": the reason, with no new words. */}
+        <button type="button" className="trace-btn" aria-disabled={practiseWaits || undefined} aria-describedby={practiseWaits ? `${id}-hand-in` : undefined} onClick={onPractise}><RotateCcw size={18} aria-hidden="true"/>{t.practiseAgain}</button>
       </div>
     </section>
   );

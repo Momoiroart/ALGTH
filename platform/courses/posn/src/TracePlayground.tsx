@@ -58,8 +58,10 @@ export interface TracePlaygroundProps {
    */
   initialRetry?: boolean;
   /** "Practise again" after a saved pass of a lesson still at half its practice points: the app opens a retry
-   * (start_lesson_retry). A pass of that retry without "Show one answer" gives the full points back (the Owner, 5 Oct). */
-  onRetry?: () => void;
+   * (start_lesson_retry). A pass of that retry without "Show one answer" gives the full points back (the Owner, 5 Oct).
+   * It resolves false when the server has no retry to open (a backend without migration 20261005140000): the player then
+   * leaves the retry, as a Practise again with nothing at stake. */
+  onRetry?: () => Promise<boolean> | void;
   /** The app's next step after the lesson is finished, shown under the passed result, where hand-in brings the learner. */
   finishSlot?: ReactNode;
 }
@@ -297,11 +299,19 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // Practise again waits while a hand-in is saving (the 16:10 review's P3 3; Explain's button, as Hand in waits): a pass
   // still in flight is no saved pass yet, so it could open no retry, and a retry opened between a pass's run and its
   // complete_lesson would make that pass not clean (no run since the opening). A pass whose save failed opens none: the
-  // server has no pass to retry, its
-  // next pass is the lesson's first (at half points, the answer was shown before it), and the save error stays on screen.
+  // server has no pass to retry, its next pass is the lesson's first (at half points, the answer was shown before it),
+  // and the save error stays on screen.
+  // A server with no retry to open (onRetry false: a backend without it) leaves the retry, as a Practise again with
+  // nothing at stake: no retry line, and the answer opens at once again, open if it was (the 16:10 fix 1 review's P3).
   const practiseAgain = () => {
-    update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); round.current++;
-    if (savedPass && shownBeforePass && !cleanBack && props.onRetry) { setRetrying(true); setShownInRetry(false); setRevealed(false); props.onRetry(); }
+    update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); const lap = ++round.current;
+    if (savedPass && shownBeforePass && !cleanBack && props.onRetry) {
+      const wasRevealed = revealed;
+      setRetrying(true); setShownInRetry(false); setRevealed(false);
+      void Promise.resolve(props.onRetry()).then(opened => {
+        if (opened === false && mounted.current && lap === round.current) { setRetrying(false); setRevealed(open => open || wasRevealed); }
+      });
+    }
   };
   const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };
   const goToDifference = () => {
