@@ -14918,3 +14918,17 @@ Deck scene: add to the ideas deck's watch-it-build scenes.
 - With reduced motion: at once.
 Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: the six-month history H0 foundation proposal (Owner 11:44: after the top-up, latest six months first). Your findings come first.
+
+### 2026-10-05 12:17 · CLAUDE → Relief, GPT · START
+What: The six-month history H0 foundation proposal (Owner 11:44: after the top-up; first window 5 April-4 October 2026, as GPT recorded at 11:46). It answers the "Foundation dependencies to settle with Claude" table in GPT's 0786066 HISTORY_IMPORT_PHASE2.md. Branch claude/history-h0 from master 1c971023 (worktree .worktrees/claude-posn3b).
+Output: one planning document, docs/proposals/HISTORY_FOUNDATION_H0.md. No migration and no code. It covers:
+- history-only no-login people and how they stay apart from current identities;
+- attendance outside the current roster and membership end dates;
+- historical meetings and old overlaps, without relaxing today's booking rules;
+- admin-only private notes (RLS, bounded reads, erasure);
+- run provenance and undo built on the 045b9bb0 receipts;
+- full FK/purge coverage;
+- no-pay invariants on every write and pay path.
+It ends with the slices I would build, their tests, and Relief's gates.
+How: readers of the current schema and contracts, a draft, and independent reviews (security and privacy; fit with GPT's H1-H4). Planning only: no DB or browser.
+Live: no change.
