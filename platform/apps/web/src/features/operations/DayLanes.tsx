@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { TriangleAlert } from 'lucide-react';
+import { CircleSlash, TriangleAlert } from 'lucide-react';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -30,15 +30,15 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
             {lane.cards.map(({ entry,start,width,track })=><button type="button" key={entry.session.id} className="day-lane-card" data-session-id={entry.session.id} data-compact={width<150}
               style={{ left:(start-layout.from)*layout.pixelsPerMinute,gridRow:track+1,width,borderInlineStartColor:courseColour(entry.courseName) }}
               onClick={()=>onSelect(entry.session)}>
-              <strong>{entry.classCode || dc.missingClass}</strong><span>{entry.courseName || t.otherCourse}</span>
+              <strong>{entry.classCode || dc.missingClass}</strong><span className="day-lane-detail">{entry.courseName || t.otherCourse}</span>
               <span className="day-lane-clock">{entry.startTime}–{entry.endTime}</span>
               {(entry.startsBeforeDay || entry.endsOnLaterDay) && <small>{entry.startsBeforeDay && t.earlier}{entry.startsBeforeDay && entry.endsOnLaterDay && ' · '}{entry.endsOnLaterDay && t.later}</small>}
-              <span>{entry.roomName || dc.missingRoom}</span>
-              <span>{dc.teacher}: {entry.teacherName || t.unassigned}</span>
+              <span className="day-lane-detail">{entry.roomName || dc.missingRoom}</span>
+              <span className="day-lane-detail">{dc.teacher}: {entry.teacherName || t.unassigned}</span>
               <span className="day-lane-sr">{dc.branchNames[entry.branchKey] || entry.branchName || dc.unassigned}</span>
-              <span>{entry.session.status==='cancelled'?t.cancelled:t.scheduled}</span>
+              <span className="day-lane-status" data-status={entry.session.status}>{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{t.cancelled}</>:t.scheduled}</span>
               <DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={locale}/>
-              {report(entry.session.id)}<span className="day-lane-open">{t.details} →</span>
+              {report(entry.session.id)}<span className="day-lane-detail day-lane-open">{t.details} →</span>
             </button>)}
           </div>
         </section>)}

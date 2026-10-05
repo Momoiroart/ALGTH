@@ -3,6 +3,9 @@ import { act,createElement } from 'react';
 import { createRoot,type Root } from 'react-dom/client';
 import { afterAll,afterEach,describe,expect,it,vi } from 'vitest';
 import { DenseDayAgenda } from './DenseDayAgenda';
+import { DayLanes } from './DayLanes';
+import { buildSafeDay } from './dayLanesModel';
+import { readFileSync } from 'node:fs';
 const uuid=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,'0')}`;
 const sessions=Array.from({ length:70 },(_,n)=>({ id:uuid(n),class_id:uuid(100+n),teacher_id:uuid(200+n),room_id:uuid(300+n%3),starts_at:'2026-10-05T10:00:00+07:00',ends_at:'2026-10-05T11:30:00+07:00',status:'scheduled' }));
 const props={ sessions,allSessions:sessions,classes:Array.from({ length:110 },(_,n)=>({ id:uuid(100+n),code:`AA${100+n}`,name:'CHILD_CANARY' })),profiles:sessions.map(s=>({ id:s.teacher_id,display_name:'Demo Teacher' })),
@@ -18,6 +21,24 @@ const click=(label:string)=>act(async()=>{reactProps(find(e=>e.tagName==='BUTTON
 const cards=()=>elementsIn(dom.document.body).filter(e=>e.tagName==='BUTTON' && ['day-lane-card','dense-day-session'].includes(reactProps(e).className));
 afterEach(async()=>{if(root) await act(async()=>root!.unmount());root=undefined;resetDom();});afterAll(removeDom);
 describe('shared day state and native detail actions',()=>{
+  it('keeps warnings, cancellation, sharing and report status outside the compact detail disclosure',async()=>{
+    await mount();
+    const entries=buildSafeDay({...props,sessions:sessions.slice(0,3).map((s,n)=>({...s,ends_at:'2026-10-05T11:00:00+07:00',status:n===2?'cancelled':'scheduled'}))});
+    await act(async()=>{root!.render(createElement(DayLanes,{entries,day:props.selectedDate,mode:'rooms',scale:2,locale:'en',conflicts:new Map([
+      [entries[0].session.id,{teacher:true,room:true,shared:false}],[entries[1].session.id,{teacher:false,room:false,shared:true}],
+    ]),onSelect:vi.fn(),report:()=>createElement('span',{className:'day-report-indicator'},'Submitted')}));await settle();});
+    expect(cards().every(c=>reactProps(c)['data-compact']===true)).toBe(true);
+    const css=readFileSync(new URL('./day-lanes.css',import.meta.url),'utf8');
+    const hidden=[...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([,selector,body])=>selector.includes('[data-compact=true]')&&body.includes('clip-path:inset(50%)'));
+    // A compact disclosure may hide only explicitly named secondary details.
+    // The browser/deck gate still verifies actual geometry and computed styles.
+    expect(hidden).toHaveLength(1);expect(hidden[0][1].trim().endsWith('> .day-lane-detail')).toBe(true);
+    for(const label of ['Teacher overlap','Room overlap','Allowed shared room','Cancelled','Submitted']) {
+      const matching=cards().flatMap(c=>elementsIn(c)).filter(e=>e.textContent===label);
+      expect(matching.length,label).toBeGreaterThan(0);
+      expect(matching.some(e=>{for(let at=e;at&&reactProps(at).className!=='day-lane-card';at=at.parentElement as typeof e) if(String(reactProps(at).className).split(' ').includes('day-lane-detail'))return false;return true;}),label).toBe(true);
+    }
+  });
   it('starts with all 70 in the list, defaults the first timeline to one branch, preserves explicit filters',async()=>{
     await mount(); expect(cards()).toHaveLength(70); expect(dom.document.body.textContent).not.toContain('CHILD_CANARY');
     expect(cards()[0].textContent).toContain('Demo Teacher');expect(cards()[0].textContent).toContain('Samyan');
