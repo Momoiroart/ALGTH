@@ -119,6 +119,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
   const [replay, setReplay] = useState<{ at: number } | null>(null);
+  // "Draw it" in the replay's Screen (idea 3): kept on between replays of this visit, never saved.
+  const [drawn, setDrawn] = useState(false);
   const [confirm, setConfirm] = useState<'answer' | 'practise' | null>(null);
   const [note, setNote] = useState(props.note ?? '');
   const launcher = useRef<HTMLElement | null>(null);
@@ -309,6 +311,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         {replay && (
           <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!passed && !revealed} trap={sheet.trap} mine={mine}
             flag={pause && (pause.kind === 'wrong' || pause.kind === 'empty') ? { round: pause.round, col: pause.col } : null}
+            drawn={drawn} onDraw={() => setDrawn(value => !value)}
             onTrap={value => update({ ...sheet, trap: value })} onWatched={() => { if (!sheet.watched) update({ ...sheet, watched: true }); }} onClose={closeReplay}/>
         )}
         {confirm && (

@@ -304,6 +304,18 @@
 .trace-screen-box{display:grid;gap:4px}
 .trace-screen-box>span{font-weight:800}
 .trace-screen{display:block;background:#10131c;color:#e8f0ff;font:16px/1.5 ui-monospace,Consolas,monospace;border-radius:12px;padding:8px 12px;min-height:44px;white-space:pre-wrap}
+/* "Draw it" (idea 3): the Screen's characters on squared paper, on the same dark screen. Numbered rows and columns;
+   a dotted cell is a space, a highlighted cell was printed by this step, the dashed outline is where the next one goes.
+   The cells shrink to fit a phone and the paper scrolls sideways inside the screen only past that. */
+.trace-screen-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}.trace-screen-head>span{font-weight:800}
+.trace-screen[data-drawn]{overflow-x:auto}
+.trace-draw{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(14px,1.75em));gap:2px;width:max-content;max-width:none;font-size:15px;line-height:1}
+.trace-draw-num{display:grid;place-items:center;min-height:1.6em;padding:0 4px;color:#a9b4cc;font-size:11px}
+.trace-draw-cell{display:grid;place-items:center;height:1.75em;border:1px solid #4a5570;border-radius:4px;color:#e8f0ff;font-weight:700}
+.trace-draw-cell[data-kind=space]{border-style:dotted;border-color:#7c879f}.trace-draw-cell[data-kind=empty]{border-color:#2a3144}
+.trace-draw-cell[data-fresh]{background:#3d4f8a;border-color:#b9c8ff;border-style:solid}
+.trace-draw-cell[data-cursor]{outline:2px dashed #b9c8ff;outline-offset:-3px}
+@media(max-width:480px){.trace-draw{font-size:12px}}
 .trace-say{display:grid;gap:4px;padding:10px 12px;border-left:4px solid var(--color-primary);background:var(--color-primary-soft);border-radius:0 12px 12px 0}
 .trace-narration{font-weight:700}
 .trace-pause,.trace-quiz-done{font-weight:600}
