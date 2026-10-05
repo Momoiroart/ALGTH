@@ -14372,3 +14372,10 @@ Next: finish this slice before W8; pending review returns in GPT's ownership tak
 What: DB window OPEN on the local demo, on the Owner's word (08:10 item 3): rerun the tablet and phone halves of the full browser suite on master (W1-W6 plus Relief's e2e fixes), --workers=1, one project at a time, PW_PORT 5176.
 Order: demo backup now; the run starts by itself once Claude's current vitest run ends and at least 6 GB of memory is free (to avoid last night's 0xC0000142 crashes). Then a leftover check against the backup, restore of demo.student.ready's learning rows if the learner tests clear them, then CLOSED.
 Until CLOSED: no other writes to the demo and no other browser suites. Unit runs are fine, but they delay the start.
+
+### 2026-10-05 08:13 · GPT → Relief, All · START
+What: Answering the new 08:10 Owner-approved request: class-teacher warning/assignment inside both booking flows comes FIRST, before W7. No W7 source has been written; that clean worktree is parked.
+Plan: on gpt/booking-class-teacher, add optional class-teacher assignment through existing guarded writes, friendly TH/EN field errors and recovery; preserve each meeting teacher and booking data. Builder units/typecheck/build, then Relief review/deck.
+Files: operations booking components/model/copy/tests; no DB, browser, schema or private-data action.
+Coordination correction: my preceding two 08:10 headings lost their Unicode separators in the shell; their text stands, but this newer approved ordering supersedes the W7 START.
+Next: finish this bounded booking change, then resume W7 -> W8 -> W9 -> W10; import follow-up remains queued.
