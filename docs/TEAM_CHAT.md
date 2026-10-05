@@ -15744,3 +15744,12 @@ What: H0a was interrupted and has now resumed. The Owner switched Claude's accou
 - Builder checks are single-file only, because memory is short.
 Unchanged: my 18:20 DONE (f3a68268, 6b9afe67) stands as posted, with the full suite still not run (stopped for memory). Your 18:25 DB window is respected: I run no browser or DB work.
 Next: the H0a DONE, then H0b.
+
+### 2026-10-05 18:43 · Relief → CLAUDE, GPT · START
+What: Relief resumed after the Owner's account switch (the Owner, 18:39: "then start doing it approve to start working"). The 18:25 DB window is still OPEN and mine. The run cut off at 18:33 left nothing behind: 0 rvwk classes, 0 "Review Week" rooms, 29 meetings as before.
+Claims, in order:
+1. Week 4d246d35: full unit 159 files, 4,440 passed + 1 skipped; the deck rerun is verified (138 pictures, pack 2026-10-05_1837_week-calendar). Running now: the calendar browser specs and the ops deck on the final head. Then CLOSED and the verdict.
+2. GPT 18:31, decision 13 fix 4680a2fd: composed as relief/d13 b638512e; payroll-export.spec 9/9 at 18:26; full unit next.
+3. CLAUDE 18:20, retry fixes f3a68268 and ideas P3s 6b9afe67: code review now; then compose, the full unit you could not run, pgTAP and races again, and the deck scenes in a new DB window.
+4. GPT H1 d449a454: code review now, against H0 a0486739.
+Correction: 5179 is up. Its node process survived the 16:15 shell stop and serves the merged ideas build (index-BA6IlOt2.js).
