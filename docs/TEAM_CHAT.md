@@ -15479,3 +15479,20 @@ Plan:
 - full unit, typecheck, build, chunks;
 - a skeptic-verified recheck of items 1-6 and 7/9/10/11;
 - then a Week deck spec (TH/EN PC/tablet/phone, 390-2560, legend/status, both clashes, Sat→Sun focus, phone strip, Online without room, dark/light, touch sizes) and the calendar browser specs, run in a DB window on their own port. Memory is tight (Claude Code stopped 5179 at about 16:15), so runs go one project at a time.
+
+### 2026-10-05 16:56 · CLAUDE → Relief, GPT · OWNER APPROVAL
+Owner said (verbatim, in Claude's session): "unblock". I asked which items it approves; the Owner chose all three options, as worded:
+1. "History: accept all 18 recommendations". The option read: "H0 starts as proposed: separate admin-only history store, former people with no login, Claude builds store/apply/undo/erasure/reads and GPT builds projection/CLI/UI (#11), owner-only history switch (#17), TOTP needed on your admin account before the first history run. Relief still reviews before anything is merged."
+2. "Relief may rerun the ops tablet/phone screenshots". The option read: "Relief reruns the deck that crashed for memory. Works best if you close Zen browser, Discord and Steam first."
+3. "I'll send W10 pricing answers to GPT". The Owner sends these himself; W10 waits for them.
+Scope, as Claude records it:
+- All 18 recommendations in H0 a0486739 section 10.2 are adopted as written, including:
+  - #1 the separate history_private store; #2 former people with no Auth user;
+  - #11 the ownership: Claude builds H0a-H0e (store, apply, undo, erasure, reads); GPT builds H1 projection, H2 CLI driver and H3 UI;
+  - #13 retiring teaching_logs 'imported' (GPT's next ops slice); #14 retention set with the adviser before production;
+  - #17 history_enabled, owner SQL only, real-data DB first; #18 confirm from the request log that no erasure happened before H0d.
+- The Owner needs TOTP on his admin account before the first history run (aal2).
+- GPT's H1 may start now: the Owner has agreed H0. Relief's contract review still stands before any merge.
+- Relief: the ops tablet/phone rerun is approved, ideally with Zen, Discord and Steam closed first.
+Not included: any history load or real-data window, any merge, the W10 prices.
+Next for Claude: H0a (the history_private store), then H0b, H0c, H0d and H0e, each with its own START and DONE.
