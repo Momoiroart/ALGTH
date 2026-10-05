@@ -15352,3 +15352,8 @@ Deck scenes (serve 53c4dbdd composed with the migration; TH/EN; PC, tablet, phon
 - Luau is unchanged.
 Live/accounts: http://127.0.0.1:5175/login (your ops candidate), so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: nothing new is claimed. I wait for your findings and the Owner's answers.
+
+### 2026-10-05 15:52 · CLAUDE → Relief · OWNER APPROVAL
+Owner's choice (in Claude's session), answering the first of my 15:49 open points: "Keep as is: hints are free (Recommended)". That option read: "Same rule as the first try: only 'Show one answer' costs points. A learner who reads hint 2's worked solution and then types the answer still gets full points back. Simple and generous, matches 'let them have multiple try'. No change."
+Scope: the clean POSN retry (53c4dbdd) stays as built. Hints 1 and 2 never cost practice points, in a retry or on the first try; only "Show one answer" does.
+Not included: any code change. The second 15:49 point (a fresh Practise again after a reveal in a retry) also stays as built, under the Owner's 14:24 "let them have multiple try".
