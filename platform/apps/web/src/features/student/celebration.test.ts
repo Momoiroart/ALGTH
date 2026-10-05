@@ -1,19 +1,22 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { studentEn } from '../../i18n/student.en';
 import { studentTh } from '../../i18n/student.th';
-import { levelProgress, xpSplit } from './celebration';
-import { LessonCelebration, type Award } from './LessonCelebration';
+import { WORLD_UPGRADES } from '@algorithmics/luau/world';
+import { fillLearner } from '@algorithmics/course-sdk';
+import { LESSON_XP, levelProgress, NO_HINTS_XP, PREDICTION_XP, placeOpened, xpSplit } from './celebration';
+import { XP_PER_LEVEL } from './highlights';
+import { awardSpoken, LessonCelebration, type Award } from './LessonCelebration';
 import type { FinishNext } from './courseMapModel';
 
 // The "You did it" card (the Owner's idea 1, 5 Oct). Synthetic values only. complete_lesson's rules
 // (supabase/migrations/20260926020000_learning.sql): 50 for the lesson, +20 with no hint and no shown answer, +10 for a
 // right locked prediction; level = floor(total / 200) + 1.
 const award = (xpAwarded: number, totalXp: number, alreadyCompleted = false): Award => ({ completed: true, alreadyCompleted, xpAwarded, totalXp, level: Math.floor(totalXp / 200) + 1 });
-const card = (t: typeof studentEn, value: Award, extra: { name?: string | null; mastered?: boolean; compact?: boolean; next?: FinishNext } = {}) =>
+const card = (t: typeof studentEn, value: Award, extra: { name?: string | null; mastered?: boolean; compact?: boolean; collapsed?: boolean; next?: FinishNext } = {}) =>
   renderToStaticMarkup(createElement(MemoryRouter, null, createElement(LessonCelebration, { award: value, t, ...extra })));
 const items = (html: string) => [...html.matchAll(/<li><svg[^>]*>.*?<\/svg><span>([^<]*)<\/span><b>([^<]*)<\/b><\/li>/g)].map(([, label, xp]) => `${label} ${xp}`);
 const hrefs = (html: string) => [...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href);
@@ -28,6 +31,27 @@ describe('the XP split, from xpAwarded alone', () => {
   });
   it('invents nothing for a total no rule gives: no split at all', () => {
     for (const xp of [0, -10, 40, 55, 65, 90, 100, 52.5, Number.NaN]) expect(xpSplit(xp), String(xp)).toEqual([]);
+  });
+});
+
+// Relief's 12:23 item 4: celebration.ts restates complete_lesson's numbers, so they are read back from the SQL that the
+// database ends up with (the latest definition across every migration), not from a comment.
+describe('the numbers, pinned to complete_lesson', () => {
+  const directory = new URL('../../../../../supabase/migrations/', import.meta.url);
+  const files = readdirSync(directory).filter(name => name.endsWith('.sql')).sort();
+  const sql = files.map(name => readFileSync(new URL(name, directory), 'utf8').replace(/\r\n/g, '\n').replace(/--[^\n]*/g, '')).join('\n');
+  const complete = [...sql.matchAll(/create (?:or replace )?function public\.complete_lesson\([\s\S]*?end \$\$;/g)].at(-1)?.[0] ?? '';
+  it('50 for the lesson, +20 with no hint and no shown answer, +10 for a right locked prediction', () => {
+    const rule = complete.match(/award:=(\d+)\+case when r\.hints_used=0 and not r\.answer_revealed then (\d+) else 0 end\+case when exists\(select 1 from public\.predictions where student_id=auth\.uid\(\) and lesson_id=l\.id and correct and locked_at is not null\) then (\d+) else 0 end;/);
+    expect(rule, 'complete_lesson’s award line').not.toBeNull();
+    expect(rule!.slice(1).map(Number)).toEqual([LESSON_XP, NO_HINTS_XP, PREDICTION_XP]);
+    // xp_ledger's own bound is the largest award.
+    expect(sql).toContain(`amount integer not null check(amount between 0 and ${LESSON_XP + NO_HINTS_XP + PREDICTION_XP})`);
+  });
+  it('a level every 200 XP, as complete_lesson counts it', () => {
+    const levels = complete.match(/floor\((?:total|oldtotal)\/(\d+(?:\.\d+)?)\)/g)!;
+    expect(levels.length).toBeGreaterThanOrEqual(3);
+    for (const level of levels) expect(Number(level.match(/\/([\d.]+)\)/)![1]), level).toBe(XP_PER_LEVEL);
   });
 });
 
@@ -83,20 +107,55 @@ describe('the card, in both languages', () => {
     expect(card(studentEn, award(80, 230))).toContain('<span class="lesson-celebration-bar" aria-hidden="true"><span style="--from:0.75;--to:0.15" data-level-up="true"></span></span>');
     expect(card(studentEn, award(50, 100))).toContain('<span class="lesson-celebration-bar" aria-hidden="true"><span style="--from:0.25;--to:0.5"></span></span>');
   });
-  it('a new level: a "Level N!" card that links to My world, which then leaves the next step’s own world link out', () => {
-    for (const [, t] of locales) {
+  it('a new level that opens a place: a "Level N!" card naming the place and linking to My world, which then leaves the next step’s own world link out', () => {
+    for (const [locale, t] of locales) {
       const html = card(t, award(80, 230), { next: { kind: 'courseDone' } });
-      expect(html).toContain(`<strong>${t.levelUp(2)}</strong> ${t.levelUpBody}</span><a href="/learn/world" data-discover="true">${t.levelUpWorld} →</a></p>`);
+      const pond = WORLD_UPGRADES.find(place => place.id === 'pond')!.name;
+      expect(html).toContain(`<strong>${t.levelUp(2)}</strong> ${t.levelUpBody} ${t.placeOpened(pond)}</span><a href="/learn/world" data-discover="true">${t.levelUpWorld} →</a></p>`);
+      expect(html).toContain(pond[locale]);
       expect(hrefs(html)).toEqual(['/learn/world', '/learn/courses']);
       expect(card(t, award(80, 180))).not.toContain('lesson-celebration-levelup');
     }
     expect(studentEn.levelUp(2)).toBe('Level 2!');
     expect(studentTh.levelUp(2)).toBe('เลเวล 2!');
+    expect(studentEn.placeOpened({ en: 'Blossom pond', th: 'สระดอกไม้' })).toBe('New place unlocked: Blossom pond.');
+    // สถานที่, as My world says it (worldPlaces), not a bare ที่ that also reads as "at" or "that".
+    expect(studentTh.placeOpened({ en: 'Blossom pond', th: 'สระดอกไม้' })).toBe('ปลดล็อกสถานที่ใหม่แล้ว: สระดอกไม้');
+    expect(studentTh.worldPlaces).toContain('สถานที่');
+  });
+  // Relief's 12:23 P3 7: the places open at 100, 200 and 400 XP, not every 200, so "See my world" comes only with one.
+  it('a new level that opens no place (600, 800 …): the "Level N!" card with no link; the next step keeps its world link', () => {
+    for (const [, t] of locales) {
+      const html = card(t, award(80, 630), { next: { kind: 'courseDone' } });
+      expect(html).toContain(`<p class="lesson-celebration-levelup"><svg`);
+      expect(html).toMatch(new RegExp(`<span><strong>${t.levelUp(4)}</strong> ${t.levelUpBody}</span></p>`));
+      expect(html).not.toContain(t.levelUpWorld);
+      expect(hrefs(html)).toEqual(['/learn/courses', '/learn/world']);
+    }
+  });
+  it('a place opened without a new level (the garden at 100): the card names it and links to My world', () => {
+    for (const [, t] of locales) {
+      const html = card(t, award(70, 110), { next: { kind: 'courseDone' } });
+      const garden = WORLD_UPGRADES.find(place => place.id === 'garden')!.name;
+      expect(html).toContain(`<span>${t.placeOpened(garden)}</span><a href="/learn/world" data-discover="true">${t.levelUpWorld} →</a></p>`);
+      expect(html).not.toContain('<strong>');
+      expect(hrefs(html)).toEqual(['/learn/world', '/learn/courses']);
+    }
+  });
+  it('which place an award opens, from the total before and after it', () => {
+    expect(WORLD_UPGRADES.map(place => place.xp)).toEqual([100, 200, 400]);
+    const opened = (total: number, xp: number) => placeOpened(total, xp)?.id ?? null;
+    expect([opened(100, 50), opened(149, 50), opened(150, 50), opened(99, 50)]).toEqual(['garden', 'garden', null, null]);
+    expect([opened(200, 80), opened(230, 80), opened(280, 80), opened(400, 50), opened(450, 70)]).toEqual(['pond', 'pond', null, 'lookout', 'lookout']);
+    expect([opened(630, 80), opened(800, 80), opened(1000, 80)], 'nothing new after 400').toEqual([null, null, null]);
+    expect(opened(210, 160), 'two at once: the highest').toBe('pond');
+    expect([opened(230, 0), opened(230, -5), opened(Number.NaN, 50)]).toEqual([null, null, null]);
+    expect(card(studentEn, award(0, 230, true)), 'a repeat opens nothing').not.toContain('lesson-celebration-levelup');
   });
   it('a repeat finish is the quiet card: no XP, no bar, no star, no level-up card; the level line stays', () => {
     for (const [, t] of locales) {
       const html = card(t, award(0, 230, true), { mastered: true, next: { kind: 'courseDone' } });
-      expect(html).toContain(`<div class="lesson-celebration" data-kind="repeat" role="status" aria-atomic="false">`);
+      expect(html).toContain(`<div class="lesson-celebration" data-kind="repeat">`);
       expect(html).toContain(t.alreadyInStory);
       expect(html).toContain(`<span>${t.levelToNext(2, 170, 3)}</span>`);
       for (const part of ['XP</span>', 'lesson-celebration-xp', 'lesson-celebration-bar', 'lesson-celebration-star', 'lesson-celebration-levelup', 'data-level-up']) expect(html, part).not.toContain(part);
@@ -118,8 +177,33 @@ describe('the card, in both languages', () => {
       const compact = card(t, award(80, 230), { mastered: true, compact: true, next: { kind: 'courseDone' } });
       expect(compact.startsWith('<div class="lesson-celebration" data-kind="award" data-compact="true" role="status" aria-atomic="false">')).toBe(true);
       expect(compact).toMatch(/<p class="lesson-celebration-head"><svg[^>]*width="24"/);
-      expect(compact.replace(' data-compact="true"', '').replace(/width="24" height="24"/, 'width="40" height="40"'), 'nothing else differs').toBe(full);
+      expect(compact.replace(' data-compact="true" role="status" aria-atomic="false"', '').replace(/width="24" height="24"/, 'width="40" height="40"'), 'nothing else differs').toBe(full);
       expect(full).not.toContain('data-compact');
+    }
+  });
+  // Relief's 12:23 P3 8: after its first view, the compact card folds to its head and the next step.
+  it('collapsed (the compact card only): the one-line head and the next step; parts, star, level and place card go', () => {
+    const next: FinishNext = { kind: 'next', lesson: { id: 'lesson-2', slug: 'lesson-2', title: { en: 'Two', th: 'Two' }, courseId: 'luau', moduleId: 'unit-1', sortOrder: 2, state: 'ready' } };
+    for (const [, t] of locales) {
+      for (const value of [award(80, 230), award(80, 630), award(70, 70), award(0, 230, true)]) {
+        const open = card(t, value, { mastered: true, compact: true, next });
+        const folded = card(t, value, { mastered: true, compact: true, collapsed: true, next });
+        expect(folded.startsWith(`<div class="lesson-celebration" data-kind="${value.xpAwarded ? 'award' : 'repeat'}" data-compact="true" data-collapsed="true" role="status" aria-atomic="false"><p class="lesson-celebration-head">`)).toBe(true);
+        for (const part of ['lesson-celebration-xp', 'lesson-celebration-star', 'lesson-celebration-level', 'lesson-celebration-bar']) expect(folded, part).not.toContain(part);
+        // The same head, and the next step's own row as it was: folding takes parts away (a live region reads none). The
+        // one exception: when the award opened a place, the place card's world link goes, so the row gets its own
+        // "Visit my world" back (the 12:23 re-review): a folded card always keeps a way to My world.
+        const head = (html: string) => html.match(/<p class="lesson-celebration-head">[\s\S]*?<\/p>/)![0];
+        const actions = (html: string) => html.match(/<span class="lesson-celebration-actions">[\s\S]*?<\/span>(?=<\/div>$)/)?.[0] ?? '';
+        const opened = !value.alreadyCompleted && placeOpened(value.totalXp, value.xpAwarded) !== null;
+        expect(head(folded)).toBe(head(open));
+        expect(actions(folded)).toBe(opened ? actions(open).replace(/<\/span>$/, `<a href="/learn/world" data-discover="true">${t.visitWorld} →</a></span>`) : actions(open));
+        expect(hrefs(folded)[0]).toBe('/learn/lesson/lesson-2');
+        expect(hrefs(folded), 'a way to My world').toContain('/learn/world');
+        for (const href of hrefs(folded)) expect(hrefs(open)).toContain(href);
+      }
+      // Inside POSN's result (not compact) it never folds.
+      expect(card(t, award(80, 230), { collapsed: true, next })).toBe(card(t, award(80, 230), { next }));
     }
   });
   it('a level-up while the course map cannot be loaded: no empty row of actions under the level-up card', () => {
@@ -133,11 +217,31 @@ describe('the card, in both languages', () => {
 });
 
 describe('one polite announcement', () => {
-  it('one live region, polite (status) and not atomic; nothing else in the card announces', () => {
-    const html = card(studentEn, award(80, 230), { mastered: true, next: { kind: 'next', lesson: { id: 'lesson-2', slug: 'lesson-2', title: { en: 'Two', th: 'Two' }, courseId: 'luau', moduleId: 'unit-1', sortOrder: 2, state: 'ready' } } });
+  const next: FinishNext = { kind: 'next', lesson: { id: 'lesson-2', slug: 'lesson-2', title: { en: 'Two', th: 'Two' }, courseId: 'luau', moduleId: 'unit-1', sortOrder: 2, state: 'ready' } };
+  it('the compact card (Luau, at the top): one live region, polite (status) and not atomic; nothing else in the card announces', () => {
+    const html = card(studentEn, award(80, 230), { mastered: true, compact: true, next });
     expect(html.match(/role="/g)).toHaveLength(1);
-    expect(html.startsWith('<div class="lesson-celebration" data-kind="award" role="status" aria-atomic="false">')).toBe(true);
+    expect(html.startsWith('<div class="lesson-celebration" data-kind="award" data-compact="true" role="status" aria-atomic="false">')).toBe(true);
     expect(html).not.toMatch(/aria-live|role="alert"/);
+  });
+  it('the full card inside POSN’s result is no live region, so a result that comes back after Practise again is not read out again (Relief’s 12:23 P3 5)', () => {
+    for (const value of [award(80, 230), award(0, 230, true)]) {
+      const html = card(studentEn, value, { mastered: true, next });
+      expect(html).not.toMatch(/role="|aria-live|aria-atomic/);
+    }
+  });
+  // The 12:23 re-review: with the card silent inside POSN's result, LessonPage's hidden status says the first award once
+  // (wired in lessonNext.test.ts). These are its words: the praise, the XP, a new level and a new place when there are.
+  it('POSN’s one spoken line for a first award: the praise, +N XP, the new level and place; nothing for a repeat', () => {
+    const pond = WORLD_UPGRADES.find(place => place.id === 'pond')!.name;
+    expect(awardSpoken(award(80, 230), studentEn)).toBe(`You did it! +80 XP Level 2! A new level reached. ${studentEn.placeOpened(pond)}`);
+    expect(awardSpoken(award(50, 50), studentEn)).toBe('You did it! +50 XP');
+    expect(awardSpoken(award(80, 630), studentEn)).toBe('You did it! +80 XP Level 4! A new level reached.');
+    expect(awardSpoken(award(70, 110), studentEn)).toBe(`You did it! +70 XP ${studentEn.placeOpened(WORLD_UPGRADES.find(place => place.id === 'garden')!.name)}`);
+    // Thai: the name only through the {learner} slot, as the card's praise; without a name the sentence is written without it.
+    expect(awardSpoken(award(80, 230), studentTh, 'Mew')).toBe('ทำได้แล้ว Mew! +80 XP เลเวล 2! ขึ้นเลเวลใหม่แล้ว ปลดล็อกสถานที่ใหม่แล้ว: สระดอกไม้');
+    expect(awardSpoken(award(50, 50), studentTh)).toBe(`${fillLearner(studentTh.didIt, null)} +50 XP`);
+    for (const value of [award(0, 230, true), award(80, 230, true), award(0, 120)]) expect(awardSpoken(value, studentEn)).toBe('');
   });
   it('every word is final from the first render, and the moving bar and the icons are hidden from assistive technology', () => {
     const html = card(studentTh, award(80, 230), { mastered: true });

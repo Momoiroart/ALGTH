@@ -138,7 +138,15 @@ describe('the wiring (by source: the replay plays in a browser; Relief’s deck 
   it('a run starts it from what it returned; the callbacks, the saving and the checks keep their order', () => {
     expect(playground).toContain("setExecution(outcome);const steps=startReplay(outcome.result.changes.length,prefersReducedMotion());setReplay(steps);if(steps)setReplayStatus(replayNote(locale,'replayStart',steps.total));setBusy(false);const evidence=");
     expect(playground).toContain('setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}');
-    expect(playground).toContain('{execution?.checks[index]?.passed?\'✓ \':\'\'}');
+    expect(playground).toContain('{checked?.checks[index]?.passed?\'✓ \':\'\'}');
+  });
+  it('the ticks and the checks status wait until the replay ends (the Owner, 5 Oct 11:44); Skip or the last step shows them', () => {
+    expect(playground).toContain('const checked=replay?null:execution;');
+    expect(playground).toContain('{checked&&<p role="status">{checked.passed?t.passed:adaptMet&&edited?t.adaptChecks:t.failed}</p>}');
+    expect(playground).not.toContain('{execution?.checks[index]');
+    expect(playground).not.toContain('{execution&&<p role="status">');
+    // Saving and completion are not held: they still follow the run itself.
+    expect(playground).toContain('setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}');
   });
   it('a new Run, an edit, Stop and Reset (an edit) cancel it', () => {
     expect(playground).toContain("const cancelReplay=()=>{setReplay(null);setReplayStatus('');};");

@@ -30,3 +30,12 @@ export function drawPrinted(printed: string, fresh = 0): Drawing {
   const cursor = { row: rows.length - 1, col: rows[rows.length - 1]!.length };
   return { rows, cols: Math.max(cursor.col + 1, ...rows.map(row => row.length)), cursor };
 }
+
+/**
+ * The drawn Screen is a tab stop when the paper is wider than a phone (Relief's 12:23 item 2). While it has focus and
+ * can scroll sideways, plain left and right are its own: a focused sideways scroller moves with them natively. Home and
+ * End stay the replay's Start and End (browsers scroll them up and down, never sideways), and Shift+right stays
+ * "Finish this loop" (aria-keyshortcuts), so nothing the replay advertises is lost.
+ */
+export const screenScrolls = (key: string, shift: boolean, box: { scrollWidth: number; clientWidth: number } | null) =>
+  !!box && !shift && box.scrollWidth > box.clientWidth && (key === 'ArrowLeft' || key === 'ArrowRight');

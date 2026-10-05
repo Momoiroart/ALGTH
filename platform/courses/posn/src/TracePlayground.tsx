@@ -121,6 +121,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [shownBeforePass, setShownBeforePass] = useState(props.initialAnswerRevealed ?? false);
   const [prediction, setPrediction] = useState<Prediction | null>(props.initialPrediction ?? null);
   const [passedOnce, setPassedOnce] = useState(!!props.initialCompleted);
+  // A pass the server has (complete_lesson answered, or before this visit). Only then does "Show one answer" skip its
+  // confirm and go unrecorded: a pass whose save failed (offline) is no pass yet to the server, so an answer opened
+  // then still costs what the confirm says, as in the Luau player (Relief's 12:23 re-review).
+  const [savedPass, setSavedPass] = useState(!!props.initialCompleted);
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
@@ -211,7 +215,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     if (evidence.passed) setPassedOnce(true);
     setSaving(true); setError('');
     requestAnimationFrame(() => reveal(resultRef.current, '.trace-result'));
-    try { await props.onRun?.(evidence); if (evidence.passed) await props.onComplete?.(evidence); }
+    try { await props.onRun?.(evidence); if (evidence.passed) { await props.onComplete?.(evidence); if (mounted.current) setSavedPass(true); } }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
     finally { if (mounted.current) setSaving(false); }
   }
@@ -223,11 +227,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: shownBeforePass }); };
   /** "Show where my paper first differs" is exactly Reveal hint 1, then the difference gets focus. */
   const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => reveal(diffRef.current, '.trace-diff')); };
-  // After a pass the worked answer opens at once (no confirm: there is no bonus or practice point left to lose) and is
-  // not recorded, so a lesson passed on one's own stays passed on one's own.
+  // After a saved pass the worked answer opens at once (no confirm: there is no bonus or practice point left to lose) and
+  // is not recorded, so a lesson passed on one's own stays passed on one's own.
   const showAnswer = () => {
     setRevealed(true);
-    if (!passed) { setShownBeforePass(true); props.onHint?.({ count: hints, answerRevealed: true }); }
+    if (!savedPass) { setShownBeforePass(true); props.onHint?.({ count: hints, answerRevealed: true }); }
     requestAnimationFrame(() => workedRef.current?.focus());
   };
   const openReplay = (at: number) => { launcher.current = document.activeElement as HTMLElement | null; setReplay({ at }); };
@@ -313,7 +317,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
             ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>}
             <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef}
-              onReveal={revealHint} onAskAnswer={() => (passed ? showAnswer() : askConfirm('answer'))}
+              onReveal={revealHint} onAskAnswer={() => (savedPass ? showAnswer() : askConfirm('answer'))}
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>

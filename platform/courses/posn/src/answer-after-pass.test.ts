@@ -116,6 +116,42 @@ describe('"Show one answer" after a pass (Relief P2, idea 5)', () => {
     expect(traceCopy.en.confirmAnswer).toBe('Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson and passing it now earns half its practice points.');
     expect(traceCopy.th.confirmAnswer).toBe('เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้ และข้อนี้เมื่อทำผ่านจะได้คะแนนฝึกครึ่งหนึ่ง');
   });
+  // Relief's 12:23 item 4: the no-confirm path after a pass must not bypass the hint lock.
+  for (const initialHints of [0, 1]) {
+    it(`after a pass with ${initialHints} hint${initialHints === 1 ? '' : 's'}, it stays locked: no answer, no confirm, nothing recorded`, async () => {
+      const calls = await open({ initialCompleted: true, initialHints });
+      const locked = button(t.showAnswer);
+      expect(locked.attributes['aria-disabled']).toBe('true');
+      expect(locked.attributes['aria-describedby']).toBe(`${lesson.id}-answer-locked`);
+      expect(page.all().some(node => node.attributes.id === `${lesson.id}-answer-locked` && node.textContent === t.showAnswerLocked)).toBe(true);
+      await press(locked);
+      expect([dialog(), worked(), calls.hints]).toEqual([undefined, false, []]);
+    });
+  }
+  // The 12:23 re-review: the no-confirm path waits for the server's pass, as in the Luau player. A pass whose save failed
+  // (offline) is no pass to the server yet: an answer opened then is confirmed and recorded, so the next hand-in that
+  // saves says so and the lesson is not starred as passed on one's own.
+  const right = serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: trace.stdout });
+  it('after a pass on this visit whose save failed, it is still confirmed and recorded', async () => {
+    const calls = await open({ initialCode: right, onComplete: () => Promise.reject(new Error('offline')) });
+    await press(button(t.handIn));
+    expect(calls.runs, 'the hand-in passed').toHaveLength(1);
+    await press(button(t.showAnswer));
+    expect(dialog()?.textContent).toContain(t.confirmAnswer);
+    await press(button(t.confirmYes));
+    await act(async () => { reactProps(dialog()!).onClose?.(); });
+    expect(calls.hints).toEqual([{ count: 2, answerRevealed: true }]);
+    await press(button(t.handIn));
+    expect(calls.runs).toEqual([false, true]);
+  });
+  it('after a pass saved on this visit, it opens at once and is not recorded', async () => {
+    const passes: boolean[] = [];
+    const calls = await open({ initialCode: right, onComplete: evidence => { passes.push(evidence.passed); } });
+    await press(button(t.handIn));
+    expect(passes, 'complete_lesson was asked once, for a pass').toEqual([true]);
+    await press(button(t.showAnswer));
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+  });
   it('an answer shown before an earlier pass stays recorded on every later hand-in', async () => {
     const calls = await open({ initialCompleted: true, initialAnswerRevealed: true });
     expect(worked()).toBe(true);

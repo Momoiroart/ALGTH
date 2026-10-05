@@ -19,9 +19,14 @@ export function adaptPassed(adapt: Pick<Adapt, 'check'> | undefined, result: Run
 
 /**
  * True only for the run that first meets the challenge after the card was shown: never before the card (open is the card
- * as it was when Run was pressed), and never again once done, so "Done" is announced once and then stays.
+ * as it was when Run was pressed), never before the code is edited after the card showed on this visit (edited: a reload
+ * restores the draft, which may already meet the challenge, and the passing code may meet it too, as call-a-function's
+ * does; one unchanged Run would say "Done" without a change; Relief's 12:23 P3 6), and never again once done, so "Done"
+ * is announced once and then stays for the visit. The Mission checks line waits for the same edit before it says the
+ * goal was met (LessonPlayground).
  */
-export const adaptNewlyDone = (open: boolean, done: boolean, adapt: Pick<Adapt, 'check'> | undefined, result: RunResult) => open && !done && adaptPassed(adapt, result);
+export const adaptNewlyDone = (open: boolean, edited: boolean, done: boolean, adapt: Pick<Adapt, 'check'> | undefined, result: RunResult) =>
+  open && edited && !done && adaptPassed(adapt, result);
 
 /**
  * The one polite announcement, with the success line already filled ({learner} or not). A function replacer, so a name

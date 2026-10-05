@@ -61,7 +61,7 @@ export const traceCopy = {
     lampCheckTrue: '{filled} is true', lampCheckFalse: '{filled} is false',
     letterCell: 'letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
     screen: 'Screen', nothingPrinted: '(nothing printed yet)', drawIt: 'Draw it',
-    drawLegend: 'Each square holds one printed character. Dotted squares are spaces; highlighted squares were just printed; the outlined square is where the next character goes.',
+    drawLegend: 'Each square holds one printed character. Squares with dotted edges are spaces; shaded squares were just printed; the square with the thick dashed edge is where the next character goes.',
     yours: 'yours {mine}', firstDifference: 'First difference',
     pausedPaper: 'Paused here: this is where your paper and the computer first differ. Fix it and hand in again.',
     // The handed-in paper has no difference and played to the end (Reason 'match'): the slip is in the answer.
@@ -263,7 +263,7 @@ export const traceCopy = {
     lampCheckTrue: '{filled} เป็นจริง', lampCheckFalse: '{filled} เป็นเท็จ',
     letterCell: 'ตัวอักษร', quizLetterHelp: "พิมพ์ตัวอักษรนั้นได้เลย จะมีเครื่องหมาย ' ' ครอบหรือไม่ก็ได้",
     screen: 'หน้าจอ', nothingPrinted: '(ยังไม่มีอะไรพิมพ์ออกมา)', drawIt: 'วาดเป็นตาราง',
-    drawLegend: 'หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องเส้นประคือช่องว่าง ช่องที่ไฮไลต์เพิ่งพิมพ์ออกมา และช่องที่มีกรอบคือตำแหน่งของตัวถัดไป',
+    drawLegend: 'หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องขอบจุดคือเว้นวรรค ช่องที่ระบายสีเพิ่งพิมพ์ออกมา และช่องขอบประหนาคือตำแหน่งของตัวถัดไป',
     yours: 'ในกระดาษ {mine}', firstDifference: 'จุดแรกที่ต่างกัน',
     pausedPaper: 'หยุดตรงนี้: นี่คือจุดแรกที่กระดาษต่างจากคอมพิวเตอร์ แก้แล้วส่งคำตอบอีกครั้ง',
     pausedMatch: 'พื้นที่ทดตรงกับคอมพิวเตอร์จนจบ จุดที่ต่างจึงอยู่ที่คำตอบ ลองคิดคำตอบใหม่จากตารางในพื้นที่ทด แล้วส่งอีกครั้ง',
