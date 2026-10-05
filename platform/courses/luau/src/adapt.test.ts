@@ -317,7 +317,7 @@ describe('the wiring (by source)', () => {
     expect(playground.match(/setPassed\(/g)).toHaveLength(1);
     expect(playground.match(/setAdaptDone\(/g)).toHaveLength(1);
     expect(playground.match(/setAdaptStatus\(/g)).toHaveLength(1);
-    expect(playground).toContain('{execution&&<p role="status">{execution.passed?t.passed:adaptMet?t.adaptChecks:t.failed}</p>}');
+    expect(playground).toContain('{checked&&<p role="status">{checked.passed?t.passed:adaptMet?t.adaptChecks:t.failed}</p>}');
     expect(playground).toContain('{(execution?.passed||adaptMet)&&<section className="luau-practice">');
   });
   it('the guide pane, and only it, scrolls the card into view when it opens on this visit or turns Done', () => {
