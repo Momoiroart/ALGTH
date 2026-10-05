@@ -128,6 +128,47 @@ for (const lesson of lessons) {
   });
 }
 
+// "Try a change" (lesson idea 7): on the real engine, every adapt challenge is met by a small edit of the lesson's own
+// solution and not by the solution itself. The edits live here, never in the lessons: a word each (the capstone's three).
+const { adaptPassed } = await import('../src/lib/adapt.ts');
+const adaptEdits = {
+  'find-the-platform': [['Transparency = 0', 'Transparency = 1']],
+  'use-a-variable': [['local fade = 0.25', 'local fade = 0.5']],
+  'make-it-solid': [['bridge.CanCollide = true', 'bridge.CanCollide = false']],
+  'call-a-function': [['fix(workspace.Bridge.Platform2)', 'fix(workspace.Bridge.Platform2)\nfix(workspace.Gate)']],
+  'build-the-route': [[' part.CanCollide = true', ' part.CanCollide = false'], ['gate.Transparency = 1', 'gate.Transparency = 0'], ['gate.CanCollide = false', 'gate.CanCollide = true']],
+};
+// The one challenge whose answer also meets the lesson's own checks. That run passes the lesson again, as any passing run
+// does today: onComplete, and complete_lesson answers alreadyCompleted with 0 XP. Every other challenge run fails them.
+const alsoPassesLesson = ['call-a-function'];
+// The starter, which Reset code always offers, should not meet the challenge either. make-it-solid's does: its starter sets
+// Transparency = 0 and leaves the scene's CanCollide false, which is the ghost the challenge asks for. Left for the Owner
+// (tighten that lesson's adapt check, or accept it); pinned here so any change on either side is seen.
+const starterMeets = ['make-it-solid'];
+test('adapt: only the five foundation lessons have a challenge, and each has its edit here', () => {
+  assert.deepEqual(lessons.filter(lesson => lesson.adapt).map(lesson => lesson.id), Object.keys(adaptEdits));
+});
+for (const lesson of lessons.filter(item => item.adapt)) {
+  test(`adapt: ${lesson.id}`, async () => {
+    const plain = await executeCode(lesson.solution, lesson.initial);
+    assert.equal(plain.ok, true, plain.error);
+    assert.equal(adaptPassed(lesson.adapt, plain), false, `${lesson.id}: the plain solution already meets the challenge`);
+    const starter = await executeCode(lesson.starter, lesson.initial);
+    assert.equal(adaptPassed(lesson.adapt, starter), starterMeets.includes(lesson.id), `${lesson.id}: the starter and the challenge`);
+    let code = lesson.solution;
+    for (const [from, to] of adaptEdits[lesson.id]) { assert.equal(code.split(from).length, 2, `${lesson.id}: "${from}" once`); code = code.replace(from, to); }
+    // Small: at most three lines changed and at most one added.
+    const before = lesson.solution.split('\n'); const after = code.split('\n');
+    assert.ok(after.length - before.length <= 1 && after.filter((line, i) => line !== before[i]).length <= 3, `${lesson.id}: the edit is not small`);
+    const adapted = await executeCode(code, lesson.initial);
+    assert.equal(adapted.ok, true, adapted.error);
+    assert.equal(adaptPassed(lesson.adapt, adapted), true, `${lesson.id}: the edited solution does not meet the challenge`);
+    assert.equal(lesson.checks.every(check => check.test(adapted)), alsoPassesLesson.includes(lesson.id), `${lesson.id}: the lesson's own checks`);
+    // A run that ended in an error never meets it, whatever its scene.
+    assert.equal(adaptPassed(lesson.adapt, { ...adapted, ok: false }), false);
+  });
+}
+
 test('DataStore fixture preserves same-run writes, separates keys and resets across runs',async()=>{
   const source=`local store=game:GetService("DataStoreService"):GetDataStore("PracticeCoins")
     assert(store:GetAsync("101")==25)

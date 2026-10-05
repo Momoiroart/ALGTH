@@ -6,7 +6,8 @@ import { useHighlights } from '../highlights';
 import { unlockedUpgrades } from '../worldGrowth';
 import type { PlayerModule, PlayerProps } from '../players';
 
-// initialCompleted is for players that use it; the Luau player does not yet. learnerName (the display
+// initialCompleted (the lesson was passed before this visit) is handed on by name: it opens the lesson's "Try a change"
+// card at once (lesson idea 7); the name _completed is kept from when the player dropped it. learnerName (the display
 // name) passes through: Thai lesson text addresses the learner by it only in a {learner} slot. finishSlot stays
 // out: in Luau's one-screen layout the "You did it" card at the page's top already shows the next step, while the output box that would
 // hold it scrolls and hides behind the phone and tablet tabs (Relief's 2 Oct 15:03 P3 #2).
@@ -18,7 +19,7 @@ function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, .
   const lesson = lessons.find(item => item.id === slug)!;
   const opened = unlockedUpgrades(highlights.data?.xp ?? 0).join(' ');
   const upgrades = useMemo(() => (opened ? opened.split(' ') : []), [opened]);
-  return <LessonPlayground lesson={lesson} {...props} upgrades={upgrades} cosmetics={{ shirt: auth.student?.theme_color || '#7652c8', pants: '#34415e', hat: null, props: [] }}/>;
+  return <LessonPlayground lesson={lesson} {...props} upgrades={upgrades} initialCompleted={_completed} cosmetics={{ shirt: auth.student?.theme_color || '#7652c8', pants: '#34415e', hat: null, props: [] }}/>;
 }
 
 export const player: PlayerModule = { find: slug => lessons.find(lesson => lesson.id === slug), Player: LuauPlayer };
