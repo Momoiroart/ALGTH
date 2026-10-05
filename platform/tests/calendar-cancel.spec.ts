@@ -56,6 +56,8 @@ for (const locale of ['en', 'th'] as const) {
       const url = new URL(request.url());
       const path = url.pathname;
       if (path.endsWith('/rpc/platform_health')) return route.continue();
+      // W8's read-only report summaries (a POST RPC): no reports for these synthetic meetings.
+      if (path.endsWith('/rpc/meeting_report_summaries')) return route.fulfill({ json: ((route.request().postDataJSON() as { p_sessions?: string[] })?.p_sessions ?? []).map(session_id => ({ session_id, reports: [] })) });
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: rows });
       if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
       if (request.method() === 'GET') {
@@ -228,7 +230,8 @@ for (const locale of ['en', 'th'] as const) {
       await dialog.locator('input[name="reason"]').fill('Synthetic request');
       await dialog.locator('form:has(input[name="reason"]) button[type="submit"]').click();
       await dialog.getByRole('button', { name: locale === 'en' ? 'Confirm cancellation' : 'ยืนยันการยกเลิก', exact: true }).click();
-      const error = dialog.getByRole('alert');
+      // Since W8 the dialog also carries the report summary's own alert; this is the cancellation's (.ops-flag).
+      const error = dialog.locator('[role=alert].ops-flag');
       await expect(error).toBeVisible();
       await expect(error).toBeFocused();
       await expect(error).toHaveText(key === 'locked'
@@ -267,6 +270,8 @@ for (const locale of ['en', 'th'] as const) {
     await routeKeyset(page, '**/rest/v1/**', route => {
       const request = route.request(); const url = new URL(request.url()); const path = url.pathname;
       if (path.endsWith('/rpc/platform_health')) return route.continue();
+      // W8's read-only report summaries (a POST RPC): no reports for these synthetic meetings.
+      if (path.endsWith('/rpc/meeting_report_summaries')) return route.fulfill({ json: ((route.request().postDataJSON() as { p_sessions?: string[] })?.p_sessions ?? []).map(session_id => ({ session_id, reports: [] })) });
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });
       if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
       if (request.method() === 'GET') {
@@ -283,14 +288,14 @@ for (const locale of ['en', 'th'] as const) {
     });
     await page.goto(`/admin/calendar?class=${classId}`);
     const dialog = await openDay(page, dates.past);
-    await expect(dialog.getByRole('alert')).toContainText(locale === 'en' ? 'Could not check its reports' : 'ตรวจสอบรายงานไม่ได้');
+    await expect(dialog.locator('[role=alert].ops-flag')).toContainText(locale === 'en' ? 'Could not check its reports' : 'ตรวจสอบรายงานไม่ได้');
     await expect(dialog.locator('input[name="reason"]')).toHaveCount(0);
     const readsBeforeRetry = statusReads;
     expect(readsBeforeRetry).toBeGreaterThanOrEqual(1);
     recover = true;
     await dialog.getByRole('button', { name: locale === 'en' ? 'Try again' : 'ลองอีกครั้ง' }).click();
     await expect(dialog.locator('input[name="reason"]')).toBeVisible();
-    await expect(dialog.getByRole('alert')).toHaveCount(0);
+    await expect(dialog.locator('[role=alert].ops-flag')).toHaveCount(0);
     expect(statusReads).toBeGreaterThan(readsBeforeRetry);
     expect(blockedWrites).toEqual([]);
   });
@@ -306,6 +311,8 @@ for (const locale of ['en', 'th'] as const) {
     await routeKeyset(page, '**/rest/v1/**', route => {
       const request = route.request(); const url = new URL(request.url()); const path = url.pathname;
       if (path.endsWith('/rpc/platform_health')) return route.continue();
+      // W8's read-only report summaries (a POST RPC): no reports for these synthetic meetings.
+      if (path.endsWith('/rpc/meeting_report_summaries')) return route.fulfill({ json: ((route.request().postDataJSON() as { p_sessions?: string[] })?.p_sessions ?? []).map(session_id => ({ session_id, reports: [] })) });
       if (path.endsWith('/rpc/get_calendar_sessions')) return route.fulfill({ json: sessions.slice(0, 1) });
       if (path.endsWith('/rpc/get_teaching_calendar_context') || path.endsWith('/rpc/get_teaching_context')) return route.fulfill({ json: { classes: [], class_members: [], profiles: [] } });
       if (request.method() === 'GET') {

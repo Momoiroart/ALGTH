@@ -133,7 +133,7 @@ for (const locale of ['en', 'th'] as const) {
       const last = agenda.locator('.dense-day-session');
       await expect(last).toHaveCount(1);
       await expect(last).toContainText(f.classNames[69]);
-      await expect(last).toHaveAttribute('aria-label', new RegExp(f.classes[69]));
+      // W9 dropped the long aria-label (the button's text is its name); the full-ID search above already found it.
       await last.focus();
       await page.keyboard.press('Enter');
       const dialog = page.getByRole('dialog', { name: f.classNames[69], exact: true });
