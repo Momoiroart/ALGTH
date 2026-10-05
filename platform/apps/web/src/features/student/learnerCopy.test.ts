@@ -49,7 +49,7 @@ describe('student shell text and the learner’s display name', () => {
     expect(banner(studentEn, 'Mew')).toContain('You did it! +50 XP');
     expect(banner(studentEn, 'Mew')).not.toContain('Mew');
     for (const t of [studentTh, studentEn]) for (const learner of ['น้องมิว', '', null]) expect(banner(t, learner)).not.toContain(LEARNER_SLOT);
-    expect(banner(studentTh, 'น้องมิว')).toContain('class="lesson-celebration" data-kind="award" role="status"');
+    expect(banner(studentTh, 'น้องมิว')).toContain('class="lesson-celebration" data-kind="award">');
     // The whole sentence sits in one inline span, so the flex row never spaces the name as its own item.
     expect(banner(studentTh, 'น้องมิว')).toContain(`<span class="lesson-celebration-text">ทำได้แล้ว ${name('น้องมิว')}! +50 XP</span>`);
   });

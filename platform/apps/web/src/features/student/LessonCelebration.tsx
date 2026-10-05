@@ -7,9 +7,11 @@
 // the level line, a star when the lesson is mastered (finished without the answer shown, as the course map counts it)
 // and, when the award reached a new level, a "Level N!" card with the link to My world. A repeat finish (no XP) is the
 // quiet card: the praise, "already in your learning story" and the level line, nothing that moves.
-// One live region, polite and not atomic: every word is final from the first render (only the bar's paint moves, and
-// it is hidden from assistive technology), so the card is read out once; the next step, arriving later, is read out on
-// its own without the praise again.
+// The compact card (above Luau's one-screen layout) is one live region, polite and not atomic: every word is final from
+// the first render (only the bar's paint moves, and it is hidden from assistive technology), so the card is read out
+// once; the next step, arriving later, is read out on its own without the praise again. The full card inside POSN's
+// result is no live region (Relief's 12:23 P3 5): Practise again takes the result away and a later hand-in brings it
+// back filled, which a live region would read out again ("+60 XP"); there the result's heading takes focus instead.
 // The next step (the Owner's finding on the preview, 2 Oct): "Next lesson →" opens the next open lesson of the same
 // course (finishNext); with none open, a line saying more lessons of this course are coming (one is still locked) or
 // that every open lesson of this course is finished, and "Back to my lessons". Either is the primary action; the world
@@ -59,7 +61,7 @@ export function LessonCelebration({ award, t, name, mastered = false, compact = 
   const levelUp = bar.levelUp; // never on a repeat: its bar starts and ends at the same total
   const fill = { '--from': String(bar.from), '--to': String(bar.to) } as CSSProperties;
   // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
-  return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} role="status" aria-atomic="false">
+  return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
     <p className="lesson-celebration-head"><CheckCircle2 className="lesson-celebration-check" size={repeat ? 21 : compact ? 24 : 40} aria-hidden="true"/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {repeat ? t.alreadyInStory : `+${award.xpAwarded} XP`}</span></p>
     {parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) => {
       const Icon = partIcon[part];

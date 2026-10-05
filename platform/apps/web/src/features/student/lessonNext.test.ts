@@ -76,8 +76,9 @@ describe('the finish banner’s next step', () => {
     expect(links(banner(studentEn, { kind: 'waiting' }, 'class-b'))[0]!.href).toBe('/learn/courses?class=class-b');
     expect(links(banner(studentEn, { kind: 'courseDone' }, 'class-b'))[0]!.href).toBe('/learn/courses?class=class-b');
   });
-  it('the praise is one live region that is not atomic: the next step, arriving later, is read out without the praise again', () => {
-    expect(banner(studentEn, next)).toContain('<div class="lesson-celebration" data-kind="award" role="status" aria-atomic="false">');
+  it('the praise is one live region that is not atomic (the compact card at the top): the next step, arriving later, is read out without the praise again', () => {
+    expect(render(createElement(LessonCelebration, { award, t: studentEn, name: null, next, compact: true }))).toContain('<div class="lesson-celebration" data-kind="award" data-compact="true" role="status" aria-atomic="false">');
+    expect(banner(studentEn, next), 'inside POSN’s result: no live region (Relief’s 12:23 P3 5)').toContain('<div class="lesson-celebration" data-kind="award">');
   });
   it('a finished lesson opened again: its state and the same next step, with no praise, XP or live region', () => {
     for (const t of locales) {

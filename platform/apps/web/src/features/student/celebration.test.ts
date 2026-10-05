@@ -118,7 +118,7 @@ describe('the card, in both languages', () => {
   it('a repeat finish is the quiet card: no XP, no bar, no star, no level-up card; the level line stays', () => {
     for (const [, t] of locales) {
       const html = card(t, award(0, 230, true), { mastered: true, next: { kind: 'courseDone' } });
-      expect(html).toContain(`<div class="lesson-celebration" data-kind="repeat" role="status" aria-atomic="false">`);
+      expect(html).toContain(`<div class="lesson-celebration" data-kind="repeat">`);
       expect(html).toContain(t.alreadyInStory);
       expect(html).toContain(`<span>${t.levelToNext(2, 170, 3)}</span>`);
       for (const part of ['XP</span>', 'lesson-celebration-xp', 'lesson-celebration-bar', 'lesson-celebration-star', 'lesson-celebration-levelup', 'data-level-up']) expect(html, part).not.toContain(part);
@@ -140,7 +140,7 @@ describe('the card, in both languages', () => {
       const compact = card(t, award(80, 230), { mastered: true, compact: true, next: { kind: 'courseDone' } });
       expect(compact.startsWith('<div class="lesson-celebration" data-kind="award" data-compact="true" role="status" aria-atomic="false">')).toBe(true);
       expect(compact).toMatch(/<p class="lesson-celebration-head"><svg[^>]*width="24"/);
-      expect(compact.replace(' data-compact="true"', '').replace(/width="24" height="24"/, 'width="40" height="40"'), 'nothing else differs').toBe(full);
+      expect(compact.replace(' data-compact="true" role="status" aria-atomic="false"', '').replace(/width="24" height="24"/, 'width="40" height="40"'), 'nothing else differs').toBe(full);
       expect(full).not.toContain('data-compact');
     }
   });
@@ -155,11 +155,18 @@ describe('the card, in both languages', () => {
 });
 
 describe('one polite announcement', () => {
-  it('one live region, polite (status) and not atomic; nothing else in the card announces', () => {
-    const html = card(studentEn, award(80, 230), { mastered: true, next: { kind: 'next', lesson: { id: 'lesson-2', slug: 'lesson-2', title: { en: 'Two', th: 'Two' }, courseId: 'luau', moduleId: 'unit-1', sortOrder: 2, state: 'ready' } } });
+  const next: FinishNext = { kind: 'next', lesson: { id: 'lesson-2', slug: 'lesson-2', title: { en: 'Two', th: 'Two' }, courseId: 'luau', moduleId: 'unit-1', sortOrder: 2, state: 'ready' } };
+  it('the compact card (Luau, at the top): one live region, polite (status) and not atomic; nothing else in the card announces', () => {
+    const html = card(studentEn, award(80, 230), { mastered: true, compact: true, next });
     expect(html.match(/role="/g)).toHaveLength(1);
-    expect(html.startsWith('<div class="lesson-celebration" data-kind="award" role="status" aria-atomic="false">')).toBe(true);
+    expect(html.startsWith('<div class="lesson-celebration" data-kind="award" data-compact="true" role="status" aria-atomic="false">')).toBe(true);
     expect(html).not.toMatch(/aria-live|role="alert"/);
+  });
+  it('the full card inside POSN’s result is no live region, so a result that comes back after Practise again is not read out again (Relief’s 12:23 P3 5)', () => {
+    for (const value of [award(80, 230), award(0, 230, true)]) {
+      const html = card(studentEn, value, { mastered: true, next });
+      expect(html).not.toMatch(/role="|aria-live|aria-atomic/);
+    }
   });
   it('every word is final from the first render, and the moving bar and the icons are hidden from assistive technology', () => {
     const html = card(studentTh, award(80, 230), { mastered: true });
