@@ -1,0 +1,45 @@
+import { useId, type ReactNode } from 'react';
+import { dayLanesEn } from '../../i18n/day-lanes.en';
+import { dayLanesTh } from '../../i18n/day-lanes.th';
+import { denseCalendarEn } from '../../i18n/denseCalendar.en';
+import { denseCalendarTh } from '../../i18n/denseCalendar.th';
+import { buildDayLanes, courseColour, type Conflict } from './dayLanesModel';
+import type { DenseDayEntry } from './denseDayModel';
+import './day-lanes.css';
+
+export function DayConflictFlags({ conflict, locale }: { conflict?:Conflict; locale:'en'|'th' }) {
+  const t=locale==='en'?dayLanesEn:dayLanesTh;
+  return <span className="day-lane-flags">{conflict?.teacher && <span>{t.teacherConflict}</span>}{conflict?.room && <span>{t.roomConflict}</span>}{conflict?.shared && <span>{t.shared}</span>}</span>;
+}
+export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,report }: {
+  entries:DenseDayEntry[]; day:string; mode:'rooms'|'teachers'; scale:number; locale:'en'|'th'; conflicts:Map<string,Conflict>;
+  onSelect:(session:Record<string,any>)=>void; report:(id:string)=>ReactNode;
+}) {
+  const id=useId(),t=locale==='en'?dayLanesEn:dayLanesTh,dc=locale==='en'?denseCalendarEn:denseCalendarTh;
+  const layout=buildDayLanes(entries,day,mode,scale);
+  const ticks=Array.from({ length:(layout.to-layout.from)/60+1 },(_,i)=>layout.from+i*60);
+  return <>
+    <p id={`${id}-help`} className="ops-muted">{t.help}</p>
+    <div className="day-lanes-viewport" role="region" aria-label={mode==='rooms'?t.rooms:t.teachers} aria-describedby={`${id}-help`} tabIndex={0}>
+      <div className="day-lanes-canvas" style={{ width:layout.width+160 }}>
+        <div className="day-lanes-axis" aria-hidden="true"><span>{dc.timezone}</span><div style={{ width:layout.width }}>{ticks.map(tick=><span key={tick} style={{ left:(tick-layout.from)*scale }}>{String(tick/60).padStart(2,'0')}:00</span>)}</div></div>
+        {layout.lanes.map(lane=><section className="day-lane-row" key={lane.key} aria-labelledby={`${id}-${lane.key}`}>
+          <h3 id={`${id}-${lane.key}`} className="day-lane-label"><span className="day-lane-label-content"><span>{lane.branch && (dc.branchNames[lane.branch] || t.unassigned)}</span>{lane.label || t.unassigned}<small>{lane.cards.length} {dc.sessions}</small></span></h3>
+          <div className="day-lane-track" style={{ width:layout.width }}>
+            {lane.cards.map(({ entry,start,width,track })=><button type="button" key={entry.session.id} className="day-lane-card" data-session-id={entry.session.id}
+              style={{ left:(start-layout.from)*scale,gridRow:track+1,width,borderInlineStartColor:courseColour(entry.courseName) }}
+              onClick={()=>onSelect(entry.session)}>
+              <strong>{entry.classCode || dc.missingClass}</strong><span>{entry.courseName || t.otherCourse}</span>
+              <span className="day-lane-clock">{entry.startTime}–{entry.endTime}</span>
+              {(entry.startsBeforeDay || entry.endsOnLaterDay) && <small>{entry.startsBeforeDay && t.earlier}{entry.startsBeforeDay && entry.endsOnLaterDay && ' · '}{entry.endsOnLaterDay && t.later}</small>}
+              <span>{entry.roomName || dc.missingRoom}</span>
+              <span>{entry.session.status==='cancelled'?t.cancelled:t.scheduled}</span>
+              <DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={locale}/>
+              {report(entry.session.id)}<span className="day-lane-open">{t.details} →</span>
+            </button>)}
+          </div>
+        </section>)}
+      </div>
+    </div>
+  </>;
+}

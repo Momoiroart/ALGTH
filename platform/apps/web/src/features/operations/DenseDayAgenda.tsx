@@ -1,12 +1,17 @@
-import { useId, useMemo, useState } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import { ChevronRight, MapPin, Search, Users } from 'lucide-react';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import {
-  buildDenseDay, countDenseClasses, denseShortClassId, denseUnassignedBranch, filterDenseDay, groupDenseDay,
+  countDenseClasses, denseShortClassId, denseUnassignedBranch, filterDenseDay, groupDenseDay,
   type DenseBranchGroup, type DenseDayInput,
 } from './denseDayModel';
 import './denseDay.css';
+import { buildSafeDay, dayConflicts } from './dayLanesModel';
+import { DayConflictFlags, DayLanes } from './DayLanes';
+import { DayReportIndicators } from './DayReportIndicators';
+import { dayLanesEn } from '../../i18n/day-lanes.en';
+import { dayLanesTh } from '../../i18n/day-lanes.th';
 
 export interface DenseDayAgendaProps extends DenseDayInput {
   locale: 'en' | 'th';
@@ -15,6 +20,9 @@ export interface DenseDayAgendaProps extends DenseDayInput {
   onSelectSession: (session: Record<string, any>) => void;
   /** Resolve a multi-course class from the caller's existing class_courses data. */
   courseForSession?: (session: Record<string, any>) => string;
+  /** Unfiltered month data for cross-branch/resource conflict indicators. */
+  allSessions?: Record<string, any>[];
+  admin?: boolean;
 }
 
 /** One date → searchable branch groups → existing session-detail dialog. */
@@ -23,7 +31,12 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const copy = props.locale === 'th' ? denseCalendarTh : denseCalendarEn;
   const [query, setQuery] = useState('');
   const [branchKey, setBranchKey] = useState('');
-  const entries = useMemo(() => buildDenseDay(props), [props.sessions, props.classes, props.rooms, props.profiles, props.selectedDate, props.locale]);
+  const [view,setView] = useState<'list'|'rooms'|'teachers'>('list');
+  const [scale,setScale] = useState(2);
+  const [branchChosen,setBranchChosen] = useState(false);
+  const laneCopy = props.locale==='en'?dayLanesEn:dayLanesTh;
+  const entries = useMemo(() => buildSafeDay(props,props.courseForSession), [props.sessions, props.classes, props.rooms, props.profiles, props.selectedDate, props.locale,props.courseForSession]);
+  const conflicts = useMemo(() => dayConflicts(buildSafeDay({ ...props,sessions:props.allSessions ?? props.sessions },props.courseForSession)), [props.allSessions,props.sessions,props.classes,props.rooms,props.profiles,props.selectedDate,props.courseForSession]);
   const branches = useMemo(() => groupDenseDay(entries), [entries]);
   const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }), [entries, query, branchKey]);
   const groups = useMemo(() => groupDenseDay(filtered), [filtered]);
@@ -38,39 +51,43 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const selectedBranchAbsent = !!branchKey && !branches.some((branch) => branch.key === branchKey);
   const absentBranchName = branchKey === denseUnassignedBranch ? copy.unassigned
     : copy.branchNames[branchKey] ?? branchKey.replace(/^branch:/, '');
+  const renderResults = (report:(id:string)=>ReactNode=()=>null) => props.unavailableText ? null : entries.length === 0 ? <p className="dense-day-empty">{copy.noSessions}</p>
+    : filtered.length === 0 ? <p className="dense-day-empty">{copy.noMatches}</p>
+    : view!=='list' ? <DayLanes entries={filtered} day={props.selectedDate} mode={view} scale={scale} locale={props.locale} conflicts={conflicts} onSelect={props.onSelectSession} report={report}/>
+    : <div className="dense-day-groups">{groups.map(group=><section className="dense-day-group" key={group.key} aria-labelledby={`${id}-${group.key}`}>
+      <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true"/><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}</small></h3>
+      <ul className="dense-day-list">{group.entries.map(entry=><li key={entry.session.id}><button type="button" className="dense-day-session" data-status={entry.session.status}
+        onClick={()=>props.onSelectSession(entry.session)}>
+        <span className="dense-day-time"><span><time dateTime={entry.session.starts_at}>{entry.startTime}</time>{entry.startsBeforeDay && <small>{copy.previousDay}</small>}</span><span>–</span><span><time dateTime={entry.session.ends_at}>{entry.endTime}</time>{entry.endsOnLaterDay && <small>{copy.laterDay}</small>}</span></span>
+        <span className="dense-day-class"><strong>{entry.classCode || copy.missingClass}</strong><span className="dense-day-identity"><span title={entry.classId}>{copy.classId}: {denseShortClassId(entry.classId)}</span><span>{entry.courseName || laneCopy.otherCourse}</span></span></span>
+        <span className="dense-day-people"><span>{copy.teacher}: {entry.teacherName || laneCopy.unassigned}</span><span>{copy.room}: {entry.roomName || copy.missingRoom}</span></span>
+        <span className="dense-day-state"><span className="dense-day-badge">{entry.session.status==='cancelled'?copy.cancelled:copy.scheduled}</span>{entry.sharedRoom && <span className="dense-day-badge"><Users size={14} aria-hidden="true"/>{copy.sharedRoom}</span>}<DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={props.locale}/>{report(entry.session.id)}</span>
+        <span className="dense-day-open"><ChevronRight size={20} aria-hidden="true"/><span className="day-lane-sr">{copy.details}</span></span>
+      </button></li>)}</ul>
+    </section>)}</div>;
   return <section className="dense-day-agenda" aria-labelledby={`${id}-title`}>
     <header className="dense-day-heading">
       <div><h2 id={`${id}-title`}><time dateTime={validDate ? props.selectedDate : undefined}>{dateLabel}</time></h2><small>{copy.timezone}</small></div>
       <p className="dense-day-total">{props.unavailableText ? <span>{props.unavailableText}</span> : <><strong>{number(entries.length)}</strong> {copy.sessions}<span aria-hidden="true"> · </span>{number(countDenseClasses(entries))} {copy.classes}</>}</p>
     </header>
     <div className="dense-day-controls">
-      <label className="dense-day-search"><span>{copy.search}</span><span className="dense-day-search-input"><Search size={18} aria-hidden="true" /><input type="search" value={query} placeholder={copy.searchPlaceholder} onChange={(event) => setQuery(event.target.value)} /></span></label>
-      <label className="dense-day-branch"><span>{copy.branch}</span><select value={branchKey} onChange={(event) => setBranchKey(event.target.value)}>
+      <label className="dense-day-search"><span>{copy.search}</span><span className="dense-day-search-input"><Search size={18} aria-hidden="true" /><input type="search" value={query} placeholder={laneCopy.search} onChange={(event) => setQuery(event.target.value)} /></span></label>
+      <label className="dense-day-branch"><span>{copy.branch}</span><select value={branchKey} onChange={(event) => { setBranchChosen(true); setBranchKey(event.target.value); }}>
         <option value="">{copy.allBranches} · {props.unavailableText ? '—' : number(entries.length)}</option>
         {branches.map((branch) => <option key={branch.key} value={branch.key}>{branchName(branch)} · {number(branch.sessionCount)}</option>)}
         {selectedBranchAbsent && <option value={branchKey}>{absentBranchName} · {props.unavailableText ? '—' : number(0)}</option>}
       </select></label>
     </div>
+    <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>{
+      if(!branchChosen && mode!=='list' && !branchKey) { setBranchKey(branches[0]?.key ?? ''); setBranchChosen(true); }
+      setView(mode);
+    }}>{laneCopy[mode]}</button>)}</div>
+    {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
+    <p className="ops-muted">{laneCopy.scope}</p>
     <div className="dense-day-result-line">
       <p role={props.unavailableText ? undefined : 'status'} aria-live={props.unavailableText ? 'off' : 'polite'} aria-atomic="true">{props.unavailableText ?? <>{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}</>}</p>
-      {(query || branchKey) && <button type="button" onClick={() => { setQuery(''); setBranchKey(''); }}>{copy.clearFilters}</button>}
+      {(query || branchKey) && <button type="button" onClick={() => { setQuery(''); setBranchKey(''); setBranchChosen(true); }}>{copy.clearFilters}</button>}
     </div>
-    {props.unavailableText ? null : entries.length === 0 ? <p className="dense-day-empty">{copy.noSessions}</p>
-      : filtered.length === 0 ? <p className="dense-day-empty">{copy.noMatches}</p>
-        : <div className="dense-day-groups">{groups.map((group) => <section className="dense-day-group" key={group.key} aria-labelledby={`${id}-${group.key}`}>
-          <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true" /><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}</small></h3>
-          <ul className="dense-day-list">{group.entries.map((entry) => {
-            const course = props.courseForSession?.(entry.session) || entry.courseName;
-            return <li key={entry.session.id}><button type="button" className="dense-day-session" data-status={entry.session.status}
-              aria-label={`${copy.details}: ${entry.className || copy.missingClass}, ${copy.classId} ${entry.classId}${entry.classCode ? `, ${copy.classCode} ${entry.classCode}` : ''}${course ? `, ${course}` : ''}, ${entry.startTime}${entry.startsBeforeDay ? ` (${copy.previousDay})` : ''}–${entry.endTime}${entry.endsOnLaterDay ? ` (${copy.laterDay})` : ''}, ${branchName(group)}, ${entry.teacherName || copy.missingTeacher}, ${entry.roomName || copy.missingRoom}${entry.session.status === 'cancelled' ? `, ${copy.cancelled}` : ''}${entry.sharedRoom ? `, ${copy.sharedRoom}` : ''}`}
-              onClick={() => props.onSelectSession(entry.session)}>
-              <span className="dense-day-time"><span><time dateTime={entry.session.starts_at}>{entry.startTime}</time>{entry.startsBeforeDay && <small>{copy.previousDay}</small>}</span><span>–</span><span><time dateTime={entry.session.ends_at}>{entry.endTime}</time>{entry.endsOnLaterDay && <small>{copy.laterDay}</small>}</span></span>
-              <span className="dense-day-class"><strong>{entry.className || copy.missingClass}</strong><span className="dense-day-identity">{entry.classCode ? <span>{copy.classCode}: {entry.classCode}</span> : <span title={entry.classId}>{copy.classId}: {denseShortClassId(entry.classId)}</span>}{course && <span>{course}</span>}</span></span>
-              <span className="dense-day-people"><span>{copy.teacher}: {entry.teacherName || copy.missingTeacher}</span><span>{copy.room}: {entry.roomName || copy.missingRoom}</span></span>
-              <span className="dense-day-state">{entry.session.status === 'cancelled' && <span className="dense-day-badge">{copy.cancelled}</span>}{entry.sharedRoom && <span className="dense-day-badge"><Users size={14} aria-hidden="true" />{copy.sharedRoom}</span>}</span>
-              <ChevronRight className="dense-day-open" size={20} aria-hidden="true" />
-            </button></li>;
-          })}</ul>
-        </section>)}</div>}
+    {props.admin && !props.unavailableText && filtered.length>0 ? <DayReportIndicators ids={filtered.map(e=>e.session.id)}>{renderResults}</DayReportIndicators> : renderResults()}
   </section>;
 }

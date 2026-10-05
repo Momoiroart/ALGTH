@@ -1,5 +1,5 @@
 /** Room branches are administrative data, not inferred from class names. */
-export const denseCanonicalBranches = ['Samyan', 'Pinklao', 'Eakamai'] as const;
+export const denseCanonicalBranches = ['Samyan', 'Pinklao', 'Eakamai', 'Online'] as const;
 export const denseUnassignedBranch = 'unassigned';
 type DataRow = Record<string, any>;
 

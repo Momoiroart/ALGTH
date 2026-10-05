@@ -1,0 +1,51 @@
+# W9 — busy-day lanes
+
+Stacked on W8 (`6be8e798`); W8's new read RPC is a deployment prerequisite for admin report badges. Booking-class-teacher and W7 remain separate review branches, not silently integrated.
+
+Calendar keeps the existing month grid, selected day and session dialog. The day panel has List / Rooms / Teachers. It starts in List. The first lane view chooses one branch unless the user already chose a branch; explicit branch/search choices persist across views, including All branches. Rooms group by branch and room ID. Teachers group by the full stable `T-<UUID>` code, never a nickname. Unknown and unassigned resources stay reachable.
+
+The timeline runs horizontally in its own keyboard-focusable scroll region. Time axis and lane labels stick within that region. Standard / More space changes its scale. Simultaneous meetings get separate rows. Each row sizes to its tallest card so longer Thai labels, fallback IDs and report states cannot cover the next row. Cards are at least 240px wide; short meetings can therefore occupy more display width than their duration. The help text explains that printed start/end times are authoritative. On phones the same buttons become chronological cards under each lane, with no horizontal page grid. List remains available in one click.
+
+Conflicts use actual half-open intervals across the unfiltered authorized month data, including other branches and meetings hidden by class/course/search filters. Adjacent start/end times do not conflict. Cancelled meetings do not block. Different teachers may overlap in an allowed shared room; a shared room does not permit a teacher overlap. Flags are advisory: these views do not certify availability outside the authorized read and never bypass server booking guards. No drag or alternate scheduling writer is added.
+
+## Labels, colour and attendance
+
+- New day-view projection drops free-text class/person names, old room strings, comments and absence notes before building labels/search. Class codes have a constrained letters/digits shape; otherwise use `C-<UUID>`. Teachers use full UUID codes to avoid truncated-code collisions.
+- Known canonical rooms are SY1–4, PK1–4, EK1–3, Z1–9999 in their matching branches. Ekkamai/Eakamai normalize to the existing Eakamai UI branch. Unknown names use `R-<UUID>`; a string containing `&` is never expanded into several booked rooms.
+- Course labels map known supplied catalog families to fixed labels. Unknown/custom course text says Other course; the authorized detail view retains the original catalog. Proper course names remain English in TH controls.
+- Python/POSN use the theme primary stripe; game/Roblox/Luau/Unity teal; Mars/Knight/Visual Programming amber; other families muted. Text is always present. These are new view cues, **not imported legacy colours**. The separately queued import follow-up will carry approved old colour metadata.
+- The existing authenticated calendar metadata still supports adult assignment/filter/detail controls. W9 adds no person-name request and passes only its safe projected objects into the new day views. Authorized details/forms are not removed by this change. Relief must inspect network and DOM canaries, not infer safety from the screenshot alone.
+- The `.ics` call now uses safe class codes/opaque fallback and canonical/opaque room codes, not free-text class/room names. No teacher/pupil, attendance, comment or contact fields are added to the export.
+- Admin badges come from W8's counts-only RPC, in batches of at most 100 visible meeting IDs (at most 1000 for a day; refusal above that). Partial failure hides all earlier batch results. Unknown is distinct from Not reported. One confirmed report can show recorded absent + unrecorded counts; drafts remain status-only. Several reports show the report count, never a combined pupil count. Open meeting → W8 summary → original report gives detail. Teachers do not request admin summaries.
+
+## Builder evidence / limits
+
+The affected units cover 70 simultaneous meetings, 110 available class records, shared/unshared rooms, other-branch teacher conflicts, cancellation, adjacency, short/long/overnight intervals, missing resources, privacy canaries, 201-report paging failure, persistent filters and native detail actions. Typecheck and synthetic build passed. No new W9 SQL. No browser, screenshot, DB or performance-acceptance measurement by GPT.
+
+The interval tests prove model geometry, **not browser layout**. Phone/desktop overflow, sticky labels, text expansion, full keyboard reachability and p95 timing need Relief's independent device gate. No claim that all 70 fit on one screen or that every device meets a timing target.
+
+## Relief gate and accepted numbered deck
+
+Use REVIEW_DECK_STANDARD with exact candidate build verification, TH/EN 1440x900, 1024x768, 390x844 plus the established tablet viewport. Synthetic fixtures only:
+
+1. A 70-meeting day 08:00–21:00 across Samyan, Pinklao, Eakamai and Online, with 100+ class choices in a branch. List totals and every distinct meeting accessible.
+2. Rooms first defaults to one branch. Select another branch, search, switch Teachers/List/Rooms; preserve explicit filters and selected day. Clear then All branches stays All branches.
+3. Different teachers share SY1 at the same time: separate rows, Allowed shared room, no room conflict. Add a true same-teacher conflict in another branch; flag persists with that branch filtered out.
+4. Unshared room overlap, adjacent meetings, cancellation, unknown rooms, identical room labels in different branches, unassigned teacher/room. No dropped or merged resource identities.
+5. Tiny meetings and a long 08:00–21:00 meeting: no rectangles/text cover another card. Overnight both directions; printed times and day notes correct.
+6. Keyboard Tab reaches all 70 native buttons; Enter opens the same existing detail. Axis and resource labels remain visible during local scrolling. More space, 200% browser text zoom, full fallback UUID labels, TH wrapping, dark/light themes, axe. No horizontal page overflow.
+7. Phone Rooms/Teachers shows chronological cards; List always works. All control targets >=44px.
+8. Teacher draft/save/submit; admin badges reflect W8 without guessed absences. Multiple reports show count only. Failed/partial/revoked reads remove old values; no named pupils/comments in lane payloads, DOM, accessible labels or .ics.
+9. Parent/student have no new lane/report route. Existing teacher view stays within its authorized sessions. No scheduling/pay/attendance mutation from view actions.
+10. Measure day/branch/view changes over 20 repetitions after data is ready on the documented QA browser/machine. Target p95 <=250ms, excluding network wait. Record actual results and misses; no broad device guarantee. Virtualization is deferred unless this measurement shows a need, preserving keyboard/list access.
+
+Baseline: http://127.0.0.1:5175/login still serves W1–W6. The existing `review/2026-10-05_0150_ops-workflow/index.html` does not prove W8/W9. Relief must serve and identify the candidate for this deck. The tablet/phone baseline rerun at 08:11 was closed at 08:53 **without running**, due low memory/reaper; only the Owner can authorize restarting that killed run.
+
+| Role | Login choice | Username/email | Password | Inspect on candidate |
+| --- | --- | --- | --- | --- |
+| Student | Student | demo.student.ready | LocalDemo!2026 | No new admin calendar/report access |
+| Parent | Parent, teacher or admin | demo.parent.a@example.test | LocalDemo!2026 | No new report/comments access |
+| Teacher | Parent, teacher or admin | demo.teacher.a@example.test | LocalDemo!2026 | Authorized day list/lanes; no admin attendance badge request |
+| Admin | Parent, teacher or admin | demo.admin.a@example.test | LocalDemo!2026 | Day views, conflicts, reports, original detail and safe .ics |
+
+Local synthetic accounts only. GPT has not verified live sign-in for this candidate; no private data, merge or cloud action.
