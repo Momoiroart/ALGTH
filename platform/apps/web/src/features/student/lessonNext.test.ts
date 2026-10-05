@@ -218,4 +218,15 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   it('Luau leaves the step to the banner of its one-screen layout; only POSN shows it under the result (Relief 15:03 P3 #2)', () => {
     expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {');
   });
+  it('the browser review checks the card that exists, not a class nothing renders (Relief’s 12:23 item 4)', () => {
+    const review = readFileSync(new URL('../../../../../tests/review/lesson-next.review.ts', import.meta.url), 'utf8');
+    const card = readFileSync(new URL('./LessonCelebration.tsx', import.meta.url), 'utf8');
+    expect(review).not.toContain('lesson-next-step');
+    expect(card).not.toContain('lesson-next-step');
+    expect(review).toContain("await expect(page.locator('.lesson-celebration')).toHaveCount(1);");
+    expect(review).toContain("await expect(page.locator('.luau-playground .lesson-celebration')).toHaveCount(0);");
+    expect(review).toContain("await expect(page.locator('a.lesson-next')).toHaveCount(1);");
+    for (const name of ['lesson-celebration', 'lesson-next']) expect(card, name).toContain(`className="${name}"`);
+    expect(readFileSync(new URL('../../../../../courses/luau/src/LessonPlayground.tsx', import.meta.url), 'utf8')).toContain('<div className="luau-playground">');
+  });
 });

@@ -1,11 +1,12 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { describe, expect, it } from 'vitest';
 import { studentEn } from '../../i18n/student.en';
 import { studentTh } from '../../i18n/student.th';
-import { levelProgress, xpSplit } from './celebration';
+import { LESSON_XP, levelProgress, NO_HINTS_XP, PREDICTION_XP, xpSplit } from './celebration';
+import { XP_PER_LEVEL } from './highlights';
 import { LessonCelebration, type Award } from './LessonCelebration';
 import type { FinishNext } from './courseMapModel';
 
@@ -28,6 +29,27 @@ describe('the XP split, from xpAwarded alone', () => {
   });
   it('invents nothing for a total no rule gives: no split at all', () => {
     for (const xp of [0, -10, 40, 55, 65, 90, 100, 52.5, Number.NaN]) expect(xpSplit(xp), String(xp)).toEqual([]);
+  });
+});
+
+// Relief's 12:23 item 4: celebration.ts restates complete_lesson's numbers, so they are read back from the SQL that the
+// database ends up with (the latest definition across every migration), not from a comment.
+describe('the numbers, pinned to complete_lesson', () => {
+  const directory = new URL('../../../../../supabase/migrations/', import.meta.url);
+  const files = readdirSync(directory).filter(name => name.endsWith('.sql')).sort();
+  const sql = files.map(name => readFileSync(new URL(name, directory), 'utf8').replace(/\r\n/g, '\n').replace(/--[^\n]*/g, '')).join('\n');
+  const complete = [...sql.matchAll(/create (?:or replace )?function public\.complete_lesson\([\s\S]*?end \$\$;/g)].at(-1)?.[0] ?? '';
+  it('50 for the lesson, +20 with no hint and no shown answer, +10 for a right locked prediction', () => {
+    const rule = complete.match(/award:=(\d+)\+case when r\.hints_used=0 and not r\.answer_revealed then (\d+) else 0 end\+case when exists\(select 1 from public\.predictions where student_id=auth\.uid\(\) and lesson_id=l\.id and correct and locked_at is not null\) then (\d+) else 0 end;/);
+    expect(rule, 'complete_lesson’s award line').not.toBeNull();
+    expect(rule!.slice(1).map(Number)).toEqual([LESSON_XP, NO_HINTS_XP, PREDICTION_XP]);
+    // xp_ledger's own bound is the largest award.
+    expect(sql).toContain(`amount integer not null check(amount between 0 and ${LESSON_XP + NO_HINTS_XP + PREDICTION_XP})`);
+  });
+  it('a level every 200 XP, as complete_lesson counts it', () => {
+    const levels = complete.match(/floor\((?:total|oldtotal)\/(\d+(?:\.\d+)?)\)/g)!;
+    expect(levels.length).toBeGreaterThanOrEqual(3);
+    for (const level of levels) expect(Number(level.match(/\/([\d.]+)\)/)![1]), level).toBe(XP_PER_LEVEL);
   });
 });
 

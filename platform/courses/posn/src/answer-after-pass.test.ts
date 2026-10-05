@@ -116,6 +116,18 @@ describe('"Show one answer" after a pass (Relief P2, idea 5)', () => {
     expect(traceCopy.en.confirmAnswer).toBe('Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson and passing it now earns half its practice points.');
     expect(traceCopy.th.confirmAnswer).toBe('เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้ และข้อนี้เมื่อทำผ่านจะได้คะแนนฝึกครึ่งหนึ่ง');
   });
+  // Relief's 12:23 item 4: the no-confirm path after a pass must not bypass the hint lock.
+  for (const initialHints of [0, 1]) {
+    it(`after a pass with ${initialHints} hint${initialHints === 1 ? '' : 's'}, it stays locked: no answer, no confirm, nothing recorded`, async () => {
+      const calls = await open({ initialCompleted: true, initialHints });
+      const locked = button(t.showAnswer);
+      expect(locked.attributes['aria-disabled']).toBe('true');
+      expect(locked.attributes['aria-describedby']).toBe(`${lesson.id}-answer-locked`);
+      expect(page.all().some(node => node.attributes.id === `${lesson.id}-answer-locked` && node.textContent === t.showAnswerLocked)).toBe(true);
+      await press(locked);
+      expect([dialog(), worked(), calls.hints]).toEqual([undefined, false, []]);
+    });
+  }
   it('an answer shown before an earlier pass stays recorded on every later hand-in', async () => {
     const calls = await open({ initialCompleted: true, initialAnswerRevealed: true });
     expect(worked()).toBe(true);
