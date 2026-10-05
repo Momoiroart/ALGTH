@@ -44,6 +44,19 @@ describe('summary read lifecycle', () => {
     await act(settle); expect(dom.document.body.textContent).toContain('Not reported'); expect(dom.document.activeElement?.textContent).toBe('Attendance & reports');
     expect(mock.rpc.mock.calls.every(([name]) => name==='meeting_report_summaries')).toBe(true);
   });
+  it('preserves the same focused link during polling, then hides counts on refusal', async () => {
+    mock.rpc.mockResolvedValue({ data:[{ session_id:id,reports:[{ id:other,status:'submitted',present:1,absent:2,unrecorded:0,guests:0 }] }],error:null });
+    await render(); const link=find(e=>e.tagName==='A' && e.textContent==='Open report 1')!; link.focus(); expect(dom.document.activeElement === link).toBe(true);
+    let resolve!:(value:unknown)=>void; mock.rpc.mockReturnValue(new Promise(r=>{resolve=r;}));
+    await act(async()=>{ void client.invalidateQueries({queryKey:['meeting-reports']}); await settle(); });
+    expect(find(e=>e.tagName==='A' && e.textContent==='Open report 1') === link).toBe(true);
+    expect(dom.document.activeElement === link).toBe(true);
+    expect(dom.document.body.textContent).not.toContain('Checking reports');
+    expect((client.getQueryCache().getAll()[0].options as {refetchOnWindowFocus?:boolean}).refetchOnWindowFocus).toBe(true);
+    await act(async()=>{resolve({error:{code:'42501'}});await settle();}); await act(settle);
+    expect(dom.document.body.textContent).not.toContain('Recorded absent');
+    expect(dom.document.body.textContent).toContain('Attendance is unknown');
+  });
   it('does not show a late admin reply after the role is removed', async () => {
     let resolve!:(value:unknown)=>void; mock.rpc.mockReturnValue(new Promise(r=>{resolve=r;})); await render();
     mock.auth.roles=['teacher']; await render();

@@ -6,6 +6,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { meetingReportsEn } from '../../i18n/meeting-reports.en';
 import { meetingReportsTh } from '../../i18n/meeting-reports.th';
 import { loadMeetingReports, reportHref, type MeetingReports, type ReportSummary } from './meetingReportsModel';
+import { formatBangkok } from './domain';
 import './meeting-reports.css';
 
 export function useMeetingReports(ids: string[], enabled: boolean) {
@@ -13,25 +14,25 @@ export function useMeetingReports(ids: string[], enabled: boolean) {
   const stableIds = [...new Set(ids)].sort();
   const query = useQuery({ queryKey: ['meeting-reports',auth.profile?.org_id,auth.session?.user.id,allowed,stableIds],
     enabled: allowed && stableIds.length > 0, retry: false, staleTime: 0, gcTime: 0,
-    refetchInterval: 30_000, refetchIntervalInBackground: false,
+    refetchInterval: 30_000, refetchIntervalInBackground: false, refetchOnWindowFocus: true,
     queryFn: async () => loadMeetingReports(await getSupabaseClient(),stableIds) });
   return { query, allowed };
 }
 type ReadState = { data?: MeetingReports[]; isError: boolean; isPending: boolean; isFetching: boolean };
-export function MeetingReportSummary({ sessionId, state, retry }: { sessionId: string; state: ReadState; retry: () => unknown }) {
+export function MeetingReportSummary({ sessionId, startsAt, state, retry }: { sessionId: string; startsAt?: string; state: ReadState; retry: () => unknown }) {
   const auth = useAuth(), t = auth.locale === 'en' ? meetingReportsEn : meetingReportsTh;
   const heading = useRef<HTMLHeadingElement>(null);
   if (!auth.roles.includes('admin')) return null;
   const rows = state.data?.find(m => m.session_id === sessionId)?.reports;
-  const loading = state.isFetching || state.isPending, failed = !loading && (state.isError || !rows);
-  return <section className="meeting-reports" aria-label={t.title} aria-busy={loading}>
-    <header><h4 tabIndex={-1} ref={heading}>{t.title}</h4><button type="button" disabled={loading} onClick={async () => { await retry(); heading.current?.focus(); }}>{failed ? t.retry : t.refresh}</button></header>
+  const loading = state.isPending, failed = state.isError || (!loading && !rows);
+  return <section className="meeting-reports" aria-label={t.title} aria-busy={state.isFetching}>
+    <header><h4 tabIndex={-1} ref={heading}>{t.title}</h4><button type="button" disabled={loading} aria-disabled={state.isFetching} onClick={async () => { if (state.isFetching) return; await retry(); heading.current?.focus(); }}>{failed ? t.retry : t.refresh}</button></header>
     {loading ? <p role="status">{t.loading}</p> : failed || !rows ? <p role="alert">{t.unavailable}</p> : <>
       {rows.length === 0 && <p>{t.none}</p>}
       {rows.length > 1 && <p className="ops-muted">{t.separate}</p>}
       <div className="meeting-report-rows">{rows.map((r,index) => <article key={r.id}>
         <div className="meeting-report-label"><strong>{t.report} {index+1}</strong><span className="ops-badge" data-status={r.status}>{t.statuses[r.status]}</span></div>
-        <ReportCounts report={r}/><Link to={reportHref(r.id)}>{t.open} {index+1}</Link>
+        <ReportCounts report={r}/><Link to={reportHref(r.id)} aria-label={startsAt ? `${t.open} ${index+1} · ${formatBangkok(startsAt,auth.locale)}` : undefined}>{t.open} {index+1}</Link>
       </article>)}</div>
     </>}
   </section>;

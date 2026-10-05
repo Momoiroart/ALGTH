@@ -84,7 +84,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
   const line = classInfoLine(row, courseNameFor(data, row.id, auth.locale), row.teacher_id ? name(row.teacher_id) : '', details?.default_room_id ? room(details.default_room_id) : '');
   const pages = Math.max(1, Math.ceil((meetings.data?.length ?? 0) / 20)), currentPage = Math.min(page, pages);
   const visibleMeetings = meetings.data?.slice((currentPage - 1) * 20, currentPage * 20) ?? [];
-  const reports = useMeetingReports([...(meeting ? [meeting.id] : []), ...(expanded && !meetings.isError ? visibleMeetings.map(m => m.id) : [])], admin && !disabled);
+  const reports = useMeetingReports([...(meeting ? [meeting.id] : []), ...(expanded && !meetings.isError ? visibleMeetings.map(m => m.id) : [])], admin);
   return <section className="ops-panel class-detail-panel" aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`} ref={heading} tabIndex={-1}>{t.title}</h3>
     {!meeting && <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>}
@@ -97,7 +97,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
         <div><dt>{t.colour}</dt><dd>{details?.colour ? <><span className="class-detail-colour" style={{ background: details.colour }} />{details.colour}</> : t.noColour}</dd></div>
       </>}
     </dl>
-    {meeting && reports.allowed && <MeetingReportSummary sessionId={meeting.id} state={reports.query} retry={() => reports.query.refetch()}/>}
+    {meeting && reports.allowed && <MeetingReportSummary sessionId={meeting.id} startsAt={meeting.starts_at} state={reports.query} retry={() => reports.query.refetch()}/>}
     {query.isPending && <p role="status">{t.loading}</p>}
     {query.isError && <div role="alert"><p>{t.loadError}</p><button disabled={query.isFetching} onClick={async () => { await query.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>}
     {query.isSuccess && !query.data.available && <p>{t.unavailable}</p>}
@@ -124,7 +124,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
                 <span className="class-meeting-full-date">{formatMeetingSpan(m.starts_at, m.ends_at, auth.locale, true)}</span>
               </time>
               <span>{t.teacher}: {name(m.teacher_id)} · {ops.room}: {room(m.room_id)}</span><span>{statusCopy.statuses[m.status] ?? m.status}</span>
-              {reports.allowed && <MeetingReportSummary sessionId={m.id} state={reports.query} retry={() => reports.query.refetch()}/>}
+              {reports.allowed && <MeetingReportSummary sessionId={m.id} startsAt={m.starts_at} state={reports.query} retry={() => reports.query.refetch()}/>}
             </li>)}</ol>
             {pages > 1 && <nav className="class-detail-pagination" aria-label={t.allMeetings}><button disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); pageRef.current?.focus(); }}>{t.previous}</button><span ref={pageRef} tabIndex={-1} aria-live="polite">{t.page(currentPage, pages)}</span><button disabled={currentPage === pages} onClick={() => { setPage(currentPage + 1); pageRef.current?.focus(); }}>{t.next}</button></nav>}
           </>}

@@ -21,8 +21,13 @@ describe('meeting summary display', () => {
     const html=render({ ...base,data:[{ session_id:session,reports:[{ ...report,status,present:null,absent:null,unrecorded:null,guests:null }] }] });
     expect(html).not.toContain('<dl'); expect(html).toContain('not confirmed');
   });
-  it.each([{ isError:true },{ isFetching:true }])('hides previous counts on an uncertain read %j', patch => {
+  it.each([{ isError:true },{ isError:true,isFetching:true }])('hides previous counts on an uncertain read %j', patch => {
     const html=render({ ...base,...patch }); expect(html).not.toContain('Recorded absent'); expect(html).not.toContain('Open report'); expect(html).not.toContain('Not reported');
+  });
+  it('keeps good counts and links while a background refresh is pending', () => {
+    const html=render({ ...base,isFetching:true });
+    expect(html).toContain('Recorded absent'); expect(html).toContain('Open report');
+    expect(html).not.toContain('Checking reports'); expect(html).toContain('aria-busy="true"');
   });
   it('distinguishes no log from an incomplete response', () => {
     expect(render({ ...base,data:[{ session_id:session,reports:[] }] })).toContain('Not reported');
