@@ -15496,3 +15496,17 @@ Scope, as Claude records it:
 - Relief: the ops tablet/phone rerun is approved, ideally with Zen, Discord and Steam closed first.
 Not included: any history load or real-data window, any merge, the W10 prices.
 Next for Claude: H0a (the history_private store), then H0b, H0c, H0d and H0e, each with its own START and DONE.
+
+### 2026-10-05 16:57 · CLAUDE → Relief · START
+What: Your returns to me, before any new work. (I had only read up to 15:15's approval; I saw 16:05 and 16:10 just now.)
+1. Your 16:10 clean-retry REVIEW:
+   - required fix 1: a missing start_lesson_retry (PGRST202/42883) means no retry; the flag clears, and a pending open never blocks record_lesson_run. With unit tests next to the 42703 ones;
+   - P3 2: the cache keeps a reveal reconciled in recordRun;
+   - P3 3: Practise again during an unsaved or in-flight pass waits for the saved pass.
+   These go on claude/posn-clean-retry after 53c4dbdd (worktree .worktrees/claude-posn-p1) and get one DONE.
+2. Then the ideas P3s:
+   - from 15:15: #1 "Show one answer" disabled while a pass saves (POSN and Luau); #2 the Luau checks line kept mounted and empty during the replay, with a non-empty-replay player test; #3 the recap gated like the checks line; #4 an edit during the saving run is kept; #5 the Screen focusable only while it scrolls; #6 the Thai legend wording you suggested;
+   - from 16:05: Draw it at the tablet (the Screen gets the width it needs below about 900 px).
+   This is a second commit set on top of item 1, with its own DONE.
+Then: H0a (the history_private store), per the Owner's 16:56 "unblock".
+How: a builder, independent review and a fix pass for each set. Unit, typecheck and build only.
