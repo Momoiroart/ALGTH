@@ -293,6 +293,16 @@ describe('the drawn Screen is a tab stop only while it scrolls sideways (mounted
     await act(async () => { reactProps(back).onClick?.(); });
     expect([output().attributes['data-drawn'], stop()]).toEqual(['', '-1']);
   });
+  // Relief's 23:41 P3: back before the first print nothing is drawn, yet Draw it is still on, so the Screen stays focusable.
+  it('a step to Start with the Screen focused leaves it focusable, though nothing is drawn yet', async () => {
+    const firstOut = run.steps.findIndex(step => step.out) + 1;
+    Object.assign(layout, { scroll: 600, client: 320 });
+    await mount(firstOut, true);
+    expect(stop()).toBe('0');
+    const start = view.all().find(node => node.nodeName === 'BUTTON' && node.textContent === traceCopy.en.start)!;
+    await act(async () => { reactProps(start).onClick?.(); });
+    expect([output().attributes['data-drawn'], stop()], 'no paper, still focusable').toEqual([undefined, '-1']);
+  });
   it('a step that prints more is measured again', async () => {
     const firstOut = run.steps.findIndex(step => step.out) + 1;
     Object.assign(layout, { scroll: 320, client: 320 });
