@@ -6,7 +6,7 @@ Owner scope: Relief's 5 October 08:10 approval/request, before W7. An admin book
 
 - A shared Thai/English panel warns that meeting assignment does not grant class management. Choose an active teacher and press **Save class teacher**, or keep it unassigned.
 - A selected but unsaved choice, pending write or unknown result holds booking. Dates, time, room, pay and every meeting teacher stay in place. Saving the class teacher does not book meetings. A subsequent booking failure does not undo that class assignment.
-- The writer updates only `classes.teacher_id` through the signed-in client's existing RLS, role/state/course-eligibility triggers and audit. It filters org/class and `teacher_id IS NULL`; it cannot overwrite another admin's new assignment. No migration or new privileged writer.
+- The writer updates only `classes.teacher_id` through the signed-in client's existing RLS, role/state/course-eligibility triggers. It filters org/class and `teacher_id IS NULL`; it cannot overwrite another admin's new assignment. No migration or new privileged writer.
 - Known DB refusals use existing friendly copy at the field. Lost/malformed replies and zero affected rows recover by reading `id,teacher_id`; unknown recovery holds booking and exposes a read-only retry. No retry writes. A concurrent assignment is reported as already assigned, never as our successful save.
 - Ref guards stop duplicate clicks and booking in the same event turn; keyed component lifetime prevents stale results appearing for another class/user/org. No booking payload is changed by this panel.
 
@@ -40,3 +40,5 @@ Baseline URL: http://127.0.0.1:5175/login — Relief restored W1–W6 at 08:04; 
 | Admin | Parent, teacher or admin | demo.admin.a@example.test | LocalDemo!2026 | Both booking flows and recovery scenarios above |
 
 All accounts are synthetic. Existing deck `D:/prototype1/review/2026-10-05_0150_ops-workflow/index.html` covers W1–W6, not this branch. Relief must supply the new pack-specific URL/accounts and independent evidence before the Owner merge question. Hosted preview is unchanged.
+
+Review correction (Relief 5 October 12:07, item 8): this direct class-teacher assignment does NOT write an audit event. The earlier handoff overstated that behavior. This correction changes documentation only; adding a new audit path remains separate scope.
