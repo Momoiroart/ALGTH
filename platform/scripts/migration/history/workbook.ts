@@ -6,7 +6,7 @@ import { allowedCells } from './project.ts';
 import type { ClassDecision, DecisionMap, PersonDecision, ReportDecision, SourceFile } from './types.ts';
 
 const spec=(name:string,columns:string[],decisions:string[]):TabSpec=>({name,columns:['row_id',...columns,...decisions],decisions});
-/** JSON cells are intentionally limited to structured aliases, lesson tokens and slot decisions. */
+/** Free-form decision text uses JSON cells so CSV formula guards never change it. */
 export const HISTORY_TABS = {
   classes:spec('history-classes',[],['class_id','code','branch','course_id','anchor','ends_on']),
   people:spec('history-people',[],['primary','aliases','profile_id','ref','display_name']),
@@ -14,6 +14,7 @@ export const HISTORY_TABS = {
 };
 const json = (s:string) => { try { return JSON.parse(s) as unknown; } catch { requireHistory(false,'decision_invalid'); } };
 const str = (s:string) => s.trim() || null;
+const jsonText = (s:string) => { const value=s.trim()?json(s):null;requireHistory(value===null||typeof value==='string','decision_invalid');return value; };
 const number = (s:string) => { if(!s.trim())return null;requireHistory(/^\d+$/.test(s),'decision_invalid');return Number(s); };
 const encoded=(row:Record<string,unknown>) => Object.fromEntries(Object.entries(row).map(([k,v])=>[k,Array.isArray(v)||(typeof v==='object'&&v!==null)?canonical(v):typeof v==='boolean'?String(v):v])) as Record<string,string|number|null>;
 /** In-memory only. Caller must use the reviewed private writer; never print returned tabs or JSON. */
@@ -22,8 +23,8 @@ export function historyWorkbook(files:readonly SourceFile[],map:DecisionMap,key:
   for(const file of files) for(const row of file.records.slice(1)) if(row.length===51 && allowedCells(row).some(s=>s.trim())) sourceRows.set(sourceKey(allowedCells(row),key),row);
   const reports=new Map(map.reports.map(d=>[d.source,d]));
   const tabs:Record<keyof typeof HISTORY_TABS,Tab>={
-    classes:{...HISTORY_TABS.classes,rows:map.classes.map(({id,...d})=>({row_id:'cls:'+id,...encoded(d)}))},
-    people:{...HISTORY_TABS.people,rows:map.people.map(({id,...d})=>({row_id:'person:'+id,...encoded(d)}))},
+    classes:{...HISTORY_TABS.classes,rows:map.classes.map(({id,...d})=>({row_id:'cls:'+id,...encoded(d),code:canonical(d.code)}))},
+    people:{...HISTORY_TABS.people,rows:map.people.map(({id,...d})=>({row_id:'person:'+id,...encoded(d),display_name:canonical(d.display_name)}))},
     reports:{...HISTORY_TABS.reports,rows:[...sourceRows].map(([id,row])=>{
       const d=reports.get(id),{source:_,...rest}=d??{source:id};
       return {row_id:id,source_teacher:row[5],source_time:row[8],source_code:codeTokens(row[6]).filter(isCodeShape).join(' '),source_course:row[9],source_duration:row[38],source_totals:row[10],source_lessons:row[11],source_note:row[12],source_slots:canonical(Array.from({length:8},(_,slot)=>({slot,nickname:row[13+slot*3],status:row[14+slot*3],comment:row[15+slot*3]}))),...encoded(rest),...(d?{class_note:canonical(d.class_note)}:{})};
@@ -45,13 +46,13 @@ function read(text:string,s:TabSpec) {
 export function readHistoryWorkbook(texts:Record<keyof typeof HISTORY_TABS,string>,knownSources:ReadonlySet<string>):DecisionMap {
   const classes=read(texts.classes,HISTORY_TABS.classes).map(({id,values:v}):ClassDecision=>{
     requireHistory(/^cls:[a-z][a-z\d_-]{0,79}$/.test(id),'workbook_row_id');
-    return {id:id.slice(4),class_id:str(v.class_id),code:str(v.code),branch:str(v.branch),course_id:str(v.course_id),anchor:str(v.anchor),ends_on:str(v.ends_on)};
+    return {id:id.slice(4),class_id:str(v.class_id),code:jsonText(v.code),branch:str(v.branch),course_id:str(v.course_id),anchor:str(v.anchor),ends_on:str(v.ends_on)};
   });
   const people=read(texts.people,HISTORY_TABS.people).map(({id,values:v}):PersonDecision=>{
     requireHistory(/^person:[a-z][a-z\d_-]{0,79}$/.test(id),'workbook_row_id');
     const primary=v.primary.trim()?json(v.primary):null,aliases=v.aliases.trim()?json(v.aliases):[];
     requireHistory(primary===null || typeof primary==='object'&&!Array.isArray(primary),'decision_invalid');requireHistory(Array.isArray(aliases),'decision_invalid');
-    return {id:id.slice(7),primary:primary as PersonDecision['primary'],aliases:aliases as PersonDecision['aliases'],profile_id:str(v.profile_id),ref:str(v.ref),display_name:str(v.display_name)};
+    return {id:id.slice(7),primary:primary as PersonDecision['primary'],aliases:aliases as PersonDecision['aliases'],profile_id:str(v.profile_id),ref:str(v.ref),display_name:jsonText(v.display_name)};
   });
   const reports:ReportDecision[]=[];
   for(const {id,values:v} of read(texts.reports,HISTORY_TABS.reports)) {

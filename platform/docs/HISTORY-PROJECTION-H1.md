@@ -1,4 +1,49 @@
 # History projection H1
+## Review return (6 October 00:13)
+
+The required literal-vector return and agreed mechanical P3s are implemented.
+`fixtures/history-v1.json` is the shared H0 v1 fixture: eight framed preimages and
+literal HMAC results, complete wire objects/key sets, Thai/quote/newline/control
+JSON, and fixed report-decision, unnumbered-plan and numbered-batch SHA-256 values.
+`fixtures/generate_vectors.py` constructs the synthetic wire independently using
+Python's standard-library JSON/HMAC/SHA, without importing H1 or reading sources.
+H0b can consume the frozen JSON directly. Tests compare actual projection output
+against it, including current-class resolution and all four complete person forms.
+The three review mutants (full timestamp in hm, swapped ended tuple, omitted report
+hash field) now each fail an assertion; originals were restored after every run.
+
+Collision ownership now produces private `decisionReviews` with both stable
+workbook row IDs and fixed problem codes. Neither owner can enter the plan;
+unrelated reports remain eligible. Dependent people with a conflicted class also
+stay in review. Source `records` and agent-visible counts contain no names.
+
+Lesson tokens normalize line endings/NFC and reject control characters, agreeing
+with H0 revision 4. Whitespace/zero-width-only notes become null; nonempty notes
+retain their normalized text. Canonical ended codes follow the 1-60 trimmed,
+lowercase contract, and explicit exclusion precedes date parsing.
+
+Workbook **code** and **display_name** decision cells are JSON strings or null,
+like class_note. This preserves a leading `=`, `+`, `-`, `@` or literal apostrophe
+without weakening the spreadsheet formula guard. Regenerate the unreleased H1
+workbook for this cell format; there has been no original-file H1 run.
+
+Validation: 11 initial failing review cases / 37 passes; a further 4 formula-like
+class-code failures / 1 apostrophe control pass. Final affected import/history
+regressions: **8 files / 171 passed**. **Typecheck and build pass**; compile-only
+dummy configuration is unserved. Existing Luau externalization/chunk warnings
+remain. One new collision assertion was corrected to include dependent pupil
+review items, rather than hide them. Source tracing identified the root causes:
+whole-map collision throw, raw lesson token, legacy short-code validator, early
+date parse and formula-guard mutation of unencoded decision text.
+
+Remaining: shared note-link fixture (Claude H0 revision 5), then aligned link
+refusal/workbook display masking. This does not block review of the literal vectors;
+H2 still waits for H0b/H0c and H3 for H0e. No private reader, original run, DB,
+browser, deployment or merge is included. Live baseline is still 5175 fae71291,
+Relief four-role 8/8 at 23:41, not an H1 UI. Credentials at the end remain valid
+synthetic choices but are not freshly signed in by GPT. Relief retains cross-language
+backend acceptance and all runtime/deck gates.
+
 
 GPT implementation against `a0486739` (H0 revision 3, sections 2.7, 4.3 and 6.1). Owner approval: TEAM_CHAT 5 October 16:56. H0 replaces the earlier proposal to write history into live sessions/logs. This module never writes a database, opens a source file, creates an account or changes pay.
 
@@ -24,7 +69,7 @@ The decision map hash covers ordered definitions and report decisions. Passing t
 
 ## Determinism and review behavior
 
-- Framed HMAC history keys use the same 32-byte key, a separate version-1 domain, NFC/code-point validation and permanent homonym numbers. `hc`, `hm`, `hst`, `hr` follow the exact adopted tuples. A primary/alias ownership collision stops the map with the fixed `key_collision` code; it never chooses the first person.
+- Framed HMAC history keys use the same 32-byte key, a separate version-1 domain, NFC/code-point validation and permanent homonym numbers. `hc`, `hm`, `hst`, `hr` follow the exact adopted tuples. A primary/alias ownership collision holds both decision rows with the fixed `key_collision` code; it never chooses the first person.
 - Meeting selection is by Bangkok meeting date, inclusive `from`/`to`, not submission date. The whole window must end before cutover. Nonzero meeting seconds remain in review. Submission fractions truncate to whole seconds. Invalid or ambiguous dates and durations above eight hours remain unresolved.
 - Duplicate reports in reordered/overlapping exports collapse by meeting+author key and decision hash. A changed report, or changed end/room/kind under one meeting key, puts every candidate variant in review. Explicitly exclude unwanted variants to resolve them. There is no latest-wins choice or in-place supersession.
 - Same-author or known-room overlaps require explicit acknowledgement on both meetings. Missing room stays null. Missing reports are never invented or called cancelled.

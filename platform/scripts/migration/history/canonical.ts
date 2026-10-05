@@ -66,7 +66,7 @@ export const hasLink = (s: string) => /[a-z][a-z\d+.-]*:\/\/|\b(?:mailto|tel|dat
 export function note(value: string | null) {
   if (value === null) return null;
   const s = value.replace(/\r\n?/g, '\n').normalize('NFC');
-  if (!s.trim()) return null;
+  if (!s.replace(/[\u200B-\u200D\u2060\uFEFF]/gu, '').trim()) return null;
   requireHistory(unicode(s) && !s.includes('\0'));
   requireHistory([...s].length <= 50000, 'history_text_limit');
   requireHistory(!hasLink(s), 'history_link'); return s;

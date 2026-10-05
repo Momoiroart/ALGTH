@@ -1,5 +1,4 @@
 import { MigrationError } from '../errors.ts';
-import { decide } from '../workbook.ts';
 import { ascii, canonical, digest, historyKey, historyName, HST, isoDate, requireHistory, UUID } from './canonical.ts';
 import type { ClassDecision, DecisionMap, Identity, Person, PersonDecision, PlanRow, Batch, WireClass } from './types.ts';
 
@@ -44,13 +43,16 @@ export function uniqueMap<T extends { id: string }>(rows: readonly T[]) {
   for (const row of rows) { requireHistory(/^[a-z][a-z\d_-]{0,79}$/.test(row.id) && !map.has(row.id)); map.set(row.id, row); }
   return map;
 }
-/** Each derived ref keeps its preimage in memory; a collision stops projection, never picks a winner. */
+/** Preimages stay in memory. Callers can invalidate every owner of a collided ref. */
 export function keyRegistry(key: Uint8Array) {
   const seen = new Map<string, string>();
-  return (kind: 'hc' | 'hm' | 'hr' | 'hst', parts: (string | number | null)[]) => {
+  const collisions = new Set<string>();
+  const derive = (kind: 'hc' | 'hm' | 'hr' | 'hst', parts: (string | number | null)[]) => {
     const ref = historyKey(kind, parts, key), preimage = canonical(parts);
+    if (seen.has(ref) && seen.get(ref) !== preimage) collisions.add(ref);
     requireHistory(!seen.has(ref) || seen.get(ref) === preimage, 'key_collision'); seen.set(ref, preimage); return ref;
   };
+  return Object.assign(derive, { collisions });
 }
 export type Derive = ReturnType<typeof keyRegistry>;
 export function resolveClass(d: ClassDecision, derive: Derive): WireClass {
@@ -60,7 +62,7 @@ export function resolveClass(d: ClassDecision, derive: Derive): WireClass {
     return { source_key: derive('hc', ['class', d.class_id]), class_id: d.class_id, code: null, branch: null, course_id: d.course_id, starts_on: null, ends_on: null };
   }
   requireHistory(d.anchor !== null && d.code !== null, 'class_anchor_missing');
-  requireHistory(decide.code(d.code) === d.code, 'class_anchor_missing');
+  requireHistory(d.code === d.code.trim().toLowerCase() && [...d.code].length >= 1 && [...d.code].length <= 60, 'class_anchor_missing');
   requireHistory(d.branch === null || ['Samyan', 'Pinklao', 'Ekkamai', 'Online'].includes(d.branch));
   isoDate(d.anchor); if (d.ends_on !== null) { isoDate(d.ends_on); requireHistory(d.ends_on >= d.anchor, 'history_date'); }
   return { source_key: derive('hc', ['ended', d.code, d.branch, d.anchor]), class_id: null, code: d.code, branch: d.branch, course_id: d.course_id, starts_on: d.anchor, ends_on: d.ends_on };

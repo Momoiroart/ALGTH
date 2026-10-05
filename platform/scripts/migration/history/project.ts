@@ -20,20 +20,36 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
   const decisionSha256 = pinDecisions(decisions, previous), derive = keyRegistry(key);
   const classDecisions = uniqueMap(decisions.classes), personDecisions = uniqueMap(decisions.people);
   const classes = new Map<string, WireClass>(), people = new Map<string, Person>(), bad = new Map<string, Code>();
-  const owners = new Map<string, string>();
+  const owners = new Map<string, Set<string>>();
+  const claim = (ref: string, id: string, equivalent?: (other: string) => boolean) => {
+    const ids = owners.get(ref) ?? new Set<string>();
+    for (const old of ids) if (old !== id && !equivalent?.(old)) {
+      bad.set(old, 'key_collision'); bad.set(id, 'key_collision');
+    }
+    ids.add(id); owners.set(ref, ids);
+  };
+  const invalidateCollisions = () => {
+    for (const ref of derive.collisions) for (const owner of owners.get(ref) ?? []) bad.set(owner, 'key_collision');
+    for (const id of classes.keys()) if (bad.has('class:'+id)) classes.delete(id);
+    for (const id of people.keys()) if (bad.has('person:'+id)) people.delete(id);
+  };
   for (const d of classDecisions.values()) {
-    try { const c = resolveClass(d, derive); const old = owners.get(c.source_key); requireHistory(!old || canonical(classes.get(old)) === canonical(c), 'key_collision'); owners.set(c.source_key,d.id); classes.set(d.id,c); }
+    try { const c = resolveClass(d, derive); claim(c.source_key,'class:'+d.id,old=>canonical(classes.get(old.slice(6)))===canonical(c)); classes.set(d.id,c); }
     catch(e) { bad.set('class:'+d.id,problemOf(e)); }
   }
+  invalidateCollisions();
   for (const d of personDecisions.values()) {
     try {
       const p = resolvePerson(d, classes, derive), refs = [personKey(p), ...p.aliases, ...(p.profile_id ? ['pid:'+p.profile_id] : [])];
-      for (const ref of new Set(refs)) requireHistory(!owners.has(ref) || owners.get(ref) === d.id, 'key_collision');
-      refs.forEach(ref => owners.set(ref,d.id)); people.set(d.id,p);
+      for (const ref of new Set(refs)) claim(ref,'person:'+d.id);
+      people.set(d.id,p);
     } catch(e) { bad.set('person:'+d.id,problemOf(e)); }
   }
-  // A collision invalidates the entire mapping, including the earlier row; no first-wins identities.
-  requireHistory(![...bad.values()].includes('key_collision'), 'key_collision');
+  // Both owners stay in the private review result; neither can feed a plan.
+  invalidateCollisions();
+  const decisionReviews = [...bad].sort(([a],[b])=>ascii(a,b)).map(([id,code])=>({
+    rowId:id.replace(/^class:/,'cls:'), problems:[code],
+  }));
   const bySource = new Map<string, ReportDecision>();
   for (const d of decisions.reports) { requireHistory(/^src:[0-9a-f]{64}$/.test(d.source) && !bySource.has(d.source)); bySource.set(d.source,d); }
   const records: SourceRecord[] = [], candidates: Candidate[] = [];
@@ -55,6 +71,7 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
         else unmatched++;
       }
       try {
+        if (d?.action==='exclude') { record.disposition='explicitly_excluded'; continue; }
         // Submission fractions are provenance only; truncate, never round into a different second.
         const submissionText=row[4].replace(/(\d{1,2}:\d{2}:\d{2})\.\d+(\s*)$/,'$1$2');
         const submitted = submissionText.trim() ? parseTimestamp(submissionText).value : null;
@@ -63,7 +80,6 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
         requireHistory(start,'history_date'); const startMs=minute(start), date=start.slice(0,10);
         if(date<window.from || date>window.to) { record.disposition='out_of_window'; continue; }
         requireHistory(startMs<cutover,'history_date');
-        if (d?.action==='exclude') { record.disposition='explicitly_excluded'; continue; }
         requireHistory(d && d.action==='accept','decision_missing');
         const cls=d.class_id === null ? null : classes.get(d.class_id);
         requireHistory(cls,bad.get('class:'+d.class_id) ?? 'class_anchor_missing');
@@ -79,8 +95,8 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
         const submittedValue=d.submitted_at ?? (submitted ? bangkok(Date.parse(submitted)) : null);
         if(row[4].trim()) requireHistory(submittedValue!==null,'history_date');
         if(submittedValue!==null) { requireHistory(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/.test(submittedValue),'history_date'); isoDate(submittedValue.slice(0,10)); requireHistory(Number.isFinite(Date.parse(submittedValue)) && bangkok(Date.parse(submittedValue))===submittedValue,'history_date'); }
-        const lessons=(d.lessons ?? (row[11].trim() ? [row[11]] : [])).map(s=>s.normalize('NFC').trim());
-        requireHistory(lessons.length<=20 && lessons.every(s=>s.length>0 && [...s].length<=80),'history_text_limit');
+        const lessons=(d.lessons ?? (row[11].trim() ? [row[11]] : [])).map(s=>s.replace(/\r\n?/g,'\n').normalize('NFC').trim());
+        requireHistory(lessons.length<=20 && lessons.every(s=>s.length>0 && [...s].length<=80 && !/\p{Cc}/u.test(s)),'history_text_limit');
         requireHistory(!lessons.some(hasLink),'history_link');
         const totals=row[10].trim() ? parseAttendance(row[10]).value : null;
         requireHistory(!row[10].trim() || totals!==null || d.reported_present!==null && d.reported_total!==null,'history_attendance');
@@ -106,7 +122,12 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
     }
   }
   const groups=new Map<string,Candidate[]>();
-  for(const c of candidates) { const group=groups.get(c.value.meeting.source_key)??[];group.push(c);groups.set(c.value.meeting.source_key,group); }
+  for(const c of candidates) {
+    if ([c.value.meeting.source_key,...c.value.reports.map(r=>r.source_key)].some(ref=>derive.collisions.has(ref))) {
+      c.record.problems=['key_collision']; continue;
+    }
+    const group=groups.get(c.value.meeting.source_key)??[];group.push(c);groups.set(c.value.meeting.source_key,group);
+  }
   const approved:{value:PlanRow; sources:Candidate[]}[]=[];
   const flag=(cs:Candidate[],code:Code) => cs.forEach(c=>{c.record.disposition='needs_review';c.record.problems=[code];});
   for(const sources of groups.values()) {
@@ -143,5 +164,5 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
   counts.add('history.notes',plan.reduce((n,p)=>n+p.reports.reduce((m,r)=>m+Number(r.class_note!==null)+r.attendance.filter(a=>a.comment!==null).length,0),0));
   counts.add('history.slots',sourceSlots);counts.add('history.matched',matched);counts.add('history.unmatched',unmatched);counts.add('history.excluded',excluded);
   for(const row of plan) counts.addByDate('history.meetings',row.meeting.starts_at.slice(0,10));
-  return {version:1 as const,window,decisionSha256,planSha256:digest(plan),plan,batches:packHistory(plan),records,counts};
+  return {version:1 as const,window,decisionSha256,planSha256:digest(plan),plan,batches:packHistory(plan),records,decisionReviews,counts};
 }

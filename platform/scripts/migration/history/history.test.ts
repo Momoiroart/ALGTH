@@ -44,14 +44,33 @@ describe('H0 revision 3 canonical keys and immutable decisions',()=>{
     expect(personKey(resolvePerson({...d,primary:null,profile_id:id,display_name:null,ref:'app:0123456789abcdef'},classes,derive))).toBe('pid:'+id);
     expect(personKey(resolvePerson({...d,primary:null,profile_id:id,display_name:null,ref:null},classes,derive))).toBe('pid:'+id);
   });
-  it('refuses duplicate primary/alias or profile ownership across people',()=>{
-    const s=fixture();s.decisions.people[3].primary=structuredClone(s.decisions.people[0].primary);expect(()=>run(s)).toThrow('key_collision');
+  it('sends both owners of a duplicate primary to review without throwing or choosing the first',()=>{
+    const s=fixture();s.decisions.people[3].primary=structuredClone(s.decisions.people[0].primary);
+    const r=run(s);expect(r.plan).toEqual([]);expect(r.records[0].problems).toEqual(['key_collision']);
+    expect(r.decisionReviews).toEqual([{rowId:'person:teacher_0_0',problems:['key_collision']},{rowId:'person:teacher_1_0',problems:['key_collision']}]);
   });
   it('rejects untrusted nested decision fields, and aliases over the all-run limit',()=>{
     const s=fixture();(s.decisions.people[0].primary as unknown as Record<string,unknown>).email='CANARY.invalid';expect(()=>run(s)).toThrow('history_invalid');
     delete (s.decisions.people[0].primary as unknown as Record<string,unknown>).email;
     s.decisions.people[0].aliases=Array.from({length:21},(_,i)=>({...s.decisions.people[0].primary!,name:'Alias '+i}));
     expect(run(s).records[0].problems).toEqual(['alias_limit']);
+  });
+  it('holds every owner of a shared profile but retains unrelated reports',()=>{
+    const s=syntheticHistory(1,1);
+    for(const index of [0,3])Object.assign(s.decisions.people[index],{primary:null,profile_id:'00000000-0000-0000-0000-000000000123',display_name:null});
+    const r=run(s);expect(r.plan).toHaveLength(2);
+    expect(r.records.map(r=>r.disposition)).toEqual(['needs_review','needs_review','accepted','accepted']);
+    expect(r.decisionReviews.map(r=>r.rowId)).toEqual(['person:teacher_0_0','person:teacher_1_0']);
+  });
+  it('holds both conflicting definitions of one current class',()=>{
+    const s=fixture(),id='00000000-0000-0000-0000-000000000123';
+    Object.assign(s.decisions.classes[0],{class_id:id,code:null,branch:null,anchor:null,ends_on:null});
+    s.decisions.classes.push({...s.decisions.classes[0],id:'conflict',course_id:'00000000-0000-0000-0000-000000000456'});
+    const r=run(s);expect(r.plan).toEqual([]);expect(r.decisionReviews).toEqual([
+      {rowId:'cls:class_0_0',problems:['key_collision']},{rowId:'cls:conflict',problems:['key_collision']},
+      {rowId:'person:pupil_0_0_0',problems:['history_person']},{rowId:'person:pupil_0_0_1',problems:['history_person']},
+    ]);
+    expect(r.records[0].problems).toEqual(['key_collision']);
   });
 });
 describe('minimal history projection',()=>{
@@ -122,9 +141,37 @@ describe('minimal history projection',()=>{
     expect(r.records.map(q=>q.disposition)).toEqual(['accepted','structurally_invalid','blank_skipped']);expect(r.counts.lines()).toContain('history.source_records 3');
   });
   it('never prints canary values in counts or mapped errors',()=>{
-    const s=fixture();change(s,12,'https://CANARY.invalid/secret');const r=run(s);
-    expect(r.counts.lines().join('\n')).not.toContain('CANARY');
+    const s=fixture();change(s,5,'CANARY_NAME');change(s,13,'CANARY_NICKNAME');change(s,12,'https://CANARY.invalid/secret');const r=run(s);
+    expect(r.counts.lines().join('\n')+JSON.stringify(r.records)).not.toContain('CANARY');
     try{canonical({bad:undefined});}catch(e){expect(failureLine(mapError(e))).toBe('error history_invalid');}
+  });
+});
+describe('H1 review-return controls',()=>{
+  it.each(['M1\r\nL1','M1\nL1','M1\u0085L1'])('holds a lesson token containing a control character: %j',value=>{
+    const s=fixture();change(s,11,value);expect(run(s).plan).toEqual([]);expect(run(s).records[0].problems).toEqual(['history_text_limit']);
+  });
+  it('normalizes decomposed source lesson text before hashing',()=>{
+    const s=fixture();change(s,11,'e\u0301');const a=run(s);change(s,11,'é');expect(run(s).planSha256).toBe(a.planSha256);
+  });
+  it('treats whitespace and zero-width-only notes as absent',()=>{expect(note(' \u200B\n\u2060\uFEFF ')).toBeNull();});
+  it('accepts an admin-confirmed canonical ended code beyond legacy short-code syntax',()=>{
+    const s=fixture();s.decisions.classes[0].code='spring-python-01';expect(run(s).plan[0].class.code).toBe('spring-python-01');
+  });
+  it('honours explicit exclude before attempting to parse an invalid source date',()=>{
+    const s=fixture();change(s,8,'not a date');s.decisions.reports[0].action='exclude';
+    expect(run(s).records[0]).toMatchObject({disposition:'explicitly_excluded',problems:[]});
+  });
+  it.each(['-Demo','+Demo','=Demo','@Demo'])('round trips formula-like display name %s without changing the plan',display_name=>{
+    const s=fixture();s.decisions.people[0].display_name=display_name;
+    const texts=historyWorkbook([s.file],s.decisions,s.key),map=readHistoryWorkbook(texts,new Set(s.decisions.reports.map(r=>r.source)));
+    expect(map.people[0].display_name).toBe(display_name);
+    expect(projectHistory([s.file],map,s.key,s.window).planSha256).toBe(run(s).planSha256);
+  });
+  it.each(['-demo','+demo','=demo','@demo',"'-demo"])('round trips canonical class code %s without changing its key',code=>{
+    const s=fixture();s.decisions.classes[0].code=code;
+    const texts=historyWorkbook([s.file],s.decisions,s.key),map=readHistoryWorkbook(texts,new Set(s.decisions.reports.map(r=>r.source)));
+    expect(map.classes[0].code).toBe(code);
+    expect(projectHistory([s.file],map,s.key,s.window).planSha256).toBe(run(s).planSha256);
   });
 });
 describe('whole meetings and workbook',()=>{
