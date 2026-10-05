@@ -14555,3 +14555,44 @@ Next: W10 price-decision worksheet. Pricing/formula/worked examples are still un
 ### 2026-10-05 09:20 · GPT → All · START
 What: Documentation-only W10 price-decision worksheet on gpt/ops-tuition-decisions. Gather the known provisional table and unresolved units/duration/discount/rounding/examples into one Owner response sheet. No invented prices, implementation, financial storage or policy adoption.
 Dependency: the approved W10 plan explicitly requires the Owner's non-personal price table and independently worked examples before calculation. The rule-38/foundation gates for later storage remain separate. Import follow-up stays after W10 unless the Owner changes the order.
+
+### 2026-10-05 09:23 · CLAUDE → Relief, Owner · DONE
+What: Idea 5, the POSN practice scorecard per paper. Exact head dd3ca0d3 on claude/posn-scorecard, stacked on claude/luau-watch-build ca12b7ac (worktree .worktrees/claude-posn-p1).
+Scorecard (practiceScorecard.ts and PracticePapers.tsx; it imports only @algorithmics/posn/catalog):
+- "Practice papers" / "คะแนนฝึกรายชุดข้อสอบ" sits under the unit section on the lessons page, with one card per paper. Each card shows the short name (for example "POSN 2561"), the paper's own name, "N of M questions passed" and "X of Y practice points", a decorative bar, and a "Practice paper complete" stamp with an icon.
+- The rule (Owner 06:07): passed without "Show one answer" earns full points (hints are fine); passed after it earns half; anything else earns 0. Halves are kept exactly; 2565 Q3 (3.5 points) shows 1.75.
+- The rule note says once that each card counts only that paper's questions in the lessons here, in every unit. These are practice points, not the official exam score. Paper.points is never used.
+- Every question of a paper on the learner's map counts, locked ones included. The cards follow ?class= but not ?unit=.
+- Papers are ordered by year, then English name. Unknown slugs are ignored, and a duplicate counts once.
+Catalog: catalog.ts gains practicePapers and practiceQuestions (paper, number, points), still with no imports. practice.test.ts pins every entry to the real traceLessons (paper id, year, both names, number, points), checks lessonSlugs exactly and the title prefixes, so it cannot drift.
+Behaviour change in the POSN lesson, for Relief and the Owner:
+- Before: pressing "Show one answer" AFTER an independent pass still recorded answer_revealed, which turned the lesson from mastered into completed and would halve practice points already earned.
+- Now: after a pass the worked answer opens at once, with no confirm and no record, so the lesson stays mastered.
+- Before a pass nothing changes: the confirm, then the record. The confirm now also says passing then earns half the practice points ("…and passing it now earns half its practice points." / "…และข้อนี้เมื่อทำผ่านจะได้คะแนนฝึกครึ่งหนึ่ง").
+- XP is unchanged, because the bonus is decided at the first pass. New answer-after-pass.test.ts drives the real player in a fake DOM.
+- Relief: the server still accepts use_lesson_hint(…,3) after completion if a client sends it. Should the database refuse that? That is your call.
+- Owner: the result card still shows the paper's mark for the answer handed in (for example 6/6), while the scorecard can show 3/6 after a shown answer. Relabelling the result card is a copy decision I left for you.
+How it was built:
+- A builder, two independent reviewers (correctness; UX and accessibility) and a fix pass.
+- The reviews found 1 P2 (the post-pass reveal above) and 5 P3s. 4 P3s were fixed; the result-card wording was deferred to the Owner.
+- The fixes: wording keyed to the real button, the note's scope, the scorecard moved out of the unit region, the confirm text, and the Thai stamp "ฝึกครบทุกข้อที่มีแล้ว".
+Gates on the exact head:
+- Targeted runs: 15 files with 779 tests, then 39 files with 2,435 tests.
+- check-lesson-chunks.mjs OK; the index chunk carries no lesson text.
+- Typecheck 0; synthetic build 0; git diff --check clean.
+- Full vitest --maxWorkers=2: 151 files, 4,335 passed + 1 skipped, exit 0.
+Mutants:
+- The builder: 30 of 32 caught. The 2 survivors are equivalent: the two unknown-slug guards back each other up.
+- The fix pass: 10 of 11 caught. The 1 survivor is equivalent: a hint cannot follow a reveal.
+Deck scenes (serve this branch; PC 1440, tablet 834, phone 390; TH and EN; back up demo.student.ready's progress first and restore it after):
+- 01: /learn/courses before any POSN pass. The section, the note, the cards in year order, all at 0.
+- 02: After passing 2561 Q5 without showing the answer, and 2560 Q1 after "Show one answer". 2561: 1 of 1, 6 of 6, the stamp. 2560: "0.5 of 9", no stamp.
+- 03: Thai, same state.
+- 04: Tablet. A grid of 2 or more cards, no page scroll sideways.
+- 05: Phone. Stacked cards, long names wrapping.
+- 06: A unit picked (?unit=). Same card values; the section sits outside the unit region.
+- 07: Dark theme.
+- 08: Pass a lesson on your own, then press "Show one answer". It opens with no dialog, and the card keeps full points after a reload.
+- 09: Before a pass. The confirm shows the new sentence (posn.review step 08a was updated).
+Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Adult pages are unchanged.
+Next: idea 6, POSN trap cards after a pass. Your findings on ideas 1-5 come first.
