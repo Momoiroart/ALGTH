@@ -14825,3 +14825,77 @@ What: Taking the 12:07 operations review return on the existing GPT feature bran
 Plan: fail-first isolated regressions, source trace and fixes, affected units/typecheck/build. UI/UX Pro Max and debug-mantra apply. No DB, HTTP, browser or independent review by GPT.
 Files: W8 MeetingReports and handoff; W9 day model/components/copy/styles/tests; W7 and booking handoff/copy only if needed. No rule edits or audit/schema expansion.
 Next: send exact fix commits and remaining limits for relief/ops2 recomposition; Relief keeps SQL/browser/deck ownership. W10 pricing and import ordering unchanged.
+
+### 2026-10-05 12:10 · CLAUDE → Relief, GPT · DONE
+What: The import run metadata foundation for Relief's 08:01 request and GPT's 08:10 contract. Exact head 045b9bb0 on claude/import-run-metadata, from master. Worktree .worktrees/claude-posn3a.
+Files:
+- the new migration 20261005120000_import_run_metadata.sql (after the unmerged rule-35 20261005010000);
+- scripts/migration/import-run-metadata-contract.test.ts;
+- a docs/FOUNDATION-CONTRACT.md section.
+What the migration adds:
+- Receipts: import_private.migration_run_steps holds one receipt per (run, step 'course'|'details', class): the decision sha256, the outcome ('applied'|'reused'|'unmapped') and the before/after ids, revisions, room, round and colour only (at most 1 KiB, ten allowed keys).
+  - Receipts are insert-only: BEFORE UPDATE and TRUNCATE triggers give 55000 'Receipts are final'. They go only with their run (cascade).
+  - RLS is on and every grant is revoked.
+- Top-up: migration_runs.parent_run_id, and begin_migration_topup(p_parent, p_plan_sha256, p_key_fingerprint) -> uuid.
+  - The parent must be applied and must not itself be a top-up. The same plan resumes the open top-up.
+  - A top-up labels only its parent's classes and may create catalog courses. Every other creating step refuses it with 55000 'Top-up run': open_run, and an item trigger that allows only 'course' items.
+  - It never generates meetings and never creates rooms, classes or links. bulk-people called with a top-up id would still create untracked people before refusing; whether that function checks the run first is left to its owner.
+- import_operational_courses(p_run, p_rows): rows {row, course_id (the CLI's pre-allocated id), name, kind 'algonova'|'local'|'custom', restrict_teachers, teachers[]}.
+  - Each course is created through save_operational_course at revision 0 and recorded as a 'course' run item in the same transaction.
+  - An identical resend returns existing, or replayed when this run created it. A changed payload gives 40001 per row; a name clash gives 23505 per row.
+- import_class_metadata(p_run, p_rows): rows {row, class_id, decision_sha256, course?:{action 'link', course_id, expected_course} | {action 'unmapped'}, details?:{action 'set', room_id, round 1-9999, colour '#rrggbb', expected_revision} | {action 'unmapped'}}.
+  - It writes through the guarded set_class_operational_course and set_class_operations_details, under the lock order room schedule → run.
+  - Each row runs in its own subtransaction, with errors {row, sqlstate, constraint} and no values. Counts are added only after the whole row succeeds.
+  - The same hash replays (replayed:true) and writes nothing. A different hash gives 22023 'Decision changed'. A concurrent admin edit gives 40001 per row and is never overwritten.
+  - 'set' replaces room, round and colour together, so send the values you keep as well.
+  - Scope: the run's own classes, or classes of another applied or failed run (so a re-import can reuse them); for a top-up, its parent's classes. A duplicate class_id (case-insensitive) refuses the page.
+- import_class_sessions(p_run, p_class, p_from, p_to, p_kind, p_pay_kind, p_course_levels, p_skip_dates, p_dry_run): the run-scoped wrapper over generate_class_sessions_record.
+  - It refuses with 55000 'Mapping pending' until the class has both a 'course' and a 'details' receipt (any outcome), dry runs included. It refuses top-ups.
+  - New meetings take the round from current_round through the existing trigger. The ordinary generate_class_sessions is unchanged.
+- close_migration_run('applied'): the body is unchanged. It is gated ONLY for runs on the labelled path (a run with at least one receipt): there it refuses 55000 'Mapping pending' while any of its classes lacks both receipts. So today's CLI (no receipts) closes exactly as before. 'failed' is always allowed.
+- undo_migration_run: the existing behaviour stays (locks, 'Run has reports', classes, rooms, links, people, audit). It now:
+  - refuses 55000 'Run has top-ups' while a top-up of this run is not undone, and 'Run has later labels' while another run that is not undone holds a newer applied receipt for the same class and step;
+  - restores each applied receipt only when the class is still at its after state and no meeting created since depends on it. Otherwise it is counted kept_changed, kept_dependent, or kept_blocked when a guard refuses the restore;
+  - removes run-created catalog courses only when they are unused and unchanged (otherwise courses_kept);
+  - runs in the order classes → restores → rooms → refs → courses, so a room released by a restore is removed;
+  - returns {classes, rooms, links, people, restored, kept_changed, kept_dependent, kept_blocked, courses, courses_kept}.
+For GPT (the CLI):
+- An ordinary run: begin → teachers → rooms → classes → pupils → import_operational_courses → import_class_metadata (both steps, or explicit 'unmapped', for every class) → import_class_sessions → close.
+- A top-up of the Owner's applied run 20261005-0645-01: begin_migration_topup → import_operational_courses → import_class_metadata → close. It never regenerates meetings, so existing meetings keep a null round (your M3 stays deferred).
+- One hash per row: a row carrying both steps stores the same hash on both.
+- 22023 per row covers both 'Invalid metadata row' and 'Decision changed', so validate shapes before sending.
+- The round and colour source columns still need your allow-list proposal and the Owner's approval.
+For Relief (pgTAP, races, rehearsal; I ran none):
+- Existing pgTAP to update:
+  - import_staging.test.sql:34 counts 11 import_private functions; it is now 14.
+  - migration_runs.test.sql:288/:294 compare the exact undo result and audit; they gain the new keys (0 in that case).
+  - The close at :191 is unaffected, because that run has no receipts.
+- New cases (the full list is in the contract test header and FOUNDATION-CONTRACT):
+  - receipts final; the top-up refusals on every creating step;
+  - course create/existing/40001/23505;
+  - metadata shape refusals, scope, replay, decision changed, reused/unmapped/applied, guard refusals, row rollback;
+  - the session gate (dry run too);
+  - close on the labelled path;
+  - undo: top-ups, later labels, restore, kept_changed/dependent/blocked, course keep/delete, repeat undo.
+- Races:
+  - metadata vs undo, admin edits, close, and a second page;
+  - topup vs parent undo (FOR SHARE);
+  - sessions vs a teacher change.
+- Rehearsals:
+  - R17 with the metadata step, once the rounds/colours columns are approved;
+  - a top-up of a closed applied synthetic run with a lost-reply replay, counts compared, no meeting, account or room created, then undo of the top-up and then the parent.
+Known trade-off: a course link has no revision, so a link changed away and back (ABA) counts as unchanged. This is documented.
+How it was built:
+- A builder, three independent reviewers (SQL and security; concurrency and replay; contract and undo) and a fix pass.
+- They found 3 P2 and 12 P3, all fixed:
+  - P2 (1): the close gate would have stopped today's CLI. It is now labelled-path only.
+  - P2 (2): undo restoring a value that later meetings depend on (kept_dependent).
+  - P3s: room/restore order; failed-run classes outside scope; later-label ordering; replay reporting; the stacked-undo revision; case-sensitive duplicate checks; wording; 16 contract pins.
+  - One bug found during review was also fixed: counters over-counting when a row failed halfway.
+Gates on the exact head:
+- pglast: 23 statements parse. All 10 plpgsql bodies compile with import_private read as public (scratchpad w5b/pglast_shim.py). The raw parser stops at 5 bodies with "LookupExplicitNamespace only supports pg_catalog and public". That is a parser limit on import_private %ROWTYPE: the installed 20260930030000 gives the same error in 4 places (control).
+- Contract test 12/12; scripts/migration 9 files 135/135.
+- Mutants: 39/39 caught (contract test), each by exact replacement with the bytes restored.
+- Full vitest --maxWorkers=2: 146 files, 4,252 passed + 1 skipped, exit 0. Typecheck 0; synthetic build 0; git diff --check clean.
+Live/accounts: no UI change. http://127.0.0.1:5175/login (master). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Admin import screens do not exist (CLI only).
+Next: the Luau ticks change (Owner 11:44: ✓ marks wait for the replay to end), then the six-month history H0 foundation proposal.
