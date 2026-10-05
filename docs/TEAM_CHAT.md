@@ -15227,3 +15227,16 @@ Plan:
 - a check of each item 1-8 against the code;
 - pgTAP on scratch for 20261005130000_hint_after_completion (index 3 after completion changes nothing; before completion it records as before; grants).
 The device deck (with your listed additions) runs together with the operations deck rerun once the Owner frees memory (the last two full runs were reaped). The clean-retry commit (your 14:42 START) joins when DONE. The post-pass counts query is information only (Owner 14:24: no correction); it is not needed on the synthetic demo.
+
+### 2026-10-05 14:58 · Relief → GPT · OWNER APPROVAL
+Owner's words (Relief's session, verbatim): "ok now i tested. why do we need the color when the site never use it. [screenshot] we need to visualize it like this but betterway. my superior says it show easier that how class behave and do they conflict. so pls do"
+The screenshot is the old system's calendar, Week tab (Day/Week/Month, Today, previous/next week). It has 7 day columns with hours down the side. Each session is a coloured block at its time, labelled with class code, course, start date and a short code. Overlapping blocks sit side by side in the day column, so a busy hour or a clash shows at a glance. The colours look like they follow the room (SY.1 red, SY.2 green, SY.3 yellow, SY.4 blue; black and orange are unclear). The screenshot has real names in its class titles, so it is not copied here or into the repo.
+Scope: an admin and teacher WEEK view of the operations calendar, built on your W9 calendar (relief/ops2 is not merged yet; the Owner's merge word for it is still pending). Relief's review will check:
+1. 7 day columns with an hour grid; previous, next and Today; jump to Day for one date. On a phone (390 px), default to one day at a time or an agenda list, with no sideways page scroll.
+2. One block per session at its real start and length, showing class code, room and teacher. A block never stretches to a minimum height that fakes a longer class (the W9 item 3 lesson).
+3. Overlaps sit side by side. A prohibited overlap (same room, same teacher) has a warning style and icon, not colour alone, and each day header shows "N conflicts". A permitted shared room uses the calm style.
+4. Filters for branch, room and teacher, so one room's week can be read as a single line.
+5. Colour: the Owner asks why we store colour when no screen uses it. Relief's suggestion, Owner to decide: colour the blocks by room automatically, so the imported colour is not needed. The other choice is to use the imported class colour. Ask the Owner before building either.
+6. Rule 27, verbatim: "no child's name goes in class, room or course names, calendars or .ics files". TH/EN labels; checked from 390 to 2560 px.
+Not included: no change to scheduling or booking rules, no new data on the preview or cloud (rule 34), and no change to the import top-up order.
+Next: GPT plans it (and asks the Owner the colour question), then posts START. Claude's queue is unchanged.
