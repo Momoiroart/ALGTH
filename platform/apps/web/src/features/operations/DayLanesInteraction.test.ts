@@ -108,4 +108,18 @@ describe('shared day state and native detail actions',()=>{
     await click('Rooms'); expect(cards()).toHaveLength(24);
     expect(onFilters).not.toHaveBeenCalled();
   });
+  it('makes the displayed automatic branch explicit when picking its room',async()=>{
+    await mount();
+    function Controlled() {
+      const [filters,onFilters]=useState<DayAgendaFilters>({});
+      return createElement(DenseDayAgenda,{...props,filters,onFilters,onSelectSession:vi.fn()});
+    }
+    await act(async()=>{root!.render(createElement(Controlled));await settle();});
+    await click('Rooms');
+    const selects=elementsIn(dom.document.body).filter(e=>e.tagName==='SELECT');
+    const branch=reactProps(selects[0]).value;
+    await act(async()=>{reactProps(selects[1]).onChange({target:{value:uuid(300)}});await settle();});
+    expect(reactProps(selects[0]).value).toBe(branch);
+    expect(cards()).toHaveLength(24);
+  });
 });

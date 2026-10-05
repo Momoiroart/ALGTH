@@ -144,6 +144,10 @@ export function useOpsAction(refetch: () => unknown) {
       void client.invalidateQueries({ queryKey: ['meeting-reports'] });
       void client.invalidateQueries({ queryKey: ['calendar-session-report'] });
       // A write may affect any cached range/view, not only the active month.
+      // Evict closed ranges so reopening one cannot render an old, clickable
+      // meeting while its replacement fetch is in flight. Keep active observers.
+      client.removeQueries({ queryKey: ['calendar'], type: 'inactive' });
+      client.removeQueries({ queryKey: ['calendar-metadata'], type: 'inactive' });
       void client.invalidateQueries({ queryKey: ['calendar'], refetchType: 'none' });
       void client.invalidateQueries({ queryKey: ['calendar-metadata'], refetchType: 'none' });
       return refetch();

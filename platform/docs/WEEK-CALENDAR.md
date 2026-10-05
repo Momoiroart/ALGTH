@@ -1,4 +1,29 @@
 # Operations Week calendar
+## Cache and dialog recovery return (6 October 00:26)
+
+Increment after `1ad0f1ee`, addressing Relief's 00:08 required A and P3s 1/3.
+Inactive calendar ranges and metadata are now removed after a write or recovery;
+active observers keep their existing refresh. Invalidation alone was insufficient
+with production's default staleTime: reopening a range rendered its old clickable
+meeting while fetching. Dialog moves, cancellations and type changes now request
+recovery on failure, including an uncertain response after a committed write.
+Picking a room also records its displayed automatic branch as an explicit choice.
+
+Evidence: five failing assertions across cache/room/dialog reproductions before
+the correction. The first corrected run caught a harness expectation (`find`
+returns null, not undefined); corrected without weakening the no-button check.
+Final **73 operations files / 1,084 pass; typecheck and build pass**. QueryClient
+uses production stale-time defaults, a deferred fetch proves the old button is
+absent until replacement data arrives, and the real CalendarTab cancellation
+path reaches useOpsAction recovery. No live network, database or browser used.
+The deferred Week case is an isolated query/render harness, not device evidence.
+
+Relief: compose this increment after `1ad0f1ee`; confirm cached Week reopening,
+timeout recovery, and room/branch continuity in the standard device deck. The
+filtered-empty Day/day-list wording follows the separate all-calendar visual work.
+The live baseline, four-role accounts and baseline-only packs below are unchanged;
+Relief closed its DB window at 00:03. This compile-only build is not served.
+
 ## Calendar follow-up return (5 October 23:58)
 
 Source: `gpt/calendar-followups`, based on `4d246d35`. This follow-up fixes

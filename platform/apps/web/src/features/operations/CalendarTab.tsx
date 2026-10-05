@@ -38,7 +38,7 @@ import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 
 type RpcError = { code?: string; message?: string };
-type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean; reloadOnFailure?: boolean }) => Promise<boolean>;
 
 export interface CalendarTabProps {
   data: OpsData; run: Run; admin: boolean;
@@ -123,7 +123,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
       const result = await fn();
       if (result.error) setDialogError(errorText?.(result.error) ?? friendlyError(result.error, copy));
       return result;
-    }, undefined, { showFailureMessage: false }).then(ok => { if (ok) dialog.current?.close(); else { setDialogError(value => value || copy.saveError); requestAnimationFrame(() => dialogErrorElement.current?.focus()); } });
+    }, undefined, { showFailureMessage: false, reloadOnFailure: true }).then(ok => { if (ok) dialog.current?.close(); else { setDialogError(value => value || copy.saveError); requestAnimationFrame(() => dialogErrorElement.current?.focus()); } });
   };
   const changeDate = (value: string) => {
     if (!isCalendarDate(value)) return;
@@ -327,7 +327,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                     if (result.error.message === 'Session has an approved log') void reportStatus.refetch();
                   }
                   return result;
-                }, undefined, { showFailureMessage: false }).then((ok) => { if (ok) dialog.current?.close(); });
+                }, undefined, { showFailureMessage: false, reloadOnFailure: true }).then((ok) => { if (ok) dialog.current?.close(); });
               }}>
                 <label className="ops-field">{copy.sessionType}<select name="kind" defaultValue={selected.kind}>{Object.entries(copy.kinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
                 <label className="ops-field">{copy.payKind}<select name="payKind" defaultValue={selected.pay_kind}>{Object.entries(copy.payKinds).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>

@@ -103,7 +103,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
         {branches.map((branch) => <option key={branch.key} value={branch.key}>{branchName(branch)} · {number(branch.sessionCount)}</option>)}
         {selectedBranchAbsent && <option value={branchKey}>{absentBranchName} · {props.unavailableText ? '—' : number(0)}</option>}
       </select></label>
-      {props.filters && <label className="dense-day-branch"><span>{copy.room}</span><select value={roomId} onChange={e => changeFilters({ ...filters, roomId: e.target.value })}>
+      {props.filters && <label className="dense-day-branch"><span>{copy.room}</span><select value={roomId} onChange={e => { setBranchChosen(true); changeFilters({ ...filters, branchKey, roomId: e.target.value }); }}>
         <option value="">{weekCopy.allRooms}</option>{props.rooms.filter(room => !branchKey || denseBranchIdentity(safeRoom(room).branch).key === branchKey).map(room =>
           <option key={room.id} value={room.id}>{safeRoom(room).name}</option>)}
       </select></label>}
