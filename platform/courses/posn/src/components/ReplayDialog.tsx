@@ -243,8 +243,9 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
             {/* Drawn: the text stays for screen readers, and the squares (the same characters) are hidden from them. The
                 paper may scroll sideways on a phone, so while it does the drawn screen is a tab stop, named "Screen", whose
                 own sideways keys scroll it (screenScrolls; axe scrollable-region-focusable; Relief's 12:23 item 2). When it
-                all shows, it is no stop (screenWide, Relief's 15:15 P3 5). */}
-            <output ref={screenRef} className="trace-screen" data-drawn={drawing ? '' : undefined} tabIndex={drawing && screenWide ? 0 : undefined} aria-labelledby={`${id}-screen`}>{printed
+                all shows, it is no stop (screenWide, Relief's 15:15 P3 5), yet still focusable (-1): a step back or a resize
+                may make it fit while it has focus, and focus must stay inside the dialog, where its keys work. */}
+            <output ref={screenRef} className="trace-screen" data-drawn={drawing ? '' : undefined} tabIndex={drawing ? (screenWide ? 0 : -1) : undefined} aria-labelledby={`${id}-screen`}>{printed
               ? <span translate="no" lang="en" dir="ltr" className={drawing ? 'trace-sr' : undefined}>{printed.replace(/\n/g, '↵\n')}</span>
               : t.nothingPrinted}{drawing && <DrawGrid drawing={drawing}/>}</output>
             {drawing && <p className="trace-help">{t.drawLegend}</p>}

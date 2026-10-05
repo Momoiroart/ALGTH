@@ -92,8 +92,8 @@ describe('in Computer’s turn', () => {
   it('on: the same characters on squared paper, hidden from screen readers, which keep the text; the legend under it', () => {
     const html = screen(replay(q3, total, { drawn: true }));
     // Named "Screen"; a tab stop only once it is measured to scroll sideways (Relief's 15:15 P3 5; mounted below), so
-    // the server's render, which measures nothing, has none.
-    expect(html).toContain(`<output class="trace-screen" data-drawn="" aria-labelledby="${q3.id}-screen">`);
+    // the server's render, which measures nothing, has none (focusable, -1, never a stop).
+    expect(html).toContain(`<output class="trace-screen" data-drawn="" tabindex="-1" aria-labelledby="${q3.id}-screen">`);
     expect(html).toMatch(/<span translate="no" lang="en" dir="ltr" class="trace-sr">B C D E ↵/);
     expect(html).toContain('<span class="trace-draw" aria-hidden="true" translate="no" style="--cols:8">');
     expect(cells(html).join('')).toBe('B.C.D.E.C.D.E.F.D.E.F.G.E.F.G.H.F.G.H.I.|________');
@@ -263,10 +263,12 @@ describe('the drawn Screen is a tab stop only while it scrolls sideways (mounted
   const output = () => view.all().find(node => node.nodeName === 'OUTPUT')!;
   const stop = () => output().attributes.tabindex;
   const resize = async (scroll: number, client: number) => { Object.assign(layout, { scroll, client }); await act(async () => { for (const measure of observers) measure(); }); };
+  // Not a stop is tabindex -1, not none: focusable still, so a Screen that stops scrolling while it has focus keeps it, and
+  // focus never drops out of the modal to the page (where the replay's keys stop working).
   it('a drawing that fits is no tab stop; one wider than the Screen is, still named "Screen"', async () => {
     Object.assign(layout, { scroll: 320, client: 320 });
     await mount(total, true);
-    expect([output().attributes['data-drawn'], stop(), output().attributes['aria-labelledby']]).toEqual(['', undefined, `${q3.id}-screen`]);
+    expect([output().attributes['data-drawn'], stop(), output().attributes['aria-labelledby']]).toEqual(['', '-1', `${q3.id}-screen`]);
     await act(async () => { root!.unmount(); }); root = createRoot(view as unknown as HTMLElement);
     Object.assign(layout, { scroll: 600, client: 320 });
     await mount(total, true);
@@ -279,13 +281,23 @@ describe('the drawn Screen is a tab stop only while it scrolls sideways (mounted
     await resize(600, 320);
     expect(stop()).toBe('0');
     await resize(600, 600);
-    expect(stop()).toBeUndefined();
+    expect(stop(), 'focusable still, so a focused Screen keeps focus').toBe('-1');
+  });
+  it('a step back that makes it fit, while it has focus, leaves it focusable (PageUp, Shift+left, Back)', async () => {
+    const lastOut = run.steps.map(step => !!step.out).lastIndexOf(true) + 1; // the step that prints last, so Back prints less
+    Object.assign(layout, { scroll: 600, client: 320 });
+    await mount(lastOut, true);
+    expect(stop()).toBe('0');
+    layout.scroll = 320; // the earlier printed text is narrower
+    const back = view.all().find(node => node.nodeName === 'BUTTON' && node.textContent === traceCopy.en.back)!;
+    await act(async () => { reactProps(back).onClick?.(); });
+    expect([output().attributes['data-drawn'], stop()]).toEqual(['', '-1']);
   });
   it('a step that prints more is measured again', async () => {
     const firstOut = run.steps.findIndex(step => step.out) + 1;
     Object.assign(layout, { scroll: 320, client: 320 });
     await mount(firstOut, true);
-    expect(stop()).toBeUndefined();
+    expect(stop()).toBe('-1');
     layout.scroll = 600; // the paper now overflows; no resize of the Screen itself
     const end = view.all().find(node => node.nodeName === 'BUTTON' && node.textContent === traceCopy.en.end)!;
     await act(async () => { reactProps(end).onClick?.(); });

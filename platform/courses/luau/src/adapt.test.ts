@@ -16,8 +16,8 @@ import type { Lesson, RunResult, SceneState } from './types.ts';
 // every challenge in tests/runtime.test.mjs; here: when the card shows, what a run does to it, and what it never calls.
 // The player mounts for real in a few fake DOM nodes (no DOM library). The code runner, the editor (CodeMirror) and the
 // world (three.js) are stand-ins: the runner returns the scene a test sets, and the lesson's own checks judge it as usual.
-const fake = vi.hoisted(() => ({ result: null as unknown, editor: null as null | { onChange: (value: string) => void } }));
-vi.mock('./runtime/client', () => ({ runCode: () => ({ promise: Promise.resolve(fake.result), stop: () => {} }) }));
+const fake = vi.hoisted(() => ({ result: null as unknown, running: null as null | Promise<unknown>, editor: null as null | { onChange: (value: string) => void } }));
+vi.mock('./runtime/client', () => ({ runCode: () => ({ promise: fake.running ?? Promise.resolve(fake.result), stop: () => {} }) }));
 vi.mock('./components/CodeEditor', () => ({ CodeEditor: (props: { onChange: (value: string) => void }) => { fake.editor = props; return null; } }));
 vi.mock('./components/World', () => ({ World: () => null }));
 
@@ -185,7 +185,7 @@ beforeEach(() => {
   vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null });
   vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, confirm: () => { throw new Error('nothing here asks to confirm'); } });
   vi.stubGlobal('requestAnimationFrame', () => 0); vi.stubGlobal('cancelAnimationFrame', () => {});
-  view = new Doc().createElement('div'); root = createRoot(view as unknown as HTMLElement); fake.result = null; fake.editor = null;
+  view = new Doc().createElement('div'); root = createRoot(view as unknown as HTMLElement); fake.result = null; fake.running = null; fake.editor = null;
 });
 afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; vi.unstubAllGlobals(); });
 
@@ -449,6 +449,22 @@ describe('in the player: "Show one answer" after a pass is never recorded', () =
     expect('disabled' in answerButton().attributes).toBe(false);
     await press(answerButton());
     expect([solutionShown(), calls.hints]).toEqual([true, []]);
+  });
+  // Review of the 15:15 fixes: while the run itself was still going (Stop showing, before its save), a confirmed press was
+  // recorded ahead of the pass, but that pass's evidence still said not shown, so the page celebrated a mastery the server
+  // did not give. It waits then too.
+  it('waits while a run is running: disabled, and a press asks nothing; the pass then says not shown', async () => {
+    let finish: (value: unknown) => void = () => {};
+    fake.running = new Promise(resolve => { finish = resolve; });
+    const calls = await open(lesson, { initialHints: all });
+    await startRun(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect(find(node => node.nodeName === 'BUTTON' && node.textContent === t.stop), 'the run is still going').toBeDefined();
+    expect('disabled' in answerButton().attributes).toBe(true);
+    await press(answerButton()); // window.confirm throws here: nothing may ask
+    expect([solutionShown(), calls.hints]).toEqual([false, []]);
+    fake.running = null;
+    await act(async () => { finish(ran(lesson, { Platform: { Transparency: 0 } })); });
+    expect([calls.hints, calls.completes.map(evidence => evidence.answerRevealed)]).toEqual([[], [false]]);
   });
   it('an answer shown before an earlier pass stays recorded on every later run', async () => {
     const calls = await open(lesson, { initialCompleted: true, initialHints: all, initialAnswerRevealed: true });
