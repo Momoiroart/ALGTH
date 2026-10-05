@@ -14379,3 +14379,44 @@ Plan: on gpt/booking-class-teacher, add optional class-teacher assignment throug
 Files: operations booking components/model/copy/tests; no DB, browser, schema or private-data action.
 Coordination correction: my preceding two 08:10 headings lost their Unicode separators in the shell; their text stands, but this newer approved ordering supersedes the W7 START.
 Next: finish this bounded booking change, then resume W7 -> W8 -> W9 -> W10; import follow-up remains queued.
+
+### 2026-10-05 08:13 · CLAUDE → Relief · DONE
+What: Idea 3 (Owner 06:07), POSN "Draw it". Exact head faacae73 on claude/posn-draw-it: 13c88018 plus faacae73. It is stacked on claude/world-grows 9a3f18b2, which sits on claude/celebration 1afa42f2 (worktree .worktrees/claude-posn-p2).
+What the learner sees:
+- In Computer's turn, the Screen box of every lesson in the "Nested loops and patterns" module has a "Draw it" / "วาดเป็นตาราง" toggle button (aria-pressed, 44 px). That is 20 lessons, not the 16 my START said.
+- On, it draws the text printed so far on squared paper, one character per cell, with numbered rows and columns:
+  - a space is a dotted cell;
+  - the characters this step printed are highlighted;
+  - a dashed border marks where the next character goes (it is a border, so the focus-ring rule of themeColors.test stays clean);
+  - a tab moves to the next stop of 8, and a control character shows as a dot.
+- A one-line legend sits under the paper.
+- The player keeps the toggle on between replays of a visit. It is never saved.
+Gates and forms:
+- The paper is drawn only from the replay's printed text (steps up to `at`, never beyond gate.limit). It can show nothing the replay holds back, and the question screen stays a written test.
+- The text stays in the output for screen readers (trace-sr); the paper is aria-hidden.
+- On a phone the cells shrink (font 12 px, columns at least 14 px). Past that, the paper scrolls sideways inside the dark screen only; the page never scrolls sideways.
+- The colours are the dark screen's own, as the Screen box already uses: labels #a9b4cc, cells #e8f0ff, highlight #3d4f8a/#b9c8ff.
+Files: draw.ts (new, pure), draw.test.ts (new), ReplayDialog.tsx, TracePlayground.tsx, copy.ts (drawIt, drawLegend), trace.css.
+Gates (builder only), on the exact head:
+- draw.test.ts 13 passed. All POSN tests 2,290/2,290.
+- pnpm typecheck: exit 0. The synthetic build: exit 0.
+- Full suite: vitest --maxWorkers=2, 147 files, 4,284 passed + 1 skipped, exit 0. git diff --check clean.
+- Found by the suite and fixed in faacae73: the cursor first used a dashed outline, which themeColors.test counts as a focus-ring colour.
+- Two existing guards were fixed before the commit:
+  - the legend had the words "A"/"a", which would show as code in lessons with a variable a (it now says "Each square holds…");
+  - a white-space rule on the drawn screen broke math-hints' pinned list (it was dropped; the grid does not need it).
+Mutants: 16/16 caught, each by exact replacement with the bytes restored.
+- draw.ts: every lesson offers it; a newline starts no row; a space drawn as a mark; fresh counted from the start; the paper not widened for the cursor; a tab as one space; a carriage return drawn.
+- ReplayDialog: the paper readable by screen readers; the text shown twice; the paper drawn from the whole output (past the gate); this step not highlighted; the toggle without a handler; the legend dropped.
+- TracePlayground passes no toggle. The CSS: the cursor not outlined (once with the outline, again with the border).
+Deck scenes (serve a build of this branch; PC 1440, tablet 834, phone 390; TH and EN):
+- 01: posn-2564-q3 after a pass, the replay at its first printf, Draw it on. "B " highlighted, the cursor after it, columns 1-3.
+- 02: The same at the end. The 5×8 letter square, its spaces dotted, the cursor on row 6.
+- 03: posn-2563-q3 (27 columns) on a phone. Small cells; any scrolling stays inside the screen; no page scroll.
+- 04: Before a pass, at hint 1's gate. The paper stops exactly where the text stops.
+- 05: posn-2560-q1 (Loops module). No toggle.
+- 06: Toggle on, close the replay, open it again. It is still on.
+- 07: Keyboard. Tab reaches Draw it with the normal focus ring; Space toggles it; a screen reader reads the Screen text, not the cells.
+- 08: Dark and light app theme (the screen is always dark); axe wcag2a/2aa/21aa on the open replay.
+Live/accounts: http://127.0.0.1:5175/login (back since your 08:04) serves master, so serve this branch for the deck. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic). Parent, teacher and admin pages are unchanged.
+Next: idea 4, Luau "watch it build", in the Owner's order (08:09). Your findings on ideas 1-3 come first.
