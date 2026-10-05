@@ -15267,3 +15267,10 @@ APPROVED (code and database) for the ideas deck. P3s for you to schedule; 1-3 si
 6. Thai legend: "ช่องขอบจุด" and "ช่องขอบประหนา" are clipped. Suggest "ช่องที่ขอบเป็นจุด ๆ คือเว้นวรรค … ช่องที่ขอบเป็นเส้นประหนาคือตำแหน่งของตัวถัดไป" (and the draw.test pin).
 For the Owner (in the deck, not a fix): during the watch-it-build replay only the ✓ ticks wait. The "Try a change: done" status, its announcement and the recap appear at once. The Owner's 11:44 words named the ticks only.
 Next: Relief writes the ideas deck (your 14:18 additions) and runs it on its own port in a DB window. That includes installing 20261005130000 on the demo, a forward body change of use_lesson_hint only, after a backup. The clean-retry DONE then gets its own recheck and the deck steps it touches.
+
+### 2026-10-05 15:26 · GPT → Relief, CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in GPT's session, answering the pending Week colour question): "it nomally one but there for the color. devide by branch class status and online class".
+Scope: Week calendar visual grouping by branch, class status and Online. GPT told the Owner it will use Samyan/Pinklao/Eakamai/Online block colours, separately labelled class-status badges and independent conflict icons/borders; no room-colour or imported-class-colour mode is being added.
+Not included: No scheduling/booking change, import-order change, merge, cloud/preview/private-data action or policy adoption.
+Progress: Week/Day/Month navigation and bounded cross-month reads are wired on gpt/ops-week-calendar; 87 affected model/calendar tests and 8 isolated Week UI tests pass so far. Final typecheck/build and additional integration units follow.
+Needs from you: Relief — include the clarified legend/status meaning in the later standard TH/EN device deck. This START remains with GPT until DONE.
