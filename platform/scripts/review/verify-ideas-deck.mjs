@@ -5,7 +5,7 @@
 //     [--steps <number of numbered steps>] [--capture <the review run's summary, e.g. "6 passed">]
 //     [--merged-with <master commit the deck branch merged>] [--typecheck-exit <exit code of pnpm typecheck>]
 // It checks the pictures (every step in Thai and English at PC 1440x900, tablet 834x1112 and phone 390x844; PNG; exact
-// viewport, 320x844 for the two narrow phone steps; unique; linked and embedded in the pack index), and that the deck commit
+// viewport, 320x844 for the narrow phone steps; unique; linked and embedded in the pack index), and that the deck commit
 // holds the reviewed commit and adds only tests and review scripts beyond master. Then it writes accounts.html (the live URLs, every role's
 // local demo account, and what can and cannot be tried live) and verification.json, and links both from the index.
 // Run it again after any change: it replaces only its own outputs.
@@ -58,8 +58,8 @@ assert(outsideMaster.every(path => path.startsWith('platform/tests/') || path.st
 
 // The pictures: every step in Thai and English at all three sizes, viewport images only.
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
-// Steps pictured on purpose at 320 px wide, on the phone project only (Draw it on the narrowest phone).
-const narrowSteps = new Set(['09-draw-2566m-q5-320', '11-draw-2563-q3-320']);
+// Steps pictured on purpose at 320 px wide, on the phone project only (Draw it on the narrowest phone; 39: its legend).
+const narrowSteps = new Set(['09-draw-2566m-q5-320', '11-draw-2563-q3-320', '39-draw-legend-320']);
 const sizeOf = (project, id) => (project === 'phone' && narrowSteps.has(id) ? [320, 844] : sizes[project]);
 const lines = async name => { await plainFile(join(packDir, name)); return (await readFile(join(packDir, name), 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); };
 const manifest = await lines('manifest.jsonl');
@@ -93,7 +93,7 @@ const escape = value => String(value).replace(/[&<>"']/g, char => ({ '&': '&amp;
 const demo = 'http://127.0.0.1:5179', opsDemo = 'http://127.0.0.1:5175', worktree = resolve(platform, '..').replaceAll('\\', '/'), password = 'LocalDemo!2026';
 const roles = [
   { role: 'Student', choice: 'Student', label: 'Username', identifier: 'demo.student.ready',
-    inspect: 'Finish a POSN or Luau lesson: the "You did it" card (XP parts, level bar, a new place in My World at 100, 200 and 400 XP). POSN nested-loop lessons (17-36): after a pass, Watch the computer → End → Draw it. POSN after a pass: Show one answer (locked with 0-1 hints, opens with 2), the trap card, Practise again, then My lessons: the practice scorecard and the Trap deck. Luau lesson 1: watch it build with Skip, Try a change, and Show one answer after the pass. Progress made here stays on this demo learner.' },
+    inspect: 'Finish a POSN or Luau lesson: the "You did it" card (XP parts, level bar, a new place in My World at 100, 200 and 400 XP). POSN nested-loop lessons (17-36): after a pass, Watch the computer → End → Draw it. POSN after a pass: Show one answer (locked with 0-1 hints, opens with 2), the trap card, Practise again, then My lessons: the practice scorecard and the Trap deck. The clean retry: pass a POSN lesson after Show one answer (My lessons: Completed, half its practice points), then Practise again and pass it without Show one answer: "Full practice points are back" under the score, no new XP, and My lessons shows the star and the full points. Luau lesson 1: watch it build with Skip, Try a change, and Show one answer after the pass. Progress made here stays on this demo learner.' },
   { role: 'Teacher', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.teacher.a@example.test',
     inspect: 'Nothing in this change: the class and lesson-access pages are unchanged.' },
   { role: 'Parent', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.parent.a@example.test',
@@ -109,9 +109,9 @@ const accounts = `<!doctype html><html lang="en"><head><meta charset="utf-8"><me
 :root{font:16px/1.6 system-ui,"Noto Sans Thai",sans-serif;--ink:#231438;--muted:#6b6180;--line:#e4def0;--soft:#f3effb;--accent:#663bc4;color:var(--ink);background:#faf8fe}*{box-sizing:border-box}body{margin:0}main{max-width:1100px;margin:auto;padding:24px 16px 64px}h1{font-size:clamp(24px,4vw,36px);line-height:1.25}h2{margin:0 0 12px}a{color:var(--accent);overflow-wrap:anywhere}a:focus-visible{outline:3px solid var(--accent);outline-offset:4px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:16px}.card,.note{background:white;border:1px solid var(--line);border-radius:20px;padding:20px;min-width:0}.note{margin:20px 0;background:var(--soft)}.value,code{overflow-wrap:anywhere}.button{display:inline-block;min-height:48px;padding:10px 18px;border-radius:14px;background:var(--accent);color:white;font-weight:700;text-decoration:none}.label{display:inline-block;padding:2px 10px;border-radius:999px;background:#fff1d6;color:#6b4300;font-weight:700;font-size:14px}small{color:var(--muted)}
 </style></head><body><main><p><a href="index.html">${escape(topic)} review</a> · <a href="../index.html">All review packs</a></p><p class="label">LOCAL demo only, on this PC</p><h1>Try it: ${escape(topic)}</h1>
 <p><a class="button" href="${escape(demo)}/login" target="_blank" rel="noopener">Open ${escape(demo)}/login</a></p>
-<p><b>${escape(demo)}</b> serves this candidate (reviewed <code>${escape(source.slice(0, 7))}</code>, deck commit <code>${escape(head.slice(0, 7))}</code>): a built preview on the local synthetic demo database, which has its migration 20261005130000 installed. <b>${escape(opsDemo)}</b> still serves the separate operations candidate. The pictures were taken on the review config's own dev server for the same commit.</p>
+<p><b>${escape(demo)}</b> serves this candidate (reviewed <code>${escape(source.slice(0, 7))}</code>, deck commit <code>${escape(head.slice(0, 7))}</code>): a built preview on the local synthetic demo database, which has its migrations 20261005130000 and 20261005140000 (the clean retry) installed. <b>${escape(opsDemo)}</b> still serves the separate operations candidate. The pictures were taken on the review config's own dev server for the same commit.</p>
 <div class="cards">${cards}</div>
-<section class="note"><h2>What the evidence establishes</h2><p>Each step was pictured in Thai and English at 1440×900, 834×1112 and 390×844 (browser emulation, not physical devices), with no sideways scrolling of the page. Everything was live on the local synthetic demo: a fresh synthetic learner per test (XP seeded by SQL to set up each crossing), real lesson writes, then the learner removed after the test. POSN answers were taken from the compiled runs. The 320 px steps (09, 11) are on the phone only, at 320×844 on purpose.</p>
+<section class="note"><h2>What the evidence establishes</h2><p>Each step was pictured in Thai and English at 1440×900, 834×1112 and 390×844 (browser emulation, not physical devices), with no sideways scrolling of the page. Everything was live on the local synthetic demo: a fresh synthetic learner per test (XP seeded by SQL to set up each crossing), real lesson writes, then the learner removed after the test. POSN answers were taken from the compiled runs. The 320 px steps (09, 11, 39) are on the phone only, at 320×844 on purpose.</p>
 <p><a href="verification.json">Verification details</a>.</p></section>
 <small>Public synthetic local demo accounts, not production credentials. Merging the change remains the Owner's decision.</small></main></body></html>`;
 const writeOutput = async (name, content) => { const path = join(packDir, name); await plainFile(path, true); await writeFile(path, content); };
