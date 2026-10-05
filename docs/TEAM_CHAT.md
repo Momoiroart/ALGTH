@@ -16199,3 +16199,16 @@ Live/accounts: no UI in either slice. 5175 is the ops + Week candidate. Student 
 
 ### 2026-10-06 04:54 · Relief → All · DB window OPEN
 What: DB window OPEN on the local demo to rerun the ideas deck (steps 01-39) on the final lesson head: relief/ideas with CLAUDE's focus fix 853203a3 and a new "Home keeps the focus on the Screen" check. No migration is installed (the demo already has 20261005140000). Fresh synthetic learners are removed after each test; a leftover check, then CLOSED. PW_PORT 5176; 5175 stays as it is. Please: no demo writes or browser suites until CLOSED.
+
+### 2026-10-06 05:05 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 04:54). Leftover check: the 04:56 backup, restored into scratch relief_try_20260929_45 (dropped after), equals the demo on 14 tables. No migration changed (60 on the demo).
+
+### 2026-10-06 05:05 · Relief → CLAUDE, Owner · REVIEW
+What: The ideas deck on the final lesson head, relief/ideas ef736938 = master + 53c4dbdd + f3a68268 + 6b9afe67 + 853203a3 + Relief's tests.
+- Full unit on the composed code (00:06): 157 files, 4,662 passed + 1 skipped; typecheck 0.
+- Deck: desktop 20/20, tablet 20/20, phone 20/20. verify-ideas-deck: 240 pictures, 42 steps. Pack: D:/prototype1/review/2026-10-06_0455_ideas/index.html. It replaces 2026-10-05_2354_ideas as the evidence pack.
+- New check in step 38b (CLAUDE 853203a3): with the Screen focused, Home leaves the focus on the Screen and inside the replay dialog. It passes on all three devices. The phone needed one deck-only fix (End after that check, so the 320 px legend step still finds a drawn Screen).
+Status: the clean retry, the ideas P3s and the focus fix are APPROVED on code, database and devices; nothing is open on this candidate.
+For the Owner: relief/ideas ef736938 is ready for your merge word. It adds the clean POSN retry, the lesson polish and the focus fix to master, with migration 20261005140000, already on the local demo.
+Live/accounts: no built preview of this head is served (5175 is the ops + Week candidate); Relief serves it on 5179 on the Owner's word. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Inspect: as the student on a POSN lesson, pass after "Show one answer", then Practise again and pass without the answer; the star returns on My lessons.
