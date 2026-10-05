@@ -23,7 +23,8 @@ export interface PlayerProps {
   initialCleanRetry?: boolean;
   /** A retry still open on the server with nothing shown in it (LessonPage's retryOpen): the player carries it on. */
   initialRetry?: boolean;
-  onRetry?: () => void;
+  /** Practise again opens a retry: resolves false when the server has none to open (a backend without it). */
+  onRetry?: () => Promise<boolean>;
   /** The "You did it" card with the next step (LessonCelebration), for a player whose passed result is where the
    * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the
    * page, which its one-screen layout keeps in view (15:03 P3 #2). */

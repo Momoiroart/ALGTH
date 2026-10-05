@@ -292,6 +292,10 @@
 .trace-replay-state{display:grid;gap:12px;align-content:start;min-width:0}
 /* The replay's code column also takes its longest line (the running part is never cut). */
 @media(min-width:760px){.trace-replay-body{grid-template-columns:minmax(260px,max-content) minmax(264px,1fr)}}
+/* 760-1023 px (iPad portrait): with a line longer than 44 characters (2566m Q5) the replay stacks the code above the
+   state, as the sheet does. Side by side at 834 px the state kept 264 px, so the drawn Screen scrolled with its last
+   column out of view and the code box was cut on the left (Relief's 16:05 P3). PC (data-wide) and phone are unchanged. */
+@media(min-width:760px) and (max-width:1023px){.trace-replay[data-long-code] .trace-replay-body{grid-template-columns:minmax(0,1fr)}}
 .trace-replay[data-wide]{width:min(1320px,calc(100vw - 64px))}
 .trace-replay[data-wide] .trace-replay-body{grid-template-columns:minmax(260px,max-content) minmax(300px,1fr) minmax(0,1fr)}
 .trace-replay-table{min-width:0}
@@ -329,7 +333,7 @@
    the thick dashed edge is where the next one goes (a border, not an outline: outlines are the focus ring's,
    themeColors.test.ts). The paper is never wider than the screen: its cells shrink from 1.75em toward 14 px to fit a
    phone, and only past that does it scroll sideways inside the screen, which is then a labelled stop in the tab order
-   (ReplayDialog: tabIndex 0 while drawn; its focus ring is .trace-player's [tabindex] rule). The screen box above has
+   (ReplayDialog: tabIndex 0 while it is measured to scroll; its focus ring is .trace-player's [tabindex] rule). The screen box above has
    min-width:0, or its automatic minimum (the paper's full width: max-width:100% counts as none there) would widen the
    whole replay column, so the paper would never shrink and the replay body would scroll sideways instead. */
 .trace-screen-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}.trace-screen-head>span{font-weight:800}

@@ -46,3 +46,9 @@ export function compilerName(trace: CompiledTrace) {
 }
 
 export const pointsText = (t: PlayerCopy, n: number) => fill(n === 1 ? t.point : t.points, { n });
+
+/**
+ * A printed line longer than 44 characters (2566m Q5 prints 49): from 760 to 1023 px (iPad portrait) the sheet and the
+ * replay stack the code above the rest (data-long-code, trace.css), since beside it the other column is a sliver.
+ */
+export const longCode = (code: readonly string[]) => code.some(line => line.length > 44);

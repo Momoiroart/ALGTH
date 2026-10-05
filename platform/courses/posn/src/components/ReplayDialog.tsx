@@ -1,18 +1,18 @@
 // "Computer's turn": a native modal that replays the recorded MSVC run step by step, never past the
 // current gate (example, hints, the learner's own paper, or everything after a pass / Show one answer).
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
 import { ChevronsRight, CircleCheck, CircleX, Grid3x3, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { BOX } from '../box.ts';
 import { nameList } from '../copy.ts';
 import { loopJump, replayKey } from '../jumps.ts';
-import { drawable, drawPrinted, screenScrolls, type Drawing } from '../draw.ts';
+import { drawable, drawPrinted, screenOverflows, screenScrolls, type Drawing } from '../draw.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
 import { belowZero, boxBeforeLastRow, fill, isCharVar, lines, literal, norm, reach, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
 import { Boxed, Prose } from './Prose.tsx';
-import { compilerName, type Ctx, type PlayerCopy } from './shared.ts';
+import { compilerName, longCode, type Ctx, type PlayerCopy } from './shared.ts';
 import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
 
 /**
@@ -145,6 +145,20 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
   const printed = trace.steps.slice(0, at).map(item => item.out ?? '').join('');
   // Idea 3: the same printed text on squared paper (draw.ts); this step's own characters are highlighted.
   const canDraw = drawable(lesson) && !!onDraw; const drawing = canDraw && drawn && printed ? drawPrinted(printed, [...(step?.out ?? '')].length) : null;
+  // The drawn Screen is a tab stop only while its paper is wider than it shows (Relief's 15:15 P3 5): measured after each
+  // step that prints, and again whenever the Screen changes size (a resize, a turned tablet, the layout around it).
+  const screenRef = useRef<HTMLOutputElement>(null); const [screenWide, setScreenWide] = useState(false);
+  const drawnText = drawing ? printed : null;
+  useLayoutEffect(() => {
+    const box = screenRef.current;
+    if (drawnText === null || !box) return; // not drawn: no stop whatever was measured (tabIndex below)
+    const measure = () => setScreenWide(screenOverflows(box));
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [drawnText]);
   // The latest checked condition (the table's loop, another loop or an if), labelled by its role.
   const lamp = checkLamp(lesson, trace, rounds, at, locale, memory);
   const lampLine = (
@@ -179,7 +193,8 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
   const check = () => { if (norm(guess) === right) finish('ok'); else setWrong(true); };
 
   return (
-    <dialog ref={ref} className="trace-replay" data-wide={wide || undefined} aria-labelledby={`${id}-replay-title`} onClose={onClose} onKeyDown={onKeyDown}>
+    // A long code line stacks the code above the state on iPad portrait, as the sheet does (Relief's 16:05 P3, trace.css).
+    <dialog ref={ref} className="trace-replay" data-wide={wide || undefined} data-long-code={longCode(code) || undefined} aria-labelledby={`${id}-replay-title`} onClose={onClose} onKeyDown={onKeyDown}>
       <header className="trace-replay-head">
         <h2 id={`${id}-replay-title`}>{t.replayTitle}</h2>
         <p className="trace-replay-status"><Prose text={roundText ? `${status} · ${roundText}` : status}/></p>
@@ -226,9 +241,11 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
               {canDraw && <button type="button" className="trace-btn" aria-pressed={drawn} onClick={onDraw}><Grid3x3 size={18} aria-hidden="true"/><span>{t.drawIt}</span></button>}
             </div>
             {/* Drawn: the text stays for screen readers, and the squares (the same characters) are hidden from them. The
-                paper may scroll sideways on a phone, so the drawn screen is a tab stop, named "Screen", whose own
-                sideways keys scroll it (screenScrolls; axe scrollable-region-focusable; Relief's 12:23 item 2). */}
-            <output className="trace-screen" data-drawn={drawing ? '' : undefined} tabIndex={drawing ? 0 : undefined} aria-labelledby={`${id}-screen`}>{printed
+                paper may scroll sideways on a phone, so while it does the drawn screen is a tab stop, named "Screen", whose
+                own sideways keys scroll it (screenScrolls; axe scrollable-region-focusable; Relief's 12:23 item 2). When it
+                all shows, it is no stop (screenWide, Relief's 15:15 P3 5), yet still focusable (-1): a step back or a resize
+                may make it fit while it has focus, and focus must stay inside the dialog, where its keys work. */}
+            <output ref={screenRef} className="trace-screen" data-drawn={drawing ? '' : undefined} tabIndex={drawing ? (screenWide ? 0 : -1) : undefined} aria-labelledby={`${id}-screen`}>{printed
               ? <span translate="no" lang="en" dir="ltr" className={drawing ? 'trace-sr' : undefined}>{printed.replace(/\n/g, '↵\n')}</span>
               : t.nothingPrinted}{drawing && <DrawGrid drawing={drawing}/>}</output>
             {drawing && <p className="trace-help">{t.drawLegend}</p>}

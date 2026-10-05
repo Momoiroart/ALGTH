@@ -18,7 +18,7 @@ import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPap
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { useMedia, WIDE } from './components/useMedia.ts';
-import { columnLine, copyFor, pointsText, type Ctx } from './components/shared.ts';
+import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
@@ -58,8 +58,10 @@ export interface TracePlaygroundProps {
    */
   initialRetry?: boolean;
   /** "Practise again" after a saved pass of a lesson still at half its practice points: the app opens a retry
-   * (start_lesson_retry). A pass of that retry without "Show one answer" gives the full points back (the Owner, 5 Oct). */
-  onRetry?: () => void;
+   * (start_lesson_retry). A pass of that retry without "Show one answer" gives the full points back (the Owner, 5 Oct).
+   * It resolves false when the server has no retry to open (a backend without migration 20261005140000): the player then
+   * leaves the retry, as a Practise again with nothing at stake. */
+  onRetry?: () => Promise<boolean> | void;
   /** The app's next step after the lesson is finished, shown under the passed result, where hand-in brings the learner. */
   finishSlot?: ReactNode;
 }
@@ -294,9 +296,22 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const pasteCalc = (lines: string[]) => update(withCalc(sheet, lines));
   // A retry opens only for a saved pass of a lesson at half points; the worked answer closes, so showing it is a choice
   // again. A lesson passed on its own (or already back to full points) practises as before: nothing is at stake.
+  // Practise again waits while a hand-in is saving (the 16:10 review's P3 3; Explain's button, as Hand in waits): a pass
+  // still in flight is no saved pass yet, so it could open no retry, and a retry opened between a pass's run and its
+  // complete_lesson would make that pass not clean (no run since the opening). A pass whose save failed opens none: the
+  // server has no pass to retry, its next pass is the lesson's first (at half points, the answer was shown before it),
+  // and the save error stays on screen.
+  // A server with no retry to open (onRetry false: a backend without it) leaves the retry, as a Practise again with
+  // nothing at stake: no retry line, and the answer opens at once again, open if it was (the 16:10 fix 1 review's P3).
   const practiseAgain = () => {
-    update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); round.current++;
-    if (savedPass && shownBeforePass && !cleanBack && props.onRetry) { setRetrying(true); setShownInRetry(false); setRevealed(false); props.onRetry(); }
+    update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); const lap = ++round.current;
+    if (savedPass && shownBeforePass && !cleanBack && props.onRetry) {
+      const wasRevealed = revealed;
+      setRetrying(true); setShownInRetry(false); setRevealed(false);
+      void Promise.resolve(props.onRetry()).then(opened => {
+        if (opened === false && mounted.current && lap === round.current) { setRetrying(false); setRevealed(open => open || wasRevealed); }
+      });
+    }
   };
   const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };
   const goToDifference = () => {
@@ -327,7 +342,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>
         {!wide && predictCard}
         {/* A line longer than 44 characters (2566m Q5) stacks the code above the work on iPad portrait (trace.css). */}
-        <section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={lessonLines(lesson).some(line => line.length > 44) || undefined}>
+        <section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>
           <header>
             <div className="trace-sheet-label">
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
@@ -366,12 +381,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={retryLine ? <>{retryLine}{props.finishSlot}</> : props.finishSlot}
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
             ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>}
-            <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef}
-              onReveal={revealHint} onAskAnswer={() => (costly ? askConfirm('answer') : showAnswer())}
+            {/* "Show one answer" waits while a hand-in saves (Relief's 15:15 P3 1): a pass in flight is no saved pass yet, so
+                it would ask with the before-a-pass cost and record the answer, which the server ignores once the pass is in. */}
+            <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef} answerWaits={saving}
+              onReveal={revealHint} onAskAnswer={() => { if (!saving) { if (costly) askConfirm('answer'); else showAnswer(); } }}
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
-        {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
+        {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => { if (!saving) askConfirm('practise'); }} practiseWaits={saving}/>}
         <Notebook ctx={ctx} note={note} onNote={changeNote}/>
         <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
         {replay && (

@@ -1,12 +1,13 @@
 import { readFileSync } from 'node:fs';
-import { createElement } from 'react';
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { lessonWords, ProseContext } from './components/Prose.tsx';
 import { ReplayDialog } from './components/ReplayDialog.tsx';
-import { copyFor, type Ctx } from './components/shared.ts';
+import { copyFor, longCode, type Ctx } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
-import { drawable, drawPrinted, screenScrolls, type Drawing } from './draw.ts';
+import { drawable, drawPrinted, screenOverflows, screenScrolls, type Drawing } from './draw.ts';
 import { traceLessons } from './lessons.ts';
 import { deriveRounds, lessonLines, states } from './trace-core.ts';
 import type { Reason } from './trace-core.ts';
@@ -90,8 +91,9 @@ describe('in Computer’s turn', () => {
   });
   it('on: the same characters on squared paper, hidden from screen readers, which keep the text; the legend under it', () => {
     const html = screen(replay(q3, total, { drawn: true }));
-    // A tab stop named "Screen" while drawn, since the paper may scroll sideways on a phone (Relief's 12:23 item 2).
-    expect(html).toContain(`<output class="trace-screen" data-drawn="" tabindex="0" aria-labelledby="${q3.id}-screen">`);
+    // Named "Screen"; a tab stop only once it is measured to scroll sideways (Relief's 15:15 P3 5; mounted below), so
+    // the server's render, which measures nothing, has none (focusable, -1, never a stop).
+    expect(html).toContain(`<output class="trace-screen" data-drawn="" tabindex="-1" aria-labelledby="${q3.id}-screen">`);
     expect(html).toMatch(/<span translate="no" lang="en" dir="ltr" class="trace-sr">B C D E ↵/);
     expect(html).toContain('<span class="trace-draw" aria-hidden="true" translate="no" style="--cols:8">');
     expect(cells(html).join('')).toBe('B.C.D.E.C.D.E.F.D.E.F.G.E.F.G.H.F.G.H.I.|________');
@@ -156,9 +158,11 @@ describe('the legend names each cell by how it looks (Relief’s 12:23 item 1)',
     expect(traceCopy.en.drawLegend).toBe('Each square holds one printed character. Squares with dotted edges are spaces; shaded squares were just printed; the square with the thick dashed edge is where the next character goes.');
     expect(traceCopy.en.drawLegend).not.toMatch(/outlined|highlighted|filled/);
   });
-  it('Thai: ขอบจุด is a space, ระบายสี was just printed, ขอบประหนา is the next cell; เส้นประ never names the space again', () => {
-    expect(traceCopy.th.drawLegend).toBe('หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องขอบจุดคือเว้นวรรค ช่องที่ระบายสีเพิ่งพิมพ์ออกมา และช่องขอบประหนาคือตำแหน่งของตัวถัดไป');
-    expect(traceCopy.th.drawLegend).not.toMatch(/เส้นประคือ|ที่มีกรอบ|ไฮไลต์/);
+  // Relief's 15:15 P3 6: "ช่องขอบจุด" and "ช่องขอบประหนา" were clipped; each cell is now said in full ("the square whose
+  // edge is dotted"), and the shaded one is what was just printed.
+  it('Thai: a dotted edge is a space, a shaded square was just printed, a thick dashed edge is the next cell; เส้นประ never names the space again', () => {
+    expect(traceCopy.th.drawLegend).toBe('หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องที่ขอบเป็นจุด ๆ คือเว้นวรรค ช่องที่ระบายสีคือตัวที่เพิ่งพิมพ์ออกมา และช่องที่ขอบเป็นเส้นประหนาคือตำแหน่งของตัวถัดไป');
+    expect(traceCopy.th.drawLegend).not.toMatch(/เส้นประคือ|ที่มีกรอบ|ไฮไลต์|ช่องขอบ/);
   });
   it('the Thai legend is under the drawn screen in a Thai replay', () => {
     const q3 = lessonOf('posn-2564-q3');
@@ -180,5 +184,156 @@ describe('the drawn screen’s own keys', () => {
   it('the replay asks it before its step keys, with Shift', () => {
     const dialog = readFileSync(new URL('./components/ReplayDialog.tsx', import.meta.url), 'utf8');
     expect(dialog).toContain("if (target.closest('input, textarea, select') || screenScrolls(event.key, event.shiftKey, target.closest<HTMLElement>('.trace-screen[data-drawn]'))) return;");
+  });
+  it('it overflows only while its paper is wider than it shows', () => {
+    expect([screenOverflows(wide), screenOverflows(fits), screenOverflows({ scrollWidth: 321, clientWidth: 320 })]).toEqual([true, false, true]);
+  });
+});
+
+// Relief's 15:15 P3 5: the drawn Screen was a tab stop whenever drawn, even with nothing to scroll (PC, tablet, a narrow
+// drawing). The real dialog mounts here in a few fake DOM nodes (no DOM library); the Screen's widths are set by the test
+// and a resize is the ResizeObserver's callback.
+const layout = { scroll: 0, client: 0 };
+class Node {
+  childNodes: Node[] = []; parentNode: Node | null = null; nodeValue: string | null = null;
+  attributes: Record<string, string> = {}; style = { setProperty() {}, removeProperty() {} } as Record<string, unknown>;
+  open = false; scrollLeft = 0; clientLeft = 0; readonly namespaceURI = 'http://www.w3.org/1999/xhtml';
+  constructor(readonly nodeType: number, readonly nodeName: string, readonly ownerDocument: Doc | null) {}
+  get tagName() { return this.nodeName; }
+  get firstChild() { return this.childNodes[0] ?? null; }
+  get lastChild() { return this.childNodes[this.childNodes.length - 1] ?? null; }
+  get nextSibling() { const siblings = this.parentNode?.childNodes; return siblings ? siblings[siblings.indexOf(this) + 1] ?? null : null; }
+  /** Only the Screen has a measured width here. */
+  get scrollWidth() { return this.attributes.class === 'trace-screen' ? layout.scroll : 0; }
+  get clientWidth() { return this.attributes.class === 'trace-screen' ? layout.client : 0; }
+  appendChild(child: Node) { return this.insertBefore(child, null); }
+  insertBefore(child: Node, before: Node | null) {
+    child.parentNode?.removeChild(child);
+    const at = before ? this.childNodes.indexOf(before) : -1;
+    if (at < 0) this.childNodes.push(child); else this.childNodes.splice(at, 0, child);
+    child.parentNode = this; return child;
+  }
+  removeChild(child: Node) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child; }
+  setAttribute(name: string, value: unknown) { this.attributes[name] = String(value); }
+  removeAttribute(name: string) { delete this.attributes[name]; }
+  getAttribute(name: string) { return this.attributes[name] ?? null; }
+  addEventListener() {} removeEventListener() {} focus() {} blur() {}
+  showModal() { this.open = true; } close() { this.open = false; }
+  querySelector() { return null; } closest() { return null; }
+  get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
+  set textContent(text: string) {
+    for (const child of [...this.childNodes]) this.removeChild(child);
+    if (text) { const node = new Node(3, '#text', this.ownerDocument); node.nodeValue = String(text); this.appendChild(node); }
+  }
+  /** Every node under this one, depth first. */
+  all(): Node[] { return this.childNodes.flatMap(child => [child, ...child.all()]); }
+}
+class Doc extends Node {
+  constructor() { super(9, '#document', null); }
+  createElement(tag: string) { return new Node(1, tag.toUpperCase(), this); }
+  createElementNS(_ns: string, tag: string) { return this.createElement(tag); }
+  createTextNode(text: string) { const node = new Node(3, '#text', this); node.nodeValue = text; return node; }
+}
+
+describe('the drawn Screen is a tab stop only while it scrolls sideways (mounted)', () => {
+  const q3 = lessonOf('posn-2564-q3'); const run = traceOf(q3.id); const total = run.steps.length;
+  let root: Root | undefined; let view: Node; const observers = new Set<() => void>();
+  beforeEach(() => {
+    (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null });
+    vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
+    vi.stubGlobal('requestAnimationFrame', () => 0); vi.stubGlobal('cancelAnimationFrame', () => {});
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(readonly callback: () => void) {}
+      observe() { observers.add(this.callback); }
+      disconnect() { observers.delete(this.callback); }
+    });
+    view = new Doc().createElement('div'); root = createRoot(view as unknown as HTMLElement);
+  });
+  afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; observers.clear(); vi.unstubAllGlobals(); });
+  const mount = async (at: number, drawn: boolean) => {
+    const code = lessonLines(q3);
+    const ctx: Ctx = { id: q3.id, locale: 'en', t: copyFor('en', q3), lesson: q3, trace: run, rounds: deriveRounds(run, q3.table, code), memory: states(run), code };
+    await act(async () => {
+      root!.render(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(q3, run, code), learner: '' } },
+        createElement(ReplayDialog, { ctx, gate: { limit: total, reason: 'all' }, start: at, open: false, trap: 'ok', mine: [], flag: null, drawn, onDraw: () => undefined,
+          onTrap: () => undefined, onWatched: () => undefined, onClose: () => undefined })));
+    });
+  };
+  const output = () => view.all().find(node => node.nodeName === 'OUTPUT')!;
+  const stop = () => output().attributes.tabindex;
+  const resize = async (scroll: number, client: number) => { Object.assign(layout, { scroll, client }); await act(async () => { for (const measure of observers) measure(); }); };
+  // Not a stop is tabindex -1, not none: focusable still, so a Screen that stops scrolling while it has focus keeps it, and
+  // focus never drops out of the modal to the page (where the replay's keys stop working).
+  it('a drawing that fits is no tab stop; one wider than the Screen is, still named "Screen"', async () => {
+    Object.assign(layout, { scroll: 320, client: 320 });
+    await mount(total, true);
+    expect([output().attributes['data-drawn'], stop(), output().attributes['aria-labelledby']]).toEqual(['', '-1', `${q3.id}-screen`]);
+    await act(async () => { root!.unmount(); }); root = createRoot(view as unknown as HTMLElement);
+    Object.assign(layout, { scroll: 600, client: 320 });
+    await mount(total, true);
+    expect([stop(), output().attributes['aria-labelledby']]).toEqual(['0', `${q3.id}-screen`]);
+  });
+  it('follows a resize both ways (a turned tablet, a narrower window)', async () => {
+    Object.assign(layout, { scroll: 320, client: 320 });
+    await mount(total, true);
+    expect(observers.size, 'the drawn Screen is watched').toBe(1);
+    await resize(600, 320);
+    expect(stop()).toBe('0');
+    await resize(600, 600);
+    expect(stop(), 'focusable still, so a focused Screen keeps focus').toBe('-1');
+  });
+  it('a step back that makes it fit, while it has focus, leaves it focusable (PageUp, Shift+left, Back)', async () => {
+    const lastOut = run.steps.map(step => !!step.out).lastIndexOf(true) + 1; // the step that prints last, so Back prints less
+    Object.assign(layout, { scroll: 600, client: 320 });
+    await mount(lastOut, true);
+    expect(stop()).toBe('0');
+    layout.scroll = 320; // the earlier printed text is narrower
+    const back = view.all().find(node => node.nodeName === 'BUTTON' && node.textContent === traceCopy.en.back)!;
+    await act(async () => { reactProps(back).onClick?.(); });
+    expect([output().attributes['data-drawn'], stop()]).toEqual(['', '-1']);
+  });
+  it('a step that prints more is measured again', async () => {
+    const firstOut = run.steps.findIndex(step => step.out) + 1;
+    Object.assign(layout, { scroll: 320, client: 320 });
+    await mount(firstOut, true);
+    expect(stop()).toBe('-1');
+    layout.scroll = 600; // the paper now overflows; no resize of the Screen itself
+    const end = view.all().find(node => node.nodeName === 'BUTTON' && node.textContent === traceCopy.en.end)!;
+    await act(async () => { reactProps(end).onClick?.(); });
+    expect(stop()).toBe('0');
+  });
+  it('not drawn: the text wraps, so it is never a tab stop and nothing is watched', async () => {
+    Object.assign(layout, { scroll: 600, client: 320 });
+    await mount(total, false);
+    expect([stop(), output().attributes['data-drawn'], observers.size]).toEqual([undefined, undefined, 0]);
+  });
+});
+/** The props React last rendered on a node, to call a handler such as onClick. */
+const reactProps = (node: Node) => {
+  const key = Object.keys(node).find(name => name.startsWith('__reactProps$'));
+  if (!key) throw new Error('React has not rendered props on this node');
+  return (node as unknown as Record<string, Record<string, (...args: unknown[]) => unknown>>)[key]!;
+};
+
+// Relief's 16:05 P3: at 834 px the replay gave the state column 264 px beside 2566m Q5's long code, so the drawn Screen
+// (316 px) scrolled with its last column (Z) out of view, and the code box was cut on the left. From 760 to 1023 px a
+// lesson with a line longer than 44 characters now stacks the code above the state, as its sheet already does.
+describe('the replay on iPad portrait with a long code line (Relief’s 16:05 P3)', () => {
+  const q5 = lessonOf('posn-2566m-q5'); const q3 = lessonOf('posn-2564-q3');
+  const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('the dialog of a lesson with such a line says so, as its sheet does; the others do not', () => {
+    // 2561 Q5's sheet stacks at these widths too, so its replay now does the same.
+    expect(traceLessons.filter(lesson => longCode(lessonLines(lesson))).map(lesson => lesson.id)).toEqual(['posn-2561-q5', 'posn-2566m-q5']);
+    expect(replay(q5, 1)).toContain('<dialog class="trace-replay" data-long-code="true" aria-labelledby=');
+    expect(replay(q3, 1)).toContain('<dialog class="trace-replay" aria-labelledby=');
+    const player = readFileSync(new URL('./TracePlayground.tsx', import.meta.url), 'utf8');
+    expect(player).toContain('<section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>');
+  });
+  it('only from 760 to 1023 px: one column, the code above the state; two columns beside short code, PC and phone unchanged', () => {
+    expect(css).toContain('@media(min-width:760px) and (max-width:1023px){.trace-replay[data-long-code] .trace-replay-body{grid-template-columns:minmax(0,1fr)}}');
+    expect(css).toContain('@media(min-width:760px){.trace-replay-body{grid-template-columns:minmax(260px,max-content) minmax(264px,1fr)}}');
+    expect(css).toContain('.trace-replay[data-wide] .trace-replay-body{grid-template-columns:minmax(260px,max-content) minmax(300px,1fr) minmax(0,1fr)}');
+    expect(css.match(/\[data-long-code\]/g)).toHaveLength(2);
   });
 });

@@ -7,6 +7,7 @@ import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AdaptCard } from './components/AdaptCard.tsx';
 import { playgroundCopy } from './copy.ts';
 import { adaptNewlyDone, adaptNote, adaptOpen, adaptPassed, adaptScroll } from './lib/adapt.ts';
+import { REPLAY_STEP_MS } from './lib/replay.ts';
 import { LessonPlayground, type LessonPlaygroundProps } from './LessonPlayground.tsx';
 import { lessons } from './lessons.ts';
 import type { Lesson, RunResult, SceneState } from './types.ts';
@@ -15,8 +16,8 @@ import type { Lesson, RunResult, SceneState } from './types.ts';
 // every challenge in tests/runtime.test.mjs; here: when the card shows, what a run does to it, and what it never calls.
 // The player mounts for real in a few fake DOM nodes (no DOM library). The code runner, the editor (CodeMirror) and the
 // world (three.js) are stand-ins: the runner returns the scene a test sets, and the lesson's own checks judge it as usual.
-const fake = vi.hoisted(() => ({ result: null as unknown, editor: null as null | { onChange: (value: string) => void } }));
-vi.mock('./runtime/client', () => ({ runCode: () => ({ promise: Promise.resolve(fake.result), stop: () => {} }) }));
+const fake = vi.hoisted(() => ({ result: null as unknown, running: null as null | Promise<unknown>, editor: null as null | { onChange: (value: string) => void } }));
+vi.mock('./runtime/client', () => ({ runCode: () => ({ promise: fake.running ?? Promise.resolve(fake.result), stop: () => {} }) }));
 vi.mock('./components/CodeEditor', () => ({ CodeEditor: (props: { onChange: (value: string) => void }) => { fake.editor = props; return null; } }));
 vi.mock('./components/World', () => ({ World: () => null }));
 
@@ -184,7 +185,7 @@ beforeEach(() => {
   vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null });
   vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, confirm: () => { throw new Error('nothing here asks to confirm'); } });
   vi.stubGlobal('requestAnimationFrame', () => 0); vi.stubGlobal('cancelAnimationFrame', () => {});
-  view = new Doc().createElement('div'); root = createRoot(view as unknown as HTMLElement); fake.result = null; fake.editor = null;
+  view = new Doc().createElement('div'); root = createRoot(view as unknown as HTMLElement); fake.result = null; fake.running = null; fake.editor = null;
 });
 afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; vi.unstubAllGlobals(); });
 
@@ -213,6 +214,12 @@ const hint = () => find(node => node.attributes.id === 'adapt-hint-find-the-plat
 const checksLine = () => find(node => node.nodeName === 'SECTION' && node.attributes['aria-label'] === t.checks)?.all().find(node => node.nodeName === 'P' && node.attributes.role === 'status')?.textContent;
 const recapShown = () => !!find(node => node.nodeName === 'H2' && node.textContent === t.recap);
 const saveErrorShown = () => !!find(node => node.nodeName === 'P' && node.attributes.role === 'alert' && node.textContent === t.saveError);
+const savingShown = () => !!find(node => node.nodeName === 'P' && node.attributes.role === 'status' && node.textContent === t.saving);
+/** Run, leaving its save in flight (an onComplete that has not answered yet): the press is not awaited. */
+const startRun = async (result: RunResult) => {
+  fake.result = result;
+  await act(async () => { void reactProps(find(node => node.nodeName === 'BUTTON' && [t.run, th.run].includes(node.textContent as typeof t.run))!).onClick?.(); });
+};
 
 describe('in the player: a run after the card, and what it never calls', () => {
   const lesson = byId('find-the-platform');
@@ -276,15 +283,17 @@ describe('in the player: a run after the card, and what it never calls', () => {
   // Relief's 12:23 P3 6: a reload restores the draft, which may already meet the challenge. One unchanged Run stays quiet
   // (no Done, no announcement, and the Mission checks line says only what the lesson's checks say). The first edit opens it
   // again.
+  // The recap ("Keep this idea") follows the same gate as the checks line (Relief's 15:15 P3 3): it showed while that
+  // line said "try one small change".
   it('after a reload, a restored draft that meets it stays quiet until the code is edited on this visit', async () => {
     const calls = await open(lesson, { initialCompleted: true, initialAttempts: 3 });
     await run(ran(lesson, { Platform: { Transparency: 1 } }));
     await run(ran(lesson, { Platform: { Transparency: 1 } }));
-    expect([doneLine(), status().textContent, checksLine(), recapShown()]).toEqual([undefined, '', t.failed, true]);
+    expect([doneLine(), status().textContent, checksLine(), recapShown()]).toEqual([undefined, '', t.failed, false]);
     await edit('-- synthetic change');
     await edit('-- synthetic code');
     await run(ran(lesson, { Platform: { Transparency: 1 } }));
-    expect(checksLine()).toBe(t.adaptChecks);
+    expect([checksLine(), recapShown()]).toEqual([t.adaptChecks, true]);
     expect([doneLine(), status().textContent]).toEqual([`${t.adaptDone} You flipped the value! Same object, different result.`, 'Try a change: done. You flipped the value! Same object, different result.']);
     expect(calls.runs.map(evidence => evidence.attempts)).toEqual([4, 5, 6]);
   });
@@ -330,6 +339,63 @@ describe('in the player: a run after the card, and what it never calls', () => {
     await run(ran(lesson, { Platform: { Transparency: 0 } }));
     expect([saveErrorShown(), cardShown(), calls.completes.length]).toEqual([true, false, 0]);
   });
+  // Relief's 15:15 P3 4: the saved pass that opens the card cleared an edit typed while it was saving, so the run of that
+  // edit was not Done.
+  it('an edit typed while the pass is saving counts: the next run that meets the challenge is done', async () => {
+    let saved: () => void = () => {};
+    await open(lesson, { onComplete: () => new Promise<void>(resolve => { saved = resolve; }) });
+    await startRun(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect(savingShown(), 'the pass is saving').toBe(true);
+    await edit('-- synthetic change');
+    await act(async () => { saved(); });
+    expect([savingShown(), cardShown()]).toEqual([false, true]);
+    await run(ran(lesson, { Platform: { Transparency: 1 } }));
+    expect([doneLine(), checksLine(), recapShown()]).toEqual([`${t.adaptDone} ${success}`, t.adaptChecks, true]);
+  });
+  it('with no edit while it saves, the pass still clears the edits made on the way to it', async () => {
+    let saved: () => void = () => {};
+    await open(lesson, { onComplete: () => new Promise<void>(resolve => { saved = resolve; }) });
+    await edit('-- synthetic draft');
+    await startRun(ran(lesson, { Platform: { Transparency: 0 } }));
+    await act(async () => { saved(); });
+    await run(ran(lesson, { Platform: { Transparency: 1 } }));
+    expect([doneLine(), checksLine(), recapShown()]).toEqual([undefined, t.failed, false]);
+  });
+});
+
+// Relief's 15:15 P3 2: "Watch it build" with a run that has changes (ran() lists none, so no other test plays one). The
+// Mission checks line was unmounted during the replay and came back already filled, so a screen reader could skip it.
+describe('in the player: a run with a replay', () => {
+  const lesson = byId('find-the-platform');
+  const changes: RunResult['changes'] = [
+    { object: 'Platform', property: 'Transparency', value: .5, line: 4 },
+    { object: 'Platform', property: 'Transparency', value: 0, line: 5 },
+  ];
+  const line = () => find(node => node.nodeName === 'SECTION' && node.attributes['aria-label'] === t.checks)?.all().find(node => node.nodeName === 'P' && node.attributes.role === 'status');
+  const caption = () => find(node => node.attributes.class === 'luau-replay');
+  const tick = () => find(node => node.nodeName === 'LI')!.textContent;
+  it('the line is there and empty before a run and through every step, and the same line says the verdict at the end', async () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      await open(lesson);
+      const before = line();
+      expect(before?.textContent).toBe('');
+      await run({ ...ran(lesson, { Platform: { Transparency: 0 } }), changes });
+      expect([!!caption(), line(), line()?.textContent, tick()]).toEqual([true, before, '', 'Make Platform fully visible']);
+      await act(async () => { vi.advanceTimersByTime(REPLAY_STEP_MS); });
+      expect([!!caption(), line(), line()?.textContent]).toEqual([true, before, '']);
+      await act(async () => { vi.advanceTimersByTime(REPLAY_STEP_MS); });
+      expect([!!caption(), line(), line()?.textContent, tick()]).toEqual([false, before, t.passed, '✓ Make Platform fully visible']);
+    } finally { vi.useRealTimers(); }
+  });
+  it('Skip ends it at once, and the same line says the verdict', async () => {
+    await open(lesson);
+    const before = line();
+    await run({ ...ran(lesson, { Platform: { Transparency: .5 } }), changes });
+    expect(line()?.textContent).toBe('');
+    await press(find(node => node.nodeName === 'BUTTON' && node.attributes['aria-label'] === t.skipLabel)!);
+    expect([!!caption(), line(), line()?.textContent]).toEqual([false, before, t.failed]);
+  });
 });
 
 // Relief's 12:23 item 3: "Show one answer" after a pass, as POSN's player does it (answer-after-pass.test.ts there).
@@ -370,6 +436,36 @@ describe('in the player: "Show one answer" after a pass is never recorded', () =
     await press(answerButton());
     expect([asked.length, calls.hints]).toEqual([1, [{ count: all, answerRevealed: true }]]);
   });
+  // Relief's 15:15 P3 1: pressed while the pass was still saving, it asked with the before-a-pass cost and was recorded
+  // (index 3), which the server then ignores. It now waits, then opens at once, unrecorded.
+  it('waits while a run is saving: disabled, and a press asks nothing; once the pass is saved it opens at once', async () => {
+    let saved: () => void = () => {};
+    const calls = await open(lesson, { initialHints: all, onComplete: () => new Promise<void>(resolve => { saved = resolve; }) });
+    await startRun(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect('disabled' in answerButton().attributes).toBe(true);
+    await press(answerButton()); // window.confirm throws here: nothing may ask
+    expect([solutionShown(), calls.hints]).toEqual([false, []]);
+    await act(async () => { saved(); });
+    expect('disabled' in answerButton().attributes).toBe(false);
+    await press(answerButton());
+    expect([solutionShown(), calls.hints]).toEqual([true, []]);
+  });
+  // Review of the 15:15 fixes: while the run itself was still going (Stop showing, before its save), a confirmed press was
+  // recorded ahead of the pass, but that pass's evidence still said not shown, so the page celebrated a mastery the server
+  // did not give. It waits then too.
+  it('waits while a run is running: disabled, and a press asks nothing; the pass then says not shown', async () => {
+    let finish: (value: unknown) => void = () => {};
+    fake.running = new Promise(resolve => { finish = resolve; });
+    const calls = await open(lesson, { initialHints: all });
+    await startRun(ran(lesson, { Platform: { Transparency: 0 } }));
+    expect(find(node => node.nodeName === 'BUTTON' && node.textContent === t.stop), 'the run is still going').toBeDefined();
+    expect('disabled' in answerButton().attributes).toBe(true);
+    await press(answerButton()); // window.confirm throws here: nothing may ask
+    expect([solutionShown(), calls.hints]).toEqual([false, []]);
+    fake.running = null;
+    await act(async () => { finish(ran(lesson, { Platform: { Transparency: 0 } })); });
+    expect([calls.hints, calls.completes.map(evidence => evidence.answerRevealed)]).toEqual([[], [false]]);
+  });
   it('an answer shown before an earlier pass stays recorded on every later run', async () => {
     const calls = await open(lesson, { initialCompleted: true, initialHints: all, initialAnswerRevealed: true });
     expect(solutionShown()).toBe(true);
@@ -393,15 +489,16 @@ describe('the wiring (by source)', () => {
   const player = readFileSync(new URL('../../../apps/web/src/features/student/players/luau.tsx', import.meta.url), 'utf8');
   const css = readFileSync(new URL('./playground.css', import.meta.url), 'utf8');
   it('onComplete only for the lesson’s own pass (unchanged); the card opens only once that pass is saved', () => {
-    expect(playground).toContain('if(adaptNewlyDone(adaptShown,edited,adaptDone,lesson.adapt,outcome.result)){setAdaptDone(true);setAdaptStatus(adaptNote(locale,fillLearner(lesson.adapt!.success[locale],learner)));setAdaptReveal(value=>value+1);}let stored=true;setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}catch{stored=false;if(mounted.current&&ticket===generation.current)setError(t.saveError);}finally{if(mounted.current)setSaving(false);}if(stored&&outcome.passed&&mounted.current&&!passed){setPassed(true);setEdited(false);if(lesson.adapt)setAdaptReveal(value=>value+1);}');
-    // edited: set by every edit (change), cleared only where the saved pass opens the card.
+    expect(playground).toContain('if(adaptNewlyDone(adaptShown,edited,adaptDone,lesson.adapt,outcome.result)){setAdaptDone(true);setAdaptStatus(adaptNote(locale,fillLearner(lesson.adapt!.success[locale],learner)));setAdaptReveal(value=>value+1);}let stored=true;setSaving(true);try{await onRun?.(evidence);if(outcome.passed)await onComplete?.(evidence);}catch{stored=false;if(mounted.current&&ticket===generation.current)setError(t.saveError);}finally{if(mounted.current)setSaving(false);}if(stored&&outcome.passed&&mounted.current&&!passed){setPassed(true);if(ticket===generation.current)setEdited(false);if(lesson.adapt)setAdaptReveal(value=>value+1);}');
+    // edited: set by every edit (change), cleared only where the saved pass opens the card, and only with no edit since
+    // that run (Relief's 15:15 P3 4).
     expect(playground.match(/setEdited\(/g)).toHaveLength(2);
     expect(playground.match(/onComplete\?\./g)).toHaveLength(1);
     expect(playground.match(/setPassed\(/g)).toHaveLength(1);
     expect(playground.match(/setAdaptDone\(/g)).toHaveLength(1);
     expect(playground.match(/setAdaptStatus\(/g)).toHaveLength(1);
-    expect(playground).toContain('{checked&&<p role="status">{checked.passed?t.passed:adaptMet&&edited?t.adaptChecks:t.failed}</p>}');
-    expect(playground).toContain('{(execution?.passed||adaptMet)&&<section className="luau-practice">');
+    expect(playground).toContain('<p role="status">{checked&&(checked.passed?t.passed:adaptMet&&edited?t.adaptChecks:t.failed)}</p>');
+    expect(playground).toContain('{(execution?.passed||adaptMet&&edited)&&<section className="luau-practice">');
   });
   it('the guide pane, and only it, scrolls the card into view when it opens on this visit or turns Done', () => {
     expect(playground).toContain("useEffect(()=>{if(!adaptReveal)return;const card=document.getElementById(`adapt-${lesson.id}`)?.parentElement;const pane=card?.closest<HTMLElement>('.luau-guide-pane');if(!card||!pane)return;const by=adaptScroll(card.getBoundingClientRect(),pane.getBoundingClientRect());if(by)pane.scrollBy({top:by,behavior:prefersReducedMotion()?'auto':'smooth'});},[adaptReveal,lesson.id]);");
@@ -422,5 +519,8 @@ describe('the wiring (by source)', () => {
     expect(css).toContain('.luau-guide-pane .luau-adapt{padding:12px;border:1px solid var(--line,#dce0ea);border-left:4px solid var(--color-primary,#663bc4);border-radius:12px}');
     expect(css).toContain('.luau-adapt-status{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}');
     expect(css).not.toMatch(/\.luau-adapt[^{]*:focus/);
+  });
+  it('the Mission checks line, kept mounted, takes no room while it is empty (Relief’s 15:15 P3 2)', () => {
+    expect(css).toContain('.luau-world-pane>section[aria-label] p:empty{margin:0}');
   });
 });
