@@ -8,6 +8,7 @@ import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import { coursePayEn } from '../../i18n/course-pay.en';
+import { bookingClassTeacherEn } from '../../i18n/booking-class-teacher.en';
 
 // RLS legitimately returns all school sessions to a user who holds both roles.
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({
@@ -52,6 +53,9 @@ describe('calendar role-view scope', () => {
     expect(html.match(/<select\b[^>]*name="teacher"[^>]*>/)?.[0]).toContain('required=""');
     expect(html).toContain('<option value="" selected="">');
     expect(html).toContain('Choose a teacher and a date/time when you book meetings.');
+    expect(html).toContain(bookingClassTeacherEn.warning);
+    expect(html).toContain(bookingClassTeacherEn.save);
+    expect(html.match(/<select\b[^>]*name="teacher"[^>]*>/g)).toHaveLength(1);
   });
   it('initializes a permitted class deep link and rejects another teacher class', () => {
     expect(render(false, '/teach/calendar?class=mine')).toContain('value="mine" selected=""');

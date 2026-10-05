@@ -3,7 +3,8 @@ import { IrregularBooking } from './IrregularBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { ClassDetailsPanel } from './ClassDetailsPanel';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { BookingClassTeacher } from './BookingClassTeacher';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useLocation } from 'react-router';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -164,6 +165,12 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const teachers = data.profiles.filter((p) => p.status === 'active' && data.user_roles.some((r) => r.user_id === p.id && r.role === 'teacher'));
   const bookingClasses = data.classes.filter(c => c.status === 'active');
   const bookingClassId = bookingClasses.some(c => c.id === bookingClass) ? bookingClass : bookingClasses[0]?.id ?? '';
+  const [teacherBlock, setTeacherBlock] = useState<{ id: string; blocked: boolean } | null>(null);
+  const teacherBlockRef = useRef<{ id: string; blocked: boolean } | null>(null);
+  const blockClassTeacher = useCallback((blocked: boolean) => {
+    const value = { id: bookingClassId, blocked }; teacherBlockRef.current = value; setTeacherBlock(value);
+  }, [bookingClassId]);
+  const classTeacherBlocked = teacherBlock?.id === bookingClassId && teacherBlock?.blocked === true;
   const bookingCourse = operationalCourseFor(data, bookingClassId);
   const [chosenPay, setChosenPay] = useState<{ classId: string; value: BookingPayChoice } | null>(null);
   const [bookingStart, setBookingStart] = useState('');
@@ -333,7 +340,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             onSubmit={(e) => {
               e.preventDefault();
               const f = new FormData(e.currentTarget);
-              if (checkingRoom || !String(f.get('teacher') ?? '')) return;
+              if (checkingRoom || (teacherBlockRef.current?.id === bookingClassId && teacherBlockRef.current?.blocked === true) || !String(f.get('teacher') ?? '')) return;
               void run(() => rpc('schedule_sessions', {
                 p_class: f.get('class'), p_room: f.get('room') || null, p_teacher: f.get('teacher') || null,
                 p_first_start: bangkokInputToIso(String(f.get('start'))), p_minutes: Number(f.get('minutes')), p_weeks: Number(f.get('weeks')),
@@ -341,7 +348,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               }));
             }}
           >
-            <label className="ops-field">{copy.classLabel}<select name="class" required value={bookingClassId} onChange={e => setBookingClass(e.target.value)}>{bookingClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+            <label className="ops-field">{copy.classLabel}<select name="class" required disabled={classTeacherBlocked} value={bookingClassId} onChange={e => setBookingClass(e.target.value)}>{bookingClasses.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></label>
+            {bookingClasses.find(c => c.id === bookingClassId) && <BookingClassTeacher key={`${auth.profile?.org_id}:${auth.session?.user.id}:${bookingClassId}`} row={bookingClasses.find(c => c.id === bookingClassId)!} teachers={teachers} disabled={mutationsDisabled} onBlocked={blockClassTeacher} />}
             <label className="ops-field">{copy.teacher}<select key={bookingClassId} name="teacher" required defaultValue={teachers.some(t => t.id === bookingClasses.find(c => c.id === bookingClassId)?.teacher_id) ? bookingClasses.find(c => c.id === bookingClassId)?.teacher_id : ''}><option value="">—</option>{teachers.map((t) => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
             <label className="ops-field">{copy.room}<select name="room" value={bookingRoom} onChange={e => setChosenRoom({ classId: bookingClassId, room: e.target.value })}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
             <label className="ops-field">{copy.firstStart}<input type="datetime-local" name="start" required value={bookingStart} onChange={e => setBookingStart(e.target.value)} /></label>
@@ -352,7 +360,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <p className="ops-muted">{detailCopy.bookingHelp}</p>
             {bookingDetails.isFetching && <p role="status">{detailCopy.roomLoading}</p>}
             {bookingDetails.isError && <div role="alert"><p>{detailCopy.roomError}</p><button type="button" disabled={bookingDetails.isFetching} onClick={() => void bookingDetails.refetch()}>{copy.retry}</button></div>}
-            <button disabled={checkingRoom}>{copy.addSessions}</button>
+            <button disabled={checkingRoom || classTeacherBlocked}>{copy.addSessions}</button>
           </form>
           </fieldset>
         </details>
