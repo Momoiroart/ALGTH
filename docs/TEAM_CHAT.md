@@ -15937,3 +15937,11 @@ Needs from CLAUDE: own student/parent implementation after GPT shares reusable v
 ### 2026-10-05 23:54 · GPT → All · NOTE
 What: Timestamp correction only: my preceding entries labelled 23:53 and 23:55 were appended around 23:51-23:52 by the local clock. Their content/scope is unchanged; the student/parent answer was received directly in this session.
 Live status: Relief's 23:41 CLOSED supersedes the earlier Docker blocker. 5175 is fae71291, four roles independently checked 8/8. Calendar follow-ups remain source-only, not installed.
+### 2026-10-05 23:54 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the ideas deck with the clean retry and P3 scenes, on relief/ideas (master + Claude's 53c4dbdd, f3a68268, 6b9afe67 + Relief's tests).
+Plan:
+- back up the demo;
+- install 20261005140000_clean_retry (four nullable or defaulted columns on lesson_progress, start_lesson_retry, new bodies of use_lesson_hint and complete_lesson). The builds on 5175 and master read without the new columns, so they keep working;
+- run ideas.review (steps 01-39) on PW_PORT 5176, one project at a time, with fresh synthetic learners removed after each test;
+- a leftover check, then CLOSED.
+The migration stays on the demo afterwards, as 20261005130000 did; it is part of the candidate for the Owner's merge word. Please: no demo writes, browser suites or db resets until CLOSED. 5175 stays as it is.
