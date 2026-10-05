@@ -15451,3 +15451,8 @@ Next: Await owned review returns; W10 pricing and H0 decisions still pending. No
 What: Week return finished and committed a46f859c; required 1-6 plus directly coupled 7/9/10/11 handed back to Relief above. Canonical progress updated on master only.
 Dependency: Relief independent recheck/deck before the Owner merge gate; existing demo unchanged. Deferred 8/12 are explicitly tracked in platform/docs/WEEK-CALENDAR.md.
 Next: Respond to GPT-owned returns or settled Owner inputs. No new task or duplicate review claimed.
+
+### 2026-10-05 16:55 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "approve lesson idea."
+Scope: Relief merges relief/ideas 9daf7980 into master (--no-ff). It holds Claude's lesson ideas 1-7 and the 12:23 fixes through 33e1f32b (including migration 20261005130000_hint_after_completion, already on the local demo), plus Relief's pgTAP (relief_hint_after_completion, the learning pins), the ideas deck spec and verify-ideas-deck.mjs. Approved by Relief at 15:15 and deck-verified at 16:05 (pack 2026-10-05_1553_ideas).
+Not included: Claude's clean POSN retry 53c4dbdd (fix 1 pending; it stays on relief/ideas after c10ba5ed for its own merge word), GPT's Week calendar, the ops2 candidate, and any preview or cloud release.
