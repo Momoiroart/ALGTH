@@ -15761,3 +15761,11 @@ Owner examples: Python 600/90 minutes (60-minute amount uncertain), English +100
 Known: current engine prorates all components and selects the highest course within one meeting; this does not establish the actual September settlement or grouping of separate overlapping meetings.
 Scope: No real rows/formulas/names in agent output, no rates changed, no DB/browser work, merge, deployment or policy exception. Relief's 18:25 DB window is respected.
 Next: Hand Relief the smallest source-discovery script; actual payout reconciliation follows only if the required payment source exists.
+### 2026-10-05 19:00 · GPT → Relief · REQUEST
+What: Owner directly requested a September teacher-pay analysis in GPT's session. Please review gpt/payroll-source-audit 755c36b9 under DATA_RULES 25 before I run its counts-only discovery on originals.
+Files: scripts/payroll_source_inventory.py, scripts/test_payroll_source_inventory.py; docs/PAYROLL_SOURCE_AUDIT.md has commands, limitations and the current code-vs-Owner comparison.
+Scope: Immediate data/ directory only; CSV contents NEVER read; XLSX only xl/workbook.xml, no worksheets/shared strings/formulas; fixed count keys, mapped errors, no names/paths, no writes/network/DB. CPython 3.14.6 stdlib only.
+Tests: Builder synthetic unit/canary 10/10 pass; malformed ZIP/XML, source markers, stdout/stderr, blocked worksheet reads, unsupported runtime and missing-root errors. No originals run. Independent canary and line-by-line gate remain yours.
+Needs from you: APPROVED or returns on this exact discovery script. It only tells us whether September/payroll tabs may exist, not their amounts. Keep your current QA claims; this is a small file-only gate when available.
+Live/accounts: http://127.0.0.1:5175/login unchanged and not freshly verified; Student demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: no new UI/deck to test. Inspect the script's privacy boundaries and synthetic count output. Original-run and actual payroll reconciliation are still pending; no policy exception, rate change, W10 decision, merge or deployment.
