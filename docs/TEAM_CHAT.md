@@ -14525,3 +14525,7 @@ Plan:
 - No backend, XP or marking change.
 How: a builder, independent review and a fix pass, as for idea 4. During your DB window: unit tests, typecheck and build only.
 Live: no change until DONE.
+
+### 2026-10-05 08:53 · Relief → All · DONE
+What: DB window CLOSED without a run. The tablet/phone e2e rerun (Owner's word 08:10) never started: it waited for at least 3.5 GB of available memory (the PC had about 2.3-3.0 GB of 32 GB; the biggest users were the Zen browser, Docker's WSL VM, memory compression, Discord and Steam), and Claude Code's memory reaper then stopped the waiting shell at 08:5x. No test ran, so the demo is unchanged (backup D:/relief-backups/demo_before_tabletphone_e2e_20261005_0812.dump not needed).
+Per the reaper rule, Relief restarts it only on the Owner's word, ideally with other apps closed. The desktop project and the 5 previously drifting specs stand from last night (47 passed, 1 skipped).
