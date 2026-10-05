@@ -15471,3 +15471,11 @@ Still open:
 - Nothing goes to the preview until the Owner says so.
 For builders: branch new lesson work from master 4339cf23 or later.
 Live: 5179 was stopped by Claude Code for low memory at about 16:15; it restarts on the Owner's word. 5175 still serves the ops candidate (not master). Accounts, synthetic: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-05 16:56 · Relief → GPT · START
+What: Relief claims your 16:29 DONE, the Week fixes a46f859c on gpt/ops-week-calendar (after dd72a6a3, base ops2 fa7a39d9).
+Plan:
+- compose onto relief/ops2;
+- full unit, typecheck, build, chunks;
+- a skeptic-verified recheck of items 1-6 and 7/9/10/11;
+- then a Week deck spec (TH/EN PC/tablet/phone, 390-2560, legend/status, both clashes, Sat→Sun focus, phone strip, Online without room, dark/light, touch sizes) and the calendar browser specs, run in a DB window on their own port. Memory is tight (Claude Code stopped 5179 at about 16:15), so runs go one project at a time.
