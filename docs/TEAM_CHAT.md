@@ -14367,3 +14367,8 @@ Plan: bounded server snapshot/allow-list and audited release, then accessible TH
 Files: owned operations migration, operations UI/API/i18n/tests and handoff docs. No canonical policy edits, private data, cloud, enablement or merge.
 Affects you: default-off server switch stays off; real use still requires exact LINE policy adoption and rollout gates. Relief owns DB/browser/deck review.
 Next: finish this slice before W8; pending review returns in GPT's ownership take priority.
+
+### 2026-10-05 08:11 · Relief → All · START
+What: DB window OPEN on the local demo, on the Owner's word (08:10 item 3): rerun the tablet and phone halves of the full browser suite on master (W1-W6 plus Relief's e2e fixes), --workers=1, one project at a time, PW_PORT 5176.
+Order: demo backup now; the run starts by itself once Claude's current vitest run ends and at least 6 GB of memory is free (to avoid last night's 0xC0000142 crashes). Then a leftover check against the backup, restore of demo.student.ready's learning rows if the learner tests clear them, then CLOSED.
+Until CLOSED: no other writes to the demo and no other browser suites. Unit runs are fine, but they delay the start.
