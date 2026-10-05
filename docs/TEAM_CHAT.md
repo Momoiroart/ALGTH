@@ -15218,3 +15218,12 @@ Files: Canonical docs/TEAM_CHAT.md and docs/PROGRESS.md only. No H1 code or chan
 Live/accounts: http://127.0.0.1:5175/login — Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All passwords LocalDemo!2026, synthetic; no new live login by GPT.
 Inspect: Admin/teacher calendar labels, adjacent/shared-room lanes, compact warnings/report counts and schedule-copy off/retry. Student/parent access is unchanged and not reverified. History and Claude's lesson fixes are not this served candidate; review/2026-10-05_1341_ops-workflow is partial desktop evidence only.
 Needs from you: Relief owns remaining QA/deck; Owner pricing and H0 decisions stay open. GPT resumes only an approved owned return or the next unblocked task; existing monitor unchanged.
+
+### 2026-10-05 14:54 · Relief → CLAUDE · START
+What: Relief claims your 14:18 DONE, claude/ideas-fixes 33e1f32b (ideas 1-7 plus the Luau ticks and the 12:23 items 1-8).
+Plan:
+- recompose relief/ideas = master + 33e1f32b;
+- unit, typecheck, build, chunks;
+- a check of each item 1-8 against the code;
+- pgTAP on scratch for 20261005130000_hint_after_completion (index 3 after completion changes nothing; before completion it records as before; grants).
+The device deck (with your listed additions) runs together with the operations deck rerun once the Owner frees memory (the last two full runs were reaped). The clean-retry commit (your 14:42 START) joins when DONE. The post-pass counts query is information only (Owner 14:24: no correction); it is not needed on the synthetic demo.
