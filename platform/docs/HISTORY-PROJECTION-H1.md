@@ -1,0 +1,55 @@
+# History projection H1
+
+GPT implementation against `a0486739` (H0 revision 3, sections 2.7, 4.3 and 6.1). Owner approval: TEAM_CHAT 5 October 16:56. H0 replaces the earlier proposal to write history into live sessions/logs. This module never writes a database, opens a source file, creates an account or changes pay.
+
+## Entry points and boundary
+
+`scripts/migration/history/project.ts` exposes `projectHistory(files, decisions, key, window, previous?)`. Files are already-decoded CSV records plus their whole-file SHA-256. It validates the 51-column feedback header, then reads only columns 4–12, 13–36 and 38. Invalid widths become positioned review records. Excluded columns are not accessed, even to detect blank rows; a getter canary pins this. Phase 1's projector, `reg:`/`app:` keys and synthetic R17 remain unchanged.
+
+The caller is responsible for strict UTF-8/CSV input, verifying each file hash against its bytes, the ref-key fingerprint, private paths, the preserved previous decision map, and the existing top-level scrubbed error handler. This is a pure source module, **not an executable importer or a new real-file command**. H2 will wire these prerequisites after Claude's H0b/H0c and Relief review. Source work does not authorize any run on original exports. A forged file hash is not proven by this in-memory API.
+
+Results contain private in-memory `plan`, `batches` and decision map hashes, positioned record dispositions and a `Counts` object. Only `counts.lines()` and `failureLine(mapError(error))` may reach agent-visible output. Never print the plan, workbook, map, exception message/stack, person identities or text. Counts use fixed registered keys; date counts below five print `<5`.
+
+## Decisions and workbook
+
+`historyWorkbook` returns three BOM UTF-8 CSV strings through the existing formula guard; it performs no writes. `readHistoryWorkbook` reads only decision columns by stable row ID, validates headers and refuses unknown source IDs. All new reports have an empty action and therefore remain unapproved. Display-cell edits cannot modify decisions.
+
+- `history-classes`: add one row per confirmed class with a stable local ID (`cls:class_a`). Choose an existing lowercase class UUID, or an ended class's canonical code, branch, immutable anchor and confirmed end date. A current class leaves code, branch, anchor and end null. Course UUID is optional in either form. Missing ended anchors remain in review.
+- `history-people`: add confirmed person rows (`person:teacher_a`). Primary identity is JSON `{role,name,class_id,discriminator}`; aliases are a JSON array of the same form. `class_id` here is the local class decision ID for pupils, null for teachers. First homonym uses null, then permanent numbers 2–99. Former people need a confirmed display name; linked people need their resolved profile UUID and no copied name. The four H0 forms are supported, including an already-linked former person's retained `hst:` identity. A lifecycle link itself is not performed here.
+- `history-reports`: allow-listed source context, including eight nickname/status/comment triples, is shown privately for the admin. Choose accept/exclude; local class and author IDs; optional explicit date/duration corrections; canonical room UUID and kind; lesson token JSON; reported totals; class-note JSON; and slot-decision JSON. A slot decision is `{slot,action,person_id,status,comment}` with slot 0–7, match/exclude, and present/absent/unknown. Every nonempty source slot requires a match or explicit exclusion. No matching is inferred from the spelling or today's roster. These structured cells are an internal migration workbook, not the future H3 browsing UI.
+
+Empty/JSON-null overrides retain source notes; JSON `""` explicitly clears one. Nonempty notes keep whitespace and all characters after CRLF/CR→LF and NFC normalization. They are never truncated. Links and notes over 50,000 code points require a changed workbook decision. Lesson tokens have the H0 20×80 limit. Source totals remain separate from matched attendees; blank/unknown statuses are not converted to absent.
+
+The decision map hash covers ordered definitions and report decisions. Passing the preserved previous map refuses changed/deleted anchors, ends, primary identities, link choices or removed aliases; new aliases are allowed within 20 total. Losing that map means the caller must stop before a later run. Existing report decisions may change the new plan, but H2 must close the old run and start a new one, never substitute batches in a resumed run. H1 neither queries stored identities nor proves a referenced profile exists or is eligible; H0b does that, and H2 resolves live refs beforehand.
+
+## Determinism and review behavior
+
+- Framed HMAC history keys use the same 32-byte key, a separate version-1 domain, NFC/code-point validation and permanent homonym numbers. `hc`, `hm`, `hst`, `hr` follow the exact adopted tuples. A primary/alias ownership collision stops the map with the fixed `key_collision` code; it never chooses the first person.
+- Meeting selection is by Bangkok meeting date, inclusive `from`/`to`, not submission date. The whole window must end before cutover. Nonzero meeting seconds remain in review. Submission fractions truncate to whole seconds. Invalid or ambiguous dates and durations above eight hours remain unresolved.
+- Duplicate reports in reordered/overlapping exports collapse by meeting+author key and decision hash. A changed report, or changed end/room/kind under one meeting key, puts every candidate variant in review. Explicitly exclude unwanted variants to resolve them. There is no latest-wins choice or in-place supersession.
+- Same-author or known-room overlaps require explicit acknowledgement on both meetings. Missing room stays null. Missing reports are never invented or called cancelled.
+- The sorted plan has one row per whole meeting. Report and batch hashes use canonical JSON; arrays have pinned ASCII ordering. Packing is greedy, at most 50 meetings and 1,048,576 UTF-8 bytes including local row numbers. Meetings and notes are never split. Oversized meetings stay in review. `packHistory` refuses unordered or repeated meetings.
+- Record dispositions form an exact partition: blank, structurally invalid, outside window, explicit exclusion, duplicate, needs review, accepted. Parsed is all except blank/structurally invalid. Slot counters describe source occurrences with known matched mappings, explicit exclusions or unresolved mappings, even for a report held for another issue. These are **not** materialized attendance totals. Plan people/aliases count occurrences; reports, attendance and notes count the final plan. H2 must reconcile receipts and distinct database entities separately.
+
+## Synthetic verification and remaining gates
+
+`syntheticHistory()` produces 404 invented ended classes (101 in each of four branches), 404 former authors, 808 former pupils and 10,908 weekly reports from 5 April through 4 October 2026. It is a separate six-month scale input, not a modification of R17 or a claim that these rows were installed in a database. Current/linked/history-linked person forms are covered separately by isolated tests. Relief's later R17 database rehearsal must supply coherent existing UUIDs and include the live safety-total baseline.
+
+Builder tests cover framed keys, malformed JSON/Unicode, pinning, four person forms, alias collisions/limits, source getter canaries, full notes, link refusal, both window edges, late submissions, leap/ambiguous dates, seconds, duration, unresolved identities, repeated pupils, changed/duplicate/reordered exports, overlaps, exact record partition, safe output, UTF-8 packing, source/workbook formula protection and the full synthetic dataset. Typecheck/build are builder checks only. The compile-only build uses a fake publishable key and must not be served.
+
+Builder result (5 October): **115/115 isolated tests across seven files passed**, including 37 H1 cases and the existing import parser, workbook, toolkit, Phase 1 projection and projection-canary regressions. Typecheck passed after final validation changes; build passed (existing Luau externalization and large-chunk warnings). The full six-month case completed inside the 30-second unit budget. No browser or database was run.
+
+Relief still owns independent code/contract review; cross-language key/hash vectors, comprehensive output canaries, actual H0 apply/replay/undo/erasure and safety totals, the proposed cap at DB scale, real query/browser checks and the eventual numbered TH/EN review deck. No H1 DB, browser, real-data or hosted acceptance is claimed. H2 waits for H0b/H0c; H3 waits for H0e. Import top-up still precedes a history load. W10 prices remain an Owner input.
+
+## Current demo and review handoff
+
+Live baseline: http://127.0.0.1:5175/login (Relief's ops candidate, **no history UI and no H1 import command**). GPT did not reverify live roles for this source-only task. Ideas on 5179 were stopped for memory; the existing ideas/ops decks do not evidence H1.
+
+| Role | Login choice | Username/email | Password | Inspect |
+| --- | --- | --- | --- | --- |
+| Student | Student | `demo.student.ready` | `LocalDemo!2026` | Existing learning only; no history access; unchanged/unverified here |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | `LocalDemo!2026` | Existing family view only; unchanged/unverified here |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | `LocalDemo!2026` | Current operations only; no new history view |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | `LocalDemo!2026` | Current operations only; H1 is reviewed through synthetic unit results and workbook source |
+
+All accounts are local synthetic. Owner review of the history UI comes with H3/Relief's new pack and verified candidate, not this document.

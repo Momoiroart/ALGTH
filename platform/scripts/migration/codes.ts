@@ -4,6 +4,13 @@
  * build one from data at a call site.
  */
 const CODES = [
+  // H1 history projection: fixed diagnostics and counters, never source values.
+  'history', 'source_records', 'parsed', 'structurally_invalid', 'blank_skipped', 'out_of_window',
+  'exact_duplicate', 'needs_review', 'explicitly_excluded', 'accepted', 'meetings', 'people', 'aliases',
+  'notes', 'present', 'absent', 'unknown', 'matched', 'unmatched', 'conflicting', 'excluded', 'slots',
+  'class_anchor_missing', 'meeting_time_seconds', 'meeting_conflict', 'meeting_too_large', 'alias_limit',
+  'key_collision', 'history_invalid', 'history_date', 'history_duration', 'history_author', 'history_person',
+  'history_link', 'history_text_limit', 'history_attendance', 'history_overlap', 'history_decision_changed',
   // The handler's own counters and generic counts.
   'suppressed', 'console', 'warnings', 'writes', 'files', 'rows',
   // Toolkit failures.
