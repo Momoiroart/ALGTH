@@ -4,7 +4,7 @@ This is a synthetic implementation of the approved W7 slice, after W1–W6 merge
 
 ## Interface
 
-Admin → Classes → Class details → expand the round's meetings → **Preview schedule for LINE**. Teachers, parents and students receive no control. A round must be selected; there is no all-history fallback.
+Admin → Classes → Class details → expand the round's meetings → **Check LINE schedule availability**. Teachers, parents and students receive no control. A round must be selected; there is no all-history fallback.
 
 Preview refreshes from the server. Copy and Select text instead each request a fresh, audited snapshot using the preview fingerprint. If it changed, the updated preview is shown and another deliberate click is required. Clipboard success is shown only after `writeText` resolves; failure offers a separately checked selectable-text action. Text stays in local component memory, not query/local/session storage. Close, unmount, identity/round/locale change, lost local authorization, disabled state and backgrounding clear it. A failed refresh clears the previous preview/fallback. Clearing the page cannot erase an already-written clipboard or recipients' copies.
 
@@ -47,3 +47,9 @@ Baseline: http://127.0.0.1:5175/login serves W1–W6, not W7. Relief's existing 
 | Admin | Parent, teacher or admin | demo.admin.a@example.test | LocalDemo!2026 | Round preview, default-off error, explicit synthetic enabled copy/change/fallback scenarios |
 
 All credentials above are synthetic. No real-data access, rule adoption, enablement, merge, cloud action or automatic LINE messaging is authorized by this handoff. Owner merge follows Relief approval; real enablement additionally waits for all draft policy/adviser/notice/destination/device/retention gates.
+
+## Review return, 5 October 12:07
+
+The closed control now checks availability instead of promising a preview, with an approval/setup note. After an explicit server disabled response it says Schedule sharing not enabled yet and offers a deliberate recheck; successful enablement restores the normal wording. There is no new capability API, automatic probe or switch writer. A readable preview recommends Copy schedule for the fresh audited release. Preview itself is still unaudited by design; people can manually copy visible text (the draft already records this limitation).
+
+Builder validation: 31 affected units pass (both languages, disabled response/close/retry and existing copy guards); typecheck and compile-only synthetic build pass. Relief previously passed the composed source SQL gates (new 65 and full 2,636 cases), but this UI change still needs its candidate browser/deck checks. Existing URL/accounts and evidence limits above apply.

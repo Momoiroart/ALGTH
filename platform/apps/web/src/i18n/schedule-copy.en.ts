@@ -1,5 +1,9 @@
 export const scheduleCopyEn = {
-  open: 'Preview schedule for LINE', title: 'Check this round’s schedule', loading: 'Checking the latest schedule…',
+  open: 'Check LINE schedule availability', title: 'Check this round’s schedule', loading: 'Checking the latest schedule…',
+  notEnabled: 'Schedule sharing not enabled yet',
+  requiresSetup: 'School approval and setup are required before a preview is available.',
+  checkAgain: 'Check again after the school enables sharing.',
+  useCopy: 'Use “Copy schedule” to check the latest dates and record the export before pasting.',
   help: 'Check the dates and room. Paste only into this class’s approved group. Later changes do not update a message already sent.',
   copy: 'Copy schedule', select: 'Select text instead', refresh: 'Refresh', close: 'Close preview',
   changed: 'The schedule changed. Check this updated preview, then try again.',

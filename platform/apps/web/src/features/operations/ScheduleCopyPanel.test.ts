@@ -34,6 +34,16 @@ it('shows changed content but requires another explicit action before copying it
   mock.load.mockResolvedValue({ ...updated, changed: false, released: true }); await press(en.copy);
   expect(mock.load).toHaveBeenLastCalledWith({}, 'class', 2, 'en', 'copy', updated.snapshot); expect(mock.clipboard).toHaveBeenCalledWith(updated.text);
 });
+it.each([en,th])('labels unknown availability and remembers a confirmed disabled state until a successful retry',async copy=>{
+  mock.locale=copy===en?'en':'th';await mount();
+  expect(dom.document.body.textContent).toContain(copy.requiresSetup);
+  mock.load.mockRejectedValue({message:'schedule_export_disabled'});await press(copy.open);await press(copy.close);
+  expect(button(copy.notEnabled)).not.toBeNull();expect(dom.document.body.textContent).toContain(copy.checkAgain);
+  expect(mock.clipboard).not.toHaveBeenCalled();
+  mock.load.mockResolvedValue(initial);await press(copy.notEnabled);
+  expect(dom.document.body.textContent).toContain(copy.useCopy);
+  await press(copy.close);expect(button(copy.open)).not.toBeNull();
+});
 it('offers manual selection only after its own fresh audited release, then clears it on refusal', async () => {
   await mount(); await press(en.open); mock.load.mockResolvedValue({ ...initial, released: true }); mock.clipboard.mockRejectedValue(new Error('synthetic denied'));
   await press(en.copy); expect(dom.document.body.textContent).toContain(en.clipboard); expect(text()).toBeNull();
