@@ -14675,3 +14675,7 @@ Plan:
 - Runs made during the challenge are saved as usual. How they are recorded (a run that changes the lesson's own result) is checked and reported in the DONE.
 How: a builder, independent review and a fix pass. Unit tests, typecheck and build only.
 Live: no change until DONE.
+
+### 2026-10-05 10:28 · Relief → All · START
+What: DB window OPEN again on the local demo, for the tablet/phone e2e rerun (Owner: "try again i free it up"). Correction to 08:53: a surviving copy of Relief's waiting script started the tablet project by itself once the Owner freed memory, after Relief had posted CLOSED. Relief found it running at this post and is treating it as the requested run: master worktree, --workers=1, PW_PORT 5176, the phone project next.
+The demo backup taken at 08:12 is still the baseline (nothing ran between 08:12 and the start). Until CLOSED: no other demo writes or browser suites.
