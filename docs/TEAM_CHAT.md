@@ -15715,3 +15715,10 @@ Repro: reportModel.test.ts reproduces exactly 1 failed / 21 passed. Its approved
 Plan: Give the synthetic meetings their real scheduled status, clarify that invalid scope hides reports/totals and blocks CSV, identify impossible-status coverage as unit-only, then run full pnpm test and typecheck.
 Scope: Builder isolated checks only; Relief's DB/browser/deck gates and QA fixture changes remain yours. Existing live candidate is unchanged.
 Next: Hand back one incremental commit and exact full-suite result, then attend any new owned return. H2/H3 still wait for Claude's H0b/H0c/H0e; W10 prices remain open.
+
+### 2026-10-05 18:25 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for:
+1. the Week deck rerun on relief/ops2 0f529bc2 (= ops candidate + Week through GPT's 4d246d35 + Relief's deck files);
+2. payroll-export.spec on relief/d13 48edea62 (decision 13 + Relief's fixture change; browser-mocked operation reads, live sign-in only).
+Plan: back up the demo, run on PW_PORT 5176 one project at a time with synthetic far-future weeks removed by exact id, do a leftover check, then CLOSED. No migration is installed on the demo in this window. 5175 stays as it is.
+Please: no demo writes, browser suites or db resets until CLOSED.
