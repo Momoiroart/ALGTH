@@ -10,3 +10,62 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-2567m-q5', 'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3',
   'posn-2566m-q1', 'posn-2567m-q8', 'posn-2564-q2',
 ]);
+
+/**
+ * The practice scorecard's facts (lesson idea 5, Owner 5 Oct): the papers our lessons come from, by year, with the
+ * paper's name (Paper.name) and the short name every lesson title of it starts with ('POSN 2561 · Question 5: …',
+ * 'สอวน. 2561 ข้อ 5: …'); and for each shipped lesson its paper, its question number on that paper and its points
+ * (TraceLesson.paper.id, .number and .points). Copied from the lessons so the shell needs no lesson text; practice.test.ts
+ * checks every value against traceLessons. The official Paper.points total is left out on purpose: the scorecard only
+ * counts our own lessons.
+ */
+export type PracticePaper = { id: string; year: number; name: { en: string; th: string }; short: { en: string; th: string } };
+export type PracticeQuestion = { paper: string; number: number; points: number };
+const p = (id: string, year: number, name: [string, string], short: [string, string]): PracticePaper =>
+  ({ id, year, name: { en: name[0], th: name[1] }, short: { en: short[0], th: short[1] } });
+export const practicePapers: readonly PracticePaper[] = [
+  p('theory2560', 2560, ['POSN Computer Olympiad camp 1/2560 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2560'], ['POSN 2560', 'สอวน. 2560']),
+  p('theory2561', 2561, ['POSN Computer Olympiad camp 1/2561 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2561'], ['POSN 2561', 'สอวน. 2561']),
+  p('theory2562', 2562, ['POSN Computer Olympiad camp 1/2562 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2562'], ['POSN 2562', 'สอวน. 2562']),
+  p('theory2563', 2563, ['POSN Computer Olympiad camp 1/2563 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2563'], ['POSN 2563', 'สอวน. 2563']),
+  p('theory2564', 2564, ['POSN Computer Olympiad camp 1/2564 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2564'], ['POSN 2564', 'สอวน. 2564']),
+  p('theory2565', 2565, ['POSN Computer Olympiad camp 1/2565 theory paper', 'ข้อสอบภาคทฤษฎี คอมพิวเตอร์โอลิมปิก สอวน. ค่ายที่ 1/2565'], ['POSN 2565', 'สอวน. 2565']),
+  p('endcamp2566', 2566, ['POSN Bangkok-centre camp 1 end-of-camp theory paper (AY2023)', 'ข้อสอบภาคทฤษฎีปลายค่าย 1 ศูนย์ สอวน. กรุงเทพฯ ปีการศึกษา 2566'],
+    ['POSN 2566 end-of-camp paper', 'สอวน. 2566 สอบปลายค่าย']),
+  p('theory2566m', 2566, ['unofficial English translation of the POSN Bangkok-centre camp 1 midterm (AY2023)', 'ข้อสอบกลางค่าย 1 ศูนย์ สอวน. กรุงเทพฯ ปีการศึกษา 2566 ฉบับแปลภาษาอังกฤษที่ไม่เป็นทางการ'],
+    ['POSN 2566 midterm (unofficial translation)', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ)']),
+  p('theory2567m', 2567, ['unofficial POSN camp 1 practice theory paper, 2567', 'ข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ'],
+    ['POSN 2567 practice paper (unofficial)', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ)']),
+];
+const q = (paper: string, number: number, points: number): PracticeQuestion => ({ paper, number, points });
+export const practiceQuestions: Readonly<Record<string, PracticeQuestion>> = {
+  'posn-2560-q1': q('theory2560', 1, 1), 'posn-2560-q2': q('theory2560', 2, 1), 'posn-2560-q3': q('theory2560', 3, 1),
+  'posn-2560-q4': q('theory2560', 4, 4), 'posn-2560-q9': q('theory2560', 9, 2),
+  'posn-2561-q5': q('theory2561', 5, 6),
+  'posn-2562-q2': q('theory2562', 2, 4), 'posn-2562-q3': q('theory2562', 3, 6), 'posn-2562-q8': q('theory2562', 8, 2),
+  'posn-2563-q2': q('theory2563', 2, 6), 'posn-2563-q3': q('theory2563', 3, 6),
+  'posn-2564-q1': q('theory2564', 1, 2), 'posn-2564-q2': q('theory2564', 2, 2), 'posn-2564-q3': q('theory2564', 3, 5),
+  'posn-2564-q4': q('theory2564', 4, 5), 'posn-2564-q6': q('theory2564', 6, 3), 'posn-2564-q7': q('theory2564', 7, 3),
+  'posn-2565-q1': q('theory2565', 1, 2), 'posn-2565-q2': q('theory2565', 2, 3), 'posn-2565-q3': q('theory2565', 3, 3.5),
+  'posn-2565-q9': q('theory2565', 9, 1),
+  'posn-2566e-q6': q('endcamp2566', 6, 4),
+  'posn-2566m-q1': q('theory2566m', 1, 5), 'posn-2566m-q2': q('theory2566m', 2, 4), 'posn-2566m-q3': q('theory2566m', 3, 3),
+  'posn-2566m-q4': q('theory2566m', 4, 3), 'posn-2566m-q5': q('theory2566m', 5, 5), 'posn-2566m-q6': q('theory2566m', 6, 4),
+  'posn-2566m-q7': q('theory2566m', 7, 2),
+  'posn-2567m-q1': q('theory2567m', 1, 1), 'posn-2567m-q3': q('theory2567m', 3, 2), 'posn-2567m-q4': q('theory2567m', 4, 2),
+  'posn-2567m-q5': q('theory2567m', 5, 2), 'posn-2567m-q6': q('theory2567m', 6, 3), 'posn-2567m-q7': q('theory2567m', 7, 2),
+  'posn-2567m-q8': q('theory2567m', 8, 2), 'posn-2567m-q9': q('theory2567m', 9, 3),
+};
+
+/**
+ * The lessons that have a trap card (lesson idea 6, trapCard.ts: a quiz stop and a rule for it), so the lessons page can
+ * count the learner's Trap deck without loading any lesson text. trap-card.test.ts checks it against trapCard over every
+ * shipped lesson.
+ */
+export const trapCardSlugs: ReadonlySet<string> = new Set([
+  'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
+  'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6', 'posn-2564-q7',
+  'posn-2567m-q3', 'posn-2564-q1', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8', 'posn-2563-q2', 'posn-2564-q4',
+  'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4',
+  'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2567m-q8', 'posn-2564-q2',
+]);

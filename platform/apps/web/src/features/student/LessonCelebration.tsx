@@ -1,15 +1,24 @@
-// The lesson-complete banner. The praise (Thai "ทำได้แล้ว {learner}!") always goes through LearnerText, so the
-// slot becomes the learner's display name, or goes away without one. learnerCopy.test.ts renders this banner.
-// The sentence stays in ONE inline span: the banner is a flex row, and a bare name span would become its own
-// flex item (gap on both sides of the name, the space before the XP trimmed).
+// The "You did it" card after a lesson is finished (the Owner's idea 1, 5 Oct; before it, a one-line banner). The praise
+// (Thai "ทำได้แล้ว {learner}!") always goes through LearnerText, so the slot becomes the learner's display name, or goes
+// away without one; English keeps "you" (the Owner's 28 Sep decision, learnerCopy.test.ts). The sentence stays in ONE
+// inline element, so a bare name span never becomes its own flex item.
+// The card shows, from complete_lesson's answer alone (celebration.ts): the XP split into its labelled parts, the level
+// bar filling from the total before to the total now (CSS, about 600 ms; under reduced motion the still final state),
+// the level line, a star when the lesson is mastered (finished without the answer shown, as the course map counts it)
+// and, when the award reached a new level, a "Level N!" card with the link to My world. A repeat finish (no XP) is the
+// quiet card: the praise, "already in your learning story" and the level line, nothing that moves.
+// One live region, polite and not atomic: every word is final from the first render (only the bar's paint moves, and
+// it is hidden from assistive technology), so the card is read out once; the next step, arriving later, is read out on
+// its own without the praise again.
 // The next step (the Owner's finding on the preview, 2 Oct): "Next lesson →" opens the next open lesson of the same
 // course (finishNext); with none open, a line saying more lessons of this course are coming (one is still locked) or
 // that every open lesson of this course is finished, and "Back to my lessons". Either is the primary action; the world
-// link stays the secondary one. The next step arrives after the praise, so the live region is not atomic: the new
-// action is read out on its own, the praise is not read again.
+// link stays the secondary one (inside the level-up card when there is one).
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
-import { CheckCircle2, Star } from 'lucide-react';
+import { BookCheck, CheckCircle2, LightbulbOff, PartyPopper, Star, Target } from 'lucide-react';
 import type { StudentCopy } from '../../i18n/student.en';
+import { levelProgress, xpSplit, type XpPart } from './celebration';
 import { lessonLink, mapLink, type FinishNext } from './courseMapModel';
 import { LearnerText } from './LearnerText';
 
@@ -19,31 +28,51 @@ type Next = { next?: FinishNext; classId?: string };
 /**
  * The next step's line and actions. The row of actions keeps its place from the start and stays empty while the map
  * loads ('pending'), then fills all at once, so nothing moves under a finger (Relief 11:47 P3 #5). When the map cannot
- * be loaded ('unknown'), it holds the world link alone, as before the next step existed.
+ * be loaded ('unknown'), it holds the world link alone, as before the next step existed. `world` false leaves the
+ * world link out, for a card that already links to My world.
  */
-function NextStep({ t, next = { kind: 'unknown' }, classId = '' }: Next & { t: StudentCopy }) {
+function NextStep({ t, next = { kind: 'unknown' }, classId = '', world = true }: Next & { t: StudentCopy; world?: boolean }) {
   const end = next.kind === 'waiting' || next.kind === 'courseDone';
+  if (next.kind === 'unknown' && !world) return null; // nothing to offer: no empty 44 px row
   return <>
     {end && <span className="lesson-celebration-note">{next.kind === 'waiting' ? t.nextWaiting : t.courseDone}</span>}
     <span className="lesson-celebration-actions">{next.kind !== 'pending' && <>
       {next.kind === 'next' && <Link className="lesson-next" to={lessonLink(next.lesson.id, classId)}>{t.nextLesson} →</Link>}
       {end && <Link className="lesson-next" to={mapLink(classId)}>{t.backToLessons}</Link>}
-      <Link to="/learn/world">{t.visitWorld} →</Link>
+      {world && <Link to="/learn/world">{t.visitWorld} →</Link>}
     </>}</span>
   </>;
 }
 
-/**
- * The same next step where the learner ends up after passing: the players show it under their result (finishSlot),
- * because POSN scrolls its result into view and a tall sheet leaves the banner above the screen (Relief 11:47 P1).
- * The banner's live region already reads the step out, so this copy is not a live region.
- */
-export function LessonNextStep({ t, next, classId }: { t: StudentCopy } & Next) {
-  return <div className="lesson-next-step"><NextStep t={t} next={next} classId={classId}/></div>;
-}
+const partIcon = { lesson: BookCheck, noHints: LightbulbOff, prediction: Target } as const;
+const partLabel = (t: StudentCopy, part: XpPart['part']) => ({ lesson: t.xpLesson, noHints: t.xpNoHints, prediction: t.xpPrediction })[part];
 
-export function LessonCelebration({ award, t, name, next, classId }: { award: Award; t: StudentCopy; name?: string | null } & Next) {
-  return <div className="lesson-celebration" role="status" aria-atomic="false"><CheckCircle2 size={21}/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {award.xpAwarded>0?`+${award.xpAwarded} XP`:t.alreadyInStory} · {t.level} {award.level}</span><NextStep t={t} next={next} classId={classId}/></div>;
+/**
+ * The card. LessonPage puts it where the learner is when the lesson is passed: at the top of Luau's one-screen layout,
+ * and under the score of POSN's result (the player's finishSlot), because POSN scrolls its result into view and a tall
+ * sheet leaves the top of the page above the screen (Relief 11:47 P1).
+ */
+export function LessonCelebration({ award, t, name, mastered = false, compact = false, next, classId }: { award: Award; t: StudentCopy; name?: string | null; mastered?: boolean; compact?: boolean } & Next) {
+  const repeat = award.alreadyCompleted || award.xpAwarded <= 0;
+  const bar = levelProgress(award.totalXp, repeat ? 0 : award.xpAwarded);
+  const parts = repeat ? [] : xpSplit(award.xpAwarded);
+  const levelUp = bar.levelUp; // never on a repeat: its bar starts and ends at the same total
+  const fill = { '--from': String(bar.from), '--to': String(bar.to) } as CSSProperties;
+  // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
+  return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} role="status" aria-atomic="false">
+    <p className="lesson-celebration-head"><CheckCircle2 className="lesson-celebration-check" size={repeat ? 21 : compact ? 24 : 40} aria-hidden="true"/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {repeat ? t.alreadyInStory : `+${award.xpAwarded} XP`}</span></p>
+    {parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) => {
+      const Icon = partIcon[part];
+      return <li key={part}><Icon size={18} aria-hidden="true"/><span>{partLabel(t, part)}</span><b>+{xp} XP</b></li>;
+    })}</ul>}
+    {!repeat && mastered && <p className="lesson-celebration-star"><Star size={20} fill="currentColor" aria-hidden="true"/>{t.mastered}</p>}
+    <div className="lesson-celebration-level">
+      {!repeat && <span className="lesson-celebration-bar" aria-hidden="true"><span style={fill} data-level-up={levelUp || undefined}/></span>}
+      <span>{t.levelToNext(bar.level, bar.toNext, bar.level + 1)}</span>
+    </div>
+    {levelUp && <p className="lesson-celebration-levelup"><PartyPopper size={24} aria-hidden="true"/><span><strong>{t.levelUp(bar.level)}</strong> {t.levelUpBody}</span><Link to="/learn/world">{t.levelUpWorld} →</Link></p>}
+    <NextStep t={t} next={next} classId={classId} world={!levelUp}/>
+  </div>;
 }
 
 /** A lesson finished on an earlier visit, opened again: its state and the same next step, without a new celebration. */

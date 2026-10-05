@@ -14,9 +14,15 @@ export const studentEn = {
   countTotal: 'Total', countLearning: 'Learning', countCompleted: 'Completed', countLocked: 'Locked',
   stateMastered: 'Mastered', stateCompleted: 'Completed', stateCurrent: 'Keep going', stateReady: 'Ready to start', stateLocked: 'Locked',
   lockedHint: 'Your teacher will open this soon.', keepBuilding: 'Keep building', allDone: 'You finished every open lesson!', nextLesson: 'Next lesson', nextWaiting: 'More lessons in this course open when your teacher is ready.', courseDone: 'You finished every open lesson in this course!',
-  worldTitle: 'My world', worldBody: 'Your world grows as you finish lessons. Decorating arrives soon.', backToLessons: 'Back to my lessons',
+  worldTitle: 'My world', worldBody: 'Your world grows with the XP you earn. Every place you unlock appears in the world of your Luau lessons.', backToLessons: 'Back to my lessons',
   notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your work is kept on this device.', saved: 'Saved',
   trySaveAgain: 'Try saving again', didIt: 'You did it!', alreadyInStory: 'Already in your learning story', level: 'Level', visitWorld: 'Visit my world',
+  // The "You did it" card (LessonCelebration): the XP parts complete_lesson gives, the level line and a new level.
+  xpEarned: 'XP earned', xpLesson: 'Lesson finished', xpNoHints: 'No hints used', xpPrediction: 'Prediction right',
+  levelToNext: (level: number, xp: number, next: number) => `Level ${level} · ${xp} XP to Level ${next}`,
+  worldPlaces: 'Places in my world', worldXp: (xp: number) => `${xp} XP so far`, worldAllOpen: 'every place is unlocked!',
+  placeUnlocked: 'Unlocked', placeToGo: (xp: number) => `Next: ${xp} XP to go`, placeAt: (xp: number) => `Opens at ${xp} XP`,
+  levelUp: (level: number) => `Level ${level}!`, levelUpBody: 'A new level reached.', levelUpWorld: 'See my world',
   explorerType: 'Explorer type', kindNames: ['Human', 'Robot', 'Alien'], robotColor: 'Robot color', alienColor: 'Alien color',
   faceLabel: 'Face', hairLabel: 'Hair', outfitColor: 'Outfit color', lowerLabel: 'Bottoms', lowers: ['Trousers', 'Skirt'],
   screenLabel: 'Screen face', screenFaces: ['Smile', 'Visor', 'Pixel'], antennaLabel: 'Antenna', antennaStyles: ['One antenna', 'Two antennas', 'Dish'],
@@ -39,5 +45,21 @@ export const studentEn = {
   // Every class of the student learns on learn.algonova.id (ops-first): said instead of noLessons.
   elsewhereTitle: 'Your class learns on learn.algonova.id', elsewhereBody: 'Your lessons are on that site, so none appear here.',
   elsewhereLink: 'Open learn.algonova.id', newTab: 'opens in a new tab',
+  // The POSN practice scorecard (PracticePapers, idea 5): per paper, questions passed and practice points (never the
+  // official score). Points arrive written out ("4.5"), so a half is never rounded away.
+  practiceTitle: 'Practice papers',
+  // Keyed to the one button that halves the points (hints are free), and to what each card counts: the paper's questions
+  // in the lessons here, in every unit (Relief's P3s on idea 5).
+  practiceNote: 'A question passed without “Show one answer” earns its full practice points (hints are fine); one passed after “Show one answer” earns half. Each card counts only that paper’s questions in the lessons here, in every unit. Practice points are for practice only, not an official exam score.',
+  practicePassed: (passed: number, total: number) => `${passed} of ${total} ${total === 1 ? 'question' : 'questions'} passed`,
+  practiceScore: (earned: string, possible: string) => `${earned} of ${possible} practice ${possible === '1' ? 'point' : 'points'}`,
+  practiceComplete: 'Practice paper complete',
+  // The POSN Trap deck (TrapDeck, idea 6): one trap card per POSN lesson passed, the cards loaded only on request.
+  trapDeckTitle: 'Trap deck',
+  trapDeckNote: 'Each POSN lesson you pass adds its trap card: where the question tries to catch you, and the rule that gets you past it.',
+  trapDeckCount: (collected: number, total: number) => `${collected} of ${total} trap ${total === 1 ? 'card' : 'cards'} collected`,
+  trapDeckEmpty: 'No trap card yet. Pass a POSN lesson to collect its card.',
+  trapDeckShow: 'Show my trap cards', trapDeckHide: 'Hide my trap cards',
+  trapDeckLoading: 'Loading the trap cards…', trapDeckError: 'The trap cards could not be loaded.',
 };
 export type StudentCopy = typeof studentEn;

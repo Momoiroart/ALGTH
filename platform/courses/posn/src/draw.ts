@@ -1,0 +1,32 @@
+// "Draw it" (the Owner's idea 3, 5 Oct): the Screen box of Computer's turn drawn on squared paper, one printed
+// character per cell, the way a POSN answer is written in boxes. Pure: no React, no DOM. It reads only the text the
+// replay has already printed (never the program's whole output), so it can show nothing the gate holds back.
+import type { TraceLesson } from './types.ts';
+
+/** Which lessons offer it: the "Nested loops and patterns" module, whose questions print patterns. */
+export const drawable = (lesson: Pick<TraceLesson, 'module'>) => lesson.module === 'posn-nested-loops';
+
+/** One cell: a printed mark, a space (drawn dotted), or a control character (drawn as a dot). fresh: printed by this step. */
+export type DrawCell = { ch: string; kind: 'mark' | 'space' | 'control'; fresh: boolean };
+export type Drawing = { rows: DrawCell[][]; cols: number; cursor: { row: number; col: number } };
+
+const TAB = 8; // a console's tab stops
+
+/**
+ * The squared paper for `printed`. Each line is a row; a tab moves to the next stop of 8 with spaces, as a console
+ * does; a carriage return is left out. `fresh` is the count of characters (code points) at the end that this step printed. The
+ * cursor is the cell where the next character goes; cols covers every row and the cursor.
+ */
+export function drawPrinted(printed: string, fresh = 0): Drawing {
+  const rows: DrawCell[][] = [[]];
+  const chars = [...printed]; const freshFrom = chars.length - Math.max(0, Math.min(fresh, chars.length));
+  chars.forEach((ch, index) => {
+    const isFresh = index >= freshFrom; const row = rows[rows.length - 1]!;
+    if (ch === '\n') { rows.push([]); return; }
+    if (ch === '\r') return;
+    if (ch === '\t') { do row.push({ ch: ' ', kind: 'space', fresh: isFresh }); while (row.length % TAB); return; }
+    row.push({ ch, kind: ch === ' ' ? 'space' : ch.charCodeAt(0) < 32 ? 'control' : 'mark', fresh: isFresh });
+  });
+  const cursor = { row: rows.length - 1, col: rows[rows.length - 1]!.length };
+  return { rows, cols: Math.max(cursor.col + 1, ...rows.map(row => row.length)), cursor };
+}

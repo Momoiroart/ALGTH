@@ -1,10 +1,11 @@
 // "Computer's turn": a native modal that replays the recorded MSVC run step by step, never past the
 // current gate (example, hints, the learner's own paper, or everything after a pass / Show one answer).
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { ChevronsRight, CircleCheck, CircleX, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from 'react';
+import { ChevronsRight, CircleCheck, CircleX, Grid3x3, IterationCw, Pause, Play, SkipBack, SkipForward, StepBack, StepForward, X } from 'lucide-react';
 import { BOX } from '../box.ts';
 import { nameList } from '../copy.ts';
 import { loopJump, replayKey } from '../jumps.ts';
+import { drawable, drawPrinted, type Drawing } from '../draw.ts';
 import { checkLamp, narrate, roundOf } from '../narrate.ts';
 import { belowZero, boxBeforeLastRow, fill, isCharVar, lines, literal, norm, reach, rowLoop, seekTarget, show, type Reason } from '../trace-core.ts';
 import type { CValue, Worksheet } from '../types.ts';
@@ -31,16 +32,43 @@ const isControl = (value: CValue | undefined): value is { t: 'char'; v: number }
 const ControlChar = ({ t, code }: { t: PlayerCopy; code: number }) => (
   <><code translate="no" lang="en" dir="ltr" aria-hidden="true">{ESCAPES[code] ?? `\\x${code.toString(16).padStart(2, '0')}`}</code><span className="trace-sr">{fill(t.controlChar, { code })}</span></>
 );
+/**
+ * "Draw it": the printed characters on squared paper, numbered rows and columns, every row as wide as the widest (the
+ * cells nothing was printed in stay empty). Decoration for sighted learners: the Screen's text is what assistive
+ * technology reads.
+ */
+function DrawGrid({ drawing }: { drawing: Drawing }) {
+  const { rows, cols, cursor } = drawing;
+  const columns = Array.from({ length: cols }, (_, c) => c);
+  return (
+    <span className="trace-draw" aria-hidden="true" translate="no" style={{ '--cols': cols } as CSSProperties}>
+      <span className="trace-draw-corner"/>
+      {columns.map(c => <span key={`c${c}`} className="trace-draw-num">{c + 1}</span>)}
+      {rows.map((row, r) => [
+        <span key={`r${r}`} className="trace-draw-num">{r + 1}</span>,
+        ...columns.map(c => {
+          const cell = row[c]; const here = r === cursor.row && c === cursor.col;
+          return <span key={`${r}-${c}`} className="trace-draw-cell" data-kind={cell?.kind ?? 'empty'} data-fresh={cell?.fresh || undefined} data-cursor={here || undefined}>
+            {cell?.kind === 'mark' ? cell.ch : cell?.kind === 'control' ? '·' : ''}
+          </span>;
+        }),
+      ])}
+    </span>
+  );
+}
+
 /** A template with its one {key} filled by a node (fill() fills text only). */
 const fillNode = (template: string, key: string, node: ReactNode) => {
   const [head, ...tail] = template.split(`{${key}}`);
   return <>{head}{node}{tail.join(`{${key}}`)}</>;
 };
 
-export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap, onWatched, onClose }: {
+export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn = false, onDraw, onTrap, onWatched, onClose }: {
   ctx: Ctx; gate: { limit: number; reason: Reason }; start: number;
   /** Not yet passed or revealed: no total, quiz stops apply. */
   open: boolean; trap: Worksheet['trap']; mine: string[][]; flag: { round: number; col: number } | null;
+  /** "Draw it" on (the player keeps it between replays) and its toggle; only for a drawable lesson. */
+  drawn?: boolean; onDraw?: () => void;
   onTrap: (value: 'ok' | 'shown') => void; onWatched: () => void; onClose: () => void;
 }) {
   const { id, t, lesson, trace, rounds, memory, code, locale } = ctx; const table = lesson.table; const total = trace.steps.length;
@@ -114,6 +142,8 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
   const r = at > 0 ? roundOf(rounds, at - 1) : -1;
   const sentence = step ? narrate(lesson, trace, rounds, at - 1, locale, memory) : t.beforeStart;
   const printed = trace.steps.slice(0, at).map(item => item.out ?? '').join('');
+  // Idea 3: the same printed text on squared paper (draw.ts); this step's own characters are highlighted.
+  const canDraw = drawable(lesson) && !!onDraw; const drawing = canDraw && drawn && printed ? drawPrinted(printed, [...(step?.out ?? '')].length) : null;
   // The latest checked condition (the table's loop, another loop or an if), labelled by its role.
   const lamp = checkLamp(lesson, trace, rounds, at, locale, memory);
   const lampLine = (
@@ -190,8 +220,15 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, onTrap,
             </div>
           ) : lampLine}
           <div className="trace-screen-box">
-            <span id={`${id}-screen`}>{t.screen}</span>
-            <output className="trace-screen" aria-labelledby={`${id}-screen`}>{printed ? <span translate="no" lang="en" dir="ltr">{printed.replace(/\n/g, '↵\n')}</span> : t.nothingPrinted}</output>
+            <div className="trace-screen-head">
+              <span id={`${id}-screen`}>{t.screen}</span>
+              {canDraw && <button type="button" className="trace-btn" aria-pressed={drawn} onClick={onDraw}><Grid3x3 size={18} aria-hidden="true"/><span>{t.drawIt}</span></button>}
+            </div>
+            {/* Drawn: the text stays for screen readers, and the squares (the same characters) are hidden from them. */}
+            <output className="trace-screen" data-drawn={drawing ? '' : undefined} aria-labelledby={`${id}-screen`}>{printed
+              ? <span translate="no" lang="en" dir="ltr" className={drawing ? 'trace-sr' : undefined}>{printed.replace(/\n/g, '↵\n')}</span>
+              : t.nothingPrinted}{drawing && <DrawGrid drawing={drawing}/>}</output>
+            {drawing && <p className="trace-help">{t.drawLegend}</p>}
           </div>
           <div className="trace-say" aria-live={playing ? 'off' : 'polite'} aria-busy={playing || undefined}>
             <p className="trace-narration"><Prose text={stopped && !playing ? fill(t.pausedAt, { n: at, sentence }) : sentence}/></p>

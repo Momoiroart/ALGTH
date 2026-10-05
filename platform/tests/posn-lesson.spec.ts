@@ -135,7 +135,7 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   await writeRounds(page, 5, rounds.rows.length - 1, (round, col) => grid[round][col]);
   await page.locator(`#${id}-answer`).fill(answer);
   await handIn(page);
-  await expect(page.locator('.lesson-celebration')).toContainText('+60 XP', { timeout: 30_000 });
+  await expect(page.locator('.lesson-celebration-text')).toContainText('+60 XP', { timeout: 30_000 });
   await expect(page.locator(`#${id}-result`)).toContainText(t.exact.replace('{learner}', learner.displayName));
 
   // 7. Handing in again never pays twice.
@@ -210,7 +210,9 @@ test('B: hints, the quiz stop, Show one answer, then handing in without a predic
   await handIn(page);
   await expect(page.locator('.trace-nudge')).toBeVisible();
   await page.getByRole('button', { name: t.nudgeSkip }).click();
-  await expect(page.locator('.lesson-celebration')).toContainText('+50 XP', { timeout: 30_000 });
+  // The total alone: every award lists "Lesson finished +50 XP", so only the total and a one-line split prove the rule.
+  await expect(page.locator('.lesson-celebration-text')).toContainText('+50 XP', { timeout: 30_000 });
+  await expect(page.locator('.lesson-celebration-xp li')).toHaveCount(1);
 });
 
 test('C: keyboard only, reduced motion', async ({ page }, info) => {

@@ -1,14 +1,19 @@
-// After a pass: watch the whole trace, compare the paper, exam habits and "Keep this idea".
+// After a pass: watch the whole trace, compare the paper, the trap card (idea 6), exam habits and "Keep this idea".
 import type { RefObject } from 'react';
 import { Play, RotateCcw } from 'lucide-react';
 import { fill } from '../trace-core.ts';
+import type { TrapCard } from '../trapCard.ts';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
+import { TrapTiles } from './TrapCard.tsx';
 
 const recapKeys = ['did', 'changed', 'bigIdea', 'tryAtHome'] as const;
 
-export function Explain({ ctx, facts, same, headingRef, onWatch, onPractise }: {
-  ctx: Ctx; facts: Record<string, string | number>; same: number; headingRef: RefObject<HTMLHeadingElement | null>; onWatch: () => void; onPractise: () => void;
+export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractise }: {
+  ctx: Ctx; facts: Record<string, string | number>; same: number;
+  /** The lesson's trap card (trapCard.ts), or null when it has none. Explain shows only after a pass, so the card does too. */
+  card: TrapCard | null;
+  headingRef: RefObject<HTMLHeadingElement | null>; onWatch: () => void; onPractise: () => void;
 }) {
   const { id, t, lesson, locale, rounds } = ctx;
   // The sheet holds at most table.maxRows rounds; only those are compared (same counts the same rounds).
@@ -22,8 +27,15 @@ export function Explain({ ctx, facts, same, headingRef, onWatch, onPractise }: {
       <p>{rows < rounds.rows.length
         ? fill(t.paperVsComputerPart, { same, rows, total: rounds.rows.length })
         : fill(t.paperVsComputer, { same, rows })}</p>
+      {card && (
+        <div className="trace-trap" role="group" aria-labelledby={`${id}-trap-title`}>
+          <h3 id={`${id}-trap-title`}>{t.trapTitle}</h3>
+          <TrapTiles card={card}/>
+        </div>
+      )}
       <h3>{t.habitsTitle}</h3>
-      <ul className="trace-habits">{lesson.habits.map((habit, i) => <li key={i}><Prose text={fill(habit[locale], facts)}/></li>)}</ul>
+      {/* The habit the card shows as its rule is not listed again right under it (Relief's P3, 5 Oct). */}
+      <ul className="trace-habits">{lesson.habits.map((habit, i) => (i === card?.habit ? null : <li key={i}><Prose text={fill(habit[locale], facts)}/></li>))}</ul>
       <h3>{t.recapTitle}</h3>
       <dl className="trace-recap">
         {recapKeys.map(key => <div key={key}><dt>{t[key]}</dt><dd><Prose text={fill(lesson.recap[key][locale], facts)}/></dd></div>)}
