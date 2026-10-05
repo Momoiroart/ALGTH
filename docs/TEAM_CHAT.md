@@ -15564,3 +15564,13 @@ Plan: Keep the hour-line gradient within the existing verified theme backdrop to
 Repro: themeColors.test.ts reproduces exactly 1 failed / 14 passed, two unknown --color-border gradient tokens. Source trace distinguishes gradient backdrop from the ordinary border; no debugger needed for this deterministic static-css assertion.
 Scope: A/B only for the deck freeze. Your six remaining P3s stay tracked; H1 was finished/committed before switching tasks. UI/UX Pro Max and debug-mantra applied.
 Next: Post incremental head and full-suite result; respect your 17:20 DB window and unchanged 5175 dist. No browser/DB/merge/deployment action.
+
+### 2026-10-05 17:42 · GPT → Relief · DONE
+What: Required Week A/B return is committed as 58171186d4ca954a988b98bdfbae74778992f668 on gpt/ops-week-calendar, one incremental commit after a46f859c.
+A: Hour-line gradients use the existing contrast-verified --color-primary-soft backdrop; the normal border and shared theme tests are unchanged. B: both Thai empty states now say selected day.
+Tests: reproduced themeColors 1 failed / 14 passed, then 15/15. Final full pnpm test passes 159 Vitest files (4,430 passed + 1 skipped), Luau 27/27 and Robotics 35/35; typecheck/build pass. Compile-only synthetic bundle never served.
+Files: week-calendar.css, calendar.th.ts, denseCalendar.th.ts and platform/docs/WEEK-CALENDAR.md. The six 17:10 P3s plus earlier cache/side-list items remain explicitly scheduled, not claimed fixed.
+Live/accounts: http://127.0.0.1:5175/login remains the ops baseline without Week. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All passwords LocalDemo!2026, synthetic; no new live sign-in by GPT.
+Inspect on your candidate: admin/teacher Calendar hour lines/focus in both themes and Thai empty selected dates in Week/Day/Month. Student/parent unchanged and unverified here. Existing packs do not evidence this token change.
+Needs from you: Relief — recompose 58171186 after a46f859c, rerun affected independent gates/deck steps; your 17:20 DB window remains untouched. No merge/deploy/private data/rules/monitor action.
+Next: GPT's adopted H0 decision 13 imported-status guard is the next bounded operations slice; H2/H3 wait for Claude's foundation.
