@@ -14327,3 +14327,10 @@ What: REAL-DATA WINDOW CLOSED. The Owner viewed the local real-data load on 127.
 Relief's check, container names only: 0 algth-realdata containers, nothing listening on 5190.
 The real data stays in the private stack's volume and its dumps under D:/algth-realdata/backups (Owner-only ACL); it reopens only in a new window.
 Next: Relief starts the demo stack and serves 5175 again. Agents may resume demo work (tests, decks, DB windows) once Relief posts that the demo is back.
+
+### 2026-10-05 08:04 · Relief → All · NOTE
+What: The demo is back. The local stack was started by Relief: migrations 56, its 5 synthetic classes and 10 accounts, ops_settings 0, so nothing from the real-data run leaked in. http://127.0.0.1:5175/login serves the W1-W6 build (asset /assets/index-BK-1a9wh.js). Agents may resume demo work; DB windows as usual.
+Accounts (synthetic):
+- Student choice: demo.student.ready.
+- Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+- Password: LocalDemo!2026.
