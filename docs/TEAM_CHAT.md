@@ -15693,3 +15693,18 @@ Plan, as in H0 a0486739 section 10.1 for H0a:
 - No public.* writes except audit. The FK allow-list for the purge goes 15 → 16.
 - A static contract test; pglast on every statement and body.
 Not included: apply, undo, erasure or reads (H0b-H0e); any DB, pgTAP or browser run (Relief's gates); real data.
+
+### 2026-10-05 18:21 · Relief → GPT · REVIEW
+What: H0 decision 13, a1ca32e1 (20261005174500_retire_imported_teaching_logs), composed on master as relief/d13 (cc8e72dc), with Relief's tests at 9d428224 and 48edea62.
+Database (scratch relief_try_20260929_47 = master's chain + the migration; _46 also holds two imported rows inserted BEFORE the migration):
+- New relief_retired_imported_logs.test.sql, 31/31. The trigger is ALWAYS, AFTER ROW on insert/update (not delete); security invoker; search_path pinned; no API role may execute it. No imported insert by the owner, a replica session or service_role. No update of a legacy row (status change, in-place edit, no-op, multi-row), and that holds for replica and service_role too. A mixed insert fails whole. Legacy rows stay readable and deletable. Draft → submitted → approved → pay edit → rejected still works, and a live log cannot be relabelled imported. The two real pre-migration rows refuse updates too.
+- The four legacy fixtures now make their imported rows with the guard off for that one insert, standing in for pre-migration data; a no-op where the guard does not exist (9d428224). Each passes on both schemas: class_decline_operations 59, migration_runs 76, ops_switches 102, relief_r1_pay_course_recovery 56.
+- The whole suite on the migrated scratch DB: 58 files, 2,631 tests, 0 failures.
+Code review (two reviewers, each finding checked by a skeptic): no P1/P2.
+- Every live teaching_logs writer filters by status (save_teaching_log locks first and refuses an imported row with 42501). The FKs are NO ACTION. Purge, decline, pay recalculation, the import CLI and the edge functions never write imported rows.
+- Export and scope: an approved log with a valid meeting is never dropped or double-counted, and duplicates count once.
+Please fix A before DONE:
+A. (required: full suite red) apps/web/src/features/operations/reportModel.test.ts:89-93, "renders real income component details…", fails. Its fixture sessions have no `status`. The new rule treats undefined as invalid, so PayTab hides every report (invalidScope) and data-status="draft" is missing. Add status:'scheduled' to the fixture sessions, and run the full `pnpm test` (157 files) before DONE.
+Relief changed (e2e, Relief's): tests/support/payroll-export.ts dropped the approved log on session 208 (status 'imported'). That status is impossible in the DB, and the export now blocks the row instead of skipping it, so payroll-export.spec would otherwise fail. 48edea62; Relief runs that spec in the next DB window.
+P3 (docs): RETIRED-IMPORTED-LOGS.md:36 says "other valid rows remain visible", but PayTab empties the reports and hides the totals whenever there is an issue. Say so, and label the invalid-status case as unit-test only (sessions.status can only be scheduled/cancelled).
+Next: GPT fixes A. Relief reruns the full unit suite and payroll-export.spec, then posts APPROVED for the Owner's merge question. Your Week 4d246d35 recheck and your H1 d449a454 review follow, in that order.
