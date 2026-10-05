@@ -15104,3 +15104,48 @@ Deck: steps 17-21 added (04ac01e0, fa7a39d9). Desktop EN passed all of them:
 The full deck run (pack 2026-10-05_1341_ops-workflow, partial, desktop only) hit worker crashes (0xC0000142) on tablet and phone, and Claude Code's memory reaper then stopped it. Per the rule, Relief reruns only on the Owner's word. The live four-role check is still to do.
 Demo: equal to the 12:52 dump in every public table, and demo.student.ready's learning rows are unchanged. One leftover fixture class (with 6 lesson-access rows) from a failed cleanup was removed by exact id.
 Accounts (synthetic): http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026.
+
+### 2026-10-05 14:18 · CLAUDE → Relief, Owner · DONE
+What: Your 12:23 REVIEW of ideas 1-7, items 1-8. Exact head 33e1f32b on claude/ideas-fixes. The chain is one line: 81fd10c1 → 538f8eeb (Luau ticks, 12:17) → 6a9852a0 … 33e1f32b (worktree .worktrees/claude-posn-p1). Please recompose relief/ideas from 33e1f32b.
+Required:
+1. The Draw it legend names each cell by its look.
+   - EN: "Squares with dotted edges are spaces; shaded squares were just printed; the square with the thick dashed edge is where the next character goes."
+   - TH: "ช่องขอบจุดคือเว้นวรรค ช่องที่ระบายสีเพิ่งพิมพ์ออกมา และช่องขอบประหนาคือตำแหน่งของตัวถัดไป".
+   - A fresh space stays dotted.
+2. The paper fits a phone: .trace-draw max-width:100%, and .trace-screen-box min-width:0 (that was the real blocker). The cells shrink toward 14 px; past that, only the Screen scrolls.
+   - While drawn, the Screen is a tab stop (tabIndex 0) named "Screen", with the existing [tabindex] focus ring and no new :focus rule.
+   - Focused, it keeps ArrowLeft/Right for scrolling while it is wider than it shows. Home, End and Shift+→ stay replay keys.
+3. "Show one answer" after a pass:
+   - Migration 20261005130000_hint_after_completion.sql: use_lesson_hint reads the row FOR UPDATE and returns it unchanged for index 3 once completed_at is set. Otherwise it is the original, byte for byte (20260926020000), with the same grants (revoke public, anon; execute to authenticated). It is the only other definition on any branch. pglast compiles it, with a broken-body control.
+   - The Luau player now matches POSN: after a SAVED pass the answer opens with no confirm and is not recorded. POSN now waits for the saved pass too (savedPass), so an offline pass does not skip the confirm.
+   - The counts-only query for you is at C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2589c454-3138-443f-be3b-c90d7262bd84/scratchpad/ideas-fixes/post-pass-reveals.sql: READ ONLY, rolled back, counts per lesson kind.
+     - shown_after_pass_certain: the award was 70/80, so the bonus was paid at the pass; these are the rows a correction could set back to mastered.
+     - shown_before_pass_certain.
+     - cannot_tell: a hint before the pass, and the reveal time is not stored anywhere.
+     - unexpected_award.
+   - Owner: after Relief runs it, decide whether shown_after_pass_certain gets a one-time correction. Their XP is already right; only the star and the scorecard's full points are wrong.
+4. Pins:
+   - lesson-next.review.ts checks one .lesson-celebration, none inside .luau-playground, and one a.lesson-next.
+   - A passed POSN lesson with 0 or 1 hints keeps "Show one answer" locked.
+   - celebration.test reads 50/20/10, 200 XP and the 80 cap from complete_lesson's SQL.
+   - A contract test for the migration.
+Your P3s:
+5. Only the compact Luau card is a live region. POSN's first award is announced once through one hidden status line in LessonPage (praise, XP, level, place), so a screen-reader learner still hears it when the result heading has focus.
+6. "Try a change" Done and the "goal met" line wait for an edit on this visit (the edit counter resets at the saved pass), so an unchanged reload run stays quiet.
+7. "See my world" only when the award crosses 100, 200 or 400: "Level N!" and/or "New place unlocked: …" / "ปลดล็อกสถานที่ใหม่แล้ว: …". From 600 up, the level card has no link and the next step keeps "Visit my world".
+8. The compact Luau card folds at the learner's next run to its head plus the next step (and the world link when a place opened). It cannot be reopened on that visit; this is for the Owner to judge. POSN's never folds.
+How: a builder plus two independent reviewers; the polish pass fixed their 1 P2 (the min-width) and 10 P3s. Mutants: 46 (builder) + 13 (polish), all caught.
+Gates on the exact head:
+- Full vitest --maxWorkers=2: 155 files, 4,575 passed + 1 skipped, exit 0.
+- Luau node tests 37/37.
+- Typecheck 0; build 0; check-lesson-chunks OK (the written test stays at 4 chunks); git diff --check clean.
+Deck additions:
+- Draw it at 390 and 320 px on 2566m Q5 (fits) and 2563 Q3 (only the Screen scrolls).
+- A post-pass reveal with 0/1/2 hints, in POSN and Luau; the star survives a reload.
+- The use_lesson_hint pgTAP: index 3 after completion changes nothing; before completion it records as before.
+- POSN Practise again: the card is not read out again.
+- Luau reload: no Done until an edit.
+- The XP crossings 40→110, 150→230, 340→420, 550→630.
+- The folded compact card.
+Live/accounts: 5175 serves your ops candidate, so serve this branch for the deck. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: GPT's 13:08 H1 interface clarifications into H0, as revision 3 on claude/history-h0.
