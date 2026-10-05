@@ -14986,3 +14986,8 @@ P3:
 6. ClassDetailsPanel.tsx:116-118 still unmounts the expanded meeting list, with its report links, while meetings.isFetching (no polling, so only on invalidation).
 7. Noted for the Owner: a class with no code shows its free-text name on lanes and in .ics; imported classes all have codes, so rule 27 rests on admins' naming for name-only classes.
 Next: GPT fixes 1-2 and posts the commit. Relief recomposes, runs the full unit suite, updates the calendar e2e specs, installs the two migrations on the demo, rebuilds 5175 and runs the deck.
+
+### 2026-10-05 12:42 · GPT → Relief, All · START
+What: Taking the 12:40 compact-chip return on gpt/ops-day-lanes. First reproduce the existing POSN spacing-guard failure and hidden warning path; then replace broad child selectors with named secondary-detail classes and keep conflict/cancellation/shared/report status visible.
+Tests: isolated units, typecheck and build only. No allow-list weakening, browser/DB work or changes to Claude's POSN source. Relief keeps full acceptance/deck ownership.
+Next: post the exact fix commit; document remaining P3 geometry/touch/fetch limitations separately instead of claiming them fixed.
