@@ -13,6 +13,7 @@ import { formatMeetingSpan } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import './class-details.css';
 import { MeetingReportSummary, useMeetingReports } from './MeetingReports';
+import { ScheduleCopyPanel } from './ScheduleCopyPanel';
 
 export function ClassDetailsEditor({ details, classId, rooms, onSaved, onClose, onReload }: {
   details: ClassDetails | null; classId: string; rooms: Row[]; onSaved: (r: ClassDetails) => void; onClose: () => void; onReload: () => Promise<ClassDetails | null>;
@@ -110,6 +111,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
       {round === null ? <p className="ops-muted">{t.noRound}</p> : <details className="class-round-disclosure" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary>{t.meetings} · {t.roundNumber(round)}</summary>
         {expanded && <>
         {!admin && <p>{t.ownMeetings}</p>}
+        {admin && <ScheduleCopyPanel key={`${auth.profile?.org_id}:${auth.session?.user.id}:${row.id}:${round}:${auth.locale}`} classId={row.id} round={round} disabled={disabled || !!row.declined_at} />}
         <p className="ops-muted">{t.older}</p>
         {(meetings.isPending || meetings.isFetching) && <p role="status">{t.loading}</p>}
         {meetings.isError ? <div role="alert"><p>{t.meetingError}</p><button disabled={meetings.isFetching} onClick={async () => { await meetings.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>

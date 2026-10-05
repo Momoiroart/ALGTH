@@ -1,0 +1,9 @@
+.schedule-copy { margin-block:.75rem; min-width:0; }
+.schedule-copy section { background:var(--color-surface); border:1px solid var(--color-border); padding:1rem; border-radius:12px; }
+.schedule-copy h4 { margin:0; }
+.schedule-copy p { overflow-wrap:anywhere; }
+.schedule-copy pre, .schedule-copy textarea { white-space:pre-wrap; overflow-wrap:anywhere; font:inherit; line-height:1.7; max-height:22rem; overflow:auto; }
+.schedule-copy textarea { display:block; width:100%; box-sizing:border-box; }
+.schedule-copy-actions { display:flex; flex-wrap:wrap; gap:.5rem; }
+.schedule-copy button { min-height:44px; }
+.schedule-copy [role=alert] { color:var(--color-danger); }
