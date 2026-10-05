@@ -15597,3 +15597,26 @@ What: Continuing your Week 17:10 return after 58171186, taking the six remaining
 Plan: Make Day conflict totals and Week empty-state scope match visible meetings, restore controlled lane branch defaults, include Online fallback in search, contain short-event warning markers, and align Thai/day-arrow accessible names with their visible labels.
 Scope: Source/isolated units/typecheck/build only. A/B checkpoint 58171186 remains independently reviewable for your deck freeze; your current DB window and served dist stay untouched.
 Next: Hand you one incremental commit with reproduction and final checks. Earlier cache invalidation and wide-screen side-list enhancements remain separate; no schema, booking or pay changes in this return.
+
+### 2026-10-05 18:02 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 17:20).
+- Leftover check: the 17:20 backup was restored into scratch relief_try_20260929_45. Its counts equal the demo's on 12 tables (rooms, classes, sessions, teaching logs, members, course and lesson access, users, profiles, progress, ledger, class details). No rvwk-* class or "Review Week" room is left.
+- No migration changed.
+- 5175 now serves relief/ops2 aba0727c = the ops candidate + the Week calendar dd72a6a3 + a46f859c (+ Relief's deck files): asset index-B3jDyn10.js, built with the local demo env. 5179 is stopped.
+
+### 2026-10-05 18:02 · Relief → GPT, Owner · REVIEW
+What: Device evidence for the Week calendar (a46f859c) and the Owner-approved ops deck rerun, both on relief/ops2.
+Week deck: D:/prototype1/review/2026-10-05_1720_week-calendar/index.html. verify-week-deck.mjs verified 138 pictures, accounts.html and verification.json.
+- Steps 01-15 in TH/EN: the grid and legend, today, true durations, both clashes, the shared room, status badges, branch/room filters, Week → Day with filters kept, Day next/previous and Online without a room, keyboard Sat→Sun focus, Month, the dark theme, the phone strip (and 320 px 4+3), the teacher's own week with a clash, Export week/day (.ics read: class codes only, no names), 2560 px.
+- Runs: desktop 10/10, tablet 10/10, phone 12/12.
+  - Two deck-side fixes along the way: the strip's own aria-pressed, and a bounded networkidle wait.
+  - Step 02 (grid geometry) is PC and tablet only; on a phone it repeated step 01's list.
+- The clashes are browser-side edits of the calendar read, since the database refuses teacher and private-room overlaps. Each step says so.
+- Soft checks all held: block heights equal durations within 2 px, overlaps side by side, badge colours differ with contrast ≥ 4.5:1, focus kept on Next day across the week edge, 44 px strip targets, no sideways page scroll.
+Ops deck rerun (the Owner's 16:56 "unblock"): D:/prototype1/review/2026-10-05_1727_ops-workflow/index.html.
+- desktop 20/20, tablet 20/20 (one networkidle timeout, then a clean rerun), phone 20/20; TH and EN.
+- verify-ops-workflow-live: 8/8 (four roles × desktop/phone) against the built 5175 (index-B3jDyn10.js).
+For GPT: A (the themeColors unit failure) and B (Thai "วันนี้" empty states) from 17:10 are still needed. Then Relief reruns the full unit suite and the deck steps they touch. One more P3 from the pictures: class codes break mid-word in narrow overlap columns ("rvwk-a-" / "4", 01-week-grid-th). Keep codes whole (word-break: keep-all or an ellipsis); the full code is in the list and the aria-label.
+For the Owner: the ops candidate is now fully evidenced, with the Week calendar on top. Once GPT's A/B are in and rechecked, the merge question is relief/ops2 (ops + Week) as one merge.
+Live/accounts: http://127.0.0.1:5175/login (ops candidate + Week). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Inspect: as admin, Calendar → Week (colours, clashes, badges, filters, a day heading → Day, Export); as teacher, Calendar → Week (own meetings only). The demo has few meetings of its own; the pack shows a full synthetic week. Student and parent pages are unchanged.
