@@ -56,3 +56,16 @@ export const practiceQuestions: Readonly<Record<string, PracticeQuestion>> = {
   'posn-2567m-q5': q('theory2567m', 5, 2), 'posn-2567m-q6': q('theory2567m', 6, 3), 'posn-2567m-q7': q('theory2567m', 7, 2),
   'posn-2567m-q8': q('theory2567m', 8, 2), 'posn-2567m-q9': q('theory2567m', 9, 3),
 };
+
+/**
+ * The lessons that have a trap card (lesson idea 6, trapCard.ts: a quiz stop and a rule for it), so the lessons page can
+ * count the learner's Trap deck without loading any lesson text. trap-card.test.ts checks it against trapCard over every
+ * shipped lesson.
+ */
+export const trapCardSlugs: ReadonlySet<string> = new Set([
+  'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
+  'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6', 'posn-2564-q7',
+  'posn-2567m-q3', 'posn-2564-q1', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8', 'posn-2563-q2', 'posn-2564-q4',
+  'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4',
+  'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2567m-q8', 'posn-2564-q2',
+]);

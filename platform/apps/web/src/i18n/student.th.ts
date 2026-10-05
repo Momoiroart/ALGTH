@@ -50,4 +50,10 @@ export const studentTh: StudentCopy = {
   practicePassed: (passed: number, total: number) => `ผ่าน ${passed} จาก ${total} ข้อ`,
   practiceScore: (earned: string, possible: string) => `คะแนนฝึก ${earned} จาก ${possible} คะแนน`,
   practiceComplete: 'ฝึกครบทุกข้อที่มีแล้ว',
+  trapDeckTitle: 'สำรับการ์ดกับดัก',
+  trapDeckNote: 'บทเรียน สอวน. แต่ละบทที่ทำผ่านจะได้การ์ดกับดักหนึ่งใบ: จุดที่โจทย์ชอบหลอก และกฎที่ช่วยให้ผ่านไปได้',
+  trapDeckCount: (collected: number, total: number) => `สะสมการ์ดกับดักแล้ว ${collected} จาก ${total} ใบ`,
+  trapDeckEmpty: 'ยังไม่มีการ์ดกับดัก ทำบทเรียน สอวน. ให้ผ่านเพื่อสะสมการ์ด',
+  trapDeckShow: 'ดูการ์ดกับดักที่สะสมไว้', trapDeckHide: 'ซ่อนการ์ดกับดัก',
+  trapDeckLoading: 'กำลังโหลดการ์ดกับดัก…', trapDeckError: 'โหลดการ์ดกับดักไม่สำเร็จ',
 };

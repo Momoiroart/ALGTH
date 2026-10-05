@@ -72,6 +72,8 @@ export const traceCopy = {
     ended: 'The program ends. The screen shows {output}.', pausedAt: 'Paused at step {n}. {sentence}',
     quizTitle: 'Your turn', quizAnswer: 'Your answer for {var}', quizCheck: 'Check', quizShow: 'Show me', quizRight: 'Yes: {value}.',
     paperVsComputer: 'Your paper vs the computer: {same} of {rows} rounds match.', habitsTitle: 'Exam habits',
+    // The trap card after a pass (idea 6, trapCard.ts): the trap tile, then the rule tile.
+    trapTitle: 'Trap card', trapLabel: 'The trap', trapRuleLabel: 'The rule', trapLine: 'Line {n}',
     // A loop longer than the sheet (2567m Q1: 102 rounds, room for 16) is compared on the rows the sheet holds.
     paperVsComputerPart: 'Your paper vs the computer’s first {rows} rounds: {same} of {rows} match. The loop ran {total} rounds in all.',
     recapTitle: 'Keep this idea', did: 'What you did', changed: 'What you found', bigIdea: 'Big idea', tryAtHome: 'Try at home',
@@ -271,6 +273,7 @@ export const traceCopy = {
     ended: 'โปรแกรมจบแล้ว หน้าจอแสดง {output}', pausedAt: 'หยุดที่ขั้นที่ {n} {sentence}',
     quizTitle: 'ถึงตา{learner}แล้ว', quizAnswer: 'คำตอบสำหรับ {var}', quizCheck: 'ตรวจ', quizShow: 'ขอดูคำตอบ', quizRight: 'ใช่แล้ว: {value}',
     paperVsComputer: 'กระดาษเทียบกับคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ', habitsTitle: 'เคล็ดลับทำข้อสอบ',
+    trapTitle: 'การ์ดกับดัก', trapLabel: 'กับดัก', trapRuleLabel: 'กฎที่ต้องจำ', trapLine: 'บรรทัด {n}',
     paperVsComputerPart: 'กระดาษเทียบกับ {rows} รอบแรกของคอมพิวเตอร์: ตรงกัน {same} จาก {rows} รอบ ลูปวนทั้งหมด {total} รอบ',
     recapTitle: 'เก็บแนวคิดนี้ไว้', did: 'สิ่งที่ทำ', changed: 'สิ่งที่ค้นพบ', bigIdea: 'แนวคิดสำคัญ', tryAtHome: 'ลองทำที่บ้าน',
     noteTitle: 'ความคิดที่อยากเก็บไว้', practiseAgain: 'ฝึกอีกครั้ง', confirmPractise: 'ล้างพื้นที่ทด กระดาษทด และคำตอบเพื่อฝึกอีกครั้งหรือไม่? XP และความคืบหน้ายังอยู่',

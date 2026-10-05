@@ -54,5 +54,12 @@ export const studentEn = {
   practicePassed: (passed: number, total: number) => `${passed} of ${total} ${total === 1 ? 'question' : 'questions'} passed`,
   practiceScore: (earned: string, possible: string) => `${earned} of ${possible} practice ${possible === '1' ? 'point' : 'points'}`,
   practiceComplete: 'Practice paper complete',
+  // The POSN Trap deck (TrapDeck, idea 6): one trap card per POSN lesson passed, the cards loaded only on request.
+  trapDeckTitle: 'Trap deck',
+  trapDeckNote: 'Each POSN lesson you pass adds its trap card: where the question tries to catch you, and the rule that gets you past it.',
+  trapDeckCount: (collected: number, total: number) => `${collected} of ${total} trap ${total === 1 ? 'card' : 'cards'} collected`,
+  trapDeckEmpty: 'No trap card yet. Pass a POSN lesson to collect its card.',
+  trapDeckShow: 'Show my trap cards', trapDeckHide: 'Hide my trap cards',
+  trapDeckLoading: 'Loading the trap cards…', trapDeckError: 'The trap cards could not be loaded.',
 };
 export type StudentCopy = typeof studentEn;

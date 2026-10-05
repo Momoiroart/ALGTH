@@ -22,6 +22,7 @@ import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
+import { trapCard } from './trapCard.ts';
 import {
   CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
   parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
@@ -107,6 +108,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
   const facts = useMemo(() => ({ ...traceFacts(trace, rounds, table), ...answerFacts(lesson, trace) }), [trace, rounds, table, lesson]);
   const words = useMemo(() => lessonWords(lesson, trace, code), [code, trace, lesson]);
+  // Idea 6: the trap card, from the lesson as shipped (trapCard boxes it itself); Explain shows it only after a pass.
+  const card = useMemo(() => trapCard(props.lesson, props.trace), [props.lesson, props.trace]);
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
@@ -314,7 +317,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
-        {passed && <Explain ctx={ctx} facts={facts} same={same} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
+        {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
         <Notebook ctx={ctx} note={note} onNote={changeNote}/>
         <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
         {replay && (

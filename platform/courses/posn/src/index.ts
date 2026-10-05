@@ -4,4 +4,7 @@ export { TracePlayground } from './TracePlayground.tsx';
 export type { Prediction, TracePlaygroundProps } from './TracePlayground.tsx';
 export { traceLessons } from './lessons.ts';
 export { POSN_CONTENT_VERSION, lessonSlugs } from './catalog.ts';
+// Idea 6: the trap card after a pass, and the Trap deck's cards (the app loads them lazily, through the player's chunk).
+export { trapCard, type TrapCard } from './trapCard.ts';
+export { loadTrapDeck, TrapDeckCard, type TrapDeckEntry } from './components/TrapCard.tsx';
 export type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';

@@ -8,6 +8,7 @@ import { Avatar } from './Avatar';
 import { LearnerText } from './LearnerText';
 import { Onboarding } from './Onboarding';
 import { PracticePapers } from './PracticePapers';
+import { TrapDeck } from './TrapDeck';
 import { WorldPlaces } from './WorldPlaces';
 import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, useCourseMap, withClass, type CourseMap, type LessonState, type MapLesson } from './courseMap';
 import { EmptyCourseMap, LearnsElsewhere } from './LearnsElsewhere';
@@ -83,6 +84,8 @@ function CourseMapView() {
       {/* The POSN practice scorecard (idea 5): every paper's questions in the class picked, whatever the unit, so it sits
           after the unit's region, not in it (Relief's P3). */}
       <PracticePapers lessons={source} t={t} locale={auth.locale}/>
+      {/* The POSN Trap deck (idea 6): the cards of the passed lessons in the class picked, every unit, like the scorecard. */}
+      <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
     </div>
   </div>;
 }

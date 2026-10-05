@@ -251,6 +251,20 @@
 .trace-habits{margin:0;padding-left:1.25em;display:grid;gap:6px}
 .trace-recap{margin:0;display:grid;gap:12px}
 .trace-recap dt{font-weight:800}.trace-recap dd{margin:0}
+/* The trap card (idea 6): the trap tile, then the rule tile, side by side where two fit (about 2 x 220 px) and stacked on a
+   phone. Each tile is named by its icon and word, never by its colour. The Trap deck shows the same card outside the
+   player, so the card styles its own headings and code chips here (no white-space rule: math-hints.test pins those). */
+.trace-trap{display:grid;gap:10px;min-width:0}
+.trace-trap h3{margin:0;font-size:18px;line-height:1.5;letter-spacing:normal;overflow-wrap:anywhere}
+.trace-trap-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.trace-trap-tile{display:grid;gap:8px;align-content:start;min-width:0;padding:14px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background);color:var(--color-ink)}
+.trace-trap-tile[data-kind=rule]{background:var(--color-primary-soft)}
+.trace-trap-tile h4{display:flex;align-items:center;gap:8px;margin:0;font-size:16px;line-height:1.5;font-weight:800}
+.trace-trap-tile h4 svg{flex:none;color:var(--color-primary)}
+.trace-trap-tile p{margin:0;line-height:1.6;overflow-wrap:anywhere}
+.trace-trap-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.trace-trap-line span{font-weight:800;color:var(--color-muted)}
+.trace-trap code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.95em}
+.trace-trap-tile p code{background:var(--color-surface);border:1px solid var(--color-border);border-radius:6px;padding:0 4px;color:var(--color-ink)}
 .trace-notebook label{font-weight:800}
 .trace-notebook textarea{width:100%;min-height:88px;font:inherit;line-height:1.7;border:1px solid var(--color-muted);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical}
 .trace-source{font-size:14px;color:var(--color-muted)}
