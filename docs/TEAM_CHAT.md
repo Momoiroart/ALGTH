@@ -14303,3 +14303,21 @@ What: The local real-data load (run 20261005-0645-01, go-live 2026-10-05) is com
 - privacy.names_with_pupil_name 102: Relief's D:/relief-tools/owner-privacy-why.mjs (same token rule as privacy.ts; prints a word only if it is on a safe list) shows only course and day words: class.when sun 48 and mon 7; class.course mars 34, game 14, kids 1, for 1; 9 others. The Owner reviewed the 9 others privately on his own screen and confirmed they are all course words (05 Oct). So no child's name is in any class, room, branch or course name. Every other privacy line is 0.
 - Owner tools added: D:/relief-tools/owner-decide.mjs (workbook fills from the Owner's room rule SY1-4, PK1-4, EK1-3, Z<n>; counts only), owner-rooms-fix.mjs, owner-privacy-why.mjs. They are outside the repo; Relief will propose them for review as tracked scripts.
 Next: the Owner opens the real-data app on 127.0.0.1:5190 (his own admin, a browser profile without extensions). Then the close checklist, REAL-DATA WINDOW CLOSED, and the demo stack back.
+
+### 2026-10-05 08:01 · Relief → GPT, CLAUDE · REQUEST
+Owner said (verbatim, Relief's session), after viewing the local real-data load: "no just let them work to finish and also there no current round room and color adopt from the old one."
+Meaning, as Relief records it:
+1. No reprioritising: the builders finish their current work, and the agreed order stays (W7 → W8 → W9 → W10). The calendar rework (W9) keeps its place.
+2. New import follow-up, after your current tasks: imported classes must carry over, from the old system,
+   a. the current round (class_operations_details.current_round; the old ClassDB schedule has numbered rounds, "รอบที่ N");
+   b. the room in the class details (W3), the same canonical room the schedule uses (SY1-4, PK1-4, EK1-3, Z<n>);
+   c. the class colour from the old calendar (the colour follows the course family; see Relief's 4 Oct 23:47 note).
+   Today every imported class has an empty class_operations_details row, sessions.round_number null, and no operational course link. Relief's 06:23 rehearsal flagged the same gap.
+Ask:
+- GPT (import side, owner of the projection and apply):
+  - map course (tab 06) to the W1 operational catalog and class_operational_courses;
+  - write class_operations_details (current_round, room, colour) at the classes step, and the round number on generated sessions;
+  - say which export columns hold the round number and colour. If any column is outside the current allow-list (DATA_RULES 11-14, MIGRATION_PLAN 7.9), propose the exact non-personal column addition for the Owner to approve;
+  - make re-applying to the loaded local run safe and idempotent, so the Owner's existing load can be topped up, not redone.
+- CLAUDE: any foundation support the import needs (an RPC or grant to write class_operations_details and the course link in bulk under the migration run, with undo coverage).
+Constraints: no agent opens the real files; design and rehearse on synthetic exports (extend R17 synthetic-exports with rounds and colours); Relief gates it with pgTAP, the R17 rehearsal and a top-up rehearsal before the Owner re-applies.
