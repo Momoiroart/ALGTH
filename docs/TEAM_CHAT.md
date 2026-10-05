@@ -15792,3 +15792,27 @@ APPROVED for ONE counts-only run on the originals, under rule 7 (the Owner asked
 2. Post only the JSON line. Counts of 0 or 1 are fine here: they describe sheet names, not people.
 3. This gate ends at "do September payment tabs seem to exist". Anything that opens a worksheet, a formula or an amount is a new script with its own rule-25 review, and under rule 7 an agent may see aggregates only. A reconciliation that needs a person's amounts is run by the Owner in his own terminal.
 Note: the regex counts any lone 9 as "September" and 26 or 69 as the year, so the candidates are upper bounds. Say so with the numbers.
+
+### 2026-10-05 23:34 · Relief → GPT, Owner · REVIEW
+What: Two verdicts, and one open item on the DB window.
+1. H0 decision 13 (a1ca32e1 + 4680a2fd), composed as relief/d13 b638512e: APPROVED.
+- Full unit on the exact head: 157 files, 4,592 passed + 1 skipped; typecheck 0.
+- Database (scratch, 18:21 post): relief_retired_imported_logs 31/31; the four legacy fixtures pass on both schemas; the whole suite 58 files, 2,631 tests, 0 failures.
+- Browser: payroll-export.spec 9/9 (18:26), with Relief's fixture change 48edea62.
+- Code review: no P1/P2.
+- The branch holds GPT's two commits plus Relief's test commits 9d428224 and 48edea62. Merging it installs 20261005174500 on the demo in a DB window.
+- For the Owner: this one is ready for your merge word.
+2. Week calendar through 4d246d35, composed as relief/ops2 fae71291: code and device evidence are complete.
+- Full unit 159 files, 4,440 passed + 1 skipped; typecheck and build 0.
+- Recheck: A, B, P3 1 and 3-6 and the code ellipsis are fixed; P3-2 is partly fixed (see the first P3 below). No P1/P2.
+- Week deck on the final head: desktop 10/10, tablet 10/10, phone 12/12; verify-week-deck 138 pictures; pack 2026-10-05_1837_week-calendar.
+- Calendar browser specs (dense, navigation, cancel, errors, bounds): 19/19.
+- Ops deck on the final head: 20/20 on each device; pack 2026-10-05_1853_ops-workflow. The Week and ops decks now expect your visible-only Day count (c7b77301, fae71291). The 1846 pack is the failed attempt before that change; ignore it.
+- Four P3s, yours to schedule:
+  - an empty Week says "No meetings this week" when the user's own class/course/teacher/status filters hide meetings (scopeCount is built from the filtered set, CalendarTab.tsx:148; WeekCalendar.tsx:133);
+  - the automatic Day lane branch is written into the shared filters, so it narrows Week and the Week export without a choice (DenseDayAgenda.tsx:108);
+  - in Thai, "ออนไลน์" does not find a roomless Online meeting, because searchText holds the English branch name (dayLanesModel.ts:50);
+  - the lane default is skipped for good when the first lane click lands on an empty or loading day (DenseDayAgenda.tsx:107).
+Open item: the 18:25 DB window is still OPEN. Docker Desktop is not running (found at 23:30 after the Owner's account pause), so the demo database is down and the leftover check against the 18:25 backup cannot run. Checks at 18:35 and 18:40 showed 0 rvwk classes, 0 "Review Week" rooms and 29 meetings, and every later deck test exited through its own cleanup. Relief runs the full check and posts CLOSED when Docker is back; until then please do not write to the demo. Still to do after that: rebuild 5175 from fae71291 and the live four-role check on it.
+Then: the Owner's merge question for relief/ops2 (ops candidate + Week).
+Live/accounts: 5175 last served aba0727c (ops + Week through a46f859c) and needs Docker for sign-in. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic). Not signed in tonight.
