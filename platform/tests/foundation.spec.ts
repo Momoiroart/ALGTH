@@ -281,7 +281,10 @@ for (const adult of [{ user: 'demo.teacher.a@example.test', base: '/teach' }, { 
     await expect(roster.getByRole('button').first()).toBeVisible();
     await expect(nav.getByRole('link',{name:'Student accounts'})).toHaveAttribute('aria-current','page');
     await expect(nav.getByRole('link',{name:'Classes'})).not.toHaveAttribute('aria-current','page');
-    // Scroll away, then choose the same menu item again: it must bring the roster back.
+    // Scroll away, then choose the same menu item again: it must bring the roster back. Since W5 the per-lesson list is
+    // collapsed, so open it first: the page is then as long as before and the roster can leave the viewport.
+    const individual = page.locator('details:has(.ops-lesson-access)');
+    if (await individual.count()) await individual.first().locator('> summary').click();
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await expect(roster).not.toBeInViewport();
     await nav.getByRole('link',{name:'Student accounts'}).click();

@@ -66,7 +66,7 @@ test('calendar, past reports, approval, income and assignments use real local da
     const added=page.locator('#accounts tbody tr').filter({hasText:'Demo Student Ready'});await expect(added).toHaveCount(1);
     page.once('dialog',dialog=>dialog.accept());await added.getByRole('button',{name:'Remove from this class'}).click();await expect(added).toHaveCount(0);
     await page.screenshot({path:info.outputPath('admin-class-assignments.png'),fullPage:true});
-    await manage.getByRole('combobox',{name:'Class teacher',exact:true}).selectOption(other);
+    await manage.locator('select[name=teacher]').selectOption(other); // the label now also holds W3's teacher help text
     await manage.locator('select[name=status]').selectOption('paused');
     await manage.getByRole('button',{name:'Save class settings'}).click();await expect(page.locator('.ops-message')).toHaveText('Saved');
     await expect(page.locator('.ops-class-heading .ops-badge')).toHaveText('Paused');

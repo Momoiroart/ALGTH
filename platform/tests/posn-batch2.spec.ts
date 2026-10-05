@@ -200,12 +200,13 @@ test('phone: Shift+Tab never hides a working-space box under the sticky headers;
     const section = box.closest('.trace-scratch') as HTMLElement | null;
     return `${describe(box)} at y=${Math.round(rect.top)}..${Math.round(rect.bottom)} of ${innerHeight} is under ${describe(top)} (parent ${describe(top?.parentElement ?? null)}); strip bottom ${Math.round(strip?.getBoundingClientRect().bottom ?? -1)}, header bottom ${Math.round(headBottom)}, --trace-sticky ${section?.style.getPropertyValue('--trace-sticky')}, scroll-margin-top ${getComputedStyle(box).scrollMarginTop}, scrollY ${Math.round(scrollY)}`;
   });
+  // Since the scratch paper (4 Oct) its calculation lines (.trace-calc) sit between the table and the answer: walk through them.
   const walkUp = async () => {
     await page.locator(`#${q9}-answer`).focus();
     let seen = 0;
     for (let press = 0; press < 60; press++) {
       await page.keyboard.press('Shift+Tab');
-      const where = await page.evaluate(() => (document.activeElement?.closest('.trace-table') ? 'box' : document.activeElement?.closest('.trace-scratch') ? 'scratch' : 'out'));
+      const where = await page.evaluate(() => (document.activeElement?.closest('.trace-table') ? 'box' : document.activeElement?.closest('.trace-scratch, .trace-calc') ? 'scratch' : 'out'));
       if (where === 'out') break;
       if (where === 'box') { seen++; await expect.poll(hidden).toBe(''); }
     }

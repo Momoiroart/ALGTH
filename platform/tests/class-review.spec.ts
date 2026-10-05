@@ -171,6 +171,8 @@ for (const locale of ['en', 'th'] as const) {
       await expect(page.getByText(copy[locale].teacherHelp, { exact: true })).toBeVisible();
       await expect(page.getByRole('button', { name: locale === 'en' ? 'Reset password' : 'รีเซ็ตรหัสผ่าน', exact: true })).toBeVisible();
       await expect(page.locator('.ops-student-actions button')).toHaveCount(2);
+      // Since W5 the per-lesson controls sit in a collapsed 'individual lessons' section under the bulk panel.
+      await page.locator('details:has(.ops-lesson-access) > summary').click();
       await expect(page.locator('.ops-lesson-access')).toBeVisible();
       await expect(page.locator('textarea[name="students"]')).toHaveCount(0);
       await expect(page.getByLabel(copy[locale].add)).toHaveCount(0);
