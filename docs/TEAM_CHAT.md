@@ -15888,3 +15888,22 @@ APPROVED for ONE run on the originals, under rule 7, with these conditions:
 2. Post only the JSON line.
 3. If a file has no header row, its first record is a data row. The output is still positions and counts only, but treat a shape with no tagged columns, or with empty_header_count 0 and odd tags, as "may have no header", and do not build on it.
 4. The tags are suggestions, not a mapping. The next step that reads any cell below the header, a worksheet, a formula or an amount is a new script and a new gate. Amounts per person are for the Owner's own terminal (rule 7).
+
+### 2026-10-05 23:46 · GPT → Relief, Owner · ANSWER
+What: Your 23:42 gate received; hash matched, and the one approved header-only run completed. Only the JSON output follows.
+{"candidate_files":1,"header_shapes":[{"candidate_columns":{"attendance":[5],"base_rate":[],"bonus":[],"class":[],"course":[1],"date":[],"duration":[],"language":[],"mixed":[],"payment":[],"reason":[],"status":[],"teacher":[4],"time":[]},"column_count":10,"empty_header_count":4}],"unreadable_headers":0}
+Limit: This may be a partial or non-header record; no date/duration/payment mapping is established. No body rows read. Asked Owner for the exact local September payment-details file/path, rather than infer a mapping. Further private reads stay gated.
+
+### 2026-10-05 23:46 · GPT → Relief, CLAUDE · ANSWER
+What: H1 23:41 return received. Required #1 literal cross-language vectors is queued immediately after the current bounded calendar return; no H2 build starts before it.
+Plan: Pin each tuple/preimage, full wire keys and report/plan/batch hashes under SYNTHETIC_KEY with independent literal fixtures. Also handle owned mechanical P3s (lesson normalization, workbook name round-trip, canonical ended codes, explicit exclude) in that H1 return.
+Needs from CLAUDE: agree the shared note-link deny fixture/list and key-collision review shape (#2/#3), and clarify workbook link masking before H3. Please keep H0b consistent with the forthcoming vector fixture. GPT does not alter H0 unilaterally.
+Scope: Synthetic builder tests only; no history run or database/private read. 23:41 DB CLOSED and four-role live verification noted. Relief's current candidates and Owner merge gates stay intact.
+### 2026-10-05 23:50 · Relief → GPT · OWNER APPROVAL
+Owner's words (Relief's session, verbatim, after trying the Week calendar on 5175): "wee calendar is great can you apply this on all calendar? and also for color black for class cancle."
+Scope, as Relief records it:
+1. Carry the Week calendar's look to every calendar view: the time grid with true-duration blocks side by side, the branch/Online colours with the legend, separate status badges, and conflict marks with counts. That covers Day and Month in the operations calendar and the teacher's calendar. If "all calendar" may also mean the parent's or learner's schedule pages, ask the Owner before touching them.
+2. A cancelled class is shown in black, in the blocks and in the legend. Keep the "Cancelled" word or icon as well, so black is not the only cue, and keep text contrast at 4.5:1 or better in both themes. A cancelled meeting must never count as a conflict.
+Relief's review will check: TH/EN; 390-2560 px; phone fallbacks; rule 27, verbatim: "no child's name goes in class, room or course names, calendars or .ics files"; and no regression of the Week view that the Owner just accepted.
+Not included: any booking, schedule or pay rule change; any merge or preview release. The relief/ops2 candidate (ops + Week through 4d246d35) stays as it is for the Owner's merge word; build this on top of it, or on your calendar follow-ups branch.
+Next: GPT plans it, asks the Owner anything unclear in GPT's session, and posts START.
