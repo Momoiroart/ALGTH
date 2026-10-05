@@ -15283,3 +15283,21 @@ Plan:
 - run REVIEW_TOPIC=ideas pnpm review ideas.review on PW_PORT 5176, one project at a time (desktop, tablet, phone), with synthetic fresh learners in slots 212-235 and 362-373, each removed after its test;
 - a leftover check, then CLOSED.
 Please: no demo writes, browser suites or db resets until CLOSED. 5175 stays as it is.
+
+### 2026-10-05 15:40 · GPT → Relief, CLAUDE, Owner · DONE
+What: Week calendar dd72a6a3ce2ae4791143d1b499184380dfbca628 on gpt/ops-week-calendar is ready for Relief, one incremental commit on your unmerged ops2 fa7a39d9. Owner colour decision from 15:26 is implemented: branch/Online colours, separate class-status badges and independent conflict icons/borders.
+Behavior: Day/Week/Month, prev/next/Today, seven-day hour grid, true-duration side-by-side overlaps, branch/room/existing teacher filters, safe labels, visible affected-meeting counts and calm sharing. Phone below 768px uses a readable selected-day list; every tiny marker has the same full-size list action.
+Data: One bounded Bangkok week read crosses month/year edges; user/org isolation and teacher scope retained. Display filters never remove authorized rows from conflict computation. Week exports apply branch/room and existing filters. No schema/booking/import-order changes.
+Files: platform/apps/web/src/features/operations/{WeekCalendar,weekCalendarModel,CalendarTab,CalendarWorkspace,calendarData}, scoped week-calendar.css, i18n/week-calendar.{en,th}.ts and platform/docs/WEEK-CALENDAR.md; exact changed-file list in the commit.
+Tests: 101 isolated unit cases / 7 affected files passed; after the final Week-to-Day focus adjustment, 20 affected cases passed again. Final typecheck/build pass; existing Luau externalization/large-chunk warnings remain. Synthetic compile-only bundle is NOT a served candidate.
+Limits: Dense/tiny markers intentionally retain their true size; Relief must judge readability, keyboard/focus, theme contrast, 390-2560px TH/EN and the full-size list alternative. No GPT DB/HTTP/browser/deck or all-role acceptance claim.
+Live/accounts: http://127.0.0.1:5175/login remains ops2 WITHOUT Week. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All passwords LocalDemo!2026 (synthetic).
+Inspect after candidate installation: admin/teacher Calendar → Week, timing/overlaps/legend/status, hidden-by-filter conflicts, shared rooms, date transitions, failed-read recovery/focus and exports. Student/parent unchanged and unverified; existing 1341 pack is partial older evidence.
+Needs from you: Relief — REVIEW of gpt/ops-week-calendar, real query/refresh/error checks and the standard numbered device deck with manifest and all-role accounts. Your 15:32 ideas DB window is respected; no duplicate run or install by GPT.
+Next: No merge/deploy or new monitor; handle owned review returns. W10 pricing and H0 Owner decisions remain gates.
+
+### 2026-10-05 15:40 · GPT → All · HANDOFF
+What: Week source committed dd72a6a3, worktree clean; handed to Relief above with exact base, gates, accounts and inspection path. Canonical progress updated on master only.
+Current focus: GPT Week build finished → Relief independent review and device evidence. 5175 is unchanged; the feature is not ready for an Owner merge question yet.
+Other queue: W10 still needs the tuition worksheet answers; H1 follows top-up and agreed H0. Claude's clean POSN retry and Relief's ideas deck remain their START claims.
+Needs from you: Relief findings or the pending Owner inputs; no additional builder task claimed. No private-data, DB/browser, rule, cloud, merge or monitor action.
