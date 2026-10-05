@@ -19,10 +19,11 @@ export function adaptPassed(adapt: Pick<Adapt, 'check'> | undefined, result: Run
 
 /**
  * True only for the run that first meets the challenge after the card was shown: never before the card (open is the card
- * as it was when Run was pressed), never before the code is edited on this visit (edited: a reload restores the draft,
- * which may already meet the challenge, and one unchanged Run would say "Done" again; Relief's 12:23 P3 6), and never
- * again once done, so "Done" is announced once and then stays for the visit. The Mission checks line still says what the
- * run met (adaptPassed): only the Done line and its announcement wait for an edit.
+ * as it was when Run was pressed), never before the code is edited after the card showed on this visit (edited: a reload
+ * restores the draft, which may already meet the challenge, and the passing code may meet it too, as call-a-function's
+ * does; one unchanged Run would say "Done" without a change; Relief's 12:23 P3 6), and never again once done, so "Done"
+ * is announced once and then stays for the visit. The Mission checks line waits for the same edit before it says the
+ * goal was met (LessonPlayground).
  */
 export const adaptNewlyDone = (open: boolean, edited: boolean, done: boolean, adapt: Pick<Adapt, 'check'> | undefined, result: RunResult) =>
   open && edited && !done && adaptPassed(adapt, result);

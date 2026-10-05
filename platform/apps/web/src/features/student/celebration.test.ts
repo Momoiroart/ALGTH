@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest';
 import { studentEn } from '../../i18n/student.en';
 import { studentTh } from '../../i18n/student.th';
 import { WORLD_UPGRADES } from '@algorithmics/luau/world';
+import { fillLearner } from '@algorithmics/course-sdk';
 import { LESSON_XP, levelProgress, NO_HINTS_XP, PREDICTION_XP, placeOpened, xpSplit } from './celebration';
 import { XP_PER_LEVEL } from './highlights';
-import { LessonCelebration, type Award } from './LessonCelebration';
+import { awardSpoken, LessonCelebration, type Award } from './LessonCelebration';
 import type { FinishNext } from './courseMapModel';
 
 // The "You did it" card (the Owner's idea 1, 5 Oct). Synthetic values only. complete_lesson's rules
@@ -118,7 +119,9 @@ describe('the card, in both languages', () => {
     expect(studentEn.levelUp(2)).toBe('Level 2!');
     expect(studentTh.levelUp(2)).toBe('เลเวล 2!');
     expect(studentEn.placeOpened({ en: 'Blossom pond', th: 'สระดอกไม้' })).toBe('New place unlocked: Blossom pond.');
-    expect(studentTh.placeOpened({ en: 'Blossom pond', th: 'สระดอกไม้' })).toBe('ปลดล็อกที่ใหม่แล้ว: สระดอกไม้');
+    // สถานที่, as My world says it (worldPlaces), not a bare ที่ that also reads as "at" or "that".
+    expect(studentTh.placeOpened({ en: 'Blossom pond', th: 'สระดอกไม้' })).toBe('ปลดล็อกสถานที่ใหม่แล้ว: สระดอกไม้');
+    expect(studentTh.worldPlaces).toContain('สถานที่');
   });
   // Relief's 12:23 P3 7: the places open at 100, 200 and 400 XP, not every 200, so "See my world" comes only with one.
   it('a new level that opens no place (600, 800 …): the "Level N!" card with no link; the next step keeps its world link', () => {
@@ -187,12 +190,16 @@ describe('the card, in both languages', () => {
         const folded = card(t, value, { mastered: true, compact: true, collapsed: true, next });
         expect(folded.startsWith(`<div class="lesson-celebration" data-kind="${value.xpAwarded ? 'award' : 'repeat'}" data-compact="true" data-collapsed="true" role="status" aria-atomic="false"><p class="lesson-celebration-head">`)).toBe(true);
         for (const part of ['lesson-celebration-xp', 'lesson-celebration-star', 'lesson-celebration-level', 'lesson-celebration-bar']) expect(folded, part).not.toContain(part);
-        // The same head, and the next step's own row as it was: folding only takes parts away (a live region reads none).
+        // The same head, and the next step's own row as it was: folding takes parts away (a live region reads none). The
+        // one exception: when the award opened a place, the place card's world link goes, so the row gets its own
+        // "Visit my world" back (the 12:23 re-review): a folded card always keeps a way to My world.
         const head = (html: string) => html.match(/<p class="lesson-celebration-head">[\s\S]*?<\/p>/)![0];
-        const actions = (html: string) => html.match(/<span class="lesson-celebration-actions">[\s\S]*?<\/span>(?=<\/div>$)/)?.[0];
+        const actions = (html: string) => html.match(/<span class="lesson-celebration-actions">[\s\S]*?<\/span>(?=<\/div>$)/)?.[0] ?? '';
+        const opened = !value.alreadyCompleted && placeOpened(value.totalXp, value.xpAwarded) !== null;
         expect(head(folded)).toBe(head(open));
-        expect(actions(folded)).toBe(actions(open));
+        expect(actions(folded)).toBe(opened ? actions(open).replace(/<\/span>$/, `<a href="/learn/world" data-discover="true">${t.visitWorld} →</a></span>`) : actions(open));
         expect(hrefs(folded)[0]).toBe('/learn/lesson/lesson-2');
+        expect(hrefs(folded), 'a way to My world').toContain('/learn/world');
         for (const href of hrefs(folded)) expect(hrefs(open)).toContain(href);
       }
       // Inside POSN's result (not compact) it never folds.
@@ -222,6 +229,19 @@ describe('one polite announcement', () => {
       const html = card(studentEn, value, { mastered: true, next });
       expect(html).not.toMatch(/role="|aria-live|aria-atomic/);
     }
+  });
+  // The 12:23 re-review: with the card silent inside POSN's result, LessonPage's hidden status says the first award once
+  // (wired in lessonNext.test.ts). These are its words: the praise, the XP, a new level and a new place when there are.
+  it('POSN’s one spoken line for a first award: the praise, +N XP, the new level and place; nothing for a repeat', () => {
+    const pond = WORLD_UPGRADES.find(place => place.id === 'pond')!.name;
+    expect(awardSpoken(award(80, 230), studentEn)).toBe(`You did it! +80 XP Level 2! A new level reached. ${studentEn.placeOpened(pond)}`);
+    expect(awardSpoken(award(50, 50), studentEn)).toBe('You did it! +50 XP');
+    expect(awardSpoken(award(80, 630), studentEn)).toBe('You did it! +80 XP Level 4! A new level reached.');
+    expect(awardSpoken(award(70, 110), studentEn)).toBe(`You did it! +70 XP ${studentEn.placeOpened(WORLD_UPGRADES.find(place => place.id === 'garden')!.name)}`);
+    // Thai: the name only through the {learner} slot, as the card's praise; without a name the sentence is written without it.
+    expect(awardSpoken(award(80, 230), studentTh, 'Mew')).toBe('ทำได้แล้ว Mew! +80 XP เลเวล 2! ขึ้นเลเวลใหม่แล้ว ปลดล็อกสถานที่ใหม่แล้ว: สระดอกไม้');
+    expect(awardSpoken(award(50, 50), studentTh)).toBe(`${fillLearner(studentTh.didIt, null)} +50 XP`);
+    for (const value of [award(0, 230, true), award(80, 230, true), award(0, 120)]) expect(awardSpoken(value, studentEn)).toBe('');
   });
   it('every word is final from the first render, and the moving bar and the icons are hidden from assistive technology', () => {
     const html = card(studentTh, award(80, 230), { mastered: true });

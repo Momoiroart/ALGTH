@@ -144,13 +144,17 @@ describe('the player keeps it between replays, never saved; the styles', () => {
     const rule = css.match(/\.trace-draw\{[^}]*\}/)![0];
     expect(rule).toContain('width:max-content;max-width:100%;');
     expect(rule).not.toContain('max-width:none');
+    // The screen box is a grid item of the replay's state column: without min-width:0 its automatic minimum is the
+    // paper's full width, which widens the column, so max-width:100% never bites (the 12:23 re-review's P2).
+    expect(css).toContain('.trace-screen-box{display:grid;gap:4px;min-width:0}');
+    expect(css).toContain('.trace-replay-state{display:grid;gap:12px;align-content:start;min-width:0}');
   });
 });
 
 describe('the legend names each cell by how it looks (Relief’s 12:23 item 1)', () => {
-  it('English: a dotted edge, filled, a thick dashed edge; no "outlined" (every cell has an edge)', () => {
-    expect(traceCopy.en.drawLegend).toBe('Each square holds one printed character. Squares with dotted edges are spaces; filled squares were just printed; the square with the thick dashed edge is where the next character goes.');
-    expect(traceCopy.en.drawLegend).not.toMatch(/outlined|highlighted/);
+  it('English: a dotted edge, shaded, a thick dashed edge; no "outlined" (every cell has an edge), no "filled" (every printed square holds a character)', () => {
+    expect(traceCopy.en.drawLegend).toBe('Each square holds one printed character. Squares with dotted edges are spaces; shaded squares were just printed; the square with the thick dashed edge is where the next character goes.');
+    expect(traceCopy.en.drawLegend).not.toMatch(/outlined|highlighted|filled/);
   });
   it('Thai: ขอบจุด is a space, ระบายสี was just printed, ขอบประหนา is the next cell; เส้นประ never names the space again', () => {
     expect(traceCopy.th.drawLegend).toBe('หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องขอบจุดคือเว้นวรรค ช่องที่ระบายสีเพิ่งพิมพ์ออกมา และช่องขอบประหนาคือตำแหน่งของตัวถัดไป');
@@ -164,14 +168,17 @@ describe('the legend names each cell by how it looks (Relief’s 12:23 item 1)',
 
 describe('the drawn screen’s own keys', () => {
   const wide = { scrollWidth: 600, clientWidth: 320 }; const fits = { scrollWidth: 320, clientWidth: 320 };
-  it('scrolls itself with left, right, Home and End only while it is wider than it shows', () => {
-    for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) expect(screenScrolls(key, wide), key).toBe(true);
-    for (const key of ['PageUp', 'PageDown', 'ArrowUp', ' ']) expect(screenScrolls(key, wide), key).toBe(false);
-    expect(screenScrolls('ArrowRight', fits), 'nothing to scroll: the replay steps as before').toBe(false);
-    expect(screenScrolls('ArrowRight', null), 'focus elsewhere').toBe(false);
+  it('scrolls itself with plain left and right only, and only while it is wider than it shows', () => {
+    for (const key of ['ArrowLeft', 'ArrowRight']) expect(screenScrolls(key, false, wide), key).toBe(true);
+    // Browsers scroll Home and End up and down, never sideways: they stay the replay's Start and End.
+    for (const key of ['Home', 'End', 'PageUp', 'PageDown', 'ArrowUp', ' ']) expect(screenScrolls(key, false, wide), key).toBe(false);
+    expect(screenScrolls('ArrowRight', true, wide), 'Shift+right stays "Finish this loop"').toBe(false);
+    expect(screenScrolls('ArrowLeft', true, wide), 'Shift+left stays the replay’s').toBe(false);
+    expect(screenScrolls('ArrowRight', false, fits), 'nothing to scroll: the replay steps as before').toBe(false);
+    expect(screenScrolls('ArrowRight', false, null), 'focus elsewhere').toBe(false);
   });
-  it('the replay asks it before its step keys', () => {
+  it('the replay asks it before its step keys, with Shift', () => {
     const dialog = readFileSync(new URL('./components/ReplayDialog.tsx', import.meta.url), 'utf8');
-    expect(dialog).toContain("if (target.closest('input, textarea, select') || screenScrolls(event.key, target.closest<HTMLElement>('.trace-screen[data-drawn]'))) return;");
+    expect(dialog).toContain("if (target.closest('input, textarea, select') || screenScrolls(event.key, event.shiftKey, target.closest<HTMLElement>('.trace-screen[data-drawn]'))) return;");
   });
 });

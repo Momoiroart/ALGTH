@@ -188,7 +188,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   });
   it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');
-    expect(complete).toContain('if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));}setAward(response);}');
+    expect(complete).toContain('if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}');
     expect(complete).toContain('if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
     expect(page).not.toContain("queryKey:['student-lessons'");
   });
@@ -218,6 +218,18 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   });
   it('Luau leaves the step to the banner of its one-screen layout; only POSN shows it under the result (Relief 15:03 P3 #2)', () => {
     expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {');
+  });
+  // The 12:23 re-review: POSN's card is no live region (P3 5), so its first award is said once, by a hidden status that
+  // never remounts. Only a first finish fills it (a repeat pass or Practise again leaves it as it is, so nothing is read
+  // twice); awardSpoken's words are tested in celebration.test.ts.
+  it('POSN: one hidden status, always there, filled once by the first award; Luau has its live card instead', () => {
+    expect(page).toContain("const [spoken, setSpoken] = useState('');");
+    expect(page.match(/setSpoken\(/g), 'one place fills it').toHaveLength(1);
+    expect(complete).toContain('if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}');
+    expect(page).toContain('</header>{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ?');
+    expect(page.match(/role="status"/g), 'the save notice and this status').toHaveLength(2);
+    const css = readFileSync(new URL('./student.css', import.meta.url), 'utf8');
+    expect(css).toContain('.lesson-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
   });
   it('the compact card folds at the learner’s next run after it showed, never inside POSN’s result (Relief’s 12:23 P3 8)', () => {
     expect(page).toContain('const [folded, setFolded] = useState(false);');

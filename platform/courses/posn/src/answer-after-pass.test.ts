@@ -128,6 +128,30 @@ describe('"Show one answer" after a pass (Relief P2, idea 5)', () => {
       expect([dialog(), worked(), calls.hints]).toEqual([undefined, false, []]);
     });
   }
+  // The 12:23 re-review: the no-confirm path waits for the server's pass, as in the Luau player. A pass whose save failed
+  // (offline) is no pass to the server yet: an answer opened then is confirmed and recorded, so the next hand-in that
+  // saves says so and the lesson is not starred as passed on one's own.
+  const right = serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: trace.stdout });
+  it('after a pass on this visit whose save failed, it is still confirmed and recorded', async () => {
+    const calls = await open({ initialCode: right, onComplete: () => Promise.reject(new Error('offline')) });
+    await press(button(t.handIn));
+    expect(calls.runs, 'the hand-in passed').toHaveLength(1);
+    await press(button(t.showAnswer));
+    expect(dialog()?.textContent).toContain(t.confirmAnswer);
+    await press(button(t.confirmYes));
+    await act(async () => { reactProps(dialog()!).onClose?.(); });
+    expect(calls.hints).toEqual([{ count: 2, answerRevealed: true }]);
+    await press(button(t.handIn));
+    expect(calls.runs).toEqual([false, true]);
+  });
+  it('after a pass saved on this visit, it opens at once and is not recorded', async () => {
+    const passes: boolean[] = [];
+    const calls = await open({ initialCode: right, onComplete: evidence => { passes.push(evidence.passed); } });
+    await press(button(t.handIn));
+    expect(passes, 'complete_lesson was asked once, for a pass').toEqual([true]);
+    await press(button(t.showAnswer));
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+  });
   it('an answer shown before an earlier pass stays recorded on every later hand-in', async () => {
     const calls = await open({ initialCompleted: true, initialAnswerRevealed: true });
     expect(worked()).toBe(true);

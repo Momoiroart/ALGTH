@@ -131,7 +131,7 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
   const finishLoop = () => { if (canNext && loopTo !== null) seek(loopTo); };
   const onKeyDown = (event: KeyboardEvent<HTMLDialogElement>) => {
     const target = event.target as HTMLElement;
-    if (target.closest('input, textarea, select') || screenScrolls(event.key, target.closest<HTMLElement>('.trace-screen[data-drawn]'))) return;
+    if (target.closest('input, textarea, select') || screenScrolls(event.key, event.shiftKey, target.closest<HTMLElement>('.trace-screen[data-drawn]'))) return;
     const act = replayKey(event.key, event.shiftKey && !!loop, {
       next, back, nextRound, previousRound, finishLoop, start: () => go(0), end: () => seek(gate.limit),
     });

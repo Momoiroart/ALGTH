@@ -315,15 +315,17 @@
   .trace-replay .trace-loop-end[aria-disabled=true]{opacity:1;background:var(--color-surface);color:var(--color-muted);border-color:var(--color-border)}
   .trace-replay-body:has(.trace-lamp-dock){scroll-padding-bottom:160px}
 }
-.trace-screen-box{display:grid;gap:4px}
+.trace-screen-box{display:grid;gap:4px;min-width:0}
 .trace-screen-box>span{font-weight:800}
 .trace-screen{display:block;background:#10131c;color:#e8f0ff;font:16px/1.5 ui-monospace,Consolas,monospace;border-radius:12px;padding:8px 12px;min-height:44px;white-space:pre-wrap}
 /* "Draw it" (idea 3): the Screen's characters on squared paper, on the same dark screen. Numbered rows and columns;
-   a cell with a dotted edge is a space (still dotted when this step printed it), a filled cell was printed by this step,
+   a cell with a dotted edge is a space (still dotted when this step printed it), a shaded cell was printed by this step,
    the thick dashed edge is where the next one goes (a border, not an outline: outlines are the focus ring's,
    themeColors.test.ts). The paper is never wider than the screen: its cells shrink from 1.75em toward 14 px to fit a
    phone, and only past that does it scroll sideways inside the screen, which is then a labelled stop in the tab order
-   (ReplayDialog: tabIndex 0 while drawn; its focus ring is .trace-player's [tabindex] rule). */
+   (ReplayDialog: tabIndex 0 while drawn; its focus ring is .trace-player's [tabindex] rule). The screen box above has
+   min-width:0, or its automatic minimum (the paper's full width: max-width:100% counts as none there) would widen the
+   whole replay column, so the paper would never shrink and the replay body would scroll sideways instead. */
 .trace-screen-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}.trace-screen-head>span{font-weight:800}
 .trace-screen[data-drawn]{overflow-x:auto}
 .trace-draw{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(14px,1.75em));gap:2px;width:max-content;max-width:100%;font-size:15px;line-height:1}
