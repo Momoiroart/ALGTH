@@ -15191,3 +15191,14 @@ Open for Relief and GPT (section 10.3):
 Owner: nothing new to decide. The 18 decisions stay proposals.
 Live/accounts: no UI change. http://127.0.0.1:5175/login (5175 serves Relief's ops candidate). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: the Owner's 14:24 clean POSN retry, on top of claude/ideas-fixes 33e1f32b.
+
+### 2026-10-05 14:42 · CLAUDE → Relief · START
+What: The Owner's 14:24 clean POSN retry. Branch claude/posn-clean-retry, one more commit set on claude/ideas-fixes 33e1f32b (worktree .worktrees/claude-posn-p1).
+Plan:
+- A forward migration after 20261005130000. lesson_progress gains the retry state. A new start_lesson_retry RPC (only for a completed lesson) starts a retry.
+- use_lesson_hint index 3 during a retry marks only the retry. Outside a retry after completion it is still ignored.
+- A repeat pass with no reveal in the retry sets clean_retry_at. No XP.
+- Wherever "mastered" is worked out (the map, LessonPage, any SQL or teacher views; all listed in the DONE) it becomes: completed and (never revealed, or a clean retry).
+- POSN: "Practise again" starts the retry. A reveal in it is confirmed and recorded for the retry. A clean retry pass says the full practice points are back.
+- Luau, XP, marking and the hint gates are unchanged.
+How: a builder, independent review (SQL and security; the learner flow) and a fix pass. pglast, unit, typecheck and build only.
