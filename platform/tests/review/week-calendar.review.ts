@@ -349,7 +349,8 @@ for (const locale of ['en', 'th'] as const) {
         expect.soft(Math.abs(bIso.width - column.width), 'the isolated 12:00 meeting regains the full width').toBeLessThanOrEqual(2);
         await revealInGrid([w.block('m60')]);
       }
-      await shot(page, info, locale, '02-true-durations', 'Admin: overlapping meetings side by side',
+      // Phone: the grid is hidden and the Monday list is already step 01's second screen, so step 02 is PC and tablet only (Relief).
+      if (wide) await shot(page, info, locale, '02-true-durations', 'Admin: overlapping meetings side by side',
         `Location: same week, ${named(d[1])}. Inspect: the Monday column${wide ? '' : ' (phone: the day list)'}. Expected: ${wide ? `09:00–10:00 (${f.classes.a.code}), 09:30–11:00 (${f.classes.b.code}) and 09:00–11:00 (${f.classes.c.code}) share the column in three equal side-by-side parts; their heights are 60, 90 and 120 minutes on the hour axis (checked within 2 px from the axis scale; the 09:30 block starts half an hour lower); the isolated 12:00–13:00 meeting below takes the full column width again; no block is stretched to a minimum height` : `the day list shows the same four meetings with their exact times 09:00–10:00, 09:00–11:00, 09:30–11:00 and 12:00–13:00 (the grid is not shown below 768 px)`}. ${evidence}`,
         wide ? [{ loc: w.heading(1), label: 'the Monday heading' }, { loc: w.block('m60'), label: '09:00–10:00, 60 min' }, { loc: w.block('m90'), label: '09:30–11:00, 90 min' },
           { loc: w.block('m120'), label: '09:00–11:00, 120 min' }, { loc: w.block('iso'), label: '12:00–13:00 at full width' }]

@@ -60,7 +60,7 @@ assert(outsideMaster.every(path => path.startsWith('platform/tests/') || path.st
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
 // Device-only steps: the phone strip (phone only), the strip at 320 px (phone only, 320x844) and the 2560 px wide
 // screen (desktop only, 2560x1440). A long step may be split into -a/-b screens on some devices only.
-const onlyOn = { '11-phone-strip': 'phone', '11b-phone-320': 'phone', '15-wide-2560': 'desktop' };
+const onlyOn = { '11-phone-strip': ['phone'], '11b-phone-320': ['phone'], '15-wide-2560': ['desktop'], '02-true-durations': ['desktop', 'tablet'] };
 const base = id => id.replace(/-[ab]$/, '');
 const sizeOf = (project, id) => (base(id) === '11b-phone-320' ? [320, 844] : base(id) === '15-wide-2560' ? [2560, 1440] : sizes[project]);
 const lines = async name => { await plainFile(join(packDir, name)); return (await readFile(join(packDir, name), 'utf8')).split(/\r?\n/).filter(Boolean).map(line => JSON.parse(line)); };
@@ -71,7 +71,7 @@ if (flags.has('--steps')) assert.equal(ids.length, Number(flags.get('--steps')),
 assert(new Set(manifest.map(entry => entry.file)).size === manifest.length, 'No picture may be listed twice');
 for (const step of new Set(ids.map(base))) for (const project of Object.keys(sizes)) {
   const shots = manifest.filter(entry => entry.project === project && base(entry.id.replace(/-(?:th|en)$/, '')) === step);
-  if (onlyOn[step] && onlyOn[step] !== project) { assert.equal(shots.length, 0, `${step} belongs to ${onlyOn[step]} only`); continue; }
+  if (onlyOn[step] && !onlyOn[step].includes(project)) { assert.equal(shots.length, 0, `${step} belongs to ${onlyOn[step].join(' and ')} only`); continue; }
   const byLocale = locale => shots.filter(entry => entry.id.endsWith(`-${locale}`)).map(entry => entry.id.replace(/-(?:th|en)$/, '')).sort();
   assert(byLocale('en').length > 0, `${step} must be pictured at ${project}`);
   assert.deepEqual(byLocale('th'), byLocale('en'), `${step} at ${project} must have the same screens in Thai and English`);
