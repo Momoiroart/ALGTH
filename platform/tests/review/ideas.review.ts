@@ -205,7 +205,7 @@ for (const locale of ['en', 'th'] as const) {
     await page.locator('.trace-result[data-passed] .lesson-celebration-levelup a').click();
     const gardenWorld = await expectWorld(page, locale, garden.to);
     await shot(page, info, locale, '02-world-garden', 'My World at 110 XP: the garden island unlocked',
-      `Location: “${t.levelUpWorld} →” on the card of step 01. Expected: My World with “${t.worldPlaces}”: ${gardenWorld}. Each state is a word with its icon, never colour alone.`);
+      `Location: “${t.levelUpWorld} →” on the card of step 01. Inspect: the “Places in my world” list and the XP line at the top. Expected: My World with “${t.worldPlaces}”: ${gardenWorld}. Each state is a word with its icon, never colour alone.`);
 
     seedXp(made.id, 150);
     const pond = award(150, 80);
@@ -214,11 +214,11 @@ for (const locale of ['en', 'th'] as const) {
     await handIn(page, q2, true);
     await expectCard(page, locale, pond);
     await shot(page, info, locale, '03-card-pond', '150 → 230 XP: Level 2 and the blossom pond',
-      `Location: the same learner topped up to 150 XP (xp_ledger) → POSN 2560 Q2 → “${tc.pass}” chosen, then the compiled output handed in. Inspect: ${cardExpected(locale, pond)}`);
+      `Location: the same learner topped up to 150 XP (xp_ledger) → POSN 2560 Q2 → “${tc.pass}” chosen, then the compiled output handed in. Inspect: the “You did it” card under the score. Expected: ${cardExpected(locale, pond)}`);
     await page.locator('.trace-result[data-passed] .lesson-celebration-levelup a').click();
     const pondWorld = await expectWorld(page, locale, pond.to);
     await shot(page, info, locale, '04-world-pond', 'My World at 230 XP: the pond unlocked too',
-      `Location: “${t.levelUpWorld} →” on the card of step 03. Expected: ${pondWorld}.`);
+      `Location: “${t.levelUpWorld} →” on the card of step 03. Inspect: the “Places in my world” list and the XP line at the top. Expected: ${pondWorld}.`);
   });
 
   test(`${locale} idea 1-2: the tower (340→420), then a level with no place (550→630)`, async ({ page }, info) => {
@@ -233,11 +233,11 @@ for (const locale of ['en', 'th'] as const) {
     await handIn(page, q1, true);
     await expectCard(page, locale, tower);
     await shot(page, info, locale, '05-card-tower', '340 → 420 XP: Level 3 and the stargazer tower',
-      `Location: student (seeded with 340 XP) → POSN 2560 Q1 → “${tc.pass}”, then the compiled output handed in. Inspect: ${cardExpected(locale, tower)}`);
+      `Location: student (seeded with 340 XP) → POSN 2560 Q1 → “${tc.pass}”, then the compiled output handed in. Inspect: the “You did it” card under the score. Expected: ${cardExpected(locale, tower)}`);
     await page.locator('.trace-result[data-passed] .lesson-celebration-levelup a').click();
     const towerWorld = await expectWorld(page, locale, tower.to);
     await shot(page, info, locale, '06-world-all-open', 'My World at 420 XP: every place unlocked',
-      `Location: “${t.levelUpWorld} →” on the card of step 05. Expected: ${towerWorld}.`);
+      `Location: “${t.levelUpWorld} →” on the card of step 05. Inspect: the “Places in my world” list and the XP line at the top. Expected: ${towerWorld}.`);
 
     seedXp(made.id, 550);
     const levelOnly = award(550, 80);
@@ -359,7 +359,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(showAnswer).toHaveAttribute('aria-disabled', 'true');
     await page.locator('.trace-hints').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '13-posn-answer-locked-1', 'After a pass, 1 hint: still locked',
-      `Location: the same panel after “${fill(tc.revealHint, { n: 1 })}”. Expected: hint 1 open (“${fill(tc.hintsUsed, { n: 1 })}”), “${tc.showAnswer}” still locked with “${tc.showAnswerLocked}”, and “${fill(tc.revealHint, { n: 2 })}” offered.`);
+      `Location: the same panel after “${fill(tc.revealHint, { n: 1 })}”. Inspect: the help panel under the answer box. Expected: hint 1 open (“${fill(tc.hintsUsed, { n: 1 })}”), “${tc.showAnswer}” still locked with “${tc.showAnswerLocked}”, and “${fill(tc.revealHint, { n: 2 })}” offered.`);
 
     await revealHint(2).click();
     await expect(page.locator('.trace-hints .trace-hint')).toHaveCount(2);
@@ -370,14 +370,14 @@ for (const locale of ['en', 'th'] as const) {
     expect.soft(readLocalSql(`select answer_revealed from public.lesson_progress where student_id='${made.id}' and lesson_id='${q1.db}';`), 'the answer opened after the pass is not recorded').toBe('f');
     await page.locator('.trace-worked').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '14-posn-answer-open-2', 'After a pass, 2 hints: the worked answer opens at once',
-      `Location: the same panel after “${fill(tc.revealHint, { n: 2 })}”, then “${tc.showAnswer}”. Expected: the “${tc.workedTitle}” section opens directly, with no confirm dialog (“${tc.confirmYes}” / “${tc.confirmNo}” never shows); the server keeps the lesson mastered (checked: answer_revealed stays false).`);
+      `Location: the same panel after “${fill(tc.revealHint, { n: 2 })}”, then “${tc.showAnswer}”. Inspect: the help panel and the worked answer. Expected: the “${tc.workedTitle}” section opens directly, with no confirm dialog (“${tc.confirmYes}” / “${tc.confirmNo}” never shows); the server keeps the lesson mastered (checked: answer_revealed stays false).`);
 
     const trap = page.locator('.trace-explain .trace-trap');
     await expect(trap.locator('h3')).toHaveText(tc.trapTitle);
     await expect(trap.locator('.trace-trap-tile')).toHaveCount(2);
     await trap.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '15-posn-trap-card', 'The trap card after the pass',
-      `Location: POSN 2560 Q1 after the pass → the section under the sheet. Expected: “${tc.trapTitle}” with two tiles: “${tc.trapLabel}” (a warning icon, “${fill(tc.trapLine, { n: '…' })}”, the printed line in code and what happens there) and “${tc.trapRuleLabel}” (a shield icon and the rule); the habit used as the rule is not listed again below it.`);
+      `Location: POSN 2560 Q1 after the pass → the section under the sheet. Inspect: the explanation section under the result. Expected: “${tc.trapTitle}” with two tiles: “${tc.trapLabel}” (a warning icon, “${fill(tc.trapLine, { n: '…' })}”, the printed line in code and what happens there) and “${tc.trapRuleLabel}” (a shield icon and the rule); the habit used as the rule is not listed again below it.`);
 
     const spoken = page.locator('.lesson-sr-only[role=status]');
     const said = await spoken.textContent();
@@ -392,7 +392,7 @@ for (const locale of ['en', 'th'] as const) {
     expect.soft(await spoken.textContent(), 'the hidden award status is not set again').toBe(said);
     await kept.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '16-posn-practise-again', 'Practise again: the card stays, quietly',
-      `Location: “${tc.practiseAgain}” → “${tc.confirmPractiseYes}” on the same lesson. Expected: the result card is gone and the empty answer box is back; in its place the same “You did it” card with its next step, exactly one card; it has no role="status" or aria-live and sits in no live region (checked), and the page's hidden award status is unchanged, so nothing is read out again.`);
+      `Location: “${tc.practiseAgain}” → “${tc.confirmPractiseYes}” on the same lesson. Inspect: the place where the result card was. Expected: the result card is gone and the empty answer box is back; in its place the same “You did it” card with its next step, exactly one card; it has no role="status" or aria-live and sits in no live region (checked), and the page's hidden award status is unchanged, so nothing is read out again.`);
 
     const paper = practicePapers.find(item => item.id === practiceQuestions[q1.id]!.paper)!;
     const points = (value: number) => String(Math.round(value * 100) / 100);
@@ -431,7 +431,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(card.locator('.practice-paper-stamp')).toHaveText(t.practiceComplete);
     await page.locator('.practice-papers').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '18-scorecard-half', 'A pass after “Show one answer” earns half its points',
-      `Location: POSN 2560 Q2 with hints 1 and 2, “${tc.showAnswer}” → “${tc.confirmYes}” (before the pass), then the compiled output handed in → My lessons. Expected: Q2 “${posn2560q2.title[locale]}” shows “${t.stateCompleted}” (no star) and Q1 keeps its star; the “${paper.short[locale]}” card says “${t.practicePassed(2, 2)}” and “${t.practiceScore(points(earned), points(possible))}” (Q2's ${points(practiceQuestions[q2.id]!.points)} point counted as half) and shows the stamp “${t.practiceComplete}”.`);
+      `Location: POSN 2560 Q2 with hints 1 and 2, “${tc.showAnswer}” → “${tc.confirmYes}” (before the pass), then the compiled output handed in → My lessons. Inspect: the Q2 tile and the practice scorecard. Expected: Q2 “${posn2560q2.title[locale]}” shows “${t.stateCompleted}” (no star) and Q1 keeps its star; the “${paper.short[locale]}” card says “${t.practicePassed(2, 2)}” and “${t.practiceScore(points(earned), points(possible))}” (Q2's ${points(practiceQuestions[q2.id]!.points)} point counted as half) and shows the stamp “${t.practiceComplete}”.`);
 
     const deck = page.locator('.trap-deck');
     await expect(deck.locator('.trap-deck-count')).toHaveText(t.trapDeckCount(trapTotal, trapTotal));
@@ -443,7 +443,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(deck.locator('.trap-deck-list > li').first().locator('h3 a')).toContainText(posn2560q1.title[locale]);
     await deck.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '19-trap-deck', 'The Trap deck: one card per passed lesson',
-      `Location: My lessons → “${t.trapDeckTitle}” → “${t.trapDeckShow}”. Expected: “${t.trapDeckCount(trapTotal, trapTotal)}”, the button now “${t.trapDeckHide}”, and ${trapTotal} cards, each headed by its lesson as a link (first “${posn2560q1.title[locale]}”) with the tiles “${tc.trapLabel}” and “${tc.trapRuleLabel}”.`);
+      `Location: My lessons → “${t.trapDeckTitle}” → “${t.trapDeckShow}”. Inspect: the Trap deck section on My lessons. Expected: “${t.trapDeckCount(trapTotal, trapTotal)}”, the button now “${t.trapDeckHide}”, and ${trapTotal} cards, each headed by its lesson as a link (first “${posn2560q1.title[locale]}”) with the tiles “${tc.trapLabel}” and “${tc.trapRuleLabel}”.`);
   });
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -497,7 +497,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(banner).toHaveAttribute('role', 'status');
     await top(page);
     await shot(page, info, locale, '21-luau-replay-skipped', 'After Skip: the final world, then the ticks',
-      `Location: “${lt.skip}” (“${lt.skipLabel}”) pressed during the replay. Expected: the bar is gone and the world shows the final scene; every check under “${lt.checks}” now has its ✓ and the line “${lt.passed}”; the compact “You did it” card is at the top; the hidden status says “${replayNote(locale, 'replayDone', total)}”.`);
+      `Location: “${lt.skip}” (“${lt.skipLabel}”) pressed during the replay. Inspect: the world, “Mission checks” and the card at the top. Expected: the bar is gone and the world shows the final scene; every check under “${lt.checks}” now has its ✓ and the line “${lt.passed}”; the compact “You did it” card is at the top; the hidden status says “${replayNote(locale, 'replayDone', total)}”.`);
 
     if (narrow) await tab(0).click();
     const again = page.waitForResponse(response => response.url().includes('/rpc/complete_lesson'), { timeout: 90_000 });
@@ -509,7 +509,7 @@ for (const locale of ['en', 'th'] as const) {
     if (await skip.isVisible()) await skip.click();
     await top(page);
     await shot(page, info, locale, '22-luau-card-folded', 'The next run folds the compact card',
-      `Location: Run again with the same code. Expected: the card at the top folded to one line (Relief's 12:23 P3 8: no XP parts, no level bar or level line), now “${t.alreadyInStory}”, with its next step still there; the panes below move up.`);
+      `Location: Run again with the same code. Inspect: the compact card at the top and the panes below it. Expected: the card at the top folded to one line (Relief's 12:23 P3 8: no XP parts, no level bar or level line), now “${t.alreadyInStory}”, with its next step still there; the panes below move up.`);
 
     if (narrow) await tab(2).click();
     const guide = page.locator('.luau-guide-pane');
@@ -523,7 +523,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(answer).toBeDisabled();
     await answer.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '24-luau-answer-locked-1', 'Luau after a pass, 1 hint: still locked',
-      `Location: “${lt.hint}” pressed once. Expected: hint 1 shown, “${lt.hint} (1/${luauLesson.hints.length})”, and “${lt.answer}” still disabled.`);
+      `Location: “${lt.hint}” pressed once. Inspect: the help panel beside the code. Expected: hint 1 shown, “${lt.hint} (1/${luauLesson.hints.length})”, and “${lt.answer}” still disabled.`);
     for (let n = 1; n < luauLesson.hints.length; n++) await hint.click();
     await expect(answer).toBeEnabled();
     await answer.click();
@@ -532,7 +532,7 @@ for (const locale of ['en', 'th'] as const) {
     expect.soft(readLocalSql(`select answer_revealed from public.lesson_progress where student_id='${made.id}' and lesson_id='${luauOne}';`), 'the answer opened after the pass is not recorded').toBe('f');
     await guide.locator('pre').scrollIntoViewIfNeeded();
     await shot(page, info, locale, '25-luau-answer-open-2', `Luau after a pass, ${luauLesson.hints.length} hints: the answer opens at once`,
-      `Location: every hint open (“${lt.hint} (${luauLesson.hints.length}/${luauLesson.hints.length})”), then “${lt.answer}”. Expected: the worked code shows right away under the hints, with no “${lt.confirmAnswer}” confirm (checked: no browser dialog); the server keeps the lesson mastered (checked: answer_revealed stays false).`);
+      `Location: every hint open (“${lt.hint} (${luauLesson.hints.length}/${luauLesson.hints.length})”), then “${lt.answer}”. Inspect: the help panel and the worked answer. Expected: the worked code shows right away under the hints, with no “${lt.confirmAnswer}” confirm (checked: no browser dialog); the server keeps the lesson mastered (checked: answer_revealed stays false).`);
 
     await page.goto('/learn/courses');
     const tile = page.locator(`a.lesson-tile[href^="/learn/lesson/${luauOne}"]`);
@@ -540,7 +540,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(tile).toContainText(t.stateMastered);
     await tile.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '26-luau-map-star', 'After a reload the course map keeps the star',
-      `Location: student → My lessons (a fresh page load). Expected: lesson 1 “${luauLesson.title[locale]}” still shows the star and “${t.stateMastered}”: opening the answer after the pass did not cost it.`);
+      `Location: student → My lessons (a fresh page load). Inspect: the lesson 1 tile on the course map. Expected: lesson 1 “${luauLesson.title[locale]}” still shows the star and “${t.stateMastered}”: opening the answer after the pass did not cost it.`);
   });
 
   // -------------------------------------------------------------------------------------------------------------------
@@ -584,7 +584,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.luau-adapt-status')).toContainText(lt.adaptNote.split('{success}')[0]!.trim());
     await card.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '28-luau-adapt-done', '“Try a change”: Done after an edit and a Run',
-      `Location: the code edited to the goal (the last value 0 → 1) and Run. Expected: the card shows “✓ ${lt.adaptDone}” with “${success}”; the Mission checks line says “${lt.adaptChecks}” (checked) and the lesson stays finished.`);
+      `Location: the code edited to the goal (the last value 0 → 1) and Run. Inspect: the “Try a change” card and “Mission checks”. Expected: the card shows “✓ ${lt.adaptDone}” with “${success}”; the Mission checks line says “${lt.adaptChecks}” (checked) and the lesson stays finished.`);
 
     await page.reload();
     await expect(page.locator('.cm-content')).toBeVisible({ timeout: 60_000 });
@@ -600,7 +600,7 @@ for (const locale of ['en', 'th'] as const) {
     await expect(page.locator('.luau-adapt-status')).toHaveText('');
     await card.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '29-luau-adapt-reload', 'After a reload, one unchanged Run: no Done',
-      `Location: the browser's reload of the same lesson (the changed code comes back as the draft), then Run without any edit. Expected: the “${lt.adapt}” card is there at once (the lesson was passed before this visit) but WITHOUT “${lt.adaptDone}” (Relief's 12:23 P3 6: only an edit on this visit counts); the Mission checks line says “${lt.failed}”, nothing is announced.`);
+      `Location: the browser's reload of the same lesson (the changed code comes back as the draft), then Run without any edit. Inspect: the “Try a change” card and “Mission checks”. Expected: the “${lt.adapt}” card is there at once (the lesson was passed before this visit) but WITHOUT “${lt.adaptDone}” (Relief's 12:23 P3 6: only an edit on this visit counts); the Mission checks line says “${lt.failed}”, nothing is announced.`);
   });
 }
 
