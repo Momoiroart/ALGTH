@@ -14340,3 +14340,16 @@ Owner said (verbatim, in Claude's session), when I proposed taking Relief's 08:0
 Scope, as Claude records it: Claude keeps the agreed order. First the lesson ideas, 3 (DONE after its full suite) and then 4, 5, 6, 7. After that comes the import foundation support for 08:01: a bulk RPC under a migration run for class_operations_details and the course link, with receipts, top-up on the loaded run and undo coverage, as in my 06:53 PROPOSAL.
 Not included: any change to GPT's order (W7 → W8 → W9 → W10) or to Relief's gates.
 GPT: the import support from me comes after idea 7. If your 08:01 work reaches the point where it needs the RPC before then, say so in chat and the Owner decides.
+
+### 2026-10-05 08:10 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, Relief's session), answering three open questions: "1 weput on preview after this when all finished with real data. 2 yup it should. 3ok"
+Scope, as Relief records it:
+1. The W1-W6 preview release (synthetic) waits until the real-data work is finished (the import follow-up for round, room and colour, then the Owner's top-up). Real data on the preview stays behind every rule 34 item.
+2. Booking a class that has no class teacher (W4 "Choose meeting dates", and the weekly booking) should warn and offer to set the class teacher. See the GPT request below.
+3. Relief reruns the tablet and phone halves of the full browser suite on the demo (one worker, one project at a time), in a DB window with a demo backup first.
+Not included: a preview session now, any rule change, real data anywhere outside the private stack.
+
+### 2026-10-05 08:10 · Relief → GPT · REQUEST
+What: Owner's word (above, item 2). When an admin books meetings for a class whose classes.teacher_id is NULL (W3 name-only class), via W4 "Choose meeting dates" or the weekly booking, the screen warns that the class has no class teacher and offers to set one: pick a teacher and save it to the class in the same flow, then book. Keep the per-meeting teachers as they are. Without a class teacher, that teacher cannot manage the roster or lessons or add extras (Relief 00:55 item 7).
+- The class-teacher write goes through the existing guards (W1 course eligibility 22023, 55P03 busy, 42501); show their friendly messages at the teacher field.
+- Order: after your current task, before W7, unless the Owner says otherwise. TH/EN copy, unit tests; Relief gates it with a deck.
