@@ -1,5 +1,6 @@
 import type { WeekCalendarCopy } from './week-calendar.en';
 export const weekCalendarTh: WeekCalendarCopy = {
+  colourLegend: 'สีสาขาและคาบเรียนที่ยกเลิก',
   view: 'มุมมองตารางเรียน', day: 'วัน', week: 'สัปดาห์', month: 'เดือน',
   previous: 'สัปดาห์ก่อน', next: 'สัปดาห์ถัดไป', today: 'วันนี้', date: 'เลือกวันที่',
   exportWeek: 'ส่งออกตารางสัปดาห์นี้', exportDay: 'ส่งออกตารางวันที่เลือก',

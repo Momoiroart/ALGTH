@@ -65,6 +65,12 @@ it('distinguishes a user-filtered empty week from no own meetings',async()=>{
   await change('Class status','paused');
   expect(cards('week-block')).toHaveLength(0);
   expect(find(e=>e.tagName==='P'&&reactProps(e).className==='week-empty')!.textContent).toBe('No meetings match these filters.');
+  const list=find(e=>e.tagName==='SECTION'&&reactProps(e).className==='week-day-list')!;
+  expect(list.textContent).toContain('No meetings match these filters.');
+  expect(list.textContent).not.toContain('No sessions on this day.');
+  await click('Day');
+  expect(find(e=>e.tagName==='P'&&reactProps(e).className==='dense-day-empty')!.textContent).toBe('No classes match these filters.');
+  expect(find(e=>e.tagName==='P'&&reactProps(e).className==='dense-day-total')!.textContent).not.toContain('0');
 });
 
 it('does not carry an automatic Day lane branch into Week or its export',async()=>{

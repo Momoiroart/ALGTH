@@ -4,15 +4,17 @@ import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
-import { buildDayLanes, courseColour, type Conflict } from './dayLanesModel';
+import { buildDayLanes, type Conflict } from './dayLanesModel';
 import type { DenseDayEntry } from './denseDayModel';
 import './day-lanes.css';
+import { CalendarClassStatus, calendarBranchTone } from './CalendarAppearance';
 
 export function DayConflictFlags({ conflict, locale }: { conflict?:Conflict; locale:'en'|'th' }) {
   const t=locale==='en'?dayLanesEn:dayLanesTh;
   return <span className="day-lane-flags">{conflict?.teacher && <span className="day-conflict"><TriangleAlert size={14} aria-hidden="true"/>{t.teacherConflict}</span>}{conflict?.room && <span className="day-conflict"><TriangleAlert size={14} aria-hidden="true"/>{t.roomConflict}</span>}{conflict?.shared && <span>{t.shared}</span>}</span>;
 }
-export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,report }: {
+export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,report,classes }: {
+  classes?:Map<string,Record<string,any>>;
   entries:DenseDayEntry[]; day:string; mode:'rooms'|'teachers'; scale:number; locale:'en'|'th'; conflicts:Map<string,Conflict>;
   onSelect:(session:Record<string,any>)=>void; report:(id:string)=>ReactNode;
 }) {
@@ -27,8 +29,8 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
         {layout.lanes.map(lane=><section className="day-lane-row" key={lane.key} aria-labelledby={`${id}-${lane.key}`}>
           <h3 id={`${id}-${lane.key}`} className="day-lane-label"><span className="day-lane-label-content"><span>{lane.branch && (dc.branchNames[lane.branch] || lane.branchName || dc.unassigned)}</span>{lane.label || t.unassigned}<small>{lane.cards.length} {dc.sessions}</small></span></h3>
           <div className="day-lane-track" style={{ width:layout.width }}>
-            {lane.cards.map(({ entry,start,width,track })=><button type="button" key={entry.session.id} className="day-lane-card" data-session-id={entry.session.id} data-compact={width<150}
-              style={{ left:(start-layout.from)*layout.pixelsPerMinute,gridRow:track+1,width,borderInlineStartColor:courseColour(entry.courseName) }}
+            {lane.cards.map(({ entry,start,width,track })=><button type="button" key={entry.session.id} className="day-lane-card" data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'} data-session-id={entry.session.id} data-compact={width<150}
+              style={{ left:(start-layout.from)*layout.pixelsPerMinute,gridRow:track+1,width }}
               onClick={()=>onSelect(entry.session)}>
               <strong>{entry.classCode || dc.missingClass}</strong><span className="day-lane-detail">{entry.courseName || t.otherCourse}</span>
               <span className="day-lane-clock">{entry.startTime}–{entry.endTime}</span>
@@ -37,6 +39,7 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
               <span className="day-lane-detail">{dc.teacher}: {entry.teacherName || t.unassigned}</span>
               <span className="day-lane-sr">{dc.branchNames[entry.branchKey] || entry.branchName || dc.unassigned}</span>
               <span className="day-lane-status" data-status={entry.session.status}>{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{t.cancelled}</>:t.scheduled}</span>
+              <CalendarClassStatus row={classes?.get(entry.classId)} locale={locale}/>
               <DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={locale}/>
               {report(entry.session.id)}<span className="day-lane-detail day-lane-open">{t.details} →</span>
             </button>)}

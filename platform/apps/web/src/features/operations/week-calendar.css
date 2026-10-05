@@ -1,10 +1,3 @@
-.week-calendar { --week-active:#166534; --week-active-bg:#f0fdf4; --week-review:#92400e; --week-review-bg:#fffbeb; --week-samyan:#1d4ed8; --week-pinklao:#0f766e; --week-eakamai:#9a4b08; --week-online:#7e22ce; --week-other:#526075; --week-samyan-bg:#eff6ff; --week-pinklao-bg:#ecfdf5; --week-eakamai-bg:#fff7ed; --week-online-bg:#faf5ff; --week-other-bg:#f1f5f9; min-width:0; max-width:100%; }
-:root[data-theme=dark] .week-calendar { --week-active:#86efac; --week-active-bg:#14532d; --week-review:#fcd34d; --week-review-bg:#451a03; --week-samyan:#93c5fd; --week-pinklao:#5eead4; --week-eakamai:#fdba74; --week-online:#d8b4fe; --week-other:#cbd5e1; --week-samyan-bg:#172c47; --week-pinklao-bg:#15352e; --week-eakamai-bg:#3c2c1b; --week-online-bg:#31203e; --week-other-bg:#263044; }
-.week-calendar [data-branch] { --week-accent:var(--week-other); --week-tint:var(--week-other-bg); }
-.week-calendar [data-branch=samyan] { --week-accent:var(--week-samyan); --week-tint:var(--week-samyan-bg); }
-.week-calendar [data-branch=pinklao] { --week-accent:var(--week-pinklao); --week-tint:var(--week-pinklao-bg); }
-.week-calendar [data-branch=eakamai] { --week-accent:var(--week-eakamai); --week-tint:var(--week-eakamai-bg); }
-.week-calendar [data-branch=online] { --week-accent:var(--week-online); --week-tint:var(--week-online-bg); }
 .calendar-view-options { display:flex; flex-wrap:wrap; gap:8px; margin-block:8px 16px; }
 .calendar-view-options button { min-height:44px; }
 .calendar-view-options [aria-pressed=true] { background:var(--color-primary-soft); border-color:var(--color-primary); font-weight:800; }

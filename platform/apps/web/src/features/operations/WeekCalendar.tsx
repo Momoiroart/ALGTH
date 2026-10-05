@@ -8,7 +8,7 @@ import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
-import { classStatus } from './classBrowserModel';
+import { CalendarLegend, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
 import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
 import { safeRoom } from './dayLanesModel';
 import './week-calendar.css';
@@ -48,14 +48,9 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
     if (!branchNames.has(branch.key)) branchNames.set(branch.key, branch.name || dc.unassigned);
   }
   const branch = (key: string) => branchNames.get(key) || dc.unassigned;
-  const tone = (key: string) => ['branch:samyan', 'branch:pinklao', 'branch:eakamai', 'branch:online'].includes(key) ? key.slice(7) : 'other';
+  const tone = calendarBranchTone;
   const rooms = input.rooms.filter(room => !filters.branchKey || denseBranchIdentity(safeRoom(room).branch).key === filters.branchKey);
-  const status = (card: WeekCard) => {
-    const row = classes.get(card.entry.classId);
-    if (!row) return { key: 'unknown', label: t.unknownStatus };
-    const key = classStatus(row);
-    return { key, label: key === 'review' ? t.review : key === 'declined' ? t.declined : cc.classStatuses[key] ?? t.unknownStatus };
-  };
+  const status = (card: WeekCard) => calendarClassStatus(classes.get(card.entry.classId), input.locale);
   const cardLabel = (card: WeekCard) => [card.entry.classCode || dc.missingClass, card.entry.courseName, `${card.entry.startTime}–${card.entry.endTime}`,
     branch(card.entry.branchKey), card.entry.roomName, card.entry.teacherName || dc.missingTeacher, `${t.status}: ${status(card).label}`,
     card.entry.session.status === 'cancelled' ? t.cancelled : '',
@@ -69,7 +64,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
   </>;
   const shiftDay = (amount: -1 | 1) => moveCalendarDay(input.selectedDate, amount);
   const count = layout.days.reduce((sum, day) => sum + day.cards.length, 0);
-  return <section className="week-calendar" aria-labelledby={`${id}-title`}>
+  return <section className="week-calendar calendar-palette" aria-labelledby={`${id}-title`}>
     <header className="week-toolbar">
       <div><h2 id={`${id}-title`}>{t.title}</h2><p className="week-range" aria-live="polite">
         {format(range[0].date, { day: 'numeric', month: 'short', year: 'numeric' })} – {format(range[6].date, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
@@ -90,10 +85,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
         onChange={e => { if (isCalendarDate(e.target.value)) onDate(e.target.value); }} /></label>
       <label className="week-search">{dc.search}<input type="search" value={filters.query ?? ''} onChange={e => onFilters({ ...filters, query: e.target.value })} /></label>
     </div>
-    <ul className="week-legend" aria-label={t.branchColours}>
-      {['samyan', 'pinklao', 'eakamai', 'online'].map(name => <li key={name} data-branch={name}><i aria-hidden="true" />{branch(`branch:${name}`)}</li>)}
-      <li data-branch="other"><i aria-hidden="true" />{t.other}</li>
-    </ul>
+    <CalendarLegend locale={input.locale} />
     <p className="ops-muted week-help" id={`${id}-help`}>{t.help} <a href={`#${id}-list`}>{t.skip}</a></p>
     <p className="ops-muted">{cc.timezone} · {t.scope}</p>
     <nav className="week-day-strip" aria-label={t.dayOverview}>
@@ -117,7 +109,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
         <div className="week-grid-body" style={{ height }}>
           <div className="week-hour-axis" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{ top: (tick - layout.from) * scale }}>{String(tick / 60).padStart(2, '0')}:00</span>)}</div>
           {layout.days.map(day => <div className="week-day-column" key={day.date} data-available={day.available}>
-            {day.cards.map(card => <button key={card.entry.session.id} type="button" className="week-block" data-branch={tone(card.entry.branchKey)}
+            {day.cards.map(card => <button key={card.entry.session.id} type="button" className="week-block" data-calendar-block data-branch={tone(card.entry.branchKey)}
               data-session-id={card.entry.session.id} data-warning={card.conflict.teacher || card.conflict.room} data-cancelled={card.entry.session.status === 'cancelled'}
               aria-label={cardLabel(card)} title={cardLabel(card)}
               style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale,
@@ -133,12 +125,12 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
       {count === 0 && <p className="week-empty">{layout.days.some(day => day.scopeCount > 0) ? t.noMatches : t.noSessions}</p>}
     </>}
       <section className="week-day-list" id={`${id}-list`} tabIndex={-1} aria-labelledby={`${id}-list-title`}>
-        <header><div><h3 id={`${id}-list-title`}>{t.list}</h3><p>{format(input.selectedDate, { dateStyle: 'full' })}{!unavailableText && <> · {t.count(selected.cards.length)}</>}</p></div>
+        <header><div><h3 id={`${id}-list-title`}>{t.list}</h3><p>{format(input.selectedDate, { dateStyle: 'full' })}{!unavailableText && <> · {(selected.cards.length === 0 && selected.scopeCount > 0 ? t.noMatches : t.count(selected.cards.length))}</>}</p></div>
           <div className="week-controls"><button type="button" aria-label={t.previousDay} disabled={!shiftDay(-1)} onClick={() => onDate(shiftDay(-1))}><ChevronLeft size={18} aria-hidden="true" /></button>
             <button type="button" aria-label={t.nextDay} disabled={!shiftDay(1)} onClick={() => onDate(shiftDay(1))}><ChevronRight size={18} aria-hidden="true" /></button></div></header>
         {!unavailableText && selected.conflictCount > 0 && <p className="week-warning"><TriangleAlert size={16} aria-hidden="true" />{t.conflicts(selected.conflictCount)}</p>}
-        {unavailableText ? <p role="status" className="ops-flag">{unavailableText}</p> : selected.cards.length === 0 ? <p>{cc.noDaySessions}</p> : <ul>{selected.cards.map(card => <li key={card.entry.session.id} data-branch={tone(card.entry.branchKey)}>
-          <button type="button" onClick={() => onSelect(card.entry.session)} className="week-list-meeting" aria-label={`${t.open}: ${cardLabel(card)}`}>
+        {unavailableText ? <p role="status" className="ops-flag">{unavailableText}</p> : selected.cards.length === 0 ? <p>{selected.scopeCount > 0 ? t.noMatches : cc.noDaySessions}</p> : <ul>{selected.cards.map(card => <li key={card.entry.session.id} data-branch={tone(card.entry.branchKey)}>
+          <button type="button" onClick={() => onSelect(card.entry.session)} className="week-list-meeting" data-calendar-block data-branch={tone(card.entry.branchKey)} data-cancelled={card.entry.session.status === 'cancelled'} aria-label={`${t.open}: ${cardLabel(card)}`}>
             <span className="week-list-time">{card.entry.startTime}–{card.entry.endTime}
               {(card.entry.startsBeforeDay || card.entry.endsOnLaterDay) && <small>{card.entry.startsBeforeDay ? t.earlier : t.later}</small>}</span>
             <span className="week-list-facts"><strong>{card.entry.classCode || dc.missingClass}</strong><span>{card.entry.courseName}</span>

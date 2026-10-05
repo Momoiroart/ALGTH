@@ -1,4 +1,43 @@
 # Operations Week calendar
+## Staff calendar appearance (6 October 00:38)
+
+Source: `gpt/calendar-view-consistency`, after `4a512c52`. The accepted Week
+palette is now reused in staff Day lists, room/teacher lanes and Month counts.
+Month retains its compact overview: at most six count categories per date,
+then the existing detailed day agenda. It never expands seventy meetings into
+seventy Month cells. Existing Week geometry and true-duration Day lanes remain.
+
+Cancelled blocks and count badges are black with white text, a labelled legend,
+and a cancellation icon/text in meeting details. Cancelled meetings still do
+not contribute conflicts. Class status is a separate labelled badge, using the
+same status interpretation as Week. The Day agenda and Week selected-day list
+now distinguish filters hiding meetings from an empty authorized schedule.
+
+Reusable API for Claude: `CalendarAppearance.tsx` exports `CalendarLegend` and
+`calendarBranchTone`; `calendar-appearance.css` scopes visual tokens beneath
+`.calendar-palette`. Blocks use `data-calendar-block`, `data-branch` (samyan,
+pinklao, eakamai, online, other) and `data-cancelled`. Family/learner wrappers
+can reuse those visual pieces with their own authorized data. They must not
+reuse staff class-status/conflict/actions/export controls. No shared-package
+move or student/parent route changes are included here.
+
+Builder evidence: 74 operations files / 1,089 tests pass; subsequent focused
+appearance/theme checks pass 21/21, including the new 70-meeting bounded-count
+case. Typecheck/build pass. Initial Thai fixture expected a shortened label;
+corrected to the actual localized text. The theme guard caught a decorative
+swatch outline; changed it to a border without weakening the guard. Palette
+checks prove black/white 21:1 and branch-count text >=4.5:1 in both themes.
+These are synthetic unit/render/static checks, not measured browser contrast.
+
+Relief review: light/dark TH/EN PC/tablet/phone; especially Month badge wrapping
+at 390px and busy dates, no hidden labels behind fixed navigation, keyboard
+date selection, black cancelled blocks in every staff view and no extra clash
+warnings. Check role scope and filtered-empty recovery. Use the standard dated
+deck, all-role account card, manifest and evidence verification.
+
+Live URL/accounts and baseline-only packs are below; the new compile-only
+build is unserved. No database, booking, pay, private-data or cloud change.
+
 ## Cache and dialog recovery return (6 October 00:26)
 
 Increment after `1ad0f1ee`, addressing Relief's 00:08 required A and P3s 1/3.
