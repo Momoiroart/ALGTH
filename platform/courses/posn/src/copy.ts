@@ -61,7 +61,7 @@ export const traceCopy = {
     lampCheckTrue: '{filled} is true', lampCheckFalse: '{filled} is false',
     letterCell: 'letter', quizLetterHelp: "Type the letter, with or without quotes (' ').",
     screen: 'Screen', nothingPrinted: '(nothing printed yet)', drawIt: 'Draw it',
-    drawLegend: 'Each square holds one printed character. A square with a dotted edge is a space; filled squares were just printed; the square with a thick dashed edge is where the next character goes.',
+    drawLegend: 'Each square holds one printed character. Squares with dotted edges are spaces; filled squares were just printed; the square with the thick dashed edge is where the next character goes.',
     yours: 'yours {mine}', firstDifference: 'First difference',
     pausedPaper: 'Paused here: this is where your paper and the computer first differ. Fix it and hand in again.',
     // The handed-in paper has no difference and played to the end (Reason 'match'): the slip is in the answer.

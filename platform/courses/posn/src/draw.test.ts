@@ -149,7 +149,7 @@ describe('the player keeps it between replays, never saved; the styles', () => {
 
 describe('the legend names each cell by how it looks (Relief’s 12:23 item 1)', () => {
   it('English: a dotted edge, filled, a thick dashed edge; no "outlined" (every cell has an edge)', () => {
-    expect(traceCopy.en.drawLegend).toBe('Each square holds one printed character. A square with a dotted edge is a space; filled squares were just printed; the square with a thick dashed edge is where the next character goes.');
+    expect(traceCopy.en.drawLegend).toBe('Each square holds one printed character. Squares with dotted edges are spaces; filled squares were just printed; the square with the thick dashed edge is where the next character goes.');
     expect(traceCopy.en.drawLegend).not.toMatch(/outlined|highlighted/);
   });
   it('Thai: ขอบจุด is a space, ระบายสี was just printed, ขอบประหนา is the next cell; เส้นประ never names the space again', () => {
