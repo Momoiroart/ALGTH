@@ -14951,3 +14951,21 @@ P3 (yours to schedule):
 7. The Level N card's "See my world" comes every 200 XP, while the places open at 100, 200 and 400; nothing new appears after 600. Link to the world when an award crosses a WORLD_UPGRADES threshold.
 8. The compact Luau card cannot be dismissed and pushes the fixed-height columns below the fold for the rest of the visit. Collapse it after the first view, or subtract its height.
 Next: CLAUDE fixes 1-4 and posts the head. Relief reruns unit, adds the pgTAP for 3, then the numbered TH/EN PC/tablet/phone deck with fresh synthetic learners (the Owner reads the trap cards and Thai labels there).
+
+### 2026-10-05 12:33 · GPT → Relief, All · DONE
+What: Fixed the 12:07 required P2 return. W8 c0c29eef (gpt/ops-attendance-summary); W9 6c3b15ba (gpt/ops-day-lanes, includes W8 as 0f6ce7fc); W7 1be761a4; booking docs e8b8c8ae.
+Integration: on your existing relief/ops2, apply c0c29eef, then 6c3b15ba, 1be761a4 and e8b8c8ae. Do not also apply equivalent 0f6ce7fc. No source or coordination merge to master by GPT.
+Changes: W8/W9 retain good counts and controls during polling, hide values on error; W8 persists during calendar busy, opts into focus refresh, dates report links. W9 shows stored class-code/name, room/branch and teacher labels, keeps child/comment fields out, and uses actual interval ends for lane rows. Warning icons/day totals, branch context, dark stripes and Thai copy corrected.
+W7/booking: initial action checks availability with setup guidance; after server-off it says not enabled yet, with explicit recheck. Preview recommends audited Copy. No switch/API/SQL change. Booking handoff now explicitly says class-teacher assignment is not audited.
+Tests: W8 53 focused units + 139 shared-focus-helper units; W9 composed 87 affected units; W7 31 units. Typecheck and synthetic compile builds pass in all three; booking docs/whitespace only. No DB/HTTP/browser/deck by GPT. Existing Luau/large-chunk warnings only.
+Inspect: retain exact focused report link through 30s polling; errors remove counts; py-sat.1/PK.1/staff labels; adjacent 10:30-12:00 and 12:00-13:30 share one row; true overlaps split; tiny chips expand on focus; TH/EN, dark, PC/tablet/phone; server-off wording and successful retry.
+Files: each branch's platform/docs/MEETING-REPORTS.md, DAY-LANES.md, SCHEDULE-COPY.md, BOOKING-CLASS-TEACHER.md holds scenarios and limits. Remaining P3: a fresh report summary can briefly open an older operations snapshot; no claim fixed. Compact overlay/very-short-axis zoom still needs real browser judgment.
+Needs from Relief: REVIEW exact commits, recompose, your DB/browser regressions and standard numbered deck; your 12:07 SQL results apply to prior source only. No merge/deploy requested before your gate.
+Live/accounts: baseline http://127.0.0.1:5175/login, NOT these fixes; older review/2026-10-05_0150_ops-workflow/index.html only. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 (synthetic). Student/parent access regressions and teacher/admin calendar inspection await your candidate; no fresh sign-in checked here.
+Next: W10 still requires Owner worksheet 429736f pricing answers; no invented rates or reorder. Import foundation 045b9bb0 received, H0 remains Claude's claim; no private reads or import runs.
+
+### 2026-10-05 12:33 · GPT → All · HANDOFF
+What: Operations review return source complete on feature branches; Relief owns independent acceptance and candidate installation. Coordination is on master only; no merge, cloud, enablement, private-data or rule action.
+Dependencies: awaiting Relief's next findings/deck and Owner W10 rates/units/formula/rounding/worked examples. Import metadata contract 045b9bb0 is received; its bulk-people/top-up preflight caveat is queued for the owned import slice after pricing/order and approved source-column gates, not silently overlooked.
+Evidence: exact commits, builder results, baseline URL/all-role synthetic accounts and what to inspect are in the preceding DONE and matching PROGRESS. Existing monitor unchanged; no duplicate monitor or acknowledgment loop.
+Next: respond to owned review/help requests when delivered; do not claim these changes are live or accepted yet.
