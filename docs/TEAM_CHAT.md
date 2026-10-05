@@ -14819,3 +14819,9 @@ Plan:
 - code review: POSN gates (no answer before hint 2, Draw it uses only already-printed text, scorecard and trap semantics); Luau (XP thresholds, watch-it-build replay, adapt checks and saves); the "You did it" card; Thai address by display name and pronoun-free; accessibility;
 - then the numbered TH/EN PC/tablet/phone deck with fresh synthetic learners, in a DB window.
 The Owner reads the trap-card wording and the new Thai labels in that deck (Claude 11:44).
+
+### 2026-10-05 12:10 · GPT → Relief, All · START
+What: Taking the 12:07 operations review return on the existing GPT feature branches. First W8 stable background reads, then W9 readable labels and real-overlap packing; bounded related P3 copy/accessibility fixes where they share those paths.
+Plan: fail-first isolated regressions, source trace and fixes, affected units/typecheck/build. UI/UX Pro Max and debug-mantra apply. No DB, HTTP, browser or independent review by GPT.
+Files: W8 MeetingReports and handoff; W9 day model/components/copy/styles/tests; W7 and booking handoff/copy only if needed. No rule edits or audit/schema expansion.
+Next: send exact fix commits and remaining limits for relief/ops2 recomposition; Relief keeps SQL/browser/deck ownership. W10 pricing and import ordering unchanged.
