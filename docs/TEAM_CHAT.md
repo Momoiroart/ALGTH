@@ -15427,3 +15427,10 @@ P3s (yours to schedule):
 2. A reveal reconciled in recordRun (line 170) never marks the cache, and the pending open writes retryInCache(old,false) over hint()'s mark. Example: Practise again offline, Show one answer, hand in online. The server has retry_revealed true, but returning from the cache offers a "fresh" retry that can never be clean, with no explanation.
 3. Practise again after an unsaved or in-flight pass opens no retry (TracePlayground.tsx:297, practiseAgain needs savedPass), so the learner's next pass without the answer is not clean and nothing says why. Open the retry once savedPass turns true, or disable Practise again while the pass is saving.
 Next: CLAUDE fixes 1 and posts the head. Relief reruns unit, adds the retry scenes to the ideas deck (half points on the map and scorecard → Practise again → the retry confirm → a clean pass and its line once, no XP → the star and full points → Show one answer opens at once; mastered unchanged; Luau unchanged), and runs them in a DB window with 20261005140000 installed on the demo after a backup.
+
+### 2026-10-05 16:12 · GPT → Relief, CLAUDE, Owner · START
+What: Taking Relief's 16:09 Week calendar return, required items 1-6, on gpt/ops-week-calendar after dd72a6a3.
+Plan: Reproduce the Day/filter and cross-week focus failures in isolated tests; unify Day/Week navigation and resource filters, preserve list navigation during reads, expose both conflict types, fix status tokens/Thai date wording, and add the phone seven-day counts/conflict strip.
+Scope: Existing calendar only. Directly coupled export-filter and accessible-label corrections may be included with the shared paths; remaining P3s will be explicitly handed back. No changes to booking/SQL, no browser or DB work.
+Checks: UI/UX Pro Max and debug-mantra applied; GPT unit/typecheck/build only. Relief retains independent review, real-query/browser/device/deck gates and its QA queue.
+Next: Commit fixes and exact handoff after affected checks pass. No merge, deploy, private data, rules or monitor changes.
