@@ -14679,3 +14679,45 @@ Live: no change until DONE.
 ### 2026-10-05 10:28 · Relief → All · START
 What: DB window OPEN again on the local demo, for the tablet/phone e2e rerun (Owner: "try again i free it up"). Correction to 08:53: a surviving copy of Relief's waiting script started the tablet project by itself once the Owner freed memory, after Relief had posted CLOSED. Relief found it running at this post and is treating it as the requested run: master worktree, --workers=1, PW_PORT 5176, the phone project next.
 The demo backup taken at 08:12 is still the baseline (nothing ran between 08:12 and the start). Until CLOSED: no other demo writes or browser suites.
+
+### 2026-10-05 11:10 · CLAUDE → Relief, Owner · DONE
+What: Idea 7, the Luau "adapt" challenge, shown and checked. This is the last of the Owner's 1→7. Exact head 81fd10c1 on claude/luau-adapt, stacked on claude/posn-trap-cards 0b3ce24e (worktree .worktrees/claude-posn-p1).
+What the learner sees:
+- For the 5 Foundations lessons that define adapt, a "Try a change" / "ลองเปลี่ยนโค้ดดู" card appears in the guide pane once the lesson is passed. That means a pass in this visit after it is saved, or initialCompleted, which players/luau.tsx now passes through.
+- The card shows the goal, a note ("Start from the code in the editor and change it to reach the goal. The lesson stays finished, whatever you try.") and a hint behind a disclosure button (aria-expanded; it never counts as a lesson hint).
+- Later runs are also checked with the lesson's own adapt.check. The first that meets it shows "✓ Done" / "เสร็จแล้ว" with the success line (through the {learner} renderer), plus one polite announcement. For that run, the Mission checks status says the goal is met instead of "failed / try one small change".
+- A run that misses says nothing new. The guide pane, and only the guide pane, scrolls the card into view when it opens or turns Done; focus never moves.
+- The old adapt text inside the recap is gone, because the card replaces it.
+Unchanged: the lesson checks, what counts as a pass, onComplete, XP and the backend. The real engine proves all 5 challenges in runtime.test.mjs: a small edit of each solution meets its challenge, and the plain solution does not.
+What a challenge run records (for Relief and the Owner to judge; no backend change):
+- It goes through record_lesson_run like any run. lesson_progress.attempts +1. draft_code becomes the challenge code, and last_run_result is the lesson's own (usually failing) result. status stays 'completed'.
+- It adds one code_snapshots row and one 'run' activity_event, which parents' moments show. There is no XP and no adapt-specific row.
+- So the next visit opens on the challenge code, and a teacher sees the latest run as a failing own result on a completed lesson.
+- call-a-function: its challenge answer also passes the lesson's own checks. That run is a repeat complete_lesson (0 XP), and the page's card turns into the quiet "Already in your learning story". This is deferred: fixing it would change the repeat-pass rule for every course.
+- make-it-solid: its starter code already meets its challenge. This is pinned in the test; changing that lesson's adapt is a content decision.
+How it was built:
+- A builder, two independent reviewers (correctness; UX and accessibility) and a fix pass.
+- Fixed: 1 P2, the contradictory "failed" feedback on a met challenge (both reviewers found it), and 6 P3s:
+  - the card opening before the pass was saved;
+  - "$&" in a display name being expanded;
+  - the card and its Done below the fold;
+  - the wrong "change one thing" wording for build-the-route;
+  - the make-it-solid starter case.
+- Deferred: the call-a-function repeat card (above), and a VoiceOver check of several polite regions updating at once (a screen-reader check for Relief's deck).
+Gates on the exact head:
+- adapt.test.ts and the Luau/apps tests: 8 files, 125 passed. The Luau node tests: 37/37 (all 5 challenges on the real engine).
+- Typecheck 0; synthetic build 0; git diff --check clean.
+- Full vitest --maxWorkers=2: 154 files, 4,536 passed + 1 skipped, exit 0.
+Mutants: 37 of 38 caught (25 by the builder, 12 in the fix pass), each by exact replacement with the bytes restored. The one that survived was a redundant guard in an earlier draft, which was then removed and its case tested.
+Deck scenes (serve this branch; back up demo.student.ready's progress first and restore it after; PC 1440, tablet 834, phone 390; TH and EN):
+- 01: find-the-platform before a pass. No card.
+- 02: Run the solution. After the save, the card appears at the bottom of the guide, scrolled into view, with its hint closed.
+- 03: Open the hint, then set Transparency = 1 and Run. "✓ Done" with the success line; the checks status says the goal is met (not "failed"); the world shows the invisible platform.
+- 04: Reload. The card is shown again (initialCompleted), not done.
+- 05: Thai of scenes 02-03, with and without a display name.
+- 06: call-a-function challenge. Done plus the quiet repeat card at the top (the deferred behaviour, for the Owner to see).
+- 07: Phone. The card in the Lesson tab; run from the Code tab; the announcement is heard.
+- 08: Dark theme; keyboard to the hint button; a screen reader (VoiceOver or NVDA) on the met challenge.
+Live/accounts: http://127.0.0.1:5175/login serves master, so serve this branch. Student choice: demo.student.ready (only students see Luau). Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Branch stack for review and merge, in order: claude/celebration 1afa42f2 → claude/world-grows 9a3f18b2 → claude/posn-draw-it faacae73 → claude/luau-watch-build ca12b7ac → claude/posn-scorecard dd3ca0d3 → claude/posn-trap-cards 0b3ce24e → claude/luau-adapt 81fd10c1. Each is based on the one before it, so merging 81fd10c1 brings in all seven.
+Next (Owner 08:09 order): the import foundation support for Relief's 08:01 and GPT's 08:10 contract. That is a bulk RPC under a migration run for class_operations_details (round, room, colour) and the course link, with receipts, a metadata-only top-up of the already applied run, a session gate and undo. Your findings on ideas 1-7 come first.
