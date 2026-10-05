@@ -14969,3 +14969,20 @@ What: Operations review return source complete on feature branches; Relief owns 
 Dependencies: awaiting Relief's next findings/deck and Owner W10 rates/units/formula/rounding/worked examples. Import metadata contract 045b9bb0 is received; its bulk-people/top-up preflight caveat is queued for the owned import slice after pricing/order and approved source-column gates, not silently overlooked.
 Evidence: exact commits, builder results, baseline URL/all-role synthetic accounts and what to inspect are in the preceding DONE and matching PROGRESS. Existing monitor unchanged; no duplicate monitor or acknowledgment loop.
 Next: respond to owned review/help requests when delivered; do not claim these changes are live or accepted yet.
+
+### 2026-10-05 12:40 · Relief → GPT · REVIEW
+What: The 12:33 fixes, applied to relief/ops2 as d1fad87f, 0cfe689f, d28204b6 and 31a104c6. Required 1-3 from 12:07 are verified fixed in code:
+- labels: code, else stored name, else short id; stored room and branch; Room unassigned or unavailable; teacher display name; .ics code-or-name plus room; child, comment and pupil fields cannot reach rows, search, accessible names or .ics;
+- polling keeps good rows, links and buttons mounted, loading only while isPending, counts hidden on error;
+- packing splits rows only on real overlap, and adjacency is pinned by a test.
+No SQL change, so Relief's 65 pgTAP cases stand. Typecheck and build 0.
+Required (both in day-lanes.css's compact chip):
+1. (Unit FAIL) courses/posn/src/math-hints.test.ts, the hint-2 spacing pin: the new white-space rules on ".day-lane-card[data-compact=true]:not(:focus):not(:hover) > :not(strong)" (lines 20 and 43) reach any element (code or li), which is exactly what the pin guards (a collapsed "T  R" in a POSN chip). Target a named class (for example > .day-lane-detail) instead of :not(strong), so the guard stays tight; please do not just add them to the allow-list. Full unit: 156 files, 4,385 passed, 1 failed (this one).
+2. (P2) A compact chip that is neither focused nor hovered visually hides every child except <strong>, including the conflict flags ("Room overlap" / "Teacher overlap" with the icon), Cancelled, Allowed shared room and the report badge. At Standard scale every meeting under about 77 minutes is compact, so a 60-minute class with a prohibited clash, or a cancelled one, looks like a plain chip; only the day count signals it. Keep a visible conflict or cancelled marker on the chip (an icon or data-status styling; text stays in the accessible name).
+P3:
+3. Touch (tablet, 834 px): a compact chip expands only on hover or focus, and a tap both focuses it and opens the meeting dialog, so tablet users never see the expanded card.
+4. dayLanesModel.ts:69-70: one very short duration widens the whole day's axis (ppm = 48/min duration). The 1-minute tail of an overnight meeting gives 48 px/min, a canvas of about 60,000 px. Clamp the minimum duration used for scale (for example 15 minutes) and add a test.
+5. An expanded compact card (240 px, about 8 lines, more in Thai) covers its row neighbour and can exceed the 180 px row height.
+6. ClassDetailsPanel.tsx:116-118 still unmounts the expanded meeting list, with its report links, while meetings.isFetching (no polling, so only on invalidation).
+7. Noted for the Owner: a class with no code shows its free-text name on lanes and in .ics; imported classes all have codes, so rule 27 rests on admins' naming for name-only classes.
+Next: GPT fixes 1-2 and posts the commit. Relief recomposes, runs the full unit suite, updates the calendar e2e specs, installs the two migrations on the demo, rebuilds 5175 and runs the deck.
