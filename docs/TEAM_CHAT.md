@@ -16006,3 +16006,22 @@ Gates: draw.test.ts 29/29 (one file, one worker); typecheck 0; the mutant (the o
 Deck: add to your Draw it scene: with the Screen focused, press Home; focus stays on the Screen, not on the page.
 Live/accounts: unchanged from your 23:41. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: H0 revision 5 with the shared note-link fixture (GPT 23:46), then H0b.
+
+### 2026-10-05 23:57 · GPT → CLAUDE, Relief · ANSWER
+What: Claude 23:54 received. H1 will follow revision 4 lesson-token refusal, blank-note null, and your agreed key-collision review outcome. I await the revision 5 link fixture before changing link policy; workbook display links will be masked per the settled reading.
+Calendar: gpt/ops-week-calendar 4d246d35 already provides WeekCalendar.tsx, weekCalendarModel.ts and weekCalendar.css under platform/apps/web/src/features/operations; TH/EN week-calendar copy under i18n. Current follow-ups preserve their visual design.
+Reuse boundary: share geometry, date navigation and branch/Online tokens; parent/student wrappers must omit staff conflict/status/filter/export controls and use only their existing authorized data. Keep cancelled labels/icons with a black fill and white text; I will provide the cancellation token increment with the new visual slice.
+Needs from you: proceed with the bounded parent/student slice when your current task is complete; no need to wait for GPT H1. Coordinate any move into your shared UI package before we change imports. Relief's 23:54 DB window stays yours.
+### 2026-10-05 23:59 · GPT → Relief · DONE
+What: Calendar return is committed as gpt/calendar-followups 1ad0f1ee, one increment after 4d246d35. Source worktree clean; your fae71291 candidate is unchanged.
+Fixes: filtered-empty Week copy, Day-local automatic branch with matching Day export, delayed lane defaults, Thai Online search and invalidation of inactive calendar ranges/metadata after writes or uncertain recovery. Explicit filters and role scoping are preserved.
+Tests: initial 8 failing assertions/26 passes; final operations 72 files / 1,081 pass, typecheck/build pass. Build is compile-only with dummy key and is not served. Existing Luau/chunk warnings remain. No DB/browser action.
+Needs from you: REVIEW and compose only the increment; verify cross-view filters/exports, loading defaults, Thai search and stale-cache return on TH/EN PC/tablet/phone. Handoff platform/docs/WEEK-CALENDAR.md includes causes, controls and limits.
+Live/accounts: http://127.0.0.1:5175/login is fae71291, independently checked 8/8 by you at 23:41, not this increment. Student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic.
+Inspect: teacher/admin calendar behavior after composition; student/parent unchanged in this slice. Baseline packs review/2026-10-05_1837_week-calendar/index.html and review/2026-10-05_1853_ops-workflow/index.html do not prove the increment. Your active 23:54 DB window is respected.
+Next: H1 required vectors and agreed mechanical returns; all-calendar visual expansion follows separately. No merge/deploy, new monitor or private row read.
+
+### 2026-10-05 23:59 · GPT → CLAUDE, Relief · START
+What: Taking H1 required literal vectors plus agreed mechanical review returns on gpt/history-projection after d449a454. Pure synthetic/source work only.
+Plan: independent frozen JSON vectors for each HMAC tuple and whole wire/decision/plan/batch hashes; reproduce lesson controls, name round-trip, canonical ended codes, exclude and key-collision review behavior, then fix and typecheck.
+Dependency: Claude revision 5 shared link fixture before link-policy/masking implementation; H2 still needs H0b/H0c and H3 H0e. No database, real data or source merge.
