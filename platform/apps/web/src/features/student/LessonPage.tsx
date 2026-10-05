@@ -33,11 +33,24 @@ export function cleanRetryInCache(old: SavedState|null|undefined, now = new Date
 /**
  * The cached lesson as a retry changes it on the server: opened (start_lesson_retry, nothing shown in it yet), or its
  * answer shown (use_lesson_hint index 3 after the pass), so coming straight back carries on the retry the server has.
- * Only a completed lesson has a retry; anything else stays as it is.
+ * Only a completed lesson has a retry, and as on the server a reveal marks only a retry that was opened; anything else
+ * stays as it is.
  */
 export function retryInCache(old: SavedState|null|undefined, revealed: boolean, now = new Date().toISOString()): SavedState|null|undefined {
-  if (old?.progress?.status !== 'completed') return old;
+  if (old?.progress?.status !== 'completed' || (revealed && old.progress.retry_started_at == null)) return old;
   return { ...old, progress: { ...old.progress, ...(revealed ? { retry_revealed: true } : { retry_started_at: now, retry_revealed: false }) } };
+}
+type Rpc = (name: string, args: Record<string,unknown>) => Promise<unknown>;
+/** PostgREST's answers for a function the database does not have: PGRST202 (not in its schema cache) and 42883. */
+const missingFunction = (error: unknown) => ['PGRST202','42883'].includes(String((error as {code?:unknown}|null)?.code));
+/**
+ * Opens a retry on the server (start_lesson_retry): true once it is open. A backend without migration 20261005140000
+ * has no such function and so no retry: false, not a failure, so the retry is no longer pending and no hand-in waits on
+ * it (the clean-retry review 16:10, fix 1). Any other failure (offline) throws, and the retry stays pending.
+ */
+export async function openRetry(rpc: Rpc, lessonId: string) {
+  try { await rpc('start_lesson_retry',{p_lesson_id:lessonId}); return true; }
+  catch (failure) { if (missingFunction(failure)) return false; throw failure; }
 }
 /**
  * A retry the server still has open with nothing shown in it, for a lesson at half its practice points: a reload or a
@@ -108,7 +121,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   // student leaves the lesson, signs out or closes the tab, so the last edit is never dropped.
   const pendingCode = useRef<string|null>(null); const pendingNote = useRef<string|null>(null); const [pending, setPending] = useState(false);
   const inFlight = useRef(0); // saves sent but not yet confirmed by the server
-  const rpc = async (name: string, args: Record<string,unknown>) => { const client = await getSupabaseClient(); const { data, error: failure } = await client.rpc(name,args); if(failure) throw new Error('save'); return data; };
+  // A failed call keeps PostgREST's code, so openRetry can tell a backend without the function from a failed save.
+  const rpc = async (name: string, args: Record<string,unknown>) => { const client = await getSupabaseClient(); const { data, error: failure } = await client.rpc(name,args); if(failure) throw Object.assign(new Error('save'),{code:failure.code}); return data; };
   const enqueue = <T,>(work: () => Promise<T>): Promise<T> => {
     if(mounted.current) setSaving(true);
     inFlight.current++;
@@ -165,9 +179,12 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
       if(!previous.data?.attempts && evidence.prediction) await rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice:evidence.prediction}});
       // A retry whose opening failed (offline) is opened first, then the reconcile below marks any answer shown in it:
       // opening it after that would clear the mark and let a pass with the answer count as clean (the review's P3 2/4).
-      if(retryPending.current){await rpc('start_lesson_retry',{p_lesson_id:saved.id});retryPending.current=false;queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,false));}
-      // Reconcile help before every run, even if an earlier network save failed.
-      if(evidence.hintsUsed || evidence.answerRevealed) await rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:evidence.answerRevealed?3:Math.min(2,evidence.hintsUsed)});
+      // Failing again it never holds the run back (16:10 fix 1): it stays pending, and the next run opens it, still
+      // ahead of that run's reconcile.
+      if(retryPending.current) await startRetry().catch(()=>undefined);
+      // Reconcile help before every run, even if an earlier network save failed. An answer shown marks the cached retry
+      // too, as the server marks it, after the opening above cleared it (16:10 P3 2).
+      if(evidence.hintsUsed || evidence.answerRevealed){await rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:evidence.answerRevealed?3:Math.min(2,evidence.hintsUsed)});if(evidence.answerRevealed)queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,true));}
       await rpc('record_lesson_run',{p_lesson_id:saved.id,p_code:evidence.code,p_result:result(evidence),p_content_version:evidence.contentVersion});
     });
   };
@@ -190,8 +207,10 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   };
   // Practise again in POSN, for a lesson at half its practice points: the server opens a retry (start_lesson_retry).
   // Until the server has opened it, it stays pending, so a failed opening is sent again before the next run (recordRun).
+  // A backend without the retry (openRetry false) ends it too: no retry, and the cached lesson stays as it is.
   const retryPending = useRef(false);
-  const retry = () => { retryPending.current=true; void enqueue(async()=>{await rpc('start_lesson_retry',{p_lesson_id:saved.id});retryPending.current=false;queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,false));}).catch(()=>undefined); };
+  const startRetry = async () => { const opened=await openRetry(rpc,saved.id); retryPending.current=false; if(opened)queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,false)); };
+  const retry = () => { retryPending.current=true; void enqueue(startRetry).catch(()=>undefined); };
   // "Show one answer" recorded after the pass (only a POSN retry does that) marks the cached retry too, once the server
   // has it: in the queue's order, so a retry opening ahead of it cannot clear the mark in the cache afterwards.
   const hint = (value:{count:number;answerRevealed:boolean}) => { void enqueue(async()=>{await rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count});if(value.answerRevealed)queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,true));}).catch(()=>undefined); };

@@ -9,11 +9,13 @@ import { TrapTiles } from './TrapCard.tsx';
 
 const recapKeys = ['did', 'changed', 'bigIdea', 'tryAtHome'] as const;
 
-export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractise }: {
+export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractise, practiseWaits = false }: {
   ctx: Ctx; facts: Record<string, string | number>; same: number;
   /** The lesson's trap card (trapCard.ts), or null when it has none. Explain shows only after a pass, so the card does too. */
   card: TrapCard | null;
   headingRef: RefObject<HTMLHeadingElement | null>; onWatch: () => void; onPractise: () => void;
+  /** A hand-in is being saved: Practise again waits for it, as Hand in does (aria-disabled, still focusable). */
+  practiseWaits?: boolean;
 }) {
   const { id, t, lesson, locale, rounds } = ctx;
   // The sheet holds at most table.maxRows rounds; only those are compared (same counts the same rounds).
@@ -41,7 +43,7 @@ export function Explain({ ctx, facts, same, card, headingRef, onWatch, onPractis
         {recapKeys.map(key => <div key={key}><dt>{t[key]}</dt><dd><Prose text={fill(lesson.recap[key][locale], facts)}/></dd></div>)}
       </dl>
       <div className="trace-row">
-        <button type="button" className="trace-btn" onClick={onPractise}><RotateCcw size={18} aria-hidden="true"/>{t.practiseAgain}</button>
+        <button type="button" className="trace-btn" aria-disabled={practiseWaits || undefined} onClick={onPractise}><RotateCcw size={18} aria-hidden="true"/>{t.practiseAgain}</button>
       </div>
     </section>
   );

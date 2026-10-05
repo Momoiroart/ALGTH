@@ -294,6 +294,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const pasteCalc = (lines: string[]) => update(withCalc(sheet, lines));
   // A retry opens only for a saved pass of a lesson at half points; the worked answer closes, so showing it is a choice
   // again. A lesson passed on its own (or already back to full points) practises as before: nothing is at stake.
+  // Practise again waits while a hand-in is saving (the 16:10 review's P3 3; Explain's button, as Hand in waits): a pass
+  // still in flight is no saved pass yet, so it could open no retry, and a retry opened between a pass's run and its
+  // complete_lesson would make that pass not clean (no run since the opening). A pass whose save failed opens none: the
+  // server has no pass to retry, its
+  // next pass is the lesson's first (at half points, the answer was shown before it), and the save error stays on screen.
   const practiseAgain = () => {
     update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); round.current++;
     if (savedPass && shownBeforePass && !cleanBack && props.onRetry) { setRetrying(true); setShownInRetry(false); setRevealed(false); props.onRetry(); }
@@ -371,7 +376,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
-        {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
+        {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => { if (!saving) askConfirm('practise'); }} practiseWaits={saving}/>}
         <Notebook ctx={ctx} note={note} onNote={changeNote}/>
         <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
         {replay && (

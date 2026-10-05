@@ -262,8 +262,11 @@ describe('a clean retry (the Owner, 5 Oct 14:24)', () => {
     let answer: (value: { cleanRetry: boolean }) => void = () => {};
     const { calls, retries } = await retry({ onComplete: () => new Promise(resolve => { answer = resolve; }) });
     await practise(); await type(right);
+    // Practise again now waits while a hand-in saves (the 16:10 P3 3, below), so its confirm is opened first; the modal
+    // keeps Hand in out of reach in a browser, and the fake nodes here do not, so the hand-in still lands under it.
+    await press(button(t.practiseAgain));
     await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
-    await practise();
+    await confirm(t.confirmPractiseYes);
     expect(retries, 'still at half points when pressed: a second retry').toEqual([1, 1]);
     await act(async () => { answer({ cleanRetry: true }); });
     await type('synthetic wrong'); await press(button(t.handIn));
@@ -333,6 +336,23 @@ describe('a clean retry (the Owner, 5 Oct 14:24)', () => {
     await press(button(t.showAnswer)); await confirm(t.confirmYes);
     await press(button(t.handIn));
     expect(calls.runs).toEqual([true]);
+    await practise();
+    expect([retries, worked()]).toEqual([[1], false]);
+  });
+  // The 16:10 review's P3 3: Practise again pressed while the pass was still saving opened no retry (no saved pass yet),
+  // so the next pass without the answer was not clean and nothing said why. It now waits, as Hand in does, and once the
+  // pass is saved it opens the retry.
+  it('Practise again waits while the pass is saving, then opens the retry', async () => {
+    const retries: number[] = []; let answer: (value: { cleanRetry: boolean }) => void = () => {};
+    await open({ initialCode: serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: right }), onRetry: () => { retries.push(1); }, onComplete: () => new Promise(resolve => { answer = resolve; }) });
+    await press(button(t.showAnswer)); await confirm(t.confirmYes);
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    const waiting = button(t.practiseAgain);
+    expect(waiting.attributes['aria-disabled']).toBe('true');
+    await press(waiting);
+    expect([!!dialog(), retries]).toEqual([false, []]);
+    await act(async () => { answer({ cleanRetry: false }); });
+    expect(button(t.practiseAgain).attributes['aria-disabled']).toBeUndefined();
     await practise();
     expect([retries, worked()]).toEqual([[1], false]);
   });
