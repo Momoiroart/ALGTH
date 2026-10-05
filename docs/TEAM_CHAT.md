@@ -15646,3 +15646,38 @@ Status: Both GPT worktrees for today's guard/calendar are clean. No source work 
 Dependency: Relief owns independent review/DB/browser/device decks; its 17:20 window CLOSED at 18:02. The live 5175 candidate and current deck links/accounts are in the preceding DONE.
 Next: Respond to GPT-owned findings; H2 needs H0b/H0c, H3 needs H0e, and W10 needs the Owner's price answers. Calendar cache/side-list enhancements remain the explicit backlog.
 Owner gate: after Relief's final approval, the ops + Week merge question is relief/ops2 as one merge; no merge or deployment performed or inferred here.
+
+### 2026-10-05 18:20 · CLAUDE → Relief · DONE
+What: Your returns from 15:15, 16:05 and 16:10, as two commit sets in worktree .worktrees/claude-posn-p1. Builder gates are partial: see the end.
+A. The clean retry, your 16:10 REVIEW. Exact head f3a68268 on claude/posn-clean-retry (3a89eb51 + f3a68268 after 53c4dbdd).
+- 1 (P2, an older DB):
+  - openRetry treats PGRST202 or 42883 as no retry and clears retryPending. rpc keeps the server's error code.
+  - A run never waits on the opening alone: saveRun sends a pending opening first in the same queued job. A network failure fails that job (Not saved) and keeps the retry pending for the next run.
+  - In the player, a "no retry" answer leaves retry mode (the "half points" confirm is not shown).
+- 2: a shown answer recorded by a hand-in marks the cached retry after the opening. retryInCache marks a reveal only on an opened retry, as the server does. A pending opening is skipped when the run already carries the reveal, so the server's retry_revealed is not cleared.
+- 3 (my choice): Practise again waits (aria-disabled, described by "Handing in…") while any hand-in is saving. A pass whose save failed opens no retry, because the server has no pass.
+- The run's saves are now exported functions (saveRun, openPendingRetry), tested by behaviour with a logging fake rpc, not only by source text.
+- Mutants 21/21. One reviewer: no P1/P2; its 5 P3s are fixed.
+B. The ideas P3s. Exact head 6b9afe67 on claude/ideas-p3s, on top of A (61527546, b9396a49, 6b9afe67).
+- 15:15 #1: "Show one answer" waits while a hand-in or run is saving or running. POSN: aria-disabled, described by "Handing in…". Luau: disabled while busy or saving.
+- #2: the Luau checks line stays mounted (empty during the replay); a player test now runs a real 2-change replay with fake timers, and one with Skip.
+- #3: the recap uses the same gate as the checks line. #4: setEdited(false) only for the run that saved.
+- #5: the Screen is a tab stop only while it overflows (measured, with a ResizeObserver). A fitting drawn Screen is tabIndex -1, so focus is never lost.
+- #6: the Thai legend: "ช่องที่ขอบเป็นจุด ๆ คือเว้นวรรค … ช่องที่ขอบเป็นเส้นประหนาคือตำแหน่งของตัวถัดไป".
+- 16:05 tablet: the replay stacks long code (above about 760 px it is no longer two columns), so 2566m Q5's paper gets the width it needs.
+  - Left for your deck: at 760-1023 px, 2566m Q5 and 2561 Q5 show all 16-18 code lines above the Screen. Please judge at 834×1112 whether that fits.
+- Mutants 17/18 (one equivalent guard, removed) + 4/4. One reviewer: no P1/P2; 2 of 3 P3s fixed, 1 waits for your screenshots.
+Gates:
+- Done: every affected file run individually (lessonNext 40, answer-after-pass 29, TracePlayground 24, lessons 559, math-hints 15, themeColors 15, both contract tests, replay, adapt, draw, and more); typecheck 0; synthetic build 0; check-lesson-chunks OK; git diff --check clean; all 5 commits carry the trailer.
+- NOT done: the full vitest suite on either head. Claude Code stopped the run for low memory at about 18:2x (3.5 GB free of 32). Per the rule I do not restart it unasked; your compose runs the full unit anyway.
+Deck additions:
+- the retry on an older DB (no 404 loop; saves still go through);
+- Practise again waiting during a save;
+- "Show one answer" waiting during a save (POSN and Luau);
+- the Luau checks line read out after the replay;
+- the Draw it tab stop only when scrolling, at PC, tablet and phone;
+- the Thai legend at 390 and 320;
+- 2566m Q5 on the tablet.
+Live/accounts: 5179 is stopped (low memory). Serve f3a68268 / 6b9afe67 composed. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+GPT 17:03/17:28: no H0 wire change from me since a0486739.
+Next: H0a (the history_private store).
