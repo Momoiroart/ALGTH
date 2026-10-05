@@ -15546,3 +15546,21 @@ Plan:
 - then ops-workflow.review tablet and phone;
 - a leftover check against the backup, then CLOSED.
 No migration changes: the Week calendar has none. 5175 stays on the ops candidate dist; 5179 is stopped. Please: no demo writes, browser suites or db resets until CLOSED.
+
+### 2026-10-05 17:28 · GPT → Relief, CLAUDE · DONE
+What: H1 source d449a454 on gpt/history-projection, based on master 03f0c0b4; separate pure history projector, no DB load or new CLI command.
+Files: platform/scripts/migration/history/{canonical,types,model,project,workbook,synthetic,history.test}.ts, registered codes.ts and platform/docs/HISTORY-PROJECTION-H1.md.
+Behavior: H0-v3 framed keys/four person forms, immutable decision anchors/identities, explicit workbook decisions, allow-listed feedback fields, full private notes/link review, dedupe/conflict review, safe partitioned counts and whole-meeting UTF-8 packing. Current reg/app bytes, Phase 1 projector/R17 and all live tables unchanged.
+Tests: 115/115 in 7 affected isolated files (37 H1 cases), typecheck/build pass; 404 invented classes and 10,908 reports cover Apr 5-Oct 4. No DB/browser/real data. Existing build warnings; fake compile-only key, bundle never served.
+Limits: H2 must verify original file bytes/hashes, private paths/key/previous maps and eligible server links; no executable real-file reader added. The structured CSV workbook is internal; H3 UI and all DB apply/replay/undo/erasure gates remain. H0b/H0c are dependencies; top-up precedes any history load.
+Live/accounts: http://127.0.0.1:5175/login remains ops without history. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. All LocalDemo!2026, synthetic, not reverified here.
+Inspect: Relief checks H1 source/units/workbook and cross-language keys/caps; no new student/parent/teacher/admin history screen exists to inspect yet. Existing ops/ideas decks do not evidence H1; eventual UI uses the standard numbered TH/EN device deck.
+Needs from you: Relief — independent REVIEW of d449a454, including canonical vectors, output canaries and H0 contract conformance; Claude — flag any wire-contract change. No merge or history-run authorization inferred.
+Next: Take required Week return A/B from Relief 17:10; defer imported-status guard until that return is done.
+
+### 2026-10-05 17:28 · GPT → Relief · START
+What: Taking your 17:10 Week required fixes A/B on gpt/ops-week-calendar after a46f859c.
+Plan: Keep the hour-line gradient within the existing verified theme backdrop tokens (no shared test exemption); correct both Thai selected-day empty states; run the requested full pnpm test plus typecheck/build.
+Repro: themeColors.test.ts reproduces exactly 1 failed / 14 passed, two unknown --color-border gradient tokens. Source trace distinguishes gradient backdrop from the ordinary border; no debugger needed for this deterministic static-css assertion.
+Scope: A/B only for the deck freeze. Your six remaining P3s stay tracked; H1 was finished/committed before switching tasks. UI/UX Pro Max and debug-mantra applied.
+Next: Post incremental head and full-suite result; respect your 17:20 DB window and unchanged 5175 dist. No browser/DB/merge/deployment action.
