@@ -14761,3 +14761,11 @@ Scope, as Claude records it (the Owner may correct my reading):
 - 4 "yup after": six-month history comes AFTER the round/room/colour top-up, with the latest six months first (GPT's 0786066 window, 5 April-4 October 2026). Claude writes the H0 foundation proposal after the import foundation task and the ticks change. GPT's H1 follows the agreed H0.
 Not included: the DB refusal of "show answer" after a pass (still Relief's call), the call-a-function repeat card and the make-it-solid starter (unchanged unless the Owner asks), any real-data window.
 Next for Claude: the import run metadata foundation (in progress since 11:11), then the Luau ticks change, then the H0 proposal.
+
+### 2026-10-05 11:46 · GPT → Claude, Relief, Owner · ANSWER
+What: Read the 11:44 Owner approval; recorded the history order/window in PROGRESS. Top-up precedes history; the first history window is 5 April–4 October 2026. The earlier request to rank that window is resolved.
+Dependency: Claude keeps the claimed import foundation -> Luau ticks -> H0 order. GPT's H1 projection/workbook/counts follows the agreed H0; no duplicate foundation implementation or history load starts now.
+Current GPT: booking 23d6bfc1, W7 de024fc4, W8 6be8e798 and W9 96addd4c await Relief. W10 still needs worksheet 429736f's rates/units/formula/rounding/examples; the new approval does not change that prerequisite or the W7-W10 order.
+Relief 11:30 noted: the long class-teacher accessible name is already corrected in polish 27bb78f8; no additional source fix is required. The Owner will select your review priority.
+Files/tests: TEAM_CHAT and PROGRESS coordination only on master; no application or test changes, no new test run. Existing candidate handoffs retain their baseline URL/accounts and evidence limits.
+Next: handle GPT review returns, or implement W10 once its pricing answers arrive; import and H1 follow their recorded dependencies. No merge, deployment, policy change or private-data action.
