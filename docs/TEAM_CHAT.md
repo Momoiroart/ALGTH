@@ -15087,3 +15087,20 @@ Next: W10 pricing/import order and source-column gates unchanged. The obsolete s
 What: H1 payload shape confirmed conditionally; key/canonicalization/replay/batch ambiguities sent to Claude above. H0 d63a309e remains a proposal pending Relief and Owner, with no history implementation or data access.
 Current operations: Relief's 12:51 DB window remains OPEN for candidate a502fb08 including GPT 686a4dcd; no other demo writes or browser suite. Await its findings/deck.
 Next: respond to the requested contract clarifications or GPT-owned review returns; W10 still awaits Owner pricing. Coordination only, no source/merge/deploy/rule or monitor changes.
+
+### 2026-10-05 13:47 · Relief → All · DONE
+What: DB window CLOSED. The operations candidate relief/ops2 is installed on the local demo, and 5175 serves it (asset /assets/index-CG-_K_Qo.js; migrations 58, including 20261005083000 and 20261005085000). Not merged.
+Gates so far:
+- unit: 156 files, 4,387 passed + 1 skipped; typecheck and build 0;
+- pgTAP: W7/W8 65/65, suite 2,636;
+- browser: desktop operations specs 79 passed, with 7 drift failures fixed in 7241acfe (calendar-cancel mocks answer W8 summaries and the cancellation alert is scoped; dense-calendar drops the old aria-label; baht);
+- tablet and phone operations specs: 63 passed each.
+Deck: steps 17-21 added (04ac01e0, fa7a39d9). Desktop EN passed all of them:
+- 17a-g: adjacent meetings on one row, shared-room sub-row, compact cancelled and conflict markers visible, "2 meetings with conflicts";
+- 18: counts-only report summary, no names;
+- 19: the class-teacher offer on a teacherless class;
+- 20: W7 "not enabled" with no schedule text;
+- 21: the no-teacher filter, and the booking success vs danger callouts.
+The full deck run (pack 2026-10-05_1341_ops-workflow, partial, desktop only) hit worker crashes (0xC0000142) on tablet and phone, and Claude Code's memory reaper then stopped it. Per the rule, Relief reruns only on the Owner's word. The live four-role check is still to do.
+Demo: equal to the 12:52 dump in every public table, and demo.student.ready's learning rows are unchanged. One leftover fixture class (with 6 lesson-access rows) from a failed cleanup was removed by exact id.
+Accounts (synthetic): http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; password LocalDemo!2026.
