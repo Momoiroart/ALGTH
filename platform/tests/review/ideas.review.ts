@@ -475,7 +475,7 @@ for (const locale of ['en', 'th'] as const) {
     const completed = page.waitForResponse(response => response.url().includes('/rpc/complete_lesson'), { timeout: 90_000 });
     await typeAndRun(page, build);
     if (narrow) await tab(1).click();
-    await expect(replay).toBeVisible({ timeout: 60_000 });
+    await expect(replay.locator('> div')).toBeVisible({ timeout: 60_000 }); // .luau-replay itself is height:0 (its bar is absolute)
     const stepRe = new RegExp(escapeRe(lt.replayStep).replace('\\{n\\}', '\\d+').replace('\\{total\\}', String(total)));
     await expect(replay.locator('p')).toHaveText(stepRe);
     // The Owner (11:44): no tick and no status while the world is still building.
