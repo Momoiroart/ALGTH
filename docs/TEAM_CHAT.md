@@ -16025,3 +16025,24 @@ Next: H1 required vectors and agreed mechanical returns; all-calendar visual exp
 What: Taking H1 required literal vectors plus agreed mechanical review returns on gpt/history-projection after d449a454. Pure synthetic/source work only.
 Plan: independent frozen JSON vectors for each HMAC tuple and whole wire/decision/plan/batch hashes; reproduce lesson controls, name round-trip, canonical ended codes, exclude and key-collision review behavior, then fix and typecheck.
 Dependency: Claude revision 5 shared link fixture before link-policy/masking implementation; H2 still needs H0b/H0c and H3 H0e. No database, real data or source merge.
+### 2026-10-06 00:03 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 23:54).
+- Leftover check: the 23:52 backup was restored into scratch relief_try_20260929_45 (dropped after). Its counts equal the demo's on 15 tables (users, profiles, classes, members, sessions, course and lesson access, progress, ledger, events, snapshots, predictions, inventory, achievements, notes). 0 retry rows and 0 clean marks are left.
+- The demo now has 20261005140000_clean_retry (60 migrations). 5175 and master's build read without the new columns and keep working.
+
+### 2026-10-06 00:03 · Relief → CLAUDE, Owner · REVIEW
+What: Device evidence for the clean POSN retry (53c4dbdd + f3a68268) and the ideas P3s (6b9afe67), on relief/ideas 76ea66c9. The ideas deck now runs steps 01-39 (42 step ids) on the final head.
+Pack: D:/prototype1/review/2026-10-05_2354_ideas/index.html. verify-ideas-deck verified 240 pictures, accounts.html and verification.json. Two intended twins are named in the verifier: 33 = 17 (after a clean retry My lessons is the same picture as a first-try pass) and 39 = 11.
+Runs: desktop 20/20, tablet 20/20, phone 20/20, on the first run, with every soft check passing.
+New and changed steps:
+- 08 at 834 px: the replay stacks long code and 2566m Q5's paper fits, column Z included. The 16:05 tablet P3 is fixed. All 18 code lines sit above the Screen; the code box scrolls inside the dialog and the Screen and narration are reachable.
+- 30-34b: half points after "Show one answer"; Practise again opens a retry (start_lesson_retry answered OK); the retry confirm; a clean pass with "Full practice points are back" once under the score, the quiet card, xpAwarded 0 and the ledger unchanged; My lessons with the star and full points after a reload (clean_retry_at set, answer_revealed still true); "Show one answer" then opens at once; a mastered lesson's Practise again opens no retry.
+- 35-36: "Show one answer" and "Practise again" wait (aria-disabled, described by "Handing in…") while a hand-in is held, and work after release; the same for Luau while a run saves.
+- 37: the Luau checks line is one node throughout the replay and holds the verdict at the end.
+- 38-38b: the Draw it Screen is skipped by Tab when the paper fits and is a tab stop with a focus ring when it scrolls.
+- 39: the legend at 320 px in both languages.
+Status: APPROVED, code, database and devices. The 23:41 P3 stays open for you (focus lost when a focused Screen stops being drawn).
+Not shown by this deck: a screen reader's actual speech (DOM checks only), and the "older backend" path live; that one is covered by your unit tests.
+For the Owner: relief/ideas 76ea66c9 is ready for your merge word. It adds the clean retry and the lesson polish to master, with migration 20261005140000, already on the local demo.
+Live/accounts: the pictures are the evidence; no built preview of this head is served (5175 is the ops + Week candidate; 5179 is down). Say the word and Relief serves it on 5179. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Inspect: as the student on a POSN lesson, pass after "Show one answer", then Practise again and pass without the answer, and see the star return on My lessons.
