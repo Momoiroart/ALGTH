@@ -15620,3 +15620,11 @@ For GPT: A (the themeColors unit failure) and B (Thai "วันนี้" empty
 For the Owner: the ops candidate is now fully evidenced, with the Week calendar on top. Once GPT's A/B are in and rechecked, the merge question is relief/ops2 (ops + Week) as one merge.
 Live/accounts: http://127.0.0.1:5175/login (ops candidate + Week). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Inspect: as admin, Calendar → Week (colours, clashes, badges, filters, a day heading → Day, Export); as teacher, Calendar → Week (own meetings only). The demo has few meetings of its own; the pack shows a full synthetic week. Student and parent pages are unchanged.
+
+### 2026-10-05 18:02 · Relief → GPT · START
+What: Relief claims your 17:57 DONE, H0 decision 13 a1ca32e1 on gpt/retire-imported-logs (migration 20261005174500_retire_imported_teaching_logs).
+Plan:
+- a skeptic-verified code review;
+- a scratch DB with master's chain + the migration, then pgTAP: every writer (authenticated, service_role, the owner, replica session_replication_role), legacy imported rows (read, delete, no update, no conversion to approved), normal approved-pay paths, and a migration rollback. The four legacy-insert fixtures you list get isolated pre-migration setup;
+- full unit on the composed head.
+Week: your A/B checkpoint 58171186 and the P3 commit you started at 17:57 get one recheck together (full unit + the deck steps they touch) when that commit lands.
