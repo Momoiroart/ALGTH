@@ -1,8 +1,8 @@
 import { playgroundCopy } from '../copy';
 import type { Language } from '../types';
 import { useEffect, useRef } from 'react';
-import { EditorState } from '@codemirror/state';
-import { EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection } from '@codemirror/view';
+import { EditorState, StateEffect, StateField } from '@codemirror/state';
+import { Decoration, EditorView, keymap, lineNumbers, highlightActiveLine, highlightActiveLineGutter, drawSelection, type DecorationSet } from '@codemirror/view';
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { StreamLanguage, syntaxHighlighting, HighlightStyle, bracketMatching } from '@codemirror/language';
 import { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap, acceptCompletion } from '@codemirror/autocomplete';
@@ -46,6 +46,8 @@ const theme = EditorView.theme({
   '.cm-gutters': { background: 'transparent', border: 'none', color: '#B89AA3', paddingRight: '13px', paddingLeft: '9px' },
   '.cm-line': { padding: '0 16px 0 6px' },
   '.cm-activeLine, .cm-activeLineGutter': { background: '#FEC8D20f' },
+  // The replay's line: a tint and a bar down its left edge, so the line shows by shape as well as colour.
+  '.cm-replay-line': { background: '#D146732e', boxShadow: 'inset 4px 0 0 #D14673' },
   '&.cm-focused': { outline: '2px solid #D1467399', outlineOffset: '-2px' },
   '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { background: '#D1467340 !important' },
   '.cm-cursor': { borderLeftColor: '#D14673' },
@@ -76,7 +78,23 @@ export function bringKeyIntoView(key: { matches: (selector: string) => boolean; 
   if (hasKeyboardFocus(key)) key.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
-export function CodeEditor({ value, onChange, onRun, label, locale = 'th' }: { value: string; onChange: (s: string) => void; onRun: () => void; label: string; locale?: Language }) {
+// "Watch it build": the line behind the replay's step, as a read-only decoration. Setting it is a transaction with an
+// effect only: no change to the text or the selection, no scroll and no focus. An edit clears it.
+export const setReplayLine = StateEffect.define<number | null>();
+const replayLineMark = Decoration.line({ class: 'cm-replay-line' });
+export const replayLine = StateField.define<DecorationSet>({
+  create: () => Decoration.none,
+  update(lines, transaction) {
+    for (const effect of transaction.effects) if (effect.is(setReplayLine)) {
+      const line = effect.value, doc = transaction.state.doc;
+      return line !== null && Number.isInteger(line) && line >= 1 && line <= doc.lines ? Decoration.set([replayLineMark.range(doc.line(line).from)]) : Decoration.none;
+    }
+    return transaction.docChanged ? Decoration.none : lines;
+  },
+  provide: field => EditorView.decorations.from(field),
+});
+
+export function CodeEditor({ value, onChange, onRun, label, locale = 'th', highlightLine = null }: { value: string; onChange: (s: string) => void; onRun: () => void; label: string; locale?: Language; highlightLine?: number | null }) {
   const t = playgroundCopy[locale];
   const host = useRef<HTMLDivElement>(null);
   const editor = useRef<EditorView | null>(null);
@@ -88,7 +106,7 @@ export function CodeEditor({ value, onChange, onRun, label, locale = 'th' }: { v
       state: EditorState.create({ doc: value, extensions: [
         lineNumbers(), history(), drawSelection(), highlightActiveLine(), highlightActiveLineGutter(), bracketMatching(), EditorView.lineWrapping,
         closeBrackets(), autocompletion({ override: [luauComplete], icons: false }),
-        StreamLanguage.define(lua), syntaxHighlighting(syntax), theme,
+        StreamLanguage.define(lua), syntaxHighlighting(syntax), theme, replayLine,
         EditorView.contentAttributes.of({ 'aria-label': label, 'aria-describedby': 'editor-help', spellcheck: 'false' }),
         keymap.of([{ key: 'Mod-Enter', run: () => { callbacks.current.onRun(); return true; } }, { key: 'Tab', run: acceptCompletion }, ...closeBracketsKeymap, ...completionKeymap, ...defaultKeymap, ...historyKeymap]),
         EditorView.updateListener.of(update => { if (update.docChanged) callbacks.current.onChange(update.state.doc.toString()); }),
@@ -102,5 +120,6 @@ export function CodeEditor({ value, onChange, onRun, label, locale = 'th' }: { v
     if (view && view.state.doc.toString() !== value) view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
   }, [value]);
   useEffect(() => { editor.current?.contentDOM.setAttribute('aria-label', label); }, [label]);
+  useEffect(() => { editor.current?.dispatch({ effects: setReplayLine.of(highlightLine) }); }, [highlightLine]);
   return <><div className="editor-host" ref={host} /><div className="code-keys" aria-label={t.symbols}>{['    ', '(', ')', '.', '=', '"', ':', '[', ']', '\n'].map(symbol=><button type="button" key={symbol} onFocus={event=>bringKeyIntoView(event.currentTarget)} aria-label={symbol==='    '?t.indent:symbol==='\n'?t.newline:`${t.insert} ${symbol}`} onClick={()=>{const view=editor.current;if(view){view.dispatch(view.state.replaceSelection(symbol));view.focus();}}}>{symbol==='    '?'⇥':symbol==='\n'?'↵':symbol}</button>)}</div></>;
 }

@@ -11,22 +11,73 @@
 .student-actions .primary-action{background:var(--color-primary);color:var(--color-on-primary,#fff)}
 .student-actions .all-done{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:800;color:var(--color-primary)}
 .world-preview .world-name{font-size:20px;font-weight:800;color:var(--color-ink)}
+/* My World's places (idea 2): one card each, side by side when they fit, stacked on a phone. Unlocked cards carry the
+   primary border and a tick, the next one a bar towards it, later ones stay plain with a lock and their XP. */
+.world-places{display:grid;gap:14px}.world-places header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.world-places h2{margin:0;font-size:22px}.world-xp{margin:0;font-weight:800;color:var(--color-primary)}
+.world-places ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.world-place{display:flex;gap:14px;align-items:flex-start;min-width:0;padding:18px;border-radius:22px;border:1px solid var(--color-border);background:var(--color-surface)}
+.world-place>div{min-width:0;display:grid;gap:6px}.world-place h3{margin:0;font-size:18px;overflow-wrap:anywhere}.world-place p{margin:0;color:var(--color-muted)}
+.world-place-icon{flex:none;display:grid;place-items:center;width:48px;height:48px;border-radius:16px;background:var(--color-primary-soft);color:var(--color-primary)}
+.world-place[data-state=unlocked]{border:2px solid var(--color-primary)}.world-place[data-state=later] .world-place-icon{background:var(--color-background);color:var(--color-muted)}
+.world-places .world-place-state{display:flex;align-items:center;gap:6px;font-weight:800;color:var(--color-ink)}.world-place[data-state=unlocked] .world-place-state{color:var(--color-primary)}
+.world-place-bar{display:block;height:10px;border-radius:99px;background:var(--color-background);border:1px solid var(--color-border);overflow:hidden}
+.world-place-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--progress))}
 @media (max-width:640px){.course-map-counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .lesson-celebration{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:0 0 12px;padding:10px 16px;border-radius:18px;background:var(--color-primary-soft);color:var(--color-ink);font-weight:800}
 .lesson-celebration svg{color:var(--color-primary)}
 /* A long display name (one unbroken word) wraps instead of pushing the banner wider than the screen. */
 .lesson-celebration-text{min-width:0;overflow-wrap:anywhere}
 .learner-name{overflow-wrap:anywhere}
+/* LessonPage's hidden status: POSN's first award, said once to screen readers (awardSpoken), never shown. */
+.lesson-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lesson-celebration-actions a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:14px;background:var(--color-surface);color:var(--color-primary);text-decoration:none;font-weight:800}
 /* The next step: the primary action filled, the world link beside it. The row keeps its 44 px from the start and fills
    once the next step is known; on a phone the two actions share a full-width row. */
 .lesson-celebration-note{font-weight:600}.lesson-celebration-actions{margin-left:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:44px}.lesson-celebration-actions a.lesson-next{background:var(--color-primary);color:var(--color-on-primary,#fff);padding:0 16px;animation:lesson-next-in .2s ease-out}
-.lesson-celebration[data-kind=finished]{background:var(--color-surface);border:1px solid var(--color-border)}.lesson-celebration[data-kind=finished] .lesson-celebration-actions a:not(.lesson-next),.lesson-next-step .lesson-celebration-actions a:not(.lesson-next){border:1px solid var(--color-border)}
-/* The same next step under the score of a passed POSN result (LessonNextStep), near the card's top. */
-.lesson-next-step{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 4px;color:var(--color-ink);font-weight:800}.lesson-next-step .lesson-celebration-actions{margin-left:0}
+.lesson-celebration[data-kind=finished]{background:var(--color-surface);border:1px solid var(--color-border)}.lesson-celebration[data-kind=finished] .lesson-celebration-actions a:not(.lesson-next){border:1px solid var(--color-border)}
 @keyframes lesson-next-in{from{opacity:0}}
-@media(max-width:700px){.lesson-celebration-actions{margin-left:0;width:100%}.lesson-celebration-actions a{flex:1 1 auto;justify-content:center}}
-@media(prefers-reduced-motion:reduce){.lesson-celebration-actions a.lesson-next{animation:none}}
+/* The "You did it" card (LessonCelebration): the praise with a large check, the XP parts, the star, the level bar and
+   line, a level-up card, then the next step. One row of blocks on a wide screen, stacked on a phone. Under POSN's score
+   (inside the result card) it keeps the same look. Colours are theme tokens; the icons sit beside words, never alone. */
+.lesson-celebration[data-kind=award]{align-items:flex-start;gap:12px 28px;padding:16px 20px;border:2px solid var(--color-primary);margin-top:4px}
+.lesson-celebration-head{display:flex;align-items:center;gap:12px;margin:0;flex:1 1 260px;min-width:0;font-size:20px}
+.lesson-celebration[data-kind=repeat] .lesson-celebration-head{font-size:inherit;gap:8px;flex:0 1 auto}
+.lesson-celebration-check{flex:none}
+.lesson-celebration-xp{list-style:none;margin:0;padding:0;display:grid;gap:4px;flex:0 1 auto;font-weight:700}
+.lesson-celebration-xp li{display:flex;align-items:center;gap:8px;min-height:28px}
+.lesson-celebration-xp b{margin-left:auto;padding-left:12px;font-weight:800}
+.lesson-celebration-star{display:flex;align-items:center;gap:8px;margin:0;flex:0 1 auto;font-weight:800}
+.lesson-celebration-level{display:grid;gap:6px;flex:1 1 220px;min-width:0;font-weight:700}
+.lesson-celebration[data-kind=repeat] .lesson-celebration-level{flex:0 1 auto}
+.lesson-celebration-bar{display:block;height:14px;border-radius:99px;background:var(--color-surface);border:1px solid var(--color-border);overflow:hidden}
+.lesson-celebration-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--to));animation:celebration-fill .6s ease-out both}
+.lesson-celebration-bar span[data-level-up]{animation-name:celebration-level-up}
+.lesson-celebration[data-kind=award] .lesson-celebration-check{animation:celebration-pop .3s ease-out both}
+.lesson-celebration-levelup{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0;flex:1 1 100%;padding:10px 14px;border-radius:14px;background:var(--color-surface);border:1px solid var(--color-border);animation:celebration-rise .3s ease-out .6s both}
+.lesson-celebration-levelup strong{font-size:18px}
+.lesson-celebration-levelup a{display:inline-flex;align-items:center;min-height:44px;margin-left:auto;padding:0 14px;border-radius:14px;background:var(--color-primary);color:var(--color-on-primary,#fff);text-decoration:none;font-weight:800}
+.lesson-celebration[data-kind=award] .lesson-celebration-actions{flex:1 1 100%;justify-content:flex-end}
+.lesson-celebration[data-kind=award] .lesson-celebration-actions a:not(.lesson-next){border:1px solid var(--color-border)}
+/* The compact card above Luau's one-screen layout (data-compact): the same parts on as few rows as fit, a smaller check,
+   the XP parts on one line and the level-up beside the bar, so a pass moves the code and world down as little as it can. */
+.lesson-celebration[data-compact][data-kind=award]{align-items:center;gap:6px 18px;padding:8px 16px}
+.lesson-celebration[data-compact] .lesson-celebration-head{flex:0 1 auto;font-size:inherit;gap:8px}
+.lesson-celebration[data-compact] .lesson-celebration-xp{display:flex;flex-wrap:wrap;gap:2px 14px}
+.lesson-celebration[data-compact] .lesson-celebration-xp li{min-height:0;gap:4px}
+.lesson-celebration[data-compact] .lesson-celebration-xp b{margin-left:0;padding-left:2px}
+.lesson-celebration[data-compact] .lesson-celebration-level{flex:1 1 160px;gap:2px}
+.lesson-celebration[data-compact] .lesson-celebration-bar{height:8px}
+.lesson-celebration[data-compact] .lesson-celebration-levelup{flex:0 1 auto;padding:0;background:none;border:0}
+.lesson-celebration[data-compact][data-kind=award] .lesson-celebration-actions{flex:0 1 auto;margin-left:auto}
+/* The bar fills from the total before to the total now; across a new level it fills up, starts again and fills on. */
+@keyframes celebration-fill{from{transform:scaleX(var(--from))}}
+@keyframes celebration-level-up{0%{transform:scaleX(var(--from))}50%{transform:scaleX(1)}50.1%{transform:scaleX(0)}100%{transform:scaleX(var(--to))}}
+@keyframes celebration-pop{from{transform:scale(.6);opacity:0}}
+@keyframes celebration-rise{from{transform:translateY(8px);opacity:0}}
+@media(max-width:700px){.lesson-celebration-actions{margin-left:0;width:100%}.lesson-celebration-actions a{flex:1 1 auto;justify-content:center}.lesson-celebration[data-kind=award]{padding:14px 16px}.lesson-celebration-head{font-size:18px}.lesson-celebration-levelup a{flex:1 1 100%;justify-content:center;margin-left:0}}
+/* Reduced motion: the still final state (the bar at the total now, the check and the level-up card in place). */
+@media(prefers-reduced-motion:reduce){.lesson-celebration-actions a.lesson-next,.lesson-celebration-bar span,.lesson-celebration[data-kind=award] .lesson-celebration-check,.lesson-celebration-levelup{animation:none}}
 
 /* Home: short greeting, next lesson, progress picture, unit summary. */
 .student-hero.compact{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:20px;padding:18px 24px;margin-bottom:18px}
@@ -91,8 +142,31 @@
 @media(max-width:700px){.home-lower{grid-template-columns:1fr;gap:12px;margin-top:16px}.home-panel{padding:18px;border-radius:22px}}
 .course-map{display:grid;grid-template-columns:260px minmax(0,1fr);gap:24px;align-items:start;margin-top:12px}.course-map-side{position:sticky;top:16px;display:grid;gap:12px}.course-map-class{display:grid;gap:6px;font-weight:700;color:var(--color-muted);font-size:14px}.course-map-class select{min-height:44px;border:1px solid var(--color-border);border-radius:14px;padding:8px 12px;background:var(--color-surface);color:var(--color-ink);font:inherit}
 .unit-tabs{display:grid;gap:6px;padding:10px;border-radius:24px;background:var(--color-surface);border:1px solid var(--color-border)}.unit-tab{display:grid;gap:4px;padding:12px 14px;border-radius:16px;color:var(--color-ink);text-decoration:none;border:2px solid transparent}.unit-tab:hover{background:var(--color-primary-soft)}.unit-tab:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}.unit-tab[aria-current=page]{background:var(--color-primary-soft);border-color:var(--color-primary)}.unit-tab-title{font-weight:800;overflow-wrap:anywhere}.unit-tab small{display:flex;align-items:center;gap:6px;color:var(--color-muted);font-weight:700}.unit-tab[data-locked] .unit-tab-title{color:var(--color-muted)}.unit-tab-bar{height:6px;border-radius:99px;background:var(--color-border);overflow:hidden}.unit-tab-bar span{display:block;height:100%;background:var(--color-primary);border-radius:inherit}
-.course-map-main{min-width:0}.course-map-main>h2{margin:0;font-size:clamp(22px,2.4vw,30px)}.course-map-main .course-map-counts{margin-top:12px}
+.course-map-main{min-width:0}.course-map-unit>h2{margin:0;font-size:clamp(22px,2.4vw,30px)}.course-map-main .course-map-counts{margin-top:12px}
 @media(max-width:900px){.course-map{grid-template-columns:1fr;gap:14px}.course-map-side{position:static}.unit-tabs{display:flex;overflow-x:auto;scroll-snap-type:x proximity;padding:6px;gap:6px;border-radius:18px}.unit-tab{flex:0 0 auto;min-width:150px;max-width:220px;scroll-snap-align:start;padding:10px 12px}}
+/* The POSN practice scorecard (idea 5): the rule once in a note, then one card per paper in a grid, stacked on a phone.
+   A complete paper carries the primary border and its stamp (icon and words); the bar is decoration beside the words. */
+.practice-papers{display:grid;gap:14px;margin-top:28px}.practice-papers header{display:grid;gap:8px}.practice-papers h2{margin:0;font-size:22px}
+.practice-note{display:flex;align-items:flex-start;gap:8px;margin:0;max-width:75ch;color:var(--color-muted);font-weight:600}.practice-note svg{flex:none;margin-top:2px;color:var(--color-primary)}
+.practice-papers ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:14px}
+.practice-paper{display:grid;gap:6px;align-content:start;min-width:0;padding:16px 18px;border-radius:22px;border:1px solid var(--color-border);background:var(--color-surface)}
+.practice-paper h3{margin:0;font-size:18px;overflow-wrap:anywhere}.practice-paper p{margin:0}
+.practice-paper-name{color:var(--color-muted);font-size:15px;overflow-wrap:anywhere}.practice-paper-name::first-letter{text-transform:uppercase}
+.practice-paper-count,.practice-paper-points{font-weight:800;color:var(--color-ink)}
+.practice-paper-bar{display:block;height:10px;margin:4px 0;border-radius:99px;background:var(--color-background);border:1px solid var(--color-border);overflow:hidden}
+.practice-paper-bar span{display:block;height:100%;background:var(--color-primary);transform-origin:left center;transform:scaleX(var(--progress))}
+.practice-paper[data-complete]{border:2px solid var(--color-primary)}
+.practice-paper-stamp{display:inline-flex;align-items:center;gap:6px;justify-self:start;padding:4px 12px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-weight:800}
+/* The POSN Trap deck (idea 6): the count and a note, then (on request) the cards in a grid, one column on a phone. Each
+   card is the POSN player's trap card (trace.css, loaded with the cards); its heading links to the lesson, underlined. */
+.trap-deck{display:grid;gap:14px;margin-top:28px;justify-items:start}.trap-deck header{display:grid;gap:6px;justify-self:stretch}
+.trap-deck h2{display:flex;align-items:center;gap:8px;margin:0;font-size:22px}.trap-deck h2 svg{flex:none;color:var(--color-primary)}
+.trap-deck-note{margin:0;max-width:75ch;color:var(--color-muted);font-weight:600}.trap-deck-count{margin:0;font-weight:800;color:var(--color-ink)}
+.trap-deck-empty{margin:0;max-width:75ch;padding:16px 18px;border:1px dashed var(--color-border);border-radius:22px;color:var(--color-muted)}
+.trap-deck-cards{justify-self:stretch;min-width:0}
+.trap-deck-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.trap-deck-list>li{min-width:0;padding:16px 18px;border-radius:22px;border:1px solid var(--color-border);background:var(--color-surface)}
+.trap-deck-list h3 a{display:inline-flex;align-items:center;min-height:44px;color:var(--color-primary);text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere}
 /* Owner 28 Sep: more fun, less static. One-time entrance motion, colour per unit, a living explorer.
    Everything that moves is switched off for reduced motion at the end of this block. */
 @keyframes fun-rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}

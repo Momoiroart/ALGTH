@@ -22,6 +22,7 @@ import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
+import { trapCard } from './trapCard.ts';
 import {
   CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
   parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
@@ -107,18 +108,29 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
   const facts = useMemo(() => ({ ...traceFacts(trace, rounds, table), ...answerFacts(lesson, trace) }), [trace, rounds, table, lesson]);
   const words = useMemo(() => lessonWords(lesson, trace, code), [code, trace, lesson]);
+  // Idea 6: the trap card, from the lesson as shipped (trapCard boxes it itself); Explain shows it only after a pass.
+  const card = useMemo(() => trapCard(props.lesson, props.trace), [props.lesson, props.trace]);
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
   const [revealed, setRevealed] = useState(props.initialAnswerRevealed ?? false);
+  // The answer shown before the lesson was passed: the one that costs the no-hint bonus and half the practice points
+  // (the Owner, 5 Oct). Opened after a pass it costs nothing, so it is never recorded (the idea 5 review).
+  const [shownBeforePass, setShownBeforePass] = useState(props.initialAnswerRevealed ?? false);
   const [prediction, setPrediction] = useState<Prediction | null>(props.initialPrediction ?? null);
   const [passedOnce, setPassedOnce] = useState(!!props.initialCompleted);
+  // A pass the server has (complete_lesson answered, or before this visit). Only then does "Show one answer" skip its
+  // confirm and go unrecorded: a pass whose save failed (offline) is no pass yet to the server, so an answer opened
+  // then still costs what the confirm says, as in the Luau player (Relief's 12:23 re-review).
+  const [savedPass, setSavedPass] = useState(!!props.initialCompleted);
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
   const [replay, setReplay] = useState<{ at: number } | null>(null);
+  // "Draw it" in the replay's Screen (idea 3): kept on between replays of this visit, never saved.
+  const [drawn, setDrawn] = useState(false);
   const [confirm, setConfirm] = useState<'answer' | 'practise' | null>(null);
   const [note, setNote] = useState(props.note ?? '');
   const launcher = useRef<HTMLElement | null>(null);
@@ -197,13 +209,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
-      attempts: next, hintsUsed: hints, answerRevealed: revealed, prediction,
+      attempts: next, hintsUsed: hints, answerRevealed: shownBeforePass, prediction,
     };
     setSheet(handed); setAttempts(next); props.onProgress?.({ code: evidence.code, attempts: next });
     if (evidence.passed) setPassedOnce(true);
     setSaving(true); setError('');
     requestAnimationFrame(() => reveal(resultRef.current, '.trace-result'));
-    try { await props.onRun?.(evidence); if (evidence.passed) await props.onComplete?.(evidence); }
+    try { await props.onRun?.(evidence); if (evidence.passed) { await props.onComplete?.(evidence); if (mounted.current) setSavedPass(true); } }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
     finally { if (mounted.current) setSaving(false); }
   }
@@ -212,10 +224,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setPrediction(value); props.onPredict?.(value);
     if (notice === 'predict') setNotice('');
   };
-  const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: revealed }); };
+  const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: shownBeforePass }); };
   /** "Show where my paper first differs" is exactly Reveal hint 1, then the difference gets focus. */
   const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => reveal(diffRef.current, '.trace-diff')); };
-  const showAnswer = () => { setRevealed(true); props.onHint?.({ count: hints, answerRevealed: true }); requestAnimationFrame(() => workedRef.current?.focus()); };
+  // After a saved pass the worked answer opens at once (no confirm: there is no bonus or practice point left to lose) and
+  // is not recorded, so a lesson passed on one's own stays passed on one's own.
+  const showAnswer = () => {
+    setRevealed(true);
+    if (!savedPass) { setShownBeforePass(true); props.onHint?.({ count: hints, answerRevealed: true }); }
+    requestAnimationFrame(() => workedRef.current?.focus());
+  };
   const openReplay = (at: number) => { launcher.current = document.activeElement as HTMLElement | null; setReplay({ at }); };
   const closeReplay = () => { setReplay(null); launcher.current?.focus(); };
   const askConfirm = (kind: 'answer' | 'practise') => { launcher.current = document.activeElement as HTMLElement | null; setConfirm(kind); };
@@ -292,22 +310,24 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
-            {attempts > 0 && sheet.last && lastMarks && (
+            {/* Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place. */}
+            {attempts > 0 && sheet.last && lastMarks ? (
               <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
                 checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={props.finishSlot}
                 onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
-            )}
+            ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>}
             <HelpPanel ctx={ctx} hints={hints} revealed={revealed} facts={facts} hintReach={hintReach} mine={mine} workedRef={workedRef}
-              onReveal={revealHint} onAskAnswer={() => askConfirm('answer')}
+              onReveal={revealHint} onAskAnswer={() => (savedPass ? showAnswer() : askConfirm('answer'))}
               onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
           </div>
         </section>
-        {passed && <Explain ctx={ctx} facts={facts} same={same} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
+        {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => askConfirm('practise')}/>}
         <Notebook ctx={ctx} note={note} onNote={changeNote}/>
         <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
         {replay && (
           <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!passed && !revealed} trap={sheet.trap} mine={mine}
             flag={pause && (pause.kind === 'wrong' || pause.kind === 'empty') ? { round: pause.round, col: pause.col } : null}
+            drawn={drawn} onDraw={() => setDrawn(value => !value)}
             onTrap={value => update({ ...sheet, trap: value })} onWatched={() => { if (!sheet.watched) update({ ...sheet, watched: true }); }} onClose={closeReplay}/>
         )}
         {confirm && (

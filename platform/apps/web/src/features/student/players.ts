@@ -17,15 +17,17 @@ export interface PlayerProps {
   onHint: (value: { count: number; answerRevealed: boolean }) => void;
   onRun: (evidence: Evidence) => Promise<void>;
   onComplete: (evidence: Evidence) => Promise<void>;
-  /** The next step after the lesson is finished (LessonNextStep), for a player whose passed result is where the learner
-   * ends up, below the page's banner: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it
-   * to the banner, which its one-screen layout keeps in view (15:03 P3 #2). */
+  /** The "You did it" card with the next step (LessonCelebration), for a player whose passed result is where the
+   * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the
+   * page, which its one-screen layout keeps in view (15:03 P3 #2). */
   finishSlot?: ReactNode;
 }
 export interface PlayerModule {
   /** The shipped lesson for a slug (title for the page header, starter for a first draft). */
   find(slug: string): { title: Record<'en' | 'th', string>; starter: string } | undefined;
   Player: ComponentType<PlayerProps>;
+  /** True for a player that shows finishSlot: LessonPage then puts the "You did it" card there, not at the top. */
+  finishInResult?: boolean;
 }
 export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   luau: () => import('./players/luau').then(module => module.player),

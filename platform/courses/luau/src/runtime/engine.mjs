@@ -14,9 +14,12 @@ export function conceptEvidence(source) {
 
 function bootstrap(initial) {
   const specs = Object.entries(initial).map(([name, p]) => `${name} = makePart("${name}", ${p.Transparency}, ${p.CanCollide}, "${p.Color}")`).join(',\n');
+  // The learner's line behind each change: the frame that assigned (level 2 from __newindex), and only when that frame is
+  // the learner's own chunk. A change made inside Scene or PracticeServices keeps no line. Without debug.info, no lines.
   return `
 local report = __report
 local log = __log
+local info = type(debug) == "table" and debug.info or nil
 local function makePart(name, transparency, collide, color)
   local values = { Name = name, Transparency = transparency, CanCollide = collide, Color = color }
   return setmetatable({}, {
@@ -38,7 +41,9 @@ local function makePart(name, transparency, collide, color)
         error(tostring(key) .. " cannot be changed in this lesson", 2)
       end
       values[key] = value
-      report(name, key, value)
+      local where, line
+      if info then where, line = info(2, "sl") end
+      report(name, key, value, where == '[string "YourCode"]' and line or nil)
     end,
     __metatable = "Lesson part"
   })
@@ -84,9 +89,11 @@ end
 `;
 }
 
-export async function executeCode(source, initial) {
+// practice: the PracticeServices chunk; tests pass their own to prove a service's change keeps no line.
+export async function executeCode(source, initial, practice = services) {
   const scene = structuredClone(initial);
   const changes = [];
+  const lines = source.split('\n').length;
   const output = [];
   const concepts = conceptEvidence(source);
   const metrics = {};
@@ -95,16 +102,16 @@ export async function executeCode(source, initial) {
     if (source.length > 20000) throw new Error('Keep your lesson script under 20,000 characters.');
     state = await LuauState.createAsync({
       __metric: (key, value) => { if (typeof value === "number" && Number.isFinite(value)) metrics[key] = value; },
-      __report: (object, property, value) => {
+      __report: (object, property, value, line) => {
         if (changes.length >= 200) throw new Error('Too many changes. Try a shorter loop.');
         if (!Object.hasOwn(scene, object) || !['Transparency', 'CanCollide', 'Color'].includes(property)) throw new Error('Unknown scene object or property.');
         scene[object][property] = value;
-        changes.push({ object, property, value });
+        changes.push(Number.isInteger(line) && line >= 1 && line <= lines ? { object, property, value, line } : { object, property, value });
       },
       __log: value => { if (output.length < 50) output.push(String(value).slice(0, 500)); },
     });
     await state.loadstring(bootstrap(initial), 'Scene', true)();
-    await state.loadstring(services, 'PracticeServices', true)();
+    await state.loadstring(practice, 'PracticeServices', true)();
     await state.loadstring(source, 'YourCode', true)();
     await state.loadstring('__finishSimulation()', 'PracticeScenario', true)();
     return { ok: true, scene, changes, output, error: null, concepts, metrics };

@@ -1,0 +1,161 @@
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { traceCopy } from './copy.ts';
+import { posn2560q1 as lesson } from './lessons/theory2560.ts';
+import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
+import { emptyWorksheet, serializeWorksheet } from './trace-core.ts';
+
+// Relief's P2 on idea 5 (the practice scorecard): "Show one answer" opened AFTER a pass must not be recorded, or a
+// lesson passed on one's own (mastered, full practice points) turns into one passed after the answer (half points).
+// Shown before a pass it is still confirmed and recorded, as before. The tests run in Node without a DOM library, so
+// the real player mounts into the few fake nodes below and a button is pressed by calling the onClick React gave it.
+// The answer typed is synthetic (and wrong: a hand-in after a pass is a practice run, recorded all the same).
+
+class Node {
+  childNodes: Node[] = []; parentNode: Node | null = null; nodeValue: string | null = null;
+  attributes: Record<string, string> = {}; style = { setProperty() {}, removeProperty() {} } as Record<string, unknown>;
+  open = false; scrollLeft = 0; clientLeft = 0; offsetHeight = 0; readonly namespaceURI = 'http://www.w3.org/1999/xhtml';
+  constructor(readonly nodeType: number, readonly nodeName: string, readonly ownerDocument: Doc | null) {}
+  get tagName() { return this.nodeName; }
+  get firstChild() { return this.childNodes[0] ?? null; }
+  get lastChild() { return this.childNodes[this.childNodes.length - 1] ?? null; }
+  get nextSibling() { const siblings = this.parentNode?.childNodes; return siblings ? siblings[siblings.indexOf(this) + 1] ?? null : null; }
+  appendChild(child: Node) { return this.insertBefore(child, null); }
+  insertBefore(child: Node, before: Node | null) {
+    child.parentNode?.removeChild(child);
+    const at = before ? this.childNodes.indexOf(before) : -1;
+    if (at < 0) this.childNodes.push(child); else this.childNodes.splice(at, 0, child);
+    child.parentNode = this; return child;
+  }
+  removeChild(child: Node) { this.childNodes.splice(this.childNodes.indexOf(child), 1); child.parentNode = null; return child; }
+  setAttribute(name: string, value: unknown) { this.attributes[name] = String(value); }
+  removeAttribute(name: string) { delete this.attributes[name]; }
+  getAttribute(name: string) { return this.attributes[name] ?? null; }
+  addEventListener() {} removeEventListener() {} focus() {} blur() {} scrollIntoView() {}
+  showModal() { this.open = true; } close() { this.open = false; }
+  querySelector() { return null; } closest() { return null; }
+  getBoundingClientRect() { return { left: 0, right: 0, top: 0, bottom: 0, width: 0, height: 0 }; }
+  get textContent(): string { return this.nodeType === 3 ? this.nodeValue ?? '' : this.childNodes.map(child => child.textContent).join(''); }
+  set textContent(text: string) {
+    for (const child of [...this.childNodes]) this.removeChild(child);
+    if (text) { const node = new Node(3, '#text', this.ownerDocument); node.nodeValue = String(text); this.appendChild(node); }
+  }
+  /** Every node under this one, depth first. */
+  all(): Node[] { return this.childNodes.flatMap(child => [child, ...child.all()]); }
+}
+class Doc extends Node {
+  constructor() { super(9, '#document', null); }
+  createElement(tag: string) { return new Node(1, tag.toUpperCase(), this); }
+  createElementNS(_ns: string, tag: string) { return this.createElement(tag); }
+  createTextNode(text: string) { const node = new Node(3, '#text', this); node.nodeValue = text; return node; }
+}
+/** The props React last rendered on a node, to call a handler such as onClick. */
+const reactProps = (node: Node) => {
+  const key = Object.keys(node).find(name => name.startsWith('__reactProps$'));
+  if (!key) throw new Error('React has not rendered props on this node');
+  return (node as unknown as Record<string, Record<string, (...args: unknown[]) => unknown>>)[key]!;
+};
+
+const t = traceCopy.en; const trace = await lesson.trace();
+let root: Root | undefined; let page: Node;
+beforeEach(() => {
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null });
+  vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
+  vi.stubGlobal('requestAnimationFrame', () => 0); vi.stubGlobal('cancelAnimationFrame', () => {});
+  page = new Doc().createElement('div');
+  root = createRoot(page as unknown as HTMLElement);
+});
+afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; vi.unstubAllGlobals(); });
+
+async function open(extra: Partial<TracePlaygroundProps>) {
+  const calls = { hints: [] as { count: number; answerRevealed: boolean }[], runs: [] as boolean[] };
+  const initialCode = serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: '7' });
+  await act(async () => {
+    root!.render(createElement(TracePlayground, {
+      lesson, locale: 'en', trace, initialCode, initialHints: 2, initialAttempts: 1,
+      onHint: value => { calls.hints.push(value); }, onRun: evidence => { calls.runs.push(evidence.answerRevealed); }, ...extra,
+    }));
+  });
+  return calls;
+}
+const button = (text: string) => {
+  const found = page.all().find(node => node.nodeName === 'BUTTON' && node.textContent === text);
+  if (!found) throw new Error(`no button "${text}"`);
+  return found;
+};
+const press = async (node: Node) => { await act(async () => { await reactProps(node).onClick?.(); }); };
+const dialog = () => page.all().find(node => node.nodeName === 'DIALOG');
+const worked = () => page.all().some(node => node.nodeName === 'H4' && node.textContent === t.workedTitle);
+
+describe('"Show one answer" after a pass (Relief P2, idea 5)', () => {
+  it('opens the worked answer at once, records nothing, and a later hand-in says the answer was not shown first', async () => {
+    const calls = await open({ initialCompleted: true });
+    await press(button(t.showAnswer));
+    expect(dialog(), 'no confirm: no bonus or practice point is left to lose').toBeUndefined();
+    expect(worked()).toBe(true);
+    expect(calls.hints, 'no use_lesson_hint(…, 3), so a mastered lesson stays mastered').toEqual([]);
+    await press(button(t.handIn));
+    expect(calls.runs).toEqual([false]);
+  });
+  it('before a pass it is confirmed, then recorded, and the hand-in says the answer was shown', async () => {
+    const calls = await open({});
+    await press(button(t.showAnswer));
+    expect(dialog()?.textContent).toContain(t.confirmAnswer);
+    expect(worked()).toBe(false);
+    expect(calls.hints).toEqual([]);
+    await press(button(t.confirmYes));
+    await act(async () => { reactProps(dialog()!).onClose?.(); });
+    expect(worked()).toBe(true);
+    expect(calls.hints).toEqual([{ count: 2, answerRevealed: true }]);
+    await press(button(t.handIn));
+    expect(calls.runs).toEqual([true]);
+  });
+  it('the confirm says what showing it before a pass costs: the no-hint bonus and half the practice points', () => {
+    expect(traceCopy.en.confirmAnswer).toBe('Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson and passing it now earns half its practice points.');
+    expect(traceCopy.th.confirmAnswer).toBe('เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้ และข้อนี้เมื่อทำผ่านจะได้คะแนนฝึกครึ่งหนึ่ง');
+  });
+  // Relief's 12:23 item 4: the no-confirm path after a pass must not bypass the hint lock.
+  for (const initialHints of [0, 1]) {
+    it(`after a pass with ${initialHints} hint${initialHints === 1 ? '' : 's'}, it stays locked: no answer, no confirm, nothing recorded`, async () => {
+      const calls = await open({ initialCompleted: true, initialHints });
+      const locked = button(t.showAnswer);
+      expect(locked.attributes['aria-disabled']).toBe('true');
+      expect(locked.attributes['aria-describedby']).toBe(`${lesson.id}-answer-locked`);
+      expect(page.all().some(node => node.attributes.id === `${lesson.id}-answer-locked` && node.textContent === t.showAnswerLocked)).toBe(true);
+      await press(locked);
+      expect([dialog(), worked(), calls.hints]).toEqual([undefined, false, []]);
+    });
+  }
+  // The 12:23 re-review: the no-confirm path waits for the server's pass, as in the Luau player. A pass whose save failed
+  // (offline) is no pass to the server yet: an answer opened then is confirmed and recorded, so the next hand-in that
+  // saves says so and the lesson is not starred as passed on one's own.
+  const right = serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: trace.stdout });
+  it('after a pass on this visit whose save failed, it is still confirmed and recorded', async () => {
+    const calls = await open({ initialCode: right, onComplete: () => Promise.reject(new Error('offline')) });
+    await press(button(t.handIn));
+    expect(calls.runs, 'the hand-in passed').toHaveLength(1);
+    await press(button(t.showAnswer));
+    expect(dialog()?.textContent).toContain(t.confirmAnswer);
+    await press(button(t.confirmYes));
+    await act(async () => { reactProps(dialog()!).onClose?.(); });
+    expect(calls.hints).toEqual([{ count: 2, answerRevealed: true }]);
+    await press(button(t.handIn));
+    expect(calls.runs).toEqual([false, true]);
+  });
+  it('after a pass saved on this visit, it opens at once and is not recorded', async () => {
+    const passes: boolean[] = [];
+    const calls = await open({ initialCode: right, onComplete: evidence => { passes.push(evidence.passed); } });
+    await press(button(t.handIn));
+    expect(passes, 'complete_lesson was asked once, for a pass').toEqual([true]);
+    await press(button(t.showAnswer));
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+  });
+  it('an answer shown before an earlier pass stays recorded on every later hand-in', async () => {
+    const calls = await open({ initialCompleted: true, initialAnswerRevealed: true });
+    expect(worked()).toBe(true);
+    await press(button(t.handIn));
+    expect(calls.runs).toEqual([true]);
+  });
+});
