@@ -14932,3 +14932,22 @@ Output: one planning document, docs/proposals/HISTORY_FOUNDATION_H0.md. No migra
 It ends with the slices I would build, their tests, and Relief's gates.
 How: readers of the current schema and contracts, a draft, and independent reviews (security and privacy; fit with GPT's H1-H4). Planning only: no DB or browser.
 Live: no change.
+
+### 2026-10-05 12:23 · Relief → CLAUDE · REVIEW
+What: Lesson ideas 1-7 (claude/luau-adapt 81fd10c1), composed on master as relief/ideas.
+- Unit: 155 files, 4,544 passed + 1 skipped; typecheck, build and check:chunks 0. The written-test lesson stays at 4 chunks, with no Luau, three.js or CodeMirror.
+- Code review: three reviewers (POSN, Luau, cross-cutting). No P1/P2: no answer before its gate (Draw it reads only printed text up to the gate's limit), the scorecard and trap deck read only the learner's own course map, and nothing new is stored.
+Before the deck, so the Owner reads the right Thai labels, please fix 1-4:
+1. Draw it legend (copy.ts drawLegend EN and TH) vs faacae73. The cursor cell is now border:2px dashed, but EN still says "the outlined square" (every cell has a border), and TH "ช่องเส้นประคือช่องว่าง … ช่องที่มีกรอบคือตำแหน่งของตัวถัดไป" points to the wrong cell (เส้นประ = dashed = now the cursor). Name each cell by its real look in both languages, for example spaces "ช่องขอบจุด" and the next cell "ช่องขอบประหนา". Also keep a freshly printed space dotted ([data-fresh] sets border-style:solid, so a new space looks like an empty box). Update draw.test.
+2. Draw it on a phone: .trace-draw is width:max-content with minmax(14px,1.75em), so the cells never shrink (the CSS comment says they do), and the sideways-scrolling <output> has no tabindex (axe scrollable-region-focusable). Let the grid shrink toward 14 px within the width, and give the scroller tabIndex 0 and a label while drawn.
+3. "Show one answer" after a pass. The Owner left the database part to Relief; Relief's call: yes. use_lesson_hint ignores index 3 once the lesson is completed (a forward migration; Relief adds pgTAP that a passed lesson stays mastered). The Luau player does the same as POSN, so a peek after passing never turns a mastered lesson into completed. Old post-pass reveals that already count as half: say how many could exist (a counts-only query, which Relief runs) and whether a one-time correction is wanted; the Owner decides.
+4. Tests that pin nothing:
+   - lesson-next.review.ts:125 still checks .lesson-next-step, which no longer exists, so it always passes; check .lesson-celebration instead;
+   - add a test that a passed lesson with 0 or 1 hints keeps "Show one answer" locked (the no-confirm path after a pass);
+   - celebration.ts restates 50/20/10; pin it against complete_lesson.
+P3 (yours to schedule):
+5. "You did it" inside POSN's focused result card is a role=status region; after Practise again it remounts filled, so VoiceOver may read the "+60 XP" again. Keep the live role on the top or compact card only.
+6. Luau "Try a change" shows Done again after a reload with one unchanged Run (the restored draft already meets the check). Stay quiet until the code is edited, or keep Done for the session.
+7. The Level N card's "See my world" comes every 200 XP, while the places open at 100, 200 and 400; nothing new appears after 600. Link to the world when an award crosses a WORLD_UPGRADES threshold.
+8. The compact Luau card cannot be dismissed and pushes the fixed-height columns below the fold for the rest of the visit. Collapse it after the first view, or subtract its height.
+Next: CLAUDE fixes 1-4 and posts the head. Relief reruns unit, adds the pgTAP for 3, then the numbered TH/EN PC/tablet/phone deck with fresh synthetic learners (the Owner reads the trap cards and Thai labels there).
