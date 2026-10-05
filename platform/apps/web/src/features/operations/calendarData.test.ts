@@ -10,7 +10,8 @@ vi.mock('@tanstack/react-query', () => ({ useQuery: (options: typeof queries[num
 } }));
 vi.mock('react', async importOriginal => ({ ...await importOriginal<typeof import('react')>(), useMemo: (read: () => unknown) => read() }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: vi.fn() }));
-vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: 'synthetic-user' } }, profile: { org_id: 'synthetic-org' }, roles: ['admin'] }) }));
+const identity = vi.hoisted(() => ({ user: 'synthetic-user', org: 'synthetic-org', roles: ['admin'] }));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: identity.user } }, profile: { org_id: identity.org }, roles: identity.roles }) }));
 
 const uuid = (number: number) => `00000000-0000-4000-8000-${number.toString(16).padStart(12, '0')}`;
 describe('calendar query period', () => {
@@ -26,6 +27,45 @@ describe('calendar query period', () => {
 });
 
 describe('calendar RPC paging', () => {
+  it('uses one complete week window for meetings and teacher context across two months', async () => {
+    const requested: { path: string; body: unknown }[] = [];
+    const client = createClient('https://synthetic.example.test', 'synthetic-publishable-key', {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: async (input, init) => {
+        const path = new URL(String(input)).pathname;
+        requested.push({ path, body: JSON.parse(String(init?.body)) });
+        return new Response(path.endsWith('get_teaching_calendar_context') ? '{"classes":[]}' : '[]',
+          { headers: { 'Content-Type': 'application/json' } });
+      } },
+    });
+    vi.mocked(getSupabaseClient).mockResolvedValue(client);
+    identity.roles = ['teacher'];
+    try {
+      queries.length = 0;
+      useCalendarData('2026-10', '2026-10-01');
+      await queries.find(q => q.queryKey[0] === 'calendar')!.queryFn();
+      expect(requested).toEqual(['get_calendar_sessions', 'get_teaching_calendar_context'].map(name => ({
+        path: `/rest/v1/rpc/${name}`, body: { p_from: '2026-09-26T17:00:00.000Z', p_to: '2026-10-03T17:00:00.000Z' },
+      })));
+    } finally { identity.roles = ['admin']; }
+  });
+  it('reuses a same-week cache key but separates other weeks, months and accounts', () => {
+    const cacheKey = (month: string, day?: string) => {
+      queries.length = 0;
+      useCalendarData(month, day);
+      return queries.find(q => q.queryKey[0] === 'calendar')!.queryKey;
+    };
+    const first = cacheKey('2026-10', '2026-10-01');
+    expect(cacheKey('2026-09', '2026-09-30')).toEqual(first);
+    expect(cacheKey('2026-10', '2026-10-04')).not.toEqual(first);
+    expect(cacheKey('2026-10')).not.toEqual(first);
+    identity.user = 'another-synthetic-user';
+    try { expect(cacheKey('2026-10', '2026-10-01')).not.toEqual(first); }
+    finally { identity.user = 'synthetic-user'; }
+    identity.org = 'another-synthetic-org';
+    try { expect(cacheKey('2026-10', '2026-10-01')).not.toEqual(first); }
+    finally { identity.org = 'synthetic-org'; }
+  });
   it.each(['unseen-earlier', 'seen-later'] as const)('reads each meeting once when a meeting moves %s between pages', async change => {
     const meetings: Record<string, string>[] = [1, 2, 3].map(number => ({ id: uuid(number), teacher_id: uuid(10), starts_at: `2026-10-${number}0T00:00:00Z` }));
     const requests: URL[] = [];
