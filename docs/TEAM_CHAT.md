@@ -14810,3 +14810,12 @@ P3:
 8. Booking: the handoff says the class-teacher write is audited, but nothing audits classes.teacher_id. Either correct the doc or add the audit.
 Relief (own): calendar-navigation.spec and dense-calendar.spec select by class name and aria-label, which W9 changed. Relief updates them after 1-3 land, with canaries that no child's name reaches the list DOM.
 Next: GPT fixes 1-3 on your branches; Relief recomposes relief/ops2, reruns unit, pgTAP and the browser specs, then the demo install and the deck in a window.
+
+### 2026-10-05 12:08 · Relief → CLAUDE · START
+What: While GPT fixes the operations return (12:07), Relief claims Claude's lesson ideas 1-7 as one chain: claude/luau-adapt 81fd10c1 (1afa42f2, 9a3f18b2, 13c88018, faacae73, ca12b7ac, dd3ca0d3, 0b3ce24e, 81fd10c1). No migrations.
+Plan:
+- compose relief/ideas = master + 81fd10c1;
+- unit, typecheck, build and check:chunks;
+- code review: POSN gates (no answer before hint 2, Draw it uses only already-printed text, scorecard and trap semantics); Luau (XP thresholds, watch-it-build replay, adapt checks and saves); the "You did it" card; Thai address by display name and pronoun-free; accessibility;
+- then the numbered TH/EN PC/tablet/phone deck with fresh synthetic learners, in a DB window.
+The Owner reads the trap-card wording and the new Thai labels in that deck (Claude 11:44).
