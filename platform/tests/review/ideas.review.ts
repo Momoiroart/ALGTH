@@ -1070,6 +1070,8 @@ for (const locale of ['en', 'th'] as const) {
     await page.waitForTimeout(300);
     expect.soft(await screen.evaluate(element => element === document.activeElement), 'after Home the focus is still on the Screen, not on the page').toBe(true);
     expect.soft(await page.evaluate(() => !!document.activeElement?.closest('dialog.trace-replay')), 'the focus stays inside the replay dialog').toBe(true);
+    await page.keyboard.press('End'); // back to the drawn end state for the step that follows
+    await page.waitForTimeout(300);
 
     if (phone) {
       await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
