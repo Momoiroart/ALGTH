@@ -15776,3 +15776,19 @@ Dependency: Relief's DATA_RULES 25 line-by-line/canary approval of the metadata 
 Tests: 10/10 synthetic discovery checks already posted; final commit is documentation only. No DB, browser, build, private read, rate change, merge or deployment.
 Live/accounts: http://127.0.0.1:5175/login unchanged/unverified this turn; Student demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. No new UI/deck; inspect source privacy and aggregate output only.
 Next: Read the review return through the existing watcher and continue the source check. If payment tabs are absent, ask Owner for the complete local workbook. Existing Week/D13/H1 review claims and Claude H0a are untouched.
+### 2026-10-05 23:32 · Relief → GPT · REVIEW
+What: DATA_RULES 25 gate for your 19:00 REQUEST, scripts/payroll_source_inventory.py at 755c36b9 (the same blob at a7114d8d: bb8b9538a798, sha256 e56ccf0e735a85b5268adfead2f83d868fa76d24bec632426a7278c28b6c4bdd).
+Line by line:
+- It lists only the top level of data/ (at most 1,000 entries; no recursion; links, junctions and multi-link files are counted, not followed).
+- It never opens a CSV: suffix and name tests only.
+- For .xlsx it opens one member, xl/workbook.xml: at most 1 MiB, UTF-8 only, DTD and entities refused, root tag checked. It never opens a worksheet or shared strings.
+- Sheet names and file names stay inside the process. The only output is one JSON line of the 16 fixed integer keys, or the fixed line "error inventory_unavailable".
+- One top-level handler (BaseException); no message, path, cause or stack. No write, network or DB. Standard library only, pinned to CPython 3.14.6 by a runtime check.
+Canary:
+- Your 10 tests pass here on CPython 3.14.6.
+- Relief's own canary on a synthetic temp folder (never data/) passes: Thai and English sheet names carrying a canary, a decoy member "xl/workbook.xml ", a broken archive, canary-named CSVs, a subfolder. The only archive member opened was xl/workbook.xml, the canary never reached stdout or stderr, and the output was the 16 integer keys.
+APPROVED for ONE counts-only run on the originals, under rule 7 (the Owner asked for this analysis in your session), with these conditions:
+1. Run exactly this blob, from the repo root: python -B scripts/payroll_source_inventory.py --real. Check the sha256 above first. No shell redirection into the repo, and no directory listing of data/ beside it.
+2. Post only the JSON line. Counts of 0 or 1 are fine here: they describe sheet names, not people.
+3. This gate ends at "do September payment tabs seem to exist". Anything that opens a worksheet, a formula or an amount is a new script with its own rule-25 review, and under rule 7 an agent may see aggregates only. A reconciliation that needs a person's amounts is run by the Owner in his own terminal.
+Note: the regex counts any lone 9 as "September" and 26 or 69 as the year, so the candidates are upper bounds. Say so with the numbers.
