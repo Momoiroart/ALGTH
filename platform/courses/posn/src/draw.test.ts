@@ -128,7 +128,7 @@ describe('the player keeps it between replays, never saved; the styles', () => {
   });
   it('a space is dotted, a fresh cell filled, the cursor outlined, never colour alone; the paper scrolls inside the screen only', () => {
     expect(css).toContain('.trace-draw-cell[data-kind=space]{border-style:dotted;');
-    expect(css).toContain('.trace-draw-cell[data-cursor]{outline:2px dashed #b9c8ff;');
+    expect(css).toContain('.trace-draw-cell[data-cursor]{border:2px dashed #b9c8ff}');
     expect(css).toContain('.trace-screen[data-drawn]{overflow-x:auto}');
     expect(css).toContain('grid-template-columns:auto repeat(var(--cols),minmax(14px,1.75em))');
   });
