@@ -12,6 +12,9 @@ const strip = (text: string) => text.replace(/--[^\n]*/g, '');
 const files = readdirSync(directory).filter(name => name.endsWith('.sql')).sort();
 const NAME = '20261005130000_hint_after_completion.sql';
 const ORIGINAL = '20260926020000_learning.sql';
+// The clean retry (the Owner, 5 Oct 14:24) redefines use_lesson_hint and complete_lesson after this file; its own
+// contract (clean-retry-contract.test.ts) pins those definitions against the ones checked here.
+const CLEAN = '20261005140000_clean_retry.sql';
 const define = (name: string) => new RegExp(`create (?:or replace )?function public\\.${name}\\([\\s\\S]*?end \\$\\$;`, 'g');
 /** Every file defining the function, in install order, with its definition. */
 const definitions = (name: string) => files.flatMap(file => [...strip(read(file)).matchAll(define(name))].map(match => ({ file, sql: match[0] })));
@@ -20,9 +23,9 @@ const migration = strip(read(NAME));
 describe('use_lesson_hint after a pass (static contract, not DB evidence)', () => {
   const hint = definitions('use_lesson_hint');
   const before = hint.find(item => item.file === ORIGINAL)!.sql;
-  const after = hint.at(-1)!;
-  it('is the latest definition, after the original, and the only thing the file defines', () => {
-    expect(hint.map(item => item.file)).toEqual([ORIGINAL, NAME]);
+  const after = hint.find(item => item.file === NAME)!;
+  it('is the next definition after the original (the clean retry follows it), and the only thing the file defines', () => {
+    expect(hint.map(item => item.file)).toEqual([ORIGINAL, NAME, CLEAN]);
     expect(after.file).toBe(NAME);
     expect(migration.match(/create (or replace )?function/g)).toEqual(['create or replace function']);
     expect(migration).not.toMatch(/\b(alter table|create table|drop |insert into|delete from|truncate)\b/i);
@@ -46,7 +49,7 @@ describe('use_lesson_hint after a pass (static contract, not DB evidence)', () =
     expect(after.sql.indexOf('for update;')).toBeLessThan(after.sql.indexOf('r.completed_at is not null'));
     expect(after.sql.indexOf('r.completed_at is not null')).toBeLessThan(after.sql.indexOf('update public.lesson_progress'));
     const complete = definitions('complete_lesson');
-    expect(complete.map(item => item.file), 'complete_lesson is unchanged').toEqual([ORIGINAL]);
+    expect(complete.map(item => item.file), 'complete_lesson is unchanged here (the clean retry redefines it later)').toEqual([ORIGINAL, CLEAN]);
     expect(complete[0]!.sql).toContain("update public.lesson_progress set status='completed',completed_at=now()");
     expect(complete[0]!.sql).toContain('if r.completed_at is not null then return');
   });
