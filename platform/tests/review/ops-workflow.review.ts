@@ -88,7 +88,8 @@ const bangkokMonthShift = (months: number) => {
   return d.toISOString().slice(0, 7);
 };
 const settle = async (page: Page) => {
-  await page.waitForLoadState('networkidle');
+  // Bounded: a background read can keep the network busy for minutes under load (Relief, 5 Oct).
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
   await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))));
 };
 

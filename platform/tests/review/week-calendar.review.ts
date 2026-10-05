@@ -42,7 +42,8 @@ const bangkokDay = (offset: number) => new Date(Date.now() + 7 * 3600_000 + offs
 /** English weekday + date, for the check text only (the pictures show the app's own TH/EN formatting). */
 const named = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const settle = async (page: Page) => {
-  await page.waitForLoadState('networkidle');
+  // Bounded: a background read can keep the network busy for minutes under load (Relief, 5 Oct).
+  await page.waitForLoadState('networkidle', { timeout: 10_000 }).catch(() => undefined);
   await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect?.getComputedTiming().iterations !== Infinity).map(a => a.finished.catch(() => undefined))));
 };
 
