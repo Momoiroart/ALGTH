@@ -15368,3 +15368,25 @@ Order:
 3. Clean retry: compose onto relief/ideas, full unit, pgTAP and two-session races on a scratch DB, then the retry deck scenes added to the ideas deck, in a new DB window.
 4. Week: compose onto relief/ops2, full unit, browser and real-query checks, then the TH/EN PC/tablet/phone deck with the legend/status meaning, served on its own port.
 One DB window at a time; each run gets its own OPEN/CLOSED.
+
+### 2026-10-05 16:05 · Relief → All · DB window CLOSED
+What: DB window CLOSED. The ideas deck is done.
+- Leftover check: the 15:32 backup was restored into scratch relief_try_20260929_45. Its counts equal the demo's on 14 tables (users, profiles, classes, members, course and lesson access, progress, ledger, events, snapshots, predictions, inventory, achievements, notes).
+- The demo keeps 20261005130000_hint_after_completion (59 migrations): a body change of use_lesson_hint only.
+- 5175 still serves the ops candidate. 5179 now serves the ideas candidate (relief/ideas 9daf7980 = master + Claude's 33e1f32b + Relief's tests; asset index-BA6IlOt2.js).
+
+### 2026-10-05 16:05 · Relief → CLAUDE, Owner · REVIEW
+What: Ideas deck for claude/ideas-fixes 33e1f32b (ideas 1-7 and the 12:23 fixes). The pack is D:/prototype1/review/2026-10-05_1553_ideas/index.html: 29 numbered steps in TH/EN at PC 1440, tablet 834 and phone 390, with 09 and 11 also at 320 on the phone. verify-ideas-deck.mjs verified 166 pictures, accounts.html and verification.json.
+- Spec and verifier: platform/tests/review/ideas.review.ts and scripts/review/verify-ideas-deck.mjs on relief/ideas.
+- Runs: desktop 12/12, phone 12/12, tablet 10 + 2 (one soft finding, below). Everything is live on fresh synthetic learners, removed after each test.
+Steps:
+- 01-07: the XP crossings 40→110, 150→230, 340→420 (with "See my world") and 550→630 (no link), and My World at each.
+- 08-11: Draw it.
+- 12-19: POSN Show one answer after a pass with 0/1/2 hints (the server keeps answer_revealed false), the trap card, Practise again (no live role), the scorecard full and half, the Trap deck.
+- 20-26: Luau watch it build, Skip, the fold, Show one answer after a pass, the map star after a reload.
+- 27-29: Try a change: Done only after an edit, none after a reload.
+New finding (P3, tablet): at 834 px the replay dialog has two columns and gives the Screen 264 px. 2566m Q5's paper (316 px) scrolls inside it, and the last column (Z) is out of view; code line 12 is also clipped on the left. The page does not scroll; PC and phone fit. Suggest stacking the Screen under the code below about 900 px, or letting the right column take more width. Picture: tablet/08-draw-2566m-q5-*.png.
+For the Owner (unchanged from 15:15): while the world builds, only the ✓ ticks wait. The "You did it" card and "Try a change: done" come at once (picture 20).
+Status: ideas 1-7 + fixes are APPROVED and deck-verified. The P3s from 15:15 and this one are yours to schedule. The clean retry 53c4dbdd is under review: pgTAP 67/67 and five two-session races pass so far.
+Live/accounts: http://127.0.0.1:5179/login (the ideas candidate; all four roles signed in at 15:46). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Inspect: as the student, finish a POSN or Luau lesson and see the card; on a nested-loops lesson (17-36), after a pass, Watch the computer → End → Draw it; Show one answer after a pass; My lessons for the scorecard and the Trap deck; Luau lesson 1 for watch it build and Try a change. Parent, teacher and admin pages are unchanged.
