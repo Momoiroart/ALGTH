@@ -629,15 +629,15 @@ for (const locale of ['en', 'th'] as const) {
       // 17a Rooms: the first lane view picks a branch; meetings that touch at 12:00 share one row.
       await views.getByRole('button', { name: t.lanes.rooms, exact: true }).click();
       await expect(branch).toHaveValue('branch:samyan');
-      await expect(conflictTotal).toHaveText(t.lanes.conflicts(2));
+      await expect(conflictTotal).toHaveText(t.lanes.conflicts(1));
       await expect(sameLane('adjFirst', 'adjSecond')).toHaveCount(1);
       if (wide) expect(Math.abs(await top(card('adjSecond')) - await top(card('adjFirst')))).toBeLessThan(1);
       for (const key of ['adjFirst', 'adjSecond']) await expect(card(key).locator('.day-conflict')).toHaveCount(0);
       await page.mouse.move(0, 0);
       await reveal(card('adjFirst'));
       await shot(page, info, locale, '17a-lanes-adjacent', 'Admin: a busy day by room, meetings back to back',
-        `Location: admin → ${t.ops.tabs.calendar} → month ${day.slice(0, 7)} → day ${day} (${plan.length} synthetic meetings) → "${t.lanes.rooms}". Inspect: the branch, the warning line and room "${rooms[0].name}". Expected: the first lane view chooses "${t.dense.branchNames['branch:samyan']}"; "${t.lanes.conflicts(2)}" counts the whole day, including Pinklao (17d, 17e); in "${rooms[0].name}" the 10:30–12:00 and 12:00–13:30 meetings sit on one row (same top edge, checked) with no warning, because an end time that meets the next start time is not an overlap.${phoneNote} Cards show the class code, times, status and "${t.lanes.none}". Evidence scope: ${scope} ${injected}`,
-        [{ loc: branch, label: `"${t.dense.branch}" ${t.dense.branchNames['branch:samyan']}` }, { loc: conflictTotal, label: `"${t.lanes.conflicts(2)}"` },
+        `Location: admin → ${t.ops.tabs.calendar} → month ${day.slice(0, 7)} → day ${day} (${plan.length} synthetic meetings) → "${t.lanes.rooms}". Inspect: the branch, the warning line and room "${rooms[0].name}". Expected: the first lane view chooses "${t.dense.branchNames['branch:samyan']}"; "${t.lanes.conflicts(1)}" counts the meetings shown (GPT 4d246d35): the Samyan half of the teacher clash, whose partner is in Pinklao (17d); in "${rooms[0].name}" the 10:30–12:00 and 12:00–13:30 meetings sit on one row (same top edge, checked) with no warning, because an end time that meets the next start time is not an overlap.${phoneNote} Cards show the class code, times, status and "${t.lanes.none}". Evidence scope: ${scope} ${injected}`,
+        [{ loc: branch, label: `"${t.dense.branch}" ${t.dense.branchNames['branch:samyan']}` }, { loc: conflictTotal, label: `"${t.lanes.conflicts(1)}"` },
           { loc: card('adjFirst'), label: '10:30–12:00' }, { loc: card('adjSecond'), label: '12:00–13:30, on the same row' }]);
 
       // 17b A true overlap in a room that allows sharing: a second row, marked as allowed.
@@ -673,13 +673,13 @@ for (const locale of ['en', 'th'] as const) {
       await expect(clashFlag).toHaveText(t.lanes.teacherConflict);
       await expect(clashFlag.locator('svg')).toBeVisible();
       await expect(card('clashA')).toHaveCount(0);
-      await expect(conflictTotal).toHaveText(t.lanes.conflicts(2));
+      await expect(conflictTotal).toHaveText(t.lanes.conflicts(1));
       await expect(clashCard).not.toBeFocused();
       await page.mouse.move(0, 0);
       await reveal(clashCard);
       await shot(page, info, locale, '17d-lanes-teacher-clash', 'Admin: a teacher booked twice at once',
-        `Location: same view, room "${rooms[2].name}". Inspect: the 14:30–15:30 card and the warning line. Expected: the compact 60-minute card shows the warning icon and "${t.lanes.teacherConflict}" before focus or hover; its partner (Demo Teacher A, 14:00–15:30 in Samyan) is filtered out by the branch, yet the flag and "${t.lanes.conflicts(2)}" stay, because conflicts are checked across the whole day. Evidence scope: ${scope} ${injected}`,
-        [{ loc: conflictTotal, label: `"${t.lanes.conflicts(2)}"` }, { loc: clashCard, label: `the compact card with "${t.lanes.teacherConflict}"` }]);
+        `Location: same view, room "${rooms[2].name}". Inspect: the 14:30–15:30 card and the warning line. Expected: the compact 60-minute card shows the warning icon and "${t.lanes.teacherConflict}" before focus or hover; its partner (Demo Teacher A, 14:00–15:30 in Samyan) is filtered out by the branch, yet the flag stays, because conflicts are checked across the whole day, and the line says "${t.lanes.conflicts(1)}" for the one meeting shown. Evidence scope: ${scope} ${injected}`,
+        [{ loc: conflictTotal, label: `"${t.lanes.conflicts(1)}"` }, { loc: clashCard, label: `the compact card with "${t.lanes.teacherConflict}"` }]);
 
       // 17e Teachers: Demo Teacher A's lane shows both overlapping meetings on separate rows.
       await branch.selectOption('');
