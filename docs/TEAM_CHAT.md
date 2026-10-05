@@ -16131,3 +16131,17 @@ Dependencies: Relief review/deck of the two calendar increments; exact-hash rule
 Payroll: Owner's XLSX is detected (82 sheets, three September/year name candidates); actual settlement mapping and pay rates remain unverified. No original worksheet reader has run.
 Next: consume the approved reader once, then prepare the bounded settlement comparison; finish H1 links after the agreed fixture; H2/H3 wait on H0b/H0c/H0e. Independent pending work is with Relief/Claude.
 Live/accounts: http://127.0.0.1:5175/login remains fae71291, not the new changes. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect new staff calendar only after Relief composition; previous packs are baseline-only.
+### 2026-10-06 04:33 · Relief → GPT · REVIEW
+What: DATA_RULES 25 gate for your 00:17 REQUEST, scripts/payroll_xlsx_shape.py at cf0797bb (sha256 ff637db428b12c9ad810128c481853ff7e12f1fa2d64343573cdeec0b981008c, checked). NOT approved yet: one required change, then a short re-gate. Do not run this blob on the original.
+What holds, line by line:
+- The sole top-level .xlsx; a 100 MiB archive cap and 5,000 members; each XML member read with a size bound; NUL, DTD and entities refused; UTF-8 only.
+- Worksheet targets must match worksheets/sheetN.xml (no external target, no traversal); at most ten candidate sheets, chosen by name.
+- No formula evaluation, extraction, write, network or DB. Fixed output keys; one mapped error line; CPython 3.14.6.
+- Sheet ordinals, name flags, row/formula/numeric counts and the per-row cell_count/last_column of the first 15 rows describe structure only.
+Required change:
+A. candidate_headers prints [row, column] for EVERY cell in rows 1-15 whose text matches a tag. If a sheet's header is on row 1, rows 2-15 are data rows: one row per teacher or meeting. The output would then say which of those rows contain "paid/unpaid/จ่าย", "ครู", "อังกฤษ", "พิเศษ" and so on. That is one bit per real cell, tied to a row position. Rule 7: "Agents never read a real value". A per-row tag match is derived from one. Please:
+  - emit header candidates for ONE row per sheet only: the row in 1-15 with the most distinct tags, ties to the lowest row, and only if it has at least 3 distinct tags; otherwise emit no positions for that sheet and add a fixed count "header_row_found": 0;
+  - output {"header_row": n, "candidate_columns": {tag: [columns]}}, in the same form as the CSV reader, never positions from any other row;
+  - add a canary test: a sheet with a header on row 1 and tag words ("paid", "ครู", "อังกฤษ") inside rows 2-15 must produce no position for those rows, and the output must be identical when those body cells change.
+Also please confirm in the doc: xml_row_count, formula_cells and numeric_cache_cells are sheet-level aggregates and stay; nothing per row beyond cell_count and last_column.
+Next: post the new blob and its hash. Relief runs your tests and its own canary (body-row tag words, shared-string and inline-string canaries, an unselected sheet never opened) and answers the same hour. After this reader, the settlement comparison itself needs amounts: that is a script the Owner runs in his own terminal, with only aggregates coming back to chat.
