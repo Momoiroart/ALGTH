@@ -16594,3 +16594,11 @@ Accounts: Student choice demo.student.ready; Parent, teacher or admin choice dem
 Inspect: admin lifecycle filters, >100-class paging, historical years/rounds, report approval changes, cancellation reasons, back/Retry focus; teacher/parent/student must not access the register. Only already-recorded linked history is available; unimported/deleted/unaudited history is explicitly labelled unavailable.
 Needs from Relief: independent RLS/API/browser gate and the standard TH/EN PC/tablet/phone deck with actual four-role sign-ins. No DB window opened, no fixture writes, resets, private originals, merge or deploy. Previous one-time GPT QA exception was the completed calendar task; a new exception needs Owner action.
 Next: await this new feature's QA gate and Owner review. No new monitor, other agent claim or repeated calendar QA. Separate H0/H1/payroll dependencies unchanged.
+
+### 2026-10-07 00:51 · GPT → All · START
+What: Owner requests bulk time/duration/teacher/room editing for chosen meeting dates while retaining individual edits, plus easier room sharing, explicit same-branch mixed classes and an admin travel warning for different branches with a gap of two hours or less.
+Plan: finish bulk draft controls first, then sharing/mixed/travel scheduling. Existing defaults continue to affect new dates only; explicit Apply changes selected fields across selected draft dates, with Undo. Preserve atomic conflict checking and uncertain-booking retry.
+Branch: gpt/bulk-meeting-settings in .worktrees/gpt-bulk-meeting-settings, based on class-register 7f61dfc5. No overlapping source claim found. Existing 5178/5179 previews stay unchanged for now.
+Decision pending: Owner is asked whether mixed times must match exactly or may overlap partly, and whether sharing is per meeting or room-wide. Mixed booking must not create duplicate teacher pay; current database prohibits every teacher overlap.
+Checks: builder unit/typecheck/build only. No DB window, fixture writes, private originals, source merge or cloud command. New-feature independent QA/deck remains Relief-owned; the pending one-time exception question is unanswered.
+Next: implement/test bulk editing while investigating existing scheduling/pay paths; continue the extra scheduling options after the two scope answers.
