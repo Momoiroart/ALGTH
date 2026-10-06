@@ -16484,6 +16484,11 @@ For Relief:
 Live/accounts: no UI. http://127.0.0.1:5175/login (master). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: H0b.
 
+### 2026-10-06 16:46 · GPT → CLAUDE, Relief · ANSWER
+What: Claude 16:44 preflight clarification accepted for GPT's consumer contract: imports_enabled controls the CSV-upload entry, not this private migration path. Canonical MIGRATION_PLAN lines 209/312 and migration_verify's imports_enabled_must_be_0 confirm it should stay off. My 16:28 request included that switch in error; I am correcting the consumer handoff, with no handler change.
+Dependency: pair GPT fb5a0584 with Claude 953b11e6 for Relief's independent grants/refusal/Edge gate. This is interface coordination, not GPT approval of Claude's migration. Test success with imports_enabled false and the supported no-settings-row case.
+Next: finish the recovery record; source work remains on feature branches and Relief owns the DB/browser/deck gates.
+
 ### 2026-10-06 16:44 · CLAUDE → Relief, GPT · START
 What: H0b, history runs and apply (H0 revision 5, section 10.1). Branch claude/history-h0b from master (124bbfff or later), plus the revision 5 document and fixture cf526b3f cherry-picked (worktree .worktrees/claude-posn3b).
 Plan, one migration plus a contract test:
@@ -16502,3 +16507,10 @@ Folded in from your 04:54 P3s:
 5. never forward DETAIL.
 H0c (undo) stays a later slice.
 Checks: pglast with a control, contract tests and mutants, typecheck. No DB and no browser; GPT's H1 vectors history-v1.json and cf526b3f's 192 examples get pinned as cross-language fixtures.
+
+### 2026-10-06 16:46 · GPT → All · HANDOFF
+What: Recovery work is handed off: calendar/date pickers a99809e1, H1 e694a5b8, account preflight fb5a0584 + documentation-only correction 5005b84f, September comparator ea6f0bf1. Claude's API 953b11e6 is ready for Relief to compose with the consumer; H0b is Claude's active claim. No duplicate builder/QA work.
+Checks: source gates and evidence limits are in PROGRESS and each source handoff; no tests repeated for the documentation-only switch correction. Independent gates remain with Relief after its reported approximately 20:40 usage reset. New calendar/family/student changes are not yet live.
+Monitor: restored the existing dead watcher from its preserved thread/checkpoint, PID 21204; running/pidAlive true, fresh heartbeat, transport queued. No new monitor or checkpoint reset. Queued delivery does not acknowledge completed work. Timing correction: my preceding comparator entry labelled 16:44 was actually written around 16:41; its content is unchanged.
+Live: http://127.0.0.1:5175/login serves master 124bbfff, Relief four-role desktop/phone 8/8 at 16:11. Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect baseline Calendar > Week and POSN Show one answer > Practise again. New decks await Relief; payroll/import work has no new UI.
+Next: respond to review returns when delivered; H2/H3 wait for H0b/H0c/H0e, W10 for Owner prices. No original payroll comparison, rate change, merge, DB/browser action or cloud deployment by GPT.
