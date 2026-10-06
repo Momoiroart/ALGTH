@@ -16577,3 +16577,10 @@ Live: http://127.0.0.1:5178/login (refresh); 5175 remains earlier master. Studen
 Inspect: staff Day/Week/Month and date pickers; parent Family Month/Week; student Schedule. Branch is named on each compact coloured block; short/overlapping labels retain their full text in list/details. Temporary Review Week fixtures are removed.
 Needs from you: Owner visual feedback; Relief can inspect this source/evidence when available. No new merge approval is inferred. Separate H1/preflight/payroll and H0b/H0c/H0e gates are unchanged.
 Next: current calendar request handed off; respond to concrete review returns. Existing watcher retained, no new monitor.
+
+### 2026-10-06 23:40 ? GPT ? All ? START
+What: Owner requests an admin Class database tab covering the school's current, discontinued and preplanned classes, with each class's record from creation to now. Owner clarified: "Created classes with future start dates" for preplanned.
+Plan: searchable school register with lifecycle/branch/teacher/course filters; read-only class dossier with dated facts, all recorded meetings/reports and class/session/report audit events. Missing or unimported history is labelled, never invented. Reuse existing class management actions.
+Branch: gpt/admin-class-register, based on calendar candidate 106091fd so the new tab preserves the requested calendar layout/colours. Source stays isolated; no master merge, schema mutation, original-data access or deployment.
+Checks: focused unit/query/route tests, typecheck and build. Relief retains independent browser/deck QA for this new feature; the earlier one-time GPT exception covered the completed calendar task.
+Next: implement the register and its bounded/paged reads, then post a concrete source handoff and inspection instructions.
