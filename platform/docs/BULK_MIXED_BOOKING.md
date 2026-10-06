@@ -68,6 +68,8 @@ The admin must acknowledge the warnings before booking. The booking rechecks the
 - Builder commands: `pnpm typecheck`; `pnpm exec vitest run apps/web/src/features/operations packages/pay --maxWorkers=2`; `pnpm build`. SQL and each PL/pgSQL body are syntax-parsed with pglast; an intentionally invalid body must fail. Syntax parsing does not verify PostgreSQL catalogs, runtime behavior, RLS, locks or payroll results.
 - Builder evidence: main checkout `review/2026-10-07_0140_bulk-mixed-builder/checks`. This is a check log bundle, **not a visual review deck**.
 
+Final builder result: application `fc1d2e0b`; 79 files / **1,185 passing unit tests**, typecheck/build pass. SQL parsing passed for 54 migration statements, 22 PL/pgSQL bodies and 95 test-file statements; the invalid-body control was rejected. HTTP `/login` and all three entry/runtime/CSS assets match the built files at port 5180 (entry `index-Cogpr6ze.js`, hidden preview PID 37380). Database migrations, pgTAP and browser review remain unexecuted. The preceding targeted test-only TypeScript inference error was corrected before the final passing run; no application regression was found in the builder suite.
+
 ## Relief acceptance gate
 
 1. Inspect the source and compatibility of copied pay entrypoints with current master. Exercise all earlier booking/pay regressions, the new pgTAP file, RLS/grants and concurrent preview/book/report/recalculate/cancel/period-lock races. Check tenant scoping and no double allocation under reordered reports or retries.
