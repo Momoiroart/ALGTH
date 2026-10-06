@@ -1,0 +1,72 @@
+/* The class calendar of a parent or a learner: the Week view, the Week / Month switch and the staff palette on the
+   Month view. Colours are theme tokens or the shared .calendar-palette tokens (operations/calendar-appearance.css);
+   no colour is written here. A branch colour or the black of a cancelled class is never the only cue: the legend
+   names each colour and a cancelled class carries the word and an icon. Focus rings are the app's own. */
+/* My schedule's own heading (the learner's page). */
+.sched-heading h1{display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(22px,3vw,30px);line-height:1.25}
+.sched-heading h1 svg{flex-shrink:0;color:var(--color-primary)}
+.sched-heading p{margin:6px 0 0;color:var(--color-muted)}
+/* The calendar is its own size container: the Week grid shows or hides by the calendar's width, not the window's,
+   so the parent's calendar in its side column (about 460px on a wide screen) gets the list as a phone does. */
+.family-calendar{container-type:inline-size}
+.sched-view{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.family-page .sched-view button{min-width:88px;background:var(--color-surface);color:var(--color-ink)}
+.family-page .sched-view button[aria-pressed=true]{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary);font-weight:800;text-decoration:underline;text-underline-offset:4px}
+.fam-calendar-bar{flex-wrap:wrap}
+.sched-note{margin:0 0 10px;font-size:14px;color:var(--color-muted)}
+.family-calendar .calendar-legend{margin:8px 0 10px}
+.sched-state{padding:20px;border:1px dashed var(--color-border);border-radius:14px;text-align:center}
+.sched-state p{margin:0 0 10px}
+.family-page .sched-state button{background:var(--color-surface);color:var(--color-ink)}
+
+/* Week grid: 1.5px a minute (set inline), as the staff Week. The page scrolls, not the grid. The grid itself clips
+   nothing, so a focused block at its edge keeps its whole ring; only the heading row (no controls) is cut to the corners. */
+.sched-grid{border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface)}
+.sched-head,.sched-body{display:grid;grid-template-columns:44px repeat(7,minmax(0,1fr))}
+.sched-head{border-bottom:1px solid var(--color-border);border-radius:13px 13px 0 0;overflow:hidden}
+.sched-day-head{display:grid;justify-items:center;min-width:0;padding:6px 2px;border-inline-start:1px solid var(--color-border);font-size:12px;line-height:1.4;text-align:center;overflow-wrap:anywhere}
+.sched-day-head strong{font-size:17px}
+.sched-day-head small{font-size:11px;font-weight:800;color:var(--color-primary)}
+.sched-day-head[data-today]{background:var(--color-primary-soft);box-shadow:inset 0 3px var(--color-primary)}
+.sched-body{position:relative}
+.sched-hours,.sched-column{position:relative;min-width:0}
+.sched-hours span{position:absolute;inset-inline:2px;font-size:12px;line-height:1.4;text-align:center;font-variant-numeric:tabular-nums;color:var(--color-muted)}
+/* One line an hour, behind the blocks. */
+.sched-column{border-inline-start:1px solid var(--color-border);background:repeating-linear-gradient(to bottom,var(--color-primary-soft) 0,var(--color-primary-soft) 1px,transparent 1px,transparent 90px)}
+/* No padding, border or minimum size on the block itself: its box is the class's real time. The list below gives the
+   large touch targets. The palette paints the tint, the ink and the black of a cancelled class. */
+.family-page .sched-block{position:absolute;display:block;min-height:0;min-width:0;margin:0;padding:0;border:0;border-radius:5px;box-shadow:inset 3px 0 var(--week-accent),inset 0 0 0 1px var(--week-accent);font-weight:400;line-height:1.35;text-align:start;overflow:hidden;cursor:pointer}
+.family-page .sched-block:hover{filter:brightness(.96)}
+.sched-block-text{position:absolute;inset:0;display:flex;flex-direction:column;gap:1px;padding:4px 4px 2px 8px;font-size:12px;overflow:hidden;overflow-wrap:anywhere}
+.sched-block-text>*{flex-shrink:0}
+.sched-block-text strong{font-size:13px}
+.sched-flag{display:inline-flex;align-items:center;gap:4px;font-weight:800}
+.sched-flag svg{flex-shrink:0}
+
+/* The same classes day by day, at every width: the one keyboard and screen-reader path, and a narrow calendar's
+   whole Week view. */
+.sched-list-day{margin-top:12px}
+.sched-list-day h4{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}
+.sched-today{padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:12px;font-weight:800}
+.sched-list{display:grid;gap:6px}
+.family-page .sched-list button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:6px 12px;width:100%;min-height:56px;padding:8px 12px;border:1px solid var(--color-border);border-inline-start:5px solid var(--week-accent);border-radius:14px;font-weight:400;text-align:start}
+.family-page .sched-list button:hover{filter:brightness(.96)}
+.sched-list-time{font-weight:800;font-variant-numeric:tabular-nums}
+.sched-list-time small,.sched-list-text small{display:block;font-size:13px;font-weight:400}
+.sched-list-text{display:grid;min-width:0;overflow-wrap:anywhere}
+.sched-list-status{font-size:13px;font-weight:700}
+@container (max-width:619px){.sched-grid{display:none}.sched-list-title{margin-top:8px}}
+@media(max-width:420px){.family-page .sched-list button{grid-template-columns:minmax(0,1fr) auto}.sched-list-time{grid-column:1 / -1}}
+
+/* Month view in the same palette: branch tint and accent on each class, black with the word for a cancelled one.
+   Small print inside a class takes the block's own ink, so it keeps its contrast on a tint and on black. */
+.family-page .calendar-palette .fam-calendar-class{border-inline-start:4px solid var(--week-accent);background:var(--week-tint);color:var(--color-ink)}
+.family-page .calendar-palette .fam-calendar-class[data-cancelled=true]{background:var(--calendar-cancelled-bg);color:var(--calendar-cancelled-ink);border-color:var(--calendar-cancelled-ink);text-decoration:none}
+.fam-calendar-class .sched-flag{display:flex;font-size:11px}
+.fam-calendar-class[data-cancelled=true] .fam-calendar-class-name{text-decoration:line-through}
+.family-page .calendar-palette .fam-calendar-list button{border-inline-start:5px solid var(--week-accent)}
+.calendar-palette .fam-calendar-list [data-calendar-block] .fam-calendar-list-text small{color:inherit}
+.fam-calendar-list-status .sched-flag{vertical-align:middle}
+.calendar-palette .fam-calendar-dots i{background:var(--week-accent)}
+.calendar-palette .fam-calendar-dots i[data-cancelled=true]{background:var(--calendar-cancelled-bg);box-shadow:0 0 0 1px var(--color-muted)}
+/* Nothing here moves: no animation and no transition, so reduced motion needs no rule. */

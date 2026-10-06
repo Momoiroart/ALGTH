@@ -22,7 +22,7 @@ function fakeClient(results: Result[] = []) {
   } };
   return { calls, client: client as never };
 }
-const withPlatform = [['from', 'classes'], ['select', 'id,name,learning_platform'], ['in', 'status', ['active', 'paused']]];
+const withPlatform = [['from', 'classes'], ['select', 'id,name,learning_platform,branch'], ['in', 'status', ['active', 'paused']]];
 const here = { id: 'c1', name: 'Test Class 1', learning_platform: 'ours' };
 const algonova = { id: 'c2', name: 'Test Class 2', learning_platform: 'algonova' };
 
@@ -40,6 +40,13 @@ describe('the course map lists only classes that learn here', () => {
     const { calls, client } = fakeClient([{ data: null, error: { code: '42703' } }, { data: [{ id: 'c1', name: 'Test Class 1' }], error: null }]);
     expect(await courseMapClasses(client)).toEqual({ error: null, here: [{ id: 'c1', name: 'Test Class 1' }], elsewhere: [] });
     expect(calls).toEqual([...withPlatform, ['from', 'classes'], ['select', 'id,name'], ['in', 'status', ['active', 'paused']]]);
+  });
+  it('keeps each class’s own branch when it was read (My schedule colours a meeting with no room by it)', async () => {
+    const { client } = fakeClient([{ data: [{ ...here, branch: 'Online' }, { ...algonova, branch: '' }], error: null }]);
+    expect(await courseMapClasses(client)).toStrictEqual({ error: null, here: [{ id: 'c1', name: 'Test Class 1', branch: 'Online' }], elsewhere: [{ id: 'c2', name: 'Test Class 2', branch: '' }] });
+    // An older backend has neither column: the classes carry no branch key at all.
+    const older = fakeClient([{ data: null, error: { code: '42703' } }, { data: [{ id: 'c1', name: 'Test Class 1' }], error: null }]);
+    expect(await courseMapClasses(older.client)).toStrictEqual({ error: null, here: [{ id: 'c1', name: 'Test Class 1' }], elsewhere: [] });
   });
   it('keeps any other error, so the page still reports it', async () => {
     const { calls, client } = fakeClient([{ data: null, error: { code: '42501' } }]);
@@ -117,7 +124,7 @@ describe('the family view keeps every class of the child', () => {
     expect(calls).toEqual([['from', 'class_members'], ['select', 'class_id'], ['eq', 'student_id', 'synthetic-child']]);
   });
   it('reads the child’s classes with where each learns, and without it on an older backend (42703)', async () => {
-    const asked = [['from', 'classes'], ['select', 'id,name,status,learning_platform'], ['in', 'id', ['c1', 'c2']]];
+    const asked = [['from', 'classes'], ['select', 'id,name,status,learning_platform,branch'], ['in', 'id', ['c1', 'c2']]];
     const first = fakeClient([{ data: [here, algonova], error: null }]);
     expect(await childClasses(first.client, ['c1', 'c2'])).toEqual({ data: [here, algonova], error: null });
     expect(first.calls).toEqual(asked);

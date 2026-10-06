@@ -57,4 +57,18 @@ export const studentTh: StudentCopy = {
   trapDeckEmpty: 'ยังไม่มีการ์ดกับดัก ทำบทเรียน สอวน. ให้ผ่านเพื่อสะสมการ์ด',
   trapDeckShow: 'ดูการ์ดกับดักที่สะสมไว้', trapDeckHide: 'ซ่อนการ์ดกับดัก',
   trapDeckLoading: 'กำลังโหลดการ์ดกับดัก…', trapDeckError: 'โหลดการ์ดกับดักไม่สำเร็จ',
+  schedule: {
+    title: 'ตารางเรียนของฉัน', intro: 'ดูวันและเวลาเรียนของแต่ละชั้นเรียน',
+    calendar: 'ชั้นเรียนของฉัน', prevMonth: 'เดือนก่อน', nextMonth: 'เดือนถัดไป', thisMonth: 'วันนี้', monthList: 'ชั้นเรียนเดือนนี้',
+    calendarView: 'มุมมองตารางเรียน', viewWeek: 'สัปดาห์', viewMonth: 'เดือน', prevWeek: 'สัปดาห์ก่อน', nextWeek: 'สัปดาห์ถัดไป', today: 'วันนี้',
+    weekList: 'ชั้นเรียนสัปดาห์นี้', noSessionsWeek: 'สัปดาห์นี้ไม่มีเรียน', noSessionsMonth: 'เดือนนี้ไม่มีเรียน',
+    calendarLoading: 'กำลังเปิดตารางเรียน…', calendarUnavailable: 'ยังเปิดตารางเรียนไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
+    weekNote: 'เวลาที่แสดงเป็นเวลาประเทศไทย เลือกชั้นเรียนเพื่อดูรายละเอียด', todayBadge: 'วันนี้',
+    startedBefore: 'เริ่มตั้งแต่วันก่อน', endsAfter: 'จบในวันถัดไป',
+    legend: 'สีสาขาและชั้นเรียนที่ยกเลิก', legendOther: 'อื่น ๆ',
+    sessionOpen: (name: string, time: string) => `${name} เวลา ${time}: ดูรายละเอียด`,
+    detailWhen: 'วันและเวลา', detailLength: 'เรียนนาน', detailMinutes: (n: number) => `${n} นาที`, detailRoom: 'ห้อง', detailType: 'ประเภท', detailStatus: 'สถานะ',
+    statusScheduled: 'กำลังจะถึง', statusNow: 'กำลังเรียนอยู่', statusCancelled: 'ยกเลิกแล้ว', statusDone: 'เรียนแล้ว', detailReason: 'เหตุผล', close: 'ปิด',
+    kinds: { weekly: 'ชั้นเรียนประจำสัปดาห์', group: 'ชั้นเรียนกลุ่ม', private: 'เรียนส่วนตัว', intensive: 'คอร์สเข้มข้น', intro: 'คลาสทดลอง', makeup: 'คลาสชดเชย', catchup: 'คลาสตามเก็บ' },
+  },
 };
