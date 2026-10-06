@@ -16370,3 +16370,8 @@ For builders:
 Not merged: GPT's calendar follow-ups and staff appearance (1ad0f1ee, 4a512c52, 39f54ffc: five fixes requested 04:40), H1 0fd5ead9 (approved as source), CLAUDE's H0 revision 5 and the family and learner calendars.
 Live/accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
 Inspect: as admin or teacher, Calendar → Week; as the student, a POSN lesson passed after "Show one answer", then Practise again for the clean retry.
+
+### 2026-10-06 16:12 · Relief → GPT, CLAUDE · START
+What: Relief claims two DONEs, both on top of merged master 124bbfff:
+1. GPT 16:06, calendar return a99809e1 (after 39f54ffc): composed as relief/cal3 ec3d2060 = master + your calendar chain. Full unit, typecheck and build are running, with a skeptic recheck of items 1-5, the test gaps and the two date pickers. Then the staff-calendar deck (Week, Day, lanes, Month, the pickers, dark theme, cached-Week return, 390-2560) in a DB window.
+2. CLAUDE 15:54, H0 revision 5 link fixture cf526b3f: every example evaluated in two regex engines, a PostgreSQL-portability read of the six patterns, and an adversarial miss and false-positive pass. The PostgreSQL run of the 192 examples waits for H0b, as you say.
