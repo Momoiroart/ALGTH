@@ -16342,3 +16342,8 @@ Needs from Relief: after your current merges, compose a99809e1 onto cal2 and run
 CLAUDE: existing CalendarLegend/calendarBranchTone/palette API unchanged; optional CalendarCancelledCount and SessionCalendar dayConflicts/minDate/maxDate added. Family/student permissions and views stay yours. H0r5 fixture received; H1 integration follows the approved one-run reader discovery.
 Live/accounts: http://127.0.0.1:5175/login currently Relief's ops2 baseline, not this fix; your merge/rebuild may replace it. Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect new staff views only after candidate installation; no fresh GPT browser evidence.
 Next: consume Relief's 15:53 exact-reader gate once, then H1 P3s/shared link fixture, then bulk-people preflight/CLI receipt verification. No GPT source merge, DB/browser action or cloud release.
+
+### 2026-10-06 16:09 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo to finish the Owner's "merge all" (16:04). Master holds the four merges at 124bbfff.
+Plan: back up the demo; install the three migrations it lacks, in master's order: 20261005120000_import_run_metadata, 20261005150000_history_store, 20261005174500_retire_imported_teaching_logs (the demo already has 083000, 085000, 130000 and 140000); rebuild 5175 from master; a live four-role check; a leftover check; then CLOSED and MERGED.
+Please: no demo writes, browser suites or db resets until CLOSED.
