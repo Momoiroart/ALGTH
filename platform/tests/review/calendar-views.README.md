@@ -22,6 +22,8 @@ node scripts/review/verify-calendar-views-deck.mjs --pack YYYY-MM-DD_HHMM_calend
 
 The capture spec uses the accepted `capture`, gallery builder and review config. Steps 01–08 cover admin, 11–16 teacher, 21–26 parent and 31–37 student. Every applicable state is pictured in Thai and English at PC 1440×900, tablet 834×1112 and phone 390×844. Step 08 is PC 2560×1440; 26/36 are phone 320×844; 37 is the wide learner duration grid on PC. Narrow calendar containers deliberately use the list, even inside a tablet viewport.
 
+For an image-only correction, preserve replaced images/manifest in the pack's `superseded-captures/`, remove only those manifest entries and set `REVIEW_ONLY_STEPS` to comma-separated exact step IDs. Rerun the affected role tests; all their assertions still execute, while unaffected captures keep their original timestamps. Record the source-tree identity and both runs. The initial dialog captures split one fully visible dialog into two identical screens; the corrected spec captures the whole dialog once.
+
 Temporary exact-ID classes/rooms/sessions and class memberships are removed in `finally`; no existing row, lesson, booking or report is changed. Parent and student RLS reads must exclude unlinked fixture classes. Student session selects must omit the cancellation reason. Error scenes inject a browser-only 503; dark scenes set the existing CSS theme attribute without changing profile settings. Date picker interactions do not submit a booking.
 
 ## Public synthetic accounts

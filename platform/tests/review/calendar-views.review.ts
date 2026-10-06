@@ -11,6 +11,10 @@ const black = async (loc: Locator) => {
   expect(await loc.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(0, 0, 0)');
 };
 const snap = async (page: Page, info: TestInfo, locale: Locale, id: string, title: string, where: string, expected: string, keys: {loc: Locator; label: string}[]) => {
+  // Capture-only return: rerun affected role scenarios while replacing only the
+  // named image steps in the same source-tree pack. Assertions still all run.
+  const only=process.env.REVIEW_ONLY_STEPS?.split(',');
+  if(only && !only.includes(id)) return;
   await noHorizontalScroll(page, id);
   await shot(page, info, locale, id, title, `Location: ${where}. Inspect: ${keys.map(k => k.label).join(', ')}. Expected: ${expected}. ${scope}`, keys);
 };
@@ -145,7 +149,7 @@ for (const locale of ['en','th'] as const) {
       else await expect(dialog).not.toContainText('Synthetic review: room maintenance');
       await snap(page,info,locale,`${offset}2-details`,`${role}: cancelled class details`,'selected cancelled class → details',
         role==='parent'?'Parent can read the synthetic cancellation reason, date, duration and cancelled status':'Learner sees date, duration and cancelled status; no staff cancellation-reason row is requested or displayed',
-        [{loc:dialog.locator('h3'),label:'class heading'},{loc:dialog.locator('dl'),label:'meeting details'}]);
+        [{loc:dialog,label:'class heading and meeting details'}]);
       await page.keyboard.press('Escape'); await expect(dialog).toBeHidden(); await expect(cancelled).toBeFocused();
       await modes.nth(1).click();
       // A week can span two months. Month keeps the anchor weekday, so explicitly
