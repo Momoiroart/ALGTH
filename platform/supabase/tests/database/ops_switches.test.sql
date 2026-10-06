@@ -9,11 +9,11 @@ select plan(102);
 -- zz96x codes. Everything rolls back.
 create temp table marks(label text primary key, id bigint);
 
--- 1. Surface.
+-- 1. Surface. history_enabled: the history switch, owner SQL only, default false (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
 select is((select jsonb_object_agg(column_name,data_type||'|'||is_nullable||'|'||coalesce(column_default,'')) from information_schema.columns
  where table_schema='public' and table_name='ops_settings'),
- '{"org_id":"uuid|NO|","cutover_at":"timestamp with time zone|YES|","imports_enabled":"boolean|NO|false","pay_locks_enabled":"boolean|NO|false","real_data_marker":"text|YES|","updated_by":"uuid|YES|","updated_at":"timestamp with time zone|NO|now()"}'::jsonb,
- 'ops_settings has the agreed columns, types and defaults (both switches off by default)');
+ '{"org_id":"uuid|NO|","cutover_at":"timestamp with time zone|YES|","imports_enabled":"boolean|NO|false","history_enabled":"boolean|NO|false","pay_locks_enabled":"boolean|NO|false","real_data_marker":"text|YES|","updated_by":"uuid|YES|","updated_at":"timestamp with time zone|NO|now()"}'::jsonb,
+ 'ops_settings has the agreed columns, types and defaults (the three switches off by default)');
 select col_is_pk('public','ops_settings','org_id','one row per school: org_id is the primary key');
 select fk_ok('public','ops_settings','org_id','public','orgs','id','org_id references orgs');
 select ok((select relrowsecurity from pg_class where oid='public.ops_settings'::regclass),'ops_settings has RLS enabled');
@@ -80,9 +80,10 @@ select lives_ok($$insert into public.ops_settings(org_id,imports_enabled,real_da
  'owner SQL switches imports on and sets the real-data marker');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',true);
 set local role authenticated;
+-- The reply is the whole row, so it now carries history_enabled, false (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
 select is(public.set_ops_settings(null,true)-'updated_at',
- '{"org_id":"22222222-2222-4222-8222-222222222222","cutover_at":null,"imports_enabled":false,"pay_locks_enabled":true,"real_data_marker":null,"updated_by":"00000000-0000-4000-8000-000000000008"}'::jsonb,
- 'set_ops_settings creates the first row of a school with imports off and no marker');
+ '{"org_id":"22222222-2222-4222-8222-222222222222","cutover_at":null,"imports_enabled":false,"history_enabled":false,"pay_locks_enabled":true,"real_data_marker":null,"updated_by":"00000000-0000-4000-8000-000000000008"}'::jsonb,
+ 'set_ops_settings creates the first row of a school with imports off, history off and no marker');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
@@ -93,9 +94,10 @@ select throws_ok(q,'42501',null,'an admin cannot '||label||' ops_settings direct
  ('update',$q$update public.ops_settings set imports_enabled=false$q$),
  ('delete',$q$delete from public.ops_settings$q$)) t(label,q);
 select throws_ok($$select public.set_ops_settings('2025-06-01 00:00+07',null)$$,'22023','Invalid settings','the pay-lock switch must be given');
+-- history_enabled stays as the row has it (false) (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
 select is(public.set_ops_settings('2025-06-01 00:00+07',false)-'updated_at',
  jsonb_build_object('org_id','11111111-1111-4111-8111-111111111111','cutover_at','2025-06-01 00:00+07'::timestamptz,'imports_enabled',true,
-  'pay_locks_enabled',false,'real_data_marker','real-data','updated_by','00000000-0000-4000-8000-000000000001'),
+  'history_enabled',false,'pay_locks_enabled',false,'real_data_marker','real-data','updated_by','00000000-0000-4000-8000-000000000001'),
  'set_ops_settings updates the cutover and the pay-lock switch and keeps imports_enabled and the marker');
 reset role;
 select is((select string_agg(concat_ws('|',actor_id,org_id,entity,entity_id,detail::text),',' order by id) from public.audit_log where action='ops.settings_changed'),

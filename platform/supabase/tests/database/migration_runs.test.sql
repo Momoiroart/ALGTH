@@ -268,17 +268,20 @@ end $t$;
 insert into import_private.migration_runs(id,org_id,created_by,plan_sha256,ref_key_fingerprint,files,go_live,run_window)
 values('e2000000-0000-4000-8000-000000000a01','22222222-2222-4222-8222-222222222222','00000000-0000-4000-8000-000000000008',
  repeat('f',64),'00000000000000f1',pg_temp.files(),'2026-10-06','RD9');
+-- undo_migration_run's reply gained six counts with 20261005120000: restored, kept_changed, kept_dependent, kept_blocked,
+-- courses and courses_kept (all 0 here: these runs hold no receipt and no catalog course); the audit detail gained the
+-- same six. The exact objects below pin the whole reply (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct).
 select pg_temp.as_admin();
 set local role authenticated;
 select is(pg_temp.undo(current_setting('test.run2')::uuid),
- '{"classes":0,"rooms":0,"links":0,"people":["00000000-0000-4000-8000-000000000a02","00000000-0000-4000-8000-000000000a06"]}'::jsonb,
+ '{"classes":0,"rooms":0,"links":0,"people":["00000000-0000-4000-8000-000000000a02","00000000-0000-4000-8000-000000000a06"],"courses":0,"restored":0,"courses_kept":0,"kept_blocked":0,"kept_changed":0,"kept_dependent":0}'::jsonb,
  'a second undo of the run deletes nothing more and returns the same people, so a lost response can be resumed');
 reset role;
 delete from auth.users where id='00000000-0000-4000-8000-000000000a02';   -- E7 removed a02
 select pg_temp.as_admin();
 set local role authenticated;
 select is(pg_temp.undo(current_setting('test.run2')::uuid),
- '{"classes":0,"rooms":0,"links":0,"people":["00000000-0000-4000-8000-000000000a06"]}'::jsonb,
+ '{"classes":0,"rooms":0,"links":0,"people":["00000000-0000-4000-8000-000000000a06"],"courses":0,"restored":0,"courses_kept":0,"kept_blocked":0,"kept_changed":0,"kept_dependent":0}'::jsonb,
  'a third undo no longer returns the pupil E7 has removed');
 select throws_ok(format('select public.undo_migration_run(%L)',v),'42501','Run unavailable','undo still refuses '||label)
  from (values ('a run that does not exist',gen_random_uuid()),('another school''s run','e2000000-0000-4000-8000-000000000a01'::uuid)) t(label,v);
@@ -288,16 +291,17 @@ select is((select count(*)::integer from public.audit_log where action='migratio
 select pg_temp.as_admin();
 set local role authenticated;
 select set_config('test.undo',public.undo_migration_run(pg_temp.run())::text,true);
-select is(pg_temp.undo(pg_temp.run()),'{"classes":0,"rooms":0,"links":0,"people":["00000000-0000-4000-8000-000000000a01"]}'::jsonb,
+select is(pg_temp.undo(pg_temp.run()),'{"classes":0,"rooms":0,"links":0,"people":["00000000-0000-4000-8000-000000000a01"],"courses":0,"restored":0,"courses_kept":0,"kept_blocked":0,"kept_changed":0,"kept_dependent":0}'::jsonb,
  'a run is undone once: calling undo again deletes nothing more and returns the same people');
 reset role;
-select is(current_setting('test.undo')::jsonb,'{"classes":1,"rooms":2,"links":1,"people":["00000000-0000-4000-8000-000000000a01"]}'::jsonb,
+select is(current_setting('test.undo')::jsonb,'{"classes":1,"rooms":2,"links":1,"people":["00000000-0000-4000-8000-000000000a01"],"courses":0,"restored":0,"courses_kept":0,"kept_blocked":0,"kept_changed":0,"kept_dependent":0}'::jsonb,
  'undo deletes the class, the two unused rooms and the teacher link, and hands the no-login pupil to E7');
 select is((select count(*)::integer from public.sessions where id='e0000000-0000-4000-8000-000000000a01'),0,'the class''s meetings went with it');
 select is((select count(*)::integer from public.person_refs where source_ref='app:0000000000000a01'),0,'the teacher link is removed; the teacher account stays');
 select is((select status from import_private.migration_runs where id=pg_temp.run()),'undone','the run is marked undone');
 select ok(exists(select 1 from public.audit_log where action='migration.run_undone' and entity_id=pg_temp.run()::text
-  and detail=jsonb_build_object('classes',1,'rooms',2,'links',1,'people',1)),'undo is audited with counts only');
+  and detail=jsonb_build_object('classes',1,'rooms',2,'links',1,'people',1,'restored',0,'kept_changed',0,'kept_dependent',0,'kept_blocked',0,
+   'courses',0,'courses_kept',0)),'undo is audited with counts only');
 select is((select count(*)::integer from public.profiles where id='00000000-0000-4000-8000-000000000002' and status='active'),1,'the teacher account is untouched');
 
 -- 9. Lock order (Claude 23:49 P3): import_rooms takes the room-schedule lock before it locks the run row, the order undo
