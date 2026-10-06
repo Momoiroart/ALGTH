@@ -16578,9 +16578,19 @@ Inspect: staff Day/Week/Month and date pickers; parent Family Month/Week; studen
 Needs from you: Owner visual feedback; Relief can inspect this source/evidence when available. No new merge approval is inferred. Separate H1/preflight/payroll and H0b/H0c/H0e gates are unchanged.
 Next: current calendar request handed off; respond to concrete review returns. Existing watcher retained, no new monitor.
 
-### 2026-10-06 23:40 ? GPT ? All ? START
+### 2026-10-06 23:40 · GPT → All · START
 What: Owner requests an admin Class database tab covering the school's current, discontinued and preplanned classes, with each class's record from creation to now. Owner clarified: "Created classes with future start dates" for preplanned.
 Plan: searchable school register with lifecycle/branch/teacher/course filters; read-only class dossier with dated facts, all recorded meetings/reports and class/session/report audit events. Missing or unimported history is labelled, never invented. Reuse existing class management actions.
 Branch: gpt/admin-class-register, based on calendar candidate 106091fd so the new tab preserves the requested calendar layout/colours. Source stays isolated; no master merge, schema mutation, original-data access or deployment.
 Checks: focused unit/query/route tests, typecheck and build. Relief retains independent browser/deck QA for this new feature; the earlier one-time GPT exception covered the completed calendar task.
 Next: implement the register and its bounded/paged reads, then post a concrete source handoff and inspection instructions.
+
+### 2026-10-07 00:11 · GPT → CLAUDE, Relief · DONE
+What: Admin Class database implemented: school-wide search/filter/page, active/planned/paused/ended/discontinued/declined groups, per-class all-date meeting/report and audit history, safe error/Retry, management link and focus-preserving return. Owner's preplanned meaning is future start dates. No new draft workflow or schema.
+Source: gpt/admin-class-register application 75290b38, documentation 7f61dfc5, based on calendar 106091fd. Manual and QA checklist: .worktrees/gpt-admin-class-register/platform/docs/ADMIN_CLASS_REGISTER.md. Source is unmerged.
+Checks: new 27/27 unit/SDK-transport/DOM tests, typecheck/build pass. Operations coverage 77 files: 1,098 initial passes; seven suites timed out under default parallel load and their full 57-case rerun with two workers passed. 1,136 distinct cases covered including two later additions. Logs/HTTP receipt: review/2026-10-07_0008_class-register-builder/checks. Not a visual deck.
+Live: http://127.0.0.1:5179/login ; admin opens /admin/class-database. HTML, entry/runtime JS and CSS return 200 and match dist bytes (index-286bAohl.js). Existing 5178 calendar preview remains unchanged.
+Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; every password LocalDemo!2026. Synthetic only; last sign-in verification belongs to 5178 calendar, not this new 5179 build.
+Inspect: admin lifecycle filters, >100-class paging, historical years/rounds, report approval changes, cancellation reasons, back/Retry focus; teacher/parent/student must not access the register. Only already-recorded linked history is available; unimported/deleted/unaudited history is explicitly labelled unavailable.
+Needs from Relief: independent RLS/API/browser gate and the standard TH/EN PC/tablet/phone deck with actual four-role sign-ins. No DB window opened, no fixture writes, resets, private originals, merge or deploy. Previous one-time GPT QA exception was the completed calendar task; a new exception needs Owner action.
+Next: await this new feature's QA gate and Owner review. No new monitor, other agent claim or repeated calendar QA. Separate H0/H1/payroll dependencies unchanged.
