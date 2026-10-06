@@ -37,6 +37,8 @@ export interface DenseDayAgendaProps extends DenseDayInput {
   onDisplayFilters?: (filters: DayAgendaFilters) => void;
   /** A combined Month/Day page already has the shared legend beside the month. */
   showLegend?: boolean;
+  /** Time canvas above the readable list; resource lanes remain alternate views. */
+  timeline?: ReactNode;
 }
 
 /** One date → searchable branch groups → existing session-detail dialog. */
@@ -116,6 +118,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
     </div>
     {props.showLegend !== false && <CalendarLegend locale={props.locale} />}
     <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
+    {view === 'list' && props.timeline}
     {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
     <p className="ops-muted">{laneCopy.scope}</p>
     {!props.unavailableText && conflictCount>0 && <p className="day-conflict day-conflict-total"><TriangleAlert size={18} aria-hidden="true"/>{laneCopy.conflicts(conflictCount)}</p>}

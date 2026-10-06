@@ -84,3 +84,11 @@
  .week-day-shortcut .week-warning { font-size:.75rem; }
 }
 @media(max-width:420px) { .week-day-strip { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+/* Day uses the Week canvas, with one full-width day and the same minute scale.
+   Dense overlaps scroll inside the canvas; the list keeps full-sized controls. */
+.week-calendar[data-day-only] { margin-block:16px; }
+.week-calendar[data-day-only] .week-time-grid { display:block; overflow:auto; max-height:62vh; }
+.week-calendar[data-day-only] .week-grid-head,
+.week-calendar[data-day-only] .week-grid-body { grid-template-columns:52px minmax(0,1fr); }
+.week-calendar[data-day-only] .week-block-content { font-size:13px; }
+.week-calendar[data-day-only] .week-block-content > * { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

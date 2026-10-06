@@ -16,7 +16,7 @@ import { reportsTh } from '../../i18n/reports.th';
 import { ExtraWithdrawal } from './ExtraWithdrawal';
 import { canWithdrawExtra } from './extraWithdrawalModel';
 import { SessionCalendar } from './SessionCalendar';
-import { calendarDayConflictCounts, calendarDaySummaries } from './CalendarAppearance';
+import { calendarDayConflictCounts, calendarDaySummaries, calendarBranchTone, CalendarClassStatus } from './CalendarAppearance';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
@@ -245,10 +245,14 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           <button type="button" aria-label={weekCopy.previousDay} disabled={!moveCalendarDay(selectedDate, -1)} onClick={() => changeDate(moveCalendarDay(selectedDate, -1))}><ChevronLeft size={18} aria-hidden="true" /></button>
           <button type="button" onClick={() => changeDate(bangkokDay(Date.now()))}>{weekCopy.today}</button>
           <button type="button" aria-label={weekCopy.nextDay} disabled={!moveCalendarDay(selectedDate, 1)} onClick={() => changeDate(moveCalendarDay(selectedDate, 1))}><ChevronRight size={18} aria-hidden="true" /></button></div>
-        <DenseDayAgenda scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
+        <DenseDayAgenda timeline={<WeekCalendar dayOnly sessions={data.sessions} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
+          selectedDate={selectedDate} locale={auth.locale} filters={{ ...weekDisplayFilters, ...dayDisplayFilters }} onFilters={setWeekFilters}
+          onDate={changeDate} onOpenDay={changeDate} onSelect={session => setSelectedId(session.id)} unavailableText={unavailableText} courseForSession={resolveCourse} />} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />
-      </> : <div className="ops-calendar-layout">
-        <SessionCalendar summaryOnly daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
+      </> : <div className="ops-calendar-board">
+        <SessionCalendar board onSelectSession={session => setSelectedId(session.id)}
+          branchForSession={session => calendarBranchTone(denseBranchIdentity(safeRoom(data.rooms.find(r => r.id === session.room_id)).branch || safeRoom(data.classes.find(c => c.id === session.class_id)).branch).key)}
+          renderSession={session => session.status !== 'cancelled' && <CalendarClassStatus compact row={data.classes.find(c => c.id === session.class_id)} locale={auth.locale}/>} daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={date => { chooseDay(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} locale={auth.locale} titleForSession={(s) => safeClassCode(data.classes.find(c => c.id === s.class_id))} />
         <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda showLegend={false} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
       </div>}
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onClose={() => setSelectedId(null)}>

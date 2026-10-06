@@ -97,7 +97,7 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
         {sessions.isLoading ? <p className="sched-state" role="status">{t.calendarLoading}</p>
           : <ScheduleWeek sessions={rows} rooms={rooms} date={weekDate} today={today} locale={auth.locale === 'en' ? 'en' : 'th'} t={t} className={className} classBranch={classBranch} onSelect={setSelected}/>}
       </> : <>
-      <table className="fam-calendar-grid">
+      <div className="fam-month-viewport" role="region" aria-label={t.viewMonth} tabIndex={0}><table className="fam-calendar-grid">
         <thead><tr>{weekdays.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody key={monthKey} className="fam-calendar-body">{weeks.map(week => <tr key={week[0].key}>{week.map(day => <td key={day.key} data-out={!day.inMonth || undefined} data-today={day.key === today || undefined}>
           <span className="fam-calendar-day">{day.day}</span>
@@ -108,7 +108,7 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
             {cancelled(session) && cancelledFlag(12)}<span className="fam-calendar-class-time">{time(session.starts_at)}</span><span className="fam-calendar-class-name">{className(session.class_id)}</span>
           </button>)}
         </td>)}</tr>)}</tbody>
-      </table>
+      </table></div>
       {/* isLoading, not isPending: with no class the query never runs (it stays pending), and the month is simply empty. */}
       {!sessions.isLoading && !monthHasClasses && <p className="fam-calendar-empty">{t.noSessionsMonth}</p>}
       {/* The same classes as a list, for reading at a glance; each opens the same details. */}

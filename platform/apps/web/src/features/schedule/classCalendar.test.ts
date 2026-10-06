@@ -358,8 +358,9 @@ describe('the stylesheet', () => {
     expect([...new Set([...css.matchAll(/var\((--[\w-]+)/g)].map(match => match[1]))].sort()).toEqual(['--calendar-cancelled-bg', '--calendar-cancelled-ink', '--color-border', '--color-ink',
       '--color-muted', '--color-on-primary', '--color-primary', '--color-primary-soft', '--color-surface', '--week-accent', '--week-tint']);
   });
-  it('adds no focus rule or outline (the app’s ring applies) and nothing that moves', () => {
-    expect(css).not.toMatch(/:focus|outline|animation|transition|@keyframes|transform/);
+  it('keeps motion off and gives the scrollable Month canvas a keyboard focus ring', () => {
+    expect(css).not.toMatch(/animation|transition|@keyframes|transform:(?!none)/);
+    expect(css).toContain('.fam-month-viewport:focus-visible');
     // The ring is drawn outside a block: neither the grid nor a day column may clip it.
     for (const box of ['.sched-grid', '.sched-body', '.sched-hours,.sched-column', '.sched-column']) expect(value(box, 'overflow'), box).toBe('');
   });
@@ -373,9 +374,10 @@ describe('the stylesheet', () => {
     expect(value('.family-calendar', 'container-type')).toBe('inline-size');
     expect(css).toContain('@container (max-width:619px){.sched-grid{display:none}');
     expect(css).not.toMatch(/@media[^{]*\{\.sched-grid/);
-    expect(rules.filter(rule => /display:\s*none/.test(rule.body)).map(rule => rule.selector)).toEqual(['.sched-grid']);
+    expect(rules.filter(rule => /display:\s*none/.test(rule.body)).map(rule => rule.selector)).toEqual(['.sched-grid', '.fam-month-viewport .fam-calendar-dots']);
     expect(value('.sched-head,.sched-body', 'grid-template-columns')).toBe('44px repeat(7,minmax(0,1fr))');
-    expect(css).not.toMatch(/min-width:\s*[1-9]\d{2,}px|overflow-x|white-space:\s*nowrap/);
+    expect(css).toMatch(/\.fam-month-viewport\s*\{[^}]*overflow-x:auto/);
+    expect(css).toContain('text-overflow:ellipsis');
   });
   it('the parent’s side column stays in view and scrolls on its own on a wide screen, so a tall Week is never cut off', () => {
     const family = read('../family/family.css');

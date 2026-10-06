@@ -21,10 +21,10 @@ export function calendarClassStatus(row: Record<string, any> | undefined, locale
   return { key, label: key === 'review' ? t.review : key === 'declined' ? t.declined : cc.classStatuses[key] ?? t.unknownStatus };
 }
 
-export function CalendarClassStatus({ row, locale }: { row?: Record<string, any>; locale: 'en' | 'th' }) {
+export function CalendarClassStatus({ row, locale, compact = false }: { row?: Record<string, any>; compact?: boolean; locale: 'en' | 'th' }) {
   const t = locale === 'en' ? weekCalendarEn : weekCalendarTh;
   const status = calendarClassStatus(row, locale);
-  return <span className="calendar-class-status" data-status={status.key}>{t.status}: {status.label}</span>;
+  return <span className="calendar-class-status" data-status={status.key} aria-label={`${t.status}: ${status.label}`}>{!compact && `${t.status}: `}{status.label}</span>;
 }
 
 /** Visual legend only: no staff actions, data access or role assumptions. */

@@ -48,3 +48,7 @@ Backup readback initially failed when piping a custom archive into `pg_restore -
 Physical devices, screen readers, hosted deployment, concurrent scale and the separate history/import/payroll gates are outside this pack. Recheck domain fingerprints and close the DB window after all fixture scenarios finish.
 
 Visual follow-up for Claude: step 37 shows long learner class names wrapping heavily in three-way overlaps; the short 60-minute block can push its visible time below the clipped label. The list, tooltip and click-to-open details retain that information. Consider compact labels while retaining those alternatives. This is reported for review, not silently changed as part of the one-time test authorization.
+
+## Owner layout return (6 October, after the 22:08 handoff)
+
+The first deck is superseded as a design proposal: its Day/Month layouts only shared Week's colours. `docs/CALENDAR_LAYOUT_RETURN.md` describes the actual timetable/full-Month return, manual steps, safeguards and verification ledger. The source lives on gpt/calendar-layout-consistency. Run the same standard topic into a fresh dated pack; do not overwrite 2157 or interim 2244. The new spec checks a one-column Day time canvas at every viewport and keyboard Month-to-Day drilldown. Parent/student Month now keeps its blocks in a contained scrollable canvas; step 37 uses compact Week titles.

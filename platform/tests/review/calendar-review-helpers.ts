@@ -1,4 +1,4 @@
-import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
+import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
 import { opsEn } from '../../apps/web/src/i18n/ops.en';
@@ -19,7 +19,6 @@ type Locale = 'en' | 'th';
 const teacherA = '00000000-0000-4000-8000-000000000002';
 const teacherOther = '00000000-0000-4000-8000-000000000003';
 const adminA = '00000000-0000-4000-8000-000000000001';
-const evidence = 'Evidence scope: local demo backend, synthetic data.';
 // Not serial: each test seeds and removes its own far-future week, so one failure must not skip the rest (Relief).
 
 const text = (l: Locale) => ({
@@ -30,7 +29,6 @@ const text = (l: Locale) => ({
 type Copy = ReturnType<typeof text>;
 const lang = (l: Locale) => (l === 'en' ? 'English' : 'ไทย');
 const slotOf = (info: TestInfo, l: Locale) => ['desktop', 'tablet', 'phone'].indexOf(info.project.name) + (l === 'en' ? 0 : 3);
-const escapeRe = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 /** The Bangkok calendar day `offset` days from today, as YYYY-MM-DD. */
 const bangkokDay = (offset: number) => new Date(Date.now() + 7 * 3600_000 + offset * 86400_000).toISOString().slice(0, 10);
 /** English weekday + date, for the check text only (the pictures show the app's own TH/EN formatting). */
@@ -152,7 +150,6 @@ const plan: Meeting[] = [
   // The next Sunday (next week).
   { key: 'sun', day: 7, cls: 'b', teacher: teacherOther, room: 'pk1', from: '10:00', to: '11:00' },
 ];
-const weekKeys = plan.filter(m => m.day <= 6).map(m => m.key);
 
 function weekFixture(info: TestInfo, locale: Locale) {
   const slot = slotOf(info, locale), n = slot + 1, suffix = 930 + slot;

@@ -119,7 +119,7 @@ const accounts = `<!doctype html><html lang="en"><head><meta charset="utf-8"><me
 <p><b>${escape(demo)}</b> serves the combined staff, parent and student calendar candidate (reviewed <code>${escape(source.slice(0, 7))}</code>, deck commit <code>${escape(head.slice(0, 7))}</code>): a built preview on the local synthetic demo database. The demo's own meetings are few; the pictures use temporary synthetic weeks that the deck seeds and removes.</p>
 <div class="cards">${cards}</div>
 <section class="note"><h2>What the evidence establishes</h2><p>Owner-authorized one-time GPT QA while Relief is unavailable; this is not an independent Relief review. Thai and English screenshots at PC 1440x900, tablet 834x1112 and phone 390x844. Steps 26/36 check a 320px phone; step 37 shows the learner duration grid on PC; step 08 checks a 2560px monitor. Other steps apply to all three sizes. Real local sign-in and RLS reads use temporary synthetic classes, rooms and meetings, removed after each test. Error scenes inject only a failed browser read; dark scenes apply existing dark tokens without changing a profile. No bookings, reports or lesson progress are submitted.</p><p>The live demo keeps its existing meetings and learning progress; it will not contain the temporary review classes. Inspect those states in the screenshots. Hosted preview, import/history migrations and actual teacher-pay calculations are not covered.</p>
-<p><b>Visual follow-up:</b> in step 37, long learner class names wrap heavily when three classes overlap. The readable list and click-to-open details work; compact labels need a later polish pass.</p>
+<p><b>Layout return:</b> Day uses the Week time canvas; Month is a full-width board with three compact class blocks per date and a View all action. Month and Day canvases scroll inside narrow screens. Parent/student Month keeps its class blocks; short Week titles leave room for the time. This replaces the earlier colour-only staff layout.</p>
 <p><a href="verification.json">Verification details</a>.</p></section>
 <small>Public synthetic local demo accounts, not production credentials. Merging the change remains the Owner's decision.</small></main></body></html>`;
 const writeOutput = async (name, content) => { const path = join(packDir, name); await plainFile(path, true); await writeFile(path, content); };
@@ -179,7 +179,7 @@ const verification = {
     'Browser emulation, not physical-device or screen-reader certification. Dark scenes use a review-only CSS attribute.',
     'Capture uses an isolated Vite dev server. Four-role live checks and asset fingerprints are in checks/live-roles.json.',
     'No source merge, cloud deployment, import/history DB gate or original payroll comparison.'
-    , 'Visual follow-up: long learner class names wrap heavily in three-way overlaps (step 37); list and details remain usable.'
+    , '70-meeting Month overflow is unit-tested; this pack is not a concurrency or production-load test.'
   ],
 };
 await writeOutput('verification.json', `${JSON.stringify(verification, null, 2)}\n`);

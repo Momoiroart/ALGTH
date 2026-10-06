@@ -124,7 +124,7 @@ test('a selected session removed by a successful refresh closes details and retu
     await expect.poll(() => refreshed).toBeGreaterThan(0);
     await expect(dialog).not.toBeVisible();
     await expect(page.getByRole('button', { name: 'Try again', exact: true })).toHaveCount(0);
-    await expect(date).toBeFocused();
+    await expect(page.locator('.calendar-day-controls input')).toBeFocused();
   } finally { await context.setOffline(false); }
 });
 
@@ -332,7 +332,7 @@ test('calendar details release the modal when a reconnect read fails so retry st
     failRead = false;
     await error.getByRole('button', { name: 'Try again', exact: true }).click();
     await expect(error).toHaveCount(0);
-    await expect(month).toBeEnabled();
+    await expect(page.locator('.calendar-day-controls input')).toBeEnabled();
     await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole('button', { name: 'Close details', exact: true })).toBeEnabled();

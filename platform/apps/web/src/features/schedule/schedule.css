@@ -70,3 +70,16 @@
 .calendar-palette .fam-calendar-dots i{background:var(--week-accent)}
 .calendar-palette .fam-calendar-dots i[data-cancelled=true]{background:var(--calendar-cancelled-bg);box-shadow:0 0 0 1px var(--color-muted)}
 /* Nothing here moves: no animation and no transition, so reduced motion needs no rule. */
+/* Owner layout return: retain Month class blocks at every width in a contained
+   canvas, like Week. Keep the separate readable list and existing privacy scope. */
+.fam-month-viewport { overflow-x:auto; border:1px solid var(--color-border); border-radius:14px; padding:2px; }
+.fam-month-viewport:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; }
+.fam-month-viewport .fam-calendar-grid { min-width:700px; border-spacing:0; }
+.fam-month-viewport .fam-calendar-grid th { padding:12px 4px; background:var(--color-surface); }
+.fam-month-viewport .fam-calendar-grid td { height:132px; padding:6px; border-top:1px solid var(--color-border); border-inline-end:1px solid var(--color-border); border-radius:0; background:var(--color-surface); }
+.family-page .fam-month-viewport .fam-calendar-class { display:block; border-radius:5px; font-weight:400; line-height:1.5; }
+.family-page .fam-month-viewport .fam-calendar-class:hover { transform:none; }
+.fam-month-viewport .fam-calendar-dots { display:none; }
+/* Compact Week titles leave room for the clock in overlapping 60-minute blocks. */
+.sched-block-text strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.sched-block-text > span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }

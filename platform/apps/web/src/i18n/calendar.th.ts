@@ -1,5 +1,6 @@
 import type { CalendarCopy } from './calendar.en';
 export const calendarTh: CalendarCopy = {
+  monthBoard: 'ตารางเรียนรายเดือน',
   recovered: 'อัปเดตปฏิทินแล้ว',
   month: 'เดือนในปฏิทิน', previous: 'เดือนก่อนหน้า', next: 'เดือนถัดไป', today: 'เดือนนี้',
   timezone: 'เวลาประเทศไทย · UTC+7', weekdays: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],

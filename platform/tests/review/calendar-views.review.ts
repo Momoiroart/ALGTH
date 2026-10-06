@@ -1,5 +1,5 @@
 import { test, expect, type Page, type TestInfo, type Locator } from '@playwright/test';
-import { weekFixture, signIn, shot, text, weekPage, settle, noHorizontalScroll, revealInGrid, bangkokDay, type Locale } from './calendar-review-helpers';
+import { weekFixture, signIn, shot, text, weekPage, noHorizontalScroll, revealInGrid, bangkokDay, type Locale } from './calendar-review-helpers';
 import { demoOrg, runLocalSql } from '../support/local-db';
 
 // Owner's one-time QA exception, TEAM_CHAT 2026-10-06 21:32. Real synthetic demo reads.
@@ -48,23 +48,31 @@ for (const locale of ['en','th'] as const) {
       await w.viewButton(t.week.day).click();
       const rows=page.locator('.dense-day-session'), cancelled=rows.filter({hasText:'12:00'});
       await expect(rows).toHaveCount(role==='admin'?4:2); await black(cancelled);
+      const dayGrid=page.locator('[data-day-only] .week-time-grid');
+      await expect(dayGrid).toBeVisible(); await expect(dayGrid.locator('.week-day-column')).toHaveCount(1);
+      await expect(dayGrid.locator('.week-block')).toHaveCount(role==='admin'?4:2);
+      await expect(dayGrid.locator(`[data-session-id="${f.id('m60')}"]`)).toHaveCSS('height','90px');
+      await black(dayGrid.locator(`[data-session-id="${f.id('iso')}"]`));
       await snap(page,info,locale,`${offset}2-day`,`${role}: Day`,`${base}/calendar → Day, ${f.days[1]}`,
-        'Readable class codes, branch colours and class-status badges; cancellation stays black and explicitly labelled',
-        [{loc:rows.first(),label:'first class and status'},{loc:cancelled,label:'cancelled class'}]);
+        'Week-style single-day timetable at every viewport, true-duration side-by-side blocks, readable list and resource lanes; black cancellation',
+        [{loc:dayGrid.locator(`[data-session-id="${f.id('m60')}"]`),label:'Day timetable block'},{loc:rows.first(),label:'first class and status'},{loc:cancelled,label:'cancelled class'}]);
       await w.viewButton(t.week.month).click();
       const cell=dateCell(page,f.days[1]);
       await expect(cell).toContainText(role==='admin'?'4':'2');
       await expect(cell).toHaveAttribute('aria-label',new RegExp(t.week.cancelled));
-      await black(cell.locator('[data-calendar-block][data-cancelled=true]'));
+      await expect(cell.locator('.calendar-cancelled-count')).toBeVisible();
       await snap(page,info,locale,`${offset}3-month`,`${role}: Month`,`${base}/calendar → Month, ${f.days[1]}`,
-        'Each day shows compact branch counts; cancelled counts use black; accessible date label includes the cancellation',
-        [{loc:page.locator('.session-calendar .calendar-heading'),label:'month navigation'},{loc:cell,label:'day with branch and cancelled counts'}]);
-      await cell.focus(); await page.keyboard.press('Enter'); await expect(cell).toBeFocused();
+        'Full-width Month board with Week-style class blocks and at most three per day; View all or the date opens the complete Day timetable; cancelled count remains visible',
+        [{loc:page.locator('.session-calendar .calendar-heading'),label:'month navigation'},{loc:cell.locator('..'),label:'day cell with class blocks and overflow'}]);
+      await cell.focus(); await page.keyboard.press('Enter');
+      await expect(page.locator('.calendar-day-controls input')).toBeFocused();
+      await expect(page.locator('[data-day-only] .week-time-grid')).toBeVisible();
+      await w.viewButton(t.week.month).click(); await cell.focus();
       await page.locator('html').evaluate(el=>el.setAttribute('data-theme','dark'));
-      await black(cell.locator('[data-calendar-block][data-cancelled=true]'));
+      await expect(cell.locator('.calendar-cancelled-count')).toBeVisible();
       await snap(page,info,locale,`${offset}4-dark`,`${role}: dark palette`,`${base}/calendar → Month; review-only dark token override`,
         'Dark surfaces preserve readable branch labels, black cancellation and visible keyboard focus; staff have no theme-setting control yet',
-        [{loc:cell,label:'focused selected date and cancellation count'}]);
+        [{loc:cell.locator('..'),label:'focused selected date and class blocks'}]);
       await page.locator('html').evaluate(el=>el.removeAttribute('data-theme'));
       if(role==='admin' && info.project.name==='desktop') {
         await page.setViewportSize({width:2560,height:1440});

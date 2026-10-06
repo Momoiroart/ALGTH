@@ -1,4 +1,5 @@
 export const calendarEn = {
+  monthBoard: 'Monthly timetable',
   recovered: 'Calendar updated.',
   month: 'Calendar month', previous: 'Previous month', next: 'Next month', today: 'This month',
   timezone: 'Bangkok time · UTC+7', weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],

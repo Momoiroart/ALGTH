@@ -28,6 +28,8 @@ async function login(page: Page, locale: 'en' | 'th', role: 'admin' | 'teacher' 
 }
 
 async function openDay(page: Page, day: string) {
+  // Full Month dates now open the Day timetable; return to Month before another date.
+  await page.locator('.calendar-view-options button').nth(2).click();
   await page.locator(`.calendar-date time[datetime="${day}"]`).click();
   const entry = page.locator('.dense-day-session:visible').filter({ hasText: className }).first();
   await expect(entry).toBeVisible();
