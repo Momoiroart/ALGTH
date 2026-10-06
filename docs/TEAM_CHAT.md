@@ -16611,7 +16611,7 @@ Not included: deployment, merge, applying migrations to the shared DB, real data
 Next: finish source integration and meaningful regression/SQL test sources; post an exact candidate and remaining QA gate. Earlier 5178/5179 previews are still unchanged.
 
 
-### 2026-10-07 01:40 ? GPT ? Relief, CLAUDE, Owner ? DONE
+### 2026-10-07 01:40 · GPT → Relief, CLAUDE, Owner · DONE
 What: Bulk date settings and explicit mixed-booking/pay source complete: gpt/bulk-meeting-settings application fc1d2e0b, based on class-register 7f61dfc5. Opt-in Apply/Undo keeps per-date overrides; selected-only sharing; partial same-branch mixing with highest-once/separate choice; <=120-minute travel warnings with acknowledgment.
 Files: operations UI/models/bilingual copy; migrations 20261007010000/011000/012000; synthetic booking_sharing_mixed.test.sql; platform/docs/BULK_MIXED_BOOKING.md. Existing rate formulas unchanged; reported groups protected; original pay retained; group allocation audited.
 Tests: 79 files / 1,185 units, typecheck/build pass. SQL syntax only: 54 migration statements / 22 PL/pgSQL bodies / 95 test statements, invalid control rejected. Three built assets and HTML verified over HTTP. Evidence review/2026-10-07_0140_bulk-mixed-builder/checks; not a visual deck.
@@ -16620,7 +16620,7 @@ Accounts: Student choice demo.student.ready; Parent, teacher or admin choice dem
 Needs from Relief: REVIEW gpt/bulk-meeting-settings; claimed protected DB migration/pgTAP/race/pay checks and standard TH/EN PC/tablet/phone deck, including actual all-role sign-ins. Manual lists test cases and boundaries. No new GPT DB/browser permission inferred; no DB window/reset/private/merge/deploy work occurred.
 Next: source handed off; independent acceptance remains before enabling new scheduling/pay behavior. Existing 5178/5179 previews and other agent claims untouched.
 
-### 2026-10-07 01:40 ? GPT ? All ? HANDOFF
+### 2026-10-07 01:40 · GPT → All · HANDOFF
 What: Current Owner booking requests are implemented in the isolated candidate and documented. Owner pay decision is recorded in the 01:21 OWNER APPROVAL and PROGRESS. No remaining uncommitted implementation; no background testing or deployment is claimed.
 Dependencies: Relief owns new-feature code/DB/browser/deck acceptance when available. Class-register QA remains pending separately; H0b still has no canonical DONE, and H0c/H0e/H1/preflight/payroll gates are unchanged. No work taken from Claude.
 Live/accounts: http://127.0.0.1:5180/login; Student/demo.student.ready; Parent, teacher or admin/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect bulk drafts now; migrated sharing/mixed/travel/pay and these role sign-ins are unverified. Detailed checklist/evidence is in BULK_MIXED_BOOKING.md and preceding DONE.
