@@ -46,7 +46,7 @@ for (const locale of ['th', 'en'] as const) test(`payroll export review: ${local
         return box.top >= 0 && box.bottom <= Math.min(innerHeight, navTop) - 8;
       });
     }), { message: 'All three payroll metrics must be visible above fixed navigation' }).toBe(true);
-    await capture(page, info, { id: `02-payroll-populated-${locale}`, title: `${copy.title} — 3 / 125.35 THB`,
+    await capture(page, info, { id: `02-payroll-populated-${locale}`, title: `${copy.title} — 3 / ฿125.35`,
       check: `Three approved export rows, two not payable, one unpriced. Stored payable total is 125.35; the cancelled stored amount 42 is excluded. The pane is a summary; class-group reports remain below it. Check readable Thai/English amounts and shadow-pay wording. ${evidenceScope}`, fullPage: false });
 
     await setPayrollDates(page, '2026-09-01', '2026-09-15');

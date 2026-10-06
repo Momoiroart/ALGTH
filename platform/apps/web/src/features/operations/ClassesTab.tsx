@@ -33,7 +33,7 @@ const BRANCHES = ['Samyan', 'Pinklao', 'Ekkamai', 'Online'] as const;
 
 type Card = { username: string; temporary_password: string };
 /** A form's own error or confirmation, shown next to its button (Claude 02:18 R9 P3 #6). */
-type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' };
+type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' | 'teacher' };
 const NO_CARDS = { classId: '', list: [] as Card[] }, NO_INVITE = { classId: '', token: '' };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
@@ -89,11 +89,12 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const createName = useRef<HTMLInputElement>(null);
   const createCode = useRef<HTMLInputElement>(null);
   const manageCode = useRef<HTMLInputElement>(null);
+  const manageTeacher = useRef<HTMLSelectElement>(null);
   const manageSave = useRef<HTMLButtonElement>(null);
   const addExisting = useRef<HTMLButtonElement>(null);
   // The field to focus after a form's outcome. The page disables its fieldset while a write runs, so focus() only
   // works after the commit that enables it again: a counter drives a layout effect (Claude 04:25 R9 P3 #1).
-  type FocusTarget = 'pupil' | 'createName' | 'createCode' | 'manageCode' | 'manageSave' | 'addExisting';
+  type FocusTarget = 'pupil' | 'createName' | 'createCode' | 'manageCode' | 'manageTeacher' | 'manageSave' | 'addExisting';
   const [focusField, setFocusField] = useState<{ field: FocusTarget; n: number } | null>(null);
   const focusAfter = (field: FocusTarget) => setFocusField((old) => ({ field, n: (old?.n ?? 0) + 1 }));
   const closeDecline = () => { setDeclining(false); setDeclineCloses(count => count + 1); };
@@ -102,7 +103,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   useLayoutEffect(() => { if (declineCloses) (declineLauncher.current ?? classHeading.current)?.focus(); }, [declineCloses]);
   useLayoutEffect(() => {
     if (!focusField) return;
-    ({ pupil: pupilName, createName, createCode, manageCode, manageSave, addExisting })[focusField.field].current?.focus();
+    ({ pupil: pupilName, createName, createCode, manageCode, manageTeacher, manageSave, addExisting })[focusField.field].current?.focus();
   }, [focusField]);
   useEffect(() => {
     setClassId(previous => params.get('class') ?? (location.hash === '#accounts' ? previous : ''));
@@ -144,7 +145,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const classFields = (form: 'create' | 'manage', current?: typeof selected) => opsFirst && <>
     <label className="ops-field">{copy.classCode}
       <input ref={form === 'create' ? createCode : manageCode} name="code" maxLength={60} pattern="[A-Za-z0-9][A-Za-z0-9._\-]*" title={copy.classCodeTitle} defaultValue={current?.code ?? ''} autoComplete="off"
-        aria-describedby={describedByFor(ids, form, `${ids}-${form}-code-help`, note)} aria-invalid={invalid(form, 'code')} />
+        aria-describedby={describedByFor(ids, form, `${ids}-${form}-code-help`, note?.field === 'teacher' ? null : note)} aria-invalid={invalid(form, 'code')} />
       <small id={`${ids}-${form}-code-help`} className="ops-muted">{copy.classCodeHelp}</small>
     </label>
     <label className="ops-field">{copy.classBranch}
@@ -177,11 +178,13 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       } catch (error) { box.failure = error; throw error; }
     }, success, { showFailureMessage: false }).then((ok) => {
       const duplicate = !ok && (box.failure as { code?: unknown } | undefined)?.code === '23505';
-      setNote(ok ? { form, kind: 'ok', text: success } : { form, kind: 'error', text: explain(box.failure ?? {}), field: duplicate ? 'code' : undefined });
+      const teacherRefused = !ok && form === 'manage' && ['Teacher not eligible for course', 'Class teacher not allowed'].includes(String((box.failure as { message?: unknown } | undefined)?.message));
+      setNote(ok ? { form, kind: 'ok', text: success } : { form, kind: 'error', text: explain(box.failure ?? {}), field: duplicate ? 'code' : teacherRefused ? 'teacher' : undefined });
       // A created class leaves an empty form, so a second Enter cannot create it twice (Claude 06:21 web #1). Focus: the
       // code on a duplicate, else the class name after Create, else Manage's Save button (web #2).
       if (ok && form === 'create') element?.reset();
       if (duplicate) focusAfter(form === 'create' ? 'createCode' : 'manageCode');
+      else if (teacherRefused) focusAfter('manageTeacher');
       else focusAfter(form === 'create' ? 'createName' : 'manageSave');
     });
   };
@@ -404,7 +407,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         {selected.branch && <span>{selected.branch}</span>}
         {Object.hasOwn(selected, 'weekly_pattern') && <span>{weeklyText(selected.weekly_pattern, locale) || copy.noWeekly}</span>}
         {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
-        <span>{name(selected.teacher_id)}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
+        <span>{selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : (locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</span><span>{roster.length} {roster.length === 1 ? t.student : t.students}</span>
         <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>
@@ -422,11 +425,18 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           <label className="ops-field">{copy.className}<input name="name" required maxLength={120} defaultValue={selected.name} /></label>
           <label className="ops-field">{detailCopy.starts}<input type="date" name="starts_on" defaultValue={selected.starts_on ?? ''} /></label>
           <label className="ops-field">{detailCopy.ends}<input type="date" name="ends_on" defaultValue={selected.ends_on ?? ''} /></label>
-          <label className="ops-field">{t.assignedTeacher}<select name="teacher" required={pendingReview} aria-describedby={`${ids}-teacher-help`} defaultValue={selected.teacher_id ?? ''}><option value="" disabled={pendingReview}>{detailCopy.unassigned}</option>{data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select><small id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small></label>
+          <div className="ops-field"><label htmlFor={`${ids}-manage-teacher`}>{t.assignedTeacher}</label><select ref={manageTeacher} id={`${ids}-manage-teacher`} name="teacher" required={pendingReview}
+            aria-invalid={invalid('manage', 'teacher')} aria-describedby={`${ids}-teacher-help${invalid('manage', 'teacher') ? ` ${ids}-manage-note` : ''}`}
+            defaultValue={selected.teacher_id ?? ''} onChange={() => { if (note?.field === 'teacher') setNote(null); }}>
+            <option value="" disabled={pendingReview}>{(locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</option>
+            {selected.teacher_id && !data.profiles.some(p => p.id === selected.teacher_id) && <option value={selected.teacher_id}>{detailCopy.teacherUnavailable}</option>}
+            {data.profiles.filter(p=>p.id===selected.teacher_id || teachers.some(teacher=>teacher.id===p.id)).map(teacher=><option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}</select>
+            {note?.field === 'teacher' && formNote('manage')}</div>
           <label className="ops-field">{t.classStatus}<select name="status" defaultValue={selected.status}><option value="active">{t.active}</option><option value="paused">{t.paused}</option><option value="archived">{t.archived}</option></select></label>
           {classFields('manage', selected)}
+          <small className="ops-teacher-help" id={`${ids}-teacher-help`}>{pendingReview ? detailCopy.pendingTeacherHelp : detailCopy.clearTeacherHelp}</small>
           <button ref={manageSave}>{t.saveClass}</button>
-          {formNote('manage')}
+          {note?.field !== 'teacher' && formNote('manage')}
         </form>
         {availableStudents.length ? <form className="ops-inline" onSubmit={e=>{
           e.preventDefault();const f=new FormData(e.currentTarget);

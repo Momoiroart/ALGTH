@@ -9,8 +9,9 @@ import { bangkokDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONT
 import { useOpsAction, useOpsCopy } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
+import type { CalendarView } from './WeekCalendar';
 
-/** Keeps navigation state while loading only the selected calendar month. */
+/** Keeps navigation state while loading only the selected month or week. */
 export function CalendarWorkspace({ admin }: { admin: boolean }) {
   const auth = useAuth();
   const copy = useOpsCopy();
@@ -24,7 +25,8 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
   });
   const [month, setMonth] = useState(initial.month);
   const [selectedDate, setSelectedDate] = useState(initial.day);
-  const query = useCalendarData(month);
+  const [view, setView] = useState<CalendarView>('month');
+  const query = useCalendarData(month, view === 'week' ? selectedDate : undefined);
   const action = useOpsAction(() => query.refetch());
   const retry = useRef<HTMLButtonElement>(null);
   const workspace = useRef<HTMLDivElement>(null);
@@ -63,7 +65,7 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
     if (!hasError && !!query.data && !query.monthPending && !retryBusy && retrying.current) {
       retrying.current = false;
       setRecovered(true);
-      requestAnimationFrame(() => workspace.current?.querySelector<HTMLInputElement>('.calendar-month-control input')?.focus());
+      requestAnimationFrame(() => workspace.current?.querySelector<HTMLInputElement>('[data-calendar-anchor], .calendar-month-control input')?.focus());
     }
     if (hasError) setRecovered(false);
     previousError.current = hasError;
@@ -78,11 +80,24 @@ export function CalendarWorkspace({ admin }: { admin: boolean }) {
     {hasError && <div key={errorAttempt} role="alert"><p>{copy.loadError}</p><button ref={retry} type="button" disabled={retryBusy} onClick={() => void retryCalendar()}>{copy.retry}</button></div>}
     <div ref={workspace} className="ops-workspace" aria-busy={query.monthPending || retryBusy}>
       <CalendarTab data={query.data!} run={action.run} admin={admin} month={month}
-        selectedDate={selectedDate} onSelectDate={setSelectedDate}
+        view={view} onViewChange={value => {
+          retryGeneration.current++;
+          retrying.current = false;
+          setRetryBusy(false);
+          setRecovered(false);
+          setView(value);
+        }}
+        selectedDate={selectedDate} onSelectDate={date => {
+          retryGeneration.current++;
+          retrying.current = false;
+          setRetryBusy(false);
+          setRecovered(false);
+          setSelectedDate(date);
+        }}
         unavailableText={hasError ? copy.loadError : query.monthPending ? copy.loading : undefined}
         mutationsDisabled={action.busy || query.monthPending || hasError}
         onStaleDialogClosed={() => requestAnimationFrame(() => {
-          (retry.current ?? workspace.current?.querySelector<HTMLButtonElement>('.calendar-day[data-selected="true"] .calendar-date'))?.focus();
+          (retry.current ?? workspace.current?.querySelector<HTMLElement>('[data-calendar-anchor], .calendar-day[data-selected="true"] .calendar-date'))?.focus();
         })}
         onMonthChange={value => {
           if (!isValidCalendarMonth(value)) return;

@@ -1,0 +1,151 @@
+import { useId, useMemo } from 'react';
+import { ChevronLeft, ChevronRight, CircleSlash, TriangleAlert, Users } from 'lucide-react';
+import { weekCalendarEn } from '../../i18n/week-calendar.en';
+import { weekCalendarTh } from '../../i18n/week-calendar.th';
+import { denseCalendarEn } from '../../i18n/denseCalendar.en';
+import { denseCalendarTh } from '../../i18n/denseCalendar.th';
+import { calendarEn } from '../../i18n/calendar.en';
+import { calendarTh } from '../../i18n/calendar.th';
+import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
+import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
+import { classStatus } from './classBrowserModel';
+import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
+import { safeRoom } from './dayLanesModel';
+import './week-calendar.css';
+
+export type CalendarView = 'day' | 'week' | 'month';
+export interface WeekCalendarProps extends DenseDayInput {
+  locale: 'en' | 'th';
+  filters: WeekFilters;
+  onFilters: (filters: WeekFilters) => void;
+  onDate: (date: string) => void;
+  onOpenDay: (date: string) => void;
+  onSelect: (session: Record<string, any>) => void;
+  unavailableText?: string;
+  courseForSession?: (session: Record<string, any>) => string;
+}
+
+export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, unavailableText, courseForSession, ...input }: WeekCalendarProps) {
+  const id = useId(), t = input.locale === 'en' ? weekCalendarEn : weekCalendarTh;
+  const dc = input.locale === 'en' ? denseCalendarEn : denseCalendarTh;
+  const cc = input.locale === 'en' ? calendarEn : calendarTh;
+  const layout = useMemo(() => buildWeekCalendar(input, filters, courseForSession),
+    [input.sessions, input.rooms, input.classes, input.profiles, input.selectedDate, input.locale, filters, courseForSession]);
+  const classes = new Map(input.classes.map(row => [row.id, row]));
+  const format = (date: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(input.locale === 'th' ? 'th-TH' : 'en-GB',
+    { timeZone: 'Asia/Bangkok', ...options }).format(new Date(`${date}T12:00:00+07:00`));
+  const shortDayLabel = (date: string) => `${format(date, { weekday: 'short' })} ${format(date, { day: 'numeric' })}`;
+  const today = bangkokDay(Date.now());
+  const selected = layout.days.find(day => day.date === input.selectedDate)!;
+  const previous = moveCalendarWeek(input.selectedDate, -1), next = moveCalendarWeek(input.selectedDate, 1);
+  const range = calendarWeek(input.selectedDate).days;
+  const scale = 1.5; // One minute is always 1.5px, including very short events.
+  const height = (layout.to - layout.from) * scale;
+  const ticks = Array.from({ length: (layout.to - layout.from) / 60 }, (_, i) => layout.from + i * 60);
+  const branchNames = new Map(Object.entries(dc.branchNames));
+  for (const row of [...input.rooms, ...input.classes]) {
+    const branch = denseBranchIdentity(safeRoom(row).branch);
+    if (!branchNames.has(branch.key)) branchNames.set(branch.key, branch.name || dc.unassigned);
+  }
+  const branch = (key: string) => branchNames.get(key) || dc.unassigned;
+  const tone = (key: string) => ['branch:samyan', 'branch:pinklao', 'branch:eakamai', 'branch:online'].includes(key) ? key.slice(7) : 'other';
+  const rooms = input.rooms.filter(room => !filters.branchKey || denseBranchIdentity(safeRoom(room).branch).key === filters.branchKey);
+  const status = (card: WeekCard) => {
+    const row = classes.get(card.entry.classId);
+    if (!row) return { key: 'unknown', label: t.unknownStatus };
+    const key = classStatus(row);
+    return { key, label: key === 'review' ? t.review : key === 'declined' ? t.declined : cc.classStatuses[key] ?? t.unknownStatus };
+  };
+  const cardLabel = (card: WeekCard) => [card.entry.classCode || dc.missingClass, card.entry.courseName, `${card.entry.startTime}–${card.entry.endTime}`,
+    branch(card.entry.branchKey), card.entry.roomName, card.entry.teacherName || dc.missingTeacher, `${t.status}: ${status(card).label}`,
+    card.entry.session.status === 'cancelled' ? t.cancelled : '',
+    card.conflict.teacher ? t.teacherConflict : '', card.conflict.room ? t.roomConflict : '',
+    card.conflict.shared ? t.shared : '', card.entry.startsBeforeDay ? `${t.earlier}: ${t.before}` : '', card.entry.endsOnLaterDay ? `${t.later}: ${t.after}` : ''].filter(Boolean).join(' · ');
+  const flags = (card: WeekCard) => <>
+    {card.entry.session.status === 'cancelled' && <span className="week-cancelled"><CircleSlash size={14} aria-hidden="true" />{t.cancelled}</span>}
+    {(card.conflict.teacher || card.conflict.room) && <span className="week-warning"><TriangleAlert size={14} aria-hidden="true" />
+      {[card.conflict.teacher ? t.teacherConflict : '', card.conflict.room ? t.roomConflict : ''].filter(Boolean).join(' · ')}</span>}
+    {card.conflict.shared && <span className="week-shared"><Users size={14} aria-hidden="true" />{t.shared}</span>}
+  </>;
+  const shiftDay = (amount: -1 | 1) => moveCalendarDay(input.selectedDate, amount);
+  const count = layout.days.reduce((sum, day) => sum + day.cards.length, 0);
+  return <section className="week-calendar" aria-labelledby={`${id}-title`}>
+    <header className="week-toolbar">
+      <div><h2 id={`${id}-title`}>{t.title}</h2><p className="week-range" aria-live="polite">
+        {format(range[0].date, { day: 'numeric', month: 'short', year: 'numeric' })} – {format(range[6].date, { day: 'numeric', month: 'short', year: 'numeric' })}</p></div>
+      <div className="week-controls">
+        <button type="button" aria-label={t.previous} disabled={!previous} onClick={() => onDate(previous)}><ChevronLeft size={18} aria-hidden="true" /></button>
+        <button type="button" disabled={!isCalendarDate(today)} onClick={() => onDate(today)}>{t.today}</button>
+        <button type="button" aria-label={t.next} disabled={!next} onClick={() => onDate(next)}><ChevronRight size={18} aria-hidden="true" /></button>
+      </div>
+    </header>
+    <div className="week-filters">
+      <label>{dc.branch}<select value={filters.branchKey ?? ''} onChange={e => onFilters({ ...filters, branchKey: e.target.value, roomId: '' })}>
+        <option value="">{dc.allBranches}</option>{[...branchNames].map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+      </select></label>
+      <label>{dc.room}<select value={filters.roomId ?? ''} onChange={e => onFilters({ ...filters, roomId: e.target.value })}>
+        <option value="">{t.allRooms}</option>{rooms.map(room => <option key={room.id} value={room.id}>{safeRoom(room).name} · {branch(denseBranchIdentity(safeRoom(room).branch).key)}</option>)}
+      </select></label>
+      <label>{t.date}<input data-calendar-anchor type="date" min={`${MIN_CALENDAR_MONTH}-01`} max={`${MAX_CALENDAR_MONTH}-31`} value={input.selectedDate}
+        onChange={e => { if (isCalendarDate(e.target.value)) onDate(e.target.value); }} /></label>
+      <label className="week-search">{dc.search}<input type="search" value={filters.query ?? ''} onChange={e => onFilters({ ...filters, query: e.target.value })} /></label>
+    </div>
+    <ul className="week-legend" aria-label={t.branchColours}>
+      {['samyan', 'pinklao', 'eakamai', 'online'].map(name => <li key={name} data-branch={name}><i aria-hidden="true" />{branch(`branch:${name}`)}</li>)}
+      <li data-branch="other"><i aria-hidden="true" />{t.other}</li>
+    </ul>
+    <p className="ops-muted week-help" id={`${id}-help`}>{t.help} <a href={`#${id}-list`}>{t.skip}</a></p>
+    <p className="ops-muted">{cc.timezone} · {t.scope}</p>
+    <nav className="week-day-strip" aria-label={t.dayOverview}>
+      {layout.days.map((day, index) => <button type="button" key={index} className="week-day-shortcut" disabled={!day.available}
+        aria-pressed={day.date === input.selectedDate} aria-label={[shortDayLabel(day.date), format(day.date, { dateStyle: 'full' }),
+          !day.available ? t.unavailableDay : unavailableText || t.count(day.cards.length), !unavailableText && day.conflictCount ? t.conflicts(day.conflictCount) : ''].filter(Boolean).join(' · ')}
+        onClick={() => onDate(day.date)}>
+        <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
+        <small>{day.available && !unavailableText ? day.cards.length.toLocaleString(input.locale) : '—'}</small>
+        {!unavailableText && day.conflictCount > 0 && <span className="week-warning" aria-hidden="true"><TriangleAlert size={14}/>{day.conflictCount.toLocaleString(input.locale)}</span>}
+      </button>)}
+    </nav>
+    {!unavailableText && <>
+      <div className="week-time-grid" role="region" aria-label={t.title} aria-describedby={`${id}-help`} tabIndex={0}>
+        <div className="week-grid-head"><span aria-hidden="true" />{layout.days.map(day => <div key={day.date} className="week-day-heading" data-today={day.date === today}>
+          <button type="button" disabled={!day.available} aria-label={`${t.openDay}: ${shortDayLabel(day.date)} · ${format(day.date, { dateStyle: 'full' })}`} onClick={() => onOpenDay(day.date)}>
+            <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
+          </button>
+          {day.available ? <><small>{t.count(day.cards.length)}</small>{day.conflictCount > 0 && <small className="week-warning"><TriangleAlert size={14} aria-hidden="true" />{t.conflicts(day.conflictCount)}</small>}</> : <small>{t.unavailableDay}</small>}
+        </div>)}</div>
+        <div className="week-grid-body" style={{ height }}>
+          <div className="week-hour-axis" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{ top: (tick - layout.from) * scale }}>{String(tick / 60).padStart(2, '0')}:00</span>)}</div>
+          {layout.days.map(day => <div className="week-day-column" key={day.date} data-available={day.available}>
+            {day.cards.map(card => <button key={card.entry.session.id} type="button" className="week-block" data-branch={tone(card.entry.branchKey)}
+              data-session-id={card.entry.session.id} data-warning={card.conflict.teacher || card.conflict.room} data-cancelled={card.entry.session.status === 'cancelled'}
+              aria-label={cardLabel(card)} title={cardLabel(card)}
+              style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale,
+                left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` }} onClick={() => onSelect(card.entry.session)}>
+              <span className="week-block-content" aria-hidden="true"><strong>{card.entry.classCode || dc.missingClass}</strong>
+                <span>{card.entry.startTime}–{card.entry.endTime}</span><span>{card.entry.roomName}</span><span>{card.entry.teacherName || dc.missingTeacher}</span>
+                <span className="week-status" data-status={status(card).key}>{status(card).label}</span>{flags(card)}</span>
+              {(card.conflict.teacher || card.conflict.room) && <span className="week-block-warning" aria-hidden="true"><TriangleAlert size={14}/></span>}
+            </button>)}
+          </div>)}
+        </div>
+      </div>
+      {count === 0 && <p className="week-empty">{layout.days.some(day => day.scopeCount > 0) ? t.noMatches : t.noSessions}</p>}
+    </>}
+      <section className="week-day-list" id={`${id}-list`} tabIndex={-1} aria-labelledby={`${id}-list-title`}>
+        <header><div><h3 id={`${id}-list-title`}>{t.list}</h3><p>{format(input.selectedDate, { dateStyle: 'full' })}{!unavailableText && <> · {t.count(selected.cards.length)}</>}</p></div>
+          <div className="week-controls"><button type="button" aria-label={t.previousDay} disabled={!shiftDay(-1)} onClick={() => onDate(shiftDay(-1))}><ChevronLeft size={18} aria-hidden="true" /></button>
+            <button type="button" aria-label={t.nextDay} disabled={!shiftDay(1)} onClick={() => onDate(shiftDay(1))}><ChevronRight size={18} aria-hidden="true" /></button></div></header>
+        {!unavailableText && selected.conflictCount > 0 && <p className="week-warning"><TriangleAlert size={16} aria-hidden="true" />{t.conflicts(selected.conflictCount)}</p>}
+        {unavailableText ? <p role="status" className="ops-flag">{unavailableText}</p> : selected.cards.length === 0 ? <p>{cc.noDaySessions}</p> : <ul>{selected.cards.map(card => <li key={card.entry.session.id} data-branch={tone(card.entry.branchKey)}>
+          <button type="button" onClick={() => onSelect(card.entry.session)} className="week-list-meeting" aria-label={`${t.open}: ${cardLabel(card)}`}>
+            <span className="week-list-time">{card.entry.startTime}–{card.entry.endTime}
+              {(card.entry.startsBeforeDay || card.entry.endsOnLaterDay) && <small>{card.entry.startsBeforeDay ? t.earlier : t.later}</small>}</span>
+            <span className="week-list-facts"><strong>{card.entry.classCode || dc.missingClass}</strong><span>{card.entry.courseName}</span>
+              <span>{branch(card.entry.branchKey)} · {card.entry.roomName} · {card.entry.teacherName || dc.missingTeacher}</span></span>
+            <span className="week-list-status"><span className="week-status" data-status={status(card).key}>{t.status}: {status(card).label}</span>{flags(card)}</span>
+          </button>
+        </li>)}</ul>}
+      </section>
+  </section>;
+}

@@ -106,7 +106,7 @@ export const dom = (() => {
     }
     removeAttribute(name: string) { this.attributes.delete(name); }
     focus() {
-      const takesFocus = this.hasAttribute('tabindex') || (FOCUSABLE.includes(this.tagName) && !this.hasAttribute('disabled'));
+      const takesFocus = (this.tagName === 'A' && this.hasAttribute('href')) || this.hasAttribute('tabindex') || (FOCUSABLE.includes(this.tagName) && !this.hasAttribute('disabled'));
       if (takesFocus && this.isConnected) this.page.activeElement = this;
     }
     blur() { if (this.page.activeElement === this) this.page.activeElement = this.page.body; }

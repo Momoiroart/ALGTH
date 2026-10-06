@@ -7,6 +7,7 @@ export const NO_BROWSER_FILTER: BrowserFilter = { ...NO_FILTER, status: 'all', t
 export const CLASS_PAGE_SIZE = 25;
 export const CLASS_BRANCHES = ['Samyan', 'Pinklao', 'Ekkamai', 'Online'] as const;
 export const NO_BRANCH = '__no_branch__';
+export const NO_TEACHER = '__no_teacher__';
 
 export function classStatus(row: Row): Exclude<BrowserStatus, 'all'> {
   return row.declined_at ? 'declined' : row.needs_admin_review ? 'review' : row.status ?? 'active';
@@ -17,7 +18,7 @@ export function filterBrowserClasses(classes: readonly Row[], profiles: readonly
   const names = new Map(profiles.map(p => [p.id, p.display_name ?? '']));
   return classes.filter(c => {
     if (filter.branch === NO_BRANCH && c.branch) return false;
-    if (filter.teacher && c.teacher_id !== filter.teacher) return false;
+    if (filter.teacher === NO_TEACHER ? Boolean(c.teacher_id) : filter.teacher && c.teacher_id !== filter.teacher) return false;
     if (filter.status !== 'all' && classStatus(c) !== filter.status) return false;
     return matchesClass({ ...c, name: `${c.name ?? ''} ${names.get(c.teacher_id) ?? ''} ${courseNames.get(c.id) ?? ''}` }, {
       ...filter, branch: filter.branch === NO_BRANCH ? '' : filter.branch,

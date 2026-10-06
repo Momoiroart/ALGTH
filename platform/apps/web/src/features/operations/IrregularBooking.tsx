@@ -1,4 +1,5 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { BookingClassTeacher } from './BookingClassTeacher';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -60,7 +61,9 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   const roomId = defaults.room ?? (data.rooms.some(r => r.active && r.id === details.data?.details?.default_room_id) ? details.data?.details?.default_room_id ?? '' : '');
   const setupReady = details.isSuccess && details.data.available && payChoice !== null;
   const locked = disabled || !!busy || uncertain || saved > 0 || !!prepared;
-  useEffect(() => { onLocked(meetings.length > 0 || !!busy || uncertain); }, [meetings.length, busy, uncertain, onLocked]);
+  const [classTeacherBlocked, setClassTeacherBlocked] = useState(false), classTeacherGuard = useRef(false);
+  const blockClassTeacher = useCallback((value: boolean) => { classTeacherGuard.current = value; setClassTeacherBlocked(value); }, []);
+  useEffect(() => { onLocked(meetings.length > 0 || !!busy || uncertain || classTeacherBlocked); }, [meetings.length, busy, uncertain, classTeacherBlocked, onLocked]);
   useEffect(() => () => onLocked(false), [onLocked]);
   useEffect(() => { if (!busy && (error || prepared || saved)) feedback.current?.focus(); }, [busy, error, prepared, saved]);
   const ordered = [...meetings].sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time));
@@ -68,7 +71,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   const change = (day: string, field: Partial<MeetingDraft>) => setMeetings(rows => rows.map(m => m.day === day ? { ...m, ...field } : m));
   const beginEdit = () => { setPrepared(null); attempt.current = null; setError(''); setTimeout(() => checkButton.current?.focus(), 0); };
   const check = async () => {
-    if (guard.current || disabled || !setupReady || !payChoice || uncertain) return;
+    if (guard.current || classTeacherGuard.current || disabled || !setupReady || !payChoice || uncertain) return;
     const pay = bookingPayArgs(payChoice);
     const draft = { classId: row.id, round, kind, payKind: pay.p_pay_kind, levels: pay.p_course_levels, meetings };
     if (!validBatch(draft)) { setError(copy.invalid); return; }
@@ -79,7 +82,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     finally { guard.current = false; setBusy(null); }
   };
   const book = async () => {
-    if (guard.current || disabled || !prepared || prepared.preview.issues.length || saved) return;
+    if (guard.current || classTeacherGuard.current || disabled || !prepared || prepared.preview.issues.length || saved) return;
     if (!attempt.current) attempt.current = { p_request: crypto.randomUUID(), args: prepared.args, settings: prepared.preview.settings };
     guard.current = true; setBusy('book'); setError('');
     try {
@@ -101,14 +104,15 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     {details.isSuccess && !details.data.available && <p>{detailCopy.unavailable}</p>}
     {payChoice === null && (template.isPending || template.isFetching) && <p role="status">{copy.templateLoading}</p>}
     {payChoice === null && template.isError && <div role="alert"><p>{copy.templateFailed}</p><button disabled={template.isFetching} onClick={() => void template.refetch()}>{detailCopy.retry}</button></div>}
-    <fieldset className="ops-workspace" disabled={locked || !setupReady}>
+    <BookingClassTeacher key={`${auth.profile?.org_id}:${auth.session?.user.id}:${row.id}`} row={row} teachers={teachers} disabled={locked} onBlocked={blockClassTeacher} />
+    <fieldset className="ops-workspace" disabled={locked || classTeacherBlocked || !setupReady}>
       <legend>{copy.defaults}</legend><p className="ops-muted">{copy.commonHelp}</p>
       <div className="ops-form-grid">
         <label className="ops-field">{ops.teacher}<select value={defaults.teacher} onChange={e => setDefaults({ ...defaults, teacher: e.target.value })}><option value="">{detailCopy.unassigned}</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
         <label className="ops-field">{ops.room}<select value={roomId} onChange={e => setDefaults({ ...defaults, room: e.target.value })}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
         <label className="ops-field">{copy.time}<input type="time" value={defaults.time} onChange={e => setDefaults({ ...defaults, time: e.target.value })} /></label>
         <label className="ops-field">{ops.minutes}<input type="number" min={15} max={480} value={defaults.minutes} onChange={e => setDefaults({ ...defaults, minutes: Number(e.target.value) })} /></label>
-        <label className="ops-field">{copy.round}<input type="number" min={1} max={9999} value={round} onChange={e => setRound(e.target.value)} aria-describedby={`${id}-round`} /><small id={`${id}-round`}>{copy.roundHelp} {details.data?.details?.current_round ?? detailCopy.unassigned}</small></label>
+        <label className="ops-field">{copy.round}<input type="number" min={1} max={9999} value={round} onChange={e => setRound(e.target.value)} aria-describedby={`${id}-round`} /><small id={`${id}-round`}>{copy.roundHelp} {copy.currentRound(details.data?.details?.current_round ?? detailCopy.unassigned)}</small></label>
         <label className="ops-field">{ops.sessionType}<select value={kind} onChange={e => setKind(e.target.value)}>{Object.entries(ops.kinds).map(([key, name]) => <option key={key} value={key}>{name}</option>)}</select></label>
       </div>
       {payChoice && <BookingPayFields course={course} choice={payChoice} onChange={setPayChoice} onReset={() => setPayChoice(bookingPayChoice(course))} day={ordered[0]?.day ?? ''} />}
@@ -132,16 +136,16 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         </section>
       </div>
     </fieldset>
-    <div ref={feedback} tabIndex={-1} className="irregular-feedback" aria-live="polite">
+    <div ref={feedback} tabIndex={-1} className="irregular-feedback" data-feedback={error || (!saved && prepared?.preview.issues.length) ? 'error' : saved ? 'success' : 'ready'} aria-live="polite">
       {error && <p role="alert">{error}</p>}
       {prepared && !saved && <>{prepared.preview.issues.length ? <ul>{prepared.preview.issues.map((issue, i) => <li key={i}>{copy.item(issue.row)}{issue.other_row && ` / ${copy.item(issue.other_row)}`}: {copy.issues[issue.reason] ?? copy.unknownIssue}</li>)}</ul> : <p>{copy.ready}</p>}<p>{copy.previewHelp}</p>
         {prepared.preview.round && <p>{detailCopy.roundNumber(prepared.preview.round)}</p>}</>}
       {!!saved && <p role="status">{copy.saved(saved)}</p>}
     </div>
     <footer>
-      {!prepared && !saved && <button ref={checkButton} type="button" disabled={disabled || !!busy || !setupReady} onClick={() => void check()}>{busy === 'check' ? copy.checking : copy.check}</button>}
+      {!prepared && !saved && <button ref={checkButton} type="button" disabled={disabled || classTeacherBlocked || !!busy || !setupReady} onClick={() => void check()}>{busy === 'check' ? copy.checking : copy.check}</button>}
       {prepared && !uncertain && !saved && <button type="button" disabled={!!busy || disabled} onClick={beginEdit}>{copy.edit}</button>}
-      {prepared && !prepared.preview.issues.length && !saved && <button type="button" className="primary" disabled={disabled || !!busy} onClick={() => void book()}>{busy === 'book' ? copy.booking : uncertain ? copy.retry : copy.book(meetings.length)}</button>}
+      {prepared && !prepared.preview.issues.length && !saved && <button type="button" className="primary" disabled={disabled || classTeacherBlocked || !!busy} onClick={() => void book()}>{busy === 'book' ? copy.booking : uncertain ? copy.retry : copy.book(meetings.length)}</button>}
       {!!saved && <button type="button" onClick={() => { setSaved(0); setMeetings([]); setPrepared(null); setError(''); }}>{copy.another}</button>}
     </footer>
   </div>;

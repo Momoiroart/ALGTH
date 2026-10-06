@@ -29,7 +29,7 @@ it.each(locales)('shows recorded and corrected amounts side by side in $locale',
   expect(html.indexOf(copy.before)).toBeLessThan(html.indexOf(copy.after));
   expect(html).toContain(`<h3>${copy.before}</h3>`);
   expect(html).toContain(`<h3>${copy.after}</h3>`);
-  const currency = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB' });
+  const currency = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB', currencyDisplay: 'narrowSymbol' });
   expect(html).toContain(`<strong>${currency.format(125.35)}</strong>`);
   expect(html).toContain(`<strong>${currency.format(250.7)}</strong>`);
   expect(html).toContain(`<p>${copy.payable}</p>`);
@@ -40,7 +40,7 @@ it.each(locales)('shows zero payable money and translated reasons for an unpaid 
   const before: PaySnapshot = { payable: false, amount: '999.99', detail: { reasons: ['no-rate', 'no-attendance', 'not-taught'] } };
   const after: PaySnapshot = { payable: false, amount: null, detail: null };
   const html = renderToStaticMarkup(createElement(PayComparison, { before, after, locale, copy }));
-  const currency = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB' });
+  const currency = new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'th-TH', { style: 'currency', currency: 'THB', currencyDisplay: 'narrowSymbol' });
   expect(html.match(/<strong>.*?<\/strong>/g)).toEqual([`<strong>${currency.format(0)}</strong>`, `<strong>${currency.format(0)}</strong>`]);
   expect(html).not.toContain('999.99');
   expect(html.match(new RegExp(`<p>${copy.notPayable}</p>`, 'g'))).toHaveLength(2);

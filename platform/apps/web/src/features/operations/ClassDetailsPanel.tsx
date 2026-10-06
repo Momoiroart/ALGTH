@@ -9,9 +9,11 @@ import { calendarTh } from '../../i18n/calendar.th';
 import { classDetailsArgs, classDetailsDraft, classInfoLine, loadClassDetails, loadClassMeetings, loadRoundMeeting, validClassDetails, type ClassDetails } from './classDetails';
 import { courseNameFor } from './operationalCourses';
 import { dateRange } from './classFacts';
-import { formatBangkok } from './domain';
+import { formatMeetingSpan } from './domain';
 import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import './class-details.css';
+import { MeetingReportSummary, useMeetingReports } from './MeetingReports';
+import { ScheduleCopyPanel } from './ScheduleCopyPanel';
 
 export function ClassDetailsEditor({ details, classId, rooms, onSaved, onClose, onReload }: {
   details: ClassDetails | null; classId: string; rooms: Row[]; onSaved: (r: ClassDetails) => void; onClose: () => void; onReload: () => Promise<ClassDetails | null>;
@@ -81,6 +83,8 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
   const room = (roomId: string) => data.rooms.find(r => r.id === roomId)?.name || t.unassigned;
   const line = classInfoLine(row, courseNameFor(data, row.id, auth.locale), row.teacher_id ? name(row.teacher_id) : '', details?.default_room_id ? room(details.default_room_id) : '');
   const pages = Math.max(1, Math.ceil((meetings.data?.length ?? 0) / 20)), currentPage = Math.min(page, pages);
+  const visibleMeetings = meetings.data?.slice((currentPage - 1) * 20, currentPage * 20) ?? [];
+  const reports = useMeetingReports([...(meeting ? [meeting.id] : []), ...(expanded && !meetings.isError ? visibleMeetings.map(m => m.id) : [])], admin);
   return <section className="ops-panel class-detail-panel" aria-labelledby={`${id}-title`}>
     <h3 id={`${id}-title`} ref={heading} tabIndex={-1}>{t.title}</h3>
     {!meeting && <p className="class-info-line" aria-label={t.infoLine} style={{ '--class-colour': details?.colour ?? undefined } as CSSProperties}>{line}</p>}
@@ -93,6 +97,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
         <div><dt>{t.colour}</dt><dd>{details?.colour ? <><span className="class-detail-colour" style={{ background: details.colour }} />{details.colour}</> : t.noColour}</dd></div>
       </>}
     </dl>
+    {meeting && reports.allowed && <MeetingReportSummary sessionId={meeting.id} startsAt={meeting.starts_at} state={reports.query} retry={() => reports.query.refetch()}/>}
     {query.isPending && <p role="status">{t.loading}</p>}
     {query.isError && <div role="alert"><p>{t.loadError}</p><button disabled={query.isFetching} onClick={async () => { await query.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>}
     {query.isSuccess && !query.data.available && <p>{t.unavailable}</p>}
@@ -106,15 +111,20 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
       {round === null ? <p className="ops-muted">{t.noRound}</p> : <details className="class-round-disclosure" open={expanded} onToggle={event => setExpanded(event.currentTarget.open)}><summary>{t.meetings} · {t.roundNumber(round)}</summary>
         {expanded && <>
         {!admin && <p>{t.ownMeetings}</p>}
+        {admin && <ScheduleCopyPanel key={`${auth.profile?.org_id}:${auth.session?.user.id}:${row.id}:${round}:${auth.locale}`} classId={row.id} round={round} disabled={disabled || !!row.declined_at} />}
         <p className="ops-muted">{t.older}</p>
         {(meetings.isPending || meetings.isFetching) && <p role="status">{t.loading}</p>}
         {meetings.isError ? <div role="alert"><p>{t.meetingError}</p><button disabled={meetings.isFetching} onClick={async () => { await meetings.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>
           : meetings.isSuccess && !meetings.isFetching && <>
             {!meetings.data.length && <p>{t.noMeetings}</p>}
-            <ol className="class-meeting-list">{meetings.data.slice((currentPage - 1) * 20, currentPage * 20).map(m => <li key={m.id}>
+            <ol className="class-meeting-list">{visibleMeetings.map(m => <li key={m.id}>
               <strong>{m.round_meeting_number == null ? t.notNumbered : `${t.meeting} ${m.round_meeting_number}`}</strong>
-              <span>{new Intl.DateTimeFormat(auth.locale, { weekday: 'long', timeZone: 'Asia/Bangkok' }).format(new Date(m.starts_at))} · {formatBangkok(m.starts_at, auth.locale)} – {formatBangkok(m.ends_at, auth.locale)}</span>
+              <time dateTime={m.starts_at} title={formatMeetingSpan(m.starts_at, m.ends_at, auth.locale, true)}>
+                <span aria-hidden="true">{formatMeetingSpan(m.starts_at, m.ends_at, auth.locale)}</span>
+                <span className="class-meeting-full-date">{formatMeetingSpan(m.starts_at, m.ends_at, auth.locale, true)}</span>
+              </time>
               <span>{t.teacher}: {name(m.teacher_id)} · {ops.room}: {room(m.room_id)}</span><span>{statusCopy.statuses[m.status] ?? m.status}</span>
+              {reports.allowed && <MeetingReportSummary sessionId={m.id} startsAt={m.starts_at} state={reports.query} retry={() => reports.query.refetch()}/>}
             </li>)}</ol>
             {pages > 1 && <nav className="class-detail-pagination" aria-label={t.allMeetings}><button disabled={currentPage === 1} onClick={() => { setPage(currentPage - 1); pageRef.current?.focus(); }}>{t.previous}</button><span ref={pageRef} tabIndex={-1} aria-live="polite">{t.page(currentPage, pages)}</span><button disabled={currentPage === pages} onClick={() => { setPage(currentPage + 1); pageRef.current?.focus(); }}>{t.next}</button></nav>}
           </>}

@@ -43,6 +43,32 @@ export function formatBangkok(iso: string, locale: 'th' | 'en') {
   }).format(new Date(iso));
 }
 
+/** Short visual range; includeYear supplies the complete accessible date. */
+export function formatMeetingSpan(start: string, end: string, locale: 'th' | 'en', includeYear = false) {
+  const from = new Date(start), to = new Date(end);
+  const localDay = (date: Date) => new Date(date.getTime() + 7 * 3600_000).toISOString().slice(0, 10);
+  const firstDay = localDay(from), lastDay = localDay(to);
+  const language = locale === 'en' ? 'en-GB' : 'th-TH';
+  const date = new Intl.DateTimeFormat(language, {
+    timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short',
+    year: includeYear || firstDay.slice(0, 4) !== lastDay.slice(0, 4) ? 'numeric' : undefined,
+  });
+  // Formatting the clocks separately keeps Thai leading zeroes that formatRange drops.
+  const time = new Intl.DateTimeFormat(language, {
+    timeZone: 'Asia/Bangkok', hour: '2-digit', minute: '2-digit', hour12: false,
+  });
+  return firstDay === lastDay
+    ? `${date.format(from)} ${time.format(from)}–${time.format(to)}`
+    : `${date.format(from)} ${time.format(from)} – ${date.format(to)} ${time.format(to)}`;
+}
+
+const bahtFormats = {
+  en: new Intl.NumberFormat('en-US', { style: 'currency', currency: 'THB', currencyDisplay: 'narrowSymbol' }),
+  th: new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB', currencyDisplay: 'narrowSymbol' }),
+};
+/** Display only: pay calculation and export values remain unchanged. */
+export const bahtFormatter = (locale: 'th' | 'en') => bahtFormats[locale];
+
 export function downloadText(name: string, content: string, type = 'text/plain') {
   const url = URL.createObjectURL(new Blob([content], { type }));
   const a = document.createElement('a');

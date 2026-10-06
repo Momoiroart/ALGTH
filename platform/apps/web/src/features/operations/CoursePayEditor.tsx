@@ -6,6 +6,7 @@ import { operationalCoursesEn } from '../../i18n/operational-courses.en';
 import { operationalCoursesTh } from '../../i18n/operational-courses.th';
 import { coursePayArgs, coursePayDraft, confirmedCourseRate, validCoursePayDraft, validRateDay, COURSE_PAY_KEYS, type CoursePayDraft } from './coursePayDefaults';
 import { bangkokDay } from './calendarModel';
+import { bahtFormatter } from './domain';
 import { rpc, useOpsCopy, type Row } from './useOps';
 import type { OperationalCourse } from './operationalCourses';
 
@@ -18,7 +19,7 @@ export function CourseRateSummary({ draft, rates, day }: { draft: CoursePayDraft
   const { locale } = useAuth(), copy = useCoursePayCopy();
   const rate = confirmedCourseRate(draft, rates, day);
   return <span className="course-rate-summary" role="status"><small><CoursePayLabel draft={draft} /></small>
-    {rate ? <><strong>{copy.per(new Intl.NumberFormat(locale, { style: 'currency', currency: 'THB' }).format(Number(rate.amount)), rate.per_minutes)}</strong><small>{copy.effective}: {rate.valid_from}</small></>
+    {rate ? <><strong>{copy.per(bahtFormatter(locale).format(Number(rate.amount)), rate.per_minutes)}</strong><small>{copy.effective}: {rate.valid_from}</small></>
       : draft.kind && <span>{validRateDay(day) ? copy.pending : copy.chooseDate}</span>}</span>;
 }
 export function CoursePayEditor({ course, rates, onClose, onSaved, onReload, onConflict }: {

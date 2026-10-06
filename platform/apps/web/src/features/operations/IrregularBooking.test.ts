@@ -8,7 +8,9 @@ import { IrregularClassDraft } from './IrregularBooking';
 import { irregularBookingEn as copy } from '../../i18n/irregular-booking.en';
 import { coursePayEn as payCopy } from '../../i18n/course-pay.en';
 import type { OpsData } from './useOps';
-const mock = vi.hoisted(() => ({ rpc: vi.fn(), template: vi.fn() }));
+import { bookingClassTeacherEn as classTeacherCopy } from '../../i18n/booking-class-teacher.en';
+const mock = vi.hoisted(() => ({ rpc: vi.fn(), template: vi.fn(), assign: vi.fn() }));
+vi.mock('./bookingClassTeacherModel', () => ({ saveBookingClassTeacher: mock.assign, readBookingClassTeacher: vi.fn() }));
 vi.mock('./coursePayDefaults', async original => ({ ...await original<typeof import('./coursePayDefaults')>(), loadLatestPayTemplate: mock.template }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ rpc: mock.rpc }) }));
 vi.mock('./classDetails', async original => ({ ...await original<typeof import('./classDetails')>(), loadClassDetails: async () => ({ available: true, details: null }) }));
@@ -17,7 +19,7 @@ const row = { id: 'class', name: 'Synthetic class', teacher_id: 'teacher' };
 const data = { classes: [row], profiles: [{ id: 'teacher', status: 'active', display_name: 'Synthetic Teacher' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }], rooms: [] } as unknown as OpsData;
 let root: Root | undefined, client: QueryClient, lockCallback = vi.fn();
 const rerender = async (source: OpsData) => {
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement('section', { className: 'irregular-booking' }, createElement(IrregularClassDraft, { row, data: source, onLocked: lockCallback })))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement('section', { className: 'irregular-booking' }, createElement(IrregularClassDraft, { row: source.classes[0], data: source, onLocked: lockCallback })))); await settle(); });
   for (let i = 0; i < 3; i++) await act(settle);
 };
 const mount = async (source = data) => {
@@ -34,6 +36,25 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 beforeEach(() => mock.template.mockReset().mockResolvedValue(null));
 describe('irregular booking interaction', () => {
+  it('saves a class teacher before checking while preserving dates and per-meeting teachers', async () => {
+    const unassigned = { ...data, classes: [{ ...row, teacher_id: null }],
+      profiles: [...data.profiles, { id: 'other', status: 'active', display_name: 'Synthetic Other' }],
+      user_roles: [...data.user_roles, { user_id: 'other', role: 'teacher' }] };
+    mock.assign.mockResolvedValue({ teacherId: 'other', saved: true }); mock.rpc.mockResolvedValue(preview());
+    await mount(unassigned);
+    const section = find(e => e.getAttribute('class') === 'booking-class-teacher')!;
+    const meetingTeacher = find(e => e.tagName === 'SELECT' && !section.contains(e) && reactProps(e).value === '' && !reactProps(e).name);
+    await act(async () => { reactProps(meetingTeacher).onChange({ target: { value: 'teacher' } }); await settle(); });
+    await day();
+    const assignment = find(e => e.tagName === 'SELECT' && section.contains(e));
+    await act(async () => { reactProps(assignment).onChange({ target: { value: 'other' } }); await settle(); });
+    await click(copy.check); expect(mock.rpc).not.toHaveBeenCalled();
+    expect(lockCallback).toHaveBeenLastCalledWith(true);
+    await click(classTeacherCopy.save); await click(copy.check);
+    expect(mock.assign).toHaveBeenCalledWith(expect.anything(), 'org', 'class', 'other');
+    expect(mock.rpc.mock.calls[0][1].p_meetings).toEqual([expect.objectContaining({ teacher_id: 'teacher' })]);
+    expect(dom.document.body.textContent).toContain(copy.selected(1));
+  });
   const catalog = { ...data, operational_courses: [{ id: 'course', org_id: 'org', name: 'Synthetic mapped', kind: 'custom' as const, status: 'active' as const, revision: 1, restrict_teachers: false, default_pay_kind: 'regular', default_course_levels: ['python-pro'] }], class_operational_courses: [{ class_id: 'class', course_id: 'course' }] };
   const payKind = () => reactProps(find(e => e.tagName === 'SELECT' && reactProps(e).name === 'payKind')).value;
   it('visibly marks a picked date as well as setting its pressed state', async () => {
@@ -111,14 +132,23 @@ describe('irregular booking interaction', () => {
     mock.rpc.mockResolvedValueOnce(preview()).mockRejectedValueOnce(new Error('synthetic lost response')).mockResolvedValue({ data: { count: 1, session_ids: ['session'] } });
     await mount(); await day(); await click(copy.check); await click(copy.book(1));
     expect(dom.document.body.textContent).toContain(copy.uncertain);
+    expect(find(e => e.getAttribute('data-feedback') === 'error') !== null).toBe(true);
     expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.edit)).toBeNull();
     await click(copy.retry); expect(mock.rpc.mock.calls[1]).toEqual(mock.rpc.mock.calls[2]);
     expect(dom.document.body.textContent).toContain(copy.saved(1));
+    expect(find(e => e.getAttribute('data-feedback') === 'success') !== null).toBe(true);
   });
   it.each(['teacher-conflict', 'pay-locked'])('requires changes and another check when preview reports %s', async reason => {
     mock.rpc.mockResolvedValue(preview(1, [{ row: 1, reason }]));
     await mount(); await day(); await click(copy.check);
     expect(dom.document.body.textContent).toContain(copy.issues[reason]);
+    expect(find(e => e.getAttribute('data-feedback') === 'error') !== null).toBe(true);
+    const list = find(e => e.tagName === 'UL' && e.textContent.includes(copy.issues[reason]));
+    expect(list).not.toBeNull();
+    expect(list?.getAttribute('role')).toBeNull();
+    const feedback = find(e => e.getAttribute('data-feedback') === 'error');
+    expect(list?.parentElement).toBe(feedback);
+    expect(feedback?.getAttribute('aria-live')).toBe('polite');
     expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.book(1))).toBeNull();
     await click(copy.edit); expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.check)).not.toBeNull();
     expect(mock.rpc).toHaveBeenCalledOnce();

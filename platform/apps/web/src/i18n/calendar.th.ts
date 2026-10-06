@@ -7,7 +7,7 @@ export const calendarTh: CalendarCopy = {
   all: 'ทั้งหมด', course: 'หลักสูตร', classStatus: 'สถานะชั้นเรียน', sessionStatus: 'สถานะคาบเรียน', accountStatus: 'สถานะบัญชีครู', activeAccount: 'ใช้งาน',
   statuses: { scheduled: 'ตามกำหนด', cancelled: 'ยกเลิกแล้ว' },
   classStatuses: { active: 'เปิดเรียน', paused: 'พักชั้นเรียน', archived: 'เก็บถาวร' },
-  selectedDay: 'วันที่เลือก', noDaySessions: 'ไม่มีคาบเรียนในวันนี้', details: 'รายละเอียดคาบเรียน', close: 'ปิดรายละเอียด',
+  selectedDay: 'วันที่เลือก', noDaySessions: 'ไม่มีคาบเรียนในวันที่เลือก', details: 'รายละเอียดคาบเรียน', close: 'ปิดรายละเอียด',
   sessionCount: 'คาบเรียน', chooseDay: 'เลือกวัน', cancellation: 'เหตุผลที่ยกเลิก', reasonRequired: 'กรุณาระบุเหตุผลก่อนยกเลิก',
   cancelHelp: 'ระบุเหตุผล แล้วกดยืนยันก่อนยกเลิกคาบเรียนนี้',
   confirmCancel: 'ยืนยันการยกเลิก', confirmCancelHelp: 'การยืนยันจะยกเลิกคาบเรียน กด ยืนยันการยกเลิก เพื่อดำเนินการ หรือแก้ไขเหตุผลเพื่อเริ่มใหม่',

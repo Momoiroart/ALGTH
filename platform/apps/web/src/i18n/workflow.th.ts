@@ -32,7 +32,7 @@ export const workflowTh: Record<keyof typeof workflowEn, string> = {
   liveClasses: 'ชั้นเรียนที่กำลังสอน', liveStudents: 'นักเรียนในชั้นเรียนเหล่านั้น', availableTeachers: 'ครูที่ยังไม่กำลังสอน',
   pending: 'รายงานรอตรวจ', missing: 'ครั้งที่ยังไม่ได้ส่งรายงาน', upcoming: 'การสอนครั้งถัดไป',
   today: 'วันนี้', noToday: 'วันนี้ไม่มีการสอน เปิดปฏิทินเพื่อดูวันอื่นได้',
-  openClass: 'เปิดชั้นเรียน', classTools: 'เครื่องมือชั้นเรียน', student: 'นักเรียน', students: 'นักเรียน', courses: 'คอร์ส',
+  openClass: 'เปิดชั้นเรียน', classTools: 'เครื่องมือชั้นเรียน', student: 'นักเรียน', students: 'นักเรียน', courses: 'หลักสูตร',
   noClasses: 'ยังไม่มีชั้นเรียนที่ได้รับมอบหมาย', active: 'กำลังเรียน', archived: 'เก็บถาวร',
   manageClass: 'มอบหมายครูและนักเรียน', assignedTeacher: 'ครูประจำชั้นเรียน', classStatus: 'สถานะชั้นเรียน',
   saveClass: 'บันทึกการตั้งค่าชั้นเรียน', assignmentHelp: 'การเปลี่ยนครูประจำชั้นเรียนจะไม่เปลี่ยนครูในครั้งที่นัดไว้แล้วหรือรายงานที่ผ่านมา',

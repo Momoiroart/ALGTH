@@ -8,6 +8,8 @@ import type { OpsData } from './useOps';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import { coursePayEn } from '../../i18n/course-pay.en';
+import { bookingClassTeacherEn } from '../../i18n/booking-class-teacher.en';
+import { bangkokDay } from './calendarModel';
 
 // RLS legitimately returns all school sessions to a user who holds both roles.
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({
@@ -39,6 +41,23 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('My synthetic class');
     expect(html).toContain('Other synthetic class');
   });
+  it('provides previous and next controls in Day view', () => {
+    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: false, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));
+    expect(html).toContain('aria-label="Previous day"'); expect(html).toContain('aria-label="Next day"');
+  });
+  it.each([false, true])('preserves role scope in the new Week view (admin=%s)', admin => {
+    const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, null, createElement(CalendarTab, {
+        data, admin, run: async () => true, view: 'week', selectedDate: bangkokDay(starts_at),
+      }))));
+    expect(html).toContain('Week timetable');
+    expect(html).toContain('Export this week');
+    expect(html).toContain('My synthetic class');
+    if (admin) expect(html).toContain('Other synthetic class');
+    else expect(html).not.toContain('Other synthetic class');
+    expect(html).toContain('data-calendar-anchor="true"');
+  });
   it('directs weekly bookings to Income & pay when calendar rates are not loaded', () => {
     const html = render(true, '/admin/calendar', { ...data, pay_rates: [] });
     expect(html).toContain(coursePayEn.ratesElsewhere.replaceAll('&', '&amp;'));
@@ -52,6 +71,9 @@ describe('calendar role-view scope', () => {
     expect(html.match(/<select\b[^>]*name="teacher"[^>]*>/)?.[0]).toContain('required=""');
     expect(html).toContain('<option value="" selected="">');
     expect(html).toContain('Choose a teacher and a date/time when you book meetings.');
+    expect(html).toContain(bookingClassTeacherEn.warning);
+    expect(html).toContain(bookingClassTeacherEn.save);
+    expect(html.match(/<select\b[^>]*name="teacher"[^>]*>/g)).toHaveLength(1);
   });
   it('initializes a permitted class deep link and rejects another teacher class', () => {
     expect(render(false, '/teach/calendar?class=mine')).toContain('value="mine" selected=""');

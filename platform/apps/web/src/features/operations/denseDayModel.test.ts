@@ -120,15 +120,15 @@ describe('Dense school day agenda', () => {
   it('renders every dense-day session as an accessible detail action with bilingual controls', () => {
     const en = renderToStaticMarkup(createElement(DenseDayAgenda, { ...busyDay, locale: 'en', onSelectSession: () => {} }));
     expect((en.match(/class="dense-day-session"/g) ?? [])).toHaveLength(70);
-    expect(en).toContain('Demo Class 69');
+    expect(en).not.toContain('Demo Class 69'); // W9 deliberately uses non-personal codes.
     expect(en).toContain(busyDay.classes[69].id);
     expect(en).toContain('Shared room');
     expect(en).toContain('Cancelled');
     expect(en).toContain('Find a class');
     const th = renderToStaticMarkup(createElement(DenseDayAgenda, { ...busyDay, locale: 'th', onSelectSession: () => {} }));
     expect(th).toContain('สามย่าน');
-    expect(th).toContain('ค้นหาคลาส');
-    expect(th).toContain('หุ่นยนต์');
+    expect(th).toContain('ค้นหาชั้นเรียน');
+    expect(th).toContain('Robotics'); // Canonical course family, not the old free-text label.
     expect(th).toContain('ดูรายละเอียดคาบเรียน');
   });
 });
