@@ -38,3 +38,11 @@ The one-time GPT QA exception is recorded in canonical TEAM_CHAT at 21:32 and th
 - Final colour return: 79 affected files / 1,209 unit tests pass; typecheck and production build pass. Layout navigation/cancellation return covers 48 browser cases (36 initial passes, 12 passes after the accessible-name correction). The 2257 layout-only pack passed 24 scenarios and is preserved as interim evidence. A fresh all-role bilingual viewport pack captures the colour return.
 
 - First colour capture (2309): 22/24 pass. The new bounds assertion exposed the staff clock wrapping below a 60-minute block in a three-way tablet overlap; `.week-block-time` now truncates on one line with the full range in the accessible label/list/details. No duration geometry changes. The dark screenshot also showed pale text on pale selected controls and totals: the shell leaves its light `primary-soft` token in place. Calendar-only dark surfaces now pair with the existing dark ink; browser checks require at least 4.5:1 contrast on these actual controls. Preserve the 2309 pack as interim/failed evidence.
+
+## Final review handoff
+
+Application source: `65bbd76f` on `gpt/calendar-layout-consistency`. Final pack: http://127.0.0.1:4173/2026-10-06_2314_calendar-views/index.html ; account card: accounts.html in that pack. Live candidate remains http://127.0.0.1:5178/login with the accounts above.
+
+Final 24/24 all-role TH/EN PC/tablet/phone scenarios pass, including the previously failing short-block fit check and actual dark-control contrast. The last narrow unit return passes 33/33; typecheck/build pass. Actual built-preview account checks pass 8/8 and served JS/CSS hashes match this build. The standard verifier checked 186 unique viewport images and the account card at 375/1440; 204 served artifact links and hashes match. No physical-device or independent Relief claim.
+
+All 18 domain fingerprints match the fresh backup; temporary fixtures are removed and the local DB window is closed. Saved code/learning is unchanged. The 2157, 2244, 2257 and 2309 packs remain preserved and marked superseded/interim; the failed runs and their repairs remain in the ledger and final pack's checks. No merge or deployment.

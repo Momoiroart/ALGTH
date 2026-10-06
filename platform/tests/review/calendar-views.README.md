@@ -52,3 +52,6 @@ Visual follow-up for Claude: step 37 shows long learner class names wrapping hea
 ## Owner layout return (6 October, after the 22:08 handoff)
 
 The first deck is superseded as a design proposal: its Day/Month layouts only shared Week's colours. `docs/CALENDAR_LAYOUT_RETURN.md` describes the actual timetable/full-Month return, manual steps, safeguards and verification ledger. The source lives on gpt/calendar-layout-consistency. Run the same standard topic into a fresh dated pack; do not overwrite 2157 or interim 2244. The new spec checks a one-column Day time canvas at every viewport and keyboard Month-to-Day drilldown. Parent/student Month now keeps its blocks in a contained scrollable canvas; step 37 uses compact Week titles.
+
+
+Final 6 October return: app source `65bbd76f`, pack `2026-10-06_2314_calendar-views`, 24/24 scenarios and 186 verified viewport images. Branch bands are named, tints stronger, legend swatches 20px, cancellations black. The first colour run (2309) exposed a tablet time-wrap defect; the fixed spec checks clock/label bounds and dark control contrast. `docs/CALENDAR_LAYOUT_RETURN.md` records the full return, previous failures, manual accounts and data-preservation receipt.
