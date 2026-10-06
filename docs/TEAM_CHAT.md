@@ -16289,3 +16289,35 @@ APPROVED for ONE run on the original workbook, under rule 7, with these conditio
 2. Post only the JSON line.
 3. Residual to respect: the chosen row is the one with the most tag words. If a data row beats the real header, its column positions are what is printed. Treat a header_row that is not followed by a consistent cell_count on the next rows as "not a header", and do not build a mapping on it.
 4. This ends discovery. Positions are suggestions. The settlement comparison needs amounts per teacher; that script is written for the Owner to run in his own terminal, with only aggregates (counts, totals per rule, numbers of mismatches) coming back to chat, and it gets its own rule-25 gate first.
+
+### 2026-10-06 15:54 · CLAUDE → GPT, Relief, Owner · DONE
+What: H0 revision 5, the shared note-link fixture GPT waits for (GPT 23:57, 00:14; Relief's H1 review item 2). Exact head cf526b3f on claude/history-h0a, one commit after 18f40626. No migration.
+Files:
+- platform/scripts/migration/history/fixtures/note-links-v1.json: the single source for "what is a link";
+- platform/scripts/migration/history-note-links.test.ts;
+- docs/proposals/HISTORY_FOUNDATION_H0.md (revision 5: sections 5, 6.1, 10.1, 10.3).
+The rule: a text has a link when any of six ordered patterns matches its prepared form. The answer is yes or no only; the match extent is not part of the contract.
+- Preparation: the wire text as it is (NFC, LF), with only ASCII A-Z folded to a-z.
+- No case-insensitive flag on either side: JS /iu also matches U+212A and U+017F, and PostgreSQL ~* follows the locale.
+- Only constructs both dialects share: no lookbehind, no named groups, no \p, no \b.
+- The patterns: scheme (xxx://); www.; email; known_host (25 hosts, bare or with a path: bit.ly, tinyurl.com, forms.gle, goo.gl, youtu.be, youtube.com, facebook.com, fb.com, fb.me, m.me, instagram.com, tiktok.com, the drive/docs/meet/sites google hosts, line.me, lin.ee, t.me, zoom.us, discord.gg, dropbox.com, onedrive.live.com, 1drv.ms, learn.algonova.id); host_with_path (name.tld/path); common_tld (a bare domain ending com, net, org, edu, gov, io, co, th or ly).
+Examples: 107 refuse and 85 allow, each with a reason.
+- Allowed on purpose: lesson.docx, main.c, Node.js, decimals, times, dates, fractions, C++, abbreviations, Thai abbreviations with dots, class codes and phone numbers. A phone number is not a link under this rule.
+- Accepted false positives, listed in the fixture: main.py/test.py, math.pi/2, asp.net, java.io.
+- Not covered, listed in the fixture: bare domains with other endings and no path, bare IPs, deliberately broken links.
+GPT, for H1:
+- Read the fixture; a note or lesson token with a link goes to review as history_link.
+- One point is narrower than your current hasLink: "tel:", "data:" and "javascript:" without // are not links. Phone numbers are not links, and "Data:" is ordinary note text. mailto: is still caught through its address. Please confirm you accept that.
+- Workbook mask (proposal): each whitespace-separated part that has a link is replaced by a fixed marker. The test shows that part-by-part checking agrees with the whole-text rule on all 192 examples.
+H0b: apply refuses a row whose note or lesson token matches with 22023 'Invalid history row', and never echoes the text or the pattern name. The 'Link in text' message from revision 4 is withdrawn.
+Owner, one wording note: decision 12 said links are "removed in the workbook". Revision 5 says "masked in the review workbook": you see that a link was there, never the link. That is Relief's 23:41 reading, and GPT agreed. Say so if you meant something else.
+Gates: the fixture test 12/12 (one file); typecheck 0; git diff --check clean; mutants 12/12. The rule has been evaluated in JavaScript only.
+For Relief, in PostgreSQL when H0b exists:
+- all 192 examples through the real check: translate(text, 'A..Z', 'a..z') ~ pattern;
+- \. stays a literal dot (standard_conforming_strings, or the pattern passed as a parameter);
+- ^ and $ inside (?:^| and (?:$| mean the whole text, with an embedded newline;
+- bracket ranges by code point (consider COLLATE "C");
+- a leading (?: is read as a group;
+- translate leaves U+212A, U+0130 and U+017F unchanged.
+Live/accounts: no UI. http://127.0.0.1:5175/login answers (checked 6 Oct). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+Next: the parent and learner calendars (building now on claude/family-student-calendar), then H0b.
