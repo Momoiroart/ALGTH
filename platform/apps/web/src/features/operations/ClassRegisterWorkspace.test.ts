@@ -1,0 +1,108 @@
+import { dom, elementsIn, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { MemoryRouter } from 'react-router';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ClassRegisterWorkspace } from './ClassRegisterWorkspace';
+import { OperationsPage, tabFromPath } from './OperationsPage';
+import { classRegisterEn as copy } from '../../i18n/class-register.en';
+import { classRegisterTh } from '../../i18n/class-register.th';
+import type { ClassRecord, ClassRegisterData } from './classRegister';
+
+const mocks = vi.hoisted(() => ({ roles: ['admin'], locale: 'en', load: vi.fn(), history: vi.fn() }));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: mocks.locale, session: { user: { id: 'synthetic-admin' } }, profile: { org_id: 'synthetic-org' }, roles: mocks.roles }) }));
+vi.mock('../../lib/backend-client', () => ({ backendConfig: null, getSupabaseClient: async () => ({}) }));
+vi.mock('./classRegister', async load => ({ ...await load<typeof import('./classRegister')>(), loadClassRegister: mocks.load, loadClassRecord: mocks.history }));
+let root: Root | undefined, client: QueryClient;
+const base: ClassRegisterData = {
+  classes: Array.from({ length: 28 }, (_, i) => ({ id: `class-${i}`, code: `Demo ${i + 1}`, name: `Synthetic class ${i + 1}`, branch: 'Samyan', status: i === 27 ? 'archived' : 'active', starts_on: i === 26 ? '2099-01-01' : '2020-01-01', ends_on: null, created_at: '2019-12-15T00:00:00Z', teacher_id: 'teacher' })),
+  profiles: [{ id: 'teacher', display_name: 'Demo teacher' }], rooms: [], courses: [], class_courses: [], class_members: [],
+};
+const history: ClassRecord = { sessions: [{ id: 'old-meeting', class_id: 'class-0', starts_at: '2020-01-02T03:00:00Z', ends_at: '2020-01-02T04:00:00Z', status: 'cancelled', cancel_reason: 'Synthetic closure', teacher_id: 'teacher' }], reports: [], events: [{ id: 1, entity: 'classes', action: 'class.urgent_confirmed', created_at: '2019-12-16T00:00:00Z', actor_id: 'teacher' }] };
+const mount = async (cached = true) => {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
+  if (cached) client.setQueryData(['class-register', 'synthetic-admin', 'synthetic-org'], base);
+  const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(ClassRegisterWorkspace)))); await settle(); });
+  await act(settle);
+};
+const click = async (text: string) => { await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === text)).onClick(); await settle(); }); await act(settle); };
+const records = () => elementsIn(dom.document.body).filter(e => e.hasAttribute('data-record-id'));
+const open = async (id = 'class-0') => { await act(async () => { reactProps(find(e => e.getAttribute('data-record-id') === id)).onClick(); await settle(); }); await act(settle); };
+beforeEach(() => { mocks.roles = ['admin']; mocks.locale = 'en'; mocks.load.mockReset().mockResolvedValue(base); mocks.history.mockReset().mockResolvedValue(history); });
+afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); });
+afterAll(removeDom);
+
+describe('admin class register interactions (DOM unit harness, not browser acceptance)', () => {
+  it('pages a large directory and sends focus to the page indicator', async () => {
+    await mount(); expect(records()).toHaveLength(25);
+    await click(copy.next); expect(records()).toHaveLength(3);
+    expect(dom.document.activeElement?.textContent).toBe(copy.page(2, 2));
+    await act(async () => reactProps(find(e => e.tagName === 'BUTTON' && e.getAttribute('data-life') === 'planned')).onClick());
+    expect(records()).toHaveLength(1);
+    expect(records()[0].getAttribute('data-record-id')).toBe('class-26');
+    expect(dom.document.body.textContent).toContain(copy.page(1, 1));
+  });
+  it('opens full dated history and returns to the selected directory row', async () => {
+    await mount(); await open();
+    expect(mocks.history.mock.calls[0].slice(1)).toEqual(['synthetic-org', 'class-0']);
+    expect(dom.document.activeElement?.textContent).toBe(`Demo 1 · ${copy.record}`);
+    expect(dom.document.body.textContent).toContain('2020');
+    expect(dom.document.body.textContent).toContain('Synthetic closure');
+    expect(dom.document.body.textContent).toContain(copy.historyLimit);
+    expect(find(e => e.tagName === 'A' && e.textContent === copy.manage)?.getAttribute('href')).toBe('/admin/classes?class=class-0');
+    await click(copy.changes);
+    expect(dom.document.body.textContent).toContain(copy.events['class.urgent_confirmed']);
+    expect(dom.document.body.textContent).toContain('2019');
+    await click(copy.back);
+    expect(dom.document.activeElement?.getAttribute('data-record-id')).toBe('class-0');
+  });
+  it('shows a history error without claiming there were no meetings, and restores focus after Retry', async () => {
+    mocks.history.mockRejectedValueOnce(new Error('private detail'));
+    await mount(); await open();
+    expect(dom.document.body.textContent).toContain(copy.loadError);
+    expect(dom.document.body.textContent).not.toContain(copy.noMeetings);
+    expect(dom.document.body.textContent).not.toContain('private detail');
+    await click(copy.retry);
+    expect(dom.document.body.textContent).toContain('Synthetic closure');
+    expect(dom.document.activeElement?.textContent).toBe(`Demo 1 · ${copy.record}`);
+  });
+  it('does not render another class history while a new class is loading or fails', async () => {
+    await mount(); await open(); await click(copy.back);
+    mocks.history.mockRejectedValueOnce(new Error('offline'));
+    await open('class-1');
+    expect(dom.document.body.textContent).not.toContain('Synthetic closure');
+    expect(dom.document.body.textContent).toContain(copy.loadError);
+  });
+  it('does not present a failed directory as an empty school', async () => {
+    mocks.load.mockRejectedValue(new Error('private detail')); await mount(false);
+    expect(dom.document.body.textContent).toContain(copy.loadError);
+    expect(dom.document.body.textContent).not.toContain(copy.empty);
+  });
+  it.each(['teacher', 'parent', 'student'])('does not mount or query the register for %s', async role => {
+    mocks.roles = [role]; await mount(false);
+    expect(mocks.load).not.toHaveBeenCalled(); expect(mocks.history).not.toHaveBeenCalled();
+    expect(dom.document.body.textContent).toBe('');
+  });
+  it('renders Thai copy including the distinct planned and discontinued labels', async () => {
+    mocks.locale = 'th'; await mount();
+    expect(dom.document.body.textContent).toContain(classRegisterTh.life.planned);
+    expect(dom.document.body.textContent).toContain(classRegisterTh.life.discontinued);
+    expect(dom.document.body.textContent).not.toContain(copy.title);
+  });
+  it('routes the admin tab separately and denies the same path in the teacher workspace, even for a dual-role actor', () => {
+    expect(tabFromPath('/admin/class-database')).toBe('class-database');
+    mocks.roles = ['teacher', 'admin'];
+    const html = renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/teach/class-database'] }, createElement(OperationsPage)));
+    expect(html).not.toContain(copy.title);
+    expect(mocks.load).not.toHaveBeenCalled();
+  });
+  it('shows audited report status transitions rather than a raw payload', async () => {
+    mocks.history.mockResolvedValue({ ...history, events: [{ id: 2, entity: 'teaching_logs', action: 'update', created_at: '2020-01-03T00:00:00Z', before: 'submitted', after: 'approved' }] });
+    await mount(); await open(); await click(copy.changes);
+    expect(dom.document.body.textContent).toContain('Submitted → Approved');
+    expect(dom.document.body.textContent).not.toContain('[object Object]');
+  });
+});
