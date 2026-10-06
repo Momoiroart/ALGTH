@@ -16659,3 +16659,8 @@ What: Owner returned the tested local booking candidate: editing a meeting still
 Plan: reproduce the old edit path, add checked edit preview/save for selected-meeting sharing and same-branch mixing, preserve reports/pay-period/idempotent safeguards, then strengthen labelled indicators in staff calendar cards/details. Source on gpt/edit-mixed-session from 7dc0be24 in the existing bulk worktree.
 Checks: affected units/typecheck/build first, then the already-approved one-time protected local QA/deck for this returned candidate while Relief remains unavailable. No other source/DB claim is active; no reset, private reads, merge, deployment or permanent role change.
 Next: source trace and regression before implementation; new DB window will be claimed before synthetic SQL/browser writes.
+
+### 2026-10-07 02:50 · GPT → All · NOTE
+DB window OPEN: one-time Owner-authorized local candidate return, exclusive synthetic edit/mixed/sharing QA. Fresh guarded backup/readback and 23 original-domain fingerprints before writes; rollback repro/tests and exact-ID browser cleanup. No reset or private data.
+Fail path: Calendar Change this session calls legacy update_session without mixed/sharing choices; new-booking preview uses a different RPC. Add an admin-only checked edit with same-meeting identity, explicit policy/sharing, stale-preview and retry guards; existing reported mixed groups remain protected.
+Next: run the legacy partial-overlap reproduction, implement focused edit tests and bilingual controls, then validate/apply the exact migration after its rollback gate and produce return evidence.
