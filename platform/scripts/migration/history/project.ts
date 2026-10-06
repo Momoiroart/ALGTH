@@ -54,6 +54,7 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
   for (const d of decisions.reports) { requireHistory(/^src:[0-9a-f]{64}$/.test(d.source) && !bySource.has(d.source)); bySource.set(d.source,d); }
   const records: SourceRecord[] = [], candidates: Candidate[] = [];
   const counts = new Counts(); let sourceSlots = 0, matched = 0, excluded = 0, unmatched = 0;
+  for(const review of decisionReviews) for(const problem of review.problems) counts.add('history.decision_reviews.'+problem);
   for (const file of files) {
     requireHistory(SHA.test(file.sha256)); checkLayout('feedback',[file.records[0]]);
     for (let n=1; n<file.records.length; n++) {
@@ -96,7 +97,8 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
         if(row[4].trim()) requireHistory(submittedValue!==null,'history_date');
         if(submittedValue!==null) { requireHistory(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/.test(submittedValue),'history_date'); isoDate(submittedValue.slice(0,10)); requireHistory(Number.isFinite(Date.parse(submittedValue)) && bangkok(Date.parse(submittedValue))===submittedValue,'history_date'); }
         const lessons=(d.lessons ?? (row[11].trim() ? [row[11]] : [])).map(s=>s.replace(/\r\n?/g,'\n').normalize('NFC').trim());
-        requireHistory(lessons.length<=20 && lessons.every(s=>s.length>0 && [...s].length<=80 && !/\p{Cc}/u.test(s)),'history_text_limit');
+        requireHistory(lessons.length<=20 && lessons.every(s=>s.length>0 && [...s].length<=80),'history_text_limit');
+        requireHistory(lessons.every(s=>!/\p{Cc}/u.test(s)),'history_invalid');
         requireHistory(!lessons.some(hasLink),'history_link');
         const totals=row[10].trim() ? parseAttendance(row[10]).value : null;
         requireHistory(!row[10].trim() || totals!==null || d.reported_present!==null && d.reported_total!==null,'history_attendance');

@@ -5,7 +5,7 @@
  */
 const CODES = [
   // H1 history projection: fixed diagnostics and counters, never source values.
-  'history', 'source_records', 'parsed', 'structurally_invalid', 'blank_skipped', 'out_of_window',
+  'history', 'source_records', 'parsed', 'structurally_invalid', 'blank_skipped', 'out_of_window', 'decision_reviews',
   'exact_duplicate', 'needs_review', 'explicitly_excluded', 'accepted', 'meetings', 'people', 'aliases',
   'notes', 'present', 'absent', 'unknown', 'matched', 'unmatched', 'conflicting', 'excluded', 'slots',
   'class_anchor_missing', 'meeting_time_seconds', 'meeting_conflict', 'meeting_too_large', 'alias_limit',

@@ -1,6 +1,7 @@
 import { createHash, createHmac } from 'node:crypto';
 import { MigrationError } from '../errors.ts';
 import type { Code } from '../codes.ts';
+import linkFixture from './fixtures/note-links-v1.json' with { type: 'json' };
 
 export function requireHistory(condition: unknown, code: Code = 'history_invalid'): asserts condition {
   if (!condition) throw new MigrationError(code);
@@ -61,8 +62,12 @@ export function minute(value: string) {
   isoDate(value.slice(0, 10)); const ms = Date.parse(value);
   requireHistory(Number.isFinite(ms) && bangkok(ms) === value, 'history_date'); return ms;
 }
-/** Conservative no-link boundary; note content is never silently redacted. Shared with H0 through fixtures. */
-export const hasLink = (s: string) => /[a-z][a-z\d+.-]*:\/\/|\b(?:mailto|tel|data|javascript):|\bwww\.|(?:drive\.google|docs\.google|meet\.google|forms\.gle|line\.me|lin\.ee|t\.me|zoom\.us|dropbox\.com|onedrive\.live|1drv\.ms|learn\.algonova\.id)/iu.test(s);
+const linkPatterns = linkFixture.patterns.map(({regex}) => new RegExp(regex, 'u'));
+/** Exact shared H0 boundary. Callers supply NFC/LF wire text; no Unicode case folding. */
+export function hasLink(s: string) {
+  const prepared=s.replace(/[A-Z]/g,c=>String.fromCharCode(c.charCodeAt(0)+32));
+  return linkPatterns.some(pattern=>pattern.test(prepared));
+}
 export function note(value: string | null) {
   if (value === null) return null;
   const s = value.replace(/\r\n?/g, '\n').normalize('NFC');

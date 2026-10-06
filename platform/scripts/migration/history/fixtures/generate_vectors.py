@@ -6,6 +6,7 @@ Run manually from this directory to regenerate history-v1.json for review.
 import hashlib
 import hmac
 import json
+from copy import deepcopy
 from pathlib import Path
 
 KEY = bytes(range(32))
@@ -28,6 +29,8 @@ pupils = [key(f"former pupil {i}", "hst", ["pupil", cls, f"Demo pupil {i}", None
 meeting = key("meeting minute", "hm", [cls, "2026-04-05T10:00"])
 report = key("former report author", "hr", [meeting, teacher])
 key("linked report author", "hr", [meeting, "pid:" + profile])
+alias = key("integer discriminator alias", "hst", ["teacher", "Demo previous instructor", 2])
+key("non-ASCII teacher", "hst", ["teacher", "ครูทดลอง é", None])
 body = dict(source_key=report, author=teacher, submitted_at="2026-04-07T10:00:00+07:00",
             lessons=["M1L1"], reported_present=1, reported_total=2,
             class_note="Synthetic class note\nSecond line",
@@ -41,10 +44,14 @@ wire = dict(
                    for ref, name in [(teacher, "Demo instructor 0 0"), *zip(pupils, ["Demo pupil 0", "Demo pupil 1"])]], key=lambda p: p["ref"]),
     reports=[dict(**body, decision_sha256=digest(body))])
 special = {"z": "ไทย\n\"quoted\"\u0001", "a": [None, 2, "é"]}
+aliased_wire = deepcopy(wire)
+next(p for p in aliased_wire["people"] if p["ref"] == teacher)["aliases"] = [alias]
 fixture = dict(version=1, key_hex=KEY.hex(), keys=vectors,
                canonical=dict(value=special, expected=canonical(special)), wire=wire,
                decision_sha256=digest(body), plan_sha256=digest([wire]),
                batch_sha256=digest([dict(**wire, row=1)]),
+               aliased_wire=aliased_wire, aliased_plan_sha256=digest([aliased_wire]),
+               aliased_batch_sha256=digest([dict(**aliased_wire, row=1)]),
                wire_keys={"row": ["class", "meeting", "people", "reports"],
                           "class": ["branch", "class_id", "code", "course_id", "ends_on", "source_key", "starts_on"],
                           "meeting": ["ends_at", "kind", "room_id", "source_key", "starts_at"],

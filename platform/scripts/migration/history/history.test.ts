@@ -3,7 +3,7 @@ import { describe,expect,it } from 'vitest';
 import { parseCsv } from '../../import/csv.ts';
 import { toCSV } from '../../../apps/web/src/features/operations/csv.ts';
 import { failureLine,isSafeLine } from '../output.ts';
-import { mapError } from '../errors.ts';
+import { mapError, MigrationError } from '../errors.ts';
 import { keyedRef } from '../refs.ts';
 import { canonical,digest,historyKey,historyName,note,sourceKey } from './canonical.ts';
 import { keyRegistry,packHistory,personKey,pinDecisions,resolveClass,resolvePerson } from './model.ts';
@@ -19,7 +19,7 @@ const run=(s:ReturnType<typeof fixture>)=>projectHistory([s.file],s.decisions,s.
 function change(s:ReturnType<typeof fixture>,col:number,text:string){
   const row=[...s.file.records[1]];row[col]=text;s.file.records=[s.file.records[0],row];s.decisions.reports[0].source=sourceKey(allowedCells(row),s.key);s.file.sha256=digest(s.file.records);
 }
-describe('H0 revision 3 canonical keys and immutable decisions',()=>{
+describe('H0 revision 5 canonical keys and immutable decisions',()=>{
   it('pins the exact HMAC preimage without changing reg/app bytes',()=>{
     const tuple='["algth-history-key",1,"hst","teacher","Demo",null]';
     expect(historyKey('hst',['teacher','Demo',null],SYNTHETIC_KEY)).toBe('hst:'+createHmac('sha256',SYNTHETIC_KEY).update(tuple).digest('hex').slice(0,16));
@@ -110,7 +110,7 @@ describe('minimal history projection',()=>{
     const s=fixture();change(s,8,'29/02/2026, 10:00');expect(run(s).plan).toHaveLength(0);
     s.window={...s.window,cutover:'2026-10-04T12:00:00+07:00'};expect(()=>run(s)).toThrow('history_date');
   });
-  it('refuses repeated pupils and does not silently turn blank statuses into absent',()=>{
+  it('refuses repeated pupils in a report',()=>{
     const s=fixture();s.decisions.reports[0].slots[1].person_id=s.decisions.reports[0].slots[0].person_id;
     expect(run(s).records[0].problems).toEqual(['history_attendance']);
   });
@@ -142,13 +142,22 @@ describe('minimal history projection',()=>{
   });
   it('never prints canary values in counts or mapped errors',()=>{
     const s=fixture();change(s,5,'CANARY_NAME');change(s,13,'CANARY_NICKNAME');change(s,12,'https://CANARY.invalid/secret');const r=run(s);
-    expect(r.counts.lines().join('\n')+JSON.stringify(r.records)).not.toContain('CANARY');
-    try{canonical({bad:undefined});}catch(e){expect(failureLine(mapError(e))).toBe('error history_invalid');}
+    expect(r.counts.lines().join('\n')+JSON.stringify([r.records,r.decisionReviews])).not.toContain('CANARY');
+    expect(()=>canonical({bad:undefined})).toThrow('history_invalid');
+    expect(failureLine(mapError(new MigrationError('history_invalid')))).toBe('error history_invalid');
+  });
+  it('counts an unreferenced held decision without exposing its name',()=>{
+    const s=fixture();s.decisions.people[3].primary!.name='CANARY_PRIVATE\0';
+    const r=run(s);expect(r.plan).toHaveLength(1);
+    expect(r.decisionReviews).toEqual([{rowId:'person:teacher_1_0',problems:['history_person']}]);
+    expect(r.counts.lines()).toContain('history.decision_reviews.history_person 1');
+    expect(r.counts.lines().every(isSafeLine)).toBe(true);
+    expect(r.counts.lines().join('\n')+JSON.stringify([r.records,r.decisionReviews])).not.toContain('CANARY');
   });
 });
 describe('H1 review-return controls',()=>{
   it.each(['M1\r\nL1','M1\nL1','M1\u0085L1'])('holds a lesson token containing a control character: %j',value=>{
-    const s=fixture();change(s,11,value);expect(run(s).plan).toEqual([]);expect(run(s).records[0].problems).toEqual(['history_text_limit']);
+    const s=fixture();change(s,11,value);expect(run(s).plan).toEqual([]);expect(run(s).records[0].problems).toEqual(['history_invalid']);
   });
   it('normalizes decomposed source lesson text before hashing',()=>{
     const s=fixture();change(s,11,'e\u0301');const a=run(s);change(s,11,'é');expect(run(s).planSha256).toBe(a.planSha256);

@@ -50,4 +50,13 @@ describe('frozen H0 v1 cross-language vectors (independent Python standard libra
     expect(result.batches[0].sha256).toBe(vectors.batch_sha256);
     expect(result.batches[0].rows).toEqual([{...vectors.wire, row:1}]);
   });
+  it('pins the whole wire, plan and batch with an integer-discriminator alias',()=>{
+    const s=syntheticHistory(1,1);
+    s.file.records=s.file.records.slice(0,2);s.decisions.reports=s.decisions.reports.slice(0,1);
+    s.decisions.people[0].aliases=[{role:'teacher',name:'Demo previous instructor',discriminator:2,class_id:null}];
+    const result=projectHistory([s.file],s.decisions,s.key,s.window);
+    expect(result.plan).toEqual([vectors.aliased_wire]);
+    expect(result.planSha256).toBe(vectors.aliased_plan_sha256);
+    expect(result.batches[0].sha256).toBe(vectors.aliased_batch_sha256);
+  });
 });

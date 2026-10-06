@@ -1,7 +1,7 @@
 import { parseCsv } from '../../import/csv.ts';
 import { tabText, type Tab, type TabSpec } from '../workbook.ts';
 import { codeTokens, isCodeShape } from '../parse.ts';
-import { canonical, requireHistory, sourceKey } from './canonical.ts';
+import { canonical, hasLink, requireHistory, sourceKey } from './canonical.ts';
 import { allowedCells } from './project.ts';
 import type { ClassDecision, DecisionMap, PersonDecision, ReportDecision, SourceFile } from './types.ts';
 
@@ -17,8 +17,17 @@ const str = (s:string) => s.trim() || null;
 const jsonText = (s:string) => { const value=s.trim()?json(s):null;requireHistory(value===null||typeof value==='string','decision_invalid');return value; };
 const number = (s:string) => { if(!s.trim())return null;requireHistory(/^\d+$/.test(s),'decision_invalid');return Number(s); };
 const encoded=(row:Record<string,unknown>) => Object.fromEntries(Object.entries(row).map(([k,v])=>[k,Array.isArray(v)||(typeof v==='object'&&v!==null)?canonical(v):typeof v==='boolean'?String(v):v])) as Record<string,string|number|null>;
+/** Display only: never used as a decision or as the input to a wire hash. */
+const maskLinks=(s:string)=>s.replace(/\r\n?/g,'\n').normalize('NFC').replace(/\S+/gu,part=>hasLink(part)?'[link removed]':part);
+function refuseDecisionLinks(value:unknown):void {
+  if(typeof value==='string')requireHistory(!hasLink(value.replace(/\r\n?/g,'\n').normalize('NFC')),'history_link');
+  else if(Array.isArray(value))value.forEach(refuseDecisionLinks);
+  else if(value!==null && typeof value==='object')Object.values(value).forEach(refuseDecisionLinks);
+}
 /** In-memory only. Caller must use the reviewed private writer; never print returned tabs or JSON. */
 export function historyWorkbook(files:readonly SourceFile[],map:DecisionMap,key:Uint8Array):Record<keyof typeof HISTORY_TABS,string> {
+  // Accepted decisions are not display cells. Refuse rather than alter their text or silently accept a mask.
+  refuseDecisionLinks(map);
   const sourceRows=new Map<string,readonly string[]>();
   for(const file of files) for(const row of file.records.slice(1)) if(row.length===51 && allowedCells(row).some(s=>s.trim())) sourceRows.set(sourceKey(allowedCells(row),key),row);
   const reports=new Map(map.reports.map(d=>[d.source,d]));
@@ -27,7 +36,7 @@ export function historyWorkbook(files:readonly SourceFile[],map:DecisionMap,key:
     people:{...HISTORY_TABS.people,rows:map.people.map(({id,...d})=>({row_id:'person:'+id,...encoded(d),display_name:canonical(d.display_name)}))},
     reports:{...HISTORY_TABS.reports,rows:[...sourceRows].map(([id,row])=>{
       const d=reports.get(id),{source:_,...rest}=d??{source:id};
-      return {row_id:id,source_teacher:row[5],source_time:row[8],source_code:codeTokens(row[6]).filter(isCodeShape).join(' '),source_course:row[9],source_duration:row[38],source_totals:row[10],source_lessons:row[11],source_note:row[12],source_slots:canonical(Array.from({length:8},(_,slot)=>({slot,nickname:row[13+slot*3],status:row[14+slot*3],comment:row[15+slot*3]}))),...encoded(rest),...(d?{class_note:canonical(d.class_note)}:{})};
+      return {row_id:id,source_teacher:maskLinks(row[5]),source_time:maskLinks(row[8]),source_code:codeTokens(row[6]).filter(isCodeShape).join(' '),source_course:maskLinks(row[9]),source_duration:maskLinks(row[38]),source_totals:maskLinks(row[10]),source_lessons:maskLinks(row[11]),source_note:maskLinks(row[12]),source_slots:canonical(Array.from({length:8},(_,slot)=>({slot,nickname:maskLinks(row[13+slot*3]),status:maskLinks(row[14+slot*3]),comment:maskLinks(row[15+slot*3])}))),...encoded(rest),...(d?{class_note:canonical(d.class_note)}:{})};
     })},
   };
   return {classes:tabText(tabs.classes),people:tabText(tabs.people),reports:tabText(tabs.reports)};

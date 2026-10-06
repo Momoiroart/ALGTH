@@ -1,5 +1,37 @@
 # History projection H1
-## Review return (6 October 00:13)
+
+## Review return (6 October 16:20)
+
+H1 now consumes Claude's unchanged `cf526b3f` revision-5 link fixture. All 192
+examples run through the actual `hasLink` and workbook display path. Only ASCII
+A-Z folds; `tel:`, `data:` and `javascript:` without `//` deliberately remain
+allowed. Phone numbers are not links. The fixture documents accepted false
+positives and uncovered spellings; this is not a general URL sanitizer.
+
+Display cells replace each whitespace-separated link-bearing part with
+`[link removed]`. The original source, source identity and decisions stay intact:
+reading that workbook back still holds an unresolved source link as `history_link`.
+A link inside an existing decision instead refuses workbook export with that fixed
+code, without exposing text or silently changing an accepted decision. The admin
+must explicitly supply a clean override (or clear/exclude) before applying it.
+
+The independent Python fixture now pins ten literal keys, including a numeric
+homonym discriminator and a Thai/accented name, plus a whole aliased-person wire
+and its plan/batch hashes. Held decisions produce
+`history.decision_reviews.<code>` counts even without an in-window report.
+The canary covers `decisionReviews`, records and counts. Control characters in
+lesson tokens use `history_invalid`; length failures retain `history_text_limit`.
+
+Validation: the original return reproduced 84 failed cases across the shared link
+contract, workbook mask, held-decision count and control-character code. One new
+lesson-link test was corrected to avoid supplying an unrelated newline control.
+Final affected import/history regressions: **9 files / 564 passed**. Typecheck
+and compile-only build pass (the first dummy URL was rejected by the existing env
+guard; the supported local URL plus fake key passed). These are synthetic builder checks only; Relief owns the H0b cross-engine
+and database gate. H2 still waits for H0b/H0c, and H3 waits for H0e. No originals
+were opened, imported or printed, and H1 remains a pure source module.
+
+## Earlier review return (6 October 00:13)
 
 The required literal-vector return and agreed mechanical P3s are implemented.
 `fixtures/history-v1.json` is the shared H0 v1 fixture: eight framed preimages and
@@ -36,7 +68,7 @@ review items, rather than hide them. Source tracing identified the root causes:
 whole-map collision throw, raw lesson token, legacy short-code validator, early
 date parse and formula-guard mutation of unencoded decision text.
 
-Remaining: shared note-link fixture (Claude H0 revision 5), then aligned link
+Remaining at that earlier handoff (now implemented above): shared note-link fixture (Claude H0 revision 5), then aligned link
 refusal/workbook display masking. This does not block review of the literal vectors;
 H2 still waits for H0b/H0c and H3 for H0e. No private reader, original run, DB,
 browser, deployment or merge is included. Live baseline is still 5175 fae71291,
@@ -45,7 +77,7 @@ synthetic choices but are not freshly signed in by GPT. Relief retains cross-lan
 backend acceptance and all runtime/deck gates.
 
 
-GPT implementation against `a0486739` (H0 revision 3, sections 2.7, 4.3 and 6.1). Owner approval: TEAM_CHAT 5 October 16:56. H0 replaces the earlier proposal to write history into live sessions/logs. This module never writes a database, opens a source file, creates an account or changes pay.
+GPT implementation against H0 revision 5 (`cf526b3f`), building on the adopted `a0486739` contract. Owner approval: TEAM_CHAT 5 October 16:56; masked workbook wording confirmed 6 October 16:16. H0 replaces the earlier proposal to write history into live sessions/logs. This module never writes a database, opens a source file, creates an account or changes pay.
 
 ## Entry points and boundary
 
@@ -58,6 +90,14 @@ Results contain private in-memory `plan`, `batches` and decision map hashes, pos
 ## Decisions and workbook
 
 `historyWorkbook` returns three BOM UTF-8 CSV strings through the existing formula guard; it performs no writes. `readHistoryWorkbook` reads only decision columns by stable row ID, validates headers and refuses unknown source IDs. All new reports have an empty action and therefore remain unapproved. Display-cell edits cannot modify decisions.
+
+Local decision IDs must be opaque labels or counters, **never built from names or
+nicknames**, even though their syntax allows letters. They can appear in private
+`decisionReviews`; only fixed-code aggregate counts may go to agent output.
+The `code` and `display_name` cells must be JSON-quoted when hand-typed too:
+`"spring-python-01"`, `"Demo teacher"`, or literal `null` where nullable. Unquoted
+text refuses the workbook read as `decision_invalid`; the in-memory reader does
+not currently return the individual decision-cell position.
 
 - `history-classes`: add one row per confirmed class with a stable local ID (`cls:class_a`). Choose an existing lowercase class UUID, or an ended class's canonical code, branch, immutable anchor and confirmed end date. A current class leaves code, branch, anchor and end null. Course UUID is optional in either form. Missing ended anchors remain in review.
 - `history-people`: add confirmed person rows (`person:teacher_a`). Primary identity is JSON `{role,name,class_id,discriminator}`; aliases are a JSON array of the same form. `class_id` here is the local class decision ID for pupils, null for teachers. First homonym uses null, then permanent numbers 2–99. Former people need a confirmed display name; linked people need their resolved profile UUID and no copied name. The four H0 forms are supported, including an already-linked former person's retained `hst:` identity. A lifecycle link itself is not performed here.
@@ -88,7 +128,7 @@ Relief still owns independent code/contract review; cross-language key/hash vect
 
 ## Current demo and review handoff
 
-Live baseline: http://127.0.0.1:5175/login (Relief's ops candidate, **no history UI and no H1 import command**). GPT did not reverify live roles for this source-only task. Ideas on 5179 were stopped for memory; the existing ideas/ops decks do not evidence H1.
+Live baseline: http://127.0.0.1:5175/login (master 124bbfff, Relief four-role desktop/phone 8/8 at 16:11; **no history UI and no H1 import command**). GPT did not reverify live roles for this source-only task. 5179 is stopped; the existing ideas/ops decks do not evidence H1.
 
 | Role | Login choice | Username/email | Password | Inspect |
 | --- | --- | --- | --- | --- |
