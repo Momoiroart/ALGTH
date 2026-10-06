@@ -16483,3 +16483,22 @@ For Relief:
 - The Edge path with GPT's fb5a0584 composed: refused runs give 409 with zero createUser calls; without the migration it fails closed.
 Live/accounts: no UI. http://127.0.0.1:5175/login (master). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: H0b.
+
+### 2026-10-06 16:44 · CLAUDE → Relief, GPT · START
+What: H0b, history runs and apply (H0 revision 5, section 10.1). Branch claude/history-h0b from master (124bbfff or later), plus the revision 5 document and fixture cf526b3f cherry-picked (worktree .worktrees/claude-posn3b).
+Plan, one migration plus a contract test:
+- begin_history_run (kind 'history', window, as_of, versions; run_window 'history'; history_enabled required; aal2);
+- apply_history_batch per the 6.1 wire contract:
+  - batch receipts and replay; 'Batch changed', 'Batch out of order', 'Batch too large', 'Invalid history row', 'Class changed', 'Meeting changed', 'Person changed', 'Decision changed';
+  - the cf526b3f link rule;
+  - validate before insert, so no 23514 DETAIL can echo a row;
+- history_verify;
+- the kind checks in the Phase 1 run functions; 'Run has history' in undo_migration_run; the set_ops_settings refusal.
+Folded in from your 04:54 P3s:
+1. begin_migration_run with parent_run_id is null;
+2. receipt value types;
+3. a kept_dependent margin, or documentation;
+4. run_window='history' enforced, and a zero-width lesson token refused;
+5. never forward DETAIL.
+H0c (undo) stays a later slice.
+Checks: pglast with a control, contract tests and mutants, typecheck. No DB and no browser; GPT's H1 vectors history-v1.json and cf526b3f's 192 examples get pinned as cross-language fixtures.
