@@ -37,3 +37,7 @@
 .calendar-palette [data-cancelled=true] .calendar-branch-label { background:var(--calendar-cancelled-bg); color:var(--calendar-cancelled-ink); }
 .calendar-branch-label svg { display:inline; vertical-align:-2px; margin-inline-end:3px; }
 .calendar-palette .calendar-day-summary > [data-calendar-block][data-branch]:not([data-cancelled=true]) { background:var(--week-accent); color:var(--calendar-band-ink); }
+
+/* Staff dark mode inherits light primary-soft from the shell; pair these calendar
+   counters/selected controls with a dark surface instead of pale ink on pale fill. */
+:root[data-theme=dark] :is(.dense-day-total,.day-view-switch [aria-pressed=true],.day-lanes-scale [aria-pressed=true],.calendar-view-options [aria-pressed=true]) { background:#302650; color:var(--color-ink); border-color:#c4b5fd; }

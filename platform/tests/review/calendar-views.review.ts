@@ -10,6 +10,15 @@ const black = async (loc: Locator) => {
   await expect(loc).toHaveAttribute('data-cancelled', 'true');
   expect(await loc.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(0, 0, 0)');
 };
+const readableControl = async (loc: Locator) => {
+  const contrast=await loc.evaluate(el=>{
+    const style=getComputedStyle(el);
+    const luminance=(value:string)=>value.match(/[\d.]+/g)!.slice(0,3).map(Number).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((sum,v,i)=>sum+v*[.2126,.7152,.0722][i],0);
+    const a=luminance(style.color), b=luminance(style.backgroundColor);
+    return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+  });
+  expect(contrast,'calendar control text contrast').toBeGreaterThanOrEqual(4.5);
+};
 const snap = async (page: Page, info: TestInfo, locale: Locale, id: string, title: string, where: string, expected: string, keys: {loc: Locator; label: string}[]) => {
   // Capture-only return: rerun affected role scenarios while replacing only the
   // named image steps in the same source-tree pack. Assertions still all run.
@@ -45,7 +54,7 @@ for (const locale of ['en','th'] as const) {
         expect(h).toBeCloseTo(90,0);
         const fits=await w.block('m60').evaluate(el=>{
           const bottom=el.getBoundingClientRect().bottom;
-          return [...el.querySelectorAll('.calendar-branch-label,.week-block-content > strong,.week-block-content > span:nth-child(3)')].every(child=>child.getBoundingClientRect().bottom<=bottom);
+          return [...el.querySelectorAll('.calendar-branch-label,.week-block-content > strong,.week-block-time')].every(child=>child.getBoundingClientRect().bottom<=bottom);
         });
         expect(fits,'branch, class and clock fit the 60-minute block').toBe(true);
       }
@@ -76,6 +85,9 @@ for (const locale of ['en','th'] as const) {
       await expect(page.locator('[data-day-only] .week-time-grid')).toBeVisible();
       await w.viewButton(t.week.month).click(); await cell.focus();
       await page.locator('html').evaluate(el=>el.setAttribute('data-theme','dark'));
+      await readableControl(page.locator('.dense-day-total'));
+      await readableControl(page.locator('.day-view-switch [aria-pressed=true]'));
+      await readableControl(page.locator('.calendar-view-options [aria-pressed=true]'));
       await expect(cell.locator('.calendar-cancelled-count')).toBeVisible();
       await snap(page,info,locale,`${offset}4-dark`,`${role}: dark palette`,`${base}/calendar → Month; review-only dark token override`,
         'Dark surfaces preserve readable branch labels, black cancellation and visible keyboard focus; staff have no theme-setting control yet',
