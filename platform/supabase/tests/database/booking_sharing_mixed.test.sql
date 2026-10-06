@@ -5,7 +5,7 @@ create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
 select no_plan();
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
- select ('8c070000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
+ select ('8d070000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
  begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('role','authenticated',true); end $$;
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic mixed booking school');
@@ -120,6 +120,38 @@ select is((public.my_pay_summary('2026-09-10')->>'confirmed')::numeric,1700::num
 select is((public.my_pay_summary('2026-09-10')->>'estimated')::numeric,0::numeric,'resolved approved groups are not counted again as estimates');
 select throws_ok($$select public.preview_session_batch(pg_temp.k(11),null,jsonb_build_array(pg_temp.m('2026-09-10T10:00:00+07:00',20,'highest',true)),'weekly','regular','{coding-knight}')$$,'42501',null,'teacher cannot grant mixed booking or sharing');
 reset role;
+-- Equal amounts are deterministic; rollback each edge to the original approvals.
+savepoint equal_amount;
+update public.pay_rates set amount=600 where org_id=pg_temp.k(1) and course_level='coding-knight';
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.recalculate_teaching_pay(pg_temp.k(202),'Synthetic tie',public.preview_teaching_pay(pg_temp.k(202)))$$,'equal-rate correction succeeds');
+select is((select sum(pay_amount) from public.teaching_logs where id in(pg_temp.k(201),pg_temp.k(202))),600::numeric,'equal amounts pay exactly once');
+select is((select pay_amount from public.teaching_logs where id=pg_temp.k(201)),600::numeric,'equal amounts choose the stable lower report ID');
+rollback to equal_amount;
+savepoint absent_rate;
+delete from public.pay_rates where org_id=pg_temp.k(1) and course_level='coding-knight';
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.recalculate_teaching_pay(pg_temp.k(202),'Synthetic missing rate',public.preview_teaching_pay(pg_temp.k(202)))$$,'missing-rate correction stays explicit');
+select is((select sum(pay_amount) from public.teaching_logs where id in(pg_temp.k(201),pg_temp.k(202))),0::numeric,'missing member rate holds the whole highest group');
+select throws_ok($$select public.lock_pay_period('2026-09-10')$$,'55000',null,'unpriced highest member prevents payroll lock');
+rollback to absent_rate;
+savepoint assistant_pay;
+insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,is_ta,submitted_at)
+ select pg_temp.k(204+row_number() over(order by id)::int),org_id,session_id,pg_temp.k(4),'submitted',1,1,true,now()
+ from public.teaching_logs where id in(pg_temp.k(201),pg_temp.k(202));
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.review_teaching_log(pg_temp.k(205),true)$$,'first optional TA report approves');
+select lives_ok($$select public.review_teaching_log(pg_temp.k(206),true)$$,'second optional TA report approves');
+select is((select sum(pay_amount) from public.teaching_logs where id in(pg_temp.k(205),pg_temp.k(206))),300::numeric,'TA gets one highest half-rate amount in its own author group');
+select is((select sum(pay_amount) from public.teaching_logs where id in(pg_temp.k(201),pg_temp.k(202))),600::numeric,'TA report does not displace the main teacher');
+rollback to assistant_pay;
+savepoint no_attendance;
+update public.teaching_logs set present=0 where id=pg_temp.k(201);
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.recalculate_teaching_pay(pg_temp.k(201),'Synthetic zero attendance',public.preview_teaching_pay(pg_temp.k(201)))$$,'zero-attendance correction succeeds');
+select ok(not (select payable from public.teaching_logs where id=pg_temp.k(201)),'zero-attendance original amount is explicitly ineligible');
+select is((select sum(pay_amount) from public.teaching_logs where id in(pg_temp.k(201),pg_temp.k(202)) and payable),500::numeric,'payable lower rate wins when higher-rate class has no attendance');
+rollback to no_attendance;
 -- Rate correction may change the winning meeting, but cannot pay both.
 update public.pay_rates set amount=900 where org_id=pg_temp.k(1) and course_level='coding-knight';
 select pg_temp.as_user(pg_temp.k(2));
@@ -137,6 +169,25 @@ reset role;
 update public.sessions set status='cancelled',cancel_reason='Synthetic cancellation' where org_id=pg_temp.k(1) and class_id=pg_temp.k(11);
 select is((select sum(pay_amount) from public.teaching_logs where id in (pg_temp.k(201),pg_temp.k(202))),600::numeric,'cancelling the winner restores the eligible remaining meeting');
 select is((select pay_amount from public.teaching_logs where id=pg_temp.k(202)),0::numeric,'cancelled winner is no longer payable');
+-- Bridge two previously independent mixed groups through a partial overlap.
+insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels) values
+ (pg_temp.k(500),pg_temp.k(1),pg_temp.k(10),pg_temp.k(20),pg_temp.k(3),'2026-09-09 09:00+07','2026-09-09 10:30+07','regular','{python-start}'),
+ (pg_temp.k(501),pg_temp.k(1),pg_temp.k(12),pg_temp.k(20),pg_temp.k(3),'2026-09-09 12:00+07','2026-09-09 13:30+07','regular','{python-start}');
+select pg_temp.as_user(pg_temp.k(2));
+insert into plans select 'chain-a',m,public.preview_session_batch(pg_temp.k(11),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T10:00:00+07:00',20,'highest',true))m)x;
+select lives_ok($$select public.book_session_batch(pg_temp.k(510),pg_temp.k(11),null,(select meetings from plans where label='chain-a'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='chain-a'))$$,'first chain group books');
+insert into plans select 'chain-b',m,public.preview_session_batch(pg_temp.k(13),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T13:00:00+07:00',20,'highest',true))m)x;
+select lives_ok($$select public.book_session_batch(pg_temp.k(511),pg_temp.k(13),null,(select meetings from plans where label='chain-b'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='chain-b'))$$,'second independent chain group books');
+insert into plans select 'bridge',m,public.preview_session_batch(pg_temp.k(14),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T11:00:00+07:00',20,'highest',true))m)x;
+select is((select jsonb_array_length(preview#>'{rows,0,mixed,members}') from plans where label='bridge'),4,'bridge preview includes all four existing members');
+select lives_ok($$select public.book_session_batch(pg_temp.k(512),pg_temp.k(14),null,(select meetings from plans where label='bridge'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='bridge'))$$,'bridging partial overlap merges both groups atomically');
+select is((select count(distinct mixed_group_id) from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09'),1::bigint,'all five meetings share one connected group');
+reset role;
+insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,submitted_at)
+ select pg_temp.k(600+row_number() over(order by starts_at)::int),org_id,id,teacher_id,'submitted',1,1,now() from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09';
+select pg_temp.as_user(pg_temp.k(2));
+select lives_ok($$select public.review_teaching_log(id,true) from public.teaching_logs where org_id=pg_temp.k(1) and id between pg_temp.k(601) and pg_temp.k(605) order by id desc$$,'five reports can approve in reverse order');
+select is((select sum(pay_amount) from public.teaching_logs where id between pg_temp.k(601) and pg_temp.k(605) and payable),900::numeric,'connected group pays the corrected highest amount exactly once');
 select pg_temp.as_user('00000000-0000-4000-8000-000000000008');
 select throws_ok($$select public.preview_session_batch(pg_temp.k(11),null,jsonb_build_array(pg_temp.m('2026-09-10T10:00:00+07:00',20,'highest',true)),'weekly','regular','{coding-knight}')$$,'42501',null,'another school admin cannot inspect or mix these meetings');
 reset role;

@@ -10,7 +10,7 @@ create index sessions_mixed_group on public.sessions(org_id,mixed_group_id) wher
 
 create function public.guard_mixed_booking() returns trigger
 language plpgsql security definer set search_path=pg_catalog as $$
-declare branch text;
+declare booking_branch text;
 begin
  perform public.lock_room_schedule(new.org_id);
  if tg_op='UPDATE' and old.mixed_group_id is not null and
@@ -26,11 +26,11 @@ begin
   if not public.has_role('admin',new.org_id) then raise exception 'Admin required' using errcode='42501'; end if;
   if tg_op='UPDATE' and exists(select 1 from public.teaching_logs where org_id=old.org_id and session_id=old.id) then
    raise exception 'Reported meetings cannot be regrouped' using errcode='55000'; end if;
-  select public.schedule_branch(r.branch) into branch from public.rooms r where r.id=new.room_id and r.org_id=new.org_id and r.active;
-  if coalesce(branch,'')='' then raise exception 'Mixed meetings need a room with a branch' using errcode='22023'; end if;
+  select public.schedule_branch(r.branch) into booking_branch from public.rooms r where r.id=new.room_id and r.org_id=new.org_id and r.active;
+  if coalesce(booking_branch,'')='' then raise exception 'Mixed meetings need a room with a branch' using errcode='22023'; end if;
   if exists(select 1 from public.sessions s left join public.rooms r on r.id=s.room_id and r.org_id=s.org_id
    where s.org_id=new.org_id and s.mixed_group_id=new.mixed_group_id and s.id<>new.id and s.status<>'cancelled'
-    and (s.teacher_id<>new.teacher_id or public.schedule_branch(r.branch)<>branch or s.mixed_pay_mode<>new.mixed_pay_mode
+    and (s.teacher_id<>new.teacher_id or public.schedule_branch(r.branch)<>booking_branch or s.mixed_pay_mode<>new.mixed_pay_mode
      or (select start_date from public.pay_period_for(public.bangkok_date(s.starts_at)))<>
         (select start_date from public.pay_period_for(public.bangkok_date(new.starts_at))))) then
    raise exception 'Mixed group changed' using errcode='40001'; end if;
