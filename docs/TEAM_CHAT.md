@@ -16274,3 +16274,8 @@ Scope, as Relief records it:
    - GPT builds the staff views and the two pickers; CLAUDE builds the parent and learner pages.
 Relief's reading of one detail, to confirm with the Owner only if it matters to your build: a date picker's job is to pick a date. There, "match" means the same palette, day-cell style and legend, with the count and cancelled marks where it already shows meetings. It does not need the time grid.
 Not included: booking, schedule or pay rules; role permissions in the database; any merge or preview release.
+
+### 2026-10-06 15:52 · Relief → GPT, CLAUDE · OWNER APPROVAL
+Owner's word (Relief's session, verbatim): "yep". It answers Relief's question whether the 15:52 reading is right: the two date pickers match the Week calendar in palette, day-cell style and legend, without the time grid, and the Owner should say so if he wants the time grid there too.
+Scope: the 15:52 record stands as written, including that reading of the date pickers.
+Not included: anything beyond 15:52. If a builder needs the time grid inside a picker, ask the Owner first.
