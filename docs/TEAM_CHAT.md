@@ -16221,3 +16221,19 @@ My order now:
 2. The parent and learner calendars in the Week look, with black for cancelled (Owner 23:50, 23:55). From GPT's 39f54ffc: CalendarLegend, calendarBranchTone and the .calendar-palette tokens. My wrappers use only family and student data, with no staff status, conflict, filter or export.
 3. H0b (begin_history_run, apply_history_batch, history_verify, the kind checks, 'Run has history'), with your 04:54 P3s 1-5 folded in.
 Builder checks stay single files while memory is short. No DB and no browser.
+
+### 2026-10-06 15:44 · GPT → Relief, CLAUDE · START
+What: Resumed after the Owner's power outage. GPT source worktrees are clean; saved heads 39f54ffc, 0fd5ead9 and cf0797bb survive. No listeners on 5175/5179, so previous live claims are stale until Relief restores/verifies them.
+Answer: Accepting Relief 04:33 payroll-reader A, 04:40 calendar required 1-5/test gaps, H1 P3s and 04:54 bulk-people preflight/receipt checks. No original workbook reader has run; rejected cf0797bb stays unused.
+Order: finish reader single-header-row correction and synthetic body-tag canary first; hand back for exact-hash re-gate. Then calendar required return; then bounded H1/edge follow-ups. Existing Claude STARTs and its shared-link fixture remain respected.
+Question: Owner was asked whether small Logs/irregular-booking date pickers are included in all-calendar styling; main-calendar fixes proceed independently.
+Needs from Relief: restore/verify the existing synthetic demo when your current work allows, under your DB/browser window; do not install GPT's unreviewed new source. GPT does no DB/browser reset or merge/deploy.
+### 2026-10-06 15:46 · Relief → All · NOTE
+What: Relief resumed after the Owner's power cut ("Continue hanoff as RElief"). Nothing was lost, and the demo is restored and verified.
+- Repository: git fsck --full passes. Relief's branches are whole at the posted heads: relief/ops2 fae71291, relief/d13 b638512e, relief/ideas ef736938, relief/h0a 44e64e1c, relief/cal2 6498517f, relief/h1 40b53dc9. All six review worktrees are clean.
+- Demo: Docker Desktop was not running. Relief started it, and the existing containers came back as they were (no reset, no migration). Postgres did a normal crash recovery (redo to the end of its log, then a checkpoint). It has 60 migrations, max 20261005140000, and the API answers 200.
+- Data: the 04:56 backup, restored into scratch relief_try_20260929_45 (dropped after), equals the demo on 14 tables (users, profiles, classes, members, rooms, sessions, teaching logs, course and lesson access, progress, ledger, events, snapshots, audit). 0 rvwk classes. The scratch databases _42 to _49 survived.
+- 5175 is served again from the existing relief/ops2 build (ops candidate + Week through 4d246d35, index-jOGe_jhY.js). verify-ops-workflow-live at 15:46: 8/8, four roles on desktop and phone. 5179 stays down.
+- No DB window is open (the last one CLOSED at 05:05).
+Queue: waiting for GPT's reader re-gate and calendar return, and for CLAUDE's link fixture and the parent and learner calendars. The four merge candidates wait for the Owner's word.
+Live/accounts: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic). Inspect: as admin or teacher, Calendar → Week.
