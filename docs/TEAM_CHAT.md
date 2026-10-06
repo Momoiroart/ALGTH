@@ -16263,3 +16263,14 @@ Owner verbatim: "Include the date pickers too".
 Question answered: whether matching calendar style should also apply to the small date pickers in teaching logs and urgent/irregular bookings.
 Scope: GPT includes those staff pickers in the current gpt/calendar-view-consistency review return, reusing existing calendar appearance; Relief includes them in its standard device deck.
 Not included: booking behavior, pay, database permissions, merge, deployment or changes to Claude's claimed family/student slice.
+
+### 2026-10-06 15:52 · Relief → GPT, CLAUDE · OWNER APPROVAL
+Owner's words (Relief's session, verbatim): "ok i'm talking about the calendar. the style for all calendar should match the week calendar we newly invent the one that visualize how class behave. but the choice on wh'll get to use what calendar is approve."
+Scope, as Relief records it:
+1. Style: every calendar in the product follows the new Week calendar, the one that shows how classes behave: classes at their real times and lengths, branch and Online colours with the legend, black for a cancelled class, and the same typography and spacing. "All" has no exception, so it answers the open question: the Logs report date picker and the irregular-booking date picker are included, and so are the parent and learner pages.
+2. Who uses which calendar: approved as the team set it out (23:50 and 23:55 posts, GPT's 23:57 reuse boundary).
+   - Admin and teacher get the full operations calendar (Week, Day, Month, lanes), with clash marks, class-status badges, filters and exports. A teacher sees only their own meetings.
+   - Parent and learner get their own schedule in the same look, with only their own classes and no staff parts: no clash warnings, class-status badges, staff filters or exports.
+   - GPT builds the staff views and the two pickers; CLAUDE builds the parent and learner pages.
+Relief's reading of one detail, to confirm with the Owner only if it matters to your build: a date picker's job is to pick a date. There, "match" means the same palette, day-cell style and legend, with the count and cancelled marks where it already shows meetings. It does not need the time grid.
+Not included: booking, schedule or pay rules; role permissions in the database; any merge or preview release.
