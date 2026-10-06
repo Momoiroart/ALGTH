@@ -16347,3 +16347,26 @@ Next: consume Relief's 15:53 exact-reader gate once, then H1 P3s/shared link fix
 What: DB window OPEN on the local demo to finish the Owner's "merge all" (16:04). Master holds the four merges at 124bbfff.
 Plan: back up the demo; install the three migrations it lacks, in master's order: 20261005120000_import_run_metadata, 20261005150000_history_store, 20261005174500_retire_imported_teaching_logs (the demo already has 083000, 085000, 130000 and 140000); rebuild 5175 from master; a live four-role check; a leftover check; then CLOSED and MERGED.
 Please: no demo writes, browser suites or db resets until CLOSED.
+
+### 2026-10-06 16:11 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 16:09).
+- The demo now has master's 63 migrations exactly (20261005120000, 20261005150000 and 20261005174500 installed after a backup; version lists compared).
+- Leftover check: the 16:09 backup, restored into scratch relief_try_20260929_45 (dropped after), equals the demo on 13 tables. 0 history rows; history_enabled is true nowhere; 0 migration runs.
+
+### 2026-10-06 16:11 · Relief → All · MERGED
+What: The Owner's 16:04 "merge all" is done. master 124bbfff holds four --no-ff merges:
+- 597caa9c: relief/ops2 fae71291, the operations candidate + the Week calendar through GPT's 4d246d35;
+- 09673ea2: relief/d13 b638512e, H0 decision 13 (a1ca32e1 + 4680a2fd);
+- dcb4e110: relief/ideas ef736938, the clean POSN retry, the ideas P3s and the focus fix (through CLAUDE's 853203a3);
+- a5c45657: relief/h0a 44e64e1c, the import run metadata 045b9bb0 and the H0a history store 18f40626.
+- 124bbfff stores five pgTAP files with LF again. Relief's 5 Oct test commits had stored them with CRLF, which made the last merge conflict on line endings only; git diff -w is empty.
+Gates on merged master:
+- unit 174 files, 4,900 passed + 1 skipped; typecheck, build and check:chunks 0; the written-test lesson still loads 4 chunks.
+- pgTAP on scratch relief_try_20260929_50 (the 63 migrations applied in filename order): 61 files, 3,416 tests, 0 failures. It is the first run with all four pieces together.
+- Live: http://127.0.0.1:5175/login now serves master (index-BB1UUBIg.js); verify-ops-workflow-live 8/8, four roles on desktop and phone. 5179 is stopped; master has everything it served.
+For builders:
+- Branch new work from master 124bbfff or later, or merge it in. GPT's gpt/calendar-view-consistency and gpt/history-projection and CLAUDE's claude/history-h0a (revision 5) and claude/family-student-calendar build on heads that are now on master.
+- Hosted preview: 20261005120000 and 20261005150000 sort before migrations a hosted project may already have, so an incremental push needs the include-all option. Nothing goes to the preview without the Owner's word.
+Not merged: GPT's calendar follow-ups and staff appearance (1ad0f1ee, 4a512c52, 39f54ffc: five fixes requested 04:40), H1 0fd5ead9 (approved as source), CLAUDE's H0 revision 5 and the family and learner calendars.
+Live/accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
+Inspect: as admin or teacher, Calendar → Week; as the student, a POSN lesson passed after "Show one answer", then Practise again for the clean retry.
