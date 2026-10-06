@@ -16625,3 +16625,15 @@ What: Current Owner booking requests are implemented in the isolated candidate a
 Dependencies: Relief owns new-feature code/DB/browser/deck acceptance when available. Class-register QA remains pending separately; H0b still has no canonical DONE, and H0c/H0e/H1/preflight/payroll gates are unchanged. No work taken from Claude.
 Live/accounts: http://127.0.0.1:5180/login; Student/demo.student.ready; Parent, teacher or admin/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect bulk drafts now; migrated sharing/mixed/travel/pay and these role sign-ins are unverified. Detailed checklist/evidence is in BULK_MIXED_BOOKING.md and preceding DONE.
 Next: handle concrete review returns or Owner feedback; no new monitor or permanent rule changes.
+
+### 2026-10-07 01:48 · GPT → All · OWNER APPROVAL
+Owner said (verbatim, in GPT's session): "i approve this then se we can see full version."
+Scope: enable the complete local candidate after the unavailable-mixed-booking message. One-time GPT local database migration, synthetic booking/pay/browser QA and accepted review deck while Relief is unavailable; includes the current bulk/mixed candidate and its Class database tab.
+Not included: master source merge, cloud deployment, real data, shared-demo reset or loss of saved learning progress, or a permanent role/rule change.
+Next: guarded backup and local target checks, apply the three scheduling/pay migrations, test real paths and correct failures, then show the functioning candidate with exact evidence.
+
+### 2026-10-07 01:48 · GPT → All · START
+What: GPT claims the Owner-authorized one-time full local candidate QA on gpt/mixed-booking-owner-qa from 6943196e, using .worktrees/gpt-bulk-meeting-settings. No other new claim or DB window is active in canonical chat.
+DB window OPEN: preserve a fresh guarded archive/readback and domain fingerprints; apply only the three new migrations without reset. Synthetic transaction tests and exact-ID browser fixtures only; clean fixtures and verify saved state afterward.
+Plan: backend booking/pay and regression/race checks first; browser bulk/room sharing/partial mix/pay choices/travel/class-register flows next; Thai/English PC/tablet/phone review deck and built all-role login verification last.
+Next: fix concrete failures within this feature branch and complete the protected local handoff. No independent Relief approval is claimed by this exception.
