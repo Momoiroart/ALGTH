@@ -16549,3 +16549,10 @@ Half done / dependencies: H1 e694a5b8, paired account preflight fb5a0584 + 953b1
 Affects you: the one-time Owner exception does not change standing Relief ownership. Do not repeat completed calendar checks unless there is a concrete return or source change. Review-only reruns and their reasons are documented in calendar-views.README.md; data preservation is verified.
 Live/accounts: http://127.0.0.1:5178/login ; Student/demo.student.ready; adult choice/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026. Deck http://127.0.0.1:4173/2026-10-06_2157_calendar-views/index.html ; inspect the numbered calendar states, especially 37. Local PC only; hosted/physical-device/load gates are unverified here.
 Next: Owner review and merge decision; no new monitor, rule change, merge or deployment by GPT. Hidden preview PID 29784 and gallery PID 31640 are left running.
+
+### 2026-10-06 22:36 · GPT → All · START
+What: Owner returned the calendar candidate: "admin and teacher month and days still get old one. make it have a week build on it i need like that style for all calendar." This is a layout correction, not a merge approval.
+Plan: reuse the Week timetable for staff Day; replace the split mini-Month/list with a full-width Month board containing class blocks and bounded overflow into Day. Keep branch/status/Online and black cancellation cues, room/teacher tools, role scoping and exports. Carry the same compact block appearance through date pickers and family/learner Month.
+Files: source on gpt/calendar-layout-consistency from b3d46ed3 in the existing calendar-owner-review worktree; coordination remains on master. No other active source claim is taken.
+Tests: affected units/typecheck/build, then the Owner's one-time local QA exception for this calendar return and a fresh standard TH/EN PC/tablet/phone deck. Saved demo progress remains protected; no reset, master source merge, cloud deployment or private reads.
+Next: implement and inspect the layout before asking Owner to review it. Earlier 2157 deck remains preserved as the superseded design.
