@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { lessons as luauLessons } from '../../courses/luau/src/lessons';
 import { playgroundCopy } from '../../courses/luau/src/copy';
 import { replayNote } from '../../courses/luau/src/lib/replay';
@@ -28,8 +28,18 @@ import { capture } from './support';
 // (7) Luau "Try a change" Done only after an edit on this visit. Fixes: "Show one answer" after a pass with 0, 1 and 2
 // hints (POSN and Luau) keeps the course map's star; POSN Practise again keeps a card that is no live region; the
 // compact Luau card folds at the next run.
+// Steps 30-39 (head 846cd8a1: Claude's clean POSN retry f3a68268 and the ideas P3s 6b9afe67): (30) a POSN pass after
+// "Show one answer" counts half; (31) Practise again opens a retry, whose "Show one answer" asks with the retry's own
+// words; (32) a clean pass of the retry says "Full practice points are back" once, with the quiet card and no new XP;
+// (33) the star and the full points after a reload; (34, 34b) after that, and for a lesson mastered from the start,
+// "Show one answer" opens at once; (35, 35b) "Show one answer" and "Practise again" wait while a hand-in is saving;
+// (36) Luau's "Show one answer" waits while a run is saving; (37) Luau's Mission checks status line is one node from
+// before the replay to its verdict; (38, 38b) the drawn Screen is a tab stop only while it scrolls sideways; (39, phone
+// only at 320 px) the Draw it legend's wording.
+// BEFORE THE RUN: migration 20261005140000_clean_retry.sql must be installed on the demo database (Relief's DB window):
+// steps 31-34b need start_lesson_retry, retry_revealed and clean_retry_at, and the server alone decides a clean retry.
 // Run in a DB window only: REVIEW_TOPIC=ideas PW_PORT=<free port> pnpm review ideas.review
-// Synthetic learners only (freshLearner slots 212-235 and 362-373), each removed after its test; their XP is seeded in
+// Synthetic learners only (freshLearner slots 212-235, 263-268, 350-355, 362-379 and 392-397), each removed after its test; their XP is seeded in
 // xp_ledger as the database owner (runLocalSql), as fun/polish/showcase do. POSN answers are the compiled programs' output
 // (traces/*.trace.json); Luau code is the lesson's own solution (the replay scene adds fading steps before its last line,
 // the adapt scene changes only its last value).
@@ -43,8 +53,9 @@ const cleanups: (() => void)[] = [];
 test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
 // Slots: six per test kind (en/th x desktop/tablet/phone). 212-235 and 362-373 are used by no other spec (git grep
-// "freshLearner(" -- platform/tests, 5 Oct).
-const slotBase = { cardA: 212, cardB: 218, draw: 224, posn: 230, luauBuild: 362, luauAdapt: 368 } as const;
+// "freshLearner(" -- platform/tests, 5 Oct). Steps 30-39 add 263-268 (after posn-batch2's 262), 350-355 (after
+// focus-p3s's 349), 374-379 (before manual's 380) and 392-397 (after manual's 391), free by the same search.
+const slotBase = { cardA: 212, cardB: 218, draw: 224, posn: 230, luauBuild: 362, luauAdapt: 368, tabStop: 263, retry: 350, wait: 374, luauWait: 392 } as const;
 const slotFor = (kind: keyof typeof slotBase, locale: Locale, info: TestInfo) => slotBase[kind] + (locale === 'en' ? 0 : 3) + devices.indexOf(info.project.name);
 
 const traceOf = (lesson: TraceLesson) => JSON.parse(readFileSync(new URL(`../../courses/posn/src/traces/${lesson.id}.trace.json`, import.meta.url), 'utf8')) as CompiledTrace;
@@ -116,10 +127,110 @@ async function handIn(page: Page, lesson: Posn, predict: boolean) {
   expect((await completed).ok(), `complete_lesson for ${lesson.id}`).toBe(true);
   await expect(page.locator('.trace-result[data-passed]')).toBeVisible({ timeout: 15_000 });
 }
+/**
+ * A later hand-in of the compiled answer on the open POSN lesson (after Practise again: the prediction is locked and no
+ * nudge shows). Returns complete_lesson's answer.
+ */
+async function handInAgain(page: Page, lesson: Posn) {
+  await page.locator(`#${lesson.id}-answer`).fill(lesson.answer);
+  const completed = page.waitForResponse(response => response.url().includes('/rpc/complete_lesson'), { timeout: 60_000 });
+  await page.locator('.trace-answer .trace-btn[data-primary]').click();
+  const response = await completed;
+  expect(response.ok(), `complete_lesson for ${lesson.id} (a repeat pass)`).toBe(true);
+  await expect(page.locator('.trace-result[data-passed]')).toBeVisible({ timeout: 15_000 });
+  return (await response.json()) as { alreadyCompleted?: boolean; xpAwarded?: number; cleanRetry?: boolean };
+}
 const shot = (page: Page, info: TestInfo, locale: Locale, id: string, title: string, check: string) =>
   capture(page, info, { id: `${id}-${locale}`, title: `${title} (${lang(locale)})`, check: `${check} ${SCOPE}`, fullPage: false });
 const top = (page: Page) => page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
 const escapeRe = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** Hands the lesson in, opens the whole replay ("Watch the computer trace it") at its end and turns Draw it on. */
+async function drawn(page: Page, locale: Locale, lesson: Posn) {
+  const tc = traceCopy[locale];
+  await openPosn(page, lesson);
+  await handIn(page, lesson, true);
+  await page.locator('.trace-explain .trace-btn[data-primary]').click();
+  const dialog = page.locator('dialog.trace-replay');
+  await expect(dialog).toBeVisible();
+  await dialog.locator('.trace-controls .trace-ctl').nth(5).click(); // End (after a pass the gate is the whole run)
+  await expect(dialog.locator('.trace-replay-status')).toContainText(fill(tc.stepNofM, { n: traceOf(lesson.lesson).steps.length, m: traceOf(lesson.lesson).steps.length }));
+  const toggle = dialog.locator('.trace-screen-head button');
+  await expect(toggle).toHaveText(tc.drawIt);
+  await toggle.click();
+  await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+  await expect(dialog.locator('.trace-screen[data-drawn] .trace-draw')).toBeVisible();
+  await expect(dialog.locator('.trace-screen-box > p.trace-help')).toHaveText(tc.drawLegend);
+  // One drawn mark per printed character that is not a space or a line break (from the compiled run's stdout).
+  const marks = [...traceOf(lesson.lesson).stdout].filter(ch => !/\s/.test(ch) && ch.charCodeAt(0) >= 32).length;
+  expect.soft(await dialog.locator('.trace-draw-cell[data-kind=mark]').count(), `${lesson.id}: one mark per printed character`).toBe(marks);
+  await dialog.locator('.trace-screen-box').scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  return dialog;
+}
+/**
+ * The drawn Screen's tab stop (Claude's b9396a49, Relief's 15:15 P3 5): tabindex "0" only while its paper is wider than
+ * it shows (scrollWidth > clientWidth, ReplayDialog's screenOverflows), "-1" otherwise (still focusable, no stop). Soft.
+ */
+async function expectTabStop(page: Page, where: string) {
+  const screen = page.locator('dialog.trace-replay .trace-screen[data-drawn]');
+  const size = await screen.evaluate(element => ({ scroll: element.scrollWidth, client: element.clientWidth }));
+  const tabindex = size.scroll > size.client ? '0' : '-1';
+  await expect.soft(screen, `${where}: the drawn Screen has tabindex ${tabindex} (${size.scroll} px of paper in ${size.client} px)`).toHaveAttribute('tabindex', tabindex);
+  return { ...size, tabindex, scrolls: size.scroll > size.client };
+}
+/**
+ * In the open replay: brings the Screen and the narration into view the way a learner does (scrolling the replay's
+ * body, the dialog's one scroller) and says whether each then shows inside it; whether the code is stacked above the
+ * state; and whether the page itself scrolls sideways.
+ */
+const reachInReplay = (page: Page) => page.evaluate(() => {
+  const dialog = document.querySelector('dialog.trace-replay')!; const body = dialog.querySelector('.trace-replay-body')!;
+  const reach = (selector: string) => {
+    const element = dialog.querySelector(selector);
+    if (!element) return null;
+    element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    const box = element.getBoundingClientRect(); const view = body.getBoundingClientRect();
+    const seen = Math.min(box.bottom, view.bottom) - Math.max(box.top, view.top);
+    return {
+      top: Math.round(box.top), bottom: Math.round(box.bottom), left: Math.round(box.left), right: Math.round(box.right),
+      shown: box.height > 0 && seen >= Math.min(box.height, view.height) - 2 && box.left >= view.left - 1 && box.right <= view.right + 1,
+    };
+  };
+  const code = dialog.querySelector('.trace-replay-code')!.getBoundingClientRect(); const state = dialog.querySelector('.trace-replay-state')!.getBoundingClientRect();
+  return {
+    longCode: dialog.hasAttribute('data-long-code'), stacked: code.bottom <= state.top + 1,
+    view: (({ top, bottom, left, right }) => ({ top: Math.round(top), bottom: Math.round(bottom), left: Math.round(left), right: Math.round(right) }))(body.getBoundingClientRect()),
+    screen: reach('.trace-screen'), narration: reach('.trace-narration'),
+    page: { scroll: document.documentElement.scrollWidth, client: innerWidth, scrollX: Math.round(scrollX) },
+  };
+});
+/** Counts every POSN confirm dialog (dialog.trace-confirm) added to the page from now on; read it with confirmsSeen. */
+const watchConfirms = (page: Page) => page.evaluate(() => {
+  const w = window as unknown as { __confirms: number; __confirmWatch?: MutationObserver };
+  w.__confirms = 0;
+  w.__confirmWatch?.disconnect();
+  w.__confirmWatch = new MutationObserver(records => {
+    for (const record of records) for (const node of record.addedNodes) if (node instanceof Element && (node.matches('dialog.trace-confirm') || node.querySelector('dialog.trace-confirm'))) w.__confirms++;
+  });
+  w.__confirmWatch.observe(document.body, { childList: true, subtree: true });
+});
+const confirmsSeen = (page: Page) => page.evaluate(() => (window as unknown as { __confirms: number }).__confirms);
+/** Holds every request to one RPC back in the browser until release() (as lesson-next.review holds the course map). */
+async function holdRpc(page: Page, name: string) {
+  const url = `**/rest/v1/rpc/${name}`;
+  let release: () => void = () => undefined;
+  const held = new Promise<void>(resolve => { release = resolve; });
+  await page.route(url, async route => { await held; await route.continue(); });
+  return { release, stop: () => page.unroute(url) };
+}
+/** The Luau lesson's solution with fading steps before its last line, so "watch it build" runs long enough to be seen. */
+const luauBuild = (() => {
+  const [path, ...rest] = luauSolution.split('\n');
+  const name = /^local (\w+) =/.exec(path!)![1];
+  const fades = Array.from({ length: 19 }, (_, i) => `${name}.Transparency = ${((19 - i) / 20).toFixed(2)}`);
+  return { code: [path, ...fades, ...rest].join('\n'), total: fades.length + rest.length };
+})();
 
 // ---------------------------------------------------------------------------------------------------------------------
 // Idea 1 and 2: the "You did it" card and My World. complete_lesson's rules (20260926020000_learning.sql): 50 for the
@@ -254,7 +365,7 @@ for (const locale of ['en', 'th'] as const) {
   // Idea 3: "Draw it" in Computer's turn, opened from “Watch the computer trace it” after the pass (gate: all), at the end.
   test(`${locale} idea 3: Draw it on squared paper (2566m Q5 fits, 2563 Q3 scrolls only the Screen)`, async ({ page }, info) => {
     test.setTimeout(300_000);
-    const phone = info.project.name === 'phone';
+    const phone = info.project.name === 'phone'; const tablet = info.project.name === 'tablet';
     const made = learner(slotFor('draw', locale, info), [[q5m.db, 'open'], [q3s.db, 'open']]);
     await signIn(page, made.username, locale);
 
@@ -269,43 +380,37 @@ for (const locale of ['en', 'th'] as const) {
       expect.soft(sizes.body!.scroll, `${where}: the replay body does not scroll sideways (${JSON.stringify(sizes)})`).toBeLessThanOrEqual(sizes.body!.client);
       expect.soft(sizes.dialog!.scroll, `${where}: the replay dialog does not scroll sideways (${JSON.stringify(sizes)})`).toBeLessThanOrEqual(sizes.dialog!.client);
     };
-    /** Hands the lesson in, opens the whole replay at its end and turns Draw it on. */
-    async function drawn(lesson: Posn) {
-      await openPosn(page, lesson);
-      await handIn(page, lesson, true);
-      await page.locator('.trace-explain .trace-btn[data-primary]').click();
-      const dialog = page.locator('dialog.trace-replay');
-      await expect(dialog).toBeVisible();
-      await dialog.locator('.trace-controls .trace-ctl').nth(5).click(); // End (after a pass the gate is the whole run)
-      await expect(dialog.locator('.trace-replay-status')).toContainText(fill(tc.stepNofM, { n: traceOf(lesson.lesson).steps.length, m: traceOf(lesson.lesson).steps.length }));
-      const toggle = dialog.locator('.trace-screen-head button');
-      await expect(toggle).toHaveText(tc.drawIt);
-      await toggle.click();
-      await expect(toggle).toHaveAttribute('aria-pressed', 'true');
-      await expect(dialog.locator('.trace-screen[data-drawn] .trace-draw')).toBeVisible();
-      await expect(dialog.locator('.trace-screen-box > p.trace-help')).toHaveText(tc.drawLegend);
-      // One drawn mark per printed character that is not a space or a line break (from the compiled run's stdout).
-      const marks = [...traceOf(lesson.lesson).stdout].filter(ch => !/\s/.test(ch) && ch.charCodeAt(0) >= 32).length;
-      expect.soft(await dialog.locator('.trace-draw-cell[data-kind=mark]').count(), `${lesson.id}: one mark per printed character`).toBe(marks);
-      await dialog.locator('.trace-screen-box').scrollIntoViewIfNeeded();
-      await page.waitForTimeout(300);
-      return dialog;
-    }
     const drawExpected = (lesson: Posn) => `the Screen box drawn on squared paper (numbered rows and columns, one printed character per square, “${tc.drawIt}” pressed), the whole output of the compiled run (${lines(traceOf(lesson.lesson).stdout, lesson.lesson.spacing).length} lines), and under it the legend “${tc.drawLegend}”`;
 
-    await drawn(q5m);
+    await drawn(page, locale, q5m);
     const q5Sizes = await measure();
     info.annotations.push({ type: 'draw-2566m-q5', description: JSON.stringify(q5Sizes) });
     noSideways(q5Sizes, `2566m Q5 at ${q5Sizes.width}`);
     expect.soft(q5Sizes.screen!.scroll, `2566m Q5 fits its Screen at ${q5Sizes.width} px (${JSON.stringify(q5Sizes)})`).toBeLessThanOrEqual(q5Sizes.screen!.client);
+    await expectTabStop(page, `2566m Q5 at ${q5Sizes.width}`);
+    if (tablet) {
+      // Claude's b9396a49: between 760 and 1023 px a lesson with a long code line stacks the replay's code above its
+      // state (one column), so the Screen has the dialog's width. Everything is then reached by scrolling the dialog.
+      const reach = await reachInReplay(page);
+      info.annotations.push({ type: 'draw-2566m-q5-tablet-reach', description: JSON.stringify(reach) });
+      expect.soft(reach.longCode, '2566m Q5 on the tablet: the replay is marked as long code (data-long-code)').toBe(true);
+      expect.soft(reach.stacked, `2566m Q5 on the tablet: the code is stacked above the state (${JSON.stringify(reach)})`).toBe(true);
+      expect.soft(reach.screen?.shown, `2566m Q5 on the tablet: the Screen is reached by scrolling inside the dialog (${JSON.stringify(reach)})`).toBe(true);
+      expect.soft(reach.narration?.shown, `2566m Q5 on the tablet: the narration is reached by scrolling inside the dialog (${JSON.stringify(reach)})`).toBe(true);
+      expect.soft(reach.page.scroll, `2566m Q5 on the tablet: the page itself does not scroll sideways (${JSON.stringify(reach.page)})`).toBeLessThanOrEqual(reach.page.client);
+      expect.soft(reach.page.scrollX, '2566m Q5 on the tablet: reaching them did not move the page sideways').toBe(0);
+      await page.locator('dialog.trace-replay .trace-screen-box').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+    }
     await shot(page, info, locale, '08-draw-2566m-q5', 'Draw it: POSN 2566 midterm Q5 fits the Screen',
-      `Location: student → POSN 2566m Q5 → the compiled output handed in → “${tc.watchComputer}” (after the pass the whole run plays) → “${tc.end}” → “${tc.drawIt}”. Inspect: ${drawExpected(q5m)}. Expected: the paper fits inside the Screen at this width (checked: the Screen, the replay body and the page do not scroll sideways).`);
+      `Location: student → POSN 2566m Q5 → the compiled output handed in → “${tc.watchComputer}” (after the pass the whole run plays) → “${tc.end}” → “${tc.drawIt}”. Inspect: ${drawExpected(q5m)}. Expected: the paper fits inside the Screen at this width (checked: the Screen, the replay body and the page do not scroll sideways), so the Screen is no tab stop (checked: tabindex -1 while it fits, 0 only while it scrolls sideways).${tablet ? ' On the tablet (834 px) this lesson\'s long code is stacked above the state, in one column, so the Screen has the dialog\'s full width (checked); the Screen and the narration under it are reached by scrolling inside the dialog (checked), and the page itself does not scroll sideways (checked).' : ''}`);
     if (phone) {
       await page.setViewportSize({ width: 320, height: 844 });
       await page.waitForTimeout(400);
       const narrow = await measure();
       info.annotations.push({ type: 'draw-2566m-q5-320', description: JSON.stringify(narrow) });
       noSideways(narrow, '2566m Q5 at 320');
+      await expectTabStop(page, '2566m Q5 at 320');
       await page.locator('dialog.trace-replay .trace-screen-box').scrollIntoViewIfNeeded();
       await shot(page, info, locale, '09-draw-2566m-q5-320', 'Draw it at 320 px (this image is 320 wide on purpose): 2566m Q5',
         `Location: the replay of step 08 with the phone narrowed to 320 × 844 by the test (the smallest phone width we support). Inspect: the drawn Screen and its legend. Expected: the page and the replay body do not scroll sideways; if the paper is wider than the Screen, only the Screen scrolls sideways (measured: ${narrow.screen!.scroll} px of paper in a ${narrow.screen!.client} px Screen).`);
@@ -313,10 +418,11 @@ for (const locale of ['en', 'th'] as const) {
     }
     await page.locator('dialog.trace-replay header .trace-btn').click();
 
-    await drawn(q3s);
+    await drawn(page, locale, q3s);
     const q3Sizes = await measure();
     info.annotations.push({ type: 'draw-2563-q3', description: JSON.stringify(q3Sizes) });
     noSideways(q3Sizes, `2563 Q3 at ${q3Sizes.width}`);
+    await expectTabStop(page, `2563 Q3 at ${q3Sizes.width}`);
     await shot(page, info, locale, '10-draw-2563-q3', 'Draw it: POSN 2563 Q3 (a wide pattern)',
       `Location: student → POSN 2563 Q3 → the compiled output handed in → “${tc.watchComputer}” → “${tc.end}” → “${tc.drawIt}”. Inspect: ${drawExpected(q3s)}; the dotted squares are the leading spaces this exact-spacing question counts. Expected: the replay body and the page do not scroll sideways (checked); on a narrow screen only the Screen does (measured here: ${q3Sizes.screen!.scroll} px of paper in a ${q3Sizes.screen!.client} px Screen).`);
     if (phone) {
@@ -326,6 +432,7 @@ for (const locale of ['en', 'th'] as const) {
       info.annotations.push({ type: 'draw-2563-q3-320', description: JSON.stringify(narrow) });
       noSideways(narrow, '2563 Q3 at 320');
       expect.soft(narrow.screen!.scroll, `2563 Q3 at 320: the Screen itself scrolls sideways (${JSON.stringify(narrow)})`).toBeGreaterThan(narrow.screen!.client);
+      await expectTabStop(page, '2563 Q3 at 320');
       await page.locator('dialog.trace-replay .trace-screen-box').scrollIntoViewIfNeeded();
       await shot(page, info, locale, '11-draw-2563-q3-320', 'Draw it at 320 px (this image is 320 wide on purpose): only the Screen scrolls',
         `Location: the replay of step 10 with the phone narrowed to 320 × 844 by the test. Inspect: the drawn Screen. Expected: the paper is cut at the Screen's right edge and the Screen alone scrolls sideways (checked: ${narrow.screen!.scroll} > ${narrow.screen!.client} px), while the replay body and the page do not (checked); the legend stays readable under it.`);
@@ -478,11 +585,13 @@ for (const locale of ['en', 'th'] as const) {
     await expect(replay.locator('> div')).toBeVisible({ timeout: 60_000 }); // .luau-replay itself is height:0 (its bar is absolute)
     const stepRe = new RegExp(escapeRe(lt.replayStep).replace('\\{n\\}', '\\d+').replace('\\{total\\}', String(total)));
     await expect(replay.locator('p')).toHaveText(stepRe);
-    // The Owner (11:44): no tick and no status while the world is still building.
+    // The Owner (11:44): no tick and no verdict while the world is still building. Since Claude's 61527546 the status
+    // line stays mounted and empty until there is a verdict (Relief's 15:15 P3 2), so it is one node, with no words yet.
     await expect(checks.locator('li', { hasText: '✓' })).toHaveCount(0);
-    await expect(checks.locator('[role=status]')).toHaveCount(0);
+    await expect(checks.locator('[role=status]')).toHaveCount(1);
+    await expect(checks.locator('[role=status]')).toHaveText('');
     await shot(page, info, locale, '20-luau-replay-running', 'Watch it build: the world takes the changes one by one',
-      `Location: student → Luau lesson 1 “${luauLesson.title[locale]}” → the solution with ${fades.length} fading steps before its last line, Run${narrow ? ' (then the World tab)' : ''}. Inspect: the bar over the world and “${lt.checks}”. Expected: the bar “${lt.replayStep.replace('{n}', 'n').replace('{total}', String(total))}: Platform.Transparency = …” with “${lt.skip}”, the code line of that change highlighted, and NO ✓ and no status line under “${lt.checks}” while the replay runs.`);
+      `Location: student → Luau lesson 1 “${luauLesson.title[locale]}” → the solution with ${fades.length} fading steps before its last line, Run${narrow ? ' (then the World tab)' : ''}. Inspect: the bar over the world and “${lt.checks}”. Expected: the bar “${lt.replayStep.replace('{n}', 'n').replace('{total}', String(total))}: Platform.Transparency = …” with “${lt.skip}”, the code line of that change highlighted, and NO ✓ and no verdict line under “${lt.checks}” while the replay runs (checked: its status line is there but empty, and takes no room).`);
 
     const running = await skip.isVisible();
     expect.soft(running, 'the replay was still running when Skip was pressed').toBe(true);
@@ -601,6 +710,393 @@ for (const locale of ['en', 'th'] as const) {
     await card.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '29-luau-adapt-reload', 'After a reload, one unchanged Run: no Done',
       `Location: the browser's reload of the same lesson (the changed code comes back as the draft), then Run without any edit. Inspect: the “Try a change” card and “Mission checks”. Expected: the “${lt.adapt}” card is there at once (the lesson was passed before this visit) but WITHOUT “${lt.adaptDone}” (Relief's 12:23 P3 6: only an edit on this visit counts); the Mission checks line says “${lt.failed}”, nothing is announced.`);
+  });
+
+  // -------------------------------------------------------------------------------------------------------------------
+  // Steps 30-34b: the clean POSN retry (migration 20261005140000; the Owner, 5 Oct 14:24: a clean retry restores full
+  // points). Q1 is passed after "Show one answer" (half points), retried and passed cleanly; Q2 is mastered from the start.
+  // Step 34 is pictured on the lesson page of step 32, before step 33's reload: after a reload the worked answer of such
+  // a lesson is already open (answer_revealed stays true), so there is no "Show one answer" button left to press.
+  test(`${locale} POSN: half points after Show one answer, the retry, a clean pass and the full points back`, async ({ page }, info) => {
+    test.setTimeout(480_000);
+    const made = learner(slotFor('retry', locale, info), [[q1.db, 'open'], [q2.db, 'open']]);
+    let browserDialogs = 0; let retryCalls = 0;
+    page.on('dialog', dialog => { if (dialog.type() === 'beforeunload') { void dialog.accept(); return; } browserDialogs++; void dialog.dismiss(); });
+    page.on('request', request => { if (request.url().includes('/rpc/start_lesson_retry')) retryCalls++; });
+    await signIn(page, made.username, locale);
+    /** The learner's lesson_progress row, as text; a database without the migration reads as "unreadable" (soft checks then say so). */
+    const row = (lesson: Posn, columns: string) => {
+      try { return readLocalSql(`select concat_ws(',',${columns}) from public.lesson_progress where student_id='${made.id}' and lesson_id='${lesson.db}';`); }
+      catch (error) { return `unreadable: ${error instanceof Error ? error.message.split('\n')[0] : 'error'}`; }
+    };
+    const helpRow = page.locator('.trace-hints > .trace-row');
+    const showAnswer = helpRow.locator('.trace-btn', { hasText: tc.showAnswer });
+    const revealHint = (n: number) => helpRow.locator('.trace-btn', { hasText: fill(tc.revealHint, { n }) });
+    const worked = page.locator('.trace-worked');
+    const confirm = page.locator('dialog.trace-confirm');
+    const practise = page.locator('.trace-explain .trace-btn', { hasText: tc.practiseAgain });
+    const saved = page.locator('.lesson-header .save-notice');
+    const tile = (lesson: Posn) => page.locator(`a.lesson-tile[href^="/learn/lesson/${lesson.db}"]`);
+    const paper = practicePapers.find(item => item.id === practiceQuestions[q1.id]!.paper)!;
+    const points = (value: number) => String(Math.round(value * 100) / 100);
+    const full = practiceQuestions[q1.id]!.points; const possible = full + practiceQuestions[q2.id]!.points;
+    const scorecard = page.locator('.practice-paper', { hasText: paper.short[locale] });
+    const halfScore = t.practiceScore(points(full / 2), points(possible)); const fullScore = t.practiceScore(points(full), points(possible));
+
+    // 30: Q1 passed after hints 1 and 2 and "Show one answer" (confirmed), as step 18 does for Q2.
+    await openPosn(page, q1);
+    await revealHint(1).click();
+    await revealHint(2).click();
+    await showAnswer.click();
+    await expect(confirm.locator('p'), 'before a pass, Show one answer asks with the before-a-pass words').toHaveText(tc.confirmAnswer);
+    await confirm.locator('button[data-primary]').click();
+    await expect(worked).toBeVisible();
+    await handIn(page, q1, true);
+    await expect(saved).toHaveText(t.saved, { timeout: 30_000 });
+    expect.soft(row(q1, 'answer_revealed,clean_retry_at is not null'), 'Q1: the answer shown before the pass is recorded, no clean retry yet').toBe('t,f');
+    const xpFirst = xpOf(made.id);
+    expect.soft(xpFirst, 'Q1 with hints and the answer shown: 50 + 10 for the right prediction, no no-hint bonus').toBe(60);
+    await page.goto('/learn/courses');
+    await expect(tile(q1)).toHaveAttribute('data-state', 'completed', { timeout: 30_000 });
+    await expect(tile(q1)).toContainText(t.stateCompleted);
+    await expect(scorecard.locator('.practice-paper-count')).toHaveText(t.practicePassed(1, 2));
+    await expect(scorecard.locator('.practice-paper-points')).toHaveText(halfScore);
+    await expect(scorecard.locator('.practice-paper-stamp')).toHaveCount(0);
+    await page.locator('.practice-papers').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '30-retry-half-points', 'Passed after “Show one answer”: completed, at half its practice points',
+      `Location: student → POSN 2560 Q1 → hints 1 and 2, “${tc.showAnswer}” → “${tc.confirmYes}” (before the pass), then the compiled output handed in → My lessons (a fresh page load). Inspect: the Q1 tile and “${t.practiceTitle}”. Expected: Q1 “${posn2560q1.title[locale]}” shows “${t.stateCompleted}” with NO star; the “${paper.short[locale]}” card says “${t.practicePassed(1, 2)}” and “${halfScore}” (Q1's ${points(full)} ${full === 1 ? 'point' : 'points'} counted as half), with no “${t.practiceComplete}” stamp (checked in the database: answer_revealed true, clean_retry_at empty; 60 XP = 50 + 10 for the prediction).`);
+
+    // 31: Practise again opens a retry on the server; in it "Show one answer" is a choice again, and asks with the retry's words.
+    await openPosn(page, q1);
+    await expect(worked, 'a lesson passed with its answer shown opens with the worked answer open').toBeVisible();
+    await expect(showAnswer).toHaveCount(0);
+    await expect(practise).not.toHaveAttribute('aria-disabled', 'true');
+    const opened = page.waitForResponse(response => response.url().includes('/rpc/start_lesson_retry'), { timeout: 60_000 });
+    await practise.click();
+    await expect(confirm.locator('p')).toHaveText(tc.confirmPractise);
+    await confirm.locator('button', { hasText: tc.confirmPractiseYes }).click();
+    expect((await opened).ok(), 'start_lesson_retry answered (it needs migration 20261005140000 on the demo)').toBe(true);
+    await expect(worked, 'the retry closes the worked answer').toHaveCount(0);
+    await expect(showAnswer).toBeVisible();
+    await expect(showAnswer).not.toHaveAttribute('aria-disabled', 'true');
+    expect.soft(row(q1, 'retry_started_at is not null,retry_revealed,clean_retry_at is not null'), 'Q1: a retry is open on the server, nothing shown in it').toBe('t,f,f');
+    await showAnswer.click();
+    await expect(confirm).toBeVisible();
+    await expect(confirm.locator('p'), 'in a retry, Show one answer asks with the retry words').toHaveText(tc.confirmAnswerRetry);
+    await expect(confirm.locator('button[data-primary]')).toHaveText(tc.confirmYes);
+    await shot(page, info, locale, '31-retry-confirm', 'Practise again opens a retry: “Show one answer” asks first, in the retry\'s words',
+      `Location: the same learner → POSN 2560 Q1 again (it opens with the worked answer shown) → “${tc.practiseAgain}” → “${tc.confirmPractiseYes}” → “${tc.showAnswer}”. Inspect: the confirm dialog in the middle of the screen. Expected: the question “${tc.confirmAnswerRetry}” with the buttons “${tc.confirmYes}” and “${tc.confirmNo}” (not the before-a-pass text “${tc.confirmAnswer}”); behind it the working space and the answer box are empty and the worked answer is closed (checked in the database: a retry is open, nothing shown in it).`);
+    await confirm.locator('button', { hasText: tc.confirmNo }).click();
+    await expect(confirm).toHaveCount(0);
+    await expect(worked, '“Not now” leaves the worked answer closed').toHaveCount(0);
+    await expect.soft(showAnswer, '“Not now” puts focus back on Show one answer').toBeFocused();
+
+    // 32: the retry passed without the answer: the server calls it clean, the line shows once, the card is the quiet one.
+    const reply = await handInAgain(page, q1);
+    const result = page.locator('.trace-result[data-passed]');
+    const cleanLine = result.locator('p.trace-clean-retry[role=status]');
+    await expect(cleanLine).toHaveText(tc.cleanRetry, { timeout: 15_000 });
+    await expect(page.locator('.trace-clean-retry'), 'the clean-retry line is on the page once').toHaveCount(1);
+    await expect(result.locator('.trace-score + .trace-clean-retry'), 'the line sits right under the score').toHaveCount(1);
+    expect.soft(reply, 'complete_lesson: a repeat pass, no XP, a clean retry').toMatchObject({ alreadyCompleted: true, xpAwarded: 0, cleanRetry: true });
+    const quiet = result.locator('.lesson-celebration');
+    await expect(quiet).toHaveCount(1);
+    await expect(page.locator('.lesson-celebration'), 'one card on the page').toHaveCount(1);
+    await expect(quiet).toHaveAttribute('data-kind', 'repeat');
+    await expect(quiet).toContainText(t.alreadyInStory);
+    await expect(quiet.locator('.lesson-celebration-xp')).toHaveCount(0);
+    await expect(quiet.locator('.lesson-celebration-head')).not.toContainText(/\+\s*\d+\s*XP/);
+    expect.soft(xpOf(made.id), 'the clean retry adds no XP (xp_ledger)').toBe(xpFirst);
+    await expect.soft(page.locator(`#${q1.id}-result`), 'focus stays on the result heading').toBeFocused();
+    expect.soft(await page.locator('.lesson-sr-only[role=status]').textContent(), 'the hidden award status says nothing for a repeat pass').toBe('');
+    await cleanLine.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '32-retry-clean-pass', 'A clean pass of the retry: “Full practice points are back”, no new XP',
+      `Location: the retry of step 31 (“${tc.confirmNo}” pressed, so no answer shown in it) → the compiled output handed in. Inspect: the result card, right under the score. Expected: the line “${tc.cleanRetry}” with a star, once (checked: one line, directly under the score); under it the quiet “You did it” card: “${t.alreadyInStory}” and the level line only, with NO “+… XP”, no XP parts and no level bar (checked: xp_ledger still holds ${xpFirst} XP); the keyboard focus ring stays on the result heading (checked).`);
+
+    // 34 (on this visit, before the reload of step 33): with the full points back nothing is at stake, so the answer opens at once.
+    await expect(showAnswer).not.toHaveAttribute('aria-disabled', 'true');
+    await watchConfirms(page);
+    await showAnswer.click();
+    await expect(worked).toBeVisible();
+    await expect(confirm, 'no confirm once the full points are back').toHaveCount(0);
+    expect.soft(await confirmsSeen(page), 'no confirm dialog was added to the page').toBe(0);
+    expect.soft(browserDialogs, 'no browser dialog either').toBe(0);
+    await expect(saved).toHaveText(t.saved, { timeout: 30_000 });
+    expect.soft(row(q1, 'retry_revealed,clean_retry_at is not null,answer_revealed'), 'Q1: the answer opened after the clean pass is not recorded').toBe('f,t,t');
+    await worked.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '34-retry-answer-at-once', 'After the clean pass: “Show one answer” opens at once',
+      `Location: the lesson page of step 32, before the reload of step 33 → “${tc.showAnswer}” in the Hints panel. Inspect: the Hints panel and the worked answer. Expected: “${tc.workedTitle}” opens directly, with no confirm dialog (checked: no dialog was added to the page; “${tc.confirmYes}” / “${tc.confirmNo}” never shows), and it is not recorded (checked in the database: retry_revealed stays false). After a reload this lesson opens with its worked answer already shown, so this is the one place the button can be pressed again.`);
+
+    // 33: a fresh page load: the star and the full practice points, from the server.
+    await page.goto('/learn/courses');
+    await expect(tile(q1)).toHaveAttribute('data-state', 'mastered', { timeout: 30_000 });
+    await expect(tile(q1)).toContainText(t.stateMastered);
+    await expect(scorecard.locator('.practice-paper-count')).toHaveText(t.practicePassed(1, 2));
+    await expect(scorecard.locator('.practice-paper-points')).toHaveText(fullScore);
+    expect.soft(row(q1, 'clean_retry_at is not null,answer_revealed'), 'Q1 in the database: clean_retry_at is set and answer_revealed is still true').toBe('t,t');
+    expect.soft(xpOf(made.id), 'still no new XP after the reload').toBe(xpFirst);
+    await page.locator('.practice-papers').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '33-retry-full-points', 'After a reload: the star and the full practice points are back',
+      `Location: student → My lessons (a fresh page load after steps 31, 32 and 34). Inspect: the Q1 tile and “${t.practiceTitle}”. Expected: Q1 “${posn2560q1.title[locale]}” now shows the star and “${t.stateMastered}” (step 30: “${t.stateCompleted}”); the “${paper.short[locale]}” card says “${t.practicePassed(1, 2)}” and “${fullScore}” (step 30: “${halfScore}”). Checked in the database: clean_retry_at is set and answer_revealed is still true, so the server alone decided it; the XP total is unchanged.`);
+
+    // 34b: a lesson mastered from the start: Practise again opens no retry, and "Show one answer" opens at once, as before.
+    await openPosn(page, q2);
+    await handIn(page, q2, true);
+    await expect(saved).toHaveText(t.saved, { timeout: 30_000 });
+    await expect(practise).not.toHaveAttribute('aria-disabled', 'true');
+    const callsBefore = retryCalls;
+    await practise.click();
+    await expect(confirm.locator('p')).toHaveText(tc.confirmPractise);
+    await confirm.locator('button', { hasText: tc.confirmPractiseYes }).click();
+    await expect(page.locator('.trace-result')).toHaveCount(0);
+    await expect(page.locator('.trace-finish .lesson-celebration')).toHaveCount(1);
+    await revealHint(1).click();
+    await revealHint(2).click();
+    await watchConfirms(page);
+    await showAnswer.click();
+    await expect(worked).toBeVisible();
+    await expect(confirm, 'a mastered lesson: no confirm after Practise again').toHaveCount(0);
+    expect.soft(await confirmsSeen(page), 'Q2: no confirm dialog was added to the page').toBe(0);
+    await worked.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '34b-mastered-practise-again', 'A lesson mastered from the start: Practise again as before, no retry',
+      `Location: the same learner → POSN 2560 Q2 passed first time (“${tc.pass}”, no hints) → “${tc.practiseAgain}” → “${tc.confirmPractiseYes}” → hints 1 and 2 → “${tc.showAnswer}”. Inspect: the Hints panel and the worked answer. Expected: “${tc.workedTitle}” opens directly; the retry question “${tc.confirmAnswerRetry}” never shows (checked: no dialog was added to the page), because a lesson passed on one's own has nothing to win back (checked: no retry was opened on the server).`);
+    const again = await handInAgain(page, q2);
+    expect.soft(again, 'Q2: a repeat pass, no XP, no clean retry').toMatchObject({ alreadyCompleted: true, xpAwarded: 0, cleanRetry: false });
+    await expect(page.locator('.trace-clean-retry'), 'Q2: no retry line under the score').toHaveCount(0);
+    await expect(saved).toHaveText(t.saved, { timeout: 30_000 });
+    expect.soft(retryCalls - callsBefore, 'Q2: start_lesson_retry was never called').toBe(0);
+    expect.soft(row(q2, 'answer_revealed,retry_started_at is not null,clean_retry_at is not null'), 'Q2 in the database: mastered, no retry, no clean mark').toBe('f,f,f');
+  });
+
+  // -------------------------------------------------------------------------------------------------------------------
+  // Steps 35 and 35b: while a hand-in is saving (record_lesson_run held back in the browser, so complete_lesson waits
+  // behind it), "Show one answer" and "Practise again" wait as Hand in does: aria-disabled, described by Hand in.
+  test(`${locale} POSN: Show one answer and Practise again wait while a hand-in is saving`, async ({ page }, info) => {
+    test.setTimeout(300_000);
+    const made = learner(slotFor('wait', locale, info), [[q1.db, 'open'], [q2.db, 'open']]);
+    await signIn(page, made.username, locale);
+    await openPosn(page, q1);
+    const helpRow = page.locator('.trace-hints > .trace-row');
+    const showAnswer = helpRow.locator('.trace-btn', { hasText: tc.showAnswer });
+    const practise = page.locator('.trace-explain .trace-btn', { hasText: tc.practiseAgain });
+    const handInButton = page.locator(`#${q1.id}-hand-in`);
+    const confirm = page.locator('dialog.trace-confirm');
+    const worked = page.locator('.trace-worked');
+    /** The text of the element a button's aria-describedby names. */
+    const described = async (button: Locator) => { const id = await button.getAttribute('aria-describedby'); return id ? ((await page.locator(`[id="${id}"]`).textContent()) ?? '').trim() : null; };
+    await helpRow.locator('.trace-btn', { hasText: fill(tc.revealHint, { n: 1 }) }).click();
+    await helpRow.locator('.trace-btn', { hasText: fill(tc.revealHint, { n: 2 }) }).click();
+    await expect(showAnswer, 'with both hints open and nothing saving, Show one answer is ready').not.toHaveAttribute('aria-disabled', 'true');
+    const choice = page.locator('.trace-predict button[data-choice="pass"]');
+    await choice.click();
+    await expect(choice).toHaveAttribute('aria-pressed', 'true');
+    await page.locator(`#${q1.id}-answer`).fill(q1.answer);
+
+    const hold = await holdRpc(page, 'record_lesson_run');
+    await handInButton.click();
+    await expect(handInButton).toHaveAttribute('aria-disabled', 'true');
+    await expect(handInButton).toHaveText(tc.handingIn);
+    await expect(page.locator('.trace-result[data-passed]')).toBeVisible();
+    for (const [name, button] of [['Show one answer', showAnswer], ['Practise again', practise]] as const) {
+      await expect(button, `${name} waits while the hand-in is saving`).toHaveAttribute('aria-disabled', 'true');
+      await expect(button, `${name} is described by Hand in`).toHaveAttribute('aria-describedby', `${q1.id}-hand-in`);
+      expect.soft(await described(button), `${name}: its description reads as Hand in does while saving`).toBe(tc.handingIn);
+    }
+    expect.soft(await page.locator('.lesson-celebration').count(), 'no “You did it” card before the server has the pass').toBe(0);
+    await page.locator('.trace-hints').scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '35-posn-answer-waits', 'While a hand-in is saving: “Show one answer” waits',
+      `Location: student → POSN 2560 Q1 → hints 1 and 2 → “${tc.pass}” and the compiled output → “${tc.handIn}”, with the run's save held back by the test. Inspect: the Hints panel and the hand-in button. Expected: the hand-in button reads “${tc.handingIn}”; “${tc.showAnswer}” is shown as waiting (checked: aria-disabled, and described by the hand-in button, so a screen reader hears “${tc.handingIn}”); the result is marked already, but there is no “You did it” card yet.`);
+    await practise.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '35b-posn-practise-waits', 'While a hand-in is saving: “Practise again” waits',
+      `Location: the same moment as step 35 (the save still held back), further down the page. Inspect: the button “${tc.practiseAgain}” at the end of “${tc.steps[3]}”. Expected: “${tc.practiseAgain}” is shown as waiting (checked: aria-disabled, described by the hand-in button, which reads “${tc.handingIn}”); pressing it or “${tc.showAnswer}” now does nothing (checked after this picture: no dialog opens).`);
+    // Pressed while waiting, both do nothing: no confirm, no worked answer.
+    await watchConfirms(page);
+    await showAnswer.dispatchEvent('click'); // a plain click() would wait for the button to stop being aria-disabled
+    await practise.dispatchEvent('click');
+    await page.waitForTimeout(500);
+    expect.soft(await confirmsSeen(page), 'pressed while waiting, neither button opens a confirm').toBe(0);
+    expect.soft(await worked.count(), 'pressed while waiting, Show one answer opens nothing').toBe(0);
+    await expect(handInButton, 'the hand-in is still saving').toHaveText(tc.handingIn);
+
+    const completed = page.waitForResponse(response => response.url().includes('/rpc/complete_lesson'), { timeout: 60_000 });
+    hold.release();
+    expect((await completed).ok(), 'complete_lesson after the held run').toBe(true);
+    await hold.stop();
+    await expect(handInButton).toHaveText(tc.handIn, { timeout: 15_000 });
+    await expect(handInButton).not.toHaveAttribute('aria-disabled', 'true');
+    for (const [name, button] of [['Show one answer', showAnswer], ['Practise again', practise]] as const) {
+      await expect(button, `${name} is ready once the hand-in is saved`).not.toHaveAttribute('aria-disabled', 'true');
+      expect.soft(await button.getAttribute('aria-describedby'), `${name}: no waiting description left`).toBeNull();
+    }
+    // Ready for real: the answer opens at once after the saved pass, and Practise again asks its usual question.
+    await showAnswer.click();
+    await expect(worked).toBeVisible();
+    expect.soft(await confirmsSeen(page), 'after the saved pass the answer opens with no confirm').toBe(0);
+    await practise.click();
+    await expect(confirm.locator('p')).toHaveText(tc.confirmPractise);
+    await confirm.locator('button', { hasText: tc.confirmNo }).click();
+    await expect(confirm).toHaveCount(0);
+  });
+
+  // -------------------------------------------------------------------------------------------------------------------
+  // Steps 36 and 37 (Claude's 61527546): Luau's "Show one answer" waits while a run is saving, and the Mission checks
+  // status line stays one mounted node, empty during the replay and then holding the verdict.
+  test(`${locale} Luau: Show one answer waits while a run is saving; the checks status line is one node`, async ({ page }, info) => {
+    test.setTimeout(360_000);
+    const narrow = info.project.name !== 'desktop';
+    const made = learner(slotFor('luauWait', locale, info), []);
+    let dialogs = 0;
+    page.on('dialog', dialog => { if (dialog.type() === 'beforeunload') { void dialog.accept(); return; } dialogs++; void dialog.dismiss(); });
+    await signIn(page, made.username, locale);
+    await page.goto(`/learn/lesson/${luauOne}`);
+    await expect(page.locator('.cm-content')).toBeVisible({ timeout: 60_000 });
+    const tab = (index: number) => page.locator('.luau-tabs button').nth(index);
+    const runButton = page.locator('.luau-editor-actions > button:first-child, .luau-mobile-run').filter({ visible: true }).first();
+    const checks = page.locator(`section[aria-label="${lt.checks}"]`);
+    const status = checks.locator('p[role=status]');
+    const replay = page.locator('.luau-replay');
+    const guide = page.locator('.luau-guide-pane');
+    const answer = guide.getByRole('button', { name: lt.answer, exact: true });
+    const hint = guide.locator('button', { hasText: lt.hint });
+
+    // Every hint open before the run, so only the run can make the button wait.
+    if (narrow) await tab(2).click();
+    for (let n = 0; n < luauLesson.hints.length; n++) await hint.click();
+    await expect(answer, 'every hint open, nothing running: Show one answer is ready').toBeEnabled();
+    if (narrow) await tab(0).click();
+    const hold = await holdRpc(page, 'record_lesson_run');
+    await typeAndRun(page, luauSolution);
+    await expect(page.locator('.luau-output p[role=status]')).toHaveText(lt.saving, { timeout: 60_000 });
+    if (narrow) await tab(2).click();
+    await expect(answer, 'Show one answer waits while the run is saving').toBeDisabled();
+    await expect.soft(runButton, 'Run waits too while the run is saving').toBeDisabled();
+    await expect.soft(runButton, 'the run itself is over (Run, not Stop): only the save is pending').toHaveText(lt.run);
+    await answer.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '36-luau-answer-waits', 'Luau: “Show one answer” waits while a run is saving',
+      `Location: student → Luau lesson 1 “${luauLesson.title[locale]}” → every hint opened (“${lt.hint} (${luauLesson.hints.length}/${luauLesson.hints.length})”) → the solution, Run, with the run's save held back by the test${narrow ? ' → the Guide tab' : ''}. Inspect: the Hints section of the Guide pane${narrow ? ' and the Run button' : ', the Run button and the Output pane'}. Expected: “${lt.answer}” is disabled (greyed) while the run is being saved, and so is “${lt.run}”${narrow ? '' : `; the Output pane says “${lt.saving}”`} (checked: the output's status reads “${lt.saving}”). Before the run the button was enabled (checked).`);
+    const completed = page.waitForResponse(response => response.url().includes('/rpc/complete_lesson'), { timeout: 90_000 });
+    hold.release();
+    expect((await completed).ok(), 'complete_lesson after the held run').toBe(true);
+    await hold.stop();
+    await expect(answer, 'Show one answer is ready again once the run is saved').toBeEnabled({ timeout: 30_000 });
+    expect.soft(dialogs, 'no browser dialog during the wait').toBe(0);
+
+    // 37: a second run with a long replay. The status line is watched from before the edit to the verdict.
+    await expect(replay).toHaveCount(0, { timeout: 60_000 });
+    await expect(status).toHaveText(lt.passed);
+    await page.evaluate(label => {
+      const node = [...document.querySelectorAll('section[aria-label]')].find(section => section.getAttribute('aria-label') === label)!.querySelector('p[role=status]')!;
+      const w = window as unknown as { __checks: { node: Element; texts: string[]; removed: number } };
+      w.__checks = { node, texts: [node.textContent ?? ''], removed: 0 };
+      new MutationObserver(records => {
+        for (const record of records) for (const gone of record.removedNodes) if (gone === node || (gone instanceof Element && gone.contains(node))) w.__checks.removed++;
+        const text = node.textContent ?? '';
+        if (text !== w.__checks.texts[w.__checks.texts.length - 1]) w.__checks.texts.push(text);
+      }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    }, lt.checks);
+    if (narrow) await tab(0).click();
+    const again = page.waitForResponse(response => response.url().includes('/rpc/complete_lesson'), { timeout: 90_000 });
+    await typeAndRun(page, luauBuild.code);
+    if (narrow) await tab(1).click();
+    await expect(replay.locator('> div')).toBeVisible({ timeout: 60_000 });
+    await expect(status, 'no verdict while the world is still building').toHaveText('');
+    await expect(replay, 'the replay ends by itself').toHaveCount(0, { timeout: 60_000 });
+    await expect(status).toHaveText(lt.passed);
+    await expect(page.locator('.luau-replay-status')).toHaveText(replayNote(locale, 'replayDone', luauBuild.total));
+    expect((await again).ok()).toBe(true);
+    const watched = await page.evaluate(label => {
+      const w = window as unknown as { __checks: { node: Element; texts: string[]; removed: number } };
+      const now = [...document.querySelectorAll('section[aria-label]')].find(section => section.getAttribute('aria-label') === label)?.querySelector('p[role=status]') ?? null;
+      return { same: now === w.__checks.node, connected: w.__checks.node.isConnected, removed: w.__checks.removed, texts: w.__checks.texts, lines: document.querySelectorAll('section[aria-label] > p[role=status]').length };
+    }, lt.checks);
+    info.annotations.push({ type: 'luau-checks-status', description: JSON.stringify(watched) });
+    expect.soft(watched.same && watched.connected, `the status line is the same DOM node from before the run to the verdict (${JSON.stringify(watched)})`).toBe(true);
+    expect.soft(watched.removed, 'the status line was never removed from the page').toBe(0);
+    expect.soft(watched.texts, 'its words: the first verdict, empty for the edit and the replay, then the new verdict').toEqual([lt.passed, '', lt.passed]);
+    await checks.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '37-luau-checks-status', 'Luau: the Mission checks line holds the verdict after the replay',
+      `Location: the same lesson after step 36 → the solution with ${luauBuild.total - (luauSolution.split('\n').length - 1)} fading steps before its last line, Run${narrow ? ' → the World tab' : ''}, and the replay left to end by itself (no Skip). Inspect: “${lt.checks}” under the world. Expected: every check has its ✓ and the line under the heading says “${lt.passed}”. Checked: during the replay the line was there but empty; it is the same element from before the run to the verdict (never removed and added again), so a screen reader hears the verdict once, when it arrives; the hidden status says “${replayNote(locale, 'replayDone', luauBuild.total)}”.`);
+  });
+
+  // -------------------------------------------------------------------------------------------------------------------
+  // Steps 38, 38b and 39 (Claude's b9396a49): the drawn Screen is a tab stop only while its paper scrolls sideways; the
+  // legend's wording, on the narrowest phone (320 px, phone project only).
+  test(`${locale} Draw it: the Screen is a tab stop only while it scrolls sideways; the legend at 320 px`, async ({ page }, info) => {
+    test.setTimeout(300_000);
+    const phone = info.project.name === 'phone'; const desktop = info.project.name === 'desktop';
+    const made = learner(slotFor('tabStop', locale, info), [[q5m.db, 'open'], [q3s.db, 'open']]);
+    await signIn(page, made.username, locale);
+    const dialog = page.locator('dialog.trace-replay');
+    /** Focus on "Draw it", then one Tab: the Screen is the next stop only while it scrolls sideways; then where the focus is. */
+    async function tabFromToggle(where: string) {
+      const stop = await expectTabStop(page, where);
+      await dialog.locator('.trace-screen-head button').focus();
+      await page.keyboard.press('Tab');
+      const focus = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement | null; const style = element ? getComputedStyle(element) : null;
+        return {
+          screen: !!element?.matches('.trace-screen'), ring: !!element?.matches(':focus-visible'), outline: style ? `${style.outlineStyle} ${style.outlineWidth}` : '',
+          name: (element?.getAttribute('aria-label') ?? element?.textContent ?? '').replace(/\s+/g, ' ').trim().slice(0, 60),
+        };
+      });
+      info.annotations.push({ type: `tab-stop ${where}`, description: JSON.stringify({ ...stop, focus }) });
+      expect.soft(focus.screen, `${where}: Tab from “Draw it” lands on the Screen only while it scrolls sideways (${JSON.stringify({ ...stop, focus })})`).toBe(stop.scrolls);
+      expect.soft(focus.ring, `${where}: the control that took the focus shows a keyboard focus ring`).toBe(true);
+      if (stop.scrolls) expect.soft(focus.outline, `${where}: the focused Screen has the player's 3 px focus ring`).toBe('solid 3px');
+      await dialog.locator('.trace-screen-box').scrollIntoViewIfNeeded();
+      await page.waitForTimeout(300);
+      return { ...stop, focus };
+    }
+    const outcome = (stop: Awaited<ReturnType<typeof tabFromToggle>>) => (stop.scrolls
+      ? `at this width the paper is wider than the Screen (measured: ${stop.scroll} px of paper in a ${stop.client} px Screen), so the Screen is a tab stop (checked: tabindex 0): the focus ring is on the Screen itself, and the left and right arrow keys then scroll it`
+      : `at this width the whole paper shows (measured: ${stop.scroll} px in a ${stop.client} px Screen), so the Screen is no tab stop (checked: tabindex -1): Tab goes past it and the focus ring is on the next control (“${stop.focus.name}”), not on the Screen`);
+
+    await drawn(page, locale, q5m);
+    const fits = await tabFromToggle(`2566m Q5 at ${info.project.name}`);
+    if (desktop) expect.soft(fits.tabindex, 'PC: 2566m Q5 fits its Screen, so it is no tab stop').toBe('-1');
+    await shot(page, info, locale, '38-draw-tab-stop-2566m-q5', 'Draw it tab stop: POSN 2566 midterm Q5',
+      `Location: student → POSN 2566m Q5 → the compiled output handed in → “${tc.watchComputer}” → “${tc.end}” → “${tc.drawIt}”, then by keyboard: focus on “${tc.drawIt}” and one press of Tab. Inspect: the Screen box (“${tc.screen}”) and where the focus ring is. Expected: ${outcome(fits)}.`);
+    await page.locator('dialog.trace-replay header .trace-btn').click();
+
+    await drawn(page, locale, q3s);
+    const wide = await tabFromToggle(`2563 Q3 at ${info.project.name}`);
+    if (phone) expect.soft(wide.tabindex, 'phone 390: 2563 Q3 is wider than its Screen, so it is a tab stop').toBe('0');
+    await shot(page, info, locale, '38b-draw-tab-stop-2563-q3', 'Draw it tab stop: POSN 2563 Q3 (a wide pattern)',
+      `Location: student → POSN 2563 Q3 → the compiled output handed in → “${tc.watchComputer}” → “${tc.end}” → “${tc.drawIt}”, then by keyboard: focus on “${tc.drawIt}” and one press of Tab. Inspect: the Screen box (“${tc.screen}”) and where the focus ring is. Expected: ${outcome(wide)}.`);
+    // CLAUDE 853203a3 (Relief's 23:41 P3): a focused Screen keeps the focus when a step to Start leaves nothing drawn.
+    const screen = page.locator('dialog.trace-replay .trace-screen');
+    await screen.focus();
+    await page.keyboard.press('Home');
+    await page.waitForTimeout(300);
+    expect.soft(await screen.evaluate(element => element === document.activeElement), 'after Home the focus is still on the Screen, not on the page').toBe(true);
+    expect.soft(await page.evaluate(() => !!document.activeElement?.closest('dialog.trace-replay')), 'the focus stays inside the replay dialog').toBe(true);
+    await page.keyboard.press('End'); // back to the drawn end state for the step that follows
+    await page.waitForTimeout(300);
+
+    if (phone) {
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await page.setViewportSize({ width: 320, height: 844 });
+      await page.waitForTimeout(400);
+      const legend = dialog.locator('.trace-screen-box > p.trace-help');
+      await expect(legend).toHaveText(tc.drawLegend);
+      const narrowStop = await expectTabStop(page, '2563 Q3 at 320');
+      await legend.evaluate(element => element.scrollIntoView({ block: 'end' }));
+      await page.waitForTimeout(300);
+      const fit = await legend.evaluate(element => {
+        const box = element.getBoundingClientRect(); const view = element.closest('.trace-replay-body')!.getBoundingClientRect();
+        return {
+          left: Math.round(box.left), right: Math.round(box.right), top: Math.round(box.top), bottom: Math.round(box.bottom), width: innerWidth,
+          view: { top: Math.round(view.top), bottom: Math.round(view.bottom) }, cut: element.scrollWidth > element.clientWidth, page: document.documentElement.scrollWidth,
+        };
+      });
+      info.annotations.push({ type: 'draw-legend-320', description: JSON.stringify({ ...fit, ...narrowStop }) });
+      expect.soft(fit.left >= 0 && fit.right <= fit.width && !fit.cut, `the legend is not cut sideways at 320 px (${JSON.stringify(fit)})`).toBe(true);
+      expect.soft(fit.top >= fit.view.top - 1 && fit.bottom <= fit.view.bottom + 1, `the whole legend shows inside the replay at 320 px (${JSON.stringify(fit)})`).toBe(true);
+      expect.soft(fit.page, 'the page does not scroll sideways at 320 px').toBeLessThanOrEqual(fit.width);
+      await shot(page, info, locale, '39-draw-legend-320', 'Draw it at 320 px (this image is 320 wide on purpose): the legend\'s wording',
+        `Location: the replay of step 38b with the phone narrowed to 320 × 844 by the test (the smallest phone width we support), the legend scrolled into view. Inspect: the text under the drawn Screen. Expected: the legend reads “${tc.drawLegend}”, wrapped inside the Screen box with no word cut at the right edge (checked) and no sideways scrolling of the page (checked); at this width the paper is wider than the Screen (${narrowStop.scroll} px in ${narrowStop.client} px), so the Screen is a tab stop (checked: tabindex ${narrowStop.tabindex}).`);
+      await page.setViewportSize({ width: 390, height: 844 });
+    }
   });
 }
 

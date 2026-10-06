@@ -43,6 +43,10 @@ export const traceCopy = {
     hint2Full: 'Hint 2 shows the full solution, answer included.',
     watchRound: 'Watch up to the end of round {round}', showAnswer: 'Show one answer', showAnswerLocked: 'Show one answer opens after both hints.',
     confirmAnswer: 'Open the worked answer? You still write and hand in your own answer, but the no-hint bonus is gone for this lesson and passing it now earns half its practice points.',
+    // A practice round after a pass whose answer was shown first (the Owner, 5 Oct 14:24): passing it without the answer
+    // brings the full practice points back; the confirm says what opening it costs then, and the passed round says so.
+    confirmAnswerRetry: 'Open the worked answer? Then this lesson stays at half its practice points. Practise again and pass without the answer to get the full points back.',
+    cleanRetry: 'Full practice points are back',
     confirmYes: 'Open it', confirmNo: 'Not now', workedTitle: 'Worked answer', computerTable: 'The computer’s table',
     workedScreen: 'What the program prints:', workedScreenSpaces: 'What the program prints (each · is one space):',
     replayTitle: 'Computer’s turn', watchComputer: 'Watch the computer trace it', replaySource: 'Recorded from this C program compiled with {compiler}. Your browser only replays it.',
@@ -248,6 +252,8 @@ export const traceCopy = {
     hint2Full: 'คำใบ้ที่ 2 แสดงวิธีทำทั้งหมด รวมถึงคำตอบด้วย',
     watchRound: 'ดูรีเพลย์ถึงจบรอบที่ {round}', showAnswer: 'ดูตัวอย่างคำตอบ', showAnswerLocked: 'ปุ่มดูตัวอย่างคำตอบจะเปิดได้หลังใช้คำใบ้ครบ 2 ข้อ',
     confirmAnswer: 'เปิดตัวอย่างคำตอบหรือไม่? ยังต้องเขียนและส่งคำตอบเอง แต่จะไม่ได้โบนัสการไม่ใช้คำใบ้ในบทเรียนนี้ และข้อนี้เมื่อทำผ่านจะได้คะแนนฝึกครึ่งหนึ่ง',
+    confirmAnswerRetry: 'เปิดตัวอย่างคำตอบหรือไม่? ถ้าเปิด ข้อนี้จะยังได้คะแนนฝึกครึ่งหนึ่ง ฝึกอีกครั้งและทำผ่านโดยไม่เปิดคำตอบ จึงจะได้คะแนนฝึกเต็มคืน',
+    cleanRetry: 'คะแนนฝึกเต็มกลับมาแล้ว',
     confirmYes: 'เปิดเลย', confirmNo: 'ยังก่อน', workedTitle: 'ตัวอย่างคำตอบ', computerTable: 'ตารางของคอมพิวเตอร์',
     workedScreen: 'สิ่งที่โปรแกรมพิมพ์ออกมา:', workedScreenSpaces: 'สิ่งที่โปรแกรมพิมพ์ออกมา (· แต่ละจุดคือช่องว่าง 1 ช่อง):',
     replayTitle: 'ถึงตาคอมพิวเตอร์', watchComputer: 'ดูคอมพิวเตอร์ไล่โค้ด', replaySource: 'บันทึกจากโปรแกรม C นี้ที่คอมไพล์ด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',
@@ -263,7 +269,7 @@ export const traceCopy = {
     lampCheckTrue: '{filled} เป็นจริง', lampCheckFalse: '{filled} เป็นเท็จ',
     letterCell: 'ตัวอักษร', quizLetterHelp: "พิมพ์ตัวอักษรนั้นได้เลย จะมีเครื่องหมาย ' ' ครอบหรือไม่ก็ได้",
     screen: 'หน้าจอ', nothingPrinted: '(ยังไม่มีอะไรพิมพ์ออกมา)', drawIt: 'วาดเป็นตาราง',
-    drawLegend: 'หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องขอบจุดคือเว้นวรรค ช่องที่ระบายสีเพิ่งพิมพ์ออกมา และช่องขอบประหนาคือตำแหน่งของตัวถัดไป',
+    drawLegend: 'หนึ่งช่องคือหนึ่งตัวอักษรที่พิมพ์ ช่องที่ขอบเป็นจุด ๆ คือเว้นวรรค ช่องที่ระบายสีคือตัวที่เพิ่งพิมพ์ออกมา และช่องที่ขอบเป็นเส้นประหนาคือตำแหน่งของตัวถัดไป',
     yours: 'ในกระดาษ {mine}', firstDifference: 'จุดแรกที่ต่างกัน',
     pausedPaper: 'หยุดตรงนี้: นี่คือจุดแรกที่กระดาษต่างจากคอมพิวเตอร์ แก้แล้วส่งคำตอบอีกครั้ง',
     pausedMatch: 'พื้นที่ทดตรงกับคอมพิวเตอร์จนจบ จุดที่ต่างจึงอยู่ที่คำตอบ ลองคิดคำตอบใหม่จากตารางในพื้นที่ทด แล้วส่งอีกครั้ง',

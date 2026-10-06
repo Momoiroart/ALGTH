@@ -10,7 +10,7 @@ import { studentTh } from '../../i18n/student.th';
 import * as courseMap from './courseMap';
 import * as highlights from './highlights';
 import { LessonCelebration, LessonFinished } from './LessonCelebration';
-import { completedInCache, type SavedState } from './LessonPage';
+import { cleanRetryInCache, completedInCache, lessonProgress, openPendingRetry, openRetry, retryInCache, retryOpen, saveRun, type RetrySaves, type SavedState } from './LessonPage';
 import type { Evidence } from './players';
 import { StudentHome } from './StudentHome';
 import type { CourseMap, FinishNext, LessonState, MapLesson } from './courseMapModel';
@@ -183,13 +183,14 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
   const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('return <div className="lesson-page">'));
   it('asks for the course map only once the lesson is finished, on this visit or before (the options: courseMapQuery.test.ts)', () => {
-    expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (saved.progress.answer_revealed ? 'completed' : 'mastered') : null;");
+    expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;");
     expect(page).toContain('const map = useCourseMap({ enabled: !!award || !!finishedAs });');
   });
-  it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither (P2 #3, P3 #4)', () => {
+  it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither, but a clean retry refreshes the map (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');
     expect(complete).toContain('if(mounted.current){if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}setAward(response);}');
-    expect(complete).toContain('if(first)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
+    expect(complete).toContain('if(first||clean)void queries.invalidateQueries({queryKey:courseMapKey(user)});');
+    expect(complete.match(/invalidateQueries\(\{queryKey:courseMapKey/g)).toHaveLength(1);
     expect(page).not.toContain("queryKey:['student-lessons'");
   });
   it('the XP Home shows refreshes under its real key, and nothing after the finish holds the player (Relief 15:03 P3 #5)', () => {
@@ -217,7 +218,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).not.toContain('finishInResult');
   });
   it('Luau leaves the step to the banner of its one-screen layout; only POSN shows it under the result (Relief 15:03 P3 #2)', () => {
-    expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, ...props }: PlayerProps) {');
+    expect(readFileSync(new URL('./players/luau.tsx', import.meta.url), 'utf8')).toContain('function LuauPlayer({ slug, initialCompleted: _completed, finishSlot: _finish, initialCleanRetry: _clean, initialRetry: _open, onRetry: _retry, ...props }: PlayerProps) {');
   });
   // The 12:23 re-review: POSN's card is no live region (P3 5), so its first award is said once, by a hidden status that
   // never remounts. Only a first finish fills it (a repeat pass or Practise again leaves it as it is, so nothing is read
@@ -246,5 +247,220 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(review).toContain("await expect(page.locator('a.lesson-next')).toHaveCount(1);");
     for (const name of ['lesson-celebration', 'lesson-next']) expect(card, name).toContain(`className="${name}"`);
     expect(readFileSync(new URL('../../../../../courses/luau/src/LessonPlayground.tsx', import.meta.url), 'utf8')).toContain('<div className="luau-playground">');
+  });
+});
+
+// The clean retry (the Owner, 5 Oct 14:24; migration 20261005140000): Practise again in POSN opens a retry on the server,
+// and a repeat pass the server calls clean brings the star back without XP. The player's side: answer-after-pass.test.ts.
+describe('the clean retry: the cache and the wiring', () => {
+  const key = ['lesson', 'synthetic-student', 'lesson-1'];
+  const row = { draft_code: 'synthetic', hints_used: 2, answer_revealed: true, attempts: 4, status: 'completed' as const, content_version: 'posn-v1', updated_at: '2026-10-05T14:00:00.000Z' };
+  const cached = (progress: SavedState['progress']): SavedState => ({ id: 'lesson-1', slug: 'posn-2560-q1', kind: 'trace', content_version: 'posn-v1', progress, prediction: null, note: '' });
+  it('cleanRetryInCache marks the cached lesson once and keeps the rest; nothing cached stays nothing', () => {
+    const client = new QueryClient();
+    client.setQueryData(key, cached(row));
+    client.setQueryData(key, (old: SavedState | undefined) => cleanRetryInCache(old, '2026-10-05T14:30:00.000Z'));
+    expect(client.getQueryData(key)).toEqual(cached({ ...row, clean_retry_at: '2026-10-05T14:30:00.000Z' }));
+    client.setQueryData(key, (old: SavedState | undefined) => cleanRetryInCache(old, '2026-10-05T15:00:00.000Z'));
+    expect((client.getQueryData(key) as SavedState).progress?.clean_retry_at, 'the first mark stays, as on the server').toBe('2026-10-05T14:30:00.000Z');
+    expect(cleanRetryInCache(cached(null))).toEqual(cached(null));
+    expect([cleanRetryInCache(undefined), cleanRetryInCache(null)]).toEqual([undefined, null]);
+  });
+  const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
+  const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('const retry = () =>'));
+  it('reads clean_retry_at with the lesson (lessonProgress, below), hands it to the player, and counts it in the finished state', () => {
+    expect(page).toContain('      lessonProgress(client,user,lessonId),');
+    expect(page).toContain('initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)}');
+    expect(readFileSync(new URL('./courseMap.ts', import.meta.url), 'utf8')).toContain('        courseMapProgress(client, auth.session!.user.id),');
+  });
+  it('only a repeat pass the server calls clean counts; it marks the cache, refreshes the map and tells the player, with no XP of its own', () => {
+    expect(complete).toContain('const clean=!first&&response.cleanRetry===true;');
+    expect(complete).toContain("if(clean)queries.setQueryData(['lesson',user,saved.id],(old:SavedState|null|undefined)=>cleanRetryInCache(old));");
+    expect(complete).toContain('return {cleanRetry:clean};');
+    // The star of the "You did it" card is a first finish's only; a clean retry's card stays the quiet one.
+    expect(complete.match(/setMastered\(/g)).toHaveLength(1);
+  });
+  // The wiring only; what the saves do is driven below (saveRun, openPendingRetry), with a fake rpc and a real cache.
+  it('Practise again opens the retry through the save queue, for the POSN player only; a run’s job saves through saveRun', () => {
+    const source = page.replace(/\r\n/g, '\n');
+    expect(source).toContain("const saves: RetrySaves = { rpc, lessonId: saved.id, retryPending, cache: change => queries.setQueryData(['lesson',auth.session?.user.id,saved.id],change) };");
+    expect(source).toContain('const retry = () => { retryPending.current=true; return enqueue(()=>openPendingRetry(saves)).catch(()=>true); };');
+    expect(source).toContain('onComplete={complete} onRetry={retry} finishSlot=');
+    expect(source.match(/rpc\('start_lesson_retry'/g), 'only openRetry calls it').toHaveLength(1);
+    expect(source.match(/retryPending\.current=true/g), 'only Practise again makes a retry pending').toHaveLength(1);
+    const run = source.slice(source.indexOf('const recordRun = async'), source.indexOf('const complete = async'));
+    const job = run.indexOf('await enqueue(async()=>{'); const prediction = run.indexOf("await rpc('record_prediction',"); const saving = run.indexOf('await saveRun(saves,evidence);');
+    expect([job > 0, prediction > job, saving > prediction]).toEqual([true, true, true]);
+    expect(run.indexOf('\n    });\n  };'), 'all inside the run’s own queued job').toBeGreaterThan(saving);
+    expect(source, 'a failed call keeps PostgREST’s code for openRetry').toContain("if(failure) throw Object.assign(new Error('save'),{code:failure.code}); return data;");
+  });
+  // A run's saves, driven (the 16:10 review of fix 1, P3 on the tests): a fake rpc that logs every call and fails the
+  // ones named, the flag Practise again sets, and a real QueryClient as the cache.
+  const failing = (code?: string) => Object.assign(new Error('save'), code === undefined ? {} : { code });
+  const server = (fails: Record<string, Error> = {}) => {
+    const calls: [string, Record<string, unknown>][] = [];
+    const rpc = (name: string, args: Record<string, unknown>) => { calls.push([name, args]); const failure = fails[name]; return failure ? Promise.reject(failure) : Promise.resolve({}); };
+    return { calls, rpc, names: () => calls.map(([name]) => name) };
+  };
+  const saves = (rpc: RetrySaves['rpc'], progress: SavedState['progress'], pending = true) => {
+    const client = new QueryClient(); client.setQueryData(key, cached(progress));
+    const value: RetrySaves = { rpc, lessonId: 'lesson-1', retryPending: { current: pending }, cache: change => client.setQueryData(key, change) };
+    return { value, progress: () => (client.getQueryData(key) as SavedState).progress };
+  };
+  const evidence = (hintsUsed: number, answerRevealed: boolean): Evidence => ({ result: { error: null }, checks: [{ id: 'line-1', passed: true }] as Evidence['checks'], passed: true, contentVersion: 'posn-v1', lessonId: 'lesson-1', code: 'synthetic', attempts: 5, hintsUsed, answerRevealed, prediction: null });
+  const recorded = ['record_lesson_run', { p_lesson_id: 'lesson-1', p_code: 'synthetic', p_result: { checks: [{ id: 'line-1', passed: true }], runtimeError: null }, p_content_version: 'posn-v1' }];
+  // The review's P3 2/4: opened first, then the reconcile, then the run; opened after the reconcile it would clear a mark.
+  it('saveRun: a pending retry is opened first, then the help is reconciled and the run recorded; the cache has the open retry', async () => {
+    const online = server(); const state = saves(online.rpc, row);
+    await saveRun(state.value, evidence(1, false));
+    expect(online.calls).toEqual([['start_lesson_retry', { p_lesson_id: 'lesson-1' }], ['use_lesson_hint', { p_lesson_id: 'lesson-1', p_hint_index: 1 }], recorded]);
+    expect(state.value.retryPending.current).toBe(false);
+    expect(retryOpen(state.progress())).toBe(true);
+    const later = server(); const again = saves(later.rpc, row, false);
+    await saveRun(again.value, evidence(0, false));
+    expect([later.calls, again.progress()], 'nothing pending: the run alone').toEqual([[recorded], row]);
+  });
+  // The 16:10 review, fix 1 (P2): before 20261005140000 start_lesson_retry does not exist (PGRST202). Practise again then
+  // left the retry pending for good, and every later hand-in asked for it first and failed: no run or pass was saved.
+  for (const code of ['PGRST202', '42883'])
+    it(`saveRun: on a backend without the retry (${code}) the opening ends, and the help and the run are saved`, async () => {
+      const older = server({ start_lesson_retry: failing(code) }); const state = saves(older.rpc, row);
+      await saveRun(state.value, evidence(2, false));
+      expect(older.names()).toEqual(['start_lesson_retry', 'use_lesson_hint', 'record_lesson_run']);
+      expect([state.value.retryPending.current, state.progress()], 'no longer pending; the cache has no retry').toEqual([false, row]);
+      await saveRun(state.value, evidence(2, false));
+      expect(older.names().slice(3), 'the next run is not held back').toEqual(['use_lesson_hint', 'record_lesson_run']);
+    });
+  // The 16:10 review of fix 1 (P3): an opening that failed for the network alone was swallowed, and the run saved without
+  // a retry on the server, so its pass got no clean line and no reason. It now fails the run, and the next run sends it.
+  it('saveRun: an opening that fails (offline) fails the run and stays pending; the next run opens it ahead of its saves', async () => {
+    const offline = failing(); let fails: Record<string, Error> = { start_lesson_retry: offline };
+    const calls: string[] = [];
+    const rpc = (name: string) => { calls.push(name); return fails[name] ? Promise.reject(fails[name]) : Promise.resolve({}); };
+    const state = saves(rpc, row);
+    await expect(saveRun(state.value, evidence(1, false))).rejects.toBe(offline);
+    expect([calls, state.value.retryPending.current, state.progress()]).toEqual([['start_lesson_retry'], true, row]);
+    fails = {};
+    await saveRun(state.value, evidence(1, false));
+    expect(calls.slice(1)).toEqual(['start_lesson_retry', 'use_lesson_hint', 'record_lesson_run']);
+    expect([state.value.retryPending.current, retryOpen(state.progress())]).toEqual([false, true]);
+  });
+  // The 16:10 review's P3 2 and its later P3: Practise again offline, Show one answer, hand in online. The answer shown
+  // spoils the retry before it opened, so it is not opened (that would clear the server's mark, and a reconcile failing
+  // next would leave an open retry with nothing shown); the reconcile marks the server's older retry and the cache's.
+  it('saveRun: an answer shown before the opening reached the server: no opening, and the cache no longer offers a fresh retry', async () => {
+    const older = { ...row, clean_retry_at: null, retry_started_at: '2026-10-05T14:10:00.000Z', retry_revealed: false };
+    for (const progress of [row, older]) {
+      const online = server(); const state = saves(online.rpc, progress);
+      await saveRun(state.value, evidence(2, true));
+      expect(online.calls).toEqual([['use_lesson_hint', { p_lesson_id: 'lesson-1', p_hint_index: 3 }], recorded]);
+      expect(state.value.retryPending.current).toBe(false);
+      expect(retryOpen(state.progress()), 'no fresh retry offered from the cache').toBe(false);
+    }
+    // The reconcile failing after it: nothing was opened, so nothing open with nothing shown is left behind.
+    const flaky = server({ use_lesson_hint: failing() }); const state = saves(flaky.rpc, row);
+    await expect(saveRun(state.value, evidence(2, true))).rejects.toThrow('save');
+    expect([flaky.names(), retryOpen(state.progress())]).toEqual([['use_lesson_hint'], false]);
+  });
+  it('openPendingRetry: open → the cache has it; no retry to open → false and no longer pending; offline → throws, still pending', async () => {
+    const online = saves(server().rpc, row);
+    expect(await openPendingRetry(online.value)).toBe(true);
+    expect([online.value.retryPending.current, retryOpen(online.progress())]).toEqual([false, true]);
+    for (const code of ['PGRST202', '22023']) {
+      const none = saves(server({ start_lesson_retry: failing(code) }).rpc, row);
+      expect(await openPendingRetry(none.value), code).toBe(false);
+      expect([none.value.retryPending.current, none.progress()], code).toEqual([false, row]);
+    }
+    const offline = saves(server({ start_lesson_retry: failing() }).rpc, row);
+    await expect(openPendingRetry(offline.value)).rejects.toThrow('save');
+    expect([offline.value.retryPending.current, offline.progress()]).toEqual([true, row]);
+  });
+  it('a reveal after an opening marks the cached retry, so the cache no longer offers a fresh retry', () => {
+    const client = new QueryClient();
+    client.setQueryData(key, cached(row));
+    client.setQueryData(key, (old: SavedState | undefined) => retryInCache(old, false, '2026-10-05T16:20:00.000Z'));
+    client.setQueryData(key, (old: SavedState | undefined) => retryInCache(old, true));
+    expect((client.getQueryData(key) as SavedState).progress).toEqual({ ...row, retry_started_at: '2026-10-05T16:20:00.000Z', retry_revealed: true });
+    expect(retryOpen((client.getQueryData(key) as SavedState).progress)).toBe(false);
+  });
+  // In the queue's order: marked only after the server has the reveal, so a retry opening queued ahead of it (which
+  // clears the mark in the cache) cannot land after it.
+  it('a reveal recorded after the pass marks the cached retry once the server has it; every hint still goes to use_lesson_hint', () => {
+    expect(page).toContain("const hint = (value:{count:number;answerRevealed:boolean}) => { void enqueue(async()=>{await rpc('use_lesson_hint',{p_lesson_id:saved.id,p_hint_index:value.answerRevealed?3:value.count});if(value.answerRevealed)queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>retryInCache(old,true));}).catch(()=>undefined); };");
+    expect(page).toContain('onHint={hint}');
+  });
+  const opened = { ...row, clean_retry_at: null, retry_started_at: '2026-10-05T14:10:00.000Z', retry_revealed: false };
+  it('retryOpen: a retry the server has open with nothing shown in it, for a lesson still at half its points', () => {
+    expect(retryOpen(opened)).toBe(true);
+    for (const [why, progress] of [
+      ['no retry opened', { ...opened, retry_started_at: null }],
+      ['an answer shown in it', { ...opened, retry_revealed: true }],
+      ['points already back', { ...opened, clean_retry_at: '2026-10-05T14:20:00.000Z' }],
+      ['passed on its own', { ...opened, answer_revealed: false }],
+      ['not completed', { ...opened, status: 'started' as const }],
+      ['a backend without the retry columns', row],
+    ] as const) expect(retryOpen(progress), why).toBe(false);
+    expect([retryOpen(null), retryOpen(undefined)]).toEqual([false, false]);
+  });
+  it('retryInCache: an opened retry and a reveal in it reach the cached lesson; a lesson not completed stays as it is', () => {
+    const open = retryInCache(cached(row), false, '2026-10-05T14:10:00.000Z');
+    expect(open).toEqual(cached({ ...row, retry_started_at: '2026-10-05T14:10:00.000Z', retry_revealed: false }));
+    expect(retryOpen(open!.progress)).toBe(true);
+    const shown = retryInCache(open, true);
+    expect(shown).toEqual(cached({ ...row, retry_started_at: '2026-10-05T14:10:00.000Z', retry_revealed: true }));
+    expect(retryOpen(shown!.progress)).toBe(false);
+    const started = cached({ ...row, status: 'started' });
+    expect([retryInCache(started, false), retryInCache(started, true)]).toEqual([started, started]);
+    // As on the server (use_lesson_hint), a reveal after the pass marks only a retry that was opened: a run of a lesson
+    // with the answer shown before its pass, with no retry, or on a backend without the retry columns, changes nothing.
+    expect(retryInCache(cached(row), true)).toEqual(cached(row));
+    expect(retryInCache(cached({ ...row, retry_started_at: null, retry_revealed: false }), true)).toEqual(cached({ ...row, retry_started_at: null, retry_revealed: false }));
+    expect([retryInCache(cached(null), false), retryInCache(undefined, true), retryInCache(null, false)]).toEqual([cached(null), undefined, null]);
+  });
+  // The review's P2: a backend without 20261005140000 answers 42703 for the new columns; the lesson still loads.
+  type Answer = { data: unknown; error: { code: string } | null };
+  const fakeClient = (answers: Answer[]) => {
+    const calls: unknown[][] = [];
+    const client = { from: (table: string) => {
+      calls.push(['from', table]);
+      const chain: Record<string, unknown> = {};
+      for (const name of ['select', 'eq']) chain[name] = (...args: unknown[]) => { calls.push([name, ...args]); return chain; };
+      chain.maybeSingle = () => { calls.push(['maybeSingle']); return Promise.resolve(answers.shift() ?? { data: null, error: null }); };
+      return chain;
+    } };
+    return { calls, client: client as never };
+  };
+  const asked = (columns: string) => [['from', 'lesson_progress'], ['select', columns], ['eq', 'student_id', 'synthetic-student'], ['eq', 'lesson_id', 'lesson-1'], ['maybeSingle']];
+  const full = 'draft_code,hints_used,answer_revealed,clean_retry_at,retry_started_at,retry_revealed,attempts,status,content_version,updated_at';
+  const older = 'draft_code,hints_used,answer_revealed,attempts,status,content_version,updated_at';
+  it('lessonProgress reads the retry columns, and without them on a backend that has none (42703); any other error stays', async () => {
+    const now = fakeClient([{ data: opened, error: null }]);
+    expect(await lessonProgress(now.client, 'synthetic-student', 'lesson-1')).toEqual({ data: opened, error: null });
+    expect(now.calls).toEqual(asked(full));
+    const before = fakeClient([{ data: null, error: { code: '42703' } }, { data: row, error: null }]);
+    expect(await lessonProgress(before.client, 'synthetic-student', 'lesson-1')).toEqual({ data: row, error: null });
+    expect(before.calls).toEqual([...asked(full), ...asked(older)]);
+    const denied = fakeClient([{ data: null, error: { code: '42501' } }]);
+    expect(await lessonProgress(denied.client, 'synthetic-student', 'lesson-1')).toEqual({ data: null, error: { code: '42501' } });
+    expect(denied.calls).toEqual(asked(full));
+  });
+  // The 16:10 review, fix 1: start_lesson_retry is missing on that backend too (PGRST202 from PostgREST, 42883 from
+  // Postgres). That is no retry, not a failed save, as is the function's own refusal (22023, 42501), which sending it
+  // again cannot change (a run now waits on a pending opening). Anything else still fails, so the opening stays pending.
+  it('openRetry: true once the server opened the retry, false when it has none to open, and any other failure throws', async () => {
+    const failing = (code?: string) => Object.assign(new Error('save'), code === undefined ? {} : { code });
+    const answer = (failure?: Error) => {
+      const calls: unknown[][] = [];
+      const rpc = (name: string, args: Record<string, unknown>) => { calls.push([name, args]); return failure ? Promise.reject(failure) : Promise.resolve({}); };
+      return { calls, rpc };
+    };
+    const now = answer();
+    expect(await openRetry(now.rpc, 'lesson-1')).toBe(true);
+    expect(now.calls).toEqual([['start_lesson_retry', { p_lesson_id: 'lesson-1' }]]);
+    for (const code of ['PGRST202', '42883', '22023', '42501']) expect(await openRetry(answer(failing(code)).rpc, 'lesson-1'), code).toBe(false);
+    for (const code of ['PGRST301', '08006', '', undefined]) {
+      const failure = failing(code);
+      await expect(openRetry(answer(failure).rpc, 'lesson-1'), String(code)).rejects.toBe(failure);
+    }
   });
 });

@@ -19,6 +19,13 @@ export async function courseMapClasses(client: Client) {
   if (result.error) return { error: result.error, here: [], elsewhere: [] };
   return { error: null, ...splitClasses(result.data as ClassRow[]) };
 }
+/** The student's lesson progress for the map. A backend without migration 20261005140000 has no clean_retry_at column
+ * (42703) and so no clean retry: the map then asks without it (isMastered reads the missing mark as none) instead of
+ * failing to load every course map before that migration is installed (Relief's review of the clean retry, P2). */
+export async function courseMapProgress(client: Client, studentId: string) {
+  const first = await client.from('lesson_progress').select('lesson_id,status,answer_revealed,clean_retry_at').eq('student_id', studentId);
+  return first.error?.code === '42703' ? await client.from('lesson_progress').select('lesson_id,status,answer_revealed').eq('student_id', studentId) : first;
+}
 
 /** enabled false holds the query until a page needs it (the lesson page asks only once a lesson is finished). */
 export function useCourseMap({ enabled = true }: { enabled?: boolean } = {}) {
@@ -32,7 +39,7 @@ export function useCourseMap({ enabled = true }: { enabled?: boolean } = {}) {
         client.from('modules').select('id,course_id,title,sort_order'),
         courseMapClasses(client),
         client.from('class_courses').select('class_id,course_id'),
-        client.from('lesson_progress').select('lesson_id,status,answer_revealed').eq('student_id', auth.session!.user.id),
+        courseMapProgress(client, auth.session!.user.id),
       ]);
       if (map.error || courses.error || modules.error || classes.error || classCourses.error || progress.error) throw new Error('load');
       const rows = map.data as MapRow[]; const done = progress.data as ProgressRow[];

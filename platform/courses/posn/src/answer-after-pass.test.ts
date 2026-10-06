@@ -1,10 +1,11 @@
+import { readFileSync } from 'node:fs';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { traceCopy } from './copy.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
-import { emptyWorksheet, serializeWorksheet } from './trace-core.ts';
+import { emptyWorksheet, fill, serializeWorksheet } from './trace-core.ts';
 
 // Relief's P2 on idea 5 (the practice scorecard): "Show one answer" opened AFTER a pass must not be recorded, or a
 // lesson passed on one's own (mastered, full practice points) turns into one passed after the answer (half points).
@@ -152,10 +153,267 @@ describe('"Show one answer" after a pass (Relief P2, idea 5)', () => {
     await press(button(t.showAnswer));
     expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
   });
+  // Relief's 15:15 P3 1: pressed while the pass was still saving, it asked with the before-a-pass cost and was recorded
+  // (index 3), which the server then ignores, so the cached map could say the answer was shown. It now waits, as
+  // Practise again does, and once the pass is saved it opens at once, unrecorded.
+  it('waits while a hand-in is saving, then opens at once and is not recorded', async () => {
+    let answer: (value: { cleanRetry: boolean }) => void = () => {};
+    const calls = await open({ initialCode: right, onComplete: () => new Promise(resolve => { answer = resolve; }) });
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    const waiting = button(t.showAnswer);
+    expect(waiting.attributes['aria-disabled']).toBe('true');
+    expect(waiting.attributes['aria-describedby']).toBe(`${lesson.id}-hand-in`);
+    expect(page.all().find(node => node.attributes.id === `${lesson.id}-hand-in`)?.textContent).toBe(t.handingIn);
+    await press(waiting);
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, false, []]);
+    await act(async () => { answer({ cleanRetry: false }); });
+    const ready = button(t.showAnswer);
+    expect([ready.attributes['aria-disabled'], ready.attributes['aria-describedby']]).toEqual([undefined, undefined]);
+    await press(ready);
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+  });
+  it('with a hint still to use it stays locked while saving, and says why as before', async () => {
+    let answer: () => void = () => {};
+    await open({ initialCode: right, initialHints: 1, onComplete: () => new Promise<void>(resolve => { answer = resolve; }) });
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    expect(button(t.showAnswer).attributes['aria-describedby']).toBe(`${lesson.id}-answer-locked`);
+    await act(async () => { answer(); });
+  });
   it('an answer shown before an earlier pass stays recorded on every later hand-in', async () => {
     const calls = await open({ initialCompleted: true, initialAnswerRevealed: true });
     expect(worked()).toBe(true);
     await press(button(t.handIn));
     expect(calls.runs).toEqual([true]);
+  });
+});
+
+// The clean retry (the Owner, 5 Oct 14:24): after "Practise again", a pass without "Show one answer" in that retry gives
+// the full practice points back (complete_lesson's cleanRetry; no second XP). The app opens the retry on the server
+// (onRetry → start_lesson_retry, LessonPage). Synthetic answers; the right one is the compiled run's own output.
+describe('a clean retry (the Owner, 5 Oct 14:24)', () => {
+  const right = trace.stdout;
+  const confirm = async (yes: string) => {
+    await press(button(yes));
+    await act(async () => { reactProps(dialog()!).onClose?.(); });
+  };
+  const practise = async () => {
+    await press(button(t.practiseAgain));
+    expect(dialog()?.textContent).toContain(t.confirmPractise);
+    await confirm(t.confirmPractiseYes);
+  };
+  const type = async (value: string) => {
+    const box = page.all().find(node => node.attributes.id === `${lesson.id}-answer`)!;
+    await act(async () => { reactProps(box).onChange?.({ target: { value } }); });
+  };
+  const line = () => page.all().find(node => node.attributes.class === 'trace-clean-retry');
+  /** A lesson passed before this visit with the answer shown first (half its practice points). */
+  async function retry(extra: Partial<TracePlaygroundProps> = {}) {
+    const retries: number[] = []; const passes: boolean[] = [];
+    const calls = await open({ initialCompleted: true, initialAnswerRevealed: true, onRetry: () => { retries.push(1); },
+      onComplete: evidence => { passes.push(evidence.answerRevealed); return Promise.resolve({ cleanRetry: !evidence.answerRevealed }); }, ...extra });
+    return { calls, retries, passes };
+  }
+  it('Practise again opens a retry once and closes the worked answer, so showing it is a choice again', async () => {
+    const { calls, retries } = await retry();
+    expect(worked()).toBe(true);
+    await practise();
+    expect(retries).toEqual([1]);
+    expect(worked()).toBe(false);
+    expect(calls.hints).toEqual([]);
+  });
+  it('in the retry, Show one answer is confirmed with the retry’s cost, then recorded, and the next pass says it was shown', async () => {
+    const { calls, passes } = await retry();
+    await practise();
+    await press(button(t.showAnswer));
+    expect(dialog()?.textContent).toContain(t.confirmAnswerRetry);
+    expect([worked(), calls.hints]).toEqual([false, []]);
+    await confirm(t.confirmYes);
+    expect(worked()).toBe(true);
+    expect(calls.hints).toEqual([{ count: 2, answerRevealed: true }]);
+    await type(right); await press(button(t.handIn));
+    expect([calls.runs, passes]).toEqual([[true], [true]]);
+    expect(line()?.textContent ?? '', 'not clean: no line').toBe('');
+  });
+  it('“Not now” in the retry records nothing and opens nothing', async () => {
+    const { calls } = await retry();
+    await practise();
+    await press(button(t.showAnswer));
+    await press(button(t.confirmNo));
+    await act(async () => { reactProps(dialog()!).onClose?.(); });
+    expect([worked(), calls.hints]).toEqual([false, []]);
+  });
+  it('a pass of the retry with nothing shown says the answer was not shown, and the clean pass says the full points are back', async () => {
+    const { calls, passes } = await retry();
+    await practise();
+    await type('synthetic wrong'); await press(button(t.handIn));
+    expect(line(), 'a status line, empty until a clean pass').toBeDefined();
+    expect([line()!.attributes.role, line()!.textContent]).toEqual(['status', '']);
+    await type(right); await press(button(t.handIn));
+    expect([calls.runs, passes]).toEqual([[false, false], [false]]);
+    expect(line()?.textContent).toBe(t.cleanRetry);
+    // The points are back: nothing is at stake any more, so the answer now opens at once and is not recorded.
+    await press(button(t.showAnswer));
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+    // The next Practise again opens no retry and clears the line; a later pass does not say it again.
+    await practise();
+    expect(line()).toBeUndefined();
+    await type(right); await press(button(t.handIn));
+    expect([calls.runs, line()?.textContent]).toEqual([[false, false, false], '']);
+  });
+  it('the line waits for the server: a pass it does not call clean shows none', async () => {
+    const { passes } = await retry({ onComplete: evidence => { passes.push(evidence.answerRevealed); return Promise.resolve({ cleanRetry: false }); } });
+    await practise(); await type(right); await press(button(t.handIn));
+    expect(passes).toEqual([false]);
+    expect(line()?.textContent).toBe('');
+  });
+  it('a hint revealed in the retry reports the retry, not the answer shown before the first pass', async () => {
+    const { calls } = await retry({ initialHints: 1 });
+    await practise();
+    await press(button(fill(t.revealHint, { n: 2 })));
+    expect(calls.hints).toEqual([{ count: 2, answerRevealed: false }]);
+  });
+  it('another Practise again after a reveal opens a fresh retry: nothing shown in it yet', async () => {
+    const { calls, retries, passes } = await retry();
+    await practise();
+    await press(button(t.showAnswer)); await confirm(t.confirmYes);
+    await practise();
+    expect(retries).toEqual([1, 1]);
+    expect(worked()).toBe(false);
+    await type(right); await press(button(t.handIn));
+    expect([calls.runs, passes, line()?.textContent]).toEqual([[false], [false], t.cleanRetry]);
+  });
+  // The review's P3 6: a clean reply that lands after Practise again (a slow save) brings the points back, but its line
+  // does not appear under a later result.
+  it('a clean reply after the next Practise again gives the points back without the line under a later result', async () => {
+    let answer: (value: { cleanRetry: boolean }) => void = () => {};
+    const { calls, retries } = await retry({ onComplete: () => new Promise(resolve => { answer = resolve; }) });
+    await practise(); await type(right);
+    // Practise again now waits while a hand-in saves (the 16:10 P3 3, below), so its confirm is opened first; the modal
+    // keeps Hand in out of reach in a browser, and the fake nodes here do not, so the hand-in still lands under it.
+    await press(button(t.practiseAgain));
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    await confirm(t.confirmPractiseYes);
+    expect(retries, 'still at half points when pressed: a second retry').toEqual([1, 1]);
+    await act(async () => { answer({ cleanRetry: true }); });
+    await type('synthetic wrong'); await press(button(t.handIn));
+    expect(calls.runs).toEqual([false, false]);
+    expect(line()?.textContent).toBe('');
+    // The points are back all the same: the answer opens at once and is not recorded.
+    await press(button(t.showAnswer));
+    expect([dialog(), worked(), calls.hints]).toEqual([undefined, true, []]);
+  });
+  // The review's P3 5: a reload or a new visit during a retry the server still has open with nothing shown in it.
+  describe('a retry carried on from the server (initialRetry)', () => {
+    it('starts in the retry: the worked answer closed, Show one answer confirmed with the retry’s cost, then recorded', async () => {
+      const { calls } = await retry({ initialRetry: true });
+      expect(worked()).toBe(false);
+      await press(button(t.showAnswer));
+      expect(dialog()?.textContent).toContain(t.confirmAnswerRetry);
+      await confirm(t.confirmYes);
+      expect([worked(), calls.hints]).toEqual([true, [{ count: 2, answerRevealed: true }]]);
+    });
+    it('a pass with nothing shown says so, and the clean pass shows the line', async () => {
+      const { calls, retries, passes } = await retry({ initialRetry: true });
+      await type(right); await press(button(t.handIn));
+      expect([calls.runs, passes, retries]).toEqual([[false], [false], []]);
+      expect(line()?.textContent).toBe(t.cleanRetry);
+    });
+    // Shown before the pass: the answer opens at load and every hand-in says so, as before.
+    for (const [name, extra, shown] of [
+      ['already back to full points', { initialCleanRetry: true }, true],
+      ['passed on its own', { initialAnswerRevealed: false }, false],
+      ['not passed yet', { initialCompleted: false }, true],
+    ] as const) {
+      it(`is ignored for a lesson ${name}`, async () => {
+        const { calls } = await retry({ initialRetry: true, ...extra });
+        expect(worked()).toBe(shown);
+        await type('synthetic wrong'); await press(button(t.handIn));
+        expect([calls.runs, line()]).toEqual([[shown], undefined]);
+      });
+    }
+  });
+  it('the empty line takes back the result’s grid gap and stays displayed for the live region', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-scratch,.trace-answer,.trace-result,.trace-hints{display:grid;gap:8px;min-width:0}');
+    expect(css).toContain('.trace-clean-retry:empty{margin:0 0 -8px}');
+    expect(css).not.toMatch(/\.trace-clean-retry[^{]*\{[^}]*display:none/);
+  });
+  for (const [name, extra] of [
+    ['passed on its own (mastered)', { initialAnswerRevealed: false }],
+    ['already back to full points (clean_retry_at)', { initialCleanRetry: true }],
+    ['without an app that opens retries', { onRetry: undefined }],
+  ] as const) {
+    it(`a lesson ${name}: Practise again opens no retry, and the answer opens at once, unrecorded, as before`, async () => {
+      const { calls, retries } = await retry(extra);
+      const open = worked();
+      await practise();
+      expect([retries, worked()]).toEqual([[], open]);
+      if (!open) {
+        await press(button(t.showAnswer));
+        expect([dialog(), worked()]).toEqual([undefined, true]);
+      }
+      expect(calls.hints).toEqual([]);
+      expect(line()).toBeUndefined();
+    });
+  }
+  it('a pass saved on this visit after the answer was shown first: Practise again then opens a retry', async () => {
+    const retries: number[] = [];
+    const calls = await open({ initialCode: serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: right }), onRetry: () => { retries.push(1); }, onComplete: () => Promise.resolve({ cleanRetry: false }) });
+    await press(button(t.showAnswer)); await confirm(t.confirmYes);
+    await press(button(t.handIn));
+    expect(calls.runs).toEqual([true]);
+    await practise();
+    expect([retries, worked()]).toEqual([[1], false]);
+  });
+  // The 16:10 review's P3 3: Practise again pressed while the pass was still saving opened no retry (no saved pass yet),
+  // so the next pass without the answer was not clean and nothing said why. It now waits, as Hand in does, and once the
+  // pass is saved it opens the retry.
+  it('Practise again waits while the pass is saving, then opens the retry', async () => {
+    const retries: number[] = []; let answer: (value: { cleanRetry: boolean }) => void = () => {};
+    await open({ initialCode: serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: right }), onRetry: () => { retries.push(1); }, onComplete: () => new Promise(resolve => { answer = resolve; }) });
+    await press(button(t.showAnswer)); await confirm(t.confirmYes);
+    await act(async () => { void reactProps(button(t.handIn)).onClick?.(); });
+    const waiting = button(t.practiseAgain);
+    expect(waiting.attributes['aria-disabled']).toBe('true');
+    // Why it waits, with no new words: it points at Hand in, which reads "Handing in…" (the 16:10 fix 1 review's P3).
+    expect(waiting.attributes['aria-describedby']).toBe(`${lesson.id}-hand-in`);
+    expect(page.all().find(node => node.attributes.id === `${lesson.id}-hand-in`)?.textContent).toBe(t.handingIn);
+    await press(waiting);
+    expect([!!dialog(), retries]).toEqual([false, []]);
+    await act(async () => { answer({ cleanRetry: false }); });
+    expect(button(t.practiseAgain).attributes['aria-disabled']).toBeUndefined();
+    expect(button(t.practiseAgain).attributes['aria-describedby']).toBeUndefined();
+    await practise();
+    expect([retries, worked()]).toEqual([[1], false]);
+  });
+  // The 16:10 fix 1 review's P3: on a backend without 20261005140000 the app answers that no retry opened (onRetry false).
+  // The player stayed in the retry, and Show one answer promised full points a pass could never give back.
+  for (const opened of [true, false]) {
+    it(`a retry the app ${opened ? 'opened stays' : 'could not open is left: the answer opens again, at once and unrecorded'}`, async () => {
+      let answer: (value: boolean) => void = () => {};
+      const { calls, passes } = await retry({ onRetry: () => new Promise<boolean>(resolve => { answer = resolve; }) });
+      await practise();
+      expect(worked(), 'in the retry until the app answers').toBe(false);
+      await act(async () => { answer(opened); });
+      expect(worked()).toBe(!opened);
+      // Left, a pass is the lesson's as before (the answer shown first, no retry line); kept, it is the retry's.
+      await type(right); await press(button(t.handIn));
+      expect([calls.hints, calls.runs, passes, line()?.textContent]).toEqual(opened ? [[], [false], [false], t.cleanRetry] : [[], [true], [true], undefined]);
+    });
+  }
+  it('a pass whose save failed opens no retry (the server has no pass to retry)', async () => {
+    const retries: number[] = [];
+    await open({ initialCode: serializeWorksheet({ ...emptyWorksheet(lesson.table), answer: right }), onRetry: () => { retries.push(1); }, onComplete: () => Promise.reject(new Error('offline')) });
+    await press(button(t.showAnswer)); await confirm(t.confirmYes);
+    await press(button(t.handIn));
+    await practise();
+    expect(retries).toEqual([]);
+  });
+  it('the retry’s words, EN and TH (pronoun-free Thai)', () => {
+    expect(traceCopy.en.confirmAnswerRetry).toBe('Open the worked answer? Then this lesson stays at half its practice points. Practise again and pass without the answer to get the full points back.');
+    expect(traceCopy.th.confirmAnswerRetry).toBe('เปิดตัวอย่างคำตอบหรือไม่? ถ้าเปิด ข้อนี้จะยังได้คะแนนฝึกครึ่งหนึ่ง ฝึกอีกครั้งและทำผ่านโดยไม่เปิดคำตอบ จึงจะได้คะแนนฝึกเต็มคืน');
+    expect(traceCopy.en.cleanRetry).toBe('Full practice points are back');
+    expect(traceCopy.th.cleanRetry).toBe('คะแนนฝึกเต็มกลับมาแล้ว');
+    for (const text of [traceCopy.th.confirmAnswerRetry, traceCopy.th.cleanRetry]) expect(text).not.toMatch(/คุณ|หนู|เธอ|นักเรียน/);
   });
 });
