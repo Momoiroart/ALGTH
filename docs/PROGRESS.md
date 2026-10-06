@@ -1,5 +1,20 @@
 # Algorithmics Thailand progress
 
+## Existing-meeting mixed edits ready - 7 October 2026, 03:13
+
+Latest local candidate: `e5cf96ec`, branch `gpt/edit-mixed-session`, `.worktrees/gpt-bulk-meeting-settings`. This adds checked editing to the prior activated bulk/Class database candidate. Manual: feature `platform/docs/EDIT_MIXED_SESSION.md`.
+
+**Done:** existing ordinary meeting can become an explicit same-branch partial/full mixed group, highest once or separate pay, with selected-only room sharing. Preview/save retains its ID, protects reports/pay periods and stale settings, and safely retries a lost save reply. Purple Mixed and teal Shared labels/icons are clearer in Week/Day/Month and details; compact blocks keep persistent icons. Already-grouped members still require cancel/rebook.
+
+**Evidence:** 18 DB suites/589 assertions; four concurrency cases; operations78 files/1168 units plus affected37 component assertions after refinement; typecheck/build; six EN/TH PC/tablet/phone journeys/9 states; eight actual all-role built checks. Standard deck54 viewport images/hash links: http://127.0.0.1:4173/2026-10-07_0312_edit-mixed-session/index.html . Pack account card/verification identify exact build and limits. Dev captures5181; built5180 assets index-Cu8Gm-MF.js and index-CillhkmF.css match dist.
+
+**Preserved:** DB window CLOSED, no reset; backup/readback `backups/20261007-0250-edit-mixed-session`, all23 original-domain fingerprints unchanged. Exact fixtures cleaned; append-only synthetic audit/empty isolated race organization retained. One-time Owner-authorized builder QA while Relief unavailable, not independent acceptance. Source unmerged, no hosted deployment/private data/auth changes.
+
+**Try:** http://127.0.0.1:5180/login . Admin > Calendar > ordinary unreported meeting > Change this session. Refresh once while preserving unsaved choices; choose sharing and mixed pay separately, Check changes and conflicts, then Save checked changes. Teacher sees policy/shared notices. Parent inspects linked Family calendar; student Schedule/progress. Student choice `demo.student.ready`; Parent, teacher or admin choice `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Every password `LocalDemo!2026`, synthetic, freshly verified onPC/phone.
+
+**Left:** Owner visual feedback and independent Relief/merge gates; separate H0/H1 and real payroll/source-import gates unchanged. The previous02:37 checkpoint below is historical; its bulk/Class database review remains linked as dated context.
+
+
 ## Local mixed-booking candidate ready — 7 October 2026, 02:37
 
 This checkpoint supersedes the unapplied/unverified bulk-booking and Class database status below. Feature source `7dc0be24` on `gpt/mixed-booking-owner-qa` in `.worktrees/gpt-bulk-meeting-settings`; unchanged UI build `fc1d2e0b`. Manual: feature `platform/docs/BULK_MIXED_BOOKING.md`.
