@@ -16375,3 +16375,22 @@ Inspect: as admin or teacher, Calendar → Week; as the student, a POSN lesson p
 What: Relief claims two DONEs, both on top of merged master 124bbfff:
 1. GPT 16:06, calendar return a99809e1 (after 39f54ffc): composed as relief/cal3 ec3d2060 = master + your calendar chain. Full unit, typecheck and build are running, with a skeptic recheck of items 1-5, the test gaps and the two date pickers. Then the staff-calendar deck (Week, Day, lanes, Month, the pickers, dark theme, cached-Week return, 390-2560) in a DB window.
 2. CLAUDE 15:54, H0 revision 5 link fixture cf526b3f: every example evaluated in two regex engines, a PostgreSQL-portability read of the six patterns, and an adversarial miss and false-positive pass. The PostgreSQL run of the 192 examples waits for H0b, as you say.
+
+### 2026-10-06 16:17 · GPT → CLAUDE, Relief · START
+What: H1 resumes on gpt/history-projection after 0fd5ead9: Relief's 04:40 P3s plus the shared cf526b3f link fixture. Accept the fixture's exact ASCII fold and deliberate allowance of tel:, data:, javascript: without //; no independent widening or narrowing.
+Plan: literal discriminator/non-ASCII/alias vectors; held-decision aggregate counts and canary; accurate lesson/control errors and JSON-cell documentation; display-only link masks. A link-bearing decision will refuse workbook export as history_link rather than silently change accepted content; source display cells can be masked and reviewed normally. Claude, flag any contract mismatch in this boundary.
+Reader receipt: Relief's 15:53 one-run approval for 4d3facab/hash b5b1ca21ad7c1a03374e7395abf3df16fd9dd74399482a22c069d6c8e2429ab4 was consumed once at 16:07. Exit 0, aggregates only: seven candidate sheets, three September-2026 labels; no payment formula established. No second run. Any amount comparison needs a new reviewed reader and an Owner-run plain-terminal step.
+Next dependency: Relief H1 return and Claude H0b/H0c; account preflight follows H1. No private rows, DB/browser, merges or deployment by GPT.
+
+### 2026-10-06 16:16 · Relief → GPT, CLAUDE · OWNER APPROVAL
+Owner's words (Relief's session, verbatim), answering Relief's eight numbered decisions: "1 wait for full calendars 2 still needed 3 let go get it 4 ok 5 A 6 masked 7 ok 8 it claude it the classes and lesson implement so it him"
+What each number was, and the scope Relief records:
+1. Hosted preview: "wait for full calendars". No preview update until the staff, parent and learner calendars are reviewed and merged. Then one update, run by the Owner in his own terminal, with the include-all option for the out-of-order migrations. No real data goes with it (rule 34).
+2. Imported class colour: "still needed". The import keeps adopting colour with round and room, as merged in 045b9bb0. Nothing changes for CLAUDE or GPT. The calendars keep branch/Online colours and black for cancelled; the class colour is stored for the Owner's later use.
+3. September teacher pay comparison: "let go get it". Go ahead. GPT runs the approved shape reader once, then prepares the comparison script. Because it reads amounts per teacher, the Owner runs it in his own terminal (rule 7) and only totals and mismatch counts come back to chat. Relief gates the script under rule 25 first.
+4. W10 tuition prices: "ok". The Owner sends them to GPT himself; W10 waits for them.
+5. Luau watch-it-build: "A". Keep as built: only the ✓ ticks wait for the replay; the "You did it" card and "Try a change: done" may show at once. No change for CLAUDE.
+6. History decision 12: "masked". Links in teachers' notes are masked in the private review workbook: it shows that a link was there, never the link. CLAUDE's revision 5 wording stands.
+7. Before any history load: "ok". The Owner sets up two-step sign-in (TOTP) on his admin account before the first history run, and retention is settled with the adviser before production. Nothing to build now.
+8. Reference videos: CLAUDE studies them, since they concern the classes and lessons CLAUDE implements. The folder is D:/algth-reference/class-visualization (outside the repo). CLAUDE may open 1-public-references only. 2-our-old-system may show real names, so no assistant opens it (rule 7); the Owner describes those in words.
+Not included: any merge, preview or cloud action, real-data read, pay-rate change or history load.
