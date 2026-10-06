@@ -3,6 +3,7 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest';
 import { FamilyCalendar } from '../family/FamilyCalendar';
+import { StudentSchedule } from './StudentSchedule';
 
 // Using the Week / Month switch, the week's Previous, Next and Today, and opening a class (Owner 5-6 Oct), on the
 // staff tests' synthetic page: it proves the state and the handlers, not a browser's layout or focus. Synthetic values
@@ -12,6 +13,8 @@ vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({}) }));
 vi.mock('@tanstack/react-query', async original => ({ ...await original<typeof import('@tanstack/react-query')>(),
   useQuery: (options: { queryKey: unknown[] }) => { state.keys.push(options.queryKey);
+    // My schedule's class list: one class, read with its branch.
+    if (options.queryKey[0] === 'student-schedule-classes') return { data: [{ id: 'c1', name: 'Demo Class A', branch: 'Samyan' }], isPending: false, isLoading: false, isError: false, refetch: () => undefined };
     return { data: { sessions: state.sessions, rooms: [{ id: 'room-sy', name: 'SY1', branch: 'Samyan' }] }, isPending: false, isLoading: false, isError: false, refetch: () => undefined }; } }));
 
 let root: Root | undefined;
@@ -26,9 +29,9 @@ const pressed = () => ['Week', 'Month'].map(name => reactProps(button(name))['ar
 const shown = () => text(find(element => element.tagName === 'STRONG' && reactProps(element)['aria-live'] === 'polite'));
 // The mount node itself is no React element: only elements that carry React's props are asked.
 const has = (className: string) => elementsIn(dom.document.body).some(element => Object.keys(element).some(key => key.startsWith('__reactProps$')) && String(reactProps(element).className ?? '').split(' ').includes(className));
-async function mount(defaultView?: 'week' | 'month') {
+async function mount(defaultView?: 'week' | 'month', page: 'parent' | 'learner' = 'parent') {
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
-  await act(async () => { root!.render(createElement(FamilyCalendar, { classIds: ['c1'], className: () => 'Demo Class A', defaultView })); await settle(); });
+  await act(async () => { root!.render(page === 'learner' ? createElement(StudentSchedule) : createElement(FamilyCalendar, { classIds: ['c1'], className: () => 'Demo Class A', defaultView })); await settle(); });
 }
 
 it('switches between Month and Week, keeps the place, and reads each view’s own rows', async () => {
@@ -81,4 +84,28 @@ it('a block and its list item open the same details, with the cancellation and i
     await press('Close');
     expect(text(dialog)).toBe('');
   }
+});
+
+// Relief's review of aa926678: the learner's words in the details, no staff cancel reason for learners, and a class in
+// progress said as such.
+const cancelledRow = { id: 's-wed-x', class_id: 'c1', starts_at: '2026-10-07T17:00:00+07:00', ends_at: '2026-10-07T18:30:00+07:00', status: 'cancelled', kind: 'weekly', cancel_reason: 'Synthetic reason', room_id: 'room-sy' };
+async function openFirst() {
+  const dialog = find(element => element.tagName === 'DIALOG')!;
+  const first = elementsIn(dom.document.body).find(element => element.tagName === 'BUTTON' && reactProps(element)['data-calendar-block'])!;
+  await act(async () => { reactProps(first).onClick(); await settle(); });
+  return text(dialog);
+}
+
+it('on My schedule the details are in the learner’s words, without the staff’s cancel reason', async () => {
+  // Even were a row to carry a reason, the learner's page does not print it.
+  state.sessions = [cancelledRow];
+  await mount(undefined, 'learner');
+  expect(pressed()).toEqual([true, false]);
+  expect(await openFirst()).toMatch(/^Demo Class AWhenWednesday,? 7 October(?: at|,)? 17:00How long90 minutesRoomSY1TypeWeekly classStatusCancelled$/);
+});
+
+it('a class in progress reads “Happening now” in the details', async () => {
+  state.sessions = [{ ...cancelledRow, id: 's-now', status: 'scheduled', cancel_reason: null, starts_at: '2026-10-07T09:30:00+07:00', ends_at: '2026-10-07T11:00:00+07:00' }];
+  await mount('week');
+  expect(await openFirst()).toMatch(/StatusHappening now$/);
 });

@@ -3,10 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { CalendarDays, ChevronLeft, ChevronRight, CircleSlash, Clock3, DoorOpen, Tag, X } from 'lucide-react';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
-import { CalendarLegend } from '../operations/CalendarAppearance';
-import type { ClassCalendarCopy } from '../schedule/copy';
+import { statusText, type ClassCalendarCopy } from '../schedule/copy';
+import { ScheduleLegend } from '../schedule/ScheduleLegend';
 import { ScheduleWeek } from '../schedule/ScheduleWeek';
-import { moveScheduleWeek, scheduleWeekDays, sessionTone, weekAnchor, weekReadRange, type ScheduleRoom, type ScheduleSession, type ScheduleView } from '../schedule/scheduleModel';
+import { moveScheduleWeek, scheduleWeekDays, sessionState, sessionTone, weekAnchor, weekReadRange, type ClassBranch, type ScheduleRoom, type ScheduleSession, type ScheduleView } from '../schedule/scheduleModel';
 import { useFamilyCopy } from './copy';
 import { bangkokDay, gridRange, monthGrid } from './familyModel';
 import './family.css';
@@ -16,13 +16,15 @@ type Session = ScheduleSession;
 
 /**
  * The calendar of one child's classes (Bangkok time), as a week or a month; each class opens a pop-up with its details.
- * Both views wear the staff calendar's palette (Owner 5-6 Oct): a colour per branch by the meeting's room, black for a
- * cancelled class with the word and an icon, and the legend. The learner's My schedule page is this same calendar with
- * its own words (`copy`), opening on Week. It reads only `sessions` and `rooms` for the given class ids, as before:
- * row-level security decides what comes back. The chosen view lasts for the visit and is not saved.
+ * Both views wear the staff calendar's palette (Owner 5-6 Oct): a colour per branch by the meeting's room, else by the
+ * class's own branch (`classBranch`, from the caller's class rows), black for a cancelled class with the word and an
+ * icon, and a legend in the page's words. The learner's My schedule page is this same calendar with its own words
+ * (`copy`), opening on Week, and without the staff's cancel reason (`showReason` false: the column is not even read).
+ * It reads only `sessions` and `rooms` for the given class ids, as before: row-level security decides what comes back.
+ * The chosen view lasts for the visit and is not saved.
  */
-export function FamilyCalendar({ classIds, className, copy, defaultView = 'month', scope = 'family-calendar' }: {
-  classIds: string[]; className: (id: string) => string; copy?: ClassCalendarCopy; defaultView?: ScheduleView; scope?: string;
+export function FamilyCalendar({ classIds, className, classBranch, copy, defaultView = 'month', scope = 'family-calendar', showReason = true }: {
+  classIds: string[]; className: (id: string) => string; classBranch?: ClassBranch; copy?: ClassCalendarCopy; defaultView?: ScheduleView; scope?: string; showReason?: boolean;
 }) {
   const auth = useAuth(); const familyCopy = useFamilyCopy(); const t = copy ?? familyCopy; const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   const today = bangkokDay(new Date());
@@ -35,16 +37,19 @@ export function FamilyCalendar({ classIds, className, copy, defaultView = 'month
   // The Month key is unchanged; a week's rows are cached apart from the month's.
   const sessions = useQuery({ queryKey: [scope, auth.session?.user.id, classIds.join(','), range.from, ...(view === 'week' ? ['week'] : [])], enabled: classIds.length > 0, queryFn: async () => {
     const client = await getSupabaseClient();
-    const result = await client.from('sessions').select('id,class_id,starts_at,ends_at,status,kind,cancel_reason,room_id').in('class_id', classIds).gte('starts_at', range.from).lt('starts_at', range.to).order('starts_at');
+    // The learner's page leaves out the staff's free-text cancel reason: it is never read there.
+    const columns: string = showReason ? 'id,class_id,starts_at,ends_at,status,kind,cancel_reason,room_id' : 'id,class_id,starts_at,ends_at,status,kind,room_id';
+    const result = await client.from('sessions').select(columns).in('class_id', classIds).gte('starts_at', range.from).lt('starts_at', range.to).order('starts_at');
     if (result.error) throw result.error;
-    const roomIds = [...new Set(result.data.map(row => row.room_id).filter(Boolean))] as string[];
+    const found = result.data as unknown as Session[];
+    const roomIds = [...new Set(found.map(row => row.room_id).filter(Boolean))] as string[];
     // The branch gives each class its colour. Rooms that cannot be read leave the "other" colour and no room name.
     const rooms = roomIds.length ? await client.from('rooms').select('id,name,branch').in('id', roomIds) : { data: [], error: null };
-    return { sessions: result.data as Session[], rooms: (rooms.data ?? []) as ScheduleRoom[] };
+    return { sessions: found, rooms: (rooms.data ?? []) as ScheduleRoom[] };
   } });
   const rows = sessions.data?.sessions ?? []; const rooms = sessions.data?.rooms ?? [];
   const roomById = new Map(rooms.map(room => [room.id, room]));
-  const tone = (session: Session) => sessionTone(session, roomById);
+  const tone = (session: Session) => sessionTone(session, roomById, classBranch);
   const cancelled = (session: Session) => session.status === 'cancelled';
   const cancelledFlag = (size: number) => <span className="sched-flag"><CircleSlash size={size} aria-hidden="true"/>{t.statusCancelled}</span>;
   const byDay = new Map<string, Session[]>();
@@ -84,13 +89,13 @@ export function FamilyCalendar({ classIds, className, copy, defaultView = 'month
       <button type="button" className="fam-calendar-nav" onClick={() => move(1)} aria-label={t.nextMonth}><ChevronRight size={18}/></button>
       <button type="button" className="fam-calendar-today" onClick={() => { const [year, month] = today.split('-').map(Number); setCursor({ year, month: month - 1 }); }}>{t.thisMonth}</button>
     </div>}
-    <CalendarLegend locale={auth.locale === 'en' ? 'en' : 'th'}/>
+    <ScheduleLegend locale={auth.locale === 'en' ? 'en' : 'th'} t={t}/>
     {sessions.isError ? <div className="sched-state" role="alert"><p>{t.calendarUnavailable}</p><button type="button" onClick={() => void sessions.refetch()}>{t.tryAgain}</button></div>
       : view === 'week' ? <>
         <p className="sched-note">{t.weekNote}</p>
         {/* isLoading, not isPending: with no class there is nothing to wait for, and the week is simply empty. */}
         {sessions.isLoading ? <p className="sched-state" role="status">{t.calendarLoading}</p>
-          : <ScheduleWeek sessions={rows} rooms={rooms} date={weekDate} today={today} locale={auth.locale === 'en' ? 'en' : 'th'} t={t} className={className} onSelect={setSelected}/>}
+          : <ScheduleWeek sessions={rows} rooms={rooms} date={weekDate} today={today} locale={auth.locale === 'en' ? 'en' : 'th'} t={t} className={className} classBranch={classBranch} onSelect={setSelected}/>}
       </> : <>
       <table className="fam-calendar-grid">
         <thead><tr>{weekdays.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
@@ -104,26 +109,27 @@ export function FamilyCalendar({ classIds, className, copy, defaultView = 'month
           </button>)}
         </td>)}</tr>)}</tbody>
       </table>
-      {!sessions.isPending && !monthHasClasses && <p className="fam-calendar-empty">{t.noSessionsMonth}</p>}
+      {/* isLoading, not isPending: with no class the query never runs (it stays pending), and the month is simply empty. */}
+      {!sessions.isLoading && !monthHasClasses && <p className="fam-calendar-empty">{t.noSessionsMonth}</p>}
       {/* The same classes as a list, for reading at a glance; each opens the same details. */}
       {monthSessions.length > 0 && <><h3 className="fam-calendar-list-title">{t.monthList}</h3>
-        <ul className="fam-calendar-list">{monthSessions.map(session => <li key={session.id}><button type="button" onClick={() => setSelected(session)} data-status={session.status} data-calendar-block data-branch={tone(session)} data-cancelled={cancelled(session)} data-past={Date.parse(session.ends_at) < Date.now() || undefined}>
+        <ul className="fam-calendar-list">{monthSessions.map(session => <li key={session.id}><button type="button" onClick={() => setSelected(session)} data-status={session.status} data-calendar-block data-branch={tone(session)} data-cancelled={cancelled(session)} data-past={sessionState(session) === 'done' || undefined}>
           <span className="fam-calendar-list-date"><b>{new Intl.DateTimeFormat(locale, { day: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date(session.starts_at))}</b><small>{new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(session.starts_at))}</small></span>
           <span className="fam-calendar-list-text"><strong>{className(session.class_id)}</strong><small>{time(session.starts_at)}–{time(session.ends_at)} · {t.kinds[session.kind] ?? session.kind}</small></span>
-          <span className="fam-calendar-list-status">{cancelled(session) ? cancelledFlag(14) : Date.parse(session.ends_at) < Date.now() ? t.statusDone : t.statusScheduled}</span>
+          <span className="fam-calendar-list-status">{cancelled(session) ? cancelledFlag(14) : statusText(sessionState(session), t)}</span>
         </button></li>)}</ul></>}
     </>}
-    <SessionDialog session={selected} room={rooms.find(room => room.id === selected?.room_id)?.name} className={className} t={t} onClose={() => setSelected(null)}/>
+    <SessionDialog session={selected} room={rooms.find(room => room.id === selected?.room_id)?.name} className={className} t={t} showReason={showReason} onClose={() => setSelected(null)}/>
   </section>;
 }
 
-function SessionDialog({ session, room, className, t, onClose }: { session: Session | null; room?: string; className: (id: string) => string; t: ClassCalendarCopy; onClose: () => void }) {
+function SessionDialog({ session, room, className, t, showReason, onClose }: { session: Session | null; room?: string; className: (id: string) => string; t: ClassCalendarCopy; showReason: boolean; onClose: () => void }) {
   const auth = useAuth(); const dialog = useRef<HTMLDialogElement>(null);
   const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   useEffect(() => { const element = dialog.current; if (!element) return; if (session && !element.open) element.showModal(); if (!session && element.open) element.close(); }, [session]);
   const when = (value: string) => new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   const minutes = session ? Math.round((Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60000) : 0;
-  const status = !session ? '' : session.status === 'cancelled' ? t.statusCancelled : Date.parse(session.ends_at) < Date.now() ? t.statusDone : t.statusScheduled;
+  const status = session ? statusText(sessionState(session), t) : '';
   return <dialog ref={dialog} className="fam-calendar-dialog" aria-labelledby="fam-calendar-dialog-title" onClose={onClose} onClick={event => { if (event.target === dialog.current) onClose(); }}>
     {session && <>
       <header><h3 id="fam-calendar-dialog-title">{className(session.class_id)}</h3><button type="button" className="fam-calendar-close" onClick={onClose} aria-label={t.close}><X size={20}/></button></header>
@@ -133,7 +139,7 @@ function SessionDialog({ session, room, className, t, onClose }: { session: Sess
         {room && <div><dt><DoorOpen size={16} aria-hidden="true"/>{t.detailRoom}</dt><dd>{room}</dd></div>}
         <div><dt><Tag size={16} aria-hidden="true"/>{t.detailType}</dt><dd>{t.kinds[session.kind] ?? session.kind}</dd></div>
         <div><dt>{t.detailStatus}</dt><dd data-status={session.status}>{status}</dd></div>
-        {session.status === 'cancelled' && session.cancel_reason && <div><dt>{t.detailReason}</dt><dd>{session.cancel_reason}</dd></div>}
+        {showReason && session.status === 'cancelled' && session.cancel_reason &&<div><dt>{t.detailReason}</dt><dd>{session.cancel_reason}</dd></div>}
       </dl>
     </>}
   </dialog>;

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildScheduleWeek, moveScheduleWeek, scheduleListDays, scheduleWeekDays, sessionTone, weekAnchor, weekReadRange, SCHEDULE_SCALE, type ScheduleRoom, type ScheduleSession } from './scheduleModel';
+import { buildScheduleWeek, moveScheduleWeek, scheduleListDays, scheduleWeekDays, sessionState, sessionTone,weekAnchor, weekReadRange, SCHEDULE_SCALE, type ScheduleRoom, type ScheduleSession } from './scheduleModel';
 
 // The week timetable of a parent's child or a learner (Owner 5-6 Oct). Synthetic values only. October 2026: the 4th
 // and the 11th are Sundays, the 10th is a Saturday. Every time below is written in Bangkok time (+07:00).
@@ -113,13 +113,51 @@ describe('cancelled classes and branch colours', () => {
   });
   it('takes the colour from the meeting’s room branch, as the staff calendar does; anything else is "other"', () => {
     const byId = new Map(rooms.map(room => [room.id, room]));
-    const tone = (room_id: string | null) => sessionTone({ room_id }, byId);
+    const tone = (room_id: string | null) => sessionTone({ room_id, class_id: 'class-a' }, byId);
     expect(['room-sy', 'room-pk', 'room-ek', 'room-on'].map(tone)).toEqual(['samyan', 'pinklao', 'eakamai', 'online']);
     // A branch outside the four, a room with no branch, a room that could not be read, and no room at all.
     expect(['room-cm', 'room-none', 'room-null', 'room-unreadable', null].map(tone)).toEqual(['other', 'other', 'other', 'other', 'other']);
     expect(day([meeting('a', '2026-10-05T17:00', '2026-10-05T18:00', { room_id: 'room-on' })], '2026-10-05').cards[0].tone).toBe('online');
     // A cancelled class keeps its branch: the black is drawn by data-cancelled, not by losing the tone.
     expect(day([meeting('a', '2026-10-05T17:00', '2026-10-05T18:00', { room_id: 'room-sy', status: 'cancelled' })], '2026-10-05').cards[0]).toMatchObject({ tone: 'samyan', cancelled: true });
+  });
+});
+
+describe('the class’s own branch when the room gives none (Relief P2-1), as the staff calendar', () => {
+  const byId = new Map(rooms.map(room => [room.id, room]));
+  const classBranch = (id: string) => ({ 'class-online': 'Online', 'class-pk': 'pinklao', 'class-blank': '' } as Record<string, string>)[id];
+  it('a meeting with no room, or a room with no branch, takes its class’s branch', () => {
+    expect(sessionTone({ room_id: null, class_id: 'class-online' }, byId, classBranch)).toBe('online');
+    expect(sessionTone({ room_id: 'room-none', class_id: 'class-pk' }, byId, classBranch)).toBe('pinklao');
+    expect(sessionTone({ room_id: 'room-unreadable', class_id: 'class-online' }, byId, classBranch)).toBe('online');
+    expect(day([meeting('a', '2026-10-05T17:00', '2026-10-05T18:00', { class_id: 'class-online' })], '2026-10-05').cards[0].tone).toBe('other');
+    expect(buildScheduleWeek([meeting('a', '2026-10-05T17:00', '2026-10-05T18:00', { class_id: 'class-online' })], rooms, '2026-10-07', classBranch).days[1].cards[0].tone).toBe('online');
+  });
+  it('a room’s branch still wins; with neither, or no class branch read, the colour is "other"', () => {
+    expect(sessionTone({ room_id: 'room-sy', class_id: 'class-online' }, byId, classBranch)).toBe('samyan');
+    expect(sessionTone({ room_id: 'room-cm', class_id: 'class-online' }, byId, classBranch)).toBe('other');
+    expect(sessionTone({ room_id: null, class_id: 'class-blank' }, byId, classBranch)).toBe('other');
+    expect(sessionTone({ room_id: null, class_id: 'class-unknown' }, byId, classBranch)).toBe('other');
+    expect(sessionTone({ room_id: null, class_id: 'class-online' }, byId)).toBe('other');
+  });
+});
+
+describe('what a class is now (Relief P3-c)', () => {
+  const now = Date.parse('2026-10-07T10:00:00+07:00');
+  const state = (from: string, to: string, status = 'scheduled') => sessionState(meeting('x', from, to, { status }), now);
+  it('happening now between its start and its end; finished by its end, not its start; else coming up', () => {
+    expect(state('2026-10-07T09:30', '2026-10-07T11:00')).toBe('now');
+    expect(state('2026-10-07T10:00', '2026-10-07T11:00')).toBe('now');
+    expect(state('2026-10-07T08:00', '2026-10-07T09:59')).toBe('done');
+    expect(state('2026-10-07T10:01', '2026-10-07T11:00')).toBe('scheduled');
+    // Started yesterday, ends tomorrow: in progress, though its start has long passed.
+    expect(state('2026-10-06T23:00', '2026-10-08T01:00')).toBe('now');
+    expect(state('2026-10-07T09:30', '2026-10-07T11:00', 'cancelled')).toBe('cancelled');
+    expect(state('2026-10-07T08:00', '2026-10-07T09:00', 'cancelled')).toBe('cancelled');
+  });
+  it('takes the clock when no time is given', () => {
+    expect(sessionState(meeting('x', '2000-01-01T09:00', '2000-01-01T10:00'))).toBe('done');
+    expect(sessionState(meeting('x', '2999-01-01T09:00', '2999-01-01T10:00'))).toBe('scheduled');
   });
 });
 

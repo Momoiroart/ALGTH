@@ -1,14 +1,28 @@
 // The week timetable of one viewer's own classes (a parent's child, or the learner). Pure, so it can be unit tested.
-// It has no staff concepts: no conflicts, class status, filters or export. Only the week geometry (Sunday first,
-// Bangkok time) and the branch tone are shared with the staff calendar, so the three calendars can never disagree.
+// It has no staff concepts: no conflicts, class status, filters or export. The week geometry (Sunday first, Bangkok
+// time), the branch tone and its rule (the room's branch, else the class's own) are taken from the staff calendar's
+// code, so a class gets the colour the staff see as long as both read the same room and class rows. The pages read
+// those rows themselves, so a room or class the viewer cannot read still leaves the "other" colour here.
 import { calendarBranchTone } from '../operations/CalendarAppearance';
 import { safeRoom } from '../operations/dayLanesModel';
 import { denseBranchIdentity } from '../operations/denseDayModel';
 import { calendarWeek, isCalendarDate, moveCalendarWeek } from '../operations/weekCalendarModel';
 
-export type ScheduleSession = { id: string; class_id: string; starts_at: string; ends_at: string; status: string; kind: string; cancel_reason: string | null; room_id: string | null };
+/** cancel_reason is read for parents only: the learner's page does not ask for it (a staff note, not for classmates). */
+export type ScheduleSession = { id: string; class_id: string; starts_at: string; ends_at: string; status: string; kind: string; cancel_reason?: string | null; room_id: string | null };
 export type ScheduleRoom = { id: string; name: string; branch?: string | null };
 export type ScheduleView = 'week' | 'month';
+/** The class's own branch (classes.branch), the colour of a meeting with no room or a room with no branch. */
+export type ClassBranch = (classId: string) => string | null | undefined;
+const noClassBranch: ClassBranch = () => '';
+export type SessionState = 'cancelled' | 'done' | 'now' | 'scheduled';
+
+/** What a class is at `now`: cancelled, finished (by its end, not its start), happening now, or still to come. */
+export function sessionState(session: Pick<ScheduleSession, 'status' | 'starts_at' | 'ends_at'>, now = Date.now()): SessionState {
+  if (session.status === 'cancelled') return 'cancelled';
+  if (Date.parse(session.ends_at) < now) return 'done';
+  return Date.parse(session.starts_at) <= now ? 'now' : 'scheduled';
+}
 
 const DAY_MS = 86_400_000;
 const MINUTE_MS = 60_000;
@@ -34,11 +48,11 @@ export function weekAnchor(year: number, month: number, today: string) {
   return isCalendarDate(`${key}-01`) ? `${key}-01` : today;
 }
 
-/** samyan, pinklao, eakamai or online by the meeting's room, as the staff calendar derives it; 'other' when the room
- * is unknown, unreadable or has no branch. A class name is never read for it. */
-export function sessionTone(session: Pick<ScheduleSession, 'room_id'>, rooms: ReadonlyMap<string, ScheduleRoom>) {
+/** samyan, pinklao, eakamai or online as the staff calendar derives it: the meeting's room's branch, else the class's
+ * own branch (an online class often has no room); 'other' when neither is known. A class name is never read for it. */
+export function sessionTone(session: Pick<ScheduleSession, 'room_id' | 'class_id'>, rooms: ReadonlyMap<string, ScheduleRoom>, classBranch: ClassBranch = noClassBranch) {
   const room = session.room_id ? rooms.get(session.room_id) : undefined;
-  return calendarBranchTone(denseBranchIdentity(safeRoom(room).branch).key);
+  return calendarBranchTone(denseBranchIdentity(safeRoom(room).branch || safeRoom({ branch: classBranch(session.class_id) }).branch).key);
 }
 
 export interface ScheduleCard {
@@ -77,7 +91,7 @@ function sideBySide(cards: ScheduleCard[]) {
  * clipped), cancelled ones included. `from` and `to` are the whole hours to draw (minutes since midnight): the week's
  * earliest start to its latest end, with an hour of air on each side where the day allows.
  */
-export function buildScheduleWeek(sessions: readonly ScheduleSession[], rooms: readonly ScheduleRoom[], date: string) {
+export function buildScheduleWeek(sessions: readonly ScheduleSession[], rooms: readonly ScheduleRoom[], date: string, classBranch: ClassBranch = noClassBranch) {
   const roomById = new Map(rooms.map(room => [room.id, room]));
   let first = 1440; let last = 0;
   const days: ScheduleDay[] = scheduleWeekDays(date).map(day => {
@@ -88,7 +102,7 @@ export function buildScheduleWeek(sessions: readonly ScheduleSession[], rooms: r
       if (!Number.isFinite(startsAt) || !Number.isFinite(endsAt) || endsAt < startsAt) continue;
       // A meeting with no length still shows on the day it starts.
       if (startsAt >= midnight + DAY_MS || (endsAt <= midnight && !(endsAt === startsAt && startsAt === midnight))) continue;
-      cards.push({ session, tone: sessionTone(session, roomById), cancelled: session.status === 'cancelled',
+      cards.push({ session, tone: sessionTone(session, roomById, classBranch),cancelled: session.status === 'cancelled',
         start: Math.max(0, (startsAt - midnight) / MINUTE_MS), end: Math.min(1440, (endsAt - midnight) / MINUTE_MS),
         column: 0, columns: 1, startedBefore: startsAt < midnight, endsAfter: endsAt > midnight + DAY_MS });
     }

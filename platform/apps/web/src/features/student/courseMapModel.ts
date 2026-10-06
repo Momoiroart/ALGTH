@@ -21,11 +21,12 @@ export type CourseMap = {
 export type MapRow = { id: string; slug: string; title: Text; course_id: string; course_slug: string; module_id: string; sort_order: number; content_version: string; class_id: string; access_state: 'open' | 'locked' };
 export type ProgressRow = { lesson_id: string; status: 'started' | 'completed'; answer_revealed: boolean };
 
-export type ClassRow = { id: string; name: string; learning_platform?: string | null };
+export type ClassRow = { id: string; name: string; learning_platform?: string | null; branch?: string | null };
 /** Splits the student's classes by where they learn. A row without learning_platform comes from a backend before
- * migration 20260930010000, where every class learns here. */
+ * migration 20260930010000, where every class learns here. The class's own branch is kept when it was read (My schedule
+ * colours a meeting with no room by it). */
 export function splitClasses(rows: ClassRow[]) {
-  const pick = ({ id, name }: ClassRow) => ({ id, name });
+  const pick = ({ id, name, branch }: ClassRow) => ({ id, name, ...(branch === undefined ? {} : { branch }) });
   return {
     here: rows.filter(row => (row.learning_platform ?? 'ours') === 'ours').map(pick),
     elsewhere: rows.filter(row => row.learning_platform === 'algonova').map(pick),

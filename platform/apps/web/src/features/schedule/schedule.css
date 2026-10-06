@@ -6,6 +6,9 @@
 .sched-heading h1{display:flex;align-items:center;gap:10px;margin:0;font-size:clamp(22px,3vw,30px);line-height:1.25}
 .sched-heading h1 svg{flex-shrink:0;color:var(--color-primary)}
 .sched-heading p{margin:6px 0 0;color:var(--color-muted)}
+/* The calendar is its own size container: the Week grid shows or hides by the calendar's width, not the window's,
+   so the parent's calendar in its side column (about 460px on a wide screen) gets the list as a phone does. */
+.family-calendar{container-type:inline-size}
 .sched-view{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .family-page .sched-view button{min-width:88px;background:var(--color-surface);color:var(--color-ink)}
 .family-page .sched-view button[aria-pressed=true]{background:var(--color-primary);color:var(--color-on-primary);border-color:var(--color-primary);font-weight:800;text-decoration:underline;text-underline-offset:4px}
@@ -40,7 +43,8 @@
 .sched-flag{display:inline-flex;align-items:center;gap:4px;font-weight:800}
 .sched-flag svg{flex-shrink:0}
 
-/* The same classes day by day: the phone's whole Week view. */
+/* The same classes day by day, at every width: the one keyboard and screen-reader path, and a narrow calendar's
+   whole Week view. */
 .sched-list-day{margin-top:12px}
 .sched-list-day h4{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 6px;font-size:15px}
 .sched-today{padding:2px 10px;border-radius:99px;background:var(--color-primary-soft);color:var(--color-primary);font-size:12px;font-weight:800}
@@ -51,7 +55,7 @@
 .sched-list-time small,.sched-list-text small{display:block;font-size:13px;font-weight:400}
 .sched-list-text{display:grid;min-width:0;overflow-wrap:anywhere}
 .sched-list-status{font-size:13px;font-weight:700}
-@media(max-width:767px){.sched-grid{display:none}.sched-list-title{margin-top:8px}}
+@container (max-width:619px){.sched-grid{display:none}.sched-list-title{margin-top:8px}}
 @media(max-width:420px){.family-page .sched-list button{grid-template-columns:minmax(0,1fr) auto}.sched-list-time{grid-column:1 / -1}}
 
 /* Month view in the same palette: branch tint and accent on each class, black with the word for a cancelled one.
