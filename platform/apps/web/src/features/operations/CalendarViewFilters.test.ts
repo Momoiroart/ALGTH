@@ -59,3 +59,33 @@ it('retains authorized conflict context without rendering another teacher meetin
   await click('Day'); expect(cards('dense-day-session')).toHaveLength(1);
   expect(cards('dense-day-session')[0].textContent).toContain('Room overlap');
 });
+
+it('distinguishes a user-filtered empty week from no own meetings',async()=>{
+  await mount(); await click('Week');
+  await change('Class status','paused');
+  expect(cards('week-block')).toHaveLength(0);
+  expect(find(e=>e.tagName==='P'&&reactProps(e).className==='week-empty')!.textContent).toBe('No meetings match these filters.');
+  const list=find(e=>e.tagName==='SECTION'&&reactProps(e).className==='week-day-list')!;
+  expect(list.textContent).toContain('No meetings match these filters.');
+  expect(list.textContent).not.toContain('No sessions on this day.');
+  await click('Day');
+  expect(dom.document.body.textContent.split('No meetings match these filters.')).toHaveLength(2);
+  expect(find(e=>e.tagName==='P'&&reactProps(e).className==='dense-day-total')!.textContent).toContain('0 sessions');
+});
+
+it('renders one legend for the combined Month and Day agenda',async()=>{
+  await mount(); await click('Month');
+  expect(elementsIn(dom.document.body).filter(e=>e.tagName==='UL'&&reactProps(e).className==='calendar-legend')).toHaveLength(1);
+  await click('Day');
+  expect(elementsIn(dom.document.body).filter(e=>e.tagName==='UL'&&reactProps(e).className==='calendar-legend')).toHaveLength(1);
+});
+
+it('does not carry an automatic Day lane branch into Week or its export',async()=>{
+  await mount(); await click('Day'); await click('Rooms');
+  expect(cards('day-lane-card')).toHaveLength(2);
+  await click('Export this day');
+  expect(vi.mocked(downloadText).mock.calls.at(-1)![1]).not.toContain('DEMO-3');
+  await click('Week'); expect(cards('week-block')).toHaveLength(3);
+  await click('Export this week');
+  expect(vi.mocked(downloadText).mock.calls.at(-1)![1]).toContain('DEMO-3');
+});

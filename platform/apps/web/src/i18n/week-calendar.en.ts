@@ -6,6 +6,7 @@ export const weekCalendarEn = {
   help: 'Blocks show real meeting times. Choose a day heading for Day view. Use the list below for small or crowded blocks.',
   scope: 'Warnings cover meetings you can view. Booking checks still apply.',
   allRooms: 'All rooms', branchColours: 'Branch colours', other: 'Other / unassigned',
+  colourLegend: 'Branch and cancellation colours',
   status: 'Class status', unknownStatus: 'Status unavailable', review: 'Awaiting review', declined: 'Declined',
   previousDay: 'Previous day', nextDay: 'Next day', openDay: 'Open Day view',
   dayOverview: 'Choose a day: meeting counts and conflicts',

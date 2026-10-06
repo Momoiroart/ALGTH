@@ -7,7 +7,7 @@ export const denseCalendarEn = {
   teacher: 'Teacher', room: 'Room', course: 'Course', sharedRoom: 'Shared room',
   missingClass: 'Class details unavailable', missingTeacher: 'Teacher details unavailable',
   missingRoom: 'No room assigned', scheduled: 'Scheduled', details: 'Open session details',
-  noSessions: 'No sessions on this day.', noMatches: 'No classes match these filters.', clearFilters: 'Show all classes',
+  noSessions: 'No sessions on this day.', noMatches: 'No meetings match these filters.', clearFilters: 'Show all classes',
   timezone: 'Bangkok time · UTC+7',
   previousDay: 'Previous day', laterDay: 'Next day',
   manageRoom: 'Choose a room to manage', saveRoom: 'Save room',

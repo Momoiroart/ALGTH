@@ -1,7 +1,7 @@
 import type { DenseCalendarCopy } from './denseCalendar.en';
 
 export const denseCalendarTh: DenseCalendarCopy = {
-  title: 'ชั้นเรียนในวันนี้', sessions: 'คาบเรียน', classes: 'ชั้นเรียน', cancelled: 'ยกเลิก',
+  title: 'ชั้นเรียนในวันนี้', sessions: 'คาบเรียน', classes: 'ชั้นเรียน', cancelled: 'ยกเลิกแล้ว',
   search: 'ค้นหาชั้นเรียน', searchPlaceholder: 'ชื่อชั้นเรียน รหัส ครู หรือห้องเรียน',
   branch: 'สาขา', allBranches: 'ทุกสาขา', unassigned: 'ยังไม่ได้ระบุสาขา',
   branchNames: { 'branch:samyan': 'สามย่าน', 'branch:pinklao': 'ปิ่นเกล้า', 'branch:eakamai': 'เอกมัย', 'branch:online': 'ออนไลน์' },
@@ -9,7 +9,7 @@ export const denseCalendarTh: DenseCalendarCopy = {
   teacher: 'ครู', room: 'ห้องเรียน', course: 'หลักสูตร', sharedRoom: 'ห้องเรียนใช้ร่วมกัน',
   missingClass: 'ไม่สามารถแสดงข้อมูลชั้นเรียนได้', missingTeacher: 'ไม่สามารถแสดงข้อมูลครูได้',
   missingRoom: 'ยังไม่ได้กำหนดห้องเรียน', scheduled: 'ตามกำหนด', details: 'ดูรายละเอียดคาบเรียน',
-  noSessions: 'ไม่มีคาบเรียนในวันที่เลือก', noMatches: 'ไม่มีชั้นเรียนตรงกับตัวกรองที่เลือก', clearFilters: 'แสดงทุกชั้นเรียน',
+  noSessions: 'ไม่มีคาบเรียนในวันที่เลือก', noMatches: 'ไม่พบคาบเรียนตามตัวกรอง', clearFilters: 'แสดงทุกชั้นเรียน',
   timezone: 'เวลาประเทศไทย · UTC+7',
   previousDay: 'วันก่อนหน้า', laterDay: 'วันถัดไป',
   manageRoom: 'เลือกห้องที่ต้องการจัดการ', saveRoom: 'บันทึกห้องเรียน',
