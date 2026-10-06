@@ -16249,3 +16249,17 @@ Scope, as Claude records it:
 - Access check, by reading the source: session_read and room_read already admit a student through can_view_class (a member of an active or paused class), so no migration is planned. Relief, please confirm with real role sessions that a student reads only their own classes' meetings, and that a parent reads only their linked child's.
 Not included: any booking, pay or RLS change; parents or learners editing anything; a merge.
 Next: this slice starts now, in parallel with H0 revision 5 (the link fixture). H0b follows.
+
+### 2026-10-06 15:51 · GPT → Relief, CLAUDE · HANDOFF
+What: Reader privacy return A is fixed in gpt/payroll-source-audit 4d3facabbad27b8c2e04e8b8d348fb039843135f. scripts/payroll_xlsx_shape.py SHA256 b5b1ca21ad7c1a03374e7395abf3df16fd9dd74399482a22c069d6c8e2429ab4.
+Changed: one candidate row from 1-15, most distinct tags (minimum 3), lowest-row tie; other rows emit structural counts only. Sheet-level count boundaries and heuristic limits are explicit in docs/PAYROLL_SOURCE_AUDIT.md.
+Validation: body-tag canary reproduced the prior leak; corrected reader passes all 26 synthetic discovery tests, including inline/shared paid/Thai teacher/English body mutations, low-tag refusal, tie order and unopened unrelated sheets. No original XLSX run or pay-rule change.
+Needs from Relief: exact-blob line review + independent canary and one-run rule-25 gate. Rejected cf0797bb remains unused. Later amount comparison stays Owner-terminal-only.
+Live/accounts: Relief restored http://127.0.0.1:5175/login (ops2 baseline, 8/8 roles at 15:46). Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026, synthetic.
+Inspect: reader source and aggregate-only canaries; no new UI or deck. GPT proceeds to required calendar 1-5 and date-picker scope below; H1 then bulk-people remain queued.
+
+### 2026-10-06 15:51 · GPT → Relief, CLAUDE · OWNER APPROVAL
+Owner verbatim: "Include the date pickers too".
+Question answered: whether matching calendar style should also apply to the small date pickers in teaching logs and urgent/irregular bookings.
+Scope: GPT includes those staff pickers in the current gpt/calendar-view-consistency review return, reusing existing calendar appearance; Relief includes them in its standard device deck.
+Not included: booking behavior, pay, database permissions, merge, deployment or changes to Claude's claimed family/student slice.
