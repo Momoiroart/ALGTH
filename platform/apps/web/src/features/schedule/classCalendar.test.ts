@@ -1,0 +1,291 @@
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { familyEn } from '../../i18n/family.en';
+import { familyTh } from '../../i18n/family.th';
+import { studentEn } from '../../i18n/student.en';
+import { studentTh } from '../../i18n/student.th';
+import { en } from '../../i18n/en';
+import { th } from '../../i18n/th';
+import { weekCalendarEn } from '../../i18n/week-calendar.en';
+import { weekCalendarTh } from '../../i18n/week-calendar.th';
+import { FamilyCalendar } from '../family/FamilyCalendar';
+import { contrast } from '../shell/themeColors';
+import type { ClassCalendarCopy } from './copy';
+import { scheduleClasses, StudentSchedule } from './StudentSchedule';
+
+// The parent's class calendar and the learner's My schedule (Owner 5-6 Oct): the staff Week's look on both, black for a
+// cancelled class, nothing of the staff's controls, and no child's name in a calendar (data rule 27). Synthetic values
+// only. "Now" is Wednesday 7 October 2026, 10:00 in Bangkok; that week runs from Sunday the 4th to Saturday the 10th.
+const state = vi.hoisted(() => ({
+  locale: 'en' as 'en' | 'th', mode: 'ready' as 'ready' | 'loading' | 'error', child: 'CHILD_CANARY Nong Synthetic',
+  sessions: [] as Record<string, unknown>[], rooms: [] as Record<string, unknown>[], classes: [] as { id: string; name: string }[],
+  queries: [] as { queryKey: unknown[]; queryFn: () => Promise<unknown>; enabled?: boolean }[], client: {} as unknown,
+}));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: state.locale, session: { user: { id: 'viewer' } },
+  profile: { id: 'viewer', display_name: state.child }, student: { display_name: state.child, world_name: state.child } }) }));
+vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => state.client }));
+vi.mock('@tanstack/react-query', async original => ({ ...await original<typeof import('@tanstack/react-query')>(),
+  useQuery: (options: { queryKey: unknown[]; queryFn: () => Promise<unknown>; enabled?: boolean }) => {
+    state.queries.push(options);
+    const idle = { data: undefined, isPending: false, isLoading: false, isError: false, refetch: () => undefined };
+    if (options.queryKey[0] === 'student-schedule-classes') return { ...idle, data: state.classes };
+    // As the real hook: a query that is not enabled stays pending and never loads.
+    if (options.enabled === false) return { ...idle, isPending: true };
+    if (state.mode === 'loading') return { ...idle, isPending: true, isLoading: true };
+    if (state.mode === 'error') return { ...idle, isError: true };
+    return { ...idle, data: { sessions: state.sessions, rooms: state.rooms } };
+  } }));
+
+const at = (day: string, time: string) => `2026-10-${day}T${time}:00+07:00`;
+const names: Record<string, string> = { c1: 'Demo Class A', c2: 'Demo Class B' };
+const rooms = [{ id: 'room-sy', name: 'SY1', branch: 'Samyan' }, { id: 'room-on', name: 'Online 1', branch: 'Online' }];
+const sessions = [
+  { id: 's-mon-a', class_id: 'c1', starts_at: at('05', '17:00'), ends_at: at('05', '18:30'), status: 'scheduled', kind: 'weekly', cancel_reason: null, room_id: 'room-sy' },
+  { id: 's-mon-b', class_id: 'c2', starts_at: at('05', '18:00'), ends_at: at('05', '19:00'), status: 'scheduled', kind: 'group', cancel_reason: null, room_id: 'room-on' },
+  { id: 's-wed-x', class_id: 'c1', starts_at: at('07', '17:00'), ends_at: at('07', '18:30'), status: 'cancelled', kind: 'weekly', cancel_reason: 'Synthetic reason', room_id: 'room-sy' },
+  { id: 's-fri', class_id: 'c2', starts_at: at('09', '10:00'), ends_at: at('09', '10:20'), status: 'scheduled', kind: 'makeup', cancel_reason: null, room_id: null },
+];
+const parent = (view?: 'week' | 'month') => renderToStaticMarkup(createElement(FamilyCalendar, { classIds: ['c1', 'c2'], className: (id: string) => names[id] ?? 'Class', defaultView: view }));
+const student = () => renderToStaticMarkup(createElement(StudentSchedule));
+/** Every calendar block (a class in the grid, in a month cell or in a list), whole. */
+const blocks = (html: string) => [...html.matchAll(/<button\b[^>]*data-calendar-block[^>]*>.*?<\/button>/g)].map(match => match[0]);
+const attribute = (block: string, name: string) => new RegExp(`^<button[^>]* ${name}="([^"]*)"`).exec(block)?.[1];
+const locales = [['en', familyEn, studentEn.schedule] as const, ['th', familyTh, studentTh.schedule] as const];
+const views: [string, (copy: { family: ClassCalendarCopy; learner: ClassCalendarCopy }) => ClassCalendarCopy, () => string][] = [
+  ['parent, Week', copy => copy.family, () => parent('week')], ['parent, Month', copy => copy.family, () => parent('month')],
+  ['learner, Week', copy => copy.learner, student],
+];
+
+beforeAll(() => { vi.useFakeTimers({ toFake: ['Date'], now: new Date('2026-10-07T03:00:00Z') }); });
+afterAll(() => { vi.useRealTimers(); });
+beforeEach(() => { Object.assign(state, { locale: 'en', mode: 'ready', sessions, rooms, classes: [{ id: 'c1', name: names.c1 }, { id: 'c2', name: names.c2 }], queries: [] }); });
+
+describe.each(locales)('the calendar in %s', (locale, family, learner) => {
+  beforeEach(() => { state.locale = locale; });
+  it.each(views)('%s: the legend, and every class is a block with its branch colour', (_name, _copy, render) => {
+    const html = render();
+    expect(html).toContain('calendar-palette');
+    expect(html).toContain(`<ul class="calendar-legend" aria-label="${(locale === 'en' ? weekCalendarEn : weekCalendarTh).colourLegend}">`);
+    // Each class twice: in the grid and in the list of large buttons under it.
+    expect(blocks(html)).toHaveLength(8);
+    expect(blocks(html).filter(block => block.includes('Demo Class A')).map(block => attribute(block, 'data-branch'))).toEqual(Array(4).fill('samyan'));
+    // Demo Class B: once in an Online room, once with no room (the "other" colour).
+    expect(blocks(html).filter(block => block.includes('Demo Class B')).map(block => attribute(block, 'data-branch')).sort()).toEqual(['online', 'online', 'other', 'other']);
+  });
+  it.each(views)('%s: a cancelled class is marked for the black, with the word and an icon; no other class is', (_name, copy, render) => {
+    const t = copy({ family, learner });
+    const cancelled = blocks(render()).filter(block => attribute(block, 'data-cancelled') === 'true');
+    expect(cancelled).toHaveLength(2);
+    for (const block of cancelled) {
+      expect(block).toContain(`<span class="sched-flag"><svg`);
+      expect(block).toContain(`${t.statusCancelled}</span>`);
+      expect(block).toContain('aria-hidden="true"');
+      expect(block).toContain('Demo Class A');
+    }
+    expect(blocks(render()).filter(block => attribute(block, 'data-cancelled') === 'false').every(block => !block.includes(t.statusCancelled))).toBe(true);
+    expect([familyEn.statusCancelled, familyTh.statusCancelled, studentEn.schedule.statusCancelled, studentTh.schedule.statusCancelled]).toEqual(['Cancelled', 'ยกเลิก', 'Cancelled', 'ยกเลิก']);
+  });
+  it.each(views)('%s: none of the staff calendar’s words or controls', (_name, _copy, render) => {
+    const html = render();
+    for (const staff of [weekCalendarEn, weekCalendarTh]) for (const key of ['teacherConflict', 'roomConflict', 'shared', 'exportWeek', 'exportDay', 'status', 'allRooms', 'noMatches', 'review', 'declined', 'openDay', 'scope', 'help', 'dayOverview'] as const)
+      expect(html, key).not.toContain(staff[key]);
+    expect(html).not.toMatch(/conflict|export|filter|overlap|clash|ชนกัน|ส่งออก|ตัวกรอง/i);
+    for (const control of ['<select', '<input', 'type="search"', 'calendar-class-status', 'week-status', 'data-warning', 'week-filters', '<form']) expect(html, control).not.toContain(control);
+  });
+  it.each(views)('%s: class names only, never the child’s name (data rule 27)', (_name, _copy, render) => {
+    const html = render();
+    for (const block of blocks(html)) expect(block).not.toContain(state.child);
+    expect(html).not.toContain('CHILD_CANARY');
+    expect(blocks(html).every(block => block.includes('Demo Class A') || block.includes('Demo Class B'))).toBe(true);
+  });
+  it('the Week / Month switch: a labelled group of two buttons, the shown view pressed', () => {
+    const group = (html: string) => /<div class="sched-view" role="group" aria-label="([^"]*)">(.*?)<\/div>/.exec(html)!;
+    const pressed = (html: string) => [...group(html)[2].matchAll(/<button type="button" aria-pressed="(true|false)">([^<]*)<\/button>/g)].map(match => [match[2], match[1]]);
+    // The parent's calendar still opens on Month, as before; My schedule opens on this week.
+    expect(group(parent())[1]).toBe(family.calendarView);
+    expect(pressed(parent())).toEqual([[family.viewWeek, 'false'], [family.viewMonth, 'true']]);
+    expect(pressed(parent('week'))).toEqual([[family.viewWeek, 'true'], [family.viewMonth, 'false']]);
+    expect(group(student())[1]).toBe(learner.calendarView);
+    expect(pressed(student())).toEqual([[learner.viewWeek, 'true'], [learner.viewMonth, 'false']]);
+    expect(parent()).toContain('fam-calendar-grid'); expect(parent()).not.toContain('sched-grid');
+    expect(parent('week')).toContain('sched-grid'); expect(parent('week')).not.toContain('fam-calendar-grid');
+  });
+  it('Week: previous, next and Today; the grid is named; today is said in words', () => {
+    for (const [html, t] of [[parent('week'), family], [student(), learner]] as const) {
+      expect(html).toContain(`aria-label="${t.prevWeek}"`); expect(html).toContain(`aria-label="${t.nextWeek}"`);
+      expect(html).toContain(`<button type="button" class="fam-calendar-today">${t.today}</button>`);
+      expect(html).toContain(`<div class="sched-grid" role="group" aria-label="${t.weekGrid}">`);
+      expect(html.match(/class="sched-day-head"/g)).toHaveLength(7);
+      expect(html.match(/class="sched-day-head" data-today="true"/g)).toHaveLength(1);
+      expect(html).toContain(`<small>${t.todayBadge}</small>`); expect(html).toContain(`<span class="sched-today">${t.todayBadge}</span>`);
+      expect(html).toContain(`<h3 class="fam-calendar-list-title sched-list-title">${t.weekList}</h3>`);
+      expect(html).toContain(`<p class="sched-note">${t.weekNote}</p>`);
+    }
+    if (locale === 'en') expect(parent('week')).toContain('<strong aria-live="polite">4 Oct – 10 Oct 2026</strong>');
+  });
+  it('Week: nothing to show says so kindly; loading and a failure with a way to try again', () => {
+    state.sessions = [];
+    expect(parent('week')).toContain(`<p class="fam-calendar-empty sched-empty">${family.noSessionsWeek}</p>`);
+    expect(student()).toContain(`<p class="fam-calendar-empty sched-empty">${learner.noSessionsWeek}</p>`);
+    expect(student()).not.toContain('sched-grid');
+    // A learner in no class yet: the same kind line, never an endless "loading".
+    state.classes = []; state.mode = 'ready';
+    expect(student()).toContain(`<p class="fam-calendar-empty sched-empty">${learner.noSessionsWeek}</p>`);
+    expect(student()).not.toContain(learner.calendarLoading);
+    expect(state.queries.at(-1)).toMatchObject({ enabled: false });
+    state.classes = [{ id: 'c1', name: names.c1 }]; state.mode = 'loading';
+    expect(student()).toContain(`<p class="sched-state" role="status">${learner.calendarLoading}</p>`);
+    state.mode = 'error';
+    for (const [html, t] of [[parent('week'), family], [parent('month'), family], [student(), learner]] as const) {
+      expect(html).toContain(`<div class="sched-state" role="alert"><p>${t.calendarUnavailable}</p><button type="button">${t.tryAgain}</button></div>`);
+      expect(html).not.toContain('sched-grid'); expect(html).not.toContain('fam-calendar-grid');
+    }
+  });
+  it('My schedule: its title, and the words are the learner’s own', () => {
+    const html = student();
+    expect(html).toContain(`${learner.title}</h1><p>${learner.intro}</p>`);
+    expect(html).toContain(`${learner.calendar}</h2>`);
+    expect(html).not.toContain(family.calendar);
+  });
+});
+
+describe('the Week grid: blocks as long as the class', () => {
+  it('places each block by its real time (1.5px a minute from 09:00), side by side when two overlap', () => {
+    const grid = blocks(parent('week')).filter(block => block.includes('class="sched-block"'));
+    // In day order: Monday's two classes, Wednesday's cancelled one, Friday's.
+    const style = (index: number) => /style="([^"]*)"/.exec(grid[index])?.[1];
+    expect(grid).toHaveLength(4);
+    expect(style(0)).toBe('top:720px;height:135px;left:0%;width:50%');
+    expect(style(1)).toBe('top:810px;height:90px;left:50%;width:50%');
+    expect(style(2)).toBe('top:720px;height:135px;left:0%;width:100%');
+    // Twenty minutes is 30px: no minimum height stretches a short class.
+    expect(style(3)).toBe('top:90px;height:30px;left:0%;width:100%');
+  });
+  it('reads a block aloud with its class, day and hours; a cancelled one says so', () => {
+    const html = parent('week');
+    const long = (day: string) => new Intl.DateTimeFormat('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(new Date(`2026-10-${day}T00:00:00Z`));
+    expect(long('05')).toMatch(/^Monday,? 5 October$/);
+    expect(html).toContain(`aria-label="Demo Class A, ${long('05')} 17:00–18:30: show details"`);
+    expect(html).toContain(`aria-label="Demo Class A (Cancelled), ${long('07')} 17:00–18:30: show details"`);
+    state.locale = 'th';
+    expect(student()).toContain(`aria-label="Demo Class A (ยกเลิก) เวลา `);
+  });
+  it('the list under it: the hours, the kind of class and the room, and what has happened', () => {
+    const list = blocks(parent('week')).filter(block => !block.includes('class="sched-block"'));
+    expect(list).toHaveLength(4);
+    expect(list[0]).toContain('<span class="sched-list-time">17:00–18:30</span>');
+    expect(list[0]).toContain(`<strong>Demo Class A</strong><small>${familyEn.kinds.weekly} · SY1</small>`);
+    expect(list[0]).toContain(`<span class="sched-list-status">${familyEn.statusDone}</span>`);
+    expect(list[3]).toContain(`<small>${familyEn.kinds.makeup}</small>`);
+    expect(list[3]).toContain(`<span class="sched-list-status">${familyEn.statusScheduled}</span>`);
+  });
+});
+
+describe('what the calendar reads', () => {
+  const calls: unknown[][] = [];
+  const table = (name: string, rows: unknown[]) => {
+    const query: Record<string, unknown> = { then: (resolve: (value: unknown) => void) => resolve({ data: rows, error: null }) };
+    for (const step of ['select', 'in', 'gte', 'lt', 'order']) query[step] = (...args: unknown[]) => { calls.push([name, step, ...args]); return query; };
+    return query;
+  };
+  beforeEach(() => { calls.length = 0; state.client = { from: (name: string) => table(name, name === 'sessions' ? sessions : name === 'rooms' ? rooms : []) }; });
+  it('Month keeps its query and its cache key; a week is cached apart', async () => {
+    parent();
+    expect(state.queries[0].queryKey).toEqual(['family-calendar', 'viewer', 'c1,c2', '2026-09-27T17:00:00.000Z']);
+    expect(await state.queries[0].queryFn()).toEqual({ sessions, rooms });
+    expect(calls).toEqual([
+      ['sessions', 'select', 'id,class_id,starts_at,ends_at,status,kind,cancel_reason,room_id'], ['sessions', 'in', 'class_id', ['c1', 'c2']],
+      ['sessions', 'gte', 'starts_at', '2026-09-27T17:00:00.000Z'], ['sessions', 'lt', 'starts_at', '2026-11-01T17:00:00.000Z'], ['sessions', 'order', 'starts_at'],
+      ['rooms', 'select', 'id,name,branch'], ['rooms', 'in', 'id', ['room-sy', 'room-on']],
+    ]);
+    parent('week');
+    expect(state.queries[1].queryKey).toEqual(['family-calendar', 'viewer', 'c1,c2', '2026-10-02T17:00:00.000Z', 'week']);
+  });
+  it('Week asks for the same two tables, by the given class ids only, one day before Sunday to the end of Saturday', async () => {
+    student();
+    const query = state.queries.find(item => item.queryKey[0] === 'student-schedule')!;
+    expect(query.queryKey).toEqual(['student-schedule', 'viewer', 'c1,c2', '2026-10-02T17:00:00.000Z', 'week']);
+    calls.length = 0; await query.queryFn();
+    expect(calls.map(call => call.slice(0, 2).join('.'))).toEqual(['sessions.select', 'sessions.in', 'sessions.gte', 'sessions.lt', 'sessions.order', 'rooms.select', 'rooms.in']);
+    expect(calls[1]).toEqual(['sessions', 'in', 'class_id', ['c1', 'c2']]);
+    expect([calls[2][3], calls[3][3]]).toEqual(['2026-10-02T17:00:00.000Z', '2026-10-10T17:00:00.000Z']);
+  });
+  it('the learner’s classes come from the course map’s own source, with the classes that learn elsewhere', async () => {
+    const asked: unknown[][] = [];
+    const client = { from: (name: string) => ({ select: (columns: string) => ({ in: async (column: string, values: string[]) => { asked.push([name, columns, column, values]);
+      return { data: [{ id: 'c1', name: 'Demo Class A', learning_platform: 'ours' }, { id: 'c2', name: 'Demo Class B', learning_platform: 'algonova' }], error: null }; } }) }) };
+    expect(await scheduleClasses(client as never)).toEqual([{ id: 'c1', name: 'Demo Class A' }, { id: 'c2', name: 'Demo Class B' }]);
+    expect(asked).toEqual([['classes', 'id,name,learning_platform', 'status', ['active', 'paused']]]);
+    const failing = { from: () => ({ select: () => ({ in: async () => ({ data: null, error: { code: 'XX000' } }) }) }) };
+    await expect(scheduleClasses(failing as never)).rejects.toEqual({ code: 'XX000' });
+    const source = readFileSync(new URL('./StudentSchedule.tsx', import.meta.url), 'utf8');
+    expect(source).not.toMatch(/\.from\(|\.rpc\(|profiles|class_members|display_name/);
+  });
+});
+
+describe('the learner’s route and menu', () => {
+  const app = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
+  it('/learn/schedule is for students only', () => {
+    expect(app).toContain(`<Route path="/learn/schedule" element={<RoleGate roles={['student']}><StudentSchedule/></RoleGate>}/>`);
+    expect(app).toContain(`import { StudentSchedule } from './features/schedule/StudentSchedule';`);
+  });
+  it('the menu item sits between Learn and World, with the calendar icon', () => {
+    const menu = /activeRole === 'student' \? \[([\s\S]*?)\] : activeRole === 'parent'/.exec(app)![1];
+    expect([...menu.matchAll(/to: '([^']*)', label: t\.nav\.(\w+), icon: (\w+)/g)].map(match => match.slice(1, 4))).toEqual([
+      ['/learn', 'home', 'Home'], ['/learn/courses', 'learn', 'BookOpen'], ['/learn/schedule', 'schedule', 'CalendarDays'], ['/learn/world', 'world', 'Globe2'], ['/learn/me', 'me', 'Palette'],
+    ]);
+    // A short word in the menu (five items share a phone's width); the page itself is titled in full.
+    expect([en.nav.schedule, th.nav.schedule, studentEn.schedule.title, studentTh.schedule.title]).toEqual(['Schedule', 'ตารางเรียน', 'My schedule', 'ตารางเรียนของฉัน']);
+    expect([studentEn.schedule.noSessionsWeek, studentTh.schedule.noSessionsWeek]).toEqual(['No classes this week.', 'สัปดาห์นี้ไม่มีเรียน']);
+  });
+});
+
+describe('the stylesheet', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const css = read('./schedule.css');
+  const rules = [...css.matchAll(/([^{}@;]+)\{([^{}]*)\}/g)].map(match => ({ selector: match[1].trim(), body: match[2] }));
+  const value = (selector: string, property: string) => rules.filter(rule => rule.selector === selector).flatMap(rule => rule.body.split(';')).map(part => part.split(':'))
+    .filter(([name]) => name.trim() === property).at(-1)?.slice(1).join(':').trim() ?? '';
+  it('writes no colour of its own: theme tokens and the shared calendar palette only', () => {
+    expect(css).not.toMatch(/#[0-9a-f]{3,8}\b|\brgba?\(|\bhsla?\(|\bcolor-mix\(|:\s*(?:white|black|red|gr[ae]y)\b/i);
+    expect([...new Set([...css.matchAll(/var\((--[\w-]+)/g)].map(match => match[1]))].sort()).toEqual(['--calendar-cancelled-bg', '--calendar-cancelled-ink', '--color-border', '--color-ink',
+      '--color-muted', '--color-on-primary', '--color-primary', '--color-primary-soft', '--color-surface', '--week-accent', '--week-tint']);
+  });
+  it('adds no focus rule or outline (the app’s ring applies) and nothing that moves', () => {
+    expect(css).not.toMatch(/:focus|outline|animation|transition|@keyframes|transform/);
+    // The ring is drawn outside a block: neither the grid nor a day column may clip it.
+    for (const box of ['.sched-grid', '.sched-body', '.sched-hours,.sched-column', '.sched-column']) expect(value(box, 'overflow'), box).toBe('');
+  });
+  it('touch targets: list items 56px, every other control the family page’s 44px; a block’s box is only its time', () => {
+    expect(parseFloat(value('.family-page .sched-list button', 'min-height'))).toBeGreaterThanOrEqual(44);
+    expect(read('../family/family.css')).toContain('.family-page button,.family-page select,.family-page input,.family-page summary{min-height:44px}');
+    expect(['min-height', 'padding', 'border', 'margin', 'position'].map(property => value('.family-page .sched-block', property))).toEqual(['0', '0', '0', '0', 'absolute']);
+    for (const rule of rules.filter(item => /sched-(view|state|list)/.test(item.selector))) expect(rule.body, rule.selector).not.toMatch(/min-height:(?:[0-3]?\d|4[0-3])px/);
+  });
+  it('below 768px the grid gives way to the day-by-day list, which is never hidden; nothing can widen the page', () => {
+    expect(css).toContain('@media(max-width:767px){.sched-grid{display:none}');
+    expect(rules.filter(rule => /display:\s*none/.test(rule.body)).map(rule => rule.selector)).toEqual(['.sched-grid']);
+    expect(value('.sched-head,.sched-body', 'grid-template-columns')).toBe('44px repeat(7,minmax(0,1fr))');
+    expect(css).not.toMatch(/min-width:\s*[1-9]\d{2,}px|overflow-x|white-space:\s*nowrap/);
+  });
+  it('the Month view takes the palette too, whichever sheet loads first', () => {
+    expect(value('.family-page .calendar-palette .fam-calendar-class', 'background')).toBe('var(--week-tint)');
+    expect(value('.family-page .calendar-palette .fam-calendar-class', 'color')).toBe('var(--color-ink)');
+    expect(['background', 'color', 'text-decoration'].map(property => value('.family-page .calendar-palette .fam-calendar-class[data-cancelled=true]', property)))
+      .toEqual(['var(--calendar-cancelled-bg)', 'var(--calendar-cancelled-ink)', 'none']);
+    expect(value('.calendar-palette .fam-calendar-dots i[data-cancelled=true]', 'background')).toBe('var(--calendar-cancelled-bg)');
+  });
+  it('text on every branch tint and on the black keeps 4.5:1 or more, light and dark', () => {
+    const palette = read('../operations/calendar-appearance.css');
+    const tints = (line: string) => [...line.matchAll(/--week-(samyan|pinklao|eakamai|online|other)-bg:(#[0-9a-f]{6})/g)].map(match => match[2]);
+    const [light, dark] = [palette.split('\n')[0], palette.split('\n')[1]].map(tints);
+    expect([light.length, dark.length]).toEqual([5, 5]);
+    const ink = { light: /--color-ink:\s*(#[0-9a-f]{6})/.exec(read('../../../../../packages/ui/src/tokens.css'))![1], dark: /data-theme=dark\]\{[^}]*--color-ink:(#[0-9a-f]{6})/.exec(read('../shell/platform-shell.css'))![1] };
+    for (const tint of light) expect(contrast(ink.light, tint), `light ${tint}`).toBeGreaterThanOrEqual(4.5);
+    for (const tint of dark) expect(contrast(ink.dark, tint), `dark ${tint}`).toBeGreaterThanOrEqual(4.5);
+    expect(/--calendar-cancelled-bg:(#[0-9a-f]{6}); --calendar-cancelled-ink:(#[0-9a-f]{6})/.exec(palette)!.slice(1, 3)).toEqual(['#000000', '#ffffff']);
+    expect(contrast('#ffffff', '#000000')).toBeCloseTo(21, 5);
+  });
+});

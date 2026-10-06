@@ -13,6 +13,7 @@ import { Onboarding } from './features/student/Onboarding';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview } from './features/school/Overview';
 import { AcceptInvitePage, FamilyPage } from './features/family';
+import { StudentSchedule } from './features/schedule/StudentSchedule';
 import { OperationsPage } from './features/operations/OperationsPage';
 import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
@@ -68,6 +69,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const nav: { to: string; label: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? [
     { to: '/learn', label: t.nav.home, icon: Home, end: true },
     { to: '/learn/courses', label: t.nav.learn, icon: BookOpen },
+    { to: '/learn/schedule', label: t.nav.schedule, icon: CalendarDays },
     { to: '/learn/world', label: t.nav.world, icon: Globe2 },
     { to: '/learn/me', label: t.nav.me, icon: Palette },
   ] : activeRole === 'parent' ? [{ to: '/family', label: t.nav.family, icon: Heart }] : [
@@ -92,6 +94,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
     <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><LessonPage/></Suspense></RoleGate>}/>
+    <Route path="/learn/schedule" element={<RoleGate roles={['student']}><StudentSchedule/></RoleGate>}/>
     <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>
     <Route path="/family/*" element={<RoleGate roles={['parent']}><FamilyPage/></RoleGate>}/>

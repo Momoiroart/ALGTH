@@ -40,4 +40,17 @@ export const studentTh: StudentCopy = {
   badgesTitle: 'ตรา', recentTitle: 'บทเรียนที่เรียนจบ', mastered: 'ทำได้เองแล้ว', finished: 'เรียนจบแล้ว',
   elsewhereTitle: 'ชั้นเรียนนี้เรียนบน learn.algonova.id', elsewhereBody: 'บทเรียนอยู่บนเว็บไซต์นั้น จึงไม่แสดงที่นี่',
   elsewhereLink: 'เปิด learn.algonova.id', newTab: 'เปิดในแท็บใหม่',
+  schedule: {
+    title: 'ตารางเรียนของฉัน', intro: 'ดูวันและเวลาเรียนของแต่ละชั้นเรียน',
+    calendar: 'ชั้นเรียนของฉัน', prevMonth: 'เดือนก่อน', nextMonth: 'เดือนถัดไป', thisMonth: 'วันนี้', monthList: 'ชั้นเรียนเดือนนี้',
+    calendarView: 'มุมมองตารางเรียน', viewWeek: 'สัปดาห์', viewMonth: 'เดือน', prevWeek: 'สัปดาห์ก่อน', nextWeek: 'สัปดาห์ถัดไป', today: 'วันนี้',
+    weekGrid: 'ตารางรายสัปดาห์', weekList: 'ชั้นเรียนสัปดาห์นี้', noSessionsWeek: 'สัปดาห์นี้ไม่มีเรียน', noSessionsMonth: 'เดือนนี้ไม่มีเรียน',
+    calendarLoading: 'กำลังเปิดตารางเรียน…', calendarUnavailable: 'ยังเปิดตารางเรียนไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
+    weekNote: 'เวลาที่แสดงเป็นเวลาประเทศไทย เลือกชั้นเรียนเพื่อดูรายละเอียด', todayBadge: 'วันนี้',
+    startedBefore: 'เริ่มตั้งแต่วันก่อน', endsAfter: 'จบในวันถัดไป',
+    sessionOpen: (name: string, time: string) => `${name} เวลา ${time}: ดูรายละเอียด`,
+    detailWhen: 'วันและเวลา', detailLength: 'เรียนนาน', detailMinutes: (n: number) => `${n} นาที`, detailRoom: 'ห้อง', detailType: 'ประเภท', detailStatus: 'สถานะ',
+    statusScheduled: 'กำลังจะถึง', statusCancelled: 'ยกเลิก', statusDone: 'เรียนแล้ว', detailReason: 'เหตุผล', close: 'ปิด',
+    kinds: { weekly: 'ชั้นเรียนประจำสัปดาห์', group: 'ชั้นเรียนกลุ่ม', private: 'เรียนส่วนตัว', intensive: 'คอร์สเข้มข้น', intro: 'คลาสทดลอง', makeup: 'คลาสชดเชย', catchup: 'คลาสตามเก็บ' },
+  },
 };

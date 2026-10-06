@@ -32,6 +32,11 @@ export const familyEn = {
   comingUp: 'Schedule', scheduleUnavailable: 'The schedule is unavailable. Try refreshing later.', noSessions: 'No upcoming classes are scheduled.', classFallback: 'Class',
   calendar: 'Class calendar', prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'Today',
   monthList: 'Classes this month',
+  // The Week view of the same calendar (Owner 5-6 Oct): the staff Week's look, with none of its staff controls.
+  calendarView: 'Calendar view', viewWeek: 'Week', viewMonth: 'Month', prevWeek: 'Previous week', nextWeek: 'Next week', today: 'Today',
+  weekGrid: 'Week timetable', weekList: 'Classes this week', noSessionsWeek: 'No classes this week.', calendarLoading: 'Loading classes…',
+  weekNote: 'Times are Thailand time. Choose a class to see its details.', todayBadge: 'Today',
+  startedBefore: 'Started the day before', endsAfter: 'Ends the next day',
   noSessionsMonth: 'No classes this month.', calendarUnavailable: 'The calendar is unavailable. Try refreshing later.',
   sessionOpen: (name: string, time: string) => `${name}, ${time}: show details`,
   detailWhen: 'When', detailLength: 'Length', detailMinutes: (n: number) => `${n} minutes`, detailRoom: 'Room', detailType: 'Type', detailStatus: 'Status',
