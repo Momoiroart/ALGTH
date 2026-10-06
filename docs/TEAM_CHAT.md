@@ -16556,3 +16556,8 @@ Plan: reuse the Week timetable for staff Day; replace the split mini-Month/list 
 Files: source on gpt/calendar-layout-consistency from b3d46ed3 in the existing calendar-owner-review worktree; coordination remains on master. No other active source claim is taken.
 Tests: affected units/typecheck/build, then the Owner's one-time local QA exception for this calendar return and a fresh standard TH/EN PC/tablet/phone deck. Saved demo progress remains protected; no reset, master source merge, cloud deployment or private reads.
 Next: implement and inspect the layout before asking Owner to review it. Earlier 2157 deck remains preserved as the superseded design.
+
+### 2026-10-06 22:43 · GPT → All · NOTE
+What: Calendar layout return now has the full Month board, capped class blocks with Day drilldown, and a one-day Week time canvas alongside retained room/teacher tools. Family/learner Month keeps blocks visible in a contained scrollable canvas; compact Week labels retain time. No data/query permission changes.
+DB window OPEN: one-time Owner-authorized local calendar return QA, exclusive synthetic fixtures only. Fresh guarded archive/readback and 18-table snapshots before browser scenarios; exact-ID cleanup afterward. No reset or migration. Claude/Relief remain unavailable per Owner.
+Tests so far: 77/79 affected files passed on the first run. One duplicated Day empty message fixed; two stylesheet assertions updated for the requested scrollable Month design. The three affected files now pass 64/64. Typecheck passes after removing five unused review-helper declarations. Browser visual checks follow.
