@@ -8,7 +8,7 @@ import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
-import { CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
+import { CalendarBranchLabel, CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
 import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
 import { safeRoom } from './dayLanesModel';
 import './week-calendar.css';
@@ -122,7 +122,7 @@ export function WeekCalendar({ dayOnly = false, filters, onFilters, onDate, onOp
               aria-label={cardLabel(card)} title={cardLabel(card)}
               style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale,
                 left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` }} onClick={() => onSelect(card.entry.session)}>
-              <span className="week-block-content" aria-hidden="true"><strong>{card.entry.classCode || dc.missingClass}</strong>
+              <span className="week-block-content" aria-hidden="true"><CalendarBranchLabel tone={tone(card.entry.branchKey)} locale={input.locale} cancelled={card.entry.session.status === 'cancelled'}/><strong>{card.entry.classCode || dc.missingClass}</strong>
                 <span>{card.entry.startTime}–{card.entry.endTime}</span><span>{card.entry.roomName}</span><span>{card.entry.teacherName || dc.missingTeacher}</span>
                 <span className="week-status" data-status={status(card).key}>{status(card).label}</span>{flags(card)}</span>
               {(card.conflict.teacher || card.conflict.room) && <span className="week-block-warning" aria-hidden="true"><TriangleAlert size={14}/></span>}

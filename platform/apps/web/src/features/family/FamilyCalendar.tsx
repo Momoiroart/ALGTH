@@ -9,6 +9,7 @@ import { ScheduleWeek } from '../schedule/ScheduleWeek';
 import { moveScheduleWeek, scheduleWeekDays, sessionState, sessionTone, weekAnchor, weekReadRange, type ClassBranch, type ScheduleRoom, type ScheduleSession, type ScheduleView } from '../schedule/scheduleModel';
 import { useFamilyCopy } from './copy';
 import { bangkokDay, gridRange, monthGrid } from './familyModel';
+import { CalendarBranchLabel } from '../operations/CalendarAppearance';
 import './family.css';
 import '../schedule/schedule.css';
 
@@ -105,7 +106,7 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
           {byDay.has(day.key) && <span className="fam-calendar-dots" aria-hidden="true">{byDay.get(day.key)!.map(session => <i key={session.id} data-status={session.status} data-branch={tone(session)} data-cancelled={cancelled(session)}/>)}</span>}
           {(byDay.get(day.key) ?? []).map(session => <button key={session.id} type="button" className="fam-calendar-class" data-status={session.status} data-calendar-block data-branch={tone(session)} data-cancelled={cancelled(session)} onClick={() => setSelected(session)}
             aria-label={t.sessionOpen(cancelled(session) ? `${className(session.class_id)} (${t.statusCancelled})` : className(session.class_id), time(session.starts_at))}>
-            {cancelled(session) && cancelledFlag(12)}<span className="fam-calendar-class-time">{time(session.starts_at)}</span><span className="fam-calendar-class-name">{className(session.class_id)}</span>
+            {cancelled(session) ? cancelledFlag(12) : <CalendarBranchLabel tone={tone(session)} locale={auth.locale} otherLabel={t.legendOther}/>}<span className="fam-calendar-class-time">{time(session.starts_at)}</span><span className="fam-calendar-class-name">{className(session.class_id)}</span>
           </button>)}
         </td>)}</tr>)}</tbody>
       </table></div>

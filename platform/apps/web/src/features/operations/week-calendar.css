@@ -92,3 +92,6 @@
 .week-calendar[data-day-only] .week-grid-body { grid-template-columns:52px minmax(0,1fr); }
 .week-calendar[data-day-only] .week-block-content { font-size:13px; }
 .week-calendar[data-day-only] .week-block-content > * { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.week-block-content > .calendar-branch-label { margin:0; padding:2px 6px; border-radius:4px 4px 0 0; }
+.week-block[data-warning=true] .week-block-content > .calendar-branch-label { margin-inline-end:0; padding-inline-end:20px; }

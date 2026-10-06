@@ -2,6 +2,7 @@ import { useMemo } from 'react';
 import { CircleSlash } from 'lucide-react';
 import { statusText, type ClassCalendarCopy } from './copy';
 import { buildScheduleWeek, scheduleListDays, sessionState, SCHEDULE_SCALE, type ClassBranch, type ScheduleCard, type ScheduleRoom, type ScheduleSession } from './scheduleModel';
+import { CalendarBranchLabel } from '../operations/CalendarAppearance';
 import './schedule.css';
 
 /**
@@ -45,7 +46,7 @@ export function ScheduleWeek({ sessions, rooms, date, today, locale, t, classNam
             aria-label={label(card, day.date)} title={label(card, day.date)} onClick={() => onSelect(card.session)}
             style={{ top: (card.start - week.from) * SCHEDULE_SCALE, height: (card.end - card.start) * SCHEDULE_SCALE, left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` }}>
             {/* A cancelled class says so first, where even a short block still shows it. */}
-            <span className="sched-block-text" aria-hidden="true">{card.cancelled && cancelledFlag}<strong>{className(card.session.class_id)}</strong><span>{hours(card)}</span></span>
+            <span className="sched-block-text" aria-hidden="true">{card.cancelled ? cancelledFlag : <CalendarBranchLabel tone={card.tone} locale={locale} otherLabel={t.legendOther}/>}<strong>{className(card.session.class_id)}</strong><span>{hours(card)}</span></span>
           </button>)}
         </div>)}
       </div>
@@ -55,7 +56,7 @@ export function ScheduleWeek({ sessions, rooms, date, today, locale, t, classNam
       <h4>{dayText(day.date, { weekday: 'long', day: 'numeric', month: 'long' })}{day.date === today && <span className="sched-today">{t.todayBadge}</span>}</h4>
       <ul className="sched-list">{day.cards.map(card => <li key={card.session.id}><button type="button" data-calendar-block data-branch={card.tone} data-cancelled={card.cancelled} onClick={() => onSelect(card.session)}>
         <span className="sched-list-time">{hours(card)}{across(card) && <small>{across(card)}</small>}</span>
-        <span className="sched-list-text"><strong>{className(card.session.class_id)}</strong><small>{[t.kinds[card.session.kind] ?? card.session.kind, roomName(card)].filter(Boolean).join(' · ')}</small></span>
+        <span className="sched-list-text">{!card.cancelled && <CalendarBranchLabel tone={card.tone} locale={locale} otherLabel={t.legendOther}/>}<strong>{className(card.session.class_id)}</strong><small>{[t.kinds[card.session.kind] ?? card.session.kind, roomName(card)].filter(Boolean).join(' · ')}</small></span>
         <span className="sched-list-status">{card.cancelled ? cancelledFlag : status(card)}</span>
       </button></li>)}</ul>
     </div>)}

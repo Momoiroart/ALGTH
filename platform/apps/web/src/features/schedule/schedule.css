@@ -60,7 +60,7 @@
 
 /* Month view in the same palette: branch tint and accent on each class, black with the word for a cancelled one.
    Small print inside a class takes the block's own ink, so it keeps its contrast on a tint and on black. */
-.family-page .calendar-palette .fam-calendar-class{border-inline-start:4px solid var(--week-accent);background:var(--week-tint);color:var(--color-ink)}
+.family-page .calendar-palette .fam-calendar-class{border-inline-start:6px solid var(--week-accent);background:var(--week-tint);color:var(--color-ink)}
 .family-page .calendar-palette .fam-calendar-class[data-cancelled=true]{background:var(--calendar-cancelled-bg);color:var(--calendar-cancelled-ink);border-color:var(--calendar-cancelled-ink);text-decoration:none}
 .fam-calendar-class .sched-flag{display:flex;font-size:11px}
 .fam-calendar-class[data-cancelled=true] .fam-calendar-class-name{text-decoration:line-through}
@@ -83,3 +83,7 @@
 /* Compact Week titles leave room for the clock in overlapping 60-minute blocks. */
 .sched-block-text strong { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .sched-block-text > span { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+
+.sched-block-text > .calendar-branch-label { margin:-4px -4px 1px -8px; padding:2px 6px; border-radius:4px 4px 0 0; }
+.fam-calendar-class > .calendar-branch-label { margin:-4px -6px 2px -2px; padding:2px 6px; border-radius:0; }
+.sched-list-text > .calendar-branch-label { justify-self:start; margin-bottom:3px; }

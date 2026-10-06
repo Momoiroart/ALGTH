@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CalendarLegend, calendarDayConflictCounts, calendarDaySummaries } from './CalendarAppearance';
+import { CalendarBranchLabel, CalendarLegend, calendarDayConflictCounts, calendarDaySummaries } from './CalendarAppearance';
 import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { DayLanes } from './DayLanes';
@@ -16,6 +16,12 @@ const input = {sessions,rooms:[{id:'r1',name:'SY.1',branch:'Samyan'}],
   profiles:[{id:'t1',display_name:'Demo teacher'}],selectedDate:'2026-10-05',month:'2026-10',locale:'en' as const};
 
 describe('calendar visual consistency without extra data',()=>{
+  it('names branch bands and black cancellations without relying on colour alone',()=>{
+    expect(renderToStaticMarkup(createElement(CalendarBranchLabel,{tone:'samyan',locale:'en'}))).toContain('Samyan');
+    expect(renderToStaticMarkup(createElement(CalendarBranchLabel,{tone:'online',locale:'th'}))).toContain('\u0e2d\u0e2d\u0e19\u0e44\u0e25\u0e19\u0e4c');
+    expect(renderToStaticMarkup(createElement(CalendarBranchLabel,{tone:'other',locale:'en',otherLabel:'Other'}))).toContain('>Other</span>');
+    expect(renderToStaticMarkup(createElement(CalendarBranchLabel,{tone:'samyan',locale:'en',cancelled:true}))).toContain('Cancelled');
+  });
   it('counts each meeting once, including roomless Online and black cancellation, without copying labels',()=>{
     const summaries=calendarDaySummaries({...input, classes:input.classes.map(c=>({...c,name:'SYNTHETIC_PUPIL_CANARY'}))});
     expect(summaries.get('2026-10-05')).toEqual([
@@ -102,7 +108,10 @@ describe('calendar visual consistency without extra data',()=>{
     const token=(body:string,name:string)=>body.match(new RegExp(`--${name}:#([a-f0-9]{6})`))![1];
     expect(ratio(token(css,'calendar-cancelled-bg'),token(css,'calendar-cancelled-ink'))).toBe(21);
     for(const body of [css.match(/^\.calendar-palette \{([^}]+)/)![1],css.match(/:root\[data-theme=dark\] \.calendar-palette \{([^}]+)/)![1]]) {
-      for(const tone of ['samyan','pinklao','eakamai','online','other']) expect(ratio(token(body,`week-${tone}`),token(body,`week-${tone}-bg`))).toBeGreaterThanOrEqual(4.5);
+      for(const tone of ['samyan','pinklao','eakamai','online','other']) {
+        expect(ratio(token(body,`week-${tone}`),token(body,`week-${tone}-bg`))).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(token(body,`week-${tone}`),token(body,'calendar-band-ink'))).toBeGreaterThanOrEqual(4.5);
+      }
     }
   });
 });

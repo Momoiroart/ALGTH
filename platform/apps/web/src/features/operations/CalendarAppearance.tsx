@@ -27,6 +27,14 @@ export function CalendarClassStatus({ row, locale, compact = false }: { row?: Re
   return <span className="calendar-class-status" data-status={status.key} aria-label={`${t.status}: ${status.label}`}>{!compact && `${t.status}: `}{status.label}</span>;
 }
 
+/** Shared, translated branch cue for compact calendar blocks. No data lookup. */
+export function CalendarBranchLabel({ tone, locale, otherLabel, cancelled = false }: { tone: string; locale: 'en' | 'th'; otherLabel?: string; cancelled?: boolean }) {
+  const t = locale === 'en' ? weekCalendarEn : weekCalendarTh;
+  const dc = locale === 'en' ? denseCalendarEn : denseCalendarTh;
+  const label = cancelled ? t.cancelled : dc.branchNames[`branch:${tone}`] ?? otherLabel ?? t.other;
+  return <span className="calendar-branch-label" title={label}>{cancelled && <CircleSlash size={12} aria-hidden="true"/>}{label}</span>;
+}
+
 /** Visual legend only: no staff actions, data access or role assumptions. */
 export function CalendarLegend({ locale }: { locale: 'en' | 'th' }) {
   const t = locale === 'en' ? weekCalendarEn : weekCalendarTh;

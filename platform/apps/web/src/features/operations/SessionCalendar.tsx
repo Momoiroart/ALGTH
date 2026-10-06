@@ -5,7 +5,7 @@ import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, bangkokMonth, groupSessionsByDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH, monthDays, shiftMonth } from './calendarModel';
 import type { Row } from './useOps';
 import './calendar.css';
-import { CalendarCancelledCount, CalendarLegend, type CalendarDaySummary } from './CalendarAppearance';
+import { CalendarBranchLabel, CalendarCancelledCount, CalendarLegend, type CalendarDaySummary } from './CalendarAppearance';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
 
@@ -85,7 +85,7 @@ export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, 
           {!unavailableText && !!dayConflicts?.get(day) && <span className="calendar-day-conflicts" aria-hidden="true" title={weekCopy.conflicts(dayConflicts.get(day)!)}><TriangleAlert size={14}/>{dayConflicts.get(day)!.toLocaleString(locale)}</span>}
         </button>
         {!summaryOnly && !unavailableText && <div className="calendar-day-sessions">{(board ? (groups.get(day) ?? []).slice(0, 3) : groups.get(day) ?? []).map((s) => <button type="button" key={s.id} aria-label={`${titleForSession(s)} · ${time(s.starts_at)}–${time(s.ends_at)} · ${copy.statuses[s.status] ?? s.status}`} title={titleForSession(s)} className="calendar-session" data-calendar-block={board || undefined} data-branch={branchForSession?.(s)} data-cancelled={s.status === 'cancelled'} data-status={s.status} onClick={() => onSelectSession ? onSelectSession(s) : onSelectDate?.(day)}>
-          <span>{time(s.starts_at)}{!board && <>–{time(s.ends_at)}</>}</span><strong>{titleForSession(s)}</strong>{renderSession?.(s)}<small>{s.status === 'cancelled' && <CircleSlash size={12} aria-hidden="true"/>}{copy.statuses[s.status] ?? s.status}</small>
+          {board && <CalendarBranchLabel tone={branchForSession?.(s) ?? 'other'} locale={locale} cancelled={s.status === 'cancelled'}/>}<span className="calendar-session-time">{time(s.starts_at)}{!board && <>–{time(s.ends_at)}</>}</span><strong>{titleForSession(s)}</strong>{renderSession?.(s)}<small>{s.status === 'cancelled' && <CircleSlash size={12} aria-hidden="true"/>}{copy.statuses[s.status] ?? s.status}</small>
         </button>)}{board && (groups.get(day)?.length ?? 0) > 3 && <button type="button" className="calendar-more" aria-label={`${weekCopy.openDay}: ${formatDay(day)} · ${groups.get(day)!.length} ${copy.sessionCount}`} onClick={() => onSelectDate?.(day)}>{locale === 'th' ? '\u0e14\u0e39\u0e17\u0e31\u0e49\u0e07\u0e2b\u0e21\u0e14' : 'View all'} {groups.get(day)!.length} {copy.sessionCount}</button>}</div>}
       </div> : <div key={`empty-${i}`} className="calendar-empty" aria-hidden="true" />)}
     </div>

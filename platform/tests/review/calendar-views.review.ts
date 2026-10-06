@@ -34,6 +34,8 @@ for (const locale of ['en','th'] as const) {
       await w.openWeek(base,f.days[1],count);
       const legend=page.locator('.calendar-legend').first();
       await expect(legend.locator('li')).toHaveCount(6);
+      await expect(legend.locator('i').first()).toHaveCSS('width','20px');
+      await expect(w.block('On').locator('.calendar-branch-label')).not.toBeEmpty();
       await expect(w.block('On')).toHaveAttribute('data-branch','online');
       await black(w.block('iso'));
       if(role==='teacher') { await expect(w.block('m90')).toHaveCount(0); await expect(w.block('TZ')).toHaveCount(0); }
@@ -41,9 +43,14 @@ for (const locale of ['en','th'] as const) {
         await revealInGrid([w.block('m60'),w.block('iso')]);
         const h=await w.block('m60').evaluate(el=>el.getBoundingClientRect().height);
         expect(h).toBeCloseTo(90,0);
+        const fits=await w.block('m60').evaluate(el=>{
+          const bottom=el.getBoundingClientRect().bottom;
+          return [...el.querySelectorAll('.calendar-branch-label,.week-block-content > strong,.week-block-content > span:nth-child(3)')].every(child=>child.getBoundingClientRect().bottom<=bottom);
+        });
+        expect(fits,'branch, class and clock fit the 60-minute block').toBe(true);
       }
       await snap(page,info,locale,`${offset}1-week`,`${role}: Week`,`${base}/calendar → Week, ${f.days[1]}`,
-        'Branch and Online colours, six labelled legend entries, cancelled class black with a word/icon; true-duration grid on PC/tablet and a day list on phone; teacher only sees own meetings',
+        'Stronger branch and Online tints with solid named bands, six large labelled legend swatches, cancelled class black with a word/icon; true-duration grid on PC/tablet and a day list on phone; teacher only sees own meetings',
         [{loc:legend,label:'branch and cancellation legend'},{loc:w.row('iso'),label:'black cancelled 12:00 class'}]);
       await w.viewButton(t.week.day).click();
       const rows=page.locator('.dense-day-session'), cancelled=rows.filter({hasText:'12:00'});
@@ -62,7 +69,7 @@ for (const locale of ['en','th'] as const) {
       await expect(cell).toHaveAttribute('aria-label',new RegExp(t.week.cancelled));
       await expect(cell.locator('.calendar-cancelled-count')).toBeVisible();
       await snap(page,info,locale,`${offset}3-month`,`${role}: Month`,`${base}/calendar → Month, ${f.days[1]}`,
-        'Full-width Month board with Week-style class blocks and at most three per day; View all or the date opens the complete Day timetable; cancelled count remains visible',
+        'Full-width Month board with strongly coloured, branch-labelled Week-style class blocks and at most three per day; View all or the date opens the complete Day timetable; cancelled count remains visible',
         [{loc:page.locator('.session-calendar .calendar-heading'),label:'month navigation'},{loc:cell.locator('..'),label:'day cell with class blocks and overflow'}]);
       await cell.focus(); await page.keyboard.press('Enter');
       await expect(page.locator('.calendar-day-controls input')).toBeFocused();
@@ -146,7 +153,7 @@ for (const locale of ['en','th'] as const) {
       }
       for(const button of await list.all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await snap(page,info,locale,`${offset}1-week`,`${role}: Week schedule`,`${role==='student'?'/learn/schedule':'/family'} → Week, ${f.days[1]}`,
-        'Own linked classes only; branch/Online colours and black cancelled class; narrow calendar shows a readable list, wide learner calendar also shows a duration grid',
+        'Own linked classes only; stronger branch/Online colours and named bands and black cancelled class; narrow calendar shows a readable list, wide learner calendar also shows a duration grid',
         [{loc:cal.locator('.calendar-legend'),label:'six-item legend'},{loc:cancelled,label:'cancelled class in the week list'}]);
       if(role==='student' && info.project.name==='desktop') await snap(page,info,locale,'37-duration-grid','Student: duration grid','/learn/schedule → Week',
         'Seven day columns and proportionate 60/90/120 minute blocks; the grid is mouse-only and the list provides one keyboard stop per meeting',

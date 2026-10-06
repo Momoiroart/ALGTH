@@ -15,9 +15,15 @@ Use http://127.0.0.1:5178/login on this PC. All accounts below are synthetic, wi
 
 Day reuses Week's minute scale and overlap columns. Branch/room/search filters and the readable list remain available; Rooms and Teachers replace the timetable with their existing resource lanes. Very crowded timetables scroll inside the canvas rather than widening the page.
 
-Month fills the available width. Each date displays at most three compact class blocks (class code, start time and short status); the detail action retains the full time range. The date or View all opens Day and focuses its date input. Totals and explicit cancelled counts remain visible when a cancelled meeting is beyond the first three. A 70-meeting date is covered by a bounded-render unit check, not a production load test.
+Month fills the available width. Each date displays at most three compact class blocks (branch band, class code, start time and short status); the detail action retains the full time range. The date or View all opens Day and focuses its date input. Totals and explicit cancelled counts remain visible when a cancelled meeting is beyond the first three. A 70-meeting date is covered by a bounded-render unit check, not a production load test.
 
 Small date pickers retain single/multiple-date semantics and booking bounds while sharing the grid lines, today marker and compact block corners. Parent/student Month retains class blocks inside a horizontally scrollable canvas at narrow widths; the separate readable list and existing data privacy are unchanged. Long learner Week titles truncate instead of pushing the time below the short block; full names remain in the list and details.
+
+## Clearer calendar colours
+
+The Owner's second screenshot identified faint tints. Branches now use stronger backgrounds and solid bands labelled Samyan, Pinklao, Eakamai, Online or Other, so the meaning does not depend on colour alone. Legend swatches are 20px. Class-status chips remain separate; cancelled classes remain black with a word and icon. The same palette reaches Day, Week, Month, date pickers and parent/student schedules.
+
+Light and dark branch labels exceed 4.5:1 contrast against their solid bands; coloured counts also meet 4.5:1, and cancellation text remains 21:1. Very short or crowded timed blocks retain their true duration; the list and details contain the complete text.
 
 ## Verification ledger
 
@@ -28,3 +34,5 @@ Small date pickers retain single/multiple-date semantics and booking bounds whil
 - Review helper typecheck found five unused declarations in the prior review sources; removed them without changing fixture ownership or reads.
 
 The one-time GPT QA exception is recorded in canonical TEAM_CHAT at 21:32 and the layout return at 22:36. This is builder-run local QA, not independent Relief review. No source merge, cloud deployment, private-data read, database reset or migration. Fresh backup and domain fingerprints are under `backups/20261006-2244-calendar-layout`. Temporary fixture IDs are cleaned in `finally`; final receipts are in the new review pack. Original learning/code progress must match afterward.
+
+- Final colour return: 79 affected files / 1,209 unit tests pass; typecheck and production build pass. Layout navigation/cancellation return covers 48 browser cases (36 initial passes, 12 passes after the accessible-name correction). The 2257 layout-only pack passed 24 scenarios and is preserved as interim evidence. A fresh all-role bilingual viewport pack captures the colour return.

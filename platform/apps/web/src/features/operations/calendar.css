@@ -101,7 +101,7 @@
 .session-calendar[data-month-board] .calendar-date-count { display:block; margin-inline-start:auto; }
 .session-calendar[data-month-board] .calendar-day-summary { display:none; }
 .session-calendar[data-month-board] .calendar-day-sessions { display:grid; gap:5px; }
-.ops-page .session-calendar[data-month-board] .calendar-session { display:grid; gap:1px; min-height:44px; padding:5px 8px; border:0; border-radius:5px; border-inline-start:4px solid var(--week-accent); background:var(--week-tint); color:var(--color-ink); line-height:1.5; }
+.ops-page .session-calendar[data-month-board] .calendar-session { display:grid; gap:1px; min-height:44px; padding:5px 8px; border:0; border-radius:5px; border-inline-start:6px solid var(--week-accent); background:var(--week-tint); color:var(--color-ink); line-height:1.5; }
 .session-calendar[data-month-board] .calendar-session > * { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .session-calendar[data-month-board] .calendar-session strong { font-size:13px; }
 .session-calendar[data-month-board] .calendar-session small { display:flex; gap:4px; align-items:center; }
@@ -117,8 +117,10 @@
 /* Two-line Month blocks: class code, then start time plus a short status.
    The accessible name and detail dialog keep the complete time range. */
 .ops-page .session-calendar[data-month-board] .calendar-session { grid-template-columns:auto minmax(0,1fr); column-gap:5px; min-height:52px; }
-.session-calendar[data-month-board] .calendar-session > strong { grid-column:1 / -1; grid-row:1; }
-.session-calendar[data-month-board] .calendar-session > span:first-child { grid-column:1; grid-row:2; }
+.session-calendar[data-month-board] .calendar-session > strong { grid-column:1 / -1; grid-row:2; }
+.session-calendar[data-month-board] .calendar-session > .calendar-session-time { grid-column:1; grid-row:3; }
 .session-calendar[data-month-board] .calendar-session .calendar-class-status,
-.session-calendar[data-month-board] .calendar-session > small { grid-column:2; grid-row:2; justify-self:end; max-width:100%; font-size:10px; padding:0 3px; }
+.session-calendar[data-month-board] .calendar-session > small { grid-column:2; grid-row:3; justify-self:end; max-width:100%; font-size:10px; padding:0 3px; }
 .session-calendar[data-month-board] .calendar-session[data-status=scheduled] > small { display:none; }
+
+.session-calendar[data-month-board] .calendar-session > .calendar-branch-label { grid-column:1 / -1; grid-row:1; margin:-5px -8px 2px -2px; border-radius:0; padding:2px 8px; font-size:11px; }
