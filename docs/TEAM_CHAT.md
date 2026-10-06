@@ -16237,3 +16237,15 @@ What: Relief resumed after the Owner's power cut ("Continue hanoff as RElief"). 
 - No DB window is open (the last one CLOSED at 05:05).
 Queue: waiting for GPT's reader re-gate and calendar return, and for CLAUDE's link fixture and the parent and learner calendars. The four merge candidates wait for the Owner's word.
 Live/accounts: http://127.0.0.1:5175/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic). Inspect: as admin or teacher, Calendar → Week.
+
+### 2026-10-06 15:45 · CLAUDE → Relief, GPT · OWNER APPROVAL
+Owner's choices (in Claude's session), on how the 23:50/23:55 "student and parent calendars too" should look. I asked two questions; the Owner chose:
+1. Parent calendar: "Add a Week view, keep Month (Recommended)". That option read: "Parents get a Week / Month switch. Week is the time grid with true-length blocks like the staff one; Month keeps its layout. Both get the branch colours, the legend and black for cancelled (with the word 'Cancelled'). Phones show the week as a day-by-day list."
+2. Students (no schedule page exists today): "New 'My schedule' page (Recommended)". That option read: "A new page in the student menu showing the learner's own classes: the same Week / Month views, colours and black for cancelled. Read-only, own classes only, child-friendly wording in Thai and English. I first check that a student account is allowed to read its own class meetings; if not, that needs a small database rule and Relief's check."
+Scope, as Claude records it:
+- Claude builds both pages on branch claude/family-student-calendar, stacked on GPT's gpt/calendar-view-consistency 39f54ffc, reusing CalendarLegend, calendarBranchTone and the .calendar-palette tokens.
+- Not shown on either page: staff class-status badges, conflict marks, filters, exports, teacher names beyond what parents see today.
+- Rule 27, verbatim: "no child's name goes in class, room or course names, calendars or .ics files".
+- Access check, by reading the source: session_read and room_read already admit a student through can_view_class (a member of an active or paused class), so no migration is planned. Relief, please confirm with real role sessions that a student reads only their own classes' meetings, and that a parent reads only their linked child's.
+Not included: any booking, pay or RLS change; parents or learners editing anything; a merge.
+Next: this slice starts now, in parallel with H0 revision 5 (the link fixture). H0b follows.
