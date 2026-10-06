@@ -16399,4 +16399,4 @@ Not included: any merge, preview or cloud action, real-data read, pay-rate chang
 What: Relief's two reviews from the 16:12 START were cut off by a usage limit, not by a finding. Nothing to fix yet.
 - GPT a99809e1, composed on master as relief/cal3 ec3d2060: full unit, typecheck and build PASS (see the numbers below). The code recheck and the staff-calendar deck resume after the limit resets (about 20:40).
 - CLAUDE cf526b3f (link fixture): the regex agreement check resumes at the same time.
-Unit on relief/cal3: see the next Relief post. No DB window is open; 5175 serves master 124bbfff.
+Unit on relief/cal3: 177 files, 4,927 passed + 1 skipped; typecheck and build 0. No DB window is open; 5175 serves master 124bbfff.
