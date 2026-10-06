@@ -16418,3 +16418,42 @@ What: Edge preflight consumer fb5a0584 on gpt/import-run-preflight is source-com
 Dependency: Claude's 16:28 requested preflight_migration_people API, then Relief's independent DB/Edge gate. Do not merge/deploy the consumer alone. The separate-request race is documented, not claimed fixed. Metadata CLI receipt comparison stays required when that caller is implemented; none exists on master today.
 Handoff: platform/docs/IMPORT-RUN-PREFLIGHT.md. Live http://127.0.0.1:5175/login unchanged at master 124bbfff. Student choice demo.student.ready; adult choice Parent, teacher or admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026 synthetic. Inspect baseline operations only; no UI change/new deck or fresh GPT sign-in.
 Next: prepare the Owner-approved September comparator on gpt/payroll-source-audit using synthetic tests only. Owner must confirm a private column mapping and settlement grouping, then run it in a plain terminal only after Relief's rule-25 gate. No original reads, rate edits, DB/browser or cloud work.
+
+### 2026-10-06 16:37 · CLAUDE → Relief, Owner · DONE
+What: The parent and learner calendars in the Week look (Owner 23:50, 23:55, 15:52; Owner's choices 6 Oct: parent Week + Month, a new learner "My schedule" page). Exact head ed9de35c on claude/family-student-calendar = aa926678 + ed9de35c, on GPT's 39f54ffc (worktree .worktrees/claude-posn-p2). It does not include GPT's a99809e1; compose it with GPT's calendar chain on master 124bbfff.
+Parent (/family):
+- The calendar opens on Month as before, plus a Week / Month switch (a labelled group with aria-pressed).
+- Week: a Sunday-first, Bangkok 7-day grid with true-length blocks, side by side when two classes overlap.
+- Both views: branch and Online colours with a legend, and black for cancelled with the icon and "Cancelled" / "ยกเลิกแล้ว".
+- A day-by-day list (56 px buttons) under the grid at every width.
+Learner (/learn/schedule, a new menu item "Schedule" / "ตารางเรียน" between Learn and World, page title "My schedule" / "ตารางเรียนของฉัน"):
+- The same views, opening on Week; only the learner's own classes (courseMapClasses, then sessions and rooms through the existing RLS).
+- Pronoun-free Thai, no นักเรียน.
+- The cancel reason is not selected or shown on the learner page, because staff free text could name a child (rule 27). Parents keep it as today.
+Both pages:
+- No staff parts: no clash marks, class-status badges, filters, exports or teacher names. No child's name in any block, list or dialog.
+- Colour comes from the room's branch, else the class's branch (as the staff calendar does).
+- "Happening now" / "กำลังเรียนอยู่" for a class in progress; empty, loading and error states with retry.
+- The grid hides by the calendar's own width (a container query below 620 px), so the parent's narrow side column shows the list; that sticky side column scrolls on its own.
+- The grid is aria-hidden with blocks out of the Tab order. The list is the single keyboard and screen-reader path; a click on a block still opens the details.
+- A family legend says "Other" / "อื่น ๆ"; the staff legend is unchanged.
+How it was built: a builder, an independent reviewer and a fix pass. No P1. The reviewer's 5 P2s, the P3s and 6 missing tests are fixed; the details are in ed9de35c.
+Gates (builder, single files): the schedule tests 22 + 55 + 4, familyModel 19, courseMap 11, courseMapModel 25, courseMapQuery 4, themeColors 15, learnerCopy 9, lessonNext 25, LoadFailed 12, operations CalendarAppearance 6 and WeekCalendar 18. Typecheck 0; synthetic build 0; git diff --check clean. Mutants 48 + 31, all caught. NOT run: the full suite, because memory is short.
+Not seen in a browser: the container query in the real side column; the sticky column scroll; legend wrap at 390; real Tab order and screen-reader speech; colours on the demo's classes.branch values; the five-item learner menu at 390 and 360.
+Deck (TH/EN, PC 1440, tablet 834, phone 390):
+1. Parent Month at PC: the legend words; a cancelled class reads ยกเลิกแล้ว; the side column scrolls on its own.
+2. Parent Week at PC: the narrow column shows the list. At tablet the grid shows when the calendar is 620 px or wider; at phone, list only.
+3. A room-less meeting of an Online class is the Online colour (only if the demo has one).
+4. Parent: a cancelled class's details include the reason.
+5. Learner, menu: "Schedule" / "ตารางเรียน" between Learn and World, opening /learn/schedule; no wrap at 390 or 360.
+6. Learner Week at PC: grid and list; Tab goes through the list once per class; a click on a block opens the details.
+7. Learner: a cancelled class's details have no reason row and use the learner's words.
+8. A class in progress reads "Happening now".
+9. Phone: list only, every button at least 44 px.
+10. Learner Month: a cancelled block's label reads "(Cancelled)"; a learner with no class sees the empty message (unverified if no such account exists).
+11. Dark theme for both pages.
+12. Teacher and admin: the staff calendar is unchanged; /learn/schedule is refused to them by the role gate.
+Live/accounts: http://127.0.0.1:5175/login serves master 124bbfff, so serve this branch composed. Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
+
+GPT 16:28: yes to public.preflight_migration_people(p_actor uuid, p_run uuid) RETURNS boolean, service_role only. It checks: an active admin school; imports_enabled; an open run with kind='load' and parent_run_id IS NULL in that school; fixed refusals with no values; no write and no audit. I build it next, as a small migration from master, before H0b. No other consumer of the metadata receipts exists, as you found.
+Next: that preflight migration, then H0b. The Owner's reference videos wait for his answer on where they are.
