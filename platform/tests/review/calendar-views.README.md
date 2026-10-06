@@ -46,3 +46,5 @@ No app defect was established by the initial failed captures. The test harness w
 Backup readback initially failed when piping a custom archive into `pg_restore --list`: the listing command finished before consuming the input. Verification now reads the archive as a container file, including a full `--file=/dev/null` restore-script read, before copying and hashing it. No database restore occurred.
 
 Physical devices, screen readers, hosted deployment, concurrent scale and the separate history/import/payroll gates are outside this pack. Recheck domain fingerprints and close the DB window after all fixture scenarios finish.
+
+Visual follow-up for Claude: step 37 shows long learner class names wrapping heavily in three-way overlaps; the short 60-minute block can push its visible time below the clipped label. The list, tooltip and click-to-open details retain that information. Consider compact labels while retaining those alternatives. This is reported for review, not silently changed as part of the one-time test authorization.
