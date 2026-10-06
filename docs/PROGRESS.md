@@ -1,5 +1,31 @@
 # Algorithmics Thailand progress
 
+## Local mixed-booking candidate ready — 7 October 2026, 02:37
+
+This checkpoint supersedes the unapplied/unverified bulk-booking and Class database status below. Feature source `7dc0be24` on `gpt/mixed-booking-owner-qa` in `.worktrees/gpt-bulk-meeting-settings`; unchanged UI build `fc1d2e0b`. Manual: feature `platform/docs/BULK_MIXED_BOOKING.md`.
+
+**Done**
+
+- Installed the three scheduling/pay migrations plus corrective `20261007022500_atomic_mixed_group_union.sql` in the guarded local demo without a reset. Bulk Apply/Undo and individual settings, selected-only room sharing, same-branch full/partial mixing with highest-once/separate pay, and acknowledged <=120-minute travel warnings now work locally. Calendar layouts/colours and Class database are included.
+- Corrected two runtime defects found by QA: ambiguous `branch` in the guard, and transient teacher exclusion when connecting two existing mixed groups. The latter updates group members in one statement under the same final exclusion rule. A five-meeting regression now forms one group and pays the highest eligible 900 once. Original rate formulas are unchanged.
+- Passed 16 affected database suites / 549 assertions; four real concurrency cases (both room-toggle/booking orders, two report approvals, period lock before cancellation); six TH/EN PC/tablet/phone browser journeys covering 13 numbered states; eight actual built-preview four-role PC/phone checks. Reused unchanged UI builder evidence: 1,185 units, typecheck/build pass; fresh review-source typecheck also passes.
+- Standard review: http://127.0.0.1:4173/2026-10-07_0227_mixed-booking/index.html ; pack-specific accounts.html and verification.json. 85 unique viewport images served/hash-verified; four account cards readable at 375/1440. Captures use dev 5181; actual role checks use built 5180 with matching JS/CSS bytes. Deliberate lost-response/read-failure injections are labelled. Intermediate packs are preserved and superseded.
+- DB window CLOSED. Backup/readback `backups/20261007-0200-mixed-booking`; all 23 original-domain fingerprints unchanged after exact-ID cleanup, including saved learning/code. Append-only synthetic audit entries and their empty isolated race organization remain; temporary classes/rooms/logs/rates/payouts are removed. No private originals, auth/password changes, reset, source merge or cloud deployment.
+
+**In progress (who)**
+
+- Owner can inspect the complete local candidate at http://127.0.0.1:5180/login (hidden PID 37380). Admin > Calendar > Choose meeting dates: bulk/individual settings, sharing, mixed-pay choices, preview/travel acknowledgment and Book. Admin > Class database: active/future-start/archived filters and saved history. An already-open unavailable-message draft can run Check dates and conflicts again; preserve unsaved choices before refreshing.
+- Synthetic accounts, all freshly verified on 5180: Student login choice `Student`, username `demo.student.ready`; login choice `Parent, teacher or admin` for parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. Every password is `LocalDemo!2026`. Teacher inspects Calendar mixed policy and Income after approved reports; parent Family calendar and student Schedule remain scoped, with admin register access denied.
+
+**Left**
+
+- Independent Relief review when available; source remains unmerged. This pack is one-time Owner-authorized GPT testing, not independent Relief sign-off, hosted/physical-device/load acceptance, real payroll reconciliation or spreadsheet import. Existing H0/H1/preflight/private-payroll dependencies remain separate. No further builder task is claimed by this handoff.
+
+**Decisions made**
+
+- Owner's verbatim approval: "i approve this then se we can see full version." Scope: one-time local migration, synthetic QA and accepted deck for this complete candidate while Relief is unavailable. Does not include master source merge, cloud deployment, real data, reset or permanent role changes. Approval/START posted under 01:48 were actually written around 02:00; this corrects timing only.
+- Owner choices remain: partial overlaps allowed; sharing only selected meetings; highest eligible full meeting amount once per teacher/group or separate pay. No added non-overlap-minute pay in highest mode. Related records/reports and original calculation snapshots remain separate and auditable.
+
 **Bulk booking and mixed-class source ready (7 October 2026, 01:40):** application `fc1d2e0b` on `gpt/bulk-meeting-settings`, worktree `.worktrees/gpt-bulk-meeting-settings`, based on class-register `7f61dfc5`. Choose meeting dates now has opt-in bulk time/duration/teacher/room/sharing/pay-choice Apply and Undo while retaining per-date overrides. Source migrations support selected-meeting room sharing, explicit same-branch full/partial mixed groups, highest-once versus separate pay, and acknowledged cross-branch travel warnings at gaps <=120 minutes. Existing rates and attendance/duration rules are unchanged. Manual: feature `platform/docs/BULK_MIXED_BOOKING.md`.
 
 **Decisions made:** Owner directly chose "Allow partial overlaps too", "Only selected meetings", and "if overlaps have choice to pays only hight price or pay seperately". Highest means the largest eligible calculated meeting amount once per author/group, with no added non-overlap pay; separate keeps each meeting's amount. Reported meetings cannot regroup; group pay policy and pay-period boundary are preserved. Group approval/recalculation/cancellation retains original calculations and audit history. Teacher conflicts still block without explicit mixing.
