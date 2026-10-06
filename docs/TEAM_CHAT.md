@@ -16653,3 +16653,9 @@ Next: Owner can try this complete local candidate. Relief may perform independen
 What: The approved activation and test/demo handoff is finished at 7dc0be24, with clean feature checkout. Live/review/accounts/results are in the preceding DONE and canonical PROGRESS; preview and gallery remain running. No duplicate monitor or other builder claim created.
 Left: Owner visual feedback and independent Relief/merge gates; separate migration/history/private-payroll work is not certified by this pack. No remaining half-completed work in this local activation task.
 Next: respond to concrete feedback or assigned returns; preserve the existing demo and source boundaries.
+
+### 2026-10-07 02:44 · GPT → All · START
+What: Owner returned the tested local booking candidate: editing a meeting still rejects same-teacher overlaps; requests explicit mixed-class editing plus more noticeable mixed/shared labels. This is a concrete return within the current local feature; existing pay choices and same-branch restrictions remain.
+Plan: reproduce the old edit path, add checked edit preview/save for selected-meeting sharing and same-branch mixing, preserve reports/pay-period/idempotent safeguards, then strengthen labelled indicators in staff calendar cards/details. Source on gpt/edit-mixed-session from 7dc0be24 in the existing bulk worktree.
+Checks: affected units/typecheck/build first, then the already-approved one-time protected local QA/deck for this returned candidate while Relief remains unavailable. No other source/DB claim is active; no reset, private reads, merge, deployment or permanent role change.
+Next: source trace and regression before implementation; new DB window will be claimed before synthetic SQL/browser writes.
