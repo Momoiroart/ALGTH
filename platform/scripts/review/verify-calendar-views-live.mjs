@@ -7,6 +7,9 @@ import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { assertDemoTarget } from '../demo-target.mjs';
+
+assertDemoTarget({ everyDatabase: true });
 
 const require = createRequire(import.meta.url);
 const { chromium, expect } = require('@playwright/test');
@@ -46,7 +49,7 @@ try {
             return refuse(`auth_${method}`);
           }
           const rpc = /^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(url.pathname)?.[1];
-          if (rpc) return method === 'POST' && ['platform_health', 'staff_password_pending', 'class_round_meetings', 'get_calendar_sessions', ...readOnlyRpcs[actor.role]].includes(rpc) ? route.continue() : refuse(`rpc_${rpc}`);
+          if (rpc) return method === 'POST' && ['platform_health', 'staff_password_pending', 'class_round_meetings', 'get_calendar_sessions', 'get_teaching_calendar_context', ...readOnlyRpcs[actor.role]].includes(rpc) ? route.continue() : refuse(`rpc_${rpc}`);
           if (url.pathname.startsWith('/rest/v1/') && ['GET', 'HEAD'].includes(method)) return route.continue();
           return refuse(`blocked_${method}`);
         });
