@@ -27,7 +27,7 @@ export const payrollPrivateSentinels = ['PUPIL_PRIVATE_SENTINEL', 'PRIVATE_REPOR
 export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherId?: string; adminId?: string; unrated?: 'no-attendance' | 'blocking' } = {}) {
   const teacher = options.teacherId ?? payrollDemo.teacher, admin = options.adminId ?? payrollDemo.admin;
   const ids = { paid: id(1), unrated: id(2), cancelled: id(3), before: id(4), next: id(5),
-    submitted: id(6), imported: id(7), approvedImported: id(8), classA: id(101), classB: id(102), teacher, admin };
+    submitted: id(6), imported: id(7), classA: id(101), classB: id(102), teacher, admin };
   const sessions = [
     { id: id(201), starts_at: '2026-09-30T17:00:00.000Z', ends_at: '2026-09-30T18:30:00.000Z' },
     { id: id(202), starts_at: '2026-10-15T16:30:00.000Z', ends_at: '2026-10-15T18:00:00.000Z' },
@@ -36,7 +36,6 @@ export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherI
     { id: id(205), starts_at: '2026-10-15T17:00:00.000Z', ends_at: '2026-10-15T18:00:00.000Z' },
     { id: id(206), starts_at: '2026-10-07T09:00:00.000Z', ends_at: '2026-10-07T10:00:00.000Z' },
     { id: id(207), starts_at: '2026-10-09T09:00:00.000Z', ends_at: '2026-10-09T10:00:00.000Z' },
-    { id: id(208), starts_at: '2026-10-10T09:00:00.000Z', ends_at: '2026-10-10T10:00:00.000Z', status: 'imported' },
   ].map((row, index) => ({ org_id: payrollDemo.org, class_id: index === 1 ? ids.classB : ids.classA,
     teacher_id: teacher, status: 'scheduled', kind: 'group', pay_kind: 'regular',
     course_levels: ['basic'], room_id: null, ...row }));
@@ -49,7 +48,8 @@ export function payrollFixture(options: { mode?: 'populated' | 'empty'; teacherI
     { id: ids.next, payable: true, pay_amount: 999, reasons: [] },
     { id: ids.submitted, status: 'submitted', payable: true, pay_amount: 777, reasons: [] },
     { id: ids.imported, status: 'imported', payable: true, pay_amount: 888, reasons: [] },
-    { id: ids.approvedImported, payable: true, pay_amount: 666, reasons: [] },
+    // H0 decision 13 (GPT a1ca32e1): the old approved log on an 'imported' meeting is gone. sessions.status is only
+    // scheduled/cancelled in the database, and the export now blocks such a row instead of skipping it (unit-tested).
   ].map((row, index) => ({ org_id: payrollDemo.org, author_id: teacher, session_id: sessions[index].id,
     status: 'approved', present: 2, total: 3, guests: 0, english: index === 0, is_ta: index === 1,
     lessons: ['SYNTHETIC LESSON'], note: payrollPrivateSentinels[1],

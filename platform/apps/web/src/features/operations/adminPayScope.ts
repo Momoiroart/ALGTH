@@ -86,9 +86,9 @@ export function scopeAdminPay(data: OpsData, filters: AdminPayFilters): AdminPay
   const additionalIssues = new Set<unknown>();
   const exportedIds = new Set(result.rows.map(row => row[7]));
   const alreadyBlocked = (id: unknown) => groups.get(id)!.some(log => {
+    // Match the exporter's actual report-status boundary, including old imports.
     if (log.status !== 'approved') return false;
     const session = sessions.get(log.session_id);
-    if (session?.status === 'imported') return false;
     const day = teachingDay(session?.starts_at);
     return (!day || (day >= filters.start && day <= filters.end)) && !exportedIds.has(String(log.id));
   });

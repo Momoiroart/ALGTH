@@ -138,6 +138,27 @@ describe('one admin pay scope', () => {
     expect(scope(data, { branch: 'Samyan' }).result.issueCount).toBe(1);
   });
 
+  it('counts an invalid meeting status once when its approved report is also duplicated and has unknown class metadata', () => {
+    const data = fixture();
+    data.sessions.push(meeting('bad', 'unknown-class', '2026-10-01T08:00:00+07:00', { status: 'imported' }));
+    data.teaching_logs.push(report('bad', 'bad'), report('bad', 'bad'));
+    const view = scope(data, { branch: 'Samyan' });
+    expect(view.result.issueCount).toBe(1);
+    expect(view.result.rows.map(row => row[7])).toEqual(['a']);
+    expect(view.result.payableAmount).toBe(100.1);
+    expect(canDownloadPayroll(view.result)).toBe(false);
+  });
+
+  it('does not turn an imported/approved duplicate into pay when only one version matches the branch', () => {
+    const data = fixture();
+    data.teaching_logs.push(report('a', 'b', { status: 'imported', payable: false }));
+    const view = scope(data, { branch: 'Samyan' });
+    expect(view.result.issueCount).toBe(1);
+    expect(view.result.rows).toEqual([]);
+    expect(view.result.payableAmount).toBe(0);
+    expect(canDownloadPayroll(view.result)).toBe(false);
+  });
+
   it('omits unrelated malformed rows only when another filter proves exclusion', () => {
     const data = fixture();
     data.sessions.push(meeting('bad-other-branch', 'pinklao', 'bad'));

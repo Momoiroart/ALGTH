@@ -44,12 +44,12 @@ export function buildPayrollExport(data: ExportData, start: string, end: string)
     return Number.isFinite(instant) ? instant : Infinity;
   };
   let payableCents = 0;
+  // Imported is a teaching-log status, never a meeting status. Only actual
+  // approval snapshots reach payroll, including when legacy imports are read.
   const approved = data.teaching_logs.filter(log => log.status === 'approved')
     .sort((a, b) => sortTime(a.session_id) - sortTime(b.session_id) || String(a.id).localeCompare(String(b.id)));
   for (const log of approved) {
     const session = sessions.get(log.session_id);
-    // Imported history never enters payroll, even if a malformed record says approved.
-    if (session?.status === 'imported') continue;
     const begins = timestamp(session?.starts_at);
     const day = Number.isFinite(begins) ? teachingDay(begins) : null;
     if (day !== null && (day < start || day > end)) continue;
@@ -57,7 +57,10 @@ export function buildPayrollExport(data: ExportData, start: string, end: string)
       if (!reportedDuplicates.has(log.id)) { result.issueCount++; reportedDuplicates.add(log.id); }
       continue;
     }
-    if (day === null) { result.issueCount++; continue; }
+    // Unknown meeting data must block the CSV, not silently omit approved pay.
+    if (day === null || (session?.status !== 'scheduled' && session?.status !== 'cancelled')) {
+      result.issueCount++; continue;
+    }
     const ends = timestamp(session?.ends_at), minutes = Math.round((ends - begins) / 60000);
     const hasAmount = log.pay_amount !== null && log.pay_amount !== undefined;
     const amount = hasAmount ? Number(log.pay_amount) : null;

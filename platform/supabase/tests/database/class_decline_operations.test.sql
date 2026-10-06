@@ -66,6 +66,10 @@ insert into decline_log_fixture values
  (7,6,1,'submitted',false),(8,6,2,'imported',true),
  (9,7,1,'submitted',false),
  (10,10,1,'submitted',false),(11,11,1,'submitted',false),(12,12,1,'submitted',false);
+-- Legacy imported rows are made as if they existed before 20261005174500 (H0 decision 13): the guard is off for this
+-- one insert only (Relief, 5 Oct). A no-op where the guard does not exist yet; the test's rollback undoes it.
+do $guard$ begin if exists(select 1 from pg_trigger where tgrelid='public.teaching_logs'::regclass and tgname='guard_retired_imported_log') then
+ alter table public.teaching_logs disable trigger guard_retired_imported_log; end if; end $guard$;
 insert into public.teaching_logs(id,org_id,session_id,author_id,status,is_ta,note,review_reason,submitted_at,
  reviewed_by,reviewed_at,present,total,payable,pay_amount,pay_detail)
 select ('7e830000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'83000000-0000-4000-8000-000000000001',
@@ -78,6 +82,8 @@ select ('7e830000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid,'83000000-0000-4
  1,1,status='approved',case when status='approved' or n=3 then 600 else null end,
  case when status='approved' then '{"fixture":"existing approved pay snapshot"}'::jsonb
   when n=3 then '{"fixture":"unapproved cached estimate"}'::jsonb end from decline_log_fixture;
+do $guard$ begin if exists(select 1 from pg_trigger where tgrelid='public.teaching_logs'::regclass and tgname='guard_retired_imported_log') then
+ alter table public.teaching_logs enable always trigger guard_retired_imported_log; end if; end $guard$;
 insert into public.attendance(org_id,log_id,student_id,present,comment)
 values('83000000-0000-4000-8000-000000000001','7e830000-0000-4000-8000-000000000003',
  '83010000-0000-4000-8000-000000000006',true,'Synthetic evidence remains unchanged');

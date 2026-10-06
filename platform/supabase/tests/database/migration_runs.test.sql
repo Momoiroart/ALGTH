@@ -215,8 +215,14 @@ select ('00000000-0000-4000-8000-000000000'||n)::uuid,'11111111-1111-4111-8111-1
 insert into public.class_members(org_id,class_id,student_id)
 select '11111111-1111-4111-8111-111111111111',c.id,'00000000-0000-4000-8000-000000000a03' from public.classes c
  where c.org_id='11111111-1111-4111-8111-111111111111' and c.source_ref is null order by c.id limit 1;
+-- Legacy imported rows are made as if they existed before 20261005174500 (H0 decision 13): the guard is off for this
+-- one insert only (Relief, 5 Oct). A no-op where the guard does not exist yet; the test's rollback undoes it.
+do $guard$ begin if exists(select 1 from pg_trigger where tgrelid='public.teaching_logs'::regclass and tgname='guard_retired_imported_log') then
+ alter table public.teaching_logs disable trigger guard_retired_imported_log; end if; end $guard$;
 insert into public.teaching_logs(id,org_id,author_id,status) values('e1000000-0000-4000-8000-000000000a04','11111111-1111-4111-8111-111111111111',
  '00000000-0000-4000-8000-000000000002','imported');
+do $guard$ begin if exists(select 1 from pg_trigger where tgrelid='public.teaching_logs'::regclass and tgname='guard_retired_imported_log') then
+ alter table public.teaching_logs enable always trigger guard_retired_imported_log; end if; end $guard$;
 insert into public.attendance(org_id,log_id,student_id,present) values('11111111-1111-4111-8111-111111111111','e1000000-0000-4000-8000-000000000a04',
  '00000000-0000-4000-8000-000000000a04',true);
 select pg_temp.as_admin();

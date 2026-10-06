@@ -55,6 +55,10 @@ insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,pay_
 -- School B: an approved unpriced report in the dates of school A's 16-31 Jul period.
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values
  ('5e7c0000-0000-4000-8000-0000000000b1','22222222-2222-4222-8222-222222222222','c2000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000008','2024-07-23 10:00+07','2024-07-23 11:30+07');
+-- Legacy imported rows are made as if they existed before 20261005174500 (H0 decision 13): the guard is off for this
+-- one insert only (Relief, 5 Oct). A no-op where the guard does not exist yet; the test's rollback undoes it.
+do $guard$ begin if exists(select 1 from pg_trigger where tgrelid='public.teaching_logs'::regclass and tgname='guard_retired_imported_log') then
+ alter table public.teaching_logs disable trigger guard_retired_imported_log; end if; end $guard$;
 insert into public.teaching_logs(org_id,session_id,author_id,present,total,is_ta,status,submitted_at,reviewed_at,payable,pay_amount,pay_detail) values
  ('22222222-2222-4222-8222-222222222222','5e7c0000-0000-4000-8000-0000000000b1','00000000-0000-4000-8000-000000000008',1,1,false,'approved',now(),now(),false,0,
   '{"amount":0,"eligible":false,"reasons":["no-rate"],"rate_id":null,"rate":null,"per_minutes":null}'),
@@ -65,6 +69,8 @@ insert into public.teaching_logs(org_id,session_id,author_id,present,total,is_ta
  ('11111111-1111-4111-8111-111111111111','5e7c0000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000002',1,1,true,'approved',now(),now(),false,0,
   '{"amount":0,"eligible":false,"reasons":["no-rate"],"rate_id":null,"rate":null,"per_minutes":null}'),
  ('11111111-1111-4111-8111-111111111111','5e7c0000-0000-4000-8000-000000000009','00000000-0000-4000-8000-000000000003',0,0,false,'imported',null,null,false,null,null);
+do $guard$ begin if exists(select 1 from pg_trigger where tgrelid='public.teaching_logs'::regclass and tgname='guard_retired_imported_log') then
+ alter table public.teaching_logs enable always trigger guard_retired_imported_log; end if; end $guard$;
 insert into public.pay_periods(org_id,start_date,end_date,payday) values
  ('11111111-1111-4111-8111-111111111111','2024-06-16','2024-06-30','2024-07-01'),
  ('11111111-1111-4111-8111-111111111111','2024-06-01','2024-06-15','2024-06-16');
