@@ -39,7 +39,7 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
               <span className="day-lane-detail">{dc.teacher}: {entry.teacherName || t.unassigned}</span>
               <span className="day-lane-sr">{dc.branchNames[entry.branchKey] || entry.branchName || dc.unassigned}</span>
               <span className="day-lane-status" data-status={entry.session.status}>{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{t.cancelled}</>:t.scheduled}</span>
-              <CalendarMixedStatus session={entry.session} locale={locale}/><CalendarClassStatus row={classes?.get(entry.classId)} locale={locale}/>
+              <CalendarMixedStatus session={entry.session} shared={entry.sharedRoom} locale={locale}/><CalendarClassStatus row={classes?.get(entry.classId)} locale={locale}/>
               <DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={locale}/>
               {report(entry.session.id)}<span className="day-lane-detail day-lane-open">{t.details} →</span>
             </button>)}

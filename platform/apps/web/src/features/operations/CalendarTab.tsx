@@ -1,3 +1,4 @@
+import { SessionEdit } from './SessionEdit';
 import { loadClassDetails } from './classDetails';
 import { IrregularBooking } from './IrregularBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
@@ -16,12 +17,12 @@ import { reportsTh } from '../../i18n/reports.th';
 import { ExtraWithdrawal } from './ExtraWithdrawal';
 import { canWithdrawExtra } from './extraWithdrawalModel';
 import { SessionCalendar } from './SessionCalendar';
-import { CalendarMixedStatus, calendarDayConflictCounts, calendarDaySummaries, calendarBranchTone, CalendarClassStatus } from './CalendarAppearance';
+import { CalendarMixedStatus, CalendarBookingNotice, calendarDayConflictCounts, calendarDaySummaries, calendarBranchTone, CalendarClassStatus } from './CalendarAppearance';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
 import { RoomManager } from './RoomManager';
-import { bangkokDay, bangkokInput, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, cutoverInputMin, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, moveErrorText, typeErrorText, type CalendarFilters } from './calendarModel';
+import { bangkokInput, bangkokDay, bangkokMonth, canChangeSession, moveMinePanel, moveMineErrorText, sessionTypeArgs, moveMineArgs, moveMineRange, canChangeSessionType, filterCalendarSessions, freshReport, isValidCalendarMonth, typeErrorText, type CalendarFilters } from './calendarModel';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
@@ -177,8 +178,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const minePanel = selected ? moveMinePanel(selected, { userId: auth.session?.user.id, admin, unavailable: !!unavailableText,
     classStatus: data.classes.find((c) => c.id === selected.class_id)?.status }, reportStatus) : null;
   // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
-  const [startTyped, setStartTyped] = useState<string | null>(null);
-  useEffect(() => { setStartTyped(null); setTypeError(''); }, [selected?.id]);
+  const [editLocked, setEditLocked] = useState(false);
+  useEffect(() => { setTypeError(''); }, [selected?.id]);
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
     // remain open without its content, otherwise it blocks the outside retry.
@@ -211,8 +212,6 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   // The cutover line T as the Starts and Ends inputs' minimum (Bangkok wall time) once Starts is changed, so a typo
   // cannot move a meeting before the switch; update_session refuses it as well (migration 20260930070000).
   const cutover = data.ops_settings?.find((row) => typeof row.cutover_at === 'string')?.cutover_at;
-  const originalStart = selected ? bangkokInput(selected.starts_at) : '';
-  const cutoverMin = cutoverInputMin(cutover, originalStart, startTyped);
 
   const exportCalendar = () => {
     const weekIds = view !== 'month' ? new Set(buildWeekCalendar({ sessions: data.sessions, classes: data.classes, rooms: data.rooms,
@@ -255,11 +254,12 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           renderSession={session => session.status !== 'cancelled' && <><CalendarMixedStatus session={session} locale={auth.locale}/><CalendarClassStatus compact row={data.classes.find(c => c.id === session.class_id)} locale={auth.locale}/></>} daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={date => { chooseDay(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} locale={auth.locale} titleForSession={(s) => safeClassCode(data.classes.find(c => c.id === s.class_id))} />
         <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda showLegend={false} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
       </div>}
-      <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onClose={() => setSelectedId(null)}>
+      <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onCancel={e => { if (editLocked) e.preventDefault(); }} onClose={() => setSelectedId(null)}>
         {selected && <>
           <header><div><small>{calendarCopy.details}</small><h2 id="calendar-session-title">{className(selected.class_id)}</h2>
             {selected.unscheduled && <span className="ops-badge">{reportCopy.plannedExtra}</span>}
-          </div><button type="button" autoFocus onClick={() => dialog.current?.close()}>{calendarCopy.close}</button></header>
+          </div><button type="button" autoFocus disabled={editLocked} onClick={() => dialog.current?.close()}>{calendarCopy.close}</button></header>
+          <CalendarBookingNotice session={selected} locale={auth.locale}/>
           <dl>
             <dt>{denseCopy.classId}</dt><dd>{selected.class_id}</dd>
             <dt>{copy.when}</dt><dd>{formatBangkok(selected.starts_at, auth.locale)} – {formatBangkok(selected.ends_at, auth.locale)}</dd>
@@ -274,7 +274,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
             {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
-          {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText} />}
+          {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText || editLocked} />}
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
           {dialogError && <p ref={dialogErrorElement} tabIndex={-1} role="alert" className="ops-flag">{dialogError}</p>}
           {minePanel === 'checking' && <p role="status" className="ops-muted">{calendarCopy.checkingReports}</p>}
@@ -292,7 +292,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               }} />
           </>}
           {selected.mixed_group_id && selected.status !== 'cancelled' && <p className="ops-muted">{copy.mixedMove}</p>}
-          {minePanel === 'move' && !selected.mixed_group_id && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          {minePanel === 'move' && !selected.mixed_group_id && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.moveMine}</summary>
               <p className="ops-muted">{calendarCopy.moveMineHelp}</p>
               <form className="ops-form-grid" key={`mine-${selected.id}`} onSubmit={(e) => {
@@ -305,22 +305,11 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 <button type="submit">{calendarCopy.save}</button>
               </form></details>
           </fieldset>}
-          {admin && !selected.mixed_group_id && canChangeSession(selected, now, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
-            <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
-              e.preventDefault(); const form = new FormData(e.currentTarget);
-              // Move-specific wording for update_session's refusals (Claude 30 Sep 03:13, e92ae0a P3 #2).
-              dialogAction(() => rpc('update_session', { p_id: selected.id, p_starts_at: bangkokInputToIso(String(form.get('start'))), p_ends_at: bangkokInputToIso(String(form.get('end'))), p_room: form.get('room') || null, p_teacher: form.get('teacher') }),
-                (error) => moveErrorText(error, calendarCopy, (other) => other.code === '23P01' ? copy.conflict : friendlyError(other, copy)));
-            }}>
-              <label className="ops-field">{calendarCopy.start}<input type="datetime-local" name="start" required min={cutoverMin} defaultValue={originalStart} onChange={(e) => setStartTyped(e.currentTarget.value)} /></label>
-              <label className="ops-field">{calendarCopy.end}<input type="datetime-local" name="end" required min={cutoverMin} defaultValue={bangkokInput(selected.ends_at)} /></label>
-              <label className="ops-field">{copy.room}<select name="room" defaultValue={selected.room_id ?? ''}><option value="">{copy.noRoom}</option>{data.rooms.filter((r) => r.active || r.id === selected.room_id).map((r) => <option key={r.id} value={r.id}>{r.name}</option>)}</select></label>
-              <MeetingTeacherSelect profiles={data.profiles} roles={data.user_roles} teacherId={selected.teacher_id} label={copy.teacher} paused={copy.frozen} />
-              <button type="submit">{calendarCopy.save}</button>
-            </form></details>
-          </fieldset>}
+          {admin && !selected.mixed_group_id && canChangeSession(selected, now, freshReport(reportStatus)) && <SessionEdit
+            key={selected.id} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText}
+            cutover={cutover} onSaved={() => dialog.current?.close()} onLocked={setEditLocked} />}
           {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
-          {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.changeType}</summary>
               <p className="ops-muted">{calendarCopy.typeHelp}</p>
               <form className="ops-form-grid" key={`${selected.id}:${selected.kind}:${selected.pay_kind}`} onSubmit={(e) => {
@@ -352,7 +341,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                   {reportStatus.data === 'approved'
                     ? <Link to={`/admin/pay?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.classReports}</Link>
                     : <Link to={`/admin/logs?class=${encodeURIComponent(selected.class_id)}`}>{calendarCopy.reviewSubmittedReport}</Link>}</p>
-                : <fieldset disabled={mutationsDisabled} className="ops-workspace"><form className="calendar-cancel-form" noValidate onSubmit={(e) => {
+                : <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><form className="calendar-cancel-form" noValidate onSubmit={(e) => {
                   e.preventDefault();
                   if (cancelSubmitting.current) return;
                   const reason = cancelReason.trim();
@@ -379,7 +368,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
       {admin && (
         <details className="ops-panel">
           <summary>{copy.schedule}</summary>
-          <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
           <form
             className="ops-form-grid"
             onSubmit={(e) => {
@@ -411,7 +400,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
         </details>
       )}
       {admin && <IrregularBooking key={auth.session?.user.id} data={data} disabled={mutationsDisabled} />}
-      {admin && <fieldset disabled={mutationsDisabled} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
+      {admin && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace"><RoomManager data={data} run={run} /></fieldset>}
     </>
   );
 }

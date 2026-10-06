@@ -1,4 +1,6 @@
-import { CircleSlash } from 'lucide-react';
+import { CircleSlash, Merge, Users } from 'lucide-react';
+import { sessionEditEn } from '../../i18n/session-edit.en';
+import { sessionEditTh } from '../../i18n/session-edit.th';
 import { opsEn } from '../../i18n/ops.en';
 import { opsTh } from '../../i18n/ops.th';
 import { calendarEn } from '../../i18n/calendar.en';
@@ -15,9 +17,30 @@ import './calendar-appearance.css';
 
 export const calendarBranchTone = (key: string) => ['branch:samyan', 'branch:pinklao', 'branch:eakamai', 'branch:online'].includes(key) ? key.slice(7) : 'other';
 
-export function CalendarMixedStatus({ session, locale }: { session: Record<string, any>; locale: 'en' | 'th' }) {
+export function CalendarMixedStatus({ session, locale, shared = session.room_shared === true }: { shared?: boolean; session: Record<string, any>; locale: 'en' | 'th' }) {
   const copy = locale === 'en' ? opsEn : opsTh;
-  return session.mixed_group_id ? <span className="calendar-class-status" title={session.mixed_pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate}>{copy.mixedClass}</span> : null;
+  const edit = locale === 'en' ? sessionEditEn : sessionEditTh;
+  if (session.status === 'cancelled' || (!session.mixed_group_id && !shared)) return null;
+  return <span className="calendar-booking-tags">
+    {session.mixed_group_id && <span className="calendar-booking-tag" data-booking="mixed" title={session.mixed_pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate}><Merge size={14} aria-hidden="true"/>{session.mixed_pay_mode === 'highest' ? edit.highestBadge : edit.separateBadge}</span>}
+    {shared && <span className="calendar-booking-tag" data-booking="shared"><Users size={14} aria-hidden="true"/>{edit.sharedNotice}</span>}
+  </span>;
+}
+
+export function calendarBookingLabel(session: Record<string, any>, locale: 'en' | 'th', shared = session.room_shared === true) {
+  const copy = locale === 'en' ? sessionEditEn : sessionEditTh;
+  if (session.status === 'cancelled') return '';
+  return [session.mixed_group_id ? session.mixed_pay_mode === 'highest' ? copy.highestBadge : copy.separateBadge : '', shared ? copy.sharedNotice : ''].filter(Boolean).join(' · ');
+}
+
+export function CalendarBookingNotice({ session, locale, shared = session.room_shared === true }: { shared?: boolean; session: Record<string, any>; locale: 'en' | 'th' }) {
+  const copy = locale === 'en' ? sessionEditEn : sessionEditTh;
+  const ops = locale === 'en' ? opsEn : opsTh;
+  if (session.status === 'cancelled') return null;
+  return <div className="calendar-booking-notices">
+    {session.mixed_group_id && <section className="calendar-booking-notice" data-booking="mixed"><strong><Merge size={20} aria-hidden="true"/>{copy.mixedNotice}</strong><p>{session.mixed_pay_mode === 'highest' ? ops.mixedHighest : ops.mixedSeparate}</p></section>}
+    {shared && <section className="calendar-booking-notice" data-booking="shared"><strong><Users size={20} aria-hidden="true"/>{copy.sharedNotice}</strong><p>{copy.sharedDetail}</p></section>}
+  </div>;
 }
 
 export function calendarClassStatus(row: Record<string, any> | undefined, locale: 'en' | 'th') {

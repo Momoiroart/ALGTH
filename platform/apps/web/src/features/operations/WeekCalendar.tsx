@@ -1,5 +1,5 @@
 import { useId, useMemo } from 'react';
-import { ChevronLeft, ChevronRight, CircleSlash, TriangleAlert, Users } from 'lucide-react';
+import { Merge, Users, ChevronLeft, ChevronRight, CircleSlash, TriangleAlert } from 'lucide-react';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -8,7 +8,7 @@ import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
-import { CalendarMixedStatus, CalendarBranchLabel, CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
+import { CalendarMixedStatus, calendarBookingLabel, CalendarBranchLabel, CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
 import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
 import { safeRoom } from './dayLanesModel';
 import './week-calendar.css';
@@ -56,15 +56,15 @@ export function WeekCalendar({ dayOnly = false, filters, onFilters, onDate, onOp
   const status = (card: WeekCard) => calendarClassStatus(classes.get(card.entry.classId), input.locale);
   const cardLabel = (card: WeekCard) => [card.entry.classCode || dc.missingClass, card.entry.courseName, `${card.entry.startTime}–${card.entry.endTime}`,
     branch(card.entry.branchKey), card.entry.roomName, card.entry.teacherName || dc.missingTeacher, `${t.status}: ${status(card).label}`,
-    card.entry.session.status === 'cancelled' ? t.cancelled : '',
+    card.entry.session.status === 'cancelled' ? t.cancelled : '', calendarBookingLabel(card.entry.session, input.locale, card.entry.sharedRoom || card.conflict.shared),
     card.conflict.teacher ? t.teacherConflict : '', card.conflict.room ? t.roomConflict : '',
     card.conflict.shared ? t.shared : '', card.entry.startsBeforeDay ? `${t.earlier}: ${t.before}` : '', card.entry.endsOnLaterDay ? `${t.later}: ${t.after}` : ''].filter(Boolean).join(' · ');
   const flags = (card: WeekCard) => <>
-    <CalendarMixedStatus session={card.entry.session} locale={input.locale}/>
+    <CalendarMixedStatus session={card.entry.session} shared={card.entry.sharedRoom || card.conflict.shared} locale={input.locale}/>
     {card.entry.session.status === 'cancelled' && <span className="week-cancelled"><CircleSlash size={14} aria-hidden="true" />{t.cancelled}</span>}
     {(card.conflict.teacher || card.conflict.room) && <span className="week-warning"><TriangleAlert size={14} aria-hidden="true" />
       {[card.conflict.teacher ? t.teacherConflict : '', card.conflict.room ? t.roomConflict : ''].filter(Boolean).join(' · ')}</span>}
-    {card.conflict.shared && <span className="week-shared"><Users size={14} aria-hidden="true" />{t.shared}</span>}
+
   </>;
   const shiftDay = (amount: -1 | 1) => moveCalendarDay(input.selectedDate, amount);
   const count = layout.days.reduce((sum, day) => sum + day.cards.length, 0);
@@ -119,13 +119,17 @@ export function WeekCalendar({ dayOnly = false, filters, onFilters, onDate, onOp
           <div className="week-hour-axis" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{ top: (tick - layout.from) * scale }}>{String(tick / 60).padStart(2, '0')}:00</span>)}</div>
           {displayedDays.map(day => <div className="week-day-column" key={day.date} data-available={day.available}>
             {day.cards.map(card => <button key={card.entry.session.id} type="button" className="week-block" data-calendar-block data-branch={tone(card.entry.branchKey)}
-              data-session-id={card.entry.session.id} data-warning={card.conflict.teacher || card.conflict.room} data-cancelled={card.entry.session.status === 'cancelled'}
+              data-session-id={card.entry.session.id} data-mixed={!!card.entry.session.mixed_group_id} data-shared={card.entry.sharedRoom || card.conflict.shared} data-warning={card.conflict.teacher || card.conflict.room} data-cancelled={card.entry.session.status === 'cancelled'}
               aria-label={cardLabel(card)} title={cardLabel(card)}
               style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale,
                 left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` }} onClick={() => onSelect(card.entry.session)}>
               <span className="week-block-content" aria-hidden="true"><CalendarBranchLabel tone={tone(card.entry.branchKey)} locale={input.locale} cancelled={card.entry.session.status === 'cancelled'}/><strong>{card.entry.classCode || dc.missingClass}</strong>
-                <span className="week-block-time">{card.entry.startTime}–{card.entry.endTime}</span><span>{card.entry.roomName}</span><span>{card.entry.teacherName || dc.missingTeacher}</span>
-                <span className="week-status" data-status={status(card).key}>{status(card).label}</span>{flags(card)}</span>
+                <span className="week-block-time">{card.entry.startTime}–{card.entry.endTime}</span>{flags(card)}<span>{card.entry.roomName}</span><span>{card.entry.teacherName || dc.missingTeacher}</span>
+                <span className="week-status" data-status={status(card).key}>{status(card).label}</span></span>
+              {card.entry.session.status !== 'cancelled' && <span className="week-booking-markers" aria-hidden="true">
+                {card.entry.session.mixed_group_id && <span className="calendar-booking-tag" data-booking="mixed"><Merge size={16}/></span>}
+                {(card.entry.sharedRoom || card.conflict.shared) && <span className="calendar-booking-tag" data-booking="shared"><Users size={16}/></span>}
+              </span>}
               {(card.conflict.teacher || card.conflict.room) && <span className="week-block-warning" aria-hidden="true"><TriangleAlert size={14}/></span>}
             </button>)}
           </div>)}

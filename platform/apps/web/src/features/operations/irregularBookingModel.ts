@@ -25,7 +25,7 @@ export interface BatchDraft { classId: string; round: string; kind: string; payK
 export interface BatchIssue { row: number; other_row?: number; reason: string }
 export type BatchWarning = { row: number; reason: 'branch-unknown'; session_id?: string } | { row: number; reason: 'travel'; other_row?: number; session_id?: string; branch: string; other_branch: string; starts_at: string; ends_at: string; gap_minutes: number };
 export interface MixedPreview { group_id?: string | null; issue?: string; pay_mode?: MixedPayChoice; members?: Record<string, string>[] }
-export interface BatchPreview { rows: { mixed?: MixedPreview | null }[]; issues: BatchIssue[]; warnings?: BatchWarning[]; scheduling_version?: number; round: number | null; settings: Record<string, unknown> }
+export interface BatchPreview { rows: { mixed?: MixedPreview | null; shared?: boolean }[]; issues: BatchIssue[]; warnings?: BatchWarning[]; scheduling_version?: number; round: number | null; settings: Record<string, unknown> }
 export function validMeeting(row: MeetingDraft) {
   return validRateDay(row.day) && /^([01]\d|2[0-3]):[0-5]\d$/.test(row.time) && Number.isInteger(row.minutes) && row.minutes >= 15 && row.minutes <= 480 && !!row.teacher && (!row.shareRoom || !!row.room) && (!row.mixedPay || (!!row.room && ['highest', 'separate'].includes(row.mixedPay)));
 }

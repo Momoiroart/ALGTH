@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CalendarBranchLabel, CalendarLegend, calendarDayConflictCounts, calendarDaySummaries } from './CalendarAppearance';
+import { CalendarMixedStatus, CalendarBookingNotice, CalendarBranchLabel, CalendarLegend, calendarDayConflictCounts, calendarDaySummaries } from './CalendarAppearance';
 import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { DayLanes } from './DayLanes';
@@ -16,6 +16,16 @@ const input = {sessions,rooms:[{id:'r1',name:'SY.1',branch:'Samyan'}],
   profiles:[{id:'t1',display_name:'Demo teacher'}],selectedDate:'2026-10-05',month:'2026-10',locale:'en' as const};
 
 describe('calendar visual consistency without extra data',()=>{
+  it.each(['en','th'] as const)('distinguishes mixed pay and sharing with visible words and icons in %s',locale=>{
+    const session={...sessions[0],mixed_group_id:'group',mixed_pay_mode:'highest',room_shared:true};
+    const html=renderToStaticMarkup(createElement(CalendarMixedStatus,{session,locale}));
+    expect(html).toContain('data-booking="mixed"');expect(html).toContain('data-booking="shared"');
+    expect(html).toContain('lucide-merge');expect(html).toContain('lucide-users');
+    expect(html).toContain(locale==='en'?'Mixed': '\u0e04\u0e25\u0e32\u0e2a');
+    expect(renderToStaticMarkup(createElement(CalendarBookingNotice,{session,locale}))).toContain('calendar-booking-notice');
+    expect(renderToStaticMarkup(createElement(CalendarMixedStatus,{session:{...session,status:'cancelled'},locale}))).toBe('');
+    expect(renderToStaticMarkup(createElement(CalendarMixedStatus,{session:sessions[0],shared:true,locale}))).toContain('data-booking="shared"');
+  });
   it('names branch bands and black cancellations without relying on colour alone',()=>{
     expect(renderToStaticMarkup(createElement(CalendarBranchLabel,{tone:'samyan',locale:'en'}))).toContain('Samyan');
     expect(renderToStaticMarkup(createElement(CalendarBranchLabel,{tone:'online',locale:'th'}))).toContain('\u0e2d\u0e2d\u0e19\u0e44\u0e25\u0e19\u0e4c');
