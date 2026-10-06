@@ -7,7 +7,7 @@ import {
   type DenseBranchGroup, type DenseDayInput,
 } from './denseDayModel';
 import './denseDay.css';
-import { CalendarLegend, CalendarClassStatus, CalendarCancelledCount, calendarBranchTone } from './CalendarAppearance';
+import { CalendarMixedStatus, CalendarLegend, CalendarClassStatus, CalendarCancelledCount, calendarBranchTone } from './CalendarAppearance';
 import { buildSafeDay, dayConflicts, safeRoom } from './dayLanesModel';
 import { denseBranchIdentity } from './denseDayModel';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
@@ -95,7 +95,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
         <span className="dense-day-time"><span><time dateTime={entry.session.starts_at}>{entry.startTime}</time>{entry.startsBeforeDay && <small>{copy.previousDay}</small>}</span><span>–</span><span><time dateTime={entry.session.ends_at}>{entry.endTime}</time>{entry.endsOnLaterDay && <small>{copy.laterDay}</small>}</span></span>
         <span className="dense-day-class"><strong>{entry.classCode || copy.missingClass}</strong><span className="dense-day-identity"><span title={entry.classId}>{copy.classId}: {denseShortClassId(entry.classId)}</span><span>{entry.courseName || laneCopy.otherCourse}</span></span></span>
         <span className="dense-day-people"><span>{copy.teacher}: {entry.teacherName || laneCopy.unassigned}</span><span>{copy.room}: {entry.roomName || copy.missingRoom}</span></span>
-        <span className="dense-day-state"><CalendarClassStatus row={classes.get(entry.classId)} locale={props.locale}/><span className="dense-day-badge">{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{copy.cancelled}</>:copy.scheduled}</span>{entry.sharedRoom && <span className="dense-day-badge"><Users size={14} aria-hidden="true"/>{copy.sharedRoom}</span>}<DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={props.locale}/>{report(entry.session.id)}</span>
+        <span className="dense-day-state"><CalendarMixedStatus session={entry.session} locale={props.locale}/><CalendarClassStatus row={classes.get(entry.classId)} locale={props.locale}/><span className="dense-day-badge">{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{copy.cancelled}</>:copy.scheduled}</span>{entry.sharedRoom && <span className="dense-day-badge"><Users size={14} aria-hidden="true"/>{copy.sharedRoom}</span>}<DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={props.locale}/>{report(entry.session.id)}</span>
         <span className="dense-day-open"><ChevronRight size={20} aria-hidden="true"/><span className="day-lane-sr">{copy.details}</span></span>
       </button></li>)}</ul>
     </section>)}</div>;

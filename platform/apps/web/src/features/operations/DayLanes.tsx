@@ -7,7 +7,7 @@ import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { buildDayLanes, type Conflict } from './dayLanesModel';
 import type { DenseDayEntry } from './denseDayModel';
 import './day-lanes.css';
-import { CalendarClassStatus, calendarBranchTone } from './CalendarAppearance';
+import { CalendarMixedStatus, CalendarClassStatus, calendarBranchTone } from './CalendarAppearance';
 
 export function DayConflictFlags({ conflict, locale }: { conflict?:Conflict; locale:'en'|'th' }) {
   const t=locale==='en'?dayLanesEn:dayLanesTh;
@@ -39,7 +39,7 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
               <span className="day-lane-detail">{dc.teacher}: {entry.teacherName || t.unassigned}</span>
               <span className="day-lane-sr">{dc.branchNames[entry.branchKey] || entry.branchName || dc.unassigned}</span>
               <span className="day-lane-status" data-status={entry.session.status}>{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{t.cancelled}</>:t.scheduled}</span>
-              <CalendarClassStatus row={classes?.get(entry.classId)} locale={locale}/>
+              <CalendarMixedStatus session={entry.session} locale={locale}/><CalendarClassStatus row={classes?.get(entry.classId)} locale={locale}/>
               <DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={locale}/>
               {report(entry.session.id)}<span className="day-lane-detail day-lane-open">{t.details} →</span>
             </button>)}

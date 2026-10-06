@@ -1,4 +1,6 @@
 import { CircleSlash } from 'lucide-react';
+import { opsEn } from '../../i18n/ops.en';
+import { opsTh } from '../../i18n/ops.th';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -12,6 +14,11 @@ import { buildSafeDay, dayConflicts, safeRoom } from './dayLanesModel';
 import './calendar-appearance.css';
 
 export const calendarBranchTone = (key: string) => ['branch:samyan', 'branch:pinklao', 'branch:eakamai', 'branch:online'].includes(key) ? key.slice(7) : 'other';
+
+export function CalendarMixedStatus({ session, locale }: { session: Record<string, any>; locale: 'en' | 'th' }) {
+  const copy = locale === 'en' ? opsEn : opsTh;
+  return session.mixed_group_id ? <span className="calendar-class-status" title={session.mixed_pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate}>{copy.mixedClass}</span> : null;
+}
 
 export function calendarClassStatus(row: Record<string, any> | undefined, locale: 'en' | 'th') {
   const t = locale === 'en' ? weekCalendarEn : weekCalendarTh;

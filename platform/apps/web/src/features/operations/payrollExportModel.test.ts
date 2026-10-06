@@ -206,6 +206,18 @@ describe('payroll export of approval snapshots', () => {
     expect(result.payableAmount).toBe(125.35); expect(canDownloadPayroll(result)).toBe(true);
     expect(payrollCSV(result)).not.toContain('history');
   });
+  it('blocks a highest-pay group awaiting reports but permits a resolved covered meeting', () => {
+    const data = paidFixture();
+    data.sessions.push(session('mixed', '2026-10-01T00:30:00Z', '2026-10-01T02:00:00Z'));
+    data.teaching_logs.push(log('mixed', 'mixed', { payable: false, pay_amount: 0, pay_detail: { reasons: ['mixed-pending'] } }));
+    const pending = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(pending.issueCount).toBe(1); expect(canDownloadPayroll(pending)).toBe(false);
+    expect(() => payrollCSV(pending)).toThrow('payroll-export-unavailable');
+    data.teaching_logs[1] = log('mixed', 'mixed', { payable: false, pay_amount: 0, pay_detail: { reasons: ['mixed-covered'] } });
+    const resolved = buildPayrollExport(data, '2026-10-01', '2026-10-15');
+    expect(resolved.issueCount).toBe(0); expect(canDownloadPayroll(resolved)).toBe(true);
+    expect(resolved.payableAmount).toBe(125.35); expect(resolved.notPayableCount).toBe(1);
+  });
   it('retains a separate no-rate blocker when duplicate report data is also present', () => {
     const data = paidFixture();
     data.teaching_logs.push(log('paid', 'paid'), log('unpriced', 'paid', { payable: false, pay_amount: 0,

@@ -16,7 +16,7 @@ import { reportsTh } from '../../i18n/reports.th';
 import { ExtraWithdrawal } from './ExtraWithdrawal';
 import { canWithdrawExtra } from './extraWithdrawalModel';
 import { SessionCalendar } from './SessionCalendar';
-import { calendarDayConflictCounts, calendarDaySummaries, calendarBranchTone, CalendarClassStatus } from './CalendarAppearance';
+import { CalendarMixedStatus, calendarDayConflictCounts, calendarDaySummaries, calendarBranchTone, CalendarClassStatus } from './CalendarAppearance';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
@@ -252,7 +252,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
       </> : <div className="ops-calendar-board">
         <SessionCalendar board onSelectSession={session => setSelectedId(session.id)}
           branchForSession={session => calendarBranchTone(denseBranchIdentity(safeRoom(data.rooms.find(r => r.id === session.room_id)).branch || safeRoom(data.classes.find(c => c.id === session.class_id)).branch).key)}
-          renderSession={session => session.status !== 'cancelled' && <CalendarClassStatus compact row={data.classes.find(c => c.id === session.class_id)} locale={auth.locale}/>} daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={date => { chooseDay(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} locale={auth.locale} titleForSession={(s) => safeClassCode(data.classes.find(c => c.id === s.class_id))} />
+          renderSession={session => session.status !== 'cancelled' && <><CalendarMixedStatus session={session} locale={auth.locale}/><CalendarClassStatus compact row={data.classes.find(c => c.id === session.class_id)} locale={auth.locale}/></>} daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={date => { chooseDay(date); changeView('day'); requestAnimationFrame(() => dayDateControl.current?.focus()); }} locale={auth.locale} titleForSession={(s) => safeClassCode(data.classes.find(c => c.id === s.class_id))} />
         <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda showLegend={false} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
       </div>}
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onClose={() => setSelectedId(null)}>
@@ -264,7 +264,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             <dt>{denseCopy.classId}</dt><dd>{selected.class_id}</dd>
             <dt>{copy.when}</dt><dd>{formatBangkok(selected.starts_at, auth.locale)} – {formatBangkok(selected.ends_at, auth.locale)}</dd>
             <dt>{copy.teacher}</dt><dd><MeetingTeacher profiles={data.profiles} teacherId={selected.teacher_id} paused={copy.frozen} /></dd>
-            <dt>{copy.room}</dt><dd>{roomName(selected.room_id)}{(selected.room_shared === true || selectedRoom?.allow_shared === true) && <span className="ops-badge calendar-shared-room">{denseCopy.sharedRoom}</span>}</dd>
+            {selected.mixed_group_id && <><dt>{copy.mixedPay}</dt><dd>{selected.mixed_pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate}</dd></>}<dt>{copy.room}</dt><dd>{roomName(selected.room_id)}{(selected.room_shared === true || selectedRoom?.allow_shared === true) && <span className="ops-badge calendar-shared-room">{denseCopy.sharedRoom}</span>}</dd>
             <dt>{copy.branch}</dt><dd>{selectedBranch.name ? denseCopy.branchNames[selectedBranch.key] ?? selectedBranch.name : denseCopy.unassigned}</dd>
             <dt>{calendarCopy.course}</dt><dd>{courseName(selected.class_id) || '—'}</dd>
             <dt>{copy.minutes}</dt><dd>{Math.round((new Date(selected.ends_at).getTime() - new Date(selected.starts_at).getTime()) / 60000)}</dd>
@@ -291,7 +291,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 invalidateCalendarQueries(queryClient);
               }} />
           </>}
-          {minePanel === 'move' && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          {selected.mixed_group_id && selected.status !== 'cancelled' && <p className="ops-muted">{copy.mixedMove}</p>}
+          {minePanel === 'move' && !selected.mixed_group_id && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.moveMine}</summary>
               <p className="ops-muted">{calendarCopy.moveMineHelp}</p>
               <form className="ops-form-grid" key={`mine-${selected.id}`} onSubmit={(e) => {
@@ -304,7 +305,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 <button type="submit">{calendarCopy.save}</button>
               </form></details>
           </fieldset>}
-          {admin && canChangeSession(selected, now, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
+          {admin && !selected.mixed_group_id && canChangeSession(selected, now, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.manage}</summary><form className="ops-form-grid" key={selected.id} onSubmit={(e) => {
               e.preventDefault(); const form = new FormData(e.currentTarget);
               // Move-specific wording for update_session's refusals (Claude 30 Sep 03:13, e92ae0a P3 #2).

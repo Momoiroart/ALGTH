@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { dom, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
+import { dom, elementsIn, find, reactProps, removeDom, resetDom, settle } from './payDialogTestDom';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -36,6 +36,103 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 beforeEach(() => mock.template.mockReset().mockResolvedValue(null));
 describe('irregular booking interaction', () => {
+  const setDefault = (field: string, value: string | boolean) => act(async () => { reactProps(find(e => e.getAttribute('data-booking-default') === field)).onChange({ target: { value, checked: value } }); await settle(); });
+  const withRoom = { ...data, rooms: [{ id: 'room', name: 'Synthetic Room', branch: 'Samyan', active: true, allow_shared: false }] };
+  it.each(['highest', 'separate'])('bulk copies the explicit %s mixed pay and sharing choices across dates', async mode => {
+    mock.rpc.mockResolvedValue({ data: { ...preview(2).data, scheduling_version: 2, warnings: [] } });
+    await mount(withRoom); await day(); await anotherMonth(); await day();
+    await setDefault('room', 'room'); await setDefault('mixedPay', mode); await setDefault('shareRoom', true);
+    await setDefault('time', '15:00'); await setDefault('minutes', '60');
+    await click(copy.bulkAll); await click(copy.bulkApply(2)); await click(copy.check);
+    expect(mock.rpc.mock.calls[0][1].p_meetings).toEqual(Array.from({ length: 2 }, () => expect.objectContaining({
+      starts_at: expect.stringContaining('T08:00:'), minutes: 60, teacher_id: 'teacher', room_id: 'room', share_room: true, mixed_pay: mode,
+    })));
+    expect(dom.document.body.textContent).toContain(copy.mixedNone);
+  });
+  it('requires travel acknowledgment and resets it after editing/rechecking', async () => {
+    const warning = { row: 1, reason: 'travel', branch: 'samyan', other_branch: 'pinklao', starts_at: '2030-01-01T03:00:00Z', ends_at: '2030-01-01T04:30:00Z', gap_minutes: 120 };
+    mock.rpc.mockResolvedValue({ data: { ...preview().data, scheduling_version: 2, warnings: [warning] } });
+    await mount(); await day(); await click(copy.check); await click(copy.book(1));
+    expect(mock.rpc).toHaveBeenCalledTimes(1);
+    expect(dom.document.body.textContent).toContain(copy.travelWarning('samyan', 'pinklao', 120));
+    const ack = () => find(e => e.tagName === 'INPUT' && e.parentElement?.textContent === copy.travelAcknowledge)!;
+    await act(async () => { reactProps(ack()).onChange({ target: { checked: true } }); await settle(); });
+    expect(reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === copy.book(1))).disabled).toBe(false);
+    await click(copy.edit); await click(copy.check);
+    expect(reactProps(ack()).checked).toBe(false);
+    await click(copy.book(1)); expect(mock.rpc).toHaveBeenCalledTimes(2);
+  });
+  it('shows the mixed group and pay policy before confirmation', async () => {
+    mock.rpc.mockResolvedValue({ data: { ...preview().data, scheduling_version: 2, warnings: [], rows: [{ mixed: {
+      group_id: 'group', pay_mode: 'highest', members: [{ id: 's', class_id: 'class', starts_at: '2030-01-01T03:00:00Z', ends_at: '2030-01-01T04:30:00Z' }],
+    } }] } });
+    await mount(withRoom); await setDefault('room', 'room'); await setDefault('mixedPay', 'highest'); await day(); await click(copy.check);
+    expect(dom.document.body.textContent).toContain(copy.mixedSummary(1, copy.mixedHighest));
+    expect(dom.document.body.textContent).toContain('Synthetic class');
+  });
+  it('does not book unsupported mixed/sharing choices against an older server', async () => {
+    mock.rpc.mockResolvedValue(preview());
+    await mount(withRoom); await setDefault('room', 'room'); await setDefault('mixedPay', 'highest'); await day(); await click(copy.check);
+    expect(dom.document.body.textContent).toContain(copy.mixedUnavailable);
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.book(1))).toBeNull();
+    expect(dom.document.body.textContent).toContain(copy.selected(1));
+  });
+  const dateRows = () => elementsIn(find(e => e.getAttribute('class') === 'irregular-meetings')!).filter(e => e.tagName === 'INPUT' && reactProps(e).type === 'time');
+  const defaultTime = () => find(e => e.tagName === 'INPUT' && reactProps(e).type === 'time')!;
+  const setTime = (value: string) => act(async () => { reactProps(defaultTime()).onChange({ target: { value } }); await settle(); });
+  const timeOnly = () => act(async () => { reactProps(find(e => e.getAttribute('data-bulk-field') === 'time')).onChange({ target: { checked: true } }); await settle(); });
+  const anotherMonth = () => act(async () => { reactProps(find(e => e.tagName === 'INPUT' && /^\d{4}-\d{2}$/.test(String(reactProps(e).value)))).onChange({ target: { value: '2030-01' } }); await settle(); });
+  it('keeps default edits separate, then applies only opted-in time across selected months', async () => {
+    mock.rpc.mockResolvedValue(preview(2));
+    await mount(); await day(); await anotherMonth(); await day();
+    await setTime('14:30');
+    expect(dateRows().map(e => reactProps(e).value)).toEqual(['10:00', '10:00']);
+    expect(reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === copy.bulkApply(2))).disabled).toBe(true);
+    await timeOnly(); await click(copy.bulkApply(2));
+    expect(dateRows().map(e => reactProps(e).value)).toEqual(['14:30', '14:30']);
+    await click(copy.check);
+    expect(mock.rpc.mock.calls[0][1].p_meetings).toEqual([
+      expect.objectContaining({ starts_at: expect.stringContaining('T07:30:'), minutes: 90, teacher_id: 'teacher', room_id: null }),
+      expect.objectContaining({ starts_at: expect.stringContaining('T07:30:'), minutes: 90, teacher_id: 'teacher', room_id: null }),
+    ]);
+  });
+  it('undoes the latest bulk change but never overwrites a subsequent individual edit', async () => {
+    await mount(); await day(); await setTime('13:00'); await timeOnly(); await click(copy.bulkApply(1));
+    await click(copy.bulkUndo);
+    expect(dateRows().map(e => reactProps(e).value)).toEqual(['10:00']);
+    expect(dom.document.activeElement?.textContent).toBe(copy.bulkUndone);
+    await click(copy.bulkApply(1));
+    await act(async () => { reactProps(dateRows()[0]).onChange({ target: { value: '15:00' } }); await settle(); });
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.bulkUndo)).toBeNull();
+    expect(dateRows().map(e => reactProps(e).value)).toEqual(['15:00']);
+    expect(dom.document.body.textContent).not.toContain(copy.bulkApplied(1));
+  });
+  it('rejects invalid opted-in values without changing selected drafts', async () => {
+    await mount(); await day(); await timeOnly(); await setTime(''); await click(copy.bulkApply(1));
+    expect(dom.document.body.textContent).toContain(copy.bulkInvalid.time);
+    expect(dateRows().map(e => reactProps(e).value)).toEqual(['10:00']);
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.bulkUndo)).toBeNull();
+  });
+  it('invalidates bulk undo when dates are removed or checking begins', async () => {
+    mock.rpc.mockResolvedValue(preview());
+    await mount(); await day(); await timeOnly(); await setTime('13:00'); await click(copy.bulkApply(1));
+    await day(); expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.bulkUndo)).toBeNull();
+    await day(); await click(copy.bulkApply(1)); await click(copy.check);
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.bulkUndo)).toBeNull();
+    // Calling a handler directly also cannot mutate the checked payload.
+    await setTime('15:00'); await click(copy.bulkApply(1));
+    expect(dateRows().map(e => reactProps(e).value)).toEqual(['13:00']);
+  });
+  it('freezes bulk edits through checking and uncertain retries', async () => {
+    let resolve!: (value: unknown) => void;
+    mock.rpc.mockReturnValueOnce(new Promise(r => { resolve = r; })).mockRejectedValueOnce(new Error('synthetic lost response')).mockResolvedValue({ data: { count: 1, session_ids: ['s'] } });
+    await mount(); await day(); await timeOnly(); await setTime('14:00'); await click(copy.check);
+    await click(copy.bulkApply(1)); expect(dateRows().map(e => reactProps(e).value)).toEqual(['10:00']);
+    await act(async () => { resolve(preview()); await settle(); });
+    await click(copy.book(1)); await click(copy.bulkApply(1));
+    expect(dateRows().map(e => reactProps(e).value)).toEqual(['10:00']);
+    await click(copy.retry); expect(mock.rpc.mock.calls[1]).toEqual(mock.rpc.mock.calls[2]);
+  });
   it('saves a class teacher before checking while preserving dates and per-meeting teachers', async () => {
     const unassigned = { ...data, classes: [{ ...row, teacher_id: null }],
       profiles: [...data.profiles, { id: 'other', status: 'active', display_name: 'Synthetic Other' }],

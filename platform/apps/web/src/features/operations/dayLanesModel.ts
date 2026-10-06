@@ -42,6 +42,7 @@ export function buildSafeDay(input: DenseDayInput, courseForSession?: (s: Row) =
     rooms:input.rooms.map(r => ({ id:r.id,...safeRoom(r) })),
     sessions:input.sessions.map(s => ({ id:s.id,class_id:s.class_id,teacher_id:s.teacher_id,room_id:s.room_id,
       starts_at:s.starts_at,ends_at:s.ends_at,status:s.status,room_shared:typeof s.room_shared==='boolean' ? s.room_shared : rooms.get(s.room_id)?.allow_shared,
+      mixed_group_id:s.mixed_group_id,mixed_pay_mode:s.mixed_pay_mode,
       course_name:safeCourseName(courseForSession?.(s) || s.course_name || classes.get(s.class_id)?.course_name) })),
   });
   return result.map(e=>{
@@ -62,9 +63,9 @@ export function dayConflicts(entries: DenseDayEntry[]) {
     const a=entries[i],b=entries[j];
     if(a.session.status!=='scheduled'||b.session.status!=='scheduled' || Date.parse(a.session.starts_at)>=Date.parse(b.session.ends_at) || Date.parse(b.session.starts_at)>=Date.parse(a.session.ends_at)) continue;
     const ca=result.get(a.session.id)!,cb=result.get(b.session.id)!;
-    if(a.teacherId && a.teacherId===b.teacherId) ca.teacher=cb.teacher=true;
+    if(a.teacherId && a.teacherId===b.teacherId && !(a.session.mixed_group_id && a.session.mixed_group_id===b.session.mixed_group_id)) ca.teacher=cb.teacher=true;
     if(a.session.room_id && a.session.room_id===b.session.room_id) {
-      if(a.session.room_shared===true && b.session.room_shared===true) ca.shared=cb.shared=true;
+      if(a.session.room_shared===true || b.session.room_shared===true) ca.shared=cb.shared=true;
       else ca.room=cb.room=true;
     }
   }

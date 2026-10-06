@@ -8,7 +8,7 @@ import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
-import { CalendarBranchLabel, CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
+import { CalendarMixedStatus, CalendarBranchLabel, CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
 import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
 import { safeRoom } from './dayLanesModel';
 import './week-calendar.css';
@@ -60,6 +60,7 @@ export function WeekCalendar({ dayOnly = false, filters, onFilters, onDate, onOp
     card.conflict.teacher ? t.teacherConflict : '', card.conflict.room ? t.roomConflict : '',
     card.conflict.shared ? t.shared : '', card.entry.startsBeforeDay ? `${t.earlier}: ${t.before}` : '', card.entry.endsOnLaterDay ? `${t.later}: ${t.after}` : ''].filter(Boolean).join(' · ');
   const flags = (card: WeekCard) => <>
+    <CalendarMixedStatus session={card.entry.session} locale={input.locale}/>
     {card.entry.session.status === 'cancelled' && <span className="week-cancelled"><CircleSlash size={14} aria-hidden="true" />{t.cancelled}</span>}
     {(card.conflict.teacher || card.conflict.room) && <span className="week-warning"><TriangleAlert size={14} aria-hidden="true" />
       {[card.conflict.teacher ? t.teacherConflict : '', card.conflict.room ? t.roomConflict : ''].filter(Boolean).join(' · ')}</span>}

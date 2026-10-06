@@ -163,6 +163,8 @@ export function useOpsAction(refetch: () => unknown) {
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
 export function friendlyError(error: unknown, copy: OpsCopy): string {
   const code = (error as { code?: unknown } | null)?.code, message = (error as { message?: unknown } | null)?.message;
+  if (code === '55000' && message === 'Review all mixed class reports before locking pay period') return copy.mixedPeriodPending;
+  if (code === '55000' && message === 'Mixed meetings must be cancelled and rebooked together') return copy.mixedMove;
   if (message === 'Teacher not eligible for course') return copy.courseTeacherIneligible;
   if (message === 'IL meeting must be 60 minutes') return copy.reasons['il-duration'];
   if (code === 'P0001' && message === 'Session has not ended') return copy.errors.sessionNotEnded;

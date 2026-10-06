@@ -82,6 +82,7 @@ export function PayRecalculationDialog({ logId, context, locale, run, onClose }:
     {preview && <>
       {preview.context.reviewed_at && <p className="ops-muted">{copy.approvedAt}: {formatBangkok(preview.context.reviewed_at, locale)}</p>}
       <PayComparison before={preview.before} after={preview.after} locale={locale} copy={copy} />
+      {preview.after.detail?.mixed_pay_mode === 'highest' && <p className="ops-muted">{(locale === 'en' ? opsEn : opsTh).mixedRecalculate}</p>}
       {!preview.changed && <p role="status">{copy.noChange}</p>}
     </>}
     {preview?.changed && <form noValidate onSubmit={async event => {

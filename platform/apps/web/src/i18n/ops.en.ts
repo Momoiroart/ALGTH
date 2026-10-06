@@ -1,4 +1,11 @@
 export const opsEn = {
+  mixedRecalculate: 'This report belongs to a highest-pay mixed group. Saving also reallocates the group’s approved pay: the highest eligible meeting is paid once per teacher, and covered meetings receive zero. Original calculations stay in the audit history.',
+  mixedClass: 'Mixed class',
+  mixedPay: 'Mixed-class pay',
+  mixedHighest: 'Highest eligible meeting paid once per teacher',
+  mixedSeparate: 'Each meeting paid separately',
+  mixedMove: 'This meeting belongs to a mixed group. To change its time, room or teacher, cancel and rebook the affected meetings; the existing pay choice is kept in history.',
+  mixedPeriodPending: 'Review every mixed-class report and resolve missing rates before closing this pay period.',
   eyebrowAdmin: 'School administration',
   eyebrowTeacher: 'Teacher workspace',
   title: 'Classes, calendar and teaching',
@@ -217,6 +224,8 @@ export const opsEn = {
   payouts: 'Locked totals',
   notPayable: 'Not payable',
   reasons: {
+    'mixed-pending': 'Waiting for all mixed-class reports and rates',
+    'mixed-covered': 'Paid through the highest-priced meeting in this mixed group',
     'no-attendance': 'No attendance',
     'il-duration': 'IL must be 60 minutes',
     'future-date': 'Future date',
