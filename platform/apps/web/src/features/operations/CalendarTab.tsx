@@ -16,7 +16,7 @@ import { reportsTh } from '../../i18n/reports.th';
 import { ExtraWithdrawal } from './ExtraWithdrawal';
 import { canWithdrawExtra } from './extraWithdrawalModel';
 import { SessionCalendar } from './SessionCalendar';
-import { calendarDaySummaries } from './CalendarAppearance';
+import { calendarDayConflictCounts, calendarDaySummaries } from './CalendarAppearance';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { denseBranchIdentity } from './denseDayModel';
 import { safeClassCode, safeRoom } from './dayLanesModel';
@@ -26,7 +26,7 @@ import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { useAuth } from '../auth/AuthProvider';
 import { bangkokInputToIso, downloadText, exportICS, formatBangkok } from './domain';
-import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { friendlyError, invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { calendarCourseCatalog, courseNameFor, operationalCourseFor } from './operationalCourses';
 import { bookingPayArgs, bookingPayChoice, latestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
 import { BookingPayFields } from './BookingPayFields';
@@ -149,6 +149,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
     .filter(s => !accountStatus || data.profiles.some(p => p.id === s.teacher_id && p.status === accountStatus)), [visibleSessions, data.classes, data.profiles, catalog.links, filters, accountStatus]);
   const weekDisplayFilters = useMemo(() => ({ ...weekFilters, scopeIds: new Set(visibleSessions.map(s => s.id)), visibleIds: new Set(filtered.map(s => s.id)) }), [weekFilters, visibleSessions, filtered]);
   const monthDaySummaries = useMemo(() => calendarDaySummaries({sessions: filtered, rooms: data.rooms, classes: data.classes, month, locale: auth.locale}), [filtered, data.rooms, data.classes, month, auth.locale]);
+  const monthDayConflicts = useMemo(() => calendarDayConflictCounts({sessions: filtered, allSessions: data.sessions, rooms: data.rooms, month}), [filtered, data.sessions, data.rooms, month]);
   const calendarClasses = data.classes.filter((c) => admin || c.teacher_id === auth.session?.user.id || visibleSessions.some((s) => s.class_id === c.id));
   const calendarCourses = catalog.courses.filter((c) => catalog.links.some((cc) => cc.course_id === c.id && calendarClasses.some((cl) => cl.id === cc.class_id)));
   const filterIdentity = `${auth.session?.user.id}:${auth.profile?.org_id}`;
@@ -247,8 +248,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
         <DenseDayAgenda scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles}
           filters={weekFilters} onFilters={setWeekFilters} onDisplayFilters={setDayDisplayFilters} selectedDate={selectedDate} locale={auth.locale} onSelectSession={session => setSelectedId(session.id)} courseForSession={resolveCourse} />
       </> : <div className="ops-calendar-layout">
-        <SessionCalendar summaryOnly daySummaries={monthDaySummaries} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
-        <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
+        <SessionCalendar summaryOnly daySummaries={monthDaySummaries} dayConflicts={monthDayConflicts} unavailableText={unavailableText} sessions={filtered} month={month} onMonthChange={changeMonth} selectedDate={selectedDate} onSelectDate={chooseDay} locale={auth.locale} titleForSession={(s) => className(s.class_id)} />
+        <div ref={dayAgenda} className="ops-day-agenda-target"><DenseDayAgenda showLegend={false} scopeSessions={visibleSessions} admin={admin} allSessions={data.sessions} unavailableText={unavailableText} sessions={filtered} classes={data.classes} rooms={data.rooms} profiles={data.profiles} selectedDate={selectedDate} locale={auth.locale} onSelectSession={(session) => setSelectedId(session.id)} courseForSession={(session) => courseName(session.class_id)} /></div>
       </div>}
       <dialog ref={dialog} className="calendar-dialog" aria-labelledby="calendar-session-title" onClose={() => setSelectedId(null)}>
         {selected && <>
@@ -283,8 +284,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               available={!unavailableText && canWithdrawExtra(selected, auth.session?.user.id, auth.roles.includes('teacher'), freshReport(reportStatus))}
               onWithdrawn={() => dialog.current?.close()} onRefresh={() => {
                 void reportStatus.refetch();
-                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
-                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+                invalidateCalendarQueries(queryClient);
               }} />
           </>}
           {minePanel === 'move' && <fieldset disabled={mutationsDisabled} className="ops-workspace">

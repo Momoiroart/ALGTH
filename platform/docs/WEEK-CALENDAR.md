@@ -1,4 +1,53 @@
 # Operations Week calendar
+
+## Review return and small pickers (6 October 16:04)
+
+This increment after `39f54ffc` addresses Relief's 04:40 items 1-5 and the
+Owner's 15:51/15:52 picker approval. `invalidateCalendarQueries` is the one
+inactive-range eviction helper used by operations actions, extra withdrawal
+entry points and irregular booking (including an uncertain save). Withdrawal
+now requests recovery on failure, as cancellation and type changes already do.
+
+Day lists have the same 5px branch accent as Week; Day/lane hover feedback is
+restored without changing cancelled black. Day totals, branch groups, filtered
+totals, Week strip/grid headings and selected-day heading identify cancellations
+separately. Month adds an icon/count for affected visible meetings, calculated
+with authorized unfiltered context; cancelled or hidden meetings do not inflate
+that count. The combined Month/Day page renders one legend. Empty filtered Day
+results use the Week wording exactly once; Thai cancellation wording is unified.
+
+Report and irregular-booking month pickers now use the same bounded branch/count
+badges and legend. Check rings still mean dates selected for a report or a draft,
+never existing meetings. The urgent dialog keeps its labelled date input and
+adds an expandable matching picker below it, with the exact same min/max limits.
+These pickers do not acquire a time grid, booking actions or extra data reads.
+Report counts remain reportable meetings only; irregular/urgent context is the
+chosen class's already loaded meetings, not an availability guarantee.
+
+Reproduction: three isolated regressions failed before the correction (uncertain
+withdrawal recovery, missing cancellation counts, inconsistent empty copy).
+Validation: **74 operations files / 1,099 tests passed**, typecheck/build passed.
+Added cases pin type-change recovery, Month conflict privacy, actual black-badge
+markup, 70 distinct branch inputs bounded to six badges, one legend, cached range
+eviction on lost booking reply, and urgent-picker date bounds. Fixture errors
+(missing sessions, over-broad query mock and an aria-label/text assertion) were
+corrected in tests; no production guard was relaxed. The compile-only build is
+unserved. Device geometry, keyboard focus and real refresh remain Relief's gate.
+
+Relief: compose this increment with your cal2 baseline, then use the standard
+TH/EN PC/tablet/phone deck. Include busy Month at 390px and sidebar width, cancelled
+black in dark mode, compact lane status, Day/lanes hover, all three small pickers,
+one legend, role-scoped clashes and cached Week recovery after withdrawal/booking.
+Claude's family/student slice retains its separate scope and optional visual API.
+
+Baseline live URL: http://127.0.0.1:5175/login, restored by Relief at 15:46 with
+8/8 four-role checks; it **does not include this increment**. Student choice:
+`demo.student.ready`. Adult choice **Parent, teacher or admin**:
+`demo.parent.a@example.test`, `demo.teacher.a@example.test`,
+`demo.admin.a@example.test`. All passwords `LocalDemo!2026`, synthetic.
+Inspect new views only after Relief installs its candidate. Existing baseline
+decks do not evidence this return. No merge, database/browser run or deployment.
+
 ## Staff calendar appearance (6 October 00:38)
 
 Source: `gpt/calendar-view-consistency`, after `4a512c52`. The accepted Week

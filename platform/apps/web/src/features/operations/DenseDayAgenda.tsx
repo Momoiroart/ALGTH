@@ -7,7 +7,7 @@ import {
   type DenseBranchGroup, type DenseDayInput,
 } from './denseDayModel';
 import './denseDay.css';
-import { CalendarLegend, CalendarClassStatus, calendarBranchTone } from './CalendarAppearance';
+import { CalendarLegend, CalendarClassStatus, CalendarCancelledCount, calendarBranchTone } from './CalendarAppearance';
 import { buildSafeDay, dayConflicts, safeRoom } from './dayLanesModel';
 import { denseBranchIdentity } from './denseDayModel';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
@@ -35,6 +35,8 @@ export interface DenseDayAgendaProps extends DenseDayInput {
   onFilters?: (filters: DayAgendaFilters) => void;
   /** Effective Day-only filters for export; automatic defaults stay local. */
   onDisplayFilters?: (filters: DayAgendaFilters) => void;
+  /** A combined Month/Day page already has the shared legend beside the month. */
+  showLegend?: boolean;
 }
 
 /** One date → searchable branch groups → existing session-detail dialog. */
@@ -81,11 +83,10 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const selectedBranchAbsent = !!branchKey && !branches.some((branch) => branch.key === branchKey);
   const absentBranchName = branchKey === denseUnassignedBranch ? copy.unassigned
     : copy.branchNames[branchKey] ?? branchKey.replace(/^branch:/, '');
-  const renderResults = (report:(id:string)=>ReactNode=()=>null) => props.unavailableText ? null : entries.length === 0 ? <p className="dense-day-empty">{scopeCount > 0 ? copy.noMatches : copy.noSessions}</p>
-    : filtered.length === 0 ? <p className="dense-day-empty">{copy.noMatches}</p>
+  const renderResults = (report:(id:string)=>ReactNode=()=>null) => props.unavailableText || filtered.length === 0 ? null
     : view!=='list' ? <DayLanes entries={filtered} day={props.selectedDate} mode={view} scale={scale} locale={props.locale} conflicts={conflicts} onSelect={props.onSelectSession} report={report} classes={classes}/>
     : <div className="dense-day-groups">{groups.map(group=><section className="dense-day-group" key={group.key} aria-labelledby={`${id}-${group.key}`}>
-      <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true"/><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}</small></h3>
+      <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true"/><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}<CalendarCancelledCount count={group.entries.filter(e=>e.session.status==='cancelled').length} locale={props.locale}/></small></h3>
       <ul className="dense-day-list">{group.entries.map(entry=><li key={entry.session.id}><button type="button" className="dense-day-session" data-status={entry.session.status} data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'}
         onClick={()=>props.onSelectSession(entry.session)}>
         <span className="day-lane-sr">{branchName(group)}</span>
@@ -99,7 +100,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   return <section className="dense-day-agenda calendar-palette" aria-labelledby={`${id}-title`}>
     <header className="dense-day-heading">
       <div><h2 id={`${id}-title`}><time dateTime={validDate ? props.selectedDate : undefined}>{dateLabel}</time></h2><small>{copy.timezone}</small></div>
-      <p className="dense-day-total">{props.unavailableText ? <span>{props.unavailableText}</span> : entries.length === 0 && scopeCount > 0 ? <span>{copy.noMatches}</span> : <><strong>{number(entries.length)}</strong> {copy.sessions}<span aria-hidden="true"> · </span>{number(countDenseClasses(entries))} {copy.classes}</>}</p>
+      <p className="dense-day-total">{props.unavailableText ? <span>{props.unavailableText}</span> : <><strong>{number(entries.length)}</strong> {copy.sessions}<span aria-hidden="true"> · </span>{number(countDenseClasses(entries))} {copy.classes}<CalendarCancelledCount count={entries.filter(e=>e.session.status==='cancelled').length} locale={props.locale}/></>}</p>
     </header>
     <div className="dense-day-controls">
       <label className="dense-day-search"><span>{copy.search}</span><span className="dense-day-search-input"><Search size={18} aria-hidden="true" /><input type="search" value={query} placeholder={laneCopy.search} onChange={(event) => changeFilters({ ...filters, query: event.target.value })} /></span></label>
@@ -113,13 +114,13 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
           <option key={room.id} value={room.id}>{safeRoom(room).name}</option>)}
       </select></label>}
     </div>
-    <CalendarLegend locale={props.locale} />
+    {props.showLegend !== false && <CalendarLegend locale={props.locale} />}
     <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
     {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
     <p className="ops-muted">{laneCopy.scope}</p>
     {!props.unavailableText && conflictCount>0 && <p className="day-conflict day-conflict-total"><TriangleAlert size={18} aria-hidden="true"/>{laneCopy.conflicts(conflictCount)}</p>}
     <div className="dense-day-result-line">
-      <p role={props.unavailableText ? undefined : 'status'} aria-live={props.unavailableText ? 'off' : 'polite'} aria-atomic="true">{props.unavailableText ?? (entries.length === 0 && scopeCount > 0 ? copy.noMatches : <>{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}</>)}</p>
+      <p role={props.unavailableText ? undefined : 'status'} aria-live={props.unavailableText ? 'off' : 'polite'} aria-atomic="true">{props.unavailableText ?? (filtered.length === 0 ? (scopeCount > 0 ? copy.noMatches : copy.noSessions) : <>{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}<CalendarCancelledCount count={filtered.filter(e=>e.session.status==='cancelled').length} locale={props.locale}/></>)}</p>
       {(query || branchKey || roomId) && <button type="button" onClick={() => { changeFilters({ query: '', branchKey: '', roomId: '' }); setBranchChosen(true); }}>{copy.clearFilters}</button>}
     </div>
     {props.admin && !props.unavailableText && filtered.length>0 ? <DayReportIndicators ids={filtered.map(e=>e.session.id)}>{renderResults}</DayReportIndicators> : renderResults()}

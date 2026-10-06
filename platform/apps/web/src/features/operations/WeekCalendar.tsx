@@ -8,7 +8,7 @@ import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
 import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
-import { CalendarLegend, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
+import { CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
 import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
 import { safeRoom } from './dayLanesModel';
 import './week-calendar.css';
@@ -64,6 +64,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
   </>;
   const shiftDay = (amount: -1 | 1) => moveCalendarDay(input.selectedDate, amount);
   const count = layout.days.reduce((sum, day) => sum + day.cards.length, 0);
+  const cancelled = (cards: WeekCard[]) => cards.filter(card => card.entry.session.status === 'cancelled').length;
   return <section className="week-calendar calendar-palette" aria-labelledby={`${id}-title`}>
     <header className="week-toolbar">
       <div><h2 id={`${id}-title`}>{t.title}</h2><p className="week-range" aria-live="polite">
@@ -91,10 +92,11 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
     <nav className="week-day-strip" aria-label={t.dayOverview}>
       {layout.days.map((day, index) => <button type="button" key={index} className="week-day-shortcut" disabled={!day.available}
         aria-pressed={day.date === input.selectedDate} aria-label={[shortDayLabel(day.date), format(day.date, { dateStyle: 'full' }),
-          !day.available ? t.unavailableDay : unavailableText || t.count(day.cards.length), !unavailableText && day.conflictCount ? t.conflicts(day.conflictCount) : ''].filter(Boolean).join(' · ')}
+          !day.available ? t.unavailableDay : unavailableText || t.count(day.cards.length), !unavailableText && cancelled(day.cards) ? `${cancelled(day.cards)} ${t.cancelled}` : '', !unavailableText && day.conflictCount ? t.conflicts(day.conflictCount) : ''].filter(Boolean).join(' · ')}
         onClick={() => onDate(day.date)}>
         <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
         <small>{day.available && !unavailableText ? day.cards.length.toLocaleString(input.locale) : '—'}</small>
+        {!unavailableText && <CalendarCancelledCount count={cancelled(day.cards)} locale={input.locale}/>}
         {!unavailableText && day.conflictCount > 0 && <span className="week-warning" aria-hidden="true"><TriangleAlert size={14}/>{day.conflictCount.toLocaleString(input.locale)}</span>}
       </button>)}
     </nav>
@@ -104,7 +106,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
           <button type="button" disabled={!day.available} aria-label={`${t.openDay}: ${shortDayLabel(day.date)} · ${format(day.date, { dateStyle: 'full' })}`} onClick={() => onOpenDay(day.date)}>
             <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
           </button>
-          {day.available ? <><small>{t.count(day.cards.length)}</small>{day.conflictCount > 0 && <small className="week-warning"><TriangleAlert size={14} aria-hidden="true" />{t.conflicts(day.conflictCount)}</small>}</> : <small>{t.unavailableDay}</small>}
+          {day.available ? <><small>{t.count(day.cards.length)}<CalendarCancelledCount count={cancelled(day.cards)} locale={input.locale}/></small>{day.conflictCount > 0 && <small className="week-warning"><TriangleAlert size={14} aria-hidden="true" />{t.conflicts(day.conflictCount)}</small>}</> : <small>{t.unavailableDay}</small>}
         </div>)}</div>
         <div className="week-grid-body" style={{ height }}>
           <div className="week-hour-axis" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{ top: (tick - layout.from) * scale }}>{String(tick / 60).padStart(2, '0')}:00</span>)}</div>
@@ -125,7 +127,7 @@ export function WeekCalendar({ filters, onFilters, onDate, onOpenDay, onSelect, 
       {count === 0 && <p className="week-empty">{layout.days.some(day => day.scopeCount > 0) ? t.noMatches : t.noSessions}</p>}
     </>}
       <section className="week-day-list" id={`${id}-list`} tabIndex={-1} aria-labelledby={`${id}-list-title`}>
-        <header><div><h3 id={`${id}-list-title`}>{t.list}</h3><p>{format(input.selectedDate, { dateStyle: 'full' })}{!unavailableText && <> · {(selected.cards.length === 0 && selected.scopeCount > 0 ? t.noMatches : t.count(selected.cards.length))}</>}</p></div>
+        <header><div><h3 id={`${id}-list-title`}>{t.list}</h3><p>{format(input.selectedDate, { dateStyle: 'full' })}{!unavailableText && <> · {t.count(selected.cards.length)}<CalendarCancelledCount count={cancelled(selected.cards)} locale={input.locale}/></>}</p></div>
           <div className="week-controls"><button type="button" aria-label={t.previousDay} disabled={!shiftDay(-1)} onClick={() => onDate(shiftDay(-1))}><ChevronLeft size={18} aria-hidden="true" /></button>
             <button type="button" aria-label={t.nextDay} disabled={!shiftDay(1)} onClick={() => onDate(shiftDay(1))}><ChevronRight size={18} aria-hidden="true" /></button></div></header>
         {!unavailableText && selected.conflictCount > 0 && <p className="week-warning"><TriangleAlert size={16} aria-hidden="true" />{t.conflicts(selected.conflictCount)}</p>}

@@ -16,7 +16,7 @@ vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ r
 vi.mock('./classDetails', async original => ({ ...await original<typeof import('./classDetails')>(), loadClassDetails: async () => ({ available: true, details: null }) }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session: { user: { id: 'admin' } }, profile: { org_id: 'org' } }) }));
 const row = { id: 'class', name: 'Synthetic class', teacher_id: 'teacher' };
-const data = { classes: [row], profiles: [{ id: 'teacher', status: 'active', display_name: 'Synthetic Teacher' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }], rooms: [] } as unknown as OpsData;
+const data = { classes: [row], profiles: [{ id: 'teacher', status: 'active', display_name: 'Synthetic Teacher' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }], rooms: [], sessions: [] } as unknown as OpsData;
 let root: Root | undefined, client: QueryClient, lockCallback = vi.fn();
 const rerender = async (source: OpsData) => {
   await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement('section', { className: 'irregular-booking' }, createElement(IrregularClassDraft, { row: source.classes[0], data: source, onLocked: lockCallback })))); await settle(); });
@@ -130,13 +130,29 @@ describe('irregular booking interaction', () => {
   });
   it('retries an unknown save with exactly the same request ID and payload', async () => {
     mock.rpc.mockResolvedValueOnce(preview()).mockRejectedValueOnce(new Error('synthetic lost response')).mockResolvedValue({ data: { count: 1, session_ids: ['session'] } });
-    await mount(); await day(); await click(copy.check); await click(copy.book(1));
+    await mount(); await day(); await click(copy.check);
+    client.setQueryData(['calendar','closed-week'],{revision:'old'});
+    client.setQueryData(['calendar-metadata','closed'],{revision:'old'});
+    await click(copy.book(1));
+    expect(client.getQueryState(['calendar','closed-week'])).toBeUndefined();
+    expect(client.getQueryState(['calendar-metadata','closed'])).toBeUndefined();
     expect(dom.document.body.textContent).toContain(copy.uncertain);
     expect(find(e => e.getAttribute('data-feedback') === 'error') !== null).toBe(true);
     expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.edit)).toBeNull();
     await click(copy.retry); expect(mock.rpc.mock.calls[1]).toEqual(mock.rpc.mock.calls[2]);
     expect(dom.document.body.textContent).toContain(copy.saved(1));
     expect(find(e => e.getAttribute('data-feedback') === 'success') !== null).toBe(true);
+  });
+  it('shows the selected class branch and cancellation counts without marking existing bookings as draft dates',async()=>{
+    const month=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'}).slice(0,7);
+    await mount({...data,classes:[{...row,branch:'Online'}],sessions:[
+      {id:'existing',class_id:row.id,status:'cancelled',starts_at:`${month}-01T10:00:00+07:00`,ends_at:`${month}-01T11:00:00+07:00`},
+      {id:'hidden',class_id:'other',status:'scheduled',starts_at:`${month}-01T10:00:00+07:00`,ends_at:`${month}-01T11:00:00+07:00`},
+    ]});
+    const first=find(e=>e.tagName==='BUTTON'&&e.getAttribute('class')==='calendar-date')!;
+    expect(first.getAttribute('aria-label')).toContain('Cancelled: 1');
+    expect(reactProps(first)['aria-pressed']).toBe(false);
+    expect(find(e=>e.tagName==='UL'&&e.getAttribute('aria-label')==='Branch and cancellation colours')).not.toBeNull();
   });
   it.each(['teacher-conflict', 'pay-locked'])('requires changes and another check when preview reports %s', async reason => {
     mock.rpc.mockResolvedValue(preview(1, [{ row: 1, reason }]));

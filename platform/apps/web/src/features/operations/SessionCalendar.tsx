@@ -1,11 +1,13 @@
 import { useEffect, useId, useState } from 'react';
-import { ChevronLeft, ChevronRight, CircleSlash } from 'lucide-react';
+import { ChevronLeft, ChevronRight, CircleSlash, TriangleAlert } from 'lucide-react';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, bangkokMonth, groupSessionsByDay, isValidCalendarMonth, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH, monthDays, shiftMonth } from './calendarModel';
 import type { Row } from './useOps';
 import './calendar.css';
 import { CalendarLegend, type CalendarDaySummary } from './CalendarAppearance';
+import { weekCalendarEn } from '../../i18n/week-calendar.en';
+import { weekCalendarTh } from '../../i18n/week-calendar.th';
 
 export interface SessionCalendarProps {
   sessions: Row[]; month: string; onMonthChange: (value: string) => void;
@@ -21,12 +23,15 @@ export interface SessionCalendarProps {
   multipleDates?: boolean;
   /** Preserve dates while telling assistive technology that counts are unknown. */
   unavailableText?: string;
-  /** Optional staff overview; date-picker-only callers retain their own look. */
+  /** Optional branch counts, also used by the small date pickers. */
   daySummaries?: ReadonlyMap<string, CalendarDaySummary[]>;
+  dayConflicts?: ReadonlyMap<string, number>;
+  minDate?: string; maxDate?: string;
 }
 
-export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession, summaryOnly = false, markedDays, markedDayLabel, multipleDates = false, unavailableText, daySummaries }: SessionCalendarProps) {
+export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, onSelectDate, onSelectSession, locale, titleForSession, summaryOnly = false, markedDays, markedDayLabel, multipleDates = false, unavailableText, daySummaries, dayConflicts, minDate, maxDate }: SessionCalendarProps) {
   const copy = locale === 'en' ? calendarEn : calendarTh;
+  const weekCopy = locale === 'en' ? weekCalendarEn : weekCalendarTh;
   const id = useId();
   const [monthInputType] = useState<'month' | 'text'>(() => {
     if (typeof document === 'undefined') return 'month';
@@ -43,6 +48,15 @@ export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, 
   const changeMonth = (value: string) => { if (isValidCalendarMonth(value)) { setMonthDraft(value); onMonthChange(value); } };
   const formatDay = (day: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date(`${day}T12:00:00+07:00`));
   const time = (value: string) => new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Bangkok' }).format(new Date(value));
+  const disabledDate = (day: string) => !!((minDate && day < minDate) || (maxDate && day > maxDate));
+  const dateLabel = (day: string) => [
+    `${copy.chooseDay}: ${formatDay(day)}`,
+    unavailableText ?? ((!multipleDates || daySummaries) ? `${groups.get(day)?.length ?? 0} ${copy.sessionCount}` : ''),
+    !unavailableText && daySummaries ? (daySummaries.get(day) ?? []).map(item => `${item.label}: ${item.count.toLocaleString(locale)}`).join(' · ') : '',
+    !unavailableText && !daySummaries && groups.get(day)?.some(s => s.status === 'cancelled') ? copy.statuses.cancelled : '',
+    !unavailableText && dayConflicts?.get(day) ? weekCopy.conflicts(dayConflicts.get(day)!) : '',
+    markedDayLabel && markedDays?.has(day) ? markedDayLabel : '',
+  ].filter(Boolean).join(' · ');
   return <section className="session-calendar calendar-palette" data-summary-only={summaryOnly} aria-labelledby={`${id}-title`}>
     <header className="calendar-heading">
       <div><h2 id={`${id}-title`}>{new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }).format(new Date(`${month}-01T12:00:00+07:00`))}</h2><small>{copy.timezone}</small></div>
@@ -57,7 +71,13 @@ export function SessionCalendar({ sessions, month, onMonthChange, selectedDate, 
     <div className="calendar-weekdays" aria-hidden="true">{copy.weekdays.map((day) => <span key={day}>{day}</span>)}</div>
     <div className="calendar-days">
       {monthDays(month).map((day, i) => day ? <div key={day} className="calendar-day" data-today={day === today} data-selected={day === selectedDate} data-marked={markedDays?.has(day) || undefined}>
-        <button type="button" className="calendar-date" data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={multipleDates ? `${copy.chooseDay}: ${formatDay(day)}` : `${copy.chooseDay}: ${formatDay(day)} · ${unavailableText ?? `${groups.get(day)?.length ?? 0} ${copy.sessionCount}`}${groups.get(day)?.some((s) => s.status === 'cancelled') ? ` · ${copy.statuses.cancelled}` : ''}${!unavailableText && daySummaries?.get(day)?.length ? ` · ${daySummaries.get(day)!.map(item => `${item.label}: ${item.count.toLocaleString(locale)}`).join(' · ')}` : ''}${markedDayLabel && markedDays?.has(day) ? ` · ${markedDayLabel}` : ''}`} aria-pressed={multipleDates ? !!markedDays?.has(day) : day === selectedDate} onClick={() => onSelectDate?.(day)}><time dateTime={day}>{Number(day.slice(-2))}</time>{(multipleDates || markedDayLabel) && markedDays?.has(day) && <span className="report-selected-mark" aria-hidden="true">✓</span>}{!unavailableText && !!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}{!unavailableText && daySummaries && <span className="calendar-day-summary" aria-hidden="true">{(daySummaries.get(day) ?? []).map(item => <span key={item.cancelled ? 'cancelled' : item.tone} data-calendar-block data-branch={item.tone} data-cancelled={item.cancelled} title={`${item.label}: ${item.count.toLocaleString(locale)}`}>{item.cancelled && <CircleSlash size={12} aria-hidden="true"/>}{item.count.toLocaleString(locale)}</span>)}</span>}</button>
+        <button type="button" className="calendar-date" disabled={disabledDate(day)} data-cancelled={groups.get(day)?.some((s) => s.status === 'cancelled')} aria-label={dateLabel(day)} aria-pressed={multipleDates ? !!markedDays?.has(day) : day === selectedDate} onClick={() => { if (!disabledDate(day)) onSelectDate?.(day); }}>
+          <time dateTime={day}>{Number(day.slice(-2))}</time>
+          {(multipleDates || markedDayLabel) && markedDays?.has(day) && <span className="report-selected-mark" aria-hidden="true">✓</span>}
+          {!unavailableText && !!groups.get(day)?.length && <small className="calendar-date-count" aria-hidden="true">{groups.get(day)!.length}</small>}
+          {!unavailableText && daySummaries && <span className="calendar-day-summary" aria-hidden="true">{(daySummaries.get(day) ?? []).map(item => <span key={item.cancelled ? 'cancelled' : item.tone} data-calendar-block data-branch={item.tone} data-cancelled={item.cancelled} title={`${item.label}: ${item.count.toLocaleString(locale)}`}>{item.cancelled && <CircleSlash size={12} aria-hidden="true"/>}{item.count.toLocaleString(locale)}</span>)}</span>}
+          {!unavailableText && !!dayConflicts?.get(day) && <span className="calendar-day-conflicts" aria-hidden="true" title={weekCopy.conflicts(dayConflicts.get(day)!)}><TriangleAlert size={14}/>{dayConflicts.get(day)!.toLocaleString(locale)}</span>}
+        </button>
         {!summaryOnly && <div className="calendar-day-sessions">{(groups.get(day) ?? []).map((s) => <button type="button" key={s.id} className="calendar-session" data-status={s.status} onClick={() => onSelectSession ? onSelectSession(s) : onSelectDate?.(day)}>
           <span>{time(s.starts_at)}–{time(s.ends_at)}</span><strong>{titleForSession(s)}</strong><small>{copy.statuses[s.status] ?? s.status}</small>
         </button>)}</div>}

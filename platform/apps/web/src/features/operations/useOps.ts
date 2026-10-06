@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 import { opsEn } from '../../i18n/ops.en';
@@ -20,6 +20,14 @@ const tables = [
 // Admin-only extras: legacy pupil refs, school switches, and pay-period locks.
 // Only the first two support older backends; lock visibility must fail closed.
 export type OpsData = Record<(typeof tables)[number], Row[]> & OperationalLabels & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
+
+/** A write or uncertain reply must not leave a closed date range clickable. */
+export function invalidateCalendarQueries(client: QueryClient, refetchType: 'active' | 'none' = 'active') {
+  for (const key of ['calendar', 'calendar-metadata']) {
+    client.removeQueries({ queryKey: [key], type: 'inactive' });
+    void client.invalidateQueries({ queryKey: [key], refetchType });
+  }
+}
 
 export function useOpsCopy() {
   return useAuth().locale === 'en' ? opsEn : opsTh;
@@ -146,10 +154,7 @@ export function useOpsAction(refetch: () => unknown) {
       // A write may affect any cached range/view, not only the active month.
       // Evict closed ranges so reopening one cannot render an old, clickable
       // meeting while its replacement fetch is in flight. Keep active observers.
-      client.removeQueries({ queryKey: ['calendar'], type: 'inactive' });
-      client.removeQueries({ queryKey: ['calendar-metadata'], type: 'inactive' });
-      void client.invalidateQueries({ queryKey: ['calendar'], refetchType: 'none' });
-      void client.invalidateQueries({ queryKey: ['calendar-metadata'], refetchType: 'none' });
+      invalidateCalendarQueries(client, 'none');
       return refetch();
     }, copy }, success, options);
   return { busy, message, run };

@@ -2,10 +2,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { CalendarLegend, calendarDaySummaries } from './CalendarAppearance';
+import { CalendarLegend, calendarDayConflictCounts, calendarDaySummaries } from './CalendarAppearance';
 import { SessionCalendar } from './SessionCalendar';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { DayLanes } from './DayLanes';
+import { WeekCalendar } from './WeekCalendar';
 import { buildSafeDay, dayConflicts } from './dayLanesModel';
 
 const sessions = [1,2,3].map(n => ({id:`s${n}`,class_id:`c${n}`,teacher_id:'t1',room_id:n===3?null:'r1',
@@ -31,7 +32,7 @@ describe('calendar visual consistency without extra data',()=>{
     const html=render();
     const cancelled=locale==='en'?'Cancelled':'ยกเลิกแล้ว';
     expect(html).toContain('calendar-day-summary');
-    expect(html).toContain('data-cancelled="true"');
+    expect(html).toMatch(/<span[^>]*data-calendar-block="true"[^>]*data-cancelled="true"[^>]*><svg/);
     expect(html).toContain(`${cancelled}: 1`);
     const plain=renderToStaticMarkup(createElement(SessionCalendar,{...input,locale,summaryOnly:true,onMonthChange:()=>{},titleForSession:()=>''}));
     expect((html.match(/<button/g)??[]).length).toBe((plain.match(/<button/g)??[]).length);
@@ -40,12 +41,47 @@ describe('calendar visual consistency without extra data',()=>{
     expect(renderToStaticMarkup(createElement(CalendarLegend,{locale}))).toContain(cancelled);
   });
   it('keeps a 70-meeting day bounded to six summary categories and retains the exact total',()=>{
-    const rooms=['Samyan','Pinklao','Eakamai','Online','Other'].map((branch,n)=>({id:`r${n}`,name:`Room ${n}`,branch}));
-    const many=Array.from({length:70},(_,n)=>({...sessions[0],id:`s${n}`,room_id:`r${n%5}`,status:n%7===0?'cancelled':'scheduled'}));
+    const rooms=['Samyan','Pinklao','Eakamai','Online',...Array.from({length:66},(_,i)=>`Other ${i}`)].map((branch,n)=>({id:`r${n}`,name:`Room ${n}`,branch}));
+    const many=Array.from({length:70},(_,n)=>({...sessions[0],id:`s${n}`,room_id:`r${n}`,status:n%7===6?'cancelled':'scheduled'}));
     const result=calendarDaySummaries({...input,rooms,sessions:many}).get(input.selectedDate)!;
     expect(result).toHaveLength(6);
     expect(result.reduce((sum,item)=>sum+item.count,0)).toBe(70);
     expect(result.find(item=>item.cancelled)?.count).toBe(10);
+    const html=renderToStaticMarkup(createElement(SessionCalendar,{...input,sessions:many,daySummaries:calendarDaySummaries({...input,rooms,sessions:many}),summaryOnly:true,onMonthChange:()=>{},titleForSession:()=>''}));
+    expect((html.match(/data-calendar-block="true"/g)??[])).toHaveLength(6);
+  });
+  it('shows the filtered-empty message exactly once using the Week wording',()=>{
+    const html=renderToStaticMarkup(createElement(DenseDayAgenda,{...input,sessions:[],scopeSessions:sessions,onSelectSession:()=>{}}));
+    expect(html.split('No meetings match these filters.')).toHaveLength(2);
+    expect(html).not.toContain('No classes match');
+  });
+  it('counts only displayed conflicting meetings, excludes cancellations and hides unknown Month counts',()=>{
+    const dayConflicts=calendarDayConflictCounts({...input,sessions:[sessions[0],sessions[1]],allSessions:sessions});
+    expect(dayConflicts.get(input.selectedDate)).toBe(1);
+    const props={...input,sessions:[sessions[0],sessions[1]],dayConflicts,summaryOnly:true,onMonthChange:()=>{},titleForSession:()=>''};
+    const html=renderToStaticMarkup(createElement(SessionCalendar,props));
+    expect(html).toContain('class="calendar-day-conflicts"');
+    expect(html).toContain('1 meeting with a conflict');
+    expect(html).not.toContain('DEMO-3');
+    expect(renderToStaticMarkup(createElement(SessionCalendar,{...props,unavailableText:'Loading'}))).not.toContain('calendar-day-conflicts');
+  });
+  it('keeps picker selection rings separate from coloured counts and preserves date bounds',()=>{
+    const html=renderToStaticMarkup(createElement(SessionCalendar,{...input,daySummaries:calendarDaySummaries(input),summaryOnly:true,multipleDates:true,markedDays:new Set([input.selectedDate]),minDate:input.selectedDate,maxDate:input.selectedDate,onMonthChange:()=>{},titleForSession:()=>''}));
+    expect(html).toContain('report-selected-mark');
+    expect(html).toContain('Cancelled: 1');
+    const buttons=html.match(/<button[^>]*class="calendar-date"[^>]*>/g)!;
+    expect(buttons).toHaveLength(31);
+    expect(buttons.filter(button=>button.includes('disabled=""'))).toHaveLength(30);
+    expect(buttons.filter(button=>button.includes('aria-pressed="true"'))).toHaveLength(1);
+  });
+  it('separates cancelled counts in Day totals and Week strip, grid headings and selected-day heading',()=>{
+    const day=renderToStaticMarkup(createElement(DenseDayAgenda,{...input,onSelectSession:()=>{}}));
+    expect(day).toMatch(/class="dense-day-total"[\s\S]*?class="calendar-cancelled-count"/);
+    const week=renderToStaticMarkup(createElement(WeekCalendar,{...input,filters:{},onFilters:()=>{},onDate:()=>{},onOpenDay:()=>{},onSelect:()=>{}}));
+    expect(week.slice(week.indexOf('class="week-day-strip"'),week.indexOf('</nav>'))).toContain('calendar-cancelled-count');
+    expect(week.slice(week.indexOf('class="week-grid-head"'),week.indexOf('class="week-grid-body"'))).toContain('calendar-cancelled-count');
+    const list=week.slice(week.indexOf('class="week-day-list"'));
+    expect(list.slice(0,list.indexOf('</header>'))).toContain('calendar-cancelled-count');
   });
   it('uses the same branch/cancelled block markers in Day list and lanes; cancelled meetings cause no conflicts',()=>{
     const entries=buildSafeDay(input),conflicts=dayConflicts(entries);

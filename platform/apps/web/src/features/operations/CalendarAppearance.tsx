@@ -8,7 +8,7 @@ import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { classStatus } from './classBrowserModel';
 import { groupSessionsByDay } from './calendarModel';
 import { denseBranchIdentity } from './denseDayModel';
-import { safeRoom } from './dayLanesModel';
+import { buildSafeDay, dayConflicts, safeRoom } from './dayLanesModel';
 import './calendar-appearance.css';
 
 export const calendarBranchTone = (key: string) => ['branch:samyan', 'branch:pinklao', 'branch:eakamai', 'branch:online'].includes(key) ? key.slice(7) : 'other';
@@ -39,6 +39,21 @@ export function CalendarLegend({ locale }: { locale: 'en' | 'th' }) {
 }
 
 export interface CalendarDaySummary { tone: string; label: string; count: number; cancelled: boolean }
+
+export function CalendarCancelledCount({ count, locale }: { count: number; locale: 'en' | 'th' }) {
+  const t = locale === 'en' ? weekCalendarEn : weekCalendarTh;
+  return count > 0 ? <span className="calendar-cancelled-count"><CircleSlash size={14} aria-hidden="true" />{count.toLocaleString(locale)} {t.cancelled}</span> : null;
+}
+
+/** Count visible affected meetings, using authorized unfiltered rows as context.
+ * Never count hidden meetings, cancelled meetings, or conflict pairs twice. */
+export function calendarDayConflictCounts(input: { sessions: Record<string, any>[]; allSessions?: Record<string, any>[]; rooms: Record<string, any>[]; month: string }) {
+  const context = groupSessionsByDay(input.allSessions ?? input.sessions, input.month);
+  return new Map([...groupSessionsByDay(input.sessions, input.month)].map(([day, sessions]) => {
+    const flags = dayConflicts(buildSafeDay({ sessions: context.get(day) ?? [], rooms: input.rooms, classes: [], profiles: [], selectedDate: day, locale: 'en' }));
+    return [day, sessions.filter(s => flags.get(s.id)?.teacher || flags.get(s.id)?.room).length];
+  }));
+}
 
 /** Counts only, built from the caller's already role-scoped and filtered rows.
  * Cancelled meetings are their own black category, never counted twice. */

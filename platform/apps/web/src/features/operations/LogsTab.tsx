@@ -4,12 +4,13 @@ import { Link, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { formatBangkok } from './domain';
-import { friendlyError, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { friendlyError, invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
 import { SessionCalendar } from './SessionCalendar';
+import { calendarDaySummaries } from './CalendarAppearance';
 import { reportEndError, reportEndState, useReportEnd } from './reportEnd';
 import { ExtraWithdrawal } from './ExtraWithdrawal';
 import { canWithdrawExtra } from './extraWithdrawalModel';
@@ -152,8 +153,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               available={canWithdrawExtra(data.sessions.find(s => s.id === extraCreated.id) ?? extraCreated, me, teacher,
                 data.teaching_logs.find(l => l.session_id === extraCreated.id && ['submitted', 'approved'].includes(l.status))?.status ?? null)}
               onWithdrawn={() => setExtraCreated(null)} onRefresh={() => {
-                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
-                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+                invalidateCalendarQueries(queryClient);
               }} />
           </div>}
           <div className="report-workspace">
@@ -161,7 +161,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
               <h2>{reportCopy.selectDays}</h2>
               <p className="ops-muted">{reportCopy.dayHint}</p>
               <p className="report-selection-legend"><span aria-hidden="true">✓</span> {reportCopy.selectedDayLegend}</p>
-              <SessionCalendar summaryOnly sessions={calendarSessions} month={month} onMonthChange={setMonth} selectedDate={selectedDate} onSelectDate={chooseDay} markedDays={markedDays} markedDayLabel={reportCopy.selectedDayLegend} locale={auth.locale} titleForSession={s => className(s.class_id)} />
+              <SessionCalendar summaryOnly sessions={calendarSessions} daySummaries={calendarDaySummaries({sessions:calendarSessions,rooms:data.rooms,classes:data.classes,month,locale:auth.locale})} month={month} onMonthChange={setMonth} selectedDate={selectedDate} onSelectDate={chooseDay} markedDays={markedDays} markedDayLabel={reportCopy.selectedDayLegend} locale={auth.locale} titleForSession={s => className(s.class_id)} />
               {selectedDate.startsWith(month) && !(sessionsByDay.get(selectedDate)?.length) && <p role="status" className="ops-muted">{reportCopy.noDay}</p>}
               <div className="report-days-actions">
                 <span className="report-count"><strong>{toLog.length}</strong> {reportCopy.toReport}</span>
@@ -198,8 +198,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
             onClose={() => setCustomOpen(false)} onCreated={session => {
               if (customPurpose === 'schedule') {
                 setCustomOpen(false); setExtraCreated(session);
-                void queryClient.invalidateQueries({ queryKey: ['calendar'] });
-                void queryClient.invalidateQueries({ queryKey: ['calendar-metadata'] });
+                invalidateCalendarQueries(queryClient);
                 return;
               }
               setCustomOpen(false); addPicked([session.id]); setSelectedClass(session.class_id);
@@ -392,6 +391,7 @@ function DayChoiceDialog({ day, sessions, pickedIds, title, locale, copy, unsche
 
 /** Urgent class that is not on the calendar yet: create the session, then report it like any other. */
 export function CustomClassDialog({ open, purpose = 'report', classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated, courseLabels = {} }: { open: boolean; purpose?: UrgentPurpose; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void; courseLabels?: OperationalLabels }) {
+  const { locale } = useAuth();
   const payCopy = useCoursePayCopy();
   const dialog = useRef<HTMLDialogElement>(null);
   const errorMessage = useRef<HTMLParagraphElement>(null);
@@ -402,6 +402,8 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
   const [classId, setClassId] = useState('');
   const [name, setName] = useState('');
   const [date, setDate] = useState('');
+  const [dateMonth, setDateMonth] = useState(() => bangkokDay(Date.now()).slice(0,7));
+  useEffect(() => { if (isValidCalendarMonth(date.slice(0,7))) setDateMonth(date.slice(0,7)); }, [date]);
   const [time, setTime] = useState('10:00');
   const [minutes, setMinutes] = useState('90');
   const [roomId, setRoomId] = useState('');
@@ -416,6 +418,7 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
   const showClassNotice = defaultUnavailable && mode === 'existing' && !classes.some(c => c.id === classId);
   const minDate = purpose === 'schedule' ? today : `${MIN_CALENDAR_MONTH}-01`;
   const maxDate = today < `${MAX_CALENDAR_MONTH}-31` ? today : `${MAX_CALENDAR_MONTH}-31`;
+  const dateSessions = mode === 'existing' ? sessions.filter(s => s.class_id === classId) : [];
   useEffect(() => {
     const element = dialog.current; if (!element) return;
     if (open && !element.open) {
@@ -512,6 +515,11 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
         {noPayTemplate && <p className="report-notice report-custom-help report-no-pay">{copy.customNoPay}</p>}
         {inherited && <p className="report-notice report-custom-help">{payCopy.inherited}: <strong>{course?.name}</strong>{inherited.kind === 'IL' ? ` · ${payCopy.il}` : ''}</p>}
         <div className="ops-field"><label htmlFor="report-custom-date">{copy.customDate}</label><input id="report-custom-date" type="date" name="date" required min={minDate} max={maxDate} value={date} disabled={busy} onChange={e => { setDate(e.target.value); clearFieldError('date'); }} {...errorProps('date')} />{fieldError('date')}</div>
+        <details className="report-date-picker"><summary>{copy.customDate}</summary><fieldset disabled={busy}>
+          <SessionCalendar summaryOnly sessions={dateSessions} daySummaries={calendarDaySummaries({sessions:dateSessions,rooms,classes,month:dateMonth,locale})}
+            month={dateMonth} onMonthChange={setDateMonth} selectedDate={date} minDate={minDate} maxDate={maxDate} locale={locale} titleForSession={()=>''}
+            onSelectDate={day=>{if (!busy) {setDate(day); clearFieldError('date');}}}/>
+        </fieldset></details>
         <div className="ops-field"><label htmlFor="report-custom-time">{copy.customTime}</label><input id="report-custom-time" type="time" name="time" required step={60} value={time} disabled={busy} onChange={e => { setTime(e.target.value); clearFieldError('time'); }} {...errorProps('time')} />{fieldError('time')}</div>
         <div className="ops-field"><label htmlFor="report-custom-minutes">{copy.customMinutes}</label><input id="report-custom-minutes" type="number" name="minutes" required min={15} max={480} step={1} value={minutes} disabled={busy} onChange={e => { setMinutes(e.target.value); clearFieldError('minutes'); }} {...errorProps('minutes')} />{fieldError('minutes')}</div>
         <div className="ops-field"><label htmlFor="report-custom-room">{copy.customRoom}</label><select id="report-custom-room" name="room" value={rooms.some(r => r.id === roomId) ? roomId : ''} disabled={busy} onChange={e => { setRoomId(e.target.value); clearFieldError('room'); }} {...errorProps('room')}><option value="">{copy.noRoom}</option>{rooms.map(r => <option key={r.id} value={r.id}>{r.name}{r.branch ? ` · ${r.branch}` : ''}</option>)}</select>{fieldError('room')}</div>

@@ -14,8 +14,9 @@ import { bangkokInputToIso, formatBangkok } from './domain';
 import { bookingPayArgs, bookingPayChoice, inheritedCoursePay, loadLatestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
 import { BookingPayFields } from './BookingPayFields';
 import { operationalCourseFor } from './operationalCourses';
-import { rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import { invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { SessionCalendar } from './SessionCalendar';
+import { calendarDaySummaries } from './CalendarAppearance';
 import './irregular-booking.css';
 
 export function IrregularBooking({ data, disabled = false }: { data: OpsData; disabled?: boolean }) {
@@ -67,6 +68,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   useEffect(() => () => onLocked(false), [onLocked]);
   useEffect(() => { if (!busy && (error || prepared || saved)) feedback.current?.focus(); }, [busy, error, prepared, saved]);
   const ordered = [...meetings].sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time));
+  const calendarSessions = data.sessions.filter(s => s.class_id === row.id);
   const dateLabel = (day: string) => new Intl.DateTimeFormat(auth.locale, { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date(`${day}T12:00:00+07:00`));
   const change = (day: string, field: Partial<MeetingDraft>) => setMeetings(rows => rows.map(m => m.day === day ? { ...m, ...field } : m));
   const beginEdit = () => { setPrepared(null); attempt.current = null; setError(''); setTimeout(() => checkButton.current?.focus(), 0); };
@@ -90,12 +92,12 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
       if (r.error) throw r.error;
       if (!Array.isArray(r.data?.session_ids) || r.data.count !== meetings.length || r.data.session_ids.length !== meetings.length) throw new Error('No receipt');
       setSaved(r.data.count); setUncertain(false); attempt.current = null;
-      for (const key of ['calendar', 'calendar-metadata', 'operations', 'class-meetings']) void client.invalidateQueries({ queryKey: [key] });
+      for (const key of ['operations', 'class-meetings']) void client.invalidateQueries({ queryKey: [key] });
     } catch (reason) {
       if (isDefiniteBatchFailure(reason)) { attempt.current = null; setPrepared(null); setUncertain(false);
         const { code, message } = reason as { code?: string; message?: string }; setError(code === '42501' ? message === 'Pay period is locked' ? copy.issues['pay-locked'] : copy.denied : code === '55P03' || code === '40P01' ? copy.busy : copy.changed);
       } else { setUncertain(true); setError(copy.uncertain); }
-    } finally { guard.current = false; setBusy(null); }
+    } finally { guard.current = false; setBusy(null); invalidateCalendarQueries(client); }
   };
   return <div>
     <p>{copy.help}</p>
@@ -117,7 +119,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
       </div>
       {payChoice && <BookingPayFields course={course} choice={payChoice} onChange={setPayChoice} onReset={() => setPayChoice(bookingPayChoice(course))} day={ordered[0]?.day ?? ''} />}
       <div className="irregular-booking-layout">
-        <SessionCalendar sessions={[]} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
+        <SessionCalendar sessions={calendarSessions} daySummaries={calendarDaySummaries({sessions:calendarSessions,rooms:data.rooms,classes:data.classes,month,locale:auth.locale})} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
           setError(''); if (meetings.some(m => m.day === day)) setMeetings(rows => rows.filter(m => m.day !== day));
           else if (meetings.length < 60) setMeetings(rows => [...rows, { day, ...defaults, room: roomId }]); else setError(copy.limit);
         }} />

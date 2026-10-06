@@ -69,8 +69,15 @@ it('distinguishes a user-filtered empty week from no own meetings',async()=>{
   expect(list.textContent).toContain('No meetings match these filters.');
   expect(list.textContent).not.toContain('No sessions on this day.');
   await click('Day');
-  expect(find(e=>e.tagName==='P'&&reactProps(e).className==='dense-day-empty')!.textContent).toBe('No classes match these filters.');
-  expect(find(e=>e.tagName==='P'&&reactProps(e).className==='dense-day-total')!.textContent).not.toContain('0');
+  expect(dom.document.body.textContent.split('No meetings match these filters.')).toHaveLength(2);
+  expect(find(e=>e.tagName==='P'&&reactProps(e).className==='dense-day-total')!.textContent).toContain('0 sessions');
+});
+
+it('renders one legend for the combined Month and Day agenda',async()=>{
+  await mount(); await click('Month');
+  expect(elementsIn(dom.document.body).filter(e=>e.tagName==='UL'&&reactProps(e).className==='calendar-legend')).toHaveLength(1);
+  await click('Day');
+  expect(elementsIn(dom.document.body).filter(e=>e.tagName==='UL'&&reactProps(e).className==='calendar-legend')).toHaveLength(1);
 });
 
 it('does not carry an automatic Day lane branch into Week or its export',async()=>{
