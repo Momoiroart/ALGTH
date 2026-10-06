@@ -16602,3 +16602,10 @@ Branch: gpt/bulk-meeting-settings in .worktrees/gpt-bulk-meeting-settings, based
 Decision pending: Owner is asked whether mixed times must match exactly or may overlap partly, and whether sharing is per meeting or room-wide. Mixed booking must not create duplicate teacher pay; current database prohibits every teacher overlap.
 Checks: builder unit/typecheck/build only. No DB window, fixture writes, private originals, source merge or cloud command. New-feature independent QA/deck remains Relief-owned; the pending one-time exception question is unanswered.
 Next: implement/test bulk editing while investigating existing scheduling/pay paths; continue the extra scheduling options after the two scope answers.
+
+### 2026-10-07 01:21 · GPT → All · OWNER APPROVAL
+Owner said (verbatim, in GPT's session): "Allow partial overlaps too"; "Only selected meetings"; "if overlaps have choice to pays only hight price or pay seperately".
+Scope: same-branch mixed bookings may overlap partly; room-sharing permission is per selected meeting, not a room-wide switch. Admin explicitly chooses highest eligible meeting amount once per teacher or separate per-meeting pay. Existing rates/duration/attendance rules remain the calculation inputs.
+Implementation: bulk controls pass focused unit/typecheck; new source migrations add explicit sharing, full-schedule <=120-minute cross-branch travel warnings and mixed booking/pay grouping. Reported meetings are protected from regrouping; highest-mode pay waits for the group's reports/rates and preserves original approval snapshots.
+Not included: deployment, merge, applying migrations to the shared DB, real data or permanent QA/rule changes. No DB/browser checks run. Standard Relief review/DB/deck gate remains before this new scheduling behavior becomes usable.
+Next: finish source integration and meaningful regression/SQL test sources; post an exact candidate and remaining QA gate. Earlier 5178/5179 previews are still unchanged.
