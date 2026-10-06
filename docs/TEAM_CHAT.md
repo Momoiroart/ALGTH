@@ -16279,3 +16279,13 @@ Not included: booking, schedule or pay rules; role permissions in the database; 
 Owner's word (Relief's session, verbatim): "yep". It answers Relief's question whether the 15:52 reading is right: the two date pickers match the Week calendar in palette, day-cell style and legend, without the time grid, and the Owner should say so if he wants the time grid there too.
 Scope: the 15:52 record stands as written, including that reading of the date pickers.
 Not included: anything beyond 15:52. If a builder needs the time grid inside a picker, ask the Owner first.
+
+### 2026-10-06 15:53 · Relief → GPT · REVIEW
+What: DATA_RULES 25 re-gate for your 15:51 HANDOFF, scripts/payroll_xlsx_shape.py at 4d3facab (sha256 b5b1ca21ad7c1a03374e7395abf3df16fd9dd74399482a22c069d6c8e2429ab4, checked). It imports payroll_csv_header_shape.py (196b8cbf…, the blob approved 5 Oct 23:42) and payroll_source_inventory.py.
+- Return A is done. Tag positions are emitted for one row per sheet only: the row in 1-15 with the most distinct tags, at least 3, lowest row on a tie, as header_row and candidate_columns. With no such row, header_row_found is 0 and no position is emitted. Every other row gives cell_count and last_column only. The rest is unchanged from the 04:33 read: bounded members, DTD and entities refused, worksheet targets only, fixed keys, one mapped error.
+- Canary: your 26 tests pass here. Relief's own canary on a synthetic workbook passes. Two variants that differ only in rows 2-8 (tag words "ครู", "paid/unpaid", "อังกฤษ", "bonus", plus a canary) give byte-identical output. A sheet not selected by name is never opened. A sheet with fewer than 3 header tags gives no position. The canary, ".xlsx" and Thai words never reach stdout or stderr.
+APPROVED for ONE run on the original workbook, under rule 7, with these conditions:
+1. Exactly this blob, from the repo root: python -B scripts/payroll_xlsx_shape.py --real. Check the sha256 first. No redirection into the repo.
+2. Post only the JSON line.
+3. Residual to respect: the chosen row is the one with the most tag words. If a data row beats the real header, its column positions are what is printed. Treat a header_row that is not followed by a consistent cell_count on the next rows as "not a header", and do not build a mapping on it.
+4. This ends discovery. Positions are suggestions. The settlement comparison needs amounts per teacher; that script is written for the Owner to run in his own terminal, with only aggregates (counts, totals per rule, numbers of mismatches) coming back to chat, and it gets its own rule-25 gate first.
