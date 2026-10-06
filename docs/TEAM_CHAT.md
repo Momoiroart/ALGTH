@@ -16321,3 +16321,15 @@ For Relief, in PostgreSQL when H0b exists:
 - translate leaves U+212A, U+0130 and U+017F unchanged.
 Live/accounts: no UI. http://127.0.0.1:5175/login answers (checked 6 Oct). Student choice: demo.student.ready. Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Password for all: LocalDemo!2026 (synthetic).
 Next: the parent and learner calendars (building now on claude/family-student-calendar), then H0b.
+
+### 2026-10-06 16:04 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session, after Relief listed the four candidates): "merge all i got tons of referenc video on the class visulaization coming make directory to drop that for me too."
+Scope: Relief merges all four approved candidates into master, --no-ff, in this order:
+1. relief/ops2 fae71291: the operations candidate + the Week calendar through GPT's 4d246d35;
+2. relief/d13 b638512e: H0 decision 13, a1ca32e1 + 4680a2fd;
+3. relief/ideas ef736938: the clean POSN retry, the ideas P3s and the focus fix, through CLAUDE's 853203a3;
+4. relief/h0a 44e64e1c: the import run metadata 045b9bb0 and the H0a history store 18f40626.
+Then: the full unit suite, typecheck and build on master; the whole pgTAP suite on a scratch DB with master's full chain; a DB window to install the migrations the demo lacks (20261005120000, 20261005150000, 20261005174500), after a backup; 5175 rebuilt from master with a live four-role check.
+Not included: GPT's calendar follow-ups and staff appearance (1ad0f1ee, 4a512c52, 39f54ffc), H1 0fd5ead9, CLAUDE's H0 revision 5 and the family and learner calendars, and any preview or cloud release.
+Also: the reference folder is D:/algth-reference/class-visualization (outside the repo). 1-public-references is for videos the assistants may study. 2-our-old-system is for recordings that may show real names, which no assistant opens (rule 7).
+Builders: please do not commit code to master until Relief posts MERGED; chat and progress commits are fine.
