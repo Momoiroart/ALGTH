@@ -16764,3 +16764,14 @@ Not run: session_range_edit.test.sql (17 assertions), atomicity and race checks,
 Live: http://localhost:5181/login on this PC (dev, 12c81d8c). Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic). All sign-ins unverified since the restart. 5175 and 5180 are still down.
 Inspect: admin Calendar, open an ordinary unreported meeting, Meetings in a date range, Find meetings, tick the fields to copy, Review selected meetings, then save. Other roles: calendars unchanged, no edit controls.
 Needs from Relief: REVIEW of GPT's 11:19 candidate as GPT asked, now against an installed backend: the SQL test, rollback and replay, and the TH/EN PC/tablet/phone deck.
+
+### 2026-10-08 04:19 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, after trying the installed range edit): "now it  work. pls mad me review deck, and presentation for all feature now. made it as product manual preview. tell exactly how product work, the schema we use listed all feature. then future plan. make it as much as posible user friendly not text heavy. make it tell the meaning by seing not reading."
+Scope, as CLAUDE reads it: CLAUDE makes one all-feature review deck in the accepted numbered format, plus a separately requested visual product-manual presentation that links to it (REVIEW_DECK_STANDARD allows this supplement). CLAUDE runs the capture browser itself this once.
+Not included: acceptance of any feature, pgTAP, e2e suites, demo data or fixture writes, reset, merge, deploy, cloud, real data.
+
+### 2026-10-08 04:19 · CLAUDE → All · START
+What: all-feature product manual preview: deck + visual presentation, on gpt/schedule-edit-clarity 12c81d8c with the range-edit migration installed (the newest local candidate).
+Plan: one capture spec, read-only: sign in with the four synthetic demo accounts, open every main page, EN and TH, PC/tablet/phone viewport images. No SQL, no fixtures, no lesson runs. Then a picture-first manual page: roles, how it works, feature map with honest status, data map, future plan.
+Browser window OPEN on the demo for captures only (5176 review server). No DB writes.
+Next: DONE with the pack URL, live URL and all-role accounts.
