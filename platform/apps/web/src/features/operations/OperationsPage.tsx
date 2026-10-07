@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef } from 'react';
-import { Navigate, NavLink, useLocation } from 'react-router';
+import { Link, Navigate, NavLink, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
 import { AuditTab, PayTab } from './PayTab';
 import { CalendarWorkspace } from './CalendarWorkspace';
@@ -45,7 +45,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
   const tabsRef = useRef<HTMLElement>(null);
   const tab = tabFromPath(location.pathname);
   const base = admin ? '/admin' : '/teach';
-  const tabs = (Object.keys(segments) as Tab[]).filter((t) => admin || (t !== 'audit' && t !== 'imports' && t !== 'courses' && t !== 'class-database' && (t !== 'pay' || teacherIncomeShown())));
+  const tabs = (Object.keys(segments) as Tab[]).filter((t) => t !== 'class-database' && (admin || (t !== 'audit' && t !== 'imports' && t !== 'courses' && (t !== 'pay' || teacherIncomeShown()))));
 
   useLayoutEffect(() => {
     const nav = tabsRef.current;
@@ -68,6 +68,11 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
     return () => observer.disconnect();
   }, [location.pathname, auth.locale]);
 
+  if (admin && tab === 'class-database') {
+    const query = new URLSearchParams(location.search);
+    query.set('view', 'register');
+    return <Navigate to={`/admin/classes?${query.toString()}`} replace />;
+  }
   if (!admin && (tab === 'imports' || tab === 'courses' || tab === 'class-database' || (tab === 'pay' && !teacherIncomeShown()))) return <Navigate to="/teach" replace />;
 
   return (
@@ -83,7 +88,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
           </NavLink>
         ))}
       </nav>
-      {tab === 'class-database' ? admin && auth.roles.includes('admin') && <ClassRegisterWorkspace /> : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
+      {tab === 'class-database' ? null : tab === 'courses' ? admin && auth.roles.includes('admin') && <CourseCatalogWorkspace key={auth.session?.user.id} /> : tab === 'imports'
         ? admin && auth.roles.includes('admin') && <ImportWorkspace key={auth.session?.user.id} api={importApi} />
         : tab === 'calendar' ? <CalendarWorkspace admin={admin && auth.roles.includes('admin')} /> : <OperationsFields tab={tab} admin={admin && auth.roles.includes('admin')} />}
     </section>
@@ -96,6 +101,8 @@ function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'impo
   const action = useOpsAction(() => query.refetch());
   const workspace = useRef<HTMLFieldSetElement>(null);
   const retry = useRef<HTMLButtonElement>(null);
+  const location = useLocation();
+  const registerView = tab === 'classes' && admin && new URLSearchParams(location.search).get('view') === 'register';
   const retrying = useRef(false);
   const previousError = useRef(false);
   useEffect(() => {
@@ -130,11 +137,28 @@ function OperationsFields({ tab, admin }: { tab: Exclude<Tab, 'calendar' | 'impo
   return <>
       {action.message && <p role="status" className="ops-message">{action.message}</p>}
       {query.isError && <div className="ops-refresh-error" role="alert"><p>{copy.refreshError}</p><button ref={retry} type="button" disabled={query.isFetching} onClick={retryRead}>{query.isFetching ? copy.loading : copy.retry}</button></div>}
+      {tab === 'classes' && admin && <AdminClassesNav />}
       <fieldset ref={workspace} disabled={action.busy || query.isError} className="ops-workspace" aria-busy={query.isFetching}>
-        {tab === 'classes' && <ClassesTab {...props} />}
+        {tab === 'classes' && !registerView && <ClassesTab {...props} />}
         {tab === 'logs' && <LogsTab {...props} />}
         {tab === 'pay' && <PayTab {...props} />}
         {tab === 'audit' && admin && <AuditTab data={query.data!} />}
       </fieldset>
+      {registerView && <ClassRegisterWorkspace />}
     </>;
+}
+
+function AdminClassesNav() {
+  const copy = useOpsCopy(), registerCopy = useClassRegisterCopy(), location = useLocation();
+  const params = new URLSearchParams(location.search);
+  const register = params.get('view') === 'register';
+  const managementParams = new URLSearchParams(params);
+  managementParams.delete('view');
+  const registerParams = new URLSearchParams(params);
+  registerParams.set('view', 'register');
+  const href = (search: URLSearchParams) => { const query = search.toString(); return `/admin/classes${query ? `?${query}` : ''}`; };
+  return <nav className="ops-tabs ops-class-view-tabs" aria-label={registerCopy.workspaceNav}>
+      <Link to={href(managementParams)} aria-current={!register ? 'page' : undefined}>{copy.tabs.classes}</Link>
+      <Link to={href(registerParams)} aria-current={register ? 'page' : undefined}>{registerCopy.tab}</Link>
+    </nav>;
 }

@@ -1,6 +1,10 @@
 export const irregularBookingEn = {
   bulkTitle: 'Apply settings to selected dates',
   bulkHelp: 'Choose which values from the defaults above to copy. This updates every selected draft date, including other months. You can still edit each meeting below; nothing is booked yet.',
+  bulkMixTitle: 'Apply mixed-class settings to all selected dates',
+  bulkMixHelp: 'Copy only room sharing and mixed-class pay to every selected draft date. Each date still goes through the conflict check; room sharing applies to those meetings only.',
+  bulkMixApply: (n: number) => `Apply mix settings to ${n} ${n === 1 ? 'meeting' : 'meetings'}`,
+  openClass: 'Open class setup',
   bulkAll: 'Select all settings',
   shareRoom: 'Share room for this meeting',
   shareHelp: 'Allows this meeting to use an occupied room. Other bookings and the room’s general sharing setting stay unchanged. A teacher overlap still needs a mixed-class booking.',

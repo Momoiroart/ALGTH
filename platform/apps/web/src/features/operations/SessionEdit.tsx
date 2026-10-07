@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { calendarEn } from '../../i18n/calendar.en';
@@ -68,6 +69,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const mixed = prepared?.preview.rows[0].mixed;
   const min = cutoverInputMin(cutover, bangkokInput(session.starts_at), start);
   return <details className="ops-panel session-edit"><summary>{cc.manage}</summary>
+    <p><Link to={`/admin/classes?class=${encodeURIComponent(session.class_id as string)}`}>{copy.openClass}</Link></p>
     <fieldset disabled={locked} className="ops-workspace"><div className="ops-form-grid">
       <label className="ops-field">{cc.start}<input type="datetime-local" name="start" required min={min} value={start} onChange={e => setStart(e.target.value)} /></label>
       <label className="ops-field">{cc.end}<input type="datetime-local" name="end" required min={min} value={end} onChange={e => setEnd(e.target.value)} /></label>
@@ -84,7 +86,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
         {prepared.args.p_share && <p className="calendar-booking-tag" data-booking="shared">{copy.shared}</p>}
         {!prepared.args.p_share && prepared.preview.rows[0].shared && <p>{copy.sharedPolicy}</p>}
         {prepared.args.p_mode && !mixed?.issue && (mixed?.group_id ? <section><p><strong>{bc.mixedSummary(mixed.members!.length, mixed.pay_mode === 'highest' ? bc.mixedHighest : bc.mixedSeparate)}</strong></p>
-          <ul>{mixed.members!.map(m => <li key={m.id}>{data.classes.find(c => c.id === m.class_id)?.name ?? m.class_id} · {formatBangkok(m.starts_at, locale)} – {formatBangkok(m.ends_at, locale)}</li>)}</ul></section> : <p>{copy.noOverlap}</p>)}
+          <ul>{mixed.members!.map(m => { const cls = data.classes.find(c => c.id === m.class_id); return <li key={m.id}><Link to={`/admin/classes?class=${encodeURIComponent(m.class_id)}`}>{cls?.name ?? m.class_id}</Link> · {formatBangkok(m.starts_at, locale)} – {formatBangkok(m.ends_at, locale)}</li>; })}</ul></section> : <p>{copy.noOverlap}</p>)}
         {!!prepared.preview.warnings?.length && <section><h3>{bc.travelTitle}</h3><ul>{prepared.preview.warnings.map((w, n) => <li key={n}>{w.reason === 'travel' ? <>{bc.travelWarning(w.branch, w.other_branch, Math.floor(w.gap_minutes))} {formatBangkok(w.starts_at, locale)} – {formatBangkok(w.ends_at, locale)}</> : bc.travelUnknown}</li>)}</ul>
           <label className="ops-check"><input type="checkbox" checked={ack} disabled={disabled || !!busy || uncertain} onChange={e => setAck(e.target.checked)} />{copy.acknowledge}</label></section>}
       </>}

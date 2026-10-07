@@ -1,5 +1,5 @@
 export const classRegisterEn = {
-  tab: 'Class database', title: 'School class register', help: 'Find every class, including future starts and closed classes. Open a record to follow its history.',
+  tab: 'Class database', workspaceNav: 'Class setup and records', title: 'School class register', help: 'Find every class, including future starts and closed classes. Open a record to follow its history.',
   life: { all: 'All classes', active: 'Active', planned: 'Preplanned', paused: 'Paused', ended: 'End date passed', discontinued: 'Discontinued / archived', declined: 'Declined' },
   lifecycleHelp: 'Preplanned = a future start date. Discontinued = archived. Passing the end date does not archive a class automatically.',
   search: 'Find a class', searchHint: 'Code, name, course, branch or teacher', branch: 'Branch', allBranches: 'All branches', noBranch: 'Branch not recorded',

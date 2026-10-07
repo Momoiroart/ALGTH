@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -31,7 +31,13 @@ function Register({ orgId }: { orgId: string }) {
   const auth = useAuth(), copy = useClassRegisterCopy();
   const query = useQuery({ queryKey: ['class-register', auth.session?.user.id, orgId], queryFn: async () => loadClassRegister(await getSupabaseClient(), orgId) });
   const [filter, setFilter] = useState<RegisterFilter>(EMPTY_REGISTER_FILTER);
-  const [selected, setSelected] = useState('');
+  const [params, setParams] = useSearchParams();
+  const selected = params.get('class') ?? '';
+  const chooseClass = (id: string) => {
+    const next = new URLSearchParams(params);
+    if (id) next.set('class', id); else next.delete('class');
+    setParams(next);
+  };
   const lastSelected = useRef('');
   const launchers = useRef(new Map<string, HTMLButtonElement>());
   const heading = useRef<HTMLHeadingElement>(null);
@@ -55,8 +61,8 @@ function Register({ orgId }: { orgId: string }) {
     {query.isPending && <p role="status">{copy.loading}</p>}
     {query.isError && <div role="alert" className="register-error"><p>{query.data ? copy.refreshError : copy.loadError}</p><button type="button" disabled={query.isFetching} onClick={reload}>{copy.retry}</button></div>}
     {query.data && <>
-      <div hidden={!!picked}><Directory data={query.data} filter={filter} onFilter={setFilter} today={today} launchers={launchers.current} onOpen={id => { lastSelected.current = id; setSelected(id); }} /></div>
-      {picked && <ClassDossier key={picked.id} row={picked} data={query.data} orgId={orgId} today={today} onRefresh={() => { void query.refetch(); }} onBack={() => { setSelected(''); setReturnFocus(n => n + 1); }} />}
+      <div hidden={!!picked}><Directory data={query.data} filter={filter} onFilter={setFilter} today={today} launchers={launchers.current} onOpen={id => { lastSelected.current = id; chooseClass(id); }} /></div>
+      {picked && <ClassDossier key={picked.id} row={picked} data={query.data} orgId={orgId} today={today} onRefresh={() => { void query.refetch(); }} onBack={() => { chooseClass(''); setReturnFocus(n => n + 1); }} />}
     </>}
   </section>;
 }

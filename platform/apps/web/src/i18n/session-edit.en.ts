@@ -1,4 +1,5 @@
 export const sessionEditEn = {
+  openClass: 'Open class setup',
   check: 'Check changes and conflicts', checking: 'Checking…',
   ready: 'Changes checked. Review the sharing and mixed-pay choices, then save.',
   preview: 'Nothing is changed yet. Saving checks the current calendar again.',

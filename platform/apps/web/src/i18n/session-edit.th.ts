@@ -1,5 +1,6 @@
 import type { sessionEditEn } from './session-edit.en';
 export const sessionEditTh: Record<keyof typeof sessionEditEn, string> = {
+  openClass: 'เปิดหน้าตั้งค่าชั้นเรียน',
   check: 'ตรวจสอบการแก้ไขและเวลาทับซ้อน', checking: 'กำลังตรวจสอบ…',
   ready: 'ตรวจสอบแล้ว ตรวจตัวเลือกแชร์ห้องและค่าตอบแทนคลาสผสมก่อนบันทึก',
   preview: 'ยังไม่แก้ไขคาบ ระบบจะตรวจตารางปัจจุบันอีกครั้งตอนบันทึก',

@@ -21,11 +21,11 @@ const base: ClassRegisterData = {
   profiles: [{ id: 'teacher', display_name: 'Demo teacher' }], rooms: [], courses: [], class_courses: [], class_members: [],
 };
 const history: ClassRecord = { sessions: [{ id: 'old-meeting', class_id: 'class-0', starts_at: '2020-01-02T03:00:00Z', ends_at: '2020-01-02T04:00:00Z', status: 'cancelled', cancel_reason: 'Synthetic closure', teacher_id: 'teacher' }], reports: [], events: [{ id: 1, entity: 'classes', action: 'class.urgent_confirmed', created_at: '2019-12-16T00:00:00Z', actor_id: 'teacher' }] };
-const mount = async (cached = true) => {
+const mount = async (cached = true, initialEntry = '/admin/class-database') => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
   if (cached) client.setQueryData(['class-register', 'synthetic-admin', 'synthetic-org'], base);
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement(ClassRegisterWorkspace)))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [initialEntry] }, createElement(ClassRegisterWorkspace)))); await settle(); });
   await act(settle);
 };
 const click = async (text: string) => { await act(async () => { reactProps(find(e => e.tagName === 'BUTTON' && e.textContent === text)).onClick(); await settle(); }); await act(settle); };
@@ -58,6 +58,12 @@ describe('admin class register interactions (DOM unit harness, not browser accep
     expect(dom.document.body.textContent).toContain('2019');
     await click(copy.back);
     expect(dom.document.activeElement?.getAttribute('data-record-id')).toBe('class-0');
+  });
+  it('opens a class record directly from the shared admin class URL', async () => {
+    await mount(true, '/admin/classes?view=register&class=class-4');
+    expect(dom.document.body.textContent).toContain('Synthetic class 5');
+    expect(dom.document.body.textContent).toContain(copy.record);
+    expect(find(e => e.tagName === 'A' && e.textContent === copy.manage)?.getAttribute('href')).toBe('/admin/classes?class=class-4');
   });
   it('shows a history error without claiming there were no meetings, and restores focus after Retry', async () => {
     mocks.history.mockRejectedValueOnce(new Error('private detail'));

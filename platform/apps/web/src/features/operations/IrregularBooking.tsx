@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { Link } from 'react-router';
 import { BookingClassTeacher } from './BookingClassTeacher';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -7,7 +8,7 @@ import { irregularBookingEn } from '../../i18n/irregular-booking.en';
 import { irregularBookingTh } from '../../i18n/irregular-booking.th';
 import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
-import { applyMeetingDefaults, bulkMeetingFields, emptyBulkSelection, batchArgs, isDefiniteBatchFailure, parseBatchPreview, validBatch, type BatchPreview, type MeetingDraft, type MixedPayChoice } from './irregularBookingModel';
+import { applyMeetingDefaults, bulkMeetingFields, emptyBulkSelection, batchArgs, isDefiniteBatchFailure, parseBatchPreview, validBatch, type BatchPreview, type BulkMeetingField, type BulkMeetingSelection, type MeetingDraft, type MixedPayChoice } from './irregularBookingModel';
 import { loadClassDetails } from './classDetails';
 import { bangkokMonth } from './calendarModel';
 import { bangkokInputToIso, formatBangkok } from './domain';
@@ -19,9 +20,9 @@ import { SessionCalendar } from './SessionCalendar';
 import { calendarDaySummaries } from './CalendarAppearance';
 import './irregular-booking.css';
 
-export function IrregularBooking({ data, disabled = false }: { data: OpsData; disabled?: boolean }) {
+export function IrregularBooking({ data, disabled = false, initialClassId = '' }: { data: OpsData; disabled?: boolean; initialClassId?: string }) {
   const auth = useAuth(), ops = useOpsCopy(), copy = auth.locale === 'en' ? irregularBookingEn : irregularBookingTh;
-  const classes = data.classes.filter(c => c.status === 'active' && !c.declined_at), [choice, setChoice] = useState(() => classes[0]?.id ?? '');
+  const classes = data.classes.filter(c => c.status === 'active' && !c.declined_at), [choice, setChoice] = useState(() => (initialClassId || classes[0]?.id) ?? '');
   const [open, setOpen] = useState(false), [locked, setLocked] = useState(false);
   const previousRow = useRef<Row | undefined>(undefined);
   const row = classes.find(c => c.id === choice) ?? (locked ? previousRow.current : classes[0]);
@@ -82,12 +83,15 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     resetBulkFeedback(); setError(''); setMeetings(update);
   };
   const change = (day: string, field: Partial<MeetingDraft>) => editMeetings(rows => rows.map(m => m.day === day ? { ...m, ...field } : m));
-  const applyBulk = () => {
-    if (!mayEdit() || !meetings.length || !bulkMeetingFields.some(field => bulkFields[field])) return;
-    const result = applyMeetingDefaults(meetings, { ...defaults, room: roomId }, bulkFields, teachers.map(t => t.id), data.rooms.filter(r => r.active).map(r => r.id));
+  const applyFields = (fields: readonly BulkMeetingField[]) => {
+    if (!mayEdit() || !meetings.length || !fields.length) return;
+    const selection = Object.fromEntries(bulkMeetingFields.map(field => [field, fields.includes(field)])) as BulkMeetingSelection;
+    const result = applyMeetingDefaults(meetings, { ...defaults, room: roomId }, selection, teachers.map(t => t.id), data.rooms.filter(r => r.active).map(r => r.id));
     if (result.invalid) { setBulkError(copy.bulkInvalid[result.invalid]); setBulkMessage(''); return; }
     setBulkUndo(meetings); setMeetings(result.meetings); setBulkError(''); setError(''); setBulkMessage(copy.bulkApplied(meetings.length));
   };
+  const applyBulk = () => applyFields(bulkMeetingFields.filter(field => bulkFields[field]));
+  const applyMixedBulk = () => applyFields(['shareRoom', 'mixedPay']);
   const undoBulk = () => {
     if (!mayEdit() || !bulkUndo) return;
     setMeetings(bulkUndo); setBulkUndo(null); setBulkError(''); setBulkMessage(copy.bulkUndone);
@@ -163,6 +167,11 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         {bulkError && <p role="alert">{bulkError}</p>}
         <p ref={bulkStatus} tabIndex={-1} role="status" className="irregular-bulk-status">{bulkMessage}</p>
       </section>
+      <section className="irregular-mix-bulk" aria-labelledby={`${id}-mix-bulk-title`}>
+        <h3 id={`${id}-mix-bulk-title`}>{copy.bulkMixTitle}</h3>
+        <p className="ops-muted">{copy.bulkMixHelp}</p>
+        <button type="button" className="irregular-mix-bulk-action" disabled={!meetings.length || !defaults.mixedPay} onClick={applyMixedBulk}>{copy.bulkMixApply(meetings.length)}</button>
+      </section>
       {payChoice && <BookingPayFields course={course} choice={payChoice} onChange={setPayChoice} onReset={() => setPayChoice(bookingPayChoice(course))} day={ordered[0]?.day ?? ''} />}
       <div className="irregular-booking-layout">
         <SessionCalendar sessions={calendarSessions} daySummaries={calendarDaySummaries({sessions:calendarSessions,rooms:data.rooms,classes:data.classes,month,locale:auth.locale})} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
@@ -195,7 +204,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         {prepared.preview.rows.map((meeting, index) => ordered[index]?.mixedPay && !meeting.mixed?.issue ? <section key={index}>
           <h3>{copy.item(index + 1)}</h3>
           {meeting.mixed?.group_id ? <><p>{copy.mixedSummary(meeting.mixed.members!.length, meeting.mixed.pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate)}</p>
-            <ul>{meeting.mixed.members!.map(member => <li key={member.id}>{data.classes.find(c => c.id === member.class_id)?.code ?? data.classes.find(c => c.id === member.class_id)?.name ?? member.class_id} · {formatBangkok(member.starts_at, auth.locale)} – {formatBangkok(member.ends_at, auth.locale)}</li>)}</ul></> : <p>{copy.mixedNone}</p>}
+            <ul>{meeting.mixed.members!.map(member => { const cls = data.classes.find(c => c.id === member.class_id); return <li key={member.id}><Link to={`/admin/classes?class=${encodeURIComponent(member.class_id)}`}>{cls?.code ?? cls?.name ?? member.class_id}</Link> · {formatBangkok(member.starts_at, auth.locale)} – {formatBangkok(member.ends_at, auth.locale)}</li>; })}</ul></> : <p>{copy.mixedNone}</p>}
         </section> : null)}
         {!!prepared.preview.warnings?.length && <section className="irregular-travel" aria-labelledby={`${id}-travel`}>
           <h3 id={`${id}-travel`}>{copy.travelTitle}</h3>

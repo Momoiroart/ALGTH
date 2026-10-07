@@ -3,6 +3,7 @@ import { dom, elementsIn, find, reactProps, removeDom, resetDom, settle } from '
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IrregularClassDraft } from './IrregularBooking';
 import { irregularBookingEn as copy } from '../../i18n/irregular-booking.en';
@@ -19,7 +20,7 @@ const row = { id: 'class', name: 'Synthetic class', teacher_id: 'teacher' };
 const data = { classes: [row], profiles: [{ id: 'teacher', status: 'active', display_name: 'Synthetic Teacher' }], user_roles: [{ user_id: 'teacher', role: 'teacher' }], rooms: [], sessions: [] } as unknown as OpsData;
 let root: Root | undefined, client: QueryClient, lockCallback = vi.fn();
 const rerender = async (source: OpsData) => {
-  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement('section', { className: 'irregular-booking' }, createElement(IrregularClassDraft, { row: source.classes[0], data: source, onLocked: lockCallback })))); await settle(); });
+  await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, null, createElement('section', { className: 'irregular-booking' }, createElement(IrregularClassDraft, { row: source.classes[0], data: source, onLocked: lockCallback }))))); await settle(); });
   for (let i = 0; i < 3; i++) await act(settle);
 };
 const mount = async (source = data) => {
@@ -49,6 +50,16 @@ describe('irregular booking interaction', () => {
     })));
     expect(dom.document.body.textContent).toContain(copy.mixedNone);
   });
+  it('applies only mix and room-sharing choices across selected dates while preserving manual time and room', async () => {
+    mock.rpc.mockResolvedValue({ data: { ...preview().data, scheduling_version: 2, warnings: [] } });
+    const rooms = { ...data, rooms: [...withRoom.rooms, { id: 'other-room', name: 'Other room', branch: 'Pinklao', active: true, allow_shared: false }] };
+    await mount(rooms); await setDefault('room', 'room'); await day();
+    await setDefault('room', 'other-room'); await setDefault('time', '15:00'); await setDefault('shareRoom', true); await setDefault('mixedPay', 'highest');
+    await click(copy.bulkMixApply(1)); await click(copy.check);
+    expect(mock.rpc.mock.calls[0][1].p_meetings).toEqual([expect.objectContaining({
+      starts_at: expect.stringContaining('T03:00:'), minutes: 90, teacher_id: 'teacher', room_id: 'room', share_room: true, mixed_pay: 'highest',
+    })]);
+  });
   it('requires travel acknowledgment and resets it after editing/rechecking', async () => {
     const warning = { row: 1, reason: 'travel', branch: 'samyan', other_branch: 'pinklao', starts_at: '2030-01-01T03:00:00Z', ends_at: '2030-01-01T04:30:00Z', gap_minutes: 120 };
     mock.rpc.mockResolvedValue({ data: { ...preview().data, scheduling_version: 2, warnings: [warning] } });
@@ -69,6 +80,7 @@ describe('irregular booking interaction', () => {
     await mount(withRoom); await setDefault('room', 'room'); await setDefault('mixedPay', 'highest'); await day(); await click(copy.check);
     expect(dom.document.body.textContent).toContain(copy.mixedSummary(1, copy.mixedHighest));
     expect(dom.document.body.textContent).toContain('Synthetic class');
+    expect(find(e => e.tagName === 'A' && e.textContent === 'Synthetic class')?.getAttribute('href')).toBe('/admin/classes?class=class');
   });
   it('does not book unsupported mixed/sharing choices against an older server', async () => {
     mock.rpc.mockResolvedValue(preview());

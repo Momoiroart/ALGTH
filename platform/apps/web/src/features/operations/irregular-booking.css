@@ -11,6 +11,12 @@
 .irregular-bulk-actions button { min-height:44px; white-space:normal; }
 .irregular-bulk-status:empty { display:none; }
 .irregular-bulk-status:focus { outline:3px solid var(--color-primary); outline-offset:4px; }
+.irregular-mix-bulk { padding:1rem; margin-block:1rem; border:2px solid var(--color-primary); border-radius:12px; background:var(--color-primary-soft); }
+.irregular-mix-bulk h3 { margin-block:0 .4rem; }
+.irregular-mix-bulk-action { min-height:44px; padding:.65rem 1rem; border:1px solid var(--color-primary); border-radius:8px; color:var(--color-primary); background:var(--color-surface); font-weight:700; }
+.irregular-mix-bulk-action:not(:disabled) { color:#fff; background:var(--color-primary); }
+.irregular-mix-bulk-action:disabled { cursor:not-allowed; opacity:.6; }
+@media(max-width:479px) { .irregular-mix-bulk { padding:.75rem; } }
 @media(max-width:767px) { .irregular-bulk-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:479px) { .irregular-bulk-fields { grid-template-columns:minmax(0,1fr); } }
 .irregular-booking-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; align-items:start; margin-block:1rem; }
