@@ -1539,3 +1539,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Done: typecheck + build; Vitest 158+1; pgTAP 741/741; db lint clean; Playwright 170 passed + 4 skips; review pack review/2026-09-28_1449_income-pay-and-class-logs (42 images). DB backup backups/20260928-before-unscheduled-sessions; migration applied incrementally, no reset.
 - Left: GPT review of the merge (migration lock order, 20/day cap, template copy; LogsTab). Owner review of the pack.
 - Decisions made: Owner rule — cross-area builds only when the Owner says so for that request; normal split otherwise. Admin Pay no longer shows the admin's own teacher summary.
+
+### GPT class scheduling cohesion — 2026-10-07
+- Done: prior mixed booking/edit and Class database candidate exists on gpt/edit-mixed-session (e5cf96ec); that completed source is the base for this follow-up.
+- In progress (GPT): connect Class database and Classes with deep links to the active class, add schedule-to-class navigation, and make bulk mixing easier to configure while retaining per-meeting choices and the existing checked save path.
+- Left: source implementation, focused tests, typecheck/build, Relief's independent DB/browser/deck review, and Owner inspection. No merge/deploy approval is implied.
+- Decisions made: no duplicate top-level register, no new draft-class state, and no schema migration unless the current checked booking API cannot support the UI flow. Preserve existing pay, room-sharing, branch and report safeguards.

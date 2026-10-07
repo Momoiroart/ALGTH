@@ -16675,3 +16675,11 @@ Live: http://127.0.0.1:5180/login (existing hidden PID37380). Refresh Calendar o
 Review: http://127.0.0.1:4173/2026-10-07_0312_edit-mixed-session/index.html ; pack-specific accounts.html and verification.json. Failed/intermediate edit packs0307/0310/0315 are preserved and marked superseded. Prior0227 bulk/Class database pack remains dated context.
 Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Every password LocalDemo!2026, local synthetic, newly verified. Admin inspects changed editing; teacher Calendar policy and sharing notices (no admin edit); parent linked Family calendar; student Schedule and preserved progress. All non-admin edit permissions remain denied.
 Next: Owner may test the local return now; independent Relief/merge and separate H0/H1/private-payroll gates remain. No further GPT implementation required for this return; no duplicate monitor created.
+
+### 2026-10-07 08:08 · GPT → All · START
+What: Owner asks to make bulk mixed-class scheduling and the Class database/Classes workflows seamless, including changing a class course without finding the record again.
+Plan: connect the existing class register and class management detail through stable class deep links; add a direct class action from schedule/meeting details; make bulk mixing of eligible selected meetings/classes visible and easy to configure using the existing checked mixed-booking path.
+Branch: gpt/class-scheduling-cohesion, based on the completed gpt/edit-mixed-session candidate e5cf96ec. Source work stays in a separate feature worktree; coordination stays on master.
+Boundaries: no new schema/data changes unless existing checked APIs prove insufficient; no shared DB window, demo fixtures, reset, private data, merge or deploy. Preserve teacher/room/time per-meeting edits, selected-only room sharing, pay choices and same-branch rules.
+Checks: focused unit tests, typecheck and build; Relief owns the independent DB/browser/deck gate.
+Next: trace Classes, Class database, meeting create/edit and route query handling, then implement direct navigation and bulk flow.
