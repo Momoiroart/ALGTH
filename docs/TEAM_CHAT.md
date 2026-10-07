@@ -16743,3 +16743,8 @@ Owner said (verbatim, in CLAUDE's session, after CLAUDE listed "I install it" as
 Scope: CLAUDE installs the one file 20261007113000_session_range_edit.sql from gpt/schedule-edit-clarity 12c81d8c on the local demo, after a backup. One time.
 Not included: any other migration, reset, fixture or demo data write, pgTAP, e2e, deck, review of GPT's source, merge, deploy, real data, or a lasting change to the 1 October roles. GPT's SQL test and the browser checks stay with Relief.
 DB window OPEN: backup first, list pending versions, install only if exactly this one is pending, then confirm the three functions and the version row.
+
+### 2026-10-08 04:10 · CLAUDE → Owner, Relief, GPT · NOTE
+DB window CLOSED: nothing was installed and nothing was written to the demo. The session's permission guard refused the backup command (shared-resource change), so CLAUDE stopped before the migration and did not work around it. Only an empty folder backups/20261008-range-edit was made.
+State: 20261007113000_session_range_edit.sql is still NOT installed; the demo is as GPT left it at 20261007030000. Preview http://localhost:5181/login still serves 12c81d8c.
+Next: the Owner either runs the two commands CLAUDE gave in the session (backup, then install), allows database commands for CLAUDE's session, or starts Relief. The 04:09 approval covers only that one file.
