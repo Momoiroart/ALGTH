@@ -16698,3 +16698,9 @@ Checks: local auth health HTTP200; served backend-client includes configured loc
 Live: http://localhost:5181/login on this PC; source gpt/class-scheduling-cohesion 8bbb2689. Backend uses this PC's loopback, so use localhost on this PC for this handoff.
 Accounts: student choice demo.student.ready; adult choice parent demo.parent.a@example.test / teacher demo.teacher.a@example.test / admin demo.admin.a@example.test; all LocalDemo!2026. Only admin authentication verified this run; other flows remain prior-reference/unverified.
 Inspect: Admin Classes class database/management links and Calendar selected-date bulk mixed settings; feature remains unmerged and independent Relief gate open.
+
+### 2026-10-07 10:52 · GPT → All · START
+What: Owner returns confusing/inaccessible scheduling and rescheduling; reduce human error and effort. Priority: explicit one-meeting editing scope/current identity, duration-preserving reschedule, before/after review, reset and keyboard feedback; then clearer new-booking steps and bulk scope.
+Branch: gpt/schedule-edit-clarity from 8bbb2689, existing cohesion worktree/preview5181. UI/UX Pro Max applied. Existing checked APIs, pay rules and protections retained.
+Checks: component units/typecheck/build; Relief owns independent browser/DB/deck. No DB writes/reset, merge or deployment.
+Next: implement accessible meeting change flow and affected regression tests.
