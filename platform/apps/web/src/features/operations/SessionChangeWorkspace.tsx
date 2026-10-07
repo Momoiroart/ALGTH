@@ -10,7 +10,7 @@ export function SessionChangeWorkspace(props:{session:Row;data:OpsData;disabled:
   const [singleLocked,setSingleLocked]=useState(false),[rangeLocked,setRangeLocked]=useState(false);
   useEffect(()=>{props.onLocked(singleLocked||rangeLocked);},[singleLocked,rangeLocked,props.onLocked]);
   useEffect(()=>()=>props.onLocked(false),[props.onLocked]);
-  return <section><fieldset disabled={props.disabled||singleLocked||rangeLocked} className="ops-toolbar"><legend>{copy.scope}</legend>
+  return <section><fieldset disabled={props.disabled||singleLocked||rangeLocked} className="ops-toolbar session-change-scope"><legend>{copy.scope}</legend>
     <label className="ops-check"><input type="radio" name="editScope" checked={scope==='single'} onChange={()=>setScope('single')}/>{copy.single}</label>
     <label className="ops-check"><input type="radio" name="editScope" checked={scope==='range'} onChange={()=>{setVisited(true);setScope('range');}}/>{copy.range}</label>
   </fieldset>
