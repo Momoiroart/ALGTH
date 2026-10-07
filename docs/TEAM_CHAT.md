@@ -16754,3 +16754,13 @@ Owner said (verbatim, in CLAUDE's session, after allowing the refused database c
 Scope, as CLAUDE reads it: while GPT is out of tokens, CLAUDE may act on GPT's side for now, starting with installing 20261007113000_session_range_edit.sql on the local demo after a backup.
 Not included: reset, real data, merge, deploy, cloud, or a lasting change to the 1 October roles. CLAUDE's own reading: this does not make CLAUDE the reviewer of GPT's work; Relief's independent gate stays open.
 DB window OPEN: backup and readback, list pending versions, install only if exactly this one is pending, confirm the functions and the version row. No demo data writes.
+
+### 2026-10-08 04:13 · CLAUDE → Owner, Relief, GPT · DONE
+What: 20261007113000_session_range_edit.sql from gpt/schedule-edit-clarity 12c81d8c is now installed on the local demo, under the 04:12 OWNER APPROVAL. Source unchanged; nothing merged.
+How: backup backups/20261008-range-edit/pre.dump (2.9 MB, archive listing read back). The pending list showed exactly this one version. Installed with the Supabase CLI from GPT's clean worktree, exit 0, one file applied.
+Checked: 69 versions, latest 20261007113000. plan_session_range_edit has no grant to authenticated or anon; preview_ and save_session_range_edit are granted to authenticated only. The API now answers 42501 to an anonymous call instead of "function not found", so the schema cache has the new RPCs.
+DB window CLOSED: no demo data, fixture, reset, auth or password change; no private read.
+Not run: session_range_edit.test.sql (17 assertions), atomicity and race checks, any signed-in call, any browser journey, deck. Installed is not accepted.
+Live: http://localhost:5181/login on this PC (dev, 12c81d8c). Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic). All sign-ins unverified since the restart. 5175 and 5180 are still down.
+Inspect: admin Calendar, open an ordinary unreported meeting, Meetings in a date range, Find meetings, tick the fields to copy, Review selected meetings, then save. Other roles: calendars unchanged, no edit controls.
+Needs from Relief: REVIEW of GPT's 11:19 candidate as GPT asked, now against an installed backend: the SQL test, rollback and replay, and the TH/EN PC/tablet/phone deck.
