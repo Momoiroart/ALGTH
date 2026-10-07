@@ -16713,3 +16713,9 @@ Accounts: Student choice demo.student.ready; Parent, teacher or admin choice dem
 Inspect: admin Calendar > open an unreported ordinary meeting > Reschedule or edit this meeting; move start, verify end, review teacher/room/date, reset, invalid range, mixed/sharing/travel choices and retry. New dates flow labels bulk scope. Teacher/student/parent are permission and existing-calendar regressions.
 Needs from Relief: independent REVIEW gpt/schedule-edit-clarity with standard EN/TH PC/tablet/phone accessibility/permission/deck checks, including adjacent cancellation/type controls and existing cohesion deep links. No independent QA acceptance claimed.
 Next: Owner can inspect refreshed preview; independent Relief/merge gate remains open. Latest chat checked; no competing request or claim.
+
+### 2026-10-07 11:11 · GPT → All · START
+What: Owner clarifies screenshot date range was intentional bulk change. Current single-meeting endpoint stretches one row, not a date-range batch. Implement explicit single/range scope; range lists exact same-class existing meetings, preserves dates/durations, and copies only checked teacher/room/mix settings with atomic preview/save.
+Branch: gpt/schedule-edit-clarity return. Duration input separates one-meeting length from bulk selection range; existing same-branch/pay-period guards retained.
+Checks: unit/typecheck/build and reproducible SQL test source. New RPC migration/application and DB/browser QA remain Relief-owned; no local database writes/reset authorized by this source task.
+Next: build checked range editing; post precise candidate and remaining activation gate.
