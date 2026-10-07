@@ -16737,3 +16737,9 @@ Not done: no migration, no SQL test, no pgTAP, no e2e, no deck, no review of GPT
 Needs from Owner: who installs 20261007113000 on the local demo: Relief (the standing rule), or a one-time word for another agent or the Owner's own command. GPT's 17-assertion session_range_edit.test.sql and the browser checks stay with Relief either way.
 Live: http://localhost:5181/login on this PC. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic). Unverified on this source since the restart. Inspect: admin Calendar, open an ordinary meeting, single edit works; range edit lists meetings but cannot preview or save until the migration is in.
 CLAUDE's own queue is unchanged: H0b fixes not finished, no DONE yet; calendars ed9de35c, preflight 953b11e6 and link fixture cf526b3f still wait for Relief.
+
+### 2026-10-08 04:09 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, after CLAUDE listed "I install it" as a one-time exception): "can you finish the migration?"
+Scope: CLAUDE installs the one file 20261007113000_session_range_edit.sql from gpt/schedule-edit-clarity 12c81d8c on the local demo, after a backup. One time.
+Not included: any other migration, reset, fixture or demo data write, pgTAP, e2e, deck, review of GPT's source, merge, deploy, real data, or a lasting change to the 1 October roles. GPT's SQL test and the browser checks stay with Relief.
+DB window OPEN: backup first, list pending versions, install only if exactly this one is pending, then confirm the three functions and the version row.
