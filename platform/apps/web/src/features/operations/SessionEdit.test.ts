@@ -21,11 +21,31 @@ const change=(name:string,value:string|boolean)=>act(async()=>{reactProps(find(e
 beforeEach(()=>{mock.rpc.mockReset();onSaved.mockReset();onLocked.mockReset();resetDom();});
 afterEach(async()=>{if(root)await act(async()=>root!.unmount());root=undefined;client?.clear();resetDom();});afterAll(removeDom);
 describe('checked existing-session editing',()=>{
+ it('moves the end with the start across dates while retaining duration, then resets without saving',async()=>{
+   await mount(); await change('start','2030-01-03T23:30');
+   const end=()=>reactProps(find(e=>e.tagName==='INPUT'&&reactProps(e).name==='end')).value;
+   expect(end()).toBe('2030-01-04T01:00');
+   await change('keepDuration',false); await change('start','2030-01-03T23:00'); expect(end()).toBe('2030-01-04T01:00');
+   await change('mixedPay','highest'); await click(copy.reset);
+   expect(end()).toBe('2030-01-01T11:30');
+   expect(reactProps(find(e=>e.tagName==='SELECT'&&reactProps(e).name==='mixedPay')).value).toBe('');
+   expect(mock.rpc).not.toHaveBeenCalled(); expect(onSaved).not.toHaveBeenCalled();
+ });
+ it('exposes the single-meeting scope and a before/after review before saving',async()=>{
+   mock.rpc.mockResolvedValue(preview()); await mount();
+   expect(find(e=>e.tagName==='H3'&&e.textContent===copy.title)).not.toBeNull();
+   expect(dom.document.body.textContent).toContain(copy.scope);
+   expect(find(e=>e.tagName==='TABLE')).toBeNull(); await change('start','2030-01-02T10:00'); await click(copy.check);
+   expect(find(e=>e.tagName==='TABLE')).not.toBeNull();
+   expect(dom.document.body.textContent).toContain(copy.before); expect(dom.document.body.textContent).toContain(copy.after);
+   expect(dom.document.body.textContent).toContain(copy.changedLabel); expect(onSaved).not.toHaveBeenCalled();
+   expect(mock.rpc.mock.calls[0][1]).toMatchObject({p_starts_at:'2030-01-02T03:00:00.000Z',p_ends_at:'2030-01-02T04:30:00.000Z'});
+ });
  it('previews a partial mix and selected sharing, then saves the existing meeting identity',async()=>{mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({data:{id:'meeting'}});await mount();await change('start','2030-01-01T10:15');await change('end','2030-01-01T11:45');await change('shareRoom',true);await change('mixedPay','highest');await click(copy.check);expect(mock.rpc.mock.calls[0]).toEqual(['preview_session_edit',expect.objectContaining({p_id:'meeting',p_starts_at:'2030-01-01T03:15:00.000Z',p_ends_at:'2030-01-01T04:45:00.000Z',p_share:true,p_mode:'highest'})]);expect(dom.document.body.textContent).toContain('Synthetic peer');expect(dom.document.body.textContent).toContain(copy.shared);await click(copy.save);expect(mock.rpc.mock.calls[1]).toEqual(['save_session_edit',expect.objectContaining({p_id:'meeting',p_expected_settings:{token:'checked'},p_request:expect.any(String)})]);expect(onSaved).toHaveBeenCalledTimes(1);});
  it('links the edited meeting and each mixed class to its selected class record',async()=>{mock.rpc.mockResolvedValue(preview());await mount();const direct=find(e=>e.tagName==='A'&&e.textContent===copy.openClass);expect(direct?.getAttribute('href')).toBe('/admin/classes?class=class');await change('mixedPay','highest');await click(copy.check);expect(find(e=>e.tagName==='A'&&e.textContent==='Synthetic peer')?.getAttribute('href')).toBe('/admin/classes?class=peer-class');});
  it('sharing alone does not approve a teacher conflict',async()=>{mock.rpc.mockResolvedValue(preview([{row:1,reason:'teacher-conflict'}]));await mount();await change('shareRoom',true);await click(copy.check);expect(button(copy.save)).toBeNull();expect(onSaved).not.toHaveBeenCalled();});
  it('requires travel acknowledgment and resets it on recheck',async()=>{mock.rpc.mockResolvedValue(preview([],[{row:1,reason:'travel',branch:'samyan',other_branch:'pinklao',starts_at:'2030-01-01T01:00:00Z',ends_at:'2030-01-01T02:00:00Z',gap_minutes:120}]));await mount();await click(copy.check);expect(reactProps(button(copy.save)).disabled).toBe(true);const ack=()=>find(e=>e.tagName==='INPUT'&&e.parentElement?.textContent===copy.acknowledge);await act(async()=>{reactProps(ack()).onChange({target:{checked:true}});await settle();});expect(reactProps(button(copy.save)).disabled).toBe(false);await click(copy.edit);await click(copy.check);expect(reactProps(ack()).checked).toBe(false);});
  it('locks choices after a lost reply and retries exactly the same save',async()=>{mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({error:{message:'Lost reply'}}).mockResolvedValueOnce({data:{id:'meeting'}});await mount();await click(copy.check);await click(copy.save);expect(dom.document.body.textContent).toContain(copy.uncertain);expect(onLocked).toHaveBeenLastCalledWith(true);expect(button(copy.edit)).toBeNull();const first=mock.rpc.mock.calls[1][1];await click(copy.retry);expect(mock.rpc.mock.calls[2][1]).toBe(first);expect(onSaved).toHaveBeenCalledTimes(1);});
  it('keeps draft choices when a stale calendar requires a new preview',async()=>{mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({error:{code:'40001'}});await mount();await change('mixedPay','separate');await click(copy.check);await click(copy.save);expect(dom.document.body.textContent).toContain(copy.changed);expect(reactProps(find(e=>e.tagName==='SELECT'&&reactProps(e).name==='mixedPay')).value).toBe('separate');expect(button(copy.check)).not.toBeNull();expect(onSaved).not.toHaveBeenCalled();});
- it('rejects an invalid time range before any RPC',async()=>{await mount();await change('end','2030-01-01T09:00');await click(copy.check);expect(mock.rpc).not.toHaveBeenCalled();expect(dom.document.body.textContent).toContain(copy.invalid);});
+ it('identifies an invalid time range accessibly before any RPC and clears it after correction',async()=>{await mount();await change('end','2030-01-01T09:00');await click(copy.check);expect(mock.rpc).not.toHaveBeenCalled();expect(dom.document.body.textContent).toContain(copy.invalid);expect(dom.document.body.textContent).toContain(copy.invalidTime);const end=()=>find(e=>e.tagName==='INPUT'&&reactProps(e).name==='end');expect(reactProps(end())['aria-invalid']).toBe(true);expect(reactProps(end())['aria-describedby']).toBeTruthy();await change('end','2030-01-01T11:30');expect(reactProps(end())['aria-invalid']).toBe(false);});
 });

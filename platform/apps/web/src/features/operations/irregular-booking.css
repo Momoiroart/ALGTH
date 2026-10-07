@@ -35,3 +35,4 @@
 .irregular-booking .calendar-day[data-marked] .calendar-date { background:var(--color-primary); color:var(--color-on-primary); }
 .irregular-booking .report-selected-mark { font-weight:800; line-height:1; }
 @media(max-width:1023px) { .irregular-booking-layout { grid-template-columns:minmax(0,1fr); } }
+.irregular-scope { padding:1rem; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); } .irregular-steps { display:flex; flex-wrap:wrap; list-style:none; gap:.75rem; padding:0; } .irregular-steps li { padding:.5rem .75rem; border:1px solid var(--color-border); border-radius:8px; font-weight:600; }

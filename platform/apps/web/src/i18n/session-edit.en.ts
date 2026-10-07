@@ -1,4 +1,13 @@
 export const sessionEditEn = {
+  title: 'Reschedule or edit this meeting',
+  scope: 'Changes here apply to this meeting only. Use class setup to change the course or class defaults.',
+  steps: 'Meeting change steps', stepEdit: '1. Make changes', stepReview: '2. Review changes', stepSave: '3. Save meeting',
+  keepDuration: 'Keep the same duration when moving the start',
+  durationHelp: 'The end moves with the start. You can still edit the end to change the length. All times are Bangkok time (UTC+7).',
+  overlapOptions: 'Room sharing and mixed classes (optional)',
+  reviewTitle: 'This meeting: before and after', field: 'Setting', before: 'Currently', after: 'After saving',
+  when: 'Date and time', changedLabel: 'Changed', reset: 'Reset to current meeting',
+  invalidTime: 'The end must be later than the start.', invalidTeacher: 'Choose the teacher for this meeting.', invalidRoom: 'Choose a room with a branch before enabling sharing or mixing.',
   openClass: 'Open class setup',
   check: 'Check changes and conflicts', checking: 'Checking…',
   ready: 'Changes checked. Review the sharing and mixed-pay choices, then save.',

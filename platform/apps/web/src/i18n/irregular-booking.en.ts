@@ -1,4 +1,10 @@
 export const irregularBookingEn = {
+  draftScope: 'Add new meetings for this class. To move an existing meeting, open it in the calendar and choose Reschedule or edit this meeting.',
+  workflowTitle: 'Book meetings in three steps',
+  setupStep: '1. Set the usual teacher, room and time',
+  datesStep: '2. Select dates and adjust individual meetings',
+  reviewStep: '3. Check conflicts, review and book',
+  datesHelp: 'New dates use the settings above. For dates already selected, use Apply settings to selected dates. Each meeting can still have its own teacher, room and time.',
   bulkTitle: 'Apply settings to selected dates',
   bulkHelp: 'Choose which values from the defaults above to copy. This updates every selected draft date, including other months. You can still edit each meeting below; nothing is booked yet.',
   bulkMixTitle: 'Apply mixed-class settings to all selected dates',

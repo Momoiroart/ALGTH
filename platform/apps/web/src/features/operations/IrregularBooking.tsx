@@ -129,6 +129,8 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     } finally { guard.current = false; setBusy(null); invalidateCalendarQueries(client); }
   };
   return <div>
+    <p className="irregular-scope"><strong>{row.name}</strong><br />{copy.draftScope}</p>
+    <ol className="irregular-steps" aria-label={copy.workflowTitle}><li>{copy.setupStep}</li><li>{copy.datesStep}</li><li>{copy.reviewStep}</li></ol>
     <p>{copy.help}</p>
     {details.isPending && <p role="status">{copy.settingsLoading}</p>}
     {details.isError && <div role="alert"><p>{copy.settingsFailed}</p><button disabled={details.isFetching} onClick={() => void details.refetch()}>{detailCopy.retry}</button></div>}
@@ -137,7 +139,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     {payChoice === null && template.isError && <div role="alert"><p>{copy.templateFailed}</p><button disabled={template.isFetching} onClick={() => void template.refetch()}>{detailCopy.retry}</button></div>}
     <BookingClassTeacher key={`${auth.profile?.org_id}:${auth.session?.user.id}:${row.id}`} row={row} teachers={teachers} disabled={locked} onBlocked={blockClassTeacher} />
     <fieldset className="ops-workspace" disabled={locked || classTeacherBlocked || !setupReady}>
-      <legend>{copy.defaults}</legend><p className="ops-muted">{copy.commonHelp}</p>
+      <legend>{copy.setupStep}</legend><p className="ops-muted">{copy.commonHelp}</p>
       <div className="ops-form-grid">
         <label className="ops-field">{ops.teacher}<select data-booking-default="teacher" value={defaults.teacher} onChange={e => setDefaults({ ...defaults, teacher: e.target.value })}><option value="">{detailCopy.unassigned}</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
         <label className="ops-field">{ops.room}<select data-booking-default="room" value={roomId} onChange={e => setDefaults({ ...defaults, room: e.target.value })}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
@@ -173,6 +175,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <button type="button" className="irregular-mix-bulk-action" disabled={!meetings.length || !defaults.mixedPay} onClick={applyMixedBulk}>{copy.bulkMixApply(meetings.length)}</button>
       </section>
       {payChoice && <BookingPayFields course={course} choice={payChoice} onChange={setPayChoice} onReset={() => setPayChoice(bookingPayChoice(course))} day={ordered[0]?.day ?? ''} />}
+      <h3>{copy.datesStep}</h3><p>{copy.datesHelp}</p>
       <div className="irregular-booking-layout">
         <SessionCalendar sessions={calendarSessions} daySummaries={calendarDaySummaries({sessions:calendarSessions,rooms:data.rooms,classes:data.classes,month,locale:auth.locale})} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
           if (!mayEdit()) return;

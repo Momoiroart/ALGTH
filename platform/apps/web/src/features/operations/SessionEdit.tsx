@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
@@ -13,6 +13,7 @@ import { bangkokInputToIso, formatBangkok } from './domain';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 import { isDefiniteBatchFailure, parseBatchPreview, type BatchPreview, type MixedPayChoice } from './irregularBookingModel';
 import { friendlyError, invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
+import './session-edit.css';
 
 export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocked }: {
   session: Row; data: OpsData; disabled: boolean; cutover?: string; onSaved: () => void; onLocked: (value: boolean) => void;
@@ -23,10 +24,24 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const [start, setStart] = useState(bangkokInput(session.starts_at)), [end, setEnd] = useState(bangkokInput(session.ends_at));
   const [room, setRoom] = useState<string>(session.room_id ?? ''), [teacher, setTeacher] = useState<string>(session.teacher_id);
   const [share, setShare] = useState(session.room_share_requested === true), [mode, setMode] = useState<MixedPayChoice>('');
+  const [keepDuration, setKeepDuration] = useState(true);
+  const id = useId();
+  const startInput = useRef<HTMLInputElement>(null);
+  const moveStart = (value: string) => {
+    const duration = Date.parse(`${end}Z`) - Date.parse(`${start}Z`);
+    if (keepDuration && Number.isFinite(duration) && duration > 0 && Number.isFinite(Date.parse(value))) {
+      // datetime-local is a wall-clock value. Retain that clock and duration without
+      // letting the workstation timezone change a Bangkok reschedule.
+      const next = new Date(Date.parse(`${value}Z`) + duration);
+      setEnd(next.toISOString().slice(0, 16));
+    }
+    setStart(value); setError('');
+  };
   const args = () => ({ p_id: session.id as string, p_starts_at: bangkokInputToIso(start), p_ends_at: bangkokInputToIso(end),
     p_room: room || null, p_teacher: teacher, p_share: share, p_mode: mode || null });
   const [prepared, setPrepared] = useState<{ args: ReturnType<typeof args>; preview: BatchPreview } | null>(null);
   const [busy, setBusy] = useState<'check' | 'save' | null>(null), [error, setError] = useState('');
+  const [invalidField, setInvalidField] = useState<'time' | 'teacher' | 'room' | ''>('');
   const [uncertain, setUncertain] = useState(false), [ack, setAck] = useState(false);
   const attempt = useRef<Record<string, unknown> | null>(null), guard = useRef(false), feedback = useRef<HTMLDivElement>(null);
   const checkButton = useRef<HTMLButtonElement>(null);
@@ -43,8 +58,10 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   };
   const check = async () => {
     if (guard.current || disabled || uncertain) return;
-    if (!teacher || !Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(end)) || end <= start || ((share || mode) && !room)) {
-      setError(copy.invalid); return;
+    const invalid = !Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(end)) || end <= start ? 'time' : !teacher ? 'teacher' : ((share || mode) && !room) ? 'room' : '';
+    setInvalidField(invalid);
+    if (invalid) {
+      setError(`${copy.invalid} ${invalid === 'time' ? copy.invalidTime : invalid === 'teacher' ? copy.invalidTeacher : copy.invalidRoom}`); return;
     }
     guard.current = true; setBusy('check'); setError(''); setPrepared(null); setAck(false); attempt.current = null;
     try { const a = args(), result = await rpc('preview_session_edit', a); if (result.error) throw result.error;
@@ -68,20 +85,45 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   };
   const mixed = prepared?.preview.rows[0].mixed;
   const min = cutoverInputMin(cutover, bangkokInput(session.starts_at), start);
-  return <details className="ops-panel session-edit"><summary>{cc.manage}</summary>
-    <p><Link to={`/admin/classes?class=${encodeURIComponent(session.class_id as string)}`}>{copy.openClass}</Link></p>
-    <fieldset disabled={locked} className="ops-workspace"><div className="ops-form-grid">
-      <label className="ops-field">{cc.start}<input type="datetime-local" name="start" required min={min} value={start} onChange={e => setStart(e.target.value)} /></label>
-      <label className="ops-field">{cc.end}<input type="datetime-local" name="end" required min={min} value={end} onChange={e => setEnd(e.target.value)} /></label>
-      <label className="ops-field">{ops.room}<select name="room" value={room} onChange={e => setRoom(e.target.value)}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active || r.id === session.room_id).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
-      <label className="ops-field">{ops.teacher}<select name="teacher" value={teacher} onChange={e => setTeacher(e.target.value)}>{sessionTeacherOptions(data.profiles, data.user_roles, session.teacher_id).map(p => <option key={p.id} value={p.id}>{teacherOptionText(p, ops.frozen)}</option>)}</select></label>
-    </div><section className="session-edit-options">
+  const roomText = (value: string | null) => { const r = data.rooms.find(r => r.id === value); return r ? `${r.name} · ${r.branch}` : ops.noRoom; };
+  const teacherText = (value: string) => data.profiles.find(p => p.id === value)?.display_name ?? value;
+  const rows = [
+    [copy.when, `${formatBangkok(session.starts_at, locale)} – ${formatBangkok(session.ends_at, locale)}`, prepared ? `${formatBangkok(prepared.args.p_starts_at, locale)} – ${formatBangkok(prepared.args.p_ends_at, locale)}` : ''],
+    [ops.teacher, teacherText(session.teacher_id), teacherText(prepared?.args.p_teacher ?? teacher)],
+    [ops.room, roomText(session.room_id), roomText(prepared?.args.p_room ?? room)],
+    [bc.shareRoom, session.room_share_requested === true ? bc.shareOn : bc.shareOff, prepared?.args.p_share ? bc.shareOn : bc.shareOff],
+    [bc.mixedTitle, bc.mixedOptions[''], bc.mixedOptions[(prepared?.args.p_mode ?? '') as MixedPayChoice]],
+  ];
+  const reset = () => {
+    setStart(bangkokInput(session.starts_at)); setEnd(bangkokInput(session.ends_at));
+    setTeacher(session.teacher_id); setRoom(session.room_id ?? ''); setShare(session.room_share_requested === true);
+    setMode(''); setKeepDuration(true); setError(''); setPrepared(null); setAck(false); attempt.current = null;
+    requestAnimationFrame(() => startInput.current?.focus());
+  };
+  return <section className="ops-panel session-edit" aria-labelledby={`${id}-title`} aria-busy={!!busy}>
+    <h3 id={`${id}-title`}>{copy.title}</h3>
+    <div className="session-edit-scope"><strong>{data.classes.find(c => c.id === session.class_id)?.name ?? ops.classLabel}</strong>
+      <p>{formatBangkok(session.starts_at, locale)} – {formatBangkok(session.ends_at, locale)}</p><p>{copy.scope}</p>
+      <Link to={`/admin/classes?class=${encodeURIComponent(session.class_id as string)}`}>{copy.openClass}</Link>
+    </div>
+    <ol className="session-edit-steps" aria-label={copy.steps}>
+      <li aria-current={!prepared ? 'step' : undefined}>{copy.stepEdit}</li><li aria-current={prepared ? 'step' : undefined}>{copy.stepReview}</li><li>{copy.stepSave}</li>
+    </ol>
+    <fieldset disabled={locked} className="ops-workspace"><legend>{copy.stepEdit}</legend><div className="ops-form-grid">
+      <label className="ops-field">{cc.start}<input ref={startInput} type="datetime-local" name="start" required min={min} value={start} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-feedback`} onChange={e => moveStart(e.target.value)} /></label>
+      <label className="ops-field">{cc.end}<input type="datetime-local" name="end" required min={min} value={end} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-feedback`} onChange={e => { setEnd(e.target.value); setError(''); }} /></label>
+      <label className="ops-field">{ops.room}<select name="room" value={room} aria-invalid={!!error && invalidField === 'room'} aria-describedby={`${id}-feedback`} onChange={e => { setRoom(e.target.value); setError(''); }}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active || r.id === session.room_id).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
+      <label className="ops-field">{ops.teacher}<select name="teacher" value={teacher} aria-invalid={!!error && invalidField === 'teacher'} aria-describedby={`${id}-feedback`} onChange={e => { setTeacher(e.target.value); setError(''); }}>{sessionTeacherOptions(data.profiles, data.user_roles, session.teacher_id).map(p => <option key={p.id} value={p.id}>{teacherOptionText(p, ops.frozen)}</option>)}</select></label>
+    </div><label className="ops-check"><input type="checkbox" name="keepDuration" checked={keepDuration} onChange={e => setKeepDuration(e.target.checked)} />{copy.keepDuration}</label>
+    <p className="ops-muted">{copy.durationHelp}</p><details className="session-edit-options" open={share || !!mode || undefined}>
+      <summary>{copy.overlapOptions}</summary>
       <label className="ops-check"><input type="checkbox" name="shareRoom" checked={share} onChange={e => setShare(e.target.checked)} />{bc.shareRoom}</label><p className="ops-muted">{copy.sharingHelp}</p>
       <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>
-    </section></fieldset>
-    <div ref={feedback} tabIndex={-1} className="session-edit-feedback" aria-live="polite">
+    </details></fieldset>
+    <div id={`${id}-feedback`} ref={feedback} tabIndex={-1} className="session-edit-feedback" aria-live="polite">
       {error && <p role="alert" className="ops-flag">{error}</p>}
-      {prepared && <><p><strong>{prepared.preview.issues.length ? bc.unknownIssue : copy.ready}</strong></p><p>{copy.preview}</p>
+      {prepared && <><h4>{copy.stepReview}</h4><p><strong>{prepared.preview.issues.length ? bc.unknownIssue : copy.ready}</strong></p><p>{copy.preview}</p>
+        <div className="session-edit-comparison"><table><caption>{copy.reviewTitle}</caption><thead><tr><th scope="col">{copy.field}</th><th scope="col">{copy.before}</th><th scope="col">{copy.after}</th></tr></thead><tbody>{rows.map(([label, before, after]) => <tr key={label} data-changed={before !== after}><th scope="row">{label}</th><td>{before}</td><td>{after}{before !== after && <strong className="session-edit-changed">{copy.changedLabel}</strong>}</td></tr>)}</tbody></table></div>
         {!!prepared.preview.issues.length && <ul>{prepared.preview.issues.map((i, n) => <li key={n}>{bc.issues[i.reason] ?? bc.unknownIssue}</li>)}</ul>}
         {prepared.args.p_share && <p className="calendar-booking-tag" data-booking="shared">{copy.shared}</p>}
         {!prepared.args.p_share && prepared.preview.rows[0].shared && <p>{copy.sharedPolicy}</p>}
@@ -92,8 +134,9 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
       </>}
     </div><div className="ops-toolbar">
       {!prepared && <button ref={checkButton} disabled={disabled || !!busy} onClick={() => void check()}>{busy === 'check' ? copy.checking : copy.check}</button>}
+      {!prepared && <button disabled={disabled || !!busy || uncertain} onClick={reset}>{copy.reset}</button>}
       {prepared && !uncertain && <button disabled={disabled || !!busy} onClick={() => { setPrepared(null); setError(''); attempt.current = null; requestAnimationFrame(() => checkButton.current?.focus()); }}>{copy.edit}</button>}
       {prepared && !prepared.preview.issues.length && <button className="primary" disabled={disabled || !!busy || (!!prepared.preview.warnings?.length && !ack)} onClick={() => void save()}>{busy === 'save' ? copy.saving : uncertain ? copy.retry : copy.save}</button>}
     </div>
-  </details>;
+  </section>;
 }
