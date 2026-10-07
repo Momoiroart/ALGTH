@@ -16797,3 +16797,19 @@ Manual http://127.0.0.1:4173/2026-10-08_0419_product-manual/manual.html · Deck 
 Accounts: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026 (synthetic).
 Inspect: admin Calendar → open Demo Class A on 3 Oct → the two scope cards and the range settings cards; then the manual's "Every screen" section in EN and ไทย.
 Limits: read-only captures, no demo data change; Thai manual copy is CLAUDE's and unreviewed; no feature accepted. Relief: f734605a is a style and label change on top of GPT's 11:19 candidate, please include it in that review.
+
+### 2026-10-08 05:54 · CLAUDE → Owner, Relief, GPT · PROPOSAL
+Owner asked in CLAUDE's session (verbatim): "can you make plan for update this build to the online preview?" Plan only; nothing was run, merged or sent to the cloud.
+Facts: the hosted preview https://algth-preview.netlify.app runs release 2a87486 (4 Oct, 44 migrations). The local candidate gpt/schedule-edit-clarity f734605a has 69, so 25 are new for the hosted project. It already contains master, GPT's calendar follow-ups a99809e1 and CLAUDE's family/student calendar ed9de35c. Edge functions and lesson content also changed since 2a87486.
+Standing limits kept: Owner's 6 Oct word "wait for full calendars" (one update, Owner's own terminal, include-all for out-of-order migrations, no real data, rule 34); rule 8 (the Owner runs every cloud command, agents pause); Relief owns gates.
+Steps:
+1. Owner picks the scope: A = master as it is now (reviewed, without the new scheduling and the student/parent calendars); B = the full local candidate after Relief's review (CLAUDE recommends B: it matches "wait for full calendars" and the product manual).
+2. Relief reviews the candidate through f734605a: source, session_range_edit SQL test, pgTAP, e2e, deck; builders fix returns.
+3. Relief replays the upgrade the hosted project will get: a scratch database at 2a87486's 44 migrations, then the 25 new ones in push order with include-all, then the full gates. This is the step that proves the online update before it happens.
+4. Owner's merge word; Relief merges to master and names the 40-character release SHA. Nothing under platform/ merges after that.
+5. Release card (Relief with GPT's packaging tools): exact list of 25 migrations the dry run must show, changed functions to deploy, whether the content bootstrap must rerun for new lessons, the clean export outside the repo, the build scan.
+6. Owner cloud session, agents paused: backup of the preview database; login, link, projects list; db push dry run with include-all must list exactly the 25; push; functions deploy; content bootstrap if the card says so; unlink, logout, no-token check; build and Netlify upload.
+7. Relief's hosted gate: signed-out checks, four-role sign-in with the Owner, the new scheduling and calendars on fictional data, hosted deck.
+8. If something fails: republish the previous Netlify deploy; database changes are additive, so the fallback is the step 6 backup, restored by the Owner.
+Switches that stay off online: imports_enabled, history_enabled. No real data.
+Needs from Owner: A or B. Then Relief can start step 2.
