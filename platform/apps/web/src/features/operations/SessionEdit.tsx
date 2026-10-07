@@ -21,20 +21,17 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const { locale } = useAuth(), ops = useOpsCopy(), client = useQueryClient();
   const copy = locale === 'en' ? sessionEditEn : sessionEditTh;
   const cc = locale === 'en' ? calendarEn : calendarTh, bc = locale === 'en' ? irregularBookingEn : irregularBookingTh;
-  const [start, setStart] = useState(bangkokInput(session.starts_at)), [end, setEnd] = useState(bangkokInput(session.ends_at));
+  const [start, setStart] = useState(bangkokInput(session.starts_at));
+  const originalMinutes = (Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60000;
+  const [minutes, setMinutes] = useState(originalMinutes);
+  const endClock = Date.parse(`${start}Z`) + minutes * 60000;
+  const endDate = new Date(endClock);
+  const end = Number.isFinite(endDate.getTime()) ? endDate.toISOString().slice(0, 16) : '';
   const [room, setRoom] = useState<string>(session.room_id ?? ''), [teacher, setTeacher] = useState<string>(session.teacher_id);
   const [share, setShare] = useState(session.room_share_requested === true), [mode, setMode] = useState<MixedPayChoice>('');
-  const [keepDuration, setKeepDuration] = useState(true);
   const id = useId();
   const startInput = useRef<HTMLInputElement>(null);
   const moveStart = (value: string) => {
-    const duration = Date.parse(`${end}Z`) - Date.parse(`${start}Z`);
-    if (keepDuration && Number.isFinite(duration) && duration > 0 && Number.isFinite(Date.parse(value))) {
-      // datetime-local is a wall-clock value. Retain that clock and duration without
-      // letting the workstation timezone change a Bangkok reschedule.
-      const next = new Date(Date.parse(`${value}Z`) + duration);
-      setEnd(next.toISOString().slice(0, 16));
-    }
     setStart(value); setError('');
   };
   const args = () => ({ p_id: session.id as string, p_starts_at: bangkokInputToIso(start), p_ends_at: bangkokInputToIso(end),
@@ -58,7 +55,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   };
   const check = async () => {
     if (guard.current || disabled || uncertain) return;
-    const invalid = !Number.isFinite(Date.parse(start)) || !Number.isFinite(Date.parse(end)) || end <= start ? 'time' : !teacher ? 'teacher' : ((share || mode) && !room) ? 'room' : '';
+    const invalid = !Number.isFinite(Date.parse(start)) || !Number.isInteger(minutes) || minutes < 15 || minutes > 480 || !end || end <= start ? 'time' : !teacher ? 'teacher' : ((share || mode) && !room) ? 'room' : '';
     setInvalidField(invalid);
     if (invalid) {
       setError(`${copy.invalid} ${invalid === 'time' ? copy.invalidTime : invalid === 'teacher' ? copy.invalidTeacher : copy.invalidRoom}`); return;
@@ -95,9 +92,9 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
     [bc.mixedTitle, bc.mixedOptions[''], bc.mixedOptions[(prepared?.args.p_mode ?? '') as MixedPayChoice]],
   ];
   const reset = () => {
-    setStart(bangkokInput(session.starts_at)); setEnd(bangkokInput(session.ends_at));
+    setStart(bangkokInput(session.starts_at)); setMinutes(originalMinutes);
     setTeacher(session.teacher_id); setRoom(session.room_id ?? ''); setShare(session.room_share_requested === true);
-    setMode(''); setKeepDuration(true); setError(''); setPrepared(null); setAck(false); attempt.current = null;
+    setMode(''); setError(''); setPrepared(null); setAck(false); attempt.current = null;
     requestAnimationFrame(() => startInput.current?.focus());
   };
   return <section className="ops-panel session-edit" aria-labelledby={`${id}-title`} aria-busy={!!busy}>
@@ -111,11 +108,10 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
     </ol>
     <fieldset disabled={locked} className="ops-workspace"><legend>{copy.stepEdit}</legend><div className="ops-form-grid">
       <label className="ops-field">{cc.start}<input ref={startInput} type="datetime-local" name="start" required min={min} value={start} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-feedback`} onChange={e => moveStart(e.target.value)} /></label>
-      <label className="ops-field">{cc.end}<input type="datetime-local" name="end" required min={min} value={end} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-feedback`} onChange={e => { setEnd(e.target.value); setError(''); }} /></label>
+      <label className="ops-field">{ops.minutes}<input type="number" name="minutes" required min={15} max={480} step={1} value={Number.isFinite(minutes) ? minutes : ''} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-duration ${id}-feedback`} onChange={e => { setMinutes(e.target.value === '' ? NaN : Number(e.target.value)); setError(''); }} /></label>
       <label className="ops-field">{ops.room}<select name="room" value={room} aria-invalid={!!error && invalidField === 'room'} aria-describedby={`${id}-feedback`} onChange={e => { setRoom(e.target.value); setError(''); }}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active || r.id === session.room_id).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
       <label className="ops-field">{ops.teacher}<select name="teacher" value={teacher} aria-invalid={!!error && invalidField === 'teacher'} aria-describedby={`${id}-feedback`} onChange={e => { setTeacher(e.target.value); setError(''); }}>{sessionTeacherOptions(data.profiles, data.user_roles, session.teacher_id).map(p => <option key={p.id} value={p.id}>{teacherOptionText(p, ops.frozen)}</option>)}</select></label>
-    </div><label className="ops-check"><input type="checkbox" name="keepDuration" checked={keepDuration} onChange={e => setKeepDuration(e.target.checked)} />{copy.keepDuration}</label>
-    <p className="ops-muted">{copy.durationHelp}</p><details className="session-edit-options" open={share || !!mode || undefined}>
+    </div><p id={`${id}-duration`}>{copy.durationHelp}</p><p><strong>{cc.end}: </strong><output aria-live="polite">{end && Number.isInteger(minutes) && minutes >= 15 && minutes <= 480 ? formatBangkok(bangkokInputToIso(end), locale) : copy.invalidTime}</output></p><details className="session-edit-options" open={share || !!mode || undefined}>
       <summary>{copy.overlapOptions}</summary>
       <label className="ops-check"><input type="checkbox" name="shareRoom" checked={share} onChange={e => setShare(e.target.checked)} />{bc.shareRoom}</label><p className="ops-muted">{copy.sharingHelp}</p>
       <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>

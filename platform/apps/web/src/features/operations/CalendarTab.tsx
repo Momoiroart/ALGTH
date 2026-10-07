@@ -1,4 +1,4 @@
-import { SessionEdit } from './SessionEdit';
+import { SessionChangeWorkspace } from './SessionChangeWorkspace';
 import { loadClassDetails } from './classDetails';
 import { IrregularBooking } from './IrregularBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
@@ -307,7 +307,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 <button type="submit">{calendarCopy.save}</button>
               </form></details>
           </fieldset>}
-          {admin && !selected.mixed_group_id && canChangeSession(selected, now, freshReport(reportStatus)) && <SessionEdit
+          {admin && !selected.mixed_group_id && canChangeSession(selected, now, freshReport(reportStatus)) && <SessionChangeWorkspace
             key={selected.id} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText}
             cutover={cutover} onSaved={() => dialog.current?.close()} onLocked={setEditLocked} />}
           {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
