@@ -4,7 +4,8 @@
 -- run functions need now that a history run can exist, the cutover refusal, and Relief's 6 Oct 04:54 P3s 1-4 (P3 5 is
 -- the validation rule below). Undo of a history run is H0c, erasure H0d, the admin reads H0e.
 -- Ordering: after 20261005150000 (the store, the run kind and history_enabled) and every migration it builds on; it
--- sorts after GPT's 20261005174500 and Claude's 20261006170000 (import people preflight), touches no object of either,
+-- sorts after GPT's 20261005174500, the candidate's 20261009120000 and Claude's 20261009130000 (import people preflight),
+-- touches no object of any of them,
 -- and copies the latest body of every function it replaces (named in each section).
 --
 -- 1. migration_runs (Relief P3 4a): a history run stores run_window 'history' (the shape CHECK is rebuilt with that one
@@ -16,7 +17,7 @@
 --    the values come from uuid columns, revisions (0 or more), rounds (1-9999) and stored colours (lowercase).
 -- 4. Kind checks (H0 6). Every Phase 1 step opens its run through import_private.open_run_or_topup (directly, or through
 --    import_private.open_run), which now refuses a history run with 55000 'History run' (the text the people preflight
---    20261006170000 already uses), right after 'Run unavailable': import_rooms, import_link_teachers, import_classes,
+--    20261009130000 already uses), right after 'Run unavailable': import_rooms, import_link_teachers, import_classes,
 --    record_migration_run_items, import_class_sessions, import_operational_courses, import_class_metadata. The same
 --    check is added to begin_migration_topup (a history run is never a parent), migration_verify and
 --    undo_migration_run (a history run is undone by H0c's undo_history_run only). close_migration_run accepts both

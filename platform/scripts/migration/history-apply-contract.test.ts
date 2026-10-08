@@ -638,7 +638,7 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
     }
     expect(latest('import_private.open_run')).toContain('select * into r from import_private.open_run_or_topup(p_org, p_run);');
     expect(latest('import_private.open_run_or_topup')).toBe(fn('import_private.open_run_or_topup'));
-    // The people preflight's text (20261006170000 on its branch) is the same 55000 'History run'.
+    // The people preflight's text (20261009130000 on its branch) is the same 55000 'History run'.
     expect(raises(fn('import_private.open_run_or_topup'))).toEqual([r('Run unavailable', '42501'), r('History run', '55000'),
       r('Parent run unavailable', '55000')]);
     expect(fn('public.close_migration_run')).not.toContain('open_run_or_topup');
