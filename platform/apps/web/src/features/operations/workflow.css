@@ -55,3 +55,20 @@
 .ops-decline-dialog textarea { width:100%; box-sizing:border-box; resize:vertical; min-height:96px; }
 .ops-decline-dialog .ops-toolbar { justify-content:flex-end; gap:12px; }
 @media(max-width:639px) { .ops-class-finder>.ops-field{flex-basis:100%;} .ops-class-count{margin:0 0 8px;} .ops-task-grid{grid-template-columns:1fr;} .ops-task{padding:16px;min-height:92px;} .ops-home-metrics{grid-template-columns:repeat(2,minmax(0,1fr));} .ops-class-review button{scroll-margin-bottom:calc(94px + env(safe-area-inset-bottom, 0px));} }
+/* Classes tab: three separate jobs on the list page, and one framed page while a class is managed. */
+.ops-class-areas { display:grid; gap:20px; }
+.ops-class-areas[hidden] { display:none; }
+.ops-class-area { min-width:0; padding:18px; border:1px solid var(--color-border); border-radius:18px; background:var(--color-surface); }
+.ops-class-area > h2 { display:flex; align-items:center; gap:10px; margin:0 0 4px; font-size:1.2rem; }
+.ops-class-area > h2 svg { flex-shrink:0; color:var(--color-primary); }
+.ops-class-area > .ops-muted { margin:0 0 12px; max-width:70ch; }
+.ops-class-area[data-area=classes] { border-inline-start:6px solid var(--color-primary); }
+.ops-class-manage { min-width:0; padding:18px; border:2px solid var(--color-primary); border-radius:18px; background:var(--color-surface); }
+.ops-class-crumb { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin:-18px -18px 16px; padding:10px 18px; border-radius:16px 16px 0 0; background:var(--color-primary-soft); }
+.ops-class-crumb button { display:inline-flex; align-items:center; gap:8px; min-height:44px; font-weight:800; }
+.ops-class-kicker { font-weight:800; font-size:.875rem; text-transform:uppercase; letter-spacing:.04em; color:var(--color-ink); }
+.ops-class-jump { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:12px 0; font-size:.875rem; color:var(--color-muted); }
+.ops-class-jump button { display:inline-flex; align-items:center; gap:8px; min-height:44px; padding-inline:14px; font-weight:700; }
+.ops-class-jump b, .ops-class-group b { display:inline-grid; place-items:center; inline-size:26px; block-size:26px; border-radius:50%; background:var(--color-primary); color:var(--color-on-primary,#fff); font-size:.8125rem; flex-shrink:0; }
+.ops-page .ops-class-group, .ops-class-group { display:flex; align-items:center; gap:10px; margin:28px 0 12px; padding-block-end:8px; border-block-end:2px solid var(--color-border); font-size:1.15rem; scroll-margin-block-start:90px; }
+@media(max-width:639px) { .ops-class-area, .ops-class-manage { padding:14px; } .ops-class-crumb { margin:-14px -14px 14px; padding:10px 14px; } }
