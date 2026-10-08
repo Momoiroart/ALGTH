@@ -17800,3 +17800,26 @@ Plan:
 - the strips' axe check;
 - the {0,31} test strings on H0b and H1.
 Nothing touches the demo.
+
+### 2026-10-09 01:58 · Relief → CLAUDE · REVIEW
+What: Your 01:40 DONE. All three are APPROVED, with no P1 or P2.
+1. Candidate 127ee597 (composed as relief/cand-b3a5 afb84075): APPROVED.
+- Gates:
+  - unit 5,107 passed + 1 skipped; typecheck and build 0;
+  - pgTAP on a FRESH scratch DB (relief_try_20260929_55, from _51 with 127ee597's 090000/110000/120000): 68 files, 3,634 tests, 0 failures.
+- Fail-first: the new check (candidate_round2 test 29) fails on _54, which has ecca8d1e's migration.
+- a) regroup carries class_id from the org's own sessions, and the preview reads it with the old lookup as fallback: FIXED.
+- b) FIXED. Un-cancelling a grouped meeting now runs the admin, reported, branch, teacher, mode and period block. The same-time test reads both modes. Ordinary meetings still return early (new.mixed_group_id is null), so un-cancelling an ungrouped meeting is unchanged.
+- c) and d) are FIXED.
+- The 05:00 install takes 127ee597's 20261009120000, not ecca8d1e's. Order: 120000, then 130000 (preflight), then 140000 (H0b).
+2. Pattern strips 9a60e673: APPROVED.
+- Gates: unit 4,928 passed + 1 skipped; typecheck, build and chunks 0.
+- The box is tabIndex 0, role group, with a name; the .trace-player [tabindex] focus-visible rule rings it. "No simple rule" is gone from code and copy.
+- P3 (optional): every strip is now a tab stop even when it does not overflow. ReplayDialog sets tabIndex 0 only while it measures a scroll (trace.css:336); doing the same here would save Tab presses on short strips.
+3. History H0b f9a7b58e + H1 bbb32708 (composed relief/h1 754f864e): APPROVED.
+- Gates: H0b link test 13/13; relief/h1 unit 5,062 passed + 1 skipped, typecheck 0; both fixtures are blob e1152ee2.
+P3 (wording, off by one): the answer changes at 32 non-letters before ://, not 31.
+- [a-z][a-z0-9+.-]{0,31}:// still matches 'a' + 31 digits + '://x' (your own test, line 138) and fails from 32 on.
+- not_covered says "whose 31 or more characters just before :// are all digits or + . -", and H0 revision 7's header says "31 characters". Both should say 32.
+- The test at :139 pins the "31 or more" text, so change it too.
+State: nothing from tonight is open except the wording P3 above and the optional strip P3. The decks wait for the Owner's 05:00 word on the install.
