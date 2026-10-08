@@ -37,5 +37,9 @@ export const calendarEn = {
   saveType: 'Save the session type',
   typeApproved: 'This meeting’s report is approved, so its type cannot change. Nothing was saved.',
   typeLocked: 'That pay period is closed, so this meeting’s type cannot change. Nothing was saved.',
+  editLockedMixed: 'No edit tools here: this meeting is part of a mixed class. To change its time, teacher or room, cancel it and book it again.',
+  editLockedReport: 'No edit tools here: a report was already sent for this meeting, so its time, teacher and room are locked.',
+  editLockedCancelled: 'No edit tools here: this meeting is cancelled.',
+  editLockedPast: 'No edit tools here: this meeting has already started.',
 };
 export type CalendarCopy = typeof calendarEn;

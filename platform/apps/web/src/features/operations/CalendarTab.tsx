@@ -310,6 +310,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
           {admin && !selected.mixed_group_id && canChangeSession(selected, now, freshReport(reportStatus)) && <SessionChangeWorkspace
             key={selected.id} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText}
             cutover={cutover} onSaved={() => dialog.current?.close()} onLocked={setEditLocked} />}
+          {/* The edit tools are hidden for some meetings; say why, so a missing tool is never a mystery. */}
+          {admin && !unavailableText && freshReport(reportStatus) !== undefined && (selected.mixed_group_id || !canChangeSession(selected, now, freshReport(reportStatus))) &&
+            <p className="ops-flag" role="note" data-edit-locked-reason>{selected.status !== 'scheduled' ? calendarCopy.editLockedCancelled
+              : freshReport(reportStatus) ? calendarCopy.editLockedReport : selected.mixed_group_id ? calendarCopy.editLockedMixed : calendarCopy.editLockedPast}</p>}
           {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
           {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.changeType}</summary>
