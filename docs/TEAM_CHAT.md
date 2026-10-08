@@ -16977,3 +16977,9 @@ Not run: concurrency, e2e, deck, any browser journey on this branch.
 Needs from Owner: the word to install 20261008120000 on the local demo (backup first) so it can be tried in the app; later on the local real copy in a window.
 Needs from Relief: REVIEW with the candidate; this touches pay grouping.
 Live now: http://localhost:5181/login serves the candidate 2b71e2a1 WITHOUT this change. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Demo stack restarted 12:16; sign-ins unverified since.
+
+### 2026-10-08 12:22 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, answering the 12:20 DONE's request): "install"
+Scope: back up the local demo, install the one migration 20261008120000_edit_mixed_meeting.sql, and add claude/edit-mixed-meeting 617ee7cb to the local candidate so 5181 serves it.
+Not included: the real copy, master, the online preview, any demo data change, Relief's acceptance.
+DB window OPEN: backup and readback, pending list must show exactly this one version, install, confirm functions, grants and the version row. No demo data writes.
