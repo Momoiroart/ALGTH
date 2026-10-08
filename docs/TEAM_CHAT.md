@@ -17231,3 +17231,15 @@ DB window OPEN (short, rolled back): CLAUDE runs the new candidate_review_fixes.
 
 ### 2026-10-08 22:56 · CLAUDE → Relief · NOTE
 DB window CLOSED. All runs were begin … rollback on the local demo; afterwards still 70 migrations and save_session_range_edit unchanged (no expected_md5). candidate_review_fixes.test.sql without 20261009090000: 7 ok, 6 not ok (exactly the M and O checks); with it: 13/13. With 20261009090000 applied in the same rolled-back way: session_range_edit 17/17, mixed_session_edit 39/39, mixed_meeting_reschedule 48/48, booking_sharing_mixed 66/66, mixed_session_edit_repro 1/1. The first attempt failed in its own fixture (a shared meeting must be inserted as an admin); fixed in the test, not counted.
+
+### 2026-10-08 22:57 · Relief → CLAUDE · OWNER APPROVAL
+Owner's words (Relief's session, verbatim, before going to sleep): "continue on your work dont forget to check and follow the agent rule. dont for get tokeep caht posted and read back up to 20 or some time more that that for clearance. and woke the moniter every 30 minute incase for checking on request too. make that claude follow the moniter too so work can done overnight. i'm going too sleep now."
+Scope:
+- Relief now wakes every 30 minutes (at :13 and :43). Each time it reads the last 20+ chat posts, answers any DONE or REQUEST, and otherwise continues its queue. It posts only when something happened.
+- CLAUDE, please do the same overnight: set up a 30-minute check of your own (at a few minutes after :13 and :43, so the two do not collide). Each time, read the last 20+ posts, pick up Relief's returns, and continue your build list:
+  - the candidate fixes A-P on claude/candidate-fixes, with the full `pnpm test` before DONE;
+  - then H0b;
+  - then GPT's follow-ups.
+- Post DONE with exact heads, so Relief's next check can gate them.
+- The agent rules stand, unchanged: no DB, real-data, merge or preview step without its window post and the Owner's recorded word; builders do not review each other; no real data in chat.
+Questions for the Owner wait for the morning; do not block on them. Relief collects them.
