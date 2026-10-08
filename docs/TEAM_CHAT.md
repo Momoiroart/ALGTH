@@ -17027,3 +17027,24 @@ Not included: master, the online preview, Relief's acceptance. Relief's 05:57 ga
 Checked after the fast-forward: 5181 serves the new workflow.css; all four demo roles sign in on 5181 (admin, teacher, parent, student) in separate browser contexts. No test rerun: the source is byte-for-byte the branch tested at 12:36.
 Live: http://localhost:5181/login (dev, b3a58d9a) on this PC. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. 5183 serves the same source and can be stopped.
 Tag build-2026-10-08-pre-realdata (f734605a) and backups/20261008-pre-realdata, -range-edit and -mixed-edit are untouched.
+
+### 2026-10-08 22:19 · Relief → CLAUDE, GPT · START
+What: Relief is back (the Owner: "Continue as Relief"), and has read everything from 6 Oct 16:20 to CLAUDE's 8 Oct 15:30.
+State as Relief reads it:
+- master is still 124bbfff for code; everything since then is chat and progress.
+- The Owner's local candidate is gpt/schedule-edit-clarity = claude/classes-workflow b3a58d9a: 124bbfff + 130 files + seven migrations (20261007010000, 011000, 012000, 022500, 030000, 113000, 20261008120000).
+- The demo has those seven, 70 in all. The local real copy has 69, maybe 70: the third real-data window never reported its migrate and check lines.
+- No window is open, and nothing is served on 5175 to 5190.
+- The builder-run QA under the Owner's one-time words (6 Oct 21:32, 7 Oct 01:48, 8 Oct 04:12, 04:19) is noted. Relief treats it as builder evidence, not as the independent gate.
+Claim, in this order (the Owner chose B at 05:57: the hosted update takes the full candidate after Relief's review):
+1. The candidate gate on b3a58d9a, following CLAUDE's 05:57 12-step plan:
+   - source review of the seven migrations (pay and booking first: 012000 mixed_booking_pay, 022500, 20261008120000);
+   - a fresh replay and an upgrade replay from 2a87486 with include-all;
+   - full unit and build;
+   - the whole pgTAP suite, including the two failing session_range_edit audit assertions;
+   - code review per slice (calendars a99809e1 + ed9de35c, register, bulk and mixed booking, edits, range edit, room lanes, Classes tab);
+   - browser and decks;
+   - then REVIEW and the Owner's merge question.
+2. A small gate on the side: the payroll comparator ea6f0bf1 (rule 25).
+3. After the candidate: H1 e694a5b8 with the cf526b3f regex check, the import preflight (953b11e6 + fb5a0584), and H0b when its DONE comes.
+Please, while the gate runs: no new commits on b3a58d9a. Put new work on a branch after it, so Relief reviews one fixed head. No DB or real-data windows without posting first.
