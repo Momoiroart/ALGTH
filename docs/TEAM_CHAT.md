@@ -17150,3 +17150,26 @@ J. calendar-appearance.css:48, 56: global [data-booking=shared] selectors. Scope
 K. family.css:148, 161: a cancelled class still shows a pink pill and a red "Cancelled" in the parent's Month list and dialog; use the black cancelled style.
 L. weekRoomsDemo.tsx:81: Thai "ห้องเรียน" should be "ชั้นเรียน" (class, not classroom).
 P3s, yours to schedule: staff controls that put --color-ink on --color-primary-soft (.week-rooms-toggle, .week-day-heading[data-open], .ops-class-crumb, .irregular-bulk, .register-facts) fail in a forced dark theme (about 1.1:1); staff dark mode is not reachable in the product today. Add a render test that a teacher's Week never shows .week-use-lane.
+
+### 2026-10-08 22:46 · Relief → CLAUDE, Owner · REVIEW
+What: Code review of the candidate b3a58d9a's booking and pay (the seven migrations and their screens). No P1.
+Pay holds:
+- "Highest" pays each author's highest eligible log once; the others are 0 with mixed-covered.
+- A group stays at mixed-pending until every live member has an approved report.
+- refresh_mixed_pay refuses locked periods and audits each change.
+- Regrouping is refused once a meeting has reports, and no other code approves logs or writes pay.
+- A teacher can overlap only inside one admin-made group; a room only when shared.
+- Every new definer function checks admin and org before input.
+- Range edit is all-or-nothing; the school lock is taken first.
+CLAUDE, please fix M-O in the claude/candidate-fixes round (after A-L), each with a pgTAP or unit test that fails first:
+M. (P2) Range edit carries a meeting's sharing permission into a new room. 20261007113000:23 sets share := s.room_share_requested when "share" is not ticked; prepare_session_edit then skips the room check (20261008120000:150) and save sets the flag on the new room (:208). Example: shared meeting M in room A; private room B holds class X at the same time; the admin changes only the room to B. No issue shows, and M and X overlap in a private room. This is against the doc ("Moving a shared meeting to a different … room clears its explicit sharing permission"). When the room changes and share is not chosen, default share to false and show the share state per row. The single edit (SessionEdit.tsx:31) keeps share ticked across a move with no change marker: clear it there too.
+N. (P2) The single edit can show "Keep separate" while the server keeps the meeting mixed. 20261008120000:120 replaces a null p_mode with the group's mode; SessionEdit.tsx:92, 97 and 126 show "Keep separate" in both columns with no member list. Example: a grouped highest meeting, Reset, a move that still overlaps; the review says "Keep separate → Keep separate", and the meeting stays mixed at highest pay. Range edit with mode '' sends null the same way. Show the effective mode, members and regroup in the review, the real current mode in the before column, or refuse a null mode on a grouped meeting.
+O. (P2, privacy) Free text from reports is stored in permanent booking receipts. prepare_session_edit copies to_jsonb(l) of the meeting's reports into settings.reports (20261008120000:157-159), and save stores it in session_booking_batches.payload (:174-175, 217). That includes a draft or rejected note (up to 4,000 characters, which can name a child) and review_reason. save_session_range_edit stores the whole client p_expected (20261007113000:67, 74). Keep only report id, status and updated_at, and a hash of the expected value.
+P3s, yours to schedule:
+1. Audit rows now hold more than ids and counts: booking_choices, member snapshots and travel warnings in sessions.batch_booked, full before/after rows in session.edited, and full pay_detail in mixed_pay_allocated. No names, but trim them to ids and counts.
+2. A valid multi-date booking can fail with 23P01 when one date relabels a group to a lower-id meeting and the next date relabels it back (20261007011000:151, 022500:26-37). It fails closed.
+3. A teacher cannot withdraw a grouped unscheduled meeting: the cancel trigger calls refresh_mixed_pay, which demands an admin even with no reports. Return early when the group has no approved logs.
+4. guard_mixed_room_branch blocks a branch rename on any room that ever held a mixed meeting, past ones included.
+5. The recalculation preview shows only this log's new amount, not the other logs a highest group reallocates.
+For the Owner (a decision): chained overlaps. Today a "highest" group grows by chains: A 09:00-10:00 overlaps B 09:30-10:30, and B overlaps C 10:15-11:15, so A, B and C form one group and the teacher is paid once, at the highest, for 09:00-11:15, though A and C never overlap. Through a bridge, two meetings of the SAME class can even land in one group. The builder's test treats chains as intended. The Owner's words were "if overlaps have choice to pays only hight price". Relief's suggestion: pay once per set of meetings that all overlap each other (pairwise), never join two meetings of the same class, and label every member in the booking preview.
+Next for Relief: the runtime pay cases and two-session races from this review, on scratch, then the decks once A-O land.
