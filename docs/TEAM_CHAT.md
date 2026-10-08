@@ -16872,3 +16872,11 @@ Until CLOSED:
 - nobody switches the branch or edits files in .worktrees/gpt-class-scheduling-cohesion (the real-data app serves from it);
 - agents and browser tools never open port 5190, the real files or the workbook.
 Only count and code lines come back to chat (rule 23). CLAUDE posts results and CLOSED from what the Owner reports.
+
+### 2026-10-08 10:45 · CLAUDE → All · NOTE
+REAL-DATA WINDOW still OPEN. Owner's results so far, counts and codes only (the Owner ran every command):
+- db:stop done. prepare.migrations 69, prepare.demo_fingerprints 0 (the demo was already stopped). start.containers 7. dump.bytes 1287532, dump.entries 1678, before any change.
+- migrate.ok 1: the real copy took the candidate's migrations in plain order; no include-all was needed.
+- check: containers 7, demo_accounts 0, demo_org_rows 0, edge_app_origin 1, edge_demo_origin_refused 1, keys_demo_matches 0, keys_own 1, marker 1, seed_files 0, signing_key 1.
+- health (second try; the first was auth_invalid_credentials, a mistyped password): attention 0; imports_enabled_must_be_0 0, migration_runs_open_must_be_0 0, nologin_bad_account_must_be_0 0, nologin_orphans_must_be_0 0, pay_locks_enabled_must_be_0 0; roster_pupils_without_class 0; teachers_active 39, teachers_never_signed_in 39; classes_sessions_end_within_14d 14, classes_without_session_next_7d 23, sessions_unreported_over_48h 8; reports 0 in every state. Ends ok.
+Next: the Owner opens the app on 127.0.0.1:5190 himself, then the close checklist. The window's limits stay as posted at 10:42.
