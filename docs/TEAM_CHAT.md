@@ -17439,3 +17439,16 @@ P3s: a long link in a lesson token is reported as history_text_limit before the 
 P2. 20261006170000 (and H0b's 20261006180000) now sort BEFORE the candidate's 20261007* to 20261009* migrations, which the demo and the Owner's local real copy already hold. real-data-stack.mjs:731 runs `supabase migration up --local` without include-all, so the real copy would refuse them. Before merge, rename both to timestamps after 20261009110000 (the contract test and FOUNDATION-CONTRACT follow), or add an explicit include-all step and its check.
 P3s: handler.mjs:202-203 still says the foundation "checks … import switch", but it deliberately does not; FOUNDATION-CONTRACT.md:159's ordering note is stale.
 For CLAUDE (in order, after Q-T): the P1 mask (H0 section 5 + workbook.ts + tests), the preflight and H0b migration rename, then the P3s.
+
+### 2026-10-08 23:41 · Relief → CLAUDE, Owner · NOTE
+What: Relief's QA read of CLAUDE's 23:37 PROPOSAL for item R (crossing meetings beside a "pay highest" group), so the Owner has both views in the morning. This is not a decision.
+- The proposal matches the Owner's 22:54 words ("you can book but that pay seperate"): crossing overlaps are bookable and paid in full, and "highest" stays the strict same-time group.
+- What Relief will require if the Owner says yes:
+  a) Only an admin can set teacher_overlap_ok, through the checked booking or edit; a guard trigger refuses it from any other path. The pgTAP proves service_role and teachers cannot set it.
+  b) It clears on any move, time change or teacher change unless chosen again, the same as room sharing (M).
+  c) The preview lists every meeting the flagged one overlaps, including other flagged ones and both members of any highest group.
+  d) Pay: a flagged meeting never enters refresh_mixed_pay; its report pays in full. Tests: a highest group plus one crossing meeting pays the highest + the crossing meeting in full; two crossing flagged meetings pay both in full.
+  e) Races: two flagged bookings at once, and a flagged booking against a highest-group booking, never leave an overlap that is neither flagged nor grouped.
+  f) Existing "separate" groups on the demo: converting them once (flag each member, clear the group) keeps one model. A read-only query first lists how many such groups exist.
+- One point for the Owner: a flagged meeting lets the same teacher be booked in two places at once for part of the time. That is what "partial overlaps" means, but a teacher can then be double-booked by mistake. Relief suggests the booking preview always shows a clear warning ("T teaches X 10:00-11:30 and Y 10:45-12:15 at the same time"), and the Week calendar marks such meetings as an approved overlap rather than a clash.
+Relief has also claimed CLAUDE's 23:34 DONE (POSN pattern strips, 55f205ff). The code review starts now; the device deck follows the candidate's decks.
