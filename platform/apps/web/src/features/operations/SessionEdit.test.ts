@@ -14,7 +14,7 @@ const session={id:'meeting',class_id:'class',teacher_id:'teacher',room_id:'room'
 const data={classes:[{id:'peer-class',name:'Synthetic peer'}],profiles:[{id:'teacher',display_name:'Synthetic Teacher',status:'active'}],user_roles:[{user_id:'teacher',role:'teacher'}],rooms:[{id:'room',name:'Synthetic Room',branch:'Samyan',active:true}]} as unknown as OpsData;
 const preview=(issues:unknown[]=[],warnings:unknown[]=[])=>({data:{rows:[{shared:true,mixed:{group_id:'group',pay_mode:'highest',members:[{id:'peer',class_id:'peer-class',starts_at:'2030-01-01T03:00:00Z',ends_at:'2030-01-01T04:30:00Z'}]}}],issues,warnings,settings:{token:'checked'},round:null}});
 let root:Root|undefined,client:QueryClient;const onSaved=vi.fn(),onLocked=vi.fn();
-async function mount(){const node=dom.document.createElement('div');dom.document.body.appendChild(node);root=createRoot(node as unknown as HTMLElement);client=new QueryClient({defaultOptions:{queries:{retry:false}}});await act(async()=>{root!.render(createElement(QueryClientProvider,{client},createElement(MemoryRouter,null,createElement(SessionEdit,{session,data,disabled:false,onSaved,onLocked}))));await settle();});}
+async function mount(edited:Record<string,unknown>=session){const node=dom.document.createElement('div');dom.document.body.appendChild(node);root=createRoot(node as unknown as HTMLElement);client=new QueryClient({defaultOptions:{queries:{retry:false}}});await act(async()=>{root!.render(createElement(QueryClientProvider,{client},createElement(MemoryRouter,null,createElement(SessionEdit,{session:edited,data,disabled:false,onSaved,onLocked}))));await settle();});}
 const button=(text:string)=>find(e=>e.tagName==='BUTTON'&&e.textContent===text);
 const click=(text:string)=>act(async()=>{await reactProps(button(text)).onClick();await settle();});
 const change=(name:string,value:string|boolean)=>act(async()=>{reactProps(find(e=>['INPUT','SELECT'].includes(e.tagName)&&reactProps(e).name===name)).onChange({target:{value,checked:value}});await settle();});
@@ -49,4 +49,23 @@ describe('checked existing-session editing',()=>{
  it('locks choices after a lost reply and retries exactly the same save',async()=>{mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({error:{message:'Lost reply'}}).mockResolvedValueOnce({data:{id:'meeting'}});await mount();await click(copy.check);await click(copy.save);expect(dom.document.body.textContent).toContain(copy.uncertain);expect(onLocked).toHaveBeenLastCalledWith(true);expect(button(copy.edit)).toBeNull();const first=mock.rpc.mock.calls[1][1];await click(copy.retry);expect(mock.rpc.mock.calls[2][1]).toBe(first);expect(onSaved).toHaveBeenCalledTimes(1);});
  it('keeps draft choices when a stale calendar requires a new preview',async()=>{mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({error:{code:'40001'}});await mount();await change('mixedPay','separate');await click(copy.check);await click(copy.save);expect(dom.document.body.textContent).toContain(copy.changed);expect(reactProps(find(e=>e.tagName==='SELECT'&&reactProps(e).name==='mixedPay')).value).toBe('separate');expect(button(copy.check)).not.toBeNull();expect(onSaved).not.toHaveBeenCalled();});
  it('identifies an invalid time range accessibly before any RPC and clears it after correction',async()=>{await mount();await change('minutes','0');await click(copy.check);expect(mock.rpc).not.toHaveBeenCalled();expect(dom.document.body.textContent).toContain(copy.invalid);expect(dom.document.body.textContent).toContain(copy.invalidTime);const end=()=>find(e=>e.tagName==='INPUT'&&reactProps(e).name==='minutes');expect(reactProps(end())['aria-invalid']).toBe(true);expect(reactProps(end())['aria-describedby']).toBeTruthy();await change('minutes','90');expect(reactProps(end())['aria-invalid']).toBe(false);});
+ // Relief 8 Oct 22:46 N and M: a grouped meeting's real pay choice is the start, the Before value and what Reset restores;
+ // a new room never keeps the old room's sharing.
+ it('starts a grouped meeting from its pay choice, shows it as Before, and Reset restores it (Relief N)',async()=>{
+   mock.rpc.mockResolvedValue(preview()); await mount({...session,mixed_group_id:'group',mixed_pay_mode:'highest'});
+   const mode=()=>reactProps(find(e=>e.tagName==='SELECT'&&reactProps(e).name==='mixedPay')).value;
+   expect(mode()).toBe('highest');
+   await change('mixedPay','separate'); await click(copy.reset); expect(mode()).toBe('highest');
+   await change('start','2030-01-02T10:00'); await click(copy.check);
+   const row=find(e=>e.tagName==='TR'&&String(e.textContent).includes('If this teacher has overlapping classes'));
+   expect(row).not.toBeNull(); expect(String(row!.textContent)).not.toContain('Keep separate');
+   expect(mock.rpc.mock.calls[0][1].p_mode).toBe('highest');
+ });
+ it('clears the sharing request when the room changes and keeps it when the room comes back (Relief M)',async()=>{
+   await mount({...session,room_share_requested:true});
+   const share=()=>reactProps(find(e=>e.tagName==='INPUT'&&reactProps(e).name==='shareRoom')).checked;
+   expect(share()).toBe(true);
+   await change('room',''); expect(share()).toBe(false);
+   await change('room','room'); expect(share()).toBe(true);
+ });
 });

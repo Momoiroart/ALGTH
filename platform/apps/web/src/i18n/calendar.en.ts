@@ -8,7 +8,7 @@ export const calendarEn = {
   statuses: { scheduled: 'Scheduled', cancelled: 'Cancelled' } as Record<string, string>,
   classStatuses: { active: 'Active', paused: 'Paused', archived: 'Archived' } as Record<string, string>,
   selectedDay: 'Selected day', noDaySessions: 'No sessions on this day.', details: 'Session details', close: 'Close details',
-  sessionCount: 'sessions', chooseDay: 'Choose day', cancellation: 'Cancellation reason', reasonRequired: 'Enter a reason before cancelling.',
+  viewAll: 'View all', sessionCount: 'sessions', chooseDay: 'Choose day', cancellation: 'Cancellation reason', reasonRequired: 'Enter a reason before cancelling.',
   cancelHelp: 'Give a reason, then confirm before this meeting is cancelled.',
   confirmCancel: 'Confirm cancellation', confirmCancelHelp: 'This cancels the meeting. Select Confirm cancellation to continue, or change the reason to start again.',
   manage: 'Change this session', start: 'Starts (Bangkok)', end: 'Ends (Bangkok)', save: 'Save changes',

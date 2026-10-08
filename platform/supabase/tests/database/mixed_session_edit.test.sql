@@ -35,9 +35,9 @@ insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends
 create temporary table plans(label text primary key,p jsonb);
 grant select,insert,update on plans to authenticated;
 create function pg_temp.preview(n int,mode text default null,share boolean default false,room int default 20,day text default '2026-09-10',teacher int default 3) returns jsonb language sql as $$
- select public.preview_session_edit(pg_temp.k(n),(day||' 09:30+07')::timestamptz,(day||' 11:00+07')::timestamptz,pg_temp.k(room),pg_temp.k(teacher),share,mode) $$;
+ select public.preview_session_edit(pg_temp.k(n),(day||' 09:00+07')::timestamptz,(day||' 10:30+07')::timestamptz,pg_temp.k(room),pg_temp.k(teacher),share,mode) $$;
 create function pg_temp.save(n int,request int,label text,mode text default null,share boolean default false,room int default 20,day text default '2026-09-10',ack boolean default true) returns public.sessions language sql as $$
- select public.save_session_edit(pg_temp.k(request),pg_temp.k(n),(day||' 09:30+07')::timestamptz,(day||' 11:00+07')::timestamptz,pg_temp.k(room),pg_temp.k(3),share,mode,(select p->'settings' from plans where plans.label=$3),ack) $$;
+ select public.save_session_edit(pg_temp.k(request),pg_temp.k(n),(day||' 09:00+07')::timestamptz,(day||' 10:30+07')::timestamptz,pg_temp.k(room),pg_temp.k(3),share,mode,(select p->'settings' from plans where plans.label=$3),ack) $$;
 select pg_temp.as_user(pg_temp.k(2));
 insert into plans values('ordinary',pg_temp.preview(40));
 select ok((select p->'issues' @> '[{"reason":"teacher-conflict"}]' from plans where label='ordinary'),'edit keeps teacher conflict without explicit mixing');
@@ -50,7 +50,7 @@ select is(jsonb_array_length(pg_temp.preview(40,'highest',true,22)->'issues'),1,
 select ok(pg_temp.preview(40,'highest',true,24)->'issues' @> '[{"reason":"mix-branch"}]','unknown branch cannot mix');
 select ok(pg_temp.preview(31,'highest',true,20)->'issues' @> '[{"reason":"mix-same-class"}]','same class cannot mix with itself');
 insert into plans values('highest',pg_temp.preview(40,'highest',true));
-select is(jsonb_array_length((select p->'issues' from plans where label='highest')),0,'partial same-branch edit with sharing passes preview');
+select is(jsonb_array_length((select p->'issues' from plans where label='highest')),0,'same-time same-branch edit with sharing passes preview (fix P: highest needs the same time)');
 select is(jsonb_array_length((select p#>'{rows,0,mixed,members}' from plans where label='highest')),1,'preview excludes the edited meeting itself');
 select lives_ok($$select pg_temp.save(40,101,'highest','highest',true)$$,'checked edit joins highest group in occupied room');
 select is((select room_id from public.sessions where id=pg_temp.k(40)),pg_temp.k(20),'edited identity is preserved with new room');

@@ -78,7 +78,7 @@ function Demo() {
     const sameTeacher = sessions.filter(other => other.teacher_id === picked.teacher_id && overlaps(picked, other));
     const minutes = (Date.parse(picked.ends_at) - Date.parse(picked.starts_at)) / 60000;
     return [
-      [en ? 'Class' : 'ห้องเรียน', klass.code], [en ? 'Course' : 'คอร์ส', klass.course_name],
+      [en ? 'Class' : 'ชั้นเรียน', klass.code], [en ? 'Course' : 'คอร์ส', klass.course_name],
       [en ? 'Date' : 'วันที่', new Intl.DateTimeFormat(en ? 'en-GB' : 'th-TH', { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date(picked.starts_at))],
       [en ? 'Time' : 'เวลา', `${clock(picked.starts_at)}–${clock(picked.ends_at)} (${minutes} ${en ? 'minutes' : 'นาที'})`],
       [en ? 'Room' : 'ห้อง', room ? room.name : en ? 'No room set yet' : 'ยังไม่ได้กำหนดห้อง'],
@@ -92,7 +92,7 @@ function Demo() {
   return <main className="ops-page" style={{ padding: 16, maxWidth: 1500, margin: '0 auto' }} lang={locale}>
     <h1 style={{ fontSize: '1.4rem' }}>{en ? 'Week timetable: fictional crowded week' : 'ตารางสัปดาห์: สัปดาห์สมมติที่คาบแน่น'}</h1>
     <p className="ops-muted">{en ? 'Invented classes, rooms and teachers. Nothing here is saved. Saturday 13 March 2027 has every room busy; weekdays are quiet.'
-      : 'ห้องเรียน ห้อง และครูสมมติทั้งหมด ไม่มีการบันทึก วันเสาร์ 13 มี.ค. 2027 ห้องเต็มเกือบทั้งวัน วันธรรมดามีคาบน้อย'}</p>
+      : 'ชั้นเรียน ห้อง และครูสมมติทั้งหมด ไม่มีการบันทึก วันเสาร์ 13 มี.ค. 2027 ห้องเต็มเกือบทั้งวัน วันธรรมดามีคาบน้อย'}</p>
     <div className="calendar-view-options">
       <button type="button" aria-pressed={en} onClick={() => setLocale('en')}>English</button>
       <button type="button" aria-pressed={!en} onClick={() => setLocale('th')}>ไทย</button>

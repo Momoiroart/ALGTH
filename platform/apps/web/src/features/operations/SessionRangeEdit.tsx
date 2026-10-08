@@ -13,7 +13,7 @@ import { isDefiniteBatchFailure, parseBatchPreview, type BatchPreview, type Mixe
 import { rangeBounds, validRangeReceipt } from './sessionRangeModel';
 import { invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 
-type RangePlan = { id: string; before: { starts_at: string; ends_at: string; teacher: string; room: string | null }; preview: BatchPreview };
+type RangePlan = { id: string; before: { starts_at: string; ends_at: string; teacher: string; room: string | null; share?: boolean }; preview: BatchPreview };
 type RangePreview = { count: number; plans: RangePlan[]; issues: {id: string; reason: string}[]; warnings: unknown[] };
 export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {session: Row; data: OpsData; disabled: boolean; onSaved:()=>void; onLocked:(locked:boolean)=>void}) {
   const {locale}=useAuth(), ops=useOpsCopy(), query=useQueryClient(), id=useId();
@@ -79,7 +79,7 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
     <div ref={feedback} tabIndex={-1} aria-live="polite">{error&&<p role="alert">{error}</p>}
       {prepared&&<><h4>{copy.count(prepared.raw.count)}</h4><p>{copy.preserved}</p><p>{copy.atomic}</p><ul>{prepared.plans.map(p=><li key={p.id}><strong>{formatBangkok(p.before.starts_at,locale)} – {formatBangkok(p.before.ends_at,locale)}</strong>
         <p>{ops.teacher}: {person(p.before.teacher)} → {person(prepared.args.p_changes.teacher as string??p.before.teacher)}<br />{ops.room}: {place(p.before.room)} → {place(Object.hasOwn(prepared.args.p_changes,'room')?prepared.args.p_changes.room as string|null:p.before.room)}</p>
-        {Object.hasOwn(prepared.args.p_changes,'share')&&<p>{bc.shareRoom}: {prepared.args.p_changes.share?bc.shareOn:bc.shareOff}</p>}
+        <p>{bc.shareRoom}: {p.before.share?bc.shareOn:bc.shareOff} → {(Object.hasOwn(prepared.args.p_changes,'share')?prepared.args.p_changes.share===true:(Object.hasOwn(prepared.args.p_changes,'room')&&prepared.args.p_changes.room!==p.before.room?false:p.before.share))?bc.shareOn:bc.shareOff}</p>
         {Object.hasOwn(prepared.args.p_changes,'mode')&&<p>{bc.mixedTitle}: {bc.mixedOptions[(prepared.args.p_changes.mode??'') as MixedPayChoice]}</p>}
         {prepared.raw.issues.filter(i=>i.id===p.id).map((i,n)=><p key={n} role="alert">{i.reason==='edit-protected'?copy.protected:i.reason==='edit-grouped'?copy.grouped:(bc.issues as Record<string,string>)[i.reason]??copy.blocked}</p>)}
         {p.preview.rows?.[0]?.mixed?.group_id&&<p>{bc.mixedSummary(p.preview.rows[0].mixed!.members!.length,p.preview.rows[0].mixed!.pay_mode==='highest'?bc.mixedHighest:bc.mixedSeparate)}</p>}

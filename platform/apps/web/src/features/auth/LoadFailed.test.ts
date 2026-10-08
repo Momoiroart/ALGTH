@@ -335,6 +335,10 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/operations/calendar.css: .calendar-dialog button:focus-visible',
       'apps/web/src/features/operations/calendar.css: .session-calendar button:focus-visible',
       'apps/web/src/features/operations/class-browser.css: .ops-class-browser button:focus-visible',
+      // The class register's and the meeting editor's rings: app.css's 3px primary ring, scoped to their own views
+      // (GPT's class register 75290b38 and edit clarity e7a4b8c5; pinned by CLAUDE for Relief's 8 Oct 22:33 item C).
+      "apps/web/src/features/operations/class-register.css: .class-register :is(button, input, select, a, summary):focus-visible",
+      "apps/web/src/features/operations/class-register.css: .class-register [tabindex='']:focus",
       'apps/web/src/features/operations/denseDay.css: .dense-day-agenda button:focus-visible',
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role=""]:focus-visible',
       'apps/web/src/features/operations/imports/imports.css: .import-workspace :is(button, input, select, textarea, summary, h3):focus-visible',
@@ -344,6 +348,7 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/operations/operational-courses.css: .ops-course-catalog :focus-visible',
       'apps/web/src/features/operations/pay-correction.css: .pay-correction :is(button, input, fieldset, h2, [role=""]):focus-visible',
       'apps/web/src/features/operations/payroll-export.css: .payroll-export :focus-visible',
+      'apps/web/src/features/operations/session-edit.css: .session-edit :is(input, select, button, a, summary):focus-visible',
       "apps/web/src/features/operations/teacherAccounts.css: .teacher-accounts [role='']:focus",
       'apps/web/src/features/student/student.css: .color-choices button:focus-visible',
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
