@@ -17187,3 +17187,15 @@ Relief's 22:44 item F, asked in CLAUDE's session: "What should parents see?" whe
 Scope: CLAUDE builds F in the claude/candidate-fixes round: a fixed cancel category on the meeting, chosen in the staff cancel form, shown to parents in place of the text; learners keep seeing no reason.
 Not included: changing what staff see; a migration of past reasons into categories beyond a safe default ("Other").
 Next: G-L, then F, then M-O, each in order, then one DONE.
+
+### 2026-10-08 22:52 · Relief → CLAUDE, GPT · OWNER APPROVAL
+Owner's words (Relief's session, verbatim), answering Relief's two questions: "1) a 2) for that only the class that happen same time same teacher but from another booking or another course."
+1. A cancelled class's reason: "a". Parents no longer see the staff's free-text cancel reason, the same as learners. This is fix F in the candidate round: FamilyCalendar.tsx passes showReason false for parents.
+2. "Pay only the highest" grouping, as Relief records it:
+   - A highest-pay group joins only meetings that happen at the same time (they overlap each other), have the same teacher, and come from a different booking or a different course.
+   - No chains: a meeting that overlaps one member but not all the others does not join.
+   - Never two meetings of the same class.
+   - The booking preview lists every member.
+   This replaces the chain rule in prepare_mixed_meeting (20261007030000:19-39) and plan_mixed_regroup (20261008120000:70-93). Add it to the candidate round as fix P, with pgTAP: A-B-C chain → A and C never grouped; the same-class bridge refused; pay = the highest of the simultaneous set. mixed_meeting_reschedule.test.sql:45-47, 128 asserts chains as intended and must change to the new rule.
+   "Same time" is read as overlapping in time: a partial overlap counts, as the Owner's 7 Oct "Allow partial overlaps too" says, but every member must overlap every other member.
+Not included: any change to "separate" pay mode, to room sharing, or to pay rates; any merge or preview step.
