@@ -92,6 +92,10 @@ describe('minimal history projection',()=>{
     change(s,12,'x'.repeat(50001));expect(run(s).records[0].problems).toEqual(['history_text_limit']);
     change(s,12,'Synthetic drive.google.com/test');expect(run(s).records[0].problems).toEqual(['history_link']);
   });
+  it('reports a long link in a lesson token as a link, not as text that is too long (Relief 23:40 P3)',()=>{
+    const s=fixture();change(s,11,'https://drive.google.com/file/d/'+'a'.repeat(90)+'/view');
+    expect(run(s).records[0].problems).toEqual(['history_link']);
+  });
   it.each(['04/04/2026, 23:59','05/10/2026, 00:00'])('excludes by meeting date even with late submissions: %s',time=>{
     const s=fixture();change(s,8,time);expect(run(s).records[0].disposition).toBe('out_of_window');
   });

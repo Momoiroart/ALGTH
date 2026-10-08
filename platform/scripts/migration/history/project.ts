@@ -97,9 +97,10 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
         if(row[4].trim()) requireHistory(submittedValue!==null,'history_date');
         if(submittedValue!==null) { requireHistory(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/.test(submittedValue),'history_date'); isoDate(submittedValue.slice(0,10)); requireHistory(Number.isFinite(Date.parse(submittedValue)) && bangkok(Date.parse(submittedValue))===submittedValue,'history_date'); }
         const lessons=(d.lessons ?? (row[11].trim() ? [row[11]] : [])).map(s=>s.replace(/\r\n?/g,'\n').normalize('NFC').trim());
+        // A link is named first: a long link is one to remove, not text to shorten (Relief 8 Oct 23:40 P3).
+        requireHistory(!lessons.some(hasLink),'history_link');
         requireHistory(lessons.length<=20 && lessons.every(s=>s.length>0 && [...s].length<=80),'history_text_limit');
         requireHistory(lessons.every(s=>!/\p{Cc}/u.test(s)),'history_invalid');
-        requireHistory(!lessons.some(hasLink),'history_link');
         const totals=row[10].trim() ? parseAttendance(row[10]).value : null;
         requireHistory(!row[10].trim() || totals!==null || d.reported_present!==null && d.reported_total!==null,'history_attendance');
         const present=d.reported_present ?? totals?.present ?? null, total=d.reported_total ?? totals?.total ?? null;

@@ -8,8 +8,9 @@ A-Z folds; `tel:`, `data:` and `javascript:` without `//` deliberately remain
 allowed. Phone numbers are not links. The fixture documents accepted false
 positives and uncovered spellings; this is not a general URL sanitizer.
 
-Display cells replace each whitespace-separated link-bearing part with
-`[link removed]`. The original source, source identity and decisions stay intact:
+A display cell whose text has a link is replaced whole by `[link removed]`
+(Relief 8 Oct 23:40 P1: part-by-part masking left the tail of a link split by
+whitespace visible). The original source, source identity and decisions stay intact:
 reading that workbook back still holds an unresolved source link as `history_link`.
 A link inside an existing decision instead refuses workbook export with that fixed
 code, without exposing text or silently changing an accepted decision. The admin
@@ -21,6 +22,7 @@ and its plan/batch hashes. Held decisions produce
 `history.decision_reviews.<code>` counts even without an in-window report.
 The canary covers `decisionReviews`, records and counts. Control characters in
 lesson tokens use `history_invalid`; length failures retain `history_text_limit`.
+A lesson token with a link is `history_link` before any length check.
 
 Validation: the original return reproduced 84 failed cases across the shared link
 contract, workbook mask, held-decision count and control-character code. One new
