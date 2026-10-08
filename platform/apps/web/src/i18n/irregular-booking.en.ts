@@ -57,7 +57,7 @@ export const irregularBookingEn = {
     'mix-branch': 'Mixed classes need rooms in the same known branch. Choose rooms first; different branches cannot mix.',
     'mix-same-class': 'This class already has an overlapping meeting. Edit the existing meeting instead of mixing it with itself.',
     'mix-pay-choice': 'This existing mixed group has a different pay choice. Use its current choice.',
-    'mix-cross-highest': 'This time crosses a pay-only-the-highest group without matching it or lying wholly inside it. Book it at the group’s time or inside it. Separate pay beside such a group waits for the Owner’s decision.',
+    'mix-cross-highest': 'This time crosses a pay-only-the-highest group without matching it or lying wholly inside it. Book it at the group’s time or inside it, or at a time that does not overlap the group.',
     'mix-reported': 'A meeting in this group already has a teaching report. It cannot be regrouped.',
     'mix-not-same-time': 'Pay only the highest needs the same time: equal start and end, or one class wholly inside the other. Choose Pay each separately for this overlap.',
     'mix-chain': 'This meeting overlaps only some classes of that group. Every class in a group must overlap every other one. Pick another time.',

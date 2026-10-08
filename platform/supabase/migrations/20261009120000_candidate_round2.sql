@@ -29,9 +29,10 @@ begin
  if new.mixed_group_id is null then return new; end if;
  -- The group rules at row level (Relief 8 Oct 23:33 Q): never two meetings of one class; every member overlaps every
  -- other; in a highest group every pair is same-time (equal, or one wholly inside the other). Checked whenever a row
- -- enters a group or a grouped row's time changes, against the group's other live members as they stand.
- if new.status<>'cancelled' and (tg_op='INSERT' or (new.mixed_group_id,new.mixed_pay_mode,new.starts_at,new.ends_at)
-   is distinct from (old.mixed_group_id,old.mixed_pay_mode,old.starts_at,old.ends_at)) then
+ -- enters a group, a grouped row's time changes or a cancelled grouped row is scheduled again (Relief 9 Oct 00:24 P3 3),
+ -- against the group's other live members as they stand.
+ if new.status<>'cancelled' and (tg_op='INSERT' or (new.mixed_group_id,new.mixed_pay_mode,new.starts_at,new.ends_at,old.status='cancelled')
+   is distinct from (old.mixed_group_id,old.mixed_pay_mode,old.starts_at,old.ends_at,false)) then
   if exists(select 1 from public.sessions s where s.org_id=new.org_id and s.mixed_group_id=new.mixed_group_id and s.id<>new.id
    and s.status<>'cancelled' and (s.class_id=new.class_id or not (s.starts_at<new.ends_at and new.starts_at<s.ends_at)
     or (new.mixed_pay_mode='highest' and not ((s.starts_at<=new.starts_at and s.ends_at>=new.ends_at)
@@ -320,8 +321,9 @@ create or replace function public.session_cancel_reasons(p_ids uuid[])
 returns table(id uuid,cancel_reason text) language plpgsql stable security definer set search_path=pg_catalog as $$
 declare org uuid:=public.current_org();
 begin
- if p_ids is null or cardinality(p_ids)>500 then raise exception 'Invalid meeting list' using errcode='22023'; end if;
+ -- Role and school first, then the input (Relief 9 Oct 00:24 P3 2).
  if org is null or not (public.has_role('admin',org) or public.has_role('teacher',org)) then return; end if;
+ if p_ids is null or cardinality(p_ids)>500 then raise exception 'Invalid meeting list' using errcode='22023'; end if;
  return query select s.id,s.cancel_reason from public.sessions s
   where s.org_id=org and s.id=any(p_ids) and s.cancel_reason is not null
    and (public.has_role('admin',org) or (public.has_role('teacher',org) and (s.teacher_id=auth.uid() or public.teaches_class(s.class_id))));
@@ -333,13 +335,19 @@ grant execute on function public.session_cancel_reasons(uuid[]) to authenticated
 -- session_read rule itself: an admin sees the school, a teacher their own meetings and the classes they teach.
 create or replace function public.get_calendar_sessions(p_from timestamptz,p_to timestamptz)
 returns setof public.sessions language plpgsql stable security definer set search_path=pg_catalog as $$
-declare org uuid:=public.current_org();
+declare org uuid:=public.current_org(); admin boolean; s public.sessions;
 begin
  if org is null or not (public.has_role('teacher',org) or public.has_role('admin',org)) then raise exception 'Calendar unavailable' using errcode='42501'; end if;
  if p_from is null or p_to is null or p_to<=p_from or p_to-p_from>interval '32 days' then raise exception 'Invalid calendar range' using errcode='22023'; end if;
- return query select s.* from public.sessions s where s.org_id=org and tstzrange(s.starts_at,s.ends_at,'[)') && tstzrange(p_from,p_to,'[)')
-  and (public.has_role('admin',org) or s.teacher_id=auth.uid() or public.can_view_class(s.class_id))
-  order by s.starts_at,s.id;
+ admin:=public.has_role('admin',org);
+ for s in select x.* from public.sessions x where x.org_id=org and tstzrange(x.starts_at,x.ends_at,'[)') && tstzrange(p_from,p_to,'[)')
+  and (admin or x.teacher_id=auth.uid() or public.can_view_class(x.class_id))
+  order by x.starts_at,x.id loop
+  -- The reason is staff text: a row seen only as a family member (can_view_class's learner or guardian branch) has
+  -- none (Relief 9 Oct 00:24 P3 1), as in session_cancel_reasons.
+  if not (admin or s.teacher_id=auth.uid() or public.teaches_class(s.class_id)) then s.cancel_reason:=null; end if;
+  return next s;
+ end loop;
 end $$;
 revoke all on function public.get_calendar_sessions(timestamptz,timestamptz) from public,anon,authenticated;
 grant execute on function public.get_calendar_sessions(timestamptz,timestamptz) to authenticated;

@@ -6,7 +6,7 @@
 --   not-same-time     a highest group holds a crossing pair (neither equal nor one wholly inside the other)
 --   modes-differ      live members carry different pay modes
 --   teachers-differ   live members have different teachers
---   alone             only one live member is left in the group
+--   A group with one live member left (its partner cancelled) is by design, so it is not listed (Relief 9 Oct 00:24 P3 6).
 begin transaction read only;
 with live as (
  select org_id,id,class_id,teacher_id,starts_at,ends_at,mixed_group_id g,mixed_pay_mode mode
@@ -27,8 +27,8 @@ with live as (
 select x.org_id school,x.g group_id,x.modes,x.members,
  concat_ws(',',case when p.class_twice then 'class-twice' end,case when p.apart then 'apart' end,
   case when p.not_same_time then 'not-same-time' end,case when x.mode_count>1 then 'modes-differ' end,
-  case when x.teacher_count>1 then 'teachers-differ' end,case when x.members=1 then 'alone' end) broken
+  case when x.teacher_count>1 then 'teachers-differ' end) broken
 from groups x left join pairs p on p.org_id=x.org_id and p.g=x.g
-where p.class_twice or p.apart or p.not_same_time or x.mode_count>1 or x.teacher_count>1 or x.members=1
+where p.class_twice or p.apart or p.not_same_time or x.mode_count>1 or x.teacher_count>1
 order by x.org_id,x.g;
 rollback;
