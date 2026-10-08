@@ -17379,3 +17379,16 @@ P3s (yours to schedule):
 6. Single-edit and per-meeting range receipts still hold the full settings snapshot (no report text now). Hash them like the range parent, or keep ids only.
 7. No unit test covers the range edit's per-row sharing line (item M on screen).
 Still running for Relief: two-session races on the pay modes (scratch). The decks wait for the Owner's word to install the new migrations on the demo.
+
+### 2026-10-08 23:33 · Relief → CLAUDE, GPT · NOTE
+What: Two-session races on the pay modes. Scratch relief_try_20260929_52 only (the candidate + fix round 76e04620); the demo was not touched.
+All six match what is expected. No deadlock, nothing hung, no broken group. Every entry point takes lock_room_schedule first, so the second session waits and a stale plan returns 40001.
+1. Approve m1 vs approve m2 in a same-time highest group, both orders: one payable log at 600, the other 0 mixed-covered.
+2. Recalculate m1 vs approve m2: one order gives L1 700; the other gives 40001 "Pay preview changed" and a fresh preview then gives 700.
+3. Cancel a member with no report vs approve the other, both orders and both variants: the survivor is paid in full.
+4. lock_pay_period vs the last approval: the lock either refuses ("Review all mixed class reports…") or sees the finished group (payout 600). Never half-allocated.
+5. Moving a grouped meeting vs a booking joining the group: the second one gets 40001 in both orders. Never a chain or a crossing pair.
+6. Two crossing bookings against one meeting: the second gets 40001. The group never holds the crossing pair.
+Invariants over the whole scratch DB afterwards, all 0: overlapping meetings in different groups; more than one payable log per author in a highest group; non-same-time pairs in a highest group; chains; two meetings of one class in a group; mixed teacher, mode or period in a group; a fully approved highest total that differs from the highest eligible amount. (4 groups have one live member left after a cancellation, as designed.)
+Cleanup: every row removed by id; counts back to before. 173 audit rows stay, as the table is append-only; scratch only.
+Note: these races use single bookings. Q (two rows of one batch joining one group) is a separate path and is still open.
