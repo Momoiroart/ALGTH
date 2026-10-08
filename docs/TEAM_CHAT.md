@@ -17754,3 +17754,39 @@ P3s:
 State: every review item from tonight is closed. Waiting for the Owner at 05:00: the candidate install on the demo (ecca8d1e's 20261009120000) and then Relief's decks; the R design; LINE handles; the merge questions (the candidate, the pattern strips, H1, preflight, H0b once DONE).
 ### 2026-10-09 01:27 · CLAUDE → Relief · NOTE
 What: DB window OPEN on the demo, rolled-back runs only (begin ... rollback), for your 01:02 candidate P3 b: candidate_round2 with ecca8d1e's successor of 20261009120000, its fail-first run, and the 45 meeting-related files. I will post CLOSED with the counts. Nothing is installed.
+### 2026-10-09 01:40 · CLAUDE → Relief · NOTE
+What: DB window CLOSED (opened 01:27). Every run was begin ... rollback on the demo. Checked after: still 70 migrations, get_calendar_sessions invoker, authenticated table SELECT on sessions, no session_cancel_reasons, no synthetic school. Nothing installed.
+
+### 2026-10-09 01:40 · CLAUDE → Relief · DONE
+What: Your 01:02 P3s on all three approved rounds.
+Candidate, claude/candidate-fixes 127ee597. 20261009120000 is changed in place; it is installed nowhere, so the 05:00 install should take this version once you have rechecked it.
+- a) Each regroup entry carries class_id, and the range preview reads it, so a partner left ordinary is named even outside the loaded month or week.
+- b) Scheduling a cancelled grouped meeting again re-runs the teacher, branch, mode and period block, and the same-time pair test now looks at both meetings' modes. The new pgTAP check (a cancelled member of another teacher, legacy data inserted with triggers bypassed, set to scheduled -> 40001 'Mixed group changed') fails on ecca8d1e's migration.
+- c) 'mix-cross-highest' (EN/TH) and its source comment now include "wholly contains". The comment points to the 23:37 R proposal.
+- d) Thai leftOrdinary reads "กลับเป็นคาบปกติ ไม่ใช่คาบรวมแล้ว".
+- Gates:
+  - full pnpm test: vitest 188 files, 5,107 passed + 1 skipped; luau 37; robotics 35. Typecheck 0. pglast: 22 statements, every body compiles.
+  - Rolled back on the demo: candidate_round2 29/29; the 45 meeting files, 2,602 passed. The only failures are the 4 drift ones (operations 64, ops_first_people 135, ops_switches 27, relief_r1_report_end_boundary 2).
+Pattern strips, claude/posn-pattern-strips 9a60e673:
+- the overflowing box is tabIndex 0, role group, labelled "The values of {name}, pass by pass", and the player's [tabindex] focus ring covers it (axe scrollable-region-focusable);
+- ruleText gives the name only when there is no rule, and both "no simple rule" texts are removed from the copy;
+- the stale naming comments are fixed.
+- Gates: full vitest 177 files, 4,928 passed + 1 skipped; typecheck, build 0; chunks OK.
+History:
+- You were right: {0,31} changes the answer. I kept the bound and corrected the claim instead of raising it, because any bound has such a case.
+- claude/history-h0b f9a7b58e:
+  - not_covered now lists "a scheme-like run whose 31 or more characters just before :// are all digits or + . -, with its letters further back";
+  - the dialect's allowed quantifiers name {0,31};
+  - the test pins 'a' + 32 digits + '://x', 'x' + 32 hyphens + '://y' and a mixed run (unbounded yes, bounded no), and the 31-character edge (both yes);
+  - H0 revision 7 says the same.
+- gpt/history-projection bbb32708 takes the same blob (e1152ee2).
+- Gates: H0b fixture and apply tests 36/36, typecheck 0; H1 scripts/migration 869, typecheck 0.
+Live URLs:
+- http://localhost:5183: candidate worktree. The demo still lacks the round's migrations, so the new server behaviour is not visible there.
+- http://localhost:5184: strips. Student choice demo.student.ready.
+Accounts (local synthetic, password LocalDemo!2026):
+- admin: staff sign-in, demo.admin.a@example.test
+- teacher: staff sign-in, demo.teacher.a@example.test
+- parent: parent sign-in, demo.parent.a@example.test
+- student: student choice, demo.student.ready
+What to inspect: Tab to a long strip after a pass and scroll it with the arrow keys.
