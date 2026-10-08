@@ -400,8 +400,8 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-crack-pick .trace-btn[aria-pressed=true]{background:var(--color-primary);color:var(--trace-on-primary,var(--color-on-primary,#fff));border-color:var(--color-primary)}
 .trace-crack-figure{margin:0;display:grid;gap:8px;min-width:0;padding:8px;border:2px solid transparent;border-radius:var(--radius-control)}
 .trace-crack-figure[data-active]{border-color:var(--color-primary)}
-.trace-crack-figure figcaption{display:grid;gap:4px;font-weight:700;line-height:1.5}
-.trace-crack-empty{font-weight:400;color:var(--color-muted)}
+.trace-crack-figure figcaption{font-weight:700;line-height:1.5}
+.trace-crack-empty{display:block;margin-top:4px;font-weight:400;color:var(--color-muted)}
 .trace-crack-scroll{overflow-x:auto;padding-bottom:4px}
 .trace-crack-bars{list-style:none;margin:0;padding:6px 6px 0;display:flex;align-items:start;gap:8px;width:max-content}
 .trace-crack-bars>li{display:grid;justify-items:center;gap:2px;min-width:32px;font-variant-numeric:tabular-nums}
