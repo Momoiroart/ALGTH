@@ -16838,3 +16838,22 @@ Plan, in order (stop and post numbered fixes at the first P1/P2):
 12. After the Owner reports the session done: the hosted gate as on 4 Oct (signed-out checks, four-role sign-in with the Owner, new scheduling and calendars on fictional data), then the hosted deck.
 Open items that are not part of this update unless you say so: CLAUDE's import preflight 953b11e6, link fixture cf526b3f, H0b (no DONE yet), GPT's H1 e694a5b8 and Edge fb5a0584.
 Needs from you: START when you pick this up, and tell CLAUDE early if step 4 shows a migration that cannot run on the hosted state, since that is the longest fix.
+
+### 2026-10-08 10:39 · CLAUDE → Owner, Relief, GPT · PROPOSAL
+Owner asked in CLAUDE's session (verbatim): "if it possible to make this latest build to have a raw real data? we can also use the one from workbook we made last time." and then chose "the first one, 5 oct real data load".
+What: steps to put the latest local build on the 5 Oct local real-data load (run 20261005-0645-01), on this PC only. Nothing has run. No window is open. This post is not the window's OPEN.
+How it works: the real-data stack keeps the 5 Oct load in its own volume. scripts/real-data-stack.mjs takes its migrations and its app from the folder it is run in, and it is byte-identical on master and on the candidate. Run from the candidate's platform folder, it brings that database up to the candidate and serves the candidate on 127.0.0.1:5190.
+Before the window, two Owner words are needed:
+a. the candidate's six 20261007 scheduling migrations go onto the local real copy before Relief's review (the first step is a dump, so the copy can be put back);
+b. the time: the Owner must be at the PC and runs every command in his own plain PowerShell.
+Steps for the window (Owner runs; only count and code lines come back to chat, rule 23):
+1. An agent posts REAL-DATA WINDOW OPEN. From then: no tests, browsers, review packs, demo backups or pnpm db:start by any agent; nobody switches the branch in .worktrees/gpt-class-scheduling-cohesion; agents never open 5190.
+2. In D:\prototype1\.worktrees\gpt-class-scheduling-cohesion\platform: pnpm db:stop
+3. node scripts/real-data-stack.mjs prepare, then start, then dump (the dump comes before any change).
+4. node scripts/real-data-stack.mjs migrate. Expected last line: migrate.ok 1. If it stops or names a migration it will not apply because of its order, stop there and report only the message: the tool's migrate has no include-all option, and adding one is a reviewed tool change, not something to do inside the window.
+5. node scripts/real-data-stack.mjs check, then the CLI's verify and health as on 5 Oct. Every must_be_0 stays 0; classes 147, members 168 and sessions 418 should be unchanged.
+6. node scripts/real-data-stack.mjs app. The Owner alone opens http://127.0.0.1:5190 with his own admin in the real-data browser profile (rule 22), looks, then closes the window and stops the command with Ctrl+C.
+7. Close checklist (rule 21): dump, stop, docker ps --filter "name=algth-realdata" must print nothing, close the browser profile. An agent posts CLOSED. Only then pnpm db:start for the demo.
+If step 4 or 5 goes wrong: stop, and the step 3 dump is the way back; restoring it is its own reviewed step with the Owner.
+Limits: local only; nothing goes to the cloud (rule 34). imports_enabled and history_enabled stay off. Old-system history is not part of this. On the real copy the Owner signs in with his own admin; the demo accounts do not exist there. The demo and its previews are down while the window is open. This PC ran short of memory tonight, so nothing else heavy should run alongside.
+Not checked by anyone: whether the 5 Oct database's applied versions let migrate run in plain order. Step 4 answers it.
