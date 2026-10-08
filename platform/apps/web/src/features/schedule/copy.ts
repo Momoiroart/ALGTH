@@ -8,9 +8,7 @@ export type ClassCalendarCopy = Pick<FamilyCopy,
   | 'calendarView' | 'viewWeek' | 'viewMonth' | 'prevWeek' | 'nextWeek' | 'today' | 'weekList' | 'noSessionsWeek'
   | 'calendarLoading' | 'weekNote' | 'todayBadge' | 'startedBefore' | 'endsAfter' | 'sessionOpen' | 'legend' | 'legendOther'
   | 'detailWhen' | 'detailLength' | 'detailMinutes' | 'detailRoom' | 'detailType' | 'detailStatus' | 'detailReason'
-  | 'statusScheduled' | 'statusNow' | 'statusCancelled' | 'statusDone' | 'close' | 'kinds'>
-  // Only the parent page shows why a class was cancelled, as a fixed category; the learner's copy has none.
-  & Partial<Pick<FamilyCopy, 'cancelCategories'>>;
+  | 'statusScheduled' | 'statusNow' | 'statusCancelled' | 'statusDone' | 'close' | 'kinds'>;
 
 /** The words for a class's state (sessionState), the same in the week list, the month list and the details. */
 export const statusText = (state: SessionState, t: ClassCalendarCopy) =>

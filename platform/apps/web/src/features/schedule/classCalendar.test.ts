@@ -44,10 +44,10 @@ const at = (day: string, time: string) => `2026-10-${day}T${time}:00+07:00`;
 const names: Record<string, string> = { c1: 'Demo Class A', c2: 'Demo Class B' };
 const rooms = [{ id: 'room-sy', name: 'SY1', branch: 'Samyan' }, { id: 'room-on', name: 'Online 1', branch: 'Online' }];
 const sessions = [
-  { id: 's-mon-a', class_id: 'c1', starts_at: at('05', '17:00'), ends_at: at('05', '18:30'), status: 'scheduled', kind: 'weekly', cancel_category: null, room_id: 'room-sy' },
-  { id: 's-mon-b', class_id: 'c2', starts_at: at('05', '18:00'), ends_at: at('05', '19:00'), status: 'scheduled', kind: 'group', cancel_category: null, room_id: 'room-on' },
-  { id: 's-wed-x', class_id: 'c1', starts_at: at('07', '17:00'), ends_at: at('07', '18:30'), status: 'cancelled', kind: 'weekly', cancel_category: 'holiday', room_id: 'room-sy' },
-  { id: 's-fri', class_id: 'c2', starts_at: at('09', '10:00'), ends_at: at('09', '10:20'), status: 'scheduled', kind: 'makeup', cancel_category: null, room_id: null },
+  { id: 's-mon-a', class_id: 'c1', starts_at: at('05', '17:00'), ends_at: at('05', '18:30'), status: 'scheduled', kind: 'weekly', cancel_reason: null, room_id: 'room-sy' },
+  { id: 's-mon-b', class_id: 'c2', starts_at: at('05', '18:00'), ends_at: at('05', '19:00'), status: 'scheduled', kind: 'group', cancel_reason: null, room_id: 'room-on' },
+  { id: 's-wed-x', class_id: 'c1', starts_at: at('07', '17:00'), ends_at: at('07', '18:30'), status: 'cancelled', kind: 'weekly', cancel_reason: 'Synthetic reason', room_id: 'room-sy' },
+  { id: 's-fri', class_id: 'c2', starts_at: at('09', '10:00'), ends_at: at('09', '10:20'), status: 'scheduled', kind: 'makeup', cancel_reason: null, room_id: null },
 ];
 const parent = (view?: 'week' | 'month') => renderToStaticMarkup(createElement(FamilyCalendar, { classIds: ['c1', 'c2'], className: (id: string) => names[id] ?? 'Class', defaultView: view }));
 const student = () => renderToStaticMarkup(createElement(StudentSchedule));
@@ -210,7 +210,7 @@ describe('what the calendar reads', () => {
     expect(state.queries[0].queryKey).toEqual(['family-calendar', 'viewer', 'c1,c2', '2026-09-27T17:00:00.000Z']);
     expect(await state.queries[0].queryFn()).toEqual({ sessions, rooms });
     expect(calls).toEqual([
-      ['sessions', 'select', 'id,class_id,starts_at,ends_at,status,kind,cancel_category,room_id'], ['sessions', 'in', 'class_id', ['c1', 'c2']],
+      ['sessions', 'select', 'id,class_id,starts_at,ends_at,status,kind,cancel_reason,room_id'], ['sessions', 'in', 'class_id', ['c1', 'c2']],
       ['sessions', 'gte', 'starts_at', '2026-09-27T17:00:00.000Z'], ['sessions', 'lt', 'starts_at', '2026-11-01T17:00:00.000Z'], ['sessions', 'order', 'starts_at'],
       ['rooms', 'select', 'id,name,branch'], ['rooms', 'in', 'id', ['room-sy', 'room-on']],
     ]);
@@ -226,15 +226,15 @@ describe('what the calendar reads', () => {
     expect(calls[1]).toEqual(['sessions', 'in', 'class_id', ['c1', 'c2']]);
     expect([calls[2][3], calls[3][3]]).toEqual(['2026-10-02T17:00:00.000Z', '2026-10-10T17:00:00.000Z']);
   });
-  it('neither page reads the staff’s cancel reason; the parent’s reads the fixed category, the learner’s nothing', async () => {
+  it('the learner’s page does not read the staff’s cancel reason; the parent’s still does', async () => {
     student();
     calls.length = 0; await state.queries.find(item => item.queryKey[0] === 'student-schedule')!.queryFn();
     expect(calls[0]).toEqual(['sessions', 'select', 'id,class_id,starts_at,ends_at,status,kind,room_id']);
     parent('week');
     calls.length = 0; await state.queries.find(item => item.queryKey[0] === 'family-calendar')!.queryFn();
-    expect(calls[0]).toEqual(['sessions', 'select', 'id,class_id,starts_at,ends_at,status,kind,cancel_category,room_id']);
+    expect(calls[0]).toEqual(['sessions', 'select', 'id,class_id,starts_at,ends_at,status,kind,cancel_reason,room_id']);
     // Nor does its page print one, whatever a row carries.
-    expect(student()).not.toMatch(/Holiday or school closed|>Why<|เหตุผล/);
+    expect(student()).not.toMatch(/Synthetic reason|>Why<|เหตุผล/);
   });
   it('the learner’s classes come from the course map’s own source, with the classes that learn elsewhere', async () => {
     const asked: unknown[][] = [];

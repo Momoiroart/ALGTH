@@ -42,7 +42,6 @@ export const familyTh: FamilyCopy = {
   noSessionsMonth: 'เดือนนี้ไม่มีชั้นเรียน', calendarUnavailable: 'ยังเปิดปฏิทินไม่ได้ ลองใหม่ภายหลัง',
   sessionOpen: (name: string, time: string) => `${name} เวลา ${time}: ดูรายละเอียด`,
   detailWhen: 'เวลา', detailLength: 'ระยะเวลา', detailMinutes: (n: number) => `${n} นาที`, detailRoom: 'ห้อง', detailType: 'ประเภท', detailStatus: 'สถานะ',
-  cancelCategories: { teacher_unavailable: 'ครูไม่ว่าง', holiday: 'วันหยุดหรือโรงเรียนปิด', rescheduled: 'ย้ายไปเวลาอื่น', other: 'อื่น ๆ' },
   statusScheduled: 'ตามตาราง', statusNow: 'กำลังเรียนอยู่', statusCancelled: 'ยกเลิกแล้ว', statusDone: 'เรียนแล้ว', detailReason: 'เหตุผล', close: 'ปิด',
   kinds: { weekly: 'ชั้นเรียนประจำสัปดาห์', group: 'ชั้นเรียนกลุ่ม', private: 'เรียนส่วนตัว', intensive: 'คอร์สเข้มข้น', intro: 'คลาสทดลอง', makeup: 'คลาสชดเชย', catchup: 'คลาสตามเก็บ' },
   achievements: 'ตรา', noAchievements: 'ตราแรกกำลังรออยู่',

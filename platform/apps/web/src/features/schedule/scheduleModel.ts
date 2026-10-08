@@ -8,9 +8,8 @@ import { safeRoom } from '../operations/dayLanesModel';
 import { denseBranchIdentity } from '../operations/denseDayModel';
 import { calendarWeek, isCalendarDate, moveCalendarWeek } from '../operations/weekCalendarModel';
 
-/** cancel_category is read for parents only (Owner, 8 Oct): a fixed label. The staff's free-text reason is never read on
- * a family or learner page; the learner's page asks for neither. */
-export type ScheduleSession = { id: string; class_id: string; starts_at: string; ends_at: string; status: string; kind: string; cancel_category?: string | null; room_id: string | null };
+/** cancel_reason is read for parents only: the learner's page does not ask for it (a staff note, not for classmates). */
+export type ScheduleSession = { id: string; class_id: string; starts_at: string; ends_at: string; status: string; kind: string; cancel_reason?: string | null; room_id: string | null };
 export type ScheduleRoom = { id: string; name: string; branch?: string | null };
 export type ScheduleView = 'week' | 'month';
 /** The class's own branch (classes.branch), the colour of a meeting with no room or a room with no branch. */

@@ -10,8 +10,6 @@ export const calendarEn = {
   selectedDay: 'Selected day', noDaySessions: 'No sessions on this day.', details: 'Session details', close: 'Close details',
   viewAll: 'View all', sessionCount: 'sessions', chooseDay: 'Choose day', cancellation: 'Cancellation reason', reasonRequired: 'Enter a reason before cancelling.',
   cancelHelp: 'Give a reason, then confirm before this meeting is cancelled.',
-  cancelCategory: 'What families see', cancelCategoryChoose: 'Choose one', cancelCategoryHelp: 'Parents see only this. The reason below stays with staff.',
-  cancelCategories: { teacher_unavailable: 'Teacher unavailable', holiday: 'Holiday or school closed', rescheduled: 'Moved to another time', other: 'Other' },
   confirmCancel: 'Confirm cancellation', confirmCancelHelp: 'This cancels the meeting. Select Confirm cancellation to continue, or change the reason to start again.',
   manage: 'Change this session', start: 'Starts (Bangkok)', end: 'Ends (Bangkok)', save: 'Save changes',
   checkingReports: 'Checking whether this meeting has a report…', reportCheckError: 'Could not check its reports. Try again before cancelling.',

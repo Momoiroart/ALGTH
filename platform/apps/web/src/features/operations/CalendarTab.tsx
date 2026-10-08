@@ -101,11 +101,10 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const [dialogError, setDialogError] = useState('');
   // The type panel's own error, shown by its form (Claude 06:21 web #5), not at the top of the dialog.
   const [typeError, setTypeError] = useState('');
-  const [cancelReason, setCancelReason] = useState(''), [cancelCategory, setCancelCategory] = useState('');
+  const [cancelReason, setCancelReason] = useState('');
   const [cancelInvalid, setCancelInvalid] = useState(false);
   const [cancelArmed, setCancelArmed] = useState(false);
   const cancelInput = useRef<HTMLInputElement>(null);
-  const cancelCategoryInput = useRef<HTMLSelectElement>(null);
   const cancelSubmitting = useRef(false);
   const [accountStatus, setAccountStatus] = useState('');
   const [filters, setFilters] = useState<CalendarFilters>(() => {
@@ -119,7 +118,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const dayAgenda = useRef<HTMLDivElement>(null);
   const dayDateControl = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    setDialogError(''); setCancelReason(''); setCancelCategory(''); setCancelInvalid(false); setCancelArmed(false);
+    setDialogError(''); setCancelReason(''); setCancelInvalid(false); setCancelArmed(false);
     if (selectedId && dialog.current && !dialog.current.open) dialog.current.showModal();
   }, [selectedId]);
   const dialogAction = (fn: () => PromiseLike<{ error: RpcError | null }>, errorText?: (error: RpcError) => string) => {
@@ -275,7 +274,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
             {admin && selected.course_pay_source_id && <><dt>{payCopy.sourceAtBooking}</dt><dd>{data.operational_courses?.find(c => c.id === selected.course_pay_source_id)?.name ?? selected.course_pay_source_id} · {payCopy.revision(selected.course_pay_source_revision)}</dd></>}
             <dt>{calendarCopy.sessionStatus}</dt><dd>{calendarCopy.statuses[selected.status] ?? selected.status}</dd>
             <dt>{calendarCopy.classStatus}</dt><dd>{calendarCopy.classStatuses[data.classes.find((c) => c.id === selected.class_id)?.status] ?? ''}</dd>
-            {selected.cancel_category && <><dt>{calendarCopy.cancelCategory}</dt><dd>{calendarCopy.cancelCategories[selected.cancel_category as keyof typeof calendarCopy.cancelCategories] ?? calendarCopy.cancelCategories.other}</dd></>}{selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
+            {selected.cancel_reason && <><dt>{calendarCopy.cancellation}</dt><dd>{selected.cancel_reason}</dd></>}
           </dl>
           {data.classes.find(c => c.id === selected.class_id) && <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={data.classes.find(c => c.id === selected.class_id)!} data={data} admin={admin} meeting={selected} disabled={mutationsDisabled || !!unavailableText || editLocked} />}
           {unavailableText && <p role="alert" className="ops-flag ops-calendar-dialog-unavailable">{unavailableText}</p>}
@@ -352,21 +351,16 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                   e.preventDefault();
                   if (cancelSubmitting.current) return;
                   const reason = cancelReason.trim();
-                  if (!reason || Array.from(reason).length > 500 || !cancelCategory) { setCancelInvalid(true); setCancelArmed(false); (cancelCategory ? cancelInput.current : cancelCategoryInput.current)?.focus(); return; }
+                  if (!reason || Array.from(reason).length > 500) { setCancelInvalid(true); setCancelArmed(false); cancelInput.current?.focus(); return; }
                   if (!cancelArmed) { setCancelArmed(true); return; }
                   cancelSubmitting.current = true;
-                  void dialogAction(() => rpc('cancel_session', { p_id: selected.id, p_reason: reason, p_category: cancelCategory }), error => {
+                  void dialogAction(() => rpc('cancel_session', { p_id: selected.id, p_reason: reason }), error => {
                     if (error.message === 'Pay period is locked') return calendarCopy.periodLocked;
                     if (error.message === 'Session has a submitted log') return calendarCopy.reportChanged;
                     if (error.message === 'Session unavailable') return calendarCopy.sessionChanged;
                     return copy.saveError;
                   }).finally(() => { cancelSubmitting.current = false; setCancelArmed(false); });
                 }}>
-                  <label className="ops-field">{calendarCopy.cancelCategory}<select ref={cancelCategoryInput} name="category" required value={cancelCategory}
-                    aria-invalid={(cancelInvalid && !cancelCategory) || undefined} aria-describedby="calendar-cancel-category-help"
-                    onChange={e => { setCancelCategory(e.target.value); setCancelInvalid(false); setCancelArmed(false); setDialogError(''); }}>
-                    <option value="">{calendarCopy.cancelCategoryChoose}</option>{['teacher_unavailable', 'holiday', 'rescheduled', 'other'].map(key => <option key={key} value={key}>{calendarCopy.cancelCategories[key as keyof typeof calendarCopy.cancelCategories]}</option>)}</select></label>
-                  <p id="calendar-cancel-category-help" className="ops-muted">{calendarCopy.cancelCategoryHelp}</p>
                   <label className="ops-field" htmlFor="calendar-cancel-reason">{copy.cancelReason}</label>
                   <input ref={cancelInput} id="calendar-cancel-reason" name="reason" required maxLength={500} value={cancelReason}
                     aria-invalid={cancelInvalid || undefined} aria-describedby={cancelInvalid ? 'calendar-cancel-error' : 'calendar-cancel-help'}
