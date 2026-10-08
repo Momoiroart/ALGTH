@@ -63,5 +63,29 @@ select pg_temp.as_user(pg_temp.k(2));
 insert into plans select 'chain',m,public.preview_session_batch(pg_temp.k(15),null,m,'weekly','regular','{python-start}')
  from (select jsonb_build_array(pg_temp.m('2026-09-15T09:00:00+07:00',180,24,'separate')) m) x;
 select ok((select p->'issues' @> '[{"reason":"mix-chain"}]' from plans where label='chain'),'a meeting overlapping two meetings that do not overlap each other is a chain');
+-- T. Nobody signed in reads cancel_reason from the table; staff get reasons only for meetings they may see.
+reset role;
+insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ select pg_temp.k(n),'authenticated','authenticated','round-two-'||n||'@example.test','{}','{}',now(),now() from generate_series(4,5) n;
+insert into public.profiles(id,org_id,display_name,status) select pg_temp.k(n),pg_temp.k(1),'Synthetic person '||n,'active' from generate_series(4,5) n;
+insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(4),pg_temp.k(1),'parent'),(pg_temp.k(5),pg_temp.k(1),'teacher');
+update public.sessions set status='cancelled',cancel_reason='Synthetic staff reason' where id=pg_temp.k(40);
+select is((select array_agg(attname::text order by attname) from pg_attribute where attrelid='public.sessions'::regclass and attnum>0
+ and not attisdropped and not has_column_privilege('authenticated','public.sessions',attname,'select')),array['cancel_reason'],
+ 'signed-in users may read every meeting column except the cancel reason');
+select ok(not has_table_privilege('anon','public.sessions','select'),'anonymous users read no meetings');
+select pg_temp.as_user(pg_temp.k(4));
+select throws_ok($$select cancel_reason from public.sessions$$,'42501',null,'a parent cannot read the cancel reason column');
+select throws_ok($$select * from public.sessions$$,'42501',null,'nor through select *');
+select is((select count(*)::int from public.session_cancel_reasons(array[pg_temp.k(40)])),0,'a parent gets no reason from the function');
+select pg_temp.as_user(pg_temp.k(5));
+select is((select count(*)::int from public.session_cancel_reasons(array[pg_temp.k(40)])),0,'a teacher of other classes gets no reason');
+select pg_temp.as_user(pg_temp.k(3));
+select throws_ok($$select cancel_reason from public.sessions$$,'42501',null,'staff do not read the column directly either');
+select is((select cancel_reason from public.session_cancel_reasons(array[pg_temp.k(40),pg_temp.k(41)])),'Synthetic staff reason','the meeting''s teacher gets the reason');
+select is((select cancel_reason from public.get_calendar_sessions('2026-09-14T17:00Z','2026-09-15T17:00Z') where id=pg_temp.k(40)),'Synthetic staff reason','the staff calendar still carries it');
+select pg_temp.as_user(pg_temp.k(2));
+select is((select count(*)::int from public.session_cancel_reasons(array[pg_temp.k(40),pg_temp.k(41)])),1,'an admin gets the reason, and none for a meeting without one');
+select throws_ok($$select * from public.session_cancel_reasons(array_fill(gen_random_uuid(),array[501]))$$,'22023',null,'a list longer than 500 is refused');
 select * from finish();
 rollback;

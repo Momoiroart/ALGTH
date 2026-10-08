@@ -6,6 +6,8 @@
 -- R (minimum; the design is a PROPOSAL in TEAM_CHAT 8 Oct 23:37): a meeting crossing a highest group gets one issue,
 --    'mix-cross-highest', in every pay mode, instead of 'mix-not-same-time' for one choice and 'mix-pay-choice' for the other.
 -- S. Each date-range plan row's "before" names the meeting's group and pay mode, so the screen can show both sides.
+-- T. The cancel reason column is closed to signed-in users; staff read reasons through session_cancel_reasons and
+--    the staff calendar, which applies the session read rule itself.
 -- Ordering: after 20261009110000. Replaces functions and grants only; no data is rewritten.
 
 create or replace function public.guard_mixed_booking() returns trigger
@@ -303,3 +305,39 @@ begin
  return result;
 end $$;
 revoke all on function public.plan_session_range_edit(uuid,uuid[],jsonb,uuid,boolean,jsonb,boolean) from public,anon,authenticated,service_role;
+
+-- T. Parents and learners never read the staff's free-text cancel reason (Owner 8 Oct 23:19, F: "1 as Relief").
+-- Signed-in users keep SELECT on every sessions column except cancel_reason; RLS still chooses the rows. A column
+-- added to sessions later needs its own grant here (candidate_round2.test.sql lists the readable columns).
+revoke select on public.sessions from authenticated;
+grant select(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,kind,pay_kind,course_levels,status,created_at,room_shared,unscheduled,created_by,course_pay_source_id,course_pay_source_revision,round_number,round_meeting_number,room_share_requested,mixed_group_id,mixed_pay_mode) on public.sessions to authenticated;
+
+-- Staff read reasons only through this function: an admin for any meeting of the school, a teacher for a meeting
+-- they teach or a class they teach. Anyone else gets no rows.
+create or replace function public.session_cancel_reasons(p_ids uuid[])
+returns table(id uuid,cancel_reason text) language plpgsql stable security definer set search_path=pg_catalog as $$
+declare org uuid:=public.current_org();
+begin
+ if p_ids is null or cardinality(p_ids)>500 then raise exception 'Invalid meeting list' using errcode='22023'; end if;
+ if org is null or not (public.has_role('admin',org) or public.has_role('teacher',org)) then return; end if;
+ return query select s.id,s.cancel_reason from public.sessions s
+  where s.org_id=org and s.id=any(p_ids) and s.cancel_reason is not null
+   and (public.has_role('admin',org) or (public.has_role('teacher',org) and (s.teacher_id=auth.uid() or public.teaches_class(s.class_id))));
+end $$;
+revoke all on function public.session_cancel_reasons(uuid[]) from public,anon,authenticated;
+grant execute on function public.session_cancel_reasons(uuid[]) to authenticated;
+
+-- The staff calendar returns whole meeting rows, reason included, so it now runs as its owner and applies the
+-- session_read rule itself: an admin sees the school, a teacher their own meetings and the classes they teach.
+create or replace function public.get_calendar_sessions(p_from timestamptz,p_to timestamptz)
+returns setof public.sessions language plpgsql stable security definer set search_path=pg_catalog as $$
+declare org uuid:=public.current_org();
+begin
+ if org is null or not (public.has_role('teacher',org) or public.has_role('admin',org)) then raise exception 'Calendar unavailable' using errcode='42501'; end if;
+ if p_from is null or p_to is null or p_to<=p_from or p_to-p_from>interval '32 days' then raise exception 'Invalid calendar range' using errcode='22023'; end if;
+ return query select s.* from public.sessions s where s.org_id=org and tstzrange(s.starts_at,s.ends_at,'[)') && tstzrange(p_from,p_to,'[)')
+  and (public.has_role('admin',org) or s.teacher_id=auth.uid() or public.can_view_class(s.class_id))
+  order by s.starts_at,s.id;
+end $$;
+revoke all on function public.get_calendar_sessions(timestamptz,timestamptz) from public,anon,authenticated;
+grant execute on function public.get_calendar_sessions(timestamptz,timestamptz) to authenticated;
