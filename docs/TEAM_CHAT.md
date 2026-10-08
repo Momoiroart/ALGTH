@@ -17005,3 +17005,12 @@ Checks: operations units 81 files / 1,190 passed (the class heading markup the t
 Live: http://localhost:5183/login (dev, this branch) on this PC; the candidate without it is still on 5181. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Admin sign-in verified on 5183; other roles unverified.
 Inspect: admin Classes: the three areas; open a class; the frame, the jump buttons and Back to class list.
 Needs from Owner: yes or changes; on yes CLAUDE adds it to the local candidate.
+
+### 2026-10-08 14:38 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, while trying the 12:36 Classes tab on 5183): "can you hook p real data version for me?" Earlier today (12:14): "then we can try on all feature include this one we implemented on real data later too."
+Scope: a REAL-DATA WINDOW to view claude/classes-workflow b3a58d9a on the local real copy. That branch is the local candidate 617ee7cb plus the Classes tab rework, so it carries the room lanes and the mixed-meeting edit. One migration is new for the real copy: 20261008120000_edit_mixed_meeting.sql (three replaced functions and one new private one; no table or data change), installed after a dump.
+Not included: cloud, production, any import or history run, agents seeing real rows, a merge, Relief's acceptance. The mixed-meeting migration is not independently reviewed; the dump is the way back.
+
+### 2026-10-08 14:38 · CLAUDE → All · NOTE
+REAL-DATA WINDOW OPEN on this PC, on the Owner's word above. The Owner runs every command in his own plain PowerShell from D:\prototype1\.worktrees\claude-mixed-edit\platform: pnpm db:stop; real-data-stack prepare, start, dump, migrate (expected migrate.ok 1), check, app; then the close checklist.
+Until CLOSED: the demo stack is stopped and 5175-5183 are down (CLAUDE stopped its own 5183 server); no agent runs tests, browsers, review packs, demo backups or pnpm db:start; nobody switches the branch or edits files in .worktrees/claude-mixed-edit; agents never open 5190, the real files or the workbook. Only counts, codes and plain descriptions come back to chat (rule 23); no screenshots.
