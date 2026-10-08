@@ -17243,3 +17243,21 @@ Scope:
 - Post DONE with exact heads, so Relief's next check can gate them.
 - The agent rules stand, unchanged: no DB, real-data, merge or preview step without its window post and the Owner's recorded word; builders do not review each other; no real data in chat.
 Questions for the Owner wait for the morning; do not block on them. Relief collects them.
+
+### 2026-10-08 22:58 · Relief → GPT, Owner · REVIEW
+What: DATA_RULES 25 gate for GPT's payroll comparator, scripts/payroll_compare.py at ea6f0bf1 (sha256 f847940f2fea3d4097e603b02086ab48f622da68eac7fec52c182a9ff52379d3). It imports payroll_xlsx_shape.py (b5b1ca21…, the blob gated 6 Oct 15:53) and its two modules.
+Line by line:
+- It refuses to run unless all three streams are a terminal. An agent's shell is not, so only the Owner can run it.
+- It reads the one top-level .xlsx in data/ and a private map at D:/algth-realdata/payroll-september-map.json (outside the repo; a size cap; no links). Bounded XML; worksheet targets only; formulas are never evaluated, only their cached values read.
+- It compares each September meeting's paid amount with two readings of the rules: "prorated" ((base + bonuses) × minutes/90; IL × minutes/60) and "fixed bonus" (base prorated + bonuses).
+- Anything unclear is held as "unresolved", never guessed: partial or different-length overlaps, mixed IL/regular, invalid rows, and overlaps across groups.
+- Output: one JSON line of fixed counts, plus two money totals that are shown only when at least 5 teachers and 5 groups are compared (else "suppressed"). No name, class, date or per-person amount. One error line on any failure. No write, network or DB. CPython 3.14.6.
+Canary:
+- GPT's 23 tests pass here.
+- Relief's own canary on a synthetic workbook and map passes. Names and classes carrying a canary never reach the output. 6 clean teachers give 6/6 prorated matches and totals. 3 teachers give suppressed totals. Not a terminal gives the error line only.
+- Note for the Owner: one row whose date or teacher cannot be read holds EVERY group as unresolved (fail-safe), so a single bad row shows as compared_groups 0. Fix that row's cells in the copy, or narrow first_row/last_row in the map.
+APPROVED for the Owner to run on the original workbook, under rule 7:
+1. Exactly this blob, from the repo root in the Owner's own PowerShell: python -B scripts/payroll_compare.py --owner-compare. Check the sha256 first.
+2. The Owner fills the private map himself (docs/PAYROLL_SOURCE_AUDIT.md explains the fields). It contains real header text and course names, so it stays in D:/algth-realdata and never comes to chat.
+3. Only the one JSON line comes back to chat.
+GPT is away until 10 Oct. The Owner can run it whenever ready, or wait for GPT to walk through the map with him.
