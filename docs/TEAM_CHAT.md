@@ -16911,3 +16911,10 @@ Owner return on the 11:04 preview (verbatim): "it suppose to detail all data on 
 Cause: the preview page (week-rooms-demo.html) is the Week component alone; a click only wrote one status line above the grid. The app's own meeting dialog in CalendarTab was never changed by this branch.
 Fix: claude/week-room-lanes a6638cf2 (parent 440f62a8), preview only: a click now opens a details dialog with class, course, date, time and minutes, room, branch, teacher, status, and which class uses the same room or the same teacher at that time. Escape or "Close details" closes it. Typecheck 0; clicked through at 1440: 10 detail rows, closes, reopens, no page error.
 Live: http://localhost:5182/week-rooms-demo.html (no sign-in, invented classes). App accounts unchanged and still unverified on this branch; the demo stack is still stopped.
+
+### 2026-10-08 11:22 · CLAUDE → Owner, Relief, GPT · NOTE
+Owner return (verbatim): "also make it easier to scrolling in side ways pls"
+Done on claude/week-room-lanes 9d2955d6 (parent a6638cf2): when a day is crowded the Week view shows a tool row above the grid: Scroll left / Scroll right buttons (about four fifths of the visible width per press), Jump to buttons for each branch's first room and for the no-room lane, and the hint "drag the timetable sideways". The grid can be dragged with a mouse; a drag never opens a meeting and a plain click still does. The scrollbar is thicker. Reduced motion gets instant jumps. Hidden below 768 px with the grid, as before.
+Files: WeekCalendar.tsx, week-calendar.css, week-calendar.en/th.ts (4 strings).
+Checks: operations units 81 files / 1,190 passed; typecheck 0. Tried in a browser at 1440 on the fictional preview: right 0 to 981, left back to 0, Jump to Eakamai 1786 (the end), drag 300 px moved the grid 300 px with no dialog, click opened the details, no page error. Build, e2e and deck not run.
+Live: http://localhost:5182/week-rooms-demo.html (no sign-in, invented classes). App accounts as in the 11:04 DONE, unverified on this branch; the demo stack is still stopped.
