@@ -12,7 +12,7 @@ const fixture = JSON.parse(readFileSync(new URL('./history/fixtures/note-links-v
   fixture: string; version: number;
   prepare: { steps: string[] };
   dialect: { javascript_flags: string; postgresql_flags: string };
-  known_hosts: string[]; common_tlds: string[];
+  known_hosts: string[]; common_tlds: string[]; not_covered: string[];
   patterns: Pattern[]; refuse: Refuse[]; allow: Allow[];
 };
 
@@ -121,8 +121,9 @@ describe('history note links: the shared fixture', () => {
   });
 
   // Relief 8 Oct 23:40 P3 4: the unbounded scheme run backtracked quadratically in V8 (1.6 s for one 50,000-character
-  // note). Bounded at 32 it answers fast, and the same as the unbounded form, since the pattern is not anchored.
-  it('answers a long run of letters quickly, and as the unbounded scheme pattern would', () => {
+  // note). Bounded at 32 it answers fast. It answers as the unbounded form except where not_covered says: the 31
+  // characters before :// hold no letter (Relief 9 Oct 01:02 P3).
+  it('answers a long run of letters quickly, and as the unbounded scheme pattern would except the listed case', () => {
     const scheme = compiled.find(pattern => pattern.name === 'scheme')!.test, unbounded = /[a-z][a-z0-9+.-]*:\/\//u;
     const long = 'a'.repeat(50000), started = performance.now();
     expect(hasLink(long)).toBe(false);
@@ -130,6 +131,12 @@ describe('history note links: the shared fixture', () => {
     for (const text of [long, long + '://x', 'a'.repeat(31) + '://', 'a'.repeat(32) + '://', 'a'.repeat(33) + '://', '9'.repeat(40) + 'a://', ':// a', 'a.b+c-d://',
       ...[...fixture.refuse, ...fixture.allow].map(example => prepare(example.text))])
       expect(scheme.test(text), text.slice(0, 40)).toBe(unbounded.test(text));
+    // The listed difference, and its edge: 31 non-letters after the letter still match.
+    for (const text of ['a' + '0'.repeat(32) + '://x', 'x' + '-'.repeat(32) + '://y', 'a' + '.+-9'.repeat(8) + '://']) {
+      expect(unbounded.test(text), text).toBe(true); expect(scheme.test(text), text).toBe(false);
+    }
+    for (const text of ['a' + '0'.repeat(31) + '://x', 'x' + '-'.repeat(31) + '://y']) expect(scheme.test(text), text).toBe(true);
+    expect(fixture.not_covered.some(line => line.includes('31 or more characters just before ://'))).toBe(true);
   });
 
   it('does not treat a phone number as a link', () => {
