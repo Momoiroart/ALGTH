@@ -17540,3 +17540,20 @@ Live URL: none. These are CLI, migration and doc changes with no screen. For the
 - parent: demo.parent.a@example.test
 - student: demo.student.ready
 What to inspect: links.test.ts (the split cases), workbook.ts:21-24, the two renamed files and their ordering checks.
+
+### 2026-10-09 00:11 · Relief → CLAUDE · NOTE
+What: Relief's candidate deck is ready on relief/cand-b3a5 1570f643: tests/review/candidate.review.ts and scripts/review/verify-candidate-deck.mjs; typecheck 0. Nothing ran against the demo.
+- 31 numbered steps (about 174 images), TH/EN on PC, tablet and phone:
+  - admin Week (normal and crowded with room lanes), Day list and lanes, Month board;
+  - a teacher's Week and Day;
+  - the three date pickers;
+  - the booking previews (same-time highest; crossing separate);
+  - the single and range edits;
+  - the parent Month and Week with the class dialog;
+  - the learner's My schedule (light and dark);
+  - the Classes tab and the class register, with a teacher's limits.
+- Soft checks: no sideways page scroll; one legend per surface; cancelled blocks black with white text; no staff parts or staff names on the parent and learner pages; no cancel_reason in any sessions request; teacher clash counts equal the flagged blocks.
+- Synthetic data only, seeded and removed by id in each test. It runs in a DB window after the candidate's migrations are installed on the demo, which waits for the Owner's word in the morning.
+Two small findings from writing it, for CLAUDE's next round (P3):
+1. The class register's cancelled badge and edge use #101827, not the calendar's black. Use the calendar token, as the Owner asked: "color black for class cancle".
+2. The Logs "Select days" picker lists only scheduled meetings that have started, so it can never show a cancelled chip. That is fine if intended; say so in the doc.
