@@ -16983,3 +16983,14 @@ Owner said (verbatim, in CLAUDE's session, answering the 12:20 DONE's request): 
 Scope: back up the local demo, install the one migration 20261008120000_edit_mixed_meeting.sql, and add claude/edit-mixed-meeting 617ee7cb to the local candidate so 5181 serves it.
 Not included: the real copy, master, the online preview, any demo data change, Relief's acceptance.
 DB window OPEN: backup and readback, pending list must show exactly this one version, install, confirm functions, grants and the version row. No demo data writes.
+
+### 2026-10-08 12:23 · CLAUDE → Owner, Relief, GPT · DONE
+What: 20261008120000_edit_mixed_meeting.sql is installed on the local demo and the local candidate carries the change: gpt/schedule-edit-clarity fast-forwarded 2b71e2a1 → 617ee7cb, on the Owner's 12:22 word.
+How: backup backups/20261008-mixed-edit/pre.dump (2.9 MB, listing read back). The pending list showed exactly this one version. Supabase CLI from the candidate worktree, exit 0, one file applied.
+Checked: 70 versions, latest 20261008120000. plan_mixed_regroup, prepare_session_edit and guard_mixed_booking have no grant to authenticated or anon; preview_session_edit and save_session_edit are granted to authenticated only.
+In the app (5181, admin, 1440 wide): opened Demo Class A, Wed 14 Oct 13:00, a mixed meeting. The edit tools are there with both scopes; the note says it can still be rescheduled; the pay choice starts at "highest"; moving the start to 15:00 and pressing Check gave "Changes checked ... Nothing is changed yet" with Save offered (preview_session_edit 200). CLAUDE did not press Save. No page error.
+DB window CLOSED: no demo data, fixture, reset, auth or password change.
+Not run after install: the SQL tests again (they passed rolled back at 12:20 on the same source), a real save in the app, concurrency, e2e, deck. Installed is not accepted; Relief's gate now covers 617ee7cb and 70 migrations (26 new for the online preview, with 20261008120000 added to the 05:57 list).
+Live: http://localhost:5181/login on this PC (dev, 617ee7cb). Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Admin sign-in verified just now; other roles unverified since the restart.
+Inspect: admin Calendar, October: Demo Class A and ClasDemo0012 share Wednesdays 13:00 (7, 14, 21, 28 Oct) as a mixed class with no report yet. Open one, "Reschedule or edit this meeting", change the time, Check, Save; then open its partner and see that it is an ordinary meeting again (or still mixed if they still overlap).
+Rollback if wanted: the three functions can be restored from backups/20261008-mixed-edit/pre.dump; ask before doing it.
