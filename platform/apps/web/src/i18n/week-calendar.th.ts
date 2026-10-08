@@ -18,4 +18,5 @@ export const weekCalendarTh: WeekCalendarCopy = {
   open: 'เปิดคาบเรียน', shared: 'ห้องเรียนใช้ร่วมกัน', cancelled: 'ยกเลิกแล้ว',
   teacherConflict: 'ครูมีเวลาสอนชนกัน', roomConflict: 'ห้องเรียนมีเวลาชนกัน',
   roomsUsed: 'ห้องที่ใช้', roomsFull: 'เต็ม', roomsOver: 'เกิน', roomsNone: 'ไม่มีห้อง',
+  scrollHint: 'วันที่คาบแน่น: ลากตารางไปด้านข้าง หรือใช้ปุ่มเหล่านี้', scrollLeft: 'เลื่อนไปทางซ้าย', scrollRight: 'เลื่อนไปทางขวา', jumpTo: 'ไปที่',
 };

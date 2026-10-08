@@ -117,3 +117,16 @@
 .week-use-chip[data-state=over] { font-weight:800; color:var(--ops-danger,var(--color-ink)); box-shadow:inset 3px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)); }
 /* Two meetings in one room at once: a hatched edge as well as the warning label, so it is not colour alone. */
 .week-block[data-room-clash=true] { background-image:repeating-linear-gradient(135deg,transparent 0 6px,color-mix(in srgb,var(--ops-danger,var(--color-ink)) 38%,transparent) 6px 9px); }
+/* Sideways movement on a crowded day: buttons, branch jumps, mouse drag and a thicker scrollbar. */
+.week-scroll-tools { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-block:8px; }
+.week-scroll-hint { flex:1 1 16rem; font-size:.875rem; color:var(--color-muted); }
+.week-scroll-tools button { min-inline-size:44px; min-block-size:44px; display:inline-flex; align-items:center; justify-content:center; }
+.week-scroll-jumps { display:inline-flex; flex-wrap:wrap; align-items:center; gap:6px; font-size:.875rem; }
+.ops-page .week-scroll-jumps button, .week-scroll-jumps button { padding-inline:12px; font-weight:800; color:var(--color-ink); background:var(--week-tint,var(--color-surface)); border:1px solid var(--week-accent,var(--color-border)); box-shadow:inset 4px 0 var(--week-accent,var(--color-muted)); }
+.week-time-grid[data-crowded] { cursor:grab; scrollbar-width:auto; scroll-padding-inline-start:52px; overscroll-behavior-x:contain; }
+.week-time-grid[data-crowded][data-panning] { cursor:grabbing; user-select:none; scroll-behavior:auto; }
+.week-time-grid[data-crowded][data-panning] .week-block { pointer-events:none; }
+.week-time-grid[data-crowded]::-webkit-scrollbar { block-size:16px; inline-size:12px; }
+.week-time-grid[data-crowded]::-webkit-scrollbar-thumb { background:var(--color-muted); border-radius:8px; border:3px solid var(--color-surface); }
+.week-time-grid[data-crowded]::-webkit-scrollbar-track { background:var(--color-background); }
+@media(max-width:767px) { .week-scroll-tools { display:none; } }
