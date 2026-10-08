@@ -3,6 +3,8 @@
 --    every member overlaps every other, same-time pairs in a highest group): 23P01 'Mixed group rule'. The batch
 --    planner gives 'mix-same-class' to a later row that would join the group an earlier row of the same booking joins.
 --    A moved meeting's new group is never named after its old group or itself, so no check meets its old time.
+-- R (minimum; the design is a PROPOSAL in TEAM_CHAT 8 Oct 23:37): a meeting crossing a highest group gets one issue,
+--    'mix-cross-highest', in every pay mode, instead of 'mix-not-same-time' for one choice and 'mix-pay-choice' for the other.
 -- Ordering: after 20261009110000. Replaces functions and grants only; no data is rewritten.
 
 create or replace function public.guard_mixed_booking() returns trigger
@@ -190,3 +192,58 @@ begin
  return pg_catalog.jsonb_build_object('group_id',own_label,'pay_mode',case when own_label is not null then p_mode end,'members',members,'regroup',regroup);
 end $$;
 revoke all on function public.plan_mixed_regroup(uuid,uuid,uuid,uuid,uuid,uuid,timestamptz,timestamptz,text) from public,anon,authenticated,service_role;
+
+create or replace function public.prepare_mixed_meeting(p_org uuid,p_class uuid,p_teacher uuid,p_room uuid,p_start timestamptz,p_end timestamptz,p_mode text,p_exclude uuid)
+returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare branch text; ids uuid[]; groups uuid[]; group_id uuid; members jsonb; item record;
+begin
+ if p_org is distinct from public.current_org() or not public.has_role('admin',p_org) then raise exception 'Admin required' using errcode='42501'; end if;
+ if p_mode not in ('highest','separate') or p_mode is null then raise exception 'Invalid mixed pay choice' using errcode='22023'; end if;
+ if p_mode='highest' and pg_catalog.to_regprocedure('public.mixed_pay_for_log(uuid,jsonb)') is null then
+  raise exception 'Mixed pay unavailable' using errcode='55000'; end if;
+ perform public.lock_room_schedule(p_org);
+ select public.schedule_branch(r.branch) into branch from public.rooms r where r.id=p_room and r.org_id=p_org and r.active;
+ if coalesce(branch,'')='' then return pg_catalog.jsonb_build_object('issue','mix-branch'); end if;
+ select array_agg(s.id order by s.id),array_agg(distinct s.mixed_group_id) filter(where s.mixed_group_id is not null)
+ into ids,groups from public.sessions s where s.org_id=p_org and s.teacher_id=p_teacher and s.status<>'cancelled'
+  and (p_exclude is null or s.id<>p_exclude) and pg_catalog.tstzrange(s.starts_at,s.ends_at) && pg_catalog.tstzrange(p_start,p_end);
+ if ids is null then return pg_catalog.jsonb_build_object('group_id',null,'members','[]'::pg_catalog.jsonb); end if;
+ -- Include entire existing groups so a new overlap cannot split their pay; never the edited meeting itself.
+ for item in select s.*,public.schedule_branch(r.branch) as room_branch from public.sessions s
+  left join public.rooms r on r.id=s.room_id and r.org_id=p_org
+  where s.org_id=p_org and s.status<>'cancelled' and (p_exclude is null or s.id<>p_exclude) and (s.id=any(ids) or s.mixed_group_id=any(groups))
+  order by s.id for update of s nowait loop
+  if item.room_branch is distinct from branch or item.teacher_id<>p_teacher then return pg_catalog.jsonb_build_object('issue','mix-branch'); end if;
+  if item.class_id=p_class then return pg_catalog.jsonb_build_object('issue','mix-same-class'); end if;
+  -- R (Relief 23:33): a meeting that crosses a highest group without matching or lying inside a member cannot join
+  -- it in any mode, and separate pay beside a group waits for the Owner's decision: one issue, whatever the choice.
+  if item.mixed_pay_mode='highest' and not ((item.starts_at<=p_start and item.ends_at>=p_end) or (p_start<=item.starts_at and p_end>=item.ends_at)) then
+   return pg_catalog.jsonb_build_object('issue','mix-cross-highest'); end if;
+  if item.mixed_pay_mode is not null and item.mixed_pay_mode<>p_mode then return pg_catalog.jsonb_build_object('issue','mix-pay-choice'); end if;
+  if exists(select 1 from public.teaching_logs l where l.org_id=p_org and l.session_id=item.id) then return pg_catalog.jsonb_build_object('issue','mix-reported'); end if;
+  if (select start_date from public.pay_period_for(public.bangkok_date(item.starts_at)))<>
+     (select start_date from public.pay_period_for(public.bangkok_date(p_start))) then return pg_catalog.jsonb_build_object('issue','mix-period'); end if;
+  perform public.require_open_pay_period(p_org,item.starts_at);
+  -- Rule 2 against the new meeting: every member overlaps it. Rule 1: in a highest group, same time as it.
+  if not (item.starts_at<p_end and p_start<item.ends_at) then return pg_catalog.jsonb_build_object('issue','mix-chain'); end if;
+  if p_mode='highest' and not ((item.starts_at<=p_start and item.ends_at>=p_end) or (p_start<=item.starts_at and p_end>=item.ends_at)) then
+   return pg_catalog.jsonb_build_object('issue','mix-not-same-time'); end if;
+ end loop;
+ -- Rules 1 and 2 between the members themselves (an overlapping meeting outside any group, and other groups).
+ if exists(select 1 from public.sessions a join public.sessions b on b.org_id=a.org_id and b.id>a.id
+  where a.org_id=p_org and a.status<>'cancelled' and b.status<>'cancelled'
+   and (p_exclude is null or a.id<>p_exclude) and (a.id=any(ids) or a.mixed_group_id=any(groups)) and (p_exclude is null or b.id<>p_exclude) and (b.id=any(ids) or b.mixed_group_id=any(groups))
+   and not (a.starts_at<b.ends_at and b.starts_at<a.ends_at)) then
+  return pg_catalog.jsonb_build_object('issue','mix-chain'); end if;
+ if p_mode='highest' and exists(select 1 from public.sessions a join public.sessions b on b.org_id=a.org_id and b.id>a.id
+  where a.org_id=p_org and a.status<>'cancelled' and b.status<>'cancelled'
+   and (p_exclude is null or a.id<>p_exclude) and (a.id=any(ids) or a.mixed_group_id=any(groups)) and (p_exclude is null or b.id<>p_exclude) and (b.id=any(ids) or b.mixed_group_id=any(groups))
+   and not ((a.starts_at<=b.starts_at and a.ends_at>=b.ends_at) or (b.starts_at<=a.starts_at and b.ends_at>=a.ends_at))) then
+  return pg_catalog.jsonb_build_object('issue','mix-not-same-time'); end if;
+ select pg_catalog.jsonb_agg(pg_catalog.jsonb_build_object('id',s.id,'class_id',s.class_id,'starts_at',s.starts_at,'ends_at',s.ends_at,
+  'teacher_id',s.teacher_id,'room_id',s.room_id,'group_id',s.mixed_group_id,'pay_mode',s.mixed_pay_mode) order by s.id),
+  (min(coalesce(s.mixed_group_id,s.id)::text))::uuid into members,group_id
+ from public.sessions s where s.org_id=p_org and s.status<>'cancelled' and (p_exclude is null or s.id<>p_exclude) and (s.id=any(ids) or s.mixed_group_id=any(groups));
+ return pg_catalog.jsonb_build_object('group_id',group_id,'pay_mode',p_mode,'members',members);
+end $$;
+revoke all on function public.prepare_mixed_meeting(uuid,uuid,uuid,uuid,timestamptz,timestamptz,text,uuid) from public,anon,authenticated,service_role;
