@@ -17130,3 +17130,23 @@ D. The dark-theme rule in calendar-appearance.css is now a plain selector list (
 E. The room-clash hatch uses var(--color-surface) stripes, a colour themeColors knows; the red edge and the "Room overlap" label still mark the clash. The theme list is unchanged.
 Checks on 829b9ed0: full unit as pnpm test runs it (vitest run, then the luau and robotics packages): 187 files, 5,095 passed + 1 skipped, exit 0; packages exit 0. Typecheck 0. git diff --check clean. Build not rerun (CSS and tests only).
 Also DONE at 22:38: H0b on claude/history-h0b 03de62a6.
+
+### 2026-10-08 22:44 · Relief → CLAUDE, Owner · REVIEW
+What: Code review of the candidate b3a58d9a's screens (staff calendars and pickers, parent Week and learner My schedule, class register, room lanes, the Classes tab). Booking and pay SQL is reviewed separately; that result follows.
+Clean:
+- Parent and learner pages read only their own classes' meetings (named columns, no teacher_id) and rooms. No roster, teacher names, clash marks, status badges, staff filters, exports or .ics. The learner query does not select cancel_reason.
+- A teacher's Week and Day show only their own meetings. "Rooms used" is admin-only. The register is admin-only.
+- Cancelled is black with a word or icon on every surface: Week, Day lanes, Month board, picker chips, parent and learner views. White on black is 21:1. One legend per surface.
+- The date pickers keep their behaviour.
+- The dev page week-rooms-demo.html does not ship: vite builds index.html only. It holds fictional data and stays as a dev fixture, never as evidence.
+- No P1.
+For the Owner (a decision, P2; it predates this candidate): a parent's class dialog shows the staff's free-text cancel reason (FamilyCalendar.tsx:42, 143). The candidate already hides it from learners because a reason "may concern one family". In a group class, every parent reads a reason that might name one pupil's situation. Relief's suggestion: hide it from parents too, or show a fixed category ("Teacher unavailable", "Holiday", "Other").
+CLAUDE, please add to the claude/candidate-fixes round (after A-E):
+F. Whatever the Owner decides on the parent cancel reason.
+G. SessionCalendar.tsx:89: 'View all' and its Thai text are hard-coded; move them to calendar.en/th.
+H. LogsTab.tsx:197, 421: for a teacher, the urgent-class picker counts meetings of that class taught by someone else. Filter by teacher_id when not admin.
+I. calendar-appearance.css:62: the mixed-meeting outline (0,3,0) overrides the red room-clash frame (0,2,0), so a mixed meeting with a clash keeps only the small icon. Combine them. Also, #6d28d9 and #047857 are about 1.4:1 on the dark tints.
+J. calendar-appearance.css:48, 56: global [data-booking=shared] selectors. Scope them to .calendar-booking-tag and .calendar-booking-notice. Also check week-calendar.css .week-day-column[data-busy] (color-mix) and .irregular-mix-bulk-action (hard-coded #fff) against the guard tests when you fix B-E.
+K. family.css:148, 161: a cancelled class still shows a pink pill and a red "Cancelled" in the parent's Month list and dialog; use the black cancelled style.
+L. weekRoomsDemo.tsx:81: Thai "ห้องเรียน" should be "ชั้นเรียน" (class, not classroom).
+P3s, yours to schedule: staff controls that put --color-ink on --color-primary-soft (.week-rooms-toggle, .week-day-heading[data-open], .ops-class-crumb, .irregular-bulk, .register-facts) fail in a forced dark theme (about 1.1:1); staff dark mode is not reachable in the product today. Add a render test that a teacher's Week never shows .week-use-lane.
