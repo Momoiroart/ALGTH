@@ -49,11 +49,11 @@ insert into plans select 'occupied',m,public.preview_session_batch(pg_temp.k(11)
  from (select jsonb_build_array(pg_temp.m('2026-09-10T10:00:00+07:00',20,'highest')) m) x;
 select ok((select preview->'issues' @> '[{"reason":"room-conflict"}]'::jsonb from plans where label='occupied'),'mixed teacher choice alone does not approve room sharing');
 insert into plans select 'highest',m,public.preview_session_batch(pg_temp.k(11),null,m,'weekly','regular','{coding-knight}')
- from (select jsonb_build_array(pg_temp.m('2026-09-10T10:00:00+07:00',20,'highest',true)) m) x;
-select is((select jsonb_array_length(preview->'issues') from plans where label='highest'),0,'partial overlap can mix with explicit per-meeting sharing');
+ from (select jsonb_build_array(pg_temp.m('2026-09-10T09:00:00+07:00',20,'highest',true)) m) x;
+select is((select jsonb_array_length(preview->'issues') from plans where label='highest'),0,'same-time meetings can mix with explicit per-meeting sharing (fix P: only same-time meetings share highest pay)');
 select is((select preview#>>'{rows,0,mixed,pay_mode}' from plans where label='highest'),'highest','preview names the selected pay choice');
 select is((public.book_session_batch(pg_temp.k(100),pg_temp.k(11),null,(select meetings from plans where label='highest'),'weekly','regular','{coding-knight}',
- (select preview->'settings' from plans where label='highest'))->>'count')::int,1,'highest partial mixed class books');
+ (select preview->'settings' from plans where label='highest'))->>'count')::int,1,'highest same-time mixed class books');
 reset role;
 select is((select count(distinct mixed_group_id) from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-10'),1::bigint,'both class records share one group');
 select is((select count(*) from public.sessions where org_id=pg_temp.k(1) and room_share_requested),1::bigint,'only the selected new meeting opted into sharing');
@@ -106,7 +106,7 @@ select ok((select pay_detail->'reasons' ? 'mixed-covered' from public.teaching_l
 select lives_ok($$select public.review_teaching_log(pg_temp.k(203),true,null)$$,'approve first separate report');
 select lives_ok($$select public.review_teaching_log(pg_temp.k(204),true,null)$$,'approve second separate report');
 select is((select sum(pay_amount) from public.teaching_logs where org_id=pg_temp.k(1) and id in (pg_temp.k(203),pg_temp.k(204))),1100::numeric,'separate pays both calculated amounts: 600 plus 500');
-select ok(public.preview_session_batch(pg_temp.k(14),null,jsonb_build_array(pg_temp.m('2026-09-10T10:45:00+07:00',21,'highest')),
+select ok(public.preview_session_batch(pg_temp.k(14),null,jsonb_build_array(pg_temp.m('2026-09-10T09:30:00+07:00',21,'highest')),
  'weekly','regular','{coding-knight}')->'issues' @> '[{"reason":"mix-reported"}]'::jsonb,'reported groups cannot be enlarged or regrouped');
 select is((public.book_session_batch(pg_temp.k(100),pg_temp.k(11),null,(select meetings from plans where label='highest'),'weekly','regular','{coding-knight}',
  (select preview->'settings' from plans where label='highest'))->>'count')::int,1,'identical retry still returns original receipt after reports exist');
@@ -169,25 +169,25 @@ reset role;
 update public.sessions set status='cancelled',cancel_reason='Synthetic cancellation' where org_id=pg_temp.k(1) and class_id=pg_temp.k(11);
 select is((select sum(pay_amount) from public.teaching_logs where id in (pg_temp.k(201),pg_temp.k(202))),600::numeric,'cancelling the winner restores the eligible remaining meeting');
 select is((select pay_amount from public.teaching_logs where id=pg_temp.k(202)),0::numeric,'cancelled winner is no longer payable');
--- Bridge two previously independent mixed groups through a partial overlap.
+-- Fix P (Owner, 8 Oct): no chains. Two same-time groups book; a meeting that would bridge them is refused.
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels) values
  (pg_temp.k(500),pg_temp.k(1),pg_temp.k(10),pg_temp.k(20),pg_temp.k(3),'2026-09-09 09:00+07','2026-09-09 10:30+07','regular','{python-start}'),
  (pg_temp.k(501),pg_temp.k(1),pg_temp.k(12),pg_temp.k(20),pg_temp.k(3),'2026-09-09 12:00+07','2026-09-09 13:30+07','regular','{python-start}');
 select pg_temp.as_user(pg_temp.k(2));
-insert into plans select 'chain-a',m,public.preview_session_batch(pg_temp.k(11),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T10:00:00+07:00',20,'highest',true))m)x;
-select lives_ok($$select public.book_session_batch(pg_temp.k(510),pg_temp.k(11),null,(select meetings from plans where label='chain-a'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='chain-a'))$$,'first chain group books');
-insert into plans select 'chain-b',m,public.preview_session_batch(pg_temp.k(13),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T13:00:00+07:00',20,'highest',true))m)x;
-select lives_ok($$select public.book_session_batch(pg_temp.k(511),pg_temp.k(13),null,(select meetings from plans where label='chain-b'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='chain-b'))$$,'second independent chain group books');
+insert into plans select 'chain-a',m,public.preview_session_batch(pg_temp.k(11),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T09:00:00+07:00',20,'highest',true))m)x;
+select lives_ok($$select public.book_session_batch(pg_temp.k(510),pg_temp.k(11),null,(select meetings from plans where label='chain-a'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='chain-a'))$$,'first same-time group books');
+insert into plans select 'chain-b',m,public.preview_session_batch(pg_temp.k(13),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T12:00:00+07:00',20,'highest',true))m)x;
+select lives_ok($$select public.book_session_batch(pg_temp.k(511),pg_temp.k(13),null,(select meetings from plans where label='chain-b'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='chain-b'))$$,'second independent same-time group books');
 insert into plans select 'bridge',m,public.preview_session_batch(pg_temp.k(14),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T11:00:00+07:00',20,'highest',true))m)x;
-select is((select jsonb_array_length(preview#>'{rows,0,mixed,members}') from plans where label='bridge'),4,'bridge preview includes all four existing members');
-select lives_ok($$select public.book_session_batch(pg_temp.k(512),pg_temp.k(14),null,(select meetings from plans where label='bridge'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='bridge'))$$,'bridging partial overlap merges both groups atomically');
-select is((select count(distinct mixed_group_id) from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09'),1::bigint,'all five meetings share one connected group');
+select ok((select preview->'issues' @> '[{"reason":"mix-chain"}]'::jsonb or preview->'issues' @> '[{"reason":"mix-not-same-time"}]'::jsonb from plans where label='bridge'),'a meeting overlapping both groups cannot bridge them');
+select throws_ok($$select public.book_session_batch(pg_temp.k(512),pg_temp.k(14),null,(select meetings from plans where label='bridge'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='bridge'))$$,'23P01','Batch has conflicts','the bridging meeting does not book');
+select is((select count(distinct mixed_group_id) from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09'),2::bigint,'the two groups stay apart');
 reset role;
 insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,submitted_at)
  select pg_temp.k(600+row_number() over(order by starts_at)::int),org_id,id,teacher_id,'submitted',1,1,now() from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09';
 select pg_temp.as_user(pg_temp.k(2));
-select lives_ok($$select public.review_teaching_log(id,true) from public.teaching_logs where org_id=pg_temp.k(1) and id between pg_temp.k(601) and pg_temp.k(605) order by id desc$$,'five reports can approve in reverse order');
-select is((select sum(pay_amount) from public.teaching_logs where id between pg_temp.k(601) and pg_temp.k(605) and payable),900::numeric,'connected group pays the corrected highest amount exactly once');
+select lives_ok($$select public.review_teaching_log(id,true) from public.teaching_logs where org_id=pg_temp.k(1) and id between pg_temp.k(601) and pg_temp.k(605) order by id desc$$,'four reports can approve in reverse order');
+select is((select sum(pay_amount) from public.teaching_logs where id between pg_temp.k(601) and pg_temp.k(605) and payable),1800::numeric,'each group pays its corrected highest amount once: 900 + 900');
 select pg_temp.as_user('00000000-0000-4000-8000-000000000008');
 select throws_ok($$select public.preview_session_batch(pg_temp.k(11),null,jsonb_build_array(pg_temp.m('2026-09-10T10:00:00+07:00',20,'highest',true)),'weekly','regular','{coding-knight}')$$,'42501',null,'another school admin cannot inspect or mix these meetings');
 reset role;

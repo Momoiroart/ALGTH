@@ -58,6 +58,8 @@ export const irregularBookingEn = {
     'mix-same-class': 'This class already has an overlapping meeting. Edit the existing meeting instead of mixing it with itself.',
     'mix-pay-choice': 'This existing mixed group has a different pay choice. Use its current choice.',
     'mix-reported': 'A meeting in this group already has a teaching report. It cannot be regrouped.',
+    'mix-not-same-time': 'Pay only the highest needs the same time: equal start and end, or one class wholly inside the other. Choose Pay each separately for this overlap.',
+    'mix-chain': 'This meeting overlaps only some classes of that group. Every class in a group must overlap every other one. Pick another time.',
     'mix-period': 'Mixed meetings must belong to the same pay period.',
     'teacher-ineligible': 'This teacher is not eligible for the class course.',
     'room-unavailable': 'Choose an active room or no room.', 'teacher-conflict': 'The teacher already has an overlapping meeting.',
