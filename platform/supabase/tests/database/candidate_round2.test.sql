@@ -125,5 +125,12 @@ select set_config('request.jwt.claim.sub',pg_temp.k(2)::text,true);
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels,mixed_group_id,mixed_pay_mode,status) values
  (pg_temp.k(35),pg_temp.k(1),pg_temp.k(12),pg_temp.k(25),pg_temp.k(3),'2026-09-14 11:30+07','2026-09-14 13:00+07','regular','{python-start}',pg_temp.k(30),'highest','cancelled');
 select throws_ok($$update public.sessions set status='scheduled' where id=pg_temp.k(35)$$,'23P01','Mixed group rule','scheduling a cancelled crossing member again is refused');
+-- Relief 9 Oct 01:02 P3 b: a cancelled member with another teacher (legacy data: a booking refuses it today) cannot come
+-- back into the group either.
+set local session_replication_role=replica;
+insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels,mixed_group_id,mixed_pay_mode,status) values
+ (pg_temp.k(36),pg_temp.k(1),pg_temp.k(13),pg_temp.k(23),pg_temp.k(5),'2026-09-14 10:00+07','2026-09-14 11:00+07','regular','{python-start}',pg_temp.k(30),'highest','cancelled');
+set local session_replication_role=origin;
+select throws_ok($$update public.sessions set status='scheduled' where id=pg_temp.k(36)$$,'40001','Mixed group changed','scheduling a cancelled member of another teacher again is refused');
 select * from finish();
 rollback;

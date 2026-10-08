@@ -35,11 +35,13 @@ begin
    is distinct from (old.mixed_group_id,old.mixed_pay_mode,old.starts_at,old.ends_at,false)) then
   if exists(select 1 from public.sessions s where s.org_id=new.org_id and s.mixed_group_id=new.mixed_group_id and s.id<>new.id
    and s.status<>'cancelled' and (s.class_id=new.class_id or not (s.starts_at<new.ends_at and new.starts_at<s.ends_at)
-    or (new.mixed_pay_mode='highest' and not ((s.starts_at<=new.starts_at and s.ends_at>=new.ends_at)
+    or ((new.mixed_pay_mode='highest' or s.mixed_pay_mode='highest') and not ((s.starts_at<=new.starts_at and s.ends_at>=new.ends_at)
      or (new.starts_at<=s.starts_at and new.ends_at>=s.ends_at))))) then
    raise exception 'Mixed group rule' using errcode='23P01'; end if;
  end if;
- if tg_op='INSERT' or (new.mixed_group_id,new.mixed_pay_mode) is distinct from (old.mixed_group_id,old.mixed_pay_mode) then
+ -- Also when a cancelled grouped meeting is scheduled again (Relief 9 Oct 01:02 P3 b): it rejoins the group as it stands.
+ if tg_op='INSERT' or (new.mixed_group_id,new.mixed_pay_mode,old.status='cancelled' and new.status<>'cancelled')
+   is distinct from (old.mixed_group_id,old.mixed_pay_mode,false) then
   if not public.has_role('admin',new.org_id) then raise exception 'Admin required' using errcode='42501'; end if;
   if tg_op='UPDATE' and exists(select 1 from public.teaching_logs where org_id=old.org_id and session_id=old.id) then
    raise exception 'Reported meetings cannot be regrouped' using errcode='55000'; end if;
@@ -192,9 +194,11 @@ begin
  rest_label:=case when cardinality(rest)>=2 then (select min(x::text)::uuid from unnest(rest) x) end;
  select coalesce(pg_catalog.jsonb_agg(m order by m->>'id'),'[]'::pg_catalog.jsonb) into members from pg_catalog.jsonb_array_elements(mixed->'members') m;
  select coalesce(pg_catalog.jsonb_agg(g order by g->>'id'),'[]'::pg_catalog.jsonb) into regroup from (
-  select pg_catalog.jsonb_build_object('id',x,'group_id',own_label,'pay_mode',p_mode) g from unnest(near) x
+  select pg_catalog.jsonb_build_object('id',x,'class_id',(select s.class_id from public.sessions s where s.org_id=p_org and s.id=x),
+   'group_id',own_label,'pay_mode',p_mode) g from unnest(near) x
   union all
-  select pg_catalog.jsonb_build_object('id',x,'group_id',rest_label,'pay_mode',case when rest_label is not null then rest_mode end) from unnest(rest) x) t;
+  select pg_catalog.jsonb_build_object('id',x,'class_id',(select s.class_id from public.sessions s where s.org_id=p_org and s.id=x),
+   'group_id',rest_label,'pay_mode',case when rest_label is not null then rest_mode end) from unnest(rest) x) t;
  return pg_catalog.jsonb_build_object('group_id',own_label,'pay_mode',case when own_label is not null then p_mode end,'members',members,'regroup',regroup);
 end $$;
 revoke all on function public.plan_mixed_regroup(uuid,uuid,uuid,uuid,uuid,uuid,timestamptz,timestamptz,text) from public,anon,authenticated,service_role;
@@ -221,8 +225,9 @@ begin
   order by s.id for update of s nowait loop
   if item.room_branch is distinct from branch or item.teacher_id<>p_teacher then return pg_catalog.jsonb_build_object('issue','mix-branch'); end if;
   if item.class_id=p_class then return pg_catalog.jsonb_build_object('issue','mix-same-class'); end if;
-  -- R (Relief 23:33): a meeting that crosses a highest group without matching or lying inside a member cannot join
-  -- it in any mode, and separate pay beside a group waits for the Owner's decision: one issue, whatever the choice.
+  -- R (Relief 23:33): a meeting that crosses a member of a highest group (neither equal to it, nor inside it, nor wholly
+  -- containing it) cannot join it in any mode: one issue, whatever the choice. The design for booking it beside the
+  -- group with its own pay is the PROPOSAL of 8 Oct 23:37.
   if item.mixed_pay_mode='highest' and not ((item.starts_at<=p_start and item.ends_at>=p_end) or (p_start<=item.starts_at and p_end>=item.ends_at)) then
    return pg_catalog.jsonb_build_object('issue','mix-cross-highest'); end if;
   if item.mixed_pay_mode is not null and item.mixed_pay_mode<>p_mode then return pg_catalog.jsonb_build_object('issue','mix-pay-choice'); end if;
