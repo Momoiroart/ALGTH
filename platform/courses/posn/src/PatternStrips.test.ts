@@ -64,7 +64,7 @@ describe('pattern strips under the computer’s table', () => {
     const ctx = await ctxFor(posn2567mq1);
     const full = html(ctx, ctx.trace.steps.length, true);
     expect(ctx.rounds.rows.length).toBe(102);
-    expect(full).toContain('Patterns in the loop');
+    expect(full).toContain('Crack the pattern');
     expect(full).toContain('Each rule is read from the whole loop.');
     expect(full).toMatch(/goes up by \d+ each pass/);
     expect(full).toMatch(/adds the .*x.* of the (same pass|pass before), each pass/);
@@ -87,7 +87,7 @@ describe('pattern strips under the computer’s table', () => {
       for (let n = PATTERN_MIN_PASSES; n <= ctx.rounds.rows.length; n++) {
         const markup = html(ctx, after(ctx, n), false);
         expect(new Set(rules(markup)), `${lesson.id} after ${n} passes`).toEqual(new Set(['bars']));
-        expect(markup).toContain('The rules are named once the whole loop has played.');
+        expect(markup).toContain('The rules are named once the answer is right or shown.');
         expect(markup).not.toMatch(/each pass|stays|repeats every|no simple rule/);
       }
     }
@@ -114,10 +114,10 @@ describe('pattern strips under the computer’s table', () => {
     const ctx = await ctxFor(posn2567mq4);
     expect(ctx.rounds.rows.length).toBeGreaterThan(PATTERN_MIN_PASSES);
     expect(html(ctx, after(ctx, PATTERN_MIN_PASSES - 1), false)).toBe('');
-    expect(html(ctx, after(ctx, PATTERN_MIN_PASSES), false)).toContain('Patterns in the loop');
+    expect(html(ctx, after(ctx, PATTERN_MIN_PASSES), false)).toContain('Crack the pattern');
     const short = await ctxFor(posn2560q1);
     expect(short.rounds.rows.length).toBe(11);
-    expect(html(short, short.trace.steps.length, true)).toContain('Patterns in the loop');
+    expect(html(short, short.trace.steps.length, true)).toContain('Crack the pattern');
   });
   // W: two loops in sequence are not an outer and an inner loop.
   it('never say "inside each pass of the outer loop" for two loops in sequence', async () => {
@@ -244,11 +244,21 @@ describe('pattern strips under the computer’s table', () => {
     expect(html(ctx, at, true).match(/<div class="trace-pattern-scroll" role="group" aria-label="The values of [^"]+, pass by pass">/g)?.length).toBe(ctx.lesson.table.columns.length);
     expect(ruleText(ctx.t, columnPatterns(lesson, ctx.trace, ctx.rounds, at)[0], null)).not.toMatch(/no simple rule/);
   });
+  // Owner, 9 Oct 05:17 ("i cant even find where it is"): on a phone the strips no longer hide in the closed table.
+  it('sit outside the folded "Computer’s table" in the narrow replay', async () => {
+    const lesson = posn2567mq1, ctx = await ctxFor(lesson), at = after(ctx, 30);
+    const markup = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(lesson, ctx.trace, ctx.code), learner: '' } },
+      createElement(ReplayDialog, { ctx, gate: { limit: ctx.trace.steps.length, reason: 'all' }, start: at, open: false, trap: 'ok', mine: [], flag: null,
+        onTrap: () => undefined, onWatched: () => undefined, onClose: () => undefined })));
+    const details = markup.slice(markup.indexOf('<details class="trace-computer"'), markup.indexOf('</details>'));
+    expect(details).not.toContain('trace-patterns');
+    expect(markup.indexOf('class="trace-patterns"')).toBeGreaterThan(markup.indexOf('</details>'));
+  });
   it('speak Thai on the Thai page', async () => {
     const ctx = await ctxFor(posn2567mq1, 'th');
     const full = html(ctx, ctx.trace.steps.length, true);
-    expect(full).toContain('รูปแบบในลูป');
+    expect(full).toContain('ถอดรหัสรูปแบบ');
     expect(full).toMatch(/เพิ่มขึ้นทีละ \d+ ทุกรอบ/);
-    expect(html(ctx, after(ctx, 20), false)).toContain('กฎจะบอกเมื่อเล่นลูปครบทั้งหมดแล้ว');
+    expect(html(ctx, after(ctx, 20), false)).toContain('กฎจะบอกเมื่อคำตอบถูก หรือเมื่อเปิดดูตัวอย่างคำตอบแล้ว');
   });
 });

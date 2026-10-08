@@ -34,8 +34,9 @@ describe('where the scratch paper sits', () => {
     const html = render({ locale });
     const work = html.slice(html.indexOf('<div class="trace-work">'), html.indexOf('<div class="trace-panel">'));
     expect(work).toContain('<section class="trace-scratch"');
-    // The table's section closes and the scratch paper opens straight after it, as the last thing in the column.
-    expect(work).toMatch(/<\/table>[\s\S]*?<\/section><section class="trace-calc" aria-labelledby="posn-2560-q1-calc-title">[\s\S]*<\/section><\/div>$/);
+    // The table's section closes, then Crack the pattern (Owner, 9 Oct 05:17), then the scratch paper as the last thing
+    // in the column.
+    expect(work).toMatch(/<\/table>[\s\S]*?<\/section><section class="trace-crack"[\s\S]*?<\/section><section class="trace-calc" aria-labelledby="posn-2560-q1-calc-title">[\s\S]*<\/section><\/div>$/);
     expect(work.indexOf('class="trace-calc"')).toBeGreaterThan(work.indexOf('class="trace-scratch"'));
     expect(html.match(/class="trace-calc"/g)).toHaveLength(1);
     const t = traceCopy[locale];

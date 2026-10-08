@@ -2,11 +2,12 @@
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { Star } from 'lucide-react';
+import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { CodeView } from './components/CodeView.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
+import { CrackPattern } from './components/CrackPattern.tsx';
 import { Explain } from './components/Explain.tsx';
 import { HelpPanel } from './components/HelpPanel.tsx';
 import { Notebook } from './components/Notebook.tsx';
@@ -170,7 +171,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
-  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE);
+  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE); const crackRef = useRef<HTMLHeadingElement>(null);
   // Predict moves between the page and the side panel when the width crosses the wide breakpoint (a tablet
   // turning, a window resize). If it had keyboard focus, put focus back on the same choice (or the card).
   const predictBox = useRef<HTMLFieldSetElement>(null); const predictFocus = useRef<string | null>(null); const wasWide = useRef(wide);
@@ -294,6 +295,22 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const removeCalc = () => { if (canRemoveCalc(calc)) update(withCalc(sheet, calc.slice(0, -1))); };
   // A paste of several lines saves them all at once (ScratchPaper's pasteLines keeps them to the paper's size).
   const pasteCalc = (lines: string[]) => update(withCalc(sheet, lines));
+  // Crack the pattern's "?": the first blank scratch-paper line, or a new one, ready to work the next row out.
+  const blankCalc = calc.findIndex(text => !text.trim());
+  const paperFull = blankCalc < 0 && !canAddCalc(calc);
+  // The line is focused after the render that draws it (a new line does not exist until then).
+  const workLine = useRef<number | null>(null);
+  useEffect(() => {
+    if (workLine.current === null) return;
+    const box = document.getElementById(`${id}-calc-${workLine.current}`);
+    if (box) { workLine.current = null; box.focus(); }
+  });
+  const workOut = () => {
+    if (blankCalc < 0 && !canAddCalc(calc)) return;
+    workLine.current = blankCalc >= 0 ? blankCalc : calc.length;
+    if (blankCalc < 0) update(withCalc(sheet, [...calc, '']));
+    else document.getElementById(`${id}-calc-${blankCalc}`)?.focus();
+  };
   // A retry opens only for a saved pass of a lesson at half points; the worked answer closes, so showing it is a choice
   // again. A lesson passed on its own (or already back to full points) practises as before: nothing is at stake.
   // Practise again waits while a hand-in is saving (the 16:10 review's P3 3; Explain's button, as Hand in waits): a pass
@@ -347,6 +364,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <div className="trace-sheet-label">
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
               <span className="trace-chip">{points}</span>
+              {/* The way in to Crack the pattern, at the top of every lesson (Owner, 9 Oct 05:17: "i cant even find where it is"). */}
+              <a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); reveal(crackRef.current, '.trace-crack'); }}>
+                <ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/>
+              </a>
             </div>
             {/* Prose: a prompt may name code or sets (2566m Q4's "set A"), which Thai shows as code. */}
             <h2 id={`${id}-question`}>{lesson.number}. <Prose text={lesson.prompt[locale]}/> ({points})</h2>
@@ -368,6 +389,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           <div className="trace-work">
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
+            {/* The computer's whole run only after a pass; once the answer was shown the worked answer has it. */}
+            <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut}/>
             <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>
           </div>
           <div className="trace-panel">

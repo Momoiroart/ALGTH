@@ -273,11 +273,14 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
             </form>
           )}
           {!wide && (
-            <details className="trace-computer" open={medium}>
-              <summary>{t.computerTable}</summary>
-              <ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/>
+            <>
+              <details className="trace-computer" open={medium}>
+                <summary>{t.computerTable}</summary>
+                <ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/>
+              </details>
+              {/* Outside the folded table, so a phone shows the patterns without opening it (Owner, 9 Oct 05:17). */}
               <PatternStrips ctx={ctx} at={at} named={gate.reason === 'all'}/>
-            </details>
+            </>
           )}
           <p className="trace-help"><Prose text={fill(t.replaySource, { compiler: compilerName(trace) })}/></p>
         </div>

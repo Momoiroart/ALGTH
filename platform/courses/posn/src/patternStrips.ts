@@ -26,7 +26,7 @@ const letterRule = (pattern: Pattern | null) => (pattern && ['same', 'step', 'cy
 const sameRule = (a: Pattern, b: Pattern) => (a.kind === 'same' && b.kind === 'same') || JSON.stringify(a) === JSON.stringify(b);
 
 /** A cell as a number: an integer, or one letter as its character code; null for anything else. */
-function read(value: string, letters: boolean): number | null {
+export function readCell(value: string, letters: boolean): number | null {
   const text = value.trim();
   // '?' (unset) and '□' (a boxed value not shown yet, E21) are never values to draw.
   if (text === '' || text === '?' || text === '□') return null;
@@ -35,13 +35,23 @@ function read(value: string, letters: boolean): number | null {
   return Number.isInteger(n) ? n : null;
 }
 
+/**
+ * Where a value sits between the strip's lowest and highest, from 0 to 1: numbers from 0 (or below it), letters from just
+ * under the lowest letter shown, so a run of letters is not drawn flat. The replay's strips and the lesson's "Crack the
+ * pattern" bars share it, so the two drawings never disagree.
+ */
+export function barScale(known: readonly number[], letters: boolean): (value: number) => number {
+  const low = letters && known.length ? Math.min(...known) - 1 : Math.min(0, ...known), high = Math.max(low + 1, ...known);
+  return value => (value - low) / (high - low || 1);
+}
+
 export function columnPatterns(lesson: TraceLesson, trace: CompiledTrace, rounds: Rounds, at: number): ColumnStrip[] {
   const shown = rounds.rows.filter(round => round.start < at);
   const breaks = shown.map((round, r) => r > 0 && group(round) !== group(shown[r - 1]));
   const strips: ColumnStrip[] = lesson.table.columns.map(column => {
     const charVar = column.at !== 'out' && isCharVar(trace, column.var);
     const texts = shown.map(round => { const cell = round.cells[column.id]; return !cell || cell.revealAt >= at ? null : cell.value.trim(); });
-    const values = texts.map(text => (text === null ? null : read(text, charVar)));
+    const values = texts.map(text => (text === null ? null : readCell(text, charVar)));
     // A printed column is letters when every value it shows is one character that is not a digit (Relief P3: a
     // printed number over 57 is still a number).
     const printed = texts.filter((text): text is string => text !== null && text !== '' && text !== '?' && text !== '□');

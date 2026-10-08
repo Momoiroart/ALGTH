@@ -6,7 +6,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { fill } from '../trace-core.ts';
 import { PATTERN_MIN_PASSES, type Pattern } from '../patterns.ts';
-import { columnPatterns, type ColumnStrip } from '../patternStrips.ts';
+import { barScale, columnPatterns, type ColumnStrip } from '../patternStrips.ts';
 import type { PlayerCopy } from '../copy.ts';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
@@ -72,13 +72,13 @@ function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; r
   useEffect(() => (scroller.current ? keepNewestInView(scroller.current, setScrolls) : undefined), [strip.values.length]);
   const known = strip.values.filter((value): value is number => value !== null);
   // Letters scale from the lowest letter shown, so a run of letters is not drawn flat (Relief P3).
-  const low = strip.letters && known.length ? Math.min(...known) - 1 : Math.min(0, ...known), high = Math.max(low + 1, ...known);
+  const scale = barScale(known, strip.letters);
   let x = 0;
   const bars = strip.values.map((value, k) => {
     if (strip.breaks[k]) x += BREAK;
     const left = x; x += BAR + GAP;
     if (value === null) return <rect key={k} x={left} y={HEIGHT - 2} width={BAR} height={2} className="trace-pattern-empty"/>;
-    const h = Math.max(3, Math.round(((value - low) / (high - low || 1)) * (HEIGHT - 4)) + 3);
+    const h = Math.max(3, Math.round(scale(value) * (HEIGHT - 4)) + 3);
     return <rect key={k} x={left} y={HEIGHT - h} width={BAR} height={h} rx={1.5} className="trace-pattern-bar" data-last={k === strip.values.length - 1 || undefined}/>;
   });
   // The rule comes from the whole loop, never from the passes shown so far.
@@ -101,9 +101,12 @@ function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; r
 /**
  * The strips for the replay at step `at`. `named` is true only once the whole loop may be seen (the replay gate is
  * 'all', or the worked answer): then each strip names its rule over the whole loop. The section appears once more than
- * 10 passes are SHOWN, so its presence never tells how many passes the loop has (Relief V).
+ * 10 passes are SHOWN, so its presence never tells how many passes the loop has (Relief V). Inside the lesson's "Crack
+ * the pattern" card it is a sub-section (heading h4) with its own title and help.
  */
-export function PatternStrips({ ctx, at, named }: { ctx: Ctx; at: number; named: boolean }) {
+export function PatternStrips({ ctx, at, named, heading = 'h3', title, help }: {
+  ctx: Ctx; at: number; named: boolean; heading?: 'h3' | 'h4'; title?: string; help?: string;
+}) {
   const { t, lesson, trace, rounds } = ctx;
   const headingId = useId();
   const strips = useMemo(() => columnPatterns(lesson, trace, rounds, at), [lesson, trace, rounds, at]);
@@ -111,11 +114,12 @@ export function PatternStrips({ ctx, at, named }: { ctx: Ctx; at: number; named:
   // Each strip's name: its variable, qualified by its line only when the table has two columns of it.
   const names = useMemo(() => stripNames(t, lesson.table.columns), [t, lesson]);
   const passes = strips[0]?.values.length ?? 0;
+  const Heading = heading;
   if (passes < PATTERN_MIN_PASSES || !strips.some(strip => strip.values.some(value => value !== null))) return null;
   return (
     <section className="trace-patterns" aria-labelledby={headingId}>
-      <h3 id={headingId}><Prose text={t.patternsTitle}/></h3>
-      <p className="trace-help"><Prose text={named ? t.patternsHelp : t.patternsHelpWorking}/></p>
+      <Heading id={headingId}><Prose text={title ?? t.patternsTitle}/></Heading>
+      <p className="trace-help"><Prose text={help ?? (named ? t.patternsHelp : t.patternsHelpWorking)}/></p>
       {strips.map((strip, k) => <Strip key={strip.id} t={t} strip={strip} rule={whole?.[k] ?? null} names={names}/>)}
     </section>
   );
