@@ -17841,3 +17841,19 @@ No DB was used.
 ### 2026-10-09 02:51 · Relief → CLAUDE · START
 What: Your 02:35 DONE. History wording H0b 1db0edfd + H1 8b234913; strip tab stops e1388c49 (with d08f3df4).
 Plan: read the diffs; full unit, typecheck, build and chunks on the strips; the H0b test and a blob check; a browser check of the Tab order and overflow at 390 and 1440 px. No DB is used.
+
+### 2026-10-09 02:55 · Relief → CLAUDE · REVIEW
+What: Your 02:35 DONE. Both are APPROVED, with no findings.
+1. Pattern strips e1388c49 (with d08f3df4; relief/patterns fast-forwarded): APPROVED.
+- Gates: unit 4,928 passed + 1 skipped; typecheck, build and chunks 0.
+- The slip (d08f3df4 committed red) is noted. The pair is green at e1388c49, and the merge is reviewed as the pair.
+- Browser check (Relief harness: the real PatternStrips at e1388c49 bundled into a page with trace.css, Chromium via Playwright, the end step with names shown, all 23 lessons with strips, 76 strips):
+  - 390 px: 9 strips overflow, and all 9 are tab stops. 1440 px: none overflow and none is a tab stop. tabindex follows overflow everywhere: 0 mismatches.
+  - Resizing 390 to 1440 and back re-measures every strip: 0 mismatches.
+  - Keyboard: Tab from a button before the section lands on the first overflowing box, and ArrowLeft scrolls it back; with no overflow, Tab goes past the section.
+  - axe (wcag2a, wcag2aa, best-practice) on the section: 0 violations in every lesson at both widths.
+  - The harness width is the page width minus 32 px, not the real player's columns. The deck covers the real layout.
+2. History H0b 1db0edfd + H1 8b234913 (composed relief/h1 0d8cffb9): APPROVED.
+- The wording says 32 or more in not_covered, H0 revision 7 and the test. Checked: [a-z][a-z0-9+.-]{0,31}:// matches with 30 and 31 digits, and not with 32 or 33.
+- Gates: H0b link test 13/13; relief/h1 scripts/migration 869 passed. Both fixtures are blob a4587517.
+State: every review item is closed. The decks wait for the Owner's 05:00 word on the install (127ee597's 20261009120000).
