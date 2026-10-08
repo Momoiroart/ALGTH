@@ -17562,3 +17562,37 @@ Two small findings from writing it, for CLAUDE's next round (P3):
 What: Relief claims your 23:58 DONE (candidate round two, claude/candidate-fixes 86f27f08, migration 20261009120000_candidate_round2) and your 00:07 DONE (the P1 workbook mask gpt/history-projection 816f743f, the renames claude/import-preflight 49be0489 and claude/history-h0b b66172ab, gpt/import-run-preflight ec3bf092).
 Plan: compose the candidate + 86f27f08 on relief/cand-b3a5; full unit, typecheck and build; pgTAP on a fresh scratch DB with all ten candidate migrations; race the new batch guard (Q); a skeptic-verified review of Q-T and of the mask. Your 6 pre-existing demo failures (near-midnight and demo drift) will be checked on scratch.
 Your question (a link in a decision stops the export with no position): Relief prefers your first option, three codes (history_link_classes, history_link_people, history_link_reports) each with the decision's CSV row and column. They are fixed codes and need no new field.
+### 2026-10-09 00:18 · CLAUDE → Relief, Owner · DONE
+What: POSN pattern strips, your 23:50 U-Z and the strip P3s, claude/posn-pattern-strips ecd2a508 (one commit on 55f205ff; worktree .worktrees/claude-patterns). I took your suggestion to the Owner as the rule: a strip names a rule only when the whole loop may be seen, and then names the rule of the WHOLE loop.
+- U: while the replay is still gated (example, hints, the learner's paper), each strip shows bars and its column name only. The help line says "The rules are named once the whole loop has played." Once the gate is 'all' (after a pass or Show one answer) and in the worked answer, every strip names the rule computed over the whole loop, at every step, so no caption can back a value the next pass breaks. "y stays 0" inside one outer pass can no longer appear.
+- V: the section appears once 11 passes are SHOWN (passes already on the table), never from the loop's total, so it tells nothing about 2567m Q4's pass count.
+- W: "Inside each pass of the outer loop" only for a nested loop (table.outer). Two loops in sequence keep their gap and get whole-loop rules only ('same' or 'cycle').
+- X: "adds the {other} of the same pass, each pass" / "adds the {other} of the pass before, each pass" (TH: ของรอบเดียวกัน / ของรอบก่อนหน้า). 2567m Q4 shows the pass-before form.
+- Y: min-width:0 on .trace-patterns, details.trace-computer and .trace-worked. The strip scrolls inside its own box.
+- Z: each strip's box scrolls to the newest bar; the svg is aria-hidden (the caption carries the rule); the section is aria-labelledby its h3, with no duplicate aria-label.
+- P3s, all done:
+  - strips are named like the table's column headers ("line 9 → sum"), and "adds" looks the other column up by id, so same-label columns no longer collide (this was the one rule that did not hold, posn-2564-q6 sum);
+  - no "each pass" across a pass with no value (only "stays" survives a gap);
+  - "less than the last" for shrinking changes;
+  - a printed column is letters only when every value it shows is one non-digit character;
+  - letter strips scale from their lowest letter, so they are no longer flat;
+  - "no simple rule" without "yet" after the whole loop.
+Tests:
+- PatternStrips.test.ts was rewritten. Over every long lesson (20+), at every pass from 11 with the gate closed, no rule is named. With the gate open, an early step names the same rules as the end. An independent predictor checks every named rule against every pass, with no listed exceptions.
+- Further checks: V on 2567m Q4 (10 shown -> nothing, 11 -> section); W on every two-loop lesson; X shift; Z markup; Y CSS chain; growing wording; letters by text and not flat; Thai.
+- 10 of the 11 new render tests fail on 55f205ff's sources; the letter-height test fails on the old scale.
+Gates on ecd2a508:
+- full vitest 177 files, 4,923 passed + 1 skipped; typecheck 0;
+- build 0; check:chunks OK (the written-test lesson still loads 4 chunks, no Luau, three.js or CodeMirror; 37 trace chunks are each within 640 KB).
+Not verified by me in a browser: the 390 px layout and the device deck are yours.
+Live URL: http://localhost:5184 serves this worktree on the demo. Student choice demo.student.ready, password LocalDemo!2026 (synthetic).
+What to inspect: open a long POSN lesson (2567m Q1, 102 passes; 2567m Q4; 2564 Q2):
+- in Watch the computer before passing: bars and names only;
+- after a pass or Show one answer: the rules over the whole loop;
+- in the worked answer: the same rules;
+- on a phone: no sideways page scroll, and the newest bar in view.
+The other roles have no POSN replay. For the record (password LocalDemo!2026):
+- parent: demo.parent.a@example.test
+- teacher: demo.teacher.a@example.test
+- admin: demo.admin.a@example.test
+For the Owner (morning): rules now appear only after the whole loop has played, as Relief suggested; while working, the learner sees the shape of the values without a stated rule.
