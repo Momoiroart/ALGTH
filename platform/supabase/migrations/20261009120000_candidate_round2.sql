@@ -1,0 +1,192 @@
+-- Fixes from Relief's 8 Oct 23:33 review of the candidate round (Q, S, T); R is a proposal in TEAM_CHAT, not here.
+-- Q. guard_mixed_booking checks the group rules on every row that enters a group or moves inside one (no class twice,
+--    every member overlaps every other, same-time pairs in a highest group): 23P01 'Mixed group rule'. The batch
+--    planner gives 'mix-same-class' to a later row that would join the group an earlier row of the same booking joins.
+--    A moved meeting's new group is never named after its old group or itself, so no check meets its old time.
+-- Ordering: after 20261009110000. Replaces functions and grants only; no data is rewritten.
+
+create or replace function public.guard_mixed_booking() returns trigger
+language plpgsql security definer set search_path=pg_catalog as $$
+declare booking_branch text; regroup boolean:=coalesce(current_setting('algth.mixed_regroup',true),'')='checked-edit';
+begin
+ perform public.lock_room_schedule(new.org_id);
+ if tg_op='UPDATE' and old.mixed_group_id is not null and
+  ((new.org_id,new.class_id,new.teacher_id,new.room_id,new.starts_at,new.ends_at) is distinct from
+   (old.org_id,old.class_id,old.teacher_id,old.room_id,old.starts_at,old.ends_at) or new.mixed_group_id is null) then
+  if not regroup or (new.org_id,new.class_id) is distinct from (old.org_id,old.class_id) then
+   raise exception 'Mixed meetings must be cancelled and rebooked together' using errcode='55000'; end if;
+  if not public.has_role('admin',new.org_id) then raise exception 'Admin required' using errcode='42501'; end if;
+  if exists(select 1 from public.teaching_logs where org_id=old.org_id and session_id=old.id) then
+   raise exception 'Reported meetings cannot be regrouped' using errcode='55000'; end if;
+ end if;
+ if new.mixed_group_id is null then return new; end if;
+ -- The group rules at row level (Relief 8 Oct 23:33 Q): never two meetings of one class; every member overlaps every
+ -- other; in a highest group every pair is same-time (equal, or one wholly inside the other). Checked whenever a row
+ -- enters a group or a grouped row's time changes, against the group's other live members as they stand.
+ if new.status<>'cancelled' and (tg_op='INSERT' or (new.mixed_group_id,new.mixed_pay_mode,new.starts_at,new.ends_at)
+   is distinct from (old.mixed_group_id,old.mixed_pay_mode,old.starts_at,old.ends_at)) then
+  if exists(select 1 from public.sessions s where s.org_id=new.org_id and s.mixed_group_id=new.mixed_group_id and s.id<>new.id
+   and s.status<>'cancelled' and (s.class_id=new.class_id or not (s.starts_at<new.ends_at and new.starts_at<s.ends_at)
+    or (new.mixed_pay_mode='highest' and not ((s.starts_at<=new.starts_at and s.ends_at>=new.ends_at)
+     or (new.starts_at<=s.starts_at and new.ends_at>=s.ends_at))))) then
+   raise exception 'Mixed group rule' using errcode='23P01'; end if;
+ end if;
+ if tg_op='INSERT' or (new.mixed_group_id,new.mixed_pay_mode) is distinct from (old.mixed_group_id,old.mixed_pay_mode) then
+  if not public.has_role('admin',new.org_id) then raise exception 'Admin required' using errcode='42501'; end if;
+  if tg_op='UPDATE' and exists(select 1 from public.teaching_logs where org_id=old.org_id and session_id=old.id) then
+   raise exception 'Reported meetings cannot be regrouped' using errcode='55000'; end if;
+  select public.schedule_branch(r.branch) into booking_branch from public.rooms r where r.id=new.room_id and r.org_id=new.org_id and r.active;
+  if coalesce(booking_branch,'')='' then raise exception 'Mixed meetings need a room with a branch' using errcode='22023'; end if;
+  if exists(select 1 from public.sessions s left join public.rooms r on r.id=s.room_id and r.org_id=s.org_id
+   where s.org_id=new.org_id and s.mixed_group_id=new.mixed_group_id and s.id<>new.id and s.status<>'cancelled'
+    and (s.teacher_id<>new.teacher_id or public.schedule_branch(r.branch)<>booking_branch or s.mixed_pay_mode<>new.mixed_pay_mode
+     or (select start_date from public.pay_period_for(public.bangkok_date(s.starts_at)))<>
+        (select start_date from public.pay_period_for(public.bangkok_date(new.starts_at))))) then
+   raise exception 'Mixed group changed' using errcode='40001'; end if;
+ end if;
+ return new;
+end $$;
+revoke all on function public.guard_mixed_booking() from public,anon,authenticated,service_role;
+
+create or replace function public.prepare_session_batch(p_class uuid,p_round integer,p_meetings jsonb,p_kind text,p_pay_kind text,p_course_levels text[])
+returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare org uuid:=public.current_org(); c public.classes; course public.operational_courses;
+ d public.class_operations_details; m jsonb; a jsonb; b jsonb; r public.rooms;
+ starts timestamptz; ends timestamptz; minutes integer; teacher uuid; room uuid; share_requested boolean; mixed jsonb;
+ rows jsonb:='[]'; issues jsonb:='[]'; n integer:=0; other integer; resolved_round integer; warnings jsonb:='[]'; branch text;
+begin
+ if org is null or not public.has_role('admin',org) then raise exception 'Admin required' using errcode='42501'; end if;
+ if p_class is null or p_meetings is null or jsonb_typeof(p_meetings)<>'array' then raise exception 'Invalid batch' using errcode='22023'; end if;
+ if jsonb_array_length(p_meetings) not between 1 and 60 or (p_round is not null and p_round not between 1 and 9999)
+  or p_kind is null or p_kind not in ('private','group','weekly','intensive','intro','makeup','catchup')
+  or (p_pay_kind is not null and p_pay_kind not in ('regular','IL','CUD')) or p_course_levels is null or cardinality(p_course_levels)>4 then
+  raise exception 'Invalid batch' using errcode='22023'; end if;
+ perform public.lock_room_schedule(org);
+ if org is distinct from public.current_org() or not public.has_role('admin',org) then raise exception 'Admin required' using errcode='42501'; end if;
+ -- NOWAIT prevents a direct core class update holding the row while awaiting
+ -- the org mutex from deadlocking a booking. The caller can retry safely.
+ select * into c from public.classes where id=p_class and org_id=org and status='active' and declined_at is null for share nowait;
+ if c.id is null then raise exception 'Class access denied' using errcode='42501'; end if;
+ select * into d from public.class_operations_details where org_id=org and class_id=p_class;
+ resolved_round:=coalesce(p_round,d.current_round);
+ select oc.* into course from public.operational_courses oc join public.class_operational_courses cc
+  on cc.org_id=oc.org_id and cc.course_id=oc.id where cc.org_id=org and cc.class_id=p_class;
+ for m in select value from jsonb_array_elements(p_meetings) loop
+  n:=n+1;
+  if jsonb_typeof(m)<>'object' or not (m ?& array['starts_at','minutes','teacher_id','room_id'])
+   or exists(select 1 from jsonb_object_keys(m) k where k<>all(array['starts_at','minutes','teacher_id','room_id','share_room','mixed_pay']))
+   or (m ? 'mixed_pay' and (jsonb_typeof(m->'mixed_pay')<>'string' or m->>'mixed_pay' not in ('highest','separate')))
+   or (m ? 'share_room' and jsonb_typeof(m->'share_room')<>'boolean')
+   or jsonb_typeof(m->'starts_at')<>'string' or jsonb_typeof(m->'minutes')<>'number'
+   or jsonb_typeof(m->'teacher_id')<>'string' or jsonb_typeof(m->'room_id') not in ('string','null')
+   or (m->>'minutes') !~ '^[0-9]{1,3}$' then raise exception 'Invalid batch row' using errcode='22023'; end if;
+  begin
+   starts:=(m->>'starts_at')::timestamptz; minutes:=(m->>'minutes')::integer;
+   teacher:=(m->>'teacher_id')::uuid; room:=(m->>'room_id')::uuid;
+  exception when invalid_text_representation or invalid_datetime_format or datetime_field_overflow or numeric_value_out_of_range then
+   raise exception 'Invalid batch row' using errcode='22023';
+  end;
+  if not isfinite(starts) or starts<'2000-01-01T00:00:00Z'::timestamptz or starts>='2101-01-01T00:00:00Z'::timestamptz
+   or minutes not between 15 and 480 or teacher is null then raise exception 'Invalid batch row' using errcode='22023'; end if;
+  ends:=starts+minutes*interval '1 minute';
+  share_requested:=coalesce((m->>'share_room')::boolean,false);
+  if share_requested and room is null then raise exception 'Room required for sharing' using errcode='22023'; end if;
+  if starts<public.ops_cutover_at(org) then issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason','cutover')); end if;
+  if exists(select 1 from public.pay_periods pp where pp.org_id=org and pp.locked_at is not null
+   and pp.start_date=(select period.start_date from public.pay_period_for(public.bangkok_date(starts)) period)) then
+   issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason','pay-locked')); end if;
+  if not exists(select 1 from public.user_roles ur join public.profiles pr on pr.id=ur.user_id and pr.org_id=ur.org_id
+   where ur.org_id=org and ur.user_id=teacher and ur.role='teacher' and pr.status='active') then
+   issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason','teacher-unavailable')); end if;
+  if course.restrict_teachers and not exists(select 1 from public.operational_course_teachers ct
+   where ct.org_id=org and ct.course_id=course.id and ct.teacher_id=teacher) then
+   issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason','teacher-ineligible')); end if;
+  r:=null;
+  if room is not null then
+   select * into r from public.rooms where id=room and org_id=org;
+   if r.id is null or not r.active then issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason','room-unavailable')); end if;
+  end if;
+  mixed:=null;
+  if m ? 'mixed_pay' then
+   mixed:=public.prepare_mixed_meeting(org,p_class,teacher,room,starts,ends,m->>'mixed_pay');
+   if mixed ? 'issue' then issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason',mixed->>'issue')); end if;
+  elsif exists(select 1 from public.sessions s where s.org_id=org and s.teacher_id=teacher and s.status<>'cancelled'
+   and tstzrange(s.starts_at,s.ends_at) && tstzrange(starts,ends)) then
+   issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason','teacher-conflict')); end if;
+  if room is not null and not (coalesce(r.allow_shared,false) or share_requested) and exists(select 1 from public.sessions s
+   where s.org_id=org and s.room_id=room and s.status<>'cancelled' and not s.room_shared
+   and tstzrange(s.starts_at,s.ends_at) && tstzrange(starts,ends)) then
+   issues:=issues||jsonb_build_array(jsonb_build_object('row',n,'reason','room-conflict')); end if;
+  branch:=public.schedule_branch(coalesce(nullif(btrim(r.branch),''),c.branch));
+  warnings:=warnings||public.session_travel_warnings(org,teacher,starts,ends,branch,n);
+  rows:=rows||jsonb_build_array(jsonb_build_object('row',n,'starts_at',starts,'ends_at',ends,'minutes',minutes,
+   'teacher_id',teacher,'room_id',room,'shared',(coalesce(r.allow_shared,false) or share_requested),'share_room',share_requested,'branch',branch,'mixed',mixed));
+ end loop;
+ -- Two rows of one booking never join one mixed group (Relief 23:33 Q): they are one class, so the group would hold
+ -- the class twice. The later row gets 'mix-same-class'.
+ for a in select value from jsonb_array_elements(rows) where value#>>'{mixed,group_id}' is not null loop
+  for b in select value from jsonb_array_elements(rows) where (value->>'row')::integer>(a->>'row')::integer and value#>>'{mixed,group_id}' is not null loop
+   if a#>>'{mixed,group_id}'=b#>>'{mixed,group_id}' or exists(select 1 from jsonb_array_elements(a#>'{mixed,members}') x
+    join jsonb_array_elements(b#>'{mixed,members}') y on x->>'id'=y->>'id') then
+    issues:=issues||jsonb_build_array(jsonb_build_object('row',b->'row','other_row',a->'row','reason','mix-same-class')); end if;
+  end loop;
+ end loop;
+ for a in select value from jsonb_array_elements(rows) loop
+  for b in select value from jsonb_array_elements(rows) where (value->>'row')::integer>(a->>'row')::integer loop
+   if tstzrange((a->>'starts_at')::timestamptz,(a->>'ends_at')::timestamptz) && tstzrange((b->>'starts_at')::timestamptz,(b->>'ends_at')::timestamptz) then
+    if a->>'teacher_id'=b->>'teacher_id' then issues:=issues||jsonb_build_array(jsonb_build_object('row',a->'row','other_row',b->'row','reason','batch-teacher')); end if;
+    if a->>'room_id' is not null and a->>'room_id'=b->>'room_id' and not ((a->>'shared')::boolean or (b->>'shared')::boolean) then
+     issues:=issues||jsonb_build_array(jsonb_build_object('row',a->'row','other_row',b->'row','reason','batch-room')); end if;
+   end if;
+   if a->>'teacher_id'=b->>'teacher_id' and a->>'branch'<>b->>'branch'
+    and a->>'branch' not in ('','online') and b->>'branch' not in ('','online') then
+    if (a->>'ends_at')::timestamptz <= (b->>'starts_at')::timestamptz
+      and (b->>'starts_at')::timestamptz-(a->>'ends_at')::timestamptz <= interval '2 hours' then
+     warnings:=warnings||jsonb_build_array(jsonb_build_object('row',a->'row','other_row',b->'row','reason','travel',
+      'branch',a->'branch','other_branch',b->'branch','starts_at',b->'starts_at','ends_at',b->'ends_at',
+      'gap_minutes',extract(epoch from (b->>'starts_at')::timestamptz-(a->>'ends_at')::timestamptz)/60));
+    elsif (b->>'ends_at')::timestamptz <= (a->>'starts_at')::timestamptz
+      and (a->>'starts_at')::timestamptz-(b->>'ends_at')::timestamptz <= interval '2 hours' then
+     warnings:=warnings||jsonb_build_array(jsonb_build_object('row',a->'row','other_row',b->'row','reason','travel',
+      'branch',a->'branch','other_branch',b->'branch','starts_at',b->'starts_at','ends_at',b->'ends_at',
+      'gap_minutes',extract(epoch from (a->>'starts_at')::timestamptz-(b->>'ends_at')::timestamptz)/60));
+    end if;
+   end if;
+  end loop;
+ end loop;
+ return jsonb_build_object('rows',rows,'issues',issues,'warnings',warnings,'scheduling_version',2,'round',resolved_round,'settings',jsonb_build_object(
+  'mixed_groups',(select jsonb_agg(value->'mixed' order by (value->>'row')::integer) from jsonb_array_elements(rows)),'travel_warnings',warnings,'details_revision',coalesce(d.revision,0),'course_id',course.id,'course_revision',course.revision));
+end $$;
+
+create or replace function public.plan_mixed_regroup(p_org uuid,p_id uuid,p_class uuid,p_old_group uuid,p_teacher uuid,p_room uuid,p_start timestamptz,p_end timestamptz,p_mode text)
+returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare near uuid[]; rest uuid[]; own_label uuid; rest_label uuid; rest_mode text; mixed jsonb; members jsonb; regroup jsonb; item record;
+begin
+ if p_org is distinct from public.current_org() or not public.has_role('admin',p_org) then raise exception 'Admin required' using errcode='42501'; end if;
+ if p_mode is null or p_mode not in ('highest','separate') then raise exception 'Invalid mixed pay choice' using errcode='22023'; end if;
+ perform public.lock_room_schedule(p_org);
+ -- What is left of the old group: its members other than the moved meeting.
+ select coalesce(array_agg(m.id order by m.id),'{}'::uuid[]),min(m.mixed_pay_mode) into rest,rest_mode from public.sessions m
+  where m.org_id=p_org and m.mixed_group_id=p_old_group and m.status<>'cancelled' and m.id<>p_id;
+ for item in select s.id,s.starts_at from public.sessions s where s.org_id=p_org and s.id=any(rest) order by s.id for update of s nowait loop
+  if exists(select 1 from public.teaching_logs l where l.org_id=p_org and l.session_id=item.id) then return pg_catalog.jsonb_build_object('issue','mix-reported'); end if;
+  perform public.require_open_pay_period(p_org,item.starts_at);
+ end loop;
+ -- The new place: the same rules as any booking (prepare_mixed_meeting excludes the moved meeting itself). It sees the
+ -- moved meeting's old partners too, so one that still overlaps the new place stays with it.
+ mixed:=public.prepare_mixed_meeting(p_org,p_class,p_teacher,p_room,p_start,p_end,p_mode,p_id);
+ if mixed ? 'issue' then return mixed; end if;
+ select coalesce(array_agg((m->>'id')::uuid),'{}'::uuid[]) into near from pg_catalog.jsonb_array_elements(mixed->'members') m;
+ rest:=array(select x from unnest(rest) x where x<>all(near) order by x);
+ -- Names: each final group is named after its smallest member other than the moved meeting, so the two never share one.
+ own_label:=coalesce((select min(x::text)::uuid from unnest(near) x where x<>p_id and x is distinct from p_old_group),
+  case when cardinality(near)>0 then pg_catalog.md5('regroup:'||p_id::text||':'||coalesce(p_old_group::text,''))::uuid end);
+ rest_label:=case when cardinality(rest)>=2 then (select min(x::text)::uuid from unnest(rest) x) end;
+ select coalesce(pg_catalog.jsonb_agg(m order by m->>'id'),'[]'::pg_catalog.jsonb) into members from pg_catalog.jsonb_array_elements(mixed->'members') m;
+ select coalesce(pg_catalog.jsonb_agg(g order by g->>'id'),'[]'::pg_catalog.jsonb) into regroup from (
+  select pg_catalog.jsonb_build_object('id',x,'group_id',own_label,'pay_mode',p_mode) g from unnest(near) x
+  union all
+  select pg_catalog.jsonb_build_object('id',x,'group_id',rest_label,'pay_mode',case when rest_label is not null then rest_mode end) from unnest(rest) x) t;
+ return pg_catalog.jsonb_build_object('group_id',own_label,'pay_mode',case when own_label is not null then p_mode end,'members',members,'regroup',regroup);
+end $$;
+revoke all on function public.plan_mixed_regroup(uuid,uuid,uuid,uuid,uuid,uuid,timestamptz,timestamptz,text) from public,anon,authenticated,service_role;
