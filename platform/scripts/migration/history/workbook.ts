@@ -17,8 +17,10 @@ const str = (s:string) => s.trim() || null;
 const jsonText = (s:string) => { const value=s.trim()?json(s):null;requireHistory(value===null||typeof value==='string','decision_invalid');return value; };
 const number = (s:string) => { if(!s.trim())return null;requireHistory(/^\d+$/.test(s),'decision_invalid');return Number(s); };
 const encoded=(row:Record<string,unknown>) => Object.fromEntries(Object.entries(row).map(([k,v])=>[k,Array.isArray(v)||(typeof v==='object'&&v!==null)?canonical(v):typeof v==='boolean'?String(v):v])) as Record<string,string|number|null>;
-/** Display only: never used as a decision or as the input to a wire hash. */
-const maskLinks=(s:string)=>s.replace(/\r\n?/g,'\n').normalize('NFC').replace(/\S+/gu,part=>hasLink(part)?'[link removed]':part);
+/** Display only: never used as a decision or as the input to a wire hash. A cell with a link is replaced whole: masking
+ * part by part left the tail of a link split by a space, a line break, NBSP, U+3000 or U+FEFF visible (Relief 8 Oct
+ * 23:40 P1: a Drive file id is the secret itself, DATA_RULES 11). */
+const maskLinks=(s:string)=>{const text=s.replace(/\r\n?/g,'\n').normalize('NFC');return hasLink(text)?'[link removed]':text;};
 function refuseDecisionLinks(value:unknown):void {
   if(typeof value==='string')requireHistory(!hasLink(value.replace(/\r\n?/g,'\n').normalize('NFC')),'history_link');
   else if(Array.isArray(value))value.forEach(refuseDecisionLinks);

@@ -34,7 +34,7 @@ describe('H1 consumes the unchanged shared H0 revision 5 link contract',()=>{
     const texts=historyWorkbook([s.file],s.decisions,s.key),records=parseCsv(texts.reports);
     expect(texts.reports).not.toContain('private.invalid');
     expect(records[1][0]).toBe(sourceKey(allowedCells(row),s.key));
-    expect(records[1][HISTORY_TABS.reports.columns.indexOf('source_note')]).toBe('Before [link removed] after');
+    expect(records[1][HISTORY_TABS.reports.columns.indexOf('source_note')]).toBe('[link removed]');
     expect(readHistoryWorkbook(texts,new Set([records[1][0]])).reports).toEqual([]);
   });
   it.each(['class_note','lessons','comment','name','code'] as const)('refuses a link-bearing %s decision instead of silently changing it',field=>{
@@ -54,6 +54,22 @@ describe('H1 consumes the unchanged shared H0 revision 5 link contract',()=>{
     const texts=historyWorkbook([s.file],s.decisions,s.key),map=readHistoryWorkbook(texts,new Set([s.decisions.reports[0].source]));
     expect(texts.reports).not.toContain('bit.ly/private');
     expect(projectHistory([s.file],map,s.key,s.window).plan[0].reports[0].class_note).toBe('Before after');
+  });
+  // Relief 8 Oct 23:40 P1: a link split by whitespace must not leave its tail (often the secret id) in the display cell.
+  it.each([
+    ['a space','https://drive.google.com/file/d/ 1AbCdEfSECRET /view'],
+    ['a line break','https://drive.google.com/file/d/\n1AbCdEfSECRET/view'],
+    ['NBSP','bit.ly/\u00a03xYzSECRET'],
+    ['U+3000','line.me/R/ti/g/\u3000AbCdSECRET'],
+    ['U+FEFF','bit.ly/\ufeff 3xYzSECRET'],
+    ['an email split before @','SECRET.student @gmail.com'],
+  ])('masks the whole display cell when a link is split by %s',(_,text)=>{
+    const s=fixture(),row=[...s.file.records[1]];
+    for(const c of [5,8,9,38,10,11,12,13,14,15])row[c]='Note '+text+' tail';
+    s.file.records=[s.file.records[0],row];s.decisions.reports=[];
+    const texts=historyWorkbook([s.file],s.decisions,s.key),records=parseCsv(texts.reports);
+    expect(texts.reports).not.toContain('SECRET');
+    expect(records[1][HISTORY_TABS.reports.columns.indexOf('source_note')]).toBe('[link removed]');
   });
   it.each([...links.refuse,...links.allow])('exports display safely for shared example $text',({text})=>{
     const s=fixture(),row=[...s.file.records[1]];row[12]=text;s.file.records=[s.file.records[0],row];s.decisions.reports=[];
