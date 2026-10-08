@@ -98,5 +98,32 @@ select is((select count(*)::int from public.session_booking_batches where (paylo
 select pg_temp.as_user(pg_temp.k(2));
 select is((select starts_at from public.save_session_edit(pg_temp.k(600),pg_temp.k(41),'2026-09-16 11:00+07','2026-09-16 12:00+07',pg_temp.k(23),pg_temp.k(3),false,null,(select p->'settings' from plans where label='edit'),true)),
  '2026-09-16 11:00+07'::timestamptz,'a retry of the same request returns the saved meeting');
+-- Relief 9 Oct 00:24 P3 2: anyone who is not staff gets no rows before any input check.
+select pg_temp.as_user(pg_temp.k(4));
+select is((select count(*)::int from public.session_cancel_reasons(array_fill(gen_random_uuid(),array[501]))),0,'a parent gets no rows, not an input error');
+-- P3 1: a teacher who is also a guardian (legacy data; the role guards forbid it today) sees the child's class in the
+-- staff calendar, but without the staff's cancel reason.
+reset role;
+set local session_replication_role=replica;
+insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ select pg_temp.k(n),'authenticated','authenticated','round-two-'||n||'@example.test','{}','{}',now(),now() from generate_series(6,7) n;
+insert into public.profiles(id,org_id,display_name,status) select pg_temp.k(n),pg_temp.k(1),'Synthetic person '||n,'active' from generate_series(6,7) n;
+insert into public.user_roles(user_id,org_id,role) values(pg_temp.k(6),pg_temp.k(1),'teacher'),(pg_temp.k(6),pg_temp.k(1),'parent'),(pg_temp.k(7),pg_temp.k(1),'student');
+insert into public.student_profiles(user_id,org_id) values(pg_temp.k(7),pg_temp.k(1));
+insert into public.class_members(org_id,class_id,student_id) values(pg_temp.k(1),pg_temp.k(12),pg_temp.k(7));
+insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values(pg_temp.k(1),pg_temp.k(6),pg_temp.k(7),now());
+set local session_replication_role=origin;
+select pg_temp.as_user(pg_temp.k(6));
+select ok(exists(select 1 from public.get_calendar_sessions('2026-09-14T17:00Z','2026-09-15T17:00Z') where id=pg_temp.k(40) and cancel_reason is null),
+ 'a teacher-guardian sees the child''s cancelled meeting with no reason');
+select is((select count(*)::int from public.session_cancel_reasons(array[pg_temp.k(40)])),0,'and gets no reason from the function either');
+select pg_temp.as_user(pg_temp.k(3));
+select is((select cancel_reason from public.get_calendar_sessions('2026-09-14T17:00Z','2026-09-15T17:00Z') where id=pg_temp.k(40)),'Synthetic staff reason','the meeting''s teacher still does');
+-- P3 3: a cancelled member that crosses a highest group cannot come back as scheduled.
+reset role;
+select set_config('request.jwt.claim.sub',pg_temp.k(2)::text,true);
+insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels,mixed_group_id,mixed_pay_mode,status) values
+ (pg_temp.k(35),pg_temp.k(1),pg_temp.k(12),pg_temp.k(25),pg_temp.k(3),'2026-09-14 11:30+07','2026-09-14 13:00+07','regular','{python-start}',pg_temp.k(30),'highest','cancelled');
+select throws_ok($$update public.sessions set status='scheduled' where id=pg_temp.k(35)$$,'23P01','Mixed group rule','scheduling a cancelled crossing member again is refused');
 select * from finish();
 rollback;

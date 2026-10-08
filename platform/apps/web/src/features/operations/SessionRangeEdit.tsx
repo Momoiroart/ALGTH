@@ -85,6 +85,9 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
         <p>{bc.mixedTitle}: {p.before.group?bc.mixedOptions[(p.before.mode??'') as MixedPayChoice]:copy.notMixed} → {p.preview.rows?.[0]?.mixed?.group_id?bc.mixedOptions[(p.preview.rows[0].mixed!.pay_mode??'') as MixedPayChoice]:copy.notMixed}</p>
         {prepared.raw.issues.filter(i=>i.id===p.id).map((i,n)=><p key={n} role="alert">{i.reason==='edit-protected'?copy.protected:i.reason==='edit-grouped'?copy.grouped:(bc.issues as Record<string,string>)[i.reason]??copy.blocked}</p>)}
         {p.preview.rows?.[0]?.mixed?.group_id&&<p>{bc.mixedSummary(p.preview.rows[0].mixed!.members!.length,p.preview.rows[0].mixed!.pay_mode==='highest'?bc.mixedHighest:bc.mixedSeparate)} {p.preview.rows[0].mixed!.members!.map(m=>data.classes.find(c=>c.id===m.class_id)?.name??'').filter(Boolean).join(', ')}</p>}
+        {/* Relief 9 Oct 00:24 P3 5: a partner this edit leaves alone becomes an ordinary meeting; say which. */}
+        {(()=>{const left=(p.preview.rows?.[0]?.mixed?.regroup??[]).filter(g=>g.id!==p.id&&!g.group_id).map(g=>data.classes.find(c=>c.id===(data.sessions??[]).find(s=>s.id===g.id)?.class_id)?.name??'').filter(Boolean);
+          return left.length>0&&<p>{copy.leftOrdinary(left.join(', '))}</p>;})()}
         {!!p.preview.warnings?.length&&<ul>{p.preview.warnings.map((w,n)=><li key={n}>{w.reason==='travel'?bc.travelWarning(w.branch,w.other_branch,Math.floor(w.gap_minutes)):bc.travelUnknown}</li>)}</ul>}
       </li>)}</ul>{!!prepared.raw.warnings.length&&<label className="ops-check"><input type="checkbox" disabled={disabled||!!busy||uncertain} checked={ack} onChange={e=>setAck(e.target.checked)}/>{ec.acknowledge}</label>}</>}
     </div><div className="ops-toolbar">

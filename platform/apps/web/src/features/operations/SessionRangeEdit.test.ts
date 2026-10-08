@@ -43,4 +43,16 @@ describe('existing range editing',()=>{
    await mount();await click(copy.load);await change('apply-mode',true);await click(copy.check);
    expect(mock.rpc).not.toHaveBeenCalled();expect(dom.document.body.textContent).toContain(copy.modeRequired);
  });
+ // Relief 9 Oct 00:24 P3 5: a partner the edit leaves alone is named as becoming an ordinary meeting.
+ it('names a partner meeting the edit leaves ordinary',async()=>{
+   const fixture=data as unknown as {classes:Record<string,string>[];sessions?:Record<string,string>[]};
+   fixture.classes.push({id:'other',name:'Synthetic partner class'});fixture.sessions=[{id:'partner',class_id:'other'}];
+   try{
+     const p=preview();
+     p.data.plans[0].before={...p.data.plans[0].before,group:'g',mode:'highest'} as never;
+     p.data.plans[0].preview.rows=[{shared:false,mixed:{group_id:null,members:[],regroup:[{id:'partner',group_id:null,pay_mode:null}]}}] as never;
+     mock.rpc.mockResolvedValue(p);await mount();await click(copy.load);await change('apply-share',true);await click(copy.check);
+     expect(dom.document.body.textContent).toContain(copy.leftOrdinary('Synthetic partner class'));
+   }finally{fixture.classes.pop();delete fixture.sessions;}
+ });
 });
