@@ -4,6 +4,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { readFileSync } from 'node:fs';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ClassRegisterWorkspace } from './ClassRegisterWorkspace';
 import { OperationsPage, tabFromPath } from './OperationsPage';
@@ -111,4 +112,14 @@ describe('admin class register interactions (DOM unit harness, not browser accep
     expect(dom.document.body.textContent).toContain('Submitted → Approved');
     expect(dom.document.body.textContent).not.toContain('[object Object]');
   });
+});
+// Relief 9 Oct 00:11 P3: a cancelled meeting in the register uses the calendars' black, not a near-black of its own.
+it('colours a cancelled meeting with the calendar tokens, and defines them for the register', () => {
+  const register = readFileSync(new URL('./class-register.css', import.meta.url), 'utf8');
+  const palette = readFileSync(new URL('./calendar-appearance.css', import.meta.url), 'utf8');
+  expect(register).not.toMatch(/#101827/i);
+  expect(register).toMatch(/\.register-meeting\[data-cancelled\] \{ border-left: 5px solid var\(--calendar-cancelled-bg\);/);
+  expect(register).toMatch(/\.register-badge \{ background: var\(--calendar-cancelled-bg\); color: var\(--calendar-cancelled-ink\);/);
+  expect(palette).toMatch(/\.calendar-palette, \.class-register \{ --calendar-cancelled-bg:#000000; --calendar-cancelled-ink:#ffffff; \}/);
+  expect(readFileSync(new URL('./ClassRegisterWorkspace.tsx', import.meta.url), 'utf8')).toContain("import './calendar-appearance.css';");
 });

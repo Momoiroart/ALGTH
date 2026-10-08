@@ -11,6 +11,7 @@ import { weeklyText } from './classFacts';
 import { bangkokToday, formatMeetingSpan } from './domain';
 import { classLife, EMPTY_REGISTER_FILTER, loadClassRecord, loadClassRegister, registerRows, type ClassRecord, type ClassRegisterData, type RegisterFilter } from './classRegister';
 import type { Row } from './useOps';
+import './calendar-appearance.css';
 import './class-register.css';
 
 export const useClassRegisterCopy = () => useAuth().locale === 'en' ? classRegisterEn : classRegisterTh;

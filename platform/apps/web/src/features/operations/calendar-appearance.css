@@ -5,7 +5,8 @@
 .calendar-palette [data-branch=pinklao] { --week-accent:var(--week-pinklao); --week-tint:var(--week-pinklao-bg); }
 .calendar-palette [data-branch=eakamai] { --week-accent:var(--week-eakamai); --week-tint:var(--week-eakamai-bg); }
 .calendar-palette [data-branch=online] { --week-accent:var(--week-online); --week-tint:var(--week-online-bg); }
-.calendar-palette { --calendar-cancelled-bg:#000000; --calendar-cancelled-ink:#ffffff; }
+/* The class register shows cancelled meetings in the same black as the calendars (Owner: "color black for class cancle"). */
+.calendar-palette, .class-register { --calendar-cancelled-bg:#000000; --calendar-cancelled-ink:#ffffff; }
 .calendar-legend { display:flex; gap:8px 16px; flex-wrap:wrap; padding:0; margin:16px 0 8px; list-style:none; font-size:.875rem; line-height:1.6; }
 .calendar-legend li { display:flex; align-items:center; gap:7px; font-weight:600; }
 .calendar-legend i { width:20px; height:20px; flex-shrink:0; border-radius:4px; background:var(--week-accent); }
