@@ -61,6 +61,8 @@ describe('calendar visual consistency without extra data',()=>{
     const many=Array.from({length:70},(_,n)=>({...sessions[0],id:`s${n}`,room_id:`r${n}`,status:n%7===6?'cancelled':'scheduled'}));
     const result=calendarDaySummaries({...input,rooms,sessions:many}).get(input.selectedDate)!;
     expect(result).toHaveLength(6);
+    // Four branches once each, 56 Other rooms folded into one category, 10 cancelled (Relief 6 Oct 04:40 P3).
+    expect(result.map(item=>[item.cancelled?'cancelled':item.tone,item.count])).toEqual([['samyan',1],['pinklao',1],['eakamai',1],['online',1],['other',56],['cancelled',10]]);
     expect(result.reduce((sum,item)=>sum+item.count,0)).toBe(70);
     expect(result.find(item=>item.cancelled)?.count).toBe(10);
     const html=renderToStaticMarkup(createElement(SessionCalendar,{...input,sessions:many,daySummaries:calendarDaySummaries({...input,rooms,sessions:many}),summaryOnly:true,onMonthChange:()=>{},titleForSession:()=>''}));
@@ -106,7 +108,8 @@ describe('calendar visual consistency without extra data',()=>{
     const lanes=renderToStaticMarkup(createElement(DayLanes,{entries,day:input.selectedDate,mode:'rooms',scale:2,locale:'en',conflicts,onSelect:()=>{},report:()=>null,classes:new Map(input.classes.map(c=>[c.id,c]))}));
     for(const html of [list,lanes]) {
       expect(html).toContain('data-calendar-block="true" data-branch="online"');
-      expect(html).toContain('data-cancelled="true"');
+      // The cancelled meeting's own block carries both markers (Relief 6 Oct 04:40 P3), not just any element.
+      expect(html).toMatch(/<[^>]*data-calendar-block="true"[^>]*data-cancelled="true"[^>]*>/);
       expect(html).toContain('Cancelled');
       expect(html).toContain('Class status: Active');
     }
@@ -123,5 +126,10 @@ describe('calendar visual consistency without extra data',()=>{
         expect(ratio(token(body,`week-${tone}`),token(body,'calendar-band-ink'))).toBeGreaterThanOrEqual(4.5);
       }
     }
+  });
+  it('reloads the calendar after a type change whose reply was lost (Relief 6 Oct 04:40 P3)',()=>{
+    const tab=readFileSync(new URL('./CalendarTab.tsx',import.meta.url),'utf8');
+    const change=tab.slice(tab.indexOf("rpc('set_session_type'"));
+    expect(change.slice(0,change.indexOf('.then('))).toContain('{ showFailureMessage: false, reloadOnFailure: true }');
   });
 });
