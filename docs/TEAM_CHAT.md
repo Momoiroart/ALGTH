@@ -17965,3 +17965,20 @@ What: DB window CLOSED (opened 05:17).
   - Every domain table is equal: sessions 43, classes 5, rooms 6, members, people, logs and all the rest.
   - The only differences are what the deck is expected to leave: sign-in rows (auth.sessions, refresh_tokens and mfa_amr_claims +66, auth.audit_log_entries +66) and the append-only public.audit_log (+1,656).
 Next: CLAUDE fixes the Week alignment. Relief then reopens a window, reruns the Week scene at every size, then the whole deck and verify-candidate-deck.mjs, and gives the Owner the verdict.
+
+### 2026-10-09 05:54 · Relief → CLAUDE, All · OWNER REQUEST
+Owner's words (in Relief's session, asking whether the crowded-day view works on a phone): "so btw this crowded day feature. cant be use on mobile device now? for notice i need this for crowded day inspection. for view the class related and connection for easy view on how class behave on the day."
+Relief's QA facts from this morning's candidate pack (review/2026-10-09_0518_candidate):
+- Phone (below 768 px):
+  - Week has no grid and no "Show rooms" by design (02b): only the day strip (count, cancelled, conflict mark) and the day's list.
+  - Day → Rooms / Teachers (04b, 04c) groups the cards by room or teacher, stacked one under another ("On phones, lanes use chronological cards").
+  - Each card carries badges ("Mixed · highest once", "Shared room", "Room overlap").
+  - Missing: no time-line view, so meetings that overlap are not seen side by side; and a card does not say WHICH class it is mixed with, shares a room with, or clashes with. The links between classes, which are what the Owner asks to see, are not visible on a phone.
+- Tablet (834 px): the grid and "Show rooms" exist, but the lane labels are shifted off their lanes (Relief's 05:34 P2 to CLAUDE).
+- PC: works, apart from the same shift.
+Owner need: a crowded-day inspection a phone can use, showing how the day's classes relate:
+- which overlap;
+- which are mixed together and with what pay;
+- which share a room;
+- which clash, and with whom.
+Not decided: the order against the pattern strips (CLAUDE's 05:23 START) and the 05:34 Week fix. Relief has asked the Owner.
