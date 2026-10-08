@@ -79,3 +79,20 @@ it.each([reportsEn, reportsTh])('requires an explicit replacement for an unavail
   expect(rpc).toHaveBeenCalledWith('schedule_extra_session', expect.objectContaining({ p_class: 'active' }));
   expect(onCreated).toHaveBeenCalledExactlyOnceWith({ ...created, class_name: 'Synthetic active class' });
 });
+it('reads the pay template from the class’s latest meeting whoever taught it, as the server does (Relief P3 5)', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-02T03:00:00Z'));
+  const substitute = { id: 'm1', class_id: 'active', teacher_id: 'substitute', starts_at: '2026-09-30T03:00:00Z', pay_kind: 'regular', course_levels: ['L1'] };
+  const mount = async (payTemplates?: Record<string, unknown>[]) => {
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => {
+      root!.render(createElement(CustomClassDialog, { open: true, purpose: 'report', payTemplates,
+        classes: [{ id: 'active', name: 'Synthetic active class', status: 'active' }], sessions: [], rooms: [],
+        defaultClass: 'active', defaultDay: '', copy: reportsEn, run: async () => false, onClose: () => {}, onCreated: () => {} })); await settle();
+    });
+  };
+  await mount();
+  expect(dom.document.body.textContent).toContain(reportsEn.customNoPay);
+  await act(async () => root?.unmount()); root = null; resetDom();
+  await mount([substitute]);
+  expect(dom.document.body.textContent).not.toContain(reportsEn.customNoPay);
+});

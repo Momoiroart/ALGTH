@@ -68,4 +68,12 @@ describe('checked existing-session editing',()=>{
    await change('room',''); expect(share()).toBe(false);
    await change('room','room'); expect(share()).toBe(true);
  });
+ it('offers no empty pay choice for a mixed meeting, and any move clears the sharing request (Relief S, P3 4)',async()=>{
+   await mount({...session,mixed_group_id:'group',mixed_pay_mode:'separate',room_share_requested:true});
+   const select=find(e=>e.tagName==='SELECT'&&reactProps(e).name==='mixedPay')!;
+   expect([...String(select.textContent)].length).toBeGreaterThan(0);
+   expect(String(select.textContent)).not.toContain('Keep separate');
+   const share=()=>reactProps(find(e=>e.tagName==='INPUT'&&reactProps(e).name==='shareRoom')).checked;
+   expect(share()).toBe(true); await change('start','2030-01-02T10:00'); expect(share()).toBe(false);
+ });
 });

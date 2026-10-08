@@ -75,8 +75,15 @@ describe('class register reads (synthetic SDK transport, no database)', () => {
     const sessions = Array.from({ length: 205 }, (_, i) => ({ id: id(i + 1), class_id: id(800), starts_at: `${2020 + i % 6}-01-01T03:00:00Z`, status: i % 2 ? 'scheduled' : 'cancelled' }));
     const reports = sessions.map((session, i) => ({ id: id(1000 + i), session_id: session.id, status: 'approved' }));
     const events = [{ id: 1, entity: 'classes', entity_id: id(800), created_at: '2020-01-01T00:00:00Z' }, ...sessions.map((session, i) => ({ id: i + 2, entity: 'sessions', entity_id: session.id, created_at: '2021-01-01T00:00:00Z' }))];
-    const client = clientWith(async input => {
-      const url = new URL(String(input)); calls.push(url);
+    const asked: string[][] = [];
+    const client = clientWith(async (input, init) => {
+      const url = new URL(String(input));
+      // Reasons come only from the staff function (Relief T), in batches of at most 100 cancelled meetings.
+      if (url.pathname.endsWith('/rpc/session_cancel_reasons')) {
+        const ids = JSON.parse(String(init?.body)).p_ids as string[]; asked.push(ids);
+        return reply(ids.map(id => ({ id, cancel_reason: `Reason ${id.slice(-3)}` })));
+      }
+      calls.push(url);
       const p = url.searchParams, table = url.pathname.split('/').at(-1);
       let rows: Row[] = table === 'sessions' ? sessions : table === 'teaching_logs' ? reports : events;
       if (p.has('entity')) rows = rows.filter(row => `eq.${row.entity}` === p.get('entity'));
@@ -94,6 +101,12 @@ describe('class register reads (synthetic SDK transport, no database)', () => {
     expect(record.sessions).toHaveLength(205); expect(record.reports).toHaveLength(205); expect(record.events).toHaveLength(206);
     expect(record.sessions.some(row => row.starts_at.startsWith('2020'))).toBe(true);
     expect(record.sessions.some(row => row.status === 'cancelled')).toBe(true);
+    expect(calls.find(url => url.pathname.endsWith('/sessions'))!.searchParams.get('select')).not.toContain('cancel_reason');
+    expect(asked.every(ids => ids.length <= 100)).toBe(true);
+    expect(asked.flat().sort()).toEqual(sessions.filter(row => row.status === 'cancelled').map(row => row.id).sort());
+    expect(record.sessions.filter(row => row.cancel_reason).length).toBe(103);
+    expect(record.sessions.find(row => row.id === id(1))!.cancel_reason).toBe('Reason 001');
+    expect(record.sessions.find(row => row.id === id(2))!.cancel_reason).toBeUndefined();
     for (const url of calls) {
       expect(url.searchParams.get('org_id')).toBe(`eq.${id(9)}`);
       expect(url.searchParams.has('starts_at')).toBe(false);

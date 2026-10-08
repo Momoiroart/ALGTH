@@ -19,6 +19,10 @@ const tables = [
 ] as const;
 // Admin-only extras: legacy pupil refs, school switches, and pay-period locks.
 // Only the first two support older backends; lock visibility must fail closed.
+// Signed-in users cannot read sessions.cancel_reason (Relief 8 Oct 23:33 T), so meetings are read by named columns;
+// staff read reasons through session_cancel_reasons or the staff calendar.
+export const SESSION_COLUMNS = 'id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,kind,pay_kind,course_levels,status,created_at,room_shared,'
+  + 'unscheduled,created_by,course_pay_source_id,course_pay_source_revision,round_number,round_meeting_number,room_share_requested,mixed_group_id,mixed_pay_mode';
 export type OpsData = Record<(typeof tables)[number], Row[]> & OperationalLabels & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
 
 /** A write or uncertain reply must not leave a closed date range clickable. */
@@ -60,7 +64,7 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
   };
   const results = await Promise.all(tables.map(async t => {
     if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
-    return readAllRows<Row>(() => client.from(t).select('*'), composite[t] ?? uuidKeys('id'));
+    return readAllRows<Row>(() => client.from(t).select(t === 'sessions' ? SESSION_COLUMNS : '*'), composite[t] ?? uuidKeys('id'));
   }));
   const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as unknown as OpsData;
   if (roles.includes('admin')) {

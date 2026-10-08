@@ -194,7 +194,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
           </div>
           <DayChoiceDialog day={dayChoice} sessions={sessionsByDay.get(dayChoice) ?? []} pickedIds={pickedIds} title={title}
             locale={auth.locale} copy={reportCopy} unscheduledLabel={reportCopy.plannedExtra} onClose={() => setDayChoice('')} onAdd={ids => { addPicked(ids); setDayChoice(''); }} />
-          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={customPurpose === 'schedule' ? currentClasses.filter(c => c.status === 'active') : currentClasses} sessions={admin ? data.sessions : data.sessions.filter(s => s.teacher_id === me)} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run} courseLabels={data}
+          <CustomClassDialog key={customPurpose} purpose={customPurpose} open={customOpen} classes={customPurpose === 'schedule' ? currentClasses.filter(c => c.status === 'active') : currentClasses} sessions={admin ? data.sessions : data.sessions.filter(s => s.teacher_id === me)} payTemplates={data.sessions} rooms={data.rooms.filter(r => r.active)} defaultClass={selectedClass} defaultDay={selectedDate} copy={reportCopy} run={run} courseLabels={data}
             onClose={() => setCustomOpen(false)} onCreated={session => {
               if (customPurpose === 'schedule') {
                 setCustomOpen(false); setExtraCreated(session);
@@ -390,7 +390,7 @@ function DayChoiceDialog({ day, sessions, pickedIds, title, locale, copy, unsche
 }
 
 /** Urgent class that is not on the calendar yet: create the session, then report it like any other. */
-export function CustomClassDialog({ open, purpose = 'report', classes, sessions, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated, courseLabels = {} }: { open: boolean; purpose?: UrgentPurpose; classes: Row[]; sessions: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void; courseLabels?: OperationalLabels }) {
+export function CustomClassDialog({ open, purpose = 'report', classes, sessions, payTemplates, rooms, defaultClass, defaultDay, copy, run, onClose, onCreated, courseLabels = {} }: { open: boolean; purpose?: UrgentPurpose; classes: Row[]; sessions: Row[]; payTemplates?: Row[]; rooms: Row[]; defaultClass: string; defaultDay: string; copy: ReportText; run: Run; onClose: () => void; onCreated: (session: Row) => void; courseLabels?: OperationalLabels }) {
   const { locale } = useAuth();
   const payCopy = useCoursePayCopy();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -409,7 +409,9 @@ export function CustomClassDialog({ open, purpose = 'report', classes, sessions,
   const [roomId, setRoomId] = useState('');
   const [error, setError] = useState('');
   const [errorField, setErrorField] = useState('');
-  const payTemplate = sessions.filter(s => s.class_id === classId && !s.unscheduled).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
+  // The server copies pay from the class's latest meeting whoever taught it, so the notice reads every readable
+  // meeting of the class, not only the teacher's own (Relief 23:33 P3 5).
+  const payTemplate = (payTemplates ?? sessions).filter(s => s.class_id === classId && !s.unscheduled).sort((a, b) => b.starts_at.localeCompare(a.starts_at))[0];
   const course = mode === 'existing' ? operationalCourseFor(courseLabels, classId) : undefined;
   const inherited = inheritedCoursePay(course);
   const noPayTemplate = inherited ? inherited.pending : mode === 'new' || (!!classId && hasNoPayTemplate(payTemplate));

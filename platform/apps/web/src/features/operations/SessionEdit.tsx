@@ -33,8 +33,9 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const [share, setShare] = useState(session.room_share_requested === true), [mode, setMode] = useState<MixedPayChoice>(currentMode);
   const id = useId();
   const startInput = useRef<HTMLInputElement>(null);
+  // Any move clears an old sharing request (Relief 23:33 P3 4, as M does for a room change); ticking it again is a choice.
   const moveStart = (value: string) => {
-    setStart(value); setError('');
+    setStart(value); setShare(false); setError('');
   };
   const args = () => ({ p_id: session.id as string, p_starts_at: bangkokInputToIso(start), p_ends_at: bangkokInputToIso(end),
     p_room: room || null, p_teacher: teacher, p_share: share, p_mode: mode || null });
@@ -116,7 +117,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
     </div><p id={`${id}-duration`}>{copy.durationHelp}</p><p><strong>{cc.end}: </strong><output aria-live="polite">{end && Number.isInteger(minutes) && minutes >= 15 && minutes <= 480 ? formatBangkok(bangkokInputToIso(end), locale) : copy.invalidTime}</output></p><details className="session-edit-options" open={share || !!mode || undefined}>
       <summary>{copy.overlapOptions}</summary>
       <label className="ops-check"><input type="checkbox" name="shareRoom" checked={share} onChange={e => setShare(e.target.checked)} />{bc.shareRoom}</label><p className="ops-muted">{copy.sharingHelp}</p>
-      <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>
+      <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).filter(([value]) => !(currentMode && value === '')).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>
     </details></fieldset>
     <div id={`${id}-feedback`} ref={feedback} tabIndex={-1} className="session-edit-feedback" aria-live="polite">
       {error && <p role="alert" className="ops-flag">{error}</p>}

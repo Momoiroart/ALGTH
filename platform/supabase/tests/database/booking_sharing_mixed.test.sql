@@ -106,7 +106,7 @@ select ok((select pay_detail->'reasons' ? 'mixed-covered' from public.teaching_l
 select lives_ok($$select public.review_teaching_log(pg_temp.k(203),true,null)$$,'approve first separate report');
 select lives_ok($$select public.review_teaching_log(pg_temp.k(204),true,null)$$,'approve second separate report');
 select is((select sum(pay_amount) from public.teaching_logs where org_id=pg_temp.k(1) and id in (pg_temp.k(203),pg_temp.k(204))),1100::numeric,'separate pays both calculated amounts: 600 plus 500');
-select ok(public.preview_session_batch(pg_temp.k(14),null,jsonb_build_array(pg_temp.m('2026-09-10T09:30:00+07:00',21,'highest')),
+select ok(public.preview_session_batch(pg_temp.k(14),null,jsonb_build_array(pg_temp.m('2026-09-10T09:00:00+07:00',21,'highest')),
  'weekly','regular','{coding-knight}')->'issues' @> '[{"reason":"mix-reported"}]'::jsonb,'reported groups cannot be enlarged or regrouped');
 select is((public.book_session_batch(pg_temp.k(100),pg_temp.k(11),null,(select meetings from plans where label='highest'),'weekly','regular','{coding-knight}',
  (select preview->'settings' from plans where label='highest'))->>'count')::int,1,'identical retry still returns original receipt after reports exist');
@@ -179,7 +179,7 @@ select lives_ok($$select public.book_session_batch(pg_temp.k(510),pg_temp.k(11),
 insert into plans select 'chain-b',m,public.preview_session_batch(pg_temp.k(13),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T12:00:00+07:00',20,'highest',true))m)x;
 select lives_ok($$select public.book_session_batch(pg_temp.k(511),pg_temp.k(13),null,(select meetings from plans where label='chain-b'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='chain-b'))$$,'second independent same-time group books');
 insert into plans select 'bridge',m,public.preview_session_batch(pg_temp.k(14),null,m,'weekly','regular','{coding-knight}') from(select jsonb_build_array(pg_temp.m('2026-09-09T11:00:00+07:00',20,'highest',true))m)x;
-select ok((select preview->'issues' @> '[{"reason":"mix-chain"}]'::jsonb or preview->'issues' @> '[{"reason":"mix-not-same-time"}]'::jsonb from plans where label='bridge'),'a meeting overlapping both groups cannot bridge them');
+select ok((select preview->'issues' @> '[{"reason":"mix-chain"}]'::jsonb or preview->'issues' @> '[{"reason":"mix-not-same-time"}]'::jsonb or preview->'issues' @> '[{"reason":"mix-cross-highest"}]'::jsonb from plans where label='bridge'),'a meeting overlapping both groups cannot bridge them');
 select throws_ok($$select public.book_session_batch(pg_temp.k(512),pg_temp.k(14),null,(select meetings from plans where label='bridge'),'weekly','regular','{coding-knight}',(select preview->'settings' from plans where label='bridge'))$$,'23P01','Batch has conflicts','the bridging meeting does not book');
 select is((select count(distinct mixed_group_id) from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09'),2::bigint,'the two groups stay apart');
 reset role;

@@ -67,8 +67,16 @@ async function forIds(ids: string[], read: (ids: string[]) => Promise<Row[]>) {
 /** Complete recorded history for this authorized class, independent of calendar month and current round. */
 export async function loadClassRecord(client: Client, orgId: string, classId: string): Promise<ClassRecord> {
   const sessions = await readAllRows<Row>(() => client.from('sessions')
-    .select('id,class_id,teacher_id,room_id,starts_at,ends_at,status,cancel_reason,kind,created_at')
+    .select('id,class_id,teacher_id,room_id,starts_at,ends_at,status,kind,created_at')
     .eq('org_id', orgId).eq('class_id', classId), uuidKeys('id'));
+  // The reason column is closed to signed-in users (Relief T); the function returns it only to the school's admin or
+  // the meeting's teacher, so a cancelled meeting simply shows no reason to anyone else.
+  const reasons = await forIds(sessions.filter(row => row.status === 'cancelled').map(row => row.id), async ids => {
+    const result = await client.rpc('session_cancel_reasons', { p_ids: ids });
+    if (result.error) throw new Error('load');
+    return (result.data ?? []) as Row[];
+  });
+  for (const row of reasons) { const session = sessions.find(item => item.id === row.id); if (session) session.cancel_reason = row.cancel_reason; }
   const reports = await forIds(sessions.map(row => row.id), ids => readAllRows<Row>(() => client.from('teaching_logs')
     .select('id,session_id,author_id,status,lessons,present,total,guests,note,review_reason,created_at,submitted_at,reviewed_at')
     .eq('org_id', orgId).in('session_id', ids), uuidKeys('id')));

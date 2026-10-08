@@ -72,7 +72,8 @@ select ok(pg_temp.grp(32)=pg_temp.grp(31),'a room change in the same branch keep
 select ok(pg_temp.pv(32,'09:15','10:15',22)->'issues' @> '[{"reason":"mix-branch"}]','a room in another branch cannot stay mixed');
 
 -- P3. Crossing (sticks out past the others) cannot stay in a highest group.
-select ok(pg_temp.pv(32,'10:00','11:00',23)->'issues' @> '[{"reason":"mix-not-same-time"}]','a crossing overlap cannot share highest pay');
+select ok(pg_temp.pv(32,'10:00','11:00',23)->'issues' @> '[{"reason":"mix-cross-highest"}]','a crossing overlap cannot stay in a highest group');
+select ok(pg_temp.pv(32,'10:00','11:00',23,'separate')->'issues' @> '[{"reason":"mix-cross-highest"}]','nor beside it with separate pay: one message, not a pay-choice one (Relief R)');
 
 -- 3. One member leaves for a free time: the two left still overlap and stay grouped; the mover is ordinary.
 insert into plans values('e',pg_temp.pv(32,'15:00','16:30',23));
