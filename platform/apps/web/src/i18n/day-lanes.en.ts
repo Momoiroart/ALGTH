@@ -8,4 +8,15 @@ export const dayLanesEn = {
   roomConflict:'Room overlap',teacherConflict:'Teacher overlap',shared:'Allowed shared room',scheduled:'Scheduled',cancelled:'Cancelled',
   earlier:'From previous day',later:'Into next day',details:'Open meeting',reports:'reports',unknown:'Reports unknown',none:'Not reported',
   absent:'Recorded absent',unrecorded:'Not recorded',reportsLoading:'Checking reports…',reportsFailed:'Report counts unavailable. Open a meeting to retry.',
+  // Crowded day on phones (Owner, 9 Oct 05:54): how the day's meetings relate, by name.
+  times:'Same time',related:'Linked meetings',relatedFor:(code:string)=>`Linked meetings for ${code}`,
+  roomWith:(room:string)=>`Room overlap in ${room} with`,teacherWith:(name:string)=>`Teacher overlap: ${name} also teaches`,
+  mixedWith:(badge:string)=>`${badge}, together with`,sharedWith:(room:string)=>`Shares room ${room} with`,sameTime:'Same time as',
+  moreSameTime:(n:number)=>`+${n} more at this time (Day view, Same time)`,hiddenByFilters:'hidden by filters',otherMeeting:'Another meeting (not in this calendar)',
+  goTo:(code:string)=>`Go to ${code}`,openPartner:(code:string)=>`Open ${code}`,
+  sessionCount:(n:number)=>`${n} ${n===1?'session':'sessions'}`,alone:'No other meeting at this time',
+  together:(n:number,peak:number)=>`${n} meetings · up to ${peak} at once`,
+  crowded:(n:number,time:string)=>`Crowded: up to ${n} meetings at once from ${time}.`,seeTimes:'See meetings by time',
+  helpPhone:'Cards are sorted by start time. Under each card, Linked meetings names the classes it is mixed with, shares a room with, clashes with or needs branch travel to. Same time groups meetings whose times overlap.',
+  teacherScope:'Linked meetings cover only meetings this account can view. Booking still checks other teachers’ rooms.',
 } as const;

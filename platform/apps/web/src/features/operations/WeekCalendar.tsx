@@ -10,7 +10,8 @@ import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarMo
 import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
 import { CalendarMixedStatus, calendarBookingLabel, CalendarBranchLabel, CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
 import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
-import { safeRoom } from './dayLanesModel';
+import { buildSafeDay, dayRelations, safeRoom } from './dayLanesModel';
+import { DayRelationList, goToMeeting, prefersReducedMotion, type DayRelationContext } from './DayRelations';
 import './week-calendar.css';
 
 export type CalendarView = 'day' | 'week' | 'month';
@@ -51,6 +52,17 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
   const shortDayLabel = (date: string) => `${format(date, { weekday: 'short' })} ${format(date, { day: 'numeric' })}`;
   const today = bangkokDay(Date.now());
   const selected = layout.days.find(day => day.date === input.selectedDate)!;
+  // Phones (no Week grid): Linked meetings under each listed meeting, from the same role-scoped rows as the Week's flags
+  // (Owner, 9 Oct 05:54). Day-only mode draws its own lanes and has no list.
+  const dayLinks = useMemo(() => {
+    if (dayOnly) return undefined;
+    const entries = buildSafeDay({ sessions: input.sessions, classes: input.classes, profiles: input.profiles, rooms: input.rooms, selectedDate: input.selectedDate, locale: input.locale });
+    return { relations: dayRelations(entries), byId: new Map(entries.map(entry => [entry.session.id, entry])) };
+  }, [dayOnly, input.sessions, input.classes, input.profiles, input.rooms, input.selectedDate, input.locale]);
+  const listRef = useRef<HTMLElement>(null);
+  // Partners outside the role scope (conflict-only rows of other teachers) are never named; filtered ones are named as text.
+  const listRelations: DayRelationContext | undefined = dayLinks && { ...dayLinks, shown: new Set(selected.cards.map(card => card.entry.session.id)), scope: filters.scopeIds,
+    onGoTo: target => { goToMeeting(listRef.current, target, prefersReducedMotion()); }, onOpen: onSelect };
   const previous = moveCalendarWeek(input.selectedDate, -1), next = moveCalendarWeek(input.selectedDate, 1);
   const range = calendarWeek(input.selectedDate).days;
   const displayedDays = dayOnly ? layout.days.filter(day => day.date === input.selectedDate) : layout.days;
@@ -206,19 +218,22 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
       </div>
       {!dayOnly && count === 0 && <p className="week-empty">{layout.days.some(day => day.scopeCount > 0) ? t.noMatches : t.noSessions}</p>}
     </>}
-      {!dayOnly && <section className="week-day-list" id={`${id}-list`} tabIndex={-1} aria-labelledby={`${id}-list-title`}>
+      {!dayOnly && <section ref={listRef} className="week-day-list" id={`${id}-list`} tabIndex={-1} aria-labelledby={`${id}-list-title`}>
         <header><div><h3 id={`${id}-list-title`}>{t.list}</h3><p>{format(input.selectedDate, { dateStyle: 'full' })}{!unavailableText && <> · {t.count(selected.cards.length)}<CalendarCancelledCount count={cancelled(selected.cards)} locale={input.locale}/></>}</p></div>
           <div className="week-controls"><button type="button" aria-label={t.previousDay} disabled={!shiftDay(-1)} onClick={() => onDate(shiftDay(-1))}><ChevronLeft size={18} aria-hidden="true" /></button>
-            <button type="button" aria-label={t.nextDay} disabled={!shiftDay(1)} onClick={() => onDate(shiftDay(1))}><ChevronRight size={18} aria-hidden="true" /></button></div></header>
+            <button type="button" aria-label={t.nextDay} disabled={!shiftDay(1)} onClick={() => onDate(shiftDay(1))}><ChevronRight size={18} aria-hidden="true" /></button>
+            {/* Phones have no Week grid: the crowded day's full view is Day view (Owner, 9 Oct 05:54). */}
+            <button type="button" className="week-open-day" onClick={() => onOpenDay(input.selectedDate)}>{t.openDay}</button></div></header>
         {!unavailableText && selected.conflictCount > 0 && <p className="week-warning"><TriangleAlert size={16} aria-hidden="true" />{t.conflicts(selected.conflictCount)}</p>}
         {unavailableText ? <p role="status" className="ops-flag">{unavailableText}</p> : selected.cards.length === 0 ? <p>{selected.scopeCount > 0 ? t.noMatches : cc.noDaySessions}</p> : <ul>{selected.cards.map(card => <li key={card.entry.session.id} data-branch={tone(card.entry.branchKey)}>
-          <button type="button" onClick={() => onSelect(card.entry.session)} className="week-list-meeting" data-calendar-block data-branch={tone(card.entry.branchKey)} data-cancelled={card.entry.session.status === 'cancelled'} aria-label={`${t.open}: ${cardLabel(card)}`}>
+          <button type="button" onClick={() => onSelect(card.entry.session)} className="week-list-meeting" data-session-id={card.entry.session.id} data-calendar-block data-branch={tone(card.entry.branchKey)} data-cancelled={card.entry.session.status === 'cancelled'} aria-label={`${t.open}: ${cardLabel(card)}`}>
             <span className="week-list-time">{card.entry.startTime}–{card.entry.endTime}
               {(card.entry.startsBeforeDay || card.entry.endsOnLaterDay) && <small>{card.entry.startsBeforeDay ? t.earlier : t.later}</small>}</span>
             <span className="week-list-facts"><strong>{card.entry.classCode || dc.missingClass}</strong><span>{card.entry.courseName}</span>
               <span>{branch(card.entry.branchKey)} · {card.entry.roomName} · {card.entry.teacherName || dc.missingTeacher}</span></span>
             <span className="week-list-status"><span className="week-status" data-status={status(card).key}>{t.status}: {status(card).label}</span>{flags(card)}</span>
           </button>
+          <DayRelationList entry={card.entry} context={listRelations} locale={input.locale}/>
         </li>)}</ul>}
       </section>}
   </section>;

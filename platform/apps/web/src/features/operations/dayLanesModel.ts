@@ -71,9 +71,81 @@ export function dayConflicts(entries: DenseDayEntry[]) {
   }
   return result;
 }
+// ---- Crowded day on phones (Owner, 9 Oct 05:54): how the day's meetings relate, by name -------------------------
+/** The meetings each meeting is linked to, by id. Every list is sorted by start, then class code, and a partner appears
+ * in one list only (a clash before a link). Cancelled meetings have empty lists and appear in nobody's. */
+export type DayRelations = { room:string[]; teacher:string[]; travel:{ id:string; minutes:number }[]; mixed:string[]; shared:string[]; overlap:string[] };
+/** The physical branches the client can compare for travel; anything else (online, unknown) is left to the server. */
+const TRAVEL_BRANCHES = new Set(['branch:samyan','branch:pinklao','branch:eakamai']);
+export function dayRelations(entries: DenseDayEntry[]) {
+  const live = entries.filter(e=>e.session.status==='scheduled');
+  const result = new Map<string,DayRelations>(entries.map(e=>[e.session.id,{ room:[],teacher:[],travel:[],mixed:[],shared:[],overlap:[] }]));
+  const at = (e: DenseDayEntry) => [Date.parse(e.session.starts_at),Date.parse(e.session.ends_at)] as const;
+  const sameGroup = (a: DenseDayEntry, b: DenseDayEntry) => !!a.session.mixed_group_id && a.session.mixed_group_id===b.session.mixed_group_id;
+  for(let i=0;i<live.length;i++) for(let j=i+1;j<live.length;j++) {
+    const a=live[i],b=live[j],ra=result.get(a.session.id)!,rb=result.get(b.session.id)!;
+    const [as,ae]=at(a),[bs,be]=at(b);
+    const both=(key:'room'|'teacher'|'mixed'|'shared'|'overlap')=>{ ra[key].push(b.session.id); rb[key].push(a.session.id); };
+    if(sameGroup(a,b)) { both('mixed'); continue; }
+    if(as<be && bs<ae) {
+      // The same tests as dayConflicts, so a named partner always matches a flag on the card.
+      const sameRoom=!!a.session.room_id && a.session.room_id===b.session.room_id;
+      const shared=sameRoom && (a.session.room_shared===true || b.session.room_shared===true);
+      const sameTeacher=!!a.teacherId && a.teacherId===b.teacherId;
+      if(sameRoom && !shared) both('room');
+      if(sameTeacher) both('teacher');
+      if(shared) both('shared');
+      if(!sameRoom && !sameTeacher) both('overlap');
+      continue;
+    }
+    // Branch travel, as the booking preview warns: one teacher, 0 to 120 minutes apart, two different physical branches.
+    if(a.teacherId && a.teacherId===b.teacherId && a.branchKey!==b.branchKey && TRAVEL_BRANCHES.has(a.branchKey) && TRAVEL_BRANCHES.has(b.branchKey)) {
+      const minutes=Math.round((as>=be ? as-be : bs-ae)/minute);
+      if(minutes>=0 && minutes<=120) { ra.travel.push({ id:b.session.id,minutes }); rb.travel.push({ id:a.session.id,minutes }); }
+    }
+  }
+  const byId=new Map(entries.map(e=>[e.session.id,e]));
+  const start=(id:string)=>Date.parse(byId.get(id)!.session.starts_at);
+  const order=(x:string,y:string)=>start(x)-start(y) || byId.get(x)!.classCode.localeCompare(byId.get(y)!.classCode) || x.localeCompare(y);
+  for(const r of result.values()) {
+    for(const key of ['room','teacher','mixed','shared','overlap'] as const) r[key]=[...new Set(r[key])].sort(order);
+    // A room clash with the same teacher is said once, under the room; a shared room with the same teacher, under the teacher.
+    r.teacher=r.teacher.filter(id=>!r.room.includes(id));
+    r.shared=r.shared.filter(id=>!r.teacher.includes(id));
+    r.travel.sort((x,y)=>order(x.id,y.id));
+  }
+  return result;
+}
+/** Meetings whose times overlap, chained into one span ("10:00–12:00 · 5 meetings · up to 4 at once"). */
+export type OverlapGroup = { key:string; ids:string[]; from:number; to:number; startTime:string; endTime:string; scheduled:number; peak:number };
+export function overlapGroups(entries: DenseDayEntry[], day: string) {
+  const midnight=Date.parse(`${day}T00:00:00+07:00`);
+  const span=(e:DenseDayEntry)=>({ e,from:Math.max(0,(Date.parse(e.session.starts_at)-midnight)/minute),to:Math.min(1440,(Date.parse(e.session.ends_at)-midnight)/minute) });
+  const live=entries.filter(e=>e.session.status==='scheduled').map(span).filter(x=>x.to>x.from).sort((a,b)=>a.from-b.from||a.to-b.to);
+  const groups:{ items:ReturnType<typeof span>[]; from:number; to:number }[]=[];
+  for(const x of live) { const last=groups.at(-1); if(last && x.from<last.to) { last.items.push(x); last.to=Math.max(last.to,x.to); } else groups.push({ items:[x],from:x.from,to:x.to }); }
+  // A cancelled meeting joins the first span it overlaps (never joining two spans), or stands alone.
+  for(const x of entries.filter(e=>e.session.status!=='scheduled').map(span).filter(x=>x.to>x.from)) {
+    const home=groups.find(g=>x.from<g.to && g.from<x.to);
+    if(home) home.items.push(x); else groups.push({ items:[x],from:x.from,to:x.to });
+  }
+  groups.sort((a,b)=>a.from-b.from||a.to-b.to);
+  const byId=new Map<string,string>();
+  const clock=(m:number)=>`${String(Math.floor(m/60)).padStart(2,'0')}:${String(Math.round(m%60)).padStart(2,'0')}`;
+  const result=groups.map((g,index):OverlapGroup=>{
+    const key=`g${String(Math.round(g.from)).padStart(4,'0')}-${String(index).padStart(3,'0')}`;
+    const events=g.items.filter(x=>x.e.session.status==='scheduled').flatMap(x=>[[x.from,1],[x.to,-1]] as const).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    let now=0,peak=0; for(const [,d] of events) { now+=d; peak=Math.max(peak,now); }
+    for(const x of g.items) byId.set(x.e.session.id,key);
+    return { key,ids:g.items.map(x=>x.e.session.id),from:g.from,to:g.to,startTime:clock(g.from),endTime:clock(g.to),scheduled:g.items.filter(x=>x.e.session.status==='scheduled').length,peak };
+  });
+  return { groups:result,byId };
+}
+
 export type LaneCard = { entry:DenseDayEntry; start:number; end:number; width:number; track:number };
-export type DayLane = { key:string; label:string; branch:string; branchName:string; cards:LaneCard[]; tracks:number };
-export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|'teachers', pixelsPerMinute=2) {
+export type DayLane = { key:string; label:string; branch:string; branchName:string; cards:LaneCard[]; tracks:number; scheduled?:number; peak?:number };
+export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|'teachers'|'times', pixelsPerMinute=2) {
+  const times=mode==='times' ? overlapGroups(entries,day) : null;
   const start=Date.parse(`${day}T00:00:00+07:00`);
   // Keep a 44px hit area without extending a card past its actual interval.
   // Very short meetings zoom the entire time axis consistently, not one card.
@@ -83,12 +155,15 @@ export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|
   for(const entry of entries) {
     const from=Math.max(0,(Date.parse(entry.session.starts_at)-start)/minute),to=Math.min(1440,(Date.parse(entry.session.ends_at)-start)/minute);
     if(!Number.isFinite(from)||!Number.isFinite(to)||to<=from) continue;
-    const key=mode==='rooms' ? `${entry.branchKey}/${entry.session.room_id||'unassigned'}` : entry.teacherId||'unassigned';
-    const lane=groups.get(key) ?? { key,label:mode==='rooms'?entry.roomName:entry.teacherName,branch:mode==='rooms'?entry.branchKey:'',branchName:mode==='rooms'?entry.branchName:'',cards:[],tracks:0 };
+    const key=times ? times.byId.get(entry.session.id) ?? entry.session.id : mode==='rooms' ? `${entry.branchKey}/${entry.session.room_id||'unassigned'}` : entry.teacherId||'unassigned';
+    const group=times?.groups.find(g=>g.key===key);
+    const lane:DayLane=groups.get(key) ?? { key,label:group ? `${group.startTime}–${group.endTime}` : mode==='rooms'?entry.roomName:entry.teacherName,branch:mode==='rooms'?entry.branchKey:'',branchName:mode==='rooms'?entry.branchName:'',cards:[],tracks:0,
+      ...(group ? { scheduled:group.scheduled,peak:group.peak } : {}) };
     lane.cards.push({ entry,start:from,end:to,width:Math.max(44,(to-from)*pixelsPerMinute-4),track:0 }); groups.set(key,lane);
     earliest=Math.min(earliest,Math.floor(from/60)*60); latest=Math.max(latest,Math.ceil(to/60)*60);
   }
-  const lanes=[...groups.values()].sort((a,b)=>a.branch.localeCompare(b.branch)||a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
+  // Same time: lanes in time order (their keys); rooms and teachers by branch, then name.
+  const lanes=[...groups.values()].sort((a,b)=>times ? a.key.localeCompare(b.key) : a.branch.localeCompare(b.branch)||a.label.localeCompare(b.label)||a.key.localeCompare(b.key));
   let extent=latest;
   for(const lane of lanes) {
     const occupied:number[]=[];

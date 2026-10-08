@@ -1,0 +1,19 @@
+/* Crowded day on phones (Owner, 9 Oct 05:54): "Linked meetings" under each card. Hidden at 768 px and wider, where the
+   lanes and the Week grid already show the day side by side; nothing there changes. */
+.day-relations { display:none; }
+@media(max-width:767px) {
+ .day-relations { display:grid; gap:8px; margin-block-start:4px; padding:8px 12px 12px; border:1px solid var(--color-border); border-inline-start:5px solid var(--color-primary); border-radius:10px; background:var(--color-surface); color:var(--color-ink); font-size:14px; line-height:1.5; overflow-wrap:anywhere; }
+ .day-relations-title { margin:0; font-weight:700; }
+ .day-relations-kind { display:grid; gap:6px; }
+ .day-relations-kind > p { display:flex; gap:6px; align-items:flex-start; margin:0; font-weight:600; }
+ .day-relations-kind > p svg { flex-shrink:0; margin-block-start:3px; }
+ .day-relations-kind[data-kind=room] > p, .day-relations-kind[data-kind=teacher] > p, .day-relations-kind[data-kind=travel] > p { color:var(--ops-danger,var(--color-ink)); font-weight:700; }
+ .day-relations-partner { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:center; min-block-size:44px; inline-size:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-background); color:var(--color-ink); font:inherit; text-align:start; font-variant-numeric:tabular-nums; }
+ button.day-relations-partner { cursor:pointer; }
+ .day-relations-partner[data-static] { border-style:dashed; }
+ .day-relations-partner em { font-style:italic; color:var(--color-muted); }
+ .day-relations-more { color:var(--color-muted); }
+}
+/* Only ever set by a tap on a partner: the card it jumps to is ringed for a moment (a shadow, so the app's focus ring
+   stays the only outline; LoadFailed.test pins those). */
+.calendar-palette [data-link-target=true] { box-shadow:0 0 0 3px var(--color-primary); }

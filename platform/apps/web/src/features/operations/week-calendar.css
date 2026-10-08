@@ -138,3 +138,6 @@
 .week-day-heading[data-open] > button:not(.week-rooms-toggle), .week-day-heading[data-open] > small, .week-day-heading[data-open] > .week-rooms-toggle { position:sticky; inset-inline-start:60px; inline-size:max-content; max-inline-size:min(100%,320px); }
 .week-day-heading[data-open] > button:not(.week-rooms-toggle) { justify-content:flex-start; }
 .week-day-column[data-busy] { background-color:color-mix(in srgb,var(--color-primary-soft) 55%,transparent); }
+/* Phones have no Week grid: the list header offers Day view, where a crowded day has Same time (Owner, 9 Oct 05:54). */
+.week-open-day { display:none; }
+@media(max-width:767px) { .week-open-day { display:inline-flex; min-block-size:44px; align-items:center; } }
