@@ -45,7 +45,7 @@
 /* Mixed teacher approval and shared-room approval have distinct named cues. */
 .calendar-booking-tags { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
 .calendar-booking-tag, .calendar-booking-notice { --booking-ink:#4c1d95; --booking-fill:#ede9fe; color:var(--booking-ink); background:var(--booking-fill); border:2px solid currentColor; }
-[data-booking=shared] { --booking-ink:#065f46; --booking-fill:#d1fae5; }
+.calendar-booking-tag[data-booking=shared], .calendar-booking-notice[data-booking=shared] { --booking-ink:#065f46; --booking-fill:#d1fae5; }
 .calendar-booking-tag { display:inline-flex; align-items:center; gap:5px; font-size:12px; font-weight:750; line-height:1.5; border-radius:6px; padding:2px 6px; max-width:100%; }
 .calendar-booking-tag svg { flex-shrink:0; }
 .calendar-booking-notices { display:grid; gap:10px; margin-block:12px; }
@@ -53,7 +53,7 @@
 .calendar-booking-notice strong { display:flex; align-items:center; gap:8px; font-size:1rem; }
 .calendar-booking-notice p { margin:6px 0 0; line-height:1.6; }
 :root[data-theme=dark] :is(.calendar-booking-tag,.calendar-booking-notice) { --booking-ink:#ddd6fe; --booking-fill:#38205b; }
-:root[data-theme=dark] [data-booking=shared] { --booking-ink:#6ee7b7; --booking-fill:#064e3b; }
+:root[data-theme=dark] .calendar-booking-tag[data-booking=shared], :root[data-theme=dark] .calendar-booking-notice[data-booking=shared] { --booking-ink:#6ee7b7; --booking-fill:#064e3b; }
 .session-edit .ops-workspace { border:0; padding:0; margin:12px 0; min-width:0; }
 .session-edit-options { margin-top:16px; padding:16px; border:2px solid var(--color-primary); border-radius:12px; background:var(--color-surface); }
 .session-edit-options .ops-check { min-height:44px; }
@@ -61,6 +61,11 @@
 .session-edit-feedback:focus { outline:3px solid var(--color-primary); outline-offset:4px; }
 .week-block[data-mixed=true]:not([data-cancelled=true]) { box-shadow:inset 0 0 0 2px #6d28d9; }
 .week-block[data-shared=true]:not([data-cancelled=true]) { border-inline-end:4px solid #047857; }
+/* A mixed meeting with a clash: the red warning frame stays, the violet mixed ring sits inside it. */
+.week-block[data-mixed=true][data-warning=true]:not([data-cancelled=true]) { box-shadow:inset 4px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)),inset 0 0 0 4px #6d28d9; }
+:root[data-theme=dark] .week-block[data-mixed=true]:not([data-cancelled=true]):not([data-warning=true]) { box-shadow:inset 0 0 0 2px #c4b5fd; }
+:root[data-theme=dark] .week-block[data-mixed=true][data-warning=true]:not([data-cancelled=true]) { box-shadow:inset 4px 0 var(--ops-danger,var(--color-ink)),inset 0 0 0 2px var(--ops-danger,var(--color-ink)),inset 0 0 0 4px #c4b5fd; }
+:root[data-theme=dark] .week-block[data-shared=true]:not([data-cancelled=true]) { border-inline-end-color:#6ee7b7; }
 
 .week-booking-markers { position:absolute; inset-inline-end:2px; bottom:2px; display:flex; gap:2px; pointer-events:none; }
 .week-booking-markers .calendar-booking-tag { padding:1px; border-radius:4px; }
