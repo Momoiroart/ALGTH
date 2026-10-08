@@ -13,7 +13,7 @@ import { isDefiniteBatchFailure, parseBatchPreview, type BatchPreview, type Mixe
 import { rangeBounds, validRangeReceipt } from './sessionRangeModel';
 import { invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 
-type RangePlan = { id: string; before: { starts_at: string; ends_at: string; teacher: string; room: string | null; share?: boolean }; preview: BatchPreview };
+type RangePlan = { id: string; before: { starts_at: string; ends_at: string; teacher: string; room: string | null; share?: boolean; group?: string | null; mode?: string | null }; preview: BatchPreview };
 type RangePreview = { count: number; plans: RangePlan[]; issues: {id: string; reason: string}[]; warnings: unknown[] };
 export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {session: Row; data: OpsData; disabled: boolean; onSaved:()=>void; onLocked:(locked:boolean)=>void}) {
   const {locale}=useAuth(), ops=useOpsCopy(), query=useQueryClient(), id=useId();
@@ -41,6 +41,8 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
     if(guard.current||locked)return;
     const changes=Object.fromEntries(Object.entries({teacher,room:room||null,share,mode:mode||null}).filter(([key])=>fields[key as keyof typeof fields]));
     if(!loaded||!ids.length||!Object.keys(changes).length||(fields.teacher&&!teacher)){setError(copy.invalid);return;}
+    // A ticked pay choice must say which: an empty one would leave each mixed meeting's own mode (Relief 23:33 S).
+    if(fields.mode&&!mode){setError(copy.modeRequired);return;}
     guard.current=true;setBusy('check');setError('');setAck(false);attempt.current=null;
     try{const args={p_class:session.class_id as string,p_ids:ids,p_changes:changes};const r=await rpc('preview_session_range_edit',args);if(r.error)throw r.error;
       const raw=r.data as RangePreview;
@@ -80,9 +82,9 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
       {prepared&&<><h4>{copy.count(prepared.raw.count)}</h4><p>{copy.preserved}</p><p>{copy.atomic}</p><ul>{prepared.plans.map(p=><li key={p.id}><strong>{formatBangkok(p.before.starts_at,locale)} – {formatBangkok(p.before.ends_at,locale)}</strong>
         <p>{ops.teacher}: {person(p.before.teacher)} → {person(prepared.args.p_changes.teacher as string??p.before.teacher)}<br />{ops.room}: {place(p.before.room)} → {place(Object.hasOwn(prepared.args.p_changes,'room')?prepared.args.p_changes.room as string|null:p.before.room)}</p>
         <p>{bc.shareRoom}: {p.before.share?bc.shareOn:bc.shareOff} → {(Object.hasOwn(prepared.args.p_changes,'share')?prepared.args.p_changes.share===true:(Object.hasOwn(prepared.args.p_changes,'room')&&prepared.args.p_changes.room!==p.before.room?false:p.before.share))?bc.shareOn:bc.shareOff}</p>
-        {Object.hasOwn(prepared.args.p_changes,'mode')&&<p>{bc.mixedTitle}: {bc.mixedOptions[(prepared.args.p_changes.mode??'') as MixedPayChoice]}</p>}
+        <p>{bc.mixedTitle}: {p.before.group?bc.mixedOptions[(p.before.mode??'') as MixedPayChoice]:copy.notMixed} → {p.preview.rows?.[0]?.mixed?.group_id?bc.mixedOptions[(p.preview.rows[0].mixed!.pay_mode??'') as MixedPayChoice]:copy.notMixed}</p>
         {prepared.raw.issues.filter(i=>i.id===p.id).map((i,n)=><p key={n} role="alert">{i.reason==='edit-protected'?copy.protected:i.reason==='edit-grouped'?copy.grouped:(bc.issues as Record<string,string>)[i.reason]??copy.blocked}</p>)}
-        {p.preview.rows?.[0]?.mixed?.group_id&&<p>{bc.mixedSummary(p.preview.rows[0].mixed!.members!.length,p.preview.rows[0].mixed!.pay_mode==='highest'?bc.mixedHighest:bc.mixedSeparate)}</p>}
+        {p.preview.rows?.[0]?.mixed?.group_id&&<p>{bc.mixedSummary(p.preview.rows[0].mixed!.members!.length,p.preview.rows[0].mixed!.pay_mode==='highest'?bc.mixedHighest:bc.mixedSeparate)} {p.preview.rows[0].mixed!.members!.map(m=>data.classes.find(c=>c.id===m.class_id)?.name??'').filter(Boolean).join(', ')}</p>}
         {!!p.preview.warnings?.length&&<ul>{p.preview.warnings.map((w,n)=><li key={n}>{w.reason==='travel'?bc.travelWarning(w.branch,w.other_branch,Math.floor(w.gap_minutes)):bc.travelUnknown}</li>)}</ul>}
       </li>)}</ul>{!!prepared.raw.warnings.length&&<label className="ops-check"><input type="checkbox" disabled={disabled||!!busy||uncertain} checked={ack} onChange={e=>setAck(e.target.checked)}/>{ec.acknowledge}</label>}</>}
     </div><div className="ops-toolbar">

@@ -27,4 +27,20 @@ describe('existing range editing',()=>{
  it('never saves a blocked batch',async()=>{const p=preview();p.data.issues=[{id:'b',reason:'mix-period'}] as never;mock.rpc.mockResolvedValue(p);await mount();await click(copy.load);await change('apply-share',true);await click(copy.check);expect(button(copy.save)).toBeNull();expect(saved).not.toHaveBeenCalled();});
  it('retries exactly the same atomic save after a missing reply',async()=>{mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({error:{message:'Lost reply'}}).mockResolvedValueOnce({data:{count:2,session_ids:['a','b']}});await mount();await click(copy.load);await change('apply-share',true);await click(copy.check);await click(copy.save);expect(locked).toHaveBeenLastCalledWith(true);const args=mock.rpc.mock.calls[1][1];await click(copy.retry);expect(mock.rpc.mock.calls[2][1]).toBe(args);expect(saved).toHaveBeenCalledTimes(1);});
  it('does not silently truncate more than 60 meetings',async()=>{mock.read.mockResolvedValue({data:Array.from({length:61},(_,i)=>({...session,id:String(i)})),error:null});await mount();await click(copy.load);expect(dom.document.body.textContent).toContain(copy.tooMany);expect(reactProps(button(copy.check)).disabled).toBe(true);});
+ // Relief 8 Oct 23:33 S and P3 7: each row shows its share and pay mode before -> after; a ticked empty pay choice is refused.
+ it('shows each row’s sharing and pay mode before and after, with the classes it is mixed with',async()=>{
+   const p=preview();
+   p.data.plans[0].before={...p.data.plans[0].before,share:true,group:'g',mode:'highest'} as never;
+   p.data.plans[0].preview.rows=[{shared:true,mixed:{group_id:'g',pay_mode:'separate',members:[{id:'x',class_id:'class',starts_at:session.starts_at,ends_at:session.ends_at}]}}] as never;
+   mock.rpc.mockResolvedValue(p);await mount();await click(copy.load);await change('apply-share',true);await click(copy.check);
+   const text=String(dom.document.body.textContent);
+   expect(text).toContain('Sharing allowed → Use room’s normal setting');
+   expect(text).toContain('Mix classes — pay the highest meeting once → Mix classes — pay each meeting separately');
+   expect(text).toContain(`${copy.notMixed} → ${copy.notMixed}`);
+   expect(text).toContain('Synthetic class');
+ });
+ it('refuses a ticked pay choice left empty instead of silently keeping each group’s mode',async()=>{
+   await mount();await click(copy.load);await change('apply-mode',true);await click(copy.check);
+   expect(mock.rpc).not.toHaveBeenCalled();expect(dom.document.body.textContent).toContain(copy.modeRequired);
+ });
 });

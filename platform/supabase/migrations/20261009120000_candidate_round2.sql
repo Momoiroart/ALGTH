@@ -5,6 +5,7 @@
 --    A moved meeting's new group is never named after its old group or itself, so no check meets its old time.
 -- R (minimum; the design is a PROPOSAL in TEAM_CHAT 8 Oct 23:37): a meeting crossing a highest group gets one issue,
 --    'mix-cross-highest', in every pay mode, instead of 'mix-not-same-time' for one choice and 'mix-pay-choice' for the other.
+-- S. Each date-range plan row's "before" names the meeting's group and pay mode, so the screen can show both sides.
 -- Ordering: after 20261009110000. Replaces functions and grants only; no data is rewritten.
 
 create or replace function public.guard_mixed_booking() returns trigger
@@ -247,3 +248,58 @@ begin
  return pg_catalog.jsonb_build_object('group_id',group_id,'pay_mode',p_mode,'members',members);
 end $$;
 revoke all on function public.prepare_mixed_meeting(uuid,uuid,uuid,uuid,timestamptz,timestamptz,text,uuid) from public,anon,authenticated,service_role;
+
+create or replace function public.plan_session_range_edit(p_class uuid,p_ids uuid[],p_changes jsonb,p_request uuid,p_commit boolean,p_expected jsonb,p_ack boolean)
+returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
+declare org uuid:=public.current_org(); s public.sessions; plan jsonb; plans jsonb:='[]'; issues jsonb:='[]'; warnings jsonb:='[]';
+ result jsonb; n integer:=0; child uuid; teacher uuid; room uuid; share boolean; mode text;
+begin
+ if org is null or not public.has_role('admin',org) then raise exception 'Admin required' using errcode='42501'; end if;
+ if p_class is null or p_ids is null or cardinality(p_ids) not between 1 and 60 or array_position(p_ids,null) is not null
+  or cardinality(p_ids)<>(select count(distinct x) from unnest(p_ids) x)
+  or jsonb_typeof(p_changes) is distinct from 'object' or p_changes='{}'::jsonb
+  or exists(select 1 from jsonb_object_keys(p_changes) k where k not in ('teacher','room','share','mode')) then
+  raise exception 'Invalid range edit' using errcode='22023'; end if;
+ perform public.lock_room_schedule(org);
+ if (select count(*) from public.sessions where org_id=org and class_id=p_class and id=any(p_ids))<>cardinality(p_ids) then
+  raise exception 'Meeting selection unavailable' using errcode='42501'; end if;
+ -- Preview executes the exact ordered edits in a subtransaction, then rolls all
+ -- writes back. Later plans therefore see earlier changes, including mixed-group
+ -- unions and travel warnings. No audit, receipt or session write survives preview.
+ begin
+  for s in select * from public.sessions where org_id=org and class_id=p_class and id=any(p_ids) order by starts_at,id for update loop
+   teacher:=case when p_changes ? 'teacher' then (p_changes->>'teacher')::uuid else s.teacher_id end;
+   room:=case when p_changes ? 'room' then (p_changes->>'room')::uuid else s.room_id end;
+   -- A new room never inherits the old room's sharing permission (Relief 8 Oct 22:46 M): unless sharing is chosen,
+   -- a meeting that changes room is not shared there.
+   share:=case when p_changes ? 'share' then (p_changes->>'share')::boolean
+    when room is distinct from s.room_id then false else s.room_share_requested end;
+   mode:=case when p_changes ? 'mode' then p_changes->>'mode' else null end;
+   begin
+    plan:=public.prepare_session_edit(s.id,s.starts_at,s.ends_at,room,teacher,share,mode);
+   exception when sqlstate '42501' then plan:=jsonb_build_object('issues',jsonb_build_array(jsonb_build_object('reason','edit-protected')),'warnings','[]'::jsonb);
+    when sqlstate '55000' then plan:=jsonb_build_object('issues',jsonb_build_array(jsonb_build_object('reason','edit-grouped')),'warnings','[]'::jsonb);
+    when sqlstate '22023' then plan:=jsonb_build_object('issues',jsonb_build_array(jsonb_build_object('reason','edit-invalid')),'warnings','[]'::jsonb);
+   end;
+   plans:=plans||jsonb_build_array(jsonb_build_object('id',s.id,'before',jsonb_build_object('starts_at',s.starts_at,'ends_at',s.ends_at,'teacher',s.teacher_id,'room',s.room_id,'share',s.room_share_requested,
+    'group',s.mixed_group_id,'mode',s.mixed_pay_mode),'preview',plan));
+   issues:=issues||(select coalesce(jsonb_agg(value||jsonb_build_object('id',s.id)),'[]'::jsonb) from jsonb_array_elements(plan->'issues'));
+   warnings:=warnings||(select coalesce(jsonb_agg(value||jsonb_build_object('id',s.id)),'[]'::jsonb) from jsonb_array_elements(plan->'warnings'));
+   if jsonb_array_length(plan->'issues')=0 then
+    if p_commit and (p_expected#>array['plans',n::text,'preview','settings']) is distinct from plan->'settings' then
+     raise exception 'Range edit changed' using errcode='40001'; end if;
+    child:=md5(p_request::text||':'||s.id::text)::uuid;
+    perform public.save_session_edit(child,s.id,s.starts_at,s.ends_at,room,teacher,share,mode,plan->'settings',case when p_commit then p_ack else true end);
+   end if;
+   n:=n+1;
+  end loop;
+  result:=jsonb_build_object('plans',plans,'issues',issues,'warnings',warnings,'count',n);
+  if p_commit then
+   if jsonb_array_length(issues)>0 then raise exception 'Range has conflicts' using errcode='23P01'; end if;
+   if n is distinct from (p_expected->>'count')::integer then raise exception 'Range edit changed' using errcode='40001'; end if;
+  else raise exception 'Preview rollback' using errcode='PT001'; end if;
+ exception when sqlstate 'PT001' then null;
+ end;
+ return result;
+end $$;
+revoke all on function public.plan_session_range_edit(uuid,uuid[],jsonb,uuid,boolean,jsonb,boolean) from public,anon,authenticated,service_role;

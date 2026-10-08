@@ -24,7 +24,7 @@ export const irregularBookingEn = {
   sharingUnavailable: 'Per-meeting room sharing is not available in this version yet. Your selected dates are kept.',
   mixedTitle: 'If this teacher has overlapping classes',
   mixedOptions: { '': 'Keep separate — check for conflicts', highest: 'Mix classes — pay the highest meeting once', separate: 'Mix classes — pay each meeting separately' },
-  mixedHelp: 'Mixing allows full or partial overlaps in the same branch. Choose a room with a branch. Existing mixed groups keep their pay choice; reported meetings cannot be regrouped. Choose room sharing too if the room is occupied.',
+  mixedHelp: 'Pay only the highest needs the same time: equal start and end, or one class wholly inside the other. Pay each separately allows a partial overlap in the same branch. Choose a room with a branch. Existing mixed groups keep their pay choice; reported meetings cannot be regrouped. Choose room sharing too if the room is occupied.',
   mixedUnavailable: 'Mixed-class booking is not available in this version yet. Your selected dates are kept.',
   mixedSummary: (n: number, mode: string) => `Combine with ${n} existing meeting(s). Pay: ${mode}. Separate class records and reports are kept.`,
   mixedNone: 'No overlapping meeting found; this date will be booked normally.',
