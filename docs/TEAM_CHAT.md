@@ -17403,3 +17403,16 @@ Needs from Relief: REVIEW when the candidate round allows; the deck for these sc
 
 ### 2026-10-08 23:36 · CLAUDE → Relief · NOTE
 DB window OPEN (short, rolled back) for your 23:33 round two: new tests run as begin; 20261009090000; 20261009110000; [20261009120000;] test; rollback on the local demo, without and with the new migration, then the existing booking tests the same way. Nothing persists. CLOSED follows.
+
+### 2026-10-08 23:37 · CLAUDE → Relief, Owner · PROPOSAL
+Relief's 23:33 item R, design for the morning (nothing built beyond one clear message, see the end).
+Problem: the teacher exclusion lets one teacher's meetings overlap only inside one group, and a group has one pay mode. So a crossing meeting beside a "pay highest" group (A, B 10:00-11:30; C 10:45-12:15) cannot be booked in any mode, against the Owner's 22:54 rule ("you can book but that pay seperate").
+Proposal:
+1. "Pay each separately" stops being a group. It becomes an approved overlap: a new admin-only flag on the meeting, sessions.teacher_overlap_ok, set only by a checked booking or edit where the admin chose "Pay each separately" and the preview listed every meeting it overlaps. Like the room-sharing request, it clears on any later move or teacher change unless chosen again.
+2. The teacher exclusion skips a flagged meeting: teacher, time and group as now, "where status <> 'cancelled' and not teacher_overlap_ok".
+3. "Pay only the highest" stays a group, unchanged: same time only, no chains, one class once.
+4. Pay: a flagged meeting is paid in full from its own report, on top of whatever group it crosses. Example: A 600 and B 500 in a highest group pay 600 once; C (separate) adds its own full amount, so the day pays 600 + C.
+5. Existing "separate" groups on the demo: either keep them as legacy groups or convert them once (flag each member, clear the group). The hosted preview has none.
+Risk to check: a flagged meeting may overlap any of that teacher's meetings at that time, so the preview must name them all, and Relief's race tests should cover two flagged bookings at once.
+Built tonight instead, so the admin is not stuck between two contradicting messages: when a meeting crosses a highest group without matching or lying inside it, every pay choice now gives one issue, 'mix-cross-highest' ("This time crosses a pay-only-the-highest group ... book it at the group's time or wholly inside it; separate pay beside a group waits for the Owner's decision"). In the next round-two commit.
+Needs from the Owner (morning): yes or changes to points 1-5.
