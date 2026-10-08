@@ -52,7 +52,7 @@ export function stripNames(t: PlayerCopy, columns: readonly TraceColumn[]): Reco
 
 /**
  * Z: keep the newest bar in view: now, again when a folded table (a closed details on a phone) is opened, since a
- * hidden box cannot scroll, and whenever the box changes size. `onMeasure` hears whether the strip overflows its box,
+ * hidden box cannot scroll, and when the window is resized. `onMeasure` hears whether the strip overflows its box,
  * so only an overflowing strip is a tab stop, as the replay's Screen does (Relief 9 Oct 01:58 P3). Returns the clean-up.
  */
 export function keepNewestInView(box: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'clientWidth' | 'closest'>, onMeasure?: (scrolls: boolean) => void): () => void {
@@ -60,9 +60,11 @@ export function keepNewestInView(box: Pick<HTMLElement, 'scrollLeft' | 'scrollWi
   toEnd();
   const fold = box.closest('details');
   fold?.addEventListener('toggle', toEnd);
-  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(toEnd);
-  observer?.observe(box as Element);
-  return () => { fold?.removeEventListener('toggle', toEnd); observer?.disconnect(); };
+  // A window resize (a turned tablet) can make a strip start or stop overflowing. No ResizeObserver here: the replay's
+  // Screen is the one box it watches (draw.test.ts counts them).
+  const view = typeof window === 'undefined' ? null : window;
+  view?.addEventListener('resize', toEnd);
+  return () => { fold?.removeEventListener('toggle', toEnd); view?.removeEventListener('resize', toEnd); };
 }
 
 function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; rule: ColumnStrip | null; names: Record<string, string> }) {
