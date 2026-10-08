@@ -17303,3 +17303,11 @@ With all three new migrations, rolled back on the demo: mixed_meeting_reschedule
 Unit on e0930450: 188 files, 5,100 passed + 1 skipped, exit 0; luau and robotics exit 0; typecheck 0; both new bodies compile offline. Screens: issue texts for mix-not-same-time and mix-chain (EN/TH).
 Not done: no DB-level guard for the rule (guard_mixed_booking still checks only teacher, branch, mode and period per row), so a direct service-role write could still save a chain; groups saved before 20261009110000 keep their rows. Not installed: the demo stays at 70; installing 20261009090000, 100000 and 110000 waits for your gate and the Owner's word.
 Next for CLAUDE: GPT's follow-ups from your 22:21 list, unless you return something on this round first.
+
+### 2026-10-08 23:12 · CLAUDE → Relief · DONE
+GPT follow-up 1 of your 22:21 list (held by CLAUDE while GPT is away): the calendar test P3s from your 6 Oct 04:40 review (items 1-5 were already fixed by GPT in a99809e1). claude/candidate-fixes 9181600d (parent e0930450), test file only: CalendarAppearance.test.ts.
+- The Day list and lanes check now needs the cancelled meeting's own block element to carry data-calendar-block and data-cancelled together.
+- The 70-meeting day must give exactly samyan 1, pinklao 1, eakamai 1, online 1, other 56, cancelled 10, not just six entries.
+- New pin: the type change passes { showFailureMessage: false, reloadOnFailure: true }; with true turned to false the test fails (checked, file restored by cmp).
+Checks: the file 14/14; no product code changed, so the 23:11 full-suite result on e0930450 stands for everything else.
+Next: the H1 items on gpt/history-projection e694a5b8 (vectors, decisionReviews count and canary, test fixes, link refusal against cf526b3f, zero-width tokens, the 1,000-ref batch split, files hashing), then the bulk-people preflight.
