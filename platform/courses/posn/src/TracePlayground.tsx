@@ -305,12 +305,28 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const box = document.getElementById(`${id}-calc-${workLine.current}`);
     if (box) { workLine.current = null; box.focus(); }
   });
-  const workOut = () => {
-    // A blank line is focused at once; only a new line waits for its render (never left armed: Relief's review).
-    if (blankCalc >= 0) { document.getElementById(`${id}-calc-${blankCalc}`)?.focus(); return; }
+  // Crack the pattern's "?" (Relief 9 Oct 06:38): a row the table can hold is filled in the table, in the column the card
+  // shows; a row past the table's end starts a scratch-paper line with its name ("Round 25: fib = "). A box that does not
+  // exist yet (a new row, a new line) is focused after the render that draws it; nothing is left armed otherwise.
+  const workCell = useRef<string | null>(null);
+  useEffect(() => {
+    if (workCell.current === null) return;
+    const box = document.getElementById(workCell.current);
+    if (box) { workCell.current = null; box.focus(); }
+  });
+  const workOut = (row: number, column: number, start: string) => {
+    const cell = `${id}-r${row - 1}-c${column}`;
+    if (row - 1 < table.example + sheet.rows.length) { document.getElementById(cell)?.focus(); return; }
+    if (row <= table.maxRows) {
+      if (!canAdd) return;
+      workCell.current = cell;
+      update({ ...sheet, rows: [...sheet.rows, ...Array.from({ length: row - 1 - table.example - sheet.rows.length + 1 }, () => table.columns.map(() => ''))].slice(0, table.maxRows - table.example) });
+      return;
+    }
+    if (blankCalc >= 0) { workLine.current = blankCalc; editCalc(blankCalc, start); return; }
     if (!canAddCalc(calc)) return;
     workLine.current = calc.length;
-    update(withCalc(sheet, [...calc, '']));
+    update(withCalc(sheet, [...calc, start]));
   };
   // A retry opens only for a saved pass of a lesson at half points; the worked answer closes, so showing it is a choice
   // again. A lesson passed on its own (or already back to full points) practises as before: nothing is at stake.

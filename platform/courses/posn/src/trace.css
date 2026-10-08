@@ -404,7 +404,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-crack-empty{display:block;margin-top:4px;font-weight:400;color:var(--color-muted)}
 .trace-crack-scroll{overflow-x:auto;padding-bottom:4px}
 .trace-crack-bars{list-style:none;margin:0;padding:6px 6px 0;display:flex;align-items:start;gap:8px;width:max-content}
-.trace-crack-bars>li{display:grid;justify-items:center;gap:2px;min-width:32px;font-variant-numeric:tabular-nums}
+.trace-crack-bars>li{position:relative;display:grid;justify-items:center;gap:2px;min-width:32px;font-variant-numeric:tabular-nums}
 .trace-crack-value{height:24px;font-size:14px;font-weight:700;line-height:24px}
 .trace-crack-track{position:relative;display:block;width:28px;height:96px;border-bottom:2px solid var(--color-muted)}
 .trace-crack-bar{position:absolute;inset:auto 0 0;height:max(4px,calc(var(--s,0) * 100%));background:var(--color-primary);border-radius:4px 4px 0 0}

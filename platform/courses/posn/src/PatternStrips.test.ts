@@ -64,7 +64,7 @@ describe('pattern strips under the computer’s table', () => {
     const ctx = await ctxFor(posn2567mq1);
     const full = html(ctx, ctx.trace.steps.length, true);
     expect(ctx.rounds.rows.length).toBe(102);
-    expect(full).toContain('Crack the pattern');
+    expect(full).toContain('The computer’s rows as bars');
     expect(full).toContain('Each rule is read from the whole loop.');
     expect(full).toMatch(/goes up by \d+ each pass/);
     expect(full).toMatch(/adds the .*x.* of the (same pass|pass before), each pass/);
@@ -114,10 +114,10 @@ describe('pattern strips under the computer’s table', () => {
     const ctx = await ctxFor(posn2567mq4);
     expect(ctx.rounds.rows.length).toBeGreaterThan(PATTERN_MIN_PASSES);
     expect(html(ctx, after(ctx, PATTERN_MIN_PASSES - 1), false)).toBe('');
-    expect(html(ctx, after(ctx, PATTERN_MIN_PASSES), false)).toContain('Crack the pattern');
+    expect(html(ctx, after(ctx, PATTERN_MIN_PASSES), false)).toContain('The computer’s rows as bars');
     const short = await ctxFor(posn2560q1);
     expect(short.rounds.rows.length).toBe(11);
-    expect(html(short, short.trace.steps.length, true)).toContain('Crack the pattern');
+    expect(html(short, short.trace.steps.length, true)).toContain('The computer’s rows as bars');
   });
   // W: two loops in sequence are not an outer and an inner loop.
   it('never say "inside each pass of the outer loop" for two loops in sequence', async () => {
@@ -257,7 +257,7 @@ describe('pattern strips under the computer’s table', () => {
   it('speak Thai on the Thai page', async () => {
     const ctx = await ctxFor(posn2567mq1, 'th');
     const full = html(ctx, ctx.trace.steps.length, true);
-    expect(full).toContain('ถอดรหัสรูปแบบ');
+    expect(full).toContain('แถวของคอมพิวเตอร์เป็นแท่ง');
     expect(full).toMatch(/เพิ่มขึ้นทีละ \d+ ทุกรอบ/);
     expect(html(ctx, after(ctx, 20), false)).toContain('กฎจะบอกเมื่อคำตอบถูก หรือเมื่อเปิดดูตัวอย่างคำตอบแล้ว');
   });

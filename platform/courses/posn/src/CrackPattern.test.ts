@@ -57,10 +57,16 @@ describe('gate safety (Relief U and V)', () => {
   it('never depends on the computer’s rows past the given ones while the lesson is not passed: no pass count (V)', async () => {
     for (const lesson of traceLessons) for (const locale of ['en', 'th'] as const) {
       const ctx = await ctxFor(lesson, locale);
-      for (const rows of [0, 4, 10]) {
-        const mine = paper(ctx, rows, '7');
-        const cut = { ...ctx, rounds: { ...ctx.rounds, rows: ctx.rounds.rows.slice(0, lesson.table.example) } };
-        expect(card(cut, mine), `${lesson.id} ${locale} ${rows}`).toBe(card(ctx, mine));
+      // Relief's 06:38 P3: cut what the card COULD read, not only rounds: the trace's steps and memory from the first row
+      // past the examples on, and render every column with the true next rows typed in.
+      const stop = ctx.rounds.rows[lesson.table.example]?.start ?? ctx.trace.steps.length;
+      const cut = { ...ctx, rounds: { ...ctx.rounds, rows: ctx.rounds.rows.slice(0, lesson.table.example) },
+        trace: { ...ctx.trace, steps: ctx.trace.steps.slice(0, stop) }, memory: ctx.memory.slice(0, stop + 1) };
+      const truth = ctx.rounds.rows.slice(lesson.table.example, lesson.table.example + 3).map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+      for (const mine of [paper(ctx, 0, '7'), paper(ctx, 4, '7'), paper(ctx, 10, '7'), [...paper(ctx, 0), ...truth]]) {
+        for (let column = 0; column < lesson.table.columns.length; column++) {
+          expect(card(cut, mine, { focusColumn: column }), `${lesson.id} ${locale} ${mine.length} c${column}`).toBe(card(ctx, mine, { focusColumn: column }));
+        }
       }
     }
   }, 120_000);
@@ -90,15 +96,22 @@ describe('what a child sees and hears', () => {
     const ctx = await ctxFor(posn2560q1);
     const markup = card(ctx, paper(ctx, 3, '5'));
     expect(markup.match(/class="trace-crack-q"/g)).toHaveLength(1);
-    expect(markup).toContain(`aria-label="Round ${ctx.lesson.table.example + 4}: not worked out yet. Work it out on your scratch paper."`);
-    // A sighted child reads what the "?" does too (Relief's review).
-    expect(markup).toContain(`Tap ? to work out Round ${ctx.lesson.table.example + 4} on your scratch paper.`);
+    // Its name starts with what is seen, then says what it does: a row the table holds is filled in the table.
+    const next = ctx.lesson.table.example + 4;
+    expect(markup).toContain(`>?<span class="trace-sr"> Round ${next}: fill it in the table.</span></button>`);
+    expect(markup).toContain(`Tap ? to fill in Round ${next} in the table.`);
     const rows = traceLessons.find(lesson => lesson.table.rowsWhen)!;
     const rowCtx = await ctxFor(rows);
-    expect(card(rowCtx, paper(rowCtx, 0))).toMatch(/aria-label="Row \d+: not worked out yet/);
-    const full = card(ctx, paper(ctx, 1), { paperFull: true });
+    expect(card(rowCtx, paper(rowCtx, 0))).toMatch(/<span class="trace-sr"> Row \d+: fill it in the table\.<\/span>/);
+    // Past the table's end it is worked out on the scratch paper; a full paper says so instead of acting.
+    const beyond = paper(ctx, ctx.lesson.table.maxRows - ctx.lesson.table.example, '5');
+    expect(card(ctx, beyond)).toContain(`Tap ? to work out Round ${ctx.lesson.table.maxRows + 1} on your scratch paper.`);
+    const full = card(ctx, beyond, { paperFull: true });
     expect(full).toMatch(new RegExp(`aria-disabled="true" aria-describedby="${ctx.id}-crack-full"`));
     expect(full).toContain(traceCopy.en.crackPaperFull);
+    expect(card(ctx, paper(ctx, 1), { paperFull: true })).not.toContain('aria-disabled');
+    // With fewer than two rows written, the card asks for a few rows first.
+    expect(card(ctx, paper(ctx, 1, '5'))).toContain(traceCopy.en.crackFew);
   });
   // Relief's review: a fresh sheet drew 1 2 3 then "?" 2. The numbers now always run on into the "?".
   it('numbers the bars 1, 2, 3 … and the "?" next, on a fresh sheet and after a gap', async () => {
@@ -115,10 +128,11 @@ describe('what a child sees and hears', () => {
       const lesson = traceLessons.find(pick)!; const ctx = await ctxFor(lesson);
       return { lesson, html: card(ctx, paper(ctx, 2, '1')) };
     };
-    const plain = await say(lesson => !lesson.table.outer && !lesson.table.then && !lesson.table.rowsWhen);
+    const rowIsIf = (lesson: TraceLesson) => lesson.conditions?.some(condition => condition.line === lesson.table.round.line && condition.role !== 'loop');
+    const plain = await say(lesson => !lesson.table.outer && !lesson.table.then && !lesson.table.rowsWhen && !rowIsIf(lesson) && !(lessonLines(lesson)[lesson.table.round.line - 1] ?? '').includes('□'));
     expect(plain.html).toContain(`Is the check on line ${plain.lesson.table.round.line} still true in`);
     const nested = await say(lesson => !!lesson.table.outer && !lesson.table.rowsWhen);
-    expect(nested.html).toContain(`The check on line ${nested.lesson.table.round.line} ends one pass of the inner loop only.`);
+    expect(nested.html).toContain(`The check on line ${nested.lesson.table.round.line} ends the inner loop for this pass of the outer loop only.`);
     expect(nested.html).toContain(`<span>line ${nested.lesson.table.outer!.line}</span>`);
     expect(nested.html).not.toContain('there are no more rows');
     const sequence = await say(lesson => !!lesson.table.then && !lesson.table.rowsWhen);
@@ -128,6 +142,35 @@ describe('what a child sees and hears', () => {
     const events = await say(lesson => !!lesson.table.rowsWhen);
     expect(events.html).toContain('Rows are only the passes where');
     expect(events.html).not.toContain('there are no more rows');
+    expect(sequence.html).toMatch(/lines \d+(, \d+)* and \d+/);
+  });
+  // Relief 06:38 P2 1 and 2: event rows that also have an outer loop or a second loop, and 2566m Q7 whose row line is an if.
+  it('event rows with an outer loop or loops in sequence, and a row line that is an if, name the real exit', async () => {
+    const html = async (id: string) => { const lesson = traceLessons.find(each => each.id === id)!; const ctx = await ctxFor(lesson); return { lesson, html: card(ctx, paper(ctx, 2, '1')) }; };
+    for (const id of ['posn-2565-q9', 'posn-2565-q3']) {
+      const { lesson, html: text } = await html(id);
+      expect(lesson.table.outer && lesson.table.rowsWhen, id).toBeTruthy();
+      expect(text, id).toContain('Rows are only the passes where');
+      expect(text, id).toContain(`The table ends when the check on line ${lesson.table.outer!.line} is false.`);
+      expect(text, id).not.toContain(`check on line ${lesson.table.round.line} is tested on every pass, and the table ends`);
+    }
+    const q4 = await html('posn-2566m-q4');
+    expect(q4.lesson.table.then && q4.lesson.table.rowsWhen).toBeTruthy();
+    expect(q4.html).toContain('Rows are only the passes where');
+    expect(q4.html).toContain('Each loop has its own check');
+    for (const loop of [q4.lesson.table.round, ...q4.lesson.table.then!]) expect(q4.html).toContain(`<span>line ${loop.line}</span>`);
+    const q7 = await html('posn-2566m-q7');
+    const loop = q7.lesson.conditions!.filter(condition => condition.role === 'loop' && condition.line < q7.lesson.table.round.line).sort((a, b) => b.line - a.line)[0];
+    expect(q7.html).toContain(`Rows are only the passes where line ${q7.lesson.table.round.line} is true.`);
+    expect(q7.html).toContain(`<span>line ${loop.line}</span>`);
+    expect(q7.html).toContain(`The loop’s check on line ${loop.line} is tested on every pass`);
+  });
+  it('every plain table’s row line is a loop (for, while or do), so "the loop ends" is true there', () => {
+    for (const lesson of traceLessons) {
+      const table = lesson.table;
+      if (table.rowsWhen || table.outer || table.then || lesson.conditions?.some(condition => condition.line === table.round.line && condition.role !== 'loop')) continue;
+      expect(lessonLines(lesson)[table.round.line - 1], lesson.id).toMatch(/\b(for|while|do)\b/);
+    }
   });
   it('follows the column being typed in and points at its line; with none it starts on fib (2567m Q4)', async () => {
     const ctx = await ctxFor(posn2567mq4);
@@ -152,6 +195,8 @@ describe('what a child sees and hears', () => {
     expect(css).toMatch(/\.trace-crack-bar\{[^}]*height:max\(4px,calc\(var\(--s,0\) \* 100%\)\)/);
     expect(css).toMatch(/\.trace-crack-code code\{white-space:pre-wrap/);
     expect(css).toMatch(/\.trace-crack-bars\{[^}]*padding:6px 6px 0/);
+    // Relief 06:38 P2 4: each bar holds its hidden sentence, so it stays inside the scroll box and the page never scrolls sideways.
+    expect(css).toMatch(/\.trace-crack-bars>li\{position:relative;/);
     expect(crack.find(block => block.includes('.trace-crack-q{'))).toMatch(/min-width:var\(--target-size\)/);
   });
   it('words for a child, in both languages', () => {
@@ -192,38 +237,48 @@ describe('on the lesson page', () => {
   });
 });
 
-describe('the "?" opens a scratch-paper line (mounted)', () => {
+describe('the "?" (mounted)', () => {
   let root: Root | null = null;
   afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); });
   afterAll(removeDom);
   const lesson = posn2560q1;
-  const mount = async (calc: string[]) => {
+  const mount = async (calc: string[], rows?: string[][]) => {
     const trace = await lesson.trace();
     root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
-    await act(async () => { root!.render(createElement(TracePlayground, { lesson, locale: 'en', trace, initialCode: serializeWorksheet({ ...emptyWorksheet(lesson.table), calc }) })); await settle(); });
+    await act(async () => { root!.render(createElement(TracePlayground, { lesson, locale: 'en', trace, initialCode: serializeWorksheet({ ...emptyWorksheet(lesson.table), ...(rows ? { rows } : {}), calc }) })); await settle(); });
   };
+  const column = lesson.table.columns.findIndex(each => each.at !== 'start' && each.at !== 'exit');
+  const filled = (n: number) => Array.from({ length: n }, (_, k) => lesson.table.columns.map(() => String(k + 2)));
   const question = () => find(element => element.getAttribute('class') === 'trace-crack-q');
   const ask = async () => act(async () => { reactProps(question()).onClick?.(); await settle(); });
-  it('focuses the first blank line', async () => {
-    await mount(['7*3', '']);
+  // Relief 06:38 P2 3: the "?" fills the next row in the table; only a row past the table's end goes to the scratch paper.
+  it('moves to the next row’s box in the table, in the column the card shows', async () => {
+    await mount(['']);
+    await ask();
+    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r${lesson.table.example}-c${column}`);
+  });
+  it('adds a row to the table when the next one is not there yet', async () => {
+    const rows = filled(lesson.table.startRows - lesson.table.example);
+    await mount([''], rows);
+    await ask();
+    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r${lesson.table.startRows}-c${column}`);
+  });
+  it('past the table’s end, starts a scratch-paper line with the row’s name; a full paper says so instead', async () => {
+    const rows = filled(lesson.table.maxRows - lesson.table.example);
+    await mount(['7*3'], rows);
     await ask();
     expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-calc-1`);
-  });
-  it('adds a line when none is blank', async () => {
-    await mount(['7*3']);
-    await ask();
-    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-calc-1`);
-  });
-  it('says the paper is full instead of acting', async () => {
-    await mount(Array.from({ length: CALC_LINES }, (_, k) => String(k)));
+    expect(reactProps(page.activeElement).value).toBe(`Round ${lesson.table.maxRows + 1}: ${lesson.table.columns[column].var} = `);
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount(Array.from({ length: CALC_LINES }, (_, k) => String(k)), rows);
     expect(question()?.getAttribute('aria-disabled')).toBe('true');
     expect(reactProps(question()).onClick).toBeUndefined();
   });
   // Relief's review: the "?" left its focus request armed, so the next render pulled focus back from a table cell.
-  it('never pulls focus back to the scratch paper after the learner moves on', async () => {
-    await mount(['7*3', '']);
+  it('never pulls focus back after the learner moves on', async () => {
+    await mount([''], filled(lesson.table.startRows - lesson.table.example));
     await ask();
-    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-calc-1`);
+    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r${lesson.table.startRows}-c${column}`);
     const cell = find(element => element.getAttribute('id') === `${lesson.id}-r1-c2`)!;
     await act(async () => { cell.focus(); reactProps(cell).onFocus(); await settle(); });
     expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r1-c2`);
