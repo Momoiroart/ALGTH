@@ -5,6 +5,7 @@ import { allowedCells, projectHistory } from './project.ts';
 import { syntheticHistory } from './synthetic.ts';
 import { HISTORY_TABS, historyWorkbook, readHistoryWorkbook } from './workbook.ts';
 import { parseCsv } from '../../import/csv.ts';
+import { MigrationError } from '../errors.ts';
 
 const fixture=()=>{
   const s=syntheticHistory(1,1);
@@ -45,8 +46,21 @@ describe('H1 consumes the unchanged shared H0 revision 5 link contract',()=>{
     if(field==='name')s.decisions.people[0].display_name=value;
     if(field==='code')s.decisions.classes[0].code=value;
     const before=structuredClone(s.decisions);
-    expect(()=>historyWorkbook([s.file],s.decisions,s.key)).toThrow('history_link');
+    // Relief 8 Oct 23:40 P3 (codes chosen 9 Oct 00:11): the tab's own code, with the decision's CSV row and column.
+    const [code,tab,column]:[string,keyof typeof HISTORY_TABS,string]=field==='name'?['history_link_people','people','display_name']
+      :field==='code'?['history_link_classes','classes','code']:['history_link_reports','reports',field==='comment'?'slots':field];
+    let thrown:unknown;
+    try{historyWorkbook([s.file],s.decisions,s.key);}catch(error){thrown=error;}
+    expect(thrown).toBeInstanceOf(MigrationError);
+    expect({...(thrown as MigrationError)}).toEqual({name:'MigrationError',code,row:2,column:HISTORY_TABS[tab].columns.indexOf(column)+1});
+    expect(String((thrown as Error).message)).toBe(code);
     expect(s.decisions).toEqual(before);
+  });
+  it('gives a report decision whose source is not in the files only its column',()=>{
+    const s=fixture();s.decisions.reports[0].source='hr:not-in-files';s.decisions.reports[0].class_note='https://private.invalid/x';
+    let thrown:unknown;
+    try{historyWorkbook([s.file],s.decisions,s.key);}catch(error){thrown=error;}
+    expect({...(thrown as MigrationError)}).toEqual({name:'MigrationError',code:'history_link_reports',column:HISTORY_TABS.reports.columns.indexOf('class_note')+1});
   });
   it('allows an explicit clean note decision but keeps the original display masked',()=>{
     const s=fixture(),row=[...s.file.records[1]];row[12]='Before bit.ly/private after';s.file.records=[s.file.records[0],row];

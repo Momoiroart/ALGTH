@@ -1,6 +1,7 @@
 import { parseCsv } from '../../import/csv.ts';
 import { tabText, type Tab, type TabSpec } from '../workbook.ts';
 import { codeTokens, isCodeShape } from '../parse.ts';
+import { MigrationError } from '../errors.ts';
 import { canonical, hasLink, requireHistory, sourceKey } from './canonical.ts';
 import { allowedCells } from './project.ts';
 import type { ClassDecision, DecisionMap, PersonDecision, ReportDecision, SourceFile } from './types.ts';
@@ -21,17 +22,28 @@ const encoded=(row:Record<string,unknown>) => Object.fromEntries(Object.entries(
  * part by part left the tail of a link split by a space, a line break, NBSP, U+3000 or U+FEFF visible (Relief 8 Oct
  * 23:40 P1: a Drive file id is the secret itself, DATA_RULES 11). */
 const maskLinks=(s:string)=>{const text=s.replace(/\r\n?/g,'\n').normalize('NFC');return hasLink(text)?'[link removed]':text;};
-function refuseDecisionLinks(value:unknown):void {
-  if(typeof value==='string')requireHistory(!hasLink(value.replace(/\r\n?/g,'\n').normalize('NFC')),'history_link');
-  else if(Array.isArray(value))value.forEach(refuseDecisionLinks);
-  else if(value!==null && typeof value==='object')Object.values(value).forEach(refuseDecisionLinks);
+const linked=(value:unknown):boolean=>typeof value==='string'?hasLink(value.replace(/\r\n?/g,'\n').normalize('NFC'))
+  :Array.isArray(value)?value.some(linked):value!==null&&typeof value==='object'&&Object.values(value).some(linked);
+/**
+ * A link in an accepted decision stops the export with the tab's own code and the decision's CSV row (the header is
+ * row 1) and column, both 1-based; positions only, never text (Relief 8 Oct 23:40 P3, codes chosen 9 Oct 00:11).
+ * A report decision whose source is not in the files has no row in the tab, so only its column is given.
+ */
+function refuseDecisionLinks(code:'history_link_classes'|'history_link_people'|'history_link_reports',spec:TabSpec,rows:{row?:number;decision:object}[]):void {
+  for(const {row,decision} of rows) for(const [key,value] of Object.entries(decision)) if(linked(value)) {
+    const column=spec.columns.indexOf(key==='id'||key==='source'?'row_id':key);
+    throw new MigrationError(code,{...(row===undefined?{}:{row}),...(column<0?{}:{column:column+1})});
+  }
 }
 /** In-memory only. Caller must use the reviewed private writer; never print returned tabs or JSON. */
 export function historyWorkbook(files:readonly SourceFile[],map:DecisionMap,key:Uint8Array):Record<keyof typeof HISTORY_TABS,string> {
-  // Accepted decisions are not display cells. Refuse rather than alter their text or silently accept a mask.
-  refuseDecisionLinks(map);
   const sourceRows=new Map<string,readonly string[]>();
   for(const file of files) for(const row of file.records.slice(1)) if(row.length===51 && allowedCells(row).some(s=>s.trim())) sourceRows.set(sourceKey(allowedCells(row),key),row);
+  // Accepted decisions are not display cells. Refuse rather than alter their text or silently accept a mask.
+  const order=[...sourceRows.keys()];
+  refuseDecisionLinks('history_link_classes',HISTORY_TABS.classes,map.classes.map((decision,k)=>({row:k+2,decision})));
+  refuseDecisionLinks('history_link_people',HISTORY_TABS.people,map.people.map((decision,k)=>({row:k+2,decision})));
+  refuseDecisionLinks('history_link_reports',HISTORY_TABS.reports,map.reports.map(decision=>{const at=order.indexOf(decision.source);return {...(at<0?{}:{row:at+2}),decision};}));
   const reports=new Map(map.reports.map(d=>[d.source,d]));
   const tabs:Record<keyof typeof HISTORY_TABS,Tab>={
     classes:{...HISTORY_TABS.classes,rows:map.classes.map(({id,...d})=>({row_id:'cls:'+id,...encoded(d),code:canonical(d.code)}))},

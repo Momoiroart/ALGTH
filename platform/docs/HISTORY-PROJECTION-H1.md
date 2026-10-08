@@ -12,8 +12,11 @@ A display cell whose text has a link is replaced whole by `[link removed]`
 (Relief 8 Oct 23:40 P1: part-by-part masking left the tail of a link split by
 whitespace visible). The original source, source identity and decisions stay intact:
 reading that workbook back still holds an unresolved source link as `history_link`.
-A link inside an existing decision instead refuses workbook export with that fixed
-code, without exposing text or silently changing an accepted decision. The admin
+A link inside an existing decision instead refuses workbook export with the tab's
+fixed code (`history_link_classes`, `history_link_people` or `history_link_reports`)
+and the decision's CSV row (header = 1) and column, without exposing text or
+silently changing an accepted decision. A report decision whose source is not in
+the files has no row there, so only its column is given. The admin
 must explicitly supply a clean override (or clear/exclude) before applying it.
 
 The independent Python fixture now pins ten literal keys, including a numeric
