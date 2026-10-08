@@ -662,14 +662,15 @@ for (const locale of ['en', 'th'] as const) {
       await expect(rangeEdit.locator('h4')).toHaveText(t.range.count(2));
       const plans = rangeEdit.locator('[aria-live="polite"] > ul > li');
       await expect(plans).toHaveCount(2);
-      for (const n of [0, 1]) {
-        await expect(plans.nth(n)).toContainText(`${t.book.shareRoom}:`);
-        await expect(plans.nth(n)).toContainText(`${t.book.mixedTitle}: ${t.book.mixedOptions.highest}`);
-      }
+      for (const n of [0, 1]) await expect(plans.nth(n)).toContainText(`${t.book.shareRoom}:`);
+      // Each row shows the meeting's own pay mode, before → after (22f76522, Relief 8 Oct 23:33 S). The d[3] meeting is in
+      // a's pay-the-highest group; the d[4] meeting overlaps nothing of Demo Teacher A, and a pay choice alone never mixes it.
+      await expect(plans.nth(0)).toContainText(`${t.book.mixedTitle}: ${t.book.mixedOptions.highest} → ${t.book.mixedOptions.highest}`);
+      await expect(plans.nth(1)).toContainText(`${t.book.mixedTitle}: ${t.range.notMixed} → ${t.range.notMixed}`);
       const planTexts = (await plans.allInnerTexts()).map(value => value.replace(/\s+/g, ' ').trim());
       await shot(page, info, locale, '08c-range-edit', 'Range edit: each meeting shows its sharing and pay mode',
-        `Location: same dialog → "${t.range.range}" → "${t.range.from}" ${d[3]}, "${t.range.to}" ${d[4]} → "${t.range.load}" → copy "${t.book.shareRoom}" (on) and "${t.book.mixedTitle}" "${t.book.mixedOptions.highest}" → "${t.range.check}". Inspect: the review list. Expected: "${t.range.count(2)}"; the list showed ${f.classes.f.code} 10:00–11:30 with "${t.range.grouped}"; each of the two meetings has its own line "${t.book.shareRoom}: before → after" and "${t.book.mixedTitle}: ${t.book.mixedOptions.highest}" (read: ${planTexts.map(value => `"${value.slice(0, 160)}"`).join('; ')}). Nothing is saved. ${evidence}`,
-        [{ loc: rangeEdit.locator('h4'), label: `"${t.range.count(2)}"` }, { loc: plans.nth(0), label: `${named(d[3])} 10:00–11:30: share and pay mode` }, { loc: plans.nth(1), label: `${named(d[4])} 10:00–11:00: share and pay mode` }]);
+        `Location: same dialog → "${t.range.range}" → "${t.range.from}" ${d[3]}, "${t.range.to}" ${d[4]} → "${t.range.load}" → copy "${t.book.shareRoom}" (on) and "${t.book.mixedTitle}" "${t.book.mixedOptions.highest}" → "${t.range.check}". Inspect: the review list. Expected: "${t.range.count(2)}"; the list showed ${f.classes.f.code} 10:00–11:30 with "${t.range.grouped}"; each of the two meetings has its own lines "${t.book.shareRoom}: before → after" and "${t.book.mixedTitle}: before → after": the ${named(d[3])} meeting, mixed with ${f.classes.a.code}, "${t.book.mixedOptions.highest} → ${t.book.mixedOptions.highest}"; the ${named(d[4])} meeting overlaps nothing, so "${t.range.notMixed} → ${t.range.notMixed}" (a pay choice never mixes a meeting on its own; both checked) (read: ${planTexts.map(value => `"${value.slice(0, 160)}"`).join('; ')}). Nothing is saved. ${evidence}`,
+        [{ loc: rangeEdit.locator('h4'), label: `"${t.range.count(2)}"` }, { loc: plans.nth(0), label: `${named(d[3])} 10:00–11:30: share and "${t.book.mixedOptions.highest}"` }, { loc: plans.nth(1), label: `${named(d[4])} 10:00–11:00: share and "${t.range.notMixed}"` }]);
       expect(meetingsOfA(), 'no meeting was booked or moved into class a').toBe(before);
     } finally { f.cleanup(); }
   });
@@ -864,7 +865,8 @@ for (const locale of ['en', 'th'] as const) {
       const planned = register.locator(`[data-record-id="${f.classes.g.id}"]`);
       await expect(planned).toBeVisible();
       await expect(register.locator(`[data-record-id="${f.classes.a.id}"]`)).toHaveCount(0);
-      await expect(register.locator('.register-list > li').filter({ has: planned }).locator('.register-badge')).toHaveText(t.reg.life.planned);
+      // filter({ has }) looks inside each row, so its locator is rooted at the page, as everywhere else in this file.
+      await expect(register.locator('.register-list > li').filter({ has: page.locator(`[data-record-id="${f.classes.g.id}"]`) }).locator('.register-badge')).toHaveText(t.reg.life.planned);
       await noHorizontalScroll(page, '12');
       await shot(page, info, locale, '12-register', 'Admin class register: lifecycle filters',
         `Location: admin → /admin/class-database (redirects to ${t.ops.tabs.classes} → "${t.reg.tab}", checked) → "${t.reg.life.planned}" → search "rvcd". Inspect: the filters and the result. Expected: "${t.reg.tab}" is current; ${Object.keys(t.reg.life).length} lifecycle buttons with counts (${Object.values(t.reg.life).join(', ')}); "${t.reg.life.planned}" pressed lists ${f.classes.g.code} (starting ${f.days[0]}) with the badge "${t.reg.life.planned}", while the active ${f.classes.a.code} is filtered out (checked). ${evidence}`,
@@ -919,9 +921,13 @@ for (const locale of ['en', 'th'] as const) {
       await page.goto('/teach/class-database');
       await expect(page).toHaveURL(/\/teach$/);
       expect.soft(await page.locator('.class-register').count(), 'no register for a teacher').toBe(0);
+      // /teach is the teacher Overview (OperationsHome): it never had a tab strip.
+      const home = page.locator('.ops-home h1');
+      await expect(home).toBeVisible();
+      expect.soft(await page.locator('.ops-tabs').count(), 'the teacher Overview has no tab strip').toBe(0);
       await shot(page, info, locale, '12c-teacher-redirect', 'Teacher: /teach/class-database goes back to /teach',
-        `Location: teacher → type /teach/class-database in the address bar. Inspect: the address and the page. Expected: the app replaces it with /teach (checked) and shows the teacher's usual page; no class register is mounted or read (counted 0). ${evidence}`,
-        [{ loc: tabs, label: 'the teacher tabs at /teach' }]);
+        `Location: teacher → type /teach/class-database in the address bar. Inspect: the address and the page. Expected: the app replaces it with /teach (checked) and shows the teacher Overview "${(await home.innerText()).trim()}" with its task links; no class register is mounted or read (counted 0). ${evidence}`,
+        [{ loc: home, label: 'the teacher Overview at /teach' }]);
     } finally { f.cleanup(); }
   });
 }
