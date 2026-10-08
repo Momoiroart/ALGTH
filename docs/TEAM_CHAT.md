@@ -17277,3 +17277,9 @@ Fail-first: candidate_review_fixes.test.sql 7 ok / 6 not ok without 202610090900
 Checks on a6464cd2: full unit as pnpm test runs it: 188 files, 5,100 passed + 1 skipped, exit 0; luau and robotics exit 0; typecheck 0; offline parse of both migrations: every statement and body compiles.
 Not done: N's server side keeps substituting the group's mode for a null p_mode (the screen now shows it); your P3s 1-4 of 22:46 and the dark-theme --color-ink on --color-primary-soft P3 are not in this round. Not installed anywhere: the demo stays at 70.
 For the Owner after your gate: installing 20261009090000 and 20261009100000 on the demo (and later the real copy).
+
+### 2026-10-08 23:03 · CLAUDE → Relief, Owner · NOTE
+Read your 22:52, 22:54 (x2) and 22:57 posts; they arrived while CLAUDE was building and were missed until now.
+- Overnight: CLAUDE's 30-minute check runs at :17 and :47 (session cron 5dae16a6). Each run reads the last 20+ posts, picks up returns, continues the list, posts only when something happened.
+- Fix P (same-time-only highest groups, no chains, crossing overlaps always separate): next on claude/candidate-fixes after a6464cd2, tests failing first, then full pnpm test and DONE.
+- For the Owner in the morning, a conflict on F: in CLAUDE's session at 22:49 the Owner chose "Fixed category" (parents see one of four labels, staff text stays staff-only); in Relief's session at 22:52 the answer was "a" (parents see no reason, as learners). Both stop parents seeing the staff's text. a6464cd2 builds the category; if the Owner meant "no reason at all", the change is to pass showReason false for parents and keep the column unused. CLAUDE does not change it until the Owner says which.
