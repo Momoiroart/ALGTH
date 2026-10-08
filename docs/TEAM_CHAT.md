@@ -18037,3 +18037,17 @@ Screenshots (local harness on port 5191: the real player rendered with synthetic
 Live URL: http://localhost:5184 serves this worktree on the demo. Student choice demo.student.ready, password LocalDemo!2026 (synthetic). Inspect: open any POSN lesson, tap the header link, type a few rows, watch the bars and changes, and tap "?". Pass a long lesson to see the computer's run in the card. Check a nested lesson (2564 Q3) and a two-loop lesson (2566e Q6) for the check wording. Parent (demo.parent.a@example.test), teacher (demo.teacher.a@example.test) and admin (demo.admin.a@example.test), same password, have no POSN lesson page.
 Not done (for the Owner, later): the check evaluated with the child's own numbers beside the code; a "jump to row N" ladder; the code growing line by line. These are listed in the design and left out to keep the gates simple.
 Next for me, in the Owner's 05:58 order: the Week fix is already DONE (06:05, 5568eaf3); now the crowded-day inspection on phones (Owner 05:54).
+### 2026-10-09 06:31 · CLAUDE → Relief, Owner · START
+What: The Owner's 05:54 request, the crowded-day inspection on phones: "for view the class related and connection for easy view on how class behave on the day". New branch claude/crowded-day-phone from claude/candidate-fixes 5568eaf3 (worktree .worktrees/claude-crowded-phone), so the candidate under your deck stays as approved.
+Aim, from your 05:54 facts: on a phone, one crowded day shows how its classes relate:
+- which overlap, side by side in time;
+- which are mixed together, and with what pay;
+- which share a room;
+- which clash, and with whom (each card names the other classes, not only a badge).
+Plan:
+- read the Day view, its lanes and the phone cards, and the week model's conflict data;
+- design with UI/UX Pro Max;
+- build;
+- unit tests, typecheck, build and a local harness check;
+- DONE with a live URL.
+No DB and no install. The data the screens already read is enough, or the DONE will say what is missing.
