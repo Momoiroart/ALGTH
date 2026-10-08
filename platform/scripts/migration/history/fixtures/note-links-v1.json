@@ -58,14 +58,14 @@
     "dropbox.com",
     "onedrive.live.com",
     "1drv.ms",
-    "learn.algonova.id"
+    "algonova.id"
   ],
   "common_tlds": ["com", "net", "org", "edu", "gov", "io", "co", "th", "ly"],
   "patterns": [
     {
       "name": "scheme",
-      "regex": "[a-z][a-z0-9+.-]*://",
-      "about": "Any scheme followed by ://, whatever the scheme is."
+      "regex": "[a-z][a-z0-9+.-]{0,31}://",
+      "about": "Any scheme followed by ://, whatever the scheme is. The run before :// is bounded at 32 characters so a long text cannot backtrack quadratically (Relief 8 Oct 23:40 P3); the pattern is not anchored, so a longer run still matches on its last 32 characters and the answer is the same."
     },
     {
       "name": "www",
@@ -79,7 +79,7 @@
     },
     {
       "name": "known_host",
-      "regex": "(?:^|[^a-z0-9-])(?:bit\\.ly|tinyurl\\.com|forms\\.gle|goo\\.gl|youtu\\.be|youtube\\.com|facebook\\.com|fb\\.com|fb\\.me|m\\.me|instagram\\.com|tiktok\\.com|drive\\.google\\.com|docs\\.google\\.com|meet\\.google\\.com|sites\\.google\\.com|line\\.me|lin\\.ee|t\\.me|zoom\\.us|discord\\.gg|dropbox\\.com|onedrive\\.live\\.com|1drv\\.ms|learn\\.algonova\\.id)(?:$|[^a-z0-9-])",
+      "regex": "(?:^|[^a-z0-9-])(?:bit\\.ly|tinyurl\\.com|forms\\.gle|goo\\.gl|youtu\\.be|youtube\\.com|facebook\\.com|fb\\.com|fb\\.me|m\\.me|instagram\\.com|tiktok\\.com|drive\\.google\\.com|docs\\.google\\.com|meet\\.google\\.com|sites\\.google\\.com|line\\.me|lin\\.ee|t\\.me|zoom\\.us|discord\\.gg|dropbox\\.com|onedrive\\.live\\.com|1drv\\.ms|algonova\\.id)(?:$|[^a-z0-9-])",
       "about": "A host of known_hosts, bare or with anything after it. Built as (?:^|[^a-z0-9-])(?: hosts joined by | with each . written \\. )(?:$|[^a-z0-9-]). A dot before the host is a boundary, so subdomains match."
     },
     {
@@ -107,7 +107,8 @@
     "Bare IP addresses and host:port without a scheme.",
     "Internationalised (non-ASCII) host names without a scheme or www., and full-width or look-alike letters.",
     "Links broken up on purpose: 'dot' written out, spaces or zero-width characters inside the host.",
-    "Meeting IDs, passcodes and group numbers written as plain digits."
+    "Meeting IDs, passcodes and group numbers written as plain digits.",
+    "LINE IDs written as a handle without a link ('@abc_teacher', 'Line ID: abc', 'แอดไลน์ @abc'): whether a handle counts as a link waits for the Owner (DATA_RULES 16 names LINE links)."
   ],
   "refuse": [
     { "text": "http://example.test", "pattern": "scheme", "reason": "http scheme" },
@@ -190,6 +191,9 @@
     { "text": "1drv.ms/u/xxxx", "pattern": "known_host", "reason": "known host with a path" },
     { "text": "learn.algonova.id", "pattern": "known_host", "reason": "known host, bare (LMS)" },
     { "text": "learn.algonova.id/xxxx", "pattern": "known_host", "reason": "known host with a path (LMS)" },
+    { "text": "algonova.id", "pattern": "known_host", "reason": "the LMS's registrable domain, bare" },
+    { "text": "lms.algonova.id", "pattern": "known_host", "reason": "another subdomain of the LMS" },
+    { "text": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa://x", "pattern": "scheme", "reason": "a scheme run longer than 32 characters still matches on its last 32" },
     { "text": "Watch youtu.be.", "pattern": "known_host", "reason": "known host before a full stop" },
     { "text": "example.test/abc", "pattern": "host_with_path", "reason": "bare host with a path" },
     { "text": "EXAMPLE.TEST/A", "pattern": "host_with_path", "reason": "upper-case bare host with a path" },
