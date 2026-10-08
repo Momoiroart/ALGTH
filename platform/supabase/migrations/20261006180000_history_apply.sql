@@ -21,7 +21,8 @@
 --    check is added to begin_migration_topup (a history run is never a parent), migration_verify and
 --    undo_migration_run (a history run is undone by H0c's undo_history_run only). close_migration_run accepts both
 --    kinds (import_private.open_run_any_kind, the former open_run_or_topup body): a history run closes 'applied' or
---    'failed', only at aal2, and the 'Mapping pending' gate holds load runs only. undo_migration_run refuses 55000
+--    'failed', only at aal2 (item 8c), 'applied' only with a receipt (item 8d), and the 'Mapping pending' gate holds
+--    load runs only. undo_migration_run refuses 55000
 --    'Run has history' while any history run of the school is not undone, before anything else it checks, so its class
 --    and room deletes never meet a history FK. begin_migration_run resumes only an ordinary load run (Relief P3 1:
 --    'and parent_run_id is null', and kind 'load'); an open top-up or history run with the same plan hash is 'Run open'.
@@ -39,6 +40,27 @@
 -- 7. begin_history_run, apply_history_batch and history_verify (H0 6, 6.1), below. EXECUTE for authenticated only; each
 --    checks inside: an admin of the school (import_private.require_admin) whose JWT says aal2, both 42501 'Import
 --    unavailable'; then the history switch (55000 'History off'; history_verify reports the switch and does not need it).
+-- 8. Review fixes (H0b 2; H0 revision 6):
+--    a. A transient error inside a row (SQLSTATE 40001, 40P01, 55P03 or any of class 53) is not a row refusal: apply
+--       re-raises it with the fixed text 'History batch retry' and the same SQLSTATE, outside the refusal sentinel, so
+--       the whole call fails, nothing is written, and the caller sends the same batch again under the same number.
+--    b. Apply refuses 22023 'Invalid history batch' when the batch's distinct reg:/app: refs plus its distinct profiles
+--       are more than 1,000, before it takes any lock, so one call never holds more than 1,000 person locks (H0 6.1: the
+--       producer splits batches by that count too).
+--    c. close_migration_run reads the run's kind without a lock and checks aal2 for a history run before it locks the
+--       run or reads its status, so an aal1 admin gets the same 42501 'Import unavailable' for every history run, open
+--       or not. A run's kind is never updated, so the unlocked read cannot be stale.
+--    d. A history run closes 'applied' only with one batch receipt or more (55000 'History run empty'), read under the
+--       run row lock that apply holds while it writes a receipt; 'failed' is always allowed.
+--    e. In the history-linked form, a ref that is an alias (of any person) is 22023 'Person changed', as in the former
+--       form (H0 6.1 'Known keys': a known hst: in ref must be the primary ref); 'Person unknown' is a ref that is
+--       neither anyone's primary ref nor an alias.
+--    f. Every function whose body has a backslash in a string literal (the regex escapes) sets
+--       standard_conforming_strings=on, so its literals read the same whatever the session sets.
+--
+-- Sequencing (H0 6): until H0c (undo_history_run) is installed, a history run cannot be undone, so once any history run
+-- begins, undo_migration_run refuses 'Run has history' for every load run of the school for good. history_enabled
+-- therefore stays off (owner SQL only) until H0c is merged, or H0b and H0c ship together.
 --
 -- Validation (Relief P3 5, H0 10.1 note): apply checks every value against the H0a CHECKs before it inserts (the helpers
 -- below repeat each CHECK's expression; the contract test pins them equal), so no 23514 DETAIL can echo a row value.
@@ -53,9 +75,11 @@
 -- then that run row FOR UPDATE) runs wholly before begin, or after it and then sees the history run. Apply then takes
 -- the person-ref advisory lock of every reg:/app: ref of the batch in sorted order (the key of link_person_ref and
 -- record_people_without_login), then lock_account_roles of every profile it names in sorted order (the purge's lock,
--- staff_not_parents order: account lock before that account's rows), and only then reads people and writes. No
+-- staff_not_parents order: account lock before that account's rows; at most 1,000 locks of both kinds, item 8b), and
+-- only then reads people and writes. No
 -- function here takes the room-schedule lock or locks a class row; inserts take only the FK's KEY SHARE locks.
--- close_migration_run locks the run row only; set_ops_settings locks the settings row only. Every server path runs
+-- close_migration_run locks the run row only (after its aal2 check, item 8c); set_ops_settings locks the settings row
+-- only. Every server path runs
 -- READ COMMITTED, so a check after a lock wait sees what the other transaction committed.
 -- Error contract (K21): fixed messages and SQLSTATEs; audit rows carry ids, dates, versions and counts only.
 
@@ -70,7 +94,7 @@ alter table import_private.migration_runs drop constraint migration_run_kind_col
 
 -- 2. Lesson tokens (20261005150000, one condition added: not only whitespace and zero-width characters).
 create or replace function history_private.valid_lessons(p_lessons text[]) returns boolean
-language sql immutable set search_path=pg_catalog as $$
+language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$
  select p_lessons is not null and pg_catalog.cardinality(p_lessons)<=20
   and (pg_catalog.cardinality(p_lessons)=0
    or (pg_catalog.array_ndims(p_lessons)=1 and pg_catalog.array_lower(p_lessons, 1)=1))
@@ -188,19 +212,26 @@ begin
  return v_id;
 end $$;
 
--- close_migration_run (20261005120000): both kinds; a history run only at aal2; the labelling gate for load runs only.
+-- close_migration_run (20261005120000): both kinds; a history run only at aal2, checked before the run is locked, and
+-- 'applied' only with a receipt; the labelling gate for load runs only.
 create or replace function public.close_migration_run(p_run uuid, p_status text, p_counts jsonb) returns void
 language plpgsql security definer set search_path=pg_catalog as $$
-declare v_org uuid := import_private.require_admin(); r import_private.migration_runs;
+declare v_org uuid := import_private.require_admin(); r import_private.migration_runs; v_kind pg_catalog.text;
 begin
  -- A NULL status is refused here with the fixed text, before the NOT NULL column could echo the row (Claude 23:49 P3).
  if p_status is null or p_status not in ('applied','failed') or p_counts is null or jsonb_typeof(p_counts) is distinct from 'object'
     or octet_length(p_counts::text)>8192
     or exists(select 1 from jsonb_each(p_counts) e where e.key !~ '^[a-z][a-z0-9_.]{0,63}$' or jsonb_typeof(e.value) is distinct from 'number') then
   raise exception 'Invalid run' using errcode='22023'; end if;
- select * into r from import_private.open_run_any_kind(v_org, p_run);
- if r.kind<>'load' and (auth.jwt()->>'aal') collate pg_catalog."C" is distinct from 'aal2' then
+ -- The kind without a lock (it is never updated), then aal2 for a history run, before the run is locked or its status
+ -- read: an aal1 admin gets one answer for every history run, open or not (header item 8c).
+ select m.kind into v_kind from import_private.migration_runs m where m.id=p_run and m.org_id=v_org;
+ if v_kind='history' and (auth.jwt()->>'aal') collate pg_catalog."C" is distinct from 'aal2' then
   raise exception 'Import unavailable' using errcode='42501'; end if;
+ select * into r from import_private.open_run_any_kind(v_org, p_run);
+ -- A history run closes 'applied' only with a receipt, read under the run lock apply holds while it writes one (8d).
+ if p_status='applied' and r.kind='history' and not exists(select 1 from history_private.batches b where b.org_id=v_org and b.run_id=p_run) then
+  raise exception 'History run empty' using errcode='55000'; end if;
  -- Applied only when labelled: every class the run created and every class it wrote a receipt for, while the class
  -- still exists, has its 'course' and its 'details' receipt, whatever their outcome. Read under the run lock, so no
  -- page of this run is half-way. 'failed' stays allowed. Only a run on the labelled path (one receipt or more) is
@@ -479,12 +510,12 @@ end $$;
 
 -- 6.1 time forms: a meeting start or end in whole minutes, a submission time in whole seconds. Never converted.
 create function history_private.wire_minute(p_value jsonb) returns timestamptz
-language sql stable set search_path=pg_catalog as $$
+language sql stable set search_path=pg_catalog set standard_conforming_strings=on as $$
  select case when history_private.wire_text(p_value) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:00\+07:00$'
   then history_private.bangkok_instant(history_private.wire_text(p_value)) end
 $$;
 create function history_private.wire_second(p_value jsonb) returns timestamptz
-language sql stable set search_path=pg_catalog as $$
+language sql stable set search_path=pg_catalog set standard_conforming_strings=on as $$
  select case when history_private.wire_text(p_value) ~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}\+07:00$'
   then history_private.bangkok_instant(history_private.wire_text(p_value)) end
 $$;
@@ -518,13 +549,13 @@ language sql immutable set search_path=pg_catalog as $$
   and p_branch is nfc normalized
 $$;
 create function history_private.valid_name(p_name text) returns boolean
-language sql immutable set search_path=pg_catalog as $$
+language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$
  select p_name is not null and pg_catalog.char_length(p_name) between 1 and 100 and p_name is nfc normalized
   and p_name !~ '[\u0001-\u001f\u007f-\u009f\u00a0\u00ad\u061c\u1680\u180e\u2000-\u200f\u2028-\u202f\u205f\u2060-\u2064\u2066-\u206f\u3000\ufeff]'
   and p_name !~ '^ | $|  '
 $$;
 create function history_private.valid_note(p_body text) returns boolean
-language sql immutable set search_path=pg_catalog as $$
+language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$
  select p_body is not null and pg_catalog.char_length(p_body) between 1 and 50000 and p_body is nfc normalized and p_body !~ '\r'
   and p_body ~ '[^\u0009-\u000d\u0020\u00a0\u1680\u2000-\u200d\u2028\u2029\u202f\u205f\u2060\u3000\ufeff]'
 $$;
@@ -533,7 +564,7 @@ $$;
 -- (version 1), in its order, on its preparation (A-Z to a-z with translate, nothing else), each with the case-sensitive
 -- ~ and no flag. The contract test pins every pattern equal to the fixture; Relief runs every fixture example here.
 create function history_private.has_link(p_text text) returns boolean
-language sql immutable set search_path=pg_catalog as $$
+language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$
  select v.t ~ '[a-z][a-z0-9+.-]*://'
   or v.t ~ '(?:^|[^a-z0-9])www\.'
   or v.t ~ '[a-z0-9_%+-]@(?:[a-z0-9-]+\.)+[a-z]{2,}'
@@ -811,8 +842,13 @@ begin
      c[7] := c[7]+1;
     end if;
    else
-    -- History-linked: only a row that 2.6 linked; never created here.
-    if v_hp.id is null then raise exception 'Person unknown' using errcode='22023'; end if;
+    -- History-linked: only a row that 2.6 linked; never created here. An alias in ref is not the primary ref
+    -- (header item 8e).
+    if v_hp.id is null then
+     if exists(select 1 from history_private.aliases a where a.org_id=p_org and a.source_ref=v_ref) then
+      raise exception 'Person changed' using errcode='22023'; end if;
+     raise exception 'Person unknown' using errcode='22023';
+    end if;
     if v_hp.profile_id is distinct from v_profile then raise exception 'Person changed' using errcode='22023'; end if;
     perform history_private.check_profile(p_org, v_profile, v_key collate pg_catalog."C" = any(v_authors), v_key collate pg_catalog."C" = any(v_attendees));
     c[7] := c[7]+1;
@@ -996,6 +1032,14 @@ begin
   raise exception 'Batch too large' using errcode='22023'; end if;
  if history_private.valid_batch_rows(p_rows) is not true then
   raise exception 'Invalid history batch' using errcode='22023'; end if;
+ -- At most 1,000 person locks per call (header item 8b, 6.1): the distinct refs and profiles the loops below lock.
+ if (select pg_catalog.count(distinct p.value->>'ref') filter (where (history_private.wire_text(p.value->'ref') ~ '^(reg|app):[0-9a-f]{16}$') is true)
+      + pg_catalog.count(distinct p.value->>'profile_id') filter (where history_private.wire_uuid_or_null(p.value->'profile_id')
+       and pg_catalog.jsonb_typeof(p.value->'profile_id')='string')
+     from pg_catalog.jsonb_array_elements(p_rows) x
+     cross join lateral pg_catalog.jsonb_array_elements(case when pg_catalog.jsonb_typeof(x.value->'people')='array'
+      then x.value->'people' else '[]'::pg_catalog.jsonb end) p)>1000 then
+  raise exception 'Invalid history batch' using errcode='22023'; end if;
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_org::pg_catalog.text||':migration-run', 0));
  select * into r from import_private.migration_runs m where m.id=p_run and m.org_id=v_org for update;
  if r.id is null or r.status<>'open' then raise exception 'Run unavailable' using errcode='42501'; end if;
@@ -1033,7 +1077,11 @@ begin
    begin
     v_delta := history_private.apply_row(v_org, p_run, v_from, v_to, v_settings.cutover_at, v_item.value);
     for v_i in 1..16 loop v_sum[v_i] := v_sum[v_i]+v_delta[v_i]; end loop;
-   exception when others then
+   -- A transient error fails the whole call with its own SQLSTATE, past the sentinel, for a retry (header item 8a).
+   exception when serialization_failure or deadlock_detected or lock_not_available or insufficient_resources then
+    get stacked diagnostics v_state = returned_sqlstate;
+    raise exception 'History batch retry' using errcode=v_state;
+   when others then
     get stacked diagnostics v_state = returned_sqlstate, v_constraint = constraint_name, v_message = message_text;
     -- reason: only this contract's fixed texts with their own SQLSTATE; anything else is null, so no database text
     -- (a constraint's message, a value) reaches the caller.

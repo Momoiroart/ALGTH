@@ -1,3 +1,4 @@
+import { Buffer } from 'node:buffer';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
@@ -66,10 +67,182 @@ const ROW_REASONS = "case when (v_state='22023' and v_message in ('Invalid histo
   + "       or (v_state='55000' and v_message='Meeting is live')\n"
   + "       or (v_state='42501' and v_message in ('Person removed','Account access denied')) then v_message end";
 
+// Review S2: at most 1,000 person locks per call (distinct reg:/app: refs plus distinct profiles), checked before any lock.
+const LOCK_CAP = " if (select pg_catalog.count(distinct p.value->>'ref') filter (where (history_private.wire_text(p.value->'ref') ~ '^(reg|app):[0-9a-f]{16}$') is true)\n"
+  + "      + pg_catalog.count(distinct p.value->>'profile_id') filter (where history_private.wire_uuid_or_null(p.value->'profile_id')\n"
+  + "       and pg_catalog.jsonb_typeof(p.value->'profile_id')='string')\n"
+  + '     from pg_catalog.jsonb_array_elements(p_rows) x\n'
+  + "     cross join lateral pg_catalog.jsonb_array_elements(case when pg_catalog.jsonb_typeof(x.value->'people')='array'\n"
+  + "      then x.value->'people' else '[]'::pg_catalog.jsonb end) p)>1000 then\n"
+  + "  raise exception 'Invalid history batch' using errcode='22023'; end if;";
+// Review S1: a transient error in a row fails the whole call under this fixed text with its own SQLSTATE.
+const RETRY = "'History batch retry' using errcode=v_state";
+const TRANSIENT = '   exception when serialization_failure or deadlock_detected or lock_not_available or insufficient_resources then\n'
+  + '    get stacked diagnostics v_state = returned_sqlstate;\n'
+  + `    raise exception ${RETRY};\n`
+  + '   when others then\n';
+
 const apply = fn('public.apply_history_batch');
 const begin = fn('public.begin_history_run');
 const verify = fn('public.history_verify');
 const row = fn('history_private.apply_row');
+
+// Review F2: apply's value rules as JavaScript, each built from this migration's SQL text. A rule's body shape is pinned
+// below with its literals masked, and its regex literals run here as they are, with the u flag (they use only syntax
+// that PostgreSQL's ARE and JavaScript read alike: classes, \uXXXX, \r, \., \+, anchors, (?:) and bounds).
+/** PostgreSQL's "C" collation: the byte order of the UTF-8 encodings, which is code point order. */
+const byteOrder = (a: string, b: string) => Buffer.compare(Buffer.from(a, 'utf8'), Buffer.from(b, 'utf8'));
+const ascending = (list: string[]) => list.every((value, i) => i === 0 || byteOrder(list[i - 1], value) < 0);
+/** A body with every string literal masked as '?', and its literals in order. */
+const masked = (body: string) => ({ shape: body.replace(/'[^']*'/g, "'?'"), values: [...body.matchAll(/'([^']*)'/g)].map(match => match[1]) });
+/** The literal that follows `<at> ~ ` exactly once in a body. */
+const after = (body: string, at: string) => {
+  const found = [...body.matchAll(new RegExp(`${at.replace(/[()[\]|.*+?^$\\{}]/g, '\\$&')} ~ '([^']*)'`, 'g'))];
+  if (found.length !== 1) throw new Error(`Expected one pattern after: ${at}`);
+  return found[0][1];
+};
+/** The quoted list of `<at> in (...)` in a body. */
+const listAfter = (body: string, at: string) => [...body.match(new RegExp(`${at.replace(/[()[\]|.*+?^$\\{}]/g, '\\$&')} in \\(([^)]*)\\)`))![1]
+  .matchAll(/'([^']*)'/g)].map(match => match[1]);
+const sqlRegex = (source: string) => new RegExp(source, 'u');
+const points = (text: string) => [...text].length;
+const isNfc = (text: string) => text.normalize('NFC') === text;
+const NAME_SQL = masked(fn('history_private.valid_name'));
+const NOTE_SQL = masked(fn('history_private.valid_note'));
+const LESSONS_SQL = masked(fn('history_private.valid_lessons'));
+const TOTAL_SQL = masked(fn('history_private.wire_total'));
+const LINK_SOURCES = [...fn('history_private.has_link').matchAll(/v\.t ~ '([^']*)'/g)].map(match => match[1]);
+const LINK_SQL = LINK_SOURCES.map(sqlRegex);
+const validName = (text: unknown) => typeof text === 'string' && points(text) >= 1 && points(text) <= 100 && isNfc(text)
+  && !sqlRegex(NAME_SQL.values[0]).test(text) && !sqlRegex(NAME_SQL.values[1]).test(text);
+const validNote = (text: unknown) => typeof text === 'string' && points(text) >= 1 && points(text) <= 50000 && isNfc(text)
+  && !sqlRegex(NOTE_SQL.values[0]).test(text) && sqlRegex(NOTE_SQL.values[1]).test(text);
+const validLessons = (tokens: unknown) => Array.isArray(tokens) && tokens.length <= 20 && tokens.every(token => typeof token === 'string'
+  && points(token) >= 1 && points(token) <= 80 && isNfc(token) && !sqlRegex(LESSONS_SQL.values[0]).test(token)
+  && !sqlRegex(LESSONS_SQL.values[1]).test(token) && !sqlRegex(LESSONS_SQL.values[2]).test(token) && sqlRegex(LESSONS_SQL.values[3]).test(token));
+// jsonb prints a whole number as JSON does, so the SQL's text test runs on JSON.stringify.
+const wireTotal = (value: unknown) => value === null
+  || (typeof value === 'number' && sqlRegex(TOTAL_SQL.values[3]).test(JSON.stringify(value)) && value <= 200);
+const hasLink = (text: string) => LINK_SQL.some(pattern => pattern.test(text.replace(/[A-Z]/g, letter => letter.toLowerCase())));
+const UUID = sqlRegex(after(fn('history_private.wire_uuid_or_null'), 'history_private.wire_text(p_value)'));
+const uuidOrNull = (value: unknown) => value === null || (typeof value === 'string' && UUID.test(value));
+const MINUTE = sqlRegex(after(fn('history_private.wire_minute'), 'history_private.wire_text(p_value)'));
+const SECOND = sqlRegex(after(fn('history_private.wire_second'), 'history_private.wire_text(p_value)'));
+/** bangkok_instant: the instant of a +07:00 wall time that round-trips exactly, or null. */
+const bangkok = (text: string) => {
+  const at = Date.parse(text);
+  return !Number.isNaN(at) && `${new Date(at + 7 * 3600e3).toISOString().slice(0, 19)}+07:00` === text ? at : null;
+};
+const wireDate = (value: unknown) => typeof value === 'string' && /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)
+  && !Number.isNaN(Date.parse(`${value}T00:00:00Z`)) && new Date(`${value}T00:00:00Z`).toISOString().slice(0, 10) === value;
+const KEY = {
+  hc: sqlRegex(after(row, "history_private.wire_text(v_class->'source_key')")),
+  hm: sqlRegex(after(row, "history_private.wire_text(v_meeting->'source_key')")),
+  hr: sqlRegex(after(row, "history_private.wire_text(v_report->'source_key')")),
+  decision: sqlRegex(after(row, "history_private.wire_text(v_report->'decision_sha256')")),
+  hst: sqlRegex(row.match(/\n {2}if \(v_ref ~ '([^']*)'\) is true then\n {3}if \(case when v_profile is null then /)![1]),
+  linked: sqlRegex(after(row, " or v_ref")),
+  alias: sqlRegex(after(fn('history_private.valid_aliases'), '(history_private.wire_text(x.value)')),
+};
+const KINDS = listAfter(row, "history_private.wire_text(v_meeting->'kind')");
+const STATUSES = listAfter(row, "history_private.wire_text(v_mark.value->'status')");
+type WirePerson = { ref: string | null; profile_id: string | null; display_name: string | null; aliases: string[] };
+type WireReport = { source_key: string; author: string; submitted_at: string | null; lessons: string[]; reported_present: number | null;
+  reported_total: number | null; class_note: string | null; attendance: { person: string; status: string; comment: string | null }[];
+  decision_sha256: string };
+type WireRow = { class: Record<string, string | null>; meeting: Record<string, string | null>; people: WirePerson[]; reports: WireReport[] };
+const noteOk = (text: string | null) => text === null || (validNote(text) && !hasLink(text));
+/** Every rule of apply_row's shape step (and the class-date check) that a row breaks; [] when all pass. */
+const rowProblems = (w: WireRow) => {
+  const problems: string[] = [];
+  const check = (ok: boolean, rule: string) => { if (!ok) problems.push(rule); };
+  const c = w.class;
+  check(typeof c.source_key === 'string' && KEY.hc.test(c.source_key), 'class key');
+  check(uuidOrNull(c.class_id) && uuidOrNull(c.course_id), 'class ids');
+  if (typeof c.class_id === 'string') {
+    check(c.code === null && c.branch === null && c.starts_on === null && c.ends_on === null, 'current class fields');
+  } else {
+    check(typeof c.code === 'string' && c.code === c.code.replace(/^ +| +$/g, '') && c.code === c.code.toLowerCase() && points(c.code) >= 1
+      && points(c.code) <= 60 && !/\p{Cc}/u.test(c.code) && isNfc(c.code), 'code');
+    check(c.branch === null || (c.branch === c.branch.replace(/^ +| +$/g, '') && points(c.branch) >= 1 && points(c.branch) <= 60 && isNfc(c.branch)), 'branch');
+    check(wireDate(c.starts_on) && (c.ends_on === null || (wireDate(c.ends_on) && c.ends_on >= c.starts_on!)), 'class dates');
+  }
+  const m = w.meeting;
+  const starts = typeof m.starts_at === 'string' && MINUTE.test(m.starts_at) ? bangkok(m.starts_at) : null;
+  const ends = typeof m.ends_at === 'string' && MINUTE.test(m.ends_at) ? bangkok(m.ends_at) : null;
+  check(typeof m.source_key === 'string' && KEY.hm.test(m.source_key), 'meeting key');
+  check(starts !== null && ends !== null && ends > starts && ends - starts <= 8 * 3600e3, 'meeting times');
+  check(uuidOrNull(m.room_id) && (m.kind === null || KINDS.includes(m.kind!)), 'room and kind');
+  // An ended class's meeting: its Bangkok date (the wall time's date) within the class dates.
+  if (c.class_id === null && starts !== null) {
+    const day = m.starts_at!.slice(0, 10);
+    check(day >= c.starts_on! && (c.ends_on === null || day <= c.ends_on), 'meeting within the class dates');
+  }
+  check(w.people.length >= 1 && w.people.length <= 100 && w.reports.length >= 1 && w.reports.length <= 20, 'list lengths');
+  const keys = w.people.map(p => {
+    check(Array.isArray(p.aliases) && p.aliases.length <= 20 && p.aliases.every(alias => KEY.alias.test(alias)) && ascending(p.aliases), 'aliases');
+    check(uuidOrNull(p.profile_id), 'profile id');
+    if (typeof p.ref === 'string' && KEY.hst.test(p.ref)) {
+      check(p.profile_id === null ? validName(p.display_name) : p.display_name === null, 'former or history-linked');
+      return p.ref;
+    }
+    check(p.profile_id !== null && p.display_name === null && p.aliases.length === 0 && (p.ref === null || KEY.linked.test(p.ref)),
+      'linked by ref or by choice');
+    return `pid:${p.profile_id}`;
+  });
+  check(ascending(keys), 'people in key order, each once');
+  const named = new Set<string>();
+  check(ascending(w.reports.map(report => report.source_key)), 'reports in key order');
+  for (const report of w.reports) {
+    check(KEY.hr.test(report.source_key) && KEY.decision.test(report.decision_sha256), 'report keys');
+    check(keys.includes(report.author), 'author in people');
+    check(report.submitted_at === null || (SECOND.test(report.submitted_at) && bangkok(report.submitted_at) !== null), 'submitted_at');
+    check(wireTotal(report.reported_present) && wireTotal(report.reported_total), 'totals');
+    check(noteOk(report.class_note), 'class note');
+    check(validLessons(report.lessons) && report.lessons.every(token => !hasLink(token)), 'lessons');
+    check(report.attendance.length <= 60 && ascending(report.attendance.map(mark => mark.person)), 'attendance in key order, each once');
+    for (const mark of report.attendance) {
+      check(keys.includes(mark.person) && STATUSES.includes(mark.status) && noteOk(mark.comment), 'attendance');
+      named.add(mark.person);
+    }
+    named.add(report.author);
+  }
+  check(keys.every(key => named.has(key)), 'every person named by a report');
+  return problems;
+};
+/** valid_batch_rows: 1-50 objects, row k at index k-1, ascending by (starts_at, source_key) in "C", no meeting key twice. */
+const validBatchRows = (rows: unknown[]) => rows.length >= 1 && rows.length <= 50
+  && rows.every((value, i) => typeof value === 'object' && value !== null && !Array.isArray(value)
+    && typeof (value as { row?: unknown }).row === 'number' && JSON.stringify((value as { row: number }).row) === String(i + 1))
+  && rows.every((value, i) => {
+    if (i === 0) return true;
+    const [a, b] = [(rows[i - 1] as WireRow).meeting, (value as WireRow).meeting];
+    return byteOrder(a.starts_at!, b.starts_at!) < 0 || (a.starts_at === b.starts_at && byteOrder(a.source_key!, b.source_key!) < 0);
+  })
+  && new Set(rows.map(value => (value as WireRow).meeting.source_key)).size === rows.length;
+// Test-only synthetic rows (no real data) in the two linked forms of the 6.1 Person union, shaped as H1's Person and
+// PlanRow types (gpt/history-projection types.ts): a current class, a former pupil (hst:), a pupil linked by ref (reg:
+// with the resolved profile) and an author linked by choice (no ref). Person keys: hst: sorts before pid:.
+const LINKED: WireRow = {
+  class: { source_key: 'hc:00000000000000c1', class_id: '00000000-0000-4000-8000-0000000000c1', code: null, branch: null, course_id: null,
+    starts_on: null, ends_on: null },
+  meeting: { source_key: 'hm:00000000000000d1', starts_at: '2026-04-06T16:00:00+07:00', ends_at: '2026-04-06T17:30:00+07:00',
+    room_id: '00000000-0000-4000-8000-0000000000e1', kind: 'group' },
+  people: [
+    { ref: 'hst:00000000000000a1', profile_id: null, display_name: 'Demo pupil 2', aliases: [] },
+    { ref: 'reg:00000000000000b1', profile_id: '00000000-0000-4000-8000-0000000000b1', display_name: null, aliases: [] },
+    { ref: null, profile_id: '00000000-0000-4000-8000-0000000000b2', display_name: null, aliases: [] },
+  ],
+  reports: [{
+    source_key: 'hr:00000000000000f1', author: 'pid:00000000-0000-4000-8000-0000000000b2', submitted_at: '2026-04-06T18:05:09+07:00',
+    lessons: ['M1L2', 'M1L3'], reported_present: 1, reported_total: 2, class_note: null,
+    attendance: [
+      { person: 'hst:00000000000000a1', status: 'absent', comment: null },
+      { person: 'pid:00000000-0000-4000-8000-0000000000b1', status: 'present', comment: 'Synthetic linked pupil comment' },
+    ],
+    decision_sha256: '0f'.repeat(32),
+  }],
+};
 
 describe('history runs and apply, H0b (static contract, not DB evidence)', () => {
   it('sorts after the store, the run metadata and the retired-log migrations, alone at its timestamp, in ASCII', () => {
@@ -100,7 +273,14 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
     // Every function of the file sets search_path=pg_catalog; only the RPCs, the two run gates and the opener are definers.
     const created = [...migration.matchAll(/create (?:or replace )?function ([a-z_.]+)\([^$]*?\n(language [^\n]*)/g)];
     expect(created.length).toBe(32);
-    for (const [, name, language] of created) expect(language, name).toMatch(/ set search_path=pg_catalog as \$\$$/);
+    for (const [, name, language] of created) expect(language, name).toMatch(/ set search_path=pg_catalog(?: set standard_conforming_strings=on)? as \$\$$/);
+    // Review F10: every function whose body has a backslash (the regex escapes) reads its literals with
+    // standard_conforming_strings on, whatever the session sets; no other function sets it.
+    const escaped = created.filter(([, name]) => fn(name).split('$$')[1].includes(BS)).map(([, name]) => name);
+    expect(escaped).toEqual(['history_private.valid_lessons', 'history_private.wire_minute', 'history_private.wire_second',
+      'history_private.valid_name', 'history_private.valid_note', 'history_private.has_link']);
+    expect(created.filter(([, , language]) => language.includes('standard_conforming_strings')).map(([, name]) => name)).toEqual(escaped);
+    for (const name of escaped) expect(fn(name).split('\n')[1], name).toMatch(/^language sql (?:immutable|stable) set search_path=pg_catalog set standard_conforming_strings=on as \$\$$/);
     expect(created.filter(([, , language]) => language.includes('security definer')).map(([, name]) => name)).toEqual([
       'import_private.open_run_any_kind', 'import_private.open_run_or_topup', 'public.begin_migration_run', 'public.begin_migration_topup',
       'public.close_migration_run', 'public.migration_verify', 'public.undo_migration_run', 'public.set_ops_settings',
@@ -134,19 +314,22 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
     expect(raises(begin)).toEqual([r('Invalid run', '22023'), r('Ref key changed', '22023'), r('Run open', '55000'), r('History off', '55000'),
       r('Cutover not set', '55000'), r('Load run pending', '55000'), r('Invalid run', '22023'), r('Invalid run', '22023')]);
     expect(raises(apply)).toEqual([r('Invalid history batch', '22023'), r('Batch too large', '22023'), r('Invalid history batch', '22023'),
-      r('Run unavailable', '42501'), r('Load run', '55000'), r('History off', '55000'), r('Cutover not set', '55000'), r('Batch changed', '22023'),
-      r('Batch out of order', '22023'), r('History batch refused', 'HB001'), r('Invalid history batch', '22023')]);
+      r('Invalid history batch', '22023'), r('Run unavailable', '42501'), r('Load run', '55000'), r('History off', '55000'),
+      r('Cutover not set', '55000'), r('Batch changed', '22023'), r('Batch out of order', '22023'), RETRY, r('History batch refused', 'HB001'),
+      r('Invalid history batch', '22023')]);
     expect(raises(verify)).toEqual([r('Run unavailable', '42501'), r('Load run', '55000')]);
     expect(raises(fn('history_private.check_profile'))).toEqual([r('Account access denied', '42501'), r('Person removed', '42501'),
       r('Person not eligible', '22023')]);
     expect(raises(row)).toEqual([...Array(15).fill(r('Invalid history row', '22023')), r('Meeting outside window', '22023'),
       r('Meeting is live', '55000'), r('Invalid history row', '22023'), r('Class changed', '22023'), r('Class changed', '22023'),
       r('Meeting changed', '22023'), r('Person removed', '42501'), r('Person changed', '22023'), r('Person changed', '22023'),
-      r('Person unknown', '22023'), r('Person changed', '22023'), r('Person changed', '22023'), r('Person changed', '22023'),
+      r('Person changed', '22023'), r('Person unknown', '22023'), r('Person changed', '22023'), r('Person changed', '22023'), r('Person changed', '22023'),
       r('Person changed', '22023'), r('Person unknown', '22023'), r('Person changed', '22023'), r('Person changed', '22023'),
       r('Person changed', '22023'), r('Decision changed', '22023'), r('Decision changed', '22023')]);
-    // Every RAISE of the file is a fixed literal with an explicit SQLSTATE: no %, no DETAIL, HINT or MESSAGE option.
-    for (const raise of raises(migration)) expect(raise).toMatch(/^'[A-Za-z -]+' using errcode='[0-9A-Z]{5}'$/);
+    // Every RAISE of the file is a fixed literal with an explicit SQLSTATE: no %, no DETAIL, HINT or MESSAGE option. The
+    // one exception is the retry (review S1), which keeps the transient error's own SQLSTATE under a fixed text.
+    expect(raises(migration).filter(raise => raise === RETRY)).toHaveLength(1);
+    for (const raise of raises(migration).filter(raise => raise !== RETRY)) expect(raise).toMatch(/^'[A-Za-z -]+' using errcode='[0-9A-Z]{5}'$/);
     expect(migration).not.toMatch(/\braise (?:notice|warning|info|log|debug)\b|\bdetail\s*=|\bhint\s*=/);
     // The per-row error: row, SQLSTATE, a fixed reason or null, the constraint name; never the message of another error.
     expect(apply).toContain("    get stacked diagnostics v_state = returned_sqlstate, v_constraint = constraint_name, v_message = message_text;\n");
@@ -160,6 +343,7 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
       ` if p_run is null or p_batch is null or (p_batch_sha256 ~ '^[0-9a-f]{64}$') is not true or p_rows is null then`,
       ` if pg_catalog.octet_length(p_rows::pg_catalog.text)>2097152 then\n  raise exception ${r('Batch too large', '22023')}; end if;`,
       ` if history_private.valid_batch_rows(p_rows) is not true then`,
+      LOCK_CAP,
       " perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended(v_org::pg_catalog.text||':migration-run', 0));",
       ' select * into r from import_private.migration_runs m where m.id=p_run and m.org_id=v_org for update;',
       ` if r.id is null or r.status<>'open' then raise exception ${r('Run unavailable', '42501')}; end if;`,
@@ -176,6 +360,8 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
       " v_from := pg_catalog.timezone('Asia/Bangkok'::pg_catalog.text, r.history_from::pg_catalog.timestamp);",
       " v_to := pg_catalog.timezone('Asia/Bangkok'::pg_catalog.text, (r.history_to+1)::pg_catalog.timestamp);",
       '    v_delta := history_private.apply_row(v_org, p_run, v_from, v_to, v_settings.cutover_at, v_item.value);',
+      `    for v_i in 1..16 loop v_sum[v_i] := v_sum[v_i]+v_delta[v_i]; end loop;\n${TRANSIENT}`
+        + '    get stacked diagnostics v_state = returned_sqlstate, v_constraint = constraint_name, v_message = message_text;',
       `  if pg_catalog.jsonb_array_length(v_errors)>0 then raise exception ${r('History batch refused', 'HB001')}; end if;`,
       '   insert into history_private.batches(org_id, run_id, batch_no, batch_sha256, counts) values (v_org, p_run, p_batch, p_batch_sha256, v_counts);',
       "  values (v_org, auth.uid(), 'history.batch_applied', 'migration_runs', p_run::pg_catalog.text,\n"
@@ -187,9 +373,14 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
     // The run lock is the key begin_migration_run takes; the ref lock the key of link_person_ref.
     expect(definition(all, 'public.begin_migration_run')).toContain("perform pg_advisory_xact_lock(hashtextextended(v_org::text||':migration-run', 0));");
     expect(definition(all, 'public.link_person_ref')).toContain("perform pg_advisory_xact_lock(hashtextextended('person-ref:'||v_org::text||':'||p_ref, 0));");
-    // The sentinel catches only itself; the receipt insert re-raises a fixed text.
-    expect([...apply.matchAll(/exception when /g)].map(match => apply.slice(match.index, match.index + 50).split('\n')[0])).toEqual([
-      'exception when others then', 'exception when integrity_constraint_violation then', "exception when sqlstate 'HB001' then"]);
+    // The sentinel catches only itself; the receipt insert re-raises a fixed text. Inside a row, the transient errors
+    // (40001, 40P01, 55P03 and class 53, by its category name) are re-raised before "others" turns an error into a row
+    // error, and the sentinel's handler does not catch them, so the whole call fails (review S1).
+    expect([...apply.matchAll(/exception when /g)].map(match => apply.slice(match.index).split('\n')[0])).toEqual([
+      'exception when serialization_failure or deadlock_detected or lock_not_available or insufficient_resources then',
+      'exception when integrity_constraint_violation then', "exception when sqlstate 'HB001' then"]);
+    expect(apply.split(TRANSIENT)).toHaveLength(2);
+    expect([...apply.matchAll(/\bwhen others\b/g)]).toHaveLength(1);
     expect(apply).toContain('  exception when integrity_constraint_violation then\n   raise exception '
       + `${r('Invalid history batch', '22023')};\n  end;`);
   });
@@ -341,7 +532,12 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
       "     if exists(select 1 from history_private.aliases a where a.org_id=p_org and a.source_ref=v_ref) then\n"
         + `      raise exception ${r('Person changed', '22023')}; end if;`,
       '    elsif (v_hp.profile_id is null and v_hp.display_name = history_private.wire_text(v_person->\'display_name\') collate pg_catalog."C") is not true then',
-      `    if v_hp.id is null then raise exception ${r('Person unknown', '22023')}; end if;\n`
+      // Review F6: in the history-linked form an alias in ref is 'Person changed', as in the former form; 'Person
+      // unknown' only for a ref that is neither a primary ref nor an alias.
+      '    if v_hp.id is null then\n'
+        + "     if exists(select 1 from history_private.aliases a where a.org_id=p_org and a.source_ref=v_ref) then\n"
+        + `      raise exception ${r('Person changed', '22023')}; end if;\n`
+        + `     raise exception ${r('Person unknown', '22023')};\n    end if;\n`
         + `    if v_hp.profile_id is distinct from v_profile then raise exception ${r('Person changed', '22023')}; end if;`,
       '    perform history_private.check_profile(p_org, v_profile, v_key collate pg_catalog."C" = any(v_authors), v_key collate pg_catalog."C" = any(v_attendees));',
       '    if exists(select 1 from history_private.people p where p.org_id=p_org and p.source_ref=v_alias) then',
@@ -461,11 +657,22 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
       ['create function', 'create or replace function'],
       [` if v_parent.id is null then raise exception ${r('Run unavailable', '42501')}; end if;`,
         ` if v_parent.id is null then raise exception ${r('Run unavailable', '42501')}; end if;\n${kind('v_parent')}`]]));
+    // Review S3: the kind (never updated) is read without a lock and aal2 checked before the run is locked or its status
+    // read. Review F5: a history run closes 'applied' only with a receipt, read under the run lock.
     expect(fn('public.close_migration_run')).toBe(edit(prior('public.close_migration_run'), [
-      ['declare v_org uuid := import_private.require_admin();', 'declare v_org uuid := import_private.require_admin(); r import_private.migration_runs;'],
-      [' perform import_private.open_run_or_topup(v_org, p_run);', ' select * into r from import_private.open_run_any_kind(v_org, p_run);\n'
-        + ` if r.kind<>'load' and (auth.jwt()->>'aal') collate pg_catalog."C" is distinct from 'aal2' then\n  raise exception ${r('Import unavailable', '42501')}; end if;`],
+      ['declare v_org uuid := import_private.require_admin();',
+        'declare v_org uuid := import_private.require_admin(); r import_private.migration_runs; v_kind pg_catalog.text;'],
+      [' perform import_private.open_run_or_topup(v_org, p_run);',
+        ' select m.kind into v_kind from import_private.migration_runs m where m.id=p_run and m.org_id=v_org;\n'
+        + ` if v_kind='history' and (auth.jwt()->>'aal') collate pg_catalog."C" is distinct from 'aal2' then\n  raise exception ${r('Import unavailable', '42501')}; end if;\n`
+        + ' select * into r from import_private.open_run_any_kind(v_org, p_run);\n'
+        + " if p_status='applied' and r.kind='history' and not exists(select 1 from history_private.batches b where b.org_id=v_org and b.run_id=p_run) then\n"
+        + `  raise exception ${r('History run empty', '55000')}; end if;`],
       [" if p_status='applied' and exists(", " if p_status='applied' and r.kind='load' and exists("]]));
+    expect(raises(fn('public.close_migration_run'))).toEqual([r('Invalid run', '22023'), r('Import unavailable', '42501'),
+      r('History run empty', '55000'), r('Mapping pending', '55000')]);
+    // The new text is not any other refusal of the migrations, and 'History run' stays the people preflight's text.
+    expect([...all.matchAll(/'History run empty'/g)]).toHaveLength(1);
     expect(fn('public.migration_verify')).toBe(edit(prior('public.migration_verify'), [
       ['create function', 'create or replace function'], [unavailable, `${unavailable}\n${kind('r')}`]]));
     expect(fn('public.undo_migration_run')).toBe(edit(prior('public.undo_migration_run'), [
@@ -487,6 +694,7 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
       u('205f'), u('2060'), u('3000'), u('feff')].join('');
     expect(fn('history_private.valid_lessons')).toBe(edit(prior('history_private.valid_lessons'), [
       ['create function', 'create or replace function'],
+      ['set search_path=pg_catalog as $$', 'set search_path=pg_catalog set standard_conforming_strings=on as $$'],
       [whitespaceEnd, `${whitespaceEnd.slice(0, -1)}\n    or t.token !~ '[^${content}]')`]]));
     // The note body's content class is the same one (a lesson token now needs content as a note does).
     expect(fn('history_private.valid_note')).toContain(`p_body ~ '[^${content}]'`);
@@ -531,6 +739,169 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
     expect(migration).not.toMatch(/\bupdate public\.ops_settings\b/);
     // Begin and apply read the cutover under the settings lock and compare as instants; NULL never passes.
     expect(row).not.toMatch(/v_starts>=p_cutover|p_cutover is null/);
+  });
+
+  it('pins the helper bodies the frozen vectors rely on: exact keys, wire text, order windows, time handlers (review F2)', () => {
+    expect(fn('history_private.exact_keys')).toBe('create function history_private.exact_keys(p_object jsonb, p_keys text[]) returns boolean\n'
+      + 'language sql immutable set search_path=pg_catalog as $$\n'
+      + " select case when pg_catalog.jsonb_typeof(p_object)='object'\n"
+      + "  then p_object ?& p_keys and p_object-p_keys='{}'::pg_catalog.jsonb else false end\n$$;");
+    expect(fn('history_private.wire_text')).toBe('create function history_private.wire_text(p_value jsonb) returns text\n'
+      + 'language sql immutable set search_path=pg_catalog as $$\n'
+      + " select case when pg_catalog.jsonb_typeof(p_value)='string' then p_value#>>'{}' end\n$$;");
+    expect(fn('history_private.valid_batch_rows')).toBe('create function history_private.valid_batch_rows(p_rows jsonb) returns boolean\n'
+      + 'language sql immutable set search_path=pg_catalog as $$\n'
+      + " select case when pg_catalog.jsonb_typeof(p_rows)='array' and pg_catalog.jsonb_array_length(p_rows) between 1 and 50 then\n"
+      + '   not exists(select 1 from pg_catalog.jsonb_array_elements(p_rows) with ordinality x(value, n)\n'
+      + "    where pg_catalog.jsonb_typeof(x.value) is distinct from 'object' or pg_catalog.jsonb_typeof(x.value->'row') is distinct from 'number'\n"
+      + "     or (x.value->>'row') is distinct from x.n::pg_catalog.text)\n"
+      + '   and not exists(select 1 from (select m.starts, m.skey, pg_catalog.lag(m.starts) over (order by m.n) as prev_starts,\n'
+      + '      pg_catalog.lag(m.skey) over (order by m.n) as prev_key\n'
+      + "     from (select x.n, history_private.wire_text(x.value->'meeting'->'starts_at') as starts,\n"
+      + "       history_private.wire_text(x.value->'meeting'->'source_key') as skey\n"
+      + '      from pg_catalog.jsonb_array_elements(p_rows) with ordinality x(value, n)) m\n'
+      + '     where m.starts is not null and m.skey is not null) o\n'
+      + '    where o.prev_starts is not null and (o.prev_starts collate pg_catalog."C" < o.starts collate pg_catalog."C"\n'
+      + '     or (o.prev_starts collate pg_catalog."C" = o.starts collate pg_catalog."C" and o.prev_key collate pg_catalog."C" < o.skey collate pg_catalog."C")) is not true)\n'
+      + '   and (select pg_catalog.count(k.skey)=pg_catalog.count(distinct k.skey collate pg_catalog."C")\n'
+      + "     from (select history_private.wire_text(x.value->'meeting'->'source_key') as skey from pg_catalog.jsonb_array_elements(p_rows) x) k)\n"
+      + '  else false end\n$$;');
+    expect(fn('history_private.valid_aliases')).toContain("pg_catalog.lag(a.value#>>'{}') over (order by a.n) as prev\n"
+      + '    from pg_catalog.jsonb_array_elements(p_aliases) with ordinality a(value, n)) x');
+    // The lists inside a row are read in array order too.
+    expect([...row.matchAll(/ with ordinality x\(value, n\) order by x\.n loop/g)]).toHaveLength(6);
+    expect([...row.matchAll(/ with ordinality a\(value, n\) order by a\.n loop/g)]).toHaveLength(1);
+    expect([...row.matchAll(/pg_catalog\.array_agg\(t\.value#>>'\{\}' order by t\.n\)[^\n]*\n {3}from pg_catalog\.jsonb_array_elements\(v_report->'lessons'\) with ordinality t\(value, n\);/g)]).toHaveLength(2);    expect(fn('history_private.bangkok_instant')).toContain(' begin\n  v_at := p_text::pg_catalog.timestamptz;\n'
+      + ' exception when data_exception then\n  return null;\n end;\n');
+    expect(fn('history_private.wire_date')).toContain(' begin\n  v_day := v_text::pg_catalog.date;\n'
+      + ' exception when data_exception then\n  return null;\n end;\n');
+    expect(fn('history_private.bangkok_instant')).toContain('language plpgsql stable set search_path=pg_catalog as $$');
+  });
+
+  it('runs the SQL value rules, as JavaScript built from the SQL text, on the frozen vectors and linked rows (review F2)', () => {
+    // The shapes the JavaScript rules follow (literals masked); the literals themselves feed the rules.
+    expect(NAME_SQL.shape).toBe('create function history_private.valid_name(p_name text) returns boolean\n'
+      + 'language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$\n'
+      + ' select p_name is not null and pg_catalog.char_length(p_name) between 1 and 100 and p_name is nfc normalized\n'
+      + "  and p_name !~ '?'\n  and p_name !~ '?'\n$$;");
+    expect(NOTE_SQL.shape).toBe('create function history_private.valid_note(p_body text) returns boolean\n'
+      + 'language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$\n'
+      + " select p_body is not null and pg_catalog.char_length(p_body) between 1 and 50000 and p_body is nfc normalized and p_body !~ '?'\n"
+      + "  and p_body ~ '?'\n$$;");
+    expect(LESSONS_SQL.shape).toBe('create or replace function history_private.valid_lessons(p_lessons text[]) returns boolean\n'
+      + 'language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$\n'
+      + ' select p_lessons is not null and pg_catalog.cardinality(p_lessons)<=20\n'
+      + '  and (pg_catalog.cardinality(p_lessons)=0\n'
+      + '   or (pg_catalog.array_ndims(p_lessons)=1 and pg_catalog.array_lower(p_lessons, 1)=1))\n'
+      + '  and not exists(select 1 from pg_catalog.unnest(p_lessons) t(token)\n'
+      + '   where t.token is null or pg_catalog.char_length(t.token) not between 1 and 80 or t.token is not nfc normalized\n'
+      + "    or t.token ~ '?'\n    or t.token ~ '?'\n    or t.token ~ '?'\n    or t.token !~ '?')\n$$;");
+    expect(TOTAL_SQL.shape).toBe('create function history_private.wire_total(p_value jsonb) returns boolean\n'
+      + 'language sql immutable set search_path=pg_catalog as $$\n'
+      + " select case when pg_catalog.jsonb_typeof(p_value)='?' then true\n"
+      + "  when pg_catalog.jsonb_typeof(p_value)='?' and (p_value#>>'?') ~ '?' then (p_value#>>'?')::pg_catalog.int4<=200\n"
+      + '  else false end\n$$;');
+    expect(TOTAL_SQL.values).toEqual(['null', 'number', '{}', '^(0|[1-9][0-9]{0,2})$', '{}']);
+    expect(LINK_SOURCES).toEqual(links.patterns.map(pattern => pattern.regex));
+    expect(KINDS).toEqual(['private', 'group', 'weekly', 'intensive', 'intro', 'makeup', 'catchup']);
+    expect(STATUSES).toEqual(['present', 'absent', 'unknown']);
+    expect(KEY.hst.source).toBe('^hst:[0-9a-f]{16}$');
+    expect(KEY.linked.source).toBe('^(reg|app):[0-9a-f]{16}$');
+
+    const wires = [vectors.wire, vectors.aliased_wire].map(wire => wire as unknown as WireRow);
+    for (const [i, w] of [...wires, LINKED].entries()) {
+      expect(rowProblems(w), `row ${i}`).toEqual([]);
+      // As a batch of one, numbered 1, the row passes the whole-call shape.
+      expect(validBatchRows([{ ...w, row: 1 }]), `batch ${i}`).toBe(true);
+    }
+    // Every string the vectors carry passes the note rule and holds no link, with the SQL's own patterns.
+    const strings: string[] = [];
+    const walk = (value: unknown): void => {
+      if (typeof value === 'string') strings.push(value);
+      else if (Array.isArray(value)) value.forEach(walk);
+      else if (value && typeof value === 'object') Object.values(value).forEach(walk);
+    };
+    walk([vectors.wire, vectors.aliased_wire, LINKED]);
+    expect(strings.length).toBeGreaterThan(60);
+    for (const text of strings) {
+      expect(validNote(text), text).toBe(true);
+      expect(hasLink(text), text).toBe(false);
+    }
+    // The person keys, in "C": former and history-linked keys are hst:, linked keys pid: (h < p), each once.
+    expect(LINKED.people.map(p => p.ref ?? null)).toEqual(['hst:00000000000000a1', 'reg:00000000000000b1', null]);
+    expect(byteOrder('hst:ffffffffffffffff', 'pid:00000000-0000-0000-0000-000000000000')).toBeLessThan(0);
+    // Two rows in one batch: ascending meetings pass, the reverse order, a repeat and a wrong number do not.
+    expect(validBatchRows([{ ...wires[0], row: 1 }, { ...LINKED, row: 2 }])).toBe(true);
+    expect(validBatchRows([{ ...LINKED, row: 1 }, { ...wires[0], row: 2 }])).toBe(false);
+    expect(validBatchRows([{ ...wires[0], row: 1 }, { ...wires[1], row: 2 }])).toBe(false);
+    expect(validBatchRows([{ ...wires[0], row: 2 }])).toBe(false);
+
+    // The JavaScript rules are not vacuous: each changed copy breaks the named rule.
+    const changed = (base: WireRow, change: (w: WireRow) => void) => {
+      const copy = structuredClone(base);
+      change(copy);
+      return rowProblems(copy);
+    };
+    expect(changed(wires[0], w => w.people.reverse())).toContain('people in key order, each once');
+    expect(changed(LINKED, w => w.people.reverse())).toContain('people in key order, each once');
+    expect(changed(LINKED, w => { w.people[2].profile_id = w.people[1].profile_id; })).toContain('people in key order, each once');
+    expect(changed(wires[0], w => w.reports[0].attendance.reverse())).toContain('attendance in key order, each once');
+    expect(changed(wires[0], w => { w.reports[0].lessons = ['​⁠']; })).toContain('lessons');
+    expect(changed(wires[0], w => { w.reports[0].lessons = [' M1L1']; })).toContain('lessons');
+    expect(changed(wires[0], w => { w.reports[0].reported_total = 201; })).toContain('totals');
+    expect(changed(wires[0], w => { w.reports[0].reported_present = 1.5; })).toContain('totals');
+    expect(changed(wires[0], w => { w.people[1].display_name = 'Demo  pupil'; })).toContain('former or history-linked');
+    expect(changed(wires[0], w => { w.people[1].display_name = 'Demo​pupil'; })).toContain('former or history-linked');
+    expect(changed(wires[0], w => { w.reports[0].class_note = 'See WWW.example.test'; })).toContain('class note');
+    expect(changed(wires[0], w => { w.reports[0].class_note = '​ ⁠'; })).toContain('class note');
+    expect(changed(wires[0], w => { w.reports[0].class_note = 'a\r\nb'; })).toContain('class note');
+    expect(changed(wires[0], w => { w.reports[0].attendance.pop(); })).toContain('every person named by a report');
+    expect(changed(wires[0], w => { w.class.starts_on = '2026-04-06'; })).toContain('meeting within the class dates');
+    expect(changed(wires[0], w => { w.class.ends_on = '2026-03-31'; })).toContain('class dates');
+    expect(changed(wires[0], w => { w.class.ends_on = '2026-04-04'; })).toContain('meeting within the class dates');
+    expect(changed(wires[0], w => { w.meeting.starts_at = '2026-04-05T03:00:00Z'; })).toContain('meeting times');
+    expect(changed(wires[0], w => { w.meeting.ends_at = '2026-04-05T18:01:00+07:00'; })).toContain('meeting times');
+    expect(changed(wires[0], w => { w.reports[0].submitted_at = '2026-02-30T10:00:00+07:00'; })).toContain('submitted_at');
+    expect(changed(LINKED, w => { w.people[1].profile_id = w.people[1].profile_id!.toUpperCase(); })).toContain('profile id');
+    expect(changed(LINKED, w => { w.people[1].aliases = ['hst:00000000000000a9']; })).toContain('linked by ref or by choice');
+    expect(changed(LINKED, w => { w.people[1].ref = 'new:00000000000000b1'; })).toContain('linked by ref or by choice');
+    expect(changed(LINKED, w => { w.class.code = 'a000'; })).toContain('current class fields');
+    expect(changed(wires[1], w => { w.people[0].aliases = ['hst:ffffffffffffffff', 'hst:0000000000000000']; })).toContain('aliases');
+  });
+
+  it('reports every history_verify key, in order (review F2)', () => {
+    expect([...verify.matchAll(/'([a-z_]+)', /g)].map(match => match[1])).toEqual(['run_id', 'status', 'counts', 'people', 'created', 'linked',
+      'aliases', 'classes', 'meetings', 'reports', 'attendance', 'present', 'absent', 'unknown', 'notes', 'class', 'comment', 'batches', 'count',
+      'last', 'history_enabled', 'cutover_at', 'safety', 'sessions', 'teaching_logs', 'teaching_logs_imported', 'teaching_logs_payable',
+      'attendance', 'payouts', 'pay_periods_locked', 'class_members', 'user_roles', 'student_profiles_with_username', 'guardian_links',
+      'parent_invites', 'auth_users', 'nologin_profiles', 'xp_ledger', 'lesson_progress']);
+    expect([...verify.matchAll(/jsonb_build_object\(/g)]).toHaveLength(7);
+  });
+
+  it('pins the review fixes: lock cap, close order, empty close, alias reason, file cap, sequencing (review S2, S3, F5, F6, F8, F9)', () => {
+    // S2: the cap counts exactly what the two lock loops lock, and comes before the run lock.
+    expect(apply).toContain(LOCK_CAP);
+    expect(apply.indexOf(LOCK_CAP)).toBeLessThan(apply.indexOf("':migration-run'"));
+    expect(LOCK_CAP).toContain(" filter (where (history_private.wire_text(p.value->'ref') ~ '^(reg|app):[0-9a-f]{16}$') is true)");
+    expect(apply).toContain("   where (history_private.wire_text(p.value->'ref') ~ '^(reg|app):[0-9a-f]{16}$') is true order by 1 loop");
+    expect(LOCK_CAP).toContain("history_private.wire_uuid_or_null(p.value->'profile_id')\n       and pg_catalog.jsonb_typeof(p.value->'profile_id')='string')");
+    expect(apply).toContain("   where history_private.wire_uuid_or_null(p.value->'profile_id') and pg_catalog.jsonb_typeof(p.value->'profile_id')='string' order by 1 loop");
+    // S3: aal2 for a history run before the run row is locked or its status read.
+    ordered(fn('public.close_migration_run'), [
+      ' select m.kind into v_kind from import_private.migration_runs m where m.id=p_run and m.org_id=v_org;',
+      ` if v_kind='history' and (auth.jwt()->>'aal') collate pg_catalog."C" is distinct from 'aal2' then\n  raise exception ${r('Import unavailable', '42501')}; end if;`,
+      ' select * into r from import_private.open_run_any_kind(v_org, p_run);',
+      ` raise exception ${r('History run empty', '55000')}; end if;`.slice(1),
+      ` raise exception ${r('Mapping pending', '55000')}; end if;`.slice(1),
+      ' update import_private.migration_runs set status=p_status',
+    ]);
+    expect(fn('public.close_migration_run').match(/ for update| for share/g)).toBeNull();
+    // F9: begin keeps Phase 1's cap of 8 file entries (H2 folds more exports into one entry, H0 6).
+    expect(begin).toContain('pg_catalog.jsonb_array_length(p_files) between 1 and 8');
+    // F8: until H0c exists the switch stays off; the header says so.
+    const header = read(NAME).split('\n\n')[0].replace(/\n-- ?/g, ' ');
+    expect(header).toContain('history_enabled therefore stays off (owner SQL only) until H0c is merged, or H0b and H0c ship together.');
+    expect(header).toContain("8. Review fixes (H0b 2; H0 revision 6):");
   });
 
   it('holds exactly the expected statements', () => {
