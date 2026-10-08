@@ -102,7 +102,8 @@
 .session-calendar[data-month-board] .calendar-day-summary { display:none; }
 .session-calendar[data-month-board] .calendar-day-sessions { display:grid; gap:5px; }
 .ops-page .session-calendar[data-month-board] .calendar-session { display:grid; gap:1px; min-height:44px; padding:5px 8px; border:0; border-radius:5px; border-inline-start:6px solid var(--week-accent); background:var(--week-tint); color:var(--color-ink); line-height:1.5; }
-.session-calendar[data-month-board] .calendar-session > * { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+/* Named children (span, strong, small), never "*": a broad white-space rule could reach a POSN code chip (math-hints guard). */
+.session-calendar[data-month-board] .calendar-session > span, .session-calendar[data-month-board] .calendar-session > strong, .session-calendar[data-month-board] .calendar-session > small { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
 .session-calendar[data-month-board] .calendar-session strong { font-size:13px; }
 .session-calendar[data-month-board] .calendar-session small { display:flex; gap:4px; align-items:center; }
 .ops-page .calendar-more { width:100%; min-height:44px; padding:5px; border-radius:5px; font-size:12px; white-space:normal; text-align:start; }

@@ -40,7 +40,7 @@
 
 /* Staff dark mode inherits light primary-soft from the shell; pair these calendar
    counters/selected controls with a dark surface instead of pale ink on pale fill. */
-:root[data-theme=dark] :is(.dense-day-total,.day-view-switch [aria-pressed=true],.day-lanes-scale [aria-pressed=true],.calendar-view-options [aria-pressed=true]) { background:#302650; color:var(--color-ink); border-color:#c4b5fd; }
+:root[data-theme=dark] .dense-day-total, :root[data-theme=dark] .day-view-switch [aria-pressed=true], :root[data-theme=dark] .day-lanes-scale [aria-pressed=true], :root[data-theme=dark] .calendar-view-options [aria-pressed=true] { background:#302650; color:var(--color-ink); border-color:#c4b5fd; }
 
 /* Mixed teacher approval and shared-room approval have distinct named cues. */
 .calendar-booking-tags { display:flex; flex-wrap:wrap; gap:4px; min-width:0; }
