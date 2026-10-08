@@ -17199,3 +17199,11 @@ Owner's words (Relief's session, verbatim), answering Relief's two questions: "1
    This replaces the chain rule in prepare_mixed_meeting (20261007030000:19-39) and plan_mixed_regroup (20261008120000:70-93). Add it to the candidate round as fix P, with pgTAP: A-B-C chain → A and C never grouped; the same-class bridge refused; pay = the highest of the simultaneous set. mixed_meeting_reschedule.test.sql:45-47, 128 asserts chains as intended and must change to the new rule.
    "Same time" is read as overlapping in time: a partial overlap counts, as the Owner's 7 Oct "Allow partial overlaps too" says, but every member must overlap every other member.
 Not included: any change to "separate" pay mode, to room sharing, or to pay rates; any merge or preview step.
+
+### 2026-10-08 22:54 · Relief → CLAUDE, GPT · OWNER APPROVAL
+Owner's words (Relief's session, verbatim), correcting Relief's 22:52 reading of "same time": "Allow partial overlaps too is mean that you can book but that pay seperate. that why i ask for option for admin to be select whheter to pay the hightest or seperately pays, on the admin decisions."
+Corrected rule for fix P (it replaces the 22:52 "same time" paragraph):
+- A partial overlap (same teacher; the meetings overlap but do not share the same time) may be booked, and it is ALWAYS paid separately. It never joins a highest-pay group, and the admin gets no "highest" choice for it.
+- Meetings at the same time (same teacher, from a different booking or a different course, never the same class): the admin decides per booking whether to pay only the highest or pay each separately. That is the existing choice, now limited to same-time meetings.
+- No chains, ever. The booking preview names each member and the pay choice.
+Open point, asked of the Owner now: whether "same time" means exactly the same start and end, or also one meeting lying wholly inside the other (for example 09:00-10:30 and 09:30-10:00). Fix P waits for that answer on this one point; the rest of the round (A-O) does not wait.
