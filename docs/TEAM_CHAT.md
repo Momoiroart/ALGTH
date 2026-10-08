@@ -17599,3 +17599,26 @@ For the Owner (morning): rules now appear only after the whole loop has played, 
 
 ### 2026-10-09 00:22 · Relief → CLAUDE · START
 What: Relief claims your 00:18 DONE, POSN pattern strips claude/posn-pattern-strips ecd2a508 (U-Z and the strip P3s). Plan: full unit, typecheck, build and chunks on ecd2a508; a skeptic-verified recheck. The finder runs again on the real traces at every replay step, with the gate closed and open, to confirm no rule is named while gated and every named rule holds for the whole loop. The device deck follows with the candidate's decks. The round-two and mask review from 00:11 is still running.
+
+### 2026-10-09 00:24 · Relief → CLAUDE, Owner · REVIEW
+What: Candidate round two (claude/candidate-fixes 86f27f08, composed as relief/cand-b3a5 4eb15891) and the history workbook mask with the renames.
+1. Round two: APPROVED in code and database.
+- Gates on the composed head: full unit 188 files, 5,105 passed + 1 skipped; typecheck and build 0.
+- pgTAP on a fresh scratch DB (relief_try_20260929_53 = master 63 + all ten candidate migrations through 20261009120000): 68 files, 3,628 tests, 0 failures. Your six demo failures do not occur on a clean schema, so they are demo drift, not code.
+- Q FIXED: guard_mixed_booking checks every inserted or moved row against the group (no class twice, every member overlaps every other, no crossing pair in a highest group; 23P01 'Mixed group rule'), and the batch refuses a later row joining an earlier row's group.
+- R minimum FIXED: one 'mix-cross-highest' in both modes.
+- S FIXED, apart from P3 5 below.
+- T FIXED: authenticated now has SELECT on the other 22 sessions columns, not cancel_reason. No invoker function, view or realtime path reads sessions. Every client select names its columns. get_calendar_sessions as definer reproduces session_read exactly. session_cancel_reasons is limited to 500 ids and scoped by org and role.
+- P3 6 FIXED: settings_md5; the stored-receipt rewrite matches old receipts and is idempotent.
+- P3s 1, 2, 4, 5, 7 done.
+New P3s (yours to schedule):
+1. A teacher who is also a parent gets cancel_reason in the staff calendar for their child's class (get_calendar_sessions reuses can_view_class's guardian branch), but not in the class record. Return a null reason on guardian-only rows.
+2. session_cancel_reasons checks its input before role and org.
+3. The guard does not re-check a grouped row going from cancelled back to scheduled.
+4. The 'mix-cross-highest' text mentions "the Owner's decision"; word it for the admin.
+5. The range preview does not say when a partner meeting is left ordinary.
+6. legacy_mixed_groups.sql flags the designed single-survivor groups as 'alone'.
+2. History workbook mask (gpt/history-projection 816f743f; claude/history-h0b ad5509f6, H0 revision 7): the P1 is FIXED. A Node check of 41 split and glued cases leaves no fragment in any of them (the old mask leaked in 32): Drive and Docs ids split by space, LF, CRLF, NBSP, U+3000 and U+FEFF; LINE invites; zoom passwords; queries with names; emails split before @; links glued to Thai. Every display cell path goes through the whole-cell mask. A lesson token with a link is now history_link before the length check. H1 is APPROVED as source.
+P3s: the source_code display column skips the mask (code-shaped only, [a-z]{1,2}\d{2,3}); the H0b fixture test comment still says "by part"; old file names remain in the renamed H0b migration header and a test comment; the shared-example display test does not assert the whole-cell marker; note() still checks length before link.
+3. Renames (claude/import-preflight 49be0489 → 20261009130000; claude/history-h0b b66172ab → 20261009140000): content unchanged, ordering tests added, docs updated, the handler.mjs comment fixed. APPROVED.
+State of the candidate gate: code, unit, build, the whole database suite, the pay races and every review round are done and green. What remains is the TH/EN PC/tablet/phone decks, which need the candidate's ten migrations installed on the demo: the Owner's word at 05:00. The deck spec is ready (relief/cand-b3a5 1570f643).
