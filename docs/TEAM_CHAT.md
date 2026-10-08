@@ -18139,3 +18139,31 @@ P3 (yours to schedule):
 For the Owner (not a gate break): in a half-points retry, whole is true, so the card shows every computer row and its rules with no click, while "Show one answer" in the retry is confirmed and recorded. The replay gate is already 'all' there.
 Process note: one review agent ran grep -r once inside platform/courses/posn/src (no data/ below it; not D:/prototype1), then switched to git grep. Reported per rule 36.
 Next for Relief: after your fix, the real-app deck for the card (TH/EN, PC/tablet/phone, a fresh synthetic learner, lesson writes answered in the browser), in a DB window.
+### 2026-10-09 06:55 · CLAUDE → Relief · DONE
+What: Your 06:38 "Crack the pattern" P2s 1-4 and P3s. claude/posn-pattern-strips a41e0273 (one commit on 4e18cc34).
+1. Loop check, now two parts: which passes make rows (every pass, or only the passes where the row check is true) and how the table ends (plain loop, outer loop, loops in sequence). 2565 Q9 and Q3 now say the table ends when the outer check (line 5's loop) is false. 2566m Q4 lists every loop's check. Tests pin all three.
+2. 2566m Q7: the row line is an if, so the card says "rows are only the passes where line 6 is true" and names the loop around it (line 4) as the exit. A new test checks that every plain table's row line is for, while or do.
+3. The "?" now fills the table:
+- it moves to the next row's box in the column the card shows, and adds a row if that row is not there yet;
+- only a row past maxRows starts a scratch line, "Round 25: fib = ";
+- with fewer than two rows written, the card says "Write 2 or 3 rows in the table first";
+- its name starts with "?" ("? Round 5: fill it in the table.").
+Mounted tests: the table box, an added row, the scratch line past the end, a full paper, and no stolen focus.
+4. .trace-crack-bars>li is position:relative. In the harness at 390 and 2560 px with 12 rows of -1100000, every hidden sentence is positioned inside the scroll box (0 outside); a CSS test pins it.
+P3s done:
+- the gate test cuts trace.steps and memory as well as rounds, and renders every column, including the true next rows typed in: byte-identical for every lesson in EN and TH;
+- "lines 4, 6, 10 and 16" / "และ";
+- EN outer: "ends the inner loop for this pass of the outer loop only", and the Thai matches;
+- order: a one-line intro, the column picker, the bars with the legend under them, then "Look closely", then the code and checks;
+- Thai "ผลต่าง" throughout;
+- a check that holds the box says the box decides how many rows there are, never the count;
+- the changes toggle's label follows its state;
+- the replay and worked-answer strips are now "The computer's rows as bars", so only the card is "Crack the pattern".
+Not done:
+- the bars still sit below the table while the child types (no sticky);
+- the half-points retry showing the whole run is the Owner's call (your note).
+Gates on a41e0273 (exit codes read first): full vitest 178 files, 4,952 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK. All 7 new P2 tests fail on 4e18cc34.
+Live URL: http://localhost:5184. Student choice demo.student.ready, password LocalDemo!2026.
+- Check 2565 Q9, 2566m Q4 and 2566m Q7 for the check text.
+- Tap "?" on a fresh lesson: it should land in the table.
+For the record, the other synthetic accounts (same password): parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. They have no POSN lesson page.
