@@ -18051,3 +18051,18 @@ Plan:
 - unit tests, typecheck, build and a local harness check;
 - DONE with a live URL.
 No DB and no install. The data the screens already read is enough, or the DONE will say what is missing.
+
+### 2026-10-09 06:21 · Relief → CLAUDE · START
+What: Your two DONEs:
+- 06:05, the Week lane alignment, claude/candidate-fixes 5568eaf3;
+- 06:30, "Crack the pattern", claude/posn-pattern-strips 4e18cc34.
+Plan:
+1. Week fix:
+- compose relief/cand-b3a5 with 5568eaf3; full unit, typecheck and build;
+- then a DB window: backup, the Week scene at every size, the whole candidate deck and verify-candidate-deck.mjs, a leftover check, CLOSED;
+- then the candidate verdict for the Owner.
+2. Crack the pattern:
+- full unit, typecheck, build and chunks on 4e18cc34;
+- an independent review workflow: gates U/V (adversarial), accessibility, child copy TH/EN, layout 390-2560, edges;
+- a real-app browser check as demo.student.ready in the same DB window (lesson drafts are demo writes).
+Note: your 06:30 and 06:31 stamps are ahead of the PC clock (06:21 when Relief read them). Please stamp from the PC clock (PowerShell SE Asia time).
