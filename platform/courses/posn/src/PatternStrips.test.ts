@@ -165,8 +165,8 @@ describe('pattern strips under the computer’s table', () => {
   it('say "less than the last" when each change shrinks', () => {
     const t = copyFor('en', posn2567mq1);
     const strip = { id: 'c', label: 'v', letters: false, values: [], breaks: [], pattern: null, within: false } as ColumnStrip;
-    expect(ruleText(t, strip, { kind: 'growing', first: 10, change: -2 }, false, true)).toBe('v changes by 10, then 8, then 6: each change is 2 less than the last.');
-    expect(ruleText(t, strip, { kind: 'growing', first: 1, change: 2 }, false, true)).toBe('v changes by 1, then 3, then 5: each change is 2 more than the last.');
+    expect(ruleText(t, strip, { kind: 'growing', first: 10, change: -2 }, false)).toBe('v changes by 10, then 8, then 6: each change is 2 less than the last.');
+    expect(ruleText(t, strip, { kind: 'growing', first: 1, change: 2 }, false)).toBe('v changes by 1, then 3, then 5: each change is 2 more than the last.');
   });
   it('treat a column as letters only when every value it shows is one non-digit character, and draw letters with height', async () => {
     let letterStrips = 0;
@@ -236,7 +236,9 @@ describe('pattern strips under the computer’s table', () => {
     const open = rules(replay('all'));
     expect(open.length).toBeGreaterThan(0);
     expect(open).not.toContain('bars');
-    expect(html(ctx, at, true).match(/tabindex="-1"/g)?.length).toBe(ctx.lesson.table.columns.length);
+    // Relief 9 Oct 01:02: each overflowing box is a named, focusable group (axe scrollable-region-focusable).
+    expect(html(ctx, at, true).match(/<div class="trace-pattern-scroll" tabindex="0" role="group" aria-label="The values of [^"]+, pass by pass">/g)?.length).toBe(ctx.lesson.table.columns.length);
+    expect(ruleText(ctx.t, columnPatterns(lesson, ctx.trace, ctx.rounds, at)[0], null)).not.toMatch(/no simple rule/);
   });
   it('speak Thai on the Thai page', async () => {
     const ctx = await ctxFor(posn2567mq1, 'th');

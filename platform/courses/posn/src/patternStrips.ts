@@ -52,7 +52,7 @@ export function columnPatterns(lesson: TraceLesson, trace: CompiledTrace, rounds
   // "Inside each pass of the outer loop" is true only for a nested loop, not for two loops in sequence (Relief W).
   const nested = !!lesson.table.outer;
   for (const strip of strips) {
-    // Keyed by column id: two columns of one variable ("line 9 -> sum", "line 12 -> sum") stay apart (Relief P3).
+    // Keyed by column id: two columns of one variable ("sum (line 9)", "sum (line 12)") stay apart (Relief P3).
     const others = strip.letters ? {} : Object.fromEntries(strips.filter(other => other !== strip && !other.letters && other.label).map(other => [other.id, other.values]));
     const found = findPattern(strip.values, others), whole = strip.letters ? letterRule(found) : found;
     if (whole && (!grouped || whole.kind === 'cycle' || whole.kind === 'same')) { strip.pattern = whole; continue; }

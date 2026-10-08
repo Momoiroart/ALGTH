@@ -17,10 +17,11 @@ const BAR = 7; const GAP = 2; const BREAK = 8; const HEIGHT = 44;
 /** A value as the learner reads it: the letter for a letter column, else the number. */
 const say = (strip: ColumnStrip, value: number) => (strip.letters ? String.fromCharCode(value) : String(value));
 
-/** The rule in words (Prose marks the variable names as code). `names` gives each column its table header. */
-export function ruleText(t: PlayerCopy, strip: ColumnStrip, pattern: Pattern | null, within = false, whole = false, names: Record<string, string> = {}): string {
+/** The rule in words (Prose marks the variable names as code). `names` gives each strip its name (stripNames). */
+export function ruleText(t: PlayerCopy, strip: ColumnStrip, pattern: Pattern | null, within = false, names: Record<string, string> = {}): string {
   const name = names[strip.id] ?? strip.label;
-  if (!pattern) return fill(whole ? t.patternNoneWhole : t.patternNone, { var: name });
+  // No rule: the name only, never "no simple rule" (Relief 9 Oct 00:30 P3 2 and 01:02).
+  if (!pattern) return fill(t.patternBars, { var: name });
   const rule = (() => {
     switch (pattern.kind) {
       case 'same': return within ? fill(t.patternSameWithin, { var: name }) : fill(t.patternSame, { var: name, value: say(strip, pattern.value) });
@@ -78,12 +79,13 @@ function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; r
   // The rule comes from the whole loop, never from the passes shown so far.
   // No named rule (not yet, or none found): the bars and the name only, never "no simple rule" for a column that may
   // follow one the finder does not know (Relief P3 2).
-  const text = rule?.pattern ? ruleText(t, rule, rule.pattern, rule.within, true, names) : fill(t.patternBars, { var: names[strip.id] ?? strip.label });
+  const text = rule?.pattern ? ruleText(t, rule, rule.pattern, rule.within, names) : fill(t.patternBars, { var: names[strip.id] ?? strip.label });
   return (
     <figure className="trace-pattern" data-rule={rule ? rule.pattern?.kind ?? 'none' : 'bars'}>
       <figcaption><Prose text={text}/></figcaption>
-      {/* The bars are decoration (the caption carries the rule), so the box is no silent tab stop (Relief P3 5). */}
-      <div className="trace-pattern-scroll" ref={scroller} tabIndex={-1}>
+      {/* A long strip overflows: the box is a named, focusable group so a keyboard can scroll it back (Relief 9 Oct
+          01:02, axe scrollable-region-focusable). The bars inside stay aria-hidden; the caption carries the rule. */}
+      <div className="trace-pattern-scroll" ref={scroller} tabIndex={0} role="group" aria-label={fill(t.patternStrip, { var: names[strip.id] ?? strip.label })}>
         <svg width={Math.max(x, 1)} height={HEIGHT} viewBox={`0 0 ${Math.max(x, 1)} ${HEIGHT}`} aria-hidden="true" focusable="false">{bars}</svg>
       </div>
     </figure>
@@ -100,7 +102,7 @@ export function PatternStrips({ ctx, at, named }: { ctx: Ctx; at: number; named:
   const headingId = useId();
   const strips = useMemo(() => columnPatterns(lesson, trace, rounds, at), [lesson, trace, rounds, at]);
   const whole = useMemo(() => (named ? columnPatterns(lesson, trace, rounds, trace.steps.length) : null), [named, lesson, trace, rounds]);
-  // Each strip is named like its column in the table above it.
+  // Each strip's name: its variable, qualified by its line only when the table has two columns of it.
   const names = useMemo(() => stripNames(t, lesson.table.columns), [t, lesson]);
   const passes = strips[0]?.values.length ?? 0;
   if (passes < PATTERN_MIN_PASSES || !strips.some(strip => strip.values.some(value => value !== null))) return null;
