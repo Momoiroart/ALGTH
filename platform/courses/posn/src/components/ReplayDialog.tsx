@@ -11,6 +11,7 @@ import { belowZero, boxBeforeLastRow, fill, isCharVar, lines, literal, norm, rea
 import type { CValue, Worksheet } from '../types.ts';
 import { CodeView } from './CodeView.tsx';
 import { ComputerTable } from './ComputerTable.tsx';
+import { PatternStrips } from './PatternStrips.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { compilerName, longCode, type Ctx, type PlayerCopy } from './shared.ts';
 import { MEDIUM, useMedia, WIDE } from './useMedia.ts';
@@ -275,11 +276,12 @@ export function ReplayDialog({ ctx, gate, start, open, trap, mine, flag, drawn =
             <details className="trace-computer" open={medium}>
               <summary>{t.computerTable}</summary>
               <ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/>
+              <PatternStrips ctx={ctx} at={at}/>
             </details>
           )}
           <p className="trace-help"><Prose text={fill(t.replaySource, { compiler: compilerName(trace) })}/></p>
         </div>
-        {wide && <div className="trace-replay-table"><ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/></div>}
+        {wide && <div className="trace-replay-table"><ComputerTable ctx={ctx} at={at} mine={mine} flag={flag} caption={t.computerTable}/><PatternStrips ctx={ctx} at={at}/></div>}
       </div>
       <div className="trace-controls">
         <button type="button" className="trace-btn trace-ctl" aria-disabled={at === 0 || undefined} onClick={() => go(0)}><SkipBack size={20} aria-hidden="true"/><span className="trace-ctl-label">{t.start}</span></button>

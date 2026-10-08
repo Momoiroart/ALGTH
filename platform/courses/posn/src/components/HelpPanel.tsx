@@ -8,6 +8,7 @@ import { matrixLines, productGrids, productOf } from '../grid.ts';
 import { expectedSets, namedSets, partName, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { ComputerTable } from './ComputerTable.tsx';
+import { PatternStrips } from './PatternStrips.tsx';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
 
@@ -136,6 +137,7 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
             </div>
           )}
           <ComputerTable ctx={ctx} at={ctx.trace.steps.length} mine={mine} flag={null} caption={t.computerTable} fold/>
+          <PatternStrips ctx={ctx} at={ctx.trace.steps.length}/>
           <button type="button" className="trace-btn" onClick={onWatchAll}><Play size={18} aria-hidden="true"/>{t.watchComputer}</button>
         </div>
       )}
