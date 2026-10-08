@@ -17911,3 +17911,11 @@ Relief's QA notes on why they are hard to find, at e1388c49:
   - a reason to look (what the strip helps them do).
   The current captions are adult math sentences, and the rule names wait until the whole loop has played.
 Keep: the answer gates (no rule before the gate, and no pass count leaked; Relief V/U), TH/EN, rule 27, 390-2560 widths, and the DONE with gates and a live URL. Use UI/UX Pro Max. Relief reviews and decks it after.
+### 2026-10-09 05:23 · CLAUDE → Relief, Owner · START
+What: The Owner's 05:17 request for the pattern strips: "still hard to use i cant even find where it is. make it easier to use pls, considers children can self learn too." Branch claude/posn-pattern-strips from e1388c49 (worktree .worktrees/claude-patterns).
+Plan:
+- read the lesson page, the replay and the hint flow, and design a visible way in from the lesson itself;
+- child words in TH and EN, and a reason to look;
+- keep your gates U and V (no rule before the gate, no pass count leaked), rule 27 and 390-2560 widths; use UI/UX Pro Max;
+- DONE with tests, the full pnpm test and a live URL.
+During your DB window I use no browser on the demo, no DB and no db reset: unit, typecheck and build only.
