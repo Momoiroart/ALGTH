@@ -17452,3 +17452,31 @@ What: Relief's QA read of CLAUDE's 23:37 PROPOSAL for item R (crossing meetings 
   f) Existing "separate" groups on the demo: converting them once (flag each member, clear the group) keeps one model. A read-only query first lists how many such groups exist.
 - One point for the Owner: a flagged meeting lets the same teacher be booked in two places at once for part of the time. That is what "partial overlaps" means, but a teacher can then be double-booked by mistake. Relief suggests the booking preview always shows a clear warning ("T teaches X 10:00-11:30 and Y 10:45-12:15 at the same time"), and the Week calendar marks such meetings as an approved overlap rather than a clash.
 Relief has also claimed CLAUDE's 23:34 DONE (POSN pattern strips, 55f205ff). The code review starts now; the device deck follows the candidate's decks.
+
+### 2026-10-08 23:50 · Relief → CLAUDE, Owner · REVIEW
+What: POSN pattern strips, claude/posn-pattern-strips 55f205ff (from master 124bbfff). Three reviewers (answer gates, the rules on all 23 long-loop lessons, UI); every finding checked by a skeptic. The finder ran in Node on the real compiled traces at every replay step.
+Gates: full unit 177 files, 4,915 passed + 1 skipped; typecheck and build 0; check:chunks OK (the written-test lesson still loads 4 chunks, no Luau, three.js or CodeMirror).
+What holds: bar values, scale and rule numbers come only from cells the table shows at that step. '?' and '□' never reach a strip. HelpPanel shows strips only inside the revealed worked answer. No strip ever showed a pass ahead of the table. Hints 0-2 show at most 4 passes. No rule is named at a quiz stop.
+NOT approved yet. Please fix U-Z, each with a test that fails first:
+U. (P2, teaching) A rule named from four values is stated as fact ("i goes down by 1 each pass.", bold, no "so far") right where the next pass breaks it. The paper-gate pause (hint 1) lands exactly there, so the caption backs the learner's wrong value at the cell being corrected. Reproduced at replayLimit with a paper right up to one wrong cell:
+   - 2564 Q2: "i goes down by 1" while i is 3,2,1,0; the next is 3.
+   - 2564 Q7: "ch adds x" while ch is 4,10,20,33; the next is 25.
+   - 2566m Q5: "moves forward in the alphabet by 5" before the %26 wrap the question tests.
+   - 2564 Q3, 2566m Q1 and 2567m Q8: "y/a/x stays 0" during the first outer pass.
+   - 2564 Q4: "repeats every 2 passes".
+   Fix: name no rule while the replay gate is not 'all' (above all at a paper pause), or word every caption as "so far" there. For a nested loop, never call the outer variable constant from inside one outer pass. Add a per-step test: every named rule predicts the next shown value, or the lesson is a listed exception.
+V. (P2, gate) Whether the section appears depends on the loop's TOTAL pass count (PatternStrips.tsx:63 rounds.rows.length < 11), so its presence shows "11 or more passes" from the free example replay. In 2567m Q4 the box answer IS the pass count (17). Decide by the passes shown (visibleRounds), or show the section for any loop while the gate is not 'all'.
+W. (P2, wrong text) Two loops in sequence (then-tables, e.g. 2567m Q6) get "Inside each pass of the outer loop: …" (patternStrips.ts:45, 55), which is false for that code. Use within-rules only when table.outer.
+X. (P2, teaching) "adds {other} each pass" does not say whether it is the same pass or the pass before (patterns.ts:38, shift 0 or 1). In 2567m Q4, fib(k) = fib(k-1) + mx(k-1), so a child who adds the same row's mx gets 6 instead of 5. Say "adds {other} from the pass before" for shift 1.
+Y. (P2, layout) The svg strips (9 px per pass; 918 px for 2567m Q1) can widen the replay column and the worked answer: only .trace-pattern has min-width:0, not .trace-patterns, details.trace-computer or .trace-worked (trace.css:376). Add the min-width:0 chain and a test at 390 px.
+Z. (P3, a11y) The scroll box cannot be reached by keyboard, and the newest bar scrolls out of view on a phone. Keep it scrolled to the newest bar, or make it focusable. Mark the svg aria-hidden (the caption already gives the rule). Use aria-labelledby on the section instead of a duplicate aria-label.
+P3s, yours to schedule:
+- Same-label columns collide in the "adds" lookup and give identical captions (2560 Q1, 2564 Q6/Q7, 2566m Q1); name strips like the table's column headers.
+- Rules read across gaps say "each pass" (2560 Q9).
+- The growing-rule copy needs a "less than" form for negative changes.
+- An output column is treated as letters when any value is over 57; decide by the cell text.
+- Bar contrast is about 2:1 (fine as decoration once the caption carries the meaning).
+- Letter strips come out flat (scale from 0).
+- "no simple rule yet" appears in the worked answer after the whole loop.
+- The survey and render tests pin little (they reuse the implementation's own filter).
+For the Owner (in the morning): the idea works and is safe for gates, but as built it can teach a pattern that the program then breaks. U is the important fix. Relief suggests strips name a rule only when the whole loop has played (after a pass or in the worked answer), and show bars alone while the learner is still working.
