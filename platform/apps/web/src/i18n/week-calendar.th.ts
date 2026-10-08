@@ -17,4 +17,5 @@ export const weekCalendarTh: WeekCalendarCopy = {
   earlier: 'เริ่มก่อนวันที่เลือก', later: 'จบหลังวันที่เลือก', unavailableDay: 'อยู่นอกช่วงวันที่ของปฏิทิน',
   open: 'เปิดคาบเรียน', shared: 'ห้องเรียนใช้ร่วมกัน', cancelled: 'ยกเลิกแล้ว',
   teacherConflict: 'ครูมีเวลาสอนชนกัน', roomConflict: 'ห้องเรียนมีเวลาชนกัน',
+  roomsUsed: 'ห้องที่ใช้', roomsFull: 'เต็ม', roomsOver: 'เกิน', roomsNone: 'ไม่มีห้อง',
 };

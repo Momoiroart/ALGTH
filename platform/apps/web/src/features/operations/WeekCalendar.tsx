@@ -18,6 +18,8 @@ export interface WeekCalendarProps extends DenseDayInput {
   locale: 'en' | 'th';
   /** Reuse the Week time canvas for one selected day. Controls/list live in the Day workspace. */
   dayOnly?: boolean;
+  /** Admin only: rooms needed against rooms the branch has, per hour, beside a crowded day. */
+  roomUse?: boolean;
   filters: WeekFilters;
   onFilters: (filters: WeekFilters) => void;
   onDate: (date: string) => void;
@@ -27,7 +29,7 @@ export interface WeekCalendarProps extends DenseDayInput {
   courseForSession?: (session: Record<string, any>) => string;
 }
 
-export function WeekCalendar({ dayOnly = false, filters, onFilters, onDate, onOpenDay, onSelect, unavailableText, courseForSession, ...input }: WeekCalendarProps) {
+export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilters, onDate, onOpenDay, onSelect, unavailableText, courseForSession, ...input }: WeekCalendarProps) {
   const id = useId(), t = input.locale === 'en' ? weekCalendarEn : weekCalendarTh;
   const dc = input.locale === 'en' ? denseCalendarEn : denseCalendarTh;
   const cc = input.locale === 'en' ? calendarEn : calendarTh;
@@ -43,6 +45,15 @@ export function WeekCalendar({ dayOnly = false, filters, onFilters, onDate, onOp
   const range = calendarWeek(input.selectedDate).days;
   const displayedDays = dayOnly ? layout.days.filter(day => day.date === input.selectedDate) : layout.days;
   const scale = 1.5; // One minute is always 1.5px, including very short events.
+  // A crowded day keeps every meeting a readable card: its column grows and the grid scrolls sideways.
+  const cardWidth = dayOnly ? 150 : 124, useWidth = roomUse ? 116 : 0;
+  const anyCrowded = displayedDays.some(day => day.crowded);
+  const template = `52px ${displayedDays.map(day => day.crowded ? `${useWidth + day.units * cardWidth}px` : dayOnly ? 'minmax(0,1fr)' : 'minmax(132px,1fr)').join(' ')}`;
+  const gridStyle = anyCrowded ? { gridTemplateColumns: template } : undefined;
+  const place = (card: WeekCard, day: { crowded: boolean }) => day.crowded && roomUse
+    ? { left: `calc(${useWidth}px + (100% - ${useWidth}px) * ${card.column / card.columns})`, width: `calc((100% - ${useWidth}px) / ${card.columns})` }
+    : { left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` };
+  const useLabel = (row: { need: number; total: number; state: string }) => `${row.need}/${row.total}${row.state === 'full' ? ` ${t.roomsFull}` : row.state === 'over' ? ` ${t.roomsOver}` : ''}`;
   const height = (layout.to - layout.from) * scale;
   const ticks = Array.from({ length: (layout.to - layout.from) / 60 }, (_, i) => layout.from + i * 60);
   const branchNames = new Map(Object.entries(dc.branchNames));
@@ -108,21 +119,35 @@ export function WeekCalendar({ dayOnly = false, filters, onFilters, onDate, onOp
     </nav>
     </>}
     {!unavailableText && <>
-      <div className="week-time-grid" role="region" aria-label={dayOnly ? `${t.day}: ${format(input.selectedDate, { dateStyle: 'full' })}` : t.title} aria-describedby={dayOnly ? undefined : `${id}-help`} tabIndex={0}>
-        <div className="week-grid-head" style={dayOnly ? { minWidth: Math.max(320, 52 + Math.max(1, ...selected.cards.map(card => card.columns)) * 150) } : undefined}><span aria-hidden="true" />{displayedDays.map(day => <div key={day.date} className="week-day-heading" data-today={day.date === today}>
+      <div className="week-time-grid" data-crowded={anyCrowded || undefined} role="region" aria-label={dayOnly ? `${t.day}: ${format(input.selectedDate, { dateStyle: 'full' })}` : t.title} aria-describedby={dayOnly ? undefined : `${id}-help`} tabIndex={0}>
+        <div className="week-grid-head" style={anyCrowded ? gridStyle : dayOnly ? { minWidth: Math.max(320, 52 + Math.max(1, ...selected.cards.map(card => card.columns)) * 150) } : undefined}><span aria-hidden="true" />{displayedDays.map(day => <div key={day.date} className="week-day-heading" data-today={day.date === today}>
           <button type="button" disabled={!day.available} aria-label={`${t.openDay}: ${shortDayLabel(day.date)} · ${format(day.date, { dateStyle: 'full' })}`} onClick={() => onOpenDay(day.date)}>
             <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
           </button>
           {day.available ? <><small>{t.count(day.cards.length)}<CalendarCancelledCount count={cancelled(day.cards)} locale={input.locale}/></small>{day.conflictCount > 0 && <small className="week-warning"><TriangleAlert size={14} aria-hidden="true" />{t.conflicts(day.conflictCount)}</small>}</> : <small>{t.unavailableDay}</small>}
+          {day.crowded && <div className="week-lane-head" style={{ paddingInlineStart: useWidth }}>
+            {roomUse && <span className="week-use-title" style={{ inlineSize: useWidth }}>{t.roomsUsed}</span>}
+            {day.lanes.map(lane => <span key={lane.key} className="week-lane-label" data-calendar-block data-branch={tone(lane.branchKey)} title={`${lane.label} · ${branch(lane.branchKey)}`}
+              style={{ inlineSize: `${lane.units * 100 / day.units}%` }}>{lane.label}</span>)}
+          </div>}
         </div>)}</div>
-        <div className="week-grid-body" style={{ height, ...(dayOnly ? { minWidth: Math.max(320, 52 + Math.max(1, ...selected.cards.map(card => card.columns)) * 150) } : {}) }}>
+        <div className="week-grid-body" style={{ height, ...(anyCrowded ? gridStyle : dayOnly ? { minWidth: Math.max(320, 52 + Math.max(1, ...selected.cards.map(card => card.columns)) * 150) } : {}) }}>
           <div className="week-hour-axis" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{ top: (tick - layout.from) * scale }}>{String(tick / 60).padStart(2, '0')}:00</span>)}</div>
-          {displayedDays.map(day => <div className="week-day-column" key={day.date} data-available={day.available}>
+          {displayedDays.map(day => <div className="week-day-column" key={day.date} data-available={day.available} data-crowded={day.crowded || undefined}>
+            {day.crowded && roomUse && <div className="week-use-lane" style={{ inlineSize: useWidth }} role="list" aria-label={`${t.roomsUsed}: ${shortDayLabel(day.date)}`}>
+              {day.roomUse.map(row => <div key={row.hour} role="listitem" className="week-use-hour" style={{ top: (row.hour - layout.from) * scale, height: 60 * scale }}>
+                {row.branches.map(item => <span key={item.key} className="week-use-chip" data-calendar-block data-branch={tone(item.key)} data-state={item.state}>
+                  {item.state === 'over' && <TriangleAlert size={12} aria-hidden="true" />}{branch(item.key)} {useLabel(item)}</span>)}
+                {row.online > 0 && <span className="week-use-chip" data-calendar-block data-branch="online" data-state="count">{branch('branch:online')} {row.online}</span>}
+                {row.noRoom > 0 && <span className="week-use-chip" data-state="count">{t.roomsNone} {row.noRoom}</span>}
+              </div>)}
+            </div>}
+            {day.crowded && day.lanes.slice(1).map(lane => <span key={lane.key} className="week-lane-line" aria-hidden="true"
+              style={{ left: `calc(${roomUse ? useWidth : 0}px + (100% - ${roomUse ? useWidth : 0}px) * ${lane.offset / day.units})` }} />)}
             {day.cards.map(card => <button key={card.entry.session.id} type="button" className="week-block" data-calendar-block data-branch={tone(card.entry.branchKey)}
-              data-session-id={card.entry.session.id} data-mixed={!!card.entry.session.mixed_group_id} data-shared={card.entry.sharedRoom || card.conflict.shared} data-warning={card.conflict.teacher || card.conflict.room} data-cancelled={card.entry.session.status === 'cancelled'}
+              data-session-id={card.entry.session.id} data-mixed={!!card.entry.session.mixed_group_id} data-shared={card.entry.sharedRoom || card.conflict.shared} data-warning={card.conflict.teacher || card.conflict.room} data-room-clash={card.conflict.room || undefined} data-cancelled={card.entry.session.status === 'cancelled'}
               aria-label={cardLabel(card)} title={cardLabel(card)}
-              style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale,
-                left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` }} onClick={() => onSelect(card.entry.session)}>
+              style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale, ...place(card, day) }} onClick={() => onSelect(card.entry.session)}>
               <span className="week-block-content" aria-hidden="true"><CalendarBranchLabel tone={tone(card.entry.branchKey)} locale={input.locale} cancelled={card.entry.session.status === 'cancelled'}/><strong>{card.entry.classCode || dc.missingClass}</strong>
                 <span className="week-block-time">{card.entry.startTime}–{card.entry.endTime}</span>{flags(card)}<span>{card.entry.roomName}</span><span>{card.entry.teacherName || dc.missingTeacher}</span>
                 <span className="week-status" data-status={status(card).key}>{status(card).label}</span></span>

@@ -17,5 +17,6 @@ export const weekCalendarEn = {
   earlier: 'Started earlier', later: 'Ends later', unavailableDay: 'Outside calendar range',
   open: 'Open meeting', shared: 'Shared room', cancelled: 'Cancelled',
   teacherConflict: 'Teacher overlap', roomConflict: 'Room overlap',
+  roomsUsed: 'Rooms used', roomsFull: 'full', roomsOver: 'over', roomsNone: 'No room',
 };
 export type WeekCalendarCopy = typeof weekCalendarEn;
