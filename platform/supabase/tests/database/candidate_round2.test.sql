@@ -87,5 +87,16 @@ select is((select cancel_reason from public.get_calendar_sessions('2026-09-14T17
 select pg_temp.as_user(pg_temp.k(2));
 select is((select count(*)::int from public.session_cancel_reasons(array[pg_temp.k(40),pg_temp.k(41)])),1,'an admin gets the reason, and none for a meeting without one');
 select throws_ok($$select * from public.session_cancel_reasons(array_fill(gen_random_uuid(),array[501]))$$,'22023',null,'a list longer than 500 is refused');
+-- P3 6. The single-edit receipt keeps a hash of the settings, and a retry with the same request still returns the meeting.
+insert into plans values('edit',null,public.preview_session_edit(pg_temp.k(41),'2026-09-16 11:00+07','2026-09-16 12:00+07',pg_temp.k(23),pg_temp.k(3),false,null));
+select lives_ok($$select public.save_session_edit(pg_temp.k(600),pg_temp.k(41),'2026-09-16 11:00+07','2026-09-16 12:00+07',pg_temp.k(23),pg_temp.k(3),false,null,(select p->'settings' from plans where label='edit'),true)$$,'the edit saves');
+reset role;
+select ok((select not payload ? 'settings' and payload->>'settings_md5'=md5((select p->'settings' from plans where label='edit')::text)
+ from public.session_booking_batches where request_id=pg_temp.k(600)),'the receipt holds the settings hash, not the snapshot');
+select is((select count(*)::int from public.session_booking_batches where (payload->>'operation'='edit' and payload ? 'settings')
+ or (payload->>'operation'='range-edit' and payload ? 'expected')),0,'no stored edit or range-edit receipt keeps a snapshot');
+select pg_temp.as_user(pg_temp.k(2));
+select is((select starts_at from public.save_session_edit(pg_temp.k(600),pg_temp.k(41),'2026-09-16 11:00+07','2026-09-16 12:00+07',pg_temp.k(23),pg_temp.k(3),false,null,(select p->'settings' from plans where label='edit'),true)),
+ '2026-09-16 11:00+07'::timestamptz,'a retry of the same request returns the saved meeting');
 select * from finish();
 rollback;
