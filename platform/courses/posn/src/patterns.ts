@@ -22,6 +22,21 @@ const diffs = (values: number[]) => values.slice(1).map((value, k) => value - va
 const sameAll = (values: number[]) => values.every(value => value === values[0]);
 
 /**
+ * Whether a short run of known values (one outer pass, in order) follows a rule named inside each outer pass. 'same'
+ * there means each outer pass keeps its own value. 'adds' is never named inside an outer pass.
+ */
+export function followsWithin(pattern: Pattern, values: number[]): boolean {
+  switch (pattern.kind) {
+    case 'same': return sameAll(values);
+    case 'step': return values.every((value, k) => k === 0 || value - values[k - 1] === pattern.by);
+    case 'growing': return values.every((value, k) => k === 0 || value - values[k - 1] === pattern.first + (k - 1) * pattern.change);
+    case 'times': return values.every((value, k) => k === 0 || value === values[k - 1] * pattern.by);
+    case 'cycle': return values.every((value, k) => value === pattern.values[k % pattern.period]);
+    case 'adds': return false;
+  }
+}
+
+/**
  * The rule the known values follow, or null. `values` are one column's values pass by pass (null where the pass had
  * none); `others` are the other columns' by column id, for "adds i each pass". Every known value counts: a gap is skipped, never
  * read as the end, so a rule is never named from the first passes alone. "adds" needs no gap, since it pairs passes.

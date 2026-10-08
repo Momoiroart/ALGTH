@@ -9,7 +9,8 @@ import { PATTERN_MIN_PASSES, type Pattern } from '../patterns.ts';
 import { columnPatterns, type ColumnStrip } from '../patternStrips.ts';
 import type { PlayerCopy } from '../copy.ts';
 import { Prose } from './Prose.tsx';
-import { columnName, type Ctx } from './shared.ts';
+import type { Ctx } from './shared.ts';
+import type { TraceColumn } from '../types.ts';
 
 const BAR = 7; const GAP = 2; const BREAK = 8; const HEIGHT = 44;
 
@@ -36,10 +37,33 @@ export function ruleText(t: PlayerCopy, strip: ColumnStrip, pattern: Pattern | n
   return within && pattern.kind !== 'same' ? fill(t.patternWithin, { rule }) : rule;
 }
 
+/**
+ * A strip's name as the subject of a sentence: the variable alone, or "sum (line 9)" when the table has two columns of
+ * one variable; a printed column is "Line 6's output" (Relief 9 Oct 00:30 P3 4).
+ */
+export function stripNames(t: PlayerCopy, columns: readonly TraceColumn[]): Record<string, string> {
+  const count = (name: string) => columns.filter(column => column.at !== 'out' && column.var === name).length;
+  return Object.fromEntries(columns.map(column => [column.id,
+    column.at === 'out' ? fill(t.stripPrints, { n: column.line })
+      : count(column.var) < 2 || column.at === 'start' || column.at === 'end' ? column.var
+        : fill(column.at === 'exit' ? t.stripVarLoopEnd : t.stripVarLine, { var: column.var, n: column.line })]));
+}
+
+/**
+ * Z: keep the newest bar in view: now, and again when a folded table (a closed details on a phone) is opened, since a
+ * hidden box cannot scroll. Returns the clean-up.
+ */
+export function keepNewestInView(box: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'closest'>): () => void {
+  const toEnd = () => { box.scrollLeft = box.scrollWidth; };
+  toEnd();
+  const fold = box.closest('details');
+  fold?.addEventListener('toggle', toEnd);
+  return () => fold?.removeEventListener('toggle', toEnd);
+}
+
 function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; rule: ColumnStrip | null; names: Record<string, string> }) {
-  // Z: the newest bar stays in view as the replay moves on.
   const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => { const box = scroller.current; if (box) box.scrollLeft = box.scrollWidth; }, [strip.values.length]);
+  useEffect(() => (scroller.current ? keepNewestInView(scroller.current) : undefined), [strip.values.length]);
   const known = strip.values.filter((value): value is number => value !== null);
   // Letters scale from the lowest letter shown, so a run of letters is not drawn flat (Relief P3).
   const low = strip.letters && known.length ? Math.min(...known) - 1 : Math.min(0, ...known), high = Math.max(low + 1, ...known);
@@ -52,11 +76,14 @@ function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; r
     return <rect key={k} x={left} y={HEIGHT - h} width={BAR} height={h} rx={1.5} className="trace-pattern-bar" data-last={k === strip.values.length - 1 || undefined}/>;
   });
   // The rule comes from the whole loop, never from the passes shown so far.
-  const text = rule ? ruleText(t, rule, rule.pattern, rule.within, true, names) : fill(t.patternBars, { var: names[strip.id] ?? strip.label });
+  // No named rule (not yet, or none found): the bars and the name only, never "no simple rule" for a column that may
+  // follow one the finder does not know (Relief P3 2).
+  const text = rule?.pattern ? ruleText(t, rule, rule.pattern, rule.within, true, names) : fill(t.patternBars, { var: names[strip.id] ?? strip.label });
   return (
     <figure className="trace-pattern" data-rule={rule ? rule.pattern?.kind ?? 'none' : 'bars'}>
       <figcaption><Prose text={text}/></figcaption>
-      <div className="trace-pattern-scroll" ref={scroller}>
+      {/* The bars are decoration (the caption carries the rule), so the box is no silent tab stop (Relief P3 5). */}
+      <div className="trace-pattern-scroll" ref={scroller} tabIndex={-1}>
         <svg width={Math.max(x, 1)} height={HEIGHT} viewBox={`0 0 ${Math.max(x, 1)} ${HEIGHT}`} aria-hidden="true" focusable="false">{bars}</svg>
       </div>
     </figure>
@@ -74,7 +101,7 @@ export function PatternStrips({ ctx, at, named }: { ctx: Ctx; at: number; named:
   const strips = useMemo(() => columnPatterns(lesson, trace, rounds, at), [lesson, trace, rounds, at]);
   const whole = useMemo(() => (named ? columnPatterns(lesson, trace, rounds, trace.steps.length) : null), [named, lesson, trace, rounds]);
   // Each strip is named like its column in the table above it.
-  const names = useMemo(() => Object.fromEntries(lesson.table.columns.map(column => [column.id, columnName(t, column)])), [t, lesson]);
+  const names = useMemo(() => stripNames(t, lesson.table.columns), [t, lesson]);
   const passes = strips[0]?.values.length ?? 0;
   if (passes < PATTERN_MIN_PASSES || !strips.some(strip => strip.values.some(value => value !== null))) return null;
   return (

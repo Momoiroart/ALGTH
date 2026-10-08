@@ -1,7 +1,7 @@
 // The data behind the pattern strips: one entry per column of the computer's table, with the values the table shows
 // at replay step `at` (null where it shows none yet, or the pass had none) and the rule they follow so far.
 import { isCharVar, type Round, type Rounds } from './trace-core.ts';
-import { findPattern, PATTERN_MIN_VALUES, type Pattern } from './patterns.ts';
+import { findPattern, followsWithin, PATTERN_MIN_VALUES, type Pattern } from './patterns.ts';
 import type { CompiledTrace, TraceLesson } from './types.ts';
 
 export interface ColumnStrip {
@@ -20,6 +20,8 @@ export interface ColumnStrip {
 }
 
 const group = (round: Round) => round.band ?? round.loop ?? 0;
+/** Letters only move along the alphabet, stay or repeat: a growing or multiplied character code says nothing (Relief P3 3). */
+const letterRule = (pattern: Pattern | null) => (pattern && ['same', 'step', 'cycle'].includes(pattern.kind) ? pattern : null);
 /** Two passes follow the same rule: equal rules, or both 'same' (each pass keeps its own value, like the outer variable). */
 const sameRule = (a: Pattern, b: Pattern) => (a.kind === 'same' && b.kind === 'same') || JSON.stringify(a) === JSON.stringify(b);
 
@@ -52,15 +54,26 @@ export function columnPatterns(lesson: TraceLesson, trace: CompiledTrace, rounds
   for (const strip of strips) {
     // Keyed by column id: two columns of one variable ("line 9 -> sum", "line 12 -> sum") stay apart (Relief P3).
     const others = strip.letters ? {} : Object.fromEntries(strips.filter(other => other !== strip && !other.letters && other.label).map(other => [other.id, other.values]));
-    const whole = findPattern(strip.values, others);
+    const found = findPattern(strip.values, others), whole = strip.letters ? letterRule(found) : found;
     if (whole && (!grouped || whole.kind === 'cycle' || whole.kind === 'same')) { strip.pattern = whole; continue; }
     if (!nested) continue;
     // Inside each outer pass: the same rule in every pass that has enough values (and at least two such passes). A pass
   // with no value inside the run keeps its gap, so "each pass" is never said across it.
     const starts = [0, ...breaks.flatMap((b, r) => (b ? [r] : []))];
-    const parts = starts.map((from, k) => strip.values.slice(from, starts[k + 1] ?? strip.values.length)).filter(part => part.filter(v => v !== null).length >= PATTERN_MIN_VALUES);
-    const rules = parts.map(part => findPattern(part));
-    if (rules.length >= 2 && rules.every(rule => rule && sameRule(rule, rules[0]!))) { strip.pattern = rules[0]; strip.within = true; }
+    const all = starts.map((from, k) => strip.values.slice(from, starts[k + 1] ?? strip.values.length));
+    const parts = all.filter(part => part.filter(v => v !== null).length >= PATTERN_MIN_VALUES);
+    const rules = parts.map(part => (strip.letters ? letterRule(findPattern(part)) : findPattern(part)));
+    const rule = rules[0];
+    if (!rule || rules.length < 2 || !rules.every(other => other && sameRule(other, rule))) continue;
+    // Every outer pass with two or more values must follow it too, not only the long ones (Relief 9 Oct 00:30 P3 1);
+    // a pass with no value inside its run allows only "stays".
+    const holds = all.every(part => {
+      const known = part.filter((v): v is number => v !== null);
+      if (known.length < 2) return true;
+      const first = part.findIndex(v => v !== null), last = part.length - 1 - [...part].reverse().findIndex(v => v !== null);
+      return (rule.kind === 'same' || !part.slice(first, last + 1).includes(null)) && followsWithin(rule, known);
+    });
+    if (holds) { strip.pattern = rule; strip.within = true; }
   }
   return strips;
 }

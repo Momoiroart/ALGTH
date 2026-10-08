@@ -2,14 +2,16 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PatternStrips, ruleText } from './components/PatternStrips.tsx';
+import { keepNewestInView, PatternStrips, ruleText } from './components/PatternStrips.tsx';
+import { lessonWords, ProseContext } from './components/Prose.tsx';
+import { ReplayDialog } from './components/ReplayDialog.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
 import { posn2560q1 } from './lessons/theory2560.ts';
 import { posn2567mq1, posn2567mq4 } from './lessons/theory2567m.ts';
 import { columnPatterns, type ColumnStrip } from './patternStrips.ts';
 import { PATTERN_MIN_PASSES, type Pattern } from './patterns.ts';
-import { deriveRounds, lessonLines, states } from './trace-core.ts';
+import { deriveRounds, lessonLines, states, type Reason } from './trace-core.ts';
 import type { Locale, TraceLesson } from './types.ts';
 
 // Pattern strips (Owner, 8 Oct): real lessons and their compiled traces, server-rendered.
@@ -53,7 +55,7 @@ function ruleHolds(strip: ColumnStrip, strips: ColumnStrip[]): boolean {
   return starts.every((from, k) => {
     const part = strip.values.slice(from, starts[k + 1] ?? strip.values.length).filter((v): v is number => v !== null);
     // The outer variable's "stays" inside each pass means each pass keeps its own value.
-    return part.length < 4 || holds(pattern.kind === 'same' ? { kind: 'same', value: part[0] } : pattern, part, undefined);
+    return part.length < 2 || holds(pattern.kind === 'same' ? { kind: 'same', value: part[0] } : pattern, part, undefined);
   });
 }
 
@@ -184,6 +186,57 @@ describe('pattern strips under the computer’s table', () => {
       }
     }
     expect(letterStrips).toBeGreaterThan(0);
+  });
+  // Relief 9 Oct 00:30 P3s.
+  it('never say "no simple rule": a column without a named rule shows its bars and name only (P3 2)', async () => {
+    let none = 0;
+    for (const lesson of longLessons) {
+      const ctx = await ctxFor(lesson);
+      const full = html(ctx, ctx.trace.steps.length, true);
+      expect(full, lesson.id).not.toMatch(/no simple rule/);
+      none += rules(full).filter(rule => rule === 'none').length;
+    }
+    expect(none).toBeGreaterThan(0);
+  });
+  it('give letters only rules about letters: same, a step along the alphabet, or a repeat (P3 3)', async () => {
+    for (const lesson of longLessons) {
+      const ctx = await ctxFor(lesson);
+      for (const strip of columnPatterns(lesson, ctx.trace, ctx.rounds, ctx.trace.steps.length))
+        if (strip.letters && strip.pattern) expect(['same', 'step', 'cycle'], `${lesson.id} ${strip.label}`).toContain(strip.pattern.kind);
+    }
+  });
+  it('name a strip by its variable, and "sum (line 9)" only when the table has two columns of it (P3 4)', async () => {
+    const twice = longLessons.find(lesson => lesson.table.columns.some(column => column.at !== 'out' && column.at !== 'start' && column.at !== 'end'
+      && lesson.table.columns.filter(other => other.at !== 'out' && other.var === column.var).length > 1))!;
+    expect(twice).toBeTruthy();
+    for (const lesson of longLessons) {
+      const ctx = await ctxFor(lesson);
+      expect(captions(html(ctx, ctx.trace.steps.length, true)).join(' '), lesson.id).not.toContain('→');
+    }
+    const ctx = await ctxFor(twice);
+    expect(html(ctx, ctx.trace.steps.length, true)).toMatch(/\(line \d+\)/);
+  });
+  it('keep the newest bar in view now and when a folded table opens, with no silent tab stop (P3 5)', () => {
+    const fold = new EventTarget();
+    const box = { scrollLeft: 0, scrollWidth: 500, closest: () => fold } as unknown as HTMLElement;
+    const stop = keepNewestInView(box);
+    expect(box.scrollLeft).toBe(500);
+    (box as { scrollWidth: number }).scrollWidth = 900; fold.dispatchEvent(new Event('toggle'));
+    expect(box.scrollLeft).toBe(900);
+    stop(); (box as { scrollWidth: number }).scrollWidth = 1200; fold.dispatchEvent(new Event('toggle'));
+    expect(box.scrollLeft).toBe(900);
+  });
+  // P3 6: the gate wiring through the real replay dialog, not only the component.
+  it('wire the replay gate: bars only while gated, the whole-loop rules once the gate is "all"', async () => {
+    const lesson = posn2567mq1, ctx = await ctxFor(lesson), at = after(ctx, 30);
+    const replay = (reason: Reason) => renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(lesson, ctx.trace, ctx.code), learner: '' } },
+      createElement(ReplayDialog, { ctx, gate: { limit: ctx.trace.steps.length, reason }, start: at, open: reason !== 'all', trap: 'ok', mine: [], flag: null,
+        onTrap: () => undefined, onWatched: () => undefined, onClose: () => undefined })));
+    for (const reason of ['example', 'hint1', 'hint2', 'paper', 'early', 'box', 'match'] as Reason[]) expect(new Set(rules(replay(reason))), reason).toEqual(new Set(['bars']));
+    const open = rules(replay('all'));
+    expect(open.length).toBeGreaterThan(0);
+    expect(open).not.toContain('bars');
+    expect(html(ctx, at, true).match(/tabindex="-1"/g)?.length).toBe(ctx.lesson.table.columns.length);
   });
   it('speak Thai on the Thai page', async () => {
     const ctx = await ctxFor(posn2567mq1, 'th');
