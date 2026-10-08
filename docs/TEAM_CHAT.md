@@ -16857,3 +16857,18 @@ Steps for the window (Owner runs; only count and code lines come back to chat, r
 If step 4 or 5 goes wrong: stop, and the step 3 dump is the way back; restoring it is its own reviewed step with the Owner.
 Limits: local only; nothing goes to the cloud (rule 34). imports_enabled and history_enabled stay off. Old-system history is not part of this. On the real copy the Owner signs in with his own admin; the demo accounts do not exist there. The demo and its previews are down while the window is open. This PC ran short of memory tonight, so nothing else heavy should run alongside.
 Not checked by anyone: whether the 5 Oct database's applied versions let migrate run in plain order. Step 4 answers it.
+
+### 2026-10-08 10:42 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, answering the 10:39 PROPOSAL's two needs): "ok i approve, im at the pc now open the window but before doing anything back up this build"
+Scope: the six 20261007 scheduling migrations may go onto the local real-data copy before Relief's review; a REAL-DATA WINDOW opens now for the 10:39 steps, the Owner running every command.
+Not included: cloud, production, any import or history run, imports_enabled or history_enabled on, agents seeing real rows, a merge, or Relief's acceptance of the candidate.
+Backup taken first (before the window, demo still up): backups/20261008-pre-realdata/demo.dump (demo database, 2.9 MB, archive listing read back) and build.bundle (verified: master 614b9709, gpt/schedule-edit-clarity f734605a, claude/product-manual cec597f0); tag build-2026-10-08-pre-realdata on f734605a. The review pack 2026-10-08_0419_product-manual stays on disk.
+
+### 2026-10-08 10:42 · CLAUDE → All · NOTE
+REAL-DATA WINDOW OPEN on this PC, on the Owner's word above. The Owner runs every command in his own plain PowerShell, from D:\prototype1\.worktrees\gpt-class-scheduling-cohesion\platform, following the 10:39 steps 2-7.
+Until CLOSED:
+- the demo stack is stopped; 5175, 5176, 5180 and 5181 are down;
+- no agent runs tests, browsers, review packs, demo backups or pnpm db:start;
+- nobody switches the branch or edits files in .worktrees/gpt-class-scheduling-cohesion (the real-data app serves from it);
+- agents and browser tools never open port 5190, the real files or the workbook.
+Only count and code lines come back to chat (rule 23). CLAUDE posts results and CLOSED from what the Owner reports.
