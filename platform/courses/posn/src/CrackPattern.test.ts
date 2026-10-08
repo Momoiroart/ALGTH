@@ -32,7 +32,7 @@ const values = (markup: string) => [...markup.matchAll(/<span class="trace-crack
 describe('the paper as bars (crack.ts)', () => {
   it('reads changes, change text and the next row', () => {
     expect(changes([3, 6, 9, null, 15])).toEqual([null, 3, 3, null, null]);
-    expect([changeText(3), changeText(-2), changeText(0)]).toEqual(['+3', '−2', '±0']);
+    expect([changeText(3), changeText(-2), changeText(0)]).toEqual(['+3', '−2', '0']);
     expect(nextRound([['1'], ['2'], [''], ['4'], ['5'], [''], ['  ']])).toBe(6);
     expect(nextRound([['', '']])).toBe(1);
   });
@@ -86,17 +86,48 @@ describe('gate safety (Relief U and V)', () => {
 });
 
 describe('what a child sees and hears', () => {
-  it('has one "?" for the next row, said aloud; row lessons say Row, not Round', async () => {
+  it('has one "?" for the next row, named without relying on the symbol; row lessons say Row, not Round', async () => {
     const ctx = await ctxFor(posn2560q1);
     const markup = card(ctx, paper(ctx, 3, '5'));
     expect(markup.match(/class="trace-crack-q"/g)).toHaveLength(1);
-    expect(markup).toContain(`aria-label="Round ${ctx.lesson.table.example + 4} is still ?. Work it out on your scratch paper."`);
+    expect(markup).toContain(`aria-label="Round ${ctx.lesson.table.example + 4}: not worked out yet. Work it out on your scratch paper."`);
+    // A sighted child reads what the "?" does too (Relief's review).
+    expect(markup).toContain(`Tap ? to work out Round ${ctx.lesson.table.example + 4} on your scratch paper.`);
     const rows = traceLessons.find(lesson => lesson.table.rowsWhen)!;
     const rowCtx = await ctxFor(rows);
-    expect(card(rowCtx, paper(rowCtx, 0))).toMatch(/aria-label="Row \d+ is still \?/);
+    expect(card(rowCtx, paper(rowCtx, 0))).toMatch(/aria-label="Row \d+: not worked out yet/);
     const full = card(ctx, paper(ctx, 1), { paperFull: true });
     expect(full).toMatch(new RegExp(`aria-disabled="true" aria-describedby="${ctx.id}-crack-full"`));
     expect(full).toContain(traceCopy.en.crackPaperFull);
+  });
+  // Relief's review: a fresh sheet drew 1 2 3 then "?" 2. The numbers now always run on into the "?".
+  it('numbers the bars 1, 2, 3 … and the "?" next, on a fresh sheet and after a gap', async () => {
+    for (const lesson of traceLessons) {
+      const ctx = await ctxFor(lesson);
+      for (const mine of [paperRows(ctx.rounds, lesson.table, emptyWorksheet(lesson.table).rows), [...paper(ctx, 0), lesson.table.columns.map(() => '4'), lesson.table.columns.map(() => ''), lesson.table.columns.map(() => '9'), lesson.table.columns.map(() => '')]]) {
+        const numbers = [...card(ctx, mine).matchAll(/<span class="trace-crack-n" aria-hidden="true">(\d+)<\/span>/g)].map(match => Number(match[1]));
+        expect(numbers, lesson.id).toEqual(numbers.map((_, k) => k + 1));
+      }
+    }
+  });
+  it('names the right loop: a nested table, loops in sequence and event rows each say how the table really ends', async () => {
+    const say = async (pick: (lesson: TraceLesson) => boolean) => {
+      const lesson = traceLessons.find(pick)!; const ctx = await ctxFor(lesson);
+      return { lesson, html: card(ctx, paper(ctx, 2, '1')) };
+    };
+    const plain = await say(lesson => !lesson.table.outer && !lesson.table.then && !lesson.table.rowsWhen);
+    expect(plain.html).toContain(`Is the check on line ${plain.lesson.table.round.line} still true in`);
+    const nested = await say(lesson => !!lesson.table.outer && !lesson.table.rowsWhen);
+    expect(nested.html).toContain(`The check on line ${nested.lesson.table.round.line} ends one pass of the inner loop only.`);
+    expect(nested.html).toContain(`<span>line ${nested.lesson.table.outer!.line}</span>`);
+    expect(nested.html).not.toContain('there are no more rows');
+    const sequence = await say(lesson => !!lesson.table.then && !lesson.table.rowsWhen);
+    expect(sequence.html).toContain('Each loop has its own check');
+    for (const loop of [sequence.lesson.table.round, ...sequence.lesson.table.then!]) expect(sequence.html).toContain(`<span>line ${loop.line}</span>`);
+    expect(sequence.html).not.toContain('there are no more rows');
+    const events = await say(lesson => !!lesson.table.rowsWhen);
+    expect(events.html).toContain('Rows are only the passes where');
+    expect(events.html).not.toContain('there are no more rows');
   });
   it('follows the column being typed in and points at its line; with none it starts on fib (2567m Q4)', async () => {
     const ctx = await ctxFor(posn2567mq4);
@@ -106,17 +137,21 @@ describe('what a child sees and hears', () => {
     expect(typed).toContain(`line ${line}`);
     expect(card(ctx, paper(ctx, 2, '3'))).toMatch(/<button type="button" class="trace-btn" aria-pressed="true">[\s\S]*?fib[\s\S]*?<\/button>/);
   });
-  it('gives each bar a sentence: its row, its value and its change', async () => {
+  it('gives each bar a sentence: its row, its value and its change; no change says so, an example row that did not run says so', async () => {
     const ctx = await ctxFor(posn2560q1);
     const markup = card(ctx, [...paper(ctx, 0), ['1', '2', '3', '4'], ['1', '2', '6', '4']], { focusColumn: 2 });
     expect(markup).toContain('+3');
     expect(markup).toMatch(/<span class="trace-sr">[^<]*Round 3: 6, \+3 from Round 2/);
+    expect(card(ctx, [...paper(ctx, 0), ['1', '2', '3', '4'], ['1', '2', '3', '4']], { focusColumn: 2 })).toMatch(/Round 3: 3, no change from Round 2/);
+    expect(card(ctx, [['', '', '', ''], ['1', '2', '3', '4']])).toMatch(/Round 1: did not run \(example\)/);
   });
-  it('keeps the motion out of reduced motion and the "?" a full touch target', () => {
+  it('draws bars by height with a visible floor and no motion; keeps a printf’s spaces; keeps the focus ring inside the scroll box', () => {
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     const crack = css.split('}').filter(block => /\.trace-crack/.test(block.split('{')[0]));
-    expect(crack.filter(block => /transition|animation/.test(block) && !/prefers-reduced-motion:no-preference/.test(block))).toEqual([]);
-    expect(css).toMatch(/@media\(prefers-reduced-motion:no-preference\)\{\.trace-crack-bar\{transition:transform \.18s ease-out\}\}/);
+    expect(crack.filter(block => /transition|animation|transform/.test(block))).toEqual([]);
+    expect(css).toMatch(/\.trace-crack-bar\{[^}]*height:max\(4px,calc\(var\(--s,0\) \* 100%\)\)/);
+    expect(css).toMatch(/\.trace-crack-code code\{white-space:pre-wrap/);
+    expect(css).toMatch(/\.trace-crack-bars\{[^}]*padding:6px 6px 0/);
     expect(crack.find(block => block.includes('.trace-crack-q{'))).toMatch(/min-width:var\(--target-size\)/);
   });
   it('words for a child, in both languages', () => {
@@ -183,5 +218,36 @@ describe('the "?" opens a scratch-paper line (mounted)', () => {
     await mount(Array.from({ length: CALC_LINES }, (_, k) => String(k)));
     expect(question()?.getAttribute('aria-disabled')).toBe('true');
     expect(reactProps(question()).onClick).toBeUndefined();
+  });
+  // Relief's review: the "?" left its focus request armed, so the next render pulled focus back from a table cell.
+  it('never pulls focus back to the scratch paper after the learner moves on', async () => {
+    await mount(['7*3', '']);
+    await ask();
+    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-calc-1`);
+    const cell = find(element => element.getAttribute('id') === `${lesson.id}-r1-c2`)!;
+    await act(async () => { cell.focus(); reactProps(cell).onFocus(); await settle(); });
+    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-r1-c2`);
+  });
+  it('follows the column being typed in after it has mounted, and marks it only while typing', async () => {
+    await mount(['']);
+    const cell = find(element => element.getAttribute('id') === `${lesson.id}-r1-c2`)!;
+    const figure = () => find(element => element.getAttribute('class') === 'trace-crack-figure');
+    const pressed = () => find(element => element.getAttribute('aria-pressed') === 'true' && element.getAttribute('class') === 'trace-btn');
+    await act(async () => { cell.focus(); reactProps(cell).onFocus(); await settle(); });
+    expect(figure()?.getAttribute('data-active')).toBe('true');
+    expect(pressed()?.textContent).toContain(lesson.table.columns[2].var);
+    await act(async () => { reactProps(cell).onBlur(); await settle(); });
+    expect(figure()?.getAttribute('data-active')).toBeNull();
+    expect(pressed()?.textContent).toContain(lesson.table.columns[2].var);
+  });
+  it('opens a hidden card when the header link is followed', async () => {
+    await mount(['']);
+    const body = () => find(element => element.getAttribute('id') === `${lesson.id}-crack-body`)!;
+    const toggle = find(element => element.getAttribute('aria-controls') === `${lesson.id}-crack-body`)!;
+    await act(async () => { reactProps(toggle).onClick(); await settle(); });
+    expect(reactProps(body()).hidden).toBe(true);
+    const link = find(element => element.getAttribute('href') === `#${lesson.id}-crack`)!;
+    await act(async () => { reactProps(link).onClick({ preventDefault() {} }); await settle(); });
+    expect(reactProps(body()).hidden).toBe(false);
   });
 });

@@ -37,8 +37,8 @@ export function paperStrips(lesson: TraceLesson, trace: CompiledTrace, mine: rea
 export const changes = (values: readonly (number | null)[]): (number | null)[] =>
   values.map((value, k) => (k > 0 && value !== null && values[k - 1] !== null ? value - (values[k - 1] as number) : null));
 
-/** "+3", "−2" (a true minus sign) or "±0". */
-export const changeText = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '±0');
+/** "+3", "−2" (a true minus sign) or "0" (no change: a child may not know ±, and a screen reader says "no change"). */
+export const changeText = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 
 /** The 1-based row after the last row of the paper that has anything written in it (at least row 1). */
 export function nextRound(mine: readonly (readonly string[])[]): number {

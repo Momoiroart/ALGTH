@@ -171,7 +171,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
-  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE); const crackRef = useRef<HTMLHeadingElement>(null);
+  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE); const crackRef = useRef<HTMLHeadingElement>(null); const [crackOpen, setCrackOpen] = useState(0);
   // Predict moves between the page and the side panel when the width crosses the wide breakpoint (a tablet
   // turning, a window resize). If it had keyboard focus, put focus back on the same choice (or the card).
   const predictBox = useRef<HTMLFieldSetElement>(null); const predictFocus = useRef<string | null>(null); const wasWide = useRef(wide);
@@ -306,10 +306,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     if (box) { workLine.current = null; box.focus(); }
   });
   const workOut = () => {
-    if (blankCalc < 0 && !canAddCalc(calc)) return;
-    workLine.current = blankCalc >= 0 ? blankCalc : calc.length;
-    if (blankCalc < 0) update(withCalc(sheet, [...calc, '']));
-    else document.getElementById(`${id}-calc-${blankCalc}`)?.focus();
+    // A blank line is focused at once; only a new line waits for its render (never left armed: Relief's review).
+    if (blankCalc >= 0) { document.getElementById(`${id}-calc-${blankCalc}`)?.focus(); return; }
+    if (!canAddCalc(calc)) return;
+    workLine.current = calc.length;
+    update(withCalc(sheet, [...calc, '']));
   };
   // A retry opens only for a saved pass of a lesson at half points; the worked answer closes, so showing it is a choice
   // again. A lesson passed on its own (or already back to full points) practises as before: nothing is at stake.
@@ -365,7 +366,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
               <span className="trace-chip">{points}</span>
               {/* The way in to Crack the pattern, at the top of every lesson (Owner, 9 Oct 05:17: "i cant even find where it is"). */}
-              <a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); reveal(crackRef.current, '.trace-crack'); }}>
+              <a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); setCrackOpen(n => n + 1); reveal(crackRef.current, '.trace-crack'); }}>
                 <ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/>
               </a>
             </div>
@@ -390,7 +391,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
             {/* The computer's whole run only after a pass; once the answer was shown the worked answer has it. */}
-            <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut}/>
+            <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
             <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>
           </div>
           <div className="trace-panel">
