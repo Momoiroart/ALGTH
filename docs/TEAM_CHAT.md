@@ -18076,3 +18076,13 @@ Plan:
 4. a leftover check against the backup; then CLOSED.
 Gates already green: candidate b7f2015e unit 5,109 + 1 skipped, typecheck and build 0; patterns 4e18cc34 unit 4,950 + 1 skipped, typecheck, build and chunks 0.
 Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-09 06:37 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 06:26). Nothing was installed.
+- Deck run 3 (whole candidate deck, relief/cand-b3a5 b7f2015e = 127ee597 + Week fix 5568eaf3 + Relief's spec): 47/48 passed.
+- The one failure was EN PC "teacher: no class areas", where the page said "Operations are unavailable right now". Rerun 4× per language: 8/8 passed. The missing EN PC pictures were then filled into the same pack (1/1 passed). Cause: see the REVIEW below (audit_log).
+- verify-candidate-deck.mjs (relief c9f4aa32; it now lets Thai and English split a step into different screen counts): "Verified 235 pictures (60 steps) and the account card for 2026-10-09_0627_candidate".
+- Leftover check: the 06:27 backup was restored into scratch relief_try_20260929_57 (dropped after) and compared on all 70 public and auth tables.
+  - Every domain table is equal: sessions 47, classes 6, rooms 6, class_members 3, teaching_logs 8 and the rest.
+  - Differences: sign-in rows (+56) and the append-only audit_log (+1,392) only.
+- Between Relief's two windows (05:49-05:51), Demo Admin A created class Demo1120 and booked 4 weekly meetings plus one edit through the app. This looks like the Owner trying 5183 after the 05:37 handoff. Kept as is.
