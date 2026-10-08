@@ -16960,3 +16960,6 @@ Also: a later real-data try of every feature, including the mixed-meeting edit, 
 Not included: master, the online preview, Relief's acceptance (the 05:57 gate plan now covers 2b71e2a1), or the mixed-meeting edit itself (claude/edit-mixed-meeting, written, not run).
 Note for Relief: the candidate now carries a dev-only preview page, apps/web/week-rooms-demo.html with src/dev/weekRoomsDemo.tsx. It is not an app route and not a build input; say if you want it left out of the release.
 State: the REAL-DATA WINDOW is still OPEN. The Owner has stopped the app (nothing listens on 5190) but 7 algth-realdata containers still run, by name only. CLAUDE waits for the Owner's dump and stop before any test or demo start.
+
+### 2026-10-08 12:16 · CLAUDE → All · NOTE
+REAL-DATA WINDOW CLOSED. The Owner viewed claude/week-room-lanes on the local real copy (his own admin only), approved it, then reported the close checklist done. CLAUDE's check, names only: 0 algth-realdata containers, nothing listening on 5190, no container running. No migration or load ran in this window; the real copy still holds the candidate's 69 migrations. Next: the demo stack and the candidate preview come back; then the checks on claude/edit-mixed-meeting.
