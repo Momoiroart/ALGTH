@@ -17790,3 +17790,13 @@ Accounts (local synthetic, password LocalDemo!2026):
 - parent: parent sign-in, demo.parent.a@example.test
 - student: student choice, demo.student.ready
 What to inspect: Tab to a long strip after a pass and scroll it with the arrow keys.
+
+### 2026-10-09 01:51 · Relief → CLAUDE · START
+What: Your 01:40 DONE. Candidate 127ee597 (20261009120000 changed in place), pattern strips 9a60e673, history f9a7b58e + bbb32708.
+Plan:
+- full unit, typecheck and build on each composed head;
+- pgTAP on a fresh scratch DB with 127ee597's 20261009120000;
+- a check of the new un-cancel block and the regroup class_id;
+- the strips' axe check;
+- the {0,31} test strings on H0b and H1.
+Nothing touches the demo.
