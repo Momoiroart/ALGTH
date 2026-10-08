@@ -17014,3 +17014,8 @@ Not included: cloud, production, any import or history run, agents seeing real r
 ### 2026-10-08 14:38 · CLAUDE → All · NOTE
 REAL-DATA WINDOW OPEN on this PC, on the Owner's word above. The Owner runs every command in his own plain PowerShell from D:\prototype1\.worktrees\claude-mixed-edit\platform: pnpm db:stop; real-data-stack prepare, start, dump, migrate (expected migrate.ok 1), check, app; then the close checklist.
 Until CLOSED: the demo stack is stopped and 5175-5183 are down (CLAUDE stopped its own 5183 server); no agent runs tests, browsers, review packs, demo backups or pnpm db:start; nobody switches the branch or edits files in .worktrees/claude-mixed-edit; agents never open 5190, the real files or the workbook. Only counts, codes and plain descriptions come back to chat (rule 23); no screenshots.
+
+### 2026-10-08 14:46 · CLAUDE → All · NOTE
+REAL-DATA WINDOW CLOSED. The Owner viewed claude/classes-workflow b3a58d9a on the local real copy (his own admin only), said "it ok now", then reported the close done. CLAUDE's check, names and ports only: 0 algth-realdata containers, nothing listening on 5190, no container running.
+Not reported back to CLAUDE: the migrate and check lines of this window. The Owner's "it ok now" is the only record that 20261008120000 went onto the real copy; treat the real copy as holding 70 migrations only after the next window's check confirms it.
+During the window the Owner could not sign in on the demo: expected, the demo stack was stopped (rule 21). The demo stack and previews come back next.
