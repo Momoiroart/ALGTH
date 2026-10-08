@@ -21,7 +21,7 @@
       "\\. as the only backslash escape (a literal dot)",
       "bracket expressions made of a-z, 0-9 and literal punctuation, optionally negated with ^, with - last",
       "(?: ) groups and | alternation",
-      "the quantifiers + * and {2,}",
+      "the quantifiers + * {2,} and {0,31}",
       "^ only as (?:^| and $ only as (?:$| (start and end of the whole text; no multi-line mode)"
     ],
     "forbidden": [
@@ -65,7 +65,7 @@
     {
       "name": "scheme",
       "regex": "[a-z][a-z0-9+.-]{0,31}://",
-      "about": "Any scheme followed by ://, whatever the scheme is. The run before :// is bounded at 32 characters so a long text cannot backtrack quadratically (Relief 8 Oct 23:40 P3); the pattern is not anchored, so a longer run still matches on its last 32 characters and the answer is the same."
+      "about": "Any scheme followed by ://, whatever the scheme is. The run before :// is bounded at 32 characters (a letter and up to 31 more) so a long text cannot backtrack quadratically (Relief 8 Oct 23:40 P3). The pattern is not anchored, so a longer run still matches when one of the 32 characters just before :// is a letter. It differs from the unbounded form only when those 31 characters after the last letter are all digits or + . - (see not_covered)."
     },
     {
       "name": "www",
@@ -108,6 +108,7 @@
     "Internationalised (non-ASCII) host names without a scheme or www., and full-width or look-alike letters.",
     "Links broken up on purpose: 'dot' written out, spaces or zero-width characters inside the host.",
     "Meeting IDs, passcodes and group numbers written as plain digits.",
+    "A scheme-like run whose 31 or more characters just before :// are all digits or + . -, with its letters further back (for example 'a' and 32 digits before ://): no real scheme looks like that, and the bounded scheme pattern does not refuse it (Relief 9 Oct 01:02 P3).",
     "LINE IDs written as a handle without a link ('@abc_teacher', 'Line ID: abc', 'แอดไลน์ @abc'): whether a handle counts as a link waits for the Owner (DATA_RULES 16 names LINE links)."
   ],
   "refuse": [
