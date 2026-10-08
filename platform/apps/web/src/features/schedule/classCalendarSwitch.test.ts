@@ -69,8 +69,8 @@ it('switches between Month and Week, keeps the place, and reads each view’s ow
   expect(shown()).toBe('4 Oct – 10 Oct 2026');
 });
 
-it('a block and its list item open the same details, with the cancellation and its reason', async () => {
-  state.sessions = [{ id: 's-wed-x', class_id: 'c1', starts_at: '2026-10-07T17:00:00+07:00', ends_at: '2026-10-07T18:30:00+07:00', status: 'cancelled', kind: 'weekly', cancel_reason: 'Synthetic reason', room_id: 'room-sy' }];
+it('a block and its list item open the same details, with the cancellation and its category', async () => {
+  state.sessions = [{ id: 's-wed-x', class_id: 'c1', starts_at: '2026-10-07T17:00:00+07:00', ends_at: '2026-10-07T18:30:00+07:00', status: 'cancelled', kind: 'weekly', cancel_category: 'holiday', room_id: 'room-sy' }];
   await mount('week');
   const dialog = find(element => element.tagName === 'DIALOG')!;
   const opened = elementsIn(dom.document.body).filter(element => element.tagName === 'BUTTON' && reactProps(element)['data-calendar-block']);
@@ -80,7 +80,7 @@ it('a block and its list item open the same details, with the cancellation and i
     await act(async () => { reactProps(element).onClick(); await settle(); });
     expect(dialog.showCalls).toBe(index + 1);
     // The date's punctuation is the runtime's (en-GB); every other word is pinned.
-    expect(text(dialog)).toMatch(/^Demo Class AWhenWednesday,? 7 October(?: at|,)? 17:00Length90 minutesRoomSY1TypeWeekly classStatusCancelledReasonSynthetic reason$/);
+    expect(text(dialog)).toMatch(/^Demo Class AWhenWednesday,? 7 October(?: at|,)? 17:00Length90 minutesRoomSY1TypeWeekly classStatusCancelledReasonHoliday or school closed$/);
     await press('Close');
     expect(text(dialog)).toBe('');
   }
@@ -88,7 +88,7 @@ it('a block and its list item open the same details, with the cancellation and i
 
 // Relief's review of aa926678: the learner's words in the details, no staff cancel reason for learners, and a class in
 // progress said as such.
-const cancelledRow = { id: 's-wed-x', class_id: 'c1', starts_at: '2026-10-07T17:00:00+07:00', ends_at: '2026-10-07T18:30:00+07:00', status: 'cancelled', kind: 'weekly', cancel_reason: 'Synthetic reason', room_id: 'room-sy' };
+const cancelledRow = { id: 's-wed-x', class_id: 'c1', starts_at: '2026-10-07T17:00:00+07:00', ends_at: '2026-10-07T18:30:00+07:00', status: 'cancelled', kind: 'weekly', cancel_category: 'holiday', room_id: 'room-sy' };
 async function openFirst() {
   const dialog = find(element => element.tagName === 'DIALOG')!;
   const first = elementsIn(dom.document.body).find(element => element.tagName === 'BUTTON' && reactProps(element)['data-calendar-block'])!;
@@ -97,7 +97,7 @@ async function openFirst() {
 }
 
 it('on My schedule the details are in the learner’s words, without the staff’s cancel reason', async () => {
-  // Even were a row to carry a reason, the learner's page does not print it.
+  // Even were a row to carry a category, the learner's page does not print it.
   state.sessions = [cancelledRow];
   await mount(undefined, 'learner');
   expect(pressed()).toEqual([true, false]);
@@ -105,7 +105,7 @@ it('on My schedule the details are in the learner’s words, without the staff�
 });
 
 it('a class in progress reads “Happening now” in the details', async () => {
-  state.sessions = [{ ...cancelledRow, id: 's-now', status: 'scheduled', cancel_reason: null, starts_at: '2026-10-07T09:30:00+07:00', ends_at: '2026-10-07T11:00:00+07:00' }];
+  state.sessions = [{ ...cancelledRow, id: 's-now', status: 'scheduled', cancel_category: null, starts_at: '2026-10-07T09:30:00+07:00', ends_at: '2026-10-07T11:00:00+07:00' }];
   await mount('week');
   expect(await openFirst()).toMatch(/StatusHappening now$/);
 });

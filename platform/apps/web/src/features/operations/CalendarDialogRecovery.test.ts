@@ -38,6 +38,8 @@ it.each(['cancellation','type change'])('a %s timeout uses real action recovery 
   await act(async()=>{root!.render(createElement(QueryClientProvider,{client:client!},createElement(MemoryRouter,null,createElement(Harness))));await settle();});
   await act(async()=>{reactProps(find(e=>e.tagName==='BUTTON'&&reactProps(e).className==='dense-day-session')).onClick();await settle();});
   if(action==='cancellation') {
+    // What families see is required before the staff reason (Owner, 8 Oct: a fixed category for parents).
+    await act(async()=>{reactProps(find(e=>e.tagName==='SELECT'&&reactProps(e).name==='category')).onChange({target:{value:'holiday'}});await settle();});
     await act(async()=>{reactProps(find(e=>e.tagName==='INPUT'&&reactProps(e).id==='calendar-cancel-reason')).onChange({target:{value:'Synthetic cancellation'}});await settle();});
     for(let n=0;n<2;n++)await act(async()=>{reactProps(find(e=>e.tagName==='FORM'&&reactProps(e).className==='calendar-cancel-form')).onSubmit({preventDefault(){}});await settle();});
   } else {

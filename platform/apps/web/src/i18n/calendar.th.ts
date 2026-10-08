@@ -10,6 +10,8 @@ export const calendarTh: CalendarCopy = {
   classStatuses: { active: 'เปิดเรียน', paused: 'พักชั้นเรียน', archived: 'เก็บถาวร' },
   selectedDay: 'วันที่เลือก', noDaySessions: 'ไม่มีคาบเรียนในวันที่เลือก', details: 'รายละเอียดคาบเรียน', close: 'ปิดรายละเอียด',
   viewAll: 'ดูทั้งหมด', sessionCount: 'คาบเรียน', chooseDay: 'เลือกวัน', cancellation: 'เหตุผลที่ยกเลิก', reasonRequired: 'กรุณาระบุเหตุผลก่อนยกเลิก',
+  cancelCategory: 'สิ่งที่ครอบครัวเห็น', cancelCategoryChoose: 'เลือกหนึ่งข้อ', cancelCategoryHelp: 'ผู้ปกครองเห็นเฉพาะข้อนี้ เหตุผลด้านล่างเห็นเฉพาะเจ้าหน้าที่',
+  cancelCategories: { teacher_unavailable: 'ครูไม่ว่าง', holiday: 'วันหยุดหรือโรงเรียนปิด', rescheduled: 'ย้ายไปเวลาอื่น', other: 'อื่น ๆ' },
   cancelHelp: 'ระบุเหตุผล แล้วกดยืนยันก่อนยกเลิกคาบเรียนนี้',
   confirmCancel: 'ยืนยันการยกเลิก', confirmCancelHelp: 'การยืนยันจะยกเลิกคาบเรียน กด ยืนยันการยกเลิก เพื่อดำเนินการ หรือแก้ไขเหตุผลเพื่อเริ่มใหม่',
   manage: 'แก้ไขคาบเรียนนี้', start: 'เริ่ม (เวลาไทย)', end: 'สิ้นสุด (เวลาไทย)', save: 'บันทึกการแก้ไข',

@@ -38,8 +38,8 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
   // The Month key is unchanged; a week's rows are cached apart from the month's.
   const sessions = useQuery({ queryKey: [scope, auth.session?.user.id, classIds.join(','), range.from, ...(view === 'week' ? ['week'] : [])], enabled: classIds.length > 0, queryFn: async () => {
     const client = await getSupabaseClient();
-    // The learner's page leaves out the staff's free-text cancel reason: it is never read there.
-    const columns: string = showReason ? 'id,class_id,starts_at,ends_at,status,kind,cancel_reason,room_id' : 'id,class_id,starts_at,ends_at,status,kind,room_id';
+    // Neither page reads the staff's free-text cancel reason. Parents see a fixed category (Owner, 8 Oct); learners none.
+    const columns: string = showReason ? 'id,class_id,starts_at,ends_at,status,kind,cancel_category,room_id' : 'id,class_id,starts_at,ends_at,status,kind,room_id';
     const result = await client.from('sessions').select(columns).in('class_id', classIds).gte('starts_at', range.from).lt('starts_at', range.to).order('starts_at');
     if (result.error) throw result.error;
     const found = result.data as unknown as Session[];
@@ -140,7 +140,7 @@ function SessionDialog({ session, room, className, t, showReason, onClose }: { s
         {room && <div><dt><DoorOpen size={16} aria-hidden="true"/>{t.detailRoom}</dt><dd>{room}</dd></div>}
         <div><dt><Tag size={16} aria-hidden="true"/>{t.detailType}</dt><dd>{t.kinds[session.kind] ?? session.kind}</dd></div>
         <div><dt>{t.detailStatus}</dt><dd data-status={session.status}>{status}</dd></div>
-        {showReason && session.status === 'cancelled' && session.cancel_reason &&<div><dt>{t.detailReason}</dt><dd>{session.cancel_reason}</dd></div>}
+        {showReason && session.status === 'cancelled' &&<div><dt>{t.detailReason}</dt><dd>{t.cancelCategories?.[(session.cancel_category ?? 'other') as keyof NonNullable<typeof t.cancelCategories>] ?? t.cancelCategories?.other}</dd></div>}
       </dl>
     </>}
   </dialog>;

@@ -41,6 +41,7 @@ export const familyEn = {
   noSessionsMonth: 'No classes this month.', calendarUnavailable: 'The calendar is unavailable. Try refreshing later.',
   sessionOpen: (name: string, time: string) => `${name}, ${time}: show details`,
   detailWhen: 'When', detailLength: 'Length', detailMinutes: (n: number) => `${n} minutes`, detailRoom: 'Room', detailType: 'Type', detailStatus: 'Status',
+  cancelCategories: { teacher_unavailable: 'Teacher unavailable', holiday: 'Holiday or school closed', rescheduled: 'Moved to another time', other: 'Other' },
   statusScheduled: 'Scheduled', statusNow: 'Happening now', statusCancelled: 'Cancelled', statusDone: 'Finished', detailReason: 'Reason', close: 'Close',
   kinds: { weekly: 'Weekly class', group: 'Group class', private: 'Private lesson', intensive: 'Intensive class', intro: 'Intro class', makeup: 'Make-up class', catchup: 'Catch-up class' } as Record<string, string>,
   achievements: 'Badges', noAchievements: 'Their first badge is still ahead.',

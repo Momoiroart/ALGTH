@@ -4,7 +4,7 @@ import { buildScheduleWeek, moveScheduleWeek, scheduleListDays, scheduleWeekDays
 // The week timetable of a parent's child or a learner (Owner 5-6 Oct). Synthetic values only. October 2026: the 4th
 // and the 11th are Sundays, the 10th is a Saturday. Every time below is written in Bangkok time (+07:00).
 const meeting = (id: string, from: string, to: string, extra: Partial<ScheduleSession> = {}): ScheduleSession =>
-  ({ id, class_id: 'class-a', starts_at: `${from}:00+07:00`, ends_at: `${to}:00+07:00`, status: 'scheduled', kind: 'weekly', cancel_reason: null, room_id: null, ...extra });
+  ({ id, class_id: 'class-a', starts_at: `${from}:00+07:00`, ends_at: `${to}:00+07:00`, status: 'scheduled', kind: 'weekly', cancel_category: null, room_id: null, ...extra });
 const rooms: ScheduleRoom[] = [
   { id: 'room-sy', name: 'SY1', branch: 'Samyan' }, { id: 'room-pk', name: 'PK1', branch: 'pinklao' }, { id: 'room-ek', name: 'EK1', branch: 'Ekkamai' },
   { id: 'room-on', name: 'Online 1', branch: 'Online' }, { id: 'room-cm', name: 'CM1', branch: 'Chiang Mai' }, { id: 'room-none', name: 'Hall', branch: '' }, { id: 'room-null', name: 'Lab', branch: null },
@@ -107,7 +107,7 @@ describe('side by side when the viewer’s own classes overlap', () => {
 
 describe('cancelled classes and branch colours', () => {
   it('never drops a cancelled class: it stays in its place, marked', () => {
-    const cards = day([meeting('on', '2026-10-07T17:00', '2026-10-07T18:00'), meeting('off', '2026-10-07T17:00', '2026-10-07T18:00', { status: 'cancelled', cancel_reason: 'Synthetic reason' })], '2026-10-07').cards;
+    const cards = day([meeting('on', '2026-10-07T17:00', '2026-10-07T18:00'), meeting('off', '2026-10-07T17:00', '2026-10-07T18:00', { status: 'cancelled', cancel_category: 'holiday' })], '2026-10-07').cards;
     expect(cards.map(card => [card.session.id, card.cancelled, card.columns])).toEqual([['off', true, 2], ['on', false, 2]]);
     expect(week([meeting('only', '2026-10-07T17:00', '2026-10-07T18:00', { status: 'cancelled' })]).count).toBe(1);
   });
