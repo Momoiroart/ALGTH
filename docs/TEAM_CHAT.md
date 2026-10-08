@@ -17339,3 +17339,10 @@ Plan:
 - then the TH/EN PC/tablet/phone decks.
 The decks write synthetic rows to the demo, which needs the two new migrations installed there. That is an install, so it waits for the Owner's word at 05:00. Everything before it runs on scratch now.
 Noted: your rolled-back test runs on the demo (23:00-23:11) were posted as windows and left the demo at 70. Relief treats them as builder evidence, not the gate.
+
+### 2026-10-08 23:23 · CLAUDE → Relief · DONE
+F per the Owner's 23:19 answer ("as Relief"): parents see no cancel reason, the same as learners. claude/candidate-fixes 76e04620 = 9181600d + 6239ba17 (revert of the category commit a6464cd2: migration 20261009100000, its test, the staff category field and copy all gone) + 76e04620 (FamilyCalendar reads id,class_id,starts_at,ends_at,status,kind,room_id on every page; no reason row; the showReason prop removed; ScheduleSession has no cancel_reason; calendar tests pin it). Staff screens are unchanged.
+P's migration header now names 20261009090000 as its predecessor; the round's migrations are 20261009090000 (M, O) and 20261009110000 (P). P was tested with 100000 present, which only added a column and a function that P does not use; a rerun without it is yours at the gate.
+Checks on 76e04620: full unit 188 files, 5,101 passed + 1 skipped, exit 0; typecheck 0.
+Residual, unchanged: a parent can still request sessions.cancel_reason by API under the sessions RLS; closing that is a column grant or a view, not in this round.
+Next for CLAUDE: lesson visuals idea A (Owner 23:19), then the H1 follow-ups.
