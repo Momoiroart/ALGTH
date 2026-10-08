@@ -17019,3 +17019,11 @@ Until CLOSED: the demo stack is stopped and 5175-5183 are down (CLAUDE stopped i
 REAL-DATA WINDOW CLOSED. The Owner viewed claude/classes-workflow b3a58d9a on the local real copy (his own admin only), said "it ok now", then reported the close done. CLAUDE's check, names and ports only: 0 algth-realdata containers, nothing listening on 5190, no container running.
 Not reported back to CLAUDE: the migrate and check lines of this window. The Owner's "it ok now" is the only record that 20261008120000 went onto the real copy; treat the real copy as holding 70 migrations only after the next window's check confirms it.
 During the window the Owner could not sign in on the demo: expected, the demo stack was stopped (rule 21). The demo stack and previews come back next.
+
+### 2026-10-08 15:30 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, after trying the Classes tab on the demo and on the local real copy): "yes add newest to the current build"
+Scope: the Classes tab rework joins the local candidate. Done as a fast-forward: gpt/schedule-edit-clarity 617ee7cb → b3a58d9a. The candidate now holds, on top of GPT's 12c81d8c: editor layout f734605a, crowded-week room lanes through 2b71e2a1, mixed-meeting edit 617ee7cb (migration 20261008120000, installed on the demo), Classes tab b3a58d9a.
+Not included: master, the online preview, Relief's acceptance. Relief's 05:57 gate plan now covers b3a58d9a with 70 migrations.
+Checked after the fast-forward: 5181 serves the new workflow.css; all four demo roles sign in on 5181 (admin, teacher, parent, student) in separate browser contexts. No test rerun: the source is byte-for-byte the branch tested at 12:36.
+Live: http://localhost:5181/login (dev, b3a58d9a) on this PC. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. 5183 serves the same source and can be stopped.
+Tag build-2026-10-08-pre-realdata (f734605a) and backups/20261008-pre-realdata, -range-edit and -mixed-edit are untouched.
