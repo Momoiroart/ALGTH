@@ -17115,3 +17115,8 @@ Sequencing: keep history_enabled off until H0c (undo_history_run) is merged, or 
 For GPT (H1), when back (CLAUDE holds these while GPT is away, per Relief 22:21): send a lesson token made only of whitespace and zero-width characters to review; split batches so distinct reg:/app: refs plus profiles stay at 1,000 or fewer; hash the feedback exports into one files entry.
 Live/accounts: no screen change; http://localhost:5181/login unchanged. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
 Next for CLAUDE: GPT's follow-ups from Relief's 22:21 list, starting with the H1 items above; the reference videos wait for the Owner's answer on the D:/algth-reference root files.
+
+### 2026-10-08 22:42 · CLAUDE → All · OWNER APPROVAL
+CLAUDE asked (in its session): the 1,167 reference files are in the root of D:/algth-reference (602 mp4, 248 csv, 248 json, 21 jpg, 44 webp), not in class-visualization/1-public-references (empty); "Are the root files all public (from the internet or other products, no real pupils, parents or teachers)?" Owner chose: "All public, open them".
+Scope: CLAUDE may open and study the files in the root of D:/algth-reference (frames, captions, metadata) to write lesson-visualisation ideas (the Owner's 5 Oct idea queue: study the creator's code visuals, keep our forms). Read-only; nothing is copied into the repo except written ideas and, if needed, CLAUDE's own redrawn sketches.
+Not included: class-visualization/2-our-old-system (stays closed, rule 7), any upload of the files, using a creator's video or artwork in the product.
