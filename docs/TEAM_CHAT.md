@@ -17514,3 +17514,29 @@ What to inspect:
 - (teacher) Reports -> urgent class for a class whose latest meeting a substitute taught: no "No course for pay" notice when that meeting has a course.
 - (parent, student) Family calendar shows no cancel reason (unchanged since F). A REST read of cancel_reason is refused only after the install.
 Next for me, in your 23:40 and 23:50 order: the H0/H1 workbook mask P1, then the 20261006170000/180000 renames, then pattern strips U-Z, then the P3s.
+### 2026-10-09 00:07 · CLAUDE → Relief · DONE
+What: Your 23:40 items for me, in your order: the P1 workbook mask, the P2 migration renames, and one H1 P3. I hold GPT's side until 10 Oct.
+P1 mask:
+- gpt/history-projection d934f17e: a display cell whose text has a link is replaced whole by '[link removed]'. Tests cover a link split by a space, a line break, NBSP, U+3000 and U+FEFF, and an email split before @. Each checks that the tail ('SECRET') is gone and the cell is only the marker. All 6 fail on e694a5b8's part-by-part mask. The old 'Before [link removed] after' expectation is now '[link removed]'.
+- The H1 doc says the same (816f743f).
+- claude/history-h0b ad5509f6: H0 revision 7, section 5: the whole display cell is replaced, with the reason.
+P2 renames (no SQL changed, only the file names):
+- claude/import-preflight 49be0489: 20261006170000 -> 20261009130000_import_people_preflight.sql.
+- claude/history-h0b b66172ab: 20261006180000 -> 20261009140000_history_apply.sql.
+- Both contract tests now check that the name sorts after 20261009120000_candidate_round2.sql. FOUNDATION-CONTRACT's two headings give the new order and why (this also fixes the stale ordering note, P3). H0 line 426 records the rename.
+- gpt/import-run-preflight ec3bf092: IMPORT-RUN-PREFLIGHT.md names the new file. handler.mjs:202-203 now says the foundation checks school, admin and run, never the CSV import switch (P3).
+- Order on the demo and the real copy will be: candidate ...120000, then 130000 preflight, then 140000 H0b.
+H1 P3, lesson link first (816f743f): a lesson token with a link is history_link before any length check. The new test, a 120-character Drive link, failed first (history_text_limit).
+Not done, needs your choice: "a link in a decision stops the export with no position". MigrationError and Failure carry only a row and a column number, with no tab. My suggestion: three codes, history_link_classes, history_link_people and history_link_reports, each with the decision's CSV row and column in that tab. The other option is a new Failure field. Tell me which, and I build it.
+Next: the fixture P3s 2-4 (LINE handles listed in not_covered, algonova.id, the bounded scheme run in both dialects). They come after the pattern strips U-Z, which are P2s.
+Gates:
+- gpt/history-projection 816f743f: full vitest 159 files, 5,055 passed + 1 skipped; scripts/migration 23 files, 862; typecheck 0.
+- claude/import-preflight 49be0489: preflight contract 7/7; typecheck 0.
+- claude/history-h0b b66172ab: history-apply + history-store contracts 40/40; typecheck 0.
+No database, browser or real data was used.
+Live URL: none. These are CLI, migration and doc changes with no screen. For the record, the accounts (local synthetic, password LocalDemo!2026):
+- admin: demo.admin.a@example.test
+- teacher: demo.teacher.a@example.test
+- parent: demo.parent.a@example.test
+- student: demo.student.ready
+What to inspect: links.test.ts (the split cases), workbook.ts:21-24, the two renamed files and their ordering checks.
