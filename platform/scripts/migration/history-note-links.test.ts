@@ -99,7 +99,7 @@ describe('history note links: the shared fixture', () => {
       const outside = regex.replace(/\[\^?[^\]]*\]/g, 'C').replace(/\\\./g, 'D');
       expect(outside, name).not.toMatch(/[\[\].]/);                     // no nested bracket, no unescaped dot
       expect(outside, name).not.toMatch(/[+*?}][+?]/);                  // no lazy or possessive quantifier
-      expect(outside.replace(/\{2,\}/g, ''), name).not.toMatch(/[{}]/); // {2,} is the only bound
+      expect(outside.replace(/\{2,\}|\{0,31\}/g, ''), name).not.toMatch(/[{}]/); // {2,} and {0,31} are the only bounds
       expect(outside.replace(/\(\?:[\^$]\|/g, '(?:'), name).not.toMatch(/[\^$]/); // anchors only as (?:^| and (?:$|
       expect(outside.replace(/\(\?:/g, ''), name).not.toMatch(/[(?]/);  // every group is (?: ), and there is no ? quantifier
     }
@@ -114,9 +114,22 @@ describe('history note links: the shared fixture', () => {
   });
 
   it('gives the same answer for the whole text and for its whitespace-separated parts', () => {
-    // The review workbook masks by part (section 5), so a part-by-part check must agree with the rule.
+    // Revision 7: the workbook masks a whole cell (a split link left its tail visible), but every example still has
+    // its link inside one part, so the rule reads the same either way.
     const byPart = (text: string) => text.split(/\s+/u).some(part => part !== '' && hasLink(part));
     expect([...fixture.refuse, ...fixture.allow].filter(example => byPart(example.text) !== hasLink(example.text)).map(example => example.reason)).toEqual([]);
+  });
+
+  // Relief 8 Oct 23:40 P3 4: the unbounded scheme run backtracked quadratically in V8 (1.6 s for one 50,000-character
+  // note). Bounded at 32 it answers fast, and the same as the unbounded form, since the pattern is not anchored.
+  it('answers a long run of letters quickly, and as the unbounded scheme pattern would', () => {
+    const scheme = compiled.find(pattern => pattern.name === 'scheme')!.test, unbounded = /[a-z][a-z0-9+.-]*:\/\//u;
+    const long = 'a'.repeat(50000), started = performance.now();
+    expect(hasLink(long)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(400);
+    for (const text of [long, long + '://x', 'a'.repeat(31) + '://', 'a'.repeat(32) + '://', 'a'.repeat(33) + '://', '9'.repeat(40) + 'a://', ':// a', 'a.b+c-d://',
+      ...[...fixture.refuse, ...fixture.allow].map(example => prepare(example.text))])
+      expect(scheme.test(text), text.slice(0, 40)).toBe(unbounded.test(text));
   });
 
   it('does not treat a phone number as a link', () => {

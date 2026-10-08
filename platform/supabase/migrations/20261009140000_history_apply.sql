@@ -565,10 +565,10 @@ $$;
 -- ~ and no flag. The contract test pins every pattern equal to the fixture; Relief runs every fixture example here.
 create function history_private.has_link(p_text text) returns boolean
 language sql immutable set search_path=pg_catalog set standard_conforming_strings=on as $$
- select v.t ~ '[a-z][a-z0-9+.-]*://'
+ select v.t ~ '[a-z][a-z0-9+.-]{0,31}://'
   or v.t ~ '(?:^|[^a-z0-9])www\.'
   or v.t ~ '[a-z0-9_%+-]@(?:[a-z0-9-]+\.)+[a-z]{2,}'
-  or v.t ~ '(?:^|[^a-z0-9-])(?:bit\.ly|tinyurl\.com|forms\.gle|goo\.gl|youtu\.be|youtube\.com|facebook\.com|fb\.com|fb\.me|m\.me|instagram\.com|tiktok\.com|drive\.google\.com|docs\.google\.com|meet\.google\.com|sites\.google\.com|line\.me|lin\.ee|t\.me|zoom\.us|discord\.gg|dropbox\.com|onedrive\.live\.com|1drv\.ms|learn\.algonova\.id)(?:$|[^a-z0-9-])'
+  or v.t ~ '(?:^|[^a-z0-9-])(?:bit\.ly|tinyurl\.com|forms\.gle|goo\.gl|youtu\.be|youtube\.com|facebook\.com|fb\.com|fb\.me|m\.me|instagram\.com|tiktok\.com|drive\.google\.com|docs\.google\.com|meet\.google\.com|sites\.google\.com|line\.me|lin\.ee|t\.me|zoom\.us|discord\.gg|dropbox\.com|onedrive\.live\.com|1drv\.ms|algonova\.id)(?:$|[^a-z0-9-])'
   or v.t ~ '[a-z0-9]\.[a-z]{2,}/[a-z0-9_~%?#=&@+-]'
   or v.t ~ '[a-z0-9]\.(?:com|net|org|edu|gov|io|co|th|ly)(?:$|[^a-z0-9-])'
  from (select pg_catalog.translate(p_text, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ', 'abcdefghijklmnopqrstuvwxyz') as t) v
