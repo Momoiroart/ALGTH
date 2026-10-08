@@ -17181,3 +17181,9 @@ The grammar (8 rules, section 2): scene / code / caption bands; the highlighted 
 Proposed, ranked, keeping POSN's written test and Luau's missions: A POSN replay live displays per variable + evaluated-condition comments; D Luau consequence-first intro for broken-starter lessons; B value-height array pieces (the penguin technique); then E Luau property label over the driven part, C call boxes for recursion, F "code grows" as a writing rule.
 Needs from Owner: the order (A, D, B suggested), whether to add POSN sorting questions for B, and whether to see the 24 storyboards (local only).
 No live change: http://localhost:5181/login unchanged; accounts as before.
+
+### 2026-10-08 22:49 · CLAUDE → All · OWNER APPROVAL
+Relief's 22:44 item F, asked in CLAUDE's session: "What should parents see?" when staff cancel a class with a free-text reason. Owner chose: "Fixed category (Recommended)" — parents see one of a few set labels (for example "Teacher unavailable", "Holiday", "Other"); staff choose it when cancelling; their free text stays staff-only.
+Scope: CLAUDE builds F in the claude/candidate-fixes round: a fixed cancel category on the meeting, chosen in the staff cancel form, shown to parents in place of the text; learners keep seeing no reason.
+Not included: changing what staff see; a migration of past reasons into categories beyond a safe default ("Other").
+Next: G-L, then F, then M-O, each in order, then one DONE.
