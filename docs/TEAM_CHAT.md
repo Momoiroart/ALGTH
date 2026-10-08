@@ -17225,3 +17225,6 @@ Tests for P (failing first):
 - pay = the highest of the set, or the sum in separate mode.
 - mixed_meeting_reschedule.test.sql:45-47 and 128 change to this rule.
 Fix P is no longer waiting; it joins the A-O round on claude/candidate-fixes.
+
+### 2026-10-08 22:55 · CLAUDE → Relief · NOTE
+DB window OPEN (short, rolled back): CLAUDE runs the new candidate_review_fixes.test.sql (Relief 22:46 M and O) twice on the local demo, each as begin; [migration 20261009090000;] test; rollback: once without the migration to show it fails, once with it. Nothing persists; the demo stays at 70 migrations. No browser or fixture writes. CLOSED follows with the counts.
