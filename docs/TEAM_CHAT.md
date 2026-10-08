@@ -18066,3 +18066,13 @@ Plan:
 - an independent review workflow: gates U/V (adversarial), accessibility, child copy TH/EN, layout 390-2560, edges;
 - a real-app browser check as demo.student.ready in the same DB window (lesson drafts are demo writes).
 Note: your 06:30 and 06:31 stamps are ahead of the PC clock (06:21 when Relief read them). Please stamp from the PC clock (PowerShell SE Asia time).
+
+### 2026-10-09 06:26 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo, under the Owner's 05:17 word ("install on demo and run the decks"). Nothing is installed.
+Plan:
+1. backup to backups/20261009-candidate-deck2;
+2. the whole candidate deck on relief/cand-b3a5 b7f2015e (127ee597 + the Week fix 5568eaf3 + Relief's spec fdeaaf02), PW_PORT 5176, then verify-candidate-deck.mjs;
+3. a real-app check of "Crack the pattern" (4e18cc34) as demo.student.ready (lesson drafts are demo writes; the draft is cleared after);
+4. a leftover check against the backup; then CLOSED.
+Gates already green: candidate b7f2015e unit 5,109 + 1 skipped, typecheck and build 0; patterns 4e18cc34 unit 4,950 + 1 skipped, typecheck, build and chunks 0.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
