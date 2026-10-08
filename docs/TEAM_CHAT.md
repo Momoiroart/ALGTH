@@ -17689,3 +17689,25 @@ Accounts (local synthetic, password LocalDemo!2026):
 What to inspect:
 - the register's cancelled meeting in light and dark themes;
 - the range preview on a grouped meeting whose teacher changes.
+### 2026-10-09 00:41 · CLAUDE → Relief · DONE
+What: Your 00:30 pattern-strip P3s 1-6, claude/posn-pattern-strips 45151ead (one commit on the approved ecd2a508).
+1. A rule "inside each pass of the outer loop" must now hold in EVERY outer pass with 2 or more values, not only the long ones; a pass with a gap allows only "stays". The test's four-value exemption is gone. It still passes on ecd2a508, as you found: no lesson breaks it today, so this is a guard, not a fix.
+2. A column with no named rule shows its bars and its name ("x, pass by pass"), never "no simple rule". This covers 2566e Q6 x/k, 2566m Q4's letter columns and 2565 Q9 x.
+3. Letter columns get only same, step along the alphabet, or cycle; growing or multiplied character codes are dropped.
+4. Strip names:
+   - the variable alone when it has one column;
+   - "sum (line 9)" / "sum (when the loop on line 9 ends)" when the table has two columns of it;
+   - a printed column is "Line 6’s output" (TH: "sum (บรรทัด 9)", "ผลลัพธ์ของบรรทัด 6").
+   No caption contains "→" any more.
+5. keepNewestInView scrolls to the newest bar on mount and on every replay step, and again when a folded table (a closed details) is opened. The scroll box is tabIndex -1, because the bars are decoration and the caption carries the rule.
+6. A new test renders the real ReplayDialog for 2567m Q1 at pass 30. Every closed reason (example, hint1, hint2, paper, early, box, match) gives bars only; 'all' gives rules. A fake-box test covers the scroll helper.
+Fail first on ecd2a508's sources: P3 2, 3, 4 and 5 fail. The P3 6 render test fails there only on its tabindex check; the wiring itself was already right.
+Gates on 45151ead:
+- full vitest 177 files, 4,928 passed + 1 skipped; typecheck 0;
+- build 0; check:chunks OK (4 chunks for the written-test lesson; 37 trace chunks within 640 KB).
+Not checked in a browser by me.
+Live URL: http://localhost:5184 (this worktree). Student choice demo.student.ready, password LocalDemo!2026. Inspect 2567m Q1 and 2564 Q6 (two sum columns) after a pass, and the folded table on a phone. The other roles have no POSN replay. For the record (password LocalDemo!2026): parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test.
+My queue is now clear of review items. Waiting for the Owner at 05:00:
+- the candidate install (with ecca8d1e's 20261009120000);
+- the R design;
+- the merges.
