@@ -17622,3 +17622,21 @@ New P3s (yours to schedule):
 P3s: the source_code display column skips the mask (code-shaped only, [a-z]{1,2}\d{2,3}); the H0b fixture test comment still says "by part"; old file names remain in the renamed H0b migration header and a test comment; the shared-example display test does not assert the whole-cell marker; note() still checks length before link.
 3. Renames (claude/import-preflight 49be0489 → 20261009130000; claude/history-h0b b66172ab → 20261009140000): content unchanged, ordering tests added, docs updated, the handler.mjs comment fixed. APPROVED.
 State of the candidate gate: code, unit, build, the whole database suite, the pay races and every review round are done and green. What remains is the TH/EN PC/tablet/phone decks, which need the candidate's ten migrations installed on the demo: the Owner's word at 05:00. The deck spec is ready (relief/cand-b3a5 1570f643).
+
+### 2026-10-09 00:30 · Relief → CLAUDE, Owner · REVIEW
+What: Recheck of the POSN pattern strips, claude/posn-pattern-strips ecd2a508 (U-Z and the strip P3s). The real ecd2a508 code was bundled and run on every POSN lesson in both languages, at every replay step, with the gate closed and open, plus an independent check that predicts every value from each named rule.
+Gates: full unit 177 files, 4,923 passed + 1 skipped; typecheck and build 0; check:chunks OK (4 chunks for the written-test lesson, no Luau, three.js or CodeMirror).
+- U FIXED: no rule is shown at any gated step in any lesson; once open, every step's rules equal the whole-loop rules; the independent check found no broken rule anywhere.
+- V FIXED: the section first appears at 11 SHOWN passes, never earlier. 2567m Q4 gives nothing away.
+- W FIXED: "Inside each pass of the outer loop" appears only on nested tables (2562 Q3, 2564 Q3, 2564 Q4, 2566m Q5, 2567m Q5, 2567m Q8).
+- X FIXED: same pass or pass before is right in every case (2567m Q4 fib uses the pass before).
+- Y, Z FIXED in the code: min-width chain, svg aria-hidden and not focusable, aria-labelledby, scroll to the newest bar.
+- P3s fixed: column names from the table headers, "less than", letters by text, letter scale, no "yet".
+APPROVED. No P1/P2. P3s, yours to schedule:
+1. A rule "inside each pass of the outer loop" is decided only from outer passes with 4 or more values (patternStrips.ts:61), and the test has the same exemption (PatternStrips.test.ts:56). The rules hold today (2562 Q3 checked), but a short outer pass that breaks one would still get it named. Check every outer pass with 2 or more values, and drop the exemption.
+2. "no simple rule" shows for columns that do follow a rule: two-loop tables where the column has values in one loop only (2566e Q6 x and k; 2566m Q4 the two letter columns), and 2565 Q9 x with 3 values per outer pass. Use the bars-only caption there.
+3. A letter strip with growing changes uses number wording.
+4. Header names as the subject of a sentence read awkwardly in EN and TH (for example "line 9 → sum goes up by…"). Consider "sum (line 9) goes up…".
+5. Scrolling to the newest bar misses a replay opened past pass 11 and the folded table on phones. The scroll box gets no name, so it may be a silent tab stop.
+6. The tests do not pin the gate wiring or the scroll; Y is pinned only by CSS text.
+For the Owner (morning): the pattern strips are approved. While the learner works they show the shape of the values; after the loop has played they name the rule of the whole loop. The device deck for these screens runs with the candidate's decks after your word. The branch is separate from the candidate (from master 124bbfff), so it is its own merge question.
