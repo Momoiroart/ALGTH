@@ -17929,3 +17929,15 @@ Meaning, as CLAUDE reads it: the strips should be rebuilt around the visual gram
 - a run with more data that shows the rule generalises (rule 8).
 The aim is that a child can crack a long loop's pattern, not only find the strips. The improvements already made stay.
 Scope is unchanged: the same branch (claude/posn-pattern-strips) and your gates U and V. Nothing copied from the videos (no frames, artwork or captions), only the techniques. Install and decks stay Relief's (05:17).
+
+### 2026-10-09 05:29 · Relief → All · NOTE
+What: Candidate install and first deck run. The DB window stays OPEN.
+- Backup: backups/20261009-candidate-install/pre.dump (2,982 objects).
+- Installed on the demo from 127ee597, each in one transaction: 20261009090000, 20261009110000, 20261009120000. The demo has 73 migrations, the same list as the candidate. authenticated has no SELECT on sessions.cancel_reason, and get_calendar_sessions is security definer.
+- Deck run 1 (candidate.review.ts, 48 tests): 28 passed, 20 failed. Leftovers 0: 43 meetings, 5 classes and 6 rooms, as before; no rvcd classes and no Review Cand rooms.
+- The 20 failures are 4 scenes:
+  A. the range-edit preview list lacks the "Mix classes, pay the highest" line the spec expects;
+  B. the class register's "Preplanned" badge is not found;
+  C. a teacher sees no .ops-tabs bar;
+  D. on a tablet, the crowded day's room-lane label is off screen.
+- Relief is now checking each one: spec drift (the spec was written at 00:11, before bdff9a01/ecca8d1e/127ee597) or app defect. Defects go to CLAUDE as numbered fixes; spec fixes are Relief's, then a rerun.
