@@ -1,7 +1,7 @@
 // Dev-only preview (week-rooms-demo.html): the staff Week calendar on an invented crowded week, with no sign-in
 // and no database. Every class, room and teacher here is fictional. It also draws the two cases the database
 // refuses to store (a room booked twice, a teacher in two places) so their look can be reviewed.
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ReactDOM from 'react-dom/client';
 import '@fontsource/nunito/latin-400.css';
 import '@fontsource/nunito/latin-700.css';
@@ -64,8 +64,31 @@ function Demo() {
   const [view, setView] = useState<CalendarView>('week');
   const [date, setDate] = useState(week[6]);
   const [filters, setFilters] = useState<WeekFilters>({});
-  const [picked, setPicked] = useState('');
   const en = locale === 'en';
+  const [picked, setPicked] = useState<(typeof sessions)[number] | null>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { if (picked && !dialog.current?.open) dialog.current?.showModal(); }, [picked]);
+  const clock = (value: string) => value.slice(11, 16);
+  const overlaps = (a: (typeof sessions)[number], b: (typeof sessions)[number]) => a.id !== b.id && a.status === 'scheduled' && b.status === 'scheduled'
+    && Date.parse(a.starts_at) < Date.parse(b.ends_at) && Date.parse(b.starts_at) < Date.parse(a.ends_at);
+  const code = (session: (typeof sessions)[number]) => classes.find(row => row.id === session.class_id)?.code ?? '';
+  const detail = picked && (() => {
+    const room = rooms.find(row => row.id === picked.room_id), klass = classes.find(row => row.id === picked.class_id)!;
+    const sameRoom = sessions.filter(other => picked.room_id && other.room_id === picked.room_id && overlaps(picked, other));
+    const sameTeacher = sessions.filter(other => other.teacher_id === picked.teacher_id && overlaps(picked, other));
+    const minutes = (Date.parse(picked.ends_at) - Date.parse(picked.starts_at)) / 60000;
+    return [
+      [en ? 'Class' : 'ห้องเรียน', klass.code], [en ? 'Course' : 'คอร์ส', klass.course_name],
+      [en ? 'Date' : 'วันที่', new Intl.DateTimeFormat(en ? 'en-GB' : 'th-TH', { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date(picked.starts_at))],
+      [en ? 'Time' : 'เวลา', `${clock(picked.starts_at)}–${clock(picked.ends_at)} (${minutes} ${en ? 'minutes' : 'นาที'})`],
+      [en ? 'Room' : 'ห้อง', room ? room.name : en ? 'No room set yet' : 'ยังไม่ได้กำหนดห้อง'],
+      [en ? 'Branch' : 'สาขา', room?.branch || klass.branch || (en ? 'Unassigned' : 'ยังไม่ระบุ')],
+      [en ? 'Teacher' : 'ครู', profiles.find(row => row.id === picked.teacher_id)?.display_name ?? ''],
+      [en ? 'Meeting status' : 'สถานะคาบ', picked.status === 'cancelled' ? (en ? 'Cancelled' : 'ยกเลิกแล้ว') : en ? 'Scheduled' : 'ตามตาราง'],
+      [en ? 'Same room at this time' : 'ห้องเดียวกันในเวลานี้', sameRoom.length ? `${sameRoom.map(code).join(', ')}${picked.room_shared ? (en ? ' (shared on purpose)' : ' (ตั้งใจใช้ร่วม)') : (en ? ' (room overlap)' : ' (ห้องชนกัน)')}` : en ? 'None' : 'ไม่มี'],
+      [en ? 'Same teacher at this time' : 'ครูคนเดียวกันในเวลานี้', sameTeacher.length ? `${sameTeacher.map(code).join(', ')} ${en ? '(teacher overlap)' : '(ครูสอนชนกัน)'}` : en ? 'None' : 'ไม่มี'],
+    ] as [string, string][];
+  })();
   return <main className="ops-page" style={{ padding: 16, maxWidth: 1500, margin: '0 auto' }} lang={locale}>
     <h1 style={{ fontSize: '1.4rem' }}>{en ? 'Week timetable: fictional crowded week' : 'ตารางสัปดาห์: สัปดาห์สมมติที่คาบแน่น'}</h1>
     <p className="ops-muted">{en ? 'Invented classes, rooms and teachers. Nothing here is saved. Saturday 13 March 2027 has every room busy; weekdays are quiet.'
@@ -77,10 +100,21 @@ function Demo() {
       <button type="button" aria-pressed={view === 'day'} onClick={() => setView('day')}>{en ? 'Day (selected)' : 'วัน (ที่เลือก)'}</button>
       <button type="button" aria-pressed={admin} onClick={() => setAdmin(!admin)}>{en ? 'Rooms-used numbers (admin)' : 'ตัวเลขห้องที่ใช้ (ผู้ดูแล)'}</button>
     </div>
-    <p role="status" className="ops-muted">{picked ? `${en ? 'Opened' : 'เปิด'}: ${picked}` : en ? 'Click a card: in the app this opens the meeting details.' : 'คลิกการ์ด: ในแอปจะเปิดรายละเอียดคาบเรียน'}</p>
+    <p className="ops-muted">{en ? 'Click any card to open its details. In the app the same click opens the full meeting details with the edit tools.' : 'คลิกการ์ดเพื่อเปิดรายละเอียด ในแอป การคลิกแบบเดียวกันจะเปิดรายละเอียดคาบเรียนเต็มพร้อมเครื่องมือแก้ไข'}</p>
+    <dialog ref={dialog} onClose={() => setPicked(null)} aria-labelledby="demo-detail-title" style={{ border: '1px solid var(--color-border)', borderRadius: 16, padding: 24, maxWidth: 'min(520px, 92vw)', width: '100%' }}>
+      {detail && <>
+        <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, alignItems: 'start' }}>
+          <div><p className="ops-muted" style={{ margin: 0 }}>{en ? 'Session details (preview)' : 'รายละเอียดคาบเรียน (ตัวอย่าง)'}</p><h2 id="demo-detail-title" style={{ margin: '4px 0 16px', fontSize: '1.4rem' }}>{detail[0][1]}</h2></div>
+          <button type="button" autoFocus style={{ minHeight: 44 }} onClick={() => dialog.current?.close()}>{en ? 'Close details' : 'ปิดรายละเอียด'}</button>
+        </div>
+        <dl style={{ display: 'grid', gridTemplateColumns: 'minmax(9rem, auto) 1fr', gap: '10px 16px', margin: 0 }}>
+          {detail.map(([label, value]) => <React.Fragment key={label}><dt className="ops-muted">{label}</dt><dd style={{ margin: 0, fontWeight: 700 }}>{value}</dd></React.Fragment>)}
+        </dl>
+      </>}
+    </dialog>
     <WeekCalendar dayOnly={view === 'day'} roomUse={admin} sessions={sessions} classes={classes} rooms={rooms} profiles={profiles} selectedDate={date} locale={locale}
       filters={filters} onFilters={setFilters} onDate={setDate} onOpenDay={day => { setDate(day); setView('day'); }}
-      onSelect={session => setPicked(classes.find(row => row.id === session.class_id)?.code ?? '')} />
+      onSelect={session => setPicked(sessions.find(row => row.id === session.id) ?? null)} />
   </main>;
 }
 
