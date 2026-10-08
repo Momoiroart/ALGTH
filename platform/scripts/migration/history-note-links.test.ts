@@ -131,12 +131,12 @@ describe('history note links: the shared fixture', () => {
     for (const text of [long, long + '://x', 'a'.repeat(31) + '://', 'a'.repeat(32) + '://', 'a'.repeat(33) + '://', '9'.repeat(40) + 'a://', ':// a', 'a.b+c-d://',
       ...[...fixture.refuse, ...fixture.allow].map(example => prepare(example.text))])
       expect(scheme.test(text), text.slice(0, 40)).toBe(unbounded.test(text));
-    // The listed difference, and its edge: 31 non-letters after the letter still match.
+    // The listed difference (32 or more non-letters before ://), and its edge: 31 still match (Relief 9 Oct 01:58).
     for (const text of ['a' + '0'.repeat(32) + '://x', 'x' + '-'.repeat(32) + '://y', 'a' + '.+-9'.repeat(8) + '://']) {
       expect(unbounded.test(text), text).toBe(true); expect(scheme.test(text), text).toBe(false);
     }
     for (const text of ['a' + '0'.repeat(31) + '://x', 'x' + '-'.repeat(31) + '://y']) expect(scheme.test(text), text).toBe(true);
-    expect(fixture.not_covered.some(line => line.includes('31 or more characters just before ://'))).toBe(true);
+    expect(fixture.not_covered.some(line => line.includes('32 or more characters just before ://'))).toBe(true);
   });
 
   it('does not treat a phone number as a link', () => {
