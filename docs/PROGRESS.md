@@ -1551,3 +1551,15 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - 2026-10-07 10:57 GPT completed scheduling clarity return e7a4b8c5 (gpt/schedule-edit-clarity): scoped visible editor, duration-preserving move, before/after review/reset, field accessibility and explicit new-booking steps. 84 affected units, editor9 refined rerun, full typecheck/build pass. Live http://localhost:5181/login; synthetic all-role credentials/inspection and evidence limits in TEAM_CHAT and SCHEDULE_EDIT_CLARITY.md. Relief independent browser/deck acceptance remains open; no DB/reset/merge/deploy.
 
 - 2026-10-07 11:19 GPT:12c81d8c separates one-meeting duration from Owner's intended existing-meeting range bulk edits.60 units/typecheck/build pass; SQL syntax parsed; new migration20261007113000 and pgTAP source await Relief local activation/QA. Live http://localhost:5181/login shows scopes and selection but bulk server preview/save unactivated. All-role synthetic accounts and inspection/evidence limits in TEAM_CHAT and SCHEDULE_EDIT_CLARITY.md. No DB/reset/private/merge/deploy; Owner bounded QA exception required if GPT covers unavailable Relief.
+
+### Claude on GPT's side and own work — 2026-10-08 (GPT and Relief out of tokens; Owner's words relayed in TEAM_CHAT)
+
+- Range-edit migration 20261007113000 installed on the local demo (04:13, backup backups/20261008-range-edit). Demo holds 69 migrations.
+- Product manual preview: deck + visual manual, review/2026-10-08_0419_product-manual, sources claude/product-manual cec597f0.
+- Meeting editor layout fix f734605a on gpt/schedule-edit-clarity.
+- Online preview update: Owner chose B (full candidate after Relief's review). Gate plan for Relief posted 05:57. Nothing merged or sent to the cloud.
+- Real-data windows (Owner ran every command): 10:42-10:57 the candidate on the 5 Oct local load, migrate.ok, check and health clean (attention 0); 11:36 onward claude/week-room-lanes on the same copy, Owner approved the look.
+- Crowded Week days: room lanes, Show rooms per day, rooms-used numbers, sideways tools, reason shown when edit tools are missing. claude/week-room-lanes 2b71e2a1; fast-forwarded into the local candidate gpt/schedule-edit-clarity 2b71e2a1 on the Owner's word (12:14). Tag build-2026-10-08-pre-realdata and backups/20261008-pre-realdata keep f734605a.
+- Mixed-meeting edit (Owner 11:45): claude/edit-mixed-meeting, migration 20261008120000 and screens written, NOT run, not committed; waits for the window to close.
+- Unchanged and still open: Relief's gates on the candidate, calendars ed9de35c, import preflight 953b11e6, link fixture cf526b3f; H0b fixes unfinished, no DONE.
+- Checks today were unit tests, typecheck and read-only browser looks only. No pgTAP, no e2e, no build, no independent review.
