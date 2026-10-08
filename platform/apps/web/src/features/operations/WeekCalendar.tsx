@@ -29,6 +29,16 @@ export interface WeekCalendarProps extends DenseDayInput {
   courseForSession?: (session: Record<string, any>) => string;
 }
 
+/**
+ * The Week grid's columns when a crowded day is open: the hour axis, the open day at its lanes' width, and every other
+ * day at a fixed 132 px. The heading row and the body row are two grids with this one template; a flexible 1fr would
+ * resolve to different widths in them (the heading's grows with its text, the body's absolutely placed blocks do not),
+ * so the opened day's lane labels drifted off their lanes (Relief 9 Oct 05:34 P2). Fixed tracks match in both rows.
+ */
+export function crowdedColumns(days: readonly { units: number }[], open: readonly boolean[], dayOnly: boolean, cardWidth: number, useWidth: number) {
+  return `52px ${days.map((day, k) => (open[k] ? `${useWidth + day.units * cardWidth}px` : dayOnly ? 'minmax(0,1fr)' : '132px')).join(' ')}`;
+}
+
 export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilters, onDate, onOpenDay, onSelect, unavailableText, courseForSession, ...input }: WeekCalendarProps) {
   const id = useId(), t = input.locale === 'en' ? weekCalendarEn : weekCalendarTh;
   const dc = input.locale === 'en' ? denseCalendarEn : denseCalendarTh;
@@ -51,7 +61,7 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
   const isOpen = (day: { crowded: boolean; date: string }) => day.crowded && (dayOnly || day.date === openDate);
   const cardWidth = dayOnly ? 150 : 124, useWidth = roomUse ? 116 : 0;
   const anyCrowded = displayedDays.some(isOpen);
-  const template = `52px ${displayedDays.map(day => isOpen(day) ? `${useWidth + day.units * cardWidth}px` : dayOnly ? 'minmax(0,1fr)' : 'minmax(132px,1fr)').join(' ')}`;
+  const template = crowdedColumns(displayedDays, displayedDays.map(isOpen), dayOnly, cardWidth, useWidth);
   const gridStyle = anyCrowded ? { gridTemplateColumns: template } : undefined;
   const place = (card: WeekCard, day: { crowded: boolean; date: string }) => {
     if (!isOpen(day)) return { left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` };

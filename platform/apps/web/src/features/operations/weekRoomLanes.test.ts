@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { buildWeekCalendar, WEEK_CROWDED_COLUMNS } from './weekCalendarModel';
+import { crowdedColumns } from './WeekCalendar';
 
 const uuid = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
 const day = '2026-10-10'; // a Saturday
@@ -88,5 +89,18 @@ describe('Week room lanes on a crowded day', () => {
     expect(d.roomUse.find(r => r.hour === 600)!.branches[0]).toEqual({ key: 'branch:samyan', need: 1, total: 2, state: 'free' });
     expect(card(d, 1).conflict.shared).toBe(true);
     expect(card(d, 1).conflict.room).toBe(false);
+  });
+});
+
+// Relief 9 Oct 05:34 P2: the heading row and the body row are two grids with one template, so a flexible track resolved
+// to different widths in them and the opened day's lane labels drifted off their lanes. Every track is fixed now.
+describe('the Week grid columns with a crowded day open', () => {
+  it('gives the opened day the width of its lanes and every other day a fixed 132 px, with no flexible track', () => {
+    const template = crowdedColumns([{ units: 1 }, { units: 6 }, { units: 1 }], [false, true, false], false, 124, 116);
+    expect(template).toBe('52px 132px 860px 132px');
+    expect(template).not.toMatch(/fr|minmax|auto/);
+  });
+  it('keeps the single day of Day view filling its column', () => {
+    expect(crowdedColumns([{ units: 4 }], [true], true, 150, 0)).toBe('52px 600px');
   });
 });
