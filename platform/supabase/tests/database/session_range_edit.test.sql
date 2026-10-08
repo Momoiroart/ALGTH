@@ -16,6 +16,9 @@ insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends
  (pg_temp.k(31),pg_temp.k(1),pg_temp.k(10),pg_temp.k(21),pg_temp.k(4),'2026-10-28 13:00+07','2026-10-28 14:30+07','regular','{python-start}'),
  (pg_temp.k(40),pg_temp.k(1),pg_temp.k(11),pg_temp.k(20),pg_temp.k(3),'2026-10-14 13:00+07','2026-10-14 14:30+07','regular','{coding-knight}'),
  (pg_temp.k(41),pg_temp.k(1),pg_temp.k(11),pg_temp.k(20),pg_temp.k(3),'2026-10-28 13:00+07','2026-10-28 14:30+07','regular','{coding-knight}');
+-- audit_sessions writes one row per fixture insert above; the assertions count rows written after this point.
+create temporary table audit_base as select count(*)::int n from public.audit_log where org_id=pg_temp.k(1);
+grant select on audit_base to authenticated;
 create temporary table plans(p jsonb);
 grant select,insert on plans to authenticated;
 create function pg_temp.preview() returns jsonb language sql as $$ select public.preview_session_range_edit(pg_temp.k(10),array[pg_temp.k(30),pg_temp.k(31)],jsonb_build_object('teacher',pg_temp.k(3),'room',pg_temp.k(20),'share',true,'mode','highest')) $$;
@@ -30,13 +33,13 @@ insert into plans select pg_temp.preview();
 select is((select (p->>'count')::int from plans),2,'preview covers exact selected meetings across pay periods');
 select is((select jsonb_array_length(p->'issues') from plans),0,'independent same-branch occurrences can mix across date range');
 select is((select count(*)::int from public.sessions where id in(pg_temp.k(30),pg_temp.k(31)) and teacher_id=pg_temp.k(4)),2,'preview leaves source teachers unchanged');
-select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1)),0,'preview leaves no audit');
+select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1))-(select n from audit_base),0,'preview leaves no audit');
 select is((select count(*)::int from public.session_booking_batches where org_id=pg_temp.k(1)),0,'preview leaves no receipts');
 select throws_ok($$select public.preview_session_range_edit(pg_temp.k(10),array[pg_temp.k(30),pg_temp.k(30)],'{"share":true}')$$,'22023','Invalid range edit','duplicate selection rejected');
 select throws_ok($$select public.preview_session_range_edit(pg_temp.k(10),array[pg_temp.k(40)],'{"share":true}')$$,'42501','Meeting selection unavailable','different-class identity rejected');
 select throws_ok($$select pg_temp.save(jsonb_set((select p from plans),'{plans,1,preview,settings}','{}'::jsonb))$$,'40001','Range edit changed','stale second meeting aborts whole save');
 select is((select count(*)::int from public.sessions where id in(pg_temp.k(30),pg_temp.k(31)) and teacher_id=pg_temp.k(4)),2,'first edit rolls back when second fails');
-select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1)),0,'failed atomic save leaves no audit');
+select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1))-(select n from audit_base),0,'failed atomic save leaves no audit');
 select lives_ok('select pg_temp.save((select p from plans))','entire range saves');
 select is((select count(*)::int from public.sessions where id in(pg_temp.k(30),pg_temp.k(31)) and teacher_id=pg_temp.k(3) and room_id=pg_temp.k(20)),2,'teacher and room copied to each selected meeting');
 select is((select count(*)::int from public.sessions where id in(pg_temp.k(30),pg_temp.k(31)) and ends_at-starts_at=interval '90 minutes'),2,'durations preserved');
