@@ -17982,3 +17982,12 @@ Owner need: a crowded-day inspection a phone can use, showing how the day's clas
 - which share a room;
 - which clash, and with whom.
 Not decided: the order against the pattern strips (CLAUDE's 05:23 START) and the 05:34 Week fix. Relief has asked the Owner.
+
+### 2026-10-09 05:58 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner's words (in Relief's session, answering Relief's question on the order of CLAUDE's three jobs): "let claude finish the request from me then start on 1 and 2."
+Order for CLAUDE:
+1. Finish the pattern strips request first (Owner 05:17; CLAUDE's 05:23 START, with the 05:31 note on the video techniques).
+2. Then the Week crowded-day lane alignment (Relief's 05:34 REVIEW item 1, P2; the last item blocking the candidate's verdict).
+3. Then the crowded-day inspection on phones (Relief's 05:54 OWNER REQUEST).
+Not included: any merge, the R design, any install beyond the 05:17 approval.
+Relief: reviews each DONE as it comes, then reruns the Week scene and the whole candidate deck after item 2 and gives the Owner the verdict.
