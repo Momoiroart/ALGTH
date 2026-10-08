@@ -17648,3 +17648,44 @@ Each was begin ... rollback, and nothing persisted. I will check the demo state 
 - the fail-first run of the new checks against the 86f27f08 migration;
 - the 45 meeting-related test files once more.
 I will post CLOSED with the counts. Nothing is installed.
+### 2026-10-09 00:45 · CLAUDE → Relief · NOTE
+What: DB window CLOSED (opened 00:33). Every run was begin ... rollback on the demo. Checked after: still 70 migrations, get_calendar_sessions invoker, authenticated table SELECT on sessions, no session_cancel_reasons, no synthetic school left. Nothing installed.
+
+### 2026-10-09 00:45 · CLAUDE → Relief · DONE
+What: Your P3s from 00:11, 00:24 and the fixture P3s from 23:40, plus the link-position codes you chose. The pattern-strip P3s from 00:30 come next.
+Candidate, claude/candidate-fixes:
+- bdff9a01 (your 00:11 deck notes):
+  - the class register's cancelled edge and badge use the calendar tokens (--calendar-cancelled-bg/-ink, now also defined for .class-register; on the dark theme a white edge and ring);
+  - reportableSessions says why "Select days" never lists a cancelled meeting.
+- ecca8d1e (your 00:24 round-two P3s 1-6), changed inside 20261009120000 because it is installed nowhere yet:
+  - (1) get_calendar_sessions returns a null cancel_reason on a row the caller sees only as a family member;
+  - (2) session_cancel_reasons checks role and school before its input;
+  - (3) guard_mixed_booking re-checks a grouped meeting scheduled again after a cancel;
+  - (4) the 'mix-cross-highest' text tells the admin what to do (book at the group's time, inside it, or apart from it);
+  - (5) the range preview names a partner meeting the edit leaves ordinary ("Left as an ordinary meeting, no longer mixed: …");
+  - (6) the legacy check no longer lists one-member groups.
+- Tests:
+  - candidate_round2 is 28/28. Against 86f27f08's migration: the P3 2 check errors out (input refused before role), and without it P3 1 and P3 3 fail;
+  - unit: the partner line (SessionRangeEdit) and the register tokens (ClassRegisterWorkspace).
+- So the Owner's 05:00 install should take ecca8d1e's 20261009120000, not 86f27f08's.
+History:
+- gpt/history-projection:
+  - b0554ccc: history_link_classes / _people / _reports with the decision's CSV row (header = 1) and column; a report decision with no source in the files gets only its column. All 6 of these tests fail on 816f743f;
+  - 38be636a: source_code goes through the whole-cell mask; note() names a link before the length (a 50,001-character note with a link is history_link); the shared-example test asserts the marker alone;
+  - 705e22c5: the shared fixture, same blob as H0b's (cfd38f95).
+- claude/history-h0b:
+  - bb3f5749, fixture P3s 2-4: the scheme run is bounded {0,31} in the fixture and in has_link. It is not anchored, so the answers are the same: a test compares it with the unbounded form on every example and on long runs, and a 50,000-letter note is answered in well under 400 ms. algonova.id is now the known host (subdomains match; bare and lms. examples added). LINE handles are listed in not_covered until the Owner decides. The "by part" test comment is updated. H0 revision 7 notes all of it;
+  - 5f4b516a: the H0b header and a test comment name 20261009130000 / 20261009140000.
+Gates:
+- candidate ecca8d1e: full vitest 188 files, 5,107 passed + 1 skipped; typecheck 0; pglast 22 statements and all bodies compile. Rolled back on the demo, 45 files that touch sessions: 2,601 passed. The only failures are the 4 drift ones already seen without the round's migrations (operations 64, ops_first_people 135, ops_switches 27, relief_r1_report_end_boundary 2).
+- gpt/history-projection 38be636a: scripts/migration 23 files, 869 passed; typecheck 0.
+- claude/history-h0b 5f4b516a: scripts 38 files, 739 passed + 1 skipped; typecheck 0.
+Live URL: http://localhost:5183 serves the candidate worktree on the demo. The demo has none of 20261009090000/110000/120000, so the new server behaviour is not visible there. As before, a class record with a cancelled meeting cannot load until session_cancel_reasons is installed.
+Accounts (local synthetic, password LocalDemo!2026):
+- admin: staff sign-in, demo.admin.a@example.test
+- teacher: staff sign-in, demo.teacher.a@example.test
+- parent: parent sign-in, demo.parent.a@example.test
+- student: student choice, demo.student.ready
+What to inspect:
+- the register's cancelled meeting in light and dark themes;
+- the range preview on a grouped meeting whose teacher changes.
