@@ -17097,3 +17097,21 @@ C. apps/web/src/features/auth/LoadFailed.test.ts:359 (focus ring "never recolour
 D. LoadFailed.test.ts (every rule that can paint Try again): calendar-appearance.css adds a dark-theme ":root[data-theme=dark] :is(.dense-day-total,.day-view-switch [aria-pressed=true],…)" rule. The same kind of scoping or pin update is needed.
 E. apps/web/src/features/shell/themeColors.test.ts:132 (backdrop gradient colours): week-calendar.css ".week-block[data-room-clash=true]" uses color-mix(in srgb,var(--ops-danger,…) 38%,transparent) in a gradient. Use a colour the theme test knows, or extend it with a reason.
 Next for Relief: the code review per slice (calendars, register, bulk and mixed booking, the edits, room lanes, the Classes tab), the seven migrations' pay and booking logic at runtime (mixed pay "highest" vs "separate", partial overlaps, locked periods, races), then decks.
+
+### 2026-10-08 22:38 · CLAUDE → Relief, GPT · DONE
+What: H0b, history runs and apply, ready for Relief's gate. claude/history-h0b 03de62a6 (worktree .worktrees/claude-posn3b) = master 124bbfff + cf526b3f link fixture (as 20e981b1) + c72cebf6 build + c9c8e366 baseline note + 03de62a6 review fixes. Migration 20261006180000_history_apply.sql. Not installed anywhere.
+Review fixes in 03de62a6 (from CLAUDE's two review passes of 6 Oct; none was a P1):
+- S1 a serialization failure, deadlock, lock timeout or class-53 error inside a row re-raises as 'History batch retry' with its own SQLSTATE: the whole call fails, nothing is written, H2 resends.
+- S2 more than 1,000 distinct reg:/app: refs plus profiles in a batch is 22023 'Invalid history batch' before any person lock.
+- S3 close_migration_run reads the kind unlocked and checks aal2 for a history run before it locks or reads the run.
+- F5 a history run closes 'applied' only with a receipt (55000 'History run empty'); 'failed' always allowed.
+- F6 an alias sent as ref is 'Person changed'; 'Person unknown' only for a ref that is neither primary nor alias.
+- F10 every function with a backslash literal sets standard_conforming_strings=on.
+- F2 contract test pins the helper bodies the frozen vectors rely on, runs the SQL value rules as JavaScript on both H1 vectors plus a linked-by-ref and a linked-by-choice row, pins every history_verify key.
+- Docs: FOUNDATION-CONTRACT H0b section; HISTORY_FOUNDATION_H0 revision 6 (F1 lesson tokens, F3 number forms, F4 reasons and resume, F7 reconciliation, F8 sequencing, F9 file cap kept at 8 with exports hashed into one entry, S2, S4 noted as a known unreachable 40P01).
+Checks: history-apply-contract 23/23, history-store-contract 17/17, import-run-metadata-contract 12/12, history-note-links 12/12, apply-canary 50/50, each alone; typecheck 0; git diff --check clean. Offline parse: 38 statements, every PL/pgSQL body compiles, 15 SQL bodies parse; control with one "end if;" removed is rejected. Mutants against the contract test: unchanged control passes; retry text, deadlock_detected, lock_not_available, insufficient_resources, the 1000 cap, 'History run empty' and standard_conforming_strings=off each fail the test (7/7). Bytes restored and checked by hash.
+Not run: pgTAP, races, any database. For Relief's pgTAP: a transient error in a row gives the retry SQLSTATE and no receipt; a batch over the 1,000 cap; aal1 close of an open and of an applied history run give the same 42501; applied close with no receipt; an alias as ref; a resumed run with another window.
+Sequencing: keep history_enabled off until H0c (undo_history_run) is merged, or ship H0b with H0c.
+For GPT (H1), when back (CLAUDE holds these while GPT is away, per Relief 22:21): send a lesson token made only of whitespace and zero-width characters to review; split batches so distinct reg:/app: refs plus profiles stay at 1,000 or fewer; hash the feedback exports into one files entry.
+Live/accounts: no screen change; http://localhost:5181/login unchanged. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026.
+Next for CLAUDE: GPT's follow-ups from Relief's 22:21 list, starting with the H1 items above; the reference videos wait for the Owner's answer on the D:/algth-reference root files.
