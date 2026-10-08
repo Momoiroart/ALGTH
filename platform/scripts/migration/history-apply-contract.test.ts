@@ -2,7 +2,7 @@ import { Buffer } from 'node:buffer';
 import { readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-// Builder source contract for history runs and apply, slice H0b (20261006180000; docs/proposals/HISTORY_FOUNDATION_H0.md
+// Builder source contract for history runs and apply, slice H0b (20261009140000; docs/proposals/HISTORY_FOUNDATION_H0.md
 // revision 5, sections 2.4, 4.2, 4.3, 5, 6, 6.1, 9 and 10.1, and Relief's 6 Oct 04:54 P3s 1-5). It does not execute SQL:
 // Relief owns the pgTAP cases (every refusal and replay, the fixture's link examples evaluated in PostgreSQL, the H1
 // vectors applied end to end, aal1 and switch-off callers, history against load and top-up runs) and the races. It pins
@@ -16,7 +16,7 @@ const strip = (text: string) => text.replace(/--[^\n]*/g, '');
 /** Comments and the blank lines they leave removed, so a body compares by its code. */
 const code = (text: string) => strip(text).split('\n').filter(line => line.trim() !== '').join('\n');
 const files = readdirSync(directory).filter(name => name.endsWith('.sql')).sort();
-const NAME = '20261006180000_history_apply.sql';
+const NAME = '20261009140000_history_apply.sql';
 const before = code(files.slice(0, files.indexOf(NAME)).map(read).join('\n'));
 const all = strip(files.map(read).join('\n'));
 const migration = code(read(NAME));
@@ -251,7 +251,10 @@ describe('history runs and apply, H0b (static contract, not DB evidence)', () =>
       expect(files.indexOf(earlier), earlier).toBeGreaterThan(-1);
       expect(files.indexOf(NAME)).toBeGreaterThan(files.indexOf(earlier));
     }
-    expect(files.filter(name => name.startsWith('20261006180000'))).toEqual([NAME]);
+    expect(files.filter(name => name.startsWith('20261009140000'))).toEqual([NAME]);
+    // The demo and the Owner's real copy already hold the candidate's migrations up to 20261009120000, and
+    // `supabase migration up` without include-all refuses an older name (Relief 8 Oct 23:40 P2).
+    expect(NAME > '20261009120000_candidate_round2.sql').toBe(true);
     expect(read(NAME)).toMatch(/^[\x09\x0a\x0d\x20-\x7e]*$/);
     expect(migration).not.toMatch(/\[\[:space:\]\]|\\s/);
   });

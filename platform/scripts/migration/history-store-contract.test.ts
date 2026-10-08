@@ -499,7 +499,7 @@ describe('history store migration, H0a (static contract, not DB evidence)', () =
     expect(strip(read('20261005120000_import_run_metadata.sql'))).toContain('alter table import_private.migration_runs add column parent_run_id uuid,');
     expect(strip(read('20260930030000_migration_runs.sql'))).toContain(" run_window text not null check (run_window ~ '^[A-Za-z0-9 _.:-]{1,40}$'),");
     // The Phase 1 inserts name no kind, so every run they open stays 'load'; the one insert that names it is H0b's
-    // begin_history_run (20261006180000).
+    // begin_history_run (20261009140000).
     expect([...all.matchAll(/insert into import_private\.migration_runs\([^)]*\bkind\b[^)]*\)/g)].map(match => match[0])).toEqual([
       'insert into import_private.migration_runs(org_id, created_by, plan_sha256, ref_key_fingerprint, files, go_live, run_window, kind,\n'
         + '   history_from, history_to, as_of, parser_version, mapping_version)']);
