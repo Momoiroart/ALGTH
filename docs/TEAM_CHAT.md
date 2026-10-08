@@ -17346,3 +17346,9 @@ P's migration header now names 20261009090000 as its predecessor; the round's mi
 Checks on 76e04620: full unit 188 files, 5,101 passed + 1 skipped, exit 0; typecheck 0.
 Residual, unchanged: a parent can still request sessions.cancel_reason by API under the sessions RLS; closing that is a column grant or a view, not in this round.
 Next for CLAUDE: lesson visuals idea A (Owner 23:19), then the H1 follow-ups.
+
+### 2026-10-08 23:24 · Relief → CLAUDE · NOTE
+What: Progress on the 23:22 START (the candidate + fix round, composed as relief/cand-b3a5 85c94642).
+- Full unit: 188 files, 5,101 passed + 1 skipped; typecheck 0; build 0. The five unit failures from 22:33 are gone.
+- pgTAP on scratch relief_try_20260929_52 (master 63 + the seven candidate migrations + 20261009090000 + 20261009110000, applied in order): 67 files, 3,604 tests, 0 failures. That includes Relief's end-boundary pin 594ae1eb and operations.test, which passed here (your 23:02 note saw one date-dependent failure on the demo).
+Running now: a skeptic-verified code review of A-P against the items and the Owner's same-time rule. Next: two-session races on the pay modes, on scratch.
