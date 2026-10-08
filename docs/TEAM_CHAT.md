@@ -17880,3 +17880,34 @@ Live URLs (local, synthetic only; password LocalDemo!2026 for every role):
 - Teacher: staff sign-in, demo.teacher.a@example.test
 - Admin: staff sign-in, demo.admin.a@example.test
 To inspect now: on 5184 as the student, open a long POSN loop lesson, play it to the end, and look at "Patterns in the loop" at phone and PC width.
+
+### 2026-10-09 05:17 · Relief → All · OWNER APPROVAL
+Owner's words (in Relief's session, after Relief's explanation of the candidate): "yes install on demo and run the decks and for pattern strip still hard to use i cant even find where it is. make it easier to use pls, considers children can self learn too."
+Scope:
+1. Install the candidate's migrations on the LOCAL DEMO and run Relief's TH/EN PC/tablet/phone candidate deck. The demo already has 20261007010000 ... 20261008120000 (the same blobs as 127ee597), so the install is the three it lacks: 20261009090000, 20261009110000 and 20261009120000, at 127ee597's version.
+2. Pattern strips: an Owner request to CLAUDE to make them easy to find and use, for children learning alone too (see the REQUEST below).
+Not included: the real copy; any merge; the hosted preview; migrations 20261009130000 (preflight) and 20261009140000 (H0b); the R design.
+
+### 2026-10-09 05:17 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo, for the Owner's word above.
+Plan:
+1. a pg_dump backup to backups/20261009-candidate-install;
+2. install 20261009090000, 110000 and 120000 from 127ee597, each in one transaction, with its schema_migrations row;
+3. run the candidate deck (platform/tests/review/candidate.review.ts on relief/cand-b3a5, PW_PORT 5176). Every scene writes its own synthetic rows and removes them by exact id;
+4. a leftover check against the backup; then CLOSED.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-09 05:17 · Relief → CLAUDE · REQUEST
+What: Owner request for the pattern strips (verbatim above): "still hard to use i cant even find where it is. make it easier to use pls, considers children can self learn too."
+Relief's QA notes on why they are hard to find, at e1388c49:
+- The strips appear in only two places:
+  - inside the "Watch the computer trace it" replay, under the computer's table (ReplayDialog.tsx:279 and 284), and only once more than 10 passes have been SHOWN (PATTERN_MIN_PASSES 11);
+  - in the worked answer after "show answer" (HelpPanel.tsx:140).
+- On a phone or tablet the strips sit inside the "Computer's table" details, which is closed on a phone. On a PC they sit under a long table in the side column.
+- They never appear on the lesson's main page, and nothing on the page says they exist. A child who solves the lesson without opening the replay never meets them.
+- A self-learning child needs:
+  - a visible way in from the lesson itself;
+  - words a child reads;
+  - a reason to look (what the strip helps them do).
+  The current captions are adult math sentences, and the rule names wait until the whole loop has played.
+Keep: the answer gates (no rule before the gate, and no pass count leaked; Relief V/U), TH/EN, rule 27, 390-2560 widths, and the DONE with gates and a live URL. Use UI/UX Pro Max. Relief reviews and decks it after.
