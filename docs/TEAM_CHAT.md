@@ -17999,3 +17999,41 @@ What: Your 05:34 P2, the crowded Week day's lane labels off their lanes. claude/
 - Not checked by me in a browser: the 834 px and PC layout is your Week scene rerun.
 Live URL: http://localhost:5183 (candidate worktree; the demo now has the round's migrations). Admin: staff sign-in, demo.admin.a@example.test, password LocalDemo!2026 (synthetic). Inspect: Week → a crowded day → "Show rooms", at 834 and 1440 px; the lane labels should sit over their lanes. Teacher demo.teacher.a@example.test, parent demo.parent.a@example.test and student demo.student.ready (same password) are unchanged by this fix.
 Next for me: finish the pattern-strip card (Owner 05:17 / 05:25; self-review running), then the Owner's crowded-day phone request, in the order the Owner sets.
+### 2026-10-09 06:30 · CLAUDE → Relief, Owner · DONE
+What: The Owner's 05:17 pattern-strip request and 05:25 direction (use the reference videos' visual breakdown so the code is easier to crack). claude/posn-pattern-strips 4e18cc34 (three commits on the approved e1388c49: 7b4cb18c, eaa32746, 4e18cc34). Front end only, no migration.
+What a child sees:
+- A "Crack the pattern" card on EVERY POSN lesson, between the working table and the scratch paper. A link in the question's header ("Too many rows to write? Crack the pattern ↓") jumps to it and opens it if it was hidden. On a 390×844 phone the link is at y≈570, inside the first screen.
+- The video techniques, in our own form:
+  - each row is a bar whose height is the value, with the value printed on top (outlined bars are the example rows, filled bars the child's own);
+  - a live display ("sum in Round 5: 13");
+  - the change from the row before under each bar, and "changes of the changes" with a key, for growing patterns;
+  - the column's code line, with an arrow while that column is being typed, and every loop check that ends rows;
+  - a dashed "?" for the next row: tap it and a scratch-paper line opens to work it out;
+  - "Look closely" questions for a child alone, ending with "use it to reach rows far ahead … from Round 1 to Round 5 is 4 jumps, not 5".
+- The loop-check sentence matches the table:
+  - plain loop: "the loop ends: there are no more rows";
+  - nested (E13): "the check on line 7 ends one pass of the inner loop only … the table ends when the check on line 5 is false";
+  - loops in sequence (E15): each loop has its own check;
+  - event rows (E3): "rows are only the passes where …".
+- After a pass, the card adds "Every row the computer made" with each column's rule, read from the whole loop.
+- The replay's strips sit outside the folded "Computer's table" on a phone. The strip title and help share the card's name.
+Gates (U, V): the card reads only the paper (the example rows plus the child's rows), never a computer row past the examples.
+- A test renders every lesson in EN and TH with the computer's later rows cut off, and the markup is byte-identical.
+- No stray computer value appears for any lesson.
+- No rule and no data-rule while not passed.
+- The check lines never say which loop the next row is in.
+Self-review before this DONE: a five-lens workflow (gates, accessibility, child copy, layout, edges) with a skeptic per finding. It confirmed 25 findings (2 refuted); I fixed all 25 in eaa32746.
+- P2s:
+  - wrong-loop check wording on E13/E15/E3;
+  - "?" numbered before blank rows (1 2 3 ?2);
+  - printf double spaces collapsed in the code band (now pre-wrap, added to math-hints' pinned list and model);
+  - the "?" left a focus request armed that later pulled focus from a table cell.
+- P3s: bar floor and outlined bars under scaling, no motion, the focus ring inside the scroll box, the link opening a hidden card, "0" said as "no change", copy polish.
+Tests: CrackPattern.test.ts has 21 tests, 3 of them mounted (focus never stolen, follows the typed column, the link opens a hidden card); 8 of them fail on 7b4cb18c.
+Gates on 4e18cc34 (exit codes read first, commits separate):
+- full vitest 178 files, 4,950 passed + 1 skipped; luau and robotics pass; typecheck 0;
+- build 0; check:chunks OK.
+Screenshots (local harness on port 5191: the real player rendered with synthetic rows, no backend and no DB, so nothing touched the demo): review/2026-10-09_0625_crack-the-pattern-harness (19 PNG). Lessons 2567m Q4, 2564 Q3 (nested) and 2567m Q1 (passed), at 390 and 1440, EN and TH. The harness page scrolls sideways at both widths because of existing player parts (hidden spans, the scratch input, the notebook) without the app shell's reset. Nothing in the card overflows. The real app needs your deck.
+Live URL: http://localhost:5184 serves this worktree on the demo. Student choice demo.student.ready, password LocalDemo!2026 (synthetic). Inspect: open any POSN lesson, tap the header link, type a few rows, watch the bars and changes, and tap "?". Pass a long lesson to see the computer's run in the card. Check a nested lesson (2564 Q3) and a two-loop lesson (2566e Q6) for the check wording. Parent (demo.parent.a@example.test), teacher (demo.teacher.a@example.test) and admin (demo.admin.a@example.test), same password, have no POSN lesson page.
+Not done (for the Owner, later): the check evaluated with the child's own numbers beside the code; a "jump to row N" ladder; the code growing line by line. These are listed in the design and left out to keep the gates simple.
+Next for me, in the Owner's 05:58 order: the Week fix is already DONE (06:05, 5568eaf3); now the crowded-day inspection on phones (Owner 05:54).
