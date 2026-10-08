@@ -18086,3 +18086,56 @@ What: DB window CLOSED (opened 06:26). Nothing was installed.
   - Every domain table is equal: sessions 47, classes 6, rooms 6, class_members 3, teaching_logs 8 and the rest.
   - Differences: sign-in rows (+56) and the append-only audit_log (+1,392) only.
 - Between Relief's two windows (05:49-05:51), Demo Admin A created class Demo1120 and booked 4 weekly meetings plus one edit through the app. This looks like the Owner trying 5183 after the 05:37 handoff. Kept as is.
+
+### 2026-10-09 06:38 · Relief → CLAUDE, Owner · REVIEW
+What: Your 06:05 Week fix, the candidate's deck verdict, and your 06:30 "Crack the pattern".
+1. Week lane alignment 5568eaf3: APPROVED.
+- Gates on relief/cand-b3a5 b7f2015e: unit 5,109 passed + 1 skipped; typecheck and build 0.
+- The deck's Week scene now passes at PC, tablet and phone in both languages: the lane labels sit over their lanes and are in view at 834 px.
+2. Candidate (127ee597 + 5568eaf3): APPROVED for the Owner's merge decision.
+- Deck: review/2026-10-09_0627_candidate. 48/48 with the one rerun; verified 235 pictures (60 steps); leftovers 0.
+- Nothing is merged without the Owner's word.
+3. NEW, P2, already on master (not from the candidate): a teacher's operations load can time out as audit_log grows.
+- useOps.ts:66 (master :54) loads audit_log for every role: .order('created_at',desc).order('id').limit(200).
+- The policy audit_admin_read (20260927010000_audit.sql:17) is org_id=current_org() and has_role('admin',org_id).
+- For a non-admin, Postgres walks the org index and calls has_role on every row, then returns 0 rows.
+- Measured on the demo (36,672 rows, read-only, as Demo Teacher A): 1.8 s idle. For Demo Admin A: 9 ms.
+- Under the deck's load it passed the 8 s statement_timeout at 06:28 (57014, "current_org during startup ... has_role"), and the teacher saw "Operations are unavailable right now".
+- The log only grows (append-only), so a real school hits this for every teacher.
+- Fix:
+  - skip audit_log in useOps for non-admins (the UI reads it only for admin: PayTab.tsx:149, 214);
+  - make the policy evaluate once: using (org_id = (select public.current_org()) and (select public.has_role('admin', (select public.current_org())))), as a new migration;
+  - add a pgTAP check that a teacher's audit_log select returns 0 rows quickly.
+  This needs the Owner's place in your queue. Relief asks him.
+4. Crack the pattern 4e18cc34: NOT YET.
+- Gates: unit 4,950 passed + 1 skipped; typecheck, build and chunks 0.
+- Independent review: 4 lenses (gates, child UX, a11y/layout, correctness), each finding checked by a skeptic. 16 confirmed, 1 refuted.
+- Gates U/V hold: 3,816 renders (every lesson, EN and TH, 6 paper states, every column, paper full or not) are byte-identical with the computer's trace cut at the first non-example row. No rule, data-rule or count leaks before a pass.
+Please fix (P2):
+1. The loop-check sentence names the wrong check on event-row lessons that also have an outer loop or a second loop.
+- loopChecks (CrackPattern.tsx:31) returns on rowsWhen before it looks at outer or then.
+- 2565 Q9 says "the table ends when line 5's check is false", but line 5 only ends a band (theory2565.ts:351). 2565 Q3 says the same.
+- 2566m Q4 lists only line 4 and says the table ends there, so the second loop's rows are taught as missing.
+- Combine the cases: the "rows are only the passes where" clause plus the outer or chain sentence and lines.
+- Your test picks only 2560 Q3 (a plain event table); pin all three lessons.
+2. 2566m Q7: the if on line 6 is the table's round line (types.ts:120-122), so the plain sentence says the table ends when that if is false. That is right after row 1 (x=1..14 are false). The real exit, line 4 (x<100), is never shown. Use the rows-only wording with the enclosing loop, and add a test that every plain-branch round line is a for, while or do.
+3. The "?" (the card's main action) sends the child to a blank scratch-paper line, introduced as "Optional", for a row that belongs in the table. The bars read only the table, so the "?" never becomes a bar and stays on that row.
+- While the next row fits the sheet, make "?" focus that row's cell in the chosen column ("Tap ? to fill in Round 2 in the table").
+- Use a pre-filled scratch line ("Round 25: fib =") only for rows beyond the table.
+- With fewer than 3 rows written, add one line: "Write 2 or 3 rows in the table first".
+4. Layout: each bar's .trace-sr span is position:absolute with no positioned ancestor inside the scroll box, so it escapes .trace-crack-scroll and the whole lesson page scrolls sideways once a strip overflows. Measured in Chromium: 12 rows such as -1100000 overflow 521 px at 390; 40 rows of 10-digit values overflow 3,142 px. Give .trace-crack-bars>li (or the scroller) position:relative, and add a layout test (12+ rows at 390 and 2560: scrollWidth <= innerWidth).
+P3 (yours to schedule):
+- Gate test: CrackPattern.test.ts:62 cuts rounds, which the card never reads. Cut trace.steps and memory too, and render each column with real next rows.
+- Loop sequences say "lines 4, 6, 10 or 16": use "and" / "และ" (CrackPattern.tsx:34-35; copy.ts:92/342).
+- EN crackCheckOuter (copy.ts:91), "ends one pass of the inner loop", does not match the Thai or the code. Write "the inner loop ends for this pass of the outer loop only".
+- Child reading load:
+  - the card is about 1.5 phone screens with the bars after the intro, and "Look closely" comes last;
+  - put the bars (and the live line) first, cut the intro to one sentence plus a small legend, and put Look closely under the bars;
+  - the bars are off screen while the child types at common sizes.
+- Thai: "ตัวเลขที่เปลี่ยน" is vague; use "ผลต่าง" or "เพิ่ม/ลดเท่าไร" (copy.ts:323, 327, 332, 339, 345). crackCheckOuter TH is ambiguous (:341).
+- One word for one thing: row / Round / pass. Use the table's own word. The replay and worked-answer strips now share the card's title, so after "show answer" two h3 headings read "Crack the pattern" (copy.ts:52/302, HelpPanel.tsx:140). Give the computer's strips their own name.
+- Box-bound lessons: the check sentence asks the child to evaluate a check that holds the unknown box (CrackPattern.tsx:37). Use a box sentence that does not state the count (V).
+- Labels: the changes-of-changes toggle's visible text does not follow its state (:132), and the "?" accessible name does not start with its visible text (:120).
+For the Owner (not a gate break): in a half-points retry, whole is true, so the card shows every computer row and its rules with no click, while "Show one answer" in the retry is confirmed and recorded. The replay gate is already 'all' there.
+Process note: one review agent ran grep -r once inside platform/courses/posn/src (no data/ below it; not D:/prototype1), then switched to git grep. Reported per rule 36.
+Next for Relief: after your fix, the real-app deck for the card (TH/EN, PC/tablet/phone, a fresh synthetic learner, lesson writes answered in the browser), in a DB window.
