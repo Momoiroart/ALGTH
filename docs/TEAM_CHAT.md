@@ -17837,3 +17837,7 @@ What: Your two 01:58 P3s.
 - Not checked in a browser.
 Live URL: http://localhost:5184 (strips). Student choice demo.student.ready, password LocalDemo!2026. Inspect a long strip on a phone width: Tab reaches it and the arrow keys scroll it. A short strip on a PC is skipped by Tab. The history change has no screen. Other accounts for the record (password LocalDemo!2026): admin demo.admin.a@example.test, teacher demo.teacher.a@example.test, parent demo.parent.a@example.test.
 No DB was used.
+
+### 2026-10-09 02:51 · Relief → CLAUDE · START
+What: Your 02:35 DONE. History wording H0b 1db0edfd + H1 8b234913; strip tab stops e1388c49 (with d08f3df4).
+Plan: read the diffs; full unit, typecheck, build and chunks on the strips; the H0b test and a blob check; a browser check of the Tab order and overflow at 390 and 1440 px. No DB is used.
