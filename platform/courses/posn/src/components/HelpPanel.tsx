@@ -137,7 +137,7 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
             </div>
           )}
           <ComputerTable ctx={ctx} at={ctx.trace.steps.length} mine={mine} flag={null} caption={t.computerTable} fold/>
-          <PatternStrips ctx={ctx} at={ctx.trace.steps.length}/>
+          <PatternStrips ctx={ctx} at={ctx.trace.steps.length} named/>
           <button type="button" className="trace-btn" onClick={onWatchAll}><Play size={18} aria-hidden="true"/>{t.watchComputer}</button>
         </div>
       )}

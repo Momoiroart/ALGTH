@@ -1,10 +1,14 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PatternStrips } from './components/PatternStrips.tsx';
+import { PatternStrips, ruleText } from './components/PatternStrips.tsx';
 import { copyFor, type Ctx } from './components/shared.ts';
+import { traceLessons } from './lessons.ts';
 import { posn2560q1 } from './lessons/theory2560.ts';
-import { posn2567mq1 } from './lessons/theory2567m.ts';
+import { posn2567mq1, posn2567mq4 } from './lessons/theory2567m.ts';
+import { columnPatterns, type ColumnStrip } from './patternStrips.ts';
+import { PATTERN_MIN_PASSES, type Pattern } from './patterns.ts';
 import { deriveRounds, lessonLines, states } from './trace-core.ts';
 import type { Locale, TraceLesson } from './types.ts';
 
@@ -14,42 +18,178 @@ async function ctxFor(lesson: TraceLesson, locale: Locale = 'en'): Promise<Ctx> 
   const code = lessonLines(lesson);
   return { id: 'test', locale, t: copyFor(locale, lesson), lesson, trace, rounds: deriveRounds(trace, lesson.table, code), memory: states(trace), code };
 }
-const html = (ctx: Ctx, at: number) => renderToStaticMarkup(createElement(PatternStrips, { ctx, at }));
+const html = (ctx: Ctx, at: number, named: boolean) => renderToStaticMarkup(createElement(PatternStrips, { ctx, at, named }));
+/** The step at which exactly `n` passes of the table are shown. */
+const after = (ctx: Ctx, n: number) => ctx.rounds.rows[n - 1].start + 1;
+const captions = (markup: string) => [...markup.matchAll(/<figcaption>(.*?)<\/figcaption>/g)].map(match => match[1]);
+const rules = (markup: string) => [...markup.matchAll(/data-rule="([a-z]+)"/g)].map(match => match[1]);
+
+// Every lesson with a long loop (more than 10 passes), with its compiled trace.
+const load = (id: string) => JSON.parse(readFileSync(new URL(`./traces/${id}.trace.json`, import.meta.url), 'utf8'));
+const longLessons = traceLessons.filter(lesson => {
+  try { return deriveRounds(load(lesson.id), lesson.table, lessonLines(lesson)).rows.length >= PATTERN_MIN_PASSES; } catch { return false; }
+});
+
+/**
+ * Independent check that a named rule holds: every value after the first is what the rule predicts from the values
+ * before it (and, for "adds", the other column in the same pass or the pass before). Gaps are skipped as findPattern
+ * skips them. A rule inside each outer pass is checked in each outer pass that has four or more values.
+ */
+function holds(pattern: Pattern, values: number[], other: (number | null)[] | undefined): boolean {
+  switch (pattern.kind) {
+    case 'same': return values.every(value => value === pattern.value);
+    case 'step': return values.every((value, k) => k === 0 || value - values[k - 1] === pattern.by);
+    case 'adds': return !!other && values.every((value, k) => k === 0 || value - values[k - 1] === other[k - pattern.shift]);
+    case 'growing': return values.every((value, k) => k === 0 || value - values[k - 1] === pattern.first + (k - 1) * pattern.change);
+    case 'times': return values.every((value, k) => k === 0 || value === values[k - 1] * pattern.by);
+    case 'cycle': return values.every((value, k) => value === pattern.values[k % pattern.period]);
+  }
+}
+function ruleHolds(strip: ColumnStrip, strips: ColumnStrip[]): boolean {
+  const pattern = strip.pattern!;
+  const other = pattern.kind === 'adds' ? strips.find(s => s.id === pattern.column)?.values : undefined;
+  if (!strip.within) return holds(pattern, strip.values.filter((v): v is number => v !== null), other);
+  const starts = [0, ...strip.breaks.flatMap((b, r) => (b ? [r] : []))];
+  return starts.every((from, k) => {
+    const part = strip.values.slice(from, starts[k + 1] ?? strip.values.length).filter((v): v is number => v !== null);
+    // The outer variable's "stays" inside each pass means each pass keeps its own value.
+    return part.length < 4 || holds(pattern.kind === 'same' ? { kind: 'same', value: part[0] } : pattern, part, undefined);
+  });
+}
 
 describe('pattern strips under the computer’s table', () => {
-  it('appear for a loop of more than 10 passes and name each rule in words (102 passes)', async () => {
+  it('name each rule in words once the whole loop has played (102 passes)', async () => {
     const ctx = await ctxFor(posn2567mq1);
-    const full = html(ctx, ctx.trace.steps.length);
+    const full = html(ctx, ctx.trace.steps.length, true);
     expect(ctx.rounds.rows.length).toBe(102);
     expect(full).toContain('Patterns in the loop');
+    expect(full).toContain('Each rule is read from the whole loop.');
     expect(full).toMatch(/goes up by \d+ each pass/);
-    expect(full).toMatch(/adds .*x.* each pass/);
+    expect(full).toMatch(/adds the .*x.* of the (same pass|pass before), each pass/);
     expect((full.match(/<svg/g) ?? []).length).toBe(ctx.lesson.table.columns.length);
     expect((full.match(/class="trace-pattern-bar"/g) ?? []).length + (full.match(/data-last="true"/g) ?? []).length).toBeGreaterThan(100);
   });
   it('show only the passes the replay has reached: no bar ahead of the table', async () => {
     const ctx = await ctxFor(posn2567mq1);
-    const at = ctx.rounds.rows[20].start + 1;
-    const early = html(ctx, at);
-    const bars = (early.match(/<rect /g) ?? []).length;
-    expect(bars).toBe(ctx.lesson.table.columns.length * ctx.rounds.rows.filter(round => round.start < at).length);
-    expect(bars).toBeLessThan(ctx.lesson.table.columns.length * 30);
+    const at = after(ctx, 21);
+    for (const named of [false, true]) {
+      const bars = (html(ctx, at, named).match(/<rect /g) ?? []).length;
+      expect(bars).toBe(ctx.lesson.table.columns.length * 21);
+    }
   });
-  it('say nothing before four values of a column are shown', async () => {
+  // Relief 8 Oct 23:50 U: a rule read from four values was stated as fact where the next pass breaks it, at the very
+  // cell a paper gate pauses on. While the learner works, a strip shows bars and its name only.
+  it('name no rule at any step while the replay is still gated, in every long lesson', async () => {
+    for (const lesson of longLessons) {
+      const ctx = await ctxFor(lesson);
+      for (let n = PATTERN_MIN_PASSES; n <= ctx.rounds.rows.length; n++) {
+        const markup = html(ctx, after(ctx, n), false);
+        expect(new Set(rules(markup)), `${lesson.id} after ${n} passes`).toEqual(new Set(['bars']));
+        expect(markup).toContain('The rules are named once the whole loop has played.');
+        expect(markup).not.toMatch(/each pass|stays|repeats every|no simple rule/);
+      }
+    }
+  });
+  it('once the whole loop may be seen, name the rule of the whole loop at every step, the same as at the end', async () => {
+    for (const lesson of longLessons) {
+      const ctx = await ctxFor(lesson);
+      const end = captions(html(ctx, ctx.trace.steps.length, true));
+      expect(captions(html(ctx, after(ctx, PATTERN_MIN_PASSES), true)), lesson.id).toEqual(end);
+    }
+  });
+  it('every named rule holds for every pass of the loop, in every long lesson', async () => {
+    const report: string[] = [];
+    for (const lesson of longLessons) {
+      const ctx = await ctxFor(lesson);
+      const strips = columnPatterns(lesson, ctx.trace, ctx.rounds, ctx.trace.steps.length);
+      for (const strip of strips) if (strip.pattern && !ruleHolds(strip, strips)) report.push(`${lesson.id} ${strip.label} ${JSON.stringify(strip.pattern)}`);
+    }
+    expect(longLessons.length).toBeGreaterThanOrEqual(20);
+    expect(report).toEqual([]);
+  });
+  // V: the section's presence must not tell how many passes the loop has (2567m Q4's boxed answer is its pass count).
+  it('appear once more than 10 passes are shown, never from the loop’s total', async () => {
+    const ctx = await ctxFor(posn2567mq4);
+    expect(ctx.rounds.rows.length).toBeGreaterThan(PATTERN_MIN_PASSES);
+    expect(html(ctx, after(ctx, PATTERN_MIN_PASSES - 1), false)).toBe('');
+    expect(html(ctx, after(ctx, PATTERN_MIN_PASSES), false)).toContain('Patterns in the loop');
+    const short = await ctxFor(posn2560q1);
+    expect(short.rounds.rows.length).toBe(11);
+    expect(html(short, short.trace.steps.length, true)).toContain('Patterns in the loop');
+  });
+  // W: two loops in sequence are not an outer and an inner loop.
+  it('never say "inside each pass of the outer loop" for two loops in sequence', async () => {
+    const sequence = longLessons.filter(lesson => lesson.table.then && !lesson.table.outer);
+    expect(sequence.length).toBeGreaterThan(0);
+    for (const lesson of sequence) {
+      const ctx = await ctxFor(lesson);
+      expect(html(ctx, ctx.trace.steps.length, true), lesson.id).not.toMatch(/outer loop/);
+    }
+  });
+  // X: fib(k) = fib(k-1) + mx(k-1) in 2567m Q4; adding the same row's mx gives the wrong next value.
+  it('say whether "adds" takes the other column from the same pass or the pass before', async () => {
+    const ctx = await ctxFor(posn2567mq4);
+    const strips = columnPatterns(ctx.lesson, ctx.trace, ctx.rounds, ctx.trace.steps.length);
+    const adds = strips.filter(strip => strip.pattern?.kind === 'adds');
+    expect(adds.length).toBeGreaterThan(0);
+    const full = html(ctx, ctx.trace.steps.length, true);
+    for (const strip of adds) {
+      const pattern = strip.pattern as Extract<Pattern, { kind: 'adds' }>;
+      expect(full).toContain(pattern.shift ? 'of the pass before, each pass' : 'of the same pass, each pass');
+    }
+    expect(adds.some(strip => (strip.pattern as Extract<Pattern, { kind: 'adds' }>).shift === 1)).toBe(true);
+  });
+  // Z: the caption carries the meaning; the bars are decoration, and the section is named by its heading.
+  it('hide the bars from screen readers and label the section by its heading', async () => {
     const ctx = await ctxFor(posn2567mq1);
-    expect(html(ctx, ctx.rounds.rows[2].start + 1)).toMatch(/no simple rule yet/);
+    const full = html(ctx, ctx.trace.steps.length, true);
+    expect((full.match(/<svg[^>]*aria-hidden="true"/g) ?? []).length).toBe(ctx.lesson.table.columns.length);
+    expect(full).not.toMatch(/role="img"/);
+    const id = full.match(/<section class="trace-patterns" aria-labelledby="([^"]+)"/)?.[1];
+    expect(id).toBeTruthy();
+    expect(full).toContain(`<h3 id="${id}">`);
+    expect(full).not.toMatch(/<section[^>]*aria-label=/);
   });
-  it('stay away from a short loop (11 passes is the first long one)', async () => {
-    const ctx = await ctxFor(posn2560q1);
-    expect(ctx.rounds.rows.length).toBe(11);
-    expect(html(ctx, ctx.trace.steps.length)).toContain('Patterns in the loop');
-    const short = { ...ctx, rounds: { ...ctx.rounds, rows: ctx.rounds.rows.slice(0, 10) } };
-    expect(html(short, ctx.trace.steps.length)).toBe('');
+  // Y: a 918 px strip scrolls inside its own box; nothing between it and the replay column may take its width.
+  it('keep a wide strip from widening the replay column or the worked answer', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // Every block that names the selector, outside media queries.
+    const rule = (selector: string) => css.split('}').filter(block => block.split('{').length === 2 && block.split('{')[0].split(',').map(s => s.trim()).includes(selector)).join('}');
+    for (const selector of ['.trace-patterns', 'details.trace-computer', '.trace-worked', '.trace-pattern', '.trace-replay-state', '.trace-replay-table'])
+      expect(rule(selector), selector).toMatch(/min-width:0/);
+    expect(rule('.trace-pattern-scroll')).toMatch(/overflow-x:auto/);
+  });
+  // Relief's P3s on the strips.
+  it('say "less than the last" when each change shrinks', () => {
+    const t = copyFor('en', posn2567mq1);
+    const strip = { id: 'c', label: 'v', letters: false, values: [], breaks: [], pattern: null, within: false } as ColumnStrip;
+    expect(ruleText(t, strip, { kind: 'growing', first: 10, change: -2 }, false, true)).toBe('v changes by 10, then 8, then 6: each change is 2 less than the last.');
+    expect(ruleText(t, strip, { kind: 'growing', first: 1, change: 2 }, false, true)).toBe('v changes by 1, then 3, then 5: each change is 2 more than the last.');
+  });
+  it('treat a column as letters only when every value it shows is one non-digit character, and draw letters with height', async () => {
+    let letterStrips = 0;
+    for (const lesson of longLessons) {
+      const ctx = await ctxFor(lesson);
+      const strips = columnPatterns(lesson, ctx.trace, ctx.rounds, ctx.trace.steps.length);
+      lesson.table.columns.forEach((column, c) => {
+        if (!strips[c].letters || column.at !== 'out') return;
+        const texts = ctx.rounds.rows.map(round => round.cells[column.id]?.value.trim()).filter(text => text && text !== '?' && text !== '□');
+        expect(texts.every(text => [...text!].length === 1 && !/[0-9]/.test(text!)), `${lesson.id} ${column.id}`).toBe(true);
+      });
+      for (const strip of strips.filter(s => s.letters && new Set(s.values.filter(v => v !== null)).size > 1)) {
+        letterStrips++;
+        const own = renderToStaticMarkup(createElement(PatternStrips, { ctx: { ...ctx, lesson: { ...lesson, table: { ...lesson.table, columns: lesson.table.columns.filter(column => column.id === strip.id) } } }, at: ctx.trace.steps.length, named: true }));
+        const tall = [...own.matchAll(/height="(\d+)" rx="1.5"/g)].map(m => Number(m[1]));
+        expect(Math.max(...tall) - Math.min(...tall), `${lesson.id} ${strip.label} is not flat`).toBeGreaterThan(10);
+      }
+    }
+    expect(letterStrips).toBeGreaterThan(0);
   });
   it('speak Thai on the Thai page', async () => {
     const ctx = await ctxFor(posn2567mq1, 'th');
-    const full = html(ctx, ctx.trace.steps.length);
+    const full = html(ctx, ctx.trace.steps.length, true);
     expect(full).toContain('รูปแบบในลูป');
     expect(full).toMatch(/เพิ่มขึ้นทีละ \d+ ทุกรอบ/);
+    expect(html(ctx, after(ctx, 20), false)).toContain('กฎจะบอกเมื่อเล่นลูปครบทั้งหมดแล้ว');
   });
 });

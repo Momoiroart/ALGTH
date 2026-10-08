@@ -371,9 +371,10 @@
 
 /* Thai: taller lines, no letter-spacing, no capitals or italics. */
 .trace-player:lang(th),.trace-player:lang(th) :where(p,li,dd,label,legend,button){line-height:1.7;letter-spacing:normal;text-transform:none;font-style:normal}
-/* Pattern strips (Owner, 8 Oct): one bar per pass under the computer's table for a loop of more than 10 passes. The rule
-   is always written out; the bars only show the shape. The newest pass is solid primary, earlier ones a lighter tint. */
-.trace-patterns{display:grid;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--color-border)}
+/* Pattern strips (Owner, 8 Oct): one bar per pass under the computer's table once more than 10 passes are shown. The rule
+   is written out once the whole loop has played; the bars only show the shape. The newest pass is solid primary, earlier ones a lighter tint. */
+.trace-patterns{display:grid;gap:10px;margin-top:16px;padding-top:12px;border-top:1px solid var(--color-border);min-width:0}
+details.trace-computer,.trace-worked{min-width:0}
 .trace-patterns h3{margin:0;font-size:1rem}
 .trace-pattern{margin:0;display:grid;gap:4px;min-width:0}
 .trace-pattern figcaption{font-weight:700;line-height:1.5}

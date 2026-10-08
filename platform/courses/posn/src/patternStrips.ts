@@ -38,20 +38,28 @@ export function columnPatterns(lesson: TraceLesson, trace: CompiledTrace, rounds
   const breaks = shown.map((round, r) => r > 0 && group(round) !== group(shown[r - 1]));
   const strips: ColumnStrip[] = lesson.table.columns.map(column => {
     const charVar = column.at !== 'out' && isCharVar(trace, column.var);
-    const values = shown.map(round => { const cell = round.cells[column.id]; return !cell || cell.revealAt >= at ? null : read(cell.value, charVar); });
-    const letters = charVar || (column.at === 'out' && values.some(value => value !== null && value > 57));
+    const texts = shown.map(round => { const cell = round.cells[column.id]; return !cell || cell.revealAt >= at ? null : cell.value.trim(); });
+    const values = texts.map(text => (text === null ? null : read(text, charVar)));
+    // A printed column is letters when every value it shows is one character that is not a digit (Relief P3: a
+    // printed number over 57 is still a number).
+    const printed = texts.filter((text): text is string => text !== null && text !== '' && text !== '?' && text !== '□');
+    const letters = charVar || (column.at === 'out' && printed.length > 0 && printed.every(text => [...text].length === 1 && !/[0-9]/.test(text)));
     return { id: column.id, label: column.var || column.code, letters, values, breaks, pattern: null, within: false };
   });
   const grouped = !!lesson.table.outer || !!lesson.table.then;
+  // "Inside each pass of the outer loop" is true only for a nested loop, not for two loops in sequence (Relief W).
+  const nested = !!lesson.table.outer;
   for (const strip of strips) {
-    const others = strip.letters ? {} : Object.fromEntries(strips.filter(other => other !== strip && !other.letters && other.label).map(other => [other.label, other.values]));
+    // Keyed by column id: two columns of one variable ("line 9 -> sum", "line 12 -> sum") stay apart (Relief P3).
+    const others = strip.letters ? {} : Object.fromEntries(strips.filter(other => other !== strip && !other.letters && other.label).map(other => [other.id, other.values]));
     const whole = findPattern(strip.values, others);
     if (whole && (!grouped || whole.kind === 'cycle' || whole.kind === 'same')) { strip.pattern = whole; continue; }
-    if (!grouped) continue;
-    // Inside each outer pass: the same rule in every pass that has enough values (and at least two such passes).
+    if (!nested) continue;
+    // Inside each outer pass: the same rule in every pass that has enough values (and at least two such passes). A pass
+  // with no value inside the run keeps its gap, so "each pass" is never said across it.
     const starts = [0, ...breaks.flatMap((b, r) => (b ? [r] : []))];
     const parts = starts.map((from, k) => strip.values.slice(from, starts[k + 1] ?? strip.values.length)).filter(part => part.filter(v => v !== null).length >= PATTERN_MIN_VALUES);
-    const rules = parts.map(part => findPattern(part.filter((v): v is number => v !== null)));
+    const rules = parts.map(part => findPattern(part));
     if (rules.length >= 2 && rules.every(rule => rule && sameRule(rule, rules[0]!))) { strip.pattern = rules[0]; strip.within = true; }
   }
   return strips;
