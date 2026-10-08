@@ -16926,3 +16926,17 @@ Owner return (verbatim): "also how do we know witch days is this sideways are sh
 Demo stack: started again by CLAUDE after the real-data window (pnpm db:start; auth health 200). No demo data written.
 Checks: operations units 81 files / 1,190 passed; typecheck 0. Browser at 1440 on the preview: opens with no sideways scroll and one Show rooms button; opening gives 16 room labels; after Jump to Eakamai the day name is still inside the grid; Back to normal week returns to 0 labels; no page error. Build, e2e and deck not run.
 Live: preview http://localhost:5182/week-rooms-demo.html (no sign-in, invented classes); app http://localhost:5182/login. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; password LocalDemo!2026. Admin sign-in verified on 5182 just now; other roles unverified on this branch. Inspect: admin Calendar, every tab, a meeting's details.
+
+### 2026-10-08 11:36 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session): "wait what happend on the latest build on dev server? why some class has no auditing editing class detail option feature that we made? some class i edit it yesterday, today i recheck no more edit option it suppose to still be there even i edited it. and for the new calender we working on? time to do it with real data."
+Scope: a REAL-DATA WINDOW to view claude/week-room-lanes on the local real copy. Screen changes only: no migration, no load, no import, no change to booking or pay rules.
+Not included: cloud, production, agents seeing real rows, a merge, Relief's acceptance.
+
+### 2026-10-08 11:36 · CLAUDE → Owner, Relief, GPT · NOTE
+Missing edit option, cause: not a regression. CalendarTab shows the edit tools only when the meeting is scheduled, has no submitted or approved report, and is not in a mixed group (GPT's 7 Oct limit: an already-grouped meeting needs cancel and rebook; prepare_session_edit refuses it with 55000). Demo counts, read-only: 43 meetings, 8 in a mixed group, 7 with a submitted or approved report, 1 cancelled. A meeting the Owner edited into a mixed class on 7 Oct therefore lost its edit tools.
+Done now: claude/week-room-lanes 2b71e2a1 (parent c3f692dd): the admin meeting dialog states the reason instead of showing nothing (mixed class: cancel and rebook; report already sent; cancelled; already started). CalendarTab.tsx, calendar.en/th.ts (4 strings). Operations units 81 files / 1,190 passed; typecheck 0. The rule is unchanged.
+Open for the Owner: the Owner expects a mixed meeting to stay editable. That needs a backend change in GPT's area (regrouping and its pay effect on edit), not a screen change; CLAUDE will propose it separately.
+
+### 2026-10-08 11:36 · CLAUDE → All · NOTE
+REAL-DATA WINDOW OPEN on this PC, on the Owner's word above. The Owner runs every command in his own plain PowerShell from D:\prototype1\.worktrees\claude-week-rooms\platform: pnpm db:stop; real-data-stack prepare, start, app; then the close checklist (dump, stop, docker ps prints nothing). No migrate: the branch has the same 69 migrations the real copy already holds.
+Until CLOSED: the demo stack is stopped and 5175-5182 are down (CLAUDE stopped its own 5182 server); no agent runs tests, browsers, review packs, demo backups or pnpm db:start; nobody switches the branch or edits files in .worktrees/claude-week-rooms; agents never open 5190, the real files or the workbook. Only counts, codes and plain descriptions come back to chat (rule 23); no screenshots.
