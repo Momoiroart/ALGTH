@@ -218,11 +218,15 @@ describe('pattern strips under the computer’s table', () => {
   });
   it('keep the newest bar in view now and when a folded table opens, with no silent tab stop (P3 5)', () => {
     const fold = new EventTarget();
-    const box = { scrollLeft: 0, scrollWidth: 500, closest: () => fold } as unknown as HTMLElement;
-    const stop = keepNewestInView(box);
+    const box = { scrollLeft: 0, scrollWidth: 500, clientWidth: 600, closest: () => fold } as unknown as HTMLElement;
+    const measured: boolean[] = [];
+    const stop = keepNewestInView(box, scrolls => measured.push(scrolls));
     expect(box.scrollLeft).toBe(500);
+    // A strip that fits its box is no tab stop; one that overflows is (Relief 9 Oct 01:58).
+    expect(measured).toEqual([false]);
     (box as { scrollWidth: number }).scrollWidth = 900; fold.dispatchEvent(new Event('toggle'));
     expect(box.scrollLeft).toBe(900);
+    expect(measured).toEqual([false, true]);
     stop(); (box as { scrollWidth: number }).scrollWidth = 1200; fold.dispatchEvent(new Event('toggle'));
     expect(box.scrollLeft).toBe(900);
   });
@@ -236,8 +240,8 @@ describe('pattern strips under the computer’s table', () => {
     const open = rules(replay('all'));
     expect(open.length).toBeGreaterThan(0);
     expect(open).not.toContain('bars');
-    // Relief 9 Oct 01:02: each overflowing box is a named, focusable group (axe scrollable-region-focusable).
-    expect(html(ctx, at, true).match(/<div class="trace-pattern-scroll" tabindex="0" role="group" aria-label="The values of [^"]+, pass by pass">/g)?.length).toBe(ctx.lesson.table.columns.length);
+    // Relief 9 Oct 01:02 and 01:58: each box is a named group; it becomes a tab stop only once measured to overflow.
+    expect(html(ctx, at, true).match(/<div class="trace-pattern-scroll" role="group" aria-label="The values of [^"]+, pass by pass">/g)?.length).toBe(ctx.lesson.table.columns.length);
     expect(ruleText(ctx.t, columnPatterns(lesson, ctx.trace, ctx.rounds, at)[0], null)).not.toMatch(/no simple rule/);
   });
   it('speak Thai on the Thai page', async () => {

@@ -3,7 +3,7 @@
 // answer, or the worked answer) each strip names the rule its values follow over the whole loop; before that it shows
 // bars alone, so no caption can back a value the next pass breaks (Relief 8 Oct 23:50 U). The table stays the full,
 // accessible record; the strips only make the shape of the values visible at a glance.
-import { useEffect, useId, useMemo, useRef } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { fill } from '../trace-core.ts';
 import { PATTERN_MIN_PASSES, type Pattern } from '../patterns.ts';
 import { columnPatterns, type ColumnStrip } from '../patternStrips.ts';
@@ -51,20 +51,23 @@ export function stripNames(t: PlayerCopy, columns: readonly TraceColumn[]): Reco
 }
 
 /**
- * Z: keep the newest bar in view: now, and again when a folded table (a closed details on a phone) is opened, since a
- * hidden box cannot scroll. Returns the clean-up.
+ * Z: keep the newest bar in view: now, again when a folded table (a closed details on a phone) is opened, since a
+ * hidden box cannot scroll, and whenever the box changes size. `onMeasure` hears whether the strip overflows its box,
+ * so only an overflowing strip is a tab stop, as the replay's Screen does (Relief 9 Oct 01:58 P3). Returns the clean-up.
  */
-export function keepNewestInView(box: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'closest'>): () => void {
-  const toEnd = () => { box.scrollLeft = box.scrollWidth; };
+export function keepNewestInView(box: Pick<HTMLElement, 'scrollLeft' | 'scrollWidth' | 'clientWidth' | 'closest'>, onMeasure?: (scrolls: boolean) => void): () => void {
+  const toEnd = () => { box.scrollLeft = box.scrollWidth; onMeasure?.(box.scrollWidth > box.clientWidth); };
   toEnd();
   const fold = box.closest('details');
   fold?.addEventListener('toggle', toEnd);
-  return () => fold?.removeEventListener('toggle', toEnd);
+  const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(toEnd);
+  observer?.observe(box as Element);
+  return () => { fold?.removeEventListener('toggle', toEnd); observer?.disconnect(); };
 }
 
 function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; rule: ColumnStrip | null; names: Record<string, string> }) {
-  const scroller = useRef<HTMLDivElement>(null);
-  useEffect(() => (scroller.current ? keepNewestInView(scroller.current) : undefined), [strip.values.length]);
+  const scroller = useRef<HTMLDivElement>(null); const [scrolls, setScrolls] = useState(false);
+  useEffect(() => (scroller.current ? keepNewestInView(scroller.current, setScrolls) : undefined), [strip.values.length]);
   const known = strip.values.filter((value): value is number => value !== null);
   // Letters scale from the lowest letter shown, so a run of letters is not drawn flat (Relief P3).
   const low = strip.letters && known.length ? Math.min(...known) - 1 : Math.min(0, ...known), high = Math.max(low + 1, ...known);
@@ -83,9 +86,10 @@ function Strip({ t, strip, rule, names }: { t: PlayerCopy; strip: ColumnStrip; r
   return (
     <figure className="trace-pattern" data-rule={rule ? rule.pattern?.kind ?? 'none' : 'bars'}>
       <figcaption><Prose text={text}/></figcaption>
-      {/* A long strip overflows: the box is a named, focusable group so a keyboard can scroll it back (Relief 9 Oct
-          01:02, axe scrollable-region-focusable). The bars inside stay aria-hidden; the caption carries the rule. */}
-      <div className="trace-pattern-scroll" ref={scroller} tabIndex={0} role="group" aria-label={fill(t.patternStrip, { var: names[strip.id] ?? strip.label })}>
+      {/* A long strip overflows: the box is then a named, focusable group so a keyboard can scroll it back (Relief 9 Oct
+          01:02, axe scrollable-region-focusable); a strip that fits is no tab stop (01:58). The bars stay aria-hidden;
+          the caption carries the rule. */}
+      <div className="trace-pattern-scroll" ref={scroller} tabIndex={scrolls ? 0 : undefined} role="group" aria-label={fill(t.patternStrip, { var: names[strip.id] ?? strip.label })}>
         <svg width={Math.max(x, 1)} height={HEIGHT} viewBox={`0 0 ${Math.max(x, 1)} ${HEIGHT}`} aria-hidden="true" focusable="false">{bars}</svg>
       </div>
     </figure>
