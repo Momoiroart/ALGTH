@@ -28,7 +28,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const endDate = new Date(endClock);
   const end = Number.isFinite(endDate.getTime()) ? endDate.toISOString().slice(0, 16) : '';
   const [room, setRoom] = useState<string>(session.room_id ?? ''), [teacher, setTeacher] = useState<string>(session.teacher_id);
-  const [share, setShare] = useState(session.room_share_requested === true), [mode, setMode] = useState<MixedPayChoice>('');
+  const [share, setShare] = useState(session.room_share_requested === true), [mode, setMode] = useState<MixedPayChoice>(session.mixed_group_id && (session.mixed_pay_mode === 'highest' || session.mixed_pay_mode === 'separate') ? session.mixed_pay_mode : '');
   const id = useId();
   const startInput = useRef<HTMLInputElement>(null);
   const moveStart = (value: string) => {

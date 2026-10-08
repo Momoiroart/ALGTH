@@ -34,7 +34,7 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
     if(guard.current||locked)return; const bounds=rangeBounds(from,to);if(!bounds){setError(copy.invalid);return;}
     guard.current=true;setBusy('load');setError('');setLoaded(false);setRows([]);setIds([]);
     try{const db=await getSupabaseClient();const r=await db.from('sessions').select('id,class_id,starts_at,ends_at,teacher_id,room_id,status,mixed_group_id,room_share_requested').eq('class_id',session.class_id).eq('status','scheduled').gte('starts_at',bounds.start).lt('starts_at',bounds.end).order('starts_at').order('id').limit(61);if(r.error)throw r.error;
-      if(r.data.length>60){setError(copy.tooMany);return;}setRows(r.data);setIds(r.data.filter(s=>!s.mixed_group_id).map(s=>s.id));setLoaded(true);
+      if(r.data.length>60){setError(copy.tooMany);return;}setRows(r.data);setIds(r.data.map(s=>s.id));setLoaded(true);
     }catch(e){setError(reason(e));}finally{guard.current=false;setBusy(null);}
   };
   const check=async()=>{
@@ -65,8 +65,8 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
       <label className="ops-field">{copy.from}<input name="rangeFrom" type="date" value={from} onChange={e=>{setFrom(e.target.value);setLoaded(false);setRows([]);setIds([]);setError('');}} /></label>
       <label className="ops-field">{copy.to}<input name="rangeTo" type="date" min={from} value={to} onChange={e=>{setTo(e.target.value);setLoaded(false);setRows([]);setIds([]);setError('');}} /></label>
     </div><button type="button" onClick={()=>void load()}>{busy==='load'?copy.loading:copy.load}</button>
-    {loaded&&<><p role="status">{copy.selected(ids.length)}</p>{!rows.length&&<p>{copy.empty}</p>}{!!rows.length&&<button type="button" onClick={()=>setIds(rows.filter(s=>!s.mixed_group_id).map(s=>s.id))}>{copy.all}</button>}
-      <ul className="session-range-list">{rows.map(s=><li key={s.id}><label className="ops-check"><input data-range-id={s.id} type="checkbox" disabled={!!s.mixed_group_id} checked={ids.includes(s.id)} onChange={e=>setIds(e.target.checked?[...ids,s.id]:ids.filter(i=>i!==s.id))}/><span>{formatBangkok(s.starts_at,locale)} – {formatBangkok(s.ends_at,locale)}<br />{person(s.teacher_id)} · {place(s.room_id)}{s.mixed_group_id&&<strong> · {copy.grouped}</strong>}</span></label></li>)}</ul></>}
+    {loaded&&<><p role="status">{copy.selected(ids.length)}</p>{!rows.length&&<p>{copy.empty}</p>}{!!rows.length&&<button type="button" onClick={()=>setIds(rows.map(s=>s.id))}>{copy.all}</button>}
+      <ul className="session-range-list">{rows.map(s=><li key={s.id}><label className="ops-check"><input data-range-id={s.id} type="checkbox" checked={ids.includes(s.id)} onChange={e=>setIds(e.target.checked?[...ids,s.id]:ids.filter(i=>i!==s.id))}/><span>{formatBangkok(s.starts_at,locale)} – {formatBangkok(s.ends_at,locale)}<br />{person(s.teacher_id)} · {place(s.room_id)}{s.mixed_group_id&&<strong> · {copy.grouped}</strong>}</span></label></li>)}</ul></>}
     </fieldset>
     <fieldset className="session-range-step" disabled={locked||!loaded||!ids.length}><legend>{copy.changes}</legend><p>{copy.applyHelp}</p>
       <div className="session-range-options">{(['teacher','room','share','mode'] as const).map(key=><div key={key} className="session-range-option" data-on={fields[key]}><label className="ops-check"><input name={`apply-${key}`} type="checkbox" checked={fields[key]} onChange={e=>setFields({...fields,[key]:e.target.checked})}/>{({teacher:ops.teacher,room:ops.room,share:bc.shareRoom,mode:bc.mixedTitle})[key]}</label>

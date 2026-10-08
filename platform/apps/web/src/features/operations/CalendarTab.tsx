@@ -293,7 +293,7 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 invalidateCalendarQueries(queryClient);
               }} />
           </>}
-          {selected.mixed_group_id && selected.status !== 'cancelled' && <p className="ops-muted">{copy.mixedMove}</p>}
+          {selected.mixed_group_id && selected.status !== 'cancelled' && <p className="ops-muted">{admin ? copy.mixedMove : copy.mixedMoveTeacher}</p>}
           {minePanel === 'move' && !selected.mixed_group_id && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.moveMine}</summary>
               <p className="ops-muted">{calendarCopy.moveMineHelp}</p>
@@ -307,13 +307,13 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 <button type="submit">{calendarCopy.save}</button>
               </form></details>
           </fieldset>}
-          {admin && !selected.mixed_group_id && canChangeSession(selected, now, freshReport(reportStatus)) && <SessionChangeWorkspace
+          {admin && canChangeSession(selected, now, freshReport(reportStatus)) && <SessionChangeWorkspace
             key={selected.id} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText}
             cutover={cutover} onSaved={() => dialog.current?.close()} onLocked={setEditLocked} />}
           {/* The edit tools are hidden for some meetings; say why, so a missing tool is never a mystery. */}
-          {admin && !unavailableText && freshReport(reportStatus) !== undefined && (selected.mixed_group_id || !canChangeSession(selected, now, freshReport(reportStatus))) &&
+          {admin && !unavailableText && freshReport(reportStatus) !== undefined && !canChangeSession(selected, now, freshReport(reportStatus)) &&
             <p className="ops-flag" role="note" data-edit-locked-reason>{selected.status !== 'scheduled' ? calendarCopy.editLockedCancelled
-              : freshReport(reportStatus) ? calendarCopy.editLockedReport : selected.mixed_group_id ? calendarCopy.editLockedMixed : calendarCopy.editLockedPast}</p>}
+              : freshReport(reportStatus) ? calendarCopy.editLockedReport : calendarCopy.editLockedPast}</p>}
           {/* R-T (MIGRATION_PLAN 7.3): the type can change until the report is approved. */}
           {admin && canChangeSessionType(selected, freshReport(reportStatus)) && <fieldset disabled={mutationsDisabled || editLocked} className="ops-workspace">
             <details className="ops-panel"><summary>{calendarCopy.changeType}</summary>

@@ -61,7 +61,7 @@ select is((select count(distinct mixed_group_id)::int from public.sessions where
 select lives_ok($$select pg_temp.save(40,101,'highest','highest',true)$$,'lost save reply replays same request without re-editing grouped meeting');
 select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1) and action='session.edited'),1,'idempotent replay produces one edit audit');
 select throws_ok($$select pg_temp.save(40,101,'highest','separate',true)$$,'40001','Request already used','changed payload cannot reuse save receipt');
-select throws_ok($$select pg_temp.preview(40,'highest',true)$$,'55000','Mixed meetings must be cancelled and rebooked together','existing mixed group cannot be partially rescheduled');
+select is(jsonb_array_length(pg_temp.preview(40,'highest',true)->'issues'),0,'an existing mixed meeting can be previewed for a checked reschedule (20261008120000)');
 insert into plans values('separate',pg_temp.preview(41,'separate',false,21,'2026-09-11'));
 select lives_ok($$select pg_temp.save(41,102,'separate','separate',false,21,'2026-09-11')$$,'edit joins separate-pay group in another room');
 select is((select mixed_pay_mode from public.sessions where id=pg_temp.k(41)),'separate','separate policy is saved');
