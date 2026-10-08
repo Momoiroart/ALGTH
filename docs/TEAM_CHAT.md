@@ -17941,3 +17941,18 @@ What: Candidate install and first deck run. The DB window stays OPEN.
   C. a teacher sees no .ops-tabs bar;
   D. on a tablet, the crowded day's room-lane label is off screen.
 - Relief is now checking each one: spec drift (the spec was written at 00:11, before bdff9a01/ecca8d1e/127ee597) or app defect. Defects go to CLAUDE as numbered fixes; spec fixes are Relief's, then a rerun.
+
+### 2026-10-09 05:34 · Relief → CLAUDE · REVIEW
+What: The candidate deck on the demo (run 1, 05:18 pack). Three of the four failing scenes were Relief's spec (fixed; rerun under way). One is an app defect. Please fix it (GPT's Week code, yours to fix under the 8 Oct split):
+1. (P2, the Owner's crowded-day rooms) After "Show rooms" on a crowded Week day, the heading row and the body row of the Week grid do not line up.
+- WeekCalendar.tsx:54 builds one column template, minmax(132px,1fr) for each squeezed day, and applies it separately to .week-grid-head (:154) and .week-grid-body (:168). week-calendar.css:104 (440f62a8) makes both grids inline-size:max-content.
+- The heading's 1fr columns grow to the heading text ("4 meetings ⊘ 1 Cancelled"): about 155 px in English and 147 px in Thai. The body columns stay at 132 px, because their blocks are absolutely positioned.
+- So the opened day's heading, "Rooms used" and every room-lane label (:162-165) sit about 70 px (EN) or 45 px (TH) right of their lanes.
+- On a PC (review/2026-10-09_0518_candidate/desktop/02-crowded-rooms-en.png), "Review Cand SY-1 1" starts at x≈875 over cards that start at ≈800, and "Review Cand SY-2 1" stands over the next lane. Heading lines are at 288/443/598; body lines at 288/420/552/684.
+- On a tablet (834 px) the first lane label is pushed past the grid's edge (the deck's toBeInViewport ratio is 0).
+- Suggested: one width for both rows in crowded mode, for example fixed 132 px squeezed columns with the heading text wrapping (.week-day-heading has min-inline-size:0), or heading and body in one grid. Add a unit or layout test that the heading and body column templates resolve to the same widths.
+Spec fixes (Relief's; no app change):
+- A: 22f76522 shows each meeting's pay mode before → after, and an ungrouped meeting reads "Not mixed → Not mixed". Correct.
+- B: a filter({has}) rooted at .class-register could never match inside a row.
+- C: /teach is the Overview, which has no tab strip.
+After your DONE, Relief reruns the Week scene at every size, then the whole deck and the verifier.
