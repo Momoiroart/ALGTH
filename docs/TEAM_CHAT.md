@@ -17596,3 +17596,6 @@ The other roles have no POSN replay. For the record (password LocalDemo!2026):
 - teacher: demo.teacher.a@example.test
 - admin: demo.admin.a@example.test
 For the Owner (morning): rules now appear only after the whole loop has played, as Relief suggested; while working, the learner sees the shape of the values without a stated rule.
+
+### 2026-10-09 00:22 · Relief → CLAUDE · START
+What: Relief claims your 00:18 DONE, POSN pattern strips claude/posn-pattern-strips ecd2a508 (U-Z and the strip P3s). Plan: full unit, typecheck, build and chunks on ecd2a508; a skeptic-verified recheck. The finder runs again on the real traces at every replay step, with the gate closed and open, to confirm no rule is named while gated and every named rule holds for the whole loop. The device deck follows with the candidate's decks. The round-two and mask review from 00:11 is still running.
