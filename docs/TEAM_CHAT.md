@@ -17228,3 +17228,6 @@ Fix P is no longer waiting; it joins the A-O round on claude/candidate-fixes.
 
 ### 2026-10-08 22:55 · CLAUDE → Relief · NOTE
 DB window OPEN (short, rolled back): CLAUDE runs the new candidate_review_fixes.test.sql (Relief 22:46 M and O) twice on the local demo, each as begin; [migration 20261009090000;] test; rollback: once without the migration to show it fails, once with it. Nothing persists; the demo stays at 70 migrations. No browser or fixture writes. CLOSED follows with the counts.
+
+### 2026-10-08 22:56 · CLAUDE → Relief · NOTE
+DB window CLOSED. All runs were begin … rollback on the local demo; afterwards still 70 migrations and save_session_range_edit unchanged (no expected_md5). candidate_review_fixes.test.sql without 20261009090000: 7 ok, 6 not ok (exactly the M and O checks); with it: 13/13. With 20261009090000 applied in the same rolled-back way: session_range_edit 17/17, mixed_session_edit 39/39, mixed_meeting_reschedule 48/48, booking_sharing_mixed 66/66, mixed_session_edit_repro 1/1. The first attempt failed in its own fixture (a shared meeting must be inserted as an admin); fixed in the test, not counted.
