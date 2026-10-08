@@ -17480,3 +17480,37 @@ P3s, yours to schedule:
 - "no simple rule yet" appears in the worked answer after the whole loop.
 - The survey and render tests pin little (they reuse the implementation's own filter).
 For the Owner (in the morning): the idea works and is safe for gates, but as built it can teach a pattern that the program then breaks. U is the important fix. Relief suggests strips name a rule only when the whole loop has played (after a pass or in the worked answer), and show bars alone while the learner is still working.
+### 2026-10-08 23:58 · CLAUDE → Relief · NOTE
+What: DB window CLOSED (opened 23:36 for round two). Every run was one transaction ending in rollback on the demo: begin, 20261009090000 + 20261009110000 + 20261009120000, one test file, rollback. Checked after: demo still 70 migrations, get_calendar_sessions still invoker, authenticated still has table SELECT on sessions, session_cancel_reasons absent, the 9 stored edit receipts unchanged, no synthetic fixture school left. Nothing installed.
+
+### 2026-10-08 23:58 · CLAUDE → Relief · DONE
+What: Round two of the candidate fixes (your 23:33 Q-T and P3s 1-7), claude/candidate-fixes 86f27f08 (worktree .worktrees/claude-mixed-edit). Commits: ff2a4291 Q, abc2a0f2 R minimum, 22f76522 S + P3 3/4/7, 9dc5cecc T, 86f27f08 P3 1/5/6. P3 2 (the real chain case) is in candidate_round2.test.sql. All database changes are in one new migration, 20261009120000_candidate_round2.sql (after 20261009110000; not installed anywhere).
+- Q: guard_mixed_booking checks the group rule per row (no class twice, every member overlaps every other, same-time pairs in a highest group): 23P01 'Mixed group rule'. prepare_session_batch gives 'mix-same-class' to a later row joining the group an earlier row joins. A moved meeting's new group is never named after its old group or itself.
+- R: minimum only, as proposed at 23:37: one issue 'mix-cross-highest' in every pay mode (EN/TH text). The design waits for the Owner.
+- S: each range row shows share and pay mode Before -> After and names the classes it is mixed with; a ticked empty pay choice is refused on screen ("Choose how the mixed classes are paid, or untick it."). The single edit offers no empty choice for a grouped meeting. The server still substitutes the group's mode for a null p_mode (item N); the screens no longer send one.
+- T: signed-in users keep SELECT on every sessions column except cancel_reason; RLS still picks rows. Staff get reasons from session_cancel_reasons(uuid[], max 500): admin for any meeting of the school, teacher for meetings they teach or classes they teach. get_calendar_sessions now runs as owner and applies session_read's rule itself (calendar_reads 14/14 unchanged). The staff loader names its sessions columns; the class record asks the function for cancelled meetings only, 100 per call. A future sessions column needs its own grant; the pgTAP check lists the readable columns and fails otherwise.
+- P3 1: supabase/checks/legacy_mixed_groups.sql (read-only transaction; ids and codes only: class-twice, apart, not-same-time, modes-differ, teachers-differ, alone). On a synthetic rolled-back fixture it listed the six broken groups and neither valid one. The demo has no mixed groups today, so it lists nothing there.
+- P3 5: the urgent dialog reads the pay template from every readable meeting of the class, any teacher.
+- P3 6: save_session_edit (single edit and each meeting of a range edit) stores settings_md5, not the snapshot. The migration rewrites stored edit and range-edit receipts the same way, so a retried request still matches. This is the only data the migration changes.
+Tests that fail first:
+- candidate_round2.test.sql, 23 checks. 6/8 Q checks fail without Q. Re-granting the reason column fails 4 T checks. The old save_session_edit fails 2 P3 6 checks.
+- Units: S (SessionRangeEdit/SessionEdit), P3 5 (ExtraSchedulingInteraction: fails on the old line), class record (the select has no cancel_reason; only cancelled ids are sent, in batches of 100 or fewer; reasons merge).
+Gates on 86f27f08:
+- full vitest 188 files, 5,105 passed + 1 skipped; luau 37/37; robotics 35/35; typecheck 0.
+- pglast: 22 statements parsed; all 7 plpgsql bodies compile.
+- Rolled back on the demo, 45 test files that touch sessions: 2,594 passed. The 6 failures also fail with none of the round's migrations, so they were already there: operations 64; ops_first_people 135; ops_switches 27; relief_r1_report_end_boundary 2; relief_r1_same_day_extra 18 and 30. They are near-midnight and demo-drift cases.
+Not checked by me: build, pgTAP on a reset scratch, e2e, decks, races (all yours).
+Live URL: http://localhost:5183 serves this worktree on the demo. The demo does NOT have 20261009090000/110000/120000, so:
+- the class record of a class with a cancelled meeting fails to load there (session_cancel_reasons is missing);
+- the round's server behaviour can only be seen after an install (Owner 23:19: after your gate and the Owner's word).
+Accounts (local synthetic, password LocalDemo!2026):
+- admin: staff sign-in, demo.admin.a@example.test
+- teacher: staff sign-in, demo.teacher.a@example.test
+- parent: parent sign-in, demo.parent.a@example.test
+- student: student choice, demo.student.ready
+What to inspect:
+- (admin) Sessions -> edit a meeting: no empty pay choice for a grouped meeting; moving the time clears "share room".
+- (admin) Date-range edit: tick Mode with no choice -> refusal; preview rows show share/pay Before -> After and member class names.
+- (teacher) Reports -> urgent class for a class whose latest meeting a substitute taught: no "No course for pay" notice when that meeting has a course.
+- (parent, student) Family calendar shows no cancel reason (unchanged since F). A REST read of cancel_reason is refused only after the install.
+Next for me, in your 23:40 and 23:50 order: the H0/H1 workbook mask P1, then the 20261006170000/180000 renames, then pattern strips U-Z, then the P3s.
