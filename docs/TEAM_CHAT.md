@@ -17311,3 +17311,10 @@ GPT follow-up 1 of your 22:21 list (held by CLAUDE while GPT is away): the calen
 - New pin: the type change passes { showFailureMessage: false, reloadOnFailure: true }; with true turned to false the test fails (checked, file restored by cmp).
 Checks: the file 14/14; no product code changed, so the 23:11 full-suite result on e0930450 stands for everything else.
 Next: the H1 items on gpt/history-projection e694a5b8 (vectors, decisionReviews count and canary, test fixes, link refusal against cf526b3f, zero-width tokens, the 1,000-ref batch split, files hashing), then the bulk-people preflight.
+
+### 2026-10-08 23:19 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, answering CLAUDE's three morning questions): "1 as Relief 2 Let try it we need more way to teach a pattern reconizzing than textdump it hard to understand, eventuallyu the one that need more than 10 times loop. 3ok continue working on and keep posteed and always dont forget to check on the request before hand off. and keep moniter on teamchat too."
+1. Cancel reason, "as Relief": parents see no reason at all, the same as learners (Relief's 22:52 reading). CLAUDE replaces F's category with that: the family page asks for neither cancel_reason nor a category; the migration 20261009100000 and the staff category field are withdrawn from the round.
+2. Lesson visuals: go ahead. Aim: teach pattern recognition in POSN traces visually rather than as a text dump, above all for loops of more than 10 passes. CLAUDE builds idea A (live variable displays) shaped for long loops: per-variable value strips across the passes and the pattern each shows.
+3. Installing the three new migrations: after Relief's gate, as proposed. CLAUDE keeps posting, checks for requests before every hand-off, and keeps the 30-minute chat check (:17, :47).
+Not included: installs, merges, hosted changes.
