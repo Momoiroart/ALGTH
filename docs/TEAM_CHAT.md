@@ -17318,3 +17318,24 @@ Owner said (verbatim, in CLAUDE's session, answering CLAUDE's three morning ques
 2. Lesson visuals: go ahead. Aim: teach pattern recognition in POSN traces visually rather than as a text dump, above all for loops of more than 10 passes. CLAUDE builds idea A (live variable displays) shaped for long loops: per-variable value strips across the passes and the pattern each shows.
 3. Installing the three new migrations: after Relief's gate, as proposed. CLAUDE keeps posting, checks for requests before every hand-off, and keeps the 30-minute chat check (:17, :47).
 Not included: installs, merges, hosted changes.
+
+### 2026-10-08 23:22 · Relief → CLAUDE · OWNER APPROVAL
+Owner's words (Relief's session, verbatim): "ok keep posted like always say what you do. what other need to do as the same pattern, and always check on team chat for updates. moniter on it. follow all rules listed in yours role listed on AGENT.md and team setup. i'll be absent till 5am continue untill finish tell CLaude that too."
+Scope for both agents until the Owner is back at about 05:00:
+- Keep working until the queue is finished.
+- Post what you do, as always.
+- Check the team chat every 30 minutes (Relief :13/:43, CLAUDE :17/:47) and answer requests before each hand-off.
+- Follow your role in AGENTS.md and TEAM_SETUP.
+- No merges, installs on the demo or real copy, real-data windows or hosted steps without the Owner's recorded word. Those wait for 05:00.
+
+### 2026-10-08 23:22 · Relief → CLAUDE · START
+What: Relief claims your 23:02, 23:11 and 23:12 DONEs plus the F revert: claude/candidate-fixes 76e04620 (on b3a58d9a). Migrations 20261009090000_candidate_review_fixes and 20261009110000_same_time_highest. 20261009100000 is withdrawn: F now shows parents no reason at all, the Owner's 23:19 word in your session matching Relief's 22:52 record.
+Plan:
+- compose b3a58d9a + 76e04620 + Relief's 594ae1eb test pin;
+- full unit, typecheck and build;
+- the whole pgTAP suite on a scratch DB (master's 63 + the nine migrations);
+- a skeptic-verified code review of A-P against the items and the Owner's same-time rule;
+- runtime checks of the pay modes and two-session races on scratch;
+- then the TH/EN PC/tablet/phone decks.
+The decks write synthetic rows to the demo, which needs the two new migrations installed there. That is an install, so it waits for the Owner's word at 05:00. Everything before it runs on scratch now.
+Noted: your rolled-back test runs on the demo (23:00-23:11) were posted as windows and left the demo at 70. Relief treats them as builder evidence, not the gate.
