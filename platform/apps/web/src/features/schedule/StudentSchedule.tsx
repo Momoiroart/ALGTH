@@ -31,6 +31,6 @@ export function StudentSchedule() {
   // The wrapper takes the family page's control styles, which the calendar's own rules are written against.
   return <div className="family-page student-schedule">
     <header className="sched-heading"><h1><CalendarDays size={24} aria-hidden="true"/> {t.schedule.title}</h1><p>{t.schedule.intro}</p></header>
-    <FamilyCalendar classIds={classes.data.map(item => item.id)} className={id => names.get(id) ?? t.className} classBranch={id => branches.get(id)} copy={t.schedule} defaultView="week" scope="student-schedule" showReason={false}/>
+    <FamilyCalendar classIds={classes.data.map(item => item.id)} className={id => names.get(id) ?? t.className} classBranch={id => branches.get(id)} copy={t.schedule} defaultView="week" scope="student-schedule"/>
   </div>;
 }

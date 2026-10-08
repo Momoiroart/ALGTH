@@ -10,7 +10,7 @@
 -- plan_mixed_regroup (moving a meeting that is already grouped). A grouped meeting that moves now joins only the
 -- meetings it overlaps at its new place, with their whole groups; what is left of its old group stays a group when two
 -- or more remain (they still all overlap), otherwise the one left becomes ordinary.
--- Ordering: after 20261009100000. Replaces two functions; no table, grant or data change. Groups saved before this
+-- Ordering: after 20261009090000. Replaces two functions; no table, grant or data change. Groups saved before this
 -- keep their rows; a later edit of one of their meetings is planned by these rules.
 
 create or replace function public.prepare_mixed_meeting(p_org uuid,p_class uuid,p_teacher uuid,p_room uuid,p_start timestamptz,p_end timestamptz,p_mode text,p_exclude uuid)

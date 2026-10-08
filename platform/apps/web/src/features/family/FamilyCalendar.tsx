@@ -20,12 +20,12 @@ type Session = ScheduleSession;
  * Both views wear the staff calendar's palette (Owner 5-6 Oct): a colour per branch by the meeting's room, else by the
  * class's own branch (`classBranch`, from the caller's class rows), black for a cancelled class with the word and an
  * icon, and a legend in the page's words. The learner's My schedule page is this same calendar with its own words
- * (`copy`), opening on Week, and without the staff's cancel reason (`showReason` false: the column is not even read).
+ * (`copy`) and opening on Week. No page shows the staff's cancel reason (Owner, 8 Oct): the column is never read.
  * It reads only `sessions` and `rooms` for the given class ids, as before: row-level security decides what comes back.
  * The chosen view lasts for the visit and is not saved.
  */
-export function FamilyCalendar({ classIds, className, classBranch, copy, defaultView = 'month', scope = 'family-calendar', showReason = true }: {
-  classIds: string[]; className: (id: string) => string; classBranch?: ClassBranch; copy?: ClassCalendarCopy; defaultView?: ScheduleView; scope?: string; showReason?: boolean;
+export function FamilyCalendar({ classIds, className, classBranch, copy, defaultView = 'month', scope = 'family-calendar' }: {
+  classIds: string[]; className: (id: string) => string; classBranch?: ClassBranch; copy?: ClassCalendarCopy; defaultView?: ScheduleView; scope?: string;
 }) {
   const auth = useAuth(); const familyCopy = useFamilyCopy(); const t = copy ?? familyCopy; const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   const today = bangkokDay(new Date());
@@ -39,7 +39,7 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
   const sessions = useQuery({ queryKey: [scope, auth.session?.user.id, classIds.join(','), range.from, ...(view === 'week' ? ['week'] : [])], enabled: classIds.length > 0, queryFn: async () => {
     const client = await getSupabaseClient();
     // The learner's page leaves out the staff's free-text cancel reason: it is never read there.
-    const columns: string = showReason ? 'id,class_id,starts_at,ends_at,status,kind,cancel_reason,room_id' : 'id,class_id,starts_at,ends_at,status,kind,room_id';
+    const columns = 'id,class_id,starts_at,ends_at,status,kind,room_id';
     const result = await client.from('sessions').select(columns).in('class_id', classIds).gte('starts_at', range.from).lt('starts_at', range.to).order('starts_at');
     if (result.error) throw result.error;
     const found = result.data as unknown as Session[];
@@ -120,11 +120,11 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
           <span className="fam-calendar-list-status">{cancelled(session) ? cancelledFlag(14) : statusText(sessionState(session), t)}</span>
         </button></li>)}</ul></>}
     </>}
-    <SessionDialog session={selected} room={rooms.find(room => room.id === selected?.room_id)?.name} className={className} t={t} showReason={showReason} onClose={() => setSelected(null)}/>
+    <SessionDialog session={selected} room={rooms.find(room => room.id === selected?.room_id)?.name} className={className} t={t} onClose={() => setSelected(null)}/>
   </section>;
 }
 
-function SessionDialog({ session, room, className, t, showReason, onClose }: { session: Session | null; room?: string; className: (id: string) => string; t: ClassCalendarCopy; showReason: boolean; onClose: () => void }) {
+function SessionDialog({ session, room, className, t, onClose }: { session: Session | null; room?: string; className: (id: string) => string; t: ClassCalendarCopy; onClose: () => void }) {
   const auth = useAuth(); const dialog = useRef<HTMLDialogElement>(null);
   const locale = auth.locale === 'en' ? 'en-GB' : 'th-TH';
   useEffect(() => { const element = dialog.current; if (!element) return; if (session && !element.open) element.showModal(); if (!session && element.open) element.close(); }, [session]);
@@ -140,7 +140,6 @@ function SessionDialog({ session, room, className, t, showReason, onClose }: { s
         {room && <div><dt><DoorOpen size={16} aria-hidden="true"/>{t.detailRoom}</dt><dd>{room}</dd></div>}
         <div><dt><Tag size={16} aria-hidden="true"/>{t.detailType}</dt><dd>{t.kinds[session.kind] ?? session.kind}</dd></div>
         <div><dt>{t.detailStatus}</dt><dd data-status={session.status}>{status}</dd></div>
-        {showReason && session.status === 'cancelled' && session.cancel_reason &&<div><dt>{t.detailReason}</dt><dd>{session.cancel_reason}</dd></div>}
       </dl>
     </>}
   </dialog>;
