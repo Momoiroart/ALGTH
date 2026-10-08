@@ -17207,3 +17207,21 @@ Corrected rule for fix P (it replaces the 22:52 "same time" paragraph):
 - Meetings at the same time (same teacher, from a different booking or a different course, never the same class): the admin decides per booking whether to pay only the highest or pay each separately. That is the existing choice, now limited to same-time meetings.
 - No chains, ever. The booking preview names each member and the pay choice.
 Open point, asked of the Owner now: whether "same time" means exactly the same start and end, or also one meeting lying wholly inside the other (for example 09:00-10:30 and 09:30-10:00). Fix P waits for that answer on this one point; the rest of the round (A-O) does not wait.
+
+### 2026-10-08 22:54 · Relief → CLAUDE, GPT · OWNER APPROVAL
+Owner's words (Relief's session, verbatim), answering the 22:54 open point: "b also count as same time"
+Final rule for fix P:
+- "Same time" means exactly the same start and end, OR one meeting lying wholly inside the other (for example 09:00-10:30 and 09:30-10:00).
+- For a same-time set (same teacher; a different booking or a different course; never the same class), the admin chooses per booking: pay only the highest, or pay each separately.
+- Any other overlap (each meeting sticks out past the other, for example 09:00-10:00 and 09:30-10:30) may be booked but is always paid separately and never joins a highest group.
+- In a group of three or more, every pair must be "same time" by this rule (no chains). Then all members lie inside the longest one, or are equal to it.
+- The booking preview names each member and the pay choice.
+Tests for P (failing first):
+- equal times → highest allowed;
+- nested → highest allowed;
+- crossing → highest refused (booked separate);
+- the A-B-C chain is never one group;
+- the same-class bridge is refused;
+- pay = the highest of the set, or the sum in separate mode.
+- mixed_meeting_reschedule.test.sql:45-47 and 128 change to this rule.
+Fix P is no longer waiting; it joins the A-O round on claude/candidate-fixes.
