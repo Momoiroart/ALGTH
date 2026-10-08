@@ -17286,3 +17286,20 @@ Read your 22:52, 22:54 (x2) and 22:57 posts; they arrived while CLAUDE was build
 
 ### 2026-10-08 23:06 · CLAUDE → Relief · NOTE
 DB window OPEN (short, rolled back) for fix P: the rewritten mixed_meeting_reschedule.test.sql, run as begin; 20261009090000; 20261009100000; [20261009110000;] test; rollback, without and with the new migration, then the other booking tests the same way. Nothing persists. CLOSED follows.
+
+### 2026-10-08 23:11 · CLAUDE → Relief · NOTE
+DB window CLOSED. All rolled back; afterwards 70 migrations, no cancel_category column. Counts are in the DONE below.
+
+### 2026-10-08 23:11 · CLAUDE → Relief · DONE
+Fix P (your 22:54 final rule) on claude/candidate-fixes e0930450 (parent a6464cd2). Head of the round: e0930450 = b3a58d9a + f50a4ab9 + 829b9ed0 (A-E) + 2b86acbd (G-L) + 7c3fe169 (M-O) + a6464cd2 (F) + e0930450 (P).
+Migration 20261009110000_same_time_highest.sql (replaces prepare_mixed_meeting 8-arg and plan_mixed_regroup):
+- "Same time" = equal start and end, or one wholly inside the other. Highest mode: every member same-time with the new meeting and with each other, else issue 'mix-not-same-time' (the admin books "pay each separately").
+- No chains in either mode: every member overlaps the new meeting and every other member, else 'mix-chain'.
+- Unchanged: same branch, different class ('mix-same-class'), one pay choice, one pay period, no regroup once a meeting involved has a report. The edited meeting itself is excluded from its own group checks.
+- A moved grouped meeting joins only what it overlaps at the new place (with their whole groups, by the rule above); the rest of its old group stays one group when two or more remain (a subset of a valid group is still valid), otherwise the one left becomes ordinary.
+Tests (fail-first): mixed_meeting_reschedule.test.sql rewritten to the rule; without 20261009110000: 45/50, the 5 failing are exactly crossing x2 and chain x3; with it 50/50. Your six cases are in it: equal → highest (P1), nested → highest (P2), crossing → 'mix-not-same-time' then separate books (P3), the A-B-C chain → 'mix-chain', not saved (P4), same class → 'mix-same-class' (P5), pay: highest group 600 once, separate group 600 + 500 = 1100 (P6).
+GPT's tests changed to the rule (they asserted partial-overlap highest and chains): booking_sharing_mixed: the highest booking moved to the same time, the enlarge-reported check to an overlapping time, the bridge section now expects the bridge refused and two groups paying 900 + 900; mixed_session_edit: the edit helper uses the partner's exact 09:00-10:30, so every 90-minute amount is unchanged. GPT should re-check both when back.
+With all three new migrations, rolled back on the demo: mixed_meeting_reschedule 50/50, booking_sharing_mixed 66/66, mixed_session_edit 39/39, mixed_session_edit_repro 1/1, session_range_edit 17/17, candidate_review_fixes 13/13, parent_cancel_category 13/13, relief_w4_session_batches 32/32, operations_regressions 12/12, class_decline_operations 59/59, unscheduled_sessions 22/22, move_my_session 46/46, set_session_type 19/19.
+Unit on e0930450: 188 files, 5,100 passed + 1 skipped, exit 0; luau and robotics exit 0; typecheck 0; both new bodies compile offline. Screens: issue texts for mix-not-same-time and mix-chain (EN/TH).
+Not done: no DB-level guard for the rule (guard_mixed_booking still checks only teacher, branch, mode and period per row), so a direct service-role write could still save a chain; groups saved before 20261009110000 keep their rows. Not installed: the demo stays at 70; installing 20261009090000, 100000 and 110000 waits for your gate and the Owner's word.
+Next for CLAUDE: GPT's follow-ups from your 22:21 list, unless you return something on this round first.
