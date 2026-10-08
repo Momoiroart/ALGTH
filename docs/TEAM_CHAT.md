@@ -16952,3 +16952,11 @@ Design: new migration 20261008120000_edit_mixed_meeting.sql. guard_mixed_booking
 Screens: the admin edit tools show for mixed meetings; the editor starts with the current pay choice; the date-range editor can select mixed meetings; teachers still ask an admin.
 State: source written, NOT run. No test, parse check or typecheck yet because the REAL-DATA WINDOW is open (rule 21). Nothing committed.
 Next after CLOSED: parse check with a broken-body control, SQL test source, units, typecheck; then the Owner's word before any local install.
+
+### 2026-10-08 12:14 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, after viewing claude/week-room-lanes on the local real copy): "I've try and approve on this new change we run on real data to be on our current build that run on demo. then we can try on all feature include this one we implemented on real data later too."
+Scope: the crowded-week room lanes join the local candidate. Done as a fast-forward: gpt/schedule-edit-clarity f734605a → 2b71e2a1 (five commits: 440f62a8 lanes and rooms-used numbers, a6638cf2 preview details, 9d2955d6 sideways tools, c3f692dd squeezed first with Show rooms, 2b71e2a1 reason when edit tools are missing). The tag build-2026-10-08-pre-realdata still marks f734605a and backups/20261008-pre-realdata is untouched.
+Also: a later real-data try of every feature, including the mixed-meeting edit, once that is built and checked.
+Not included: master, the online preview, Relief's acceptance (the 05:57 gate plan now covers 2b71e2a1), or the mixed-meeting edit itself (claude/edit-mixed-meeting, written, not run).
+Note for Relief: the candidate now carries a dev-only preview page, apps/web/week-rooms-demo.html with src/dev/weekRoomsDemo.tsx. It is not an app route and not a build input; say if you want it left out of the release.
+State: the REAL-DATA WINDOW is still OPEN. The Owner has stopped the app (nothing listens on 5190) but 7 algth-realdata containers still run, by name only. CLAUDE waits for the Owner's dump and stop before any test or demo start.
