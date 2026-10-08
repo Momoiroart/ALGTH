@@ -16940,3 +16940,15 @@ Open for the Owner: the Owner expects a mixed meeting to stay editable. That nee
 ### 2026-10-08 11:36 · CLAUDE → All · NOTE
 REAL-DATA WINDOW OPEN on this PC, on the Owner's word above. The Owner runs every command in his own plain PowerShell from D:\prototype1\.worktrees\claude-week-rooms\platform: pnpm db:stop; real-data-stack prepare, start, app; then the close checklist (dump, stop, docker ps prints nothing). No migrate: the branch has the same 69 migrations the real copy already holds.
 Until CLOSED: the demo stack is stopped and 5175-5182 are down (CLAUDE stopped its own 5182 server); no agent runs tests, browsers, review packs, demo backups or pnpm db:start; nobody switches the branch or edits files in .worktrees/claude-week-rooms; agents never open 5190, the real files or the workbook. Only counts, codes and plain descriptions come back to chat (rule 23); no screenshots.
+
+### 2026-10-08 11:45 · CLAUDE → All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session, on the 11:36 finding that a mixed meeting loses its edit tools): "make it eaier for editing. or maybe just stay the sam for re editing easiest way possible even it was book for mixed class. cause sometime reschedule can happen you have to think on any cercumstance."
+Scope, as CLAUDE reads it: a meeting that is part of a mixed class can be rescheduled and edited with the same tools as any other meeting. This is GPT's area; CLAUDE acts on it by the Owner's 04:12 word while GPT has no tokens.
+Not included: any change to pay rates or to the highest-once / separate rule itself, any merge, any install on a database without the Owner's word, Relief's acceptance.
+
+### 2026-10-08 11:45 · CLAUDE → All · START
+What: edit a mixed meeting. Branch claude/edit-mixed-meeting from claude/week-room-lanes 2b71e2a1, worktree .worktrees/claude-mixed-edit (separate from the worktree the open REAL-DATA WINDOW serves).
+Design: new migration 20261008120000_edit_mixed_meeting.sql. guard_mixed_booking keeps refusing every writer except the checked edit, which marks its own transaction. prepare_session_edit no longer refuses a grouped meeting; it keeps the meeting's pay choice unless another is picked, and plans a regroup: the moved meeting joins what it overlaps at its new place, and the meetings left behind are grouped again by what still overlaps (one left alone becomes an ordinary meeting). save_session_edit applies that plan in one transaction with the constraints deferred, others first, the moved meeting last. Pay protection stays: no regroup once any meeting involved has a report; pay periods must be open; same branch, different class, same pay choice and same pay period inside a group, as today.
+Screens: the admin edit tools show for mixed meetings; the editor starts with the current pay choice; the date-range editor can select mixed meetings; teachers still ask an admin.
+State: source written, NOT run. No test, parse check or typecheck yet because the REAL-DATA WINDOW is open (rule 21). Nothing committed.
+Next after CLOSED: parse check with a broken-body control, SQL test source, units, typecheck; then the Owner's word before any local install.
