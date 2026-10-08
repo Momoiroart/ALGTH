@@ -1,5 +1,5 @@
-import { useId, useMemo, useRef, type PointerEvent as ReactPointerEvent } from 'react';
-import { Merge, Users, ChevronLeft, ChevronRight, CircleSlash, TriangleAlert } from 'lucide-react';
+import { useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { Merge, Users, ChevronLeft, ChevronRight, CircleSlash, TriangleAlert, Columns3, Minimize2 } from 'lucide-react';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -45,20 +45,25 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
   const range = calendarWeek(input.selectedDate).days;
   const displayedDays = dayOnly ? layout.days.filter(day => day.date === input.selectedDate) : layout.days;
   const scale = 1.5; // One minute is always 1.5px, including very short events.
-  // A crowded day keeps every meeting a readable card: its column grows and the grid scrolls sideways.
+  // The week opens squeezed, as before. A crowded day opens into room lanes only when it is chosen: then every
+  // meeting is a readable card, that day's column grows and the grid scrolls sideways. Day view is always open.
+  const [openDate, setOpenDate] = useState('');
+  const isOpen = (day: { crowded: boolean; date: string }) => day.crowded && (dayOnly || day.date === openDate);
   const cardWidth = dayOnly ? 150 : 124, useWidth = roomUse ? 116 : 0;
-  const anyCrowded = displayedDays.some(day => day.crowded);
-  const template = `52px ${displayedDays.map(day => day.crowded ? `${useWidth + day.units * cardWidth}px` : dayOnly ? 'minmax(0,1fr)' : 'minmax(132px,1fr)').join(' ')}`;
+  const anyCrowded = displayedDays.some(isOpen);
+  const template = `52px ${displayedDays.map(day => isOpen(day) ? `${useWidth + day.units * cardWidth}px` : dayOnly ? 'minmax(0,1fr)' : 'minmax(132px,1fr)').join(' ')}`;
   const gridStyle = anyCrowded ? { gridTemplateColumns: template } : undefined;
-  const place = (card: WeekCard, day: { crowded: boolean }) => day.crowded && roomUse
-    ? { left: `calc(${useWidth}px + (100% - ${useWidth}px) * ${card.column / card.columns})`, width: `calc((100% - ${useWidth}px) / ${card.columns})` }
-    : { left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` };
+  const place = (card: WeekCard, day: { crowded: boolean; date: string }) => {
+    if (!isOpen(day)) return { left: `${card.column * 100 / card.columns}%`, width: `${100 / card.columns}%` };
+    const column = card.laneColumn ?? 0, columns = card.laneColumns ?? 1;
+    return { left: `calc(${useWidth}px + (100% - ${useWidth}px) * ${column / columns})`, width: `calc((100% - ${useWidth}px) / ${columns})` };
+  };
   // Sideways movement for a crowded day: arrow buttons, jumps to a branch's first room, and dragging with a mouse.
   const grid = useRef<HTMLDivElement>(null), drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
   const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
   const scrollTo = (left: number) => grid.current?.scrollTo({ left, behavior: calm() ? 'auto' : 'smooth' });
   const page = (direction: -1 | 1) => { const el = grid.current; if (el) scrollTo(el.scrollLeft + direction * Math.max(240, (el.clientWidth - 52 - useWidth) * .8)); };
-  const jumpDay = displayedDays.find(day => day.crowded && day.date === input.selectedDate) ?? displayedDays.find(day => day.crowded);
+  const jumpDay = displayedDays.find(isOpen);
   const jumps = jumpDay ? jumpDay.lanes.filter((lane, index, all) => all.findIndex(other => other.branchKey === lane.branchKey && (other.key === 'unassigned') === (lane.key === 'unassigned')) === index) : [];
   const jump = (key: string) => { const el = grid.current, target = el?.querySelector<HTMLElement>(`[data-lane="${jumpDay!.date}/${CSS.escape(key)}"]`);
     if (el && target) scrollTo(el.scrollLeft + target.getBoundingClientRect().left - el.getBoundingClientRect().left - 52 - useWidth); };
@@ -136,7 +141,8 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
     </>}
     {!unavailableText && <>
       {anyCrowded && <div className="week-scroll-tools">
-        <span className="week-scroll-hint">{t.scrollHint}</span>
+        <span className="week-scroll-hint"><strong>{t.showing(format(jumpDay!.date, { weekday: 'long', day: 'numeric', month: 'long' }))}</strong> {t.scrollHint}</span>
+        {!dayOnly && <button type="button" className="week-rooms-toggle" onClick={() => setOpenDate('')}><Minimize2 size={16} aria-hidden="true" />{t.hideRooms}</button>}
         <button type="button" aria-label={t.scrollLeft} onClick={() => page(-1)}><ChevronLeft size={18} aria-hidden="true" /></button>
         <button type="button" aria-label={t.scrollRight} onClick={() => page(1)}><ChevronRight size={18} aria-hidden="true" /></button>
         {jumps.length > 1 && <span className="week-scroll-jumps" role="group" aria-label={`${t.jumpTo}: ${shortDayLabel(jumpDay!.date)}`}><span aria-hidden="true">{t.jumpTo}</span>
@@ -145,12 +151,15 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
       <div ref={grid} onPointerDown={panStart} onPointerMove={panMove} onPointerUp={panEnd} onPointerCancel={panEnd}
         onClickCapture={event => { if (drag.current?.moved) { event.preventDefault(); event.stopPropagation(); } }}
         className="week-time-grid" data-crowded={anyCrowded || undefined} role="region" aria-label={dayOnly ? `${t.day}: ${format(input.selectedDate, { dateStyle: 'full' })}` : t.title} aria-describedby={dayOnly ? undefined : `${id}-help`} tabIndex={0}>
-        <div className="week-grid-head" style={anyCrowded ? gridStyle : dayOnly ? { minWidth: Math.max(320, 52 + Math.max(1, ...selected.cards.map(card => card.columns)) * 150) } : undefined}><span aria-hidden="true" />{displayedDays.map(day => <div key={day.date} className="week-day-heading" data-today={day.date === today}>
+        <div className="week-grid-head" style={anyCrowded ? gridStyle : dayOnly ? { minWidth: Math.max(320, 52 + Math.max(1, ...selected.cards.map(card => card.columns)) * 150) } : undefined}><span aria-hidden="true" />{displayedDays.map(day => <div key={day.date} className="week-day-heading" data-today={day.date === today} data-open={isOpen(day) || undefined}>
           <button type="button" disabled={!day.available} aria-label={`${t.openDay}: ${shortDayLabel(day.date)} · ${format(day.date, { dateStyle: 'full' })}`} onClick={() => onOpenDay(day.date)}>
             <span>{format(day.date, { weekday: 'short' })}</span><strong>{format(day.date, { day: 'numeric' })}</strong>
           </button>
           {day.available ? <><small>{t.count(day.cards.length)}<CalendarCancelledCount count={cancelled(day.cards)} locale={input.locale}/></small>{day.conflictCount > 0 && <small className="week-warning"><TriangleAlert size={14} aria-hidden="true" />{t.conflicts(day.conflictCount)}</small>}</> : <small>{t.unavailableDay}</small>}
-          {day.crowded && <div className="week-lane-head" style={{ paddingInlineStart: useWidth }}>
+          {!dayOnly && day.crowded && <button type="button" className="week-rooms-toggle" aria-expanded={isOpen(day)} aria-label={`${isOpen(day) ? t.hideRooms : t.showRooms}: ${shortDayLabel(day.date)}`}
+            onClick={() => { setOpenDate(isOpen(day) ? '' : day.date); grid.current?.scrollTo({ left: 0 }); }}>
+            {isOpen(day) ? <Minimize2 size={16} aria-hidden="true" /> : <Columns3 size={16} aria-hidden="true" />}{isOpen(day) ? t.hideRooms : t.showRooms}</button>}
+          {isOpen(day) && <div className="week-lane-head" style={{ paddingInlineStart: useWidth }}>
             {roomUse && <span className="week-use-title" style={{ inlineSize: useWidth }}>{t.roomsUsed}</span>}
             {day.lanes.map(lane => <span key={lane.key} className="week-lane-label" data-lane={`${day.date}/${lane.key}`} data-calendar-block data-branch={tone(lane.branchKey)} title={`${lane.label} · ${branch(lane.branchKey)}`}
               style={{ inlineSize: `${lane.units * 100 / day.units}%` }}>{lane.label}</span>)}
@@ -158,8 +167,8 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
         </div>)}</div>
         <div className="week-grid-body" style={{ height, ...(anyCrowded ? gridStyle : dayOnly ? { minWidth: Math.max(320, 52 + Math.max(1, ...selected.cards.map(card => card.columns)) * 150) } : {}) }}>
           <div className="week-hour-axis" aria-hidden="true">{ticks.map(tick => <span key={tick} style={{ top: (tick - layout.from) * scale }}>{String(tick / 60).padStart(2, '0')}:00</span>)}</div>
-          {displayedDays.map(day => <div className="week-day-column" key={day.date} data-available={day.available} data-crowded={day.crowded || undefined}>
-            {day.crowded && roomUse && <div className="week-use-lane" style={{ inlineSize: useWidth }} role="list" aria-label={`${t.roomsUsed}: ${shortDayLabel(day.date)}`}>
+          {displayedDays.map(day => <div className="week-day-column" key={day.date} data-available={day.available} data-crowded={isOpen(day) || undefined} data-busy={(day.crowded && !isOpen(day)) || undefined}>
+            {isOpen(day) && roomUse && <div className="week-use-lane" style={{ inlineSize: useWidth }} role="list" aria-label={`${t.roomsUsed}: ${shortDayLabel(day.date)}`}>
               {day.roomUse.map(row => <div key={row.hour} role="listitem" className="week-use-hour" style={{ top: (row.hour - layout.from) * scale, height: 60 * scale }}>
                 {row.branches.map(item => <span key={item.key} className="week-use-chip" data-calendar-block data-branch={tone(item.key)} data-state={item.state}>
                   {item.state === 'over' && <TriangleAlert size={12} aria-hidden="true" />}{branch(item.key)} {useLabel(item)}</span>)}
@@ -167,7 +176,7 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
                 {row.noRoom > 0 && <span className="week-use-chip" data-state="count">{t.roomsNone} {row.noRoom}</span>}
               </div>)}
             </div>}
-            {day.crowded && day.lanes.slice(1).map(lane => <span key={lane.key} className="week-lane-line" aria-hidden="true"
+            {isOpen(day) && day.lanes.slice(1).map(lane => <span key={lane.key} className="week-lane-line" aria-hidden="true"
               style={{ left: `calc(${roomUse ? useWidth : 0}px + (100% - ${roomUse ? useWidth : 0}px) * ${lane.offset / day.units})` }} />)}
             {day.cards.map(card => <button key={card.entry.session.id} type="button" className="week-block" data-calendar-block data-branch={tone(card.entry.branchKey)}
               data-session-id={card.entry.session.id} data-mixed={!!card.entry.session.mixed_group_id} data-shared={card.entry.sharedRoom || card.conflict.shared} data-warning={card.conflict.teacher || card.conflict.room} data-room-clash={card.conflict.room || undefined} data-cancelled={card.entry.session.status === 'cancelled'}

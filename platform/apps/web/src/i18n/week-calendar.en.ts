@@ -18,6 +18,7 @@ export const weekCalendarEn = {
   open: 'Open meeting', shared: 'Shared room', cancelled: 'Cancelled',
   teacherConflict: 'Teacher overlap', roomConflict: 'Room overlap',
   roomsUsed: 'Rooms used', roomsFull: 'full', roomsOver: 'over', roomsNone: 'No room',
-  scrollHint: 'Busy day: drag the timetable sideways, or use these buttons.', scrollLeft: 'Scroll left', scrollRight: 'Scroll right', jumpTo: 'Jump to',
+  showRooms: 'Show rooms', hideRooms: 'Back to normal week', showing: (day: string) => `Showing rooms for ${day}.`,
+  scrollHint: 'Drag the timetable sideways, or use these buttons.', scrollLeft: 'Scroll left', scrollRight: 'Scroll right', jumpTo: 'Jump to',
 };
 export type WeekCalendarCopy = typeof weekCalendarEn;

@@ -55,6 +55,9 @@ export interface WeekCard {
   end: number;
   column: number;
   columns: number;
+  /** Room-lane position on a crowded day; unset on quiet days. */
+  laneColumn?: number;
+  laneColumns?: number;
   conflict: Conflict;
 }
 
@@ -127,13 +130,13 @@ function roomLanes(cards: WeekCard[]): WeekLane[] {
       let track = occupied.findIndex(until => until <= card.start);
       if (track < 0) track = occupied.length;
       occupied[track] = card.end;
-      card.column = offset + track;
+      card.laneColumn = offset + track;
     }
     group.lane.offset = offset;
     group.lane.units = occupied.length;
     offset += occupied.length;
   }
-  for (const card of cards) card.columns = offset;
+  for (const card of cards) card.laneColumns = offset;
   return ordered.map(group => group.lane);
 }
 
@@ -217,6 +220,6 @@ export function buildWeekCalendar(input: DenseDayInput, filters: WeekFilters = {
       conflictCount: cards.filter(card => card.conflict.teacher || card.conflict.room).length };
   });
   return { readRange: { from: week.from, to: week.to }, from, to,
-    days: days.map(({ entries, midnight, ...day }) => ({ ...day, units: Math.max(1, ...day.cards.map(card => card.columns)),
+    days: days.map(({ entries, midnight, ...day }) => ({ ...day, units: Math.max(1, ...day.cards.map(card => card.laneColumns ?? 1)),
       roomUse: day.crowded ? roomUse(entries, input.rooms, midnight, from, to) : [] })) };
 }

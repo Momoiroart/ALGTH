@@ -29,6 +29,7 @@ describe('Week room lanes on a crowded day', () => {
     expect(d.lanes).toEqual([]);
     expect(d.roomUse).toEqual([]);
     expect(d.cards.map(c => c.columns)).toEqual([3, 3, 3]);
+    expect(d.cards.map(c => c.laneColumn)).toEqual([undefined, undefined, undefined]);
   });
 
   it('gives every booked room one lane, ordered by branch then room, with no-room meetings last', () => {
@@ -38,9 +39,12 @@ describe('Week room lanes on a crowded day', () => {
     expect(d.lanes.map(l => [l.offset, l.units])).toEqual([[0, 1], [1, 1], [2, 1], [3, 1], [4, 1]]);
     expect(d.units).toBe(5);
     // The same room keeps the same lane at another time of the day.
-    expect(card(d, 4).column).toBe(0);
-    expect(card(d, 6).column).toBe(0);
-    expect(new Set(d.cards.map(c => c.columns))).toEqual(new Set([5]));
+    expect(card(d, 4).laneColumn).toBe(0);
+    expect(card(d, 6).laneColumn).toBe(0);
+    expect(new Set(d.cards.map(c => c.laneColumns))).toEqual(new Set([5]));
+    // The squeezed layout is kept beside the lanes: five meetings share 10:00, so five plain columns.
+    expect(card(d, 4).columns).toBe(5);
+    expect(card(d, 6).columns).toBe(1);
     expect(d.cards).toHaveLength(6);
   });
 
@@ -48,7 +52,7 @@ describe('Week room lanes on a crowded day', () => {
     const d = build([meeting(1, 300), meeting(2, 300, '10:30', '11:30'), meeting(3, 301), meeting(4, 310), meeting(5, 311)]);
     const lane = d.lanes.find(l => l.label === 'SY1')!;
     expect(lane.units).toBe(2);
-    expect([card(d, 1).column, card(d, 2).column].sort()).toEqual([lane.offset, lane.offset + 1]);
+    expect([card(d, 1).laneColumn, card(d, 2).laneColumn].sort()).toEqual([lane.offset, lane.offset + 1]);
     expect(card(d, 1).conflict.room && card(d, 2).conflict.room).toBe(true);
     expect(card(d, 3).conflict.room).toBe(false);
     expect(d.conflictCount).toBe(2);
