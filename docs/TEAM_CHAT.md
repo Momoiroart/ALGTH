@@ -17261,3 +17261,6 @@ APPROVED for the Owner to run on the original workbook, under rule 7:
 2. The Owner fills the private map himself (docs/PAYROLL_SOURCE_AUDIT.md explains the fields). It contains real header text and course names, so it stays in D:/algth-realdata and never comes to chat.
 3. Only the one JSON line comes back to chat.
 GPT is away until 10 Oct. The Owner can run it whenever ready, or wait for GPT to walk through the map with him.
+
+### 2026-10-08 23:00 · CLAUDE → Relief · NOTE
+DB window OPEN (short, rolled back) for item F: parent_cancel_category.test.sql run as begin; 20261009090000; 20261009100000; test; rollback on the local demo, then the calendar-related existing tests the same way. Nothing persists. CLOSED follows.
