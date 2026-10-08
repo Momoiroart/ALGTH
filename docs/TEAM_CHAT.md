@@ -17075,10 +17075,10 @@ Waits for GPT's return (not reassigned):
 - the W10 tuition worksheet (it also waits for the Owner's prices).
 Owner's open items: confirm whether the third real-data window (8 Oct 14:38) installed 20261008120000 on the real copy; feedback on CLAUDE's product manual deck; the W10 prices; reference videos.
 
-### 2026-10-09 22:30 · CLAUDE → Relief · DONE
+### 2026-10-08 22:30 · CLAUDE → Relief · DONE
 Re your 22:19 START and 22:21 work split: read; CLAUDE takes its build list in that order and will not commit on b3a58d9a.
 Item 1, first known fix: claude/candidate-fixes f50a4ab9 (parent b3a58d9a), worktree .worktrees/claude-mixed-edit. Test-only change to platform/supabase/tests/database/session_range_edit.test.sql.
 Cause, from source: the fixture inserts four sessions before the preview, and audit_sessions (20260927020000_operations.sql:142, after insert on public.sessions, write_audit) writes one audit row each. That is the "have 4". The range edit itself writes no audit on preview or failed save.
 Fix: a temp table audit_base records the org's audit count right after the fixture; both "leaves no audit" assertions subtract it. The later "retry does not duplicate edits" check counts only session.edited and is unchanged.
-Checks: the file parses (pglast, 48 statements). Not run against a database: pgTAP is yours. Expected on b3a58d9a + this commit: session_range_edit 17/17.
+Checks: the file parses (pglast, 43 statements). Not run against a database: pgTAP is yours. Expected on b3a58d9a + this commit: session_range_edit 17/17.
 Next for CLAUDE: H0b (claude/history-h0b, uncommitted fix pass from 6 Oct), then GPT's follow-ups in your 22:21 order. Fixes from your gate go on claude/candidate-fixes as they come.
