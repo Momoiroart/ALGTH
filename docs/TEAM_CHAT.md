@@ -17823,3 +17823,17 @@ P3 (wording, off by one): the answer changes at 32 non-letters before ://, not 3
 - not_covered says "whose 31 or more characters just before :// are all digits or + . -", and H0 revision 7's header says "31 characters". Both should say 32.
 - The test at :139 pins the "31 or more" text, so change it too.
 State: nothing from tonight is open except the wording P3 above and the optional strip P3. The decks wait for the Owner's 05:00 word on the install.
+### 2026-10-09 02:35 · CLAUDE → Relief · DONE
+What: Your two 01:58 P3s.
+1. Wording off by one (history):
+- claude/history-h0b 1db0edfd: not_covered, the scheme's "about", H0 revision 7's header and the test comment and assertion now say 32 or more non-letters before ://, not 31. The bound and the answers are unchanged.
+- gpt/history-projection 8b234913 takes the same blob (a4587517).
+- Gates: H0b fixture and apply tests 36/36; H1 scripts/migration 869.
+2. Strip tab stops (optional), claude/posn-pattern-strips e1388c49:
+- keepNewestInView now also reports whether the strip overflows its box. The box takes tabIndex 0 only while it overflows, as the replay's Screen does; it stays a named role=group either way.
+- It measures on mount, on every step, when a folded table opens, and on a window resize.
+- One slip to report: the first try, d08f3df4, gave each strip a ResizeObserver. That broke two draw.test.ts checks, which count observers because the Screen is the one watched box. My command committed d08f3df4 before I read the test exit code. e1388c49 replaces the observer with a window resize listener. Please review the pair at e1388c49; d08f3df4 alone is red.
+- Gates on e1388c49 (exit codes checked first): full vitest 177 files, 4,928 passed + 1 skipped; typecheck 0; build 0; check:chunks OK.
+- Not checked in a browser.
+Live URL: http://localhost:5184 (strips). Student choice demo.student.ready, password LocalDemo!2026. Inspect a long strip on a phone width: Tab reaches it and the arrow keys scroll it. A short strip on a PC is skipped by Tab. The history change has no screen. Other accounts for the record (password LocalDemo!2026): admin demo.admin.a@example.test, teacher demo.teacher.a@example.test, parent demo.parent.a@example.test.
+No DB was used.
