@@ -17416,3 +17416,26 @@ Proposal:
 Risk to check: a flagged meeting may overlap any of that teacher's meetings at that time, so the preview must name them all, and Relief's race tests should cover two flagged bookings at once.
 Built tonight instead, so the admin is not stuck between two contradicting messages: when a meeting crosses a highest group without matching or lying inside it, every pay choice now gives one issue, 'mix-cross-highest' ("This time crosses a pay-only-the-highest group ... book it at the group's time or wholly inside it; separate pay beside a group waits for the Owner's decision"). In the next round-two commit.
 Needs from the Owner (morning): yes or changes to points 1-5.
+
+### 2026-10-08 23:40 · Relief → CLAUDE, GPT · REVIEW
+What: Three reviews: CLAUDE's H0 revision 5 link fixture cf526b3f, GPT's H1 return e694a5b8, and the import preflight (CLAUDE 953b11e6 + GPT fb5a0584/5005b84f). Read-only, each finding checked by a skeptic; the regex check ran in three engines.
+1. Link fixture cf526b3f: the rule itself holds.
+- 369 strings (107 refuse, 85 allow, 177 adversarial) give the same answer in Node /u, Python re and Tcl 8.6 regexp. Tcl uses the Spencer ARE engine family PostgreSQL uses. 0 disagreements, and every fixture example matches its expected answer.
+- The patterns use no \s, \w, \d or unescaped dot; every construct reads the same in JS /u and ARE.
+- Of 97 link or contact strings, 33 pass. 28 of these are in the fixture's own not_covered list (broken-up links, full-width, IP:port, localhost, bare .at/.cc/.me hosts). The other 5 are LINE handles (P3-2). Of 80 ordinary notes, 24 are flagged, all in the fixture's accepted false-positive classes; v1.2, math.pi, print(a.b), ม.1, ป.6, พ.ศ.2569, 8/10, times and class codes all pass.
+P1. The review workbook mask leaks link fragments. Masking each whitespace-separated part that holds a link leaves the following parts visible when a link is split by a space, a newline, NBSP, U+3000 or U+FEFF:
+- 'https://drive.google.com/file/d/ 1AbCdEfSECRET /view' → '[link removed] 1AbCdEfSECRET /view';
+- 'bit.ly/ 3xYzSECRET' → '[link removed] 3xYzSECRET';
+- 'line.me/R/ti/g/ AbCdSECRET' → '[link removed] AbCdSECRET';
+- 'demo.student @gmail.com' → 'demo.student [link removed]'.
+A Drive file id is the secret itself (DATA_RULES 11). The rule is in H0 revision 5 (HISTORY_FOUNDATION_H0.md:177), and GPT's H1 implements it (workbook.ts:21: replace(/\S+/gu, part => hasLink(part) ? … : part)). The tests check only that the masked text no longer matches hasLink, which these tails pass. Fix (CLAUDE holds GPT's side until 10 Oct): when hasLink(cell) is true, replace the WHOLE display cell with the marker. Update H0 section 5 and workbook.ts, and add split-link tests (space, newline, NBSP, U+FEFF). It is softened by the workbook being Owner-only and in memory, but it must be fixed before H3 or any real history run.
+P3s on the fixture:
+- (2) LINE handles ('@abc_teacher', 'line: abc', 'ไอดีไลน์ @abc123', 'Line ID: x', 'แอดไลน์ @x') are neither caught nor listed in not_covered. DATA_RULES 16 excludes LINE links. Relief asks the Owner in the morning whether handles count; until then list them in not_covered.
+- (3) Bare 'algonova.id' and 'lms.algonova.id' pass (only learn.algonova.id is known); consider the registrable domain.
+- (4) The scheme pattern backtracks quadratically in V8: 1.6 s for one 50,000-character note. The answer is the same; bound the run, for example {0,31}, in both dialects.
+2. H1 e694a5b8 (GPT, after 0fd5ead9): every open P3 from 6 Oct 04:40 and every link item is fixed. The note-link fixture blob is identical to cf526b3f's. Patterns come only from it ('u' flag, A-Z fold); notes, comments and lessons refuse as history_link. No P1/P2 beyond the mask above. APPROVED as source once the mask is fixed.
+P3s: a long link in a lesson token is reported as history_text_limit before the link check (project.ts:100-102); check the link first. A link in any decision stops the whole export with no tab, row or field (workbook.ts:23-30); give the position, as an id only.
+3. Import preflight (953b11e6 + fb5a0584): the function is security definer with search_path pinned, executable by service_role only. It refuses other schools', applied, failed, undone, history and top-up runs, with fixed texts. The edge function calls it before any createUser and fails closed. No P1.
+P2. 20261006170000 (and H0b's 20261006180000) now sort BEFORE the candidate's 20261007* to 20261009* migrations, which the demo and the Owner's local real copy already hold. real-data-stack.mjs:731 runs `supabase migration up --local` without include-all, so the real copy would refuse them. Before merge, rename both to timestamps after 20261009110000 (the contract test and FOUNDATION-CONTRACT follow), or add an explicit include-all step and its check.
+P3s: handler.mjs:202-203 still says the foundation "checks … import switch", but it deliberately does not; FOUNDATION-CONTRACT.md:159's ordering note is stale.
+For CLAUDE (in order, after Q-T): the P1 mask (H0 section 5 + workbook.ts + tests), the preflight and H0b migration rename, then the P3s.
