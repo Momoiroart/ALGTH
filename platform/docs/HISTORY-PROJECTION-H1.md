@@ -25,7 +25,7 @@ and its plan/batch hashes. Held decisions produce
 `history.decision_reviews.<code>` counts even without an in-window report.
 The canary covers `decisionReviews`, records and counts. Control characters in
 lesson tokens use `history_invalid`; length failures retain `history_text_limit`.
-A lesson token with a link is `history_link` before any length check.
+A note or lesson token with a link is `history_link` before any length check.
 
 Validation: the original return reproduced 84 failed cases across the shared link
 contract, workbook mask, held-decision count and control-character code. One new

@@ -89,6 +89,8 @@ describe('H1 consumes the unchanged shared H0 revision 5 link contract',()=>{
     const s=fixture(),row=[...s.file.records[1]];row[12]=text;s.file.records=[s.file.records[0],row];s.decisions.reports=[];
     const display=parseCsv(historyWorkbook([s.file],s.decisions,s.key).reports)[1][HISTORY_TABS.reports.columns.indexOf('source_note')];
     expect(hasLink(display)).toBe(false);
+    // Relief 9 Oct 00:24 P3: a cell with a link is the marker alone.
+    if(hasLink(text))expect(display).toBe('[link removed]');
     if(!hasLink(text))expect(display).toBe(text.replace(/\r\n?/g,'\n').normalize('NFC').replace(/^([=+\-@])/u,"'$1"));
   });
 });

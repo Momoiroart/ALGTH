@@ -50,7 +50,7 @@ export function historyWorkbook(files:readonly SourceFile[],map:DecisionMap,key:
     people:{...HISTORY_TABS.people,rows:map.people.map(({id,...d})=>({row_id:'person:'+id,...encoded(d),display_name:canonical(d.display_name)}))},
     reports:{...HISTORY_TABS.reports,rows:[...sourceRows].map(([id,row])=>{
       const d=reports.get(id),{source:_,...rest}=d??{source:id};
-      return {row_id:id,source_teacher:maskLinks(row[5]),source_time:maskLinks(row[8]),source_code:codeTokens(row[6]).filter(isCodeShape).join(' '),source_course:maskLinks(row[9]),source_duration:maskLinks(row[38]),source_totals:maskLinks(row[10]),source_lessons:maskLinks(row[11]),source_note:maskLinks(row[12]),source_slots:canonical(Array.from({length:8},(_,slot)=>({slot,nickname:maskLinks(row[13+slot*3]),status:maskLinks(row[14+slot*3]),comment:maskLinks(row[15+slot*3])}))),...encoded(rest),...(d?{class_note:canonical(d.class_note)}:{})};
+      return {row_id:id,source_teacher:maskLinks(row[5]),source_time:maskLinks(row[8]),source_code:maskLinks(codeTokens(row[6]).filter(isCodeShape).join(' ')),source_course:maskLinks(row[9]),source_duration:maskLinks(row[38]),source_totals:maskLinks(row[10]),source_lessons:maskLinks(row[11]),source_note:maskLinks(row[12]),source_slots:canonical(Array.from({length:8},(_,slot)=>({slot,nickname:maskLinks(row[13+slot*3]),status:maskLinks(row[14+slot*3]),comment:maskLinks(row[15+slot*3])}))),...encoded(rest),...(d?{class_note:canonical(d.class_note)}:{})};
     })},
   };
   return {classes:tabText(tabs.classes),people:tabText(tabs.people),reports:tabText(tabs.reports)};

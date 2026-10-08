@@ -91,6 +91,8 @@ describe('minimal history projection',()=>{
     const s=fixture();change(s,12,'x'.repeat(50000));expect(run(s).plan[0].reports[0].class_note).toHaveLength(50000);
     change(s,12,'x'.repeat(50001));expect(run(s).records[0].problems).toEqual(['history_text_limit']);
     change(s,12,'Synthetic drive.google.com/test');expect(run(s).records[0].problems).toEqual(['history_link']);
+    // Relief 9 Oct 00:24 P3: an oversized note with a link is reported as a link.
+    change(s,12,'x'.repeat(50001)+' bit.ly/x');expect(run(s).records[0].problems).toEqual(['history_link']);
   });
   it('reports a long link in a lesson token as a link, not as text that is too long (Relief 23:40 P3)',()=>{
     const s=fixture();change(s,11,'https://drive.google.com/file/d/'+'a'.repeat(90)+'/view');

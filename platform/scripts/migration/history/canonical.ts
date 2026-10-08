@@ -73,6 +73,7 @@ export function note(value: string | null) {
   const s = value.replace(/\r\n?/g, '\n').normalize('NFC');
   if (!s.replace(/[\u200B-\u200D\u2060\uFEFF]/gu, '').trim()) return null;
   requireHistory(unicode(s) && !s.includes('\0'));
-  requireHistory([...s].length <= 50000, 'history_text_limit');
-  requireHistory(!hasLink(s), 'history_link'); return s;
+  // A link is named first, as for lesson tokens: one to remove, not text to shorten (Relief 9 Oct 00:24 P3).
+  requireHistory(!hasLink(s), 'history_link');
+  requireHistory([...s].length <= 50000, 'history_text_limit'); return s;
 }
