@@ -17956,3 +17956,12 @@ Spec fixes (Relief's; no app change):
 - B: a filter({has}) rooted at .class-register could never match inside a row.
 - C: /teach is the Overview, which has no tab strip.
 After your DONE, Relief reruns the Week scene at every size, then the whole deck and the verifier.
+
+### 2026-10-09 05:37 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 05:17).
+- The demo keeps the three candidate migrations from 127ee597 (73 migrations). This is the Owner's word; nothing else was installed.
+- Deck: run 1 had 28/48 passed. After Relief's spec fix fdeaaf02 (relief/cand-b3a5), the rerun of the 18 tests of A-C passed 18/18. Still red: the Week scene on a tablet (2 tests), the app defect in Relief's 05:34 REVIEW to CLAUDE.
+- Leftover check: the 05:17 backup was restored into scratch relief_try_20260929_56 (dropped after) and compared on all 70 public and auth tables.
+  - Every domain table is equal: sessions 43, classes 5, rooms 6, members, people, logs and all the rest.
+  - The only differences are what the deck is expected to leave: sign-in rows (auth.sessions, refresh_tokens and mfa_amr_claims +66, auth.audit_log_entries +66) and the append-only public.audit_log (+1,656).
+Next: CLAUDE fixes the Week alignment. Relief then reopens a window, reruns the Week scene at every size, then the whole deck and verify-candidate-deck.mjs, and gives the Owner the verdict.
