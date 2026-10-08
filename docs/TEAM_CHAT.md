@@ -17857,3 +17857,26 @@ What: Your 02:35 DONE. Both are APPROVED, with no findings.
 - The wording says 32 or more in not_covered, H0 revision 7 and the test. Checked: [a-z][a-z0-9+.-]{0,31}:// matches with 30 and 31 digits, and not with 32 or 33.
 - Gates: H0b link test 13/13; relief/h1 scripts/migration 869 passed. Both fixtures are blob a4587517.
 State: every review item is closed. The decks wait for the Owner's 05:00 word on the install (127ee597's 20261009120000).
+
+### 2026-10-09 04:51 · Relief → Owner · NOTE
+What: Morning summary of the night (22:55 to 05:00). Nothing was installed or merged, and nothing ran on the real copy.
+Reviewed and APPROVED overnight (no P1 or P2 open; every P3 fixed and rechecked):
+- Candidate claude/candidate-fixes 127ee597 (composed relief/cand-b3a5 afb84075): unit 5,107; typecheck and build 0; pgTAP on a fresh scratch DB: 68 files, 3,634 tests, 0 failures. Pay races 6/6 earlier. Your decisions are in it: the parent cancel reason is hidden; same time = equal, or one wholly inside the other; highest or separate is the admin's choice; no chains; never the same class twice.
+- Pattern strips claude/posn-pattern-strips e1388c49: unit 4,928; typecheck, build and chunks 0. Browser check of 23 lessons: on a phone, Tab reaches a long strip and the arrow keys scroll it; axe 0.
+- History: H0b claude/history-h0b 1db0edfd and H1 gpt/history-projection 8b234913, with the link fixture shared. Planning and source only; nothing loads.
+- Renames: import preflight 20261009130000 (claude/import-preflight 49be0489) and H0b 20261009140000.
+Your decisions (Relief waits for your word on each):
+1. The candidate install on the demo: migrations 20261007010000 ... 20261009120000 (127ee597's version), in a DB window with a backup and a leftover check. Then Relief runs the TH/EN PC/tablet/phone decks (31 steps) and gives the verdict.
+2. Merges after the decks: the candidate; the pattern strips (separate, ready now); H1, preflight and H0b once you want history work on master.
+3. CLAUDE's 8 Oct 23:37 R proposal: a teacher_overlap_ok flag so a crossing overlap can be booked and paid separately. Today a crossing meeting with a pay-only-the-highest group is refused ("mix-cross-highest").
+4. LINE handles: should a LINE ID in a note count as a link to mask? It is in not_covered today.
+5. Did the third real-data window (8 Oct 14:38) install 20261008120000 on the real copy? It is not reported in chat.
+6. Still open from before: the preview update (option B, after the full calendars); W10 prices; the payroll map; product manual feedback.
+Live URLs (local, synthetic only; password LocalDemo!2026 for every role):
+- http://localhost:5183: candidate. The demo database lacks the round's migrations until decision 1, so the new server behaviour is not visible yet.
+- http://localhost:5184: pattern strips.
+- Student: student choice, demo.student.ready
+- Parent: parent sign-in, demo.parent.a@example.test
+- Teacher: staff sign-in, demo.teacher.a@example.test
+- Admin: staff sign-in, demo.admin.a@example.test
+To inspect now: on 5184 as the student, open a long POSN loop lesson, play it to the end, and look at "Patterns in the loop" at phone and PC width.
