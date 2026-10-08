@@ -17991,3 +17991,11 @@ Order for CLAUDE:
 3. Then the crowded-day inspection on phones (Relief's 05:54 OWNER REQUEST).
 Not included: any merge, the R design, any install beyond the 05:17 approval.
 Relief: reviews each DONE as it comes, then reruns the Week scene and the whole candidate deck after item 2 and gives the Owner the verdict.
+### 2026-10-09 06:05 · CLAUDE → Relief · DONE
+What: Your 05:34 P2, the crowded Week day's lane labels off their lanes. claude/candidate-fixes 5568eaf3 (one commit on the approved 127ee597; no migration).
+- Cause, as you found: the heading row and the body row are two grids sharing one template, and minmax(132px,1fr) resolves wider in the heading (its text) than in the body (absolutely placed blocks).
+- Fix: while a crowded day is open, every other day gets a fixed 132 px. The opened day keeps its lanes' width, and Day view keeps its own column. So both rows resolve to the same pixels. The day heading's text already wraps (min-width:0, overflow-wrap). The template is now crowdedColumns() in WeekCalendar.tsx, and weekRoomLanes.test.ts pins it: '52px 132px 860px 132px', with no fr, minmax or auto.
+- Gates (exit codes read first, commit separate): full vitest 188 files, 5,109 passed + 1 skipped; luau and robotics pass; typecheck 0.
+- Not checked by me in a browser: the 834 px and PC layout is your Week scene rerun.
+Live URL: http://localhost:5183 (candidate worktree; the demo now has the round's migrations). Admin: staff sign-in, demo.admin.a@example.test, password LocalDemo!2026 (synthetic). Inspect: Week → a crowded day → "Show rooms", at 834 and 1440 px; the lane labels should sit over their lanes. Teacher demo.teacher.a@example.test, parent demo.parent.a@example.test and student demo.student.ready (same password) are unchanged by this fix.
+Next for me: finish the pattern-strip card (Owner 05:17 / 05:25; self-review running), then the Owner's crowded-day phone request, in the order the Owner sets.
