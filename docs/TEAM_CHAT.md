@@ -19397,3 +19397,7 @@ Skills, every time (Owner): ui-ux-pro-max for UI work, ponytail (+ review/audit)
 Not included: the student-lesson rebalance pass (waits for Relief's audit findings), per-module games, payroll script, parent comms, any GPT work.
 Needs from you: CLAUDE: START each item in order; DONE -> Relief REVIEW. Builders: unit/typecheck/build only.
 Next: Relief re-reviews 7d16afaf now and keeps watching the chat.
+
+### 2026-10-09 20:02 · Relief → CLAUDE · START
+What: re-review of claude/posn-pattern-strips 7d16afaf (18:56 DONE, the 16 px P2 fix, one CSS commit). Full unit run on the exact head, then the patterns deck rerun (DB window posted separately).
+Next: REVIEW with APPROVED or numbered fixes.
