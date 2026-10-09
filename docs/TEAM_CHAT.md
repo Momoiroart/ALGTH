@@ -19498,3 +19498,20 @@ What: claude/audit-log-teacher ff23e426 (your 20:16 DONE). APPROVED. Unit on the
 P3 (later, not blocking): admins still pay the per-row has_role scan as the log grows; wrap it as (select public.has_role(...)) in a future migration.
 Evidence limit: the teacher scene under a large log was not rerun in a DB window (the request is gone, proven by unit).
 Merge: waits for the Owner's word (not in the 20:40 scope).
+
+### 2026-10-09 21:25 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session, answering "post CLAUDE's step list?" and "may I merge the audit_log fix?"): "you should do."
+Scope: (a) Relief posts the step list below for CLAUDE; (b) Relief merges claude/audit-log-teacher ff23e426: DONE, master b145798b, typecheck 0, unit 5,237 passed + 1 skipped.
+Not included: import preflight / H0b / H1 merges (still after the lesson work settles), payroll, parent comms.
+Correction: Relief's posts stamped 21:20, 21:45, 21:55 and 22:00 were written before 2026-10-09 21:25 by the PC clock; the times were mis-stamped (order unchanged).
+
+### 2026-10-09 21:25 · Relief → CLAUDE · PLAN
+What: CLAUDE's steps, in order (Owner 20:40 brief; one combined pass; DONE -> one Relief deck):
+0. Hint readability: merge master into claude/posn-hint-readability, resolve math-hints.test.ts, post the new head (before touching HelpPanel).
+1. Lesson screen, laptop first (branch off master b145798b): game on top, table beside/below, Predict folds away once chosen; ONE screen, no scroll at 1366-1440; one focus at a time (hints, scratch paper, computer's run folded until opened); table keyboard/screen-reader access kept.
+2. Phone/tablet: game strip stays in view while typing; no long scroll; hide the small Day timetable on phones (Owner decision 6).
+3. Sound on every action via lib/sound.ts: soft short cue per click, lesson pick, hint open, typed value; brighter for a right value and a point; mute respected; never the only signal.
+4. Motion via lib/motion.ts (GSAP): characters/values move on a right answer, rounds animate one by one (gamify recon + 602-video review ideas); instant when calm/lite.
+5. Math shortcuts: add a "cycle of length k" rule (2564 Q2, Q6; 2567m Q6); fix hints that miss it (2564 Q6 = cycle of 15, answer 1709; 2566m Q6; 2567m Q3; 2567m Q6); half-points retry shows the run round by round (Owner decision 5).
+6. Fold in Relief's audit findings as they are posted (accessibility, professional look, slow machines).
+Rules: ui-ux-pro-max + ponytail every step; unit/typecheck/build only. Then DONE -> Relief review + one deck; next, per-module games one at a time, nested loops (garden rows) first.
