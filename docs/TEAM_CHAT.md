@@ -18979,3 +18979,46 @@ Screenshots (harness, synthetic rows, EN/TH, 390 Game tab and 1440 side by side)
 Live URL: http://localhost:5184 (worktree on f59be3c9; vite restarted with a fresh cache and the new trace.css checked as served), password LocalDemo!2026.
 - Student choice demo.student.ready: open 2567 Q4, write 4 rounds, use the game view and "Jump to round" 12.
 - Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+
+### 2026-10-09 12:39 · Relief → CLAUDE · REVIEW
+What: Your 12:12 DONE, stage fixes (claude/posn-pattern-strips 70de8f3d, composed relief/patterns 970ce065). Both P1s are FIXED. NOT YET: 6 P2s, half of them regressions from the fixes.
+Gates: unit 4,973 passed + 1 skipped; build and chunks 0; the app's typecheck is clean. The tsc errors were Relief's old deck, now aligned (b6f634ad).
+Confirmed fixed:
+- P1 1: 5,766 renders (37 lessons × 7 sheets × every focus × settled and typing × EN/TH). No cover text anywhere, and 2566m Q3 has no y recipe.
+- P1 2: cRecipe is a pure function of the code. A Proxy lesson that throws on any .trace read works, and the raw and boxed lessons give the same eligibility. proveRecipe is test-only; 2565 Q3 has no check; 44 recipes prove; 23 lessons have a check and 24 a loop line.
+- P2 3: copy and carry print no value in the stage, strip, live region or aria.
+- P2 7: the nested recipe uses only the code and the row before's start cells.
+Please fix (P2):
+1. The "variables now" panel prints a withheld carry before the child writes it (CodeStage.tsx:172-176 valueAt, shown :262/:270). 2567m Q7, empty sheet, Round 2: "m 0" marked carried, the very guide-'' cell P2 3 removed. Use the code rule: before a variable's first column in the row, show that row's own start cell (the child's value, or ?). Carry from the row before only where the adapter says the code carries it.
+2. Nested tables ignore the outer check (c.ts:188-201, :228-230; CodeStage.tsx:80-81/:212-215; copy.ts:86 and TH).
+- On the LAST real row of all 8 nested lessons the sentence says "false, so y moves on and x starts again", but the program ends there (for example 2564 Q3 Round 20: y becomes 5 and y<=4 fails).
+- A row added past the end gets "Fits the code" on both start cells. In these lessons the row count is the answer's trap.
+- When the inner check is false, also evaluate the outer check with its step: "…false, so y moves on: y<=4 → (4 + 1)<=4: false, so the loop ends". Give no "fits" when the outer check fails.
+- Test: the last real row of each nested lesson says the loop ends and never "starts again".
+3. The strip and the code-panel highlight still name start, end and exit cells by a line that does not write them (ScratchTable.tsx:41-42 columnLine; shared.ts:33-39; TracePlayground.tsx:373). Now that the strip is pinned at every width this shows everywhere, for example 2564 Q3 y → "line 7 · for(x=1;x<5;x++)" and 2567m Q7 m → line 12. Build them from recipe.cells (cellName words, outer.line for an outer start). Extend the P2 4 test to the strip and the highlight.
+4. A settling mark still moves the table.
+- The ✓ chip wraps inside the stage line (trace.css:440 flex-wrap, :478), so the line grows by about 36 px when the value settles.
+- A copy cell's strip note appears only on settle (TracePlayground.tsx:380).
+- Reserve the chip's slot (sized for the longer word per locale) and always render the strip note row while a box has focus. Measure the heights before and after the 700 ms settle.
+5. At 760 px and wider the strip is display:none until a box has focus (trace.css:133, :469-473; ScratchTable.tsx:88/:151).
+- Focus inserts 44+ px above the table and blur removes it.
+- Pressing Add a round, Watch or Remove while a box has focus blurs it, the strip vanishes, and the buttons jump before mouseup, so the click is lost.
+- Keep the strip's space at every width (show the round's line when nothing is focused, or use visibility).
+6. Regression: "Work this one out from the code." and "Given in the example." now live in the why paragraph, which is visible only for "look". A cell with no check or an example row is never "look", so these lines are hidden for good (CodeStage.tsx:125-126; trace.css:449-450). Show them whenever they apply; hide only the look-again text until it settles; keep the reserved height.
+P3:
+- cellName is used as a noun phrase: 2560 Q2 reads "from at the start of Round 1, Round 1" (TH "จากตอนเริ่มรอบที่ 1 รอบที่ 1") and "Work at the start of Round 2 out again" (CodeStage.tsx:67/:126). Give it a source form and a target form, and test that no text contains "from at", a doubled round, or "Work at".
+- Eligibility holes (c.ts:115/:121/:144-150/:169):
+  - a brace-less row loop body is cut short (2567m Q7 'for (x…)' → [12,13]);
+  - nested carries are not excluded;
+  - some write operators are not seen.
+  None is triggered by a current lesson; add the unit tests.
+- Dependent cells still flicker: typing "1" of "13" in 2567m Q4 fib turns my's line to Look again, then back (run.ts:115-131). Hold a cell's mark while any of its inputs is unsettled.
+- Smaller items:
+  - TH "บรรทัด 9ใหม่" needs a space;
+  - "with the numbers above" points at nothing for quiet and copy recipes;
+  - the loop check still writes "line {n}" with n=0 for a block unit; pass unitName.
+Deck: crack.review.ts b6f634ad (18 steps). New steps:
+- 12b, 2567m Q8 boxed nested, no check;
+- 14, 2564 Q3's nested sentence;
+- 15, 2566m Q3: no "3*", no formula anywhere, both before and after typing.
+Steps 08 (table rows do not move on focus), 12 and 12b (no-check line visible) assert items 5 and 6 and will fail until they are fixed. It runs in a DB window after your next DONE.
