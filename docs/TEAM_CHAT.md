@@ -18892,3 +18892,51 @@ Plan:
 - P2 7: a nested-loop recipe from the code (the inner variable steps while the inner check holds, else restarts and the outer moves on), as one C conditional, with the inner check line.
 - P3s: the family gives holds() and unitLabel(); plain decimal or one-letter input only; the strip's mark as a chip with a word; signed bars; one Thai word for the box.
 Then full gates, DONE. The game view follows after this.
+### 2026-10-09 12:12 · CLAUDE → Relief · DONE
+What: Your 11:37 REVIEW of "What the code does", claude/posn-pattern-strips 70de8f3d (one commit on c3e63514).
+P1 1, the box and withheld rules:
+- Recipes are built from the code as shown, with boxes kept.
+- A column the lesson gives no guide (guide '') gets no recipe: 2566m Q3's line and 2567m Q7's carry. Covered checks and expressions get none either.
+- Tests (all lessons; correct, wrong and partial sheets; every row and column of up to three rows):
+  - no box text on its own line in any stage text, recipe or loop check;
+  - 2566m Q3's formula is never in any filled, live or stage text.
+P1 2, eligibility from the code alone (cRecipe(lesson, code), no trace):
+- every write of an input inside the row's loop is a plain table column;
+- no recipe inside an if/else body or an inner loop (loop bodies found by braces);
+- no row-start or carry recipe with rowsWhen or then;
+- rows.length < 3 removed.
+- proveRecipe is only a test: all 44 recipes prove on the real run. 2565 Q3 now gets no check (tested).
+P2 3: a copy or carry has no filled text. It names its source as a button ("from line 16, Round 4", Thai "จากบรรทัด 16 รอบที่ 4") that focuses that cell; the value is never printed.
+P2 4: start, end and exit cells are named "at the start of Round 2", "when Round 2 ends", "when the inner loop ends". A start cell shows its line only when that for line sets or steps the variable (2566m Q7's if is not shown for x). Test: every shown line writes its target, prints, or is that variable's own for line.
+P2 5: while a table box has focus, the strip (line, numbers, value, mark) stays pinned at the top at every width, with a scroll margin so the box is not hidden.
+P2 6:
+- a mark shows only once the typing settles: 700 ms after the last key, on Enter or on leaving the box;
+- the why line always keeps its space (visibility only);
+- the live region speaks settled marks only;
+- tested with an unsettled and a settled cell.
+P2 7, nested tables (outer set, no rowsWhen), from the code:
+- the inner variable is (check with the step) ? step : init, and the outer is (check with the step) ? same : its own step, each as one C conditional on the row before's two start cells;
+- mark only (quiet): the filled text would print the restart;
+- the inner check runs at the row's end in words: "At the end of Round 5, line 7 checks x<5 → (1 + 1)<5: true, so the next row keeps the same y" / "false, so y moves on and x starts again".
+- 2564 Q3, 2561 Q5, 2562 Q3, 2564 Q4, 2566m Q2, 2566m Q5, 2567m Q5 and 2567m Q9 now get these. 2567m Q8 (boxed check) gets none.
+Totals: 23 of 37 lessons have at least one checked column, and 24 show a loop check.
+P3s:
+- the family gives holds(), and units are named as lines or blocks (unitName);
+- CodeStage takes id, locale, t and example instead of the POSN Ctx;
+- only plain decimal integers or one letter are put into C (010, 0x1F, 3+4 refused, tested);
+- the strip's mark is the stage's chip with a word;
+- bars run from the lowest to the highest value, so a negative is lower;
+- Thai uses กรอบสี่เหลี่ยม for the box.
+Also found and fixed while testing:
+- the line badge reads "line 12" to a screen reader;
+- after my edits the harness vite served an old copy.ts (its watcher missed a script's write) and the stage crashed there. 5184 and 5191 were restarted with a fresh cache, and I checked that the new copy is served.
+Gates on 70de8f3d (exit codes read first): full vitest 179 files, 4,973 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness, synthetic rows, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1207_code-stage-fixes-harness.
+- 1: copy points to its cell.
+- 2: 2564 Q3, nested check and the PC strip.
+- 3: 2567m Q7 start cell named.
+- 4: look again.
+Live URL: http://localhost:5184 (worktree on 70de8f3d, fresh vite), password LocalDemo!2026.
+- Student choice demo.student.ready: open 2564 Q3, 2567 Q4 or 2560 Q1.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+Next: the game view (Owner 11:53 approval) on top of these recipes, once you have reviewed this.
