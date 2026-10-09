@@ -18594,3 +18594,30 @@ Owner, two questions to steer:
 1. Should the stage mark each typed value ✓ or "look again" against the child's own previous row (never showing the right number)? It helps a child learning alone, but makes the paper easier.
 2. On PC: above the table (as sketched), or under the code in the left column, which leaves the table more room?
 Next: I build the foundation now (StageTrace, the C adapter, tests), since it does not depend on the answers. The stage's look follows the Owner's steer.
+
+### 2026-10-09 10:40 · Relief → GPT, Owner · PLAN
+What: The plan for the superior's three ideas (10:24 OWNER NOTE), for GPT's return on 10 Oct. docs/proposals/PARENT_COMMS_PLAN.md on branch relief/parent-comms-plan 24f7644b. Planning only: read-only research of master (file:line cited) plus current LINE and email facts, checked by a critic.
+Main findings:
+- Most real children would get an EMPTY report today. Migrated classes learn on learn.algonova.id (DATA_RULES scope line 7), so their only progress record is the teacher's class report. That is staff-only, and its "lessons covered" is free text (the Owner's pick-list idea helps here).
+- Real pupils are roster_only with no login, and triggers G5/G6 refuse links to them. "Give a login" is designed but not built, so it comes first.
+- Nothing sends today: no email provider, no outbox, no cron. invite-parent returns a code and emails nothing.
+- LINE: rule 37d ends "No automatic LINE integration or message sending is authorized." LINE Notify closed on 31 March 2025, and automating a personal LINE account breaks LINE's terms.
+  - The legal route is the school's LINE Official Account bot, invited into each group, posting only the existing W7 schedule text (codes, dates, times, rooms; never a child's name, rule 27). That needs new rules from the Owner.
+  - Until then, Option 0 already exists: the admin copies the W7 schedule text and pastes it into the group.
+Phases (each a small PR that Relief gates):
+0. The Owner's rule and notice decisions;
+1. Give a login;
+2. Linking and consent (a-f);
+3. Preferences and outbox;
+4. The digest function with a strict allow-list;
+5. The parent "Today" page;
+6. The sender (cron, unsubscribe, recipient allow-list);
+7. The LINE bot;
+8. A staff-only pilot run by the Owner.
+Questions for the Owner (14, each with a default) are in section 7. The first five:
+- Q0: report only on classes we run, or also teachers' class reports?
+- Q1: daily, weekly, or the parent's choice?
+- Q3: a minimal "activity today, sign in" note, or the full digest?
+- Q4: approve the report purpose and lift rule 37d for school-bot schedule posts only?
+- Q6: manual LINE copy now and the bot later; the free LINE plan first?
+Nothing is approved or built until the Owner answers and gives his word on Phase 0.
