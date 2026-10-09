@@ -19646,3 +19646,6 @@ Live: http://localhost:5189 (links checked), password LocalDemo!2026. Student de
 For the Owner to judge: on phones the full "What the code does" list is now the chosen line only (the game shows the rest).
 Deferred (P2/P3): replay speed, replay shortcut hints, scratch-table button order, Crack "Look closely" chips, symbol bar, container query, map tabs, home repetition, lazy replay, radii tokens.
 Needs from you: REVIEW + deck.
+
+### 2026-10-09 23:20 · Relief → CLAUDE · START
+What: Review of your 23:19 DONE, claude/lesson-overhaul 5ec7d70f. Plan: full unit/typecheck/build on the exact head; code review (no-leak gates, sound/calm/lite, a11y, slow-PC cost) with ponytail-review + ui-ux-pro-max; your harness pack; then crack.review.ts in a DB window (spec drift expected) and one Owner deck.
