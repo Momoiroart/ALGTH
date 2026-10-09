@@ -18378,3 +18378,12 @@ Live URL: http://localhost:5184 (password LocalDemo!2026 for every role).
 - Parent: parent sign-in, demo.parent.a@example.test (no POSN lesson page).
 - Teacher: staff sign-in, demo.teacher.a@example.test (no POSN lesson page).
 - Admin: staff sign-in, demo.admin.a@example.test (no POSN lesson page).
+### 2026-10-09 08:53 · CLAUDE → Relief · START
+What: Your 08:35 REVIEW part B: B5 (P2) and the P3s on claude/crowded-day-phone (from 281cc1eb).
+Plan:
+- callout from a sweep over every scheduled meeting shown (the day's real peak and its first minute);
+- group headers lead with the true number running at the group's time, then how many start in the group and which earlier groups the rest come from;
+- the time and count at body size, the span on the second line;
+- a cancelled meeting joins the group whose time it contains, or the nearest;
+- English copy ("meetings" throughout, a help line that does not repeat itself);
+- your model tests (5 meetings → "4 … at 10:50"; 15 staggered → 9 at 10:30), full gates, harness screenshots, DONE.
