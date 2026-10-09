@@ -6,6 +6,7 @@ import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 import { buildDayLanes, buildSafeDay, dayConflicts, dayRelations, overlapGroups } from './dayLanesModel';
 import { DayRelationList, goToMeeting, type DayRelationContext } from './DayRelations';
+import { DayLanes } from './DayLanes';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { WeekCalendar } from './WeekCalendar';
 
@@ -92,17 +93,47 @@ describe('dayRelations: who is linked to whom', () => {
 });
 
 describe('Same time groups', () => {
-  it('chains overlapping meetings into one span with its peak, and keeps a cancelled one inside', () => {
+  it('groups meetings that all run at one moment, says when, and keeps a cancelled one inside', () => {
     const { groups, byId } = overlapGroups(entries, day);
-    expect(groups).toHaveLength(1);
-    expect(groups[0]).toMatchObject({ startTime: '10:00', endTime: '12:00', scheduled: 5, peak: 4 });
+    // b, f, a and c all run at 10:30; g starts at 11:00, when b has ended, so it opens the next group.
+    expect(groups).toHaveLength(2);
+    expect(groups[0]).toMatchObject({ startTime: '10:00', endTime: '12:00', scheduled: 4, peak: 4, atTime: '10:30' });
+    expect(groups[1]).toMatchObject({ startTime: '11:00', endTime: '12:00', scheduled: 1, ids: [id('g-3')] });
+    // g runs alongside a, f and c of the first group, so its header never says it is alone.
+    expect(groups.map(g => g.elsewhere)).toEqual([1, 3]);
     expect(byId.get(id('e-3'))).toBe(groups[0].key);
+  });
+  // Relief 9 Oct 07:33 B1: chaining every overlap made a busy Saturday one group from 09:00 to 19:15.
+  it('splits a long chained day into groups that each run together', () => {
+    const chain = Array.from({ length: 12 }, (_, n) => {
+      const from = 9 * 60 + n * 45;
+      const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      return { ...sessions[3], id: uuid(700 + n), class_id: uuid(800 + n), room_id: uuid(900 + n), starts_at: at(clock(from)), ends_at: at(clock(from + 90)) };
+    });
+    const { groups } = overlapGroups(buildSafeDay({ ...input, sessions: chain }), day);
+    expect(groups.length).toBeGreaterThan(1);
+    expect(groups.reduce((n, g) => n + g.ids.length, 0)).toBe(12);
+    const live = buildSafeDay({ ...input, sessions: chain });
+    for (const g of groups) {
+      // Every meeting of a group is running at the group's moment, so "N meetings running together" is true.
+      const moment = Date.parse(at(g.atTime));
+      for (const gid of g.ids) {
+        const e = live.find(entry => entry.session.id === gid)!;
+        expect(Date.parse(e.session.starts_at) <= moment && moment < Date.parse(e.session.ends_at), `${g.key} ${gid}`).toBe(true);
+      }
+      expect(g.peak).toBe(g.scheduled);
+    }
   });
   it('splits meetings that only touch, and lanes come in time order', () => {
     const list = buildSafeDay({ ...input, sessions: [sessions[3], { ...sessions[4], id: uuid(93), starts_at: at('11:00'), ends_at: at('12:00') }] });
     expect(overlapGroups(list, day).groups.map(g => `${g.startTime}-${g.endTime}`)).toEqual(['10:00-11:00', '11:00-12:00']);
     const lanes = buildDayLanes(entries, day, 'times').lanes;
-    expect(lanes[0]).toMatchObject({ label: '10:00–12:00', scheduled: 5, peak: 4 });
+    expect(lanes[0]).toMatchObject({ label: '10:00–12:00', scheduled: 4, peak: 4, atTime: '10:30' });
+    const heads = (locale: 'en' | 'th') => renderToStaticMarkup(createElement(DayLanes, { entries, day, mode: 'times', scale: 2, locale, conflicts: dayConflicts(entries), onSelect: vi.fn(), report: () => null }));
+    expect(heads('en')).toContain('4 meetings running together at 10:30 · also at the same time as 1 meeting in other groups');
+    expect(heads('en')).toContain('Runs at the same time as 3 meetings in other groups');
+    expect(heads('en')).not.toContain(dayLanesEn.alone);
+    expect(heads('th')).toContain('เรียนพร้อมกับคาบในกลุ่มอื่น 3 คาบ');
   });
 });
 
@@ -122,9 +153,9 @@ describe('the Linked meetings panel', () => {
     expect(html).toContain('aria-label="Go to g-3 · 11:00–12:00 · Teacher Other"');
     expect(panel('g-3')).toContain('Branch travel: Teacher Other, Samyan ↔ Pinklao, 0 min apart');
     expect(panel('e-3')).toBe('');
-    // Overlaps without a clash are a count with a way to see them, not rows repeated under every card.
-    expect(html).toContain('Overlaps 2 other meetings');
+    // Classes that only run at the same time are the Same time view's: no row, count or button here (Relief 07:33 B3).
     expect(html).not.toContain('b-3 ·');
+    expect(html).not.toContain('<button type="button" class="day-relations-partner">See');
     expect(html).not.toContain('CHILD_CANARY');
   });
   it('a partner hidden by filters opens it; one outside the role scope is never named', () => {
@@ -132,11 +163,22 @@ describe('the Linked meetings panel', () => {
     expect(hidden).toContain('Open g-3');
     expect(hidden).toMatch(/<em><span aria-hidden="true"> · <\/span>hidden by filters<\/em>/);
     const outside = panel('a-3', { shown: new Set([id('a-3')]), scope: new Set([id('a-3'), id('f-3')]) });
-    expect(outside).toContain('Another meeting (not in this calendar)');
+    expect(outside).toContain('Other meetings not in this calendar');
     expect(outside).not.toContain('g-3');
     expect(outside).not.toContain('Teacher Other');
-    // Review of 9bddeb3d, P1: b-3 and c-3 overlap a-3 without a clash and are outside the scope, so they are not even counted.
-    expect(outside).not.toContain('Overlaps');
+    expect(outside).not.toContain('b-3');
+  });
+  // Relief 07:33 P3: one static row per kind, whatever the number of hidden meetings, so their count is not shown either.
+  it('two clashes outside the role scope are one row', () => {
+    const second = { ...sessions[2], id: uuid(98), class_id: uuid(198), starts_at: at('10:30'), ends_at: at('11:30') };
+    const list = buildSafeDay({ ...input, sessions: [...sessions, second], classes: [...classes, { id: uuid(198), code: 'h-3', name: 'CHILD_CANARY' }] });
+    const mine = list.find(e => e.classCode === 'a-3')!;
+    const r = dayRelations(list);
+    expect(r.get(mine.session.id)!.room.length).toBe(2);
+    const html = renderToStaticMarkup(createElement(DayRelationList, { entry: mine, locale: 'en',
+      context: { ...context(), relations: r, byId: new Map(list.map(e => [e.session.id, e])), scope: new Set([mine.session.id]), shown: new Set([mine.session.id]) } }));
+    expect(html.match(/Other meetings not in this calendar/g)).toHaveLength(1);
+    expect(html).not.toContain('h-3');
   });
   it('a teacher learns nothing about another teacher’s meeting that only overlaps in time', () => {
     const mine = meeting(10, 'k-1', teacherA, 301, '10:00', '11:00');
@@ -146,14 +188,10 @@ describe('the Linked meetings panel', () => {
       context: { ...context(), relations: dayRelations(list), byId: new Map(list.map(e => [e.session.id, e])), scope: new Set([mine.id]), shown: new Set([mine.id]) } }));
     expect(html).toBe('');
   });
-  it('counts overlapping meetings in one line with a way to see them, and says nothing of them in the Overlaps view', () => {
+  it('shows no panel for meetings that only run at the same time', () => {
     const many = buildSafeDay({ ...input, sessions: Array.from({ length: 6 }, (_, n) => ({ ...sessions[3], id: uuid(400 + n), class_id: uuid(100 + n), teacher_id: uuid(500 + n), room_id: uuid(600 + n) })) });
-    const show = vi.fn();
-    const base = { ...context(), relations: dayRelations(many), byId: new Map(many.map(e => [e.session.id, e])), shown: new Set<string>(), onShowOverlaps: show, showOverlapsLabel: 'See overlapping meetings' };
-    const html = renderToStaticMarkup(createElement(DayRelationList, { entry: many[0], context: base, locale: 'en' }));
-    expect(html).toContain('Overlaps 5 other meetings');
-    expect(html).toContain('>See overlapping meetings</button>');
-    expect(renderToStaticMarkup(createElement(DayRelationList, { entry: many[0], context: { ...base, overlaps: 'none' }, locale: 'en' }))).toBe('');
+    const base = { ...context(), relations: dayRelations(many), byId: new Map(many.map(e => [e.session.id, e])), shown: new Set<string>() };
+    expect(renderToStaticMarkup(createElement(DayRelationList, { entry: many[0], context: base, locale: 'en' }))).toBe('');
   });
   it('speaks Thai', () => {
     const html = panel('a-3', {}, 'th');
@@ -177,10 +215,10 @@ describe('on the Day and Week views', () => {
   const agenda = (extra: Record<string, unknown> = {}) => renderToStaticMarkup(createElement(DenseDayAgenda, { ...input, allSessions: sessions, onSelectSession: vi.fn(), ...extra }));
   it('Day: a fourth, phone-only Same time view; every list row has its panel; a crowded day points to Same time', () => {
     const html = agenda();
-    expect(html).toMatch(/<button type="button" class="day-view-phone" aria-pressed="false">Overlaps<\/button>/);
+    expect(html).toMatch(/<button type="button" class="day-view-phone" aria-pressed="false">Same time<\/button>/);
     for (const entry of entries) expect(html).toContain(`data-link-card="true" data-session-id="${entry.session.id}"`);
     expect(html).toContain('class="day-relations"');
-    expect(html).toContain('Crowded: up to 4 meetings at once from 10:00.');
+    expect(html).toContain('Crowded: 4 meetings run at the same time at 10:30.');
     expect(html).toContain(dayLanesEn.teacherScope);
     expect(agenda({ admin: false })).toContain(dayLanesEn.teacherScope);
   });

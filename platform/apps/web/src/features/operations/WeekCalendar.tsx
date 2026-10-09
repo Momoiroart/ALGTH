@@ -62,8 +62,7 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
   const listRef = useRef<HTMLElement>(null);
   // Partners outside the role scope (conflict-only rows of other teachers) are never named; filtered ones are named as text.
   const listRelations: DayRelationContext | undefined = dayLinks && { ...dayLinks, shown: new Set(selected.cards.map(card => card.entry.session.id)), scope: filters.scopeIds,
-    onGoTo: target => { goToMeeting(listRef.current, target, prefersReducedMotion()); }, onOpen: onSelect,
-    overlaps: 'count', onShowOverlaps: () => onOpenDay(input.selectedDate), showOverlapsLabel: t.openDay };
+    onGoTo: target => { goToMeeting(listRef.current, target, prefersReducedMotion()); }, onOpen: onSelect };
   const previous = moveCalendarWeek(input.selectedDate, -1), next = moveCalendarWeek(input.selectedDate, 1);
   const range = calendarWeek(input.selectedDate).days;
   const displayedDays = dayOnly ? layout.days.filter(day => day.date === input.selectedDate) : layout.days;

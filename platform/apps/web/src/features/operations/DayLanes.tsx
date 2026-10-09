@@ -4,11 +4,18 @@ import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
-import { buildDayLanes, type Conflict } from './dayLanesModel';
+import { buildDayLanes, type Conflict, type DayLane } from './dayLanesModel';
 import { DayRelationList, type DayRelationContext } from './DayRelations';
 import type { DenseDayEntry } from './denseDayModel';
 import './day-lanes.css';
 import { CalendarMixedStatus, CalendarClassStatus, calendarBranchTone } from './CalendarAppearance';
+
+// A Same time group's header: how many run together and when, and how many in other groups run alongside it.
+const timesNote = (t: typeof dayLanesEn | typeof dayLanesTh, lane: DayLane) => {
+  const n = lane.scheduled ?? 0, others = lane.elsewhere ?? 0;
+  if (n <= 1) return others ? t.sameTimeOther(others) : t.alone;
+  return others ? `${t.together(n, lane.atTime ?? '')} · ${t.alsoSameTimeOther(others)}` : t.together(n, lane.atTime ?? '');
+};
 
 export function DayConflictFlags({ conflict, locale }: { conflict?:Conflict; locale:'en'|'th' }) {
   const t=locale==='en'?dayLanesEn:dayLanesTh;
@@ -30,7 +37,7 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
       <div className="day-lanes-canvas" style={{ width:layout.width+160 }}>
         <div className="day-lanes-axis" aria-hidden="true"><span>{dc.timezone}</span><div style={{ width:layout.width }}>{ticks.map(tick=><span key={tick} style={{ left:(tick-layout.from)*layout.pixelsPerMinute }}>{String(tick/60).padStart(2,'0')}:00</span>)}</div></div>
         {layout.lanes.map(lane=><section className="day-lane-row" key={lane.key} aria-labelledby={`${id}-${lane.key}`}>
-          <h3 id={`${id}-${lane.key}`} className="day-lane-label"><span className="day-lane-label-content"><span>{lane.branch && (dc.branchNames[lane.branch] || lane.branchName || dc.unassigned)}</span>{lane.label || t.unassigned}<small>{mode==='times' ? ((lane.scheduled ?? 0) <= 1 ? t.alone : t.together(lane.scheduled ?? 0, lane.peak ?? 0)) : t.sessionCount(lane.cards.length)}</small></span></h3>
+          <h3 id={`${id}-${lane.key}`} className="day-lane-label"><span className="day-lane-label-content"><span>{lane.branch && (dc.branchNames[lane.branch] || lane.branchName || dc.unassigned)}</span>{lane.label || t.unassigned}<small>{mode==='times' ? timesNote(t, lane) : t.sessionCount(lane.cards.length)}</small></span></h3>
           <div className="day-lane-track" style={{ width:layout.width }}>
             {lane.cards.map(({ entry,start,end,width,track })=><Fragment key={entry.session.id}><button type="button" className="day-lane-card" data-link-card data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'} data-session-id={entry.session.id} data-compact={width<150}
               style={{ left:(start-layout.from)*layout.pixelsPerMinute,gridRow:track+1,width }}
