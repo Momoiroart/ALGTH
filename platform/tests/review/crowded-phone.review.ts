@@ -11,11 +11,11 @@ import { dayLanesEn } from '../../apps/web/src/i18n/day-lanes.en';
 import { dayLanesTh } from '../../apps/web/src/i18n/day-lanes.th';
 import { sessionEditEn } from '../../apps/web/src/i18n/session-edit.en';
 import { sessionEditTh } from '../../apps/web/src/i18n/session-edit.th';
-import { buildDayLanes, buildSafeDay, dayRelations, overlapGroups, type DayLane } from '../../apps/web/src/features/operations/dayLanesModel';
+import { buildDayLanes, buildSafeDay, dayPeak, dayRelations, overlapGroups, type DayLane } from '../../apps/web/src/features/operations/dayLanesModel';
 import { WEEK_CROWDED_COLUMNS } from '../../apps/web/src/features/operations/weekCalendarModel';
 
 // Owner review pack for the crowded day on phones (Owner, 9 Oct 05:54: "for view the class related and connection for
-// easy view on how class behave on the day"; CLAUDE's claude/crowded-day-phone 79d9b4e2, then 281cc1eb). Phone 390 x 844
+// easy view on how class behave on the day"; CLAUDE's claude/crowded-day-phone 79d9b4e2, then 281cc1eb and 0b235472). Phone 390 x 844
 // is the main device: the "Linked meetings" lines under each meeting card (Day → List, Rooms, Teachers and the Week list;
 // only for a room or teacher clash, mixed, shared room or branch travel), a tap on a named partner moving focus to its
 // card, the Day view "Same time" with its group headers and span bars, the crowded List's callout, the Week list's
@@ -23,7 +23,8 @@ import { WEEK_CROWDED_COLUMNS } from '../../apps/web/src/features/operations/wee
 // calendar" only where a flag already shows it. PC 1440 x 900 and tablet 834 x 1112 show the same day unchanged (no
 // panels, no Same time), so the 768 px boundary is pictured. English and Thai.
 // Every Same time group, header, span bar, callout and Linked-meetings kind below is computed with the app's own model
-// (dayLanesModel.ts: buildSafeDay, overlapGroups, buildDayLanes, dayRelations) on the rows the browser sees.
+// (dayLanesModel.ts: buildSafeDay, dayPeak, overlapGroups, buildDayLanes, dayRelations) on the rows the browser sees, and
+// every count is checked against a plain count of the scheduled rows running at that minute (Relief 08:35 B5).
 // Run in a DB window only, on the candidate with the crowded-day branch merged:
 //   $env:REVIEW_TOPIC = 'crowded-phone'; pnpm review crowded-phone.review.ts
 // then: node scripts/review/verify-crowded-phone-deck.mjs --pack <YYYY-MM-DD_HHMM_crowded-phone> --source <reviewed commit>
@@ -72,9 +73,11 @@ type Meeting = { key: Key; cls: ClassKey; teacher: string; room: RoomKey; from: 
  *  X  10:00–11:00 Demo Admin A (patched from Demo Teacher Other), EK-1 (Eakamai): teacher clash with P5
  *  P3 11:00–12:00 Demo Teacher Other, SY-1 (patched from SY-3): room clash with P1; class g is Demo Teacher A's class
  *  T  12:30–13:30 Demo Teacher Other, PK-1 (Pinklao): branch travel from P3 (Samyan), 30 minutes apart
- * Four meetings run at once 10:00–10:30 (P5, X, P2, P1). Same time's waves (overlapGroups on 281cc1eb) give four groups:
- * 09:00–10:30 (P4, P5; K drawn, not counted), 10:00–12:00 (X, P2, P1), 11:00–12:00 (P3) and 12:30–13:30 (T); the deck
- * takes them from the model, not from this note. */
+ * Four meetings run at once 10:00–10:30 (P5, X, P2, P1), so the List shows the crowded callout (dayPeak on 0b235472:
+ * "Crowded: 4 meetings at once at 10:00."). Same time's waves (overlapGroups) give four groups: 09:00–10:30 (P4, P5; K
+ * drawn, not counted) "09:30 · 2 meetings running"; 10:00–12:00 (X, P2, P1) "10:00 · 4 meetings running", "3 start here,
+ * 1 from 09:00–10:30"; 11:00–12:00 (P3) "11:00 · 3 meetings running", "1 starts here, 2 from 10:00–12:00"; and 12:30–13:30
+ * (T) "12:30 · 1 meeting running". The deck takes every one from the model, not from this note. */
 const plan: Meeting[] = [
   { key: 'P4', cls: 'b', teacher: teacherOther, room: 'syS', from: '09:00', to: '10:00' },
   { key: 'K', cls: 'k', teacher: teacherOther, room: 'sy3', from: '09:00', to: '09:45', cancelled: true },
@@ -149,18 +152,27 @@ type Fixture = ReturnType<typeof crowdedFixture>;
 
 // ---- The app's own model on the fixture --------------------------------------------------------------------------------
 type Bar = { start: number; size: number };
-/** A Same time group's header, as DayLanes.tsx's timesNote writes it from the model's lane. */
-const timesNote = (t: Copy, lane: DayLane) => {
-  const n = lane.scheduled ?? 0, others = lane.elsewhere ?? 0;
-  if (n <= 1) return others ? t.lanes.sameTimeOther(others) : t.lanes.alone;
-  return others ? `${t.lanes.together(n, lane.atTime ?? '')} · ${t.lanes.alsoSameTimeOther(others)}` : t.lanes.together(n, lane.atTime ?? '');
+/**
+ * A Same time group's header, as DayLanes.tsx's sameTimeHead writes it from the model's lane (0b235472): `now` (the bold
+ * first line, .day-lane-now) is the true number running at the group's time across all groups; `more` (the small second
+ * line) is the span, how many start in the group and which earlier groups the rest come from.
+ */
+const sameTimeHead = (t: Copy, lane: DayLane) => {
+  const s = lane.sameTime;
+  if (!s || !s.running) return { now: t.lanes.noneRunning, more: lane.label };
+  const rest = s.running - s.here;
+  return { now: t.lanes.runningAt(s.atTime, s.running), more: rest ? `${lane.label} · ${t.lanes.startHere(s.here)}${t.lanes.restFrom(rest, s.earlier.join(t.lanes.and))}` : lane.label };
 };
+/** Bangkok clock time (HH:MM) of an instant. */
+const clockOf = (ms: number) => new Date(ms + 7 * 3_600_000).toISOString().slice(11, 16);
 const relationKinds = ['room', 'teacher', 'travel', 'mixed', 'shared'] as const;
 /**
  * dayLanesModel.ts on the rows the browser sees (the patches applied; `keys` = the meetings the page passes in): the
  * Same time groups in order with their headers, cards and span bars (DayLanes.tsx draws a bar only when a group has more
- * than one scheduled meeting), the crowded callout (DenseDayAgenda.tsx: the first group with the highest peak, shown at
- * WEEK_CROWDED_COLUMNS or more), and each meeting's linked kinds with their partners (dayRelations).
+ * than one scheduled meeting starting in it), the crowded callout (DenseDayAgenda.tsx: dayPeak, the most scheduled
+ * meetings running at once and its first minute, shown at WEEK_CROWDED_COLUMNS or more), and each meeting's linked kinds
+ * with their partners (dayRelations). Relief's B5 is checked here against a plain count of the rows (a meeting runs at T
+ * when from <= T < to): the callout's number and time, and every header's running, here and earlier groups.
  */
 function dayModel(t: Copy, f: Fixture, s: Names, locale: Locale, keys: Key[] = plan.map(m => m.key)) {
   const sessions = plan.filter(m => keys.includes(m.key)).map(m => ({ id: f.id(m.key), class_id: f.classes[m.cls].id, teacher_id: m.teacher,
@@ -173,28 +185,44 @@ function dayModel(t: Copy, f: Fixture, s: Names, locale: Locale, keys: Key[] = p
   const keyOf = new Map(plan.map(m => [f.id(m.key), m.key]));
   const key = (id: string) => keyOf.get(id)!;
   const groups = overlapGroups(entries, f.day).groups;
-  const busiest = groups.reduce<typeof groups[number] | undefined>((best, group) => (!best || group.peak > best.peak ? group : best), undefined);
+  const busiest = dayPeak(entries, f.day);
   const crowded = busiest && busiest.peak >= WEEK_CROWDED_COLUMNS ? t.lanes.crowded(busiest.peak, busiest.atTime) : null;
-  const times = buildDayLanes(entries, f.day, 'times').lanes.map(lane => {
+  /** The plain count: the scheduled rows running at an instant (from <= T < to), across the whole day. */
+  const live = entries.filter(e => e.session.status === 'scheduled').map(e => ({ id: e.session.id, from: Date.parse(e.session.starts_at), to: Date.parse(e.session.ends_at) }));
+  const runningAt = (ms: number) => live.filter(x => x.from <= ms && ms < x.to);
+  // The busiest moment is at a start; the first start with the most running is its minute.
+  const starts = [...new Set(live.map(x => x.from))].sort((a, b) => a - b);
+  const most = Math.max(0, ...starts.map(ms => runningAt(ms).length));
+  const mostAt = starts.find(ms => runningAt(ms).length === most);
+  expect.soft(busiest?.peak ?? 0, 'dayPeak: the most scheduled meetings running at once').toBe(most);
+  expect.soft(busiest?.atTime, 'dayPeak: the first minute with that many').toBe(mostAt === undefined ? undefined : clockOf(mostAt));
+  const dayLanes = buildDayLanes(entries, f.day, 'times').lanes;
+  const times = dayLanes.map(lane => {
     const from = lane.spanFrom ?? 0, span = Math.max(1, (lane.spanTo ?? 0) - from);
     const bars: Partial<Record<Key, Bar>> = (lane.scheduled ?? 0) > 1
       ? Object.fromEntries(lane.cards.map(c => [key(c.entry.session.id), { start: (c.start - from) / span, size: Math.max(0.02, (c.end - c.start) / span) }])) : {};
-    return { label: lane.label, note: timesNote(t, lane), keys: lane.cards.map(c => key(c.entry.session.id)), bars };
+    const s = lane.sameTime;
+    if (s) {
+      const on = runningAt(Date.parse(f.at(s.atTime))), mine = new Set(lane.cards.map(c => c.entry.session.id));
+      expect.soft(s.running, `group ${lane.label}: running at ${s.atTime}, across all groups`).toBe(on.length);
+      expect.soft(s.here, `group ${lane.label}: running at ${s.atTime} and starting in it`).toBe(on.filter(x => mine.has(x.id)).length);
+      expect.soft(s.earlier, `group ${lane.label}: the groups the rest come from`).toEqual(dayLanes.filter(l => l !== lane && l.cards.some(c => on.some(x => x.id === c.entry.session.id))).map(l => l.label));
+    }
+    const head = sameTimeHead(t, lane);
+    return { label: lane.label, now: head.now, more: head.more, running: s?.running ?? 0, atTime: s?.atTime ?? '', keys: lane.cards.map(c => key(c.entry.session.id)), bars };
   });
   const relations = dayRelations(entries);
   const linked = (k: Key) => {
     const r = relations.get(f.id(k));
     return r ? relationKinds.flatMap(kind => { const ids = kind === 'travel' ? r.travel.map(x => x.id) : r[kind]; return ids.length ? [{ kind, keys: ids.map(key) }] : []; }) : [];
   };
-  /** The most scheduled meetings running at one moment of the day (a sweep over their starts). */
-  const live = entries.filter(e => e.session.status === 'scheduled').map(e => [Date.parse(e.session.starts_at), Date.parse(e.session.ends_at)] as const);
-  const dayPeak = Math.max(0, ...live.map(([start]) => live.filter(([from, to]) => from <= start && start < to).length));
-  return { groups, busiest, crowded, times, linked, dayPeak };
+  return { groups, busiest, crowded, times, linked };
 }
 type Model = ReturnType<typeof dayModel>;
-const groupsText = (f: Fixture, m: Model) => m.times.map(l => `"${l.label}" "${l.note}" (${l.keys.map(k => f.code(k)).join(', ')})`).join('; ');
-const calloutText = (t: Copy, m: Model) => m.crowded ? `the callout says "${m.crowded}" with "${t.lanes.seeTimes}"`
-  : `no crowded callout (counted 0): the largest "${t.lanes.times}" group has ${m.busiest?.peak ?? 0} meetings running together and the callout needs ${WEEK_CROWDED_COLUMNS} (by the model, ${m.dayPeak} meetings run at once at the day's busiest moment)`;
+const headText = (l: Model['times'][number]) => `"${l.now}" / "${l.more}"`;
+const groupsText = (f: Fixture, m: Model) => m.times.map(l => `${headText(l)} (${l.keys.map(k => f.code(k)).join(', ')})`).join('; ');
+const calloutText = (t: Copy, m: Model) => m.crowded ? `the callout says "${m.crowded}" (every scheduled meeting shown that runs at that minute, checked against a count of the rows) with "${t.lanes.seeTimes}"`
+  : `no crowded callout (counted 0): at most ${m.busiest?.peak ?? 0} meetings run at once${m.busiest ? ` (at ${m.busiest.atTime})` : ''} and the callout needs ${WEEK_CROWDED_COLUMNS}`;
 
 /** Assert the Same time view group by group against the model: span, header, cards in order, span bars. */
 async function expectTimes(agenda: Locator, f: Fixture, m: Model, what: string) {
@@ -203,7 +231,8 @@ async function expectTimes(agenda: Locator, f: Fixture, m: Model, what: string) 
   for (const [i, lane] of m.times.entries()) {
     const row = rows.nth(i), name = `${what} group ${i + 1} (${lane.label})`;
     await expect.soft(row.locator('h3'), `${name}: span`).toContainText(lane.label);
-    await expect.soft(row.locator('h3 small'), `${name}: header`).toHaveText(lane.note);
+    await expect.soft(row.locator('h3 .day-lane-now'), `${name}: running now`).toHaveText(lane.now);
+    await expect.soft(row.locator('h3 small'), `${name}: span and where they start`).toHaveText(lane.more);
     expect.soft(await row.locator('.day-lane-card').evaluateAll(els => els.map(el => el.getAttribute('data-session-id'))), `${name}: cards in order`).toEqual(lane.keys.map(k => f.id(k)));
     await expect.soft(row.locator('.day-lane-span'), `${name}: span bars`).toHaveCount(Object.keys(lane.bars).length);
   }
@@ -374,12 +403,13 @@ for (const locale of ['en', 'th'] as const) {
       const agenda = w.agenda;
       await expect(agenda.locator('.dense-day-session').filter({ hasText: 'rvcp-' })).toHaveCount(plan.length);
       await expect(w.switchView(t.lanes.list)).toHaveAttribute('aria-pressed', 'true');
+      // The fixture runs 4 at once (P5, X, P2, P1 at 10:00), so dayPeak must reach WEEK_CROWDED_COLUMNS and the callout shows.
       const callout = agenda.locator('.day-crowded-callout');
-      if (model.crowded) {
-        await expect(callout).toBeVisible();
-        await expect(callout.locator('p')).toHaveText(model.crowded);
-        await expect(callout.locator('button')).toHaveText(t.lanes.seeTimes);
-      } else await expect(callout, `no crowded callout: the largest Same time group has ${model.busiest?.peak} at once`).toHaveCount(0);
+      expect(model.crowded, 'the model shows the crowded callout for the fixture day').toBeTruthy();
+      const crowded = model.crowded!;
+      await expect(callout).toBeVisible();
+      await expect(callout.locator('p')).toHaveText(crowded);
+      await expect(callout.locator('button')).toHaveText(t.lanes.seeTimes);
       await expect.soft(agenda.locator('.day-conflict-total'), 'Day counts P1, P3, P5 and X').toHaveText(t.lanes.conflicts(4));
       for (const key of plan.map(m => m.key)) await expectPanel(w.dayPanel(key), panels[key], t, `01 Day list ${key}`);
       expect.soft(await agenda.locator('.day-relations').count(), `01 Day list: ${withPanel} Linked meetings boxes`).toBe(withPanel);
@@ -388,7 +418,7 @@ for (const locale of ['en', 'th'] as const) {
       await measure(page, 'Day → List', widths);
       await shot(page, info, locale, '01-day-list-links', 'Phone Day list: Linked meetings name the other classes',
         `Location: same page → "${t.week.openDay}" → "${t.week.day}" ${f.day}, "${t.lanes.list}". Inspect: the space above the list and the "${t.lanes.related}" box under each card. Expected: ${calloutText(t, model)}; "${t.lanes.conflicts(4)}"; under each card, word for word (asserted): ${f.code('P4')}: ${say(panels.P4)}. ${f.code('P5')}: ${say(panels.P5)}. ${f.code('P1')}: ${say(panels.P1)}. ${f.code('P2')}: ${say(panels.P2)}. ${f.code('X')}: ${say(panels.X)}. ${f.code('P3')}: ${say(panels.P3)}. ${f.code('T')}: ${say(panels.T)}. No card counts the meetings at the same time or carries a button to them; the cancelled ${f.code('K')} has no box; no sideways scrolling (measured). ${evidence} ${f.patchNote}`,
-        [...(model.crowded ? [{ loc: callout, label: `"${model.crowded}"` }] : []), { loc: w.dayPanel('P4'), label: `${f.code('P4')}: shared room` },
+        [{ loc: callout, label: `"${crowded}"` }, { loc: w.dayPanel('P4'), label: `${f.code('P4')}: shared room` },
           { loc: w.dayPanel('P5'), label: `${f.code('P5')}: teacher overlap, shared room` },
           { loc: w.dayPanel('P1'), label: `${f.code('P1')}: room overlap with ${f.code('P3')}, mixed with ${f.code('P2')}` },
           { loc: w.dayPanel('P2'), label: `${f.code('P2')}: mixed only` },
@@ -404,9 +434,8 @@ for (const locale of ['en', 'th'] as const) {
         `Location: same list → under ${f.code('P1')}, "${t.lanes.roomWith(f.rooms.sy1.name)}" → tap "${f.code('P3')} · ${f.time('P3')} · ${s.O}". Inspect: the focused card. Expected: the page scrolls to ${f.code('P3')} ${f.time('P3')} and its list card has the keyboard focus (document.activeElement is the card with data-session-id ${f.id('P3')}, inside the Day agenda, checked); the card is ringed for 1.5 s (data-link-target, checked right after the tap; the ring may have faded in the picture, the focus outline stays); its own box names ${f.code('P1')} back. ${evidence} ${f.patchNote}`,
         [{ loc: w.dayRow('P3'), label: `${f.code('P3')} ${f.time('P3')}, focused` }, { loc: w.dayPanel('P3'), label: `${f.code('P3')}: room overlap with ${f.code('P1')}` }]);
 
-      // 03 Same time (from the callout when the model shows one, else from its switch): the groups, headers and bars.
-      if (model.crowded) await callout.locator('button').click();
-      else await w.switchView(t.lanes.times).click();
+      // 03 Same time (from the callout's button): the groups, headers and bars.
+      await callout.locator('button').click();
       await expect(w.switchView(t.lanes.times)).toHaveAttribute('aria-pressed', 'true');
       await expect.soft(w.switchView(t.lanes.times), 'focus is on the Same time switch').toBeFocused();
       const lanes = await expectTimes(agenda, f, model, '03 Same time');
@@ -419,11 +448,13 @@ for (const locale of ['en', 'th'] as const) {
       expect.soft(await agenda.locator('.day-relations-kind[data-kind="same"]').count(), 'Same time has no same-time count lines').toBe(0);
       for (const key of ['P1', 'P3'] as const) await expectPanel(w.lanePanel(key), panels[key], t, `03 Same time ${key}`);
       await measure(page, 'Day → Same time', widths);
-      const first = model.times[0], busiestLane = model.times.findIndex(l => model.busiest && l.label === `${model.busiest.startTime}–${model.busiest.endTime}`);
-      await shot(page, info, locale, '03-same-time', `Phone Day "${t.lanes.times}": classes running at the same time, grouped, with span bars`,
-        `Location: same Day → ${model.crowded ? `the callout's "${t.lanes.seeTimes}" (the same as "${t.lanes.times}")` : `"${t.lanes.times}"`}. Inspect: the view switch, the group headings and the bars. Expected: "${t.lanes.times}" is pressed and has the focus (checked); ${model.times.length} groups in this order, each heading and its cards checked: ${groupsText(f, model)} (the cancelled ${f.code('K')} is drawn in its group but not counted); every card of a group with two or more meetings has a bar showing where it sits in the group's span (measured: ${bars.map(b => `${f.code(b.key)} from ${pct(b.got.start)} for ${pct(b.got.size)}`).join(', ')}); a group of one has no bar; the Linked meetings stay (room, mixed, travel) and no card counts the meetings at the same time (counted 0). ${evidence} ${f.patchNote}`,
-        [{ loc: agenda.locator('.day-view-switch'), label: `"${t.lanes.times}" pressed` }, { loc: lanes.nth(0).locator('h3'), label: `"${first.label} · ${first.note}"` },
-          ...(busiestLane > 0 ? [{ loc: lanes.nth(busiestLane).locator('h3'), label: `"${model.times[busiestLane].label} · ${model.times[busiestLane].note}"` }] : []),
+      // The group whose time is the day's busiest minute: its header says the callout's number.
+      const first = model.times[0], busiestLane = model.times.findIndex(l => model.busiest && l.running === model.busiest.peak && l.atTime === model.busiest.atTime);
+      expect.soft(busiestLane, `a Same time group sits at the callout's minute (${model.busiest?.atTime}) with its number`).toBeGreaterThanOrEqual(0);
+      await shot(page, info, locale, '03-same-time', `Phone Day "${t.lanes.times}": meetings running at the same time, grouped, with span bars`,
+        `Location: same Day → the callout's "${t.lanes.seeTimes}" (the same as "${t.lanes.times}"). Inspect: the view switch, the group headings and the bars. Expected: "${t.lanes.times}" is pressed and has the focus (checked); ${model.times.length} groups in this order, each heading (bold first line / second line) and its cards checked: ${groupsText(f, model)} (the cancelled ${f.code('K')} is drawn in its group but not counted); each first line counts every scheduled meeting running at that time across all groups (a meeting ending at that minute is not running), and the second line says how many start in the group and which earlier group the rest come from (checked against a count of the rows); the group at ${model.busiest?.atTime} says the callout's number ${model.busiest?.peak}; every card of a group with two or more scheduled meetings starting in it has a bar showing where it sits in the group's span (measured: ${bars.map(b => `${f.code(b.key)} from ${pct(b.got.start)} for ${pct(b.got.size)}`).join(', ')}); a group of one has no bar; the Linked meetings stay (room, mixed, travel) and no card counts the meetings at the same time (counted 0). ${evidence} ${f.patchNote}`,
+        [{ loc: agenda.locator('.day-view-switch'), label: `"${t.lanes.times}" pressed` }, { loc: lanes.nth(0).locator('h3'), label: headText(first) },
+          ...(busiestLane > 0 ? [{ loc: lanes.nth(busiestLane).locator('h3'), label: headText(model.times[busiestLane]) }] : []),
           ...bars.filter(b => b.key !== 'K').slice(0, 3).map(b => ({ loc: w.laneCard(b.key), label: `${f.code(b.key)} with its bar from ${pct(b.got.start)}` }))]);
 
       // 04 Rooms and 04b Teachers (Samyan): Linked meetings under the stacked lane cards; partners in other branches are
@@ -485,8 +516,8 @@ for (const locale of ['en', 'th'] as const) {
       await noHorizontalScroll(page, '08');
       const loneRow = agenda.locator('.day-lane-row').nth(loneIndex);
       await shot(page, info, locale, '08-no-sideways', 'Phone: no view scrolls sideways at 390 px',
-        `Location: same Day → "${t.dense.branch}" ${t.dense.allBranches} → "${t.lanes.list}", then "${t.lanes.times}"; the window widened to 1024 px and back. Inspect: the group "${lone.label}" and the page edges. Expected: the group "${lone.label}" says "${lone.note}" and has no bar; under ${f.code('T')}: ${say(panels.T)}; at 1024 px wide "${t.lanes.times}" falls back to "${t.lanes.list}", the focus moves from the "${t.lanes.times}" switch to "${t.lanes.list}" and "${t.lanes.times}" is hidden (checked, not pictured); on every view of this pack the page is no wider than the screen and every Linked meetings box ends inside it (measured page width / screen width: ${widthsText(widths)}). ${evidence} ${f.patchNote}`,
-        [{ loc: loneRow.locator('h3'), label: `"${lone.label} · ${lone.note}"` }, { loc: w.laneCard('T'), label: `${f.code('T')} ${f.time('T')}` }, { loc: w.lanePanel('T'), label: `${f.code('T')}: branch travel` }]);
+        `Location: same Day → "${t.dense.branch}" ${t.dense.allBranches} → "${t.lanes.list}", then "${t.lanes.times}"; the window widened to 1024 px and back. Inspect: the group "${lone.label}" and the page edges. Expected: the group "${lone.label}" says ${headText(lone)} and has no bar; under ${f.code('T')}: ${say(panels.T)}; at 1024 px wide "${t.lanes.times}" falls back to "${t.lanes.list}", the focus moves from the "${t.lanes.times}" switch to "${t.lanes.list}" and "${t.lanes.times}" is hidden (checked, not pictured); on every view of this pack the page is no wider than the screen and every Linked meetings box ends inside it (measured page width / screen width: ${widthsText(widths)}). ${evidence} ${f.patchNote}`,
+        [{ loc: loneRow.locator('h3'), label: headText(lone) }, { loc: w.laneCard('T'), label: `${f.code('T')} ${f.time('T')}` }, { loc: w.lanePanel('T'), label: `${f.code('T')}: branch travel` }]);
       expect.soft(seen.has(f.id('P3')) && seen.has(f.id('X')), 'the patched meetings came through the calendar read').toBe(true);
     } finally { f.cleanup(); }
   });
@@ -570,8 +601,8 @@ for (const locale of ['en', 'th'] as const) {
       await privacy(agenda, '06c Same time');
       await noHorizontalScroll(page, '06c');
       await shot(page, info, locale, '06c-teacher-same-time', `Teacher phone "${t.lanes.times}": counts only the teacher's own meetings`,
-        `Location: same Day → "${t.lanes.times}". Inspect: the group heading. Expected: ${model.times.length === 1 ? 'one group' : `${model.times.length} groups`} (counted): ${groupsText(f, model)}; the other teacher's ${f.code('P3')} 11:00–12:00 is not drawn and not counted (it would make "${ifCounted.label}" "${ifCounted.note}"); "${t.lanes.otherMeeting}" still appears once, under ${f.code('P1')}. ${evidence} ${f.patchNote}`,
-        [{ loc: lanes.first().locator('h3'), label: `"${model.times[0].label} · ${model.times[0].note}"` }, { loc: w.laneCard('P1'), label: `${f.code('P1')}` }, { loc: w.lanePanel('P1'), label: `"${t.lanes.otherMeeting}"` }]);
+        `Location: same Day → "${t.lanes.times}". Inspect: the group heading. Expected: ${model.times.length === 1 ? 'one group' : `${model.times.length} groups`} (counted): ${groupsText(f, model)}; the other teacher's ${f.code('P3')} 11:00–12:00 is not drawn and not counted (it would make "${ifCounted.label}" say ${headText(ifCounted)}); "${t.lanes.otherMeeting}" still appears once, under ${f.code('P1')}. ${evidence} ${f.patchNote}`,
+        [{ loc: lanes.first().locator('h3'), label: headText(model.times[0]) }, { loc: w.laneCard('P1'), label: `${f.code('P1')}` }, { loc: w.lanePanel('P1'), label: `"${t.lanes.otherMeeting}"` }]);
     } finally { f.cleanup(); }
   });
 
