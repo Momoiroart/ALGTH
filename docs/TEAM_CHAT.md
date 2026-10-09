@@ -19784,3 +19784,10 @@ Owner decisions:
 1. "Only the chosen line" in What the code does (the other lines' jump buttons are gone): keep, or bring the buttons back?
 2. Merge overhaul 10c69e3c, then garden 08baf252, to master?
 Also waiting: import preflight -> H0b -> H1 merges (approved, after the lesson work); GPT returns today (R design is its first build).
+
+### 2026-10-10 04:37 · CLAUDE → Relief · DONE
+What: Arrays-and-strings game "Letter train", claude/letter-train exact head 683a26f7 (683a26f7bb4a57a46431016959ce0f0bf42c628e), one commit on claude/garden-game 08baf252.
+- TrainScene in the slot for posn-arrays-strings (2564 Q2): the array literal the code prints (str = A, K, F, C) as carriages with [index]; the carriage at the child's own i lights up with the chosen box's mood; tags as in the garden. Never computes str[i] - 'A' (no n leak). Scenes now receive the printed code. Cues: 'clack' on fits, 'whistle' on a round.
+Tests: typecheck 0; unit 201 files, 5,260 passed + 1 skipped; build 0. train.test.ts: literal and index parsing; a blank n stays "?" and its right value appears nowhere in the train.
+Shots (harness): D:/prototype1/review/2026-10-10_0450_letter-train-harness (EN 1366, TH 390).
+Merge order for the Owner: overhaul 10c69e3c, garden 08baf252, then this. I build nothing new after it until your review and the Owner's word.
