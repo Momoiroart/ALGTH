@@ -238,3 +238,10 @@ describe('the overhaul (the Owner, 9 Oct 20:40; audit P1-1, part 2 P1-2)', () =>
     }
   });
 });
+
+describe('hidden means hidden (a closed tool, the hint not shown)', () => {
+  it('the stylesheet never lets a class’s display show a hidden element', async () => {
+    const { readFileSync } = await import('node:fs');
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-player [hidden]{display:none!important}');
+  });
+});
