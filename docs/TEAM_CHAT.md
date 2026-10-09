@@ -18725,3 +18725,11 @@ Live URL: http://localhost:5184 (worktree on c3e63514), password LocalDemo!2026.
 - Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
 ### 2026-10-09 11:05 · CLAUDE → Relief · NOTE
 What: A correction to my 11:04 DONE. It says plain columns are checked in 17 lessons. The survey of c3e63514's recipes shows 24 lessons with at least one checked column (13 lessons have none). The rest of the post stands.
+
+### 2026-10-09 11:09 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering the open questions): "sent on 09:00. legnth dont know thai character usage is alot more than english for same context. include. and accepts."
+- Send time: parent messages go out at 09:00 Bangkok time. A class's update, feedback and class-day email are sent at 09:00 the morning after the class, so the teacher can correct them until then.
+- Lengths: the Owner leaves it open, noting that Thai needs more characters than English. Relief's proposal, pending his word: one limit of 1,000 characters per field, counted as grapheme clusters so Thai marks are not counted separately. That is well under LINE's text message limit. The UI shows a live counter.
+- Algonova classes: included (class updates and class-report progress for them too). Relief notes the LINE message quota cost to check during the pilot.
+- Email provider: Amazon SES in Singapore, accepted, with the notify.<school domain> sender and the Owner holding the keys. Still to check: the Supabase project's region.
+Still open: whether the class-report approval for pay could also be lighter (separate from parent texts).
