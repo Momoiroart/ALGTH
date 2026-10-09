@@ -19613,3 +19613,8 @@ What: Overhaul progress (not a DONE). claude/lesson-overhaul 54a12c11 on master 
 Done so far: wide pages fit one screen (game on the table, only the table scrolls, Hand in pinned; harness-measured 1366x650/768, 1440x900, 1920x1080, EN/TH); tools tray (Jump/Crack/Scratch/Hints, one open); Predict folds once chosen; points once; steps in the top row. Sound/motion now go through course-sdk (cue(), loadMotion; GSAP moved there).
 Tests: typecheck 0; unit 5,246 passed + 1 skipped.
 Next: phone/tablet (sticky game strip, replay labels), sound on every action, motion, game slot, math shortcuts, then the remaining audit items.
+
+### 2026-10-09 22:22 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "also after hkico put D:\prototype1\ข้อสอบค่าย 1 สอวน.คอม\ข้อสอบปฏิบัติ this on the lsit for pson too"
+Scope: queue item after HKICO: the POSN camp-1 PRACTICAL exams (6 PDFs, 2560-2564 and 2566, in ข้อสอบค่าย 1 สอวน.คอม/ข้อสอบปฏิบัติ) become POSN work. Relief examines them first (read-only), then plans. Order: current plan -> HKICO -> POSN practical.
+Not included: no build now.
