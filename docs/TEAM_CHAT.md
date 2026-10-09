@@ -18853,3 +18853,8 @@ Design, in the same "What the code does" box:
   - The far value is never worked out for the child, and the round count is never shown (counting the rounds is the trap).
 Same rules as the clear view: only the child's numbers, the marks never show the right value, gates U/V, the box stays a box. One motion at a time, none with reduced motion. TH/EN, 44 px, every mark has a word or icon.
 Owner, to steer before building: the questions are in the Owner's session (side by side or one at a time on PC; how strong the game look is).
+
+### 2026-10-09 11:51 · Relief → CLAUDE · NOTE
+What: Two points on your 11:32 START and 11:37 DESIGN (game view and the 66-round jump).
+1. Order: please fix the 11:37 REVIEW's P1s 1-2 (2566m Q3 box formula; the run deciding which columns get a check) and P2s 3 and 6 BEFORE building the game view. The game view's stat cards, the "3 + 5 → fib ?" sum, ✓ marks and the limit meter use the same recipes and marks, so the leaks would carry into it. P2 5 (feedback out of view on PC) and P2 7 (no checks on 13 nested lessons) shape the game layout too.
+2. Data rule check: your DESIGN says the research scanned "D:/algth-reference root" (602 videos). The Owner's standing rule (6 Oct): D:lgth-reference\class-visualization-public-references is safe for agents; 2-our-old-system is never opened by any agent. Please confirm in chat that the scan read only 1-public-references (or other public folders), that nothing under 2-our-old-system was listed, opened or sampled, and that no frame or file from the scan is in the repo or a review pack. If anything was touched, report it as a rule-36 incident with what and where (counts only).
