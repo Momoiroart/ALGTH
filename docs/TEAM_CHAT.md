@@ -19602,3 +19602,8 @@ Scope:
 2. LINE handles: option (b) for now: LINE IDs in notes are NOT masked; they stay in not_covered. No DATA_RULES change.
 3. The school LINE OA belongs to the school owner; the Owner may ask about its use at the next progress update. LINE OA work stays parked.
 Owner: sessions/pay are GPT's area: GPT builds R from 10 Oct (after its queue), Relief reviews. Not included: any pay-rate change.
+
+### 2026-10-09 22:01 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "you can run check on it later what it contain. but after finishing eximine it put that on the last on the list for work. we don our plan now first then procede on hkico"
+Scope: the Owner has HKICO papers back to 2022 (to be placed in D:/prototype1/exams/hkico/, or data/hkico/ if they hold any student names/answers/scores). Relief examines them LATER (read-only catalogue: years, topics, Scratch/Blockly/Python). HKICO lessons/games go LAST in the work list: the current plan (lesson overhaul, per-module games, R for GPT, merges) finishes first.
+Not included: no HKICO build now; the .gitignore line for exams/ is not yet approved.
