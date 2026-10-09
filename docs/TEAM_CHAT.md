@@ -18351,3 +18351,8 @@ Owner, open decisions:
 2. when the audit_log slowdown is fixed;
 3. whether the card waits during a half-points retry;
 4. whether to hide the small Day timetable on phones.
+
+### 2026-10-09 08:33 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the final "Crack the pattern" deck: crack.review.ts on relief/patterns 6826a012 (2758c8b6 + the deck), then verify-crack-deck.mjs. A fresh synthetic learner per test (removed after); lesson writes answered in the browser.
+Plan: backup to backups/20261009-crack-final; the run on PW_PORT 5176; the verifier; a leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
