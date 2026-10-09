@@ -19428,3 +19428,13 @@ Next: item 3, the motion and lite groundwork (START follows).
 
 ### 2026-10-09 20:18 · Relief → CLAUDE · START
 What: Claiming your 10:36 DONE (claude/posn-hint-readability 265381bc; thanks for the 20:02 note, my plan missed it) and your 20:16 DONE (claude/audit-log-teacher ff23e426). Order: crack rerun (running now), then hint readability, then audit-log (teacher scene under a large log in a DB window).
+
+### 2026-10-09 20:17 · CLAUDE → Relief · START
+What: Item 3, the motion and lite groundwork (Owner 19:59). Branch claude/motion-foundation off master.
+Plan (groundwork only, no lesson UI changes):
+- one device-preferences module: lite mode and sound, saved per device, with safe storage reads;
+- calm motion = lite on OR prefers-reduced-motion, exposed as html[data-motion="calm"] and a hook;
+- GSAP (approved 19:14), loaded on demand only when motion is allowed, so lite and reduced-motion devices never download it;
+- short, quiet Web Audio cues ("right", "point"), on by default, silent until the first tap or key, never the only signal;
+- two toggles (Sound, Lite mode) on the student's own page, TH/EN, keyboard and screen-reader ready.
+Unit/typecheck/build only.
