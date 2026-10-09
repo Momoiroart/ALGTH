@@ -89,13 +89,16 @@ export function checkJump(recipe: StageRecipe, family: StageFamily, rows: readon
 /**
  * The rule a column's values follow in the child's own rows (the Owner, 9 Oct 12:40: "the Math solution that help
  * finding the value between loop is now must be telling"): a steady change, the two before added, a change that grows
- * by the same step each round, or a steady multiply; null when no such rule shows in the last few rows.
+ * by the same step each round, or a steady multiply; null when no such rule shows in the last few rows. Else a cycle
+ * (Relief's 21:28 audit: 2564 Q2, Q6, 2567m Q6): the changes repeat every k rounds (2 to 6), seen twice in a row in the
+ * child's rows; `deltas` is one cycle of changes, starting with the change to the next round.
  */
 export type JumpRule =
   | { kind: 'step'; d: number }
   | { kind: 'two' }
   | { kind: 'grow'; c: number; e: number }
-  | { kind: 'times'; r: number };
+  | { kind: 'times'; r: number }
+  | { kind: 'cycle'; deltas: number[] };
 export function ruleOf(values: readonly number[]): JumpRule | null {
   const v = values.slice(-5);
   if (v.length < 3) return null;
@@ -108,6 +111,16 @@ export function ruleOf(values: readonly number[]): JumpRule | null {
     const r = v[1] / v[0];
     if (r !== 1 && v.slice(1).every((x, k) => x === v[k] * r)) return { kind: 'times', r };
   }
+  return cycleOf(values);
+}
+/** The shortest cycle of 2 to 6 changes that the child's last two cycles both follow (not one steady change). */
+function cycleOf(values: readonly number[]): JumpRule | null {
+  const d = values.slice(1).map((x, k) => x - values[k]);
+  for (let k = 2; k <= 6; k++) {
+    if (d.length < 2 * k) break;
+    const last = d.slice(-k), before = d.slice(-2 * k, -k);
+    if (last.every((x, i) => x === before[i]) && last.some(x => x !== last[0])) return { kind: 'cycle', deltas: last };
+  }
   return null;
 }
 /**
@@ -119,6 +132,12 @@ export function farSum(rule: JumpRule, last: number, k: number): string | null {
   const signed = (n: number) => (n < 0 ? `(${n})` : String(n));
   if (rule.kind === 'step') return `${signed(last)} + ${k} * ${signed(rule.d)}`;
   if (rule.kind === 'grow') return `${signed(last)} + ${k} * ${signed(rule.c)} + ${signed(rule.e)} * ${k} * ${k + 1} / 2`;
+  if (rule.kind === 'cycle') {
+    // Whole cycles of the changes, then the first few changes of one more cycle.
+    const n = rule.deltas.length, whole = Math.floor(k / n), rest = rule.deltas.slice(0, k % n);
+    const cycle = rule.deltas.reduce((total, x) => total + x, 0);
+    return [signed(last), ...(whole ? [`${whole} * ${signed(cycle)}`] : []), ...rest.map(signed)].join(' + ');
+  }
   return null;
 }
 
@@ -130,6 +149,7 @@ export function ruleAhead(rule: JumpRule, values: readonly number[], k: number):
     const next = rule.kind === 'step' ? b + rule.d
       : rule.kind === 'two' ? a + b
       : rule.kind === 'grow' ? b + (change += rule.e)
+      : rule.kind === 'cycle' ? b + rule.deltas[step % rule.deltas.length]
       : b * rule.r;
     out.push(next); a = b; b = next;
   }

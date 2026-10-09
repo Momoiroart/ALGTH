@@ -230,10 +230,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
 
   const lastMarks = sheet.last ? checks.map(check => check.test(sheet.last!.answer)) : null;
   const passed = passedOnce || (!!lastMarks && lastMarks.every(Boolean));
+  // A retry of a lesson at half points shows the run round by round, like the first try (the Owner, 9 Oct 19:14 #5): its
+  // replay, box values and the computer's whole run open with the retry's own right hand-in, not the earlier pass. The
+  // steps, Explain and the app's finish keep the saved pass.
+  const opened = retrying ? !!lastMarks && lastMarks.every(Boolean) : passed;
   // E21: until the answer is right or shown, the replay, its memory boxes and the computer's table show a box for every
   // value a boxed variable holds (the Owner, 3 Oct: "Hide the box values"). The rounds, marks, facts and replay gates
   // above come from the real run; the printed letters stay, since the question shows them.
-  const hide = hidesBoxes(lesson, { passed, revealed });
+  const hide = hidesBoxes(lesson, { passed: opened, revealed });
   const shown = useMemo(() => (hide ? maskBoxes(lesson, trace) : trace), [hide, lesson, trace]);
   const memory = useMemo(() => states(shown), [shown]);
   // With hint 2's math open (the full solution), the box texts say what the replay waits for (hintCopy).
@@ -241,8 +245,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // E16/E17: a sets or number answer is not printed text, so printed text never pauses the paper replay (its 'out'
   // columns do); E17: nor does it play the step that gives the box's value away.
   const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer, boxAt };
-  const gate = replayLimit(trace, rounds, table, { passed, revealed, hints, ...gateInput });
-  const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer, boxAt) : null;
+  const gate = replayLimit(trace, rounds, table, { passed: opened, revealed, hints, ...gateInput });
+  const paper = sheet.last && !opened ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer, boxAt) : null;
   // Compared cell by cell (no JSON of every row on each key: audit P2-8, a slow school PC).
   const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || !sameRows(sheet.rows, sheet.last.rows));
   // Where the paper first differs is help: shown only once hint 1 is used (Owner, 28 Sep).
@@ -460,7 +464,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     ) },
     { key: 'crack', label: t.crackTitle, content: (
       // The computer's whole run only after a pass; once the answer was shown the worked answer has it.
-      <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
+      <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={opened && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
     ) },
     { key: 'scratch', label: t.calcTitle, content: <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/> },
     { key: 'hints', label: t.hintsTitle, content: (
@@ -550,7 +554,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         <Notebook ctx={ctx} note={note} onNote={changeNote}/>
         <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
         {replay && (
-          <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!passed && !revealed} trap={sheet.trap} mine={mine}
+          <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!opened && !revealed} trap={sheet.trap} mine={mine}
             flag={pause && (pause.kind === 'wrong' || pause.kind === 'empty') ? { round: pause.round, col: pause.col } : null}
             drawn={drawn} onDraw={() => setDrawn(value => !value)}
             onTrap={value => update({ ...sheet, trap: value })} onWatched={() => { if (!sheet.watched) update({ ...sheet, watched: true }); }} onClose={closeReplay}/>

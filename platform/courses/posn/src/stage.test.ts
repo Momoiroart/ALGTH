@@ -12,8 +12,8 @@ import { copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
 import { posn2560q1, posn2560q3, posn2560q9 } from './lessons/theory2560.ts';
 import { posn2566mq3 } from './lessons/theory2566m.ts';
-import { posn2567mq1, posn2567mq4, posn2567mq7 } from './lessons/theory2567m.ts';
-import { posn2564q3 } from './lessons/theory2564.ts';
+import { posn2567mq1, posn2567mq4, posn2567mq6, posn2567mq7 } from './lessons/theory2567m.ts';
+import { posn2564q2, posn2564q3, posn2564q6 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue, writes } from './stage/c.ts';
 import { canJump, checkJump, farSum, firstLook, lastFull, ruleAgrees, ruleAhead, ruleOf, runForward } from './stage/jump.ts';
 import { JumpMath } from './components/JumpMath.tsx';
@@ -310,6 +310,14 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     expect(ruleOf([3, 6, 12, 24])).toEqual({ kind: 'times', r: 2 });
     expect(ruleOf([1, 5, 2])).toBeNull();
     expect(ruleOf([1, 2])).toBeNull();
+    // A cycle (Relief's 21:28 audit): the changes 2, 5, 10, 0 seen twice; the far value is whole cycles plus a part.
+    const cycle = ruleOf([0, 2, 7, 17, 17, 19, 24, 34, 34]);
+    expect(cycle).toEqual({ kind: 'cycle', deltas: [2, 5, 10, 0] });
+    expect(ruleAhead(cycle!, [0, 2, 7, 17, 17, 19, 24, 34, 34], 5)).toEqual([36, 41, 51, 51, 53]);
+    expect(farSum(cycle!, 34, 5)).toBe('34 + 1 * 17 + 2');
+    expect(farSum(cycle!, 34, 8)).toBe('34 + 2 * 17');
+    // Seen only once, or one steady change, is no cycle.
+    expect(ruleOf([0, 2, 7, 17, 17])).toBeNull();
   });
   it('the far sum works out to the rule’s own value, as the scratch paper reads it', () => {
     // Steady: 4, then +1 each round: 61 jumps on is 65.
@@ -457,6 +465,30 @@ describe('Relief 14:19 review fixes', () => {
     const rule = ruleOf(numbers);
     expect(rule).not.toBeNull();
     expect(ruleAgrees(q3.recipe, cFamily, rows, 1, x, rule!, numbers, 19 - base, q3.chars, q3.charColumns)).toBe(false);
+  }, 30_000);
+  it('the cycle rule reads 2564 Q2 and Q6 from the child’s rows: a guess to test there (the code cannot be run forward), never a "So"', async () => {
+    for (const [raw, name, deltas] of [[posn2564q2, 'sum', [10, 0, 2, 5]], [posn2564q6, 'x', [3, 3, 2, 4, 3]]] as const) {
+      const s = await setup(raw);
+      const ex = raw.table.example;
+      // Two cycles of right rows written by the child (examples first).
+      const rows = paperRows(s.rounds, raw.table, s.real.slice(ex, ex + 2 * deltas.length + 1));
+      const base = lastFull(rows);
+      const column = s.recipe.cells.findIndex(cell => cell.target === name && cell.kind === 'line');
+      const numbers = rows.slice(0, base + 1).map(row => Number(row[column]));
+      const rule = ruleOf(numbers);
+      // The cycle starts with the change to the next round, so where it starts depends on how many rows there are.
+      expect(rule?.kind, raw.id).toBe('cycle');
+      const got = rule?.kind === 'cycle' ? rule.deltas : [];
+      expect(got.length, raw.id).toBe(deltas.length);
+      expect(got.reduce((a, b) => a + b, 0), raw.id).toBe(deltas.reduce((a: number, b: number) => a + b, 0));
+      // The rule's value for a far round is the real run's, so the guess is a good one ...
+      const k = s.real.length - 1 - base;
+      expect(String(ruleAhead(rule!, numbers, k)[k - 1]), raw.id).toBe(s.real[base + k][column]);
+      // ... but the card never states it as fact: these recipes cannot be run forward (canJump), so no "So".
+      expect(canJump(s.recipe), raw.id).toBe(false);
+      expect(ruleAgrees(s.recipe, cFamily, rows, ex, column, rule!, numbers, k, s.chars, s.charColumns), raw.id).toBe(false);
+    }
+    void posn2567mq6; // letters: the number rules do not read them (the hint carries its net +6 per 6 passes).
   }, 30_000);
   it('P2 4: the far check runs only from rows that fit; a look again sends the child to that row first', async () => {
     const s = await setup(posn2567mq1);

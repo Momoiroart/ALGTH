@@ -49,6 +49,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
     : rule.kind === 'step' ? fill(rule.d === 0 ? t.jumpRuleSame : rule.d > 0 ? t.jumpRuleUp : t.jumpRuleDown, { var: target, d: Math.abs(rule.d) })
     : rule.kind === 'two' ? fill(t.jumpRuleTwo, { var: target })
     : rule.kind === 'grow' ? fill(t.jumpRuleGrow, { var: target, e: rule.e })
+    : rule.kind === 'cycle' ? fill(t.jumpRuleCycle, { var: target, k: rule.deltas.length, changes: rule.deltas.map(x => (x > 0 ? `+${x}` : String(x))).join(', '), s: rule.deltas.reduce((total, x) => total + x, 0) })
     : fill(t.jumpRuleTimes, { var: target, r: rule.r });
   // No far check where it could find the lesson's trap by trying values: a boxed loop check or an answer in the code.
   const checkable = canJump(recipe) && !recipe.loop?.boxed && !answerInCode;

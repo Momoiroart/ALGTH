@@ -259,6 +259,9 @@ describe('on the lesson page', () => {
     expect(section(await lessonPage(posn2567mq1, { initialCompleted: true, initialAttempts: 1 }))).toContain('trace-patterns');
     expect(section(await lessonPage(posn2567mq1, { initialCompleted: true, initialAttempts: 1, initialHints: 2, initialAnswerRevealed: true }))).not.toContain('trace-patterns');
     expect(section(await lessonPage(posn2567mq1))).not.toContain('trace-patterns');
+    // A retry at half points runs like the first try (the Owner, 9 Oct 19:14 #5): the computer's whole run waits for the
+    // retry's own right hand-in, though the lesson was passed before.
+    expect(section(await lessonPage(posn2567mq1, { initialCompleted: true, initialAttempts: 1, initialAnswerRevealed: true, initialRetry: true }))).not.toContain('trace-patterns');
   });
 });
 
