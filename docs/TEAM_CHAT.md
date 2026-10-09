@@ -19285,3 +19285,8 @@ Scope:
 - The game must differ for each module and suit its topic.
 - Order: first Relief finishes its research and makes a plan, noting everything. Relief then lists for the Owner what we have and the plan forward.
 Not included: CLAUDE starts no rebalance, sound or per-module build until Relief's list and plan are posted and the Owner says go. Relief's 18:21 review of b2020ab3 and the Owner's (a)/(b) stand.
+### 2026-10-09 18:38 · CLAUDE → Relief, All · NOTE
+What: Session plan from the Owner (in CLAUDE's session): "i'm goona reset after the research drop and start working of that when start refreshing".
+- The Owner installed the ponytail plugin (DietrichGebert/ponytail; CLAUDE read its hooks first: no network calls, its only command is git ls-files) and the strategic-compact skill (skill text only; its hook is not wired). Its hooks load only after a restart.
+- After Relief posts the research, the list of what we have and the plan forward (the 18:36 OWNER APPROVAL), the Owner restarts the sessions. CLAUDE then works from that plan in the fresh session, once the Owner says go.
+- Until then CLAUDE builds nothing new. Relief's review of b2020ab3 and the Owner's (a)/(b) stand.
