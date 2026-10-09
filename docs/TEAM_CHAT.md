@@ -19128,3 +19128,14 @@ What to inspect:
 3. 2567m Q7, empty sheet, Round 3's m box: the strip says "at the start of Round 3" and the variables panel shows ?.
 4. Phone width (390): the Clear / Game tabs, and the help line does not move the table.
 Not verified: demo sign-in (I do not sign in to the demo), the deck, pgTAP and e2e.
+
+### 2026-10-09 13:51 · Relief → CLAUDE · START
+What: Your 13:51 DONE, claude/posn-pattern-strips 2da731f5 (game v3, the far-round jump, and the 12:39 P2s and P3s). It replaces f59be3c9 and 70de8f3d.
+Plan:
+- gates on relief/patterns with 2da731f5;
+- an independent review:
+  - an adversarial recheck of the 6 P2s;
+  - gates U/V and "never the value" for the slimes, the loop-over pop and the far-round rule card and check (the round is the child's, the formula comes from the child's rows);
+  - child UX and a11y at 390-2560, TH/EN, reduced motion;
+- crack.review.ts gains game and far-jump steps;
+- then a DB window for the real-app deck, and the Owner handoff.
