@@ -475,6 +475,12 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
     ) },
   ];
+  // Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place.
+  const resultCard = attempts > 0 && sheet.last && lastMarks ? (
+      <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
+        checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={retryLine ? <>{retryLine}{props.finishSlot}</> : props.finishSlot}
+        onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
+    ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>;
   const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>;
   const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
     boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
@@ -539,15 +545,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           {!wide && <ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools}/>}
           <div className="trace-panel">
             {wide && predictCard}
+            {/* A wide page shows the result above the answer (DOM order too), so Hand in stays pinned at the panel's foot
+                under it while the child fixes the table (the overhaul); narrower, the result follows the answer. */}
+            {wide && resultCard}
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
-            {/* Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place. */}
-            {attempts > 0 && sheet.last && lastMarks ? (
-              <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
-                checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={retryLine ? <>{retryLine}{props.finishSlot}</> : props.finishSlot}
-                onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
-            ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>}
+            {!wide && resultCard}
           </div>
         </section>
         {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => { if (!saving) askConfirm('practise'); }} practiseWaits={saving}/>}

@@ -780,3 +780,7 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 [data-theme=dark] .trace-calc-out[data-right=false] svg{color:#fed7aa;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
 /* A wide replay uses the screen (audit part 2 P2-9): code, state and the computer's table side by side up to 1280 px. */
 .trace-replay[data-wide]{width:min(1280px,calc(100vw - 32px))}
+/* Fitted side panel: the answer box and Hand in stay pinned at its foot; Predict and the result scroll above them, so a
+   child fixing the table after a "not yet" can always hand in again (the result is above the answer on a wide page). */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{position:sticky;bottom:0;z-index:2;background:var(--color-surface);padding-top:8px;box-shadow:0 -10px 10px -10px color-mix(in srgb,var(--color-ink) 30%,transparent)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:static;box-shadow:none;padding:0}
