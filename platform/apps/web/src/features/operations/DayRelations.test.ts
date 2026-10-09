@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
-import { buildDayLanes, buildSafeDay, dayConflicts, dayRelations, overlapGroups } from './dayLanesModel';
+import { buildDayLanes, buildSafeDay, dayConflicts, dayPeak, dayRelations, overlapGroups } from './dayLanesModel';
 import { DayRelationList, goToMeeting, type DayRelationContext } from './DayRelations';
 import { DayLanes } from './DayLanes';
 import { DenseDayAgenda } from './DenseDayAgenda';
@@ -93,47 +93,87 @@ describe('dayRelations: who is linked to whom', () => {
 });
 
 describe('Same time groups', () => {
-  it('groups meetings that all run at one moment, says when, and keeps a cancelled one inside', () => {
+  const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+  // Synthetic meetings from minutes after midnight, each in its own room and with its own teacher.
+  const day_ = (spans: [number, number][]) => buildSafeDay({ ...input, sessions: spans.map(([from, to], n) =>
+    ({ ...sessions[3], id: uuid(700 + n), class_id: uuid(800 + n), room_id: uuid(900 + n), teacher_id: uuid(1000 + n), starts_at: at(clock(from)), ends_at: at(clock(to)) })) });
+  // The true number running at a minute, counted the slow way.
+  const runningAt = (list: ReturnType<typeof buildSafeDay>, time: string) => list.filter(e => e.session.status === 'scheduled'
+    && Date.parse(e.session.starts_at) <= Date.parse(at(time)) && Date.parse(at(time)) < Date.parse(e.session.ends_at)).length;
+
+  it('groups meetings that all run at one moment, gives the true number running then, and keeps a cancelled one inside', () => {
     const { groups, byId } = overlapGroups(entries, day);
     // b, f, a and c all run at 10:30; g starts at 11:00, when b has ended, so it opens the next group.
     expect(groups).toHaveLength(2);
-    expect(groups[0]).toMatchObject({ startTime: '10:00', endTime: '12:00', scheduled: 4, peak: 4, atTime: '10:30' });
-    expect(groups[1]).toMatchObject({ startTime: '11:00', endTime: '12:00', scheduled: 1, ids: [id('g-3')] });
-    // g runs alongside a, f and c of the first group, so its header never says it is alone.
-    expect(groups.map(g => g.elsewhere)).toEqual([1, 3]);
+    expect(groups[0]).toMatchObject({ startTime: '10:00', endTime: '12:00', atTime: '10:30', running: 4, here: 4, earlier: [] });
+    // At 11:00, a, f and c of the first group are still on: 4 running, 1 starts in this group.
+    expect(groups[1]).toMatchObject({ startTime: '11:00', endTime: '12:00', ids: [id('g-3')], atTime: '11:00', running: 4, here: 1, earlier: ['10:00–12:00'] });
+    // The cancelled e (10:00–11:00) contains the first group's time, 10:30.
     expect(byId.get(id('e-3'))).toBe(groups[0].key);
   });
   // Relief 9 Oct 07:33 B1: chaining every overlap made a busy Saturday one group from 09:00 to 19:15.
-  it('splits a long chained day into groups that each run together', () => {
-    const chain = Array.from({ length: 12 }, (_, n) => {
-      const from = 9 * 60 + n * 45;
-      const clock = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
-      return { ...sessions[3], id: uuid(700 + n), class_id: uuid(800 + n), room_id: uuid(900 + n), starts_at: at(clock(from)), ends_at: at(clock(from + 90)) };
-    });
-    const { groups } = overlapGroups(buildSafeDay({ ...input, sessions: chain }), day);
+  it('splits a long chained day into groups whose meetings all run at the group’s time', () => {
+    const chain = day_(Array.from({ length: 12 }, (_, n) => [9 * 60 + n * 45, 9 * 60 + n * 45 + 90]));
+    const { groups } = overlapGroups(chain, day);
     expect(groups.length).toBeGreaterThan(1);
     expect(groups.reduce((n, g) => n + g.ids.length, 0)).toBe(12);
-    const live = buildSafeDay({ ...input, sessions: chain });
     for (const g of groups) {
-      // Every meeting of a group is running at the group's moment, so "N meetings running together" is true.
       const moment = Date.parse(at(g.atTime));
       for (const gid of g.ids) {
-        const e = live.find(entry => entry.session.id === gid)!;
+        const e = chain.find(entry => entry.session.id === gid)!;
         expect(Date.parse(e.session.starts_at) <= moment && moment < Date.parse(e.session.ends_at), `${g.key} ${gid}`).toBe(true);
       }
-      expect(g.peak).toBe(g.scheduled);
+      expect(g.here).toBe(g.ids.length);
+      expect(g.running).toBe(runningAt(chain, g.atTime));
     }
   });
-  it('splits meetings that only touch, and lanes come in time order', () => {
+  // Relief 08:35 B5: the callout is the day's real peak, never a group's size.
+  it('the busiest minute: 5 meetings from 10:00 to 10:50 give "4 at 10:50"', () => {
+    const five = day_([[600, 630], [600, 660], [620, 680], [640, 700], [650, 710]]);
+    expect(dayPeak(five, day)).toMatchObject({ peak: 4, atTime: '10:50' });
+    // The groups are 3 and 2, so a group's size would have said 3 and shown no callout.
+    expect(overlapGroups(five, day).groups.map(g => g.ids.length)).toEqual([3, 2]);
+    const html = renderToStaticMarkup(createElement(DenseDayAgenda, { ...input, sessions: five.map(e => e.session), allSessions: five.map(e => e.session), onSelectSession: vi.fn() }));
+    expect(html).toContain('Crowded: 4 meetings at once at 10:50.');
+  });
+  it('15 staggered meetings: 9 at once at 10:30, and every header gives the true number at its time', () => {
+    const fifteen = day_(Array.from({ length: 15 }, (_, n) => [9 * 60 + 10 + n * 10, 9 * 60 + 10 + n * 10 + 90]));
+    expect(dayPeak(fifteen, day)).toMatchObject({ peak: 9, atTime: '10:30' });
+    const { groups } = overlapGroups(fifteen, day);
+    for (const g of groups) {
+      expect(g.running, g.key).toBe(runningAt(fifteen, g.atTime));
+      expect(g.here + (g.running - g.here)).toBe(g.running);
+    }
+    expect(groups[1]).toMatchObject({ atTime: '11:30', running: 9, here: 6, earlier: ['09:10–12:00'] });
+    const html = renderToStaticMarkup(createElement(DayLanes, { entries: fifteen, day, mode: 'times', scale: 2, locale: 'en', conflicts: dayConflicts(fifteen), onSelect: vi.fn(), report: () => null }));
+    expect(html).toContain('<strong class="day-lane-now">10:30 · 9 meetings running</strong><small>09:10–12:00</small>');
+    expect(html).toContain('<strong class="day-lane-now">11:30 · 9 meetings running</strong><small>10:40–13:00 · 6 start here, 3 from 09:10–12:00</small>');
+  });
+  it('a long meeting under short ones is named by its group in every later header', () => {
+    const long = day_([[540, 1080], [540, 600], [600, 660], [660, 720]]);
+    const { groups } = overlapGroups(long, day);
+    expect(groups.map(g => [g.atTime, g.running, g.here, g.earlier.join(',')])).toEqual([['09:00', 2, 2, ''], ['10:00', 2, 1, '09:00–18:00'], ['11:00', 2, 1, '09:00–18:00']]);
+  });
+  it('a cancelled meeting joins the group whose time it contains, or else the nearest', () => {
+    const list = day_([[540, 600], [545, 600], [720, 780], [725, 780], [700, 710], [550, 560]]);
+    const cancelled = list.map(e => (e.session.id === uuid(704) || e.session.id === uuid(705) ? { ...e, session: { ...e.session, status: 'cancelled' } } : e));
+    const { groups, byId } = overlapGroups(cancelled, day);
+    expect(groups.map(g => g.atTime)).toEqual(['09:05', '12:05']);
+    // 11:40–11:50 contains neither time; 12:05 is nearer than 09:05. 09:10–09:20 contains neither; 09:05 is nearer.
+    expect(byId.get(uuid(704))).toBe(groups[1].key);
+    expect(byId.get(uuid(705))).toBe(groups[0].key);
+  });
+  it('splits meetings that only touch, and lanes come in time order, with the time and count first', () => {
     const list = buildSafeDay({ ...input, sessions: [sessions[3], { ...sessions[4], id: uuid(93), starts_at: at('11:00'), ends_at: at('12:00') }] });
     expect(overlapGroups(list, day).groups.map(g => `${g.startTime}-${g.endTime}`)).toEqual(['10:00-11:00', '11:00-12:00']);
     const lanes = buildDayLanes(entries, day, 'times').lanes;
-    expect(lanes[0]).toMatchObject({ label: '10:00–12:00', scheduled: 4, peak: 4, atTime: '10:30' });
+    expect(lanes[0]).toMatchObject({ label: '10:00–12:00', sameTime: { atTime: '10:30', running: 4, here: 4 } });
     const heads = (locale: 'en' | 'th') => renderToStaticMarkup(createElement(DayLanes, { entries, day, mode: 'times', scale: 2, locale, conflicts: dayConflicts(entries), onSelect: vi.fn(), report: () => null }));
-    expect(heads('en')).toContain('4 meetings running together at 10:30 · also at the same time as 1 meeting in other groups');
-    expect(heads('en')).toContain('Runs at the same time as 3 meetings in other groups');
-    expect(heads('en')).not.toContain(dayLanesEn.alone);
-    expect(heads('th')).toContain('เรียนพร้อมกับคาบในกลุ่มอื่น 3 คาบ');
+    expect(heads('en')).toContain('<strong class="day-lane-now">10:30 · 4 meetings running</strong><small>10:00–12:00</small>');
+    expect(heads('en')).toContain('<strong class="day-lane-now">11:00 · 4 meetings running</strong><small>11:00–12:00 · 1 starts here, 3 from 10:00–12:00</small>');
+    expect(heads('th')).toContain('<strong class="day-lane-now">11:00 น. · เรียนพร้อมกัน 4 คาบ</strong><small>11:00–12:00 · เริ่มในกลุ่มนี้ 1 คาบ อีก 3 คาบจากกลุ่ม 10:00–12:00</small>');
+    const css = readFileSync(new URL('./day-lanes.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.day-lane-label \.day-lane-now \{[^}]*font-size:1rem/);
   });
 });
 
@@ -218,7 +258,7 @@ describe('on the Day and Week views', () => {
     expect(html).toMatch(/<button type="button" class="day-view-phone" aria-pressed="false">Same time<\/button>/);
     for (const entry of entries) expect(html).toContain(`data-link-card="true" data-session-id="${entry.session.id}"`);
     expect(html).toContain('class="day-relations"');
-    expect(html).toContain('Crowded: 4 meetings run at the same time at 10:30.');
+    expect(html).toContain('Crowded: 4 meetings at once at 10:30.');
     expect(html).toContain(dayLanesEn.teacherScope);
     expect(agenda({ admin: false })).toContain(dayLanesEn.teacherScope);
   });
