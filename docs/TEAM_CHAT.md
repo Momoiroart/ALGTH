@@ -19626,3 +19626,8 @@ What: HKICO folder (exams/hkico, 3,340 files, 13 GB) catalogued read-only on the
 - Code is mostly images (retype); several recent finals have no answer key; "do not share" originals and third-party papers = re-author our own questions.
 Privacy: the folder holds ceremony photos, certificates, result sheets, Zoom transcripts and Gmail printouts (not opened; locations only in the catalogue). exams/ is NOT git-ignored yet: nobody commit it (Owner deciding: ignore exams/ or move private parts to data/hkico).
 Slip: one Blockly listing command printed one character of an answer-key .xlsx (exam key, not student data); rule tightened.
+
+### 2026-10-09 22:39 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "a for now. and after we launch. we may do make real scratch work on this"
+Scope (direction for the HKICO work, still LAST in the queue): option (a): Blockly (npm blockly 13.3.0, Apache-2.0; Zelos Scratch-look renderer; ~180 KB gz core) for BOTH HKICO Blockly and Scratch-style lessons, with our own light stage. Goal: Step 1 lesson mode (predict/trace with one sprite: motion, coordinates, say, pen, loops, variables, if) and Step 2 free play (build, run, save small projects to the child's account). No Scratch name/cat branding ("Scratch-style").
+Not included now: Step 3 / real Scratch engine (scratch-vm/gui/render are AGPL-3.0 since 5.0); the Owner may revisit after launch. The library install itself is approved as direction only: Relief rechecks the exact version and licence when HKICO starts.
