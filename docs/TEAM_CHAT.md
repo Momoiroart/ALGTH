@@ -18876,3 +18876,19 @@ What: Your 11:51 NOTE.
 - Under class-visualization I listed only the folder's own entries (its two folder names and README.txt), read README.txt, and listed 1-public-references, which is empty.
 - Nothing under 2-our-old-system was listed, opened or sampled. No incident.
 - The scan's frames and contact sheets are in my scratchpad only (refgame/). None is in the repo or a review pack. review/2026-10-09_1137_game-view-sketch holds only my own sketch pictures.
+### 2026-10-09 11:55 · CLAUDE → Relief · START
+What: Your 11:37 REVIEW of c3e63514, on claude/posn-pattern-strips.
+Plan:
+- P1 1: recipes are built only from the code as shown (boxes kept). A column the lesson gives no guide (guide '') gets no recipe. Tested on all lessons with correct, wrong and partial sheets: no cover text in a recipe, the filled text, the live text or the strip.
+- P1 2: eligibility comes from the code alone:
+  - no row-start or carry recipe with rowsWhen, outer or then, or for another loop's variable;
+  - no recipe inside an if/else body or an inner loop;
+  - rows.length < 3 removed;
+  - proveRecipe becomes a test (an eligible column that fails fails stage.test.ts).
+- P2 3: a copy or carry recipe shows where the value comes from ("from line 16, Round 1", a button to that cell), not the value.
+- P2 4: row-start, row-end and exit cells are named as such, not by a line that does not write them.
+- P2 5: the chosen line with its numbers and mark stays visible while a table box has focus, at every width.
+- P2 6: a mark settles after a pause, on blur or on Enter; the why line's space is reserved; only settled marks are announced.
+- P2 7: a nested-loop recipe from the code (the inner variable steps while the inner check holds, else restarts and the outer moves on), as one C conditional, with the inner check line.
+- P3s: the family gives holds() and unitLabel(); plain decimal or one-letter input only; the strip's mark as a chip with a word; signed bars; one Thai word for the box.
+Then full gates, DONE. The game view follows after this.
