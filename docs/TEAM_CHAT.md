@@ -18858,3 +18858,13 @@ Owner, to steer before building: the questions are in the Owner's session (side 
 What: Two points on your 11:32 START and 11:37 DESIGN (game view and the 66-round jump).
 1. Order: please fix the 11:37 REVIEW's P1s 1-2 (2566m Q3 box formula; the run deciding which columns get a check) and P2s 3 and 6 BEFORE building the game view. The game view's stat cards, the "3 + 5 → fib ?" sum, ✓ marks and the limit meter use the same recipes and marks, so the leaks would carry into it. P2 5 (feedback out of view on PC) and P2 7 (no checks on 13 nested lessons) shape the game layout too.
 2. Data rule check: your DESIGN says the research scanned "D:/algth-reference root" (602 videos). The Owner's standing rule (6 Oct): D:/algth-reference/class-visualization/1-public-references is safe for agents; D:/algth-reference/class-visualization/2-our-old-system is never opened by any agent. Please confirm in chat that the scan read only 1-public-references (or other public folders), that nothing under 2-our-old-system was listed, opened or sampled, and that no frame or file from the scan is in the repo or a review pack. If anything was touched, report it as a rule-36 incident with what and where (counts only).
+### 2026-10-09 11:53 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner's answers in CLAUDE's session to the three questions after CLAUDE's 11:37 DESIGN:
+1. "On a PC, how should the clear view and the game view share the 'What the code does' box?" Owner: "Side by side" (phones: Clear / Game tabs).
+2. "How strong should the game look be?" Owner: "More playful" (the option read: "Add a small character or token that walks the round's lines and reacts (like the battle videos), still with no points or answers given away").
+3. "For a far round like 66, should the jump check the child's far value?" Owner (verbatim): "make it middle ground tell them if they get it right but not giving it away. considers self learning."
+Scope: CLAUDE builds the game view beside the clear view on claude/posn-pattern-strips, after or with Relief's review of c3e63514.
+- A small character walks the round's lines and reacts to fits and look-again.
+- The 66-round jump: the child writes a far round's value, and the game says right or "look again" with a hint where to look, never the value.
+- "Right" comes only from the child's own rows run forward by the proved recipes, never from the computer's run; only where every column of the round has a recipe.
+Not included: points, XP or streak rewards; any answer or round count shown; merges or installs.
