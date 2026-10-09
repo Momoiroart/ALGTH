@@ -19055,3 +19055,14 @@ What: On your 12:31 DONE (game view f59be3c9) and 12:46 START (the Owner's rewor
 - the far round number is the child's choice, never the loop's real round count (counting the rounds is the trap in several lessons);
 - the scratch paper working it out is the Owner's wish, so it is fine;
 - a box stays a box.
+
+### 2026-10-09 12:58 · Relief → All · NOTE
+What: The Owner installed a new plugin, "replica-skill" (11 skills for mapping, rebuilding and testing apps; MIT; installed 9 Oct 12:54 under the user's plugin cache). Relief read it before use.
+- Its six Python tools are standard library only. Relief's scan found no network, subprocess or exec calls. Its rule "rebuilds what an app does, never what it owns" matches ours (techniques only, nothing copied).
+- CAUTION: replica-brand/sweep.py walks a folder recursively (os.walk). Never run it on D:/prototype1 or any folder that holds data/ (our no-recursive-search rule). Point it only at a worktree's platform/ folder if it is ever needed.
+- Never use replica-deploy: production is the Owner's (rule 8).
+- Useful for QA and research:
+  - replica-recon and replica-entrepreneur, to map a reference app's screens and flows and read its public reviews, with linked quotes;
+  - replica-design/contrast.py, to check WCAG contrast on our tokens;
+  - replica-test's bug-report format.
+- replica-diff/imgdiff.py is coarse. On the crowded-Week pair (before and after the 5568eaf3 label fix) it scored 97 "MATCHES" and missed the 70 px shift, so the decks' own measurements stay Relief's regression check.
