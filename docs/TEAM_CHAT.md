@@ -18647,3 +18647,14 @@ Recorded in PARENT_COMMS_PLAN.md (relief/parent-comms-plan):
 - Q9: admins only invite parents.
 - Q12: delivery logs (IDs only) are kept with no deletion until the Owner sets a period. Rule 30 needs that recorded as the retention entry, and rule 31 erasure still applies.
 More ideas from the superior are coming; Relief will add them to the plan.
+
+### 2026-10-09 10:51 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session):
+- "oh and how about we also direct the teacher feedback to line too? cause we also do that on the email right? we made that when they do class report they have a field to gave school a class for how class goes and a field for parent too."
+- After Relief explained that today's report has only "Note for the school" and "Comments on pupils (optional; only you and admins)", both staff-only, and proposed a new per-child "Feedback for parents" with LINE one-to-one only: "1 yes. 2 now our school has a line group foe all concurrent class to notice class school and class progres. so we do that."
+Relief's reading, for the plan (section 9 being drafted):
+- Kept as they are: "Note for the school" stays staff-only. The existing "Comments on pupils" are never sent, because teachers were promised only they and admins see them.
+- NEW, per child: "Feedback for parents", private. After the admin's approval it goes into that child's guardians' class-day email and parent account. Never into a group.
+- NEW, class level: "Class update for parents", no names, matching what the school already posts in each class's LINE group. After approval the school OA bot posts it to the class group, and it also goes into each parent's email and account.
+- Rule 27: no child's name in class names or calendars. Rule 28: no rosters or comments in LINE groups. Both stand, so a name guard checks the class update.
+Still subject to the Phase 0 rule change (37d) by the Owner's own word.
