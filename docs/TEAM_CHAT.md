@@ -18676,3 +18676,14 @@ What: PARENT_COMMS_PLAN.md (relief/parent-comms-plan) gains two sections, both c
 - Sender subdomain notify.<school domain>, with progress@ and accounts@, and Reply-To a school inbox.
 - The Owner creates the keys himself.
 - To confirm: the Supabase project's region (Dashboard → Project Settings → General).
+
+### 2026-10-09 11:03 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering §9's Q14-Q20): "1 no we need to make less work on admin possible and what related on approval of admin 2 all teacher have to post by them self and admin check who didn't so work load is massive that why we need upgrade and less work on admin. and 6 class update is for all class. 7 include open platform is there choice."
+Relief's reading:
+- Q14: NO admin approval before parent texts are sent. Less admin work is the goal.
+- Q15: teachers post the class update and feedback themselves.
+- Today admins check by hand who has not posted, a "massive" workload. The upgrade must take that over: track missing posts and remind teachers automatically, with admins seeing only the exceptions.
+- Q19: class updates go to ALL classes (no minimum roster).
+- Q20: feedback is included in the email, with a button that opens the platform. "Is there a choice": a parent setting (full text, or "sign in to read") is offered as an option.
+- Not yet answered: Q16 send time, Q17 lengths, Q18 Algonova classes and LINE cost, Q5/§10 email provider (SES Singapore recommended).
+Effect: the automatic guard becomes the main safety control (no human gate). Relief is redesigning §9 with a critic. It will cover a short self-correction window before sending, a strict guard that the teacher must satisfy, the admin seeing posts after the fact with remove/correct, and the missing-post tracker with automatic reminders.
