@@ -13,9 +13,10 @@ function setup({ stored = {}, reduce = false, blocked = false }: Env = {}) {
     matchMedia: () => ({ matches: reduce, addEventListener: () => {}, removeEventListener: () => {} }),
     addEventListener: (type: string, fn: () => void) => { (listeners[type] ??= []).push(fn); },
     removeEventListener: () => {},
+    setTimeout: (fn: () => void) => { fn(); return 0; },
   });
   const dataset: Record<string, string> = {};
-  vi.stubGlobal('document', { documentElement: { dataset } });
+  vi.stubGlobal('document', { documentElement: { dataset }, addEventListener: (type: string, fn: () => void) => { (listeners[`document:${type}`] ??= []).push(fn); } });
   return { store, dataset, listeners };
 }
 async function load() { vi.resetModules(); return import('./devicePrefs'); }
@@ -92,5 +93,35 @@ describe('motion and sound', () => {
     prefs.setDevicePref('sound', true);
     expect(playCue('point')).toBe(true);
     expect(tones).toEqual([523, 659, 784]);
+  });
+
+  it('plays a course cue, and a soft tap for a click on a learner page unless that click sent its own cue', async () => {
+    const env = setup();
+    const tones: number[] = [];
+    const param = { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} };
+    class FakeContext {
+      state = 'running'; currentTime = 0; destination = {};
+      createOscillator() { return { type: '', frequency: { set value(v: number) { tones.push(v); } }, connect: (n: unknown) => n, start() {}, stop() {} }; }
+      createGain() { return { gain: param, connect: (n: unknown) => n }; }
+    }
+    (globalThis.window as unknown as Record<string, unknown>).AudioContext = FakeContext;
+    class FakeElement { constructor(private learner: boolean) {} closest(selector: string) { return selector.includes('lesson-page') ? (this.learner ? this : null) : this; } matches() { return false; } }
+    vi.stubGlobal('Element', FakeElement);
+    vi.resetModules();
+    await import('./sound');
+    env.listeners.pointerdown.forEach(fn => fn());
+    (env.listeners['algth:cue'] as unknown as ((e: unknown) => void)[]).forEach(fn => fn({ detail: 'win' }));
+    expect(tones).toEqual([523, 659, 784, 1047, 1319]);
+    // The same click: its cue just played, so no tap.
+    const click = (learner: boolean) => (env.listeners['document:click'] as unknown as ((e: unknown) => void)[]).forEach(fn => fn({ target: new FakeElement(learner) }));
+    click(true);
+    expect(tones).toHaveLength(5);
+    vi.useFakeTimers(); vi.setSystemTime(Date.now() + 1000);
+    click(true);
+    expect(tones.slice(5)).toEqual([440]);
+    // A teacher's or admin's page stays quiet.
+    click(false);
+    expect(tones).toHaveLength(6);
+    vi.useRealTimers();
   });
 });

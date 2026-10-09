@@ -3,7 +3,7 @@
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
-import type { LearningEvidence } from '@algorithmics/course-sdk';
+import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
@@ -280,6 +280,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setNotice(''); const ticket = ++generation.current; const lap = round.current; const next = attempts + 1;
     const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
     const marks = checks.map(check => check.test(sheet.answer));
+    cue(marks.every(Boolean) ? 'pass' : 'fail');
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
@@ -305,7 +306,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setPrediction(value); props.onPredict?.(value);
     if (notice === 'predict') setNotice('');
   };
-  const revealHint = () => { if (hints >= 2) return; const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: answerShown }); };
+  const revealHint = () => { if (hints >= 2) return; cue('hint'); const count = hints + 1; setHints(count); props.onHint?.({ count, answerRevealed: answerShown }); };
   /** "Show where my paper first differs" is exactly Reveal hint 1, then the difference gets focus. */
   const unlockDifference = () => { if (hints === 0) revealHint(); requestAnimationFrame(() => reveal(diffRef.current, '.trace-diff')); };
   // After a saved pass the worked answer opens at once (no confirm: there is no bonus or practice point left to lose) and
@@ -321,7 +322,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const askConfirm = (kind: 'answer' | 'practise') => { launcher.current = document.activeElement as HTMLElement | null; setConfirm(kind); };
   const closeConfirm = () => { setConfirm(null); launcher.current?.focus(); };
   const editCell = (row: number, col: number, value: string) => {
-    setTyping({ row: row + table.example, col });
+    setTyping({ row: row + table.example, col }); cue('type');
     update({ ...sheet, rows: sheet.rows.map((cells, r) => (r === row ? cells.map((cell, c) => (c === col ? value.slice(0, 12) : cell)) : cells)) });
   };
   const canAdd = sheet.rows.length + table.example < table.maxRows;
@@ -429,6 +430,15 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       {recipe.cells[focusColumn]?.recipe && <MarkSlot t={ctx.t} mark={stripView.mark}/>}
     </>
   ) : null;
+  // A sound when the chosen box's mark settles (the Owner, 9 Oct 20:40): brighter for "fits the code", soft for "look
+  // again"; only a change on the same box, never a move between boxes. Words and icons still say it (never sound alone).
+  const focusMark = focusColumn === null ? null : stripView?.mark ?? null;
+  const lastMark = useRef<{ key: string; mark: string | null }>({ key: '', mark: null });
+  useEffect(() => {
+    const key = `${stageFocus.row}-${focusColumn}`; const was = lastMark.current;
+    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits') cue('right'); else if (focusMark === 'look') cue('look'); }
+    lastMark.current = { key, mark: focusMark };
+  }, [focusMark, stageFocus.row, focusColumn]);
   const points = pointsText(t, lesson.points);
   // In a retry, a status line under the score: there from the retry's first hand-in (the result's heading takes focus
   // then), filled when the server says the pass was clean, so it is read out once, as it arrives. No XP: that stays as it was.
@@ -499,7 +509,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
               <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
                 answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
-                onScratch={scratchLine} onResult={setJump}/>
+                onScratch={scratchLine} onResult={result => { if (result?.result === 'right' && jump?.result !== 'right') cue('right'); setJump(result); }}/>
             ) },
             { key: 'crack', label: t.crackTitle, content: (
               // The computer's whole run only after a pass; once the answer was shown the worked answer has it.

@@ -20,6 +20,9 @@ const tones: Record<Cue, { notes: number[]; gain: number; wave?: OscillatorType 
 };
 const NOTE = 0.09;
 
+/** The learner's pages: home, course map, lessons, their own page and onboarding. */
+const LEARNER_PAGES = '.student-home,.student-world,.lesson-page,.me-page,.onboarding-page';
+let lastCue = 0;
 let context: AudioContext | null = null;
 let unlocked = false;
 
@@ -28,11 +31,19 @@ function unlock() {
   window.removeEventListener('pointerdown', unlock, true);
   window.removeEventListener('keydown', unlock, true);
 }
-if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function' && typeof document !== 'undefined' && typeof document.addEventListener === 'function') {
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
   // A course's cue (course-sdk's cue()).
-  window.addEventListener(CUE_EVENT, event => { const name = (event as CustomEvent<Cue>).detail; if (name in tones) playCue(name); });
+  window.addEventListener(CUE_EVENT, event => { const name = (event as CustomEvent<Cue>).detail; lastCue = Date.now(); if (name in tones) playCue(name); });
+  // Every click on a learner's page gets a soft tap (the Owner, 9 Oct 20:40: a sound on every action), unless the same
+  // click already sent its own cue (a hint, a right value): that one plays alone.
+  document.addEventListener('click', event => {
+    const target = event.target instanceof Element ? event.target.closest('button,a,summary,[role="button"],input[type="checkbox"]') : null;
+    if (!target || !target.closest(LEARNER_PAGES) || target.matches(':disabled,[aria-disabled="true"]')) return;
+    // React's own click handlers run first, so a cue they sent is a few milliseconds old here at most.
+    window.setTimeout(() => { if (Date.now() - lastCue > 30) playCue('tap'); }, 0);
+  });
 }
 
 export function playCue(cue: Cue): boolean {
