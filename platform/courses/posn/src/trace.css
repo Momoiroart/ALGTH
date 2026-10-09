@@ -447,6 +447,12 @@ details.trace-computer,.trace-worked{min-width:0}
    never wraps the line and moves the table below. */
 .trace-stage-lines>li:not([data-now]) .trace-stage-mark{padding:2px 6px}
 .trace-stage-lines>li:not([data-now]) .trace-stage-mark-word{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+/* At 760 px and wider the chosen line too shows the icon only (Relief 18:48 P2): taking focus never changes a line's
+   height, so the table stays put; the word is in the strip above the table and for screen readers. */
+@media(min-width:760px){
+  .trace-stage-lines>li .trace-stage-mark{padding:2px 6px}
+  .trace-stage-lines>li .trace-stage-mark-word{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
+}
 .trace-stage-mark[data-mark=fits]{color:#14532d;background:#dcfce7;border:1px solid #166534}
 .trace-stage-mark[data-mark=look]{color:#7c2d12;background:#ffedd5;border:1px solid #9a3412}
 /* Its space is always kept (one line of text), so nothing above the table moves while the child types (P2 6). */
