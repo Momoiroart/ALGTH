@@ -22,7 +22,7 @@ import { columnLine, type Ctx, type PlayerCopy } from './shared.ts';
 import type { Locale, TraceLesson } from '../types.ts';
 
 /** "4, 6, 10 and 16" / "4, 6, 10 และ 16": every loop has its own check, so the list joins with "and". */
-const andList = (locale: Locale, lines: readonly number[]) =>
+const andList = (locale: Locale, lines: readonly (number | string)[]) =>
   lines.length < 2 ? String(lines[0] ?? '') : `${lines.slice(0, -1).join(', ')} ${locale === 'th' ? 'และ' : 'and'} ${lines.at(-1)}`;
 
 /**
@@ -46,6 +46,14 @@ export function loopChecks(t: PlayerCopy, locale: Locale, lesson: Pick<TraceLess
   if (table.outer) return { lines: [...rows, table.round.line, table.outer.line], say: only + fill(t.crackCheckOuter, { n: table.round.line, m: table.outer.line }) };
   if (table.then) {
     const lines = loopChain(table).map(each => each.line);
+    // 2566m Q1 (Relief 07:33 A1): a loop in the chain may run inside its own outer loop (a loop check between it and the
+    // chain loop before it). Its false check then only ends one pass of that outer loop, so both are named.
+    const others = (lesson.conditions ?? []).filter(condition => condition.role === 'loop' && !lines.includes(condition.line)).map(condition => condition.line);
+    const outerOf = lines.map((line, k) => others.filter(other => other < line && other > (k ? lines[k - 1] : 0)).sort((a, b) => b - a)[0]);
+    if (outerOf.some(Boolean)) {
+      const pairs = lines.map((line, k) => (outerOf[k] ? fill(t.crackInside, { inner: line, outer: outerOf[k] }) : String(line)));
+      return { lines: [...rows, ...outerOf.flatMap((outer, k) => (outer ? [outer, lines[k]] : [lines[k]]))], say: only + fill(t.crackCheckThenOuter, { pairs: andList(locale, pairs) }) };
+    }
     return { lines: [...rows, ...lines], say: only + fill(t.crackCheckThen, { lines: andList(locale, lines) }) };
   }
   if ((code[exitLine - 1] ?? '').includes(BOX)) return { lines: [...rows, exitLine], say: only + fill(t.crackCheckBox, { n: exitLine }) };
@@ -118,8 +126,7 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
               : lastAt >= 0 ? <Prose text={fill(t.crackLatest, { var: name, round: R(lastAt + 1), value: sayValue(values[lastAt] as number, col.letters) })}/>
                 : <Prose text={name}/>}
             {/* Changes need two values in rows next to each other; a column that skips rows (E2) may have none yet. */}
-            {!col.text && (written < 2 ? <span className="trace-crack-empty"><Prose text={t.crackFew}/></span>
-              : steps.every(step => step === null) && <span className="trace-crack-empty"><Prose text={t.crackEmpty}/></span>)}
+            {!col.text && steps.every(step => step === null) && <span className="trace-crack-empty"><Prose text={written < 2 ? t.crackFew : t.crackEmpty}/></span>}
           </figcaption>
           <div className="trace-crack-scroll" ref={scroller} role="group" aria-label={fill(t.crackStrip, { var: name })} tabIndex={scrolls ? 0 : undefined}>
             <ol className="trace-crack-bars">

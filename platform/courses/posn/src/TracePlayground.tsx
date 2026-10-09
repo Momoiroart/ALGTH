@@ -323,6 +323,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       update({ ...sheet, rows: [...sheet.rows, ...Array.from({ length: row - 1 - table.example - sheet.rows.length + 1 }, () => table.columns.map(() => ''))].slice(0, table.maxRows - table.example) });
       return;
     }
+    const started = calc.findIndex(text => text.startsWith(start.trim()));
+    if (started >= 0) { document.getElementById(`${id}-calc-${started}`)?.focus(); return; }
     if (blankCalc >= 0) { workLine.current = blankCalc; editCalc(blankCalc, start); return; }
     if (!canAddCalc(calc)) return;
     workLine.current = calc.length;

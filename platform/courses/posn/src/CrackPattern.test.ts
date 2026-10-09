@@ -110,8 +110,12 @@ describe('what a child sees and hears', () => {
     expect(full).toMatch(new RegExp(`aria-disabled="true" aria-describedby="${ctx.id}-crack-full"`));
     expect(full).toContain(traceCopy.en.crackPaperFull);
     expect(card(ctx, paper(ctx, 1), { paperFull: true })).not.toContain('aria-disabled');
-    // With fewer than two rows written, the card asks for a few rows first.
-    expect(card(ctx, paper(ctx, 1, '5'))).toContain(traceCopy.en.crackFew);
+    // With fewer than two rows written and no change drawn yet, the card asks for a few rows first; once a change shows,
+    // it stops asking (Relief 07:33 P3).
+    expect(card(ctx, [['', '', '', '']])).toContain(traceCopy.en.crackFew);
+    const one = card(ctx, [...paper(ctx, 0), ['1', '9', '9', '9']], { focusColumn: 1 });
+    expect(one).toMatch(/class="trace-crack-chip" aria-hidden="true">[+−0]/);
+    expect(one).not.toContain(traceCopy.en.crackFew);
   });
   // Relief's review: a fresh sheet drew 1 2 3 then "?" 2. The numbers now always run on into the "?".
   it('numbers the bars 1, 2, 3 … and the "?" next, on a fresh sheet and after a gap', async () => {
@@ -164,6 +168,19 @@ describe('what a child sees and hears', () => {
     expect(q7.html).toContain(`Rows are only the passes where line ${q7.lesson.table.round.line} is true.`);
     expect(q7.html).toContain(`<span>line ${loop.line}</span>`);
     expect(q7.html).toContain(`The loop’s check on line ${loop.line} is tested on every pass`);
+  });
+  // Relief 07:33 A1: in 2566m Q1 each loop of the chain sits inside its own outer loop; both are named.
+  it('names the outer loop around each loop of a chain, and shows every such check', async () => {
+    const q1 = traceLessons.find(lesson => lesson.id === 'posn-2566m-q1')!;
+    const ctx = await ctxFor(q1);
+    expect(card(ctx, paper(ctx, 2, '1'))).toContain('Each loop in the chain runs inside its own outer loop (lines 5 inside 4 and 14 inside 13).');
+    for (const lesson of traceLessons.filter(each => each.table.then)) {
+      const chain = [lesson.table.round, ...lesson.table.then!].map(loop => loop.line);
+      const around = (lesson.conditions ?? []).filter(condition => condition.role === 'loop' && !chain.includes(condition.line) && condition.line < chain.at(-1)! && condition.line > 0);
+      const lessonCtx = await ctxFor(lesson);
+      const html = card(lessonCtx, paper(lessonCtx, 2, '1'));
+      for (const loop of around) expect(html, `${lesson.id} line ${loop.line}`).toContain(`<span>line ${loop.line}</span>`);
+    }
   });
   it('every plain table’s row line is a loop (for, while or do), so "the loop ends" is true there', () => {
     for (const lesson of traceLessons) {
@@ -218,6 +235,14 @@ describe('what a child sees and hears', () => {
 describe('on the lesson page', () => {
   const lessonPage = async (lesson: TraceLesson, extra: Record<string, unknown> = {}) =>
     renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'en', trace: await lesson.trace(), ...extra }));
+  // Relief 07:33 P3: the boxed lesson as the player renders it (the box hidden): the box sentence, never the count.
+  it('2567m Q4 says the box decides how many rows there are, and shows neither the box value nor a row count', async () => {
+    const html = await lessonPage(posn2567mq4);
+    const section = html.slice(html.indexOf('<section class="trace-crack"'), html.indexOf('<section class="trace-calc"'));
+    expect(section).toContain('holds the unknown box');
+    const text = section.replace(/<[^>]+>/g, ' ').replace(/\bline \d+/g, ' ').replace(/Round \d+/g, ' ');
+    expect(text).not.toMatch(/\b17\b/);
+  });
   it('every lesson has the way in at the top and the card between the working table and the scratch paper', async () => {
     for (const lesson of traceLessons) {
       const html = await lessonPage(lesson);
@@ -269,6 +294,10 @@ describe('the "?" (mounted)', () => {
     await ask();
     expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-calc-1`);
     expect(reactProps(page.activeElement).value).toBe(`Round ${lesson.table.maxRows + 1}: ${lesson.table.columns[column].var} = `);
+    // A second press finds the line already started for that row instead of writing it again (Relief 07:33 P3).
+    await ask();
+    expect(page.activeElement?.getAttribute('id')).toBe(`${lesson.id}-calc-1`);
+    expect(find(element => element.getAttribute('id') === `${lesson.id}-calc-2`)).toBeNull();
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount(Array.from({ length: CALC_LINES }, (_, k) => String(k)), rows);
     expect(question()?.getAttribute('aria-disabled')).toBe('true');
