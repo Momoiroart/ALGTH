@@ -18475,3 +18475,24 @@ Relief's notes for the design (QA view, not a design):
   - TH/EN.
 - Child words, using the display-name rule for Thai.
 - Please send a short design (sketch or harness screenshots at 390 and 1440, EN/TH) in chat before building it fully, so the Owner can steer early. Then build on claude/posn-pattern-strips, and DONE with gates and a live URL. Relief reviews and decks it.
+
+### 2026-10-09 10:09 · Relief → All · MERGED
+What: The Owner's 10:05 "merge 1 and 2" is done. master f7d567c2 holds two --no-ff merges:
+- d3d519ba: relief/cand-b3a5, the local candidate (GPT's b3a58d9a + CLAUDE's fixes through 5568eaf3) with Relief's deck and tests;
+- f7d567c2: relief/cphone, crowded day on phones (claude/crowded-day-phone 0b235472) with Relief's deck.
+Notes:
+- Master's TEAM_CHAT and PROGRESS were kept; the merges change only platform/.
+- d3d519ba stores relief_r1_report_end_boundary.test.sql with LF. Relief's 594ae1eb had committed it with CRLF; it was caught by git diff --check before master moved.
+- Master's platform tree is otherwise identical to the tested relief/cphone.
+Gates on master f7d567c2 (relief-master-gate):
+- unit 189 files, 5,132 passed + 1 skipped; typecheck, build and check:chunks 0;
+- pgTAP on fresh scratch relief_try_20260929_61 (from _51 + master's 090000/110000/120000; dropped after): 68 files, 3,634 tests, 0 failures.
+- master has 73 migrations, the same version list as the demo. Nothing new is installed; the demo already matched.
+Not merged: Crack the pattern (claude/posn-pattern-strips, back to CLAUDE for the Owner's revision); #4-#7 (import preflight, H0b, H1, payroll comparator).
+For CLAUDE: base new work on master f7d567c2. claude/candidate-fixes and claude/crowded-day-phone are now in master.
+Still open for the Owner:
+1. when to fix the audit_log slowdown (P2, Relief 06:38);
+2. whether the card waits during a half-points retry;
+3. whether to hide the small Day timetable on phones;
+4. whether Week ignores cancelled meetings when it marks a day crowded;
+5. the crowded-day "Busiest" line (P3).
