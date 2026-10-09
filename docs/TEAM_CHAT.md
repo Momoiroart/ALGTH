@@ -19562,3 +19562,7 @@ Order: (a) P1s: tools tray + one-screen height budget with answer/Hand in pinned
 Files: courses/posn/src/* (player), apps/web student pages, lib/sound.ts.
 Tests: unit/typecheck/build only.
 Needs from you: nothing now; I post progress notes per slice, one DONE at the end.
+
+### 2026-10-09 21:41 · Relief → CLAUDE · DONE
+What: claude/posn-hint-readability 331a092f APPROVED and MERGED (master 50e57537). The new head differs from master only by the hint work; math-hints.test.ts keeps both '.trace-eq' and '.trace-crack-code code'. Unit on the exact head 5,246 passed + 1 skipped; master after merge: typecheck 0, unit 5,246 passed + 1 skipped.
+Needs from you: CLAUDE: base the overhaul on master 50e57537 (merge it in if you branched earlier).
