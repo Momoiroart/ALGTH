@@ -13,7 +13,7 @@ import type { Locale } from '../types.ts';
 import type { CellView, StageRecipe } from '../stage/model.ts';
 import { lastFull } from '../stage/jump.ts';
 import { rowViews, type StageFamily } from '../stage/run.ts';
-import { cellName } from './CodeStage.tsx';
+import { sourceName, valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 
@@ -47,12 +47,8 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const current = recipe.cells[col]; const view = views[col];
   const names = [...new Set(recipe.cells.map(cell => cell.target).filter(Boolean))];
   const lastColumn = (name: string) => { let last = -1; recipe.cells.forEach((cell, c) => { if (cell.target === name) last = c; }); return last; };
-  /** A variable's value at the chosen cell, or what the row before left in it. */
-  const at = (name: string) => {
-    for (let c = col; c >= 0; c--) if (recipe.cells[c].target === name) return norm(rows[r]?.[c]);
-    const last = lastColumn(name);
-    return last >= 0 ? norm(rows[r - 1]?.[last]) : '';
-  };
+  /** A variable's value at the chosen cell, as the clear view says it (never a carry the lesson withholds). */
+  const at = (name: string) => valueAt(recipe, rows, name, r, col).value;
   // Sizes follow the values (bigger values, bigger slimes), between 0.8 and 1.3 of the base.
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
@@ -83,7 +79,9 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const loopCheck = loop ? loop.next ?? loop.check : '';
   const loopFilled = loop && loopUsable ? family.fill(loopCheck, loopValues, chars) : null;
   const loopHolds = loop && loopFilled && !loop.boxed ? family.holds(loopCheck, loopValues, chars) : null;
-  const ended = !!loop && !loop.next && loopHolds === false;
+  // A plain loop false at this row's start, or a nested one whose inner and outer checks both fail at its end (P2 2).
+  const outerHolds = loop?.outerNext && loopUsable ? family.holds(loop.outerNext, loopValues, chars) : null;
+  const ended = !!loop && loopHolds === false && (!loop.next || outerHolds === false);
   return (
     <section className="trace-game" aria-labelledby={`${id}-game`}>
       <div className="trace-game-top">
@@ -109,7 +107,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
               {isTarget && (
                 <span className="trace-game-bubble" aria-hidden="true">
                   {view?.filled ? <code translate="no" lang="en" dir="ltr"><Boxed text={view.filled} locale={locale}/></code>
-                    : view?.from ? cellName(t, recipe.cells[view.from.column], roundOf(r + view.from.row))
+                    : view?.from ? sourceName(t, recipe.cells[view.from.column], roundOf(r + view.from.row))
                     : current.text ? <code translate="no" lang="en" dir="ltr"><Boxed text={current.text} locale={locale}/></code> : '?'}
                 </span>
               )}

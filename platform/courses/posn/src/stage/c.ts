@@ -112,13 +112,15 @@ export function loopBody(code: readonly string[], line: number): readonly [numbe
       if (ch === '{') { depth++; opened = true; }
       else if (ch === '}' && opened && --depth === 0) return [line, l];
     }
-    if (!header && !opened && l > line && text.trim() && text.trim() !== '{') return [line, l];
+    // A body of one statement: when that statement is itself a loop or an if, the body runs to its end (2567m Q7's
+    // brace-less for around a for; Relief 12:39 P3).
+    if (!header && !opened && l > line && text.trim() && text.trim() !== '{') return [line, /^\s*(?:for|while|if)\s*\(/.test(text) ? loopBody(code, l)[1] : l];
   }
   return [line, code.length];
 }
 const within = (span: LineSpan, line: number) => (typeof span === 'number' ? span === line : line >= span[0] && line <= span[1]);
 /** The lines a statement on `line` writes `name` on: an assignment, an op= or a ++/--. */
-const writes = (text: string, name: string) => new RegExp(`(?:^|[^\\w.])${name}\\s*(?:[-+*/%]?=(?!=)|\\+\\+|--)|(?:\\+\\+|--)\\s*${name}\\b`).test(text);
+export const writes = (text: string, name: string) => new RegExp(`(?:^|[^\\w.])${name}\\s*(?:(?:<<|>>|[-+*/%&|^])?=(?!=)|\\+\\+|--)|(?:\\+\\+|--)\\s*${name}\\b`).test(text);
 
 /** The C lesson as the stage reads it, from its code alone (the trace only says which names hold letters). */
 export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
@@ -150,10 +152,17 @@ export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
   };
   // A row-start cell holds the child's own value whatever its guide: it can feed another cell's recipe.
   const startOf = (name: string) => table.columns.findIndex(column => column.at === 'start' && column.var === name && !column.loops);
+  // Between two rows of a nested table the outer loop's own lines run: a variable written there is not carried.
+  const between = (name: string) => {
+    if (!table.outer) return false;
+    const [, outerEnd] = loopBody(code, table.outer.line);
+    for (let line = table.outer.line + 1; line <= outerEnd; line++) if ((line < round.line || line > roundEnd) && writes(code[line - 1] ?? '', name)) return true;
+    return name === table.outer.var;
+  };
   /** Where `name` stood when the row before ended: its last column, if that is a plain line or its row-start cell. */
   const endOf = (name: string): CellSource | null => {
     // The loop's own variable is moved on by the for line between rows: only its row-start cell holds it.
-    if (name === round.var || !tabled(name)) return null;
+    if (name === round.var || !tabled(name) || between(name)) return null;
     for (let k = table.columns.length - 1; k >= 0; k--) if (table.columns[k].var === name) return plainLine(k) || k === startOf(name) ? { row: -1, column: k } : null;
     return null;
   };
@@ -227,9 +236,17 @@ export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
     loop = { unit: { kind: 'line', line: round.line }, text: shown(round.line), check: boxedCheck, name: round.var, column: start, boxed: boxedCheck.includes(BOX) };
     // Nested: the inner check as it runs at the row's end, with the update put in ("y<=4 -> 5<=4: false, so x moves on").
     const step = forParts(shown(round.line)); const update = step && statementValue(step.update, round.var);
-    if (table.outer && update && !loop.boxed) loop = { ...loop, next: substitute(boxedCheck, { [round.var]: update }), outer: table.outer.var };
+    if (table.outer && update && !loop.boxed) {
+      // With the inner check false the outer loop steps; its check then says whether a next row exists at all (P2 2).
+      const outerParts = forParts(shown(table.outer.line)); const outerStep = outerParts && statementValue(outerParts.update, table.outer.var);
+      const outerCheck = covers.reduce((check, box) => (box.line === table.outer!.line ? check.replace(box.text.trim(), BOX) : check), table.outer.hl);
+      loop = { ...loop, next: substitute(boxedCheck, { [round.var]: update }), outer: table.outer.var,
+        ...(outerStep && !outerCheck.includes(BOX) ? { outerNext: substitute(outerCheck, { [table.outer.var]: outerStep }) } : {}) };
+    }
   }
-  return { language: 'c', cells, loop };
+  const carry: Record<string, CellSource> = {};
+  for (const name of new Set(table.columns.map(column => column.var).filter(Boolean))) { const from = endOf(name); if (from) carry[name] = from; }
+  return { language: 'c', cells, loop, carry };
 }
 
 /** True when the recipe gives the real run's own cell in every row after the first (a test of the adapter, never used to decide). */

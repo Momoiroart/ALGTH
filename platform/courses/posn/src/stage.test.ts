@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { boxed } from './box.ts';
-import { CodeStage, defaultFocus } from './components/CodeStage.tsx';
+import { CodeStage, cellName, defaultFocus, valueAt } from './components/CodeStage.tsx';
 import { lessonWords, ProseContext } from './components/Prose.tsx';
 import { copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
@@ -14,7 +14,7 @@ import { posn2560q1, posn2560q9 } from './lessons/theory2560.ts';
 import { posn2566mq3 } from './lessons/theory2566m.ts';
 import { posn2567mq4, posn2567mq7 } from './lessons/theory2567m.ts';
 import { posn2564q3 } from './lessons/theory2564.ts';
-import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue } from './stage/c.ts';
+import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue, writes } from './stage/c.ts';
 import { canJump, checkJump, farSum, ruleOf } from './stage/jump.ts';
 import { JumpMath } from './components/JumpMath.tsx';
 import { isCopy, rowViews } from './stage/run.ts';
@@ -203,11 +203,14 @@ describe('the child’s own numbers', () => {
     expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns, c => c !== 2)[2].mark).toBe('none');
     expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns)[2].mark).toBe('look');
     const typing = stage(s, rows, { row: 3, col: 2 }, c => c !== 2); const settledHtml = stage(s, rows, { row: 3, col: 2 });
-    expect(typing).not.toContain('Look again');
+    // The mark's slot is always there (both words, one visible): while typing it holds no mark.
+    expect(typing).not.toMatch(/class="trace-stage-mark-slot" data-mark="look"/);
+    expect(settledHtml).toMatch(/class="trace-stage-mark-slot" data-mark="look"/);
     expect(typing).toMatch(/<p class="trace-help trace-stage-why" aria-hidden="true">/);
     expect(settledHtml).toMatch(/<p class="trace-help trace-stage-why" data-shown="true">Work line 9 out again/);
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
-    expect(css).toContain('.trace-stage-why{margin:0;min-height:1.7em;visibility:hidden}');
+    expect(css).toContain('.trace-stage-why{margin:0;min-height:1.7em;min-height:1lh;visibility:hidden}');
+    expect(css).toContain('@media(max-width:759px){.trace-stage-why{min-height:3.5em;min-height:2lh}}');
   });
   it('the view never carries a worked-out value: a mark only', async () => {
     const s = await setup(posn2567mq4);
@@ -242,13 +245,15 @@ describe('on the lesson page', () => {
     const html = stage(s, paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '9']]), { row: 1, col: 3 });
     expect(html.match(/<button type="button" class="trace-stage-line"/g)).toHaveLength(4);
     expect(html).toContain('aria-current="step"');
-    expect(html).toMatch(/data-mark="look"><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg>Look again<\/span>/);
+    expect(html).toMatch(/data-mark="look"><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span class="trace-stage-mark-word">Look again<\/span><\/span>/);
     expect(html).toContain('class="trace-sr trace-stage-say" aria-live="polite"');
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
     expect(css).toMatch(/\.trace-player \.trace-stage-line\{[^}]*min-height:44px/);
     expect(css).toMatch(/\.trace-player \.trace-stage-from\{[^}]*min-height:44px/);
     expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*\.trace-stage-lines>li\[data-now\] \.trace-stage-value/);
-    expect(css).toMatch(/@media\(min-width:760px\)\{\s*\.trace-focus-line\[data-focused\]\{display:flex;[^}]*position:sticky;top:0/);
+    // At every width the strip keeps its place, focused or not (Relief 12:39 P2 5), with its note row always there.
+    expect(css).toMatch(/@media\(min-width:760px\)\{\s*\.trace-focus-line\{display:flex;[^}]*position:sticky;top:0/);
+    expect(css).toContain('.trace-focus-line .trace-strip-note{flex-basis:100%;padding-inline-start:22px;min-height:28px}');
   });
 });
 
@@ -324,5 +329,64 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     // Fewer than three full rows: no card yet.
     expect(renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
       createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })))).toBe('');
+  });
+});
+
+describe('Relief 12:39 review fixes', () => {
+  it('P2 1: the values never show a carry the lesson withholds: 2567m Q7’s m before the child writes it is "?"', async () => {
+    const s = await setup(posn2567mq7);
+    const rows = paperRows(s.rounds, posn2567mq7.table, emptyWorksheet(posn2567mq7.table).rows);
+    expect(valueAt(s.recipe, rows, 'm', 1, 0)).toEqual({ value: '', carried: false });
+    expect(s.recipe.carry.m).toBeUndefined();
+    // A variable the code does carry (2567m Q4's mx before line 15) reads the row before.
+    const q4 = await setup(posn2567mq4);
+    expect(q4.recipe.carry.mx).toEqual({ row: -1, column: 2 });
+  });
+  it('P2 2: on the last real row of every nested lesson the check says the loop ends, never "starts again"; a row past it gets no ✓', async () => {
+    let nested = 0;
+    for (const raw of traceLessons.filter(lesson => lesson.table.outer && !lesson.table.rowsWhen)) {
+      const s = await setup(raw);
+      if (!s.recipe.loop?.next) continue;
+      nested++;
+      const last = s.real.length - 1;
+      const html = text(stage(s, s.real, { row: last, col: 0 }));
+      expect(html, raw.id).toContain('the loop ends');
+      expect(html, raw.id).not.toMatch(/starts again/);
+      // One more row past the end, with the "right" next values: nothing in it fits.
+      const outerCell = s.recipe.cells.findIndex(cell => cell.target === s.recipe.loop!.outer);
+      const extra = [...s.real, s.real[last].map((value, c) => (c === outerCell ? String(Number(value) + 1) : value))];
+      expect(rowViews(s.recipe, cFamily, extra, last + 1, s.chars, s.charColumns).every(view => view.mark !== 'fits'), raw.id).toBe(true);
+    }
+    expect(nested).toBeGreaterThanOrEqual(5);
+  });
+  it('P2 3: a start, end or exit cell is named in words in the strip, never by a line that does not write it', async () => {
+    const s = await setup(posn2567mq7);
+    const m = s.recipe.cells[1];
+    expect(m).toMatchObject({ kind: 'start', text: '' });
+    expect(cellName(copyFor('en', posn2567mq7), m, 'Round 2')).toBe('at the start of Round 2');
+  });
+  it('P3: no "from at", doubled round or "Work at" in any lesson’s stage', async () => {
+    for (const raw of traceLessons) {
+      const s = await setup(raw);
+      const rows = paperRows(s.rounds, raw.table, s.real.slice(1, 4));
+      for (let c = 0; c < raw.table.columns.length; c++) {
+        for (const locale of ['en', 'th'] as const) {
+          const html = text(stage({ ...s, locale }, rows, { row: Math.min(2, rows.length - 1), col: c }));
+          expect(html, `${raw.id} ${c}`).not.toMatch(/from at |Work at |(Round \d+), \1|(รอบที่ \d+) \2/);
+        }
+      }
+    }
+  });
+  it('P3: eligibility: a brace-less loop around a loop, every write operator, and no carry across an outer pass', () => {
+    expect(loopBody(['for (x=0; x<3; x++)', '  for (y=0; y<2; y++)', '  {', '    s++;', '  }', 'z = 1;'], 1)).toEqual([1, 5]);
+    for (const op of ['<<=', '>>=', '&=', '|=', '^=', '+=']) expect(writes(`m ${op} 2;`, 'm'), op).toBe(true);
+    expect(writes('m == 2', 'm')).toBe(false);
+  });
+  it('P3: a cell that reads a cell being typed holds its mark until that one settles (no flicker)', async () => {
+    const s = await setup(posn2567mq4);
+    // Row 4: fib is being typed ("1" of "13"); my reads fib in the same row.
+    const rows = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '3'], ['3', '1', '3', '5']]);
+    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns, c => c !== 1)[3].mark).toBe('none');
+    expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns)[3].mark).toBe('look');
   });
 });

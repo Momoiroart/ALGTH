@@ -26,11 +26,32 @@ export function inputValues(recipe: NonNullable<StageCell['recipe']>, rows: read
 export const isCopy = (recipe: NonNullable<StageCell['recipe']>) => recipe.inputs.length === 1 && recipe.expression.trim() === recipe.inputs[0].name;
 
 /**
+ * True when row `r` (an index into rows) is past the loop's end by the child's own numbers: a plain loop's check is false
+ * at the row's start; a nested table's inner check is false at the row before's end and so is the outer one (Relief
+ * 12:39 P2 2: such a row never runs, so nothing in it "fits"; how many rows there are is the trap in those lessons).
+ */
+export function pastEnd(recipe: StageRecipe, family: StageFamily, rows: readonly (readonly string[])[], r: number, chars: ReadonlySet<string>): boolean {
+  const loop = recipe.loop;
+  if (!loop || loop.boxed) return false;
+  const value = (row: number, column: number) => norm(rows[row]?.[column]);
+  if (!loop.next) {
+    const now = value(r, loop.column);
+    return !!now && !isDash(now) && family.holds(loop.check, { [loop.name]: now }, chars) === false;
+  }
+  if (r < 1 || !loop.outer || !loop.outerNext) return false;
+  const outer = recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === loop.outer);
+  const values = { [loop.name]: value(r - 1, loop.column), [loop.outer]: outer >= 0 ? value(r - 1, outer) : '' };
+  if (Object.values(values).some(each => !each || isDash(each))) return false;
+  return family.holds(loop.next, values, chars) === false && family.holds(loop.outerNext, values, chars) === false;
+}
+
+/**
  * Each cell of row `r` (an index into `rows`, the examples first): its recipe with the child's numbers put in, and the
  * mark of what the child wrote there. `chars`: the names that hold letters; `charTargets[c]`: column c holds a letter.
  * `settled(c)`: false while the child is still typing in that cell, so no mark shows for a half-typed value (P2 6).
  */
 export function rowViews(recipe: StageRecipe, family: StageFamily, rows: readonly (readonly string[])[], r: number, chars: ReadonlySet<string>, charTargets: readonly boolean[], settled: (column: number) => boolean = () => true): CellView[] {
+  const past = pastEnd(recipe, family, rows, r, chars);
   return recipe.cells.map(cell => {
     const none: CellView = { column: cell.column, filled: '', mark: 'none' };
     if (!cell.recipe || r < 1) return none;
@@ -42,7 +63,10 @@ export function rowViews(recipe: StageRecipe, family: StageFamily, rows: readonl
     const filled = copy || quiet ? '' : family.fill(cell.recipe.expression, values, chars) ?? '';
     if (!copy && !quiet && !filled) return shape;
     const mine = norm(rows[r]?.[cell.column]);
-    if (mine === '' || isDash(mine) || !settled(cell.column)) return { ...shape, filled };
+    // No mark while the child types in this cell or in a cell of this row it reads (Relief 12:39 P3: no flicker), nor in a
+    // row past the loop's end.
+    const waiting = !settled(cell.column) || cell.recipe.inputs.some(input => input.from.row === 0 && !settled(input.from.column));
+    if (mine === '' || isDash(mine) || waiting || past) return { ...shape, filled };
     const value = family.evaluate(cell.recipe.expression, values, chars, charTargets[cell.column]);
     const mark: CellMark = value === null ? 'none' : value === mine ? 'fits' : 'look';
     return { ...shape, filled, mark };

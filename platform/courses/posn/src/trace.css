@@ -442,11 +442,17 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-stage-filled{padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border);overflow-wrap:anywhere}
 .trace-stage-value{min-width:2.2em;padding:2px 8px;border-radius:8px;border:2px solid var(--color-ink);text-align:center;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:17px}
 .trace-stage-value[data-blank]{border-style:dashed;border-color:var(--color-primary);color:var(--color-primary)}
-.trace-stage-mark{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;border-radius:999px;padding:2px 10px}
+.trace-stage-mark{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;line-height:20px;border-radius:999px;padding:2px 10px}
+/* Lines other than the chosen one show the mark as its icon (the word stays for screen readers), so a value arriving
+   never wraps the line and moves the table below. */
+.trace-stage-lines>li:not([data-now]) .trace-stage-mark{padding:2px 6px}
+.trace-stage-lines>li:not([data-now]) .trace-stage-mark-word{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}
 .trace-stage-mark[data-mark=fits]{color:#14532d;background:#dcfce7;border:1px solid #166534}
 .trace-stage-mark[data-mark=look]{color:#7c2d12;background:#ffedd5;border:1px solid #9a3412}
 /* Its space is always kept (one line of text), so nothing above the table moves while the child types (P2 6). */
-.trace-stage-why{margin:0;min-height:1.7em;visibility:hidden}
+.trace-stage-why{margin:0;min-height:1.7em;min-height:1lh;visibility:hidden}
+/* On a phone the help can take two lines: keep both, so changing box never moves the table. */
+@media(max-width:759px){.trace-stage-why{min-height:3.5em;min-height:2lh}}
 .trace-stage-why[data-shown]{visibility:visible}
 .trace-player .trace-stage-from{min-height:44px;padding:4px 10px;border:1px dashed var(--color-primary);border-radius:10px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer;text-align:start}
 .trace-player .trace-stage-from:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
@@ -463,13 +469,17 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-stage-bars i[data-blank]{background:none;border-bottom:2px dashed var(--color-primary)}
 .trace-stage-check{margin:0;padding-top:8px;border-top:1px dashed var(--color-border)}
 .trace-stage-check code{font-weight:700}
-.trace-strip-note{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.trace-strip-note{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;min-height:28px}
+/* A mark's slot: both words in one cell, only the current one visible, so the slot is always as wide as the longer. */
+.trace-stage-mark-slot{display:inline-grid}
+.trace-stage-mark-slot>.trace-stage-mark{grid-area:1/1;visibility:hidden}
+.trace-stage-mark-slot[data-mark=fits]>[data-mark=fits],.trace-stage-mark-slot[data-mark=look]>[data-mark=look]{visibility:visible}
 /* While a table box has focus the strip stays in view at every width (Relief 11:37, P2 5): on a PC the stage scrolls away
    from round 10 on, and the strip keeps the chosen line, its numbers and its mark above the box. */
 @media(min-width:760px){
-  .trace-focus-line[data-focused]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:sticky;top:0;z-index:2;min-height:44px;padding:8px 12px;background:var(--color-primary-soft);color:var(--color-ink);border-radius:12px;font-weight:700}
-  .trace-focus-line[data-focused] code{background:none;border:0;padding:0}
-  .trace-focus-line[data-focused] .trace-strip-note{flex-basis:100%;padding-inline-start:22px}
+  .trace-focus-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:sticky;top:0;z-index:2;min-height:44px;padding:8px 12px;background:var(--color-primary-soft);color:var(--color-ink);border-radius:12px;font-weight:700}
+  .trace-focus-line code{background:none;border:0;padding:0}
+  .trace-focus-line .trace-strip-note{flex-basis:100%;padding-inline-start:22px;min-height:28px}
   .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-strip,44px) + 8px)}
 }
 .trace-stage-to{display:none;color:var(--color-muted);font-weight:700}

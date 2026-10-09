@@ -2,10 +2,10 @@
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ChartColumnIncreasing, Check, RotateCcw, Star } from 'lucide-react';
+import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
-import { CodeStage, defaultFocus, type StageFocus } from './components/CodeStage.tsx';
+import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
 import { JumpMath, type JumpState } from './components/JumpMath.tsx';
 import { CodeView } from './components/CodeView.tsx';
@@ -378,21 +378,28 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const target = kind === 'output' || kind === 'box' ? `${id}-answer` : `${id}-r${kind === 'blank' ? table.example : round}-c${col}`;
     (document.getElementById(target) ?? document.getElementById(`${id}-add`) ?? answerRef.current)?.focus();
   };
-  const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
+  // The chosen cell as the stage names it (Relief 12:39 P2 3): a line that writes it is lit and named; a row-start, row-end
+  // or exit cell no single line writes is named in words, and no line is lit for it.
+  const stripCell = focusColumn === null ? null : recipe.cells[focusColumn];
+  const active = !stripCell ? null
+    : stripCell.kind === 'line' || stripCell.kind === 'out' ? columnLine(lesson, code, table.columns[focusColumn!])
+    : stripCell.text && stripCell.unit.kind === 'line' ? { line: stripCell.unit.line, hl: null } : null;
   // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
   const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
+  const stripLabel = stripCell ? { label: stripCell.text ? unitName(ctx.t, stripCell.unit) : cellName(ctx.t, stripCell, fill(ctx.t.round, { n: stageFocus.row + 1 })), code: stripCell.text } : null;
   const pickCell = (row: number, col: number) => document.getElementById(`${id}-r${row}-c${col}`)?.focus();
   const settled = useCallback((column: number) => !(typing && typing.row === stageFocus.row && typing.col === column), [typing, stageFocus.row]);
   // The strip that sticks above the table (at every width while a box has focus: P2 5) carries the chosen line's numbers
   // and its settled mark, as a chip with a word like the stage's (P3).
   const stripView = focusColumn === null ? null : rowViews(recipe, cFamily, mine, stageFocus.row, charNames, charColumns, settled)[focusColumn];
-  const stripNote = stripView && focusColumn !== null && (stripView.filled || stripView.mark !== 'none') ? (
-    <span className="trace-strip-note">
+  // Always there while a box has focus, the mark in a slot of its own width, so nothing moves as a value settles (P2 4).
+  const stripNote = stripView && focusColumn !== null ? (
+    <>
       {stripView.filled && <><code translate="no" lang="en" dir="ltr">{stripView.filled}</code> →{' '}</>}
+      {stripView.from && <>{fill(ctx.t.stageFrom, { where: sourceName(ctx.t, recipe.cells[stripView.from.column], fill(ctx.t.round, { n: stageFocus.row + stripView.from.row + 1 })) })} →{' '}</>}
       <code translate="no" lang="en" dir="ltr">{norm(mine[stageFocus.row]?.[focusColumn]) || '?'}</code>
-      {stripView.mark === 'fits' && <span className="trace-stage-mark" data-mark="fits"><Check size={16} aria-hidden="true"/>{t.stageFits}</span>}
-      {stripView.mark === 'look' && <span className="trace-stage-mark" data-mark="look"><RotateCcw size={16} aria-hidden="true"/>{t.stageLook}</span>}
-    </span>
+      {recipe.cells[focusColumn]?.recipe && <MarkSlot t={ctx.t} mark={stripView.mark}/>}
+    </>
   ) : null;
   const points = pointsText(t, lesson.points);
   // In a retry, a status line under the score: there from the retry's first hand-in (the result's heading takes focus
@@ -447,7 +454,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={!wide} jump={jump}/>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
-              onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote}
+              onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
             {/* The computer's whole run only after a pass; once the answer was shown the worked answer has it. */}
             {/* The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check. */}

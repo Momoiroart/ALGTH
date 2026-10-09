@@ -42,17 +42,43 @@ export function cellName(t: PlayerCopy, cell: StageCell, round: string): string 
   return unitName(t, cell.unit);
 }
 
-/** The value a variable holds at column `col` of row `r`: the latest of its columns up to there, else the row before's. */
-function valueAt(recipe: StageRecipe, rows: readonly (readonly string[])[], name: string, r: number, col: number): { value: string; carried: boolean } {
+/** A cell as the place a value comes from: "line 16, Round 4", "the start of Round 4" (never "at the start of ..., Round 4"). */
+export function sourceName(t: PlayerCopy, cell: StageCell, round: string): string {
+  if (cell.kind === 'start' && !cell.text) return fill(t.stageSourceStart, { round });
+  if (cell.kind === 'end') return fill(t.stageSourceEnd, { round });
+  return fill(t.stageSourceLine, { unit: unitName(t, cell.unit), round });
+}
+
+/**
+ * The value a variable holds at column `col` of row `r`: the latest of its cells up to there; before its first cell in
+ * the row, that row's own row-start cell (the child's value, or ?); else, only where the code carries it from the row
+ * before (recipe.carry), the row before's value (Relief 12:39 P2 1: never a carry the lesson withholds).
+ */
+export function valueAt(recipe: StageRecipe, rows: readonly (readonly string[])[], name: string, r: number, col: number): { value: string; carried: boolean } {
   for (let c = col; c >= 0; c--) if (recipe.cells[c].target === name) return { value: norm(rows[r]?.[c]), carried: false };
-  for (let c = recipe.cells.length - 1; c >= 0; c--) if (recipe.cells[c].target === name) return { value: norm(rows[r - 1]?.[c]), carried: true };
-  return { value: '', carried: true };
+  const start = recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === name);
+  if (start >= 0) return { value: norm(rows[r]?.[start]), carried: false };
+  const from = recipe.carry[name];
+  return from ? { value: norm(rows[r - 1]?.[from.column]), carried: true } : { value: '', carried: true };
 }
 /** A variable's value at the end of each row up to `r`: its last column in the row. */
 function history(recipe: StageRecipe, rows: readonly (readonly string[])[], name: string, r: number): string[] {
   let last = -1;
   recipe.cells.forEach((cell, c) => { if (cell.target === name) last = c; });
   return last < 0 ? [] : rows.slice(0, r + 1).map(row => norm(row[last]));
+}
+
+/**
+ * A mark's place, always there and as wide as the longer word (Relief 12:39 P2 4): a settling mark never moves the line.
+ * Both words sit in one grid cell; only the current one is visible.
+ */
+export function MarkSlot({ t, mark }: { t: PlayerCopy; mark: CellView['mark'] }) {
+  return (
+    <span className="trace-stage-mark-slot" data-mark={mark}>
+      <span className="trace-stage-mark" data-mark="fits" aria-hidden={mark !== 'fits' || undefined}><Check size={16} aria-hidden="true"/><span className="trace-stage-mark-word">{t.stageFits}</span></span>
+      <span className="trace-stage-mark" data-mark="look" aria-hidden={mark !== 'look' || undefined}><RotateCcw size={16} aria-hidden="true"/><span className="trace-stage-mark-word">{t.stageLook}</span></span>
+    </span>
+  );
 }
 
 export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick, withGame = true, jump = null }: {
@@ -77,7 +103,7 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
   const names = [...new Set(recipe.cells.map(cell => cell.target).filter(Boolean))];
   const current = recipe.cells[col]; const view: CellView | undefined = views[col];
   const mine = norm(rows[r]?.[col]);
-  const fromText = (from: CellSource) => fill(t.stageFrom, { where: cellName(t, recipe.cells[from.column], roundOf(r + from.row)), round: roundOf(r + from.row) });
+  const fromText = (from: CellSource) => fill(t.stageFrom, { where: sourceName(t, recipe.cells[from.column], roundOf(r + from.row)) });
   // The loop check with the child's value: at the row's start, or for a nested table as it runs at the row's end.
   const loop = recipe.loop;
   const loopValues: Record<string, string> = {};
@@ -90,9 +116,14 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
   const loopCheck = loop ? loop.next ?? loop.check : '';
   const loopFilled = loop && usable ? family.fill(loopCheck, loopValues, chars) : null;
   const loopHolds = loop && loopFilled && !loop.boxed ? family.holds(loopCheck, loopValues, chars) : null;
+  // Nested: with the inner check false, the outer one (stepped) says whether the next row exists at all (P2 2).
+  const outerFilled = loop?.outerNext && usable ? family.fill(loop.outerNext, loopValues, chars) : null;
+  const outerHolds = loop?.outerNext && outerFilled ? family.holds(loop.outerNext, loopValues, chars) : null;
   const verdict = !loop ? '' : loop.boxed ? t.stageBox
     : loopHolds === null ? ''
-    : loop.next ? (loopHolds ? fill(t.stageNextTrue, { outer: loop.outer ?? '' }) : fill(t.stageNextFalse, { outer: loop.outer ?? '', var: loop.name }))
+    : loop.next ? (loopHolds ? fill(t.stageNextTrue, { outer: loop.outer ?? '' })
+      : outerHolds === false ? fill(t.stageNextOver, { outer: loop.outer ?? '', check: outerFilled ?? '' })
+      : fill(t.stageNextFalse, { outer: loop.outer ?? '', var: loop.name }))
     : loopHolds ? fill(t.stageTrue, { round: roundName }) : t.stageFalse;
   // What a screen reader hears when the chosen cell or its settled mark changes. Code stays in <code> (a Thai page shows
   // no Latin word outside code); a live region of its own (the scratch paper's announcer is the player's role=status).
@@ -137,16 +168,20 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
                 {/* A copy names the cell it copies, as a way there: never its value (P2 3). */}
                 {each.from && !given && <button type="button" className="trace-stage-from" onClick={() => onPick(r + each.from!.row, each.from!.column)}>{fromText(each.from)}</button>}
                 <code className="trace-stage-value" data-blank={!value || undefined} key={now ? landed : undefined} translate="no" lang="en" dir="ltr">{value || '?'}</code>
-                {each.mark === 'fits' && <span className="trace-stage-mark" data-mark="fits"><Check size={16} aria-hidden="true"/>{t.stageFits}</span>}
-                {each.mark === 'look' && <span className="trace-stage-mark" data-mark="look"><RotateCcw size={16} aria-hidden="true"/>{t.stageLook}</span>}
+                <MarkSlot t={t} mark={each.mark}/>
               </span>
             </li>
           );
         })}
       </ol>
       {/* Its space is always kept, so nothing above the table moves while the child types (P2 6). */}
-      <p className="trace-help trace-stage-why" data-shown={view?.mark === 'look' || undefined} aria-hidden={view?.mark !== 'look' || undefined}>
-        {given ? t.stageGiven : !current.recipe ? t.stageNoCheck : fill(t.stageLookWhy, { where: cellName(t, current, roundName) })}
+      {/* Always there (its space kept): the example row and a cell with no check say so at once; the look-again help shows
+          only once a value has settled to look again (P2 6). */}
+      <p className="trace-help trace-stage-why" data-shown={given || !current.recipe || view?.mark === 'look' || undefined} aria-hidden={!(given || !current.recipe || view?.mark === 'look') || undefined}>
+        {given ? t.stageGiven : !current.recipe ? t.stageNoCheck
+          : view?.from ? <Prose text={fill(t.stageLookWhyCopy, { var: current.target, from: fromText(view.from) })}/>
+          : current.recipe.quiet || current.kind === 'start' ? <Prose text={fill(t.stageLookWhyStep, { var: current.target })}/>
+          : fill(t.stageLookWhy, { where: unitName(t, current.unit) })}
       </p>
       {/* Beside the game (a wide page) the slimes show the values: no second set of boxes (the Owner 12:40: one scroll). */}
       {withGame && <div className="trace-stage-vars" role="group" aria-label={t.stageVars}>
@@ -173,7 +208,7 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
       {loop && (
         <p className="trace-stage-check">
           {/* A leading space keeps "Line 12" a word of its own when the page is read as plain text. */}
-          {' '}{loop.next ? fill(t.stageCheckEnd, { n: loop.unit.kind === 'line' ? loop.unit.line : 0, round: roundName }) : fill(t.stageCheck, { n: loop.unit.kind === 'line' ? loop.unit.line : 0 })}{' '}
+          {' '}{loop.next ? fill(t.stageCheckEnd, { unit: unitName(t, loop.unit), round: roundName }) : fill(t.stageCheck, { unit: unitName(t, loop.unit) })}{' '}
           <code translate="no" lang="en" dir="ltr"><Boxed text={loop.check} locale={locale}/></code>
           {loopFilled && <> → <code translate="no" lang="en" dir="ltr"><Boxed text={loopFilled} locale={locale}/></code></>}
           {/* The verdict needs the row's value (or a box, which decides it): with the value still blank the check stands alone. */}

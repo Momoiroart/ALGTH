@@ -50,13 +50,22 @@ export interface StageCell {
  * `next` (nested tables): the check as it runs at the row's end, with the loop's update put in, so the stage can say
  * "false, so `outer` moves on"; without it the check is read at the row's start.
  */
-export interface StageLoop { unit: UnitRef; text: string; check: string; name: string; column: number; boxed: boolean; next?: string; outer?: string }
+export interface StageLoop {
+  unit: UnitRef; text: string; check: string; name: string; column: number; boxed: boolean; next?: string; outer?: string;
+  /** Nested tables: the outer check with the outer variable's step put in, read when `next` is false (Relief 12:39 P2 2). */
+  outerNext?: string;
+}
 
 export interface StageRecipe {
   language: StageLanguage;
   /** One per table column, in the table's order (the order the units run in a row). */
   cells: readonly StageCell[];
   loop: StageLoop | null;
+  /**
+   * Where each variable stands before its first cell in a row, when the code carries it from the row before (no write
+   * between rows): its last cell in the row before. A variable missing here is not carried (Relief 12:39 P2 1).
+   */
+  carry: Readonly<Record<string, CellSource>>;
 }
 
 /**

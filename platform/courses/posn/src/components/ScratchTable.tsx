@@ -13,13 +13,15 @@ import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
 
-export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, onWatchExample, onAdd, onRemove }: {
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove }: {
   ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
   /** The box the child is on (its row counts the examples), for "What the code does" (CodeStage). */
   onFocusCell?: (round: number, col: number) => void;
   /** What the chosen line does with the child's numbers, after the line in the strip that sticks above the table on phones. */
   stripNote?: ReactNode;
+  /** The chosen cell's name and code, as the stage gives them (start, end and exit cells in words). */
+  stripLabel?: { label: string; code: string } | null;
   onWatchExample: () => void; onAdd: () => void; onRemove: () => void;
 }) {
   const { id, t, lesson, rounds, code, trace, locale } = ctx; const table = lesson.table; const width = table.columns.length;
@@ -85,9 +87,14 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     <section ref={sectionRef} className="trace-scratch" aria-labelledby={`${id}-work-title`} onFocus={unobscure}>
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
+      {/* Always shown, its note row always there (Relief 12:39 P2 5): focus and blur never move the table, so a click on a
+          button below it is never lost. With no box chosen it names the round's loop line. */}
       <div ref={stripRef} className="trace-focus-line" aria-hidden="true" data-focused={focusColumn !== null || undefined}>
-        <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code>
-        {focusColumn !== null && stripNote}
+        <ArrowRight size={16} strokeWidth={2.5}/>{' '}
+        {focusColumn !== null && stripLabel
+          ? <>{stripLabel.label}{stripLabel.code && <> · <code translate="no" lang="en" dir="ltr"><Boxed text={stripLabel.code} locale={locale}/></code></>}</>
+          : <>{fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code></>}
+        <span className="trace-strip-note">{focusColumn !== null && stripNote}</span>
       </div>
       <table className="trace-table" aria-describedby={`${id}-work-help`}>
         <caption className="trace-sr">{t.workingCaption}</caption>
