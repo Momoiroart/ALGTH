@@ -19,6 +19,7 @@ import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
+import { ArrowLeft, KeyRound, Plus, Users } from 'lucide-react';
 import { ClassBrowser } from './ClassBrowser';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { classBrowserTh } from '../../i18n/class-browser.th';
@@ -271,9 +272,16 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</Fragment> : null;
   // Browse, empty and detail paths keep the same keyed browser/create/accounts order.
   // Filtering preserves the search field and one-time teacher cards; opening/back keeps browser state.
-  if (!selected || (admin && browsing)) return <>{finder}
-    {!admin && <p key="picker">{copy.noClasses}</p>}
-    {newClass}{accounts}</>;
+  const areas = (hidden: boolean) => admin ? <div key="areas" className="ops-class-areas" hidden={hidden}>
+    <section className="ops-class-area" data-area="classes" aria-labelledby={`${ids}-area-classes`}>
+      <h2 id={`${ids}-area-classes`}><Users size={20} aria-hidden="true" />{t.areaClasses}</h2><p className="ops-muted">{t.areaClassesHelp}</p>{finder}</section>
+    <section className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`}>
+      <h2 id={`${ids}-area-new`}><Plus size={20} aria-hidden="true" />{t.areaNew}</h2><p className="ops-muted">{t.areaNewHelp}</p>{newClass}</section>
+    <section className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`}>
+      <h2 id={`${ids}-area-accounts`}><KeyRound size={20} aria-hidden="true" />{t.areaAccounts}</h2><p className="ops-muted">{t.areaAccountsHelp}</p>{accounts}</section>
+  </div> : null;
+  if (!selected || (admin && browsing)) return <>{areas(false)}
+    {!admin && <p key="picker">{copy.noClasses}</p>}</>;
   const current = selected.id;
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const roster = data.class_members.filter((m) => m.class_id === current);
@@ -342,23 +350,29 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
 
   return (
     <>
-      {finder}
+      {areas(true)}
       {!admin && <label key="picker" className="ops-field">
         {copy.classLabel}
         <select value={current} onChange={(e) => setClassId(e.target.value)}>
           {shownClasses.map((c) => <option key={c.id} value={c.id}>{classLabel(c)}{c.declined_at ? ` · ${t.classDeclined}` : c.needs_admin_review ? ` · ${t.reviewPending}` : ''}</option>)}
         </select>
       </label>}
-      {newClass}
-      {accounts}
+      <section key="manage" className="ops-class-manage" aria-label={selected.name}>
+      {admin && <div className="ops-class-crumb">
+        <button type="button" onClick={() => { setBrowsing(true); navigate(`${base}/classes`, { replace: true }); }}><ArrowLeft size={18} aria-hidden="true" />{(locale === 'en' ? classBrowserEn : classBrowserTh).back}</button>
+        <span className="ops-class-kicker">{t.managing}</span>
+      </div>}
       <div className="ops-class-heading"><h2 ref={classHeading} tabIndex={admin || declined ? -1 : undefined}>{selected.name}</h2>
-        {admin && <button type="button" onClick={() => { setBrowsing(true); navigate(`${base}/classes`, { replace: true }); }}>{(locale === 'en' ? classBrowserEn : classBrowserTh).back}</button>}
         <div className="ops-class-badges">
         <span className="ops-badge" data-status={selected.status}>{selected.status === 'active' ? t.active : selected.status === 'paused' ? t.paused : t.archived}</span>
         {pendingReview && <span className="ops-badge" data-status="pending-review">{t.reviewPending}</span>}
         {declined && <span className="ops-badge" data-status="declined">{t.classDeclined}</span>}
         {algonova && <span className="ops-badge" data-status="algonova">{copy.learnsOnAlgonova}</span>}
       </div></div>
+      {admin && !declined && <nav className="ops-class-jump" aria-label={t.jump}><span aria-hidden="true">{t.jump}</span>
+        {([['setup', t.groupSetup], ['people', t.groupPeople], ...(canManageAccounts && !algonova ? [['lessons', t.groupLessons]] : [])] as [string, string][]).map(([key, label], n) =>
+          <button type="button" key={key} onClick={() => document.getElementById(`${ids}-${key}`)?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })}><b>{n + 1}</b>{label}</button>)}</nav>}
+      <h3 className="ops-class-group" id={`${ids}-setup`}><b>1</b>{t.groupSetup}</h3>
       <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
       {algonova && <p className="ops-muted ops-class-note">{admin || teacherIncomeShown() ? copy.algonovaHelp : copy.algonovaHelpNoPay}</p>}
       {pendingReview && <section className="ops-class-review" aria-label={t.reviewPending}>
@@ -412,7 +426,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
       </div>
       <ClassDetailsPanel key={selected.id + auth.session?.user.id} row={selected} data={data} admin={admin} />
-      {!declined && <>{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
+      {!declined && <>{admin && <h3 className="ops-class-group" id={`${ids}-people`}><b>2</b>{t.groupPeople}</h3>}{admin && <details className="ops-panel"><summary>{t.manageClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>
         <form key={current + selected.name + selected.starts_on + selected.ends_on + selected.teacher_id + selected.status + (selected.code ?? '') + (selected.branch ?? '') + (selected.learning_platform ?? '')} className="ops-form-grid" onSubmit={e=>{
           e.preventDefault(); const f=new FormData(e.currentTarget);
           if (!String(f.get('name') ?? '').trim()) { setNote({ form: 'manage', kind: 'error', text: copy.nameRequired }); return; }
@@ -575,7 +589,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         </aside>
       )}
 
-      {canManageAccounts && !algonova && <><h3>{copy.lessonAccess}</h3>
+      {canManageAccounts && !algonova && <><h3 className="ops-class-group" id={`${ids}-lessons`}><b>{admin ? 3 : 1}</b>{t.groupLessons}</h3><h3>{copy.lessonAccess}</h3>
       <BulkLessonAccessSection data={data} classId={current}>
       <p className="ops-muted">{t.accessHelp}</p>
       <div className="ops-list">
@@ -609,6 +623,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
         })}
       </div></BulkLessonAccessSection></>}
       </>}
+      </section>
     </>
   );
 }

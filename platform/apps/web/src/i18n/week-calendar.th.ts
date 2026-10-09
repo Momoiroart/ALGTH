@@ -1,5 +1,6 @@
 import type { WeekCalendarCopy } from './week-calendar.en';
 export const weekCalendarTh: WeekCalendarCopy = {
+  colourLegend: 'สีสาขาและคาบเรียนที่ยกเลิก',
   view: 'มุมมองตารางเรียน', day: 'วัน', week: 'สัปดาห์', month: 'เดือน',
   previous: 'สัปดาห์ก่อน', next: 'สัปดาห์ถัดไป', today: 'วันนี้', date: 'เลือกวันที่',
   exportWeek: 'ส่งออกตารางสัปดาห์นี้', exportDay: 'ส่งออกตารางวันที่เลือก',
@@ -16,4 +17,7 @@ export const weekCalendarTh: WeekCalendarCopy = {
   earlier: 'เริ่มก่อนวันที่เลือก', later: 'จบหลังวันที่เลือก', unavailableDay: 'อยู่นอกช่วงวันที่ของปฏิทิน',
   open: 'เปิดคาบเรียน', shared: 'ห้องเรียนใช้ร่วมกัน', cancelled: 'ยกเลิกแล้ว',
   teacherConflict: 'ครูมีเวลาสอนชนกัน', roomConflict: 'ห้องเรียนมีเวลาชนกัน',
+  roomsUsed: 'ห้องที่ใช้', roomsFull: 'เต็ม', roomsOver: 'เกิน', roomsNone: 'ไม่มีห้อง',
+  showRooms: 'แสดงตามห้อง', hideRooms: 'กลับเป็นสัปดาห์ปกติ', showing: day => `กำลังแสดงตามห้องของ${day}`,
+  scrollHint: 'ลากตารางไปด้านข้าง หรือใช้ปุ่มเหล่านี้', scrollLeft: 'เลื่อนไปทางซ้าย', scrollRight: 'เลื่อนไปทางขวา', jumpTo: 'ไปที่',
 };

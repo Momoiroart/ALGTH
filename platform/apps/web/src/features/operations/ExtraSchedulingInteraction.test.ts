@@ -14,6 +14,21 @@ let root: Root | null = null;
 afterEach(async () => { await act(async () => root?.unmount()); root = null; resetDom(); vi.resetAllMocks(); vi.useRealTimers(); });
 afterAll(removeDom);
 
+it('the urgent date picker uses the shared palette, retains the input and refuses future dates',async()=>{
+  vi.useFakeTimers({toFake:['Date']});vi.setSystemTime(new Date('2026-10-02T03:00:00Z'));
+  root=createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+  await act(async()=>{root!.render(createElement(CustomClassDialog,{open:true,purpose:'report',classes:[],sessions:[],rooms:[],defaultClass:'',defaultDay:'2026-10-01',copy:reportsEn,run:async()=>false,onClose:()=>{},onCreated:()=>{}}));await settle();});
+  expect(find(e=>e.tagName==='UL'&&e.getAttribute('aria-label')==='Branch and cancellation colours')).not.toBeNull();
+  const button=(day:string)=>find(e=>e.tagName==='BUTTON'&&reactProps(e).className==='calendar-date'&&e.textContent===day);
+  expect(reactProps(button('3')).disabled).toBe(true);
+  await act(async()=>{reactProps(button('3')).onClick();await settle();});
+  expect(reactProps(find(e=>e.getAttribute('id')==='report-custom-date')).value).toBe('2026-10-01');
+  await act(async()=>{reactProps(button('2')).onClick();await settle();});
+  expect(reactProps(find(e=>e.getAttribute('id')==='report-custom-date')).value).toBe('2026-10-02');
+  expect(reactProps(button('2'))['aria-pressed']).toBe(true);
+  expect(rpc).not.toHaveBeenCalled();
+});
+
 it.each(['schedule', 'report'] as const)('preserves the actual IL duration for %s instead of shortening the recorded meeting', async purpose => {
   vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-02T03:00:00Z'));
   vi.mocked(rpc).mockResolvedValue({ data: { id: 'extra', class_id: 'active' }, error: null } as Awaited<ReturnType<typeof rpc>>);
@@ -63,4 +78,21 @@ it.each([reportsEn, reportsTh])('requires an explicit replacement for an unavail
   await act(async () => { await reactProps(find(el => el.tagName === 'FORM')).onSubmit({ preventDefault() {}, currentTarget: {} }); await settle(); });
   expect(rpc).toHaveBeenCalledWith('schedule_extra_session', expect.objectContaining({ p_class: 'active' }));
   expect(onCreated).toHaveBeenCalledExactlyOnceWith({ ...created, class_name: 'Synthetic active class' });
+});
+it('reads the pay template from the class’s latest meeting whoever taught it, as the server does (Relief P3 5)', async () => {
+  vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date('2026-10-02T03:00:00Z'));
+  const substitute = { id: 'm1', class_id: 'active', teacher_id: 'substitute', starts_at: '2026-09-30T03:00:00Z', pay_kind: 'regular', course_levels: ['L1'] };
+  const mount = async (payTemplates?: Record<string, unknown>[]) => {
+    root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+    await act(async () => {
+      root!.render(createElement(CustomClassDialog, { open: true, purpose: 'report', payTemplates,
+        classes: [{ id: 'active', name: 'Synthetic active class', status: 'active' }], sessions: [], rooms: [],
+        defaultClass: 'active', defaultDay: '', copy: reportsEn, run: async () => false, onClose: () => {}, onCreated: () => {} })); await settle();
+    });
+  };
+  await mount();
+  expect(dom.document.body.textContent).toContain(reportsEn.customNoPay);
+  await act(async () => root?.unmount()); root = null; resetDom();
+  await mount([substitute]);
+  expect(dom.document.body.textContent).not.toContain(reportsEn.customNoPay);
 });

@@ -1,5 +1,6 @@
 import type { CalendarCopy } from './calendar.en';
 export const calendarTh: CalendarCopy = {
+  monthBoard: 'ตารางเรียนรายเดือน',
   recovered: 'อัปเดตปฏิทินแล้ว',
   month: 'เดือนในปฏิทิน', previous: 'เดือนก่อนหน้า', next: 'เดือนถัดไป', today: 'เดือนนี้',
   timezone: 'เวลาประเทศไทย · UTC+7', weekdays: ['อา.', 'จ.', 'อ.', 'พ.', 'พฤ.', 'ศ.', 'ส.'],
@@ -8,7 +9,7 @@ export const calendarTh: CalendarCopy = {
   statuses: { scheduled: 'ตามกำหนด', cancelled: 'ยกเลิกแล้ว' },
   classStatuses: { active: 'เปิดเรียน', paused: 'พักชั้นเรียน', archived: 'เก็บถาวร' },
   selectedDay: 'วันที่เลือก', noDaySessions: 'ไม่มีคาบเรียนในวันที่เลือก', details: 'รายละเอียดคาบเรียน', close: 'ปิดรายละเอียด',
-  sessionCount: 'คาบเรียน', chooseDay: 'เลือกวัน', cancellation: 'เหตุผลที่ยกเลิก', reasonRequired: 'กรุณาระบุเหตุผลก่อนยกเลิก',
+  viewAll: 'ดูทั้งหมด', sessionCount: 'คาบเรียน', chooseDay: 'เลือกวัน', cancellation: 'เหตุผลที่ยกเลิก', reasonRequired: 'กรุณาระบุเหตุผลก่อนยกเลิก',
   cancelHelp: 'ระบุเหตุผล แล้วกดยืนยันก่อนยกเลิกคาบเรียนนี้',
   confirmCancel: 'ยืนยันการยกเลิก', confirmCancelHelp: 'การยืนยันจะยกเลิกคาบเรียน กด ยืนยันการยกเลิก เพื่อดำเนินการ หรือแก้ไขเหตุผลเพื่อเริ่มใหม่',
   manage: 'แก้ไขคาบเรียนนี้', start: 'เริ่ม (เวลาไทย)', end: 'สิ้นสุด (เวลาไทย)', save: 'บันทึกการแก้ไข',
@@ -37,4 +38,7 @@ export const calendarTh: CalendarCopy = {
   saveType: 'บันทึกประเภทคาบ',
   typeApproved: 'รายงานของคาบเรียนนี้อนุมัติแล้ว จึงเปลี่ยนประเภทไม่ได้ ระบบยังไม่ได้บันทึก',
   typeLocked: 'รอบค่าสอนนี้ปิดแล้ว จึงเปลี่ยนประเภทคาบนี้ไม่ได้ ระบบยังไม่ได้บันทึก',
+  editLockedReport: 'ไม่มีเครื่องมือแก้ไข: คาบนี้ส่งรายงานแล้ว เวลา ครู และห้องจึงถูกล็อก',
+  editLockedCancelled: 'ไม่มีเครื่องมือแก้ไข: คาบนี้ถูกยกเลิกแล้ว',
+  editLockedPast: 'ไม่มีเครื่องมือแก้ไข: คาบนี้เริ่มไปแล้ว',
 };

@@ -40,7 +40,12 @@ export function hasNoPayTemplate(session: Row | undefined) {
   return !session || (session.pay_kind === 'regular' && !session.course_levels?.length);
 }
 
-/** Mirror current RPC eligibility; older sessions have no arbitrary lookback cutoff. */
+/**
+ * Mirror current RPC eligibility; older sessions have no arbitrary lookback cutoff.
+ * The meetings a teacher may still report (the Logs tab's "Select days" picker): their own scheduled meetings that have
+ * started and have no submitted report. A cancelled meeting is never listed, on purpose: there is nothing to report,
+ * and its black "cancelled" chip is shown on the calendars and in the class register instead (Relief 9 Oct 00:11 P3).
+ */
 export function reportableSessions(sessions: Row[], logs: Row[], teacherId: string | undefined, now = Date.now()) {
   return sessions.filter(s => s.teacher_id === teacherId && s.status === 'scheduled' && new Date(s.starts_at).getTime() <= now)
     .filter(s => !logs.some(l => l.session_id === s.id && l.author_id === teacherId && l.status !== 'draft' && l.status !== 'rejected'))

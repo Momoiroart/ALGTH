@@ -62,5 +62,20 @@ export const studentEn = {
   trapDeckEmpty: 'No trap card yet. Pass a POSN lesson to collect its card.',
   trapDeckShow: 'Show my trap cards', trapDeckHide: 'Hide my trap cards',
   trapDeckLoading: 'Loading the trap cards…', trapDeckError: 'The trap cards could not be loaded.',
+  // My schedule (Owner 5-6 Oct): the learner's own classes, read-only. The same keys as the family calendar's copy.
+  schedule: {
+    title: 'My schedule', intro: 'See when your classes meet.',
+    calendar: 'My classes', prevMonth: 'Previous month', nextMonth: 'Next month', thisMonth: 'Today', monthList: 'Classes this month',
+    calendarView: 'Calendar view', viewWeek: 'Week', viewMonth: 'Month', prevWeek: 'Previous week', nextWeek: 'Next week', today: 'Today',
+    weekList: 'Classes this week', noSessionsWeek: 'No classes this week.', noSessionsMonth: 'No classes this month.',
+    calendarLoading: 'Opening your schedule…', calendarUnavailable: 'We could not open your schedule yet.', tryAgain: 'Try again',
+    weekNote: 'Times are Thailand time. Choose a class to see more.', todayBadge: 'Today',
+    startedBefore: 'Started the day before', endsAfter: 'Ends the next day',
+    legend: 'Branch colours and cancelled classes', legendOther: 'Other',
+    sessionOpen: (name: string, time: string) => `${name}, ${time}: see more`,
+    detailWhen: 'When', detailLength: 'How long', detailMinutes: (n: number) => `${n} minutes`, detailRoom: 'Room', detailType: 'Type', detailStatus: 'Status',
+    statusScheduled: 'Coming up', statusNow: 'Happening now', statusCancelled: 'Cancelled', statusDone: 'Finished', detailReason: 'Why', close: 'Close',
+    kinds: { weekly: 'Weekly class', group: 'Group class', private: 'Private lesson', intensive: 'Intensive class', intro: 'Intro class', makeup: 'Make-up class', catchup: 'Catch-up class' } as Record<string, string>,
+  },
 };
 export type StudentCopy = typeof studentEn;

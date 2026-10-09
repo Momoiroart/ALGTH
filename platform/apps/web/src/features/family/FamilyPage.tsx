@@ -25,9 +25,10 @@ export const childClassMembers = (client: Pick<SupabaseClient, 'from'>, childId:
 
 /** The child's classes with where each one learns, so a child whose every class is on learn.algonova.id is told so. A
  * backend without migration 20260930010000 has no learning_platform column (42703; every class learns here), so the
- * names are then read without it instead of failing. */
+ * names are then read without it instead of failing. The class's own branch (the same migration) colours a meeting
+ * with no room in the calendar, as on the staff calendar. */
 export async function childClasses(client: Pick<SupabaseClient, 'from'>, classIds: string[]) {
-  const result = await client.from('classes').select('id,name,status,learning_platform').in('id', classIds);
+  const result = await client.from('classes').select('id,name,status,learning_platform,branch').in('id', classIds);
   if (result.error?.code !== '42703') return result;
   return await client.from('classes').select('id,name,status').in('id', classIds);
 }
@@ -87,7 +88,7 @@ function useChildDetails(childId: string | undefined) {
       courses: courses.data as { id: string; title: Label; slug: string }[], lessons: lessonRows,
       totals: childCourseTotals(classIds, classCourses.data, access.data, lessonRows, progress.data, courses.data.map(course => course.id)),
       open: openLessonIds(classIds, access.data),
-      classIds, classes: (classes.data ?? []) as { id: string; name: string; learning_platform?: string | null }[], classesUnavailable: !!classes.error,
+      classIds, classes: (classes.data ?? []) as { id: string; name: string; learning_platform?: string | null; branch?: string | null }[], classesUnavailable: !!classes.error,
       sessions: sessions.data ?? [], sessionsUnavailable: !!sessions.error,
     };
   } });
@@ -161,6 +162,7 @@ export function FamilyPage() {
   const retry = (refetch: () => unknown, message: string) => <div role="alert"><p>{message}</p><button onClick={() => void refetch()}>{t.tryAgain}</button></div>;
   const courseName = (id: string) => { const course = data?.courses.find(item => item.id === id); return label(course?.title, auth.locale, course?.slug); };
   const className = (id: string) => data?.classes.find(c => c.id === id)?.name || t.classFallback;
+  const classBranch = (id: string) => data?.classes.find(c => c.id === id)?.branch;
 
   // Numbers that count up need hooks at the top level, so they are computed before the summary.
   const weekCount = data ? completedThisWeek(data.progress) : 0;
@@ -214,7 +216,7 @@ export function FamilyPage() {
       </section>
       <div className="family-side">
         {data.classesUnavailable && <p role="status">{t.classesUnavailable}</p>}
-        <FamilyCalendar classIds={data.classIds} className={className}/>
+        <FamilyCalendar classIds={data.classIds} className={className} classBranch={classBranch}/>
       </div>
       <div className="family-more">
         <section className="family-panel"><h2><Trophy size={20} aria-hidden="true"/>{t.achievements}</h2>

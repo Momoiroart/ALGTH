@@ -86,3 +86,42 @@
   .session-calendar[data-summary-only='true'] .calendar-day, .session-calendar[data-summary-only='true'] .calendar-empty { min-height: 52px; }
   .ops-page .session-calendar[data-summary-only='true'] .calendar-date { min-height: 48px; }
 }
+/* Full Month board: Week's ruled canvas and compact class blocks. On a phone
+   the canvas scrolls horizontally; dates still open the readable Day workspace. */
+.ops-calendar-board { min-width:0; }
+.session-calendar[data-month-board] { border-radius:14px; }
+.session-calendar[data-month-board] .calendar-grid-viewport { overflow-x:auto; padding-bottom:4px; }
+.session-calendar[data-month-board] .calendar-weekdays,
+.session-calendar[data-month-board] .calendar-days { min-width:840px; }
+.session-calendar[data-month-board] .calendar-day,
+.session-calendar[data-month-board] .calendar-empty { min-height:172px; padding:6px; text-align:start; border-inline-end:1px solid var(--color-border); }
+.session-calendar[data-month-board] .calendar-day[data-today='true'] { box-shadow:inset 0 3px var(--color-primary); }
+.session-calendar[data-month-board] .calendar-day[data-selected='true'] { box-shadow:inset 0 0 0 2px var(--color-primary); }
+.ops-page .session-calendar[data-month-board] .calendar-date { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:4px; width:100%; min-height:44px; padding:4px; border-radius:5px; }
+.session-calendar[data-month-board] .calendar-date-count { display:block; margin-inline-start:auto; }
+.session-calendar[data-month-board] .calendar-day-summary { display:none; }
+.session-calendar[data-month-board] .calendar-day-sessions { display:grid; gap:5px; }
+.ops-page .session-calendar[data-month-board] .calendar-session { display:grid; gap:1px; min-height:44px; padding:5px 8px; border:0; border-radius:5px; border-inline-start:6px solid var(--week-accent); background:var(--week-tint); color:var(--color-ink); line-height:1.5; }
+/* Named children (span, strong, small), never "*": a broad white-space rule could reach a POSN code chip (math-hints guard). */
+.session-calendar[data-month-board] .calendar-session > span, .session-calendar[data-month-board] .calendar-session > strong, .session-calendar[data-month-board] .calendar-session > small { min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.session-calendar[data-month-board] .calendar-session strong { font-size:13px; }
+.session-calendar[data-month-board] .calendar-session small { display:flex; gap:4px; align-items:center; }
+.ops-page .calendar-more { width:100%; min-height:44px; padding:5px; border-radius:5px; font-size:12px; white-space:normal; text-align:start; }
+.calendar-grid-viewport:focus-visible { outline:3px solid var(--color-primary); outline-offset:-3px; }
+/* Compact date pickers share Week's grid lines, square blocks and today marker. */
+.session-calendar:not([data-month-board]) { border-radius:14px; }
+.session-calendar[data-summary-only='true'] .calendar-day { border-inline-end:1px solid var(--color-border); }
+.ops-page .session-calendar[data-summary-only='true'] .calendar-date { border-radius:5px; }
+.session-calendar[data-summary-only='true'] .calendar-day[data-today='true'] { box-shadow:inset 0 3px var(--color-primary); }
+/* Override the normal branch tint for every cancelled Month block. */
+.ops-page .session-calendar[data-month-board] .calendar-session[data-cancelled=true] { background:var(--calendar-cancelled-bg); color:var(--calendar-cancelled-ink); border-color:var(--calendar-cancelled-ink); }
+/* Two-line Month blocks: class code, then start time plus a short status.
+   The accessible name and detail dialog keep the complete time range. */
+.ops-page .session-calendar[data-month-board] .calendar-session { grid-template-columns:auto minmax(0,1fr); column-gap:5px; min-height:52px; }
+.session-calendar[data-month-board] .calendar-session > strong { grid-column:1 / -1; grid-row:2; }
+.session-calendar[data-month-board] .calendar-session > .calendar-session-time { grid-column:1; grid-row:3; }
+.session-calendar[data-month-board] .calendar-session .calendar-class-status,
+.session-calendar[data-month-board] .calendar-session > small { grid-column:2; grid-row:3; justify-self:end; max-width:100%; font-size:10px; padding:0 3px; }
+.session-calendar[data-month-board] .calendar-session[data-status=scheduled] > small { display:none; }
+
+.session-calendar[data-month-board] .calendar-session > .calendar-branch-label { grid-column:1 / -1; grid-row:1; margin:-5px -8px 2px -2px; border-radius:0; padding:2px 8px; font-size:11px; }

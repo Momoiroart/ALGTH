@@ -1,4 +1,24 @@
 .irregular-booking { min-width:0; }
+.irregular-bulk { padding:1rem; margin-block:1rem; border:1px solid var(--color-border); border-radius:12px; background:var(--color-primary-soft); }
+.irregular-bulk h3 { margin-top:0; }
+.irregular-bulk-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.75rem; }
+.irregular-bulk-option { display:flex; align-items:center; gap:.65rem; min-height:44px; padding:.5rem .75rem; border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface); cursor:pointer; }
+.irregular-bulk-option input { width:20px; height:20px; flex:0 0 20px; }
+.irregular-bulk-option span { min-width:0; overflow-wrap:anywhere; }
+.irregular-bulk-option small { display:block; color:var(--color-muted); }
+.irregular-bulk-option:has(input:checked) { border-color:var(--color-primary); box-shadow:inset 0 0 0 1px var(--color-primary); }
+.irregular-bulk-actions { display:flex; flex-wrap:wrap; gap:.75rem; margin-top:.75rem; }
+.irregular-bulk-actions button { min-height:44px; white-space:normal; }
+.irregular-bulk-status:empty { display:none; }
+.irregular-bulk-status:focus { outline:3px solid var(--color-primary); outline-offset:4px; }
+.irregular-mix-bulk { padding:1rem; margin-block:1rem; border:2px solid var(--color-primary); border-radius:12px; background:var(--color-primary-soft); }
+.irregular-mix-bulk h3 { margin-block:0 .4rem; }
+.irregular-mix-bulk-action { min-height:44px; padding:.65rem 1rem; border:1px solid var(--color-primary); border-radius:8px; color:var(--color-primary); background:var(--color-surface); font-weight:700; }
+.irregular-mix-bulk-action:not(:disabled) { color:#fff; background:var(--color-primary); }
+.irregular-mix-bulk-action:disabled { cursor:not-allowed; opacity:.6; }
+@media(max-width:479px) { .irregular-mix-bulk { padding:.75rem; } }
+@media(max-width:767px) { .irregular-bulk-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:479px) { .irregular-bulk-fields { grid-template-columns:minmax(0,1fr); } }
 .irregular-booking-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:1rem; align-items:start; margin-block:1rem; }
 .irregular-meetings { list-style:none; padding:0; display:grid; gap:1rem; }
 .irregular-meetings fieldset { border:1px solid var(--color-border); border-radius:12px; min-width:0; padding:.75rem; }
@@ -15,3 +35,4 @@
 .irregular-booking .calendar-day[data-marked] .calendar-date { background:var(--color-primary); color:var(--color-on-primary); }
 .irregular-booking .report-selected-mark { font-weight:800; line-height:1; }
 @media(max-width:1023px) { .irregular-booking-layout { grid-template-columns:minmax(0,1fr); } }
+.irregular-scope { padding:1rem; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); } .irregular-steps { display:flex; flex-wrap:wrap; list-style:none; gap:.75rem; padding:0; } .irregular-steps li { padding:.5rem .75rem; border:1px solid var(--color-border); border-radius:8px; font-weight:600; }

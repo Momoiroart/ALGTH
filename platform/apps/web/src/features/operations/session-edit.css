@@ -1,0 +1,37 @@
+.session-edit { min-width: 0; }
+.session-edit h3, .session-edit h4 { margin-block: 0 1rem; }
+.session-edit-scope { padding: 1rem; border: 1px solid var(--color-border); border-radius: 1rem; background: var(--color-surface); }
+.session-edit-scope p { margin-block: .5rem; }
+.session-edit-steps { display: flex; flex-wrap: wrap; gap: .75rem; list-style: none; padding: 0; margin-block: 1.25rem; }
+.session-edit-steps li { padding: .5rem .75rem; border: 1px solid var(--color-border); border-radius: .5rem; }
+.session-edit-steps li[aria-current] { font-weight: 700; border-color: var(--color-primary); }
+.session-edit .ops-check, .session-edit summary, .session-edit button, .session-edit input:not([type=checkbox]), .session-edit select { min-height: 44px; }
+.session-edit .ops-check { display: flex; align-items: center; gap: .75rem; }
+.session-edit summary { padding-block: .75rem; cursor: pointer; font-weight: 700; }
+.session-edit-options { padding-block: .75rem; }
+.session-edit .ops-toolbar { gap: .75rem; flex-wrap: wrap; }
+.session-edit :is(input, select, button, a, summary):focus-visible, .session-edit-feedback:focus { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.session-edit-comparison { overflow-x: auto; margin-block: 1rem; }
+.session-edit-comparison table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.session-edit-comparison caption { text-align: start; font-weight: 700; padding-block: .75rem; }
+.session-edit-comparison th, .session-edit-comparison td { text-align: start; vertical-align: top; padding: .75rem; border-bottom: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.session-edit-comparison tr[data-changed=true] td:last-child { border-inline-start: 3px solid var(--color-primary); }
+.session-edit-changed { display: block; margin-top: .5rem; font-size: .875rem; }
+@media (max-width: 480px) { .session-edit-comparison th, .session-edit-comparison td { padding: .5rem .25rem; } .session-edit .ops-toolbar button { width: 100%; } }
+/* Scope choice and range editor: two clear choice cards, one bordered step per fieldset, one card per setting. */
+.session-change-scope { border: 0; padding: 0; margin: 1rem 0; min-width: 0; gap: .75rem; }
+.session-change-scope legend { padding: 0; margin-bottom: .5rem; font-weight: 700; }
+.session-change-scope .ops-check { flex: 1 1 14rem; gap: .75rem; padding: .75rem 1rem; border: 2px solid var(--color-border); border-radius: .75rem; background: var(--color-surface); font-weight: 700; cursor: pointer; }
+.session-change-scope .ops-check:has(input:checked) { border-color: var(--color-primary); }
+.session-change-scope input[type=radio] { flex: none; width: 1.25rem; height: 1.25rem; min-height: 0; margin: 0; accent-color: var(--color-primary); }
+.session-change-scope .ops-check:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+.session-range-step { min-width: 0; margin: 1rem 0; padding: 1rem; border: 1px solid var(--color-border); border-radius: 1rem; }
+.session-range-step legend { padding-inline: .5rem; font-weight: 700; }
+.session-range-step > p { margin-block: 0 .75rem; }
+.session-range-list { list-style: none; padding: 0; margin: .75rem 0 0; display: grid; gap: .25rem; }
+.session-range-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .75rem; margin-bottom: .75rem; }
+.session-range-option { display: grid; align-content: start; gap: .5rem; min-width: 0; padding: .75rem; border: 1px solid var(--color-border); border-radius: .75rem; }
+.session-range-option[data-on=true] { border-color: var(--color-primary); }
+.session-range-option > .ops-check:first-child { font-weight: 700; }
+.session-range-option .ops-field, .session-range-option select { width: 100%; min-width: 0; margin: 0; }
+.session-edit .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

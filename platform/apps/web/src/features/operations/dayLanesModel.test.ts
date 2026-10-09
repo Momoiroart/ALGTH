@@ -45,8 +45,28 @@ describe('calendar labels and minimal payload',()=>{
     expect(filterDenseDay(rows,{query:'ONLINE Room unassigned'})).toHaveLength(1);
     expect(JSON.stringify(rows)).not.toContain('PRIVATE_CANARY');
   });
+  it('finds roomless Online meetings using the displayed Thai branch name',()=>{
+    const input=fixture([{...meeting(1),room_id:''}]);
+    Object.assign(input.classes[0],{branch:'Online',note:'PRIVATE_CANARY'});
+    const rows=buildSafeDay({...input,locale:'th'});
+    expect(filterDenseDay(rows,{query:'ออนไลน์'})).toHaveLength(1);
+    expect(filterDenseDay(rows,{query:'Online'})).toHaveLength(1);
+    expect(JSON.stringify(rows)).not.toContain('PRIVATE_CANARY');
+  });
 });
 describe('resource conflicts use actual unfiltered intervals',()=>{
+  it('accepts one explicitly shared meeting without changing its neighbour',()=>{
+    const rows=buildSafeDay(fixture([{ ...meeting(1),room_shared:false },{ ...meeting(2),room_shared:true }]));
+    expect(dayConflicts(rows).get(uuid(1))).toEqual({teacher:false,room:false,shared:true});
+  });
+  it('accepts an approved mixed teacher group but still flags another unrelated overlap',()=>{
+    const source=[{...meeting(1),mixed_group_id:uuid(90),mixed_pay_mode:'highest'},
+      {...meeting(2),teacher_id:meeting(1).teacher_id,mixed_group_id:uuid(90),mixed_pay_mode:'highest'}];
+    const rows=buildSafeDay(fixture(source));
+    expect([...dayConflicts(rows).values()].every(c=>!c.teacher)).toBe(true);
+    const all=buildSafeDay(fixture([...source,{...meeting(3),teacher_id:meeting(1).teacher_id}]));
+    expect(dayConflicts(all).get(uuid(1))?.teacher).toBe(true);
+  });
   it('flags a teacher at another branch even when that branch is filtered away',()=>{
     const input=fixture([meeting(1),{ ...meeting(2),teacher_id:meeting(1).teacher_id,room_id:uuid(301) }]);
     const rows=buildSafeDay(input),flags=dayConflicts(rows),visible=filterDenseDay(rows,{ branchKey:'branch:samyan' });

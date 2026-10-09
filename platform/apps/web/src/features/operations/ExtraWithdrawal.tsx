@@ -5,7 +5,7 @@ import { withdrawalError } from './extraWithdrawalModel';
 import './extra-withdrawal.css';
 
 type RpcError = { code?: string; message?: string };
-type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean }) => Promise<boolean>;
+type Run = (fn: () => PromiseLike<{ error: RpcError | null }>, success?: string, options?: { showFailureMessage?: boolean; reloadOnFailure?: boolean }) => Promise<boolean>;
 
 /** Explicit confirmation, single-flight write and local feedback for both entry points. */
 export function ExtraWithdrawal({ sessionId, available, disabled = false, copy, run, onWithdrawn, onRefresh }: {
@@ -33,7 +33,7 @@ export function ExtraWithdrawal({ sessionId, available, disabled = false, copy, 
         if (result.error) failure = withdrawalError(result.error, copy);
         else if (result.data?.id !== sessionId || result.data?.status !== 'cancelled') return { error: { code: 'invalid_response' } };
         return result;
-      }, copy.withdrawDone, { showFailureMessage: false });
+      }, copy.withdrawDone, { showFailureMessage: false, reloadOnFailure: true });
       if (ok) onWithdrawn?.(); else setError(failure);
     } catch { setError(failure); }
     finally { pending.current = false; setBusy(false); setArmed(false); onRefresh?.(); }

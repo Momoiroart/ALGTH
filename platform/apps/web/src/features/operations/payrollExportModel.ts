@@ -72,6 +72,8 @@ export function buildPayrollExport(data: ExportData, start: string, end: string)
     }
     const cls = classes.get(session!.class_id);
     const reasons: string[] = Array.isArray(log.pay_detail?.reasons) ? log.pay_detail.reasons.map(String) : [];
+    // A mixed group's zero is provisional until all reports/rates are ready.
+    if (reasons.includes('mixed-pending')) result.issueCount++;
     // Metadata names the full canonical pay period; the filename names the selected teaching-date subset.
     result.rows.push([period.start, period.end, period.payday, day, session!.starts_at, session!.ends_at, minutes,
       String(log.id), String(session!.id), String(log.author_id), String(profiles.get(log.author_id)?.display_name ?? ''),

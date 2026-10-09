@@ -6,6 +6,7 @@ export const weekCalendarEn = {
   help: 'Blocks show real meeting times. Choose a day heading for Day view. Use the list below for small or crowded blocks.',
   scope: 'Warnings cover meetings you can view. Booking checks still apply.',
   allRooms: 'All rooms', branchColours: 'Branch colours', other: 'Other / unassigned',
+  colourLegend: 'Branch and cancellation colours',
   status: 'Class status', unknownStatus: 'Status unavailable', review: 'Awaiting review', declined: 'Declined',
   previousDay: 'Previous day', nextDay: 'Next day', openDay: 'Open Day view',
   dayOverview: 'Choose a day: meeting counts and conflicts',
@@ -16,5 +17,8 @@ export const weekCalendarEn = {
   earlier: 'Started earlier', later: 'Ends later', unavailableDay: 'Outside calendar range',
   open: 'Open meeting', shared: 'Shared room', cancelled: 'Cancelled',
   teacherConflict: 'Teacher overlap', roomConflict: 'Room overlap',
+  roomsUsed: 'Rooms used', roomsFull: 'full', roomsOver: 'over', roomsNone: 'No room',
+  showRooms: 'Show rooms', hideRooms: 'Back to normal week', showing: (day: string) => `Showing rooms for ${day}.`,
+  scrollHint: 'Drag the timetable sideways, or use these buttons.', scrollLeft: 'Scroll left', scrollRight: 'Scroll right', jumpTo: 'Jump to',
 };
 export type WeekCalendarCopy = typeof weekCalendarEn;

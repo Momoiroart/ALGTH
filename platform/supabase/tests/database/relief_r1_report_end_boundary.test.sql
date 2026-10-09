@@ -53,7 +53,9 @@ insert into public.teaching_logs(id,org_id,session_id,author_id,status,submitted
 select ok((select prosrc from pg_catalog.pg_proc where oid='public.submit_teaching_log(uuid)'::regprocedure)
   ~ 'if s\.ends_at>clock_timestamp\(\) then raise exception ''Session has not ended'' using errcode=''P0001''; end if;',
  'submit refuses only while the end is still ahead of the live clock (strictly, so the end instant is allowed)');
-select ok((select prosrc from pg_catalog.pg_proc where oid='public.review_teaching_log(uuid,boolean,text)'::regprocedure)
+-- 20261007012000 moved the approval body into review_teaching_log_before_mixed unchanged (Relief checked: identical to
+-- 20261002121500's); review_teaching_log wraps it with the room-schedule lock and the mixed-pay refresh.
+select ok((select prosrc from pg_catalog.pg_proc where oid=coalesce(to_regprocedure('public.review_teaching_log_before_mixed(uuid,boolean,text)'),'public.review_teaching_log(uuid,boolean,text)'::regprocedure))
   ~ 'if p_approve then\s+if s\.ends_at>clock_timestamp\(\) then raise exception ''Session has not ended'' using errcode=''P0001''; end if;',
  'approval (not rejection) refuses only while the end is still ahead of the live clock');
 

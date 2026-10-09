@@ -72,7 +72,9 @@ insert into w4_plan select 'busy',public.preview_session_batch('ca000d40-0000-40
 select is((select array_agg(x->>'reason' order by x->>'reason') from w4_plan, jsonb_array_elements(plan->'issues') x where label='busy'),
  array['batch-teacher','room-conflict','room-unavailable','teacher-conflict'],'teacher busy elsewhere, private room taken, same teacher twice, closed room; shared room overlap is not a conflict');
 select throws_ok($$select public.book_session_batch('e0000d40-0000-4000-8000-000000000002','ca000d40-0000-4000-8000-000000000001',null,
- jsonb_build_array(pg_temp.m('2027-07-14T10:30:00+07:00',60,2,null),pg_temp.m('2027-07-25T10:00:00+07:00',90,1,null)),'makeup','CUD','{}',(select plan->'settings' from w4_plan where label='ok'))$$,'23P01',null,'a batch with one conflicting date is refused');
+ jsonb_build_array(pg_temp.m('2027-07-14T10:30:00+07:00',60,2,null),pg_temp.m('2027-07-25T10:00:00+07:00',90,1,null)),'makeup','CUD','{}',
+ public.preview_session_batch('ca000d40-0000-4000-8000-000000000001',null,
+ jsonb_build_array(pg_temp.m('2027-07-14T10:30:00+07:00',60,2,null),pg_temp.m('2027-07-25T10:00:00+07:00',90,1,null)),'makeup','CUD','{}')->'settings')$$,'23P01',null,'a batch with one conflicting date is refused');
 reset role;
 select is((select count(*) from public.sessions where class_id='ca000d40-0000-4000-8000-000000000001'),3::bigint,'nothing from the refused batch was booked');
 
