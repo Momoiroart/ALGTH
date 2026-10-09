@@ -19834,3 +19834,13 @@ Scope (fix 1, the no-check columns, e.g. 2564 Q1 x):
 1. Never silence: every value typed in a column the stage cannot check gets the same friendly sign at once, e.g. "Saved, keep going! This one is checked when you hand in" (TH+EN), with a positive cue. The same sign for any value, so it is not an answer oracle.
 2. Where a softer check exists, add a "good direction" sign: the value follows the child's OWN earlier rows' pattern (same step / cycle as their previous rounds, ruleOf on the child's rows). It says "fits your pattern", never "correct", and never shows the computer's value.
 3. Show it in the game too (the character reacts happily to "saved", brighter to "fits your pattern"), so a child is never stuck with no feedback.
+
+### 2026-10-10 06:49 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "not mergeyet fix it first because it not just game done wrong, the overall ui are in the button never introduce. we have to make a part for that waith a button for switchable so i not cost much on the screen and make it for all resolution from phone to pc and for pc i'm using 1440 so it no fill. it may fill the whole page on 1080 ut not mine. and video is in D:\algth-reference/manbobobo123"
+Scope:
+1. NO merge yet (overhaul, garden, train): fix first.
+2. The tools (Jump, Crack, Scratch, Hints) are never introduced to the child. Add a compact "how this page works" part with a switch button (open/close), so it costs little screen; it explains each tool in TH/EN.
+3. Every resolution, phone to PC. The Owner's PC is 1440 wide and the page does NOT fill it there (it may fill at 1080 tall but not on the Owner's screen): the lesson must use the whole screen at 1440 and wider (game bigger, no empty margins).
+4. Together with the 4c110b98 and f48c798b items (bigger games, hint deck beside game + table, no-check sign).
+5. Reference videos: D:/algth-reference/manbobobo123 (2 mp4 + captions). Relief studies them and posts the findings (animation clarity, character style; no licensed characters).
+Needs from you: CLAUDE: START a plan post for this round before building; ask the Owner if a choice is unclear.
