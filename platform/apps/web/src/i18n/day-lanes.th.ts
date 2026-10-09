@@ -8,4 +8,16 @@ export const dayLanesTh = {
   roomConflict:'ห้องซ้อนเวลา',teacherConflict:'ครูซ้อนเวลา',shared:'อนุญาตให้ใช้ห้องร่วมกัน',scheduled:'ตามกำหนด',cancelled:'ยกเลิกแล้ว',
   earlier:'เริ่มจากวันก่อน',later:'สิ้นสุดวันถัดไป',details:'เปิดคาบเรียน',reports:'รายงาน',unknown:'ยังไม่ทราบรายงาน',none:'ยังไม่รายงาน',
   absent:'บันทึกว่าขาด',unrecorded:'ยังไม่บันทึก',reportsLoading:'กำลังตรวจสอบรายงาน…',reportsFailed:'โหลดจำนวนในรายงานไม่ได้ เปิดคาบเรียนเพื่อลองอีกครั้ง',
+  // คาบหนาแน่นบนโทรศัพท์ (Owner, 9 Oct 05:54)
+  times:'เรียนพร้อมกัน',related:'คาบที่เกี่ยวข้อง',relatedFor:(code:string)=>`คาบที่เกี่ยวข้องกับ ${code}`,
+  roomWith:(room:string)=>`ห้อง ${room} ซ้อนเวลากับ`,teacherWith:(name:string)=>`ครูซ้อนเวลา: ${name} สอนอีกคาบ`,
+  mixedWith:(badge:string)=>`${badge} ร่วมกับ`,sharedWith:(room:string)=>`แชร์ห้อง ${room} กับ`,travelWith:(teacher:string,from:string,to:string,minutes:number)=>`เดินทางข้ามสาขา: ${teacher} ${from} ↔ ${to} ห่างกัน ${minutes} นาที`,
+  hiddenByFilters:'ซ่อนตามตัวกรอง',otherMeeting:'คาบอื่นที่ไม่อยู่ในปฏิทินนี้',
+  goTo:(code:string)=>`ไปที่ ${code}`,openPartner:(code:string)=>`เปิด ${code}`,
+  sessionCount:(n:number)=>`${n} คาบเรียน`,
+  runningAt:(time:string,n:number)=>`${time} น. · เรียนพร้อมกัน ${n} คาบ`,noneRunning:'ไม่มีคาบที่เรียนอยู่',
+  startHere:(n:number)=>`เริ่มในกลุ่มนี้ ${n} คาบ`,restFrom:(n:number,groups:string)=>` อีก ${n} คาบจากกลุ่ม ${groups}`,and:' และ ',
+  crowded:(n:number,time:string)=>`ช่วงหนาแน่น: มี ${n} คาบเรียนพร้อมกันตอน ${time} น.`,seeTimes:'ดูคาบที่เรียนพร้อมกัน',
+  helpPhone:'การ์ดเรียงตามเวลาเริ่ม ใต้การ์ดแต่ละใบ คาบที่เกี่ยวข้องบอกคาบที่ซ้อนเวลา ผสมกัน แชร์ห้อง หรือครูต้องเดินทางข้ามสาขา มุมมองเรียนพร้อมกันบอกจำนวนคาบที่เรียนอยู่ในแต่ละช่วงที่หนาแน่น',
+  teacherScope:'คาบที่เกี่ยวข้องแสดงชื่อเฉพาะคาบที่บัญชีนี้มีสิทธิ์ดู คาบของครูท่านอื่นที่ซ้อนเวลาแสดงเป็น “คาบอื่นที่ไม่อยู่ในปฏิทินนี้”',
 } as const;

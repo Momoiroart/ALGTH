@@ -8,4 +8,16 @@ export const dayLanesEn = {
   roomConflict:'Room overlap',teacherConflict:'Teacher overlap',shared:'Allowed shared room',scheduled:'Scheduled',cancelled:'Cancelled',
   earlier:'From previous day',later:'Into next day',details:'Open meeting',reports:'reports',unknown:'Reports unknown',none:'Not reported',
   absent:'Recorded absent',unrecorded:'Not recorded',reportsLoading:'Checking reports…',reportsFailed:'Report counts unavailable. Open a meeting to retry.',
+  // Crowded day on phones (Owner, 9 Oct 05:54): how the day's meetings relate, by name.
+  times:'Same time',related:'Linked meetings',relatedFor:(code:string)=>`Linked meetings for ${code}`,
+  roomWith:(room:string)=>`Room overlap in ${room} with`,teacherWith:(name:string)=>`Teacher overlap: ${name} also teaches`,
+  mixedWith:(badge:string)=>`${badge}, together with`,sharedWith:(room:string)=>`Shares room ${room} with`,travelWith:(teacher:string,from:string,to:string,minutes:number)=>`Branch travel: ${teacher}, ${from} ↔ ${to}, ${minutes} min apart`,
+  hiddenByFilters:'hidden by filters',otherMeeting:'Other meetings not in this calendar',
+  goTo:(code:string)=>`Go to ${code}`,openPartner:(code:string)=>`Open ${code}`,
+  sessionCount:(n:number)=>`${n} ${n===1?'session':'sessions'}`,
+  runningAt:(time:string,n:number)=>`${time} · ${n} ${n===1?'meeting':'meetings'} running`,noneRunning:'No meeting running',
+  startHere:(n:number)=>`${n} ${n===1?'starts':'start'} here`,restFrom:(n:number,groups:string)=>`, ${n} from ${groups}`,and:' and ',
+  crowded:(n:number,time:string)=>`Crowded: ${n} meetings at once at ${time}.`,seeTimes:'See meetings running at the same time',
+  helpPhone:'Cards are sorted by start time. Under each card, Linked meetings names the meetings it clashes with, is mixed with, shares a room with or needs branch travel to. Same time shows how many meetings are running at each busy moment.',
+  teacherScope:'Linked meetings name only meetings this account can view. Other teachers’ meetings that clash with one show as “Other meetings not in this calendar”.',
 } as const;

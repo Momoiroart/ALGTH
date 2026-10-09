@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import { ChevronRight, CircleSlash, MapPin, Search, TriangleAlert } from 'lucide-react';
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { ChevronRight, CircleSlash, Columns3, MapPin, Search, TriangleAlert } from 'lucide-react';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import {
@@ -8,7 +8,9 @@ import {
 } from './denseDayModel';
 import './denseDay.css';
 import { CalendarMixedStatus, CalendarLegend, CalendarClassStatus, CalendarCancelledCount, calendarBranchTone } from './CalendarAppearance';
-import { buildSafeDay, dayConflicts, safeRoom } from './dayLanesModel';
+import { buildSafeDay, dayConflicts, dayRelations, dayPeak, safeRoom } from './dayLanesModel';
+import { DayRelationList, goToMeeting, prefersReducedMotion, type DayRelationContext } from './DayRelations';
+import { WEEK_CROWDED_COLUMNS } from './weekCalendarModel';
 import { denseBranchIdentity } from './denseDayModel';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
@@ -49,7 +51,20 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const filters = props.filters ?? localFilters;
   const { query = '', roomId = '' } = filters;
   const changeFilters = (value: DayAgendaFilters) => { setLocalFilters(value); props.onFilters?.(value); };
-  const [view,setView] = useState<'list'|'rooms'|'teachers'>('list');
+  // 'times' (Same time) is the phones' crowded-day view (Owner, 9 Oct 05:54); its switch button shows below 768 px only.
+  const [view,setView] = useState<'list'|'rooms'|'teachers'|'times'>('list');
+  const sectionRef = useRef<HTMLElement>(null); const timesRef = useRef<HTMLButtonElement>(null); const listRef = useRef<HTMLButtonElement>(null);
+  // Same time is a phones' view: past 768 px (a rotation, a wider window) the Day view goes back to List, which is unchanged there.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const wide = window.matchMedia('(min-width:768px)');
+    // Focus that was on the Same time switch moves to List, so it never drops to the page (Relief 07:33 P3).
+    const back = () => { if (!wide.matches) return; const had = document.activeElement === timesRef.current; setView(current => (current === 'times' ? 'list' : current)); if (had) requestAnimationFrame(() => listRef.current?.focus()); };
+    back(); wide.addEventListener?.('change', back);
+    return () => wide.removeEventListener?.('change', back);
+  }, []);
+  // Going to Same time from the callout moves focus to the view's switch, so a keyboard or screen reader is not lost.
+  const showSameTime = () => { setView('times'); requestAnimationFrame(() => timesRef.current?.focus()); };
   const [scale,setScale] = useState(2);
   const [branchChosen,setBranchChosen] = useState(false);
   const laneCopy = props.locale==='en'?dayLanesEn:dayLanesTh;
@@ -64,7 +79,8 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const branches = useMemo(() => groupDenseDay(entries), [entries]);
   // Derive the lane default once data is available, even if the first click
   // happened while loading. An explicit empty key preserves All branches.
-  const branchKey = filters.branchKey ?? (!branchChosen && view !== 'list' && !roomId && !props.unavailableText ? branches[0]?.key ?? '' : '');
+  // Rooms and Teachers open on the first branch; Same time shows every branch, since overlaps cross branches.
+  const branchKey = filters.branchKey ?? (!branchChosen && (view === 'rooms' || view === 'teachers') && !roomId && !props.unavailableText ? branches[0]?.key ?? '' : '');
   const onDisplayFilters = props.onDisplayFilters;
   useEffect(() => { onDisplayFilters?.({ query, branchKey, roomId }); }, [onDisplayFilters, query, branchKey, roomId]);
   const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }).filter(e => !roomId || e.session.room_id === roomId), [entries, query, branchKey, roomId]);
@@ -74,6 +90,20 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
     return conflict?.teacher || conflict?.room;
   }).length;
   const groups = useMemo(() => groupDenseDay(filtered), [filtered]);
+  // Linked meetings: every relation comes from the same unfiltered, role-scoped rows as the conflict flags, so a named
+  // partner always matches a flag. The course resolver stays out of the dependencies, as for the conflicts above.
+  const relationEntries = useMemo(() => buildSafeDay({ sessions:conflictSessions,classes:props.classes,profiles:props.profiles,rooms:props.rooms,selectedDate:props.selectedDate,locale:props.locale }), [conflictSessions,props.classes,props.profiles,props.rooms,props.selectedDate,props.locale]);
+  const relations = useMemo(() => dayRelations(relationEntries), [relationEntries]);
+  const relationById = useMemo(() => new Map(relationEntries.map(entry => [entry.session.id, entry])), [relationEntries]);
+  // The meeting dialog opens only meetings the caller passed in. The role-visible scope (before the caller's filters)
+  // decides which partners may be named at all; conflict-only rows of other teachers stay anonymous.
+  const openable = useMemo(() => new Set(props.sessions.map(session => session.id)), [props.sessions]);
+  const roleScope = useMemo(() => new Set([...(props.scopeSessions ?? []), ...props.sessions].map(session => session.id)), [props.scopeSessions, props.sessions]);
+  const shown = useMemo(() => new Set(filtered.map(entry => entry.session.id)), [filtered]);
+  // The crowded callout counts every scheduled meeting shown at the day's busiest minute, not a Same time group's size.
+  const busiest = useMemo(() => dayPeak(filtered, props.selectedDate), [filtered, props.selectedDate]);
+  const relationContext: DayRelationContext = { relations, byId: relationById, shown, openable, scope: props.admin ? undefined : roleScope,
+    onGoTo: target => { goToMeeting(sectionRef.current, target, prefersReducedMotion()); }, onOpen: props.onSelectSession };
   const branchName = (group: DenseBranchGroup) => group.key === denseUnassignedBranch ? copy.unassigned
     : copy.branchNames[group.key] ?? group.name;
   const number = (value: number) => value.toLocaleString(props.locale);
@@ -86,10 +116,10 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const absentBranchName = branchKey === denseUnassignedBranch ? copy.unassigned
     : copy.branchNames[branchKey] ?? branchKey.replace(/^branch:/, '');
   const renderResults = (report:(id:string)=>ReactNode=()=>null) => props.unavailableText || filtered.length === 0 ? null
-    : view!=='list' ? <DayLanes entries={filtered} day={props.selectedDate} mode={view} scale={scale} locale={props.locale} conflicts={conflicts} onSelect={props.onSelectSession} report={report} classes={classes}/>
+    : view!=='list' ? <DayLanes entries={filtered} day={props.selectedDate} mode={view} scale={scale} locale={props.locale} conflicts={conflicts} onSelect={props.onSelectSession} report={report} classes={classes} relationContext={relationContext}/>
     : <div className="dense-day-groups">{groups.map(group=><section className="dense-day-group" key={group.key} aria-labelledby={`${id}-${group.key}`}>
       <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true"/><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}<CalendarCancelledCount count={group.entries.filter(e=>e.session.status==='cancelled').length} locale={props.locale}/></small></h3>
-      <ul className="dense-day-list">{group.entries.map(entry=><li key={entry.session.id}><button type="button" className="dense-day-session" data-status={entry.session.status} data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'}
+      <ul className="dense-day-list">{group.entries.map(entry=><li key={entry.session.id}><button type="button" className="dense-day-session" data-link-card data-session-id={entry.session.id} data-status={entry.session.status} data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'}
         onClick={()=>props.onSelectSession(entry.session)}>
         <span className="day-lane-sr">{branchName(group)}</span>
         <span className="dense-day-time"><span><time dateTime={entry.session.starts_at}>{entry.startTime}</time>{entry.startsBeforeDay && <small>{copy.previousDay}</small>}</span><span>–</span><span><time dateTime={entry.session.ends_at}>{entry.endTime}</time>{entry.endsOnLaterDay && <small>{copy.laterDay}</small>}</span></span>
@@ -97,9 +127,9 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
         <span className="dense-day-people"><span>{copy.teacher}: {entry.teacherName || laneCopy.unassigned}</span><span>{copy.room}: {entry.roomName || copy.missingRoom}</span></span>
         <span className="dense-day-state"><CalendarMixedStatus session={entry.session} shared={entry.sharedRoom} locale={props.locale}/><CalendarClassStatus row={classes.get(entry.classId)} locale={props.locale}/><span className="dense-day-badge">{entry.session.status==='cancelled'?<><CircleSlash size={14} aria-hidden="true"/>{copy.cancelled}</>:copy.scheduled}</span><DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={props.locale}/>{report(entry.session.id)}</span>
         <span className="dense-day-open"><ChevronRight size={20} aria-hidden="true"/><span className="day-lane-sr">{copy.details}</span></span>
-      </button></li>)}</ul>
+      </button><DayRelationList entry={entry} context={relationContext} locale={props.locale}/></li>)}</ul>
     </section>)}</div>;
-  return <section className="dense-day-agenda calendar-palette" aria-labelledby={`${id}-title`}>
+  return <section ref={sectionRef} className="dense-day-agenda calendar-palette" aria-labelledby={`${id}-title`}>
     <header className="dense-day-heading">
       <div><h2 id={`${id}-title`}><time dateTime={validDate ? props.selectedDate : undefined}>{dateLabel}</time></h2><small>{copy.timezone}</small></div>
       <p className="dense-day-total">{props.unavailableText ? <span>{props.unavailableText}</span> : <><strong>{number(entries.length)}</strong> {copy.sessions}<span aria-hidden="true"> · </span>{number(countDenseClasses(entries))} {copy.classes}<CalendarCancelledCount count={entries.filter(e=>e.session.status==='cancelled').length} locale={props.locale}/></>}</p>
@@ -117,10 +147,12 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
       </select></label>}
     </div>
     {props.showLegend !== false && <CalendarLegend locale={props.locale} />}
-    <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers'] as const).map(mode=><button type="button" key={mode} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
+    <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers','times'] as const).map(mode=><button type="button" key={mode} ref={mode==='times'?timesRef:mode==='list'?listRef:undefined} className={mode==='times'?'day-view-phone':undefined} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
+    {/* A crowded day on a phone points to Same time (shown below 768 px only). */}
+    {view === 'list' && !props.unavailableText && busiest && busiest.peak >= WEEK_CROWDED_COLUMNS && <div className="day-crowded-callout"><Columns3 size={20} aria-hidden="true"/><p>{laneCopy.crowded(busiest.peak, busiest.atTime)}</p><button type="button" onClick={showSameTime}>{laneCopy.seeTimes}</button></div>}
     {view === 'list' && props.timeline}
-    {view!=='list' && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
-    <p className="ops-muted">{laneCopy.scope}</p>
+    {(view==='rooms'||view==='teachers') && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
+    <p className="ops-muted">{laneCopy.scope}{!props.admin && <span className="day-teacher-scope"> {laneCopy.teacherScope}</span>}</p>
     {!props.unavailableText && conflictCount>0 && <p className="day-conflict day-conflict-total"><TriangleAlert size={18} aria-hidden="true"/>{laneCopy.conflicts(conflictCount)}</p>}
     <div className="dense-day-result-line">
       <p role={props.unavailableText ? undefined : 'status'} aria-live={props.unavailableText ? 'off' : 'polite'} aria-atomic="true">{props.unavailableText ?? (filtered.length === 0 ? (scopeCount > 0 ? copy.noMatches : copy.noSessions) : <>{copy.showing} {number(filtered.length)} {copy.of} {number(entries.length)} {copy.sessions}<CalendarCancelledCount count={filtered.filter(e=>e.session.status==='cancelled').length} locale={props.locale}/></>)}</p>

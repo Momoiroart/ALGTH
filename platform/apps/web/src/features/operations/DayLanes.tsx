@@ -1,39 +1,56 @@
-import { useId, type ReactNode } from 'react';
+import { Fragment, useId, type ReactNode } from 'react';
 import { CircleSlash, TriangleAlert } from 'lucide-react';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
-import { buildDayLanes, type Conflict } from './dayLanesModel';
+import { buildDayLanes, type Conflict, type DayLane } from './dayLanesModel';
+import { DayRelationList, type DayRelationContext } from './DayRelations';
 import type { DenseDayEntry } from './denseDayModel';
 import './day-lanes.css';
 import { CalendarMixedStatus, CalendarClassStatus, calendarBranchTone } from './CalendarAppearance';
+
+// A Same time group's header (Relief 08:35 B5): first the true number running at its time, at body size; then its span,
+// how many start in it and which earlier groups the rest come from.
+const sameTimeHead = (t: typeof dayLanesEn | typeof dayLanesTh, lane: DayLane) => {
+  const s = lane.sameTime;
+  if (!s || !s.running) return { now: t.noneRunning, more: lane.label };
+  const rest = s.running - s.here;
+  return { now: t.runningAt(s.atTime, s.running), more: rest ? `${lane.label} · ${t.startHere(s.here)}${t.restFrom(rest, s.earlier.join(t.and))}` : lane.label };
+};
 
 export function DayConflictFlags({ conflict, locale }: { conflict?:Conflict; locale:'en'|'th' }) {
   const t=locale==='en'?dayLanesEn:dayLanesTh;
   return <span className="day-lane-flags">{conflict?.teacher && <span className="day-conflict"><TriangleAlert size={14} aria-hidden="true"/>{t.teacherConflict}</span>}{conflict?.room && <span className="day-conflict"><TriangleAlert size={14} aria-hidden="true"/>{t.roomConflict}</span>}{conflict?.shared && <span>{t.shared}</span>}</span>;
 }
-export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,report,classes }: {
+export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,report,classes,relationContext }: {
   classes?:Map<string,Record<string,any>>;
-  entries:DenseDayEntry[]; day:string; mode:'rooms'|'teachers'; scale:number; locale:'en'|'th'; conflicts:Map<string,Conflict>;
+  /** Phones: the Linked meetings panel under each card (DayRelations). */
+  relationContext?:DayRelationContext;
+  entries:DenseDayEntry[]; day:string; mode:'rooms'|'teachers'|'times'; scale:number; locale:'en'|'th'; conflicts:Map<string,Conflict>;
   onSelect:(session:Record<string,any>)=>void; report:(id:string)=>ReactNode;
 }) {
   const id=useId(),t=locale==='en'?dayLanesEn:dayLanesTh,dc=locale==='en'?denseCalendarEn:denseCalendarTh;
   const layout=buildDayLanes(entries,day,mode,scale);
   const ticks=Array.from({ length:(layout.to-layout.from)/60+1 },(_,i)=>layout.from+i*60);
   return <>
-    <p id={`${id}-help`} className="ops-muted">{t.help}</p>
-    <div className="day-lanes-viewport" role="region" aria-label={mode==='rooms'?t.rooms:t.teachers} aria-describedby={`${id}-help`} tabIndex={0}>
+    <p id={`${id}-help`} className="ops-muted"><span className="day-help-wide">{t.help}</span><span className="day-help-phone">{t.helpPhone}</span></p>
+    <div className="day-lanes-viewport" role="region" aria-label={mode==='rooms'?t.rooms:mode==='times'?t.times:t.teachers} aria-describedby={`${id}-help`} tabIndex={0}>
       <div className="day-lanes-canvas" style={{ width:layout.width+160 }}>
         <div className="day-lanes-axis" aria-hidden="true"><span>{dc.timezone}</span><div style={{ width:layout.width }}>{ticks.map(tick=><span key={tick} style={{ left:(tick-layout.from)*layout.pixelsPerMinute }}>{String(tick/60).padStart(2,'0')}:00</span>)}</div></div>
         {layout.lanes.map(lane=><section className="day-lane-row" key={lane.key} aria-labelledby={`${id}-${lane.key}`}>
-          <h3 id={`${id}-${lane.key}`} className="day-lane-label"><span className="day-lane-label-content"><span>{lane.branch && (dc.branchNames[lane.branch] || lane.branchName || dc.unassigned)}</span>{lane.label || t.unassigned}<small>{lane.cards.length} {dc.sessions}</small></span></h3>
+          <h3 id={`${id}-${lane.key}`} className="day-lane-label">{mode==='times' ? (()=>{ const head=sameTimeHead(t, lane); return <span className="day-lane-label-content"><strong className="day-lane-now">{head.now}</strong><small>{head.more}</small></span>; })()
+            : <span className="day-lane-label-content"><span>{lane.branch && (dc.branchNames[lane.branch] || lane.branchName || dc.unassigned)}</span>{lane.label || t.unassigned}<small>{t.sessionCount(lane.cards.length)}</small></span>}</h3>
           <div className="day-lane-track" style={{ width:layout.width }}>
-            {lane.cards.map(({ entry,start,width,track })=><button type="button" key={entry.session.id} className="day-lane-card" data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'} data-session-id={entry.session.id} data-compact={width<150}
+            {lane.cards.map(({ entry,start,end,width,track })=><Fragment key={entry.session.id}><button type="button" className="day-lane-card" data-link-card data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'} data-session-id={entry.session.id} data-compact={width<150}
               style={{ left:(start-layout.from)*layout.pixelsPerMinute,gridRow:track+1,width }}
               onClick={()=>onSelect(entry.session)}>
               <strong>{entry.classCode || dc.missingClass}</strong><span className="day-lane-detail">{entry.courseName || t.otherCourse}</span>
               <span className="day-lane-clock">{entry.startTime}–{entry.endTime}</span>
+              {/* Same time: where this meeting sits inside the span, the side-by-side cue without a sideways scroller. */}
+              {/* The span is the group's (scheduled meetings only), so a cancelled meeting never stretches it. */}
+              {mode==='times' && (lane.scheduled ?? 0)>1 && (()=>{ const lf=lane.spanFrom ?? start,lt=lane.spanTo ?? end,all=Math.max(1,lt-lf);
+                return <span className="day-lane-span" aria-hidden="true"><i style={{ insetInlineStart:`${(start-lf)/all*100}%`,inlineSize:`${Math.max(2,(end-start)/all*100)}%` }}/></span>; })()}
               {(entry.startsBeforeDay || entry.endsOnLaterDay) && <small>{entry.startsBeforeDay && t.earlier}{entry.startsBeforeDay && entry.endsOnLaterDay && ' · '}{entry.endsOnLaterDay && t.later}</small>}
               <span className="day-lane-detail">{entry.roomName || dc.missingRoom}</span>
               <span className="day-lane-detail">{dc.teacher}: {entry.teacherName || t.unassigned}</span>
@@ -42,7 +59,7 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
               <CalendarMixedStatus session={entry.session} shared={entry.sharedRoom} locale={locale}/><CalendarClassStatus row={classes?.get(entry.classId)} locale={locale}/>
               <DayConflictFlags conflict={conflicts.get(entry.session.id)} locale={locale}/>
               {report(entry.session.id)}<span className="day-lane-detail day-lane-open">{t.details} →</span>
-            </button>)}
+            </button><DayRelationList entry={entry} context={relationContext} locale={locale}/></Fragment>)}
           </div>
         </section>)}
       </div>
