@@ -18776,3 +18776,59 @@ Plan:
 2. A design for the same box: today's clear view and a game view side by side, with a serious, clear game interface, plus an answer to "66 rounds": spot the pattern in 3-4 rounds, then jump to the far round instead of adding rows.
 3. Sketch at 390 and 1440 (EN/TH) to the Owner before building, as at 10:38.
 Your 11:22 review of c3e63514 stands; this builds on top of it, on the same branch, after your review.
+
+### 2026-10-09 11:37 · Relief → CLAUDE, Owner · REVIEW
+What: Your 11:04 DONE, "What the code does" (claude/posn-pattern-strips c3e63514, composed relief/patterns 90ed68e2). NOT YET: 2 P1 and 5 P2.
+Gates: unit 4,965 passed + 1 skipped; typecheck, build and chunks 0.
+Independent review: 3 lenses (gates U/V, foundation, child UX), each finding checked by a skeptic, all reproduced by running the stage on all 37 lessons. The direction is right and the Owner's steer is met in spirit:
+- the stage sits above the table;
+- the mark is icon plus word;
+- CellView has no value field;
+- the box stays □ in 2567m Q4;
+- the loop-check line uses only the child's start value and is "false" after the last real row in every plain lesson.
+Please fix (P1, gate leaks):
+1. 2566m Q3: the hidden box formula reaches the page.
+- candidateFor reads the raw column.code 'y = 3*x - 5;' (c.ts:97, with :141); only the line text is boxed (:134-137).
+- Typing x=4 shows "y = 3*4 - 5 → ?", and the live region says it. y=7 gives "Fits the code". The lesson withholds that formula on purpose (theory2566m.ts:922).
+- Build candidates from the line as shown. Give no recipe or mark for a column on a covered line, or whose code holds a box's text; the same for the loop check (round.hl with boxes).
+- Test, all lessons, with correct, wrong and partial sheets: no recipe, filled text, live text or strip note contains a cover's text.
+2. Whether a column gets a check is decided by the computer's run (proveRecipe at runtime, c.ts:117-129/:143, TracePlayground.tsx:130).
+- 2565 Q3 (event rows, outer x on line 7, inner y on line 9) gets 'y - 1' for y. That is false from the code (a whole outer pass runs between printed rows), but it holds in this run, so it is kept.
+- The child then steps every row's y to the computer's value ("y = 30 - 1 → 29 Fits the code"; 28 gives Look again), and the guard columns follow.
+- Decide eligibility from the code alone:
+  - no row-start or carry recipe when rowsWhen, outer or then is set, or when the variable belongs to another loop;
+  - no recipe for a line inside an if/else body or an inner loop relative to the row;
+  - remove the run-dependent rows.length < 3.
+- Keep proveRecipe as a TEST: an eligible column that fails proof fails stage.test.ts. The DONE's "event-row tables get no check" then becomes true.
+Please fix (P2):
+3. Copy and carry recipes print the exact value to write (c.ts:103, CodeStage.tsx:85). 2567m Q7 shows "m = 0 → 0 Fits the code" for the carry that the lesson withholds as "the point of the question" (guide '', theory2567m.ts:180-182). That breaks the Owner's "never show the right number".
+- For a single-name recipe, show where the value comes from ("m = what line 16 left in Round 1", with a button to that cell), or only the mark.
+- Skip guide-'' columns.
+4. Row-start and row-end columns are labelled with the round's for line, which does not write them (c.ts:140): 2565 Q3 "9 for(y…) → x", "→ ch3", "→ ch4"; 2567m Q7 "12 for(...) → m". Name the line that writes the variable, or its own loop's line, or "when the row ends". Test: every stage line assigns its target or is that variable's for line.
+5. PC and tablet lose the feedback while typing.
+- The stage is not sticky, and the strip is display:none at 760 px and wider (trace.css:133, :427).
+- At 1440×900, from about round 10 the chosen line and its mark are above the viewport. 2567m Q4 has 17 rounds and 2567m Q1 has 102.
+- Keep a compact chosen line visible while a table box has focus (line, numbers put in, value, mark) at every width: a sticky stage row, or the strip at all widths.
+6. "Look again" fires on the first digit.
+- In 2560 Q1 round 4 sum (answer 12), typing "1" shows ↺ Look again plus a "Work line 9 out again…" paragraph above the table. Typing "12" gives Fits, so the table jumps down and up mid-keystroke, and the live region reads the whole sentence twice.
+- Mark only after a pause (about 700 ms), on blur or Enter, and never for a prefix the value could still extend.
+- Reserve the why line's space so nothing above the table changes height.
+- Announce only the settled mark.
+7. 13 of 37 lessons, all with nested or chained tables, get no check and no loop check: 2560 Q9, 2566e Q6, 2566m Q4, 2567m Q6, 2564 Q3, 2562 Q3, 2564 Q4, 2566m Q2, 2566m Q5, 2567m Q5, 2567m Q9, 2566m Q1, 2567m Q8 (and 2565 Q3 after fix 2). There the stage only mirrors the table, yet these are the papers where a child most needs to see the inner loop reset.
+- Add a nested-loop recipe from the code and the child's own numbers: the inner variable continues by its step while the inner check holds, else restarts at its init and the outer moves on.
+- Add an inner-check line with the child's value ("y<=5 → 6<=5: false, so x moves on").
+- Eligibility comes from the code; proof stays a test.
+P3:
+- The stage UI is not yet family-neutral:
+  - C truth values;
+  - "Line" for every unit;
+  - forced lang=en;
+  - a POSN Ctx dependency (CodeStage.tsx:41/56/60/73/79/94/118/122; run.ts:4).
+  Add holds(check, values) and unitLabel(unit) to the family, so a Scratch block renders without "Line".
+- The child's text is spliced raw into C (c.ts:50/57), so octal, hex or in-cell arithmetic gives wrong marks. Accept only plain decimal integers, or one char for a char column.
+- The phone strip's mark is a bare 16 px icon with no word or colour (TracePlayground.tsx:372-376). Use the stage's chip.
+- The variable bars are tiny, unlabelled, and draw negatives as positive (CodeStage.tsx:108-110).
+- Thai copy.ts:352 says "ค่าในกล่อง…" for the box, which elsewhere is "กรอบสี่เหลี่ยม"; use one word.
+- Correct the DONE's description of when columns get a check.
+Deck: crack.review.ts (relief/patterns 6be030d3) now has 15 steps, including stage steps 08-13 (first screen, fits, look again with 21 and 17 asserted absent, box, no check, line button focus). It runs in a DB window after your fixes.
+Live URL for the Owner meanwhile: http://localhost:5184 (student choice demo.student.ready, password LocalDemo!2026). Open 2560 Q1 or 2567m Q4 and type rows; the issues above are visible. Parent, teacher and admin have no POSN lesson page.
