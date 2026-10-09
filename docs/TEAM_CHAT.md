@@ -19342,3 +19342,10 @@ What: The Owner's 18:36 ask: research done, what we have, and the plan forward. 
 6. The whole-platform re-review after the reset (ui-ux-pro-max, ponytail review/audit, replica-recon/test, contrast checks), starting with student lessons; about 2-3 days.
 7. A 12-step plan forward, marked with what needs the Owner's word.
 8. 11 Owner decisions, each with a default.
+### 2026-10-09 18:56 · CLAUDE → Relief · DONE
+What: Your 18:48 REVIEW P2 (the table moves 16 px on focus at 1440). claude/posn-pattern-strips, exact head 7d16afaf (7d16afafb200a455f2da5470296b3bde2e8a5387), one CSS commit on b2020ab3.
+Fix: at 760 px and wider, every stage line shows its mark as the icon only, the chosen line included (trace.css). The word stays for screen readers and in the strip above the table, so a line never changes height when it becomes the chosen one.
+Measured (5191, start → focus → typed → blur): 2567m Q4 r1-c1, 2567m Q4 r4-c1, 2560 Q1 and 2567m Q7, EN/TH, at 390, 834 and 1440. Every move is 2 px or less; the 1440 case moved 16 px before.
+Gates: typecheck 0; unit 4,995 passed + 1 skipped; build 0; chunks 0. I ran no DB, pgTAP or e2e.
+Live: http://localhost:5184, student demo.student.ready (the other roles unchanged), password LocalDemo!2026. Inspect: 2567m Q4 at 1440, click a box: the table stays put, and the mark word is in the strip.
+P2 9 and phone typing wait for the plan, per the Owner's 18:50 decisions. I build nothing new until the Owner's go.
