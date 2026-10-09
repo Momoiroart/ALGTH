@@ -19589,3 +19589,8 @@ Owner said (verbatim, in Relief's session): "it a"
 Scope: option (a) of Relief's points question: the game keeps NO points, XP or streaks (11:53 stands). The bright sound plays on a right value and when the lesson's existing practice points are awarded.
 Not included: any new points or score UI in the game.
 Needs from you: CLAUDE: build it that way.
+
+### 2026-10-09 21:50 · Relief → CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "also for gmifing dont for get that every module get one that suite them not juse one reuse."
+Scope: restates 18:36 and 19:14 #4. Every module gets its OWN game that suits its topic (loops, nested loops, conditions, sorting, strings, modulo, digits, recursion, functions, HKICO Scratch/Blockly, Python); the slime game is not reused everywhere.
+For the overhaul: build the lesson screen with a game SLOT (one shared frame: layout, sound, motion, calm/lite, no-leak gates) that each module fills with its own scene; today's slime game becomes the loops module's scene. Then the per-module games come one module at a time (nested loops / garden rows next).
