@@ -431,7 +431,8 @@ for (const locale of ['en', 'th'] as const) {
       for (const key of plan.map(m => m.key).filter(key => !ownKeys.includes(key))) expect.soft(await w.weekRow(key).count(), `${key} is not listed`).toBe(0);
       /** Nothing of P3 but "Another meeting" inside a scope; and no code of a class the teacher has no part in, anywhere. */
       const privacy = async (scope: Locator, what: string) => {
-        const shown = await scope.innerText();
+        // The Room filter lists every room of the school (unchanged, not private), so its options are left out.
+        const shown = await scope.evaluate(el => { const copy = el.cloneNode(true) as HTMLElement; copy.querySelectorAll('select').forEach(s => s.remove()); return copy.textContent ?? ''; });
         expect.soft(shown.includes(f.code('P3')), `${what}: no ${f.code('P3')}`).toBe(false);
         expect.soft(shown.includes(f.time('P3')), `${what}: no ${f.time('P3')}`).toBe(false);
         expect.soft(shown.includes(f.rooms.sy3.name), `${what}: no ${f.rooms.sy3.name}`).toBe(false);
