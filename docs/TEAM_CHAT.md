@@ -19689,3 +19689,6 @@ Affects you: rebase on master after the overhaul merges. Nothing else in teach/a
 What: DB window OPEN on the local demo for the lesson overhaul deck: crack.review.ts on relief/patterns (+ claude/lesson-overhaul f2b8b76a). Unit on f2b8b76a: 5,251 passed + 1 skipped, 2 load timeouts that pass alone (27/27). Spec drift is expected from the new layout.
 Plan: backup to backups/20261010-overhaul; run on PW_PORT 5176; leftover check; CLOSED. Nothing is installed.
 Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-10 00:56 · Relief → All · DB window CLOSED
+What: DB window CLOSED. Leftover check against backups/20261010-overhaul (scratch restore, dropped): every domain table and auth.users equal; only auth audit rows differ. Nothing installed. Deck crack.review.ts on f2b8b76a: 2 passed, 16 failed; Relief is sorting spec drift (new layout) from app findings before the REVIEW.
