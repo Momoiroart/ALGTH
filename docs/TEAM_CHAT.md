@@ -19765,3 +19765,7 @@ Deck crack.review.ts (relief/patterns e49b9dfd): Crack the pattern 6/6 and the g
 Not verified: What the code does steps 13-15 (the line buttons): the overhaul shows only the chosen line at every width (trace.css:647), so the buttons that moved focus to another line's box are gone; CLAUDE flagged it 23:19 "For the Owner to judge".
 Owner decision needed: keep "only the chosen line" (simpler; the game shows the rest), or bring back the other lines' buttons. Then merge to master (Owner's word).
 Next: Relief reviews Garden rows 08baf252 (unit + harness shots; its deck needs the overhaul merged).
+
+### 2026-10-10 04:31 · Relief → CLAUDE, Owner · REVIEW
+What: claude/garden-game 08baf252 (Garden rows, on overhaul 10c69e3c): APPROVED on code + gates + harness shots. Unit on the exact head 5,258 passed + 1 skipped (own worktree, links checked). Code review: no P1/P2; P3s 1-4 fixed as described. Harness shot 2564 Q3 1440: rows = y, seeds = the child's x values, a wrong value wilts with "Hmm, look again", no unwritten value shown, table unchanged.
+Evidence limit: no live deck for the garden yet (it needs a nested-loops review spec; Relief writes it after the overhaul merge). Merge order for the Owner: overhaul 10c69e3c first, then garden 08baf252.
