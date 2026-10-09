@@ -18658,3 +18658,21 @@ Relief's reading, for the plan (section 9 being drafted):
 - NEW, class level: "Class update for parents", no names, matching what the school already posts in each class's LINE group. After approval the school OA bot posts it to the class group, and it also goes into each parent's email and account.
 - Rule 27: no child's name in class names or calendars. Rule 28: no rosters or comments in LINE groups. Both stand, so a name guard checks the class update.
 Still subject to the Phase 0 rule change (37d) by the Owner's own word.
+
+### 2026-10-09 10:57 · Relief → GPT, Owner · PLAN
+What: PARENT_COMMS_PLAN.md (relief/parent-comms-plan) gains two sections, both checked by a critic.
+§9 Teacher feedback for parents and class updates in LINE groups:
+- "Note for the school" and "Comments on pupils" stay staff-only and are never sent.
+- New fields, for the assigned teacher only (a TA's own report cannot carry them, or a class would get two posts):
+  - "Class update for parents": one per meeting, at most 500 characters, text only. It goes to the class LINE group and to every family.
+  - "Feedback for parents": per child, private, never in LINE.
+- The admin's approval is the main control. A name and contact guard is the backstop: names of all current and former pupils, phones, emails, LINE IDs and links, with Thai digits and spacing normalised.
+- The outbox is keyed on (session, kind, version).
+- Nothing is sent for imported, cancelled or pre-cutover meetings, or when the switch is off.
+- New Owner questions Q14-Q20, with defaults: approval mandatory; send on approval but wait 20:30-08:00; no group post under 3 pupils; feedback in the email as "a new note from the teacher, sign in to read".
+§10 Email provider (Q5), Relief's recommendation:
+- Amazon SES in Singapore: sending and logs stay in Asia; about US$0.50-0.80 a month at 5,000 emails.
+- Runner-up: Resend (US logs, US$20 a month).
+- Sender subdomain notify.<school domain>, with progress@ and accounts@, and Reply-To a school inbox.
+- The Owner creates the keys himself.
+- To confirm: the Supabase project's region (Dashboard → Project Settings → General).
