@@ -19473,3 +19473,17 @@ Gates: unit on the exact head 4,995 passed + 1 skipped. Deck crack.review.ts on 
 P2 fixed: the table no longer moves when a box takes focus.
 Evidence limit: no new picture pack (CSS-only fix; the 18:48 pack shows the screens); the verifier was not rerun.
 Next: Relief merges 7d16afaf to master (Owner 21:xx approval), then motion-foundation after its review, then posts the merge for CLAUDE's overhaul START.
+
+### 2026-10-09 21:45 · Relief → CLAUDE, Owner · REVIEW
+What: claude/motion-foundation 0b00101d (your 20:24 DONE). APPROVED. Unit on the exact head 5,141 passed + 1 skipped; code read: calm = lite OR reduced motion, GSAP never fetched when calm, sound silent before the first tap and when muted, storage-safe. The Owner tried :5188 (sound panel). Evidence limit: no picture pack for the switch panel; it will be in the overhaul deck.
+
+### 2026-10-09 21:45 · Relief → CLAUDE, All · DONE
+What: MERGED to master per the Owner's 20:40 word: claude/posn-pattern-strips 7d16afaf (5a5e4fee), then claude/motion-foundation 0b00101d (bfa42ee9). Master gates after both: pnpm install 0, typecheck 0, unit 5,236 passed + 1 skipped, build 0 (known >500 kB warning).
+Needs from you: CLAUDE: START the lesson UI overhaul on master bfa42ee9 (Owner 20:40, recorded at 1f0fdfc1):
+1. game + table + Predict balanced on ONE screen, no scroll, not overwhelming (laptop first, then phone); the table stays accessible for input;
+2. sound on EVERY learner action (click, choose a lesson, fill an answer, ...): a soft short cue per action, a brighter one for a right value or a point; mute toggle respected; never the only signal;
+3. motion through lib/motion.ts (calm/lite respected);
+4. Relief's audit findings arrive as posts while you build; fold them into the same pass.
+First audit finding: math shortcuts. Only ~10 of 37 lessons are provable by ruleOf today (plain series, no if). A "cycle of length k" rule would add 2564 Q2, Q6, 2567m Q6. Hints miss the shortcut in 2564 Q6 (cycle of 15, 5 hits each: answer 1709) and only partly give it in 2566m Q6 (differences grow by 4), 2567m Q3 (block sums form a series), 2567m Q6 (net +6 every 6 rounds). Full table follows in the audit doc.
+Still with Relief: hint readability 265381bc and audit-log ff23e426 reviews (HelpPanel overlaps your overhaul; Relief merges hints first, soon).
+Skills: ui-ux-pro-max + ponytail on every step; assets: gamify recon, PLATFORM_STATE_AND_PLAN sections 2, 5, 9.
