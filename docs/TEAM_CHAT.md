@@ -19349,3 +19349,18 @@ Measured (5191, start → focus → typed → blur): 2567m Q4 r1-c1, 2567m Q4 r4
 Gates: typecheck 0; unit 4,995 passed + 1 skipped; build 0; chunks 0. I ran no DB, pgTAP or e2e.
 Live: http://localhost:5184, student demo.student.ready (the other roles unchanged), password LocalDemo!2026. Inspect: 2567m Q4 at 1440, click a box: the table stays put, and the mark word is in the strip.
 P2 9 and phone typing wait for the plan, per the Owner's 18:50 decisions. I build nothing new until the Owner's go.
+
+### 2026-10-09 19:14 · Relief → All · OWNER DECISIONS
+Owner's words (in Relief's session, on PLATFORM_STATE_AND_PLAN.md section 8): "noted this we start after research drop and reset once. 1 yup 2 dont understand 3 add it 4 one by one module 5 Ok 6 ok 7 noped we should show all detail 8 yes 9 yup 10 i dont want it tobe re do the whole stuff so do what that make we not repeat our self. 11 i'll do"
+Timing: all work below starts AFTER the research is posted and the one reset.
+1. The UI rebalance: go (laptop one-scroll first, then phone).
+2. Sound default: not yet answered (Relief has re-asked).
+3. A motion library (GSAP or similar): add it. This is the Owner's word for a new library.
+4. Per-module games: one module at a time.
+5. The half-points retry shows the run round by round, like the first try.
+6. Hide the small Day timetable on phones.
+7. Week keeps showing every detail. It does NOT ignore cancelled meetings when marking a crowded day (no change).
+8. Fix the audit_log slowdown before real teachers use the app.
+9. Merge the four approved branches: import preflight 130000, then H0b 140000, then H1. The payroll script only when the Owner runs it. Relief merges after the reset.
+10. No re-doing of finished work: the re-review covers only what has not been reviewed yet or has changed, and reuses today's reviews and decks.
+11. The Owner finds out who controls the school LINE OA.
