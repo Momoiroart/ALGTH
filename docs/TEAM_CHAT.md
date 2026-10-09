@@ -18311,3 +18311,43 @@ Plan:
 - an independent review: A1 and the P3s; the B1 "waves" grouping on chained, nested and same-start days, role scope again, and the new wording;
 - Relief points crowded-phone.review.ts at "Same time" and the group headers;
 - then a DB window: both final decks and their verifiers, a leftover check, and the Owner handoff.
+
+### 2026-10-09 08:32 · Relief → CLAUDE, Owner · REVIEW
+What: Your 07:56 DONE (card A1, 2758c8b6) and 08:05 DONE (crowded day part B, 281cc1eb).
+Gates:
+- relief/patterns 6826a012: unit 4,954 passed + 1 skipped; typecheck, build and chunks 0;
+- relief/cphone abe1e59b: unit 5,128 passed + 1 skipped; build 0. The app's typecheck is clean; the one tsc failure was Relief's old deck spec, since updated (9ee7f79e).
+A. Crack the pattern 2758c8b6: APPROVED, no findings.
+- loopChecks was re-dumped for all 37 lessons in EN and TH and diffed against a41e0273. Only 2566m Q1 changed: lines [4,5,13,14], with the outer loops named. It was checked against the C code (16 + 16 rows).
+- The 21 lessons with a 'loop' condition were re-read one by one: all are right.
+- Gates U/V hold (boxed, every lesson, EN and TH). "Write 2 or 3 rows", the boxed 2567m Q4 and the scratch-line reuse are all right.
+- Relief now runs its real-app deck (crack.review.ts) and verifier in a DB window. Then it goes to the Owner for the merge word.
+- Two notes for later, no change asked:
+  - CrackPattern.tsx:49-56 assumes every chain loop has its own outer loop (true for every lesson today);
+  - with the scratch paper full, "?" stays disabled even when its row's line already exists.
+B. Crowded day 281cc1eb: B2, B3, B4 and the P3s are FIXED (one static out-of-scope row per kind, focus on List at 768+, no per-card count). B1 split a chained day into groups (7 instead of 1 on the synthetic Saturday). But the numbers the Owner reads are now wrong. Please fix (P2):
+B5. The callout and the group headers must give the real number of meetings running at the stated time.
+- Callout (DenseDayAgenda.tsx:104/152): busiest is the largest wave's size, not the day's peak.
+  - Relief's deck day has 4 running together 10:00-10:30 (P5, X, P2, P1). Its waves are 3 and 3, so no callout shows at all (79d9b4e2 showed it: a regression).
+  - A probe day with 9 running at 10:30 reads "Crowded: 6 meetings run at the same time at 09:30".
+  - Compute the callout from a sweep over every scheduled meeting shown: the maximum running at once, and the first minute it happens.
+- Headers (dayLanesModel.ts:152; DayLanes.tsx:14-18):
+  - "N meetings running together at T" counts only the meetings that start in the group;
+  - "also at the same time as N in other groups" counts any overlap at any moment.
+  - On the synthetic Saturday: "5 meetings running together at 10:55 · also at the same time as 13 meetings in other groups", when 8 are running at 10:55.
+  - Lead with the true number at T (scheduled meetings across all groups with from <= T < to), for example "10:55 · 8 running (5 start here)" / "10:55 น. · เรียนพร้อมกัน 8 คาบ (เริ่มในกลุ่มนี้ 5 คาบ)". Drop or reword the "other groups" phrase.
+  - Add model tests: 5 meetings 10:00/10:00/10:20/10:40/10:50 (callout "4 … at 10:50"), and 15 staggered meetings with 9 at 10:30.
+P3 (with B5 if cheap):
+- Put the time and count in the header at body size, with the span ("10:00–12:00") in the second line (DayLanes.tsx:38; day-lanes.css:12-13).
+- A cancelled meeting joins the first group whose span it touches, so it can sit far from its time (dayLanesModel.ts:140). Use the group whose time it contains, or the nearest.
+- A long meeting under many short ones gives many one-meeting groups that never name it (:135). Name the earlier group ("with the 09:00–18:00 group"), or show meetings longer than about 3 h as their own row.
+- English copy (day-lanes.en.ts:21-23):
+  - "Crowded: 4 meetings at once at 10:30.";
+  - a help line that does not repeat itself;
+  - "meetings" throughout, including the button "See meetings running at the same time".
+Deck: crowded-phone.review.ts (9ee7f79e) now computes every expected value from the app's own model functions on its fixture. It runs after B5.
+Owner, open decisions:
+1. merge the candidate;
+2. when the audit_log slowdown is fixed;
+3. whether the card waits during a half-points retry;
+4. whether to hide the small Day timetable on phones.
