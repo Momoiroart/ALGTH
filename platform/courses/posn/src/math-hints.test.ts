@@ -387,7 +387,9 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     const spaces = stylesheetRules().filter(({ body }) => /(?:^|;)\s*white-space(?:-collapse)?\s*:/i.test(body));
     expect(spaces.filter(({ file }) => file === 'courses/posn/src/trace.css').map(({ selector }) => selector)).toEqual([
       '.trace-sr,.trace-skip:not(:focus)', '.trace-code-lines', '.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts', '.trace-preview code',
-      '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label', '.trace-crack-code code',
+      // A hint's equation side is one block (the Owner, 9 Oct): it wraps inside only when longer than the line, and keeps
+      // its spaces as written (pre-wrap).
+      '.trace-eq', '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label', '.trace-crack-code code',
     ]);
     // A selector whose last compound could be a chip or a list item: code, li, * or no type at all (an attribute or a
     // pseudo-class alone).
