@@ -151,7 +151,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                     <td key={c} data-flag={flagged || undefined}>
                       <input id={cellId(round, c)} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
                         autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
-                        placeholder={i === 0 ? table.columns[c].guide : undefined}
+                        placeholder={i === 0 ? table.columns[c].guide : undefined} title={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
                         onChange={event => onEdit(i, c, event.target.value)} onFocus={() => { onFocusColumn(c); onFocusCell?.(round, c); }} onBlur={() => onFocusColumn(null)}
                         onKeyDown={event => onKeyDown(event, round, c)}/>

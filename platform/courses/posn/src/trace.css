@@ -730,6 +730,8 @@ details.trace-computer,.trace-worked{min-width:0}
   .trace-work:has(.trace-scratch input:focus)>.trace-game>:not(.trace-game-scene){display:none}
   .trace-work:has(.trace-scratch input:focus)>.trace-game .trace-game-scene{min-height:0;padding-top:22px}
   .trace-work:has(.trace-scratch input:focus)>.trace-game .trace-game-body{zoom:.55}
+  /* The line strip under it says the sum: no bubble cut at the strip's edge (Relief 23:23 P3 3). */
+  .trace-work:has(.trace-scratch input:focus)>.trace-game :is(.trace-game-bubble,.trace-game-float,.trace-game-throw){display:none}
   .trace-work:has(.trace-scratch input:focus) .trace-focus-line{top:var(--trace-game-strip)}
   .trace-work:has(.trace-scratch input:focus) .trace-table thead :where(th,td){top:calc(var(--trace-game-strip) + var(--trace-strip,44px))}
   .trace-work:has(.trace-scratch input:focus) .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-strip,44px) + 56px)}

@@ -100,6 +100,10 @@ export type JumpRule =
   | { kind: 'times'; r: number }
   | { kind: 'cycle'; deltas: number[] };
 export function ruleOf(values: readonly number[]): JumpRule | null {
+  // A cycle first (Relief 23:23 P2 1): +1, +1, +1, +1, -4 repeated must not read as "+1 each round" off the last five.
+  // cycleOf never matches a steady change, the two before added, a growing change or a multiply.
+  const cycle = cycleOf(values);
+  if (cycle) return cycle;
   const v = values.slice(-5);
   if (v.length < 3) return null;
   const d = v.slice(1).map((x, k) => x - v[k]);
@@ -111,7 +115,7 @@ export function ruleOf(values: readonly number[]): JumpRule | null {
     const r = v[1] / v[0];
     if (r !== 1 && v.slice(1).every((x, k) => x === v[k] * r)) return { kind: 'times', r };
   }
-  return cycleOf(values);
+  return null;
 }
 /** The shortest cycle of 2 to 6 changes that the child's last two cycles both follow (not one steady change). */
 function cycleOf(values: readonly number[]): JumpRule | null {

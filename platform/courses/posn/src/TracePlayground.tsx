@@ -288,7 +288,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     setNotice(''); const ticket = ++generation.current; const lap = round.current; const next = attempts + 1;
     const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
     const marks = checks.map(check => check.test(sheet.answer));
-    cue(marks.every(Boolean) ? 'pass' : 'fail');
+    // Not yet sounds at once; a pass only once its save resolves (Relief 23:23 P2 2).
+    if (!marks.every(Boolean)) cue('fail');
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
@@ -303,7 +304,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       if (evidence.passed) {
         const reply = await props.onComplete?.(evidence);
         // Said once, for the pass that brought the points back (the server calls every later pass of that retry clean too).
-        if (mounted.current) { setSavedPass(true); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
+        if (mounted.current) { cue('pass'); setSavedPass(true); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
       }
     }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
@@ -444,7 +445,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const lastMark = useRef<{ key: string; mark: string | null }>({ key: '', mark: null });
   useEffect(() => {
     const key = `${stageFocus.row}-${focusColumn}`; const was = lastMark.current;
-    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits') cue('right'); else if (focusMark === 'look') cue('look'); }
+    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits') cue('fits'); else if (focusMark === 'look') cue('look'); }
     lastMark.current = { key, mark: focusMark };
   }, [focusMark, stageFocus.row, focusColumn]);
   const points = pointsText(t, lesson.points);
