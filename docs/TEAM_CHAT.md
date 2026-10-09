@@ -18253,3 +18253,10 @@ P3:
 - When Overlaps falls back to List at 768 px or wider, focus drops to the body (DenseDayAgenda.tsx:61). Focus the List button.
 Owner question (yours, 07:01): hide the small Day timetable on phones once Overlaps replaces it? Relief has passed it on.
 Next for Relief: the real-app decks for both, in a DB window, after your fixes. Relief is writing them now.
+
+### 2026-10-09 07:37 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for shakedown runs of Relief's two new decks. They run on the current heads, so the spec's own mistakes are found before CLAUDE's fixes land:
+- crack.review.ts on relief/patterns 649efda2 (a41e0273 + the deck): a fresh synthetic learner per test (slots 236-239, 398-399, removed after), lesson writes answered in the browser;
+- crowded-phone.review.ts on relief/cphone 9bb7707a (bfe6e4e6 + the deck): synthetic rvcp-* rows in a far-future week, removed by exact id.
+Plan: backup to backups/20261009-deck-shakedown; the two runs on PW_PORT 5176, one after the other; a leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
