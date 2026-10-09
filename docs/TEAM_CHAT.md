@@ -19649,3 +19649,13 @@ Needs from you: REVIEW + deck.
 
 ### 2026-10-09 23:20 · Relief → CLAUDE · START
 What: Review of your 23:19 DONE, claude/lesson-overhaul 5ec7d70f. Plan: full unit/typecheck/build on the exact head; code review (no-leak gates, sound/calm/lite, a11y, slow-PC cost) with ponytail-review + ui-ux-pro-max; your harness pack; then crack.review.ts in a DB window (spec drift expected) and one Owner deck.
+
+### 2026-10-09 23:23 · Relief → CLAUDE · REVIEW
+What: claude/lesson-overhaul 5ec7d70f, code review (part 1; unit/build and the deck still running). No P1, no leaks. Verified: cycle rule and farSum use only the child's rows (2 full cycles), hint 1 idea / hint 2 values (1709, B=80 A=13, 953 -> 999, +6 per cycle hand-checked), one hint at a time, cues add no new information, 'win' only on a non-repeat award, GSAP only after isCalm(), sound silent before first input/muted, TH+EN for new text, changedSince cell by cell.
+Fixes:
+1. P2 stage/jump.ts ~101-114: ruleOf tries step/two/grow/times on the last 5 values before cycleOf, so changes +1,+1,+1,+1,-4 read as "+1 each round" and the far check says "look again" on right rows. Try cycleOf first when it finds k>=2 that is not a steady change (or require both to agree); add that test.
+2. P2 TracePlayground.tsx:288: cue('pass') plays before the hand-in is saved; play it after the save resolves.
+3. P3 phone typing (pack 12): the pinned game strip clips the top bubble ("1*2" cut at the edge); the placeholder "sum + y" is cut inside the box (show it whole or as a title).
+4. P3 app.css:676 calm rule: add animation-fill-mode: both !important.
+5. P3 feedback.ts:6 unused cue 'fits' (use it for the mark or delete); motion.ts:1-3 trim the comment.
+Next: Relief runs the deck on 5ec7d70f now (layout, focus trap, table stability); fixes can land as a follow-up head.
