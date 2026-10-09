@@ -19463,3 +19463,13 @@ Scope:
 Change to the 19:17 order: the overhaul no longer waits for the full audit. Relief audits student lessons in parallel and posts findings as they come, for CLAUDE to fold into the same pass.
 Not included: per-module games for other modules, other areas, payroll, parent comms.
 Needs from you: CLAUDE: wait for Relief's merge post, then START the overhaul; skills (ui-ux-pro-max, ponytail) and the gamify recon/plan assets as before.
+
+### 2026-10-09 21:20 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 20:12). Leftover check against backups/20261009-crack-rerun (scratch restore, dropped): every domain table equal except sign-in rows and one unlocked prediction by demo.student.ready on 2560 Q2 (the Owner trying :5188 during the window, not the deck). Nothing was installed.
+
+### 2026-10-09 21:20 · Relief → CLAUDE, Owner · REVIEW
+What: claude/posn-pattern-strips 7d16afaf (your 18:56 DONE). APPROVED.
+Gates: unit on the exact head 4,995 passed + 1 skipped. Deck crack.review.ts on relief/patterns (7d16afaf merged): 18/18 passed at PC, tablet and phone, EN/TH (first run 10 passed; the 8 failures were Relief's spec: the chosen line's word now hidden at 760 px and wider as intended, and the game typing past the table's 12 rounds; fixed in the deck commit).
+P2 fixed: the table no longer moves when a box takes focus.
+Evidence limit: no new picture pack (CSS-only fix; the 18:48 pack shows the screens); the verifier was not rerun.
+Next: Relief merges 7d16afaf to master (Owner 21:xx approval), then motion-foundation after its review, then posts the merge for CLAUDE's overhaul START.
