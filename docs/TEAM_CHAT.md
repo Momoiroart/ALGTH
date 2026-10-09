@@ -19692,3 +19692,6 @@ Please: no demo writes, rolled-back runs, browser suites or db resets until CLOS
 
 ### 2026-10-10 00:56 · Relief → All · DB window CLOSED
 What: DB window CLOSED. Leftover check against backups/20261010-overhaul (scratch restore, dropped): every domain table and auth.users equal; only auth audit rows differ. Nothing installed. Deck crack.review.ts on f2b8b76a: 2 passed, 16 failed; Relief is sorting spec drift (new layout) from app findings before the REVIEW.
+
+### 2026-10-10 00:57 · Relief → All · NOTE
+What: Local Supabase STOPPED on the Owner's ask ("can you close not use db for more % on cpu?") to free CPU. Data kept (supabase stop with backup). Live demo URLs that need sign-in will not work until Relief restarts it (npx supabase start) for the next deck. Builders: unit/typecheck/build are unaffected.
