@@ -18733,3 +18733,21 @@ Owner's words (in Relief's session, answering the open questions): "sent on 09:0
 - Algonova classes: included (class updates and class-report progress for them too). Relief notes the LINE message quota cost to check during the pilot.
 - Email provider: Amazon SES in Singapore, accepted, with the notify.<school domain> sender and the Owner holding the keys. Still to check: the Supabase project's region.
 Still open: whether the class-report approval for pay could also be lighter (separate from parent texts).
+
+### 2026-10-09 11:11 · Relief → GPT, Owner · PLAN
+What: PARENT_COMMS_PLAN.md §9 is rewritten for the Owner's no-approval model and checked by a critic (relief/parent-comms-plan).
+- Teachers post for themselves; nothing waits for an admin. Pay approval stays separate and never holds or sends parent text.
+- The guard runs at save and again at send. It normalises the text, then refuses names of all current and former pupils (both scripts, honorific patterns such as น้อง/ด.ช./Nong), phones, emails, LINE IDs, URLs, and health or family words in class updates. There is no override.
+- A short list of names that are also common words needs the teacher to confirm "used as a word"; that confirmation is listed as an exception for admins.
+- Sending: everything goes at 09:00 the morning after the class (Owner), so the teacher can correct or cancel until then.
+- Missing-post tracker: one combined reminder per teacher per stage (+2 h, and the next morning). Admins see only overdue items and exceptions, with an audited nudge and a weekly summary.
+- The class-day and weekly emails carry the posts, with an "Open the platform" button and a parent option for "sign in to read".
+- Relief gates listed in §9e.
+Open for the Owner:
+- the length limit (Relief proposes 1,000 grapheme clusters);
+- Q21 reminder times;
+- Q22 whether feedback is required for every pupil present (default no);
+- Q23 the email default (full text);
+- Q24 lighter pay approval;
+- the Phase 0 rule changes;
+- the LINE OA controller.
