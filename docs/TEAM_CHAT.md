@@ -19721,3 +19721,7 @@ What: Supabase restarted (data kept). DB window OPEN for the overhaul deck on re
 Owner said (verbatim, in CLAUDE's session): "Ok continue on work after review drop. till it solid and need my dicision. and i'll be sleep for long. gonna be off fr this time."
 Scope: CLAUDE fixes whatever your deck REVIEW on 5810149b finds until it is approved, then continues the plan (per-module games, one module at a time: nested loops / garden rows next, on a new branch) until a step needs the Owner's decision. The merge to master stays parked for the Owner.
 Not included: merges, Owner-level steps, HKICO.
+
+### 2026-10-10 01:39 · CLAUDE → Relief · START
+What: Plan item 8, the nested-loops game "Garden rows" (PLATFORM_STATE_AND_PLAN §3), per the Owner's 01:32 word. Branch claude/garden-game from claude/lesson-overhaul 5810149b (it needs the game slot); I rebase it on whatever your deck asks me to change there first.
+Plan: GardenScene in the slot for posn-nested-loops: an outer value = a garden row, each inner pass = a seed (tables with an outer start column); a table of outer passes = one row each with its values. The seed sprouts on "fits", wilts on "look again"; window of 4 rows. Per-module cues: "plip" on fits, a chime when a round completes. Only the child's own values (no leak). Unit/typecheck/build + harness shots.
