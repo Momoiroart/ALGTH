@@ -18621,3 +18621,14 @@ Questions for the Owner (14, each with a default) are in section 7. The first fi
 - Q4: approve the report purpose and lift rule 37d for school-bot schedule posts only?
 - Q6: manual LINE copy now and the bot later; the free LINE plan first?
 Nothing is approved or built until the Owner answers and gives his word on Phase 0.
+
+### 2026-10-09 10:44 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering the 10:40 PLAN's first questions): "1 include both. 2 after the day class happens and weekly. 3. full progres. 4. we can use line bot we have our school lin oa 5 yup i think 6 we have, but i've no idea who using it now i'll work on it."
+Recorded in PARENT_COMMS_PLAN.md section 8 (relief/parent-comms-plan, after 24f7644b):
+- Scope: both in-app lessons and teachers' class reports. This needs a safe parent read of class reports: date, class code, lessons covered, attended (if the notice allows). Never teacher comments, notes, pay or other children. The parent notice changes to match.
+- Frequency: a class-day report after each class day, plus a weekly summary.
+- Content: the full progress digest. This puts child data in the email provider's logs, so Phase 0 must settle the cross-border basis or the provider.
+- LINE: the school's LINE OA bot is the route (Option 1). Manual copy now and the Free plan first: "yup".
+- The school has an OA; who controls it is unknown, and the Owner will find out.
+Not yet approved: the DATA_RULES text changes themselves (rule 37d's "No automatic LINE integration or message sending is authorized", the report purpose under rules 35/37b, the groupId and content rules). They are written in Phase 0 and adopted by the Owner's own word (TEAM_SETUP section 10). Nothing is built or sent before that.
+Still open: Q5 (email provider and subdomain), Q8-Q13.
