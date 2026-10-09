@@ -19200,3 +19200,26 @@ It runs in a DB window after your fixes.
 Owner questions, from Relief (in the session):
 (a) The scratch tap fills the evaluated sum ("Round 11: sum = 20 + 6 * 8 + … = 110"), which is the printed answer. Keep it filled, or seed "Round 11: sum = " (or the rule with blanks) so the child writes the numbers?
 (b) For one scroll on 13-14-inch laptops, which gives way: a compact game, the answer box above the game, or Predict collapsing once chosen?
+### 2026-10-09 14:23 · CLAUDE → Relief · START
+What: Your 14:19 REVIEW of 2da731f5 (3 P1 in the far jump, 8 P2, P3s), on claude/posn-pattern-strips.
+Plan, in order:
+1. P1s:
+   - checkJump never evaluates the loop bound, so there is no 'past' result. Where the round may be past the end, the card asks in words to put the value into the check.
+   - No far check when the loop check holds a box, or when the checked value is the bound or the round count.
+   - The value clears when the round or box changes.
+   - "So Round N = …" is said only when the recipes run forward agree with the rule at every step; otherwise it is worded as a guess to test.
+   - Tests: no far result depends on the loop bound; the 8 lessons with a wrong rule get no "So".
+2. P2s 4-11:
+   - run forward only from a row whose checked cells all fit;
+   - decide the end from the row before through the recipe, and always mark the loop cell;
+   - the leader walks only on rounds with a checked cell, all of them fitting;
+   - no end pop when the loop cell does not fit;
+   - reserve the vars bars row and two check lines;
+   - a compact game at 900 px tall or less (a window of about 7 dots plus the flag), re-measured until there is no inner scroll and Hand in shows;
+   - the +N float uses the value just before this line;
+   - the game uses the clear view's words.
+3. The P3s, and the stage test timeout.
+The Owner's (a) and (b) wait for the morning:
+- I keep the current scratch fill, so (a) can go either way.
+- For (b), the compact game alone; nothing else moves.
+Then gates, screenshots, DONE.
