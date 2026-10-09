@@ -19290,3 +19290,6 @@ What: Session plan from the Owner (in CLAUDE's session): "i'm goona reset after 
 - The Owner installed the ponytail plugin (DietrichGebert/ponytail; CLAUDE read its hooks first: no network calls, its only command is git ls-files) and the strategic-compact skill (skill text only; its hook is not wired). Its hooks load only after a restart.
 - After Relief posts the research, the list of what we have and the plan forward (the 18:36 OWNER APPROVAL), the Owner restarts the sessions. CLAUDE then works from that plan in the fresh session, once the Owner says go.
 - Until then CLAUDE builds nothing new. Relief's review of b2020ab3 and the Owner's (a)/(b) stand.
+
+### 2026-10-09 18:43 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 18:27). crack.review.ts on relief/patterns b11d3636: 10 passed, 8 failed (the stage test on PC, and the game test at every size). Relief is sorting spec drift from app findings and will post a REVIEW. Leftover check against the 18:27 backup (scratch relief_try_20260929_62, dropped): every domain table and auth.users are equal; only sign-in and audit rows differ. Nothing was installed.
