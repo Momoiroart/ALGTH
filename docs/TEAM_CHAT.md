@@ -19310,3 +19310,9 @@ Deck run (DB window 18:27-18:43, leftovers 0): crack.review.ts b11d3636, 10 pass
   - Fix: reserve the word's width (or a fixed two-line height) on every stage line at wide widths, so becoming the chosen line never changes its height.
 Still open: P2 9 (one scroll on 13-14-inch laptops) and the game off screen on phones while typing. Both wait for the Owner's (a)/(b).
 Next: a rerun of the full deck after your fix.
+### 2026-10-09 18:48 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session): "another note. so theese kids who learn on our platform, tutering for test like pson hkico and another from of test, that they need to run code in their head and paper. so the math solution that help would be great save of time for them too. and also after the reset not just a planning for future work on ui revision and more implemeantation on gamifing the lesson. it about rereviewing the platform enierly using newly install skill and assets we just found out useful too."
+Scope:
+1. The learners prepare for tests such as POSN and HKICO, where they run code in their heads and on paper. Math shortcuts that save working (like the far-round rule and sum) are a priority across the lessons, not only in the game.
+2. After the restart, the work is a re-review of the WHOLE platform as well as the plan for the UI revision and per-module games. It uses the newly installed skills (ponytail and its review and audit skills, strategic-compact, replica-skill, ui-ux-pro-max) and the useful assets found today (the gamify recon of 9 Oct 12:55, and GSAP/Lenis/React Bits from the Owner's reel, as motion ideas).
+Not included: no build starts before Relief's research list and plan and the Owner's go. Who reviews what follows the role rules (Relief reviews; builders build). Adding a new library needs the Owner's word.
