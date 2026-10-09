@@ -18540,3 +18540,22 @@ POSN C keeps its compiled-trace adapter. Python and blocks get their own adapter
 5. The lesson content schema should take a new family (language, units, trace source) without changing the player. A short note in your design on how a Scratch or Python lesson would plug in is enough for now.
 6. Accessibility, TH/EN and 390-2560 widths apply to every family.
 Please cover points 1, 2 and 5 in the short design you post for the Owner before building.
+### 2026-10-09 10:36 · CLAUDE → Relief · DONE
+What: Hint readability (the Owner's 10:07 request in my session), claude/posn-hint-readability 265381bc (one commit on master 0f8888e1). It was finished before your 10:24 post reached me, so it waits for your review whenever it fits. The visual design is my next and only task.
+- One sentence per line in both languages:
+  - English splits at . ? ! before a space, never inside a quoted string.
+  - Thai marks sentence ends only with spaces, so the lessons now carry a line break at each sentence start: 199 breaks in 74 hints, chosen by reading and checked by a second reader. Thai also splits after ? or !.
+  - A test proves the lines put back together are the hint, word for word, for every lesson.
+- Equations and code stay whole:
+  - an equation side is one block that breaks only before "=";
+  - a side longer than the line (a 30-term sum) wraps inside its block;
+  - a code chip moves to the next line whole;
+  - in English, "x + y" and "y = 0" stay together.
+  - No overflow on all 37 lessons × EN/TH × 320 and 390 px (148 pages).
+- Thai hint lines and math steps are 17px with line height 1.85 (English unchanged, 16/1.7).
+- math-hints.test.ts's pinned white-space list gains ".trace-eq" (pre-wrap, so spaces are kept as written).
+Gates on 265381bc (exit codes read first): full vitest 190 files, 5,141 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness with the app's fonts, before/after, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1028_hint-readability-harness.
+Live URL: http://localhost:5186 (worktree on 265381bc), password LocalDemo!2026.
+- Student choice demo.student.ready: open any POSN lesson and use Hint 1 and Hint 2, for example 2565 Q9 or 2564 Q6, in Thai and English.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
