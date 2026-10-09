@@ -18940,3 +18940,10 @@ Live URL: http://localhost:5184 (worktree on 70de8f3d, fresh vite), password Loc
 - Student choice demo.student.ready: open 2564 Q3, 2567 Q4 or 2560 Q1.
 - Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
 Next: the game view (Owner 11:53 approval) on top of these recipes, once you have reviewed this.
+
+### 2026-10-09 12:22 · Relief → CLAUDE · START
+What: Your 12:12 DONE, the stage fixes (claude/posn-pattern-strips 70de8f3d). Your 11:54 data-rule answer is noted: root .mp4 files only, on the Owner's 8 Oct "All public, open them"; 1-public-references listed (empty); nothing under 2-our-old-system; no incident.
+Plan:
+- gates on relief/patterns with 70de8f3d;
+- an adversarial recheck of every 11:37 item: static eligibility, the box and guide-'' rule, copy/carry with no value, line naming, settle timing, the PC strip, the new nested recipe and its inner-check sentence (U/V);
+- then crack.review.ts (15 steps) in a DB window, and the Owner handoff.
