@@ -723,19 +723,19 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-sheet-label .trace-step-now{font-size:14px;font-weight:700;color:var(--color-ink);margin:0}
 /* Fitted side panel: Hand in sticks to its bottom edge while the panel scrolls (audit P1-2). */
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:sticky;bottom:0;z-index:2;padding:6px 0;background:var(--color-surface);box-shadow:0 -8px 8px -8px color-mix(in srgb,var(--color-ink) 25%,transparent)}
-/* Phone and tablet: while a table box has focus the game shrinks to a strip of its slimes and values that stays at the
-   top (audit P1-3), and the line strip sits just under it; the table head and a focused box clear both. */
-@media(max-width:1231px){
-  .trace-work:has(.trace-scratch input:focus)>.trace-game{position:sticky;top:0;z-index:4;height:var(--trace-game-strip);overflow:hidden;padding:4px 8px;box-shadow:0 6px 10px -6px rgba(0,0,0,.4)}
-  .trace-work:has(.trace-scratch input:focus)>.trace-game>:not(.trace-game-scene){display:none}
-  .trace-work:has(.trace-scratch input:focus)>.trace-game .trace-game-scene{min-height:0;padding-top:22px}
-  .trace-work:has(.trace-scratch input:focus)>.trace-game .trace-game-body{zoom:.55}
-  /* The line strip under it says the sum: no bubble cut at the strip's edge (Relief 23:23 P3 3). */
-  .trace-work:has(.trace-scratch input:focus)>.trace-game :is(.trace-game-bubble,.trace-game-float,.trace-game-throw){display:none}
-  .trace-work:has(.trace-scratch input:focus) .trace-focus-line{top:var(--trace-game-strip)}
-  .trace-work:has(.trace-scratch input:focus) .trace-table thead :where(th,td){top:calc(var(--trace-game-strip) + var(--trace-strip,44px))}
-  .trace-work:has(.trace-scratch input:focus) .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-strip,44px) + 56px)}
-}
+/* Phone and tablet: while a table box has focus and the game has scrolled away, a small copy of its slimes and values
+   is pinned at the top (audit P1-3), the line strip just under it. The copy takes no room in the page (a 0-height pin
+   with the strip drawn over it), and the real game keeps its size, so nothing ever moves (Relief 01:02 P2 7, 8). */
+.trace-game-pin{position:sticky;top:0;z-index:4;height:0}
+.trace-game-pin>.trace-game{position:absolute;inset:0 0 auto;height:var(--trace-game-strip);overflow:hidden;padding:4px 8px;box-shadow:0 6px 10px -6px rgba(0,0,0,.4)}
+.trace-game-pin>.trace-game>:not(.trace-game-scene){display:none}
+.trace-game-pin .trace-game-scene{min-height:0;padding-top:22px}
+.trace-game-pin .trace-game-body{zoom:.55}
+/* The line strip under it says the sum: no bubble cut at the strip's edge (Relief 23:23 P3 3). */
+.trace-game-pin :is(.trace-game-bubble,.trace-game-float,.trace-game-throw){display:none}
+.trace-work[data-pinned] .trace-focus-line{top:var(--trace-game-strip)}
+.trace-work[data-pinned] .trace-table thead :where(th,td){top:calc(var(--trace-game-strip) + var(--trace-strip,44px))}
+.trace-work[data-pinned] .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-strip,44px) + 56px)}
 .trace-player{--trace-game-strip:104px}
 /* Fitted wide page: the game has a fixed height for each screen height (its message can take one or two lines), so a
    settling mark never moves the table under it (Relief 7d16afaf: the table never moves). */

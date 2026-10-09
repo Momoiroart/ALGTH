@@ -225,6 +225,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     watch?.observe(document.body);
     return () => { window.removeEventListener('resize', fit); watch?.disconnect(); sheet.style.removeProperty('--trace-fit'); delete sheet.dataset.fit; };
   }, [wide]);
+  // Phone and tablet: is the real game scrolled out of view? Then a box with focus pins a small copy of it (trace.css).
+  const workRef = useRef<HTMLDivElement>(null); const [gameOut, setGameOut] = useState(false);
+  useEffect(() => {
+    const game = workRef.current?.querySelector(':scope > .trace-game');
+    if (wide || !game || typeof IntersectionObserver !== 'function') return;
+    const watch = new IntersectionObserver(([entry]) => setGameOut(!entry.isIntersecting));
+    watch.observe(game);
+    return () => watch.disconnect();
+  }, [wide]);
+  const pinned = !wide && focusColumn !== null && gameOut;
   const generation = useRef(0); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
 
@@ -527,10 +537,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
             {wide && <ToolsBar labelled id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools}/>}
           </div>
-          <div className="trace-work" data-tool={(wide && tool) || undefined}>
+          <div ref={workRef} className="trace-work" data-tool={(wide && tool) || undefined} data-pinned={pinned || undefined}>
             {wide && <ToolPanels id={id} open={tool} tools={tools}/>}
-            {/* The game on top of the table at every width (the Owner 20:40: the visualization is the main focus); on a phone
-                or tablet it shrinks to a strip that stays in view while a table box has focus (audit P1-3, trace.css). */}
+            {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
+            {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
+            {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
+              {pinned && <GameStage id={`${id}-pin`} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module}/>}
+            </div>}
+            {/* The game on top of the table at every width (the Owner 20:40: the visualization is the main focus); it never
+                changes size, so the table never moves (Relief 01:02 P2 7). */}
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module}/>
             {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it, in the
