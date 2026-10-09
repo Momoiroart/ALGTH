@@ -1,0 +1,61 @@
+// "What the code does" (the Owner, 9 Oct: the code's consequence shown on top of the table; the base for every lesson
+// family: POSN C now, Python, Scratch and Blockly later). This file has no C in it: a family's adapter (stage/c.ts for
+// C) turns its lesson into a StageRecipe, and the stage (components/CodeStage.tsx) reads only that.
+
+/** The lesson's language. Each has its own adapter and evaluator; the stage, table, gates and hints are shared. */
+export type StageLanguage = 'c' | 'python' | 'scratch' | 'blockly';
+
+/**
+ * What lights up when a step runs: a line of a text language, or a block of a block language (Scratch, Blockly).
+ * The code view lights a line; a block view (later) lights the block with this id.
+ */
+export type UnitRef = { kind: 'line'; line: number } | { kind: 'block'; id: string };
+
+/** Where a value comes from in the child's own table: this row (0) or the row before (-1), and the column. */
+export interface CellSource { row: 0 | -1; column: number }
+
+/**
+ * One table column, as the stage explains it: the unit that writes it and, when the family can check it, the recipe
+ * that works the value out from the child's own earlier cells.
+ */
+export interface StageCell {
+  column: number;
+  unit: UnitRef;
+  /** The unit as shown (the code line as printed, or a block's label). Code, never translated. */
+  text: string;
+  /** The variable written; '' for a printed value. */
+  target: string;
+  /**
+   * The check, when there is one: `expression` in the family's language with each `inputs[k].name` taken from the
+   * child's cell at `inputs[k].from`. A column gets one only when the recipe gives the real run's own value in every
+   * row (the family proves it, never shown), so a ✓ always means "this fits the code, with your numbers".
+   */
+  recipe?: { expression: string; inputs: readonly { name: string; from: CellSource }[] };
+}
+
+/** The table's loop check, shown at a row's end with the child's numbers. `column`: the cell holding `name` there. */
+export interface StageLoop { unit: UnitRef; text: string; check: string; name: string; column: number; boxed: boolean }
+
+export interface StageRecipe {
+  language: StageLanguage;
+  /** One per table column, in the table's order (the order the units run in a row). */
+  cells: readonly StageCell[];
+  loop: StageLoop | null;
+}
+
+/**
+ * A family's evaluator: the value of `expression` with `values` put in (each name's value as the child wrote it),
+ * as the language's own text for a cell, or null when it cannot be worked out. `char` names hold letters.
+ */
+export type StageEvaluate = (expression: string, values: Readonly<Record<string, string>>, chars: ReadonlySet<string>, targetIsChar: boolean) => string | null;
+
+/** A check of one cell the child wrote: it fits the code with the child's numbers, or not; never the right value. */
+export type CellMark = 'fits' | 'look' | 'none';
+
+/** What the stage shows for one cell of a row: the inputs put in, and the mark of what the child wrote. */
+export interface CellView {
+  column: number;
+  /** The expression with the child's values put in ("3 + 5"), or '' when an input is still blank or there is no check. */
+  filled: string;
+  mark: CellMark;
+}

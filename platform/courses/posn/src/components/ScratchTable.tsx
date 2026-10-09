@@ -3,7 +3,7 @@
 // the true round count (counting the rounds is the trap). For the same reason it never groups rows into the
 // computer's bands (E13 table.outer) or loops (E15 table.then): that would show how many rows each pass of the outer
 // loop, or each loop, makes.
-import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent } from 'react';
+import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
 import { lineList } from '../copy.ts';
 import { columnInputs, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
@@ -13,9 +13,13 @@ import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
 
-export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onWatchExample, onAdd, onRemove }: {
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, onWatchExample, onAdd, onRemove }: {
   ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
+  /** The box the child is on (its row counts the examples), for "What the code does" (CodeStage). */
+  onFocusCell?: (round: number, col: number) => void;
+  /** What the chosen line does with the child's numbers, after the line in the strip that sticks above the table on phones. */
+  stripNote?: ReactNode;
   onWatchExample: () => void; onAdd: () => void; onRemove: () => void;
 }) {
   const { id, t, lesson, rounds, code, trace, locale } = ctx; const table = lesson.table; const width = table.columns.length;
@@ -83,6 +87,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
       <div ref={stripRef} className="trace-focus-line" aria-hidden="true">
         <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code>
+        {focusColumn !== null && stripNote}
       </div>
       <table className="trace-table" aria-describedby={`${id}-work-help`}>
         <caption className="trace-sr">{t.workingCaption}</caption>
@@ -141,7 +146,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                         autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
                         placeholder={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
-                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => onFocusColumn(c)} onBlur={() => onFocusColumn(null)}
+                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => { onFocusColumn(c); onFocusCell?.(round, c); }} onBlur={() => onFocusColumn(null)}
                         onKeyDown={event => onKeyDown(event, round, c)}/>
                       {flagged && <span className="trace-flag"><Flag size={14} aria-hidden="true"/>{t.firstDifference}</span>}
                     </td>

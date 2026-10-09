@@ -2,9 +2,10 @@
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
+import { ArrowDown, ChartColumnIncreasing, Check, RotateCcw, Star } from 'lucide-react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
+import { CodeStage, defaultFocus, type StageFocus } from './components/CodeStage.tsx';
 import { CodeView } from './components/CodeView.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
 import { CrackPattern } from './components/CrackPattern.tsx';
@@ -26,10 +27,12 @@ import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import { trapCard } from './trapCard.ts';
 import {
-  CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, lessonLines, paperLimit, paperRows,
+  CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, isCharVar, lessonLines, norm, paperLimit, paperRows,
   parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
+import { cFamily, cRecipe } from './stage/c.ts';
+import { rowViews } from './stage/run.ts';
 import './trace.css';
 
 export type { Prediction };
@@ -123,6 +126,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // By printed line number (E5: a paper may number its code from 7 or 8).
   const code = useMemo(() => lessonLines(lesson), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
+  // What the code does: each column's recipe, proved on the real run (never shown), and which names hold letters.
+  const recipe = useMemo(() => cRecipe(lesson, code, trace, rounds), [lesson, code, trace, rounds]);
+  const charNames = useMemo(() => new Set(trace.vars.filter(name => isCharVar(trace, name))), [trace]);
+  const charColumns = useMemo(() => table.columns.map(column => isCharVar(trace, column.var)), [trace, table]);
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
   const facts = useMemo(() => ({ ...traceFacts(trace, rounds, table), ...answerFacts(lesson, trace) }), [trace, rounds, table, lesson]);
   const words = useMemo(() => lessonWords(lesson, trace, code), [code, trace, lesson]);
@@ -163,6 +170,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [saving, setSaving] = useState(false); const [error, setError] = useState('');
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
+  const [stageCell, setStageCell] = useState<StageFocus | null>(null);
   const [replay, setReplay] = useState<{ at: number } | null>(null);
   // "Draw it" in the replay's Screen (idea 3): kept on between replays of this visit, never saved.
   const [drawn, setDrawn] = useState(false);
@@ -358,6 +366,15 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     (document.getElementById(target) ?? document.getElementById(`${id}-add`) ?? answerRef.current)?.focus();
   };
   const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
+  // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
+  const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
+  const stripView = focusColumn === null ? null : rowViews(recipe, cFamily, mine, stageFocus.row, charNames, charColumns)[focusColumn];
+  const stripNote = stripView?.filled && focusColumn !== null ? (
+    <span className="trace-strip-note"><code translate="no" lang="en" dir="ltr">{stripView.filled}</code> →{' '}
+      <code translate="no" lang="en" dir="ltr">{norm(mine[stageFocus.row]?.[focusColumn]) || '?'}</code>
+      {stripView.mark === 'fits' && <Check size={16} aria-label={t.stageFits}/>}{stripView.mark === 'look' && <RotateCcw size={16} aria-label={t.stageLook}/>}
+    </span>
+  ) : null;
   const points = pointsText(t, lesson.points);
   // In a retry, a status line under the score: there from the retry's first hand-in (the result's heading takes focus
   // then), filled when the server says the pass was clean, so it is read out once, as it arrives. No XP: that stays as it was.
@@ -406,8 +423,12 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
           </div>
           <div className="trace-work">
+            {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it. */}
+            <CodeStage ctx={ctx} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus} chars={charNames} charTargets={charColumns}
+              onPick={(row, col) => document.getElementById(`${id}-r${row}-c${col}`)?.focus()}/>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
-              onEdit={editCell} onFocusColumn={setFocusColumn} onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
+              onEdit={editCell} onFocusColumn={setFocusColumn} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote}
+              onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
             {/* The computer's whole run only after a pass; once the answer was shown the worked answer has it. */}
             <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
             <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>

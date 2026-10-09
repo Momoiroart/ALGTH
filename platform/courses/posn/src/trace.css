@@ -421,3 +421,65 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-crack-code p{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0}
 .trace-crack-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 .trace-crack-ask{margin:0;padding-left:1.5em;display:grid;gap:6px}
+/* What the code does (the Owner, 9 Oct): on top of the working table, the row the child is on as the code runs it. One
+   thing moves (the value that lands), and only without reduced motion; every mark has an icon and a word, never colour
+   alone; each line is a 44 px button that moves focus to its box in the table. */
+.trace-stage{display:grid;gap:10px;min-width:0;padding:12px;border:2px solid var(--color-primary);border-radius:16px;background:var(--color-surface)}
+.trace-stage h3{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0;color:var(--color-ink)}
+.trace-stage h3 svg{color:var(--color-primary);flex-shrink:0}
+.trace-stage h3 small{font-size:15px;font-weight:800;color:var(--color-primary);background:var(--color-primary-soft);border-radius:999px;padding:2px 10px}
+.trace-stage>.trace-help{margin:0}
+.trace-stage-lines{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-width:0}
+.trace-stage-lines>li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;min-width:0}
+.trace-stage-lines>li[data-now]{background:var(--color-primary-soft);outline:2px solid var(--color-primary)}
+.trace-player .trace-stage-line{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;width:100%;padding:6px 8px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);text-align:start;font:inherit;cursor:pointer}
+.trace-player .trace-stage-line:disabled{cursor:default;opacity:1}
+.trace-player .trace-stage-line:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.trace-stage-line code{font-size:15px;overflow-wrap:anywhere;min-width:0}
+.trace-stage-ln{flex-shrink:0;min-width:2.2em;color:var(--color-muted);font-weight:800;font-variant-numeric:tabular-nums}
+.trace-stage-effect{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-inline:8px;min-width:0;font-size:16px}
+.trace-stage-gets code,.trace-stage-filled{font-weight:700}
+.trace-stage-filled{padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border);overflow-wrap:anywhere}
+.trace-stage-value{min-width:2.2em;padding:2px 8px;border-radius:8px;border:2px solid var(--color-ink);text-align:center;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:17px}
+.trace-stage-value[data-blank]{border-style:dashed;border-color:var(--color-primary);color:var(--color-primary)}
+.trace-stage-mark{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;border-radius:999px;padding:2px 10px}
+.trace-stage-mark[data-mark=fits]{color:#14532d;background:#dcfce7;border:1px solid #166534}
+.trace-stage-mark[data-mark=look]{color:#7c2d12;background:#ffedd5;border:1px solid #9a3412}
+.trace-stage-why{margin:0}
+.trace-stage-vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.trace-stage-var{display:grid;gap:2px;align-content:start;padding:6px 8px;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);min-width:0}
+.trace-stage-var code{color:var(--color-muted);font-weight:700;font-size:14px;overflow-wrap:anywhere}
+.trace-stage-var .trace-stage-now{color:var(--color-ink);font:800 22px/1.15 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-stage-var[data-target]{border-style:dashed;border-color:var(--color-primary);background:var(--color-primary-soft)}
+.trace-stage-var[data-target] .trace-stage-now{color:var(--color-primary)}
+.trace-stage-var[data-carried] .trace-stage-now{color:var(--color-muted)}
+.trace-stage-bars{display:flex;align-items:flex-end;gap:3px;block-size:26px}
+.trace-stage-bars i{display:block;inline-size:7px;border-radius:2px 2px 0 0;background:var(--color-primary)}
+.trace-stage-bars i[data-blank]{background:none;border-bottom:2px dashed var(--color-primary)}
+.trace-stage-check{margin:0;padding-top:8px;border-top:1px dashed var(--color-border)}
+.trace-stage-check code{font-weight:700}
+.trace-strip-note{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+.trace-stage-to{display:none;color:var(--color-muted);font-weight:700}
+/* Wide: each line on one row, its code then what it does. Narrow: the other lines are small line-number buttons and
+   the chosen line opens below them, so the table stays close. */
+@media(min-width:760px){.trace-stage-lines>li{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center}}
+@media(max-width:759px){
+  .trace-stage{gap:8px;padding:10px}
+  .trace-stage>.trace-help:first-of-type{display:none}
+  .trace-stage-lines{display:flex;flex-wrap:wrap;gap:6px}
+  .trace-stage-lines>li:not([data-now]){padding:0}
+  .trace-stage-lines>li:not([data-now]) .trace-stage-line{min-width:44px;width:auto;justify-content:center;padding:6px 10px}
+  .trace-stage-lines>li:not([data-now]) .trace-stage-line>code,.trace-stage-lines>li:not([data-now]) .trace-stage-effect{display:none}
+  .trace-stage-lines>li:not([data-now]) .trace-stage-to{display:inline}
+  /* The strip's numbers go on their own line under the code, so a long for line never strands a dot. */
+  .trace-focus-line{flex-wrap:wrap}
+  .trace-strip-note{flex-basis:100%;padding-inline-start:22px}
+  .trace-stage-lines>li[data-now]{order:9;flex:1 1 100%}
+  .trace-stage-vars{grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+  .trace-stage-var .trace-stage-now{font-size:19px}
+}
+.trace-strip-note code{font-weight:700}
+@media (prefers-reduced-motion:no-preference){
+  .trace-stage-lines>li[data-now] .trace-stage-value:not([data-blank]){animation:trace-land .28s cubic-bezier(.2,.8,.2,1)}
+  @keyframes trace-land{from{transform:translateY(-8px);opacity:.3}to{transform:none;opacity:1}}
+}
