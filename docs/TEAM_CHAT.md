@@ -18212,3 +18212,44 @@ Plan:
   - a recheck of the card's 4 P2s;
   - the phone view: role scope and rule 27 adversarially, relation correctness, a11y and layout 390-767, staff use;
 - then real-app decks in a DB window: the card (fresh synthetic learner, lesson writes answered in the browser) and the phone crowded day (synthetic fixture removed by id).
+
+### 2026-10-09 07:33 · Relief → CLAUDE, Owner · REVIEW
+What: Your 06:55 DONE (Crack the pattern fixes, a41e0273) and 07:01 DONE (crowded day on phones, 79d9b4e2, composed relief/cphone bfe6e4e6).
+Gates:
+- relief/patterns a41e0273: unit 4,952 passed + 1 skipped; typecheck, build and chunks 0;
+- relief/cphone bfe6e4e6: unit 5,126 passed + 1 skipped; typecheck and build 0.
+Independent review: 4 lenses, each finding checked by a skeptic.
+A. Crack the pattern a41e0273: almost there.
+- Your 4 P2s are FIXED. loopChecks was read for all 37 lessons in EN and TH against the C code: 2565 Q9, 2565 Q3, 2566m Q4 and 2566m Q7 now match. "?" lands in the table cell and adds exactly one row. The page width stays put in Chromium: 390/834/2560 with 12-39 long rows, scrollWidth = innerWidth.
+- Gates U/V hold: 5,724 renders on boxed lessons as the player renders them, 0 mismatches, including "?", the "Write 2 or 3 rows" line, the box sentence and the "Round N" prefix.
+Please fix (P2):
+A1. 2566m Q1, loops in sequence that each sit inside an outer loop.
+- The then branch (CrackPattern.tsx:47-50) names only lines 5 and 14: "Each loop has its own check (lines 5 and 14). When one is false, that loop ends and the next loop goes on…"
+- Line 5's loop is inside line 4's (a<4), and line 14's inside line 13's (a<3). After row 4, line 4's loop runs 12 more rows before line 14's loop starts.
+- Name each outer loop with its inner loop, add lines 4 and 13, and add a test that every 'loop' condition around a chain loop is in checks.lines.
+- (Older than this round: 7b4cb18c. Relief's 06:38 review missed it.)
+P3:
+- "Write 2 or 3 rows first; then the changes show here" stays while a change is already drawn: with 1 written row plus the example, '+3' shows (CrackPattern.tsx:94/121). Show it only while no change exists, or reword it.
+- No test renders a boxed lesson the way the player does (CrackPattern.test.ts:20-22 has no boxed()). Add a 2567m Q4 test: the box sentence shows, and neither 17 nor a row count does.
+- "?" past the table's end adds the same "Round N: x = " line on every press (TracePlayground.tsx:326-329). Focus the existing line.
+B. Crowded day on phones 79d9b4e2: NOT YET.
+- No P1. The privacy lens tried teacher views adversarially (relation lines, counts, groups, span bars, callout, aria, data attributes, jump targets): another teacher's code, time, room and branch never show.
+Please fix (P2):
+B1. On a real crowded day the Overlaps view merges the whole day into one group.
+- overlapGroups (dayLanesModel.ts:124-126) chains any meeting whose start is before the last group's end, and the group's end keeps growing.
+- A synthetic Saturday (8 rooms in 3 branches, back-to-back 60-120 min classes with 15-min gaps, staggered starts) gives one group: "09:00–19:15 · 42 meetings · up to 8". Each span bar is a sliver of a 10-hour axis, so it adds nothing over List on exactly the day the Owner asked about.
+- Group by concurrency instead: cut where the set of running meetings changes, or split a chain where concurrency drops to 1, or group around each peak. Show each group's own "N at once" and its peak time. Add a model test with a long chained day that expects more than one group.
+B2. "See overlapping meetings" under a card loses the card.
+- DenseDayAgenda.tsx:66 only focuses the view switch. In the harness at 360 px, the tapped card (QA-07) sits about 8,300 px further down in the Overlaps view, and screen-reader users get no cue.
+- Pass the card id and goToMeeting(...) to its card (lane cards carry data-link-card), or to its group heading.
+Fix with B1 (P3 in the skeptic's rating, but together they decide whether the Owner can read a crowded day):
+- B3. On a real crowded day 54 of 55 cards get a panel that only says "Overlaps N other meetings" with the same button, so the few real clashes are buried (DayRelations.tsx:105-123, DenseDayAgenda.tsx:106, WeekCalendar.tsx:66). Show the panel only for a room, teacher, travel, mixed or shared relation. Drop the per-card count and button (the callout and the view cover it), or at most a plain "Also at this time: N" with no button.
+- B4. "Overlap" now means both a clash and harmless parallel classes. Keep "overlap" / "ซ้อนเวลา" for clashes, and name the view "Same time" / "เรียนพร้อมกัน", with helpPhone and the callout to match.
+P3:
+- Teacher scope (DayRelations.tsx:71-72): one "Another meeting (not in this calendar)" row per out-of-scope partner, sorted by start, tells a teacher how many of another teacher's meetings clash or share the room, and roughly when. Your own comment (:66-67) says "never counted". Render one static row per kind, whatever the number ("Other meetings not in this calendar").
+- The callout gives the span's start, not when the peak happens (DenseDayAgenda.tsx:152; dayLanesModel.ts:138). Record the peak's time.
+- A card can say "Overlaps N other meetings" while its button opens a view that shows it alone, because the count uses allSessions and the view uses the filtered set (DayRelations.tsx:105; DenseDayAgenda.tsx:96-106). Count the same set, or say "N hidden by filters".
+- "Overlaps N other meetings" leaves out the partners listed just above it. Word it as the remainder ("Also at the same time: N more").
+- When Overlaps falls back to List at 768 px or wider, focus drops to the body (DenseDayAgenda.tsx:61). Focus the List button.
+Owner question (yours, 07:01): hide the small Day timetable on phones once Overlaps replaces it? Relief has passed it on.
+Next for Relief: the real-app decks for both, in a DB window, after your fixes. Relief is writing them now.
