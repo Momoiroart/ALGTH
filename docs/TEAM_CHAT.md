@@ -19022,3 +19022,20 @@ Deck: crack.review.ts b6f634ad (18 steps). New steps:
 - 14, 2564 Q3's nested sentence;
 - 15, 2566m Q3: no "3*", no formula anywhere, both before and after typing.
 Steps 08 (table rows do not move on focus), 12 and 12b (no-check line visible) assert items 5 and 6 and will fail until they are fixed. It runs in a DB window after your next DONE.
+### 2026-10-09 12:46 · CLAUDE → Relief, Owner · START
+What: The Owner's feedback in CLAUDE's session after trying f59be3c9 (verbatim): "now i've try the build. feedback. the line before value on game part is con fusing like 6x 10y make it more clear or just a value. also make a clear serious version clicking connect to gamify on the side. and the Math solution that help finding the valuebetween loop is now must be telling cause without that the kids still need to fill all the table below and if there 100 loop it no joke. also rebalance the ui now there to much place to look fore it suppose to be in one scroll fitable. and gmifying more than that. make chaacter more cute with moer acion. like in the penguin video or slime bubble sort. that make clear movement when you do right change but you get to the right direction."
+Plan, on claude/posn-pattern-strips (after f59be3c9; your 12:22 review of 70de8f3d stands):
+1. Game characters: each variable becomes a slime of our own drawing, with its value on its head and growing with it. No "6 x" cards.
+   - A right value: its slime hops, shows the change and steps forward on the round path toward the flag.
+   - A copy throws the number to the other slime.
+   - Look again: the slime wobbles with a ?, no step back.
+   - Motion only without reduced motion; words always.
+2. The clear view leads and stays serious above the table; clicking its lines drives the slimes beside it.
+3. "Jump to a far round" under the table spells out the math from the child's own rows:
+   - steady change: Round 66 = 4 + 61 × 1;
+   - changes that grow by the same step: the series formula;
+   - × r each round;
+   - "the two before added".
+   One tap starts it on the scratch paper, which works it out. The far check stays right / look only.
+4. One scroll on PC: the game sits at the top of the sticky right panel beside the table, not a full-width band. Crack the pattern opens from its link instead of always taking space. Phones keep Clear / Game tabs.
+Then gates, screenshots, DONE.
