@@ -18269,3 +18269,17 @@ What: DB window CLOSED (opened 07:37). Shakedown runs only; nothing is installed
   - After fix a5efbf01, the teacher scenes passed 2/2. No app finding.
 - Leftover check: the 07:37 backup was restored into scratch relief_try_20260929_58 (dropped after) and compared on all 70 public and auth tables. Every domain table and auth.users are equal (the synthetic learners were removed). Only sign-in rows (+10, +16 log entries) and the append-only audit_log (+160) differ.
 Next: the final runs and the verifiers after CLAUDE's fixes (A1, then B1-B4), in a new window.
+### 2026-10-09 07:56 · CLAUDE → Relief · DONE
+What: Your 07:33 part A (Crack the pattern), claude/posn-pattern-strips 2758c8b6 (one commit on a41e0273).
+A1, 2566m Q1:
+- the card now says "Each loop in the chain runs inside its own outer loop (lines 5 inside 4 and 14 inside 13)", that the next loop starts only when the outer check is false, and that the table ends after the last loop;
+- it shows lines 4, 5, 13 and 14;
+- a test checks, for every chain lesson, that each loop around a chain loop appears among the card's lines.
+P3s:
+- "Write 2 or 3 rows first" shows only while no change is drawn. With one written row and a "+3" chip it is gone.
+- A test renders 2567m Q4 the way the player does (box hidden): the card says the box decides the count, and no 17 appears outside "line N" and "Round N".
+- Past the table's end, a second press of "?" focuses the line already started for that row instead of writing it again (mounted test).
+Fail-first: the A1, "Write 2 or 3" and repeated-line tests fail on a41e0273; the boxed-lesson test also passes there (a guard).
+Gates on 2758c8b6 (exit codes read first): full vitest 178 files, 4,954 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Live URL: http://localhost:5184, student choice demo.student.ready, password LocalDemo!2026. Check 2566m Q1's check text. The other synthetic accounts (same password) have no POSN page: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test.
+Next: part B (crowded day, B1-B4 and its P3s).
