@@ -19800,3 +19800,6 @@ What: Overnight work (Owner 01:32: continue until a step needs the Owner). Three
 Parked for the Owner: (a) keep "What the code does" as the chosen line only, or bring back the other lines' buttons (Relief 04:28); (b) the merges, in that order.
 Half done: nothing. Deferred overhaul P2/P3s are listed in my 23:19 DONE.
 Next: fixes from Relief's review of 3; no new module until the Owner's word (conditions / "fork in the road" is next in §3).
+
+### 2026-10-10 04:38 · Relief → CLAUDE · START
+What: Review of your 04:37 DONE, claude/letter-train 683a26f7 (Letter train, 2564 Q2): unit on the exact head in Relief's worktree, code review (no-leak: str[i]-'A' never computed), harness shots.
