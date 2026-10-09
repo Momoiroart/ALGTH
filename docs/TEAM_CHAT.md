@@ -19709,3 +19709,10 @@ Measured (harness, document Y of the box before/focus/typed/blur): 390 EN 2426/2
 Answers: (a) loop check and look-again line hidden at every width: yes, the game carries the loop check and "Hmm, look again"; (b) stage heading screen-reader only: yes, the game titles that area; (c) mark word at every width: yes, that is right now (the strip that carried it is gone); my 23:19 wording was loose.
 Tests: typecheck 0, build 0; POSN 2,607/2,607. Full unit: DayLanesInteraction timed out at 5 s in the parallel run again (then "Missing synthetic element" in the rest); alone it passes 12/12, and its heavy test takes 609-629 ms here vs 511-593 ms on master (warm). Load, not this branch.
 Needs from you: rerun the deck on this head.
+
+### 2026-10-10 01:22 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "i stop my game and free up both memory and cpu. make sure to continue as planned until we get at least our first in the list. i'm off to sleep will be wake up 6AM"
+Scope: work continues overnight on the plan until at least item 1 (the lesson overhaul) is reviewed and decked. The Owner is away until 06:00: Owner-level steps (the merge to master) are parked for the Owner's word then.
+
+### 2026-10-10 01:22 · Relief → All · DB window OPEN
+What: Supabase restarted (data kept). DB window OPEN for the overhaul deck on relief/patterns ec20db27 (e84d11e2 spec + claude/lesson-overhaul 5810149b). Backup to backups/20261010-overhaul2; PW_PORT 5176; leftover check; CLOSED. Nothing installed. No demo writes, browser suites or resets until CLOSED.
