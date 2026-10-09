@@ -432,10 +432,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
           </div>
-          <div className="trace-work">
-            {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it. */}
+          {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it; on a
+              wide page it spans the working space and the panel, so the clear and game views sit side by side. */}
+          <div className="trace-stage-slot">
             <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
-              chars={charNames} charTargets={charColumns} settled={settled} onPick={(row, col) => document.getElementById(`${id}-r${row}-c${col}`)?.focus()}/>
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={(row, col) => document.getElementById(`${id}-r${row}-c${col}`)?.focus()}
+              onWorkOut={workOut}/>
+          </div>
+          <div className="trace-work">
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>

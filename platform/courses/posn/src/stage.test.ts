@@ -15,6 +15,7 @@ import { posn2566mq3 } from './lessons/theory2566m.ts';
 import { posn2567mq4, posn2567mq7 } from './lessons/theory2567m.ts';
 import { posn2564q3 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue } from './stage/c.ts';
+import { canJump, checkJump } from './stage/jump.ts';
 import { isCopy, rowViews } from './stage/run.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, emptyWorksheet, isCharVar, lessonLines, paperRows, serializeWorksheet } from './trace-core.ts';
@@ -160,7 +161,7 @@ describe('the box and the lesson’s withheld rules never reach the page (P1 1, 
       const rows = paperRows(s.rounds, s.lesson.table, emptyWorksheet(s.lesson.table).rows);
       const allowed = new Set([...s.code.join(' ').matchAll(/\d+/g), ...rows.flat().join(' ').matchAll(/\d+/g)].map(match => match[0]));
       for (let n = 1; n <= s.code.length + (raw.firstLine ?? 1) + raw.table.maxRows; n++) allowed.add(String(n));
-      for (const number of text(stage(s, rows)).matchAll(/\d+/g)) expect(allowed.has(number[0]), `${raw.id}: ${number[0]}`).toBe(true);
+      for (const number of stage(s, rows).replace(/<[^>]+>/g, ' ').replace(/&#x?[0-9a-f]+;|&[a-z]+;/gi, ' ').matchAll(/\d+/g)) expect(allowed.has(number[0]), `${raw.id}: ${number[0]}`).toBe(true);
     }
   });
 });
@@ -247,5 +248,40 @@ describe('on the lesson page', () => {
     expect(css).toMatch(/\.trace-player \.trace-stage-from\{[^}]*min-height:44px/);
     expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*\.trace-stage-lines>li\[data-now\] \.trace-stage-value/);
     expect(css).toMatch(/@media\(min-width:760px\)\{\s*\.trace-focus-line\[data-focused\]\{display:flex;[^}]*position:sticky;top:0/);
+  });
+});
+
+describe('the game view and the jump to a far round (the Owner 11:31 and 11:53)', () => {
+  it('a far value fits only when the child’s own rows lead to it; past the loop’s end and unchecked lessons say so; never the value', async () => {
+    const s = await setup(posn2567mq4);
+    const rows = paperRows(s.rounds, posn2567mq4.table, s.real.slice(1, 4));
+    expect(canJump(s.recipe)).toBe(true);
+    // The real run's own Round 12 is only used here, to test the check.
+    expect(checkJump(s.recipe, cFamily, rows, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('right');
+    expect(checkJump(s.recipe, cFamily, rows, 12, 1, String(Number(s.real[11][1]) + 1), s.chars, s.charColumns)).toBe('look');
+    // Rows written wrong lead somewhere else: the check follows the child's rows, so the real value is "look" there.
+    const wrong = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '4', '2', '4'], ['3', '6', '4', '6']]);
+    expect(checkJump(s.recipe, cFamily, wrong, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('look');
+    const q1 = await setup(posn2560q1);
+    const q1rows = paperRows(q1.rounds, posn2560q1.table, q1.real.slice(1, 4));
+    expect(checkJump(q1.recipe, cFamily, q1rows, 12, 2, '1', q1.chars, q1.charColumns)).toBe('past');
+    const q3 = await setup(posn2566mq3);
+    expect(canJump(q3.recipe)).toBe(false);
+    expect(checkJump(q3.recipe, cFamily, paperRows(q3.rounds, posn2566mq3.table, q3.real.slice(1, 4)), 9, 1, '1', q3.chars, q3.charColumns)).toBe('none');
+  });
+  it('the box shows both views (tabs when narrow), Bit reacts to the mark, and the jump opens after three full rows', async () => {
+    const s = await setup(posn2567mq4);
+    const two = stage(s, paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '9']]), { row: 2, col: 3 });
+    expect(two).toContain('class="trace-stage-tabs"');
+    expect(two).toContain('class="trace-game"');
+    expect(two).toMatch(/<svg class="trace-bot" data-mood="look"/);
+    expect(two).not.toContain('trace-game-jump');
+    const three = stage(s, paperRows(s.rounds, posn2567mq4.table, s.real.slice(1, 4)), { row: 3, col: 1 });
+    expect(three).toContain('Too many rounds to write? Jump');
+    expect(text(three)).toContain('Changes per round (your rows):');
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/@container \(min-width:860px\)\{\s*\.trace-stage-tabs\{display:none\}/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*\.trace-bot\[data-mood=fits\]\{animation:trace-hop/);
+    expect(css).toMatch(/\.trace-player \.trace-game-dot\{min-width:44px;min-height:44px/);
   });
 });

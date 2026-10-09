@@ -12,7 +12,12 @@ import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellSource, CellView, StageCell, StageRecipe, UnitRef } from '../stage/model.ts';
 import { rowViews, type StageFamily } from '../stage/run.ts';
+import { GameStage } from './GameStage.tsx';
 import { Boxed, Prose } from './Prose.tsx';
+
+/** Which pane a narrow box shows (both show side by side when it is wide); a per-device convenience, never required. */
+const PANE_KEY = 'posn-stage-pane';
+const savedPane = (): 'clear' | 'game' => { try { return window.localStorage.getItem(PANE_KEY) === 'game' ? 'game' : 'clear'; } catch { return 'clear'; } };
 
 /** The cell the stage explains: a row (an index into the rows, examples first) and a column. */
 export interface StageFocus { row: number; col: number }
@@ -49,13 +54,18 @@ function history(recipe: StageRecipe, rows: readonly (readonly string[])[], name
   return last < 0 ? [] : rows.slice(0, r + 1).map(row => norm(row[last]));
 }
 
-export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick }: {
+export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick, onWorkOut = () => undefined }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; focus: StageFocus; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   /** False for the cell the child is still typing in (no mark until it settles). */
   settled?: (column: number) => boolean;
   onPick: (row: number, col: number) => void;
+  /** The game view's jump: starts a far round on the scratch paper. */
+  onWorkOut?: (round: number, column: number, start: string) => void;
 }) {
+  const [pane, setPane] = useState<'clear' | 'game'>('clear');
+  useEffect(() => { setPane(savedPane()); }, []);
+  const choose = (next: 'clear' | 'game') => { setPane(next); try { window.localStorage.setItem(PANE_KEY, next); } catch { /* the choice is only remembered when the browser allows it */ } };
   const r = Math.min(focus.row, rows.length - 1); const col = Math.min(focus.col, recipe.cells.length - 1);
   const views = useMemo(() => rowViews(recipe, family, rows, r, chars, charTargets, settled), [recipe, family, rows, r, chars, charTargets, settled]);
   const roundOf = (row: number) => fill(t.round, { n: row + 1 });
@@ -93,6 +103,14 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
     <section className="trace-stage" aria-labelledby={`${id}-stage`} data-given={given || undefined}>
       <h3 id={`${id}-stage`}><Cpu size={20} aria-hidden="true"/>{t.stageTitle}<small>{roundName}</small></h3>
       <p className="trace-help"><Prose text={t.stageHelp}/></p>
+      {/* Side by side when the box is wide (the Owner 11:53); tabs when it is narrow (a phone, a tablet). */}
+      <div className="trace-stage-tabs" role="group" aria-label={t.stageViews}>
+        {(['clear', 'game'] as const).map(each => (
+          <button key={each} type="button" aria-pressed={pane === each} onClick={() => choose(each)}>{each === 'clear' ? t.stageClear : t.stageGame}</button>
+        ))}
+      </div>
+      <div className="trace-stage-panes" data-pane={pane}>
+      <div className="trace-stage-clear">
       <ol className="trace-stage-lines">
         {recipe.cells.map(cell => {
           const each = views[cell.column]; const now = cell.column === col; const value = norm(rows[r]?.[cell.column]);
@@ -156,6 +174,10 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
           {verdict ? <>: <Prose text={verdict}/></> : '.'}
         </p>
       )}
+      </div>
+      <GameStage id={id} locale={locale} t={t} example={example} recipe={recipe} family={family} rows={rows} row={r} col={col} views={views}
+        chars={chars} charTargets={charTargets} onPick={onPick} onWorkOut={onWorkOut}/>
+      </div>
       <p className="trace-sr trace-stage-say" aria-live="polite">{say}</p>
     </section>
   );

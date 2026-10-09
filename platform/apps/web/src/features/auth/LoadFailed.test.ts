@@ -346,6 +346,8 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/operations/payroll-export.css: .payroll-export :focus-visible',
       "apps/web/src/features/operations/teacherAccounts.css: .teacher-accounts [role='']:focus",
       'apps/web/src/features/student/student.css: .color-choices button:focus-visible',
+      // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).
+      'courses/posn/src/trace.css: .trace-game :is(.trace-game-card,.trace-game-dot,.trace-game-input,.trace-game-pick-btn):focus-visible',
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
     ]);
   });

@@ -91,7 +91,7 @@ describe('pattern strips under the computer’s table', () => {
         expect(markup).not.toMatch(/each pass|stays|repeats every|no simple rule/);
       }
     }
-  });
+  }, 20_000); // Every long lesson at every gated step: about 4 s alone, past the 5 s default under a full run.
   it('once the whole loop may be seen, name the rule of the whole loop at every step, the same as at the end', async () => {
     for (const lesson of longLessons) {
       const ctx = await ctxFor(lesson);

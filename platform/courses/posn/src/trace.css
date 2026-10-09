@@ -68,8 +68,8 @@
    (box, padding, border), and when its column is narrower the working space scrolls sideways on its own (the 6 px
    padding keeps focus rings inside it). The page itself never scrolls sideways. */
 @media(min-width:760px){
-  .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(0,1fr);grid-template-areas:"head head" "code work" "code panel"}
-  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:12px;align-self:start}.trace-work{grid-area:work}.trace-panel{grid-area:panel}
+  .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(0,1fr);grid-template-areas:"head head" "code stage" "code work" "code panel"}
+  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:12px;align-self:start}.trace-work{grid-area:work}.trace-panel{grid-area:panel}.trace-stage-slot{grid-area:stage}
   .trace-work{overflow:auto hidden;overscroll-behavior-x:contain;padding:6px;margin:-6px}
   .trace-work .trace-table{min-width:calc(58px + 53px * var(--trace-cols,2))}
   .trace-work .trace-table:has(col:nth-child(4)){--trace-cols:3}
@@ -81,8 +81,8 @@
    column is served first and the working space takes the rest (at 1232-1366 px the old 360 px minimum cut 2566m Q5). */
 /* 760-1023 px (iPad portrait): a lesson with a line longer than 44 characters (2566m Q5) stacks the code above the work,
    so the working space and answer keep the full width instead of a sliver beside the code. */
-@media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "work" "panel"}}
-.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(340px,27vw,420px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:16px}
+@media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "stage" "work" "panel"}}
+.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(340px,27vw,420px);grid-template-areas:"head head head" "code stage stage" "code work panel";column-gap:20px;row-gap:16px}
 .trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) minmax(0,75ch);grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}
 .trace-player[data-wide] .trace-sheet>header h2{grid-area:question}
@@ -495,4 +495,80 @@ details.trace-computer,.trace-worked{min-width:0}
 @media (prefers-reduced-motion:no-preference){
   .trace-stage-lines>li[data-now] .trace-stage-value:not([data-blank]){animation:trace-land .28s cubic-bezier(.2,.8,.2,1)}
   @keyframes trace-land{from{transform:translateY(-8px);opacity:.3}to{transform:none;opacity:1}}
+}
+/* The game view (the Owner 9 Oct 11:53): beside the clear view in the same box when the box is wide, Clear / Game tabs
+   when it is narrow. A quiet dark panel: every text on it is 4.5:1 or more; one thing moves (Bit, on a mark), never with
+   reduced motion; every mark keeps its word. */
+.trace-stage-slot{min-width:0;container-type:inline-size}
+.trace-stage-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.trace-player .trace-stage-tabs button{min-height:44px;min-width:96px;padding:6px 14px;border-radius:12px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:800;cursor:pointer}
+.trace-player .trace-stage-tabs button[aria-pressed=true]{background:var(--color-primary);border-color:var(--color-primary);color:var(--trace-on-primary)}
+.trace-stage-panes{display:grid;gap:12px;min-width:0}
+.trace-stage-panes[data-pane=clear]>.trace-game,.trace-stage-panes[data-pane=game]>.trace-stage-clear{display:none}
+.trace-stage-clear{display:grid;gap:10px;min-width:0;align-content:start}
+@container (min-width:860px){
+  .trace-stage-tabs{display:none}
+  .trace-stage-panes{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:start}
+  .trace-stage-panes[data-pane]>.trace-game,.trace-stage-panes[data-pane]>.trace-stage-clear{display:grid}
+}
+.trace-game{--trace-bot-face:#2b3552;display:grid;gap:10px;min-width:0;padding:10px;border-radius:14px;background:#141a2b;color:#e8ecf7;border:1px solid #0b0f1a}
+.trace-player .trace-game code{color:inherit;background:none;border:0;padding:0;box-shadow:none}
+.trace-game-title{margin:0;font-size:13px;font-weight:800;color:#c3cbe0}
+.trace-game-hud{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px}
+.trace-game-stat{display:grid;gap:3px;align-content:start;padding:6px 8px;border-radius:10px;background:#1e2740;border:1px solid #3a4768;min-width:0}
+.trace-game-stat b{font-size:12px;color:#c3cbe0;letter-spacing:.02em}
+.trace-game-stat[data-round]{border-color:#f6c35b;text-align:center}
+.trace-game-stat[data-round] .trace-game-n{color:#f6c35b}
+.trace-game-stat[data-target]{border:2px dashed #4fd1c5}
+.trace-game-stat[data-target] .trace-game-n{color:#4fd1c5}
+.trace-game-n{font:800 22px/1.1 ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-game-bar{display:block;block-size:6px;border-radius:3px;background:#2b3552;overflow:hidden}
+.trace-game-bar i{display:block;block-size:100%;background:#b9a2ff}
+.trace-game-delta{font:700 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#8ff0b8;min-height:1.2em}
+.trace-game-arena{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:stretch}
+.trace-game-action{display:grid;gap:8px;align-content:start;padding:10px;border-radius:12px;background:#1e2740;border:1px solid #3a4768;min-width:0}
+.trace-game-queue{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:end;gap:6px}
+.trace-game-queue li{display:grid;justify-items:center;gap:2px}
+.trace-player .trace-game-card{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;border:1px solid #3a4768;background:#141a2b;color:#c3cbe0;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;cursor:pointer}
+.trace-player .trace-game-card:disabled{cursor:default}
+.trace-game-queue li[data-now] .trace-game-card{background:#4fd1c5;border-color:#4fd1c5;color:#0d1424}
+.trace-game-queue li[data-mark=fits] .trace-game-card{border-color:#5fd69a;color:#8ff0b8}
+.trace-game-queue li[data-mark=look] .trace-game-card{border-color:#f6a35b;color:#ffc98f}
+.trace-game-queue li[data-now][data-mark] .trace-game-card{color:#0d1424}
+.trace-bot{color:#e8ecf7;display:block}
+.trace-bot[data-mood=fits]{color:#8ff0b8}
+.trace-bot[data-mood=look]{color:#ffc98f}
+.trace-game-big{margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:800 24px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-game-slot{border:2px solid #e8ecf7;border-radius:10px;padding:0 10px}
+.trace-game-slot[data-blank]{border-style:dashed;border-color:#4fd1c5;color:#4fd1c5}
+.trace-game-says{margin:0;font-weight:800;color:#c3cbe0}
+.trace-game-meter{display:grid;justify-items:center;align-content:start;gap:6px;padding:8px;border-radius:12px;background:#1e2740;border:1px solid #3a4768;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace;min-width:84px;text-align:center}
+.trace-game-meter small{font:700 12px var(--font-body,inherit);color:#c3cbe0}
+.trace-game-tube{position:relative;display:block;inline-size:18px;block-size:110px;border-radius:9px;background:#2b3552;border:1px solid #3a4768}
+.trace-game-tube i{position:absolute;inset-inline:0;bottom:0;border-radius:9px;background:#f6c35b}
+.trace-game-limit{position:absolute;inset-inline:-12px;top:-2px;border-top:2px dashed #e8ecf7}
+.trace-game-track{display:flex;flex-wrap:wrap;align-items:center;gap:6px;color:#c3cbe0;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-player .trace-game-dot{min-width:44px;min-height:44px;border-radius:22px;border:2px solid #b9a2ff;background:none;color:#d8ccff;font:inherit;cursor:pointer}
+.trace-player .trace-game-dot[data-done]{background:#b9a2ff;color:#141a2b}
+.trace-player .trace-game-dot[data-now]{border-color:#4fd1c5;box-shadow:0 0 0 3px rgba(79,209,197,.45)}
+.trace-game-goal{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:22px;border:2px dashed #f6c35b;color:#f6c35b}
+/* One focus ring for the dark game panel: the primary is about 2.2:1 on #141a2b, so the ring is a light teal (about
+   9.5:1 there), 3px, as app.css draws everywhere else (themeColors.test keeps it on purpose). */
+.trace-game :is(.trace-game-card,.trace-game-dot,.trace-game-input,.trace-game-pick-btn):focus-visible{outline:3px solid #4fd1c5;outline-offset:2px}
+.trace-game-jump{display:grid;gap:8px;padding:10px;border-radius:12px;background:#2a2346;border:1px solid #6b58b8}
+.trace-game-jump h5{margin:0;font-size:16px;color:#fff}
+.trace-game-jump p{margin:0}
+.trace-game-jump .trace-help{color:#e8ecf7;min-height:1.6em}
+.trace-game-changes span{display:inline-block;margin:2px 6px 2px 0;padding:2px 8px;border-radius:8px;background:#1e2740;border:1px solid #3a4768;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-game-changes em{font-style:normal;color:#8ff0b8}
+.trace-game-jumprow{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.trace-game-jumprow label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.trace-game-pick{display:inline-flex;flex-wrap:wrap;gap:6px}
+.trace-player .trace-game-pick-btn{min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;border:2px solid #6b58b8;background:#141a2b;color:#e8ecf7;font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;cursor:pointer}
+.trace-player .trace-game-pick-btn[aria-pressed=true]{border-color:#f6c35b;color:#f6c35b}
+.trace-game-input{min-height:44px;min-width:76px;inline-size:7.5em;padding:4px 8px;border-radius:10px;border:2px solid #f6c35b;background:#141a2b;color:#fff;font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-reduced-motion:no-preference){
+  .trace-bot[data-mood=fits]{animation:trace-hop .4s cubic-bezier(.2,.8,.2,1)}
+  .trace-bot[data-mood=look] .trace-bot-head{transform:rotate(-8deg);transform-origin:20px 22px;transition:transform .25s}
+  @keyframes trace-hop{0%{transform:translateY(0)}40%{transform:translateY(-6px)}100%{transform:translateY(0)}}
 }
