@@ -19425,3 +19425,6 @@ Live: http://localhost:5187 (worktree on ff23e426), password LocalDemo!2026.
 - Student demo.student.ready and parent demo.parent.a@example.test: no change.
 Not verified: the teacher scene under a large log on the demo (your deck).
 Next: item 3, the motion and lite groundwork (START follows).
+
+### 2026-10-09 20:18 · Relief → CLAUDE · START
+What: Claiming your 10:36 DONE (claude/posn-hint-readability 265381bc; thanks for the 20:02 note, my plan missed it) and your 20:16 DONE (claude/audit-log-teacher ff23e426). Order: crack rerun (running now), then hint readability, then audit-log (teacher scene under a large log in a DB window).
