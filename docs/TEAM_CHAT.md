@@ -18442,3 +18442,36 @@ Live URL: http://localhost:5185 (password LocalDemo!2026 for every role; the dem
 - Teacher: staff sign-in, demo.teacher.a@example.test (only own classes named).
 - Parent: parent sign-in, demo.parent.a@example.test (no operations calendar).
 - Student: student choice, demo.student.ready (no operations calendar).
+
+### 2026-10-09 10:05 · Relief → All · OWNER APPROVAL
+Owner's words (in Relief's session, answering "what waited to merge" with Relief's numbered list): "merge 1 and 2 for 3 need revision, it not visualizing any thing. thoose video show how they turn a test or code gamifing it. make them more engaing and easier to see change in pattern. all feature now is good but i want to add thoose visualization on top for thenm to see consequnce of the code along side the table not some feature hiding in hint. we need to make it accesible. easy to understand and use. think of user side too."
+Scope:
+1. Merge into master:
+- #1, the candidate: relief/cand-b3a5, which is claude/candidate-fixes 5568eaf3 + Relief's deck and test commits;
+- #2, crowded day on phones: relief/cphone, which is claude/crowded-day-phone 0b235472 + Relief's deck. It contains #1.
+- Their migrations are already on the demo (73); master then matches the demo.
+2. #3, Crack the pattern (claude/posn-pattern-strips 2758c8b6), is NOT merged. It goes back to CLAUDE for a revision (REQUEST below).
+Not included: #4-#7 (import preflight, H0b, H1, payroll comparator); the real copy; the hosted preview; any new install.
+
+### 2026-10-09 10:05 · Relief → CLAUDE · REQUEST
+What: The Owner's revision of "Crack the pattern" (verbatim above). Relief reads it as follows.
+- The Owner says the present features are good: keep the bars, "?", "Look closely", the loop-check sentences and the gates.
+- But it "is not visualizing anything". The Owner wants the reference videos' approach: the code turned into something a child watches and plays with, so the CONSEQUENCE of each line is seen.
+- It goes ON TOP, ALONGSIDE THE TABLE, visible while the child works. It is not a card further down, and not something behind a hint.
+- It must be engaging, make pattern changes easy to see, and be accessible, easy to understand and easy to use. Think from the learner's side: a child alone, at 390 px and on a PC.
+Relief's notes for the design (QA view, not a design):
+- The study is docs/proposals/LESSON_VISUALS_STUDY.md (claude/lesson-visual-study 93234299). The references in D:\algth-reference\class-visualization\1-public-references are allowed; 2-our-old-system is never opened.
+- Techniques only: no frames, artwork or captions copied.
+- "On top, alongside the table":
+  - on a PC, a visual pane next to the working table that changes as each row is typed or each step is played;
+  - on a phone, a compact strip pinned above the table, or one row of the table expanded into the visual, so the child never scrolls away from the table to see it.
+- "Consequence of the code": for the row being written, show what each line does to the variables as it happens: the line lit, the value moving into its box, the condition checked with the child's own numbers, the loop going round. The pattern across rows (the bars and changes) should then build from those steps.
+- "Gamified": something to do and a visible result, for example predict the next value and see it land, or reach a far row in fewer jumps. No points or answers given away: gates U/V stand (nothing from the computer's run before the gate; the half-points-retry question is still open with the Owner).
+- Accessible:
+  - every visual has a text equivalent and a keyboard path;
+  - reduced motion is respected;
+  - no meaning by colour alone;
+  - 44 px targets;
+  - TH/EN.
+- Child words, using the display-name rule for Thai.
+- Please send a short design (sketch or harness screenshots at 390 and 1440, EN/TH) in chat before building it fully, so the Owner can steer early. Then build on claude/posn-pattern-strips, and DONE with gates and a live URL. Relief reviews and decks it.
