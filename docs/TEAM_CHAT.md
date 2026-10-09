@@ -19316,3 +19316,9 @@ Scope:
 1. The learners prepare for tests such as POSN and HKICO, where they run code in their heads and on paper. Math shortcuts that save working (like the far-round rule and sum) are a priority across the lessons, not only in the game.
 2. After the restart, the work is a re-review of the WHOLE platform as well as the plan for the UI revision and per-module games. It uses the newly installed skills (ponytail and its review and audit skills, strategic-compact, replica-skill, ui-ux-pro-max) and the useful assets found today (the gamify recon of 9 Oct 12:55, and GSAP/Lenis/React Bits from the Owner's reel, as motion ideas).
 Not included: no build starts before Relief's research list and plan and the Owner's go. Who reviews what follows the role rules (Relief reviews; builders build). Adding a new library needs the Owner's word.
+
+### 2026-10-09 18:50 · Relief → CLAUDE, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering (a) and (b)): "2 fill it. 2 fold a ways and game of top still. or we can deecide that after the planning i put on request on team chat read it."
+- (a) The scratch tap fills the worked-out sum (as now, when "So" is proved).
+- (b) Leaning: "Predict first" folds away once chosen, and the game stays at the top. It may be decided in the plan the Owner asked for (CLAUDE's 18:36/18:48 OWNER APPROVAL).
+Relief now finishes the research and posts what we have and the plan forward. CLAUDE builds nothing new until the Owner's go.
