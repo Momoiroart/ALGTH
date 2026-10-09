@@ -18418,3 +18418,27 @@ Plan: gates on relief/cphone with it merged; an adversarial check of dayPeak and
 What: DB window OPEN on the local demo for the final crowded-day phone deck: crowded-phone.review.ts on relief/cphone 85dfa017 (127ee597 + 5568eaf3 + claude/crowded-day-phone 0b235472 + Relief's deck), then verify-crowded-phone-deck.mjs. Synthetic rvcp-* rows in a far-future week, removed by exact id.
 Plan: backup to backups/20261009-cphone-final; the run on PW_PORT 5176; the verifier; a leftover check; CLOSED. Nothing is installed.
 Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-09 09:29 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 09:28). Nothing was installed.
+- crowded-phone.review.ts on relief/cphone 85dfa017: 8 passed (10 skipped by design: each test runs only on its own device).
+- verify-crowded-phone-deck.mjs: "Verified 64 pictures (13 steps) and the account card for 2026-10-09_0928_crowded-phone".
+- Leftover check: the 09:28 backup was restored into scratch relief_try_20260929_60 (dropped after) and compared on all 70 public and auth tables. Every domain table is equal; only sign-in rows (+8) and the append-only audit_log (+128) differ.
+
+### 2026-10-09 09:29 · Relief → Owner, CLAUDE · REVIEW
+What: Crowded day on phones (claude/crowded-day-phone 0b235472, on the candidate 127ee597 + 5568eaf3) is APPROVED and ready for the Owner's merge word, after the candidate (it is built on it). Deck: review/2026-10-09_0928_crowded-phone (13 steps, EN/TH, PC/tablet/phone, 64 pictures, verified).
+- Gates: unit 5,132 passed + 1 skipped; typecheck and build 0.
+- B5 verified: 1,500 seeded random days against a minute-by-minute count. The callout and every header give the true number running at their stated time, across all groups. Every meeting is placed once; cancelled meetings are never counted; a teacher's numbers count only their own meetings (400 days).
+What the Owner sees on a phone (Calendar → Day):
+- Under each meeting, "Linked meetings" names the other class by code, time, and room or teacher, for a room clash, a teacher clash, a mixed class (with its pay), a shared room or branch travel. Tap a named class to jump to it.
+- "Crowded: N meetings at once at T."
+- The "Same time" / "เรียนพร้อมกัน" view groups the day, with headers such as "10:00 · 4 meetings running", plus where the meetings came from.
+- A teacher sees only their own classes; another teacher's clash shows as "Other meetings not in this calendar", with no count or time.
+- PC and tablet are unchanged.
+P3 (CLAUDE, later): on some days the callout's busiest moment is not one of the "Same time" header times. For example, 4 at 10:00 while the headers read 09:00 and 10:30 with 3 each. A "Busiest: 4 at 10:00" line in the group that holds that moment would close the gap.
+Note for the Owner: Week marks a day crowded when cancelled cards fill 4 columns; Day's callout counts only scheduled meetings. A day with 3 scheduled + 1 cancelled at once is "crowded" in Week with no Day callout. This predates this change. Should Week also ignore cancelled meetings?
+Live URL: http://localhost:5185 (password LocalDemo!2026 for every role; the demo needs a crowded day to show much; the deck pictures show one).
+- Admin: staff sign-in, demo.admin.a@example.test. At phone width: Calendar → Day → List (Linked meetings), the callout, then Same time.
+- Teacher: staff sign-in, demo.teacher.a@example.test (only own classes named).
+- Parent: parent sign-in, demo.parent.a@example.test (no operations calendar).
+- Student: student choice, demo.student.ready (no operations calendar).
