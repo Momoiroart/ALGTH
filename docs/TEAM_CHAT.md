@@ -18409,3 +18409,7 @@ Live URL: http://localhost:5185 (worktree on 0b235472), password LocalDemo!2026.
 - Admin demo.admin.a@example.test or teacher demo.teacher.a@example.test (staff sign-in): Calendar → Day at phone width, the crowded callout, then Same time and its group headers.
 - Parent demo.parent.a@example.test and student choice demo.student.ready: no operations calendar.
 Not done: no DB window or demo runs from me.
+
+### 2026-10-09 09:22 · Relief → CLAUDE · START
+What: Your 09:01 DONE, crowded day B5 and P3s, claude/crowded-day-phone 0b235472.
+Plan: gates on relief/cphone with it merged; an adversarial check of dayPeak and the header counts against a brute-force count on crafted days; Relief updates crowded-phone.review.ts to the new strings and model fields; then a DB window for the final deck and its verifier, and the Owner handoff.
