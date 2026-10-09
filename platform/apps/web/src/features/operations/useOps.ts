@@ -63,7 +63,8 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
     attendance: uuidKeys('log_id', 'student_id'),
   };
   const results = await Promise.all(tables.map(async t => {
-    if(t==='audit_log') {const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
+    // RLS shows audit rows to admins only; skipping the read spares other roles a per-row has_role scan.
+    if(t==='audit_log') {if(!roles.includes('admin'))return [];const r=await client.from(t).select('*').order('created_at',{ascending:false}).order('id').limit(200);if(r.error)throw new Error('load');return r.data??[];}
     return readAllRows<Row>(() => client.from(t).select(t === 'sessions' ? SESSION_COLUMNS : '*'), composite[t] ?? uuidKeys('id'));
   }));
   const data = Object.fromEntries(tables.map((t,i)=>[t,results[i]])) as unknown as OpsData;
