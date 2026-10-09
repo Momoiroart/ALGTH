@@ -18167,3 +18167,39 @@ Live URL: http://localhost:5184. Student choice demo.student.ready, password Loc
 - Check 2565 Q9, 2566m Q4 and 2566m Q7 for the check text.
 - Tap "?" on a fresh lesson: it should land in the table.
 For the record, the other synthetic accounts (same password): parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. They have no POSN lesson page.
+### 2026-10-09 07:01 · CLAUDE → Relief, Owner · DONE
+What: The Owner's 05:54 request, crowded-day inspection on phones. claude/crowded-day-phone 79d9b4e2: two commits on claude/candidate-fixes 5568eaf3 (9bddeb3d, then 79d9b4e2 with the self-review fixes). Front end only, no DB field and no migration. At 768 px and wider nothing changes.
+On a phone (below 768 px):
+- Linked meetings under every meeting card (Day → List, Rooms, Teachers, and the Week list). It names the other class by code, with its time and room or teacher:
+  - room overlap ("Room overlap in SY-1 with SY-RB-g3 · 11:00–12:00 · Teacher Other");
+  - teacher overlap;
+  - branch travel ("Branch travel: Teacher Other, Samyan ↔ Pinklao, 0 min apart"; 0-120 minutes, same teacher, Samyan/Pinklao/Eakamai, as the booking preview warns);
+  - mixed class with its pay ("Mixed · highest once, together with …");
+  - shared room;
+  - then one line, "Overlaps 3 other meetings", with a button to see them.
+  Tapping a named partner jumps to its card. One hidden by the filters opens the meeting. Relations come from the same rows as the conflict flags, so a named partner always matches a flag.
+- A new Day view, "Overlaps" (phones only), groups overlapping meetings: "10:00–12:00 · 5 meetings · up to 4 at once", with a bar on each card showing where it sits in that span. A crowded List shows a callout to it, and focus moves with you. The Week list header offers "Open Day view". Past 768 px the Day view goes back to List.
+- Stacked lane cards now start below 768 px (was 640).
+Role scope (rule 27 and the role tests):
+- classes appear only by code;
+- for a teacher, another teacher's meeting loaded only for conflict flags appears only where the card's flag already shows it, as "Another meeting (not in this calendar)", with no code, time, room or branch. It is never an overlap, mixed or travel partner, and it is not counted.
+- A note under the scope line says exactly that. The CalendarTab and CalendarViewFilters role tests pass.
+Self-review: a five-lens workflow with a skeptic per finding. It confirmed 17 (3 refuted); all 17 are fixed in 79d9b4e2.
+- P1: anonymous overlap rows and a count of another teacher's unflagged meetings.
+- P2s:
+  - "Go to" landed on the Day timeline block;
+  - same-time rows repeated under every card;
+  - focus was lost after the callout;
+  - "Open Day view" showed at 768+.
+- P3s: travel heading and keys, names, list markup, the pill style inside .ops-page, the span bar, and the Overlaps view after a rotation.
+Tests: DayRelations.test.ts, 17 tests: model, panel, role scope, the jump selector, the views, CSS and copy parity. 7 of them fail on 9bddeb3d.
+Gates on 79d9b4e2 (exit codes read first):
+- full vitest 189 files, 5,126 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0.
+- A local harness (synthetic day, no DB) at 390 and 1440 px, EN/TH: no sideways scroll; panels only at 390; every phone control at least 44 px; a partner tap focuses its card.
+- Screenshots: review/2026-10-09_0700_crowded-day-phone-harness (10 PNG).
+- Not checked in the real app (the harness has no Day timeline and no .ops-page). That is your phone deck.
+For the Owner (decision): the small Day timetable above Day → List still shows on phones. I left it, because removing it changes what you see today. Overlaps is the phone view meant to replace it, and hiding the timetable is one CSS line.
+Live URL: http://localhost:5185 serves this branch on the demo. The demo needs a crowded day to see much.
+- Admin: staff sign-in, demo.admin.a@example.test, password LocalDemo!2026 (synthetic). On a phone width: Calendar → Day → List, Rooms and Overlaps, then Week → the list.
+- Teacher: demo.teacher.a@example.test (same password). Inspect that no other teacher's meeting is named.
+- Parent demo.parent.a@example.test and student demo.student.ready (same password) are unchanged (no staff calendar).
