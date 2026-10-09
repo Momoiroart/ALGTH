@@ -23,6 +23,7 @@ import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
 import { colourMap } from './components/scenes/colours.ts';
+import { sceneFor } from './components/scenes/index.ts';
 import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
@@ -461,7 +462,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const lastMark = useRef<{ key: string; mark: string | null }>({ key: '', mark: null });
   useEffect(() => {
     const key = `${stageFocus.row}-${focusColumn}`; const was = lastMark.current;
-    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits' || focusMark === 'soft-pattern') cue('fits'); else if (focusMark === 'look') cue('look'); else if (focusMark === 'soft-saved') cue('pick'); }
+    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits' || focusMark === 'soft-pattern') cue(sceneFor(lesson.module).fitsCue ?? 'fits'); else if (focusMark === 'look') cue('look'); else if (focusMark === 'soft-saved') cue('pick'); }
     lastMark.current = { key, mark: focusMark };
   }, [focusMark, stageFocus.row, focusColumn]);
   const points = pointsText(t, lesson.points);
@@ -559,7 +560,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
               {pinned && <GameStage id={`${id}-pin`} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module}/>}
+                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}

@@ -3,7 +3,9 @@
 // the app's choice too (lite mode or the device's reduced-motion setting): it marks html[data-motion="calm"].
 
 /** Soft cues for actions; brighter ones for a right value, a point, a pass and the win. */
-export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' | 'point' | 'pass' | 'fail' | 'win';
+export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' | 'point' | 'pass' | 'fail' | 'win'
+  // A module's own sounds: the garden's seed lands ("plip") and its row fills (a chime).
+  | 'seed' | 'row';
 export const CUE_EVENT = 'algth:cue';
 
 export function cue(name: Cue): void {

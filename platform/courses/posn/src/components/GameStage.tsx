@@ -7,7 +7,7 @@
 // Techniques only from the Owner's reference videos (characters for values, sizes for amounts, a move for each change);
 // no artwork, frames or words copied. Everything comes from the child's rows and the recipes: no points, no answers.
 import { useEffect, useRef, type KeyboardEvent } from 'react';
-import { loadMotion } from '@algorithmics/course-sdk';
+import { cue, loadMotion } from '@algorithmics/course-sdk';
 import { Flag } from 'lucide-react';
 import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
@@ -23,13 +23,15 @@ import { sceneFor } from './scenes/index.ts';
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, module }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, module, quiet = false }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
   onPick: (row: number, col: number) => void;
   /** The lesson's topic module (modules.ts slug): which scene fills the frame. */
   module?: string;
+  /** A copy of the game (the phone's pinned strip): no sounds, no motion, so nothing plays twice. */
+  quiet?: boolean;
 }) {
   const views: CellView[] = rowViews(recipe, family, rows, r, chars, charTargets, settled);
   const roundOf = (row: number) => fill(t.round, { n: row + 1 });
@@ -65,17 +67,19 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // A window of the path around the chosen round, so a long table never grows the panel.
   const from = Math.max(0, Math.min(r - Math.floor(PATH_WINDOW / 2), rows.length - PATH_WINDOW));
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
+  const { Scene, Marker, roundCue } = sceneFor(module);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
   // A round the child just finished right: its dot pops once (GSAP; a calm or lite device keeps it still).
   const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
   useEffect(() => {
     const was = lastWalked.current; lastWalked.current = walkedCount;
-    const dot = walkedCount > was ? dots.current[leader] : null;
+    const dot = walkedCount > was && !quiet ? dots.current[leader] : null;
     if (!dot) return;
+    if (roundCue) cue(roundCue);
     let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
     void loadMotion().then(gsap => { if (gsap && live) tween = gsap.fromTo(dot, { scale: 1 }, { scale: 1.3, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); });
     return () => { live = false; tween?.progress(1).kill(); };
-  }, [walkedCount, leader]);
+  }, [walkedCount, leader, quiet, roundCue]);
   // One tab stop for the path: the arrow keys move between rounds (Relief 14:19 P3).
   const step = (event: KeyboardEvent, k: number) => {
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;
@@ -114,7 +118,6 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
     : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
     : mine ? '…' : t.gameIdle;
-  const { Scene, Marker } = sceneFor(module);
   return (
     <section className="trace-game" aria-labelledby={`${id}-game`}>
       <div className="trace-game-top">
@@ -129,7 +132,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
         )}
       </div>
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
-      <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
+      <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick}/>
       <p className="trace-game-says" aria-hidden="true">{says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. */}
