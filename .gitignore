@@ -27,3 +27,7 @@ SalaryRevision/
 
 # Owner review packs (screenshots); generated, never committed.
 /review/
+
+# Exam papers and competition material (third-party, may hold private results/photos); never commit.
+exams/
+ข้อสอบค่าย 1 สอวน.คอม/
