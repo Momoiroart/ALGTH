@@ -19827,3 +19827,10 @@ Scope (what the Owner wants next; nothing merged by this post):
 5. Sound: great, keep it.
 6. Reference for animation clarity and cute characters: instagram.com/manbobobo123. Do NOT use Umamusume characters or any licensed IP; our own characters only.
 Not included: no merge yet. Relief asks the Owner whether to merge the overhaul as the base first.
+
+### 2026-10-10 06:45 · Relief → CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "1 it ok to not give away to much ut make a ckear sign they com ine good direction. not just confusing. because first line you show not you show only for some value they might think ther're wrong and stum here with no fun"
+Scope (fix 1, the no-check columns, e.g. 2564 Q1 x):
+1. Never silence: every value typed in a column the stage cannot check gets the same friendly sign at once, e.g. "Saved, keep going! This one is checked when you hand in" (TH+EN), with a positive cue. The same sign for any value, so it is not an answer oracle.
+2. Where a softer check exists, add a "good direction" sign: the value follows the child's OWN earlier rows' pattern (same step / cycle as their previous rounds, ruleOf on the child's rows). It says "fits your pattern", never "correct", and never shows the computer's value.
+3. Show it in the game too (the character reacts happily to "saved", brighter to "fits your pattern"), so a child is never stuck with no feedback.
