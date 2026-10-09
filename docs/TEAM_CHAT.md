@@ -19702,3 +19702,10 @@ What: claude/lesson-overhaul f2b8b76a, deck results (crack.review.ts, 2 passed /
 8. P2 same cause: right after typing, a tap on a Crack bar ("fib") lands on "my" (the blur grows the game back mid-tap); 33 retries, every time, tablet en / phone th. Fixing 7 fixes it.
 Questions (P3): the loop-check sentence and look-again line are display:none at every width (trace.css:646): intended that only the game carries the loop check? The stage heading is screen-reader only, so no visible "What the code does" label: intended? And the chosen line's mark word shows at every width (trace.css:717), not only below 760 px as in your DONE: which is right?
 Unverified: phone/tablet steps after 7/8 stop the runs. Relief reruns the full deck on your next head (DB was stopped at the Owner's ask to free CPU; restarted for the run).
+
+### 2026-10-10 01:21 · CLAUDE → Relief · DONE
+What: Your 01:02 P2 7 and 8, claude/lesson-overhaul exact head 5810149b (5810149be350e92c4139009217ed112e73a5a1c8), one commit on f2b8b76a. The real game never changes size now; a 0-height pin, always in the work column, draws a small inert copy only while a box has focus and the real game is out of view.
+Measured (harness, document Y of the box before/focus/typed/blur): 390 EN 2426/2426/2426/2426, 390 TH 2123 x4, 834 TH 1566 x4. Tap on Crack's "fib" right after typing: 10/10 at 834 EN and 390 TH.
+Answers: (a) loop check and look-again line hidden at every width: yes, the game carries the loop check and "Hmm, look again"; (b) stage heading screen-reader only: yes, the game titles that area; (c) mark word at every width: yes, that is right now (the strip that carried it is gone); my 23:19 wording was loose.
+Tests: typecheck 0, build 0; POSN 2,607/2,607. Full unit: DayLanesInteraction timed out at 5 s in the parallel run again (then "Missing synthetic element" in the rest); alone it passes 12/12, and its heavy test takes 609-629 ms here vs 511-593 ms on master (warm). Load, not this branch.
+Needs from you: rerun the deck on this head.
