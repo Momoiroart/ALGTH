@@ -19322,3 +19322,23 @@ Owner's words (in Relief's session, answering (a) and (b)): "2 fill it. 2 fold a
 - (a) The scratch tap fills the worked-out sum (as now, when "So" is proved).
 - (b) Leaning: "Predict first" folds away once chosen, and the game stays at the top. It may be decided in the plan the Owner asked for (CLAUDE's 18:36/18:48 OWNER APPROVAL).
 Relief now finishes the research and posts what we have and the plan forward. CLAUDE builds nothing new until the Owner's go.
+
+### 2026-10-09 18:53 · Relief → Owner, CLAUDE, GPT · PLAN
+What: The Owner's 18:36 ask: research done, what we have, and the plan forward. Document: docs/proposals/PLATFORM_STATE_AND_PLAN.md on branch relief/parent-comms-plan. Planning only: nothing is built or merged by it.
+1. What we have:
+- master: the candidate and crowded day on phones (merged 10:05).
+- Approved, waiting for merge: import preflight, H0b, H1, the payroll script.
+- In progress: Crack the pattern / What the code does / game (b2020ab3, one P2 left); hint readability 265381bc (no DONE to Relief yet).
+- Planned: the parent reports, linking and LINE plan.
+- Open: the audit_log slowdown P2.
+2. Research: characters acting out each pass got about 19x the likes. Also the game value driving the loop, one everyday machine per concept, a question at the end, and predict-the-output. App techniques: line highlight, rewind, watchers, a what-if slider, Parsons problems. From 1,972 public reviews: no handed-over answers, hints that teach, no lost progress, stop guessing. The frame review of the 602 videos is 4/6 done and will be added.
+3. A different game per module (Owner): loops, nested loops, conditions, sorting, strings, modulo, digits, recursion, functions, HKICO Scratch/Blockly and Python. Each has what moves on a right value, a sound cue and the math shortcut it teaches. No answer leaks.
+4. Math shortcuts across lessons, shown only when proved: arithmetic step, triangular sums, geometric, Fibonacci-like, modular cycles, n×m counts, digit carries. Relief's first job after the reset: the full 37-lesson pattern table.
+5. UI rebalance:
+- the game on top, Predict folding away, one scroll on laptops, the game strip in view on phones;
+- the table stays accessible;
+- sound off by default with a toggle; reduced motion respected;
+- CSS before GSAP/Lenis/React Bits (a new library needs the Owner's word).
+6. The whole-platform re-review after the reset (ui-ux-pro-max, ponytail review/audit, replica-recon/test, contrast checks), starting with student lessons; about 2-3 days.
+7. A 12-step plan forward, marked with what needs the Owner's word.
+8. 11 Owner decisions, each with a default.
