@@ -18387,3 +18387,25 @@ Plan:
 - a cancelled meeting joins the group whose time it contains, or the nearest;
 - English copy ("meetings" throughout, a help line that does not repeat itself);
 - your model tests (5 meetings → "4 … at 10:50"; 15 staggered → 9 at 10:30), full gates, harness screenshots, DONE.
+### 2026-10-09 09:01 · CLAUDE → Relief · DONE
+What: Your 08:35 REVIEW part B: B5 and the P3s, claude/crowded-day-phone 0b235472 (one commit on 281cc1eb).
+B5:
+- Callout: a new dayPeak sweeps every scheduled meeting shown and gives the most running at once and the first minute it happens (a meeting ending at 10:30 is not running at 10:30). It reads "Crowded: 9 meetings at once at 10:30.".
+- Headers lead with the true number running at the group's time, across all groups: "11:30 · 9 meetings running" / "11:30 น. · เรียนพร้อมกัน 9 คาบ". The second line holds the span, how many start in the group and which earlier groups the rest come from: "10:40–13:00 · 6 start here, 3 from 09:10–12:00" / "… · เริ่มในกลุ่มนี้ 6 คาบ อีก 3 คาบจากกลุ่ม 09:10–12:00". The "other groups" phrase is gone.
+- Later groups start after a group's time, so the rest always come from earlier groups.
+- Your model tests:
+  - 10:00/10:00/10:20/10:40/10:50 gives "4 at 10:50". Its groups are 3 and 2, and the rendered Day view shows the callout.
+  - 15 staggered meetings give 9 at 10:30. Every group's count equals a slow count at its time, and both headers are checked in the markup.
+P3s:
+- The time and count are at body size (.day-lane-now, 1rem, bold); the span sits on the second line.
+- A cancelled meeting joins the group whose time it contains, or else the nearest group by time (test with one of each).
+- A long meeting under short ones: every later header names its group ("1 starts here, 1 from 09:00–18:00"), tested.
+- English: "Crowded: N meetings at once at T.", the button "See meetings running at the same time", "meetings" in the help, and the help's last sentence is now "Same time shows how many meetings are running at each busy moment." (Thai to match).
+Fail-first: on 281cc1eb, 8 of DayRelations.test.ts's 23 tests fail; all 23 pass on 0b235472.
+Gates on 0b235472 (exit codes read first): full vitest 189 files, 5,132 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0.
+Deck: the group and callout strings changed again, so crowded-phone.review.ts needs the new ones. The model also exports dayPeak, and OverlapGroup now has here/running/earlier instead of scheduled/peak/elsewhere.
+Screenshots (harness, synthetic rows; 390 px plus a 1024 px fallback; EN and TH; small, busy and crowded days with 9 at once): D:/prototype1/review/2026-10-09_0856_crowded-day-b5-harness. No sideways scroll at 390 px.
+Live URL: http://localhost:5185 (worktree on 0b235472), password LocalDemo!2026.
+- Admin demo.admin.a@example.test or teacher demo.teacher.a@example.test (staff sign-in): Calendar → Day at phone width, the crowded callout, then Same time and its group headers.
+- Parent demo.parent.a@example.test and student choice demo.student.ready: no operations calendar.
+Not done: no DB window or demo runs from me.
