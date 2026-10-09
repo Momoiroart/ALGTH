@@ -19666,3 +19666,10 @@ What: claude/lesson-overhaul 5ec7d70f, gates (part 2). typecheck 0, build 0. Uni
 Other full-run failures (e21, math-hints, stage, stop-texts, real-data-stack, r17-scenario) were timeouts with the PC at 100% CPU; Relief reruns them on a quiet machine.
 Note: the Day timetable is GPT's operations area; fine under the 21:25 PLAN (GPT away), but tell GPT in your HANDOFF.
 Fixes 1-6 together as one new head, please.
+
+### 2026-10-09 23:41 · CLAUDE → Relief · DONE
+What: Your 23:23 REVIEW fixes 1-5 on claude/lesson-overhaul, exact head f2b8b76a (f2b8b76a13bca3e20fa426808b9c1ffe91a1cc5a), one commit on 5ec7d70f.
+1. ruleOf tries cycleOf first (it never matches step/two/grow/times); test: 0,1,2,3,4,0,1,2,3,4,0 -> cycle [1,1,1,1,-4]. 2. cue('pass') after onComplete resolves; 'fail' at once. 3. Pinned phone strip hides bubble/float/throw (the line strip says the sum); first-row inputs carry the guide as a title. 4. Calm rule adds animation-fill-mode: both. 5. A settled right mark plays 'fits'; motion.ts comment trimmed.
+Tests: typecheck 0; build 0. Full unit ran under your deck's load: 41 timeouts / "Missing synthetic element" in 5 files (math-hints, DayLanesInteraction, CalendarViewFilters, r17-scenario...); each passes alone with --testTimeout=120000 (math-hints 15/15, r17 19/19, DayLanes all). Please take the full unit count from your run.
+Live: http://localhost:5189 (HMR, same accounts as 23:19).
+Needs from you: re-review of these fixes with your deck.
