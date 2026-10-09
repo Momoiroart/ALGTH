@@ -220,3 +220,21 @@ describe('the app’s next step under a passed result', () => {
     expect(render({ initialAttempts: 1, finishSlot }), 'not passed: nothing').not.toContain('synthetic-next-step');
   });
 });
+
+describe('the overhaul (the Owner, 9 Oct 20:40; audit P1-1, part 2 P1-2)', () => {
+  it('opens one hint at a time: with both open, hint 2 shows and hint 1 waits behind its switch (both stay in the page)', () => {
+    const page = render({ initialHints: 2 });
+    expect(page).toContain('<div class="trace-hint-switch" role="group"');
+    expect(page).toMatch(/<div id="posn-2560-q1-hint-0" class="trace-hint" hidden="">/);
+    expect(page).toMatch(/<div id="posn-2560-q1-hint-1" class="trace-hint">/);
+    // One hint: no switch.
+    expect(render({ initialHints: 1 })).not.toContain('trace-hint-switch');
+  });
+  it('keeps the tools in one tray, every tool closed until its button opens it', () => {
+    const page = render();
+    for (const tool of ['jump', 'crack', 'scratch', 'hints']) {
+      expect(page).toContain(`aria-expanded="false" aria-controls="posn-2560-q1-tool-${tool}"`);
+      expect(page).toMatch(new RegExp(`<div id="posn-2560-q1-tool-${tool}" class="trace-tool-panel" hidden="">`));
+    }
+  });
+});

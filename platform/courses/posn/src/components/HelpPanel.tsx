@@ -1,6 +1,6 @@
 // Hints are open from the start: two hints, then "Show one answer" (confirmed; costs the no-hint bonus and half the
 // practice points; after a pass it opens at once and costs nothing: TracePlayground's showAnswer).
-import type { RefObject } from 'react';
+import { useEffect, useState, type RefObject } from 'react';
 import { Eye, Lightbulb, Play } from 'lucide-react';
 import { BOX } from '../box.ts';
 import { gridPartName } from '../copy.ts';
@@ -44,6 +44,9 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
   onReveal: () => void; onAskAnswer: () => void; onWatchHint: (index: number) => void; onWatchAll: () => void;
 }) {
   const { id, t, lesson, locale, trace } = ctx; const locked = hints < 2; const waits = !locked && answerWaits;
+  // One hint open at a time (audit part 2 P1-2): the newest one, and a switch back to the other once both are open.
+  const [shown, setShown] = useState(Math.max(hints - 1, 0));
+  useEffect(() => { setShown(Math.max(hints - 1, 0)); }, [hints]);
   // The Owner (3 Oct 11:41): hint 2 keeps the star, and Reveal hint 2 says that it is the full solution, in a lesson
   // whose hint 2 has math.
   const fullNext = hints === 1 && !!lesson.hints[1].math?.length;
@@ -70,9 +73,19 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
   return (
     <section className="trace-hints" aria-labelledby={`${id}-hints`}>
       <h3 id={`${id}-hints`}>{t.hintsTitle} <small>{fill(t.hintsUsed, { n: hints })}</small></h3>
-      <p className="trace-help">{t.hintCost}</p>
+      {/* What hints cost, until nothing is left to open (audit part 2 P3-27). */}
+      {!(hints === 2 && revealed) && <p className="trace-help">{t.hintCost}</p>}
+      {hints > 1 && (
+        <div className="trace-hint-switch" role="group" aria-label={t.hintsTitle}>
+          {lesson.hints.slice(0, hints).map((_, i) => (
+            <button key={i} type="button" className="trace-btn" aria-pressed={shown === i} aria-controls={`${id}-hint-${i}`} onClick={() => setShown(i)}>
+              <Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}
+            </button>
+          ))}
+        </div>
+      )}
       {lesson.hints.slice(0, hints).map((hint, i) => (
-        <div key={i} className="trace-hint">
+        <div key={i} id={`${id}-hint-${i}`} className="trace-hint" hidden={i !== shown}>
           <h4><Lightbulb size={18} aria-hidden="true"/>{fill(t.hintN, { n: i + 1 })}</h4>
           <div className="trace-hint-text">{hintSentences(hint[locale], locale).map((line, k) => <p key={k}><Prose text={line} whole/></p>)}</div>
           {/* The related math as numbered steps (the Owner, 3 Oct): hint 2's are the full solution, filled from the run. A

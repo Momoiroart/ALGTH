@@ -42,7 +42,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
           <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
-            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} title={t.gamePick} data-hint={t.gamePick} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
+            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} data-hint={t.gamePick} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
             {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
             {isTarget && (
               <span className="trace-game-bubble" aria-hidden="true">
