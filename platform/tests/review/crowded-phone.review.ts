@@ -11,14 +11,19 @@ import { dayLanesEn } from '../../apps/web/src/i18n/day-lanes.en';
 import { dayLanesTh } from '../../apps/web/src/i18n/day-lanes.th';
 import { sessionEditEn } from '../../apps/web/src/i18n/session-edit.en';
 import { sessionEditTh } from '../../apps/web/src/i18n/session-edit.th';
+import { buildDayLanes, buildSafeDay, dayRelations, overlapGroups, type DayLane } from '../../apps/web/src/features/operations/dayLanesModel';
+import { WEEK_CROWDED_COLUMNS } from '../../apps/web/src/features/operations/weekCalendarModel';
 
 // Owner review pack for the crowded day on phones (Owner, 9 Oct 05:54: "for view the class related and connection for
-// easy view on how class behave on the day"; CLAUDE's claude/crowded-day-phone 79d9b4e2). Phone 390 x 844 is the main
-// device: the "Linked meetings" lines under each meeting card (Day → List, Rooms, Teachers and the Week list), a tap on a
-// named partner moving focus to its card, the new Day view "Overlaps" with its span bars, the crowded List's callout, the
-// Week list's "Open Day view", and a teacher who sees "Another meeting (not in this calendar)" only where a flag already
-// shows it. PC 1440 x 900 and tablet 834 x 1112 show the same day unchanged (no panels, no Overlaps), so the 768 px
-// boundary is pictured. English and Thai.
+// easy view on how class behave on the day"; CLAUDE's claude/crowded-day-phone 79d9b4e2, then 281cc1eb). Phone 390 x 844
+// is the main device: the "Linked meetings" lines under each meeting card (Day → List, Rooms, Teachers and the Week list;
+// only for a room or teacher clash, mixed, shared room or branch travel), a tap on a named partner moving focus to its
+// card, the Day view "Same time" with its group headers and span bars, the crowded List's callout, the Week list's
+// "Open Day view", Same time falling back to List at 768 px and wider, and a teacher who sees "Other meetings not in this
+// calendar" only where a flag already shows it. PC 1440 x 900 and tablet 834 x 1112 show the same day unchanged (no
+// panels, no Same time), so the 768 px boundary is pictured. English and Thai.
+// Every Same time group, header, span bar, callout and Linked-meetings kind below is computed with the app's own model
+// (dayLanesModel.ts: buildSafeDay, overlapGroups, buildDayLanes, dayRelations) on the rows the browser sees.
 // Run in a DB window only, on the candidate with the crowded-day branch merged:
 //   $env:REVIEW_TOPIC = 'crowded-phone'; pnpm review crowded-phone.review.ts
 // then: node scripts/review/verify-crowded-phone-deck.mjs --pack <YYYY-MM-DD_HHMM_crowded-phone> --source <reviewed commit>
@@ -67,7 +72,9 @@ type Meeting = { key: Key; cls: ClassKey; teacher: string; room: RoomKey; from: 
  *  X  10:00–11:00 Demo Admin A (patched from Demo Teacher Other), EK-1 (Eakamai): teacher clash with P5
  *  P3 11:00–12:00 Demo Teacher Other, SY-1 (patched from SY-3): room clash with P1; class g is Demo Teacher A's class
  *  T  12:30–13:30 Demo Teacher Other, PK-1 (Pinklao): branch travel from P3 (Samyan), 30 minutes apart
- * One overlap span 09:00–12:00 with 6 scheduled meetings, up to 4 at once (10:00–10:30); T stands alone. */
+ * Four meetings run at once 10:00–10:30 (P5, X, P2, P1). Same time's waves (overlapGroups on 281cc1eb) give four groups:
+ * 09:00–10:30 (P4, P5; K drawn, not counted), 10:00–12:00 (X, P2, P1), 11:00–12:00 (P3) and 12:30–13:30 (T); the deck
+ * takes them from the model, not from this note. */
 const plan: Meeting[] = [
   { key: 'P4', cls: 'b', teacher: teacherOther, room: 'syS', from: '09:00', to: '10:00' },
   { key: 'K', cls: 'k', teacher: teacherOther, room: 'sy3', from: '09:00', to: '09:45', cancelled: true },
@@ -136,9 +143,72 @@ function crowdedFixture(info: TestInfo, locale: Locale) {
   };
   const patchNote = `The database refuses private-room and teacher overlaps, so for these pictures only the browser's copy of the calendar read moves ${code('P3')} 11:00–12:00 (Demo Teacher Other) from ${rooms.sy3.name} into ${rooms.sy1.name}, and gives ${code('X')} 10:00–11:00 in ${rooms.ek1.name} to Demo Admin A. Nothing is written.`;
   const rowsNote = `Temporary rows: 6 rooms "Review CPhone … ${n}" (Samyan SY-1, SY-2, SY-3, SY-shared (sharing allowed); Pinklao PK-1; Eakamai EK-1), 8 classes ${Object.values(classes).map(c => c.code).join(', ')} and 8 meetings on ${named(day)} (${plan.map(m => `${classes[m.cls].code} ${m.from}–${m.to}${m.cancelled ? ' cancelled' : ''}`).join('; ')}; ${code('P1')} and ${code('P2')} one mixed group, pay the highest once), removed after the test.`;
-  return { slot, n, days, day, rooms, classes, id, meeting, code, time, cleanup, create, foreignRows, patches, patchNote, rowsNote };
+  return { slot, n, days, day, rooms, classes, id, meeting, code, time, at, cleanup, create, foreignRows, patches, patchNote, rowsNote };
 }
 type Fixture = ReturnType<typeof crowdedFixture>;
+
+// ---- The app's own model on the fixture --------------------------------------------------------------------------------
+type Bar = { start: number; size: number };
+/** A Same time group's header, as DayLanes.tsx's timesNote writes it from the model's lane. */
+const timesNote = (t: Copy, lane: DayLane) => {
+  const n = lane.scheduled ?? 0, others = lane.elsewhere ?? 0;
+  if (n <= 1) return others ? t.lanes.sameTimeOther(others) : t.lanes.alone;
+  return others ? `${t.lanes.together(n, lane.atTime ?? '')} · ${t.lanes.alsoSameTimeOther(others)}` : t.lanes.together(n, lane.atTime ?? '');
+};
+const relationKinds = ['room', 'teacher', 'travel', 'mixed', 'shared'] as const;
+/**
+ * dayLanesModel.ts on the rows the browser sees (the patches applied; `keys` = the meetings the page passes in): the
+ * Same time groups in order with their headers, cards and span bars (DayLanes.tsx draws a bar only when a group has more
+ * than one scheduled meeting), the crowded callout (DenseDayAgenda.tsx: the first group with the highest peak, shown at
+ * WEEK_CROWDED_COLUMNS or more), and each meeting's linked kinds with their partners (dayRelations).
+ */
+function dayModel(t: Copy, f: Fixture, s: Names, locale: Locale, keys: Key[] = plan.map(m => m.key)) {
+  const sessions = plan.filter(m => keys.includes(m.key)).map(m => ({ id: f.id(m.key), class_id: f.classes[m.cls].id, teacher_id: m.teacher,
+    room_id: f.rooms[m.room].id, starts_at: f.at(m.from), ends_at: f.at(m.to), status: m.cancelled ? 'cancelled' : 'scheduled',
+    mixed_group_id: m.group ? f.id(m.group) : null, mixed_pay_mode: m.group ? 'highest' : null, ...f.patches[f.id(m.key)] }));
+  const entries = buildSafeDay({ sessions, selectedDate: f.day, locale,
+    classes: Object.values(f.classes).map(c => ({ id: c.id, code: c.code, name: c.name, branch: c.branch })),
+    rooms: Object.values(f.rooms).map(r => ({ id: r.id, name: r.name, branch: r.branch, allow_shared: r.shared })),
+    profiles: [[teacherA, s.A], [teacherOther, s.O], [adminA, s.M]].map(([id, display_name]) => ({ id, display_name })) });
+  const keyOf = new Map(plan.map(m => [f.id(m.key), m.key]));
+  const key = (id: string) => keyOf.get(id)!;
+  const groups = overlapGroups(entries, f.day).groups;
+  const busiest = groups.reduce<typeof groups[number] | undefined>((best, group) => (!best || group.peak > best.peak ? group : best), undefined);
+  const crowded = busiest && busiest.peak >= WEEK_CROWDED_COLUMNS ? t.lanes.crowded(busiest.peak, busiest.atTime) : null;
+  const times = buildDayLanes(entries, f.day, 'times').lanes.map(lane => {
+    const from = lane.spanFrom ?? 0, span = Math.max(1, (lane.spanTo ?? 0) - from);
+    const bars: Partial<Record<Key, Bar>> = (lane.scheduled ?? 0) > 1
+      ? Object.fromEntries(lane.cards.map(c => [key(c.entry.session.id), { start: (c.start - from) / span, size: Math.max(0.02, (c.end - c.start) / span) }])) : {};
+    return { label: lane.label, note: timesNote(t, lane), keys: lane.cards.map(c => key(c.entry.session.id)), bars };
+  });
+  const relations = dayRelations(entries);
+  const linked = (k: Key) => {
+    const r = relations.get(f.id(k));
+    return r ? relationKinds.flatMap(kind => { const ids = kind === 'travel' ? r.travel.map(x => x.id) : r[kind]; return ids.length ? [{ kind, keys: ids.map(key) }] : []; }) : [];
+  };
+  /** The most scheduled meetings running at one moment of the day (a sweep over their starts). */
+  const live = entries.filter(e => e.session.status === 'scheduled').map(e => [Date.parse(e.session.starts_at), Date.parse(e.session.ends_at)] as const);
+  const dayPeak = Math.max(0, ...live.map(([start]) => live.filter(([from, to]) => from <= start && start < to).length));
+  return { groups, busiest, crowded, times, linked, dayPeak };
+}
+type Model = ReturnType<typeof dayModel>;
+const groupsText = (f: Fixture, m: Model) => m.times.map(l => `"${l.label}" "${l.note}" (${l.keys.map(k => f.code(k)).join(', ')})`).join('; ');
+const calloutText = (t: Copy, m: Model) => m.crowded ? `the callout says "${m.crowded}" with "${t.lanes.seeTimes}"`
+  : `no crowded callout (counted 0): the largest "${t.lanes.times}" group has ${m.busiest?.peak ?? 0} meetings running together and the callout needs ${WEEK_CROWDED_COLUMNS} (by the model, ${m.dayPeak} meetings run at once at the day's busiest moment)`;
+
+/** Assert the Same time view group by group against the model: span, header, cards in order, span bars. */
+async function expectTimes(agenda: Locator, f: Fixture, m: Model, what: string) {
+  const rows = agenda.locator('.day-lane-row');
+  await expect(rows).toHaveCount(m.times.length);
+  for (const [i, lane] of m.times.entries()) {
+    const row = rows.nth(i), name = `${what} group ${i + 1} (${lane.label})`;
+    await expect.soft(row.locator('h3'), `${name}: span`).toContainText(lane.label);
+    await expect.soft(row.locator('h3 small'), `${name}: header`).toHaveText(lane.note);
+    expect.soft(await row.locator('.day-lane-card').evaluateAll(els => els.map(el => el.getAttribute('data-session-id'))), `${name}: cards in order`).toEqual(lane.keys.map(k => f.id(k)));
+    await expect.soft(row.locator('.day-lane-span'), `${name}: span bars`).toHaveCount(Object.keys(lane.bars).length);
+  }
+  return rows;
+}
 
 /** Apply the browser-copy-only patches to every calendar read; remember which meeting ids the read returned. */
 async function patchCalendarRead(page: Page, patches: Record<string, Record<string, unknown>>, seen: Set<string>) {
@@ -161,50 +231,49 @@ const staffNames = (): Names => {
 };
 
 // ---- What each card's "Linked meetings" must say -----------------------------------------------------------------------
-type Kind = { kind: 'room' | 'teacher' | 'travel' | 'mixed' | 'shared'; heading: string; rows: string[] };
-type Panel = { kinds: Kind[]; overlaps?: number };
+type Kind = { kind: typeof relationKinds[number]; heading: string; keys: Key[]; rows: string[] };
+/** A Linked meetings panel: only a room or teacher clash, mixed, shared room or branch travel gives one (281cc1eb). */
+type Panel = { kinds: Kind[] };
 /**
  * The exact lines built from the fixture: a partner row is "<class code> · <start>–<end> · <room or teacher>"
  * (DayRelations.tsx). `hidden` lists partners filtered out of the screen (they carry " · hidden by filters").
+ * Which kinds and partners each card has is checked against dayRelations before the browser runs (modelLinks).
  */
 function adminPanels(t: Copy, f: Fixture, s: Names, hidden: Key[] = []): Partial<Record<Key, Panel>> {
   const room = (key: RoomKey) => f.rooms[key].name;
   const row = (key: Key, extra: string) => `${f.code(key)} · ${f.time(key)} · ${extra}${hidden.includes(key) ? ` · ${t.lanes.hiddenByFilters}` : ''}`;
+  const kind = (k: Kind['kind'], heading: string, partners: [Key, string][]): Kind => ({ kind: k, heading, keys: partners.map(([key]) => key), rows: partners.map(([key, extra]) => row(key, extra)) });
   const branch = (key: string) => t.dense.branchNames[`branch:${key}`];
   const mixed = t.lanes.mixedWith(t.edit.highestBadge);
   return {
-    P4: { kinds: [{ kind: 'shared', heading: t.lanes.sharedWith(room('syS')), rows: [row('P5', s.M)] }] },
-    P5: { kinds: [{ kind: 'teacher', heading: t.lanes.teacherWith(s.M), rows: [row('X', room('ek1'))] },
-      { kind: 'shared', heading: t.lanes.sharedWith(room('syS')), rows: [row('P4', s.O)] }], overlaps: 2 },
-    P1: { kinds: [{ kind: 'room', heading: t.lanes.roomWith(room('sy1')), rows: [row('P3', s.O)] },
-      { kind: 'mixed', heading: mixed, rows: [row('P2', room('sy2'))] }], overlaps: 2 },
-    P2: { kinds: [{ kind: 'mixed', heading: mixed, rows: [row('P1', room('sy1'))] }], overlaps: 3 },
-    X: { kinds: [{ kind: 'teacher', heading: t.lanes.teacherWith(s.M), rows: [row('P5', room('syS'))] }], overlaps: 2 },
-    P3: { kinds: [{ kind: 'room', heading: t.lanes.roomWith(room('sy1')), rows: [row('P1', s.A)] },
-      { kind: 'travel', heading: t.lanes.travelWith(s.O, branch('samyan'), branch('pinklao'), 30), rows: [row('T', room('pk1'))] }], overlaps: 1 },
-    T: { kinds: [{ kind: 'travel', heading: t.lanes.travelWith(s.O, branch('pinklao'), branch('samyan'), 30), rows: [row('P3', room('sy1'))] }] },
+    P4: { kinds: [kind('shared', t.lanes.sharedWith(room('syS')), [['P5', s.M]])] },
+    P5: { kinds: [kind('teacher', t.lanes.teacherWith(s.M), [['X', room('ek1')]]), kind('shared', t.lanes.sharedWith(room('syS')), [['P4', s.O]])] },
+    P1: { kinds: [kind('room', t.lanes.roomWith(room('sy1')), [['P3', s.O]]), kind('mixed', mixed, [['P2', room('sy2')]])] },
+    P2: { kinds: [kind('mixed', mixed, [['P1', room('sy1')]])] },
+    X: { kinds: [kind('teacher', t.lanes.teacherWith(s.M), [['P5', room('syS')]])] },
+    P3: { kinds: [kind('room', t.lanes.roomWith(room('sy1')), [['P1', s.A]]), kind('travel', t.lanes.travelWith(s.O, branch('samyan'), branch('pinklao'), 30), [['T', room('pk1')]])] },
+    T: { kinds: [kind('travel', t.lanes.travelWith(s.O, branch('pinklao'), branch('samyan'), 30), [['P3', room('sy1')]])] },
   };
 }
-/** Short words for the check text: each kind's heading → its partner rows, then the overlap count. */
-const sayFor = (t: Copy) => (p?: Panel) => p ? [...p.kinds.map(k => `"${k.heading}" → ${k.rows.map(r => `"${r}"`).join(', ')}`), ...(p.overlaps ? [`"${t.lanes.overlapsCount(p.overlaps)}"`] : [])].join('; ') : 'none';
+/** The written panels name the same kinds and partners, in the same order, as the app's dayRelations (admin: no scope). */
+function modelLinks(panels: Partial<Record<Key, Panel>>, m: Model) {
+  for (const { key } of plan) expect.soft((panels[key]?.kinds ?? []).map(k => ({ kind: k.kind, keys: k.keys })), `the model links ${key} the same way`).toEqual(m.linked(key));
+}
+/** Short words for the check text: each kind's heading → its partner rows. */
+const say = (p?: Panel) => p ? p.kinds.map(k => `"${k.heading}" → ${k.rows.map(r => `"${r}"`).join(', ')}`).join('; ') : 'none';
 
 /** Assert one Linked meetings panel line by line (expect.soft: one run reports every difference). */
-async function expectPanel(panel: Locator, expected: Panel | undefined, t: Copy, overlapButton: string | null, what: string) {
+async function expectPanel(panel: Locator, expected: Panel | undefined, t: Copy, what: string) {
   if (!expected) { expect.soft(await panel.count(), `${what}: no Linked meetings`).toBe(0); return; }
   await expect(panel).toHaveCount(1);
   await expect.soft(panel.locator(':scope > .day-relations-title > [aria-hidden="true"]'), `${what}: title`).toHaveText(t.lanes.related);
-  const kinds = [...expected.kinds.map(k => k.kind), ...(expected.overlaps ? ['same'] : [])];
-  expect.soft(await panel.locator(':scope > .day-relations-kind').evaluateAll(els => els.map(el => el.getAttribute('data-kind'))), `${what}: kinds in order`).toEqual(kinds);
+  expect.soft(await panel.locator(':scope > .day-relations-kind').evaluateAll(els => els.map(el => el.getAttribute('data-kind'))), `${what}: kinds in order (no same-time line)`).toEqual(expected.kinds.map(k => k.kind));
   for (const k of expected.kinds) {
     const group = panel.locator(`:scope > .day-relations-kind[data-kind="${k.kind}"]`);
     await expect.soft(group.locator(':scope > p'), `${what}: ${k.kind} heading`).toHaveText(k.heading);
     await expect.soft(group.locator(':scope > ul > li'), `${what}: ${k.kind} partners`).toHaveText(k.rows);
   }
-  if (expected.overlaps) {
-    const same = panel.locator(':scope > .day-relations-kind[data-kind="same"]');
-    await expect.soft(same.locator(':scope > p'), `${what}: overlap count`).toHaveText(t.lanes.overlapsCount(expected.overlaps));
-    if (overlapButton) await expect.soft(same.locator(':scope > button'), `${what}: overlap button`).toHaveText(overlapButton);
-  }
+  expect.soft(await panel.locator(':scope > .day-relations-kind > button').count(), `${what}: no button outside the partner lists`).toBe(0);
 }
 
 /** The page width, and the right edge of every shown Linked meetings panel (none on PC and tablet). */
@@ -221,7 +290,7 @@ async function measure(page: Page, view: string, widths: Width[]) {
 }
 const widthsText = (widths: Width[]) => widths.map(w => `${w.view} ${w.scroll}/${w.width} px${w.panels ? `, ${w.panels} panels ending by ${w.right} px` : ''}`).join('; ');
 
-/** A span bar's place inside its overlap span, as fractions of the span (measured from the drawn boxes). */
+/** A span bar's place inside its Same time group's span, as fractions of the span (measured from the drawn boxes). */
 const barOf = (card: Locator) => card.locator('.day-lane-span').evaluate(span => {
   const s = span.getBoundingClientRect(), i = span.querySelector('i')!.getBoundingClientRect();
   return { start: (i.left - s.left) / s.width, size: i.width / s.width };
@@ -261,11 +330,10 @@ function calendarPage(page: Page, t: Copy, f: Fixture) {
 
 for (const locale of ['en', 'th'] as const) {
   // ---- 01-05, 08: admin on a phone ---------------------------------------------------------------------------------
-  test(`${locale} admin phone: Linked meetings, partner focus, Overlaps, lanes and the Week list`, async ({ page }, info) => {
+  test(`${locale} admin phone: Linked meetings, partner focus, Same time, lanes and the Week list`, async ({ page }, info) => {
     test.skip(process.env.REVIEW_TOPIC !== 'crowded-phone', skipText);
     test.skip(info.project.name !== 'phone', 'Phone-only scenes (below 768 px); PC and tablet are step 07');
     test.setTimeout(300_000);
-    const say = sayFor(text(locale));
     const t = text(locale), f = crowdedFixture(info, locale), w = calendarPage(page, t, f), seen = new Set<string>(), widths: Width[] = [];
     const where = `admin (phone) → ${t.ops.tabs.calendar}`;
     f.cleanup();
@@ -274,48 +342,56 @@ for (const locale of ['en', 'th'] as const) {
       f.create();
       const s = staffNames();
       const panels = adminPanels(t, f, s);
+      const model = dayModel(t, f, s, locale);
+      modelLinks(panels, model);
+      const withPanel = plan.filter(m => panels[m.key]).length;
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await signIn(page, locale, 'demo.admin.a@example.test');
       await patchCalendarRead(page, f.patches, seen);
       await w.openWeek('/admin', plan.length);
       expect(w.wide(), 'this test runs below 768 px').toBe(false);
 
-      // 05 Week list: "Open Day view" in the list header; Linked meetings under each row, the overlap line offers Day view.
+      // 05 Week list: "Open Day view" in the list header; Linked meetings under each row with a clash or a link only.
       await expect(w.list.locator('.week-list-meeting').filter({ hasText: 'rvcp-' })).toHaveCount(plan.length);
       const openDay = w.listHeader.locator('.week-open-day');
       await expect(openDay).toBeVisible();
       await expect(openDay).toHaveText(t.week.openDay);
-      for (const key of plan.map(m => m.key)) await expectPanel(w.weekPanel(key), panels[key], t, t.week.openDay, `05 Week list ${key}`);
+      for (const key of plan.map(m => m.key)) await expectPanel(w.weekPanel(key), panels[key], t, `05 Week list ${key}`);
+      expect.soft(await w.list.locator('.day-relations').count(), `05 Week list: ${withPanel} Linked meetings boxes`).toBe(withPanel);
+      expect.soft(await w.list.locator('.day-relations-kind[data-kind="same"]').count(), '05 Week list: no per-card same-time line').toBe(0);
       await measure(page, 'Week list', widths);
       await shot(page, info, locale, '05-week-open-day', 'Phone Week list: Linked meetings and "Open Day view"',
-        `Location: ${where} → "${t.week.week}" → "${t.week.date}" ${f.day} (${named(f.day)}). Inspect: the list header "${t.week.list}" and the rows under it. Expected: the header carries the button "${t.week.openDay}" (shown below 768 px only); all ${plan.length} meetings are listed (counted); under ${f.code('P1')} ${f.time('P1')}, "${t.lanes.related}" says ${say(panels.P1)}, with the button "${t.week.openDay}" after "${t.lanes.overlapsCount(2)}"; under ${f.code('P5')}: ${say(panels.P5)} (every line asserted); the cancelled ${f.code('K')} has no Linked meetings; no sideways scrolling (measured). ${evidence} ${f.patchNote}`,
+        `Location: ${where} → "${t.week.week}" → "${t.week.date}" ${f.day} (${named(f.day)}). Inspect: the list header "${t.week.list}" and the rows under it. Expected: the header carries the button "${t.week.openDay}" (shown below 768 px only); all ${plan.length} meetings are listed (counted); under ${f.code('P1')} ${f.time('P1')}, "${t.lanes.related}" says ${say(panels.P1)}; under ${f.code('P5')}: ${say(panels.P5)} (every line asserted); no card has a line counting the meetings at the same time or a button to them (counted 0); ${withPanel} boxes, and the cancelled ${f.code('K')} has none; no sideways scrolling (measured). ${evidence} ${f.patchNote}`,
         [{ loc: w.listHeader, label: `"${t.week.list}" with "${t.week.openDay}"` }, { loc: w.weekRow('P5'), label: `${f.code('P5')} ${f.time('P5')}` },
           { loc: w.weekPanel('P5'), label: `${f.code('P5')}: teacher overlap and shared room` }, { loc: w.weekRow('P1'), label: `${f.code('P1')} ${f.time('P1')}` },
-          { loc: w.weekPanel('P1'), label: `${f.code('P1')}: room overlap, mixed, "${t.lanes.overlapsCount(2)}"` }]);
+          { loc: w.weekPanel('P1'), label: `${f.code('P1')}: room overlap, mixed` }]);
       await openDay.click();
       await expect(w.viewButton(t.week.day)).toHaveAttribute('aria-pressed', 'true');
       await expect(w.dayDate).toHaveValue(f.day);
       await expect.soft(w.dayDate, '"Open Day view" moves focus to the Day date').toBeFocused();
 
-      // 01 Day → List: the crowded callout, the conflict count, and the exact lines under every card.
+      // 01 Day → List: the crowded callout (by the model), the conflict count, and the exact lines under every card.
       const agenda = w.agenda;
       await expect(agenda.locator('.dense-day-session').filter({ hasText: 'rvcp-' })).toHaveCount(plan.length);
       await expect(w.switchView(t.lanes.list)).toHaveAttribute('aria-pressed', 'true');
       const callout = agenda.locator('.day-crowded-callout');
-      await expect(callout).toBeVisible();
-      await expect(callout.locator('p')).toHaveText(t.lanes.crowded(4, '09:00'));
-      await expect(callout.locator('button')).toHaveText(t.lanes.seeTimes);
+      if (model.crowded) {
+        await expect(callout).toBeVisible();
+        await expect(callout.locator('p')).toHaveText(model.crowded);
+        await expect(callout.locator('button')).toHaveText(t.lanes.seeTimes);
+      } else await expect(callout, `no crowded callout: the largest Same time group has ${model.busiest?.peak} at once`).toHaveCount(0);
       await expect.soft(agenda.locator('.day-conflict-total'), 'Day counts P1, P3, P5 and X').toHaveText(t.lanes.conflicts(4));
-      for (const key of plan.map(m => m.key)) await expectPanel(w.dayPanel(key), panels[key], t, t.lanes.seeTimes, `01 Day list ${key}`);
+      for (const key of plan.map(m => m.key)) await expectPanel(w.dayPanel(key), panels[key], t, `01 Day list ${key}`);
+      expect.soft(await agenda.locator('.day-relations').count(), `01 Day list: ${withPanel} Linked meetings boxes`).toBe(withPanel);
       const roomPartner = w.dayPanel('P1').locator('[data-kind="room"] button.day-relations-partner');
       await expect.soft(roomPartner, 'the named partner is a button that says where it goes').toHaveAttribute('aria-label', `${t.lanes.goTo(f.code('P3'))} · ${f.time('P3')} · ${s.O}`);
       await measure(page, 'Day → List', widths);
       await shot(page, info, locale, '01-day-list-links', 'Phone Day list: Linked meetings name the other classes',
-        `Location: same page → "${t.week.openDay}" → "${t.week.day}" ${f.day}, "${t.lanes.list}". Inspect: the callout above the list and the "${t.lanes.related}" box under each card. Expected: the callout says "${t.lanes.crowded(4, '09:00')}" with "${t.lanes.seeTimes}"; "${t.lanes.conflicts(4)}"; under each card, word for word (asserted): ${f.code('P4')}: ${say(panels.P4)}. ${f.code('P5')}: ${say(panels.P5)}. ${f.code('P1')}: ${say(panels.P1)}. ${f.code('P2')}: ${say(panels.P2)}. ${f.code('P3')}: ${say(panels.P3)}. ${f.code('T')}: ${say(panels.T)}. The overlap lines end with "${t.lanes.seeTimes}"; the cancelled ${f.code('K')} has none; no sideways scrolling (measured). ${evidence} ${f.patchNote}`,
-        [{ loc: callout, label: `"${t.lanes.crowded(4, '09:00')}"` }, { loc: w.dayPanel('P4'), label: `${f.code('P4')}: shared room` },
-          { loc: w.dayPanel('P5'), label: `${f.code('P5')}: teacher overlap, shared room, "${t.lanes.overlapsCount(2)}"` },
+        `Location: same page → "${t.week.openDay}" → "${t.week.day}" ${f.day}, "${t.lanes.list}". Inspect: the space above the list and the "${t.lanes.related}" box under each card. Expected: ${calloutText(t, model)}; "${t.lanes.conflicts(4)}"; under each card, word for word (asserted): ${f.code('P4')}: ${say(panels.P4)}. ${f.code('P5')}: ${say(panels.P5)}. ${f.code('P1')}: ${say(panels.P1)}. ${f.code('P2')}: ${say(panels.P2)}. ${f.code('X')}: ${say(panels.X)}. ${f.code('P3')}: ${say(panels.P3)}. ${f.code('T')}: ${say(panels.T)}. No card counts the meetings at the same time or carries a button to them; the cancelled ${f.code('K')} has no box; no sideways scrolling (measured). ${evidence} ${f.patchNote}`,
+        [...(model.crowded ? [{ loc: callout, label: `"${model.crowded}"` }] : []), { loc: w.dayPanel('P4'), label: `${f.code('P4')}: shared room` },
+          { loc: w.dayPanel('P5'), label: `${f.code('P5')}: teacher overlap, shared room` },
           { loc: w.dayPanel('P1'), label: `${f.code('P1')}: room overlap with ${f.code('P3')}, mixed with ${f.code('P2')}` },
-          { loc: w.dayPanel('P2'), label: `${f.code('P2')}: mixed, "${t.lanes.overlapsCount(3)}"` },
+          { loc: w.dayPanel('P2'), label: `${f.code('P2')}: mixed only` },
           { loc: w.dayPanel('P3'), label: `${f.code('P3')}: room overlap, branch travel 30 min` }, { loc: w.dayPanel('T'), label: `${f.code('T')}: branch travel` }]);
 
       // 02 Tap a named partner: focus moves to that partner's own card in the list (not the timeline block above it).
@@ -328,31 +404,27 @@ for (const locale of ['en', 'th'] as const) {
         `Location: same list → under ${f.code('P1')}, "${t.lanes.roomWith(f.rooms.sy1.name)}" → tap "${f.code('P3')} · ${f.time('P3')} · ${s.O}". Inspect: the focused card. Expected: the page scrolls to ${f.code('P3')} ${f.time('P3')} and its list card has the keyboard focus (document.activeElement is the card with data-session-id ${f.id('P3')}, inside the Day agenda, checked); the card is ringed for 1.5 s (data-link-target, checked right after the tap; the ring may have faded in the picture, the focus outline stays); its own box names ${f.code('P1')} back. ${evidence} ${f.patchNote}`,
         [{ loc: w.dayRow('P3'), label: `${f.code('P3')} ${f.time('P3')}, focused` }, { loc: w.dayPanel('P3'), label: `${f.code('P3')}: room overlap with ${f.code('P1')}` }]);
 
-      // 03 Overlaps (from the callout): one span 09:00–12:00 with 6 meetings, up to 4 at once; T alone; span bars.
-      await callout.locator('button').click();
+      // 03 Same time (from the callout when the model shows one, else from its switch): the groups, headers and bars.
+      if (model.crowded) await callout.locator('button').click();
+      else await w.switchView(t.lanes.times).click();
       await expect(w.switchView(t.lanes.times)).toHaveAttribute('aria-pressed', 'true');
-      await expect.soft(w.switchView(t.lanes.times), 'focus moves to the Overlaps switch').toBeFocused();
-      const lanes = agenda.locator('.day-lane-row');
-      await expect(lanes).toHaveCount(2);
-      await expect(lanes.nth(0).locator('h3')).toContainText('09:00–12:00');
-      await expect(lanes.nth(0).locator('h3 small')).toHaveText(t.lanes.together(6, 4));
-      await expect(lanes.nth(1).locator('h3')).toContainText('12:30–13:30');
-      await expect(lanes.nth(1).locator('h3 small')).toHaveText(t.lanes.alone);
-      await expect(lanes.nth(0).locator('.day-lane-card')).toHaveCount(7);
-      await expect(lanes.nth(0).locator('.day-lane-span')).toHaveCount(7);
-      await expect(lanes.nth(1).locator('.day-lane-span')).toHaveCount(0);
-      const bars = { P4: await barOf(w.laneCard('P4')), P1: await barOf(w.laneCard('P1')), P3: await barOf(w.laneCard('P3')) };
-      near(bars.P4.start, 0, 'P4 bar start'); near(bars.P4.size, 1 / 3, 'P4 bar size');
-      near(bars.P1.start, 1 / 3, 'P1 bar start'); near(bars.P1.size, 2 / 3, 'P1 bar size');
-      near(bars.P3.start, 2 / 3, 'P3 bar start'); near(bars.P3.size, 1 / 3, 'P3 bar size');
-      expect.soft(await agenda.locator('.day-relations-kind[data-kind="same"]').count(), 'Overlaps leaves out the overlap-count lines').toBe(0);
-      for (const key of ['P1', 'P3'] as const) await expectPanel(w.lanePanel(key), { ...panels[key]!, overlaps: undefined }, t, null, `03 Overlaps ${key}`);
-      await measure(page, 'Day → Overlaps', widths);
-      await shot(page, info, locale, '03-overlaps', 'Phone Day "Overlaps": meetings that overlap, grouped, with span bars',
-        `Location: same Day → the callout's "${t.lanes.seeTimes}" (the same as "${t.lanes.times}"). Inspect: the view switch, the group headings and the bars. Expected: "${t.lanes.times}" is pressed and has the focus (checked); two groups (counted): "09:00–12:00" with "${t.lanes.together(6, 4)}" (the cancelled ${f.code('K')} is drawn but not counted: 7 cards, 6 meetings) and "12:30–13:30" with "${t.lanes.alone}"; each card of the first group has a bar showing where it sits in 09:00–12:00 (measured: ${f.code('P4')} from ${pct(bars.P4.start)} for ${pct(bars.P4.size)}, ${f.code('P1')} from ${pct(bars.P1.start)} for ${pct(bars.P1.size)}, ${f.code('P3')} from ${pct(bars.P3.start)} for ${pct(bars.P3.size)}); the lone meeting has no bar; the Linked meetings stay (room, mixed, travel) but the "${t.lanes.overlapsCount(2)}" lines are left out (counted 0). ${evidence} ${f.patchNote}`,
-        [{ loc: agenda.locator('.day-view-switch'), label: `"${t.lanes.times}" pressed` }, { loc: lanes.nth(0).locator('h3'), label: `"09:00–12:00 · ${t.lanes.together(6, 4)}"` },
-          { loc: w.laneCard('P4'), label: `${f.code('P4')} with its bar at the start` }, { loc: w.laneCard('P1'), label: `${f.code('P1')} with its bar from a third` },
-          { loc: w.laneCard('P3'), label: `${f.code('P3')} with its bar in the last third` }]);
+      await expect.soft(w.switchView(t.lanes.times), 'focus is on the Same time switch').toBeFocused();
+      const lanes = await expectTimes(agenda, f, model, '03 Same time');
+      const bars: { key: Key; got: Bar }[] = [];
+      for (const lane of model.times) for (const [key, want] of Object.entries(lane.bars) as [Key, Bar][]) {
+        const got = await barOf(w.laneCard(key));
+        near(got.start, want.start, `${key} bar start`); near(got.size, want.size, `${key} bar size`);
+        bars.push({ key, got });
+      }
+      expect.soft(await agenda.locator('.day-relations-kind[data-kind="same"]').count(), 'Same time has no same-time count lines').toBe(0);
+      for (const key of ['P1', 'P3'] as const) await expectPanel(w.lanePanel(key), panels[key], t, `03 Same time ${key}`);
+      await measure(page, 'Day → Same time', widths);
+      const first = model.times[0], busiestLane = model.times.findIndex(l => model.busiest && l.label === `${model.busiest.startTime}–${model.busiest.endTime}`);
+      await shot(page, info, locale, '03-same-time', `Phone Day "${t.lanes.times}": classes running at the same time, grouped, with span bars`,
+        `Location: same Day → ${model.crowded ? `the callout's "${t.lanes.seeTimes}" (the same as "${t.lanes.times}")` : `"${t.lanes.times}"`}. Inspect: the view switch, the group headings and the bars. Expected: "${t.lanes.times}" is pressed and has the focus (checked); ${model.times.length} groups in this order, each heading and its cards checked: ${groupsText(f, model)} (the cancelled ${f.code('K')} is drawn in its group but not counted); every card of a group with two or more meetings has a bar showing where it sits in the group's span (measured: ${bars.map(b => `${f.code(b.key)} from ${pct(b.got.start)} for ${pct(b.got.size)}`).join(', ')}); a group of one has no bar; the Linked meetings stay (room, mixed, travel) and no card counts the meetings at the same time (counted 0). ${evidence} ${f.patchNote}`,
+        [{ loc: agenda.locator('.day-view-switch'), label: `"${t.lanes.times}" pressed` }, { loc: lanes.nth(0).locator('h3'), label: `"${first.label} · ${first.note}"` },
+          ...(busiestLane > 0 ? [{ loc: lanes.nth(busiestLane).locator('h3'), label: `"${model.times[busiestLane].label} · ${model.times[busiestLane].note}"` }] : []),
+          ...bars.filter(b => b.key !== 'K').slice(0, 3).map(b => ({ loc: w.laneCard(b.key), label: `${f.code(b.key)} with its bar from ${pct(b.got.start)}` }))]);
 
       // 04 Rooms and 04b Teachers (Samyan): Linked meetings under the stacked lane cards; partners in other branches are
       // named with "hidden by filters" and open the meeting.
@@ -362,7 +434,7 @@ for (const locale of ['en', 'th'] as const) {
       const samyan = adminPanels(t, f, s, ['T', 'X']);
       await expect(w.laneCard('P1')).toBeVisible();
       await expect(w.laneCard('T')).toHaveCount(0);
-      for (const key of ['P4', 'P5', 'P1', 'P2', 'P3'] as const) await expectPanel(w.lanePanel(key), samyan[key], t, t.lanes.seeTimes, `04 Rooms ${key}`);
+      for (const key of ['P4', 'P5', 'P1', 'P2', 'P3'] as const) await expectPanel(w.lanePanel(key), samyan[key], t, `04 Rooms ${key}`);
       const travelHidden = w.lanePanel('P3').locator('[data-kind="travel"] button.day-relations-partner');
       await expect.soft(travelHidden, 'a partner hidden by the branch filter opens the meeting').toHaveAttribute('aria-label', `${t.lanes.openPartner(f.code('T'))} · ${f.time('T')} · ${f.rooms.pk1.name} · ${t.lanes.hiddenByFilters}`);
       const roomLane = agenda.locator('.day-lane-row').filter({ has: page.locator(`.day-lane-card[data-session-id="${f.id('P1')}"]`) });
@@ -377,7 +449,7 @@ for (const locale of ['en', 'th'] as const) {
       await w.switchView(t.lanes.teachers).click();
       await expect(w.switchView(t.lanes.teachers)).toHaveAttribute('aria-pressed', 'true');
       await expect(w.laneCard('P5')).toBeVisible();
-      for (const key of ['P4', 'P5', 'P1', 'P2', 'P3'] as const) await expectPanel(w.lanePanel(key), samyan[key], t, t.lanes.seeTimes, `04b Teachers ${key}`);
+      for (const key of ['P4', 'P5', 'P1', 'P2', 'P3'] as const) await expectPanel(w.lanePanel(key), samyan[key], t, `04b Teachers ${key}`);
       const teacherLane = agenda.locator('.day-lane-row').filter({ has: page.locator(`.day-lane-card[data-session-id="${f.id('P5')}"]`) });
       await expect(teacherLane.locator('h3')).toContainText(s.M);
       await measure(page, 'Day → Teachers', widths);
@@ -386,21 +458,35 @@ for (const locale of ['en', 'th'] as const) {
         [{ loc: agenda.locator('.day-view-switch'), label: `"${t.lanes.teachers}" pressed` }, { loc: teacherLane.locator('h3'), label: `${s.M}'s lane` },
           { loc: w.lanePanel('P5'), label: `${f.code('P5')}: teacher overlap with ${f.code('X')} ("${t.lanes.hiddenByFilters}"), shared room with ${f.code('P4')}` }]);
 
-      // 08 No sideways scroll at 390 on every view: back to all branches, Overlaps once more, the lone 12:30 meeting.
+      // 08 No sideways scroll at 390 on every view: back to all branches, Same time once more, the lone 12:30 meeting;
+      // and Same time falls back to List at 768 px or wider, with the focus on its switch moving to List.
       await agenda.locator('.dense-day-controls select').first().selectOption('');
       await w.switchView(t.lanes.list).click();
       await expect(agenda.locator('.dense-day-session').filter({ hasText: 'rvcp-' })).toHaveCount(plan.length);
       await measure(page, 'Day → List (all branches)', widths);
       await w.switchView(t.lanes.times).click();
-      await expect(agenda.locator('.day-lane-row')).toHaveCount(2);
-      await expectPanel(w.lanePanel('T'), panels.T, t, null, '08 Overlaps T');
-      await measure(page, 'Day → Overlaps (all branches)', widths);
+      await expectTimes(agenda, f, model, '08 Same time');
+      await measure(page, 'Day → Same time (all branches)', widths);
       expect.soft(widths.length, 'every phone view measured').toBe(7);
+      const phone = page.viewportSize()!;
+      await w.switchView(t.lanes.times).focus();
+      await page.setViewportSize({ width: 1024, height: phone.height });
+      await expect.soft(w.switchView(t.lanes.list), 'at 1024 px Same time falls back to List').toHaveAttribute('aria-pressed', 'true');
+      await expect.soft(w.switchView(t.lanes.list), 'the focus on the Same time switch moves to List').toBeFocused();
+      await expect.soft(w.switchView(t.lanes.times), 'the Same time switch is hidden at 1024 px').toBeHidden();
+      await page.setViewportSize(phone);
+      await w.switchView(t.lanes.times).click();
+      await expect(w.switchView(t.lanes.times)).toHaveAttribute('aria-pressed', 'true');
+      const loneIndex = model.times.findIndex(l => l.keys.includes('T'));
+      const lone = model.times[loneIndex];
+      expect(lone?.keys, 'the model puts T in a group of its own').toEqual(['T']);
+      await expectTimes(agenda, f, model, '08 Same time again');
+      await expectPanel(w.lanePanel('T'), panels.T, t, '08 Same time T');
       await noHorizontalScroll(page, '08');
-      const lone = agenda.locator('.day-lane-row').nth(1);
+      const loneRow = agenda.locator('.day-lane-row').nth(loneIndex);
       await shot(page, info, locale, '08-no-sideways', 'Phone: no view scrolls sideways at 390 px',
-        `Location: same Day → "${t.dense.branch}" ${t.dense.allBranches} → "${t.lanes.list}", then "${t.lanes.times}". Inspect: the second group and the page edges. Expected: the group "12:30–13:30" says "${t.lanes.alone}" and has no bar; under ${f.code('T')}: ${say(panels.T)}; on every view of this pack the page is no wider than the screen and every Linked meetings box ends inside it (measured page width / screen width: ${widthsText(widths)}). ${evidence} ${f.patchNote}`,
-        [{ loc: lone.locator('h3'), label: `"12:30–13:30 · ${t.lanes.alone}"` }, { loc: w.laneCard('T'), label: `${f.code('T')} ${f.time('T')}` }, { loc: w.lanePanel('T'), label: `${f.code('T')}: branch travel` }]);
+        `Location: same Day → "${t.dense.branch}" ${t.dense.allBranches} → "${t.lanes.list}", then "${t.lanes.times}"; the window widened to 1024 px and back. Inspect: the group "${lone.label}" and the page edges. Expected: the group "${lone.label}" says "${lone.note}" and has no bar; under ${f.code('T')}: ${say(panels.T)}; at 1024 px wide "${t.lanes.times}" falls back to "${t.lanes.list}", the focus moves from the "${t.lanes.times}" switch to "${t.lanes.list}" and "${t.lanes.times}" is hidden (checked, not pictured); on every view of this pack the page is no wider than the screen and every Linked meetings box ends inside it (measured page width / screen width: ${widthsText(widths)}). ${evidence} ${f.patchNote}`,
+        [{ loc: loneRow.locator('h3'), label: `"${lone.label} · ${lone.note}"` }, { loc: w.laneCard('T'), label: `${f.code('T')} ${f.time('T')}` }, { loc: w.lanePanel('T'), label: `${f.code('T')}: branch travel` }]);
       expect.soft(seen.has(f.id('P3')) && seen.has(f.id('X')), 'the patched meetings came through the calendar read').toBe(true);
     } finally { f.cleanup(); }
   });
@@ -410,7 +496,6 @@ for (const locale of ['en', 'th'] as const) {
     test.skip(process.env.REVIEW_TOPIC !== 'crowded-phone', skipText);
     test.skip(info.project.name !== 'phone', 'Phone-only scenes (below 768 px)');
     test.setTimeout(240_000);
-    const say = sayFor(text(locale));
     const t = text(locale), f = crowdedFixture(info, locale), w = calendarPage(page, t, f), seen = new Set<string>();
     f.cleanup();
     try {
@@ -418,21 +503,26 @@ for (const locale of ['en', 'th'] as const) {
       f.create();
       const s = staffNames();
       const mixed = t.lanes.mixedWith(t.edit.highestBadge);
+      // Out-of-scope partners: one static "Other meetings not in this calendar" row per kind, after the named ones.
       const teacherPanels: Partial<Record<Key, Panel>> = {
-        P1: { kinds: [{ kind: 'room', heading: t.lanes.roomWith(f.rooms.sy1.name), rows: [t.lanes.otherMeeting] },
-          { kind: 'mixed', heading: mixed, rows: [`${f.code('P2')} · ${f.time('P2')} · ${f.rooms.sy2.name}`] }] },
-        P2: { kinds: [{ kind: 'mixed', heading: mixed, rows: [`${f.code('P1')} · ${f.time('P1')} · ${f.rooms.sy1.name}`] }] },
+        P1: { kinds: [{ kind: 'room', heading: t.lanes.roomWith(f.rooms.sy1.name), keys: [], rows: [t.lanes.otherMeeting] },
+          { kind: 'mixed', heading: mixed, keys: ['P2'], rows: [`${f.code('P2')} · ${f.time('P2')} · ${f.rooms.sy2.name}`] }] },
+        P2: { kinds: [{ kind: 'mixed', heading: mixed, keys: ['P1'], rows: [`${f.code('P1')} · ${f.time('P1')} · ${f.rooms.sy1.name}`] }] },
       };
+      // Same time draws only the meetings the page passes in (the teacher's own); P3 is read only as clash context.
+      const model = dayModel(t, f, s, locale, ownKeys);
+      const ifCounted = dayModel(t, f, s, locale, [...ownKeys, 'P3']).times.find(l => l.keys.includes('P1'))!;
       await page.emulateMedia({ reducedMotion: 'reduce' });
       await signIn(page, locale, 'demo.teacher.a@example.test');
       await patchCalendarRead(page, f.patches, seen);
       await w.openWeek('/teach', ownKeys.length);
       expect.soft(seen.has(f.id('P3')), 'the RLS-scoped read returned P3 (class g, which Demo Teacher A teaches) as clash context').toBe(true);
       for (const key of plan.map(m => m.key).filter(key => !ownKeys.includes(key))) expect.soft(await w.weekRow(key).count(), `${key} is not listed`).toBe(0);
-      /** Nothing of P3 but "Another meeting" inside a scope; and no code of a class the teacher has no part in, anywhere. */
+      /** Nothing of P3 but the one anonymous row inside a scope; and no code of a class the teacher has no part in, anywhere. */
       const privacy = async (scope: Locator, what: string) => {
-        // The Room filter lists every room of the school (unchanged, not private), so its options are left out.
-        const shown = await scope.evaluate(el => { const copy = el.cloneNode(true) as HTMLElement; copy.querySelectorAll('select').forEach(s => s.remove()); return copy.textContent ?? ''; });
+        // The Room filter lists every room of the school (unchanged, not private), so its options are left out; the
+        // teacher's note quotes the anonymous row's words, so it is left out of the count (its text is checked on its own).
+        const shown = await scope.evaluate(el => { const copy = el.cloneNode(true) as HTMLElement; copy.querySelectorAll('select, .day-teacher-scope').forEach(s => s.remove()); return copy.textContent ?? ''; });
         expect.soft(shown.includes(f.code('P3')), `${what}: no ${f.code('P3')}`).toBe(false);
         expect.soft(shown.includes(f.time('P3')), `${what}: no ${f.time('P3')}`).toBe(false);
         expect.soft(shown.includes(f.rooms.sy3.name), `${what}: no ${f.rooms.sy3.name}`).toBe(false);
@@ -443,14 +533,14 @@ for (const locale of ['en', 'th'] as const) {
       };
 
       // 06b Week list.
-      for (const key of ownKeys) await expectPanel(w.weekPanel(key), teacherPanels[key], t, null, `06b Week list ${key}`);
+      for (const key of ownKeys) await expectPanel(w.weekPanel(key), teacherPanels[key], t, `06b Week list ${key}`);
       await expect(w.weekPanel('P1').locator('[data-kind="room"] .day-relations-partner[data-static="true"]')).toHaveText(t.lanes.otherMeeting);
-      expect.soft(await w.weekPanel('P1').locator('[data-kind="room"] button').count(), 'the anonymous meeting is not a button').toBe(0);
+      expect.soft(await w.weekPanel('P1').locator('[data-kind="room"] button').count(), 'the anonymous row is not a button').toBe(0);
       await expect(w.weekRow('P1').locator('.week-warning')).toHaveText(t.week.roomConflict);
       await privacy(w.list, '06b Week list');
       await noHorizontalScroll(page, '06b');
-      await shot(page, info, locale, '06b-teacher-week', 'Teacher phone Week list: "Another meeting" only on the flagged card',
-        `Location: teacher demo.teacher.a@example.test (phone) → ${t.ops.tabs.calendar} → "${t.week.week}" → "${t.week.date}" ${f.day}. Inspect: the two rows and their Linked meetings. Expected: only ${s.A}'s ${ownKeys.length} meetings are listed (checked by id); ${f.code('P1')} carries "${t.week.roomConflict}" and under it: ${say(teacherPanels.P1)} (plain text, not a button); ${f.code('P2')}: ${say(teacherPanels.P2)}, with no overlap line; the list holds no ${f.code('P3')}, no ${f.time('P3')}, no ${f.rooms.sy3.name} and no "${s.O}", and "${t.lanes.otherMeeting}" appears once (checked); the page HTML holds none of ${foreignClasses.map(x => f.classes[x].code).join(', ')} (checked). ${evidence} ${f.patchNote}`,
+      await shot(page, info, locale, '06b-teacher-week', `Teacher phone Week list: "${t.lanes.otherMeeting}" only on the flagged card`,
+        `Location: teacher demo.teacher.a@example.test (phone) → ${t.ops.tabs.calendar} → "${t.week.week}" → "${t.week.date}" ${f.day}. Inspect: the two rows and their Linked meetings. Expected: only ${s.A}'s ${ownKeys.length} meetings are listed (checked by id); ${f.code('P1')} carries "${t.week.roomConflict}" and under it: ${say(teacherPanels.P1)} (one plain-text row, not a button); ${f.code('P2')}: ${say(teacherPanels.P2)}; the list holds no ${f.code('P3')}, no ${f.time('P3')}, no ${f.rooms.sy3.name} and no "${s.O}", and "${t.lanes.otherMeeting}" appears once (checked); the page HTML holds none of ${foreignClasses.map(x => f.classes[x].code).join(', ')} (checked). ${evidence} ${f.patchNote}`,
         [{ loc: w.listHeader, label: `"${t.week.list}"` }, { loc: w.weekRow('P1'), label: `${f.code('P1')} "${t.week.roomConflict}"` },
           { loc: w.weekPanel('P1'), label: `"${t.lanes.otherMeeting}" and the mixed partner` }, { loc: w.weekPanel('P2'), label: `${f.code('P2')}: mixed only` }]);
 
@@ -464,27 +554,24 @@ for (const locale of ['en', 'th'] as const) {
       await expect(note).toHaveText(t.lanes.teacherScope);
       await expect(agenda.locator('.day-conflict-total')).toHaveText(t.lanes.conflicts(1));
       await expect(w.dayRow('P1').locator('.day-conflict')).toHaveText(t.lanes.roomConflict);
-      for (const key of ownKeys) await expectPanel(w.dayPanel(key), teacherPanels[key], t, null, `06 Day list ${key}`);
-      expect.soft(await agenda.locator('.day-crowded-callout').count(), 'no crowded callout: the teacher\'s own peak is 2').toBe(0);
+      for (const key of ownKeys) await expectPanel(w.dayPanel(key), teacherPanels[key], t, `06 Day list ${key}`);
+      expect.soft(await agenda.locator('.day-crowded-callout').count(), 'the crowded callout follows the model on the teacher\'s own meetings').toBe(model.crowded ? 1 : 0);
       await privacy(agenda, '06 Day list');
       await noHorizontalScroll(page, '06');
-      await shot(page, info, locale, '06-teacher-day', 'Teacher phone Day list: the clash is "Another meeting", nothing more',
-        `Location: same teacher → "${t.week.day}" ${f.day}, "${t.lanes.list}". Inspect: the note under the scope line, the conflict line and the Linked meetings. Expected: the note "${t.lanes.teacherScope}"; "${t.lanes.conflicts(1)}" and ${f.code('P1')} flagged "${t.lanes.roomConflict}"; under ${f.code('P1')}: ${say(teacherPanels.P1)}; under ${f.code('P2')}: ${say(teacherPanels.P2)}: ${f.code('P3')} (another teacher's meeting, read only so the clash can be flagged) is not counted as an overlap; no crowded callout (counted 0); the Day agenda holds no ${f.code('P3')}, ${f.time('P3')}, ${f.rooms.sy3.name} or "${s.O}" (checked; ${f.code('P3')}'s branch is the same Samyan, so the branch cannot leak it); the page HTML holds none of ${foreignClasses.map(x => f.classes[x].code).join(', ')} (checked). ${evidence} ${f.patchNote}`,
+      await shot(page, info, locale, '06-teacher-day', `Teacher phone Day list: the clash is "${t.lanes.otherMeeting}", nothing more`,
+        `Location: same teacher → "${t.week.day}" ${f.day}, "${t.lanes.list}". Inspect: the note under the scope line, the conflict line and the Linked meetings. Expected: the note "${t.lanes.teacherScope}"; "${t.lanes.conflicts(1)}" and ${f.code('P1')} flagged "${t.lanes.roomConflict}"; under ${f.code('P1')}: ${say(teacherPanels.P1)}; under ${f.code('P2')}: ${say(teacherPanels.P2)}; ${calloutText(t, model)}; the Day agenda holds no ${f.code('P3')}, ${f.time('P3')}, ${f.rooms.sy3.name} or "${s.O}", and "${t.lanes.otherMeeting}" appears once outside the note (checked; ${f.code('P3')}'s branch is the same Samyan, so the branch cannot leak it); the page HTML holds none of ${foreignClasses.map(x => f.classes[x].code).join(', ')} (checked). ${evidence} ${f.patchNote}`,
         [{ loc: note, label: `"${t.lanes.teacherScope}"` }, { loc: agenda.locator('.day-conflict-total'), label: `"${t.lanes.conflicts(1)}"` },
           { loc: w.dayRow('P1'), label: `${f.code('P1')} "${t.lanes.roomConflict}"` }, { loc: w.dayPanel('P1'), label: `"${t.lanes.otherMeeting}"` }, { loc: w.dayPanel('P2'), label: `${f.code('P2')}: mixed only` }]);
 
-      // 06c Overlaps: the counts leave the other teacher's meeting out (3 meetings / up to 3 if it were counted).
+      // 06c Same time: the groups count only the teacher's own meetings, never the other teacher's P3.
       await w.switchView(t.lanes.times).click();
-      const lanes = agenda.locator('.day-lane-row');
-      await expect(lanes).toHaveCount(1);
-      await expect(lanes.first().locator('h3')).toContainText('10:00–12:00');
-      await expect(lanes.first().locator('h3 small')).toHaveText(t.lanes.together(2, 2));
-      await expect(lanes.first().locator('.day-lane-card')).toHaveCount(2);
-      await privacy(agenda, '06c Overlaps');
+      await expect(w.switchView(t.lanes.times)).toHaveAttribute('aria-pressed', 'true');
+      const lanes = await expectTimes(agenda, f, model, '06c Same time');
+      await privacy(agenda, '06c Same time');
       await noHorizontalScroll(page, '06c');
-      await shot(page, info, locale, '06c-teacher-overlaps', 'Teacher phone "Overlaps": counts only the teacher\'s own meetings',
-        `Location: same Day → "${t.lanes.times}". Inspect: the group heading. Expected: one group (counted) "10:00–12:00" with "${t.lanes.together(2, 2)}" and two cards, ${f.code('P1')} and ${f.code('P2')}; the other teacher's ${f.code('P3')} 11:00–12:00 is not drawn and not counted (it would make "${t.lanes.together(3, 3)}"); "${t.lanes.otherMeeting}" still appears once, under ${f.code('P1')}. ${evidence} ${f.patchNote}`,
-        [{ loc: lanes.first().locator('h3'), label: `"10:00–12:00 · ${t.lanes.together(2, 2)}"` }, { loc: w.laneCard('P1'), label: `${f.code('P1')}` }, { loc: w.lanePanel('P1'), label: `"${t.lanes.otherMeeting}"` }]);
+      await shot(page, info, locale, '06c-teacher-same-time', `Teacher phone "${t.lanes.times}": counts only the teacher's own meetings`,
+        `Location: same Day → "${t.lanes.times}". Inspect: the group heading. Expected: ${model.times.length === 1 ? 'one group' : `${model.times.length} groups`} (counted): ${groupsText(f, model)}; the other teacher's ${f.code('P3')} 11:00–12:00 is not drawn and not counted (it would make "${ifCounted.label}" "${ifCounted.note}"); "${t.lanes.otherMeeting}" still appears once, under ${f.code('P1')}. ${evidence} ${f.patchNote}`,
+        [{ loc: lanes.first().locator('h3'), label: `"${model.times[0].label} · ${model.times[0].note}"` }, { loc: w.laneCard('P1'), label: `${f.code('P1')}` }, { loc: w.lanePanel('P1'), label: `"${t.lanes.otherMeeting}"` }]);
     } finally { f.cleanup(); }
   });
 
@@ -499,6 +586,10 @@ for (const locale of ['en', 'th'] as const) {
     try {
       expect(f.foreignRows(), `no other demo meeting on ${f.day}`).toBe('0');
       f.create();
+      const s = staffNames();
+      const panels = adminPanels(t, f, s);
+      modelLinks(panels, dayModel(t, f, s, locale));
+      const withPanel = plan.filter(m => panels[m.key]).length;
       await signIn(page, locale, 'demo.admin.a@example.test');
       await patchCalendarRead(page, f.patches, seen);
       await w.openWeek('/admin', plan.length);
@@ -509,7 +600,7 @@ for (const locale of ['en', 'th'] as const) {
       await expect(w.listHeader.locator('.week-open-day')).toHaveCount(1);
       await expect(w.listHeader.locator('.week-open-day')).toBeHidden();
       const weekPanels = await w.list.locator('.day-relations').count();
-      expect.soft(weekPanels, 'the Week list renders Linked meetings for the 7 scheduled meetings').toBe(7);
+      expect.soft(weekPanels, `the Week list renders Linked meetings for the ${withPanel} meetings with a clash or a link`).toBe(withPanel);
       const weekWidth = await measure(page, 'Week', widths);
       expect.soft(weekWidth.panels, 'no Linked meetings shown on the Week').toBe(0);
       await revealInGrid([w.block('P4'), w.block('P1')]);
@@ -517,7 +608,7 @@ for (const locale of ['en', 'th'] as const) {
         `Location: admin (${device}) → ${t.ops.tabs.calendar} → "${t.week.week}" → "${t.week.date}" ${f.day}. Inspect: the Wednesday column and the list header below the grid. Expected: the Week grid as before; the list header has no "${t.week.openDay}" button (present in the page but hidden, checked) and none of the ${weekPanels} "${t.lanes.related}" boxes is shown (counted 0 visible); no sideways page scrolling (measured ${weekWidth.scroll}/${weekWidth.width} px). ${evidence} ${f.patchNote}`,
         [{ loc: w.heading(3), label: 'the Wednesday heading' }, { loc: w.block('P1'), label: `${f.code('P1')} ${f.time('P1')}` }, { loc: w.block('P5'), label: `${f.code('P5')} ${f.time('P5')}` }]);
 
-      // 07 Day → List: three view buttons, no Overlaps, no callout, no panels.
+      // 07 Day → List: three view buttons, no Same time, no callout, no panels.
       await w.viewButton(t.week.day).click();
       await expect(w.dayDate).toHaveValue(f.day);
       const agenda = w.agenda;
@@ -529,10 +620,10 @@ for (const locale of ['en', 'th'] as const) {
       await expect(agenda.locator('.day-crowded-callout')).toBeHidden();
       await expect.soft(agenda.locator('.day-conflict-total')).toHaveText(t.lanes.conflicts(4));
       const dayPanels = await agenda.locator('.day-relations').count();
-      expect.soft(dayPanels, 'the Day list renders Linked meetings for the 7 scheduled meetings').toBe(7);
+      expect.soft(dayPanels, `the Day list renders Linked meetings for the ${withPanel} meetings with a clash or a link`).toBe(withPanel);
       const dayWidth = await measure(page, 'Day → List', widths);
       expect.soft(dayWidth.panels, 'no Linked meetings shown in Day').toBe(0);
-      await shot(page, info, locale, '07-wide-day', `${info.project.name === 'tablet' ? 'Tablet' : 'PC'} Day list: no phone panels, no Overlaps`,
+      await shot(page, info, locale, '07-wide-day', `${info.project.name === 'tablet' ? 'Tablet' : 'PC'} Day list: no phone panels, no "${t.lanes.times}"`,
         `Location: same page → "${t.week.day}" ${f.day}, "${t.lanes.list}". Inspect: the view switch, the space above the list and the cards. Expected: the switch shows "${t.lanes.list}", "${t.lanes.rooms}", "${t.lanes.teachers}" only ("${t.lanes.times}" is hidden at 768 px and wider, checked); no crowded callout (hidden, checked); "${t.lanes.conflicts(4)}" as on the phone; the cards look as before, with none of the ${dayPanels} "${t.lanes.related}" boxes shown (counted 0 visible); no sideways page scrolling (measured ${dayWidth.scroll}/${dayWidth.width} px). ${evidence} ${f.patchNote}`,
         [{ loc: agenda.locator('.day-view-switch'), label: `"${t.lanes.list}" · "${t.lanes.rooms}" · "${t.lanes.teachers}"` }, { loc: agenda.locator('.day-conflict-total'), label: `"${t.lanes.conflicts(4)}"` },
           { loc: w.dayRow('P1'), label: `${f.code('P1')} ${f.time('P1')}` }, { loc: w.dayRow('P3'), label: `${f.code('P3')} ${f.time('P3')}` }]);

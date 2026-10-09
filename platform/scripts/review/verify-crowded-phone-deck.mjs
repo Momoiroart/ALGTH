@@ -64,7 +64,7 @@ assert(extra.every(testOnly), `Beyond the reviewed commit, the deck commit may c
 
 // The pictures. Phone (below 768 px) is the device of this feature; PC and tablet show the same day unchanged (step 07).
 const sizes = { desktop: [1440, 900], tablet: [834, 1112], phone: [390, 844] };
-const phoneSteps = ['01-day-list-links', '02-partner-focus', '03-overlaps', '04-day-rooms', '04b-day-teachers', '05-week-open-day', '06-teacher-day', '06b-teacher-week', '06c-teacher-overlaps', '08-no-sideways'];
+const phoneSteps = ['01-day-list-links', '02-partner-focus', '03-same-time', '04-day-rooms', '04b-day-teachers', '05-week-open-day', '06-teacher-day', '06b-teacher-week', '06c-teacher-same-time', '08-no-sideways'];
 const wideSteps = ['07-wide-day', '07b-wide-week', '07c-wide-rooms'];
 const onlyOn = Object.fromEntries([...phoneSteps.map(step => [step, ['phone']]), ...wideSteps.map(step => [step, ['desktop', 'tablet']])]);
 // A long step is split by the shared shot helper into -a, -b, ... screens on some devices or in one language only.
@@ -106,9 +106,9 @@ const demo = (flags.get('--url') ?? 'http://127.0.0.1:5185').replace(/\/+$/, '')
 assert(/^http:\/\/127\.0\.0\.1:\d{4,5}$/.test(demo), '--url must be a loopback preview, e.g. http://127.0.0.1:5185');
 const roles = [
   { role: 'Admin', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.admin.a@example.test', deck: 'phone, PC and tablet (steps 01-05, 07, 08)',
-    inspect: 'On a phone (or a browser narrower than 768 px): Calendar → Week → a busy day: under each meeting, "Linked meetings" names the other classes (room or teacher overlap, branch travel, mixed with its pay, shared room) and "Overlaps N other meetings"; "Open Day view" in the list header. Day → List: the crowded callout, a tap on a named class jumps to its card; Day → Overlaps, Rooms, Teachers. On a PC or tablet the same day looks as before.' },
+    inspect: 'On a phone (or a browser narrower than 768 px): Calendar → Week → a busy day: under a meeting with a clash or a link, "Linked meetings" names the other classes (room or teacher overlap, branch travel, mixed with its pay, shared room); no card counts the meetings at the same time; "Open Day view" in the list header. Day → List: the crowded callout when a Same time group has 4 or more meetings at once, a tap on a named class jumps to its card; Day → Same time (groups such as "3 meetings running together at 10:00"), Rooms, Teachers. On a PC or tablet, or past 768 px, Same time goes back to List and the day looks as before.' },
   { role: 'Teacher', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.teacher.a@example.test', deck: 'phone (step 06)',
-    inspect: 'On a phone: Calendar → Week list and Day: Linked meetings name only your own meetings; a clash with another teacher\'s meeting shows as "Another meeting (not in this calendar)", only where the clash flag shows, with no code, time, room or branch, and it is not counted in Overlaps.' },
+    inspect: 'On a phone: Calendar → Week list and Day: Linked meetings name only your own meetings; clashes with other teachers\' meetings show as one "Other meetings not in this calendar" row per kind, only where the clash flag shows, with no code, time, room or branch, and they are not counted in Same time.' },
   { role: 'Parent', choice: 'Parent, teacher or admin', label: 'Email', identifier: 'demo.parent.a@example.test', deck: 'not used: no staff calendar',
     inspect: 'Not part of this change: parents have no staff calendar and no Linked meetings. Family space → Class calendar is unchanged (not re-checked by this deck).' },
   { role: 'Student', choice: 'Student', label: 'Username', identifier: 'demo.student.ready', deck: 'not used: no staff calendar',
