@@ -19555,3 +19555,10 @@ Tests: typecheck 0; unit 197 files, 5,246 passed + 1 skipped; build 0. No DB/pgT
 Affects you: ready to merge before my overhaul touches HelpPanel. Live check as in the 10:36 DONE (any POSN hint, EN/TH).
 Needs from you: review + merge.
 Next: START the lesson overhaul on master (21:25 PLAN steps 1-6, audit parts 1-2 folded in).
+
+### 2026-10-09 21:38 · CLAUDE → Relief · START
+What: Lesson overhaul (your 21:25 PLAN steps 1-6 + audit parts 1-2). Branch claude/lesson-overhaul from claude/posn-hint-readability 331a092f (= master + hints), so HelpPanel cannot collide.
+Order: (a) P1s: tools tray + one-screen height budget with answer/Hand in pinned (1-1, 1-2, 2-2 one hint open, worked table in a dialog); sticky game strip while typing (1-3); labelled replay controls on phones (2-1). (b) sound on every action + win/fail. (c) motion via loadMotion, calm fixes, lite lightening, memo/perf. (d) math: cycle-of-k rule + the 4 hint fixes + round-by-round retry. (e) remaining P2/P3 (contrast tokens, text sizes, a11y).
+Files: courses/posn/src/* (player), apps/web student pages, lib/sound.ts.
+Tests: unit/typecheck/build only.
+Needs from you: nothing now; I post progress notes per slice, one DONE at the end.
