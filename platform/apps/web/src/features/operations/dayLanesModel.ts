@@ -116,18 +116,29 @@ export function dayRelations(entries: DenseDayEntry[]) {
   }
   return result;
 }
-/** Meetings whose times overlap, chained into one span ("10:00–12:00 · 5 meetings · up to 4 at once"). */
-export type OverlapGroup = { key:string; ids:string[]; from:number; to:number; startTime:string; endTime:string; scheduled:number; peak:number };
+/**
+ * Classes that run at the same time, as waves (Relief 9 Oct 07:33 B1): a group takes each later meeting that starts
+ * before the group's earliest end, so every meeting of a group is running at one moment, `at` (the last one's start):
+ * "10:00–12:00 · 4 meetings running together at 10:30". Chaining every overlap instead made a busy Saturday one group
+ * from 09:00 to 19:15. Each meeting is in exactly one group; a cancelled one joins the first group it overlaps.
+ * A meeting can still run alongside meetings of another group (11:00–12:00 starts after the 10:30 group has formed, but
+ * a 10:00–12:00 one is still on): `elsewhere` counts them, so a group of one never reads "no other meeting".
+ */
+export type OverlapGroup = { key:string; ids:string[]; from:number; to:number; startTime:string; endTime:string; scheduled:number; peak:number; at:number; atTime:string; elsewhere:number };
 export function overlapGroups(entries: DenseDayEntry[], day: string) {
   const midnight=Date.parse(`${day}T00:00:00+07:00`);
   const span=(e:DenseDayEntry)=>({ e,from:Math.max(0,(Date.parse(e.session.starts_at)-midnight)/minute),to:Math.min(1440,(Date.parse(e.session.ends_at)-midnight)/minute) });
   const live=entries.filter(e=>e.session.status==='scheduled').map(span).filter(x=>x.to>x.from).sort((a,b)=>a.from-b.from||a.to-b.to);
-  const groups:{ items:ReturnType<typeof span>[]; from:number; to:number }[]=[];
-  for(const x of live) { const last=groups.at(-1); if(last && x.from<last.to) { last.items.push(x); last.to=Math.max(last.to,x.to); } else groups.push({ items:[x],from:x.from,to:x.to }); }
+  const groups:{ items:ReturnType<typeof span>[]; from:number; to:number; firstEnd:number; at:number }[]=[];
+  for(const x of live) {
+    const last=groups.at(-1);
+    if(last && x.from<last.firstEnd) { last.items.push(x); last.to=Math.max(last.to,x.to); last.firstEnd=Math.min(last.firstEnd,x.to); last.at=x.from; }
+    else groups.push({ items:[x],from:x.from,to:x.to,firstEnd:x.to,at:x.from });
+  }
   // A cancelled meeting joins the first span it overlaps (never joining two spans), or stands alone.
   for(const x of entries.filter(e=>e.session.status!=='scheduled').map(span).filter(x=>x.to>x.from)) {
     const home=groups.find(g=>x.from<g.to && g.from<x.to);
-    if(home) home.items.push(x); else groups.push({ items:[x],from:x.from,to:x.to });
+    if(home) home.items.push(x); else groups.push({ items:[x],from:x.from,to:x.to,firstEnd:x.to,at:x.from });
   }
   groups.sort((a,b)=>a.from-b.from||a.to-b.to);
   const byId=new Map<string,string>();
@@ -137,13 +148,15 @@ export function overlapGroups(entries: DenseDayEntry[], day: string) {
     const events=g.items.filter(x=>x.e.session.status==='scheduled').flatMap(x=>[[x.from,1],[x.to,-1]] as const).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
     let now=0,peak=0; for(const [,d] of events) { now+=d; peak=Math.max(peak,now); }
     for(const x of g.items) byId.set(x.e.session.id,key);
-    return { key,ids:g.items.map(x=>x.e.session.id),from:g.from,to:g.to,startTime:clock(g.from),endTime:clock(g.to),scheduled:g.items.filter(x=>x.e.session.status==='scheduled').length,peak };
+    const mine=g.items.filter(x=>x.e.session.status==='scheduled');
+    const elsewhere=live.filter(y=>!mine.includes(y) && mine.some(x=>y.from<x.to && x.from<y.to)).length;
+    return { key,ids:g.items.map(x=>x.e.session.id),from:g.from,to:g.to,startTime:clock(g.from),endTime:clock(g.to),scheduled:g.items.filter(x=>x.e.session.status==='scheduled').length,peak,at:g.at,atTime:clock(g.at),elsewhere };
   });
   return { groups:result,byId };
 }
 
 export type LaneCard = { entry:DenseDayEntry; start:number; end:number; width:number; track:number };
-export type DayLane = { key:string; label:string; branch:string; branchName:string; cards:LaneCard[]; tracks:number; scheduled?:number; peak?:number; spanFrom?:number; spanTo?:number };
+export type DayLane = { key:string; label:string; branch:string; branchName:string; cards:LaneCard[]; tracks:number; scheduled?:number; peak?:number; spanFrom?:number; spanTo?:number; atTime?:string; elsewhere?:number };
 export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|'teachers'|'times', pixelsPerMinute=2) {
   const times=mode==='times' ? overlapGroups(entries,day) : null;
   const start=Date.parse(`${day}T00:00:00+07:00`);
@@ -158,7 +171,7 @@ export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|
     const key=times ? times.byId.get(entry.session.id) ?? entry.session.id : mode==='rooms' ? `${entry.branchKey}/${entry.session.room_id||'unassigned'}` : entry.teacherId||'unassigned';
     const group=times?.groups.find(g=>g.key===key);
     const lane:DayLane=groups.get(key) ?? { key,label:group ? `${group.startTime}–${group.endTime}` : mode==='rooms'?entry.roomName:entry.teacherName,branch:mode==='rooms'?entry.branchKey:'',branchName:mode==='rooms'?entry.branchName:'',cards:[],tracks:0,
-      ...(group ? { scheduled:group.scheduled,peak:group.peak,spanFrom:group.from,spanTo:group.to } : {}) };
+      ...(group ? { scheduled:group.scheduled,peak:group.peak,spanFrom:group.from,spanTo:group.to,atTime:group.atTime,elsewhere:group.elsewhere } : {}) };
     lane.cards.push({ entry,start:from,end:to,width:Math.max(44,(to-from)*pixelsPerMinute-4),track:0 }); groups.set(key,lane);
     earliest=Math.min(earliest,Math.floor(from/60)*60); latest=Math.max(latest,Math.ceil(to/60)*60);
   }

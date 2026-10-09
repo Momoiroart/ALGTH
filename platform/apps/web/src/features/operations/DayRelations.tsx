@@ -4,7 +4,7 @@
 // It shows only below 768 px (day-relations.css); wider screens keep their lanes and grid unchanged.
 // Partners come only from rows the calendar already loaded (dayRelations), so a teacher sees only what the server lets
 // them read. Classes are named by their code (rule 27), rooms and teachers by their names.
-import { Clock3, Merge, Route, TriangleAlert, Users } from 'lucide-react';
+import { Merge, Route, TriangleAlert, Users } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
@@ -28,15 +28,6 @@ export interface DayRelationContext {
   scope?: ReadonlySet<string>;
   onGoTo: (id: string) => void;
   onOpen: (session: Record<string, any>) => void;
-  /**
-   * Overlapping meetings without a clash: 'count' says how many with one line and a way to see them (List, Week list),
-   * 'none' leaves them out (Same time view, whose lanes already group them). Listing them under every card repeated each
-   * pair twice and buried the clashes on a crowded day (review of 9bddeb3d).
-   */
-  overlaps?: 'count' | 'none';
-  /** The way to see the overlapping meetings: Same time in Day view, Day view from the Week list. */
-  onShowOverlaps?: () => void;
-  showOverlapsLabel?: string;
 }
 
 /**
@@ -62,14 +53,14 @@ export function DayRelationList({ entry, context, locale }: { entry: DenseDayEnt
   const dc = locale === 'th' ? denseCalendarTh : denseCalendarEn;
   const se = locale === 'th' ? sessionEditTh : sessionEditEn;
   const branch = (key: string) => (dc.branchNames as Record<string, string>)[key] ?? key.replace(/^branch:/, '');
-  // Role scope (CalendarTab role tests; review of 9bddeb3d, P1): a row outside it was loaded only so a clash can be flagged.
-  // It may appear only where a flag on this card already shows it (room overlap, teacher overlap, shared room), and then
-  // only as "Another meeting": no code, time, room, teacher or branch. Everywhere else it is left out, and never counted.
+  // Role scope (CalendarTab role tests; reviews of 9bddeb3d and 79d9b4e2): a row outside it was loaded only so a clash
+  // can be flagged. It may appear only where a flag on this card already shows it (room overlap, teacher overlap, shared
+  // room), and then as ONE row per kind, "Other meetings not in this calendar", whatever their number or time.
+  // Everywhere else it is left out. Classes that merely run at the same time are the Same time view's, not the panel's.
   const visible = (id: string) => !context.scope || context.scope.has(id);
   const partner = (id: string, extra: string, key: string) => {
     const other = context.byId.get(id);
     if (!other) return null;
-    if (!visible(id)) return <li key={key}><span className="day-relations-partner" data-static="true">{t.otherMeeting}</span></li>;
     const code = other.classCode || dc.missingClass;
     const time = `${other.startTime}–${other.endTime}${extra ? ` · ${extra}` : ''}`;
     const row = `${code} · ${time}`;
@@ -83,13 +74,16 @@ export function DayRelationList({ entry, context, locale }: { entry: DenseDayEnt
     return <li key={key}><span className="day-relations-partner" data-static="true">{row}{note}</span></li>;
   };
   const kinds: { key: string; kind: string; icon: ReactNode; label: string; rows: ReactNode[] }[] = [];
-  const add = (kind: string, icon: ReactNode, label: string, rows: (ReactNode | null)[]) => {
+  const add = (kind: string, icon: ReactNode, label: string, rows: (ReactNode | null)[], hidden = false) => {
     const live = rows.filter(Boolean);
+    if (hidden) live.push(<li key={`${kind}-hidden`}><span className="day-relations-partner" data-static="true">{t.otherMeeting}</span></li>);
     if (live.length) kinds.push({ key: `${kind}-${kinds.length}`, kind, icon, label, rows: live });
   };
-  const named = (id: string) => (visible(id) ? context.byId.get(id) : undefined);
-  add('room', <TriangleAlert size={16} aria-hidden="true" />, t.roomWith(entry.roomName), r.room.map(id => partner(id, named(id)?.teacherName ?? '', `room-${id}`)));
-  add('teacher', <TriangleAlert size={16} aria-hidden="true" />, t.teacherWith(entry.teacherName || dc.missingTeacher), r.teacher.map(id => partner(id, named(id)?.roomName ?? '', `teacher-${id}`)));
+  const flagged = (kind: string, icon: ReactNode, label: string, ids: string[], extra: (id: string) => string) =>
+    add(kind, icon, label, ids.filter(visible).map(id => partner(id, extra(id), `${kind}-${id}`)), ids.some(id => !visible(id)));
+  const facts = (id: string) => context.byId.get(id)!;
+  flagged('room', <TriangleAlert size={16} aria-hidden="true" />, t.roomWith(entry.roomName), r.room, id => facts(id).teacherName);
+  flagged('teacher', <TriangleAlert size={16} aria-hidden="true" />, t.teacherWith(entry.teacherName || dc.missingTeacher), r.teacher, id => facts(id).roomName);
   // Branch travel: one short heading per branch pair and gap, naming the teacher (not the booking dialog's instruction).
   const trips = new Map<string, { label: string; ids: string[] }>();
   for (const { id, minutes } of r.travel.filter(trip => visible(trip.id))) {
@@ -100,10 +94,8 @@ export function DayRelationList({ entry, context, locale }: { entry: DenseDayEnt
   for (const trip of trips.values()) add('travel', <Route size={16} aria-hidden="true" />, trip.label, trip.ids.map(id => partner(id, context.byId.get(id)!.roomName, `travel-${id}`)));
   const badge = entry.session.mixed_pay_mode === 'highest' ? se.highestBadge : se.separateBadge;
   add('mixed', <Merge size={16} aria-hidden="true" />, t.mixedWith(badge), r.mixed.filter(visible).map(id => partner(id, context.byId.get(id)!.roomName, `mixed-${id}`)));
-  add('shared', <Users size={16} aria-hidden="true" />, t.sharedWith(entry.roomName), r.shared.map(id => partner(id, named(id)?.teacherName ?? '', `shared-${id}`)));
-  const overlaps = r.overlap.filter(visible).length;
-  const showCount = context.overlaps !== 'none' && overlaps > 0;
-  if (!kinds.length && !showCount) return null;
+  flagged('shared', <Users size={16} aria-hidden="true" />, t.sharedWith(entry.roomName), r.shared, id => facts(id).teacherName);
+  if (!kinds.length) return null;
   const id = `rel-${entry.session.id}`;
   return (
     <div className="day-relations">
@@ -114,12 +106,6 @@ export function DayRelationList({ entry, context, locale }: { entry: DenseDayEnt
           <ul aria-labelledby={`${id}-${group.key}`}>{group.rows}</ul>
         </div>
       ))}
-      {showCount && (
-        <div className="day-relations-kind" data-kind="same">
-          <p><Clock3 size={16} aria-hidden="true" /><span>{t.overlapsCount(overlaps)}</span></p>
-          {context.onShowOverlaps && <button type="button" className="day-relations-partner" onClick={context.onShowOverlaps}>{context.showOverlapsLabel ?? t.seeTimes}</button>}
-        </div>
-      )}
     </div>
   );
 }
