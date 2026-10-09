@@ -6,7 +6,8 @@
 // rounds: the leader steps forward for each round whose values all fit, and leaps to the flag when a far round is right.
 // Techniques only from the Owner's reference videos (characters for values, sizes for amounts, a move for each change);
 // no artwork, frames or words copied. Everything comes from the child's rows and the recipes: no points, no answers.
-import { useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { loadMotion } from '@algorithmics/course-sdk';
 import { Flag } from 'lucide-react';
 import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
@@ -85,6 +86,16 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const from = Math.max(0, Math.min(r - Math.floor(PATH_WINDOW / 2), rows.length - PATH_WINDOW));
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
+  // A round the child just finished right: its dot pops once (GSAP; a calm or lite device keeps it still).
+  const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
+  useEffect(() => {
+    const was = lastWalked.current; lastWalked.current = walkedCount;
+    const dot = walkedCount > was ? dots.current[leader] : null;
+    if (!dot) return;
+    let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
+    void loadMotion().then(gsap => { if (gsap && live) tween = gsap.fromTo(dot, { scale: 1 }, { scale: 1.3, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); });
+    return () => { live = false; tween?.progress(1).kill(); };
+  }, [walkedCount, leader]);
   // One tab stop for the path: the arrow keys move between rounds (Relief 14:19 P3).
   const step = (event: KeyboardEvent, k: number) => {
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;

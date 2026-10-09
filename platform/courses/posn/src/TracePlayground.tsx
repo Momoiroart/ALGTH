@@ -39,6 +39,9 @@ import { rowViews } from './stage/run.ts';
 import './trace.css';
 
 export type { Prediction };
+/** Two sets of rows hold the same text in every cell. */
+const sameRows = (a: readonly (readonly string[])[], b: readonly (readonly string[])[]) =>
+  a.length === b.length && a.every((row, r) => row.length === b[r].length && row.every((cell, c) => cell === b[r][c]));
 export interface TracePlaygroundProps {
   lesson: TraceLesson; locale: Locale;
   /** The compiled trace; loaded from lesson.trace() (a lazy chunk) when not given. */
@@ -240,12 +243,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const gateInput = { last: sheet.last, spacing: lesson.spacing, answerIsPrinted: !lesson.answer, boxAt };
   const gate = replayLimit(trace, rounds, table, { passed, revealed, hints, ...gateInput });
   const paper = sheet.last && !passed ? paperLimit(trace, rounds, table, paperRows(rounds, table, sheet.last.rows), sheet.last.answer, lesson.spacing, !lesson.answer, boxAt) : null;
-  const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || JSON.stringify(sheet.rows) !== JSON.stringify(sheet.last.rows));
+  // Compared cell by cell (no JSON of every row on each key: audit P2-8, a slow school PC).
+  const changedSince = !!sheet.last && (sheet.answer !== sheet.last.answer || !sameRows(sheet.rows, sheet.last.rows));
   // Where the paper first differs is help: shown only once hint 1 is used (Owner, 28 Sep).
   const unlocked = hints >= 1 || revealed;
   const pause = unlocked ? paper?.pause : null;
   const flag = pause && (pause.kind === 'wrong' || pause.kind === 'empty') && !changedSince ? { round: pause.round, col: pause.col, invalid: pause.kind === 'wrong' } : null;
-  const mine = paperRows(rounds, table, sheet.rows);
+  const mine = useMemo(() => paperRows(rounds, table, sheet.rows), [rounds, table, sheet.rows]);
   /**
    * Each hint's replay: the round it reaches (1-based), and whether it stops just before that round ends (a printed
    * value written at its end, reach); it opens at that round's start.

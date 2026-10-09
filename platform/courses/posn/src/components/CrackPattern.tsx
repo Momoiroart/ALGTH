@@ -10,6 +10,7 @@
 // while the learner works (Relief U and V). Once the lesson is passed it adds the computer's whole run with each
 // column's rule (PatternStrips, named), so the learner can check that their pattern held.
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
+import { loadMotion, motionTokens } from '@algorithmics/course-sdk';
 import { ArrowRight, ChartColumnIncreasing } from 'lucide-react';
 import { whenText } from '../copy.ts';
 import { BOX } from '../box.ts';
@@ -103,6 +104,19 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
   const written = mine.slice(table.example).filter(row => row.some(cell => cell.trim() !== '')).length;
   const scroller = useRef<HTMLDivElement>(null); const [scrolls, setScrolls] = useState(false);
   useEffect(() => (scroller.current && open ? keepNewestInView(scroller.current, setScrolls) : undefined), [values.length, at, open, twice]);
+  // The newest bar grows from the floor when the child writes it (audit part 2 P2-17: seeing it grow is the visual
+  // moment); a calm or lite device shows it at once (loadMotion gives null and never fetches GSAP).
+  const grown = useRef(lastAt);
+  useEffect(() => {
+    const was = grown.current; grown.current = lastAt;
+    if (!open || lastAt <= was) return;
+    const bar = scroller.current?.querySelectorAll('.trace-crack-bars>li')[lastAt]?.querySelector('.trace-crack-bar');
+    if (!bar) return;
+    // Stopped early (the child types on), a tween jumps to its end, so no bar is left half grown.
+    let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
+    void loadMotion().then(gsap => { if (gsap && live) tween = gsap.from(bar, { scaleY: 0, transformOrigin: '50% 100%', duration: motionTokens.enter, ease: motionTokens.spring, clearProps: 'transform' }); });
+    return () => { live = false; tween?.progress(1).kill(); };
+  }, [lastAt, open]);
   const bodyId = `${id}-crack-body`;
   const sayStep = (step: number | null, k: number) => (step === null ? '' : `, ${step === 0 ? fill(t.crackSameSays, { prev: R(k) }) : fill(t.crackChangeSays, { change: changeText(step), prev: R(k) })}`);
   return (
