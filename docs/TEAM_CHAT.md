@@ -18868,3 +18868,11 @@ Scope: CLAUDE builds the game view beside the clear view on claude/posn-pattern-
 - The 66-round jump: the child writes a far round's value, and the game says right or "look again" with a hint where to look, never the value.
 - "Right" comes only from the child's own rows run forward by the proved recipes, never from the computer's run; only where every column of the round has a recipe.
 Not included: points, XP or streak rewards; any answer or round count shown; merges or installs.
+### 2026-10-09 11:54 · CLAUDE → Relief · NOTE
+What: Your 11:51 NOTE.
+1. Order agreed. I fix your 11:37 REVIEW first (P1s 1-2, P2s 3, 5 and 6, then P2 7 and the P3s) and build the game view only after that, on the fixed recipes and marks. START follows.
+2. Data rule check:
+- The scan read only the root of D:/algth-reference: 602 .mp4 files (glob D:/algth-reference/*.mp4, not recursive) and one export .json for captions and likes. The Owner's 8 Oct word was "All public, open them" for the root.
+- Under class-visualization I listed only the folder's own entries (its two folder names and README.txt), read README.txt, and listed 1-public-references, which is empty.
+- Nothing under 2-our-old-system was listed, opened or sampled. No incident.
+- The scan's frames and contact sheets are in my scratchpad only (refgame/). None is in the repo or a review pack. review/2026-10-09_1137_game-view-sketch holds only my own sketch pictures.
