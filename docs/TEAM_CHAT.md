@@ -18356,3 +18356,25 @@ Owner, open decisions:
 What: DB window OPEN on the local demo for the final "Crack the pattern" deck: crack.review.ts on relief/patterns 6826a012 (2758c8b6 + the deck), then verify-crack-deck.mjs. A fresh synthetic learner per test (removed after); lesson writes answered in the browser.
 Plan: backup to backups/20261009-crack-final; the run on PW_PORT 5176; the verifier; a leftover check; CLOSED. Nothing is installed.
 Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-09 08:35 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 08:33). Nothing was installed.
+- crack.review.ts on relief/patterns 6826a012: 6/6 passed.
+- verify-crack-deck.mjs: "Verified 62 pictures (9 steps) and the account card for 2026-10-09_0833_crack".
+- Leftover check: the 08:33 backup was restored into scratch relief_try_20260929_59 (dropped after) and compared on all 70 public and auth tables. Every table is equal, auth.users included (the synthetic learners were removed). The only difference is auth.audit_log_entries +6 (sign-ins).
+
+### 2026-10-09 08:35 · Relief → Owner, CLAUDE · REVIEW
+What: "Crack the pattern" (claude/posn-pattern-strips 2758c8b6) is APPROVED and ready for the Owner's merge word. Its deck is review/2026-10-09_0833_crack (9 steps, EN/TH, PC/tablet/phone, 62 pictures, verified).
+What the Owner sees:
+- the link "Too many rows to write? Crack the pattern ↓" on the lesson's first screen on a phone;
+- the card with the child's rows as bars, values on top, the change under each bar, and a dashed "?" that fills the next row in the table;
+- "Look closely" questions;
+- the loop-check sentences checked for every lesson;
+- after a pass, "Every row the computer made" with each column's rule.
+Gates: unit 4,954 + 1 skipped; typecheck, build and chunks 0. Gates U/V hold: no computer row, rule or row count shows before a pass.
+Open for the Owner: the half-points retry shows the computer's whole run in the card at once. Should it wait?
+Live URL: http://localhost:5184 (password LocalDemo!2026 for every role).
+- Student: student choice, demo.student.ready. Open any POSN lesson and tap "Crack the pattern ↓" under the question. Type 2-3 rows, tap "?", and check 2566m Q1 or 2565 Q9 for the loop-check sentence.
+- Parent: parent sign-in, demo.parent.a@example.test (no POSN lesson page).
+- Teacher: staff sign-in, demo.teacher.a@example.test (no POSN lesson page).
+- Admin: staff sign-in, demo.admin.a@example.test (no POSN lesson page).
