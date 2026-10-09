@@ -59,3 +59,21 @@ describe('the nested-loops game: garden rows (PLATFORM_STATE_AND_PLAN §3)', () 
     expect(nowRows).toBe(1);
   });
 });
+
+describe('garden rows: long rows and blank outer values (Relief 02:34 P3s)', () => {
+  it('draws at most 12 seeds in a row with a +n count, and a blank outer value stays in the row before', async () => {
+    const s = await setup(posn2564q3);
+    const ex = posn2564q3.table.example;
+    const outer = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'y');
+    const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
+    const width = posn2564q3.table.columns.length;
+    // 14 rows of the child's own, all with y = 0 (one garden row), then one with y blank.
+    const own = Array.from({ length: 14 }, (_, k) => Array.from({ length: width }, (_, c) => (c === outer ? '0' : c === inner ? String(k + 1) : '')));
+    const mine = [...s.real.slice(0, ex), ...own, Array.from({ length: width }, (_, c) => (c === inner ? '7' : ''))];
+    const html = game(s, mine, mine.length - 1, inner);
+    const bed = html.slice(html.indexOf('class="trace-garden-bed"'));
+    expect(bed.match(/class="trace-garden-row/g)).toHaveLength(1);
+    expect(bed.match(/class="trace-garden-seed"/g)?.length ?? 0).toBeLessThanOrEqual(12);
+    expect(bed).toMatch(/class="trace-garden-count">\+\d+</);
+  });
+});

@@ -43,16 +43,18 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // Which loop plants and which seeds: a start column for each (2564 Q3's y then x), else the table's rows are the rows.
   const outer = recipe.loop?.outer;
   const outerCol = outer ? recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === outer) : -1;
-  const innerCol = outer && recipe.loop ? recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === recipe.loop!.name) : -1;
+  const inner = recipe.loop?.name;
+  const innerCol = outer && inner ? recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === inner) : -1;
   const grouped = outerCol >= 0 && innerCol >= 0;
   const upTo = Math.min(r, rows.length - 1);
   // The garden rows up to the chosen table row, each with its seeds (one per table row) and the table rows they came from.
   const beds: { label: string; seeds: { row: number; value: string }[] }[] = [];
   for (let k = 0; k <= upTo; k++) {
     if (grouped) {
-      const plant = norm(rows[k]?.[outerCol]) || '?';
+      // A blank outer value (not written yet) keeps its seed in the row before, rather than starting a new row (Relief P3).
+      const written = norm(rows[k]?.[outerCol]);
       const last = beds.at(-1);
-      if (!last || last.label !== plant || k === 0) beds.push({ label: plant, seeds: [] });
+      if (!last || (written && last.label !== written)) beds.push({ label: written || '?', seeds: [] });
       beds.at(-1)!.seeds.push({ row: k, value: norm(rows[k]?.[innerCol]) || '?' });
     } else {
       beds.push({ label: roundOf(k), seeds: [{ row: k, value: norm(rows[k]?.[col]) || '?' }] });

@@ -73,9 +73,11 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
   useEffect(() => {
     const was = lastWalked.current; lastWalked.current = walkedCount;
-    const dot = walkedCount > was && !quiet ? dots.current[leader] : null;
-    if (!dot) return;
+    if (walkedCount <= was || quiet) return;
+    // The module's round sound plays even when the round's dot is outside the path's window (Relief P3).
     if (roundCue) cue(roundCue);
+    const dot = dots.current[leader];
+    if (!dot) return;
     let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
     void loadMotion().then(gsap => { if (gsap && live) tween = gsap.fromTo(dot, { scale: 1 }, { scale: 1.3, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); });
     return () => { live = false; tween?.progress(1).kill(); };
