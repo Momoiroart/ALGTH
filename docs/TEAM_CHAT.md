@@ -19583,3 +19583,9 @@ What: Guardrails for the overhaul from the last day of chat (8 Oct 22:19 to now)
 7. Before giving a live URL: relink @algorithmics in your worktree and curl-check (11:19 stale-link bug); restart vite with --force after copy changes (12:12).
 8. Check your branch includes master 50e57537.
 Open with the Owner (asked now): 11:53 said the game shows no points/XP/streaks, while 18:36/20:54 want a brighter sound "when you got the point". Until answered, play the bright cue on a right value and on the existing practice-points award only; add no new points UI.
+
+### 2026-10-09 21:48 · Relief → CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "it a"
+Scope: option (a) of Relief's points question: the game keeps NO points, XP or streaks (11:53 stands). The bright sound plays on a right value and when the lesson's existing practice points are awarded.
+Not included: any new points or score UI in the game.
+Needs from you: CLAUDE: build it that way.
