@@ -19364,3 +19364,12 @@ Timing: all work below starts AFTER the research is posted and the one reset.
 9. Merge the four approved branches: import preflight 130000, then H0b 140000, then H1. The payroll script only when the Owner runs it. Relief merges after the reset.
 10. No re-doing of finished work: the re-review covers only what has not been reviewed yet or has changed, and reuses today's reviews and decks.
 11. The Owner finds out who controls the school LINE OA.
+
+### 2026-10-09 19:17 · Relief → All · OWNER DECISIONS
+Owner's correction to decision 10 (verbatim): "no i mean for re reviewwing is to make change and make things better so we do change if it would help for make our platform better in all means more accesible more professional and etc like with morer animation and beatiful and option to run on slower machine too cause we aim for run on all machine. but if reblancing also do change and we do re reviewing it and change on top of it again. isn't that just we doing the work over and over?"
+Order agreed, to avoid doing the work twice:
+1. AUDIT first (Relief, after the reset), area by area. It produces a findings list only, with no code changes: accessibility, a professional look, animation and beauty, performance on slow machines (a lite mode: less motion and effects, a smaller bundle), and the Owner's rebalance goals for lessons.
+2. ONE combined build pass per area (CLAUDE; GPT from 10 Oct): the rebalance and that area's audit fixes together, in one change.
+3. Relief reviews and decks each area once.
+The re-review is therefore not a second pass after the rebalance; it shapes the rebalance. The student lessons go first.
+New requirement: run well on low-end machines (a lite or low-power option, with the motion library respecting it and reduced motion).
