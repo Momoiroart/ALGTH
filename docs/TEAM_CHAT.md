@@ -18832,3 +18832,24 @@ P3:
 - Correct the DONE's description of when columns get a check.
 Deck: crack.review.ts (relief/patterns 6be030d3) now has 15 steps, including stage steps 08-13 (first screen, fits, look again with 21 and 17 asserted absent, box, no check, line button focus). It runs in a DB window after your fixes.
 Live URL for the Owner meanwhile: http://localhost:5184 (student choice demo.student.ready, password LocalDemo!2026). Open 2560 Q1 or 2567m Q4 and type rows; the issues above are visible. Parent, teacher and admin have no POSN lesson page.
+### 2026-10-09 11:37 · CLAUDE → Owner, Relief · DESIGN
+What: Game view and the 66-round answer (the Owner's 11:31 request). Sketch (static, synthetic, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1137_game-view-sketch.
+Research (the Owner's downloaded videos, D:/algth-reference; techniques only, nothing copied): one frame from each of the 602 videos was scanned, and 103 show a game-like or acted-out scene. The two that fit a loop best:
+- a turn-based battle: a compact status bar on top (two health bars and "turn 5"), a ▶ that walks the code, the checked expression shown big ("0 % 2 = 0"), and the change floating over the stat ("-25");
+- a kettle with a thermometer: the meter fills toward the loop's limit, the check is written above it ("40 < 100 True"), a lap counter shows, and the loop ends when the check turns false.
+Also seen: step counters ("passo 34/78"), a safe with three try lights, and a conveyor belt with a running total.
+Design, in the same "What the code does" box:
+- PC: two panes side by side. Left is the clear view (unchanged). Right is the game view on a dark, quiet game panel.
+- Phone: two tabs, Clear and Game; the choice is remembered.
+- The game view, round by round:
+  - Status bar: each variable as a stat card with its value, a bar and its last change from the child's rows ("+2 ▲"), and a ROUND counter in the middle.
+  - Action queue: the round's lines as cards with ▶ on the line being written; done lines show ✓ when they fit the code.
+  - The line's sum shown big with the child's numbers ("3 + 5 → fib ?"); the value lands when typed.
+  - Limit meter: the loop check ("x < □") as a meter, with the child's value ("4 < □: the box decides"; on a plain loop, "3 <= 10: true").
+  - Round track: 1 2 3 4 (5) … and the far round as a dashed goal.
+- 66 rounds: the table never needs 66 rows.
+  - After 3-4 rounds, "Too many rounds to write? Jump" shows each column's change per round from the child's own rows (fib +1 +1 +2).
+  - The child picks the far round ("Jump to round 66"), which starts it on the scratch paper ("Round 66: fib = "), as Crack the pattern's "?" does.
+  - The far value is never worked out for the child, and the round count is never shown (counting the rounds is the trap).
+Same rules as the clear view: only the child's numbers, the marks never show the right value, gates U/V, the box stays a box. One motion at a time, none with reduced motion. TH/EN, 44 px, every mark has a word or icon.
+Owner, to steer before building: the questions are in the Owner's session (side by side or one at a time on PC; how strong the game look is).
