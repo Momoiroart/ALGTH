@@ -526,7 +526,7 @@ describe('Relief 14:19 review fixes', () => {
     expect(path.match(/tabindex="0"/g)?.length).toBe(1);
     expect(html).toMatch(/aria-label="y = [^"]*, (Fits the code|Look again)"/);
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/@media \(max-height:900px\)\{\s*\.trace-player\[data-wide\] \.trace-panel \.trace-game\{/);
+    expect(css).toMatch(/@media \(max-height:900px\)\{\s*\.trace-player\[data-wide\] \.trace-work \.trace-game\{/);
     expect(css).toContain('.trace-slime{animation:trace-breathe 2.4s ease-in-out 3}');
     expect(css).toContain('.trace-player .trace-game .trace-game-tag{font:800 17px');
   });

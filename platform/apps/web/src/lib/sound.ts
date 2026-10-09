@@ -1,10 +1,24 @@
+import { CUE_EVENT, type Cue } from '@algorithmics/course-sdk';
 import { getDevicePrefs } from './devicePrefs';
 
 // Short, quiet tones made in the browser (no audio files to download). Sound is never the only signal: the words
 // and icons that mark a right value stay. Browsers block audio before the first tap or key, so nothing plays until then.
-export type Cue = 'right' | 'point';
-const notes: Record<Cue, number[]> = { right: [660, 880], point: [523, 659, 784] };
-const GAIN = 0.06, NOTE = 0.09;
+// Actions get one soft note; a right value, a point, a pass and the win get a brighter run (the Owner, 9 Oct 20:40).
+export type { Cue };
+const tones: Record<Cue, { notes: number[]; gain: number; wave?: OscillatorType }> = {
+  tap: { notes: [440], gain: 0.025 },
+  pick: { notes: [494], gain: 0.03 },
+  type: { notes: [587], gain: 0.015 },
+  hint: { notes: [392, 523], gain: 0.03 },
+  fits: { notes: [660, 880], gain: 0.05 },
+  look: { notes: [330], gain: 0.03, wave: 'triangle' },
+  right: { notes: [660, 880], gain: 0.06 },
+  point: { notes: [523, 659, 784], gain: 0.06 },
+  pass: { notes: [523, 659, 784, 1047], gain: 0.07 },
+  fail: { notes: [392, 330], gain: 0.04, wave: 'triangle' },
+  win: { notes: [523, 659, 784, 1047, 1319], gain: 0.07 },
+};
+const NOTE = 0.09;
 
 let context: AudioContext | null = null;
 let unlocked = false;
@@ -14,9 +28,11 @@ function unlock() {
   window.removeEventListener('pointerdown', unlock, true);
   window.removeEventListener('keydown', unlock, true);
 }
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
+  // A course's cue (course-sdk's cue()).
+  window.addEventListener(CUE_EVENT, event => { const name = (event as CustomEvent<Cue>).detail; if (name in tones) playCue(name); });
 }
 
 export function playCue(cue: Cue): boolean {
@@ -26,13 +42,13 @@ export function playCue(cue: Cue): boolean {
   try {
     context ??= new Context();
     if (context.state === 'suspended') void context.resume();
-    const start = context.currentTime;
-    notes[cue].forEach((frequency, i) => {
+    const start = context.currentTime; const { notes, gain: level, wave = 'sine' } = tones[cue];
+    notes.forEach((frequency, i) => {
       const osc = context!.createOscillator(), gain = context!.createGain();
       const at = start + i * NOTE;
-      osc.type = 'sine'; osc.frequency.value = frequency;
+      osc.type = wave; osc.frequency.value = frequency;
       gain.gain.setValueAtTime(0.0001, at);
-      gain.gain.exponentialRampToValueAtTime(GAIN, at + 0.01);
+      gain.gain.exponentialRampToValueAtTime(level, at + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.0001, at + NOTE);
       osc.connect(gain).connect(context!.destination);
       osc.start(at); osc.stop(at + NOTE + 0.02);

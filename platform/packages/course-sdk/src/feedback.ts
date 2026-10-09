@@ -1,0 +1,37 @@
+// Feedback a course gives without knowing the app (the Owner, 9 Oct: sound on every learner action, motion on a right
+// value). A course sends a cue; the app's sound module plays it, or not (muted, before the first tap). Calm motion is
+// the app's choice too (lite mode or the device's reduced-motion setting): it marks html[data-motion="calm"].
+
+/** Soft cues for actions; brighter ones for a right value, a point, a pass and the win. */
+export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' | 'point' | 'pass' | 'fail' | 'win';
+export const CUE_EVENT = 'algth:cue';
+
+export function cue(name: Cue): void {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return;
+  window.dispatchEvent(new CustomEvent<Cue>(CUE_EVENT, { detail: name }));
+}
+
+/** True when the app asks for calm motion: animations jump to their end state. */
+export function isCalm(): boolean {
+  if (typeof document === 'undefined') return true;
+  return document.documentElement?.dataset?.motion === 'calm';
+}
+
+type Gsap = typeof import('gsap').gsap;
+let loading: Promise<Gsap> | null = null;
+
+/**
+ * GSAP when motion is allowed, else null. It loads on first use, so a lite or reduced-motion device never downloads it.
+ * Callers set the final state themselves when this returns null, and kill their tweens on unmount.
+ */
+export async function loadMotion(): Promise<Gsap | null> {
+  if (isCalm()) return null;
+  loading ??= import('gsap').then(module => module.gsap).catch(error => { loading = null; throw error; });
+  try { return await loading; } catch { return null; }
+}
+
+/** Shared timing so every animation keeps one rhythm; exits run at about two thirds of an entrance. */
+export const motionTokens = {
+  quick: 0.15, enter: 0.3, exit: 0.2, celebrate: 0.6,
+  easeIn: 'power2.out', easeOut: 'power2.in', spring: 'back.out(1.6)',
+} as const;
