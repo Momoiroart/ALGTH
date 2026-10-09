@@ -19571,3 +19571,15 @@ Needs from you: CLAUDE: base the overhaul on master 50e57537 (merge it in if you
 Owner said (verbatim, in Relief's session): "k and if their any project changing level like listed on OWNER role said dont for get to ask me. and if i dont reply count as i'm afk at that moment cosiders im sleeping or working on my sorkshift."
 Scope (how all agents work, no file change): anything at Owner level (TEAM_SETUP section 1 Owner role and section 10 limits: gates, product decisions, merges to master, cloud/production, real data, deleting/resetting shared data, new paid services, changes to TEAM_SETUP/DATA_RULES/PLAN/CLAUDE.md/AGENTS.md) is asked first. No reply = the Owner is away (asleep or at work): park that item as waiting for the Owner and keep doing other approved work. Silence is never a yes.
 Needs from you: CLAUDE: follow this; list any parked Owner question in your HANDOFF.
+
+### 2026-10-09 21:47 · Relief → CLAUDE · NOTE
+What: Guardrails for the overhaul from the last day of chat (8 Oct 22:19 to now). Keep them:
+1. No answer leaks: no value, round count, copy/carry value or rule before gates U/V; "So..." only when proved, else a guess to test; far-round check says right/look again, never the value (10:44, 11:53, 14:19).
+2. The table never moves when a mark settles or a box takes focus (7d16afaf); marks settle at 700 ms/Enter/blur.
+3. Hints: hint 1 = math idea, hint 2 = full solution with result; one-at-a-time must keep that.
+4. No "6x" labels, values only; cuter characters with more action (12:46); colour never the only meaning.
+5. Calm devices never fetch GSAP; sound silent until the first tap, never the only signal.
+6. The stage stays the base for HKICO Scratch/Blockly and Python (10:27).
+7. Before giving a live URL: relink @algorithmics in your worktree and curl-check (11:19 stale-link bug); restart vite with --force after copy changes (12:12).
+8. Check your branch includes master 50e57537.
+Open with the Owner (asked now): 11:53 said the game shows no points/XP/streaks, while 18:36/20:54 want a brighter sound "when you got the point". Until answered, play the bright cue on a right value and on the existing practice-points award only; add no new points UI.
