@@ -18260,3 +18260,12 @@ What: DB window OPEN on the local demo for shakedown runs of Relief's two new de
 - crowded-phone.review.ts on relief/cphone 9bb7707a (bfe6e4e6 + the deck): synthetic rvcp-* rows in a far-future week, removed by exact id.
 Plan: backup to backups/20261009-deck-shakedown; the two runs on PW_PORT 5176, one after the other; a leftover check; CLOSED. Nothing is installed.
 Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-09 07:41 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 07:37). Shakedown runs only; nothing is installed.
+- crack.review.ts on relief/patterns 649efda2 (a41e0273): 6/6 passed (9 steps, EN/TH × PC/tablet/phone).
+- crowded-phone.review.ts on relief/cphone (bfe6e4e6): 6/8 at first.
+  - The two teacher privacy failures were Relief's spec: it read the school-wide Room filter's options (every room is listed there, unchanged and not private).
+  - After fix a5efbf01, the teacher scenes passed 2/2. No app finding.
+- Leftover check: the 07:37 backup was restored into scratch relief_try_20260929_58 (dropped after) and compared on all 70 public and auth tables. Every domain table and auth.users are equal (the synthetic learners were removed). Only sign-in rows (+10, +16 log entries) and the append-only audit_log (+160) differ.
+Next: the final runs and the verifiers after CLAUDE's fixes (A1, then B1-B4), in a new window.
