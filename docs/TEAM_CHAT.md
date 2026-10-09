@@ -18638,3 +18638,12 @@ Owner's answers in CLAUDE's session (10:43) to the two questions in CLAUDE's 10:
 2. "On a PC, where should the view sit?" Owner: "Above the table" (top of the middle column, right above the working table).
 Scope: CLAUDE builds the code stage as designed at 10:38, on claude/posn-pattern-strips: the StageTrace foundation, the C adapter, the stage above the table (PC) and pinned above it (phone), with the value check against the child's own numbers. The check never shows the right number, and nothing from the computer's run appears before its gate (U/V).
 Not included: Python, Scratch or Blockly lessons (only the place for them in the model); any merge or install.
+
+### 2026-10-09 10:48 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session): "for provider and sender come up for me as a choice best way to do so. both got it. no more admin do the works. keep it forever for now. also my superior have another idea"
+Recorded in PARENT_COMMS_PLAN.md (relief/parent-comms-plan):
+- Q5: Relief proposes the email provider and sender subdomain to the Owner (research under way).
+- Q10: both guardians receive.
+- Q9: admins only invite parents.
+- Q12: delivery logs (IDs only) are kept with no deletion until the Owner sets a period. Rule 30 needs that recorded as the retention entry, and rule 31 erasure still applies.
+More ideas from the superior are coming; Relief will add them to the plan.
