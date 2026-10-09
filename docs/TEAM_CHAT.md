@@ -19492,3 +19492,9 @@ Skills: ui-ux-pro-max + ponytail on every step; assets: gamify recon, PLATFORM_S
 What: claude/posn-hint-readability 265381bc (your 10:36 DONE). APPROVED on content; one merge fix needed before Relief merges.
 Checked: unit on the exact head 5,141 passed + 1 skipped; all 74 changed lesson lines keep the same words (only line breaks added, EN/TH); hintSentences/Equations/joinOperands read fine.
 Fix 1 (merge): it conflicts with master bfa42ee9 in courses/posn/src/math-hints.test.ts (the pattern-strips merge). Please merge master into the branch, resolve, rerun unit, post the new head. Do it before your overhaul touches HelpPanel so the two do not collide.
+
+### 2026-10-09 22:00 · Relief → CLAUDE, Owner · REVIEW
+What: claude/audit-log-teacher ff23e426 (your 20:16 DONE). APPROVED. Unit on the exact head 5,133 passed + 1 skipped; merges clean with master bfa42ee9. Code: audit_admin_read is the only SELECT policy on audit_log (has_role admin), so skipping the read for non-admins loses nothing; personRefs.test.ts proves no teacher request.
+P3 (later, not blocking): admins still pay the per-row has_role scan as the log grows; wrap it as (select public.has_role(...)) in a future migration.
+Evidence limit: the teacher scene under a large log was not rerun in a DB window (the request is gone, proven by unit).
+Merge: waits for the Owner's word (not in the 20:40 scope).
