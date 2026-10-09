@@ -245,3 +245,13 @@ describe('hidden means hidden (a closed tool, the hint not shown)', () => {
     expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-player [hidden]{display:none!important}');
   });
 });
+
+describe('the line strip keeps one shape (Relief 02:34 P2 9)', () => {
+  it('wraps its label in a two-line box and gives its note a fixed height, focused or not', async () => {
+    expect(render()).toContain('<span class="trace-strip-label">');
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.trace-strip-label\{[^}]*-webkit-line-clamp:2;[^}]*height:3em\}/);
+    expect(css).toMatch(/\.trace-focus-line \.trace-strip-note\{[^}]*height:3\.4em;/);
+  });
+});

@@ -91,9 +91,10 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
           button below it is never lost. With no box chosen it names the round's loop line. */}
       <div ref={stripRef} className="trace-focus-line" aria-hidden="true" data-focused={focusColumn !== null || undefined}>
         <ArrowRight size={16} strokeWidth={2.5}/>{' '}
-        {focusColumn !== null && stripLabel
+        {/* Two lines exactly, focused or not (Relief 02:34 P2 9): a label that wraps differently never moves the table. */}
+        <span className="trace-strip-label">{focusColumn !== null && stripLabel
           ? <>{stripLabel.label}{stripLabel.code && <> · <code translate="no" lang="en" dir="ltr"><Boxed text={stripLabel.code} locale={locale}/></code></>}</>
-          : <>{fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code></>}
+          : <>{fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code></>}</span>
         <span className="trace-strip-note">{focusColumn !== null && stripNote}</span>
       </div>
       <table className="trace-table" aria-describedby={`${id}-work-help`}>

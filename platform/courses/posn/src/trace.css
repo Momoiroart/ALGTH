@@ -786,3 +786,11 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
    child fixing the table after a "not yet" can always hand in again (the result is above the answer on a wide page). */
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{position:sticky;bottom:0;z-index:2;background:var(--color-surface);padding-top:8px;box-shadow:0 -10px 10px -10px color-mix(in srgb,var(--color-ink) 30%,transparent)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:static;box-shadow:none;padding:0}
+/* The line strip keeps one shape focused or not (Relief 02:34 P2 9): the icon, a label of exactly two lines (clipped
+   with an ellipsis when longer), then the note in a row of its own fixed height; so focus, typing and blur never move
+   the table or the tools under it. */
+.trace-focus-line{display:grid!important;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"icon label" "note note";align-items:start;column-gap:6px}
+.trace-focus-line>svg{grid-area:icon;margin-top:4px}
+.trace-strip-label{grid-area:label;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.5;height:3em}
+.trace-focus-line .trace-strip-note{grid-area:note;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;height:3.4em;overflow:hidden;padding-inline-start:22px;min-height:0}
+.trace-player[data-wide] .trace-focus-line{display:none!important}
