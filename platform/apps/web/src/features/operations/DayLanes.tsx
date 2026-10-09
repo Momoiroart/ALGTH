@@ -32,13 +32,14 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
         {layout.lanes.map(lane=><section className="day-lane-row" key={lane.key} aria-labelledby={`${id}-${lane.key}`}>
           <h3 id={`${id}-${lane.key}`} className="day-lane-label"><span className="day-lane-label-content"><span>{lane.branch && (dc.branchNames[lane.branch] || lane.branchName || dc.unassigned)}</span>{lane.label || t.unassigned}<small>{mode==='times' ? ((lane.scheduled ?? 0) <= 1 ? t.alone : t.together(lane.scheduled ?? 0, lane.peak ?? 0)) : t.sessionCount(lane.cards.length)}</small></span></h3>
           <div className="day-lane-track" style={{ width:layout.width }}>
-            {lane.cards.map(({ entry,start,end,width,track })=><Fragment key={entry.session.id}><button type="button" className="day-lane-card" data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'} data-session-id={entry.session.id} data-compact={width<150}
+            {lane.cards.map(({ entry,start,end,width,track })=><Fragment key={entry.session.id}><button type="button" className="day-lane-card" data-link-card data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'} data-session-id={entry.session.id} data-compact={width<150}
               style={{ left:(start-layout.from)*layout.pixelsPerMinute,gridRow:track+1,width }}
               onClick={()=>onSelect(entry.session)}>
               <strong>{entry.classCode || dc.missingClass}</strong><span className="day-lane-detail">{entry.courseName || t.otherCourse}</span>
               <span className="day-lane-clock">{entry.startTime}–{entry.endTime}</span>
               {/* Same time: where this meeting sits inside the span, the side-by-side cue without a sideways scroller. */}
-              {mode==='times' && lane.cards.length>1 && (()=>{ const lf=Math.min(...lane.cards.map(c=>c.start)),lt=Math.max(...lane.cards.map(c=>c.end)),all=Math.max(1,lt-lf);
+              {/* The span is the group's (scheduled meetings only), so a cancelled meeting never stretches it. */}
+              {mode==='times' && (lane.scheduled ?? 0)>1 && (()=>{ const lf=lane.spanFrom ?? start,lt=lane.spanTo ?? end,all=Math.max(1,lt-lf);
                 return <span className="day-lane-span" aria-hidden="true"><i style={{ insetInlineStart:`${(start-lf)/all*100}%`,inlineSize:`${Math.max(2,(end-start)/all*100)}%` }}/></span>; })()}
               {(entry.startsBeforeDay || entry.endsOnLaterDay) && <small>{entry.startsBeforeDay && t.earlier}{entry.startsBeforeDay && entry.endsOnLaterDay && ' · '}{entry.endsOnLaterDay && t.later}</small>}
               <span className="day-lane-detail">{entry.roomName || dc.missingRoom}</span>

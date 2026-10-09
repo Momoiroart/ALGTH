@@ -139,5 +139,6 @@
 .week-day-heading[data-open] > button:not(.week-rooms-toggle) { justify-content:flex-start; }
 .week-day-column[data-busy] { background-color:color-mix(in srgb,var(--color-primary-soft) 55%,transparent); }
 /* Phones have no Week grid: the list header offers Day view, where a crowded day has Same time (Owner, 9 Oct 05:54). */
-.week-open-day { display:none; }
-@media(max-width:767px) { .week-open-day { display:inline-flex; min-block-size:44px; align-items:center; } }
+/* Beats .week-controls button (display:inline-flex), so the button stays hidden at 768 px and wider. */
+.week-controls .week-open-day { display:none; }
+@media(max-width:767px) { .week-controls .week-open-day { display:inline-flex; min-block-size:44px; align-items:center; } }

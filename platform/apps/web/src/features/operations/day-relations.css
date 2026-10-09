@@ -7,8 +7,10 @@
  .day-relations-kind { display:grid; gap:6px; }
  .day-relations-kind > p { display:flex; gap:6px; align-items:flex-start; margin:0; font-weight:600; }
  .day-relations-kind > p svg { flex-shrink:0; margin-block-start:3px; }
+ .day-relations-kind > ul { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
  .day-relations-kind[data-kind=room] > p, .day-relations-kind[data-kind=teacher] > p, .day-relations-kind[data-kind=travel] > p { color:var(--ops-danger,var(--color-ink)); font-weight:700; }
- .day-relations-partner { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:center; min-block-size:44px; inline-size:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-background); color:var(--color-ink); font:inherit; text-align:start; font-variant-numeric:tabular-nums; }
+ /* .ops-page buttons are pills; partner rows keep one shape whether they are buttons or text. */
+ .ops-page .day-relations-partner, .day-relations-partner { display:flex; flex-wrap:wrap; gap:2px 8px; align-items:center; min-block-size:44px; inline-size:100%; box-sizing:border-box; padding:8px 10px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-background); color:var(--color-ink); font:inherit; text-align:start; font-variant-numeric:tabular-nums; }
  button.day-relations-partner { cursor:pointer; }
  .day-relations-partner[data-static] { border-style:dashed; }
  .day-relations-partner em { font-style:italic; color:var(--color-muted); }

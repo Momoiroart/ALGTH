@@ -53,7 +53,17 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const changeFilters = (value: DayAgendaFilters) => { setLocalFilters(value); props.onFilters?.(value); };
   // 'times' (Same time) is the phones' crowded-day view (Owner, 9 Oct 05:54); its switch button shows below 768 px only.
   const [view,setView] = useState<'list'|'rooms'|'teachers'|'times'>('list');
-  const sectionRef = useRef<HTMLElement>(null);
+  const sectionRef = useRef<HTMLElement>(null); const timesRef = useRef<HTMLButtonElement>(null);
+  // Overlaps is a phones' view: past 768 px (a rotation, a wider window) the Day view goes back to List, which is unchanged there.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return;
+    const wide = window.matchMedia('(min-width:768px)');
+    const back = () => { if (wide.matches) setView(current => (current === 'times' ? 'list' : current)); };
+    back(); wide.addEventListener?.('change', back);
+    return () => wide.removeEventListener?.('change', back);
+  }, []);
+  // Going to Overlaps from a callout or a card moves focus to the view's switch, so a keyboard or screen reader is not lost.
+  const showOverlaps = () => { setView('times'); requestAnimationFrame(() => timesRef.current?.focus()); };
   const [scale,setScale] = useState(2);
   const [branchChosen,setBranchChosen] = useState(false);
   const laneCopy = props.locale==='en'?dayLanesEn:dayLanesTh;
@@ -92,7 +102,8 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const timeGroups = useMemo(() => overlapGroups(filtered, props.selectedDate), [filtered, props.selectedDate]);
   const busiest = timeGroups.groups.reduce<typeof timeGroups.groups[number] | undefined>((best, group) => (!best || group.peak > best.peak ? group : best), undefined);
   const relationContext: DayRelationContext = { relations, byId: relationById, shown, openable, scope: props.admin ? undefined : roleScope,
-    onGoTo: target => { goToMeeting(sectionRef.current, target, prefersReducedMotion()); }, onOpen: props.onSelectSession };
+    onGoTo: target => { goToMeeting(sectionRef.current, target, prefersReducedMotion()); }, onOpen: props.onSelectSession,
+    overlaps: view === 'times' ? 'none' : 'count', onShowOverlaps: showOverlaps, showOverlapsLabel: laneCopy.seeTimes };
   const branchName = (group: DenseBranchGroup) => group.key === denseUnassignedBranch ? copy.unassigned
     : copy.branchNames[group.key] ?? group.name;
   const number = (value: number) => value.toLocaleString(props.locale);
@@ -108,7 +119,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
     : view!=='list' ? <DayLanes entries={filtered} day={props.selectedDate} mode={view} scale={scale} locale={props.locale} conflicts={conflicts} onSelect={props.onSelectSession} report={report} classes={classes} relationContext={relationContext}/>
     : <div className="dense-day-groups">{groups.map(group=><section className="dense-day-group" key={group.key} aria-labelledby={`${id}-${group.key}`}>
       <h3 id={`${id}-${group.key}`}><MapPin size={18} aria-hidden="true"/><span>{branchName(group)}</span><small>{number(group.sessionCount)} {copy.sessions}<CalendarCancelledCount count={group.entries.filter(e=>e.session.status==='cancelled').length} locale={props.locale}/></small></h3>
-      <ul className="dense-day-list">{group.entries.map(entry=><li key={entry.session.id}><button type="button" className="dense-day-session" data-session-id={entry.session.id} data-status={entry.session.status} data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'}
+      <ul className="dense-day-list">{group.entries.map(entry=><li key={entry.session.id}><button type="button" className="dense-day-session" data-link-card data-session-id={entry.session.id} data-status={entry.session.status} data-calendar-block data-branch={calendarBranchTone(entry.branchKey)} data-cancelled={entry.session.status==='cancelled'}
         onClick={()=>props.onSelectSession(entry.session)}>
         <span className="day-lane-sr">{branchName(group)}</span>
         <span className="dense-day-time"><span><time dateTime={entry.session.starts_at}>{entry.startTime}</time>{entry.startsBeforeDay && <small>{copy.previousDay}</small>}</span><span>–</span><span><time dateTime={entry.session.ends_at}>{entry.endTime}</time>{entry.endsOnLaterDay && <small>{copy.laterDay}</small>}</span></span>
@@ -136,9 +147,9 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
       </select></label>}
     </div>
     {props.showLegend !== false && <CalendarLegend locale={props.locale} />}
-    <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers','times'] as const).map(mode=><button type="button" key={mode} className={mode==='times'?'day-view-phone':undefined} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
+    <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers','times'] as const).map(mode=><button type="button" key={mode} ref={mode==='times'?timesRef:undefined} className={mode==='times'?'day-view-phone':undefined} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
     {/* A crowded day on a phone points to Same time (shown below 768 px only). */}
-    {view === 'list' && !props.unavailableText && busiest && busiest.peak >= WEEK_CROWDED_COLUMNS && <div className="day-crowded-callout"><Columns3 size={20} aria-hidden="true"/><p>{laneCopy.crowded(busiest.peak, busiest.startTime)}</p><button type="button" onClick={()=>setView('times')}>{laneCopy.seeTimes}</button></div>}
+    {view === 'list' && !props.unavailableText && busiest && busiest.peak >= WEEK_CROWDED_COLUMNS && <div className="day-crowded-callout"><Columns3 size={20} aria-hidden="true"/><p>{laneCopy.crowded(busiest.peak, busiest.startTime)}</p><button type="button" onClick={showOverlaps}>{laneCopy.seeTimes}</button></div>}
     {view === 'list' && props.timeline}
     {(view==='rooms'||view==='teachers') && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
     <p className="ops-muted">{laneCopy.scope}{!props.admin && <span className="day-teacher-scope"> {laneCopy.teacherScope}</span>}</p>

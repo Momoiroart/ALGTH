@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 import { buildDayLanes, buildSafeDay, dayConflicts, dayRelations, overlapGroups } from './dayLanesModel';
-import { DayRelationList, goToMeeting, SAME_TIME_ROWS, type DayRelationContext } from './DayRelations';
+import { DayRelationList, goToMeeting, type DayRelationContext } from './DayRelations';
 import { DenseDayAgenda } from './DenseDayAgenda';
 import { WeekCalendar } from './WeekCalendar';
 
@@ -73,6 +73,16 @@ describe('dayRelations: who is linked to whom', () => {
     expect(pair(30, 302)).toEqual([]); // the same branch
     expect(pair(30, 311, other)).toEqual([]);
   });
+  it('one pair with the same room and the same teacher is said once, under the room; a shared room with the same teacher, under the teacher', () => {
+    const both = buildSafeDay({ ...input, sessions: [{ ...sessions[3], id: uuid(94) }, { ...sessions[4], id: uuid(95), teacher_id: other, room_id: uuid(311) }] });
+    const r = dayRelations(both);
+    expect(r.get(uuid(94))).toMatchObject({ room: [uuid(95)], teacher: [] });
+    const shared = buildSafeDay({ ...input, sessions: [{ ...sessions[3], id: uuid(96), room_id: uuid(302) }, { ...sessions[4], id: uuid(97), teacher_id: other, room_id: uuid(302) }] });
+    const rs = dayRelations(shared);
+    expect(rs.get(uuid(96))).toMatchObject({ teacher: [uuid(97)], shared: [] });
+    const flags = dayConflicts(shared);
+    expect(flags.get(uuid(96))).toMatchObject({ teacher: true, shared: true });
+  });
   it('a shared room is a link, not a clash', () => {
     const list = buildSafeDay({ ...input, sessions: [{ ...sessions[3], id: uuid(91), room_id: uuid(302) }, { ...sessions[4], id: uuid(92), room_id: uuid(302) }] });
     const r = dayRelations(list);
@@ -109,25 +119,41 @@ describe('the Linked meetings panel', () => {
     expect(html).toContain('g-3 · 11:00–12:00 · Teacher Other');
     expect(html).toContain('Mixed · highest once, together with');
     expect(html).toContain('f-3 · 10:00–11:30');
-    expect(html).toContain('Go to g-3');
-    expect(panel('g-3')).toContain('Samyan ↔ Pinklao: 0 minutes between meetings');
+    expect(html).toContain('aria-label="Go to g-3 · 11:00–12:00 · Teacher Other"');
+    expect(panel('g-3')).toContain('Branch travel: Teacher Other, Samyan ↔ Pinklao, 0 min apart');
     expect(panel('e-3')).toBe('');
+    // Overlaps without a clash are a count with a way to see them, not rows repeated under every card.
+    expect(html).toContain('Overlaps 2 other meetings');
+    expect(html).not.toContain('b-3 ·');
     expect(html).not.toContain('CHILD_CANARY');
   });
   it('a partner hidden by filters opens it; one outside the role scope is never named', () => {
     const hidden = panel('a-3', { shown: new Set([id('a-3')]), openable: new Set([id('g-3')]) });
     expect(hidden).toContain('Open g-3');
-    expect(hidden).toContain('hidden by filters');
+    expect(hidden).toMatch(/<em><span aria-hidden="true"> · <\/span>hidden by filters<\/em>/);
     const outside = panel('a-3', { shown: new Set([id('a-3')]), scope: new Set([id('a-3'), id('f-3')]) });
     expect(outside).toContain('Another meeting (not in this calendar)');
     expect(outside).not.toContain('g-3');
     expect(outside).not.toContain('Teacher Other');
+    // Review of 9bddeb3d, P1: b-3 and c-3 overlap a-3 without a clash and are outside the scope, so they are not even counted.
+    expect(outside).not.toContain('Overlaps');
   });
-  it('lists at most three same-time partners and counts the rest', () => {
+  it('a teacher learns nothing about another teacher’s meeting that only overlaps in time', () => {
+    const mine = meeting(10, 'k-1', teacherA, 301, '10:00', '11:00');
+    const theirs = [meeting(11, 'x-1', other, 311, '10:00', '11:00'), meeting(12, 'x-2', admin, 321, '10:15', '11:15'), meeting(13, 'x-3', other, 303, '10:30', '11:30')];
+    const list = buildSafeDay({ ...input, sessions: [mine, ...theirs].map(({ code: _, ...row }) => row), classes: [mine, ...theirs].map(row => ({ id: row.class_id, code: row.code })) });
+    const html = renderToStaticMarkup(createElement(DayRelationList, { entry: list.find(e => e.classCode === 'k-1')!, locale: 'en',
+      context: { ...context(), relations: dayRelations(list), byId: new Map(list.map(e => [e.session.id, e])), scope: new Set([mine.id]), shown: new Set([mine.id]) } }));
+    expect(html).toBe('');
+  });
+  it('counts overlapping meetings in one line with a way to see them, and says nothing of them in the Overlaps view', () => {
     const many = buildSafeDay({ ...input, sessions: Array.from({ length: 6 }, (_, n) => ({ ...sessions[3], id: uuid(400 + n), class_id: uuid(100 + n), teacher_id: uuid(500 + n), room_id: uuid(600 + n) })) });
-    const html = renderToStaticMarkup(createElement(DayRelationList, { entry: many[0], context: { ...context(), relations: dayRelations(many), byId: new Map(many.map(e => [e.session.id, e])), shown: new Set<string>() }, locale: 'en' }));
-    expect(html.match(/class="day-relations-partner"/g)).toHaveLength(SAME_TIME_ROWS);
-    expect(html).toContain(`+${5 - SAME_TIME_ROWS} more at this time`);
+    const show = vi.fn();
+    const base = { ...context(), relations: dayRelations(many), byId: new Map(many.map(e => [e.session.id, e])), shown: new Set<string>(), onShowOverlaps: show, showOverlapsLabel: 'See overlapping meetings' };
+    const html = renderToStaticMarkup(createElement(DayRelationList, { entry: many[0], context: base, locale: 'en' }));
+    expect(html).toContain('Overlaps 5 other meetings');
+    expect(html).toContain('>See overlapping meetings</button>');
+    expect(renderToStaticMarkup(createElement(DayRelationList, { entry: many[0], context: { ...base, overlaps: 'none' }, locale: 'en' }))).toBe('');
   });
   it('speaks Thai', () => {
     const html = panel('a-3', {}, 'th');
@@ -136,7 +162,10 @@ describe('the Linked meetings panel', () => {
   });
   it('jumps to a card: scrolls it to the centre, focuses it and marks it for a moment', () => {
     const card = { scrollIntoView: vi.fn(), focus: vi.fn(), dataset: {} as Record<string, string> };
-    expect(goToMeeting({ querySelector: () => card }, 'x', true)).toBe(true);
+    const asked: string[] = [];
+    expect(goToMeeting({ querySelector: (selector: string) => { asked.push(selector); return card; } }, 'x', true)).toBe(true);
+    // Only a card that carries Linked meetings: Day view's timeline above the list has the same ids (review of 9bddeb3d).
+    expect(asked).toEqual(['[data-link-card][data-session-id="x"]']);
     expect(card.scrollIntoView).toHaveBeenCalledWith({ block: 'center', behavior: 'auto' });
     expect(card.focus).toHaveBeenCalledWith({ preventScroll: true });
     expect(card.dataset.linkTarget).toBe('true');
@@ -148,8 +177,8 @@ describe('on the Day and Week views', () => {
   const agenda = (extra: Record<string, unknown> = {}) => renderToStaticMarkup(createElement(DenseDayAgenda, { ...input, allSessions: sessions, onSelectSession: vi.fn(), ...extra }));
   it('Day: a fourth, phone-only Same time view; every list row has its panel; a crowded day points to Same time', () => {
     const html = agenda();
-    expect(html).toMatch(/<button type="button" class="day-view-phone" aria-pressed="false">Same time<\/button>/);
-    for (const entry of entries) expect(html).toContain(`data-session-id="${entry.session.id}"`);
+    expect(html).toMatch(/<button type="button" class="day-view-phone" aria-pressed="false">Overlaps<\/button>/);
+    for (const entry of entries) expect(html).toContain(`data-link-card="true" data-session-id="${entry.session.id}"`);
     expect(html).toContain('class="day-relations"');
     expect(html).toContain('Crowded: up to 4 meetings at once from 10:00.');
     expect(html).toContain(dayLanesEn.teacherScope);
@@ -170,7 +199,10 @@ describe('on the Day and Week views', () => {
     expect(rel.split('@media')[0]).toContain('.day-relations { display:none; }');
     // The phone rule must match the hiding rule's specificity, or Same time never shows (found in the harness).
     expect(lanes.slice(lanes.lastIndexOf('@media(max-width:767px)'))).toContain('.day-view-switch > .day-view-phone:not([aria-pressed=true]) { display:inline-block; }');
-    expect(rel).toMatch(/\.day-relations-partner \{[^}]*min-block-size:44px/);
+    expect(rel).toMatch(/\.ops-page \.day-relations-partner, \.day-relations-partner \{[^}]*min-block-size:44px/);
+    const week = readFileSync(new URL('./week-calendar.css', import.meta.url), 'utf8');
+    // Hidden at 768 px and wider: the rule must beat .week-controls button (display:inline-flex).
+    expect(week).toContain('.week-controls .week-open-day { display:none; }');
   });
   it('copy: the same keys in English and Thai', () => {
     expect(Object.keys(dayLanesTh).sort()).toEqual(Object.keys(dayLanesEn).sort());

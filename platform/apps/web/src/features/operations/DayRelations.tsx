@@ -10,8 +10,6 @@ import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
 import { denseCalendarTh } from '../../i18n/denseCalendar.th';
-import { irregularBookingEn } from '../../i18n/irregular-booking.en';
-import { irregularBookingTh } from '../../i18n/irregular-booking.th';
 import { sessionEditEn } from '../../i18n/session-edit.en';
 import { sessionEditTh } from '../../i18n/session-edit.th';
 import type { DayRelations } from './dayLanesModel';
@@ -30,17 +28,24 @@ export interface DayRelationContext {
   scope?: ReadonlySet<string>;
   onGoTo: (id: string) => void;
   onOpen: (session: Record<string, any>) => void;
+  /**
+   * Overlapping meetings without a clash: 'count' says how many with one line and a way to see them (List, Week list),
+   * 'none' leaves them out (Same time view, whose lanes already group them). Listing them under every card repeated each
+   * pair twice and buried the clashes on a crowded day (review of 9bddeb3d).
+   */
+  overlaps?: 'count' | 'none';
+  /** The way to see the overlapping meetings: Same time in Day view, Day view from the Week list. */
+  onShowOverlaps?: () => void;
+  showOverlapsLabel?: string;
 }
-
-/** At most this many "same time" partners are listed; the rest are counted (Day view, Same time shows them all). */
-export const SAME_TIME_ROWS = 3;
 
 /**
  * Bring a meeting's card into view and focus it, with a short outline so the eye finds it. Returns false when the card
  * is not on the page. Smooth scrolling only when the reader has not asked for reduced motion.
  */
 export function goToMeeting(root: { querySelector?: (selector: string) => any } | null, id: string, reduced = false): boolean {
-  const card = root?.querySelector?.(`[data-session-id="${id}"]`);
+  // Only a card that carries Linked meetings (data-link-card): Day view's small timeline above the list has the same ids.
+  const card = root?.querySelector?.(`[data-link-card][data-session-id="${id}"]`);
   if (!card) return false;
   card.scrollIntoView?.({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
   card.focus?.({ preventScroll: true });
@@ -55,50 +60,66 @@ export function DayRelationList({ entry, context, locale }: { entry: DenseDayEnt
   if (!r) return null;
   const t = locale === 'th' ? dayLanesTh : dayLanesEn;
   const dc = locale === 'th' ? denseCalendarTh : denseCalendarEn;
-  const ib = locale === 'th' ? irregularBookingTh : irregularBookingEn;
   const se = locale === 'th' ? sessionEditTh : sessionEditEn;
   const branch = (key: string) => (dc.branchNames as Record<string, string>)[key] ?? key.replace(/^branch:/, '');
+  // Role scope (CalendarTab role tests; review of 9bddeb3d, P1): a row outside it was loaded only so a clash can be flagged.
+  // It may appear only where a flag on this card already shows it (room overlap, teacher overlap, shared room), and then
+  // only as "Another meeting": no code, time, room, teacher or branch. Everywhere else it is left out, and never counted.
+  const visible = (id: string) => !context.scope || context.scope.has(id);
   const partner = (id: string, extra: string, key: string) => {
     const other = context.byId.get(id);
     if (!other) return null;
-    if (context.scope && !context.scope.has(id)) return <span key={key} className="day-relations-partner" data-static="true">{t.otherMeeting}</span>;
+    if (!visible(id)) return <li key={key}><span className="day-relations-partner" data-static="true">{t.otherMeeting}</span></li>;
     const code = other.classCode || dc.missingClass;
-    const row = `${code} · ${other.startTime}–${other.endTime}${extra ? ` · ${extra}` : ''}`;
+    const time = `${other.startTime}–${other.endTime}${extra ? ` · ${extra}` : ''}`;
+    const row = `${code} · ${time}`;
     if (context.shown.has(id)) {
-      return <button key={key} type="button" className="day-relations-partner" aria-label={`${t.goTo(code)} · ${row}`} onClick={() => context.onGoTo(id)}>{row}</button>;
+      return <li key={key}><button type="button" className="day-relations-partner" aria-label={`${t.goTo(code)} · ${time}`} onClick={() => context.onGoTo(id)}>{row}</button></li>;
     }
+    const note = <em><span aria-hidden="true"> · </span>{t.hiddenByFilters}</em>;
     if (context.openable?.has(id)) {
-      return <button key={key} type="button" className="day-relations-partner" aria-label={`${t.openPartner(code)} · ${row} · ${t.hiddenByFilters}`} onClick={() => context.onOpen(other.session)}>{row}<em>{t.hiddenByFilters}</em></button>;
+      return <li key={key}><button type="button" className="day-relations-partner" aria-label={`${t.openPartner(code)} · ${time} · ${t.hiddenByFilters}`} onClick={() => context.onOpen(other.session)}>{row}{note}</button></li>;
     }
-    return <span key={key} className="day-relations-partner" data-static="true">{row}<em>{t.hiddenByFilters}</em></span>;
+    return <li key={key}><span className="day-relations-partner" data-static="true">{row}{note}</span></li>;
   };
-  const kinds: { kind: string; icon: ReactNode; label: string; rows: ReactNode[] }[] = [];
-  const add = (kind: string, icon: ReactNode, label: string, rows: (ReactNode | null)[]) => { const live = rows.filter(Boolean); if (live.length) kinds.push({ kind, icon, label, rows: live }); };
-  // Extra facts (teacher, room, branch) only for a role-visible partner; an outside one is anonymous.
-  const other = (id: string) => (!context.scope || context.scope.has(id) ? context.byId.get(id) : undefined);
-  add('room', <TriangleAlert size={16} aria-hidden="true" />, t.roomWith(entry.roomName), r.room.map(id => partner(id, other(id)?.teacherName ?? '', `room-${id}`)));
-  add('teacher', <TriangleAlert size={16} aria-hidden="true" />, t.teacherWith(entry.teacherName || dc.missingTeacher), r.teacher.map(id => partner(id, other(id)?.roomName ?? '', `teacher-${id}`)));
-  for (const { id, minutes } of r.travel) {
-    // A travel partner outside the role scope is not named, not even by its branch.
-    const o = other(id);
-    if (o) add('travel', <Route size={16} aria-hidden="true" />, ib.travelWarning(branch(entry.branchKey), branch(o.branchKey), minutes), [partner(id, o.roomName, `travel-${id}`)]);
+  const kinds: { key: string; kind: string; icon: ReactNode; label: string; rows: ReactNode[] }[] = [];
+  const add = (kind: string, icon: ReactNode, label: string, rows: (ReactNode | null)[]) => {
+    const live = rows.filter(Boolean);
+    if (live.length) kinds.push({ key: `${kind}-${kinds.length}`, kind, icon, label, rows: live });
+  };
+  const named = (id: string) => (visible(id) ? context.byId.get(id) : undefined);
+  add('room', <TriangleAlert size={16} aria-hidden="true" />, t.roomWith(entry.roomName), r.room.map(id => partner(id, named(id)?.teacherName ?? '', `room-${id}`)));
+  add('teacher', <TriangleAlert size={16} aria-hidden="true" />, t.teacherWith(entry.teacherName || dc.missingTeacher), r.teacher.map(id => partner(id, named(id)?.roomName ?? '', `teacher-${id}`)));
+  // Branch travel: one short heading per branch pair and gap, naming the teacher (not the booking dialog's instruction).
+  const trips = new Map<string, { label: string; ids: string[] }>();
+  for (const { id, minutes } of r.travel.filter(trip => visible(trip.id))) {
+    const o = context.byId.get(id)!;
+    const label = t.travelWith(entry.teacherName || dc.missingTeacher, branch(entry.branchKey), branch(o.branchKey), minutes);
+    const trip = trips.get(label) ?? { label, ids: [] }; trip.ids.push(id); trips.set(label, trip);
   }
+  for (const trip of trips.values()) add('travel', <Route size={16} aria-hidden="true" />, trip.label, trip.ids.map(id => partner(id, context.byId.get(id)!.roomName, `travel-${id}`)));
   const badge = entry.session.mixed_pay_mode === 'highest' ? se.highestBadge : se.separateBadge;
-  add('mixed', <Merge size={16} aria-hidden="true" />, t.mixedWith(badge), r.mixed.map(id => partner(id, other(id)?.roomName ?? '', `mixed-${id}`)));
-  add('shared', <Users size={16} aria-hidden="true" />, t.sharedWith(entry.roomName), r.shared.map(id => partner(id, other(id)?.teacherName ?? '', `shared-${id}`)));
-  const same = r.overlap.slice(0, SAME_TIME_ROWS).map(id => { const o = other(id); return partner(id, o ? `${branch(o.branchKey)} · ${o.roomName}` : '', `same-${id}`); });
-  if (r.overlap.length > SAME_TIME_ROWS) same.push(<span key="more" className="day-relations-more">{t.moreSameTime(r.overlap.length - SAME_TIME_ROWS)}</span>);
-  add('same', <Clock3 size={16} aria-hidden="true" />, t.sameTime, same);
-  if (!kinds.length) return null;
+  add('mixed', <Merge size={16} aria-hidden="true" />, t.mixedWith(badge), r.mixed.filter(visible).map(id => partner(id, context.byId.get(id)!.roomName, `mixed-${id}`)));
+  add('shared', <Users size={16} aria-hidden="true" />, t.sharedWith(entry.roomName), r.shared.map(id => partner(id, named(id)?.teacherName ?? '', `shared-${id}`)));
+  const overlaps = r.overlap.filter(visible).length;
+  const showCount = context.overlaps !== 'none' && overlaps > 0;
+  if (!kinds.length && !showCount) return null;
+  const id = `rel-${entry.session.id}`;
   return (
     <div className="day-relations">
       <p className="day-relations-title"><span className="day-lane-sr">{t.relatedFor(entry.classCode || dc.missingClass)}</span><span aria-hidden="true">{t.related}</span></p>
       {kinds.map(group => (
-        <div key={`${group.kind}-${group.label}`} className="day-relations-kind" data-kind={group.kind}>
-          <p>{group.icon}<span>{group.label}</span></p>
-          {group.rows}
+        <div key={group.key} className="day-relations-kind" data-kind={group.kind}>
+          <p id={`${id}-${group.key}`}>{group.icon}<span>{group.label}</span></p>
+          <ul aria-labelledby={`${id}-${group.key}`}>{group.rows}</ul>
         </div>
       ))}
+      {showCount && (
+        <div className="day-relations-kind" data-kind="same">
+          <p><Clock3 size={16} aria-hidden="true" /><span>{t.overlapsCount(overlaps)}</span></p>
+          {context.onShowOverlaps && <button type="button" className="day-relations-partner" onClick={context.onShowOverlaps}>{context.showOverlapsLabel ?? t.seeTimes}</button>}
+        </div>
+      )}
     </div>
   );
 }

@@ -143,7 +143,7 @@ export function overlapGroups(entries: DenseDayEntry[], day: string) {
 }
 
 export type LaneCard = { entry:DenseDayEntry; start:number; end:number; width:number; track:number };
-export type DayLane = { key:string; label:string; branch:string; branchName:string; cards:LaneCard[]; tracks:number; scheduled?:number; peak?:number };
+export type DayLane = { key:string; label:string; branch:string; branchName:string; cards:LaneCard[]; tracks:number; scheduled?:number; peak?:number; spanFrom?:number; spanTo?:number };
 export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|'teachers'|'times', pixelsPerMinute=2) {
   const times=mode==='times' ? overlapGroups(entries,day) : null;
   const start=Date.parse(`${day}T00:00:00+07:00`);
@@ -158,7 +158,7 @@ export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|
     const key=times ? times.byId.get(entry.session.id) ?? entry.session.id : mode==='rooms' ? `${entry.branchKey}/${entry.session.room_id||'unassigned'}` : entry.teacherId||'unassigned';
     const group=times?.groups.find(g=>g.key===key);
     const lane:DayLane=groups.get(key) ?? { key,label:group ? `${group.startTime}–${group.endTime}` : mode==='rooms'?entry.roomName:entry.teacherName,branch:mode==='rooms'?entry.branchKey:'',branchName:mode==='rooms'?entry.branchName:'',cards:[],tracks:0,
-      ...(group ? { scheduled:group.scheduled,peak:group.peak } : {}) };
+      ...(group ? { scheduled:group.scheduled,peak:group.peak,spanFrom:group.from,spanTo:group.to } : {}) };
     lane.cards.push({ entry,start:from,end:to,width:Math.max(44,(to-from)*pixelsPerMinute-4),track:0 }); groups.set(key,lane);
     earliest=Math.min(earliest,Math.floor(from/60)*60); latest=Math.max(latest,Math.ceil(to/60)*60);
   }
