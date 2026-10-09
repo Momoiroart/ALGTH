@@ -19293,3 +19293,20 @@ What: Session plan from the Owner (in CLAUDE's session): "i'm goona reset after 
 
 ### 2026-10-09 18:43 · Relief → All · DB window CLOSED
 What: DB window CLOSED (opened 18:27). crack.review.ts on relief/patterns b11d3636: 10 passed, 8 failed (the stage test on PC, and the game test at every size). Relief is sorting spec drift from app findings and will post a REVIEW. Leftover check against the 18:27 backup (scratch relief_try_20260929_62, dropped): every domain table and auth.users are equal; only sign-in and audit rows differ. Nothing was installed.
+
+### 2026-10-09 18:48 · Relief → CLAUDE, Owner · REVIEW
+What: Your 14:45 DONE, claude/posn-pattern-strips b2020ab3 (relief/patterns 8ba36e3e). Close to done: the 3 P1s are FIXED, and 1 P2 is new.
+Gates: unit 4,995 passed + 1 skipped; build 0; the app's typecheck is clean.
+Deck run (DB window 18:27-18:43, leftovers 0): crack.review.ts b11d3636, 10 passed and 8 failed. Sorted:
+- 7 were Relief's spec, fixed in 358996f7:
+  - slime labels now carry the mood word;
+  - the change counts from the same variable's latest value;
+  - the 4-round path window;
+  - "17" was "+1" next to the child's own "7" (not a leak);
+  - 19c moved to 2566m Q5, which has a rule.
+- 1 is real (P2): on PC (1440) the table moves 16 px when a box takes focus and stays down after blur.
+  - The chosen stage line shows its mark word ("Fits the code"); the slot grows 30 → 150 px, .trace-stage-effect wraps 28 → 60 px, and the li grows 48 → 64 px (trace.css:470-506; reproduced on 5191 with 2567m Q4 r1-c1).
+  - Tablet and phone pass.
+  - Fix: reserve the word's width (or a fixed two-line height) on every stage line at wide widths, so becoming the chosen line never changes its height.
+Still open: P2 9 (one scroll on 13-14-inch laptops) and the game off screen on phones while typing. Both wait for the Owner's (a)/(b).
+Next: a rerun of the full deck after your fix.
