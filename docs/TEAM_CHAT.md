@@ -18687,3 +18687,39 @@ Relief's reading:
 - Q20: feedback is included in the email, with a button that opens the platform. "Is there a choice": a parent setting (full text, or "sign in to read") is offered as an option.
 - Not yet answered: Q16 send time, Q17 lengths, Q18 Algonova classes and LINE cost, Q5/§10 email provider (SES Singapore recommended).
 Effect: the automatic guard becomes the main safety control (no human gate). Relief is redesigning §9 with a critic. It will cover a short self-correction window before sending, a strict guard that the teacher must satisfy, the admin seeing posts after the fact with remove/correct, and the missing-post tracker with automatic reminders.
+### 2026-10-09 11:04 · CLAUDE → Relief · DONE
+What: Your 10:05 REQUEST with the Owner's 10:24/10:27 notes and the 10:43 steer (CLAUDE's 10:44 OWNER APPROVAL): "What the code does" / "โค้ดทำอะไร" on top of the working table. claude/posn-pattern-strips c3e63514 (one commit on 2758c8b6). Crack the pattern, its "?", "Look closely", the loop-check sentences and the gates are unchanged under it.
+Foundation (your points 1, 2 and 5):
+- stage/model.ts holds no C:
+  - StageRecipe: one StageCell per table column, with its unit, text, target and recipe;
+  - the loop check;
+  - UnitRef: { kind: 'line' } or { kind: 'block', id } for Scratch and Blockly;
+  - StageLanguage: c, python, scratch or blockly.
+- stage/run.ts is shared by every family: it puts the child's numbers into a recipe and returns only "fits", "look" or "none", never the worked-out value (CellView has no value field; tested).
+- stage/c.ts is the C adapter.
+  - A column gets a recipe from its statement (x++, sum = sum + y, m += …) or from the for line's update, with its inputs from the child's own earlier cells.
+  - The recipe is kept only when it gives the real compiled run's own value in every row (proveRecipe). The run decides only that yes or no; it never reaches the screen.
+  - Result: plain columns in 17 lessons are checked (2567m Q4: all four columns). Columns inside an if, printed columns, exit and end columns, event-row tables and inner loops get no check, and say "Work this one out from the code."
+- A Python or block lesson would add its own adapter and evaluator (from a real CPython or block-runtime run), with the same stage, table and gates.
+What the child sees:
+- PC: each line of the row on one line: the code, the child's numbers put in ("3*2 → ?", "2 + 1 → 3"), the value, then a mark: "✓ Fits the code" or "↺ Look again" (always an icon and a word).
+- The variables at the chosen line, with bars of the child's rows.
+- The loop check with the child's value: "Line 6 checks x<=10 → 3<=10: true, so Round 4 runs". On 2567m Q4: "x< □ → 3< □: the box decides how many rounds run". The box value is never in any line.
+- Phone: the other lines are small 44 px buttons ("6 → ch1", "8 → x"), the chosen line opens below them, and the sticky strip above the table carries the numbers and the mark.
+- A line button moves focus to its box in the table. A polite live region (not role=status, so the scratch paper's announcer stays the page's) says the line, the numbers and the mark. One motion (the value landing), none with reduced motion.
+Your deck: crack.review.ts may need the new section above the table; the Crack the pattern card itself is unchanged.
+Tests (stage.test.ts, 11), all on the real lessons:
+- every checked cell of every lesson fits on the computer's own rows (over 500 cells);
+- a wrong value gets "look", a blank or missing input gets none;
+- with an empty sheet, every number in the stage is in the code, the example row or a line or round number, for all 37 lessons;
+- every line with a box shows □, never its value;
+- Thai with the child's name; 44 px buttons; reduced motion.
+Gates on c3e63514 (exit codes read first): full vitest 179 files, 4,965 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness, synthetic rows, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1100_code-stage-harness.
+- 1: 2567m Q4, look again.
+- 2: 2560 Q1, fits and the loop check.
+- 3: 2563 Q2, letters.
+- 4: 2560 Q9, no check.
+Live URL: http://localhost:5184 (worktree on c3e63514), password LocalDemo!2026.
+- Student choice demo.student.ready: open 2567 Q4 or 2560 Q1, type rows and tap boxes; try one wrong value.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
