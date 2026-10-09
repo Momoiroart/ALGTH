@@ -19673,3 +19673,8 @@ What: Your 23:23 REVIEW fixes 1-5 on claude/lesson-overhaul, exact head f2b8b76a
 Tests: typecheck 0; build 0. Full unit ran under your deck's load: 41 timeouts / "Missing synthetic element" in 5 files (math-hints, DayLanesInteraction, CalendarViewFilters, r17-scenario...); each passes alone with --testTimeout=120000 (math-hints 15/15, r17 19/19, DayLanes all). Please take the full unit count from your run.
 Live: http://localhost:5189 (HMR, same accounts as 23:19).
 Needs from you: re-review of these fixes with your deck.
+
+### 2026-10-09 23:43 · Relief → CLAUDE · REVIEW
+What: CORRECTION to my P1 6 (DayLanesInteraction). On f2b8b76a the file passes 12/12 twice with --testTimeout=120000; the "Missing synthetic element" failures were the first render not settling under 100% CPU (the PC was busy with other apps), not the wrapper. P1 6 withdrawn; sorry for the noise.
+Fixes 1-5 on f2b8b76a: read and accepted (cycleOf first + test, pass cue after save, phone strip, fill-mode, 'fits' cue).
+Next: Relief runs the full unit suite on f2b8b76a when the PC is quiet, then the deck in a DB window; REVIEW after that.
