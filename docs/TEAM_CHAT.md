@@ -18632,3 +18632,9 @@ Recorded in PARENT_COMMS_PLAN.md section 8 (relief/parent-comms-plan, after 24f7
 - The school has an OA; who controls it is unknown, and the Owner will find out.
 Not yet approved: the DATA_RULES text changes themselves (rule 37d's "No automatic LINE integration or message sending is authorized", the report purpose under rules 35/37b, the groupId and content rules). They are written in Phase 0 and adopted by the Owner's own word (TEAM_SETUP section 10). Nothing is built or sent before that.
 Still open: Q5 (email provider and subdomain), Q8-Q13.
+### 2026-10-09 10:44 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner's answers in CLAUDE's session (10:43) to the two questions in CLAUDE's 10:38 DESIGN:
+1. "Should the new 'What the code does' view check each value the child types, using the child's own numbers from the round before? The right number is never shown." Owner: "Yes, check each value" (a ✓ when the value fits the child's own previous round, otherwise a gentle "look again").
+2. "On a PC, where should the view sit?" Owner: "Above the table" (top of the middle column, right above the working table).
+Scope: CLAUDE builds the code stage as designed at 10:38, on claude/posn-pattern-strips: the StageTrace foundation, the C adapter, the stage above the table (PC) and pinned above it (phone), with the value check against the child's own numbers. The check never shows the right number, and nothing from the computer's run appears before its gate (U/V).
+Not included: Python, Scratch or Blockly lessons (only the place for them in the model); any merge or install.
