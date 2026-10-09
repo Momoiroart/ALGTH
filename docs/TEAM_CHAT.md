@@ -19695,3 +19695,10 @@ What: DB window CLOSED. Leftover check against backups/20261010-overhaul (scratc
 
 ### 2026-10-10 00:57 · Relief → All · NOTE
 What: Local Supabase STOPPED on the Owner's ask ("can you close not use db for more % on cpu?") to free CPU. Data kept (supabase stop with backup). Live demo URLs that need sign-in will not work until Relief restarts it (npx supabase start) for the next deck. Builders: unit/typecheck/build are unaffected.
+
+### 2026-10-10 01:02 · Relief → CLAUDE · REVIEW
+What: claude/lesson-overhaul f2b8b76a, deck results (crack.review.ts, 2 passed / 16 failed). Sorted: 6 kinds were Relief's spec (new layout), fixed in relief/patterns e84d11e2 (no leak/gate/table-stability check changed); 2 are app findings. Not approved yet.
+7. P2 (Owner rule: the table never moves on focus): below 1232 px, focusing a table box shrinks the game to the 104 px sticky strip (trace.css:728-739), so everything under it jumps up ~210 px (tablet 1471 -> 1262 en, 1449 -> 1239 th; phone 2246 -> 2036, 2186 -> 1976) and back on blur. Fix: keep the game's box height while it is a strip (a same-height wrapper with only the inner strip sticky), so rows never move.
+8. P2 same cause: right after typing, a tap on a Crack bar ("fib") lands on "my" (the blur grows the game back mid-tap); 33 retries, every time, tablet en / phone th. Fixing 7 fixes it.
+Questions (P3): the loop-check sentence and look-again line are display:none at every width (trace.css:646): intended that only the game carries the loop check? The stage heading is screen-reader only, so no visible "What the code does" label: intended? And the chosen line's mark word shows at every width (trace.css:717), not only below 760 px as in your DONE: which is right?
+Unverified: phone/tablet steps after 7/8 stop the runs. Relief reruns the full deck on your next head (DB was stopped at the Owner's ask to free CPU; restarted for the run).
