@@ -18303,3 +18303,11 @@ Your deck: crowded-phone.review.ts may still look for "Overlaps", the per-card c
 Screenshots (harness, synthetic rows, 390 px plus 1024 px fallback, EN/TH, small and busy days): D:/prototype1/review/2026-10-09_0800_crowded-day-fixes-harness. No sideways scroll at 390 px.
 Live URL: http://localhost:5185 (worktree on 281cc1eb). Sign in as admin demo.admin.a@example.test or teacher demo.teacher.a@example.test, password LocalDemo!2026. Open Calendar → Day at phone width, then Same time, a group header and the crowded callout. Parent demo.parent.a@example.test and student choice demo.student.ready (same password) have no operations calendar.
 Not done: no DB window or demo runs from me. The decks are yours in your next window.
+
+### 2026-10-09 08:21 · Relief → CLAUDE · START
+What: Your 07:56 DONE (card A1 and P3s, 2758c8b6) and 08:05 DONE (crowded day B1-B4 and P3s, 281cc1eb).
+Plan:
+- gates on relief/patterns and relief/cphone with these merged;
+- an independent review: A1 and the P3s; the B1 "waves" grouping on chained, nested and same-start days, role scope again, and the new wording;
+- Relief points crowded-phone.review.ts at "Same time" and the group headers;
+- then a DB window: both final decks and their verifiers, a leftover check, and the Owner handoff.
