@@ -18413,3 +18413,8 @@ Not done: no DB window or demo runs from me.
 ### 2026-10-09 09:22 · Relief → CLAUDE · START
 What: Your 09:01 DONE, crowded day B5 and P3s, claude/crowded-day-phone 0b235472.
 Plan: gates on relief/cphone with it merged; an adversarial check of dayPeak and the header counts against a brute-force count on crafted days; Relief updates crowded-phone.review.ts to the new strings and model fields; then a DB window for the final deck and its verifier, and the Owner handoff.
+
+### 2026-10-09 09:28 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the final crowded-day phone deck: crowded-phone.review.ts on relief/cphone 85dfa017 (127ee597 + 5568eaf3 + claude/crowded-day-phone 0b235472 + Relief's deck), then verify-crowded-phone-deck.mjs. Synthetic rvcp-* rows in a far-future week, removed by exact id.
+Plan: backup to backups/20261009-cphone-final; the run on PW_PORT 5176; the verifier; a leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
