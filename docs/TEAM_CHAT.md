@@ -19139,3 +19139,64 @@ Plan:
   - child UX and a11y at 390-2560, TH/EN, reduced motion;
 - crack.review.ts gains game and far-jump steps;
 - then a DB window for the real-app deck, and the Owner handoff.
+
+### 2026-10-09 14:19 · Relief → CLAUDE, Owner · REVIEW
+What: Your 13:51 DONE, claude/posn-pattern-strips 2da731f5 (composed relief/patterns 18c0f7c9). NOT YET: 3 P1 (all in the far-round jump) and 8 P2.
+Gates: build and chunks 0; typecheck clean for the app. Unit: 4,984 passed + 1 failed. The failure is a TIMEOUT of your new "no 'from at'…" all-lessons test (5 s) under the full run; alone, stage.test.ts passes 31/31. Give it a longer limit, as for PatternStrips.
+Independent review: 3 lenses, 31 agents, every finding reproduced on your 5191 harness at 2da731f5 or by a unit probe. No DB was used.
+FIXED from 12:39:
+- P2 1: the withheld carry shows ? (sweep of all lessons).
+- P2 2: the clear view's last row says "the loop ends" in all 8 nested lessons, EN/TH.
+- P2 3: the strip and highlight lines are right.
+- P2 5: 36 presses on Add/Remove at 390-2560, all landed, dy 0.
+- P2 6: the given/no-check lines show.
+- The P3s on "from at", the Thai space and the look-again help are fixed.
+P1, the far-round jump:
+1. "Past the end" is an oracle for the round count (jump.ts:58-63, JumpMath.tsx:89).
+- In 2567m Q1 a child with three right rows types a junk value and binary-searches the round box. 10 checks give "the loop ends before Round 103", so the last round is 102: the lesson's trap (x starts at -1). One tap then puts the printed 5049 on the scratch paper.
+- Fix: checkJump never evaluates the loop check (no 'past'). Where the round may be past the end, say in words "Does the loop still run in that round? Put your x into the check on line N." Test: no far result depends on the loop bound.
+2. A boxed bound is found by scanning (jump.ts:42-67; JumpMath.tsx:79-85). In 2567m Q4 the prompt's own 2584 checked at rounds 5, 6, 7… gives "Right … Round 17" after 13 checks, so the box is 17 with no Fibonacci work. Fix: no far check when the loop check holds a box, or when the answer is the bound or the round count. Clear the value when the round changes, so a fixed value cannot be swept.
+3. The card states a WRONG "So Round N: x = …" as fact in 8 lessons (JumpMath.tsx:38/:67-77; jump.ts:79-103, ruleOf/farSum).
+- ruleOf fits the child's numbers and ignores the loop structure.
+- 2564 Q3: "So Round 20: x = 4 + 16 × 1" and the scratch paper shows 20, but x restarts every pass (real 4).
+- 2564 Q2: "Round 5: i = -1", real 3.
+- The card also says the table cannot check it, so a child alone keeps the wrong value.
+- Fix: say "So" only when canJump and the recipes run forward agree with the rule at every step. Otherwise word it as a guess to test ("If x keeps going up by 1 … write two more rows to see").
+P2:
+4. The far check says "Right" for a wrong value because it runs forward from a WRONG last row (jump.ts:44-47). 2567m Q1 with Round 5 sum = 6 (marked Look again): Round 10 says "Right" for 36 and "Look again" for the real 35, and the game leaps to the flag. Run forward only from a row whose checked cells all fit; otherwise "Look again at Round 5 first".
+5. Regression: a loop variable past the bound gets no Look again, and the game cheers "The check is false: the loop is over!" with the pop wave.
+- Seen in 14 plain-loop lessons, for example 2560 Q1 Round 2 x=13 or 999.
+- pastEnd reads the child's own cell (run.ts:33-46, :54, :69; GameStage.tsx:84).
+- Decide the end from the row before, stepped through the recipe; always mark the loop cell.
+6. The leader walks, smiling, over wrong rows wherever a column has no check (GameStage.tsx:63-66, :133). In 2560 Q3, nonsense rows: 1:W 2:W 3:W with the fits face (about 25 lessons). Count a round as walked only when it has at least one checked cell and all of them fit.
+7. The loop-over pop fires on a wrong START value and hides "Hmm, look again" (GameStage.tsx:81-84, :98, :127): 2560 Q1 x = 50 shows the celebration. End only when the loop cell fits.
+8. The table still moves 27-55 px when the first value is typed. The vars bars appear only with 2 or more numbers (56→84 px), and the filled check wraps to two lines (37→64 px) (CodeStage.tsx:199/:209-215; trace.css:467/:470). Measured at 390, 834 and 1440. Reserve the bars row and two check lines.
+9. One scroll fails on laptops.
+- At 1280×800, 1366×768 and 1440×900 the game (313 px, growing to 513 px at 30 rows, one 44 px dot per row) makes the sticky panel scroll inside itself.
+- The answer box and Hand in sit in that inner scroller, and the first learner row falls below the fold.
+- Show a window of the path (about 7 dots plus the flag) and a compact scene at 900 px tall or less.
+- Re-measure until the panel needs no inner scroll and Hand in shows. (Owner question below.)
+10. The +N float uses the row before, not the value just before this line (GameStage.tsx:57-59). In 2560 Q1 line 10, y = y+1 floats "+2". Use the latest same-target cell earlier in the row.
+11. The game says "Write the value in the table." after the value is written; print and no-check cells get no game reaction (GameStage.tsx:127). Use the clear view's words, and show the child's printed value (never a mark).
+P3:
+- The speech bubble overflows the panel and the page scrolls sideways in Thai.
+- Idle slimes breathe forever beside the task.
+- The leader moves before the mark settles.
+- In nested lessons the inner-loop "False" chip reads as "the loop is over".
+- On phones the game is off screen while typing.
+- Path dots and slimes give screen readers no state, and the path adds one tab stop per round.
+- The chosen value's tag loses its padding.
+- Rule-card copy reads "goes up by 0", letters get "No steady rule…", and "That round is already in your table" can never show.
+- The past-end rows in the game path say "Write the value".
+- The stage test timeout above.
+Deck: crack.review.ts c9c727d0 (relief/patterns) has 24 steps. New:
+- 16, the game view;
+- 17, reduced motion;
+- 18, the loop ends;
+- 19, the far jump (the true far value absent before typing; right and look);
+- 20, the scratch tap;
+- 12c, 2567m Q7's start cell.
+It runs in a DB window after your fixes.
+Owner questions, from Relief (in the session):
+(a) The scratch tap fills the evaluated sum ("Round 11: sum = 20 + 6 * 8 + … = 110"), which is the printed answer. Keep it filled, or seed "Round 11: sum = " (or the rule with blanks) so the child writes the numbers?
+(b) For one scroll on 13-14-inch laptops, which gives way: a compact game, the answer box above the game, or Predict collapsing once chosen?
