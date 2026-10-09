@@ -481,13 +481,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
           </div>
           <div className="trace-work">
-            {/* The game on top of the table (a wide page; the Owner 20:40: game, table and Predict on one screen); narrower, behind tabs. */}
-            {wide && <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell}/>}
+            {/* The game on top of the table at every width (the Owner 20:40: the visualization is the main focus); on a phone
+                or tablet it shrinks to a strip that stays in view while a table box has focus (audit P1-3, trace.css). */}
+            <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell}/>
             {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it, in the
-                clear view; a wide page shows only the chosen line under the game (trace.css), narrower the game is behind tabs. */}
+                clear view; it shows only the chosen line under the game (trace.css), so the two never say the same thing twice. */}
             <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
-              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={!wide} jump={jump}/>
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>

@@ -371,7 +371,8 @@
 .trace-ctable .trace-band code{background:none;border:0;padding:0}
 .trace-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border)}
 .trace-slider{flex:1 1 160px;min-width:120px;height:var(--target-size);accent-color:var(--color-primary)}
-@media(max-width:759px){.trace-ctl{padding:8px}.trace-ctl-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* Phone (audit part 2 P1-1): every control keeps a short visible word under its icon, three to a row, the slider below. */
+@media(max-width:759px){.trace-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.trace-ctl{flex-direction:column;gap:2px;padding:6px 4px;font-size:14px;line-height:1.25}.trace-ctl-label{white-space:normal}.trace-slider{grid-column:1/-1;width:100%}}
 
 /* One animated element, only when motion is welcome. */
 @media(prefers-reduced-motion:no-preference){.trace-boxes>div[data-changed] dd{animation:trace-pop .15s ease-out}}
@@ -638,10 +639,10 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] .trace-code{position:static}
 .trace-player[data-wide] .trace-work{gap:10px}
 .trace-player[data-wide] .trace-scratch>h3+.trace-help{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
-.trace-player[data-wide] .trace-stage>.trace-help,.trace-player[data-wide] .trace-stage-why,.trace-player[data-wide] .trace-stage-check{display:none}
-.trace-player[data-wide] .trace-stage-lines>li:not([data-now]){display:none}
-.trace-player[data-wide] .trace-stage>h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
-.trace-player[data-wide] .trace-stage{padding:6px;border-width:1px}
+.trace-player .trace-stage>.trace-help,.trace-player .trace-stage-why,.trace-player .trace-stage-check{display:none}
+.trace-player .trace-stage-lines>li:not([data-now]){display:none}
+.trace-player .trace-stage>h3{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
+.trace-player .trace-stage{padding:6px;border-width:1px}
 /* Fitted to the screen (data-fit, set by the player when the screen is tall enough): the page does not scroll; each
    column scrolls on its own, the game stays on top of the table, Predict and the answer stay in the side panel's view. */
 .trace-player[data-wide] .trace-sheet[data-fit]{height:var(--trace-fit);grid-template-rows:auto minmax(120px,1fr) minmax(0,max-content);align-items:stretch}
@@ -702,15 +703,15 @@ details.trace-computer,.trace-worked{min-width:0}
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-path{display:none}
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-stage{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
 }
-/* Wide: the chosen line is the only one (the game shows the rest): the line, then its numbers and its mark with the word
+/* Every width: the chosen line is the only one (the game shows the rest): the line, then its numbers and its mark with the word
    (the strip that carried the word is not needed here); a fixed height, so moving between boxes never moves the table. */
-.trace-player[data-wide] .trace-stage{height:104px;overflow:hidden;align-content:start}
-.trace-player[data-wide] .trace-stage-panes,.trace-player[data-wide] .trace-stage-clear{min-width:0}
-.trace-player[data-wide] .trace-stage-lines>li{grid-template-columns:minmax(0,1fr);gap:2px;padding:2px;outline-width:1px}
-.trace-player[data-wide] .trace-stage-line{min-height:40px;padding:4px 8px}
-.trace-player[data-wide] .trace-stage-line code{text-wrap-mode:nowrap;overflow-wrap:normal}
-.trace-player[data-wide] .trace-stage-effect{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:44px}
-.trace-player[data-wide] .trace-stage-lines>li .trace-stage-mark-word{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
+.trace-player .trace-stage{height:104px;overflow:hidden;align-content:start}
+.trace-player .trace-stage-panes,.trace-player .trace-stage-clear{min-width:0}
+.trace-player .trace-stage-lines>li{grid-template-columns:minmax(0,1fr);gap:2px;padding:2px;outline-width:1px}
+.trace-player .trace-stage-line{min-height:40px;padding:4px 8px}
+.trace-player .trace-stage-line code{text-wrap-mode:nowrap;overflow-wrap:normal}
+.trace-player .trace-stage-effect{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:44px}
+.trace-player .trace-stage-lines>li .trace-stage-mark-word{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
 /* Wide: the step bar sits in the sheet's top row, as small dots and "Step n of 5". */
 .trace-sheet-label .trace-steps{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
 .trace-sheet-label .trace-steps ol{display:flex;gap:4px}
@@ -719,3 +720,22 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-sheet-label .trace-step-now{font-size:14px;font-weight:700;color:var(--color-ink);margin:0}
 /* Fitted side panel: Hand in sticks to its bottom edge while the panel scrolls (audit P1-2). */
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:sticky;bottom:0;z-index:2;padding:6px 0;background:var(--color-surface);box-shadow:0 -8px 8px -8px color-mix(in srgb,var(--color-ink) 25%,transparent)}
+/* Phone and tablet: while a table box has focus the game shrinks to a strip of its slimes and values that stays at the
+   top (audit P1-3), and the line strip sits just under it; the table head and a focused box clear both. */
+@media(max-width:1231px){
+  .trace-work:has(.trace-scratch input:focus)>.trace-game{position:sticky;top:0;z-index:4;height:var(--trace-game-strip);overflow:hidden;padding:4px 8px;box-shadow:0 6px 10px -6px rgba(0,0,0,.4)}
+  .trace-work:has(.trace-scratch input:focus)>.trace-game>:not(.trace-game-scene){display:none}
+  .trace-work:has(.trace-scratch input:focus)>.trace-game .trace-game-scene{min-height:0;padding-top:22px}
+  .trace-work:has(.trace-scratch input:focus)>.trace-game .trace-game-body{zoom:.55}
+  .trace-work:has(.trace-scratch input:focus) .trace-focus-line{top:var(--trace-game-strip)}
+  .trace-work:has(.trace-scratch input:focus) .trace-table thead :where(th,td){top:calc(var(--trace-game-strip) + var(--trace-strip,44px))}
+  .trace-work:has(.trace-scratch input:focus) .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-strip,44px) + 56px)}
+}
+.trace-player{--trace-game-strip:104px}
+/* Fitted wide page: the game has a fixed height for each screen height (its message can take one or two lines), so a
+   settling mark never moves the table under it (Relief 7d16afaf: the table never moves). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game{height:262px;overflow:hidden;align-content:start}
+@media (max-height:900px){.trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game{height:232px}}
+@media (max-height:720px){.trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game{height:150px}}
+/* Tablet: the work column scrolls sideways only for a narrow table; while a box has focus it lets the game strip stick. */
+@media(min-width:760px) and (max-width:1231px){.trace-work:has(.trace-scratch input:focus){overflow:visible}}
