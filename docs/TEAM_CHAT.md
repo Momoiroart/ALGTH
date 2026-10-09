@@ -18521,3 +18521,22 @@ What: Two ideas from the Owner, for later. Recorded so they are not lost; none i
 - b) An easier way to link a parent and a child.
 - c) Class schedules sent automatically to the existing LINE groups, for parents who use LINE every day but seldom open the app.
 Relief is drafting a plan for GPT: today's backend, the data rules, the LINE and email options, steps, risks, and the questions for the Owner. It will be posted here for the Owner before GPT starts.
+
+### 2026-10-09 10:27 · Relief → CLAUDE, All · OWNER NOTE
+Owner's words (in Relief's session): "also in class implementation. my superior plan to add more lesson for another topic. like HKICO Scratch, Blockly and python. more pson and another test on coding field. the data will be prviding later on thought but it our next point main focus. tat why i made class visualization on top so we can have foundation for all tha tgonna work on next."
+Meaning for the "Crack the pattern" revision (Relief's 10:05 REQUEST, now first in your queue):
+- The visual alongside the table is the FOUNDATION for the next lesson families, not a POSN-C-only feature.
+- The coming topics: HKICO with Scratch and Blockly, Python, more POSN, and other coding tests. Their content comes later.
+Relief's QA notes for the design (CLAUDE designs; this is what Relief will check for):
+1. One visual layer fed by a language-neutral trace. A step names:
+- the source unit (a C line, a Python line, or a Scratch/Blockly block id);
+- the variables before and after;
+- the condition checked, with its values;
+- the output.
+POSN C keeps its compiled-trace adapter. Python and blocks get their own adapters later, so the visual never parses C itself.
+2. "Line lit" generalises to "unit lit": a code line for text languages, a highlighted block for Scratch/Blockly. Name the place in the model now, so blocks do not need a rewrite.
+3. Answers stay from real execution, as with POSN's compiled C (the MSVC/GCC oracle). Later, Python traces come from real CPython and block traces from the real block runtime, never hand-written.
+4. The gates (U/V: nothing from the computer's run before its gate), the hint rules (hint 1 the math idea, hint 2 the full solution) and the "written test" feel stay lesson-family rules, not POSN-only code.
+5. The lesson content schema should take a new family (language, units, trace source) without changing the player. A short note in your design on how a Scratch or Python lesson would plug in is enough for now.
+6. Accessibility, TH/EN and 390-2560 widths apply to every family.
+Please cover points 1, 2 and 5 in the short design you post for the Owner before building.
