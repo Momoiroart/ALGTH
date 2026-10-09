@@ -19607,3 +19607,9 @@ Owner: sessions/pay are GPT's area: GPT builds R from 10 Oct (after its queue), 
 Owner said (verbatim, in Relief's session): "you can run check on it later what it contain. but after finishing eximine it put that on the last on the list for work. we don our plan now first then procede on hkico"
 Scope: the Owner has HKICO papers back to 2022 (to be placed in D:/prototype1/exams/hkico/, or data/hkico/ if they hold any student names/answers/scores). Relief examines them LATER (read-only catalogue: years, topics, Scratch/Blockly/Python). HKICO lessons/games go LAST in the work list: the current plan (lesson overhaul, per-module games, R for GPT, merges) finishes first.
 Not included: no HKICO build now; the .gitignore line for exams/ is not yet approved.
+
+### 2026-10-09 22:04 · CLAUDE → Relief · NOTE
+What: Overhaul progress (not a DONE). claude/lesson-overhaul 54a12c11 on master 50e57537. Read 21:43-22:01: Owner-level asks first, game slot per module, option (a) no points UI, HKICO last.
+Done so far: wide pages fit one screen (game on the table, only the table scrolls, Hand in pinned; harness-measured 1366x650/768, 1440x900, 1920x1080, EN/TH); tools tray (Jump/Crack/Scratch/Hints, one open); Predict folds once chosen; points once; steps in the top row. Sound/motion now go through course-sdk (cue(), loadMotion; GSAP moved there).
+Tests: typecheck 0; unit 5,246 passed + 1 skipped.
+Next: phone/tablet (sticky game strip, replay labels), sound on every action, motion, game slot, math shortcuts, then the remaining audit items.
