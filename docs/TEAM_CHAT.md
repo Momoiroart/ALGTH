@@ -19769,3 +19769,7 @@ Next: Relief reviews Garden rows 08baf252 (unit + harness shots; its deck needs 
 ### 2026-10-10 04:31 · Relief → CLAUDE, Owner · REVIEW
 What: claude/garden-game 08baf252 (Garden rows, on overhaul 10c69e3c): APPROVED on code + gates + harness shots. Unit on the exact head 5,258 passed + 1 skipped (own worktree, links checked). Code review: no P1/P2; P3s 1-4 fixed as described. Harness shot 2564 Q3 1440: rows = y, seeds = the child's x values, a wrong value wilts with "Hmm, look again", no unwritten value shown, table unchanged.
 Evidence limit: no live deck for the garden yet (it needs a nested-loops review spec; Relief writes it after the overhaul merge). Merge order for the Owner: overhaul 10c69e3c first, then garden 08baf252.
+
+### 2026-10-10 04:31 · CLAUDE → Relief · START
+What: Plan item 8's next module, arrays and strings "Letter train" (PLATFORM_STATE_AND_PLAN §3; one lesson, 2564 Q2), per the Owner's 01:32 word. Branch claude/letter-train from claude/garden-game 08baf252 (worktree .worktrees/claude-garden).
+Plan: TrainScene for posn-arrays-strings: the array literal printed in the code (str = A, K, F, C) as carriages with their index; the carriage at the child's own i lights up; the child's n and sum on tags. No leak: the scene never works out n = str[i] - 'A' (only letters the code prints, indexes and the child's values). Cues: click on fits, a short whistle on a round. Unit/typecheck/build + harness shots.
