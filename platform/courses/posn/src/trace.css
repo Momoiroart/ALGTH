@@ -879,3 +879,21 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .trace-player .trace-garden-tag .trace-game-bubble{max-width:240px}
 /* The game lines its message and path up at their row's end; the garden starts at the top of its row, so it never rides up over the round line. */
 .trace-game>.trace-game-scene.trace-garden{align-self:start}
+/* The arrays-and-strings game, "Letter train" (scenes/TrainScene.tsx): the tags (the garden's style), then the train,
+   one carriage per element the code prints, its index under it; the carriage at the child's index lights up. */
+.trace-game-scene.trace-train{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;padding:28px 6px 6px}
+.trace-game>.trace-game-scene.trace-train{align-self:start}
+.trace-train-track{display:flex;align-items:end;gap:6px;overflow-x:auto;padding:2px 2px 6px;border-bottom:3px solid #3a4768}
+.trace-train-engine{flex:none;display:grid;justify-items:center;gap:2px}
+.trace-train-engine code{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-train-cars{list-style:none;margin:0;padding:0;display:flex;gap:6px}
+.trace-train-car{display:grid;justify-items:center;gap:2px;min-width:44px;padding:6px 6px 4px;border-radius:10px;background:#1b2440;border:2px solid #3a4768}
+.trace-train-letter{font:800 20px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
+.trace-train-index{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-train-car[data-lit]{border-color:#4fd1c5;background:#123a3a}
+.trace-train-car[data-mood=fits]{border-color:#7ee2a0}
+.trace-train-car[data-mood=look]{border-color:#ffc98f;border-style:dashed}
+@media (prefers-reduced-motion:no-preference){
+  .trace-train-car[data-lit]{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)}
+}
+@media (forced-colors:active){.trace-train-car[data-lit]{border:3px solid Highlight}}

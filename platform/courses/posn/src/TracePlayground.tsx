@@ -560,13 +560,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
               {pinned && <GameStage id={`${id}-pin`} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module} quiet/>}
+                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             <div className="trace-arena">
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module}/>
+              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module} code={code}/>
             {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it, in the
                 clear view; it shows only the chosen line under the game (trace.css), so the two never say the same thing twice. */}
             <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}

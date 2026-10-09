@@ -19,6 +19,8 @@ const tones: Record<Cue, { notes: number[]; gain: number; wave?: OscillatorType 
   win: { notes: [523, 659, 784, 1047, 1319], gain: 0.07 },
   seed: { notes: [988, 740], gain: 0.05, wave: 'triangle' },
   row: { notes: [784, 988, 1175], gain: 0.05, wave: 'triangle' },
+  clack: { notes: [220, 330], gain: 0.05, wave: 'square' },
+  whistle: { notes: [1319, 1568], gain: 0.04 },
 };
 const NOTE = 0.09;
 

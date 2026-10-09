@@ -5,7 +5,9 @@
 /** Soft cues for actions; brighter ones for a right value, a point, a pass and the win. */
 export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' | 'point' | 'pass' | 'fail' | 'win'
   // A module's own sounds: the garden's seed lands ("plip") and its row fills (a chime).
-  | 'seed' | 'row';
+  | 'seed' | 'row'
+  // The letter train's carriage clacks on, and its whistle at a finished round.
+  | 'clack' | 'whistle';
 export const CUE_EVENT = 'algth:cue';
 
 export function cue(name: Cue): void {

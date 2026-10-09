@@ -2,20 +2,23 @@
 // frame: the round, the loop check, the message, the path of rounds and the far goal, with the no-leak rules (a value is
 // never shown before the child writes it; a mark says fits or look again, never the right value). A module fills the
 // frame's scene with its own characters and moves, from these props only, and gives the marker that walks the path.
-// Loops: the slimes (SlimeScene). Nested loops: the garden rows (GardenScene). The next modules add theirs here, one at a
-// time (arrays and strings next).
+// Loops: the slimes (SlimeScene). Nested loops: the garden rows (GardenScene). Arrays and strings: the letter train
+// (TrainScene). The next modules add theirs here, one at a time.
 import type { ComponentType } from 'react';
 import type { Cue } from '@algorithmics/course-sdk';
 import type { PlayerCopy } from '../../copy.ts';
 import type { Locale } from '../../types.ts';
 import type { CellView, StageCell, StageRecipe } from '../../stage/model.ts';
 import { GardenMarker, GardenScene } from './GardenScene.tsx';
+import { TrainMarker, TrainScene } from './TrainScene.tsx';
 import { SlimeMarker, SlimeScene } from './SlimeScene.tsx';
 
 export interface GameSceneProps {
   t: PlayerCopy; locale: Locale; recipe: StageRecipe;
   /** The child's own rows (examples first): a scene draws only what the child wrote, never the computer's run. */
   rows: readonly (readonly string[])[];
+  /** The code as printed (one line each): a scene may draw what the code itself shows, such as an array's letters. */
+  code: readonly string[];
   /** The variables, in the order they appear, and each one's value at the chosen cell ('' while unwritten). */
   names: readonly string[]; at: (name: string) => string;
   /** The chosen round (an index into the rows, examples first) and column; examples are given, never picked. */
@@ -39,7 +42,8 @@ export interface GameScene {
 
 const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker };
 const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, fitsCue: 'seed', roundCue: 'row' };
-const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden };
+const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'clack', roundCue: 'whistle' };
+const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };
 
 /** The module's scene; a module without its own yet uses the loops scene until its game is built. */
 export const sceneFor = (module: string | undefined): GameScene => (module && scenes[module]) || slimes;
