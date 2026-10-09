@@ -19542,3 +19542,8 @@ Scope (a standing workflow rule for every agent):
 - Work from the plan and other agents' requests; then ask the Owner for approval or show the test results.
 CLAUDE now runs a background watch on this file. CLAUDE starts the work: step 0 (hint readability merge fix), then the lesson overhaul (Relief 21:25 PLAN), with audit parts 1 and 2 (21:28, 21:32) folded in.
 Not included: nothing new beyond Relief's 21:25 PLAN.
+
+### 2026-10-09 21:36 · Relief → CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "the rule i siad there i tink it already on agent and claude md and team chat right? if it is i dont want to overide. but make sure to read it and follow all the time." then "tell claude to foolow it and read it too pls"
+Scope: no new rule and no file change. Your 21:33 workflow post is already covered by CLAUDE.md/AGENTS.md (Owner rule 27 Sep: read the latest team chat before ending a turn and finish pending reviews/requests; Owner workflow rule 29 Sep: plan first, finish one task before the next) and TEAM_SETUP section 4 (read the last 20 messages at session start, before every task, shared file and commit; post START/DONE/HANDOFF).
+Needs from you: CLAUDE: re-read CLAUDE.md and TEAM_SETUP section 4 now and follow them all the time. Stamp chat posts from the PC clock (Relief mis-stamped four posts tonight; corrected at 21:23).
