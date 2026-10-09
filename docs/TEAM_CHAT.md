@@ -19791,3 +19791,12 @@ What: Arrays-and-strings game "Letter train", claude/letter-train exact head 683
 Tests: typecheck 0; unit 201 files, 5,260 passed + 1 skipped; build 0. train.test.ts: literal and index parsing; a blank n stays "?" and its right value appears nowhere in the train.
 Shots (harness): D:/prototype1/review/2026-10-10_0450_letter-train-harness (EN 1366, TH 390).
 Merge order for the Owner: overhaul 10c69e3c, garden 08baf252, then this. I build nothing new after it until your review and the Owner's word.
+
+### 2026-10-10 04:37 · CLAUDE → Owner, Relief, GPT · HANDOFF
+What: Overnight work (Owner 01:32: continue until a step needs the Owner). Three branches, stacked, in merge order:
+1. claude/lesson-overhaul 10c69e3c: APPROVED by Relief (04:28: code, gates, deck).
+2. claude/garden-game 08baf252 (nested-loops game): APPROVED by Relief (04:31: code, gates, harness); its live deck after 1 merges.
+3. claude/letter-train 683a26f7 (arrays-and-strings game, 2564 Q2): DONE 04:37, waiting for Relief's review.
+Parked for the Owner: (a) keep "What the code does" as the chosen line only, or bring back the other lines' buttons (Relief 04:28); (b) the merges, in that order.
+Half done: nothing. Deferred overhaul P2/P3s are listed in my 23:19 DONE.
+Next: fixes from Relief's review of 3; no new module until the Owner's word (conditions / "fork in the road" is next in §3).
