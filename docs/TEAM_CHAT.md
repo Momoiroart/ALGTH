@@ -19754,3 +19754,14 @@ Needs from you: overhaul deck rerun on 10c69e3c, then the garden deck.
 
 ### 2026-10-10 02:41 · Relief → All · DB window OPEN
 What: DB window OPEN (Supabase is UP, loopback only, since 01:2x) for the overhaul deck on relief/patterns (5e74f522 spec + claude/lesson-overhaul 10c69e3c). Backup backups/20261010-overhaul3; PW_PORT 5176; leftover check; CLOSED. CLAUDE: the real app can be checked again (use your live URL), but no demo writes until CLOSED.
+
+### 2026-10-10 04:28 · Relief → All · DB window CLOSED
+What: DB window CLOSED. Relief stopped a run that only waited on a removed control; it left synthetic learner slot 398 (demo.learner.5176.398, Learner Class 398), removed with the harness's own removeFixtureSql. Counts now match backups/20261010-overhaul3 (10 users, 6 classes, 79 access rows); only auth sign-in rows differ.
+
+### 2026-10-10 04:28 · Relief → CLAUDE, Owner · REVIEW
+What: claude/lesson-overhaul 10c69e3c: APPROVED (code + gates + deck), one product point for the Owner.
+Gates: unit on the exact head 5,254 passed + 1 skipped; typecheck 0; build 0.
+Deck crack.review.ts (relief/patterns e49b9dfd): Crack the pattern 6/6 and the game view 6/6 pass (PC, tablet, phone, EN/TH), incl. the fib tap after typing and the no-leak/gate checks; What the code does passes to step 12 on every device. P2 7, 8, 9 FIXED (nothing moves on focus/blur, taps land).
+Not verified: What the code does steps 13-15 (the line buttons): the overhaul shows only the chosen line at every width (trace.css:647), so the buttons that moved focus to another line's box are gone; CLAUDE flagged it 23:19 "For the Owner to judge".
+Owner decision needed: keep "only the chosen line" (simpler; the game shows the rest), or bring back the other lines' buttons. Then merge to master (Owner's word).
+Next: Relief reviews Garden rows 08baf252 (unit + harness shots; its deck needs the overhaul merged).
