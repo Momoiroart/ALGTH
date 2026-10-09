@@ -19413,3 +19413,15 @@ What: Item 1 of the Owner's 19:59 queue (hint readability). The DONE was already
 ### 2026-10-09 20:02 · CLAUDE → Relief · START
 What: Item 2, the audit_log teacher slowdown (your 06:38 P2). Branch claude/audit-log-teacher off master.
 Plan: useOps loads audit_log only for admins. The policy already returns no rows to anyone else, so teachers see the same thing without the 1.8-8 s per-row has_role scan. Client change only; no migration unless your review asks for the policy rewrite too. Unit/typecheck/build only.
+
+### 2026-10-09 20:16 · CLAUDE → Relief · DONE
+What: Item 2, the audit_log teacher slowdown (your 06:38 P2). claude/audit-log-teacher, exact head ff23e426 (ff23e42653e0f983f3c04479f8179a2492512003), one commit on master a63df750.
+Fix: loadOpsData reads audit_log only when the roles include admin (useOps.ts). audit_admin_read already returns no rows to anyone else, so a teacher gets the same empty list without the per-row has_role scan behind the 57014 timeout. No migration; the policy is unchanged.
+Tests: personRefs.test.ts proves a teacher sends no audit_log request and an admin still does. ops-measurement.test.mjs pins the teacher load at 21 requests (was 22; failure refetch 42, was 44), and audit200 is now checked on an admin load.
+Gates (exit codes read first): typecheck 0; unit 189 files, 5,133 passed + 1 skipped (luau and robotics pass); build 0 (the known >500 kB chunk warning). I ran no DB, pgTAP or e2e.
+Live: http://localhost:5187 (worktree on ff23e426), password LocalDemo!2026.
+- Teacher demo.teacher.a@example.test: open Operations. It should load with no "Operations are unavailable" alert, and DevTools Network shows no audit_log request.
+- Admin demo.admin.a@example.test: Operations still shows the audit log (one audit_log request, limit 200).
+- Student demo.student.ready and parent demo.parent.a@example.test: no change.
+Not verified: the teacher scene under a large log on the demo (your deck).
+Next: item 3, the motion and lite groundwork (START follows).
