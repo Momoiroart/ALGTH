@@ -59,7 +59,7 @@ export const posn2560q1: TraceLesson = {
   }],
   hints: [
     { ...c('Play one round slowly. Inside the loop three lines run in order: y = x*2, then sum = sum + y, then y = y+1. Which y is in the box when sum adds it?',
-      '{learner}ลองไล่ช้า ๆ ทีละรอบ ในลูปมี 3 บรรทัดที่ทำงานตามลำดับ: y = x*2 แล้ว sum = sum + y แล้ว y = y+1 ตอนที่ sum บวก y นั้น ในกล่อง y มีค่าอะไร?'),
+      '{learner}ลองไล่ช้า ๆ ทีละรอบ\nในลูปมี 3 บรรทัดที่ทำงานตามลำดับ: y = x*2 แล้ว sum = sum + y แล้ว y = y+1\nตอนที่ sum บวก y นั้น ในกล่อง y มีค่าอะไร?'),
       math: [
         c('Each round, sum adds y = 2 × x; y + 1 comes after, too late to count.',
           'ทุกรอบ sum บวก y = 2 × x ส่วน y + 1 ทำทีหลังจึงไม่ถูกนับ'),
@@ -69,7 +69,7 @@ export const posn2560q1: TraceLesson = {
           'ผลบวกต่อเนื่องจาก 0: 0 + 1 + … + n = n × (n + 1) ÷ 2'),
       ] },
     { ...c('y = y+1 always runs after sum has used y, and the next round’s y = x*2 replaces it, so the +1 never reaches sum. Count the rounds: x goes 0, 1, 2 … When does x<=10 become false?',
-      'y = y+1 ทำงานหลังจาก sum ใช้ y ไปแล้วเสมอ และรอบถัดไป y = x*2 ก็แทนที่ค่านั้น +1 จึงไม่เคยถูกบวกเข้า sum {learner}ลองนับรอบ: x เป็น 0, 1, 2 … แล้ว x<=10 จะเป็นเท็จเมื่อไร?'),
+      'y = y+1 ทำงานหลังจาก sum ใช้ y ไปแล้วเสมอ และรอบถัดไป y = x*2 ก็แทนที่ค่านั้น +1 จึงไม่เคยถูกบวกเข้า sum\n{learner}ลองนับรอบ: x เป็น 0, 1, 2 … แล้ว x<=10 จะเป็นเท็จเมื่อไร?'),
       math: [
         c('x runs {first}, 1, 2, …, {last}: {rounds} rounds (x<=10 fails at {exit}).',
           'x มีค่า {first}, 1, 2, …, {last} รวม {rounds} รอบ (x<=10 เป็นเท็จเมื่อถึง {exit})'),
@@ -165,7 +165,7 @@ export const posn2560q2: TraceLesson = {
   }],
   hints: [
     { ...c('Look inside the loop: y = y+x never uses ch1, and nothing changes x. So every round does the same thing to y. The real question is: how many rounds?',
-      '{learner}ลองดูในลูป: y = y+x ไม่ได้ใช้ ch1 เลย และไม่มีบรรทัดไหนเปลี่ยน x ทุกรอบจึงทำสิ่งเดียวกันกับ y คำถามจริงคือ ลูปวนกี่รอบ?'),
+      '{learner}ลองดูในลูป: y = y+x ไม่ได้ใช้ ch1 เลย และไม่มีบรรทัดไหนเปลี่ยน x\nทุกรอบจึงทำสิ่งเดียวกันกับ y\nคำถามจริงคือ ลูปวนกี่รอบ?'),
       math: [
         c('Each round: y = y + 2. ch1 only counts the rounds.',
           'ทุกรอบ: y = y + 2 ส่วน ch1 ใช้นับรอบเท่านั้น'),
@@ -175,7 +175,7 @@ export const posn2560q2: TraceLesson = {
           'ดังนั้น y = 2 × n โดย n คือจำนวนรอบ'),
       ] },
     { ...c("ch1 starts at 'A' and ch1++ moves it to the next letter: A, B, C … When ch1 is 'Z', ch1 <= 'Z' is still true, so 'Z' gets a round too. Count the letters from A to Z: y gets x added once for each letter.",
-      "ch1 เริ่มที่ 'A' และ ch1++ เลื่อนไปตัวอักษรถัดไป: A, B, C … ตอน ch1 เป็น 'Z' เงื่อนไข ch1 <= 'Z' ยังเป็นจริง จึงยังมีรอบของ 'Z' ด้วย {learner}ลองนับตัวอักษรตั้งแต่ A ถึง Z ดู: y ได้บวก x หนึ่งครั้งต่อตัวอักษรหนึ่งตัว"),
+      "ch1 เริ่มที่ 'A' และ ch1++ เลื่อนไปตัวอักษรถัดไป: A, B, C …\nตอน ch1 เป็น 'Z' เงื่อนไข ch1 <= 'Z' ยังเป็นจริง จึงยังมีรอบของ 'Z' ด้วย\n{learner}ลองนับตัวอักษรตั้งแต่ A ถึง Z ดู: y ได้บวก x หนึ่งครั้งต่อตัวอักษรหนึ่งตัว"),
       math: [
         c('\'Z\' − \'A\' = 90 − 65 = 25, so there are 25 + 1 = {rounds} letters.',
           '\'Z\' − \'A\' = 90 − 65 = 25 จึงมีตัวอักษร 25 + 1 = {rounds} ตัว'),
@@ -287,7 +287,7 @@ export const posn2560q3: TraceLesson = {
   }],
   hints: [
     { ...c('Line 9 runs only when line 8 is true. x%7 is the remainder when x is divided by 7, so (x%7)==0 means x divides by 7 exactly. Try a few x by hand: 0, 5, 7, 10, 14. Which of them reach line 9?',
-      'บรรทัด 9 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง x%7 คือเศษที่ได้จากการหาร x ด้วย 7 ดังนั้น (x%7)==0 หมายถึง x หารด้วย 7 ลงตัว {learner}ลองไล่ x บางค่าด้วยมือ: 0, 5, 7, 10, 14 ค่าไหนไปถึงบรรทัด 9 บ้าง?'),
+      'บรรทัด 9 ทำงานเฉพาะเมื่อบรรทัด 8 เป็นจริง\nx%7 คือเศษที่ได้จากการหาร x ด้วย 7 ดังนั้น (x%7)==0 หมายถึง x หารด้วย 7 ลงตัว\n{learner}ลองไล่ x บางค่าด้วยมือ: 0, 5, 7, 10, 14\nค่าไหนไปถึงบรรทัด 9 บ้าง?'),
       math: [
         c('x%7 is the remainder of x ÷ 7, so (x%7)==0 means x = 7 × k.',
           'x%7 คือเศษของ x ÷ 7 ดังนั้น (x%7)==0 หมายถึง x = 7 × k'),
@@ -297,7 +297,7 @@ export const posn2560q3: TraceLesson = {
           'และ 0 + 1 + … + n = n × (n + 1) ÷ 2'),
       ] },
     { ...c('The x values that pass line 8 are the multiples of 7, starting at 0 (0%7 is 0). The loop only tries x up to 60, so list the multiples of 7 that are not more than 60 (7 × 9 = 63 is already too big) and add them up.',
-      'x ที่ผ่านบรรทัด 8 คือพหุคูณของ 7 โดยเริ่มจาก 0 (0%7 เป็น 0) ลูปลองค่า x ไม่เกิน 60 เท่านั้น {learner}ลองเขียนพหุคูณของ 7 ที่ไม่เกิน 60 (7 × 9 = 63 เกินไปแล้ว) แล้วบวกกัน'),
+      'x ที่ผ่านบรรทัด 8 คือพหุคูณของ 7 โดยเริ่มจาก 0 (0%7 เป็น 0)\nลูปลองค่า x ไม่เกิน 60 เท่านั้น\n{learner}ลองเขียนพหุคูณของ 7 ที่ไม่เกิน 60 (7 × 9 = 63 เกินไปแล้ว) แล้วบวกกัน'),
       math: [
         c('Multiples of 7 from 0 to 60: {series} ({rounds} of them; 7 × 9 = 63 is past 60).',
           'พหุคูณของ 7 ตั้งแต่ 0 ถึง 60: {series} (รวม {rounds} ตัว; 7 × 9 = 63 เกิน 60)'),
@@ -441,7 +441,7 @@ export const posn2560q4: TraceLesson = {
   }],
   hints: [
     { ...c('Round 1 (y = 0) is the example. Trace round 2 (y = 1) next. Does sum start again from 0, or carry on from what line 18 left in it? Line 12 adds x+y in every pass of the loop on line 10, and line 14 takes 1 off only when (x*y)%3 == 0. With y = 1, which x make x*y a multiple of 3? Check x = 0 too.',
-      'รอบที่ 1 (เมื่อ y = 0) เป็นตัวอย่าง {learner}ลองไล่รอบที่ 2 (เมื่อ y = 1) ต่อ: sum เริ่มใหม่จาก 0 หรือสะสมต่อจากค่าที่บรรทัด 18 ทิ้งไว้? บรรทัด 12 บวก x+y ทุกครั้งที่ลูปในบรรทัด 10 วน และบรรทัด 14 ลบ 1 เฉพาะเมื่อ (x*y)%3 == 0 เมื่อ y = 1 ค่า x ไหนทำให้ x*y เป็นพหุคูณของ 3? อย่าลืมตรวจ x = 0 ด้วย'),
+      'รอบที่ 1 (เมื่อ y = 0) เป็นตัวอย่าง\n{learner}ลองไล่รอบที่ 2 (เมื่อ y = 1) ต่อ:\nsum เริ่มใหม่จาก 0 หรือสะสมต่อจากค่าที่บรรทัด 18 ทิ้งไว้?\nบรรทัด 12 บวก x+y ทุกครั้งที่ลูปในบรรทัด 10 วน และบรรทัด 14 ลบ 1 เฉพาะเมื่อ (x*y)%3 == 0\nเมื่อ y = 1 ค่า x ไหนทำให้ x*y เป็นพหุคูณของ 3?\nอย่าลืมตรวจ x = 0 ด้วย'),
       math: [
         c('x runs 0 … 20: 21 passes, and 0 + 1 + … + 20 = 20 × 21 ÷ 2 = 210.',
           'x เป็น 0 … 20 รวม 21 รอบย่อย และ 0 + 1 + … + 20 = 20 × 21 ÷ 2 = 210'),
@@ -453,7 +453,7 @@ export const posn2560q4: TraceLesson = {
           'sum % 26 คือเศษจากการหารด้วย 26 ไม่มีบรรทัดไหนเริ่ม sum ใหม่จาก 0 เมื่อ y เปลี่ยน sum จึงสะสมต่อไปยังรอบถัดไป มีแค่บรรทัด 18 ที่แทนที่ sum ด้วยเศษนั้น'),
       ] },
     { ...c('Only line 6 sets sum from scratch (to 0, once), and nothing starts it again for a new y, so every round carries on from what the round before left (after line 18 that can be 0). The loop on line 10 runs 21 passes (x = 0 … 20: <= lets 20 in), so a round adds 0 + 1 + … + 20, plus y in each of the 21 passes, then takes 1 off for each pass where line 14 runs: all 21 when y is a multiple of 3, otherwise 7 (x = 0, 3, …, 18). Line 16 is true for y = 0, 3, 6 and 9. In those rounds line 18 keeps only the remainder after dividing sum by 26, the next round adds on from that remainder, and line 19 counts that many letters on from A. Write each printed letter on its own line.',
-      'มีแค่บรรทัด 6 ที่ตั้งค่า sum ตั้งแต่ต้น (เป็น 0 ครั้งเดียว) และไม่มีบรรทัดไหนเริ่ม sum ใหม่เมื่อ y เปลี่ยน ทุกรอบจึงสะสมต่อจากค่าที่รอบก่อนทิ้งไว้ (หลังบรรทัด 18 ค่านั้นอาจเป็น 0 ได้) ลูปในบรรทัด 10 วน 21 ครั้ง (x = 0 … 20 เพราะ <= ยอมให้ 20 ผ่านด้วย) หนึ่งรอบจึงบวก 0 + 1 + … + 20 และบวก y ทุกครั้งที่วน รวม 21 ครั้ง แล้วลบ 1 ทุกครั้งที่บรรทัด 14 ทำงาน: ครบทั้ง 21 ครั้งเมื่อ y เป็นพหุคูณของ 3 ไม่อย่างนั้นมี 7 ครั้ง (x = 0, 3, …, 18) บรรทัด 16 เป็นจริงเมื่อ y = 0, 3, 6 และ 9 ในรอบเหล่านั้นบรรทัด 18 เก็บไว้แค่เศษจากการหาร sum ด้วย 26 รอบถัดไปบวกต่อจากเศษนั้น และบรรทัด 19 นับจาก A ไปเท่านั้นตัวอักษร {learner}ลองเขียนตัวอักษรที่พิมพ์ออกมาบรรทัดละตัว'),
+      'มีแค่บรรทัด 6 ที่ตั้งค่า sum ตั้งแต่ต้น (เป็น 0 ครั้งเดียว) และไม่มีบรรทัดไหนเริ่ม sum ใหม่เมื่อ y เปลี่ยน ทุกรอบจึงสะสมต่อจากค่าที่รอบก่อนทิ้งไว้ (หลังบรรทัด 18 ค่านั้นอาจเป็น 0 ได้)\nลูปในบรรทัด 10 วน 21 ครั้ง (x = 0 … 20 เพราะ <= ยอมให้ 20 ผ่านด้วย) หนึ่งรอบจึงบวก 0 + 1 + … + 20 และบวก y ทุกครั้งที่วน รวม 21 ครั้ง แล้วลบ 1 ทุกครั้งที่บรรทัด 14 ทำงาน: ครบทั้ง 21 ครั้งเมื่อ y เป็นพหุคูณของ 3 ไม่อย่างนั้นมี 7 ครั้ง (x = 0, 3, …, 18)\nบรรทัด 16 เป็นจริงเมื่อ y = 0, 3, 6 และ 9\nในรอบเหล่านั้นบรรทัด 18 เก็บไว้แค่เศษจากการหาร sum ด้วย 26 รอบถัดไปบวกต่อจากเศษนั้น และบรรทัด 19 นับจาก A ไปเท่านั้นตัวอักษร\n{learner}ลองเขียนตัวอักษรที่พิมพ์ออกมาบรรทัดละตัว'),
       math: [
         c('A round takes off 21 when y%3 == 0 (every x), otherwise 7 (x = 0, 3, …, 18).',
           'หนึ่งรอบลบออก 21 เมื่อ y%3 == 0 (ทุกค่าของ x) ไม่เช่นนั้นลบ 7 (เมื่อ x = 0, 3, …, 18)'),
@@ -609,7 +609,7 @@ export const posn2560q9: TraceLesson = {
   }],
   hints: [
     { ...c('Each if has no { }, so it controls only the next line: line 12 runs only when line 11 is true, and line 14 only when line 13 is true. (x%5) == 0 means x is divisible by 5 (no remainder), and (x%12) == 0 means x is divisible by 12. Try a few x by hand: 5, 10, 12, 60. Which lines run for each?',
-      'if แต่ละตัวไม่มี { } จึงควบคุมแค่บรรทัดถัดไป: บรรทัด 12 ทำงานเฉพาะเมื่อบรรทัด 11 เป็นจริง และบรรทัด 14 ทำงานเฉพาะเมื่อบรรทัด 13 เป็นจริง (x%5) == 0 คือ x หารด้วย 5 ลงตัว (ไม่มีเศษ) และ (x%12) == 0 คือ x หารด้วย 12 ลงตัว {learner}ลองไล่ x บางค่าด้วยมือ: 5, 10, 12, 60 แต่ละค่าทำให้บรรทัดไหนทำงานบ้าง?'),
+      'if แต่ละตัวไม่มี { } จึงควบคุมแค่บรรทัดถัดไป: บรรทัด 12 ทำงานเฉพาะเมื่อบรรทัด 11 เป็นจริง และบรรทัด 14 ทำงานเฉพาะเมื่อบรรทัด 13 เป็นจริง\n(x%5) == 0 คือ x หารด้วย 5 ลงตัว (ไม่มีเศษ) และ (x%12) == 0 คือ x หารด้วย 12 ลงตัว\n{learner}ลองไล่ x บางค่าด้วยมือ: 5, 10, 12, 60\nแต่ละค่าทำให้บรรทัดไหนทำงานบ้าง?'),
       math: [
         c('ch1 moves 1 letter on for each x with x%5 == 0, and ch2 moves 1 letter back for each x with x%12 == 0.',
           'ch1 เลื่อนไปข้างหน้า 1 ตัวทุกครั้งที่ x%5 == 0 ส่วน ch2 ถอยหลัง 1 ตัวทุกครั้งที่ x%12 == 0'),
@@ -617,7 +617,7 @@ export const posn2560q9: TraceLesson = {
           'จำนวนพหุคูณของ k ตั้งแต่ 1 ถึง n: n ÷ k แล้วปัดเศษทิ้ง'),
       ] },
     { ...c("There is no need to trace all 99 passes. x goes from 1 to 99 (at 100, x<100 is false). Count the multiples of 5 in that range, then the multiples of 12; 60 is in both lists, so it counts for both. ch1 moves one letter on from 'A' for each multiple of 5, and ch2 moves one letter back from 'Z' for each multiple of 12. Then write the two letters the way printf prints them: two spaces between.",
-      "ไม่ต้องไล่ครบทั้ง 99 ครั้ง x เริ่มจาก 1 ถึง 99 (พอ x เป็น 100 เงื่อนไข x<100 เป็นเท็จ) {learner}ลองนับพหุคูณของ 5 ในช่วงนี้ แล้วนับพหุคูณของ 12 ค่า 60 อยู่ในทั้งสองกลุ่ม จึงนับให้ทั้งคู่ ch1 เลื่อนจาก 'A' ไปข้างหน้าหนึ่งตัวอักษรต่อพหุคูณของ 5 หนึ่งค่า และ ch2 ถอยจาก 'Z' หนึ่งตัวอักษรต่อพหุคูณของ 12 หนึ่งค่า จากนั้นเขียนตัวอักษรสองตัวตามที่ printf พิมพ์: เว้นสองช่องตรงกลาง"),
+      "ไม่ต้องไล่ครบทั้ง 99 ครั้ง\nx เริ่มจาก 1 ถึง 99 (พอ x เป็น 100 เงื่อนไข x<100 เป็นเท็จ)\n{learner}ลองนับพหุคูณของ 5 ในช่วงนี้ แล้วนับพหุคูณของ 12\nค่า 60 อยู่ในทั้งสองกลุ่ม จึงนับให้ทั้งคู่\nch1 เลื่อนจาก 'A' ไปข้างหน้าหนึ่งตัวอักษรต่อพหุคูณของ 5 หนึ่งค่า และ ch2 ถอยจาก 'Z' หนึ่งตัวอักษรต่อพหุคูณของ 12 หนึ่งค่า\nจากนั้นเขียนตัวอักษรสองตัวตามที่ printf พิมพ์: เว้นสองช่องตรงกลาง"),
       math: [
         c('x runs 1 … 99, since x<100.',
           'x มีค่า 1 … 99 เพราะ x<100'),

@@ -118,7 +118,7 @@ export const posn2566mq7: TraceLesson = {
   }],
   hints: [
     { ...c('Line 7 runs only when line 6 is true, and && needs both parts: (x%3)==0 means x is divisible by 3 (no remainder), and (x%5)==0 means x is divisible by 5. Try a few x by hand: 3, 5, 10, 15. Which of them reach line 7?',
-      'บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง และ && ต้องจริงทั้งสองฝั่ง: (x%3)==0 คือ x หารด้วย 3 ลงตัว (ไม่มีเศษ) และ (x%5)==0 คือ x หารด้วย 5 ลงตัว {learner}ลองไล่ x บางค่าด้วยมือ: 3, 5, 10, 15 ค่าไหนไปถึงบรรทัด 7 บ้าง?'),
+      'บรรทัด 7 ทำงานเฉพาะเมื่อบรรทัด 6 เป็นจริง และ && ต้องจริงทั้งสองฝั่ง: (x%3)==0 คือ x หารด้วย 3 ลงตัว (ไม่มีเศษ) และ (x%5)==0 คือ x หารด้วย 5 ลงตัว\n{learner}ลองไล่ x บางค่าด้วยมือ: 3, 5, 10, 15\nค่าไหนไปถึงบรรทัด 7 บ้าง?'),
       math: [
         c('&& needs both: x%3 == 0 and x%5 == 0.',
           '&& ต้องจริงทั้งสองฝั่ง: x%3 == 0 และ x%5 == 0'),
@@ -128,7 +128,7 @@ export const posn2566mq7: TraceLesson = {
           'ผลบวกพหุคูณของ 15 คือ 15 × (0 + 1 + … + n)'),
       ] },
     { ...c('A number divisible by both 3 and 5 is a multiple of 15. List the multiples of 15 that are smaller than 100, starting at 0 (0%3 and 0%5 are both 0), and add them up. Then write the answer the way printf prints it: the word SUM, the spaces around =, then the number.',
-      'จำนวนที่หารด้วย 3 ลงตัวและหารด้วย 5 ลงตัว คือพหุคูณของ 15 {learner}ลองเขียนพหุคูณของ 15 ที่น้อยกว่า 100 โดยเริ่มจาก 0 (0%3 และ 0%5 เป็น 0 ทั้งคู่) แล้วบวกกัน จากนั้นเขียนคำตอบตามที่ printf พิมพ์: คำว่า SUM ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
+      'จำนวนที่หารด้วย 3 ลงตัวและหารด้วย 5 ลงตัว คือพหุคูณของ 15\n{learner}ลองเขียนพหุคูณของ 15 ที่น้อยกว่า 100 โดยเริ่มจาก 0 (0%3 และ 0%5 เป็น 0 ทั้งคู่) แล้วบวกกัน\nจากนั้นเขียนคำตอบตามที่ printf พิมพ์: คำว่า SUM ช่องว่างรอบเครื่องหมาย = แล้วตามด้วยตัวเลข'),
       math: [
         c('Multiples of 15 below 100: {series} ({rounds} of them; 15 × 7 = 105 is too big).',
           'พหุคูณของ 15 ที่น้อยกว่า 100: {series} (รวม {rounds} ตัว; 15 × 7 = 105 มากเกินไป)'),
@@ -242,7 +242,7 @@ export const posn2566mq6: TraceLesson = {
   }],
   hints: [
     { ...c('An if or else without { } controls only the one statement right after it, whatever the indenting suggests. So which lines belong to the if / else if / else chain on lines 6 to 12, and which lines run in every round?',
-      'if หรือ else ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป ไม่ว่าจะย่อหน้าไว้อย่างไร {learner}ลองดูว่าบรรทัดไหนอยู่ในชุด if / else if / else ของบรรทัด 6 ถึง 12 และบรรทัดไหนทำงานทุกรอบ?'),
+      'if หรือ else ที่ไม่มี { } ควบคุมแค่คำสั่งเดียวที่อยู่ถัดไป ไม่ว่าจะย่อหน้าไว้อย่างไร\n{learner}ลองดูว่าบรรทัดไหนอยู่ในชุด if / else if / else ของบรรทัด 6 ถึง 12 และบรรทัดไหนทำงานทุกรอบ?'),
       math: [
         c('Each round: m = A + B − 1, then A = A + 2, then B = A + m (with the new A).',
           'ทุกรอบ: m = A + B − 1 แล้ว A = A + 2 แล้ว B = A + m (ใช้ A ค่าใหม่)'),
@@ -250,7 +250,7 @@ export const posn2566mq6: TraceLesson = {
           'if/else ทั้งชุดตั้งค่าได้แค่ m และบรรทัด 13 แทนที่ m ทันที'),
       ] },
     { ...c('Lines 13, 14 and 15 run in every round. Line 13 replaces m before anything uses the chain’s m, so the chain cannot change A or B. Then watch the order: line 14 changes A first, and line 15 adds that new A to m. Count the rounds: when does x<5 become false?',
-      'บรรทัด 13, 14 และ 15 ทำงานทุกรอบ บรรทัด 13 แทนที่ m ก่อนที่จะมีบรรทัดไหนใช้ค่า m ที่ชุด if ทำไว้ ชุด if จึงเปลี่ยน A หรือ B ไม่ได้ จากนั้นดูลำดับให้ดี: บรรทัด 14 เปลี่ยน A ก่อน แล้วบรรทัด 15 จึงนำ A ค่าใหม่ไปบวกกับ m {learner}ลองนับรอบ: x<5 จะเป็นเท็จเมื่อไร?'),
+      'บรรทัด 13, 14 และ 15 ทำงานทุกรอบ\nบรรทัด 13 แทนที่ m ก่อนที่จะมีบรรทัดไหนใช้ค่า m ที่ชุด if ทำไว้ ชุด if จึงเปลี่ยน A หรือ B ไม่ได้\nจากนั้นดูลำดับให้ดี: บรรทัด 14 เปลี่ยน A ก่อน แล้วบรรทัด 15 จึงนำ A ค่าใหม่ไปบวกกับ m\n{learner}ลองนับรอบ: x<5 จะเป็นเท็จเมื่อไร?'),
       math: [
         c('Start: A = 3, B = 5.',
           'เริ่มต้น: A = 3 และ B = 5'),
@@ -390,7 +390,7 @@ export const posn2566mq5: TraceLesson = {
   }],
   hints: [
     { ...c("Start with the example round (y = 1, x = 1). Line 12 works out y+(x-1)*5 - 1 (the * before the -), keeps the remainder after dividing by 26 (%26), and moves that many letters on from ch, which holds 'A'. The (int) changes nothing here, and ch_count is never used. Line 13 then prints two spaces and the letter. For each y, the for on line 10 runs x = 1 … 6. How much does the next x add to the number, and when does line 15 start a new line?",
-      "{learner}ลองเริ่มจากรอบตัวอย่าง (y = 1, x = 1): บรรทัด 12 คิด y+(x-1)*5 - 1 (คูณก่อนลบ) แล้วเอาเศษจากการหารด้วย 26 (%26) และเลื่อนจาก ch ซึ่งเก็บ 'A' ไปเท่านั้นตัว ส่วน (int) ไม่ได้เปลี่ยนอะไร และไม่มีบรรทัดไหนใช้ ch_count เลย จากนั้นบรรทัด 13 พิมพ์ช่องว่างสองช่องแล้วตามด้วยตัวอักษร สำหรับ y แต่ละค่า for ในบรรทัด 10 วน x = 1 … 6 แล้ว x ค่าถัดไปทำให้ตัวเลขเพิ่มขึ้นเท่าไร และบรรทัด 15 ขึ้นบรรทัดใหม่เมื่อไร?"),
+      "{learner}ลองเริ่มจากรอบตัวอย่าง (y = 1, x = 1):\nบรรทัด 12 คิด y+(x-1)*5 - 1 (คูณก่อนลบ) แล้วเอาเศษจากการหารด้วย 26 (%26) และเลื่อนจาก ch ซึ่งเก็บ 'A' ไปเท่านั้นตัว\nส่วน (int) ไม่ได้เปลี่ยนอะไร และไม่มีบรรทัดไหนใช้ ch_count เลย\nจากนั้นบรรทัด 13 พิมพ์ช่องว่างสองช่องแล้วตามด้วยตัวอักษร\nสำหรับ y แต่ละค่า for ในบรรทัด 10 วน x = 1 … 6\nแล้ว x ค่าถัดไปทำให้ตัวเลขเพิ่มขึ้นเท่าไร และบรรทัด 15 ขึ้นบรรทัดใหม่เมื่อไร?"),
       math: [
         c('Line 12: the number is y + (x − 1) × 5 − 1, and the letter is ch + that number%26, with ch = \'A\'.',
           'บรรทัด 12: ตัวเลขคือ y + (x − 1) × 5 − 1 แล้วตัวอักษรคือ ch + (ตัวเลขนั้น%26) โดย ch = \'A\''),
@@ -402,7 +402,7 @@ export const posn2566mq5: TraceLesson = {
           'ในหนึ่งบรรทัด x เป็น 1 … 6 และ x ที่เพิ่มขึ้นหนึ่งทำให้ตัวเลขเพิ่มขึ้น 5'),
       ] },
     { ...c("Too many rounds to write them all: fill in the first few, then spot the pattern. Along a line, x goes up by 1, so the number goes up by 5. Each new y adds 1, so each line starts one letter later than the line before. In the last column x = 6: once the number reaches 26, %26 takes 26 away, so the letter starts again from 'A'. Line 15 is outside the { } of the inner loop, so the output has one line for each y. Write every line the way printf prints it: two spaces before every letter.",
-      "รอบเยอะเกินกว่าจะเขียนครบ ให้เขียนสองสามรอบแรก แล้วหาแบบรูป ในบรรทัดเดียวกัน x เพิ่มทีละ 1 ตัวเลขจึงเพิ่มทีละ 5 ส่วน y ที่เพิ่มขึ้น 1 ทำให้แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหนึ่งตัวอักษร ในคอลัมน์สุดท้าย x = 6: เมื่อตัวเลขถึง 26 แล้ว %26 จะหัก 26 ออก ตัวอักษรจึงเริ่มใหม่จาก 'A' บรรทัด 15 อยู่นอก { } ของลูปใน ผลลัพธ์จึงมีหนึ่งบรรทัดต่อ y หนึ่งค่า แล้วเขียนทุกบรรทัดตามที่ printf พิมพ์: ช่องว่างสองช่องหน้าตัวอักษรทุกตัว"),
+      "รอบเยอะเกินกว่าจะเขียนครบ ให้เขียนสองสามรอบแรก แล้วหาแบบรูป\nในบรรทัดเดียวกัน x เพิ่มทีละ 1 ตัวเลขจึงเพิ่มทีละ 5\nส่วน y ที่เพิ่มขึ้น 1 ทำให้แต่ละบรรทัดเริ่มช้ากว่าบรรทัดก่อนหนึ่งตัวอักษร\nในคอลัมน์สุดท้าย x = 6: เมื่อตัวเลขถึง 26 แล้ว %26 จะหัก 26 ออก ตัวอักษรจึงเริ่มใหม่จาก 'A'\nบรรทัด 15 อยู่นอก { } ของลูปใน ผลลัพธ์จึงมีหนึ่งบรรทัดต่อ y หนึ่งค่า\nแล้วเขียนทุกบรรทัดตามที่ printf พิมพ์: ช่องว่างสองช่องหน้าตัวอักษรทุกตัว"),
       math: [
         c('y = 1: the numbers are 0, 5, 10, 15, 20, 25, so \'A\' + 0 = \'A\', \'A\' + 5 = \'F\', \'A\' + 10 = \'K\', \'A\' + 15 = \'P\', \'A\' + 20 = \'U\', \'A\' + 25 = \'Z\'.',
           'y = 1: ตัวเลขคือ 0, 5, 10, 15, 20, 25 จึงได้ \'A\' + 0 = \'A\', \'A\' + 5 = \'F\', \'A\' + 10 = \'K\', \'A\' + 15 = \'P\', \'A\' + 20 = \'U\', \'A\' + 25 = \'Z\''),
@@ -538,7 +538,7 @@ export const posn2566mq4: TraceLesson = {
   quiz: [],
   hints: [
     { ...c('Line 6 runs only when line 5 is true, that is when x divides by 3, and it prints the character \'B\'+x: \'B\'+1 is \'C\', so \'B\'+6 is \'H\'. Line 11 does the same for the x that line 10 lets through, when x divides by 5. List the letters each line prints: those are the sets A and B, each letter written once.',
-      'บรรทัด 6 ทำงานเฉพาะเมื่อบรรทัด 5 เป็นจริง คือเมื่อ x หารด้วย 3 ลงตัว และพิมพ์ตัวอักษร \'B\'+x โดย \'B\'+1 คือ \'C\' ดังนั้น \'B\'+6 คือ \'H\' บรรทัด 11 ทำแบบเดียวกันกับ x ที่บรรทัด 10 ปล่อยผ่าน คือเมื่อ x หารด้วย 5 ลงตัว {learner}ลองเขียนตัวอักษรที่แต่ละบรรทัดพิมพ์ นั่นคือเซต A และ B โดยเขียนแต่ละตัวครั้งเดียว'),
+      'บรรทัด 6 ทำงานเฉพาะเมื่อบรรทัด 5 เป็นจริง คือเมื่อ x หารด้วย 3 ลงตัว และพิมพ์ตัวอักษร \'B\'+x โดย \'B\'+1 คือ \'C\' ดังนั้น \'B\'+6 คือ \'H\'\nบรรทัด 11 ทำแบบเดียวกันกับ x ที่บรรทัด 10 ปล่อยผ่าน คือเมื่อ x หารด้วย 5 ลงตัว\n{learner}ลองเขียนตัวอักษรที่แต่ละบรรทัดพิมพ์ นั่นคือเซต A และ B โดยเขียนแต่ละตัวครั้งเดียว'),
       math: [
         c('Line 6 prints \'B\' + x when x%3 == 0, for x = 4 … 24.',
           'บรรทัด 6 พิมพ์ \'B\' + x เมื่อ x%3 == 0 สำหรับ x = 4 … 24'),
@@ -548,7 +548,7 @@ export const posn2566mq4: TraceLesson = {
           'A ∩ B: อยู่ในทั้งสองเซต ส่วน B – A: อยู่ใน B แต่ไม่อยู่ใน A และ X ∪ Y: อยู่ในเซตใดเซตหนึ่ง'),
       ] },
     { ...c('The first loop starts at x = 4 and the second at x = 3, and both stop before 25, so the last x is 24. A ∩ B keeps the letters that are in both sets, B – A keeps the letters of B that are not in A, and (B ∩ A) ∪ B joins B ∩ A to B: look at what B ∩ A can add to B.',
-      'ลูปแรกเริ่มที่ x = 4 ลูปที่สองเริ่มที่ x = 3 และทั้งสองลูปหยุดก่อน 25 ค่าสุดท้ายของ x จึงเป็น 24 ส่วน A ∩ B เก็บตัวอักษรที่อยู่ในทั้งสองเซต B – A เก็บตัวอักษรของ B ที่ไม่อยู่ใน A และ (B ∩ A) ∪ B รวม B ∩ A เข้ากับ B ลองดูว่า B ∩ A เพิ่มอะไรให้ B ได้บ้าง'),
+      'ลูปแรกเริ่มที่ x = 4 ลูปที่สองเริ่มที่ x = 3 และทั้งสองลูปหยุดก่อน 25 ค่าสุดท้ายของ x จึงเป็น 24\nส่วน A ∩ B เก็บตัวอักษรที่อยู่ในทั้งสองเซต B – A เก็บตัวอักษรของ B ที่ไม่อยู่ใน A และ (B ∩ A) ∪ B รวม B ∩ A เข้ากับ B\nลองดูว่า B ∩ A เพิ่มอะไรให้ B ได้บ้าง'),
       math: [
         c('Line 6: x = 6, 9, …, 24 → A = {setA}',
           'บรรทัด 6: x = 6, 9, …, 24 จึงได้ A = {setA}'),
@@ -694,7 +694,7 @@ export const posn2566mq1: TraceLesson = {
   quiz: [],
   hints: [
     { ...c('Section A (lines 3–12) runs a = 0 to 3 and, for each a, b = 1 to 4, printing m = a+b; line 7 is never true, since a+b is at most 7. Section B (lines 13–21) runs a = -1 to 2 the same way, and line 16 makes m 0 when a+b is more than 5. Each printf("\\n") ends one row, so A and B are 4 rows of 4 numbers.',
-      'ส่วน A (บรรทัด 3–12) วน a = 0 ถึง 3 และสำหรับ a แต่ละค่า วน b = 1 ถึง 4 แล้วพิมพ์ m = a+b โดยบรรทัด 7 ไม่เคยเป็นจริง เพราะ a+b มากที่สุดคือ 7 ส่วน B (บรรทัด 13–21) วน a = -1 ถึง 2 แบบเดียวกัน และบรรทัด 16 ทำให้ m เป็น 0 เมื่อ a+b มากกว่า 5 คำสั่ง printf("\\n") แต่ละครั้งจบหนึ่งแถว A และ B จึงมี 4 แถว แถวละ 4 ตัวเลข'),
+      'ส่วน A (บรรทัด 3–12) วน a = 0 ถึง 3 และสำหรับ a แต่ละค่า วน b = 1 ถึง 4 แล้วพิมพ์ m = a+b โดยบรรทัด 7 ไม่เคยเป็นจริง เพราะ a+b มากที่สุดคือ 7\nส่วน B (บรรทัด 13–21) วน a = -1 ถึง 2 แบบเดียวกัน และบรรทัด 16 ทำให้ m เป็น 0 เมื่อ a+b มากกว่า 5\nคำสั่ง printf("\\n") แต่ละครั้งจบหนึ่งแถว A และ B จึงมี 4 แถว แถวละ 4 ตัวเลข'),
       math: [
         c('Section A: a = 0 … 3 make the rows and b = 1 … 4 the columns, each cell m = a+b (line 7 is never true: a+b ≤ 7).',
           'ส่วน A: a = 0 … 3 เป็นแถว และ b = 1 … 4 เป็นหลัก แต่ละช่องคือ m = a+b (บรรทัด 7 ไม่เคยเป็นจริง เพราะ a+b ≤ 7)'),
@@ -704,7 +704,7 @@ export const posn2566mq1: TraceLesson = {
           'แต่ละช่องของ A × B คือแถวหนึ่งของ A คูณกับหลักหนึ่งของ B ทีละตัว แล้วบวกผลคูณทั้งสี่'),
       ] },
     { ...c('Each cell of AB takes one row of A and one column of B: multiply them number by number and add the four products. Row 1, column 1 uses A’s first row and B’s first column. Work through AB row by row, and write each cell down before the next.',
-      '{learner}ลองหาสมาชิกแต่ละตัวของ A × B จากแถวหนึ่งของ A กับหลักหนึ่งของ B โดยคูณทีละคู่แล้วบวกผลคูณทั้งสี่ สมาชิกแถวที่ 1 หลักที่ 1 ใช้แถวแรกของ A กับหลักแรกของ B ทำทีละแถว และจดแต่ละช่องไว้ก่อนทำช่องถัดไป'),
+      '{learner}ลองหาสมาชิกแต่ละตัวของ A × B จากแถวหนึ่งของ A กับหลักหนึ่งของ B โดยคูณทีละคู่แล้วบวกผลคูณทั้งสี่\nสมาชิกแถวที่ 1 หลักที่ 1 ใช้แถวแรกของ A กับหลักแรกของ B\nทำทีละแถว และจดแต่ละช่องไว้ก่อนทำช่องถัดไป'),
       math: [
         c('A, row by row: 1 2 3 4 / 2 3 4 5 / 3 4 5 6 / 4 5 6 7.',
           'A ทีละแถว: 1 2 3 4 / 2 3 4 5 / 3 4 5 6 / 4 5 6 7'),
@@ -835,7 +835,7 @@ export const posn2566mq2: TraceLesson = {
   }],
   hints: [
     { ...c('y takes 6, 4 and 2 (y=y-2 until y>0 is false), and for each y, x takes 2, 3 and 4: three rows of three numbers. Line 6 makes m = x+y, and line 8 takes x+y away again only when x+y is more than 6.',
-      'ค่า y เป็น 6, 4 และ 2 (เพราะ y=y-2 จนกว่า y>0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข บรรทัด 6 ทำให้ m = x+y และบรรทัด 8 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
+      'ค่า y เป็น 6, 4 และ 2 (เพราะ y=y-2 จนกว่า y>0 จะเป็นเท็จ) และสำหรับ y แต่ละค่า x เป็น 2, 3 และ 4 จึงได้ 3 แถว แถวละ 3 ตัวเลข\nบรรทัด 6 ทำให้ m = x+y และบรรทัด 8 จะลบ x+y ออกอีกครั้งเฉพาะเมื่อ x+y มากกว่า 6'),
       math: [
         c('Rows: y = 6, 4, 2; columns: x = 2, 3, 4.',
           'แถว: y = 6, 4, 2 และหลัก: x = 2, 3, 4'),
@@ -849,7 +849,7 @@ export const posn2566mq2: TraceLesson = {
           'ผลบวกคือการบวกตัวเลขทั้งเก้าตัวในตาราง'),
       ] },
     { ...c('Write the grid row by row as it is printed. Look at the first row before you expand the determinant; for the sum, add all nine numbers.',
-      '{learner}ลองเขียนตารางทีละแถวตามที่พิมพ์ออกมา ดูแถวแรกให้ดีก่อนกระจายหาดีเทอร์มิแนนต์ ส่วนผลรวมให้บวกตัวเลขทั้ง 9 ตัว'),
+      '{learner}ลองเขียนตารางทีละแถวตามที่พิมพ์ออกมา\nดูแถวแรกให้ดีก่อนกระจายหาดีเทอร์มิแนนต์\nส่วนผลรวมให้บวกตัวเลขทั้ง 9 ตัว'),
       math: [
         c('y = 6: x+y = 8, 9, 10, each > 6, so line 8 makes m = 8 − 8 = 0, 9 − 9 = 0 and 10 − 10 = 0.',
           'y = 6: x+y = 8, 9, 10 มากกว่า 6 ทุกตัว บรรทัด 8 จึงทำให้ m = 8 − 8 = 0, 9 − 9 = 0 และ 10 − 10 = 0'),
@@ -972,7 +972,7 @@ export const posn2566mq3: TraceLesson = {
   }],
   hints: [
     { ...c('The box on line 6 is the graph written as y in terms of x. A straight line that crosses the y axis at c and has slope m is y = m*x + c, so put the slope and the crossing point from the question into it. Check it on the example row: when x is 3, y must be 4.',
-      'กรอบในบรรทัด 6 คือกราฟที่เขียนในรูป y เท่ากับฟังก์ชันของ x เส้นตรงที่ตัดแกน y ที่ c และมีความชัน m คือ y = m*x + c {learner}ลองแทนความชันและจุดตัดจากโจทย์ลงไป แล้วตรวจกับแถวตัวอย่าง: เมื่อ x เป็น 3 ค่าของ y ต้องเป็น 4'),
+      'กรอบในบรรทัด 6 คือกราฟที่เขียนในรูป y เท่ากับฟังก์ชันของ x\nเส้นตรงที่ตัดแกน y ที่ c และมีความชัน m คือ y = m*x + c\n{learner}ลองแทนความชันและจุดตัดจากโจทย์ลงไป\nแล้วตรวจกับแถวตัวอย่าง: เมื่อ x เป็น 3 ค่าของ y ต้องเป็น 4'),
       math: [
         c('A straight line with slope m that crosses the y axis at c: y = m × x + c.',
           'เส้นตรงที่มีความชัน m และตัดแกน y ที่ c: y = m × x + c'),
@@ -982,7 +982,7 @@ export const posn2566mq3: TraceLesson = {
           'ผลบวกของลำดับที่เพิ่มขึ้นเท่ากัน = (จำนวนพจน์) × (พจน์แรก + พจน์สุดท้าย) ÷ 2'),
       ] },
     { ...c('The for on line 4 runs for x = 3 to 9 (x<10 stops at 10), and line 7 prints y in each pass. Each pass adds 1 to x, so y goes up by 3 each time. Add all the y line 7 prints: the first and the last make a pair with the same total as the second and the second to last …',
-      'ลูป for ในบรรทัด 4 วนเมื่อ x = 3 ถึง 9 (เพราะ x<10 หยุดที่ 10) และบรรทัด 7 พิมพ์ y ทุกครั้งที่วน การวนแต่ละครั้ง x เพิ่ม 1 ค่าของ y จึงเพิ่มครั้งละ 3 {learner}ลองบวก y ทุกค่าที่บรรทัด 7 พิมพ์ โดยจับคู่ค่าแรกกับค่าสุดท้าย ซึ่งรวมได้เท่ากับค่าที่สองกับค่ารองสุดท้าย …'),
+      'ลูป for ในบรรทัด 4 วนเมื่อ x = 3 ถึง 9 (เพราะ x<10 หยุดที่ 10) และบรรทัด 7 พิมพ์ y ทุกครั้งที่วน\nการวนแต่ละครั้ง x เพิ่ม 1 ค่าของ y จึงเพิ่มครั้งละ 3\n{learner}ลองบวก y ทุกค่าที่บรรทัด 7 พิมพ์ โดยจับคู่ค่าแรกกับค่าสุดท้าย ซึ่งรวมได้เท่ากับค่าที่สองกับค่ารองสุดท้าย …'),
       math: [
         // The box's line goes here, not in hint 1: the code, the column, the replay and the quiz hide it until hint 2
         // (Relief's 11:42 P3).

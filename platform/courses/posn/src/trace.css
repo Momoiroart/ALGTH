@@ -246,6 +246,14 @@
    widening the card past its column on a phone (Relief's 16:54 P2). */
 .trace-math .trace-output{margin-top:4px}
 .trace-hint,.trace-math,.trace-math>li{min-width:0}
+/* Hint readability (the Owner, 9 Oct): one sentence per line; a code chip moves to the next line whole (it wraps inside
+   only when longer than the line); an equation breaks only before "=". Thai gets a size and line height that leave
+   room for its vowel and tone marks. */
+.trace-hint-text{display:grid;gap:6px}
+.trace-hint-text>p{margin:0}
+.trace-hints code{display:inline-block;max-width:100%;overflow-wrap:anywhere;vertical-align:baseline}
+.trace-eq{display:inline-block;max-width:100%;white-space:pre-wrap;font-variant-numeric:tabular-nums}
+.trace-hint-text:lang(th)>p,.trace-math:lang(th)>li{font-size:17px;line-height:1.85}
 /* Program output inside prose keeps its spaces ("13  80" is not "13 80"); a multi-line output is shown as printed. The
    math steps too: hint 2 ends with the output (Relief's 11:42 P2: 2566m Q6 showed the known wrong 13 80). */
 .trace-worked>p,.trace-say p,.trace-math li{white-space:pre-wrap}
