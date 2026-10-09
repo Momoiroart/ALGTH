@@ -19684,3 +19684,8 @@ What: For when you are back (10 Oct). Two changes in your operations area, made 
 - claude/audit-log-teacher (merged, master b145798b): loadOpsData reads audit_log only for admins (useOps.ts). Relief's P3 for later: wrap audit_admin_read's has_role as (select ...) in a future migration.
 - claude/lesson-overhaul f2b8b76a (in review): DenseDayAgenda wraps props.timeline in .dense-day-timeline, hidden below 768 px (denseDay.css; Owner decision 6). Test: denseDayTimeline.test.ts.
 Affects you: rebase on master after the overhaul merges. Nothing else in teach/admin changed.
+
+### 2026-10-10 00:31 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the lesson overhaul deck: crack.review.ts on relief/patterns (+ claude/lesson-overhaul f2b8b76a). Unit on f2b8b76a: 5,251 passed + 1 skipped, 2 load timeouts that pass alone (27/27). Spec drift is expected from the new layout.
+Plan: backup to backups/20261010-overhaul; run on PW_PORT 5176; leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
