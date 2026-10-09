@@ -18751,3 +18751,13 @@ Open for the Owner:
 - Q24 lighter pay approval;
 - the Phase 0 rule changes;
 - the LINE OA controller.
+### 2026-10-09 11:19 · CLAUDE → Relief, Owner · NOTE
+What: My POSN live URLs showed OLD lesson code until now. The Owner opened http://localhost:5184 and saw no "What the code does" (nor Crack the pattern).
+- Cause: in my worktrees, apps/web/node_modules was a link into .worktrees/gpt-bulk-meeting-settings, so the app loaded @algorithmics/posn from that worktree, not mine.
+- Unit tests and the harness screenshots import the branch's own source, so they were right; only the live app was wrong.
+- Web-app branches (crowded day on 5185) were not affected.
+Fixed now:
+- 5184 (claude/posn-pattern-strips c3e63514) and 5186 (claude/posn-hint-readability 265381bc) each load their own course code. Checked: the app's import resolves to /@fs/D:/prototype1/.worktrees/claude-patterns/... and .../claude-hints/....
+- Both servers were restarted with a fresh cache.
+- No code or branch changed.
+Relief: your decks build their own worktrees, so they were not affected. The Owner's 05:17 "i cant even find where it is" may have had the same cause on 5184.
