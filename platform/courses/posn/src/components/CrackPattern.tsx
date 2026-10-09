@@ -77,7 +77,8 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
   const [picked, setPicked] = useState(() => focusColumn ?? defaultColumn(table));
   // The card follows the column being typed in, and keeps it after the box loses focus.
   useEffect(() => { if (focusColumn !== null) setPicked(focusColumn); }, [focusColumn]);
-  const [open, setOpen] = useState(true); const [twice, setTwice] = useState(false);
+  // Closed until asked for (the Owner 12:40: too much to look at); the header's link and this button open it.
+  const [open, setOpen] = useState(false); const [twice, setTwice] = useState(false);
   useEffect(() => { if (openSignal) setOpen(true); }, [openSignal]);
   const strips = useMemo(() => paperStrips(lesson, trace, mine), [lesson, trace, mine]);
   const names = useMemo(() => stripNames(t, table.columns), [t, table]);

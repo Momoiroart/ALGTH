@@ -13,6 +13,7 @@ import type { Locale } from '../types.ts';
 import type { CellSource, CellView, StageCell, StageRecipe, UnitRef } from '../stage/model.ts';
 import { rowViews, type StageFamily } from '../stage/run.ts';
 import { GameStage } from './GameStage.tsx';
+import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 
 /** Which pane a narrow box shows (both show side by side when it is wide); a per-device convenience, never required. */
@@ -54,14 +55,16 @@ function history(recipe: StageRecipe, rows: readonly (readonly string[])[], name
   return last < 0 ? [] : rows.slice(0, r + 1).map(row => norm(row[last]));
 }
 
-export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick, onWorkOut = () => undefined }: {
+export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick, withGame = true, jump = null }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; focus: StageFocus; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   /** False for the cell the child is still typing in (no mark until it settles). */
   settled?: (column: number) => boolean;
   onPick: (row: number, col: number) => void;
-  /** The game view's jump: starts a far round on the scratch paper. */
-  onWorkOut?: (round: number, column: number, start: string) => void;
+  /** The game view in this box, behind Clear / Game tabs (a phone, a tablet); a wide page shows it in its side panel. */
+  withGame?: boolean;
+  /** The far round's check (JumpMath), for the game's leap to the flag. */
+  jump?: JumpState | null;
 }) {
   const [pane, setPane] = useState<'clear' | 'game'>('clear');
   useEffect(() => { setPane(savedPane()); }, []);
@@ -103,13 +106,15 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
     <section className="trace-stage" aria-labelledby={`${id}-stage`} data-given={given || undefined}>
       <h3 id={`${id}-stage`}><Cpu size={20} aria-hidden="true"/>{t.stageTitle}<small>{roundName}</small></h3>
       <p className="trace-help"><Prose text={t.stageHelp}/></p>
-      {/* Side by side when the box is wide (the Owner 11:53); tabs when it is narrow (a phone, a tablet). */}
-      <div className="trace-stage-tabs" role="group" aria-label={t.stageViews}>
-        {(['clear', 'game'] as const).map(each => (
-          <button key={each} type="button" aria-pressed={pane === each} onClick={() => choose(each)}>{each === 'clear' ? t.stageClear : t.stageGame}</button>
-        ))}
-      </div>
-      <div className="trace-stage-panes" data-pane={pane}>
+      {/* On a wide page the game is beside the table in the side panel (the Owner 12:40: one scroll); narrower, tabs here. */}
+      {withGame && (
+        <div className="trace-stage-tabs" role="group" aria-label={t.stageViews}>
+          {(['clear', 'game'] as const).map(each => (
+            <button key={each} type="button" aria-pressed={pane === each} onClick={() => choose(each)}>{each === 'clear' ? t.stageClear : t.stageGame}</button>
+          ))}
+        </div>
+      )}
+      <div className="trace-stage-panes" data-pane={withGame ? pane : 'clear'}>
       <div className="trace-stage-clear">
       <ol className="trace-stage-lines">
         {recipe.cells.map(cell => {
@@ -143,7 +148,8 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
       <p className="trace-help trace-stage-why" data-shown={view?.mark === 'look' || undefined} aria-hidden={view?.mark !== 'look' || undefined}>
         {given ? t.stageGiven : !current.recipe ? t.stageNoCheck : fill(t.stageLookWhy, { where: cellName(t, current, roundName) })}
       </p>
-      <div className="trace-stage-vars" role="group" aria-label={t.stageVars}>
+      {/* Beside the game (a wide page) the slimes show the values: no second set of boxes (the Owner 12:40: one scroll). */}
+      {withGame && <div className="trace-stage-vars" role="group" aria-label={t.stageVars}>
         {names.map(name => {
           const at = valueAt(recipe, rows, name, r, col); const series = history(recipe, rows, name, r).slice(-10);
           const plain = series.every(value => value === '' || /^-?\d+$/.test(value));
@@ -163,7 +169,7 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
             </div>
           );
         })}
-      </div>
+      </div>}
       {loop && (
         <p className="trace-stage-check">
           {/* A leading space keeps "Line 12" a word of its own when the page is read as plain text. */}
@@ -175,8 +181,8 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
         </p>
       )}
       </div>
-      <GameStage id={id} locale={locale} t={t} example={example} recipe={recipe} family={family} rows={rows} row={r} col={col} views={views}
-        chars={chars} charTargets={charTargets} onPick={onPick} onWorkOut={onWorkOut}/>
+      {withGame && <GameStage id={id} locale={locale} t={t} example={example} recipe={recipe} family={family} rows={rows} row={r} col={col}
+        chars={chars} charTargets={charTargets} settled={settled} jump={jump} onPick={onPick}/>}
       </div>
       <p className="trace-sr trace-stage-say" aria-live="polite">{say}</p>
     </section>

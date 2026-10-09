@@ -6,6 +6,8 @@ import { ArrowDown, ChartColumnIncreasing, Check, RotateCcw, Star } from 'lucide
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { CodeStage, defaultFocus, type StageFocus } from './components/CodeStage.tsx';
+import { GameStage } from './components/GameStage.tsx';
+import { JumpMath, type JumpState } from './components/JumpMath.tsx';
 import { CodeView } from './components/CodeView.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
 import { CrackPattern } from './components/CrackPattern.tsx';
@@ -171,6 +173,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
   const [stageCell, setStageCell] = useState<StageFocus | null>(null);
+  // The far round's check from "Jump to a far round", for the game's leap to the flag.
+  const [jump, setJump] = useState<JumpState | null>(null);
   // The cell being typed in: no mark for it until a pause, Enter or leaving the box (Relief 11:37, P2 6).
   const [typing, setTyping] = useState<StageFocus | null>(null);
   useEffect(() => { if (!typing) return; const timer = window.setTimeout(() => setTyping(null), 700); return () => window.clearTimeout(timer); }, [typing, sheet.rows]);
@@ -336,6 +340,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       update({ ...sheet, rows: [...sheet.rows, ...Array.from({ length: row - 1 - table.example - sheet.rows.length + 1 }, () => table.columns.map(() => ''))].slice(0, table.maxRows - table.example) });
       return;
     }
+    scratchLine(start);
+  };
+  /** A line on the scratch paper, focused: the one already started with this text, else the first blank one, else a new one. */
+  const scratchLine = (start: string) => {
     const started = calc.findIndex(text => text.startsWith(start.trim()));
     if (started >= 0) { document.getElementById(`${id}-calc-${started}`)?.focus(); return; }
     if (blankCalc >= 0) { workLine.current = blankCalc; editCalc(blankCalc, start); return; }
@@ -373,6 +381,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
   // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
   const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
+  const pickCell = (row: number, col: number) => document.getElementById(`${id}-r${row}-c${col}`)?.focus();
   const settled = useCallback((column: number) => !(typing && typing.row === stageFocus.row && typing.col === column), [typing, stageFocus.row]);
   // The strip that sticks above the table (at every width while a box has focus: P2 5) carries the chosen line's numbers
   // and its settled mark, as a chip with a word like the stage's (P3).
@@ -432,22 +441,25 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
           </div>
-          {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it; on a
-              wide page it spans the working space and the panel, so the clear and game views sit side by side. */}
-          <div className="trace-stage-slot">
-            <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
-              chars={charNames} charTargets={charColumns} settled={settled} onPick={(row, col) => document.getElementById(`${id}-r${row}-c${col}`)?.focus()}
-              onWorkOut={workOut}/>
-          </div>
           <div className="trace-work">
+            {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it, in the
+                clear view; the game view is beside it in the side panel on a wide page (12:40: one scroll), or behind tabs. */}
+            <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={!wide} jump={jump}/>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
             {/* The computer's whole run only after a pass; once the answer was shown the worked answer has it. */}
+            {/* The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check. */}
+            <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
+              onScratch={scratchLine} onResult={setJump}/>
             <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
             <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>
           </div>
           <div className="trace-panel">
+            {/* The game view beside the table (a wide page): its slimes follow the clear view's chosen cell. */}
+            {wide && <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell}/>}
             {wide && predictCard}
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}

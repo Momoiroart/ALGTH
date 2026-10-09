@@ -65,3 +65,39 @@ export function checkJump(recipe: StageRecipe, family: StageFamily, rows: readon
   }
   return before[column] === mine ? 'right' : 'look';
 }
+
+/**
+ * The rule a column's values follow in the child's own rows (the Owner, 9 Oct 12:40: "the Math solution that help
+ * finding the value between loop is now must be telling"): a steady change, the two before added, a change that grows
+ * by the same step each round, or a steady multiply; null when no such rule shows in the last few rows.
+ */
+export type JumpRule =
+  | { kind: 'step'; d: number }
+  | { kind: 'two' }
+  | { kind: 'grow'; c: number; e: number }
+  | { kind: 'times'; r: number };
+export function ruleOf(values: readonly number[]): JumpRule | null {
+  const v = values.slice(-5);
+  if (v.length < 3) return null;
+  const d = v.slice(1).map((x, k) => x - v[k]);
+  if (d.every(x => x === d[0])) return { kind: 'step', d: d[0] };
+  if (v.length >= 4 && v.slice(2).every((x, k) => x === v[k] + v[k + 1])) return { kind: 'two' };
+  const e = d.slice(1).map((x, k) => x - d[k]);
+  if (v.length >= 4 && e.every(x => x === e[0]) && e[0] !== 0) return { kind: 'grow', c: d[d.length - 1], e: e[0] };
+  if (v.every(x => x !== 0) && v.slice(1).every((x, k) => x % v[k] === 0)) {
+    const r = v[1] / v[0];
+    if (r !== 1 && v.slice(1).every((x, k) => x === v[k] * r)) return { kind: 'times', r };
+  }
+  return null;
+}
+/**
+ * The far round's value as a sum the child can work out on the scratch paper, from their last full row: `last` is that
+ * row's value, `k` the jumps from it. In C's own operators (the scratch paper reads them); null for a rule with no
+ * short sum (the two before added, a multiply: the scratch paper cannot raise to a power).
+ */
+export function farSum(rule: JumpRule, last: number, k: number): string | null {
+  const signed = (n: number) => (n < 0 ? `(${n})` : String(n));
+  if (rule.kind === 'step') return `${signed(last)} + ${k} * ${signed(rule.d)}`;
+  if (rule.kind === 'grow') return `${signed(last)} + ${k} * ${signed(rule.c)} + ${signed(rule.e)} * ${k} * ${k + 1} / 2`;
+  return null;
+}

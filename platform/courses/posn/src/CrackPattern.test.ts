@@ -324,11 +324,9 @@ describe('the "?" (mounted)', () => {
     expect(figure()?.getAttribute('data-active')).toBeNull();
     expect(pressed()?.textContent).toContain(lesson.table.columns[2].var);
   });
-  it('opens a hidden card when the header link is followed', async () => {
+  it('starts closed (the Owner 9 Oct 12:40: too much to look at) and opens when the header link is followed', async () => {
     await mount(['']);
     const body = () => find(element => element.getAttribute('id') === `${lesson.id}-crack-body`)!;
-    const toggle = find(element => element.getAttribute('aria-controls') === `${lesson.id}-crack-body`)!;
-    await act(async () => { reactProps(toggle).onClick(); await settle(); });
     expect(reactProps(body()).hidden).toBe(true);
     const link = find(element => element.getAttribute('href') === `#${lesson.id}-crack`)!;
     await act(async () => { reactProps(link).onClick({ preventDefault() {} }); await settle(); });

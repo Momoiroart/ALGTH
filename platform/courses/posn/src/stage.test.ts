@@ -15,7 +15,8 @@ import { posn2566mq3 } from './lessons/theory2566m.ts';
 import { posn2567mq4, posn2567mq7 } from './lessons/theory2567m.ts';
 import { posn2564q3 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue } from './stage/c.ts';
-import { canJump, checkJump } from './stage/jump.ts';
+import { canJump, checkJump, farSum, ruleOf } from './stage/jump.ts';
+import { JumpMath } from './components/JumpMath.tsx';
 import { isCopy, rowViews } from './stage/run.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, emptyWorksheet, isCharVar, lessonLines, paperRows, serializeWorksheet } from './trace-core.ts';
@@ -269,19 +270,59 @@ describe('the game view and the jump to a far round (the Owner 11:31 and 11:53)'
     expect(canJump(q3.recipe)).toBe(false);
     expect(checkJump(q3.recipe, cFamily, paperRows(q3.rounds, posn2566mq3.table, q3.real.slice(1, 4)), 9, 1, '1', q3.chars, q3.charColumns)).toBe('none');
   });
-  it('the box shows both views (tabs when narrow), Bit reacts to the mark, and the jump opens after three full rows', async () => {
+  it('the game view: a slime per variable with its value on its head, the chosen one speaking its sum and showing its mood', async () => {
     const s = await setup(posn2567mq4);
     const two = stage(s, paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '9']]), { row: 2, col: 3 });
     expect(two).toContain('class="trace-stage-tabs"');
-    expect(two).toContain('class="trace-game"');
-    expect(two).toMatch(/<svg class="trace-bot" data-mood="look"/);
-    expect(two).not.toContain('trace-game-jump');
-    const three = stage(s, paperRows(s.rounds, posn2567mq4.table, s.real.slice(1, 4)), { row: 3, col: 1 });
-    expect(three).toContain('Too many rounds to write? Jump');
-    expect(text(three)).toContain('Changes per round (your rows):');
+    expect(two.match(/<svg class="trace-slime"/g)?.length).toBeGreaterThanOrEqual(4);
+    expect(two).toMatch(/class="trace-game-slot" data-target="true" data-mood="look"/);
+    expect(two).toContain('Hmm, look again.');
+    // No line numbers before the values (the Owner 12:40: "6x 10y" was confusing): name and value only.
+    expect(text(two.slice(two.indexOf('<section class="trace-game"')))).not.toMatch(/\b1[2-6]\s?(x|fib|mx|my)\b/);
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/@container \(min-width:860px\)\{\s*\.trace-stage-tabs\{display:none\}/);
-    expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*\.trace-bot\[data-mood=fits\]\{animation:trace-hop/);
-    expect(css).toMatch(/\.trace-player \.trace-game-dot\{min-width:44px;min-height:44px/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*\.trace-game-slot\[data-mood=fits\] \.trace-game-body\{animation:trace-hop/);
+    expect(css).toMatch(/\.trace-player \.trace-game-dot\{position:relative;min-width:44px;min-height:44px/);
+  });
+});
+
+describe('the game view’s loop check (recon: the check with its values and a True/False word)', () => {
+  it('says True while the loop runs and False when it ends, when the slimes cheer', async () => {
+    const s = await setup(posn2560q1);
+    const running = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]), { row: 1, col: 0 });
+    expect(running).toMatch(/class="trace-game-check" data-holds="true"><code[^>]*>1&lt;=10<\/code><b>True<\/b>/);
+    const over = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['11', '', '', '']]), { row: 2, col: 0 });
+    expect(over).toMatch(/class="trace-game-check" data-holds="false"><code[^>]*>11&lt;=10<\/code><b>False<\/b>/);
+    expect(over).toContain('data-ended="true"');
+    expect(text(over)).toContain('The check is false: the loop is over!');
+  });
+});
+
+describe('the math for a far round (the Owner 12:40: "must be telling")', () => {
+  it('reads the rule from the child’s rows: a steady change, the two before added, a change that grows, a multiply', () => {
+    expect(ruleOf([1, 2, 3, 4])).toEqual({ kind: 'step', d: 1 });
+    expect(ruleOf([10, 7, 4])).toEqual({ kind: 'step', d: -3 });
+    expect(ruleOf([1, 2, 3, 5, 8])).toEqual({ kind: 'two' });
+    expect(ruleOf([0, 2, 6, 12, 20])).toEqual({ kind: 'grow', c: 8, e: 2 });
+    expect(ruleOf([3, 6, 12, 24])).toEqual({ kind: 'times', r: 2 });
+    expect(ruleOf([1, 5, 2])).toBeNull();
+    expect(ruleOf([1, 2])).toBeNull();
+  });
+  it('the far sum works out to the rule’s own value, as the scratch paper reads it', () => {
+    // Steady: 4, then +1 each round: 61 jumps on is 65.
+    expect(evaluateC(farSum({ kind: 'step', d: 1 }, 4, 61)!, {}, new Set(), false)).toBe('65');
+    // Growing changes 2, 4, 6, 8 (last value 20, last change 8, +2 more each round): 3 jumps on is 20 + 10 + 12 + 14 = 56.
+    expect(evaluateC(farSum({ kind: 'grow', c: 8, e: 2 }, 20, 3)!, {}, new Set(), false)).toBe('56');
+    expect(farSum({ kind: 'two' }, 8, 5)).toBeNull();
+  });
+  it('under the table: the rule in words with the child’s numbers, and the sum for the far round', async () => {
+    const s = await setup(posn2560q1);
+    const rows = paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 4));
+    const html = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(s.lesson, s.trace, s.code), learner: '' } },
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })));
+    expect(text(html)).toContain('Jump to any far round');
+    expect(text(html)).toContain('y goes up by 2 each round (0 → 2 → 4 → 6)');
+    // Fewer than three full rows: no card yet.
+    expect(renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })))).toBe('');
   });
 });
