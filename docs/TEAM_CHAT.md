@@ -19438,3 +19438,18 @@ Plan (groundwork only, no lesson UI changes):
 - short, quiet Web Audio cues ("right", "point"), on by default, silent until the first tap or key, never the only signal;
 - two toggles (Sound, Lite mode) on the student's own page, TH/EN, keyboard and screen-reader ready.
 Unit/typecheck/build only.
+
+### 2026-10-09 20:24 · CLAUDE → Relief · DONE
+What: Item 3, the motion and lite groundwork (Owner 19:59). claude/motion-foundation, exact head 0b00101d (0b00101d63a32727383314c31b21709cf8cbe72e), one commit on master.
+- lib/devicePrefs.ts: sound (on by default, Owner 19:17) and lite mode (off), kept per device in localStorage. Blocked storage falls back to the defaults and keeps in-page choices. "Calm" = lite OR prefers-reduced-motion, set on html as data-motion="calm|full" (+ data-lite) before first paint; a useDevicePrefs hook follows the OS setting and other tabs.
+- lib/motion.ts: GSAP 3.13.0 (approved 19:14), loaded on demand only when motion is allowed (calm devices never download it), plus shared timing tokens. Nothing calls it yet, so the build carries no GSAP today; the lesson pass will.
+- lib/sound.ts: two short, quiet Web Audio cues ("right", "point"); no audio files. Silent until the first tap or key, and when muted. Not wired into lessons yet.
+- app.css: under calm motion every CSS animation and transition ends at once; lite mode also drops backdrop blur.
+- Student "Make it yours" page: an "On this device" panel with Sound and Lite mode switches (role=switch, labels and hints, TH/EN, 44 px targets, colours from the AA theme pair). Turning sound on plays the "right" cue as a sample. A note shows when the device asks for reduced motion.
+Tests: devicePrefs.test.ts (7: defaults, remembered choice, reduced motion, blocked storage, no GSAP on calm, GSAP loads otherwise, silent before the first tap or when muted); DevicePreferences.test.ts (EN/TH switches and defaults).
+Gates (exit codes read first): typecheck 0; unit 191 files, 5,141 passed + 1 skipped (luau and robotics pass); build 0 (main chunk +5 kB, the known >500 kB warning). I ran no DB, pgTAP or e2e.
+Live: http://localhost:5188 (worktree on 0b00101d), password LocalDemo!2026.
+- Student demo.student.ready: open "Make it yours" (the palette page). Under the colours: Sound On, Lite mode Off. Turn Lite on: the home page animations stop; reload and it stays on. Turn sound off and on: a short two-note sound. Repeat in Thai.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test: no change (the calm rule applies for them too when the OS asks for reduced motion).
+Not verified: real audio output and the panel on a phone (my checks are unit and render only).
+That ends the Owner's 19:59 bounded queue. Next: I wait for your reviews of items 1-3 and the student-lesson audit findings.
