@@ -1,31 +1,44 @@
 // The tools a child opens when needed (audit 9 Oct, P1-1): Jump to a far round, Crack the pattern, Scratch paper and Hints
 // share one tray, one open at a time, so the lesson shows only the code, the game, the table, Predict and the answer.
 // Every tool stays mounted (hidden when closed), so what a child typed or opened in it is kept when it closes.
+// Narrow pages show the buttons and the open tool together (ToolsTray); a wide page puts the buttons under the code
+// (ToolsBar) and the open tool over the table in place of the game (ToolPanels), so the code and the table stay whole.
 import type { ReactNode } from 'react';
 import { ChartColumnIncreasing, Lightbulb, NotebookPen, Rocket } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 
 export type ToolKey = 'jump' | 'crack' | 'scratch' | 'hints';
+export interface Tool { key: ToolKey; label: string; content: ReactNode }
 const icons = { jump: Rocket, crack: ChartColumnIncreasing, scratch: NotebookPen, hints: Lightbulb } as const;
 
-export function ToolsTray({ id, title, open, onOpen, tools }: {
-  id: string; title: string; open: ToolKey | null; onOpen: (tool: ToolKey | null) => void;
-  tools: { key: ToolKey; label: string; content: ReactNode }[];
-}) {
+interface TrayProps { id: string; title: string; open: ToolKey | null; onOpen: (tool: ToolKey | null) => void; tools: Tool[] }
+
+/** The tool buttons; `labelled` names the group when it stands alone (a wide page), not inside the labelled tray. */
+export function ToolsBar({ id, title, open, onOpen, tools, labelled = false }: TrayProps & { labelled?: boolean }) {
   return (
-    <section className="trace-tools" aria-label={title} data-open={open ?? undefined}>
-      <div className="trace-tools-bar">
-        {tools.map(({ key, label }) => {
-          const Icon = icons[key];
-          return (
-            <button key={key} type="button" className="trace-btn trace-tool" aria-expanded={open === key} aria-controls={`${id}-tool-${key}`}
-              onClick={() => { cue('tap'); onOpen(open === key ? null : key); }}>
-              <Icon size={18} aria-hidden="true"/>{label}
-            </button>
-          );
-        })}
-      </div>
-      {tools.map(({ key, content }) => <div key={key} id={`${id}-tool-${key}`} className="trace-tool-panel" hidden={open !== key}>{content}</div>)}
+    <div className="trace-tools-bar" role={labelled ? 'group' : undefined} aria-label={labelled ? title : undefined}>
+      {tools.map(({ key, label }) => {
+        const Icon = icons[key];
+        return (
+          <button key={key} type="button" className="trace-btn trace-tool" aria-expanded={open === key} aria-controls={`${id}-tool-${key}`}
+            onClick={() => { cue('tap'); onOpen(open === key ? null : key); }}>
+            <Icon size={18} aria-hidden="true"/>{label}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+export function ToolPanels({ id, open, tools }: Pick<TrayProps, 'id' | 'open' | 'tools'>) {
+  return <>{tools.map(({ key, content }) => <div key={key} id={`${id}-tool-${key}`} className="trace-tool-panel" hidden={open !== key}>{content}</div>)}</>;
+}
+
+export function ToolsTray(props: TrayProps) {
+  return (
+    <section className="trace-tools" aria-label={props.title} data-open={props.open ?? undefined}>
+      <ToolsBar {...props}/>
+      <ToolPanels {...props}/>
     </section>
   );
 }

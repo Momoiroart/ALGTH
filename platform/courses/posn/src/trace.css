@@ -82,7 +82,7 @@
 /* 760-1023 px (iPad portrait): a lesson with a line longer than 44 characters (2566m Q5) stacks the code above the work,
    so the working space and answer keep the full width instead of a sliver beside the code. */
 @media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "work" "tools" "panel"}}
-.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(320px,25vw,400px);grid-template-areas:"head head head" "code work panel" "tools work panel";grid-template-rows:auto auto 1fr;column-gap:20px;row-gap:12px}
+.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(320px,25vw,400px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:12px}
 .trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}
 .trace-player[data-wide] .trace-sheet>header h2{grid-area:question}
@@ -628,6 +628,8 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-howto .trace-instruction{margin:4px 0 0}
 /* The tools tray: one button each, one tool open at a time (its panel under the buttons). */
 .trace-tools{display:grid;gap:10px;align-content:start;min-width:0}
+/* An open tool never widens its column (on a wide page the code's width sets it): the tray takes the width it is given. */
+.trace-tools{contain:inline-size}
 .trace-tools-bar{display:flex;flex-wrap:wrap;gap:8px}
 .trace-tool[aria-expanded=true]{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
 .trace-tool-panel{min-width:0}
@@ -645,7 +647,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player .trace-stage{padding:6px;border-width:1px}
 /* Fitted to the screen (data-fit, set by the player when the screen is tall enough): the page does not scroll; each
    column scrolls on its own, the game stays on top of the table, Predict and the answer stay in the side panel's view. */
-.trace-player[data-wide] .trace-sheet[data-fit]{height:var(--trace-fit);grid-template-rows:auto minmax(120px,1fr) minmax(0,max-content);align-items:stretch}
+.trace-player[data-wide] .trace-sheet[data-fit]{height:var(--trace-fit);grid-template-rows:auto minmax(0,1fr);align-items:stretch}
 .trace-player[data-wide] .trace-sheet[data-fit]>:is(.trace-code,.trace-work,.trace-tools,.trace-panel){min-height:0;align-self:stretch;overflow-y:auto;overscroll-behavior:contain}
 /* The middle column: the game and the chosen line stay put, only the table scrolls (its head pinned), so the
    chosen line, its numbers and its mark are always above the box (what the strip did: Relief 11:37, P2 5). */
@@ -656,7 +658,6 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input{scroll-margin-top:72px}
 .trace-player[data-wide] .trace-focus-line{display:none}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{position:static;max-height:none}
-.trace-player[data-wide] .trace-sheet[data-fit]>.trace-tools{max-height:100%}
 /* Wide: a compact step bar (dots and names on one short row). */
 .trace-player[data-wide] .trace-steps li{font-size:14px;gap:6px}
 .trace-player[data-wide] .trace-step-dot{width:24px;height:24px;font-size:13px}
@@ -743,3 +744,9 @@ details.trace-computer,.trace-worked{min-width:0}
 html[data-lite] .trace-game-scene{box-shadow:none}
 html[data-lite] .trace-game-slot .trace-slime{animation:none!important}
 html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-width:3px}
+/* Wide: the tool buttons stay at the foot of the code column while the code scrolls above them, and never widen it; the
+   open tool shows over the table in place of the game and the chosen line (closing it brings them back). */
+.trace-player[data-wide] .trace-code>.trace-tools-bar{contain:inline-size;margin-top:10px}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-code>.trace-tools-bar{position:sticky;bottom:0;z-index:2;padding-top:8px;background:var(--color-surface)}
+.trace-player[data-wide] .trace-work[data-tool]>:is(.trace-game,.trace-stage){display:none}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-tool-panel:not([hidden]){flex:0 1 auto;min-height:0;max-height:60%;overflow:auto;overscroll-behavior:contain}
