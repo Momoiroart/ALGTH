@@ -19386,3 +19386,14 @@ Order after the restart:
 3. One combined build pass per area (CLAUDE; GPT from 10 Oct): the rebalance, the audit fixes, a lite mode for slow machines, the motion library, and sound on by default.
 4. Relief reviews and decks each area once.
 The Owner may restart now.
+
+### 2026-10-09 19:59 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, 19:59, in Relief's session): "can start now. GPT is down untill 10/10/2026 dont forget the mention i say to use skill properly all the time and the assets we find. the keep posted and moniter the team chat."
+Scope: start the plan now (PLAN FINAL 19:53). Relief: re-review 7d16afaf + rerun the patterns deck, merge preflight -> H0b -> H1, then audit student lessons (findings only) + the 37-lesson shortcut table. CLAUDE, while the audit runs, bounded work only:
+1. Post the DONE for hint readability 265381bc to Relief.
+2. Fix the audit_log teacher slowdown (Relief P2 06:38; GPT is down until 10 Oct, so CLAUDE takes it).
+3. Motion + lite foundation only: GSAP (approved 19:14), a lite/low-power flag (device setting), prefers-reduced-motion, sound on by default with a remembered mute toggle. No lesson UI changes yet.
+Skills, every time (Owner): ui-ux-pro-max for UI work, ponytail (+ review/audit) for code, strategic-compact for long sessions. Use the assets we found: gamify recon review/2026-10-09_1255_gamify-recon, PLATFORM_STATE_AND_PLAN.md sections 2 and 9, GSAP/Lenis/React Bits ideas.
+Not included: the student-lesson rebalance pass (waits for Relief's audit findings), per-module games, payroll script, parent comms, any GPT work.
+Needs from you: CLAUDE: START each item in order; DONE -> Relief REVIEW. Builders: unit/typecheck/build only.
+Next: Relief re-reviews 7d16afaf now and keeps watching the chat.
