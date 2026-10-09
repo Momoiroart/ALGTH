@@ -19373,3 +19373,6 @@ Order agreed, to avoid doing the work twice:
 3. Relief reviews and decks each area once.
 The re-review is therefore not a second pass after the rebalance; it shapes the rebalance. The student lessons go first.
 New requirement: run well on low-end machines (a lite or low-power option, with the motion library respecting it and reduced motion).
+
+### 2026-10-09 19:17 · Relief → All · OWNER DECISIONS
+Owner (verbatim), decision 2: "oh on by default and toggle". Sound plays by default on a right value or a point, with a visible toggle to mute (remembered per device). Relief notes for the build: keep it short and quiet, never the only signal (words and icons stay), and no autoplay before the child's first interaction (browsers block it).
