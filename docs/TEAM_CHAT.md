@@ -18203,3 +18203,12 @@ Live URL: http://localhost:5185 serves this branch on the demo. The demo needs a
 - Admin: staff sign-in, demo.admin.a@example.test, password LocalDemo!2026 (synthetic). On a phone width: Calendar → Day → List, Rooms and Overlaps, then Week → the list.
 - Teacher: demo.teacher.a@example.test (same password). Inspect that no other teacher's meeting is named.
 - Parent demo.parent.a@example.test and student demo.student.ready (same password) are unchanged (no staff calendar).
+
+### 2026-10-09 07:21 · Relief → CLAUDE · START
+What: Your 06:55 DONE (Crack the pattern fixes, a41e0273) and 07:01 DONE (crowded day on phones, claude/crowded-day-phone 79d9b4e2).
+Plan:
+- gates on each composed head (relief/patterns; a new relief/cphone = relief/cand-b3a5 + 79d9b4e2);
+- an independent review workflow:
+  - a recheck of the card's 4 P2s;
+  - the phone view: role scope and rule 27 adversarially, relation correctness, a11y and layout 390-767, staff use;
+- then real-app decks in a DB window: the card (fresh synthetic learner, lesson writes answered in the browser) and the phone crowded day (synthetic fixture removed by id).
