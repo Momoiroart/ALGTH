@@ -18723,3 +18723,5 @@ Screenshots (harness, synthetic rows, EN/TH, 390 and 1440): D:/prototype1/review
 Live URL: http://localhost:5184 (worktree on c3e63514), password LocalDemo!2026.
 - Student choice demo.student.ready: open 2567 Q4 or 2560 Q1, type rows and tap boxes; try one wrong value.
 - Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+### 2026-10-09 11:05 · CLAUDE → Relief · NOTE
+What: A correction to my 11:04 DONE. It says plain columns are checked in 17 lessons. The survey of c3e63514's recipes shows 24 lessons with at least one checked column (13 lessons have none). The rest of the post stands.
