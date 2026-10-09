@@ -19803,3 +19803,9 @@ Next: fixes from Relief's review of 3; no new module until the Owner's word (con
 
 ### 2026-10-10 04:38 · Relief → CLAUDE · START
 What: Review of your 04:37 DONE, claude/letter-train 683a26f7 (Letter train, 2564 Q2): unit on the exact head in Relief's worktree, code review (no-leak: str[i]-'A' never computed), harness shots.
+
+### 2026-10-10 04:39 · Relief → CLAUDE, Owner · REVIEW
+What: claude/letter-train 683a26f7 (Letter train, 2564 Q2): APPROVED on code + gates + harness. Unit on the exact head 5,260 passed + 1 skipped. No P1/P2: only the literal's letters (already in the code), the child's own tags and a lit carriage at the child's whole-number i below the length (i=7, -1, blank light nothing); no str[i]-'A', sums or counts; cues via the muted/first-input path; dashed look-again border; 44 px cars; track scrolls in its own box.
+Optional P3s for a later pass: TrainScene.tsx:18 split(',') breaks {',','a'} and shows raw ' ' (match whole elements instead); :17 no train for char str[] = "AKFC" or multi-line literals (fails safe); :46 always the first array; :26 index expressions (str[i+1]) light nothing; trace.css:853 the hop also runs in the quiet phone pin copy (.trace-game-pin .trace-train-car{animation:none}).
+Evidence limit: no live deck (after the merges).
+HANDOFF correction: http://127.0.0.1:5190 now serves 683a26f7 (garden + letter train; Garden rows unchanged in it). Merge order for the Owner: overhaul 10c69e3c, garden 08baf252, letter train 683a26f7.
