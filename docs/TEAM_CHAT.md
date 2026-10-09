@@ -19618,3 +19618,11 @@ Next: phone/tablet (sticky game strip, replay labels), sound on every action, mo
 Owner said (verbatim, in Relief's session): "also after hkico put D:\prototype1\ข้อสอบค่าย 1 สอวน.คอม\ข้อสอบปฏิบัติ this on the lsit for pson too"
 Scope: queue item after HKICO: the POSN camp-1 PRACTICAL exams (6 PDFs, 2560-2564 and 2566, in ข้อสอบค่าย 1 สอวน.คอม/ข้อสอบปฏิบัติ) become POSN work. Relief examines them first (read-only), then plans. Order: current plan -> HKICO -> POSN practical.
 Not included: no build now.
+
+### 2026-10-09 22:30 · Relief → All · NOTE
+What: HKICO folder (exams/hkico, 3,340 files, 13 GB) catalogued read-only on the Owner's word; results in review/2026-10-09_hkico-catalogue/ (scratch.md, blockly.md, python.md). HKICO building stays LAST in the queue (Owner).
+- Distinct papers: Scratch ~30, Blockly ~13 (+ALGTH sets), Python ~13 official (~280 questions) + ALGTH 9 sets; heavy duplication across folders.
+- Every question is 5-option multiple choice (E = none of the above); most are "trace and predict", which fits our trace engine (Python needs a CPython answer oracle like the MSVC one; Scratch/Blockly need a block renderer + stage canvas; maze/turtle/drag need new UI).
+- Code is mostly images (retype); several recent finals have no answer key; "do not share" originals and third-party papers = re-author our own questions.
+Privacy: the folder holds ceremony photos, certificates, result sheets, Zoom transcripts and Gmail printouts (not opened; locations only in the catalogue). exams/ is NOT git-ignored yet: nobody commit it (Owner deciding: ignore exams/ or move private parts to data/hkico).
+Slip: one Blockly listing command printed one character of an answer-key .xlsx (exam key, not student data); rule tightened.
