@@ -12,6 +12,8 @@ import "@fontsource/noto-sans-thai/thai-700.css";
 import "@algorithmics/ui/tokens.css";
 import App from "./App";
 import "./app.css";
+// Sets html[data-motion] before the first paint.
+import "./lib/devicePrefs";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },

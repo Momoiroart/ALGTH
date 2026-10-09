@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, CheckCircle2, Globe2, Heart, Lock, Palette, Pause
 import { LEARNER_SLOT } from '@algorithmics/course-sdk';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
+import { DevicePreferences } from '../shell/DevicePreferences';
 import { Avatar } from './Avatar';
 import { LearnerText } from './LearnerText';
 import { Onboarding } from './Onboarding';
@@ -209,5 +210,5 @@ export function StudentWorld() {
 export function StudentMe() {
   const t = useStudentCopy();
   // Wide screens: explorer editor and colours side by side, so the page uses its width.
-  return <div className="me-page"><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><Onboarding editing/><ThemePreferences/></div>;
+  return <div className="me-page"><header className="lesson-header"><h1><Palette size={24}/> {t.makeItYours}</h1></header><Onboarding editing/><ThemePreferences/><DevicePreferences/></div>;
 }
