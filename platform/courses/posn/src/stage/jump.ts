@@ -173,3 +173,20 @@ export function ruleAgrees(recipe: StageRecipe, family: StageFamily, rows: reado
   const expected = ruleAhead(rule, values, k);
   return expected.every((value, step) => Number.isSafeInteger(value) && ahead[step][column] === String(value));
 }
+
+/**
+ * Feedback for a box the stage cannot check (the Owner, 10 Oct 06:45: never silence a child): 'saved' for any value, the
+ * same sign whatever is typed (so it is never an answer oracle), or 'pattern' when the value continues the child's OWN
+ * earlier rows in that column by a rule (ruleOf on their numbers: a steady step, a cycle, ...). It never uses the computer's
+ * run and never says right; null for a blank box.
+ */
+export function softMark(rows: readonly (readonly string[])[], row: number, col: number): 'saved' | 'pattern' | null {
+  const value = norm(rows[row]?.[col]);
+  if (!value) return null;
+  const before = rows.slice(0, row).map(each => norm(each[col]));
+  if (/^-?\d+$/.test(value) && before.length >= 3 && before.every(each => /^-?\d+$/.test(each))) {
+    const numbers = before.map(Number); const rule = ruleOf(numbers);
+    if (rule && String(ruleAhead(rule, numbers, 1)[0]) === value) return 'pattern';
+  }
+  return 'saved';
+}

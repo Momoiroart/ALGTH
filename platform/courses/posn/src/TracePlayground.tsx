@@ -36,6 +36,7 @@ import {
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
 import { rowViews } from './stage/run.ts';
+import { softMark } from './stage/jump.ts';
 import './trace.css';
 
 export type { Prediction };
@@ -451,11 +452,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   ) : null;
   // A sound when the chosen box's mark settles (the Owner, 9 Oct 20:40): brighter for "fits the code", soft for "look
   // again"; only a change on the same box, never a move between boxes. Words and icons still say it (never sound alone).
-  const focusMark = focusColumn === null ? null : stripView?.mark ?? null;
+  // A box the stage cannot check sounds too once it settles: soft for saved, the bright cue for "fits your pattern".
+  const softNow = focusColumn !== null && !recipe.cells[focusColumn]?.recipe && settled(focusColumn) ? softMark(mine, stageFocus.row, focusColumn) : null;
+  const focusMark = focusColumn === null ? null : softNow ? `soft-${softNow}` : stripView?.mark ?? null;
   const lastMark = useRef<{ key: string; mark: string | null }>({ key: '', mark: null });
   useEffect(() => {
     const key = `${stageFocus.row}-${focusColumn}`; const was = lastMark.current;
-    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits') cue('fits'); else if (focusMark === 'look') cue('look'); }
+    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits' || focusMark === 'soft-pattern') cue('fits'); else if (focusMark === 'look') cue('look'); else if (focusMark === 'soft-saved') cue('pick'); }
     lastMark.current = { key, mark: focusMark };
   }, [focusMark, stageFocus.row, focusColumn]);
   const points = pointsText(t, lesson.points);

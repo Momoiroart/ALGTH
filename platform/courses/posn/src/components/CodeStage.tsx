@@ -12,6 +12,7 @@ import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellSource, CellView, StageCell, StageRecipe, UnitRef } from '../stage/model.ts';
 import { rowViews, type StageFamily } from '../stage/run.ts';
+import { softMark } from '../stage/jump.ts';
 import { GameStage } from './GameStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
@@ -129,7 +130,8 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
   // no Latin word outside code); a live region of its own (the scratch paper's announcer is the player's role=status).
   const say = <>{roundName}. {cellName(t, current, roundName)}{current.text && <>: <code translate="no" lang="en" dir="ltr">{current.text}</code></>}.
     {view?.filled && <> {current.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {view.filled}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{view.filled}</code></>}.</>}
-    {view?.mark === 'fits' ? ` ${t.stageSayFits}` : view?.mark === 'look' ? ` ${t.stageSayLook}` : ''}</>;
+    {view?.mark === 'fits' ? ` ${t.stageSayFits}` : view?.mark === 'look' ? ` ${t.stageSayLook}` : ''}
+    {!given && !current.recipe && (softMark(rows, r, col) === 'pattern' ? ` ${t.softPattern}` : softMark(rows, r, col) === 'saved' ? ` ${t.softSaved}` : '')}</>;
   // The value that lands: a short move when the child's value for the chosen cell changes (none with reduced motion).
   const [landed, setLanded] = useState(0); const last = useRef(mine);
   useEffect(() => { if (last.current !== mine) { last.current = mine; if (mine) setLanded(n => n + 1); } }, [mine]);
@@ -169,6 +171,12 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
                 {each.from && !given && <button type="button" className="trace-stage-from" onClick={() => onPick(r + each.from!.row, each.from!.column)}>{fromText(each.from)}</button>}
                 <code className="trace-stage-value" data-blank={!value || undefined} key={now ? landed : undefined} translate="no" lang="en" dir="ltr">{value || '?'}</code>
                 <MarkSlot t={t} mark={each.mark}/>
+                {/* Always some feedback on the chosen line (the Owner 06:43 "why it not label when im right?"): a box the
+                    stage cannot check says so, and the example says it is given, beside the value. */}
+                {now && (given || !cell.recipe) && (() => {
+                  const soft = given ? null : softMark(rows, r, cell.column);
+                  return <span className="trace-stage-nocheck" data-soft={soft ?? undefined}>{given ? t.stageGiven : soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageNoCheck}</span>;
+                })()}
               </span>
             </li>
           );

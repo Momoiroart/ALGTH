@@ -794,3 +794,5 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-strip-label{grid-area:label;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;line-clamp:2;overflow:hidden;line-height:1.5;height:3em}
 .trace-focus-line .trace-strip-note{grid-area:note;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;height:3.4em;overflow:hidden;padding-inline-start:22px;min-height:0}
 .trace-player[data-wide] .trace-focus-line{display:none!important}
+/* A box the stage cannot check (or the example row): a calm tag beside its value, so a value never goes unanswered. */
+.trace-stage-nocheck{flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font-size:14px;font-weight:700}

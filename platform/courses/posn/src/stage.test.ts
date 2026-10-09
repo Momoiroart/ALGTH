@@ -13,9 +13,9 @@ import { traceLessons } from './lessons.ts';
 import { posn2560q1, posn2560q3, posn2560q9 } from './lessons/theory2560.ts';
 import { posn2566mq3 } from './lessons/theory2566m.ts';
 import { posn2567mq1, posn2567mq4, posn2567mq6, posn2567mq7 } from './lessons/theory2567m.ts';
-import { posn2564q2, posn2564q3, posn2564q6 } from './lessons/theory2564.ts';
+import { posn2564q1, posn2564q2, posn2564q3, posn2564q6 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue, writes } from './stage/c.ts';
-import { canJump, checkJump, farSum, firstLook, lastFull, ruleAgrees, ruleAhead, ruleOf, runForward } from './stage/jump.ts';
+import { canJump, checkJump, farSum, firstLook, lastFull, ruleAgrees, ruleAhead, ruleOf, runForward, softMark } from './stage/jump.ts';
 import { JumpMath } from './components/JumpMath.tsx';
 import { isCopy, pastEnd, rowViews } from './stage/run.ts';
 import { TracePlayground } from './TracePlayground.tsx';
@@ -576,5 +576,27 @@ describe('Relief 14:19 review fixes', () => {
     expect(turn).toBeGreaterThan(0);
     const html = stage(q3, paperRows(q3.rounds, posn2564q3.table, rows), { row: turn, col: 0 });
     expect(text(html)).not.toContain('the loop is over');
+  });
+});
+
+describe('never silent: feedback for a box the stage cannot check (the Owner, 10 Oct 06:43/06:45)', () => {
+  it('softMark: saved for any value (the same sign, so no oracle), "fits your pattern" only from the child’s own rows', () => {
+    const col = (values: string[]) => values.map(value => [value]);
+    expect(softMark(col(['', '']), 1, 0)).toBeNull();
+    expect(softMark(col(['1', '7']), 1, 0)).toBe('saved');
+    // 2, 4, 6 written: 8 continues the child's own step; 9 is still just saved (never "wrong").
+    expect(softMark(col(['2', '4', '6', '8']), 3, 0)).toBe('pattern');
+    expect(softMark(col(['2', '4', '6', '9']), 3, 0)).toBe('saved');
+    expect(softMark(col(['A', 'B', 'C', 'D']), 3, 0)).toBe('saved');
+  });
+  it('the stage line and the game say "Saved, keep going!" for 2564 Q1’s unchecked x, whatever is typed', async () => {
+    const s = await setup(posn2564q1);
+    const x = s.recipe.cells.findIndex(cell => cell.target === 'x');
+    expect(s.recipe.cells[x].recipe).toBeFalsy();
+    for (const value of ['5', '123']) {
+      const rows = paperRows(s.rounds, posn2564q1.table, [s.real[1].map((v, c) => (c === x ? value : v))]);
+      const html = stage(s, rows, { row: 1, col: x });
+      expect(text(html)).toContain('Saved, keep going!');
+    }
   });
 });

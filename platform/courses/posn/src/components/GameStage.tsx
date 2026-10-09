@@ -13,7 +13,7 @@ import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellView, StageRecipe } from '../stage/model.ts';
-import { lastFull } from '../stage/jump.ts';
+import { lastFull, softMark } from '../stage/jump.ts';
 import { pastEnd, rowViews, type StageFamily } from '../stage/run.ts';
 import { valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
@@ -106,8 +106,12 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // The game's line, in the clear view's words (P2 11): the example, a cell with no check (a printed value is shown, never
   // marked), the end, the mark, or what to do next.
   const mine = norm(rows[r]?.[col]);
+  // A box the stage cannot check still answers (the Owner 06:45): saved for any value, brighter when it fits the child's pattern.
+  const soft = !current?.recipe && r >= example && settled(col) ? softMark(rows, r, col) : null;
+  // The character cheers for a saved value too (never silent); the words say saved / fits your pattern, never right.
+  const sceneView = view && soft ? { ...view, mark: 'fits' as const } : view;
   const says = ended ? t.gameEnded : r < example ? t.stageGiven
-    : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}</> : t.stageNoCheck)
+    : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
     : mine ? '…' : t.gameIdle;
   const { Scene, Marker } = sceneFor(module);
@@ -125,7 +129,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
         )}
       </div>
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
-      <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
+      <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick}/>
       <p className="trace-game-says" aria-hidden="true">{says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. */}
