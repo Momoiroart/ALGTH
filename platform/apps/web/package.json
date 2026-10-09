@@ -9,15 +9,16 @@
     "preview": "vite preview --host 127.0.0.1 --port 4175 --strictPort"
   },
   "dependencies": {
-    "@algorithmics/ui": "workspace:*",
     "@algorithmics/course-sdk": "workspace:*",
     "@algorithmics/luau": "workspace:*",
     "@algorithmics/posn": "workspace:*",
     "@algorithmics/robotics": "workspace:*",
+    "@algorithmics/ui": "workspace:*",
     "@fontsource/noto-sans-thai": "5.3.0",
     "@fontsource/nunito": "5.3.0",
     "@supabase/supabase-js": "2.117.2",
     "@tanstack/react-query": "5.103.2",
+    "gsap": "3.13.0",
     "lucide-react": "1.48.0",
     "react": "19.3.0",
     "react-dom": "19.3.0",
