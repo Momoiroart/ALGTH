@@ -1,7 +1,7 @@
 // The POSN written-test player: practise the printed question by hand like the real test (answer box +
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ChartColumnIncreasing, Check, RotateCcw, Star } from 'lucide-react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
@@ -126,8 +126,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // By printed line number (E5: a paper may number its code from 7 or 8).
   const code = useMemo(() => lessonLines(lesson), [lesson]);
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
-  // What the code does: each column's recipe, proved on the real run (never shown), and which names hold letters.
-  const recipe = useMemo(() => cRecipe(lesson, code, trace, rounds), [lesson, code, trace, rounds]);
+  // What the code does: each column's recipe, from the code alone (Relief 11:37, P1 2), and which names hold letters.
+  const recipe = useMemo(() => cRecipe(lesson, code), [lesson, code]);
   const charNames = useMemo(() => new Set(trace.vars.filter(name => isCharVar(trace, name))), [trace]);
   const charColumns = useMemo(() => table.columns.map(column => isCharVar(trace, column.var)), [trace, table]);
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
@@ -171,6 +171,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
   const [stageCell, setStageCell] = useState<StageFocus | null>(null);
+  // The cell being typed in: no mark for it until a pause, Enter or leaving the box (Relief 11:37, P2 6).
+  const [typing, setTyping] = useState<StageFocus | null>(null);
+  useEffect(() => { if (!typing) return; const timer = window.setTimeout(() => setTyping(null), 700); return () => window.clearTimeout(timer); }, [typing, sheet.rows]);
   const [replay, setReplay] = useState<{ at: number } | null>(null);
   // "Draw it" in the replay's Screen (idea 3): kept on between replays of this visit, never saved.
   const [drawn, setDrawn] = useState(false);
@@ -289,8 +292,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const closeReplay = () => { setReplay(null); launcher.current?.focus(); };
   const askConfirm = (kind: 'answer' | 'practise') => { launcher.current = document.activeElement as HTMLElement | null; setConfirm(kind); };
   const closeConfirm = () => { setConfirm(null); launcher.current?.focus(); };
-  const editCell = (row: number, col: number, value: string) =>
+  const editCell = (row: number, col: number, value: string) => {
+    setTyping({ row: row + table.example, col });
     update({ ...sheet, rows: sheet.rows.map((cells, r) => (r === row ? cells.map((cell, c) => (c === col ? value.slice(0, 12) : cell)) : cells)) });
+  };
   const canAdd = sheet.rows.length + table.example < table.maxRows;
   const canRemove = sheet.rows.length > 1 && sheet.rows[sheet.rows.length - 1].every(cell => !cell.trim());
   const addRound = () => { if (canAdd) update({ ...sheet, rows: [...sheet.rows, table.columns.map(() => '')] }); };
@@ -368,11 +373,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const active = focusColumn === null ? null : columnLine(lesson, code, table.columns[focusColumn]);
   // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
   const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
-  const stripView = focusColumn === null ? null : rowViews(recipe, cFamily, mine, stageFocus.row, charNames, charColumns)[focusColumn];
-  const stripNote = stripView?.filled && focusColumn !== null ? (
-    <span className="trace-strip-note"><code translate="no" lang="en" dir="ltr">{stripView.filled}</code> →{' '}
+  const settled = useCallback((column: number) => !(typing && typing.row === stageFocus.row && typing.col === column), [typing, stageFocus.row]);
+  // The strip that sticks above the table (at every width while a box has focus: P2 5) carries the chosen line's numbers
+  // and its settled mark, as a chip with a word like the stage's (P3).
+  const stripView = focusColumn === null ? null : rowViews(recipe, cFamily, mine, stageFocus.row, charNames, charColumns, settled)[focusColumn];
+  const stripNote = stripView && focusColumn !== null && (stripView.filled || stripView.mark !== 'none') ? (
+    <span className="trace-strip-note">
+      {stripView.filled && <><code translate="no" lang="en" dir="ltr">{stripView.filled}</code> →{' '}</>}
       <code translate="no" lang="en" dir="ltr">{norm(mine[stageFocus.row]?.[focusColumn]) || '?'}</code>
-      {stripView.mark === 'fits' && <Check size={16} aria-label={t.stageFits}/>}{stripView.mark === 'look' && <RotateCcw size={16} aria-label={t.stageLook}/>}
+      {stripView.mark === 'fits' && <span className="trace-stage-mark" data-mark="fits"><Check size={16} aria-hidden="true"/>{t.stageFits}</span>}
+      {stripView.mark === 'look' && <span className="trace-stage-mark" data-mark="look"><RotateCcw size={16} aria-hidden="true"/>{t.stageLook}</span>}
     </span>
   ) : null;
   const points = pointsText(t, lesson.points);
@@ -424,10 +434,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           </div>
           <div className="trace-work">
             {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it. */}
-            <CodeStage ctx={ctx} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus} chars={charNames} charTargets={charColumns}
-              onPick={(row, col) => document.getElementById(`${id}-r${row}-c${col}`)?.focus()}/>
+            <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
+              chars={charNames} charTargets={charColumns} settled={settled} onPick={(row, col) => document.getElementById(`${id}-r${row}-c${col}`)?.focus()}/>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
-              onEdit={editCell} onFocusColumn={setFocusColumn} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote}
+              onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
             {/* The computer's whole run only after a pass; once the answer was shown the worked answer has it. */}
             <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>

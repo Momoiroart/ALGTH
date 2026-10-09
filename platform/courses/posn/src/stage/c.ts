@@ -1,12 +1,15 @@
 // The C family's adapter for "What the code does" (stage/model.ts): a POSN lesson's table columns as StageCells, each
 // with the recipe that works its value out from the child's own earlier cells, and C's own arithmetic for it (the
-// scratch paper's evaluator, scratch-calc.ts). A recipe is kept only when it gives the real compiled run's own value in
-// every row (proveRecipe): the computer's values decide that yes or no and are never shown.
+// scratch paper's evaluator, scratch-calc.ts).
+// Which columns get a recipe is decided from the code alone (Relief 9 Oct 11:37, P1 2): a line every write of whose
+// inputs is a plain column of the table, outside any if/else body and any inner loop, and never on a box (P1 1) or in a
+// column the lesson gives no guide (its formula is the question). proveRecipe stays as a test (stage.test.ts): every
+// recipe gives the real run's own cell in every row. The real run never decides anything here.
 import { BOX } from '../box.ts';
 import { evaluate } from '../scratch-calc.ts';
 import { isCharVar, loopChain, norm, type Rounds } from '../trace-core.ts';
-import type { CompiledTrace, TraceColumn, TraceLesson } from '../types.ts';
-import type { CellSource, StageCell, StageEvaluate, StageLoop, StageRecipe } from './model.ts';
+import type { CompiledTrace, LineSpan, TraceColumn, TraceLesson } from '../types.ts';
+import type { CellKind, CellSource, StageCell, StageEvaluate, StageLoop, StageRecipe } from './model.ts';
 import { inputValues, type StageFamily } from './run.ts';
 
 /** C words that may stand in an expression without being a variable: a cast's type. */
@@ -37,17 +40,25 @@ function tokens(expression: string): { text: string; name: boolean }[] {
 }
 /** The names an expression reads, once each, in order. */
 export const namesIn = (expression: string) => [...new Set(tokens(expression).filter(token => token.name).map(token => token.text))];
+/** `expression` with each name in `swap` replaced by its text (bracketed), the rest as written. */
+const substitute = (expression: string, swap: Readonly<Record<string, string>>) =>
+  tokens(expression).map(token => (token.name && swap[token.text] !== undefined ? `(${swap[token.text]})` : token.text)).join('');
 
 /** A value as it goes into C text: a letter as a char literal, a number below 0 in brackets. */
 const asC = (value: string, char: boolean) => (char ? `'${value === "'" || value === '\\' ? `\\${value}` : value}'` : /^-/.test(value) ? `(${value})` : value);
-/** `expression` with each name's value put in, or null when a name has no value. */
+/**
+ * `expression` with each name's value put in, or null when a name has no value or the child's text is not a plain
+ * value: a whole number in decimal (no 010, 0x1F or 3+4 in a cell), or one letter for a char (Relief 11:37, P3).
+ */
 export function fillC(expression: string, values: Readonly<Record<string, string>>, chars: ReadonlySet<string>): string | null {
   let out = '';
   for (const token of tokens(expression)) {
     if (!token.name) { out += token.text; continue; }
     const value = values[token.text];
     if (value === undefined || value === '') return null;
-    out += asC(value, chars.has(token.text));
+    const char = chars.has(token.text);
+    if (char ? [...value].length !== 1 : !/^-?(?:0|[1-9]\d*)$/.test(value)) return null;
+    out += asC(value, char);
   }
   return out;
 }
@@ -64,6 +75,13 @@ export const evaluateC: StageEvaluate = (expression, values, chars, targetIsChar
   const byte = ((n % 256) + 256) % 256; const signed = byte > 127 ? byte - 256 : byte;
   return signed >= 33 && signed <= 126 ? String.fromCharCode(signed) : null;
 };
+/** C's truth of a check with values put in: true, false, or null when it cannot be worked out. */
+export const holdsC = (check: string, values: Readonly<Record<string, string>>, chars: ReadonlySet<string>): boolean | null => {
+  const text = fillC(check, values, chars);
+  if (text === null || text.includes(BOX)) return null;
+  const out = evaluate(text);
+  return out && !('error' in out) ? out.value.value !== 0 : null;
+};
 
 /** A statement as "what it gives its variable": `sum = sum + y;` -> `sum + y`, `x++` -> `x + 1`, `m += 2` -> `m + (2)`. */
 export function statementValue(statement: string, target: string): string | null {
@@ -79,89 +97,153 @@ export function statementValue(statement: string, target: string): string | null
   return plain && plain[1] === target ? plain[2].trim() : null;
 }
 
-/** The update part of a for line: `for(x=0;x<=10;x++)` -> `x++`. */
-const forUpdate = (line: string) => /\bfor\s*\(([^;]*);([^;]*);([^)]*)\)/.exec(line)?.[3]?.trim() ?? null;
+/** The three parts of a for line: `for(x=0;x<=10;x++)` -> init 'x=0', check 'x<=10', update 'x++'. */
+const forParts = (line: string) => {
+  const match = /\bfor\s*\(([^;]*);([^;]*);([^)]*)\)/.exec(line);
+  return match ? { init: match[1].trim(), check: match[2].trim(), update: match[3].trim() } : null;
+};
+/** The lines a loop's body spans, from the loop's own line: to its matching brace, or the one statement after it. */
+export function loopBody(code: readonly string[], line: number): readonly [number, number] {
+  let depth = 0, opened = false, header = true, parens = 0;
+  for (let l = line; l <= code.length; l++) {
+    const text = code[l - 1] ?? '';
+    for (const ch of text) {
+      if (header) { if (ch === '(') parens++; else if (ch === ')' && --parens === 0) header = false; continue; }
+      if (ch === '{') { depth++; opened = true; }
+      else if (ch === '}' && opened && --depth === 0) return [line, l];
+    }
+    if (!header && !opened && l > line && text.trim() && text.trim() !== '{') return [line, l];
+  }
+  return [line, code.length];
+}
+const within = (span: LineSpan, line: number) => (typeof span === 'number' ? span === line : line >= span[0] && line <= span[1]);
+/** The lines a statement on `line` writes `name` on: an assignment, an op= or a ++/--. */
+const writes = (text: string, name: string) => new RegExp(`(?:^|[^\\w.])${name}\\s*(?:[-+*/%]?=(?!=)|\\+\\+|--)|(?:\\+\\+|--)\\s*${name}\\b`).test(text);
 
-/** Where `name` was last written before column `column` of a row: earlier in the row, else anywhere in the row before. */
-function sourceOf(columns: readonly TraceColumn[], name: string, column: number, carry: boolean): CellSource | null {
-  const writes = (c: TraceColumn) => c.var === name && (c.at === undefined || c.at === 'start' || c.at === 'end');
-  if (!carry) for (let c = column - 1; c >= 0; c--) if (writes(columns[c])) return { row: 0, column: c };
-  for (let c = columns.length - 1; c >= 0; c--) if (writes(columns[c])) return { row: -1, column: c };
-  return null;
+/** The C lesson as the stage reads it, from its code alone (the trace only says which names hold letters). */
+export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
+  const { table } = lesson;
+  // E17/E21: a line as the paper prints it, its boxes drawn as boxes, whichever code the caller passes (the player's is
+  // boxed already): a box's value is never shown, put in or read (P1 1).
+  const covers = [...(lesson.blank ? [lesson.blank] : []), ...(lesson.boxes ?? [])];
+  const shown = (line: number) => covers.reduce((text, box) => (box.line === line ? text.replace(box.text, BOX) : text), (code[line - 1] ?? '').trim());
+  const covered = (text: string) => text.includes(BOX) || covers.some(box => box.text.trim() && text.includes(box.text.trim()));
+  const round = table.round; const [, roundEnd] = loopBody(code, round.line);
+  // The other loops: an inner loop (inside the row's loop) makes its lines run several times in a row, or not at all.
+  const loops = [...new Set([...(lesson.conditions ?? []).filter(entry => entry.role === 'loop').map(entry => entry.line), ...loopChain(table).map(loop => loop.line), ...(table.outer ? [table.outer.line] : [])])]
+    .filter(line => line !== round.line);
+  const inner = (line: number) => loops.some(at => at > round.line && at <= roundEnd && line >= at && line <= loopBody(code, at)[1]);
+  const inIf = (line: number) => (lesson.conditions ?? []).some(entry => entry.role !== 'loop' && (within(entry.then, line) || (entry.else !== undefined && within(entry.else, line))));
+  /** A column whose value is the plain result of its line, once per row. */
+  const plainLine = (c: number) => {
+    const column = table.columns[c];
+    return column.at === undefined && !column.sparse && !column.loops && column.guide !== '' && column.line > round.line && column.line <= roundEnd
+      && !inIf(column.line) && !inner(column.line) && !covered(column.code) && !covered(shown(column.line));
+  };
+  // Every write of `name` inside the row's loop is a plain column of the table: then the latest such column is its value.
+  const tabled = (name: string) => {
+    for (let line = round.line + 1; line <= roundEnd; line++) {
+      if (!writes(code[line - 1] ?? '', name)) continue;
+      if (!table.columns.some((column, c) => column.var === name && column.line === line && plainLine(c))) return false;
+    }
+    return true;
+  };
+  // A row-start cell holds the child's own value whatever its guide: it can feed another cell's recipe.
+  const startOf = (name: string) => table.columns.findIndex(column => column.at === 'start' && column.var === name && !column.loops);
+  /** Where `name` stood when the row before ended: its last column, if that is a plain line or its row-start cell. */
+  const endOf = (name: string): CellSource | null => {
+    // The loop's own variable is moved on by the for line between rows: only its row-start cell holds it.
+    if (name === round.var || !tabled(name)) return null;
+    for (let k = table.columns.length - 1; k >= 0; k--) if (table.columns[k].var === name) return plainLine(k) || k === startOf(name) ? { row: -1, column: k } : null;
+    return null;
+  };
+  /** Where `name` stands before column `c` of a row: the latest plain column before it or the row's start, else the row before's end. */
+  const sourceOf = (name: string, c: number): CellSource | null => {
+    if (!tabled(name)) return null;
+    for (let k = c - 1; k >= 0; k--) {
+      if (table.columns[k].var !== name) continue;
+      return plainLine(k) || k === startOf(name) ? { row: 0, column: k } : null;
+    }
+    return endOf(name);
+  };
+  const plainTable = !table.rowsWhen && !table.then;
+  const recipeFor = (c: number): StageCell['recipe'] | undefined => {
+    const column = table.columns[c];
+    // No guide means the lesson keeps that value's rule to itself (2566m Q3's line, 2567m Q7's carry): no recipe (P1 1,
+    // P2 3). A nested table's two start cells are the exception (P2 7): they get a quiet recipe, a mark and no formula.
+    const nestedStart = !!table.outer && column.at === 'start' && (column.var === round.var || column.var === table.outer.var);
+    if ((column.guide === '' && !nestedStart) || column.loops) return undefined;
+    let expression: string | null = null; let inputs: { name: string; from: CellSource }[] = [];
+    if (plainLine(c) && plainTable) {
+      expression = statementValue(column.code, column.var);
+      if (!expression) return undefined;
+      for (const name of namesIn(expression)) { const from = sourceOf(name, c); if (!from) return undefined; inputs.push({ name, from }); }
+    } else if (column.at === 'start' && plainTable && c === startOf(column.var)) {
+      const parts = forParts(shown(round.line));
+      if (!table.outer) {
+        // A plain loop: its own variable moves on by the update; any other variable carries the row before's end value.
+        if (column.var === round.var) { expression = parts ? statementValue(parts.update, column.var) : null; inputs = [{ name: column.var, from: { row: -1, column: c } }]; }
+        else { const from = endOf(column.var); if (!from) return undefined; expression = column.var; inputs = [{ name: column.var, from }]; }
+      } else {
+        // A nested table (P2 7): the inner variable steps while the inner check still holds, else restarts at its init
+        // and the outer variable moves on, as one C conditional on the row before's two start cells.
+        const outer = table.outer; const outerParts = forParts(shown(outer.line)); const inStart = startOf(round.var); const outStart = startOf(outer.var);
+        if (!parts || !outerParts || inStart < 0 || outStart < 0 || covered(parts.check) || covered(parts.update) || covered(parts.init) || covered(outerParts.update)) return undefined;
+        const step = statementValue(parts.update, round.var); const outerStep = statementValue(outerParts.update, outer.var); const init = statementValue(parts.init, round.var);
+        if (!step || !outerStep || !init) return undefined;
+        const holds = substitute(round.hl, { [round.var]: step });
+        const restart = substitute(init, { [outer.var]: outerStep });
+        if (column.var === round.var) expression = `(${holds}) ? (${step}) : (${restart})`;
+        else if (column.var === outer.var) expression = `(${holds}) ? ${outer.var} : (${outerStep})`;
+        else return undefined;
+        const names = namesIn(expression);
+        if (names.some(name => name !== round.var && name !== outer.var)) return undefined;
+        inputs = names.map(name => ({ name, from: { row: -1, column: name === round.var ? inStart : outStart } }));
+      }
+    }
+    if (!expression || covered(expression)) return undefined;
+    return nestedStart ? { expression, inputs, quiet: true } : { expression, inputs };
+  };
+  const kindOf = (column: TraceColumn): CellKind => (column.at === undefined ? 'line' : column.at);
+  const cells = table.columns.map((column, c): StageCell => {
+    const kind = kindOf(column);
+    const loop = loopChain(table)[column.loops?.[0] ?? 0] ?? round;
+    // A row-start cell of its loop's own variable is that loop's for line; any other start, end or exit cell is named by
+    // what it is, not by a line that does not write it (P2 4).
+    const line = kind === 'start' || kind === 'end' ? (column.var === table.outer?.var ? table.outer.line : loop.line) : column.line;
+    // Only a for line that sets or steps the variable is its own line (posn-2566m-q7's round is an if).
+    const parts = forParts(shown(line));
+    const own = kind === 'start' && (column.var === loop.var || column.var === table.outer?.var) && !!parts
+      && (namesIn(parts.init).includes(column.var) || namesIn(parts.update).includes(column.var));
+    const recipe = recipeFor(c);
+    return { column: c, kind, unit: { kind: 'line', line }, text: kind === 'line' || kind === 'out' || own ? shown(line) : '', target: column.var, ...(recipe ? { recipe } : {}) };
+  });
+  // The loop check with the child's numbers: a real for or while (posn-2566m-q7's older form counts an if as its round).
+  const start = startOf(round.var);
+  const isLoop = /\b(?:for|while)\s*\(/.test(code[round.line - 1] ?? '');
+  const boxedCheck = covers.reduce((check, box) => (box.line === round.line ? check.replace(box.text.trim(), BOX) : check), round.hl);
+  let loop: StageLoop | null = null;
+  if (isLoop && plainTable && start >= 0) {
+    loop = { unit: { kind: 'line', line: round.line }, text: shown(round.line), check: boxedCheck, name: round.var, column: start, boxed: boxedCheck.includes(BOX) };
+    // Nested: the inner check as it runs at the row's end, with the update put in ("y<=4 -> 5<=4: false, so x moves on").
+    const step = forParts(shown(round.line)); const update = step && statementValue(step.update, round.var);
+    if (table.outer && update && !loop.boxed) loop = { ...loop, next: substitute(boxedCheck, { [round.var]: update }), outer: table.outer.var };
+  }
+  return { language: 'c', cells, loop };
 }
 
-/** The recipe a column would have, before it is proved on the real run. */
-export function candidateFor(lesson: TraceLesson, code: string[], c: number): StageCell['recipe'] | undefined {
-  const { table } = lesson; const column = table.columns[c];
-  let expression: string | null = null; let carry = false;
-  if (column.at === undefined) expression = statementValue(column.code, column.var);
-  else if (column.at === 'start') {
-    const loop = loopChain(table)[column.loops?.[0] ?? 0] ?? table.round;
-    // The loop's own variable: the row before's value, moved on by the for line's update (x++, y=y+3).
-    if (column.var === loop.var) { const update = forUpdate(code[loop.line - 1] ?? ''); expression = update ? statementValue(update, column.var) : null; carry = true; }
-    // Any other variable at the start of a row: what the row before left in it.
-    else { expression = column.var; carry = true; }
-  }
-  if (!expression) return undefined;
-  const inputs: { name: string; from: CellSource }[] = [];
-  for (const name of namesIn(expression)) {
-    // In a row-start column the loop's own variable comes from the row before; in a line column, the latest write.
-    const from = sourceOf(table.columns, name, c, carry);
-    if (!from) return undefined;
-    inputs.push({ name, from });
-  }
-  return { expression, inputs };
-}
-
-/** True when the recipe gives the real run's own cell in every row after the first (at least two rows). */
-export function proveRecipe(lesson: TraceLesson, trace: CompiledTrace, rounds: Rounds, c: number, recipe: NonNullable<StageCell['recipe']>, evaluate: StageEvaluate = evaluateC): boolean {
+/** True when the recipe gives the real run's own cell in every row after the first (a test of the adapter, never used to decide). */
+export function proveRecipe(lesson: TraceLesson, trace: CompiledTrace, rounds: Rounds, c: number, recipe: NonNullable<StageCell['recipe']>, evaluate: StageEvaluate = evaluateC): { ok: boolean; row?: number } {
   const { table } = lesson; const column = table.columns[c];
   const rows = rounds.rows.map(round => table.columns.map(each => round.cells[each.id]?.value ?? ''));
-  if (rows.length < 3) return false;
   const chars = new Set(recipe.inputs.filter(input => isCharVar(trace, input.name)).map(input => input.name));
   const targetIsChar = isCharVar(trace, column.var);
   for (let r = 1; r < rows.length; r++) {
     const values = inputValues(recipe, rows, r);
-    if (!values || rows[r][c] === '') return false;
-    if (evaluate(recipe.expression, values, chars, targetIsChar) !== norm(rows[r][c])) return false;
+    if (!values || rows[r][c] === '' || evaluate(recipe.expression, values, chars, targetIsChar) !== norm(rows[r][c])) return { ok: false, row: r };
   }
-  return true;
+  return { ok: true };
 }
 
-/** The C lesson as the stage reads it. `rounds` is the real run's (deriveRounds), used only to prove each recipe. */
-export function cRecipe(lesson: TraceLesson, code: string[], trace: CompiledTrace, rounds: Rounds): StageRecipe {
-  const { table } = lesson;
-  // E17/E21: a line as the paper prints it, its boxes drawn as boxes, whichever code the caller passes (the player's is
-  // boxed already): a box's value is never shown before the worked answer.
-  const covers = [...(lesson.blank ? [lesson.blank] : []), ...(lesson.boxes ?? [])];
-  const shown = (line: number) => covers.reduce((text, box) => (box.line === line ? text.replace(box.text, BOX) : text), (code[line - 1] ?? '').trim());
-  const cells = table.columns.map((column, c): StageCell => {
-    const loop = loopChain(table)[column.loops?.[0] ?? 0] ?? table.round;
-    const line = column.at === 'start' || column.at === 'end' ? loop.line : column.line;
-    const recipe = candidateFor(lesson, code, c);
-    return { column: c, unit: { kind: 'line', line }, text: shown(line), target: column.var,
-      ...(recipe && proveRecipe(lesson, trace, rounds, c, recipe) ? { recipe } : {}) };
-  });
-  // The loop check with the child's numbers: only for a plain loop whose variable has a row-start column.
-  const start = table.columns.findIndex(column => column.at === 'start' && column.var === table.round.var);
-  // E17: the paper's box stays a box in the check (2567m Q4's x< □): its value is never put in or shown.
-  const blank = lesson.blank?.line === table.round.line ? lesson.blank.text : null;
-  const boxedCheck = blank && table.round.hl.includes(blank) ? table.round.hl.replace(blank, BOX) : table.round.hl;
-  // posn-2566m-q7's older form counts an if as its round: only a real for or while line is a loop check.
-  const isLoop = /\b(?:for|while)\s*\(/.test(code[table.round.line - 1] ?? '');
-  const loop: StageLoop | null = isLoop && !table.rowsWhen && !table.outer && !table.then && start >= 0
-    ? { unit: { kind: 'line', line: table.round.line }, text: shown(table.round.line), check: boxedCheck, name: table.round.var, column: start, boxed: boxedCheck.includes(BOX) }
-    : null;
-  return { language: 'c', cells, loop };
-}
-
-/** The loop check with one value put in, and C's answer: true, false, or null (a box in it, or no value). */
-export function loopCheck(loop: StageLoop, value: string, chars: ReadonlySet<string>): { filled: string; holds: boolean | null } {
-  const filled = fillC(loop.check, { [loop.name]: norm(value) }, chars) ?? '';
-  if (!filled || loop.boxed) return { filled, holds: null };
-  const out = evaluate(filled);
-  return { filled, holds: out && !('error' in out) ? out.value.value !== 0 : null };
-}
-
-/** C as a stage family: its evaluator and how it shows values put into an expression. */
-export const cFamily: StageFamily = { evaluate: evaluateC, fill: fillC };
+/** C as a stage family: its evaluator, its truth of a check, and how it shows values put into an expression. */
+export const cFamily: StageFamily = { evaluate: evaluateC, holds: holdsC, fill: fillC };

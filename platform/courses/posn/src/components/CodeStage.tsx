@@ -1,16 +1,18 @@
 // "What the code does" (the Owner, 9 Oct): above the working table, the row the child is writing as the code runs it.
-// Each line of the row with the child's own numbers put in ("fib = mx+my" -> "3+5 -> 8"), a mark on each value the
-// child wrote (fits the code, or look again: never the right value; the Owner 10:43 "Yes, check each value"), the
-// variables as they stand at the chosen line with small bars of the child's rows, and the loop check at the row.
-// Everything here comes from the child's table and the code; nothing from the computer's run (gates U/V): the recipe
-// was only proved on that run (stage/c.ts). The stage reads a StageRecipe, so a Python or block lesson shows the same.
+// Each unit of the row with the child's own numbers put in ("fib = mx+my" -> "3+5 -> 8"), a mark on each value the
+// child wrote once the typing settles (fits the code, or look again: never the right value; the Owner 10:43), a copy
+// pointing at the cell it copies (its value would be the answer: Relief 11:37, P2 3), the variables as they stand at the
+// chosen unit with bars of the child's rows, and the loop check with the child's value.
+// It reads a StageRecipe and a StageFamily only, so a Python or block lesson uses it unchanged (Relief's P3): the
+// family works values out and says what holds; a unit is named as a line or a block.
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, Cpu, RotateCcw } from 'lucide-react';
+import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
-import type { CellView, StageRecipe } from '../stage/model.ts';
+import type { Locale } from '../types.ts';
+import type { CellSource, CellView, StageCell, StageRecipe, UnitRef } from '../stage/model.ts';
 import { rowViews, type StageFamily } from '../stage/run.ts';
 import { Boxed, Prose } from './Prose.tsx';
-import type { Ctx } from './shared.ts';
 
 /** The cell the stage explains: a row (an index into the rows, examples first) and a column. */
 export interface StageFocus { row: number; col: number }
@@ -22,6 +24,16 @@ export function defaultFocus(rows: readonly (readonly string[])[], example: numb
     if (c >= 0) return { row: r, col: c };
   }
   return { row: Math.max(rows.length - 1, 0), col: 0 };
+}
+
+/** A unit by its kind: "line 14" for a text language, "block move" for a block language. */
+export const unitName = (t: PlayerCopy, unit: UnitRef) => (unit.kind === 'line' ? fill(t.line, { n: unit.line }) : fill(t.stageBlock, { id: unit.id }));
+/** What a cell holds, said in words when no single unit writes it (a row's start or end, an inner loop's end). */
+export function cellName(t: PlayerCopy, cell: StageCell, round: string): string {
+  if (cell.kind === 'start') return cell.text ? unitName(t, cell.unit) : fill(t.stageAtStart, { round });
+  if (cell.kind === 'end') return fill(t.stageAtEnd, { round });
+  if (cell.kind === 'exit') return t.stageAtExit;
+  return unitName(t, cell.unit);
 }
 
 /** The value a variable holds at column `col` of row `r`: the latest of its columns up to there, else the row before's. */
@@ -37,27 +49,41 @@ function history(recipe: StageRecipe, rows: readonly (readonly string[])[], name
   return last < 0 ? [] : rows.slice(0, r + 1).map(row => norm(row[last]));
 }
 
-export function CodeStage({ ctx, recipe, family, rows, focus, chars, charTargets, onPick }: {
-  ctx: Ctx; recipe: StageRecipe; family: StageFamily; rows: readonly (readonly string[])[]; focus: StageFocus;
-  chars: ReadonlySet<string>; charTargets: readonly boolean[]; onPick: (row: number, col: number) => void;
+export function CodeStage({ id, locale, t, example, recipe, family, rows, focus, chars, charTargets, settled = () => true, onPick }: {
+  id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
+  rows: readonly (readonly string[])[]; focus: StageFocus; chars: ReadonlySet<string>; charTargets: readonly boolean[];
+  /** False for the cell the child is still typing in (no mark until it settles). */
+  settled?: (column: number) => boolean;
+  onPick: (row: number, col: number) => void;
 }) {
-  const { id, t, lesson, locale } = ctx; const table = lesson.table;
   const r = Math.min(focus.row, rows.length - 1); const col = Math.min(focus.col, recipe.cells.length - 1);
-  const views = useMemo(() => rowViews(recipe, family, rows, r, chars, charTargets), [recipe, family, rows, r, chars, charTargets]);
-  const roundName = fill(t.round, { n: r + 1 });
-  const given = r < table.example;
+  const views = useMemo(() => rowViews(recipe, family, rows, r, chars, charTargets, settled), [recipe, family, rows, r, chars, charTargets, settled]);
+  const roundOf = (row: number) => fill(t.round, { n: row + 1 });
+  const roundName = roundOf(r);
+  const given = r < example;
   const names = [...new Set(recipe.cells.map(cell => cell.target).filter(Boolean))];
   const current = recipe.cells[col]; const view: CellView | undefined = views[col];
   const mine = norm(rows[r]?.[col]);
-  // The loop check at the row's start, with the child's value of its variable there.
+  const fromText = (from: CellSource) => fill(t.stageFrom, { where: cellName(t, recipe.cells[from.column], roundOf(r + from.row)), round: roundOf(r + from.row) });
+  // The loop check with the child's value: at the row's start, or for a nested table as it runs at the row's end.
   const loop = recipe.loop;
-  const loopValue = loop ? norm(rows[r]?.[loop.column]) : '';
-  const loopFilled = loop && loopValue && !isDash(loopValue) ? family.fill(loop.check, { [loop.name]: loopValue }, chars) : null;
-  const loopHolds = loop && loopFilled && !loop.boxed ? family.evaluate(loop.check, { [loop.name]: loopValue }, chars, false) : null;
-  // What a screen reader hears when the chosen cell or its mark changes: the line, the numbers put in, the mark.
-  // Code stays in <code> (a Thai page shows no Latin word outside code). A live region of its own: the scratch paper's
-  // announcer is the player's role=status.
-  const say = <>{roundName}. {fill(t.line, { n: current.unit.kind === 'line' ? current.unit.line : 0 })}: <code translate="no" lang="en" dir="ltr">{current.text}</code>.
+  const loopValues: Record<string, string> = {};
+  if (loop) {
+    loopValues[loop.name] = norm(rows[r]?.[loop.column]);
+    const outerCell = loop.outer ? recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === loop.outer) : -1;
+    if (loop.outer && outerCell >= 0) loopValues[loop.outer] = norm(rows[r]?.[outerCell]);
+  }
+  const usable = Object.values(loopValues).every(value => value && !isDash(value));
+  const loopCheck = loop ? loop.next ?? loop.check : '';
+  const loopFilled = loop && usable ? family.fill(loopCheck, loopValues, chars) : null;
+  const loopHolds = loop && loopFilled && !loop.boxed ? family.holds(loopCheck, loopValues, chars) : null;
+  const verdict = !loop ? '' : loop.boxed ? t.stageBox
+    : loopHolds === null ? ''
+    : loop.next ? (loopHolds ? fill(t.stageNextTrue, { outer: loop.outer ?? '' }) : fill(t.stageNextFalse, { outer: loop.outer ?? '', var: loop.name }))
+    : loopHolds ? fill(t.stageTrue, { round: roundName }) : t.stageFalse;
+  // What a screen reader hears when the chosen cell or its settled mark changes. Code stays in <code> (a Thai page shows
+  // no Latin word outside code); a live region of its own (the scratch paper's announcer is the player's role=status).
+  const say = <>{roundName}. {cellName(t, current, roundName)}{current.text && <>: <code translate="no" lang="en" dir="ltr">{current.text}</code></>}.
     {view?.filled && <> {current.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {view.filled}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{view.filled}</code></>}.</>}
     {view?.mark === 'fits' ? ` ${t.stageSayFits}` : view?.mark === 'look' ? ` ${t.stageSayLook}` : ''}</>;
   // The value that lands: a short move when the child's value for the chosen cell changes (none with reduced motion).
@@ -70,19 +96,23 @@ export function CodeStage({ ctx, recipe, family, rows, focus, chars, charTargets
       <ol className="trace-stage-lines">
         {recipe.cells.map(cell => {
           const each = views[cell.column]; const now = cell.column === col; const value = norm(rows[r]?.[cell.column]);
-          const line = cell.unit.kind === 'line' ? cell.unit.line : 0;
+          const label = cellName(t, cell, roundName);
           return (
             <li key={cell.column} data-now={now || undefined} data-mark={each.mark !== 'none' ? each.mark : undefined}>
               <button type="button" className="trace-stage-line" aria-current={now ? 'step' : undefined} disabled={given}
-                aria-label={`${fill(t.line, { n: line })}: ${cell.text}`} onClick={() => onPick(r, cell.column)}>
-                <span className="trace-stage-ln" aria-hidden="true">{line}</span>
-                <code translate="no" lang="en" dir="ltr" aria-hidden="true"><Boxed text={cell.text} locale={locale}/></code>
-                {/* On a phone the other lines are small buttons: the variable says which box (two columns can share a line). */}
+                aria-label={cell.text ? `${label}: ${cell.text}` : `${cell.target}, ${label}`} onClick={() => onPick(r, cell.column)}>
+                <span className="trace-stage-ln" aria-hidden="true">{cell.unit.kind === 'line' && (cell.text || cell.kind === 'line') ? <><span className="trace-sr">{t.line.replace('{n}', '')}</span>{cell.unit.line}</> : '·'}</span>
+                {cell.text
+                  ? <code translate="no" lang="en" dir="ltr" aria-hidden="true"><Boxed text={cell.text} locale={locale}/></code>
+                  : <span className="trace-stage-when" aria-hidden="true">{label}</span>}
+                {/* On a phone the other units are small buttons: the variable says which box (two columns can share a line). */}
                 {cell.target && <span className="trace-stage-to" aria-hidden="true">→ <code translate="no" lang="en" dir="ltr">{cell.target}</code></span>}
               </button>
               <span className="trace-stage-effect">
                 <span className="trace-stage-gets">{cell.target ? <><code translate="no" lang="en" dir="ltr">{cell.target}</code> =</> : t.stagePrints}</span>
                 {each.filled && <><code className="trace-stage-filled" translate="no" lang="en" dir="ltr"><Boxed text={each.filled} locale={locale}/></code><span aria-hidden="true">→</span></>}
+                {/* A copy names the cell it copies, as a way there: never its value (P2 3). */}
+                {each.from && !given && <button type="button" className="trace-stage-from" onClick={() => onPick(r + each.from!.row, each.from!.column)}>{fromText(each.from)}</button>}
                 <code className="trace-stage-value" data-blank={!value || undefined} key={now ? landed : undefined} translate="no" lang="en" dir="ltr">{value || '?'}</code>
                 {each.mark === 'fits' && <span className="trace-stage-mark" data-mark="fits"><Check size={16} aria-hidden="true"/>{t.stageFits}</span>}
                 {each.mark === 'look' && <span className="trace-stage-mark" data-mark="look"><RotateCcw size={16} aria-hidden="true"/>{t.stageLook}</span>}
@@ -91,22 +121,25 @@ export function CodeStage({ ctx, recipe, family, rows, focus, chars, charTargets
           );
         })}
       </ol>
-      {view?.mark === 'look' && <p className="trace-help trace-stage-why">{fill(t.stageLookWhy, { n: current.unit.kind === 'line' ? current.unit.line : 0 })}</p>}
-      {!given && !current.recipe && <p className="trace-help">{t.stageNoCheck}</p>}
-      {given && <p className="trace-help">{t.stageGiven}</p>}
+      {/* Its space is always kept, so nothing above the table moves while the child types (P2 6). */}
+      <p className="trace-help trace-stage-why" data-shown={view?.mark === 'look' || undefined} aria-hidden={view?.mark !== 'look' || undefined}>
+        {given ? t.stageGiven : !current.recipe ? t.stageNoCheck : fill(t.stageLookWhy, { where: cellName(t, current, roundName) })}
+      </p>
       <div className="trace-stage-vars" role="group" aria-label={t.stageVars}>
         {names.map(name => {
-          const at = valueAt(recipe, rows, name, r, col); const series = history(recipe, rows, name, r);
-          const numbers = series.map(Number); const plain = series.every(value => value === '' || /^-?\d+$/.test(value));
-          const top = Math.max(1, ...numbers.filter(Number.isFinite).map(Math.abs));
+          const at = valueAt(recipe, rows, name, r, col); const series = history(recipe, rows, name, r).slice(-10);
+          const plain = series.every(value => value === '' || /^-?\d+$/.test(value));
+          const numbers = series.filter(value => value !== '').map(Number);
+          const low = Math.min(...numbers), high = Math.max(...numbers);
           const target = current.target === name;
           return (
             <div key={name} className="trace-stage-var" data-target={target || undefined} data-carried={at.carried || undefined}>
               <code translate="no" lang="en" dir="ltr">{name}</code>
               <code className="trace-stage-now" translate="no" lang="en" dir="ltr">{at.value || '?'}</code>
-              {plain && series.length > 1 && (
+              {/* The child's rows, lowest to highest (a value below 0 is lower, not taller). */}
+              {plain && numbers.length > 1 && (
                 <span className="trace-stage-bars" aria-hidden="true">
-                  {series.slice(-10).map((value, k) => <i key={k} data-blank={value === '' || undefined} style={{ blockSize: `${value === '' ? 2 : 4 + Math.round(20 * Math.abs(Number(value)) / top)}px` }}/>)}
+                  {series.map((value, k) => <i key={k} data-blank={value === '' || undefined} style={{ blockSize: `${value === '' ? 2 : 4 + Math.round(24 * (Number(value) - low) / Math.max(1, high - low))}px` }}/>)}
                 </span>
               )}
             </div>
@@ -115,11 +148,12 @@ export function CodeStage({ ctx, recipe, family, rows, focus, chars, charTargets
       </div>
       {loop && (
         <p className="trace-stage-check">
-          {fill(t.stageCheck, { n: loop.unit.kind === 'line' ? loop.unit.line : 0 })}{' '}
+          {/* A leading space keeps "Line 12" a word of its own when the page is read as plain text. */}
+          {' '}{loop.next ? fill(t.stageCheckEnd, { n: loop.unit.kind === 'line' ? loop.unit.line : 0, round: roundName }) : fill(t.stageCheck, { n: loop.unit.kind === 'line' ? loop.unit.line : 0 })}{' '}
           <code translate="no" lang="en" dir="ltr"><Boxed text={loop.check} locale={locale}/></code>
           {loopFilled && <> → <code translate="no" lang="en" dir="ltr"><Boxed text={loopFilled} locale={locale}/></code></>}
           {/* The verdict needs the row's value (or a box, which decides it): with the value still blank the check stands alone. */}
-          {loop.boxed ? <>: {t.stageBox}</> : loopHolds === '1' ? <>: {fill(t.stageTrue, { round: roundName })}</> : loopHolds === '0' ? <>: {t.stageFalse}</> : '.'}
+          {verdict ? <>: <Prose text={verdict}/></> : '.'}
         </p>
       )}
       <p className="trace-sr trace-stage-say" aria-live="polite">{say}</p>

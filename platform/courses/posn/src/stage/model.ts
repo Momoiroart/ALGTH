@@ -15,26 +15,42 @@ export type UnitRef = { kind: 'line'; line: number } | { kind: 'block'; id: stri
 export interface CellSource { row: 0 | -1; column: number }
 
 /**
+ * What a column holds: the value a unit leaves ('line'), a variable as the row starts or ends, a value when an inner
+ * loop ends ('exit'), or what a unit prints ('out'). Only a 'line' or 'out' cell names its unit as the writer; the
+ * others say "at the start of the round" and so on, since no single unit writes them (Relief 9 Oct 11:37, P2 4).
+ */
+export type CellKind = 'line' | 'start' | 'end' | 'exit' | 'out';
+
+/**
  * One table column, as the stage explains it: the unit that writes it and, when the family can check it, the recipe
  * that works the value out from the child's own earlier cells.
  */
 export interface StageCell {
   column: number;
+  kind: CellKind;
   unit: UnitRef;
-  /** The unit as shown (the code line as printed, or a block's label). Code, never translated. */
+  /** The unit as shown (the code line as printed, boxes as boxes, or a block's label); '' for start, end and exit. */
   text: string;
   /** The variable written; '' for a printed value. */
   target: string;
   /**
    * The check, when there is one: `expression` in the family's language with each `inputs[k].name` taken from the
-   * child's cell at `inputs[k].from`. A column gets one only when the recipe gives the real run's own value in every
-   * row (the family proves it, never shown), so a ✓ always means "this fits the code, with your numbers".
+   * child's cell at `inputs[k].from`. Whether a column gets one is decided from the code alone (the family's adapter);
+   * a test proves every recipe on the real run. A ✓ means "this fits the code, with your numbers", never more.
    */
-  recipe?: { expression: string; inputs: readonly { name: string; from: CellSource }[] };
+  recipe?: {
+    expression: string; inputs: readonly { name: string; from: CellSource }[];
+    /** Mark only: the filled expression would print what the lesson keeps as its trap (a nested loop's restart). */
+    quiet?: boolean;
+  };
 }
 
-/** The table's loop check, shown at a row's end with the child's numbers. `column`: the cell holding `name` there. */
-export interface StageLoop { unit: UnitRef; text: string; check: string; name: string; column: number; boxed: boolean }
+/**
+ * The table's loop check, with the child's numbers. `name` and `column`: the loop's variable and its row-start cell.
+ * `next` (nested tables): the check as it runs at the row's end, with the loop's update put in, so the stage can say
+ * "false, so `outer` moves on"; without it the check is read at the row's start.
+ */
+export interface StageLoop { unit: UnitRef; text: string; check: string; name: string; column: number; boxed: boolean; next?: string; outer?: string }
 
 export interface StageRecipe {
   language: StageLanguage;
@@ -55,7 +71,12 @@ export type CellMark = 'fits' | 'look' | 'none';
 /** What the stage shows for one cell of a row: the inputs put in, and the mark of what the child wrote. */
 export interface CellView {
   column: number;
-  /** The expression with the child's values put in ("3 + 5"), or '' when an input is still blank or there is no check. */
+  /**
+   * The expression with the child's values put in ("3 + 5"), or '' when an input is still blank or there is no check.
+   * A copy or a carry (the expression is one name) has no filled text: it would be the value itself (P2 3).
+   */
   filled: string;
+  /** For a copy or a carry: the cell its value comes from, so the stage can point there instead. */
+  from?: CellSource;
   mark: CellMark;
 }

@@ -85,7 +85,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     <section ref={sectionRef} className="trace-scratch" aria-labelledby={`${id}-work-title`} onFocus={unobscure}>
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
-      <div ref={stripRef} className="trace-focus-line" aria-hidden="true">
+      <div ref={stripRef} className="trace-focus-line" aria-hidden="true" data-focused={focusColumn !== null || undefined}>
         <ArrowRight size={16} strokeWidth={2.5}/> {fill(t.line, { n: strip.line })} · <code translate="no" lang="en" dir="ltr"><Boxed text={stripCode} locale={locale}/></code>
         {focusColumn !== null && stripNote}
       </div>

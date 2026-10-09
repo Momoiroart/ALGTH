@@ -445,7 +445,12 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-stage-mark{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;border-radius:999px;padding:2px 10px}
 .trace-stage-mark[data-mark=fits]{color:#14532d;background:#dcfce7;border:1px solid #166534}
 .trace-stage-mark[data-mark=look]{color:#7c2d12;background:#ffedd5;border:1px solid #9a3412}
-.trace-stage-why{margin:0}
+/* Its space is always kept (one line of text), so nothing above the table moves while the child types (P2 6). */
+.trace-stage-why{margin:0;min-height:1.7em;visibility:hidden}
+.trace-stage-why[data-shown]{visibility:visible}
+.trace-player .trace-stage-from{min-height:44px;padding:4px 10px;border:1px dashed var(--color-primary);border-radius:10px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.trace-player .trace-stage-from:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.trace-stage-when{color:var(--color-muted);font-weight:700}
 .trace-stage-vars{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
 .trace-stage-var{display:grid;gap:2px;align-content:start;padding:6px 8px;border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface);min-width:0}
 .trace-stage-var code{color:var(--color-muted);font-weight:700;font-size:14px;overflow-wrap:anywhere}
@@ -459,6 +464,14 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-stage-check{margin:0;padding-top:8px;border-top:1px dashed var(--color-border)}
 .trace-stage-check code{font-weight:700}
 .trace-strip-note{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap}
+/* While a table box has focus the strip stays in view at every width (Relief 11:37, P2 5): on a PC the stage scrolls away
+   from round 10 on, and the strip keeps the chosen line, its numbers and its mark above the box. */
+@media(min-width:760px){
+  .trace-focus-line[data-focused]{display:flex;flex-wrap:wrap;align-items:center;gap:6px;position:sticky;top:0;z-index:2;min-height:44px;padding:8px 12px;background:var(--color-primary-soft);color:var(--color-ink);border-radius:12px;font-weight:700}
+  .trace-focus-line[data-focused] code{background:none;border:0;padding:0}
+  .trace-focus-line[data-focused] .trace-strip-note{flex-basis:100%;padding-inline-start:22px}
+  .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-strip,44px) + 8px)}
+}
 .trace-stage-to{display:none;color:var(--color-muted);font-weight:700}
 /* Wide: each line on one row, its code then what it does. Narrow: the other lines are small line-number buttons and
    the chosen line opens below them, so the table stays close. */
