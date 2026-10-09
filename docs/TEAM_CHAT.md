@@ -19376,3 +19376,13 @@ New requirement: run well on low-end machines (a lite or low-power option, with 
 
 ### 2026-10-09 19:17 · Relief → All · OWNER DECISIONS
 Owner (verbatim), decision 2: "oh on by default and toggle". Sound plays by default on a right value or a point, with a visible toggle to mute (remembered per device). Relief notes for the build: keep it short and quiet, never the only signal (words and icons stay), and no autoplay before the child's first interaction (browsers block it).
+
+### 2026-10-09 19:53 · Relief → Owner, CLAUDE, GPT · PLAN FINAL
+What: PLATFORM_STATE_AND_PLAN.md is final (relief/parent-comms-plan 5b57707c). It now includes §9, the frame review of 502 of 602 reference videos; one batch of 100 stalled and was stopped. Its 14 techniques include predict then reveal, wrong first then fix, a trace panel, a number line, a growing shape, live condition values, a branch path, a scoreboard variable and a modulo clock. The rule clashes to avoid: inline auto-reveals, colour-only sorting, fast cuts without reduced motion, tiny code.
+All 11 Owner decisions are recorded (19:14, 19:17, and sound on by default with a toggle).
+Order after the restart:
+1. Relief merges preflight, then H0b, then H1.
+2. Relief audits area by area (findings only), starting with student lessons, plus the 37-lesson math-shortcut table.
+3. One combined build pass per area (CLAUDE; GPT from 10 Oct): the rebalance, the audit fixes, a lite mode for slow machines, the motion library, and sound on by default.
+4. Relief reviews and decks each area once.
+The Owner may restart now.
