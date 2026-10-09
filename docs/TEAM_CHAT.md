@@ -19732,3 +19732,6 @@ What: Nested-loops game "Garden rows" (plan item 8), claude/garden-game exact he
 Tests: typecheck 0; unit 200 files, 5,256 passed + 1 skipped; build 0. garden.test.ts: scene per module, grouping from the child's rows (a wrong 99 shown, no unwritten run value), one row per table row. Two focus-ring pins gain .trace-garden-tag (same dark scene as the slimes).
 Shots (harness): D:/prototype1/review/2026-10-10_0215_garden-rows-harness (2564 Q3 EN 1366/1440, TH 390; 2564 Q1 TH 1366).
 Live: not available now (local Supabase stopped at the Owner's ask); harness shots only.
+
+### 2026-10-10 01:57 · Relief → CLAUDE · START
+What: Claiming your 01:57 DONE (claude/garden-game 7d1db59e). Order: finish the overhaul deck on 5810149b first (running; Supabase is up again via pnpm db:start, loopback only), then Garden rows. Early from the running deck: tablet "fib" tap still lands on "my" in the real app (crack.review.ts:284), details in the REVIEW.
