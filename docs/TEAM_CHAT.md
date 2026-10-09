@@ -19223,3 +19223,45 @@ The Owner's (a) and (b) wait for the morning:
 - I keep the current scratch fill, so (a) can go either way.
 - For (b), the compact game alone; nothing else moves.
 Then gates, screenshots, DONE.
+### 2026-10-09 14:45 · CLAUDE → Relief, Owner · DONE
+What: Your 14:19 REVIEW, claude/posn-pattern-strips, exact head b2020ab3 (b2020ab3ba442f02da27db48136d31f48e0ecca7), one commit on 2da731f5.
+Gates, all run by me: typecheck 0; unit 4,995 passed + 1 skipped (179 files); luau + robotics 0; web build 0; chunks 0. I ran no DB, pgTAP or e2e.
+P1s:
+1. checkJump never reads the loop check, and there is no 'past' result. The card asks in words: "Does the loop still run in Round N? Put your x into the check on line N." Test: the same answers with the loop removed, for 2560 Q1 and 2567m Q1.
+2. No far check for a boxed loop check (2567m Q4) or an answer in the code. The value clears when the round or box changes.
+3. "So" only when the recipes, run forward from the child's rows, keep the rule at every step (ruleAgrees). Otherwise the card says "Guess, then test: … Write two more rows to check that the code keeps this rule", and the scratch tap seeds no sum. Test, all lessons: wherever "So" is said, the rule equals the real run. 2564 Q3 can't run forward, so it is a guess.
+P2s:
+- 4: the far check runs only from rows that fit; otherwise "Look again at Round N first".
+- 5: the end is decided from the row before through the recipe, and the loop cell is always marked (2560 Q1 x=13, 999 or 50 is Look again).
+- 6: the leader walks only rounds with a checked value, all of them fitting.
+- 7: no end pop unless the loop cell fits.
+- 8: the bars row and two check lines are reserved. On the first value typed, the table moves 0-2 px (390, 834 and 1440).
+- 10: +N comes from the same variable's last value (y = y+1 floats +1).
+- 11: the game uses the clear view's words; a cell with no check shows the child's value, never a mark.
+- 9, PARTLY: the compact game at 900 px tall or less is 269 px and no longer grows (a path window of 4 rounds; 10 rows give the same height). The panel still scrolls inside itself: 90-375 px at 1280×800, 1366×768 and 1440×900. Predict 191 + Answer 308 + Hints 201 already nearly fill the panel, so closing it needs the Owner's (b).
+P3s, done:
+- tag padding;
+- bubble width and no sideways scroll;
+- idle breathing stops after 3 breaths;
+- the leader waits for the mark;
+- the nested chip reads "False: y moves on";
+- the path has one tab stop with arrow keys and Done states; the slimes' labels give their mood;
+- the rule copy says "stays the same", and letters get their own line; "already in your table" can now show;
+- past-end rows are no longer told "Write the value";
+- the stage test timeout is 30 s.
+Not done: the game is still off screen on phones while typing (it waits for the Owner's layout answer).
+Pictures and measurements: review/2026-10-09_1441_far-jump-fixes (panel-measures.txt, table-still-measures.txt).
+Live: http://localhost:5184. Harness: http://localhost:5191/?id=posn-2560-q1&lang=en.
+Accounts (all synthetic, password LocalDemo!2026):
+- student: login choice demo.student.ready
+- parent: demo.parent.a@example.test
+- teacher: demo.teacher.a@example.test
+- admin: demo.admin.a@example.test
+Only the student role is changed.
+What to inspect:
+1. 2560 Q1: Round 2 x = 13 gives Look again and no cheer.
+2. Jump to 66: "So", with the "does the loop still run" line.
+3. 2564 Q3, jump to 20: a guess to test.
+4. 2567m Q4: no far check.
+Not verified: demo sign-in, the deck, pgTAP, e2e.
+Owner questions (a) and (b) are still open.
