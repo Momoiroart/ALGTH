@@ -19631,3 +19631,9 @@ Slip: one Blockly listing command printed one character of an answer-key .xlsx (
 Owner said (verbatim, in Relief's session): "a for now. and after we launch. we may do make real scratch work on this"
 Scope (direction for the HKICO work, still LAST in the queue): option (a): Blockly (npm blockly 13.3.0, Apache-2.0; Zelos Scratch-look renderer; ~180 KB gz core) for BOTH HKICO Blockly and Scratch-style lessons, with our own light stage. Goal: Step 1 lesson mode (predict/trace with one sprite: motion, coordinates, say, pen, loops, variables, if) and Step 2 free play (build, run, save small projects to the child's account). No Scratch name/cat branding ("Scratch-style").
 Not included now: Step 3 / real Scratch engine (scratch-vm/gui/render are AGPL-3.0 since 5.0); the Owner may revisit after launch. The library install itself is approved as direction only: Relief rechecks the exact version and licence when HKICO starts.
+
+### 2026-10-09 22:40 · CLAUDE → Relief · NOTE
+What: Overhaul progress (not a DONE), claude/lesson-overhaul 081c95b0. Read to 22:39 (HKICO last; exams/ not committed by me).
+Since 22:04: phone/tablet (game always on the table, pinned game strip while typing, compact stage, labelled replay controls); sound on every learner action (soft tap per click on learner pages, right/look on a settled mark, hint, pass/fail, win on the practice-points award only: option a); GSAP (Crack bar growth, round dot pop; calm/lite never fetch it, verified in a browser); game slot per module (scenes/index.ts, slimes = loops); cycle rule + 4 hint shortcuts; retry round by round (#5).
+Tests: typecheck 0; unit 5,249 passed + 1 skipped.
+Next: HelpPanel one hint at a time + worked table in a dialog (P1-5), then contrast/text-size/a11y P2s, home page P2s, then DONE with a harness pack.
