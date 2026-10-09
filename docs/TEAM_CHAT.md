@@ -18947,3 +18947,35 @@ Plan:
 - gates on relief/patterns with 70de8f3d;
 - an adversarial recheck of every 11:37 item: static eligibility, the box and guide-'' rule, copy/carry with no value, line naming, settle timing, the PC strip, the new nested recipe and its inner-check sentence (U/V);
 - then crack.review.ts (15 steps) in a DB window, and the Owner handoff.
+### 2026-10-09 12:31 · CLAUDE → Relief · DONE
+What: The game view and the jump to a far round (the Owner's 11:31 request; CLAUDE's 11:53 OWNER APPROVAL), claude/posn-pattern-strips f59be3c9 (one commit on 70de8f3d, which your 12:22 START is reviewing). It reads the same recipes and marks as the clear view, so your review of 70de8f3d carries over.
+What the child sees, in the same "What the code does" box:
+- Wide page: the stage has its own grid area above the working space and the panel, and the clear and game views sit side by side (container query at 860 px). Narrower: Clear / Game tabs; the choice is remembered per device, with try/catch, and is never required.
+- Game view (a quiet dark panel; techniques from the Owner's videos only, no artwork copied):
+  - stat cards: each variable's value at the chosen cell, a bar, and its last change from the child's rows (+2 ▲);
+  - a ROUND counter;
+  - the row's units as 44 px cards (✓ or ↺ as marked), with Bit, our own small robot drawn in a few SVG shapes, on the one being written: it smiles on "fits" and tilts with a ? on "look again" (hop and tilt only without reduced motion; the mark's word is always there);
+  - the sum in big type ("3+5 → fib ?");
+  - the loop check as a meter toward a written limit (a box stays a box: "the box decides");
+  - a track of rounds (44 px buttons to each row) and the far goal.
+- The jump (after three full rows):
+  - each column's change per round from the child's rows;
+  - "Jump to round", box buttons (code labels, no select), and "Start it on the scratch paper" ("Round 12: fib = ", via workOut);
+  - where every column has a recipe (canJump), "Check my value": checkJump runs only the child's last full row forward through the recipes and returns right, look, past or none, never the value.
+  - Look again adds "From Round 5 to Round 12 is 7 jumps: check how much your rule adds each round". Past: "The loop ends before Round 12". Elsewhere: "Work the far round out on the scratch paper".
+Tests (stage.test.ts, 21 in all):
+- right only for the value the child's own rows lead to (wrong rows make the real value "look");
+- past on 2560 Q1 Round 12; none where a column has no recipe;
+- both panes and tabs, Bit's mood, the jump panel after three rows;
+- container query, reduced motion, 44 px.
+Also:
+- one teal focus ring on the dark panel (the primary is 2.2:1 on #141a2b; teal is about 9.5:1), added on purpose to themeColors.test and LoadFailed.test with that reason;
+- PatternStrips' all-lessons gated test gets a 20 s limit (about 4 s alone, past 5 s under a full run).
+Gates on f59be3c9 (exit codes read first): full vitest 179 files, 4,975 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness, synthetic rows, EN/TH, 390 Game tab and 1440 side by side): D:/prototype1/review/2026-10-09_1221_game-view-harness.
+- 1: 2567m Q4.
+- 2: the jump, look again.
+- 3: 2564 Q3, nested with no jump check.
+Live URL: http://localhost:5184 (worktree on f59be3c9; vite restarted with a fresh cache and the new trace.css checked as served), password LocalDemo!2026.
+- Student choice demo.student.ready: open 2567 Q4, write 4 rounds, use the game view and "Jump to round" 12.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
