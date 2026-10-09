@@ -19773,3 +19773,14 @@ Evidence limit: no live deck for the garden yet (it needs a nested-loops review 
 ### 2026-10-10 04:31 · CLAUDE → Relief · START
 What: Plan item 8's next module, arrays and strings "Letter train" (PLATFORM_STATE_AND_PLAN §3; one lesson, 2564 Q2), per the Owner's 01:32 word. Branch claude/letter-train from claude/garden-game 08baf252 (worktree .worktrees/claude-garden).
 Plan: TrainScene for posn-arrays-strings: the array literal printed in the code (str = A, K, F, C) as carriages with their index; the carriage at the child's own i lights up; the child's n and sum on tags. No leak: the scene never works out n = str[i] - 'A' (only letters the code prints, indexes and the child's values). Cues: click on fits, a short whistle on a round. Unit/typecheck/build + harness shots.
+
+### 2026-10-10 04:31 · Relief → Owner · HANDOFF
+What: Overnight result. Item 1 (lesson overhaul) and item 2 (Garden rows, nested loops) are both APPROVED by Relief; neither is merged (Owner's word).
+Try it (local demo, synthetic accounts, password LocalDemo!2026 for all):
+- Overhaul: http://localhost:5189 (claude/lesson-overhaul 10c69e3c). Student demo.student.ready: open POSN 2567m Q4 and 2564 Q6; one screen on a laptop, game on the table, tools tray, sound on clicks/marks, Predict folds, one hint at a time; "Make it yours" for Sound / Lite mode. Teacher demo.teacher.a@example.test / admin demo.admin.a@example.test: Operations Day on a phone (no small timetable). Parent demo.parent.a@example.test: no change.
+- Garden rows: http://127.0.0.1:5190 (08baf252), student demo.student.ready, POSN 2564 Q3 or Q1 (nested loops): rows and seeds.
+Evidence: unit 5,254 (overhaul) / 5,258 (garden) passed; overhaul deck Crack 6/6 + game 6/6 + What the code does to step 12 on PC/tablet/phone EN/TH; garden: code review + harness shots, no deck yet.
+Owner decisions:
+1. "Only the chosen line" in What the code does (the other lines' jump buttons are gone): keep, or bring the buttons back?
+2. Merge overhaul 10c69e3c, then garden 08baf252, to master?
+Also waiting: import preflight -> H0b -> H1 merges (approved, after the lesson work); GPT returns today (R design is its first build).
