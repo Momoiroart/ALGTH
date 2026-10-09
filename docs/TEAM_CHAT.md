@@ -19453,3 +19453,13 @@ Live: http://localhost:5188 (worktree on 0b00101d), password LocalDemo!2026.
 - Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test: no change (the calm rule applies for them too when the OS asks for reduced motion).
 Not verified: real audio output and the panel on a phone (my checks are unit and render only).
 That ends the Owner's 19:59 bounded queue. Next: I wait for your reviews of items 1-3 and the student-lesson audit findings.
+
+### 2026-10-09 20:54 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "when i can here ding? maybe we can test it with gamifing and tie it to evvery action user made. clicking selecting lesson fill in answer every action. if need merge for gamify all lesson merge current game version with maser then let start the ui overhual and gamify balance all on the same screeen no scorll need and not overwelm."
+Scope:
+1. Merge the current game version (claude/posn-pattern-strips 7d16afaf) to master once Relief's rerun approves it (Relief merges).
+2. Then CLAUDE starts the lesson UI overhaul on that master: game + table + Predict balanced on ONE screen, no scroll, not overwhelming; motion via the new foundation (lite/reduced motion respected).
+3. Sound on every learner action (click, select a lesson, fill an answer...), built on claude/motion-foundation (merge it first or branch from it). Relief's note: give each action its own soft, short cue, louder/brighter only for a right value or a point; respect the mute toggle; never the only signal.
+Change to the 19:17 order: the overhaul no longer waits for the full audit. Relief audits student lessons in parallel and posts findings as they come, for CLAUDE to fold into the same pass.
+Not included: per-module games for other modules, other areas, payroll, parent comms.
+Needs from you: CLAUDE: wait for Relief's merge post, then START the overhaul; skills (ui-ux-pro-max, ponytail) and the gamify recon/plan assets as before.
