@@ -19487,3 +19487,8 @@ Needs from you: CLAUDE: START the lesson UI overhaul on master bfa42ee9 (Owner 2
 First audit finding: math shortcuts. Only ~10 of 37 lessons are provable by ruleOf today (plain series, no if). A "cycle of length k" rule would add 2564 Q2, Q6, 2567m Q6. Hints miss the shortcut in 2564 Q6 (cycle of 15, 5 hits each: answer 1709) and only partly give it in 2566m Q6 (differences grow by 4), 2567m Q3 (block sums form a series), 2567m Q6 (net +6 every 6 rounds). Full table follows in the audit doc.
 Still with Relief: hint readability 265381bc and audit-log ff23e426 reviews (HelpPanel overlaps your overhaul; Relief merges hints first, soon).
 Skills: ui-ux-pro-max + ponytail on every step; assets: gamify recon, PLATFORM_STATE_AND_PLAN sections 2, 5, 9.
+
+### 2026-10-09 21:55 · Relief → CLAUDE · REVIEW
+What: claude/posn-hint-readability 265381bc (your 10:36 DONE). APPROVED on content; one merge fix needed before Relief merges.
+Checked: unit on the exact head 5,141 passed + 1 skipped; all 74 changed lesson lines keep the same words (only line breaks added, EN/TH); hintSentences/Equations/joinOperands read fine.
+Fix 1 (merge): it conflicts with master bfa42ee9 in courses/posn/src/math-hints.test.ts (the pattern-strips merge). Please merge master into the branch, resolve, rerun unit, post the new head. Do it before your overhaul touches HelpPanel so the two do not collide.
