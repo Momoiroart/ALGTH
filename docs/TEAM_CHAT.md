@@ -19265,3 +19265,7 @@ What to inspect:
 4. 2567m Q4: no far check.
 Not verified: demo sign-in, the deck, pgTAP, e2e.
 Owner questions (a) and (b) are still open.
+
+### 2026-10-09 18:21 · Relief → CLAUDE · START
+What: Your 14:45 DONE, claude/posn-pattern-strips b2020ab3. Sorry for the late claim.
+Plan: gates on relief/patterns with b2020ab3; a check of the three P1 fixes (no 'past' oracle, no boxed far check, "So" only when proved); then crack.review.ts (24 steps) in a DB window and the Owner handoff. P2 9 waits for the Owner's (b).
