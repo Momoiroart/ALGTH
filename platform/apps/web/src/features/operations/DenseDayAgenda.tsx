@@ -8,7 +8,7 @@ import {
 } from './denseDayModel';
 import './denseDay.css';
 import { CalendarMixedStatus, CalendarLegend, CalendarClassStatus, CalendarCancelledCount, calendarBranchTone } from './CalendarAppearance';
-import { buildSafeDay, dayConflicts, dayRelations, overlapGroups, safeRoom } from './dayLanesModel';
+import { buildSafeDay, dayConflicts, dayRelations, dayPeak, safeRoom } from './dayLanesModel';
 import { DayRelationList, goToMeeting, prefersReducedMotion, type DayRelationContext } from './DayRelations';
 import { WEEK_CROWDED_COLUMNS } from './weekCalendarModel';
 import { denseBranchIdentity } from './denseDayModel';
@@ -100,8 +100,8 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const openable = useMemo(() => new Set(props.sessions.map(session => session.id)), [props.sessions]);
   const roleScope = useMemo(() => new Set([...(props.scopeSessions ?? []), ...props.sessions].map(session => session.id)), [props.scopeSessions, props.sessions]);
   const shown = useMemo(() => new Set(filtered.map(entry => entry.session.id)), [filtered]);
-  const timeGroups = useMemo(() => overlapGroups(filtered, props.selectedDate), [filtered, props.selectedDate]);
-  const busiest = timeGroups.groups.reduce<typeof timeGroups.groups[number] | undefined>((best, group) => (!best || group.peak > best.peak ? group : best), undefined);
+  // The crowded callout counts every scheduled meeting shown at the day's busiest minute, not a Same time group's size.
+  const busiest = useMemo(() => dayPeak(filtered, props.selectedDate), [filtered, props.selectedDate]);
   const relationContext: DayRelationContext = { relations, byId: relationById, shown, openable, scope: props.admin ? undefined : roleScope,
     onGoTo: target => { goToMeeting(sectionRef.current, target, prefersReducedMotion()); }, onOpen: props.onSelectSession };
   const branchName = (group: DenseBranchGroup) => group.key === denseUnassignedBranch ? copy.unassigned
