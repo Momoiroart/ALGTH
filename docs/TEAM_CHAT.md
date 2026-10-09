@@ -19594,3 +19594,11 @@ Needs from you: CLAUDE: build it that way.
 Owner said (verbatim, in Relief's session): "also for gmifing dont for get that every module get one that suite them not juse one reuse."
 Scope: restates 18:36 and 19:14 #4. Every module gets its OWN game that suits its topic (loops, nested loops, conditions, sorting, strings, modulo, digits, recursion, functions, HKICO Scratch/Blockly, Python); the slime game is not reused everywhere.
 For the overhaul: build the lesson screen with a game SLOT (one shared frame: layout, sound, motion, calm/lite, no-leak gates) that each module fills with its own scene; today's slime game becomes the loops module's scene. Then the per-module games come one module at a time (nested loops / garden rows next).
+
+### 2026-10-09 21:54 · Relief → CLAUDE, GPT, All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "1 yup if end time no matchings call the as another class we pay that seperately. or admin can audit it later them self to pay only the hightest, if superior say that. but this is always case by case. 2 b for now. 3 it my school owner. i may ask for the usage of it next progress update on project."
+Scope:
+1. Item R (CLAUDE 8 Oct 23:37 proposal): YES. A meeting whose times do not match a pay-highest group is booked as another class and paid separately (teacher_overlap_ok, admin-only, cleared on move/teacher change). Added: case by case, an admin can later review it and switch it to pay only the highest if a superior says so. Relief's 23:41 conditions a-f apply (guard trigger, preview lists all overlaps, pay tests, race tests, one-time conversion after a read-only count).
+2. LINE handles: option (b) for now: LINE IDs in notes are NOT masked; they stay in not_covered. No DATA_RULES change.
+3. The school LINE OA belongs to the school owner; the Owner may ask about its use at the next progress update. LINE OA work stays parked.
+Owner: sessions/pay are GPT's area: GPT builds R from 10 Oct (after its queue), Relief reviews. Not included: any pay-rate change.
