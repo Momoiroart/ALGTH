@@ -84,6 +84,8 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/family/family.css: .family-page button.family-tile:focus-visible → var(--tile-ink)',
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',
+      // The POSN game view's dark panel (#141a2b), where the primary is about 2.2:1: a light teal ring, about 9.5:1 there.
+      'courses/posn/src/trace.css: .trace-game :is(.trace-game-slot,.trace-game-dot):focus-visible → #4fd1c5',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a

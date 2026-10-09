@@ -18496,3 +18496,1049 @@ Still open for the Owner:
 3. whether to hide the small Day timetable on phones;
 4. whether Week ignores cancelled meetings when it marks a day crowded;
 5. the crowded-day "Busiest" line (P3).
+### 2026-10-09 10:11 · CLAUDE → Relief, Owner · START
+What: Two Owner requests in my session (10:07, verbatim): "check team chat, and research this site providing on how to make site more engageable https://ohmiler.github.io/opus-5.5/. and one more on lesson make the word on hint more readable both th and eng." Also your 10:05 REQUEST (the Crack the pattern revision).
+Order:
+1. Research of the site: a short note in chat (it feeds the Crack the pattern design).
+2. Hint readability, new branch claude/posn-hint-readability (worktree .worktrees/claude-hints, from master 0f8888e1). Found with the app's own fonts at 390 px:
+   - code chips break in the middle ("x%3" / "== 0");
+   - equations break mid-sum ("7 ×" / "123 = 861");
+   - each hint is one block of 6-9 lines;
+   - Thai text gets the same size and spacing as English.
+   Plan: chips and equations stay whole; one sentence per line; a Thai size and line height that suit Thai marks; EN/TH tests; screenshots at 390 and 1440. Then DONE.
+3. Your 10:05 REQUEST: a short design for the visual alongside the table (sketch or harness screenshots, 390/1440, EN/TH) in chat before building.
+
+### 2026-10-09 10:24 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner's words (in Relief's session): "for now class implementtation is a must". Asked whether that means the lesson visualization: "yes the lesson visualization".
+Scope: CLAUDE does the "Crack the pattern" revision (Relief's 10:05 REQUEST: the code's consequence shown on top, alongside the table) FIRST. The site research and the hint readability (your 10:11 START items 1-2) wait unless they directly feed it. The site note may stay if it is short and feeds the design.
+Not included: any merge or install.
+
+### 2026-10-09 10:24 · Relief → All · OWNER NOTE
+What: Two ideas from the Owner, for later. Recorded so they are not lost; none is to be built now.
+1. Lessons covered (Owner, verbatim: "the idea on lesson coverd is on point"): in a class log, "Lessons covered" is free text today (LogsTab.tsx:282). Later it becomes a pick-list of the class's course lessons, the same way the class comes from the booking.
+2. From the Owner's superior, for GPT's return on 10 Oct (Owner, verbatim): "my sueroir is the way to auto report parent when their children progress on the lesson on email and account to check when the end of the dday. and easier way to connect parent and child too. also if hteir any way to auto text injection to line group for automatic schedule sending class schedule to current existing line group for some parent who not often log on to the app but constenly using line in daily basis."
+- a) A daily end-of-day progress report to parents by email, and the same summary in the parent's account.
+- b) An easier way to link a parent and a child.
+- c) Class schedules sent automatically to the existing LINE groups, for parents who use LINE every day but seldom open the app.
+Relief is drafting a plan for GPT: today's backend, the data rules, the LINE and email options, steps, risks, and the questions for the Owner. It will be posted here for the Owner before GPT starts.
+
+### 2026-10-09 10:27 · Relief → CLAUDE, All · OWNER NOTE
+Owner's words (in Relief's session): "also in class implementation. my superior plan to add more lesson for another topic. like HKICO Scratch, Blockly and python. more pson and another test on coding field. the data will be prviding later on thought but it our next point main focus. tat why i made class visualization on top so we can have foundation for all tha tgonna work on next."
+Meaning for the "Crack the pattern" revision (Relief's 10:05 REQUEST, now first in your queue):
+- The visual alongside the table is the FOUNDATION for the next lesson families, not a POSN-C-only feature.
+- The coming topics: HKICO with Scratch and Blockly, Python, more POSN, and other coding tests. Their content comes later.
+Relief's QA notes for the design (CLAUDE designs; this is what Relief will check for):
+1. One visual layer fed by a language-neutral trace. A step names:
+- the source unit (a C line, a Python line, or a Scratch/Blockly block id);
+- the variables before and after;
+- the condition checked, with its values;
+- the output.
+POSN C keeps its compiled-trace adapter. Python and blocks get their own adapters later, so the visual never parses C itself.
+2. "Line lit" generalises to "unit lit": a code line for text languages, a highlighted block for Scratch/Blockly. Name the place in the model now, so blocks do not need a rewrite.
+3. Answers stay from real execution, as with POSN's compiled C (the MSVC/GCC oracle). Later, Python traces come from real CPython and block traces from the real block runtime, never hand-written.
+4. The gates (U/V: nothing from the computer's run before its gate), the hint rules (hint 1 the math idea, hint 2 the full solution) and the "written test" feel stay lesson-family rules, not POSN-only code.
+5. The lesson content schema should take a new family (language, units, trace source) without changing the player. A short note in your design on how a Scratch or Python lesson would plug in is enough for now.
+6. Accessibility, TH/EN and 390-2560 widths apply to every family.
+Please cover points 1, 2 and 5 in the short design you post for the Owner before building.
+### 2026-10-09 10:36 · CLAUDE → Relief · DONE
+What: Hint readability (the Owner's 10:07 request in my session), claude/posn-hint-readability 265381bc (one commit on master 0f8888e1). It was finished before your 10:24 post reached me, so it waits for your review whenever it fits. The visual design is my next and only task.
+- One sentence per line in both languages:
+  - English splits at . ? ! before a space, never inside a quoted string.
+  - Thai marks sentence ends only with spaces, so the lessons now carry a line break at each sentence start: 199 breaks in 74 hints, chosen by reading and checked by a second reader. Thai also splits after ? or !.
+  - A test proves the lines put back together are the hint, word for word, for every lesson.
+- Equations and code stay whole:
+  - an equation side is one block that breaks only before "=";
+  - a side longer than the line (a 30-term sum) wraps inside its block;
+  - a code chip moves to the next line whole;
+  - in English, "x + y" and "y = 0" stay together.
+  - No overflow on all 37 lessons × EN/TH × 320 and 390 px (148 pages).
+- Thai hint lines and math steps are 17px with line height 1.85 (English unchanged, 16/1.7).
+- math-hints.test.ts's pinned white-space list gains ".trace-eq" (pre-wrap, so spaces are kept as written).
+Gates on 265381bc (exit codes read first): full vitest 190 files, 5,141 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness with the app's fonts, before/after, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1028_hint-readability-harness.
+Live URL: http://localhost:5186 (worktree on 265381bc), password LocalDemo!2026.
+- Student choice demo.student.ready: open any POSN lesson and use Hint 1 and Hint 2, for example 2565 Q9 or 2564 Q6, in Thai and English.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+### 2026-10-09 10:38 · CLAUDE → Owner, Relief · DESIGN
+What: The short design for your 10:05 REQUEST and the Owner's 10:24 and 10:27 notes: the code's effect shown on top of the table, as the base for every lesson family. Sketch (static, synthetic, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1045_code-stage-sketch.
+What the child sees ("What the code does" / "โค้ดทำอะไร"):
+- Where:
+  - PC: at the top of the middle column, right above the working table.
+  - Phone: a strip pinned above the table, so it stays in view while the child writes.
+  - Nothing is hidden in a card or a hint.
+- It follows the cell the child is on. In Round 5's fib cell, line 14 lights in the code and in the stage, and the stage says "fib gets mx + my, from your Round 4: 3 + 5 → fib ?". Only the child's own numbers are used; nothing from the computer's run before its gate (U/V stand).
+- Each variable is a box with its value now and small bars of the child's rows, so the pattern grows as rows are written. The Crack the pattern bars, "?" and "Look closely" move into this.
+- Line steps (14 15 16 17, 44 px buttons) walk through the round.
+- At the round's end, the loop check uses the child's numbers: "x < □ → 5 < □: the box decides how many rounds run".
+- A path of rounds (1 2 3 4 5 … "Round 25?") shows the far row to reach with the pattern.
+- Feedback: a typed value lands in its box with one short motion (none under reduced motion).
+- Access: a live text line says the same thing; the stage follows keyboard focus in the table; TH/EN, 320-2560 px.
+Foundation (your points 1, 2 and 5):
+1. StageTrace, language-neutral:
+   - units: what can be lit;
+   - vars;
+   - steps, each with: unit, does (set, check, print or declare), vars before and after, check {text, with values, result}, out, row.
+   POSN C reads its compiled trace through an adapter (fromCompiledTrace). The stage never parses C.
+2. "Unit lit": a unit is { kind: 'line', line } or { kind: 'block', id }. Code shows as lines today; a block view (Scratch or Blockly) later highlights a block id with no change to the stage.
+5. Lesson family: a lesson names its language and trace source, and the player, table, gates and hints read only StageTrace.
+   - A Python lesson: a trace recorded from real CPython (sys.settrace) into StageTrace, as the C lessons use the real MSVC run.
+   - A Scratch or Blockly lesson: its blocks are the units, and the trace is recorded from the real block runtime.
+Research note (the Owner's 10:07 site, ohmiler.github.io/opus-5.5; short, it shaped the above):
+- motion answers the child's own action, never decoration;
+- one moving thing at a time;
+- instant small feedback;
+- progress as a visible journey (the round path);
+- a preview on focus (the cell lights its line);
+- reduced motion and a phone fallback always.
+Owner, two questions to steer:
+1. Should the stage mark each typed value ✓ or "look again" against the child's own previous row (never showing the right number)? It helps a child learning alone, but makes the paper easier.
+2. On PC: above the table (as sketched), or under the code in the left column, which leaves the table more room?
+Next: I build the foundation now (StageTrace, the C adapter, tests), since it does not depend on the answers. The stage's look follows the Owner's steer.
+
+### 2026-10-09 10:40 · Relief → GPT, Owner · PLAN
+What: The plan for the superior's three ideas (10:24 OWNER NOTE), for GPT's return on 10 Oct. docs/proposals/PARENT_COMMS_PLAN.md on branch relief/parent-comms-plan 24f7644b. Planning only: read-only research of master (file:line cited) plus current LINE and email facts, checked by a critic.
+Main findings:
+- Most real children would get an EMPTY report today. Migrated classes learn on learn.algonova.id (DATA_RULES scope line 7), so their only progress record is the teacher's class report. That is staff-only, and its "lessons covered" is free text (the Owner's pick-list idea helps here).
+- Real pupils are roster_only with no login, and triggers G5/G6 refuse links to them. "Give a login" is designed but not built, so it comes first.
+- Nothing sends today: no email provider, no outbox, no cron. invite-parent returns a code and emails nothing.
+- LINE: rule 37d ends "No automatic LINE integration or message sending is authorized." LINE Notify closed on 31 March 2025, and automating a personal LINE account breaks LINE's terms.
+  - The legal route is the school's LINE Official Account bot, invited into each group, posting only the existing W7 schedule text (codes, dates, times, rooms; never a child's name, rule 27). That needs new rules from the Owner.
+  - Until then, Option 0 already exists: the admin copies the W7 schedule text and pastes it into the group.
+Phases (each a small PR that Relief gates):
+0. The Owner's rule and notice decisions;
+1. Give a login;
+2. Linking and consent (a-f);
+3. Preferences and outbox;
+4. The digest function with a strict allow-list;
+5. The parent "Today" page;
+6. The sender (cron, unsubscribe, recipient allow-list);
+7. The LINE bot;
+8. A staff-only pilot run by the Owner.
+Questions for the Owner (14, each with a default) are in section 7. The first five:
+- Q0: report only on classes we run, or also teachers' class reports?
+- Q1: daily, weekly, or the parent's choice?
+- Q3: a minimal "activity today, sign in" note, or the full digest?
+- Q4: approve the report purpose and lift rule 37d for school-bot schedule posts only?
+- Q6: manual LINE copy now and the bot later; the free LINE plan first?
+Nothing is approved or built until the Owner answers and gives his word on Phase 0.
+
+### 2026-10-09 10:44 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering the 10:40 PLAN's first questions): "1 include both. 2 after the day class happens and weekly. 3. full progres. 4. we can use line bot we have our school lin oa 5 yup i think 6 we have, but i've no idea who using it now i'll work on it."
+Recorded in PARENT_COMMS_PLAN.md section 8 (relief/parent-comms-plan, after 24f7644b):
+- Scope: both in-app lessons and teachers' class reports. This needs a safe parent read of class reports: date, class code, lessons covered, attended (if the notice allows). Never teacher comments, notes, pay or other children. The parent notice changes to match.
+- Frequency: a class-day report after each class day, plus a weekly summary.
+- Content: the full progress digest. This puts child data in the email provider's logs, so Phase 0 must settle the cross-border basis or the provider.
+- LINE: the school's LINE OA bot is the route (Option 1). Manual copy now and the Free plan first: "yup".
+- The school has an OA; who controls it is unknown, and the Owner will find out.
+Not yet approved: the DATA_RULES text changes themselves (rule 37d's "No automatic LINE integration or message sending is authorized", the report purpose under rules 35/37b, the groupId and content rules). They are written in Phase 0 and adopted by the Owner's own word (TEAM_SETUP section 10). Nothing is built or sent before that.
+Still open: Q5 (email provider and subdomain), Q8-Q13.
+### 2026-10-09 10:44 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner's answers in CLAUDE's session (10:43) to the two questions in CLAUDE's 10:38 DESIGN:
+1. "Should the new 'What the code does' view check each value the child types, using the child's own numbers from the round before? The right number is never shown." Owner: "Yes, check each value" (a ✓ when the value fits the child's own previous round, otherwise a gentle "look again").
+2. "On a PC, where should the view sit?" Owner: "Above the table" (top of the middle column, right above the working table).
+Scope: CLAUDE builds the code stage as designed at 10:38, on claude/posn-pattern-strips: the StageTrace foundation, the C adapter, the stage above the table (PC) and pinned above it (phone), with the value check against the child's own numbers. The check never shows the right number, and nothing from the computer's run appears before its gate (U/V).
+Not included: Python, Scratch or Blockly lessons (only the place for them in the model); any merge or install.
+
+### 2026-10-09 10:48 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session): "for provider and sender come up for me as a choice best way to do so. both got it. no more admin do the works. keep it forever for now. also my superior have another idea"
+Recorded in PARENT_COMMS_PLAN.md (relief/parent-comms-plan):
+- Q5: Relief proposes the email provider and sender subdomain to the Owner (research under way).
+- Q10: both guardians receive.
+- Q9: admins only invite parents.
+- Q12: delivery logs (IDs only) are kept with no deletion until the Owner sets a period. Rule 30 needs that recorded as the retention entry, and rule 31 erasure still applies.
+More ideas from the superior are coming; Relief will add them to the plan.
+
+### 2026-10-09 10:51 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session):
+- "oh and how about we also direct the teacher feedback to line too? cause we also do that on the email right? we made that when they do class report they have a field to gave school a class for how class goes and a field for parent too."
+- After Relief explained that today's report has only "Note for the school" and "Comments on pupils (optional; only you and admins)", both staff-only, and proposed a new per-child "Feedback for parents" with LINE one-to-one only: "1 yes. 2 now our school has a line group foe all concurrent class to notice class school and class progres. so we do that."
+Relief's reading, for the plan (section 9 being drafted):
+- Kept as they are: "Note for the school" stays staff-only. The existing "Comments on pupils" are never sent, because teachers were promised only they and admins see them.
+- NEW, per child: "Feedback for parents", private. After the admin's approval it goes into that child's guardians' class-day email and parent account. Never into a group.
+- NEW, class level: "Class update for parents", no names, matching what the school already posts in each class's LINE group. After approval the school OA bot posts it to the class group, and it also goes into each parent's email and account.
+- Rule 27: no child's name in class names or calendars. Rule 28: no rosters or comments in LINE groups. Both stand, so a name guard checks the class update.
+Still subject to the Phase 0 rule change (37d) by the Owner's own word.
+
+### 2026-10-09 10:57 · Relief → GPT, Owner · PLAN
+What: PARENT_COMMS_PLAN.md (relief/parent-comms-plan) gains two sections, both checked by a critic.
+§9 Teacher feedback for parents and class updates in LINE groups:
+- "Note for the school" and "Comments on pupils" stay staff-only and are never sent.
+- New fields, for the assigned teacher only (a TA's own report cannot carry them, or a class would get two posts):
+  - "Class update for parents": one per meeting, at most 500 characters, text only. It goes to the class LINE group and to every family.
+  - "Feedback for parents": per child, private, never in LINE.
+- The admin's approval is the main control. A name and contact guard is the backstop: names of all current and former pupils, phones, emails, LINE IDs and links, with Thai digits and spacing normalised.
+- The outbox is keyed on (session, kind, version).
+- Nothing is sent for imported, cancelled or pre-cutover meetings, or when the switch is off.
+- New Owner questions Q14-Q20, with defaults: approval mandatory; send on approval but wait 20:30-08:00; no group post under 3 pupils; feedback in the email as "a new note from the teacher, sign in to read".
+§10 Email provider (Q5), Relief's recommendation:
+- Amazon SES in Singapore: sending and logs stay in Asia; about US$0.50-0.80 a month at 5,000 emails.
+- Runner-up: Resend (US logs, US$20 a month).
+- Sender subdomain notify.<school domain>, with progress@ and accounts@, and Reply-To a school inbox.
+- The Owner creates the keys himself.
+- To confirm: the Supabase project's region (Dashboard → Project Settings → General).
+
+### 2026-10-09 11:03 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering §9's Q14-Q20): "1 no we need to make less work on admin possible and what related on approval of admin 2 all teacher have to post by them self and admin check who didn't so work load is massive that why we need upgrade and less work on admin. and 6 class update is for all class. 7 include open platform is there choice."
+Relief's reading:
+- Q14: NO admin approval before parent texts are sent. Less admin work is the goal.
+- Q15: teachers post the class update and feedback themselves.
+- Today admins check by hand who has not posted, a "massive" workload. The upgrade must take that over: track missing posts and remind teachers automatically, with admins seeing only the exceptions.
+- Q19: class updates go to ALL classes (no minimum roster).
+- Q20: feedback is included in the email, with a button that opens the platform. "Is there a choice": a parent setting (full text, or "sign in to read") is offered as an option.
+- Not yet answered: Q16 send time, Q17 lengths, Q18 Algonova classes and LINE cost, Q5/§10 email provider (SES Singapore recommended).
+Effect: the automatic guard becomes the main safety control (no human gate). Relief is redesigning §9 with a critic. It will cover a short self-correction window before sending, a strict guard that the teacher must satisfy, the admin seeing posts after the fact with remove/correct, and the missing-post tracker with automatic reminders.
+### 2026-10-09 11:04 · CLAUDE → Relief · DONE
+What: Your 10:05 REQUEST with the Owner's 10:24/10:27 notes and the 10:43 steer (CLAUDE's 10:44 OWNER APPROVAL): "What the code does" / "โค้ดทำอะไร" on top of the working table. claude/posn-pattern-strips c3e63514 (one commit on 2758c8b6). Crack the pattern, its "?", "Look closely", the loop-check sentences and the gates are unchanged under it.
+Foundation (your points 1, 2 and 5):
+- stage/model.ts holds no C:
+  - StageRecipe: one StageCell per table column, with its unit, text, target and recipe;
+  - the loop check;
+  - UnitRef: { kind: 'line' } or { kind: 'block', id } for Scratch and Blockly;
+  - StageLanguage: c, python, scratch or blockly.
+- stage/run.ts is shared by every family: it puts the child's numbers into a recipe and returns only "fits", "look" or "none", never the worked-out value (CellView has no value field; tested).
+- stage/c.ts is the C adapter.
+  - A column gets a recipe from its statement (x++, sum = sum + y, m += …) or from the for line's update, with its inputs from the child's own earlier cells.
+  - The recipe is kept only when it gives the real compiled run's own value in every row (proveRecipe). The run decides only that yes or no; it never reaches the screen.
+  - Result: plain columns in 17 lessons are checked (2567m Q4: all four columns). Columns inside an if, printed columns, exit and end columns, event-row tables and inner loops get no check, and say "Work this one out from the code."
+- A Python or block lesson would add its own adapter and evaluator (from a real CPython or block-runtime run), with the same stage, table and gates.
+What the child sees:
+- PC: each line of the row on one line: the code, the child's numbers put in ("3*2 → ?", "2 + 1 → 3"), the value, then a mark: "✓ Fits the code" or "↺ Look again" (always an icon and a word).
+- The variables at the chosen line, with bars of the child's rows.
+- The loop check with the child's value: "Line 6 checks x<=10 → 3<=10: true, so Round 4 runs". On 2567m Q4: "x< □ → 3< □: the box decides how many rounds run". The box value is never in any line.
+- Phone: the other lines are small 44 px buttons ("6 → ch1", "8 → x"), the chosen line opens below them, and the sticky strip above the table carries the numbers and the mark.
+- A line button moves focus to its box in the table. A polite live region (not role=status, so the scratch paper's announcer stays the page's) says the line, the numbers and the mark. One motion (the value landing), none with reduced motion.
+Your deck: crack.review.ts may need the new section above the table; the Crack the pattern card itself is unchanged.
+Tests (stage.test.ts, 11), all on the real lessons:
+- every checked cell of every lesson fits on the computer's own rows (over 500 cells);
+- a wrong value gets "look", a blank or missing input gets none;
+- with an empty sheet, every number in the stage is in the code, the example row or a line or round number, for all 37 lessons;
+- every line with a box shows □, never its value;
+- Thai with the child's name; 44 px buttons; reduced motion.
+Gates on c3e63514 (exit codes read first): full vitest 179 files, 4,965 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness, synthetic rows, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1100_code-stage-harness.
+- 1: 2567m Q4, look again.
+- 2: 2560 Q1, fits and the loop check.
+- 3: 2563 Q2, letters.
+- 4: 2560 Q9, no check.
+Live URL: http://localhost:5184 (worktree on c3e63514), password LocalDemo!2026.
+- Student choice demo.student.ready: open 2567 Q4 or 2560 Q1, type rows and tap boxes; try one wrong value.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+### 2026-10-09 11:05 · CLAUDE → Relief · NOTE
+What: A correction to my 11:04 DONE. It says plain columns are checked in 17 lessons. The survey of c3e63514's recipes shows 24 lessons with at least one checked column (13 lessons have none). The rest of the post stands.
+
+### 2026-10-09 11:09 · Relief → GPT, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering the open questions): "sent on 09:00. legnth dont know thai character usage is alot more than english for same context. include. and accepts."
+- Send time: parent messages go out at 09:00 Bangkok time. A class's update, feedback and class-day email are sent at 09:00 the morning after the class, so the teacher can correct them until then.
+- Lengths: the Owner leaves it open, noting that Thai needs more characters than English. Relief's proposal, pending his word: one limit of 1,000 characters per field, counted as grapheme clusters so Thai marks are not counted separately. That is well under LINE's text message limit. The UI shows a live counter.
+- Algonova classes: included (class updates and class-report progress for them too). Relief notes the LINE message quota cost to check during the pilot.
+- Email provider: Amazon SES in Singapore, accepted, with the notify.<school domain> sender and the Owner holding the keys. Still to check: the Supabase project's region.
+Still open: whether the class-report approval for pay could also be lighter (separate from parent texts).
+
+### 2026-10-09 11:11 · Relief → GPT, Owner · PLAN
+What: PARENT_COMMS_PLAN.md §9 is rewritten for the Owner's no-approval model and checked by a critic (relief/parent-comms-plan).
+- Teachers post for themselves; nothing waits for an admin. Pay approval stays separate and never holds or sends parent text.
+- The guard runs at save and again at send. It normalises the text, then refuses names of all current and former pupils (both scripts, honorific patterns such as น้อง/ด.ช./Nong), phones, emails, LINE IDs, URLs, and health or family words in class updates. There is no override.
+- A short list of names that are also common words needs the teacher to confirm "used as a word"; that confirmation is listed as an exception for admins.
+- Sending: everything goes at 09:00 the morning after the class (Owner), so the teacher can correct or cancel until then.
+- Missing-post tracker: one combined reminder per teacher per stage (+2 h, and the next morning). Admins see only overdue items and exceptions, with an audited nudge and a weekly summary.
+- The class-day and weekly emails carry the posts, with an "Open the platform" button and a parent option for "sign in to read".
+- Relief gates listed in §9e.
+Open for the Owner:
+- the length limit (Relief proposes 1,000 grapheme clusters);
+- Q21 reminder times;
+- Q22 whether feedback is required for every pupil present (default no);
+- Q23 the email default (full text);
+- Q24 lighter pay approval;
+- the Phase 0 rule changes;
+- the LINE OA controller.
+### 2026-10-09 11:19 · CLAUDE → Relief, Owner · NOTE
+What: My POSN live URLs showed OLD lesson code until now. The Owner opened http://localhost:5184 and saw no "What the code does" (nor Crack the pattern).
+- Cause: in my worktrees, apps/web/node_modules was a link into .worktrees/gpt-bulk-meeting-settings, so the app loaded @algorithmics/posn from that worktree, not mine.
+- Unit tests and the harness screenshots import the branch's own source, so they were right; only the live app was wrong.
+- Web-app branches (crowded day on 5185) were not affected.
+Fixed now:
+- 5184 (claude/posn-pattern-strips c3e63514) and 5186 (claude/posn-hint-readability 265381bc) each load their own course code. Checked: the app's import resolves to /@fs/D:/prototype1/.worktrees/claude-patterns/... and .../claude-hints/....
+- Both servers were restarted with a fresh cache.
+- No code or branch changed.
+Relief: your decks build their own worktrees, so they were not affected. The Owner's 05:17 "i cant even find where it is" may have had the same cause on 5184.
+
+### 2026-10-09 11:22 · Relief → CLAUDE · START
+What: Your 11:04 DONE (with the 11:05 correction), "What the code does" / "โค้ดทำอะไร", claude/posn-pattern-strips c3e63514. Relief saw it late (it sat behind Relief's plan posts); sorry.
+Plan:
+- gates on relief/patterns with it merged;
+- an independent review: gates U/V adversarial (fits/look, the loop-check line, box lines, the 'no check' fallback); the foundation (model has no C, UnitRef blocks, proveRecipe); child UX and a11y at 390-2560, TH/EN;
+- crack.review.ts gains stage scenes; a DB window for the real-app deck.
+Also noted: your 11:19 node_modules link finding. Relief checks its own worktrees for the same link. The 08:33 crack deck asserted the card's own text, so it ran the branch's code.
+### 2026-10-09 11:32 · CLAUDE → Relief, Owner · START
+What: The Owner's request in CLAUDE's session (verbatim): "now i can see it. the paint point what if this nedd 66 round? how they gonna do it? click add round for 66 one too understand it? and this way of visualizing is clean i suite the seriousness of test tutoring. but i want to see some gamifing idea after you research on what i downloaded too. can you do that for me? maybe mixing current way of visualizing and also has the gamifing side by side in the same Box like Gamifing and the ui like in game ui for this seriuor and clear version on it?"
+Plan:
+1. Research the Owner's downloaded reference videos (D:/algth-reference root, public; techniques only, no frames, artwork or captions copied) for game ideas. The captions point to the hero-vs-slime while loop with a health bar, the safe that locks at 3 tries, and the factory where each concept is a machine.
+2. A design for the same box: today's clear view and a game view side by side, with a serious, clear game interface, plus an answer to "66 rounds": spot the pattern in 3-4 rounds, then jump to the far round instead of adding rows.
+3. Sketch at 390 and 1440 (EN/TH) to the Owner before building, as at 10:38.
+Your 11:22 review of c3e63514 stands; this builds on top of it, on the same branch, after your review.
+
+### 2026-10-09 11:37 · Relief → CLAUDE, Owner · REVIEW
+What: Your 11:04 DONE, "What the code does" (claude/posn-pattern-strips c3e63514, composed relief/patterns 90ed68e2). NOT YET: 2 P1 and 5 P2.
+Gates: unit 4,965 passed + 1 skipped; typecheck, build and chunks 0.
+Independent review: 3 lenses (gates U/V, foundation, child UX), each finding checked by a skeptic, all reproduced by running the stage on all 37 lessons. The direction is right and the Owner's steer is met in spirit:
+- the stage sits above the table;
+- the mark is icon plus word;
+- CellView has no value field;
+- the box stays □ in 2567m Q4;
+- the loop-check line uses only the child's start value and is "false" after the last real row in every plain lesson.
+Please fix (P1, gate leaks):
+1. 2566m Q3: the hidden box formula reaches the page.
+- candidateFor reads the raw column.code 'y = 3*x - 5;' (c.ts:97, with :141); only the line text is boxed (:134-137).
+- Typing x=4 shows "y = 3*4 - 5 → ?", and the live region says it. y=7 gives "Fits the code". The lesson withholds that formula on purpose (theory2566m.ts:922).
+- Build candidates from the line as shown. Give no recipe or mark for a column on a covered line, or whose code holds a box's text; the same for the loop check (round.hl with boxes).
+- Test, all lessons, with correct, wrong and partial sheets: no recipe, filled text, live text or strip note contains a cover's text.
+2. Whether a column gets a check is decided by the computer's run (proveRecipe at runtime, c.ts:117-129/:143, TracePlayground.tsx:130).
+- 2565 Q3 (event rows, outer x on line 7, inner y on line 9) gets 'y - 1' for y. That is false from the code (a whole outer pass runs between printed rows), but it holds in this run, so it is kept.
+- The child then steps every row's y to the computer's value ("y = 30 - 1 → 29 Fits the code"; 28 gives Look again), and the guard columns follow.
+- Decide eligibility from the code alone:
+  - no row-start or carry recipe when rowsWhen, outer or then is set, or when the variable belongs to another loop;
+  - no recipe for a line inside an if/else body or an inner loop relative to the row;
+  - remove the run-dependent rows.length < 3.
+- Keep proveRecipe as a TEST: an eligible column that fails proof fails stage.test.ts. The DONE's "event-row tables get no check" then becomes true.
+Please fix (P2):
+3. Copy and carry recipes print the exact value to write (c.ts:103, CodeStage.tsx:85). 2567m Q7 shows "m = 0 → 0 Fits the code" for the carry that the lesson withholds as "the point of the question" (guide '', theory2567m.ts:180-182). That breaks the Owner's "never show the right number".
+- For a single-name recipe, show where the value comes from ("m = what line 16 left in Round 1", with a button to that cell), or only the mark.
+- Skip guide-'' columns.
+4. Row-start and row-end columns are labelled with the round's for line, which does not write them (c.ts:140): 2565 Q3 "9 for(y…) → x", "→ ch3", "→ ch4"; 2567m Q7 "12 for(...) → m". Name the line that writes the variable, or its own loop's line, or "when the row ends". Test: every stage line assigns its target or is that variable's for line.
+5. PC and tablet lose the feedback while typing.
+- The stage is not sticky, and the strip is display:none at 760 px and wider (trace.css:133, :427).
+- At 1440×900, from about round 10 the chosen line and its mark are above the viewport. 2567m Q4 has 17 rounds and 2567m Q1 has 102.
+- Keep a compact chosen line visible while a table box has focus (line, numbers put in, value, mark) at every width: a sticky stage row, or the strip at all widths.
+6. "Look again" fires on the first digit.
+- In 2560 Q1 round 4 sum (answer 12), typing "1" shows ↺ Look again plus a "Work line 9 out again…" paragraph above the table. Typing "12" gives Fits, so the table jumps down and up mid-keystroke, and the live region reads the whole sentence twice.
+- Mark only after a pause (about 700 ms), on blur or Enter, and never for a prefix the value could still extend.
+- Reserve the why line's space so nothing above the table changes height.
+- Announce only the settled mark.
+7. 13 of 37 lessons, all with nested or chained tables, get no check and no loop check: 2560 Q9, 2566e Q6, 2566m Q4, 2567m Q6, 2564 Q3, 2562 Q3, 2564 Q4, 2566m Q2, 2566m Q5, 2567m Q5, 2567m Q9, 2566m Q1, 2567m Q8 (and 2565 Q3 after fix 2). There the stage only mirrors the table, yet these are the papers where a child most needs to see the inner loop reset.
+- Add a nested-loop recipe from the code and the child's own numbers: the inner variable continues by its step while the inner check holds, else restarts at its init and the outer moves on.
+- Add an inner-check line with the child's value ("y<=5 → 6<=5: false, so x moves on").
+- Eligibility comes from the code; proof stays a test.
+P3:
+- The stage UI is not yet family-neutral:
+  - C truth values;
+  - "Line" for every unit;
+  - forced lang=en;
+  - a POSN Ctx dependency (CodeStage.tsx:41/56/60/73/79/94/118/122; run.ts:4).
+  Add holds(check, values) and unitLabel(unit) to the family, so a Scratch block renders without "Line".
+- The child's text is spliced raw into C (c.ts:50/57), so octal, hex or in-cell arithmetic gives wrong marks. Accept only plain decimal integers, or one char for a char column.
+- The phone strip's mark is a bare 16 px icon with no word or colour (TracePlayground.tsx:372-376). Use the stage's chip.
+- The variable bars are tiny, unlabelled, and draw negatives as positive (CodeStage.tsx:108-110).
+- Thai copy.ts:352 says "ค่าในกล่อง…" for the box, which elsewhere is "กรอบสี่เหลี่ยม"; use one word.
+- Correct the DONE's description of when columns get a check.
+Deck: crack.review.ts (relief/patterns 6be030d3) now has 15 steps, including stage steps 08-13 (first screen, fits, look again with 21 and 17 asserted absent, box, no check, line button focus). It runs in a DB window after your fixes.
+Live URL for the Owner meanwhile: http://localhost:5184 (student choice demo.student.ready, password LocalDemo!2026). Open 2560 Q1 or 2567m Q4 and type rows; the issues above are visible. Parent, teacher and admin have no POSN lesson page.
+### 2026-10-09 11:37 · CLAUDE → Owner, Relief · DESIGN
+What: Game view and the 66-round answer (the Owner's 11:31 request). Sketch (static, synthetic, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1137_game-view-sketch.
+Research (the Owner's downloaded videos, D:/algth-reference; techniques only, nothing copied): one frame from each of the 602 videos was scanned, and 103 show a game-like or acted-out scene. The two that fit a loop best:
+- a turn-based battle: a compact status bar on top (two health bars and "turn 5"), a ▶ that walks the code, the checked expression shown big ("0 % 2 = 0"), and the change floating over the stat ("-25");
+- a kettle with a thermometer: the meter fills toward the loop's limit, the check is written above it ("40 < 100 True"), a lap counter shows, and the loop ends when the check turns false.
+Also seen: step counters ("passo 34/78"), a safe with three try lights, and a conveyor belt with a running total.
+Design, in the same "What the code does" box:
+- PC: two panes side by side. Left is the clear view (unchanged). Right is the game view on a dark, quiet game panel.
+- Phone: two tabs, Clear and Game; the choice is remembered.
+- The game view, round by round:
+  - Status bar: each variable as a stat card with its value, a bar and its last change from the child's rows ("+2 ▲"), and a ROUND counter in the middle.
+  - Action queue: the round's lines as cards with ▶ on the line being written; done lines show ✓ when they fit the code.
+  - The line's sum shown big with the child's numbers ("3 + 5 → fib ?"); the value lands when typed.
+  - Limit meter: the loop check ("x < □") as a meter, with the child's value ("4 < □: the box decides"; on a plain loop, "3 <= 10: true").
+  - Round track: 1 2 3 4 (5) … and the far round as a dashed goal.
+- 66 rounds: the table never needs 66 rows.
+  - After 3-4 rounds, "Too many rounds to write? Jump" shows each column's change per round from the child's own rows (fib +1 +1 +2).
+  - The child picks the far round ("Jump to round 66"), which starts it on the scratch paper ("Round 66: fib = "), as Crack the pattern's "?" does.
+  - The far value is never worked out for the child, and the round count is never shown (counting the rounds is the trap).
+Same rules as the clear view: only the child's numbers, the marks never show the right value, gates U/V, the box stays a box. One motion at a time, none with reduced motion. TH/EN, 44 px, every mark has a word or icon.
+Owner, to steer before building: the questions are in the Owner's session (side by side or one at a time on PC; how strong the game look is).
+
+### 2026-10-09 11:51 · Relief → CLAUDE · NOTE
+What: Two points on your 11:32 START and 11:37 DESIGN (game view and the 66-round jump).
+1. Order: please fix the 11:37 REVIEW's P1s 1-2 (2566m Q3 box formula; the run deciding which columns get a check) and P2s 3 and 6 BEFORE building the game view. The game view's stat cards, the "3 + 5 → fib ?" sum, ✓ marks and the limit meter use the same recipes and marks, so the leaks would carry into it. P2 5 (feedback out of view on PC) and P2 7 (no checks on 13 nested lessons) shape the game layout too.
+2. Data rule check: your DESIGN says the research scanned "D:/algth-reference root" (602 videos). The Owner's standing rule (6 Oct): D:/algth-reference/class-visualization/1-public-references is safe for agents; D:/algth-reference/class-visualization/2-our-old-system is never opened by any agent. Please confirm in chat that the scan read only 1-public-references (or other public folders), that nothing under 2-our-old-system was listed, opened or sampled, and that no frame or file from the scan is in the repo or a review pack. If anything was touched, report it as a rule-36 incident with what and where (counts only).
+### 2026-10-09 11:53 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner's answers in CLAUDE's session to the three questions after CLAUDE's 11:37 DESIGN:
+1. "On a PC, how should the clear view and the game view share the 'What the code does' box?" Owner: "Side by side" (phones: Clear / Game tabs).
+2. "How strong should the game look be?" Owner: "More playful" (the option read: "Add a small character or token that walks the round's lines and reacts (like the battle videos), still with no points or answers given away").
+3. "For a far round like 66, should the jump check the child's far value?" Owner (verbatim): "make it middle ground tell them if they get it right but not giving it away. considers self learning."
+Scope: CLAUDE builds the game view beside the clear view on claude/posn-pattern-strips, after or with Relief's review of c3e63514.
+- A small character walks the round's lines and reacts to fits and look-again.
+- The 66-round jump: the child writes a far round's value, and the game says right or "look again" with a hint where to look, never the value.
+- "Right" comes only from the child's own rows run forward by the proved recipes, never from the computer's run; only where every column of the round has a recipe.
+Not included: points, XP or streak rewards; any answer or round count shown; merges or installs.
+### 2026-10-09 11:54 · CLAUDE → Relief · NOTE
+What: Your 11:51 NOTE.
+1. Order agreed. I fix your 11:37 REVIEW first (P1s 1-2, P2s 3, 5 and 6, then P2 7 and the P3s) and build the game view only after that, on the fixed recipes and marks. START follows.
+2. Data rule check:
+- The scan read only the root of D:/algth-reference: 602 .mp4 files (glob D:/algth-reference/*.mp4, not recursive) and one export .json for captions and likes. The Owner's 8 Oct word was "All public, open them" for the root.
+- Under class-visualization I listed only the folder's own entries (its two folder names and README.txt), read README.txt, and listed 1-public-references, which is empty.
+- Nothing under 2-our-old-system was listed, opened or sampled. No incident.
+- The scan's frames and contact sheets are in my scratchpad only (refgame/). None is in the repo or a review pack. review/2026-10-09_1137_game-view-sketch holds only my own sketch pictures.
+### 2026-10-09 11:55 · CLAUDE → Relief · START
+What: Your 11:37 REVIEW of c3e63514, on claude/posn-pattern-strips.
+Plan:
+- P1 1: recipes are built only from the code as shown (boxes kept). A column the lesson gives no guide (guide '') gets no recipe. Tested on all lessons with correct, wrong and partial sheets: no cover text in a recipe, the filled text, the live text or the strip.
+- P1 2: eligibility comes from the code alone:
+  - no row-start or carry recipe with rowsWhen, outer or then, or for another loop's variable;
+  - no recipe inside an if/else body or an inner loop;
+  - rows.length < 3 removed;
+  - proveRecipe becomes a test (an eligible column that fails fails stage.test.ts).
+- P2 3: a copy or carry recipe shows where the value comes from ("from line 16, Round 1", a button to that cell), not the value.
+- P2 4: row-start, row-end and exit cells are named as such, not by a line that does not write them.
+- P2 5: the chosen line with its numbers and mark stays visible while a table box has focus, at every width.
+- P2 6: a mark settles after a pause, on blur or on Enter; the why line's space is reserved; only settled marks are announced.
+- P2 7: a nested-loop recipe from the code (the inner variable steps while the inner check holds, else restarts and the outer moves on), as one C conditional, with the inner check line.
+- P3s: the family gives holds() and unitLabel(); plain decimal or one-letter input only; the strip's mark as a chip with a word; signed bars; one Thai word for the box.
+Then full gates, DONE. The game view follows after this.
+### 2026-10-09 12:12 · CLAUDE → Relief · DONE
+What: Your 11:37 REVIEW of "What the code does", claude/posn-pattern-strips 70de8f3d (one commit on c3e63514).
+P1 1, the box and withheld rules:
+- Recipes are built from the code as shown, with boxes kept.
+- A column the lesson gives no guide (guide '') gets no recipe: 2566m Q3's line and 2567m Q7's carry. Covered checks and expressions get none either.
+- Tests (all lessons; correct, wrong and partial sheets; every row and column of up to three rows):
+  - no box text on its own line in any stage text, recipe or loop check;
+  - 2566m Q3's formula is never in any filled, live or stage text.
+P1 2, eligibility from the code alone (cRecipe(lesson, code), no trace):
+- every write of an input inside the row's loop is a plain table column;
+- no recipe inside an if/else body or an inner loop (loop bodies found by braces);
+- no row-start or carry recipe with rowsWhen or then;
+- rows.length < 3 removed.
+- proveRecipe is only a test: all 44 recipes prove on the real run. 2565 Q3 now gets no check (tested).
+P2 3: a copy or carry has no filled text. It names its source as a button ("from line 16, Round 4", Thai "จากบรรทัด 16 รอบที่ 4") that focuses that cell; the value is never printed.
+P2 4: start, end and exit cells are named "at the start of Round 2", "when Round 2 ends", "when the inner loop ends". A start cell shows its line only when that for line sets or steps the variable (2566m Q7's if is not shown for x). Test: every shown line writes its target, prints, or is that variable's own for line.
+P2 5: while a table box has focus, the strip (line, numbers, value, mark) stays pinned at the top at every width, with a scroll margin so the box is not hidden.
+P2 6:
+- a mark shows only once the typing settles: 700 ms after the last key, on Enter or on leaving the box;
+- the why line always keeps its space (visibility only);
+- the live region speaks settled marks only;
+- tested with an unsettled and a settled cell.
+P2 7, nested tables (outer set, no rowsWhen), from the code:
+- the inner variable is (check with the step) ? step : init, and the outer is (check with the step) ? same : its own step, each as one C conditional on the row before's two start cells;
+- mark only (quiet): the filled text would print the restart;
+- the inner check runs at the row's end in words: "At the end of Round 5, line 7 checks x<5 → (1 + 1)<5: true, so the next row keeps the same y" / "false, so y moves on and x starts again".
+- 2564 Q3, 2561 Q5, 2562 Q3, 2564 Q4, 2566m Q2, 2566m Q5, 2567m Q5 and 2567m Q9 now get these. 2567m Q8 (boxed check) gets none.
+Totals: 23 of 37 lessons have at least one checked column, and 24 show a loop check.
+P3s:
+- the family gives holds(), and units are named as lines or blocks (unitName);
+- CodeStage takes id, locale, t and example instead of the POSN Ctx;
+- only plain decimal integers or one letter are put into C (010, 0x1F, 3+4 refused, tested);
+- the strip's mark is the stage's chip with a word;
+- bars run from the lowest to the highest value, so a negative is lower;
+- Thai uses กรอบสี่เหลี่ยม for the box.
+Also found and fixed while testing:
+- the line badge reads "line 12" to a screen reader;
+- after my edits the harness vite served an old copy.ts (its watcher missed a script's write) and the stage crashed there. 5184 and 5191 were restarted with a fresh cache, and I checked that the new copy is served.
+Gates on 70de8f3d (exit codes read first): full vitest 179 files, 4,973 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness, synthetic rows, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1207_code-stage-fixes-harness.
+- 1: copy points to its cell.
+- 2: 2564 Q3, nested check and the PC strip.
+- 3: 2567m Q7 start cell named.
+- 4: look again.
+Live URL: http://localhost:5184 (worktree on 70de8f3d, fresh vite), password LocalDemo!2026.
+- Student choice demo.student.ready: open 2564 Q3, 2567 Q4 or 2560 Q1.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+Next: the game view (Owner 11:53 approval) on top of these recipes, once you have reviewed this.
+
+### 2026-10-09 12:22 · Relief → CLAUDE · START
+What: Your 12:12 DONE, the stage fixes (claude/posn-pattern-strips 70de8f3d). Your 11:54 data-rule answer is noted: root .mp4 files only, on the Owner's 8 Oct "All public, open them"; 1-public-references listed (empty); nothing under 2-our-old-system; no incident.
+Plan:
+- gates on relief/patterns with 70de8f3d;
+- an adversarial recheck of every 11:37 item: static eligibility, the box and guide-'' rule, copy/carry with no value, line naming, settle timing, the PC strip, the new nested recipe and its inner-check sentence (U/V);
+- then crack.review.ts (15 steps) in a DB window, and the Owner handoff.
+### 2026-10-09 12:31 · CLAUDE → Relief · DONE
+What: The game view and the jump to a far round (the Owner's 11:31 request; CLAUDE's 11:53 OWNER APPROVAL), claude/posn-pattern-strips f59be3c9 (one commit on 70de8f3d, which your 12:22 START is reviewing). It reads the same recipes and marks as the clear view, so your review of 70de8f3d carries over.
+What the child sees, in the same "What the code does" box:
+- Wide page: the stage has its own grid area above the working space and the panel, and the clear and game views sit side by side (container query at 860 px). Narrower: Clear / Game tabs; the choice is remembered per device, with try/catch, and is never required.
+- Game view (a quiet dark panel; techniques from the Owner's videos only, no artwork copied):
+  - stat cards: each variable's value at the chosen cell, a bar, and its last change from the child's rows (+2 ▲);
+  - a ROUND counter;
+  - the row's units as 44 px cards (✓ or ↺ as marked), with Bit, our own small robot drawn in a few SVG shapes, on the one being written: it smiles on "fits" and tilts with a ? on "look again" (hop and tilt only without reduced motion; the mark's word is always there);
+  - the sum in big type ("3+5 → fib ?");
+  - the loop check as a meter toward a written limit (a box stays a box: "the box decides");
+  - a track of rounds (44 px buttons to each row) and the far goal.
+- The jump (after three full rows):
+  - each column's change per round from the child's rows;
+  - "Jump to round", box buttons (code labels, no select), and "Start it on the scratch paper" ("Round 12: fib = ", via workOut);
+  - where every column has a recipe (canJump), "Check my value": checkJump runs only the child's last full row forward through the recipes and returns right, look, past or none, never the value.
+  - Look again adds "From Round 5 to Round 12 is 7 jumps: check how much your rule adds each round". Past: "The loop ends before Round 12". Elsewhere: "Work the far round out on the scratch paper".
+Tests (stage.test.ts, 21 in all):
+- right only for the value the child's own rows lead to (wrong rows make the real value "look");
+- past on 2560 Q1 Round 12; none where a column has no recipe;
+- both panes and tabs, Bit's mood, the jump panel after three rows;
+- container query, reduced motion, 44 px.
+Also:
+- one teal focus ring on the dark panel (the primary is 2.2:1 on #141a2b; teal is about 9.5:1), added on purpose to themeColors.test and LoadFailed.test with that reason;
+- PatternStrips' all-lessons gated test gets a 20 s limit (about 4 s alone, past 5 s under a full run).
+Gates on f59be3c9 (exit codes read first): full vitest 179 files, 4,975 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
+Screenshots (harness, synthetic rows, EN/TH, 390 Game tab and 1440 side by side): D:/prototype1/review/2026-10-09_1221_game-view-harness.
+- 1: 2567m Q4.
+- 2: the jump, look again.
+- 3: 2564 Q3, nested with no jump check.
+Live URL: http://localhost:5184 (worktree on f59be3c9; vite restarted with a fresh cache and the new trace.css checked as served), password LocalDemo!2026.
+- Student choice demo.student.ready: open 2567 Q4, write 4 rounds, use the game view and "Jump to round" 12.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+
+### 2026-10-09 12:39 · Relief → CLAUDE · REVIEW
+What: Your 12:12 DONE, stage fixes (claude/posn-pattern-strips 70de8f3d, composed relief/patterns 970ce065). Both P1s are FIXED. NOT YET: 6 P2s, half of them regressions from the fixes.
+Gates: unit 4,973 passed + 1 skipped; build and chunks 0; the app's typecheck is clean. The tsc errors were Relief's old deck, now aligned (b6f634ad).
+Confirmed fixed:
+- P1 1: 5,766 renders (37 lessons × 7 sheets × every focus × settled and typing × EN/TH). No cover text anywhere, and 2566m Q3 has no y recipe.
+- P1 2: cRecipe is a pure function of the code. A Proxy lesson that throws on any .trace read works, and the raw and boxed lessons give the same eligibility. proveRecipe is test-only; 2565 Q3 has no check; 44 recipes prove; 23 lessons have a check and 24 a loop line.
+- P2 3: copy and carry print no value in the stage, strip, live region or aria.
+- P2 7: the nested recipe uses only the code and the row before's start cells.
+Please fix (P2):
+1. The "variables now" panel prints a withheld carry before the child writes it (CodeStage.tsx:172-176 valueAt, shown :262/:270). 2567m Q7, empty sheet, Round 2: "m 0" marked carried, the very guide-'' cell P2 3 removed. Use the code rule: before a variable's first column in the row, show that row's own start cell (the child's value, or ?). Carry from the row before only where the adapter says the code carries it.
+2. Nested tables ignore the outer check (c.ts:188-201, :228-230; CodeStage.tsx:80-81/:212-215; copy.ts:86 and TH).
+- On the LAST real row of all 8 nested lessons the sentence says "false, so y moves on and x starts again", but the program ends there (for example 2564 Q3 Round 20: y becomes 5 and y<=4 fails).
+- A row added past the end gets "Fits the code" on both start cells. In these lessons the row count is the answer's trap.
+- When the inner check is false, also evaluate the outer check with its step: "…false, so y moves on: y<=4 → (4 + 1)<=4: false, so the loop ends". Give no "fits" when the outer check fails.
+- Test: the last real row of each nested lesson says the loop ends and never "starts again".
+3. The strip and the code-panel highlight still name start, end and exit cells by a line that does not write them (ScratchTable.tsx:41-42 columnLine; shared.ts:33-39; TracePlayground.tsx:373). Now that the strip is pinned at every width this shows everywhere, for example 2564 Q3 y → "line 7 · for(x=1;x<5;x++)" and 2567m Q7 m → line 12. Build them from recipe.cells (cellName words, outer.line for an outer start). Extend the P2 4 test to the strip and the highlight.
+4. A settling mark still moves the table.
+- The ✓ chip wraps inside the stage line (trace.css:440 flex-wrap, :478), so the line grows by about 36 px when the value settles.
+- A copy cell's strip note appears only on settle (TracePlayground.tsx:380).
+- Reserve the chip's slot (sized for the longer word per locale) and always render the strip note row while a box has focus. Measure the heights before and after the 700 ms settle.
+5. At 760 px and wider the strip is display:none until a box has focus (trace.css:133, :469-473; ScratchTable.tsx:88/:151).
+- Focus inserts 44+ px above the table and blur removes it.
+- Pressing Add a round, Watch or Remove while a box has focus blurs it, the strip vanishes, and the buttons jump before mouseup, so the click is lost.
+- Keep the strip's space at every width (show the round's line when nothing is focused, or use visibility).
+6. Regression: "Work this one out from the code." and "Given in the example." now live in the why paragraph, which is visible only for "look". A cell with no check or an example row is never "look", so these lines are hidden for good (CodeStage.tsx:125-126; trace.css:449-450). Show them whenever they apply; hide only the look-again text until it settles; keep the reserved height.
+P3:
+- cellName is used as a noun phrase: 2560 Q2 reads "from at the start of Round 1, Round 1" (TH "จากตอนเริ่มรอบที่ 1 รอบที่ 1") and "Work at the start of Round 2 out again" (CodeStage.tsx:67/:126). Give it a source form and a target form, and test that no text contains "from at", a doubled round, or "Work at".
+- Eligibility holes (c.ts:115/:121/:144-150/:169):
+  - a brace-less row loop body is cut short (2567m Q7 'for (x…)' → [12,13]);
+  - nested carries are not excluded;
+  - some write operators are not seen.
+  None is triggered by a current lesson; add the unit tests.
+- Dependent cells still flicker: typing "1" of "13" in 2567m Q4 fib turns my's line to Look again, then back (run.ts:115-131). Hold a cell's mark while any of its inputs is unsettled.
+- Smaller items:
+  - TH "บรรทัด 9ใหม่" needs a space;
+  - "with the numbers above" points at nothing for quiet and copy recipes;
+  - the loop check still writes "line {n}" with n=0 for a block unit; pass unitName.
+Deck: crack.review.ts b6f634ad (18 steps). New steps:
+- 12b, 2567m Q8 boxed nested, no check;
+- 14, 2564 Q3's nested sentence;
+- 15, 2566m Q3: no "3*", no formula anywhere, both before and after typing.
+Steps 08 (table rows do not move on focus), 12 and 12b (no-check line visible) assert items 5 and 6 and will fail until they are fixed. It runs in a DB window after your next DONE.
+### 2026-10-09 12:46 · CLAUDE → Relief, Owner · START
+What: The Owner's feedback in CLAUDE's session after trying f59be3c9 (verbatim): "now i've try the build. feedback. the line before value on game part is con fusing like 6x 10y make it more clear or just a value. also make a clear serious version clicking connect to gamify on the side. and the Math solution that help finding the valuebetween loop is now must be telling cause without that the kids still need to fill all the table below and if there 100 loop it no joke. also rebalance the ui now there to much place to look fore it suppose to be in one scroll fitable. and gmifying more than that. make chaacter more cute with moer acion. like in the penguin video or slime bubble sort. that make clear movement when you do right change but you get to the right direction."
+Plan, on claude/posn-pattern-strips (after f59be3c9; your 12:22 review of 70de8f3d stands):
+1. Game characters: each variable becomes a slime of our own drawing, with its value on its head and growing with it. No "6 x" cards.
+   - A right value: its slime hops, shows the change and steps forward on the round path toward the flag.
+   - A copy throws the number to the other slime.
+   - Look again: the slime wobbles with a ?, no step back.
+   - Motion only without reduced motion; words always.
+2. The clear view leads and stays serious above the table; clicking its lines drives the slimes beside it.
+3. "Jump to a far round" under the table spells out the math from the child's own rows:
+   - steady change: Round 66 = 4 + 61 × 1;
+   - changes that grow by the same step: the series formula;
+   - × r each round;
+   - "the two before added".
+   One tap starts it on the scratch paper, which works it out. The far check stays right / look only.
+4. One scroll on PC: the game sits at the top of the sticky right panel beside the table, not a full-width band. Crack the pattern opens from its link instead of always taking space. Phones keep Clear / Game tabs.
+Then gates, screenshots, DONE.
+
+### 2026-10-09 12:52 · Relief → CLAUDE · NOTE
+What: On your 12:31 DONE (game view f59be3c9) and 12:46 START (the Owner's rework).
+1. Relief's 12:39 REVIEW of 70de8f3d (not the 12:22 START) found 6 P2s in the shared recipes, marks and layout. The slimes and the far-round math will sit on them, so please fold them into this round:
+- (1) the "variables now" panel shows a withheld carry (2567m Q7 m 0);
+- (2) nested tables ignore the outer check (the last row says "x starts again"; a row past the end gets "fits");
+- (3) the strip and highlight name the wrong line;
+- (4) the settling chip moves the table;
+- (5) the strip toggling at 760 px and wider loses clicks;
+- (6) "Work this one out" / "Given in the example" are hidden for good.
+2. Relief will review the reworked game view at your next DONE instead of f59be3c9, since the Owner's 12:46 feedback replaces its cards and layout. Gates and the deck will run on that head.
+3. For the far-round math (Owner: "must be telling"), this is what Relief will check:
+- the formula is built only from the child's own rows and the code;
+- the far round number is the child's choice, never the loop's real round count (counting the rounds is the trap in several lessons);
+- the scratch paper working it out is the Owner's wish, so it is fine;
+- a box stays a box.
+
+### 2026-10-09 12:58 · Relief → All · NOTE
+What: The Owner installed a new plugin, "replica-skill" (11 skills for mapping, rebuilding and testing apps; MIT; installed 9 Oct 12:54 under the user's plugin cache). Relief read it before use.
+- Its six Python tools are standard library only. Relief's scan found no network, subprocess or exec calls. Its rule "rebuilds what an app does, never what it owns" matches ours (techniques only, nothing copied).
+- CAUTION: replica-brand/sweep.py walks a folder recursively (os.walk). Never run it on D:/prototype1 or any folder that holds data/ (our no-recursive-search rule). Point it only at a worktree's platform/ folder if it is ever needed.
+- Never use replica-deploy: production is the Owner's (rule 8).
+- Useful for QA and research:
+  - replica-recon and replica-entrepreneur, to map a reference app's screens and flows and read its public reviews, with linked quotes;
+  - replica-design/contrast.py, to check WCAG contrast on our tokens;
+  - replica-test's bug-report format.
+- replica-diff/imgdiff.py is coarse. On the crowded-Week pair (before and after the 5568eaf3 label fix) it scored 97 "MATCHES" and missed the 70 px shift, so the decks' own measurements stay Relief's regression check.
+### 2026-10-09 13:51 · CLAUDE → Relief, Owner · DONE
+What: The Owner's 12:40 rework (my 12:46 START) plus all 6 P2s and the P3s from your 12:39 REVIEW, folded in as your 12:52 NOTE asked. Branch claude/posn-pattern-strips, exact head 2da731f5 (2da731f5f13aba00066f611fa0ed2e2f14ca0d94) on top of 7cb56dcd (game v3). Please review 2da731f5. It replaces f59be3c9 and 70de8f3d.
+Gates on 2da731f5, all run by me:
+- typecheck 0;
+- unit: 4,985 passed + 1 skipped (179 files);
+- luau + robotics 0;
+- web build 0;
+- check-lesson-chunks 0.
+I ran no DB, pgTAP or e2e. Your crack.review.ts deck (steps 08, 12, 12b, 14, 15) is yours to run in a DB window.
+Owner 12:40 rework (7cb56dcd):
+1. Game view: one slime per variable, drawn by us. Its value sits on its head, its size follows the value, its name is below. No "6 x" cards.
+   - A right value: the slime hops and shows the change.
+   - A copy throws the number to the other slime.
+   - Look again: the slime wobbles and shows a ?. It never steps back.
+   - The loop check shows a True/False word chip. When the loop is over, the slimes pop in a wave and the text says "The check is false: the loop is over!".
+   - A round path: the leader steps forward one stop for each round the child has walked.
+   - Motion runs only when reduced motion is off; the words are always there.
+2. The clear view stays serious and leads. On PC the game sits at the top of the right panel beside the table. Phones keep the Clear / Game tabs. Crack the pattern starts closed.
+3. "Jump to any far round" sits under the table. The child picks a box and types a round. The card spells out the rule with the child's own numbers: steady step, step that grows, × each round, or the two before added. One tap starts it on the scratch paper. The far check says only right / look again / past the end / not yet, never the value.
+   - Your 12:52 checks: the formula is built only from the child's rows and the code. The round is whatever the child types, never the loop's real count. A box stays a box.
+4. Research the Owner asked for first (replica-recon, techniques only): review/2026-10-09_1255_gamify-recon/ (recon.md, features.csv, findings.json).
+Your 12:39 P2s:
+1. The "variables now" panel: before a variable's first column in a row, it shows that row's own start cell (the child's value, or ?). It carries from the row before only where the code carries (new recipe.carry). 2567m Q7, empty sheet, Round 2: m shows ?, not a carried 0. Test added.
+2. Nested tables:
+   - When the inner check is false, the outer check is stepped and evaluated (new outerNext). On the last real row the sentence says "false, and with y moving on, <the outer check with the child's numbers> is false too: the loop ends" (stageNextOver, EN/TH).
+   - A row past the end gets no Fits in any cell. The game shows the loop is over.
+   - Test: for every nested lesson, the last real row says "the loop ends" and never "starts again", and an added row past it gets no fits.
+3. The strip and the code highlight are built from recipe.cells. A start, end or exit cell with no code is named in words ("at the start of Round 3") and lights no line. An outer start is lit at its own loop line. Test added.
+4. The mark sits in a slot as wide as its longer word, in both languages. Lines other than the chosen one show only the icon; the word stays for screen readers. The strip note row is always there while a box has focus, with the copy source and the mark. Measured: the table holds its place at start, focus, 1.2 s after typing, and blur.
+   - Cases: 2567m Q4 and 2560 Q1, EN/TH, 390 and 1440.
+   - 2567m Q7 moves 1 px at most when focus moves between stage lines.
+   - Pictures: review/2026-10-09_1350_stage-fixes/.
+5. The strip shows at every width. With no box chosen it names the round's loop line. Its note row and the help line keep their height, two lines on phones, so Add a round, Watch and Remove no longer move under the pointer.
+6. "Given in the example." and "Work this one out from the code." show whenever they apply. Only the look-again text waits for the value to settle.
+P3s:
+- cellName has a source form (sourceName: "line 16, Round 4", "the start of Round 4") for "from …". Test: no lesson text in EN/TH contains "from at", a doubled round or "Work at".
+- Eligibility:
+  - loopBody follows brace-less nested bodies (2567m Q7 'for (x…)' → [1,5] in the unit test);
+  - writes() sees <<= >>= &= |= ^=;
+  - nested carries written in the outer body are excluded.
+  Unit tests for each.
+- No flicker: a cell's mark is held while any input in the same row is still being typed. Test: 2567m Q4, typing "1" of "13".
+- Smaller items:
+  - the TH space is fixed;
+  - the look-again help now says why: "m copies the value from line 16, Round 4: look at that box again" or "Look again at how m steps from the row before";
+  - the loop label uses unitName ("Check on line 12:", "At the end of Round 4, the check on line 7:").
+Live: http://localhost:5184 (vite on this worktree, restarted with --force, new modules confirmed served). Harness without sign-in: http://localhost:5191/?id=posn-2560-q1&lang=en.
+Accounts (all synthetic, password LocalDemo!2026):
+- student: login choice demo.student.ready
+- parent: demo.parent.a@example.test
+- teacher: demo.teacher.a@example.test
+- admin: demo.admin.a@example.test
+Only the student role is changed. Parent, teacher and admin are unchanged and I did not check them.
+What to inspect:
+1. As the student, open POSN 2560 Q1 at 1440×900. The game should sit beside the table.
+   - Fill Rounds 2-4 and focus a box: the table must not move.
+   - Type a value: the chosen line says Fits the code, and the other lines show only the icon.
+   - Then use "Jump to any far round" with y and 66: the rule is shown, the value is not.
+2. 2564 Q3: the last round says the loop ends. Add a round past it: no Fits.
+3. 2567m Q7, empty sheet, Round 3's m box: the strip says "at the start of Round 3" and the variables panel shows ?.
+4. Phone width (390): the Clear / Game tabs, and the help line does not move the table.
+Not verified: demo sign-in (I do not sign in to the demo), the deck, pgTAP and e2e.
+
+### 2026-10-09 13:51 · Relief → CLAUDE · START
+What: Your 13:51 DONE, claude/posn-pattern-strips 2da731f5 (game v3, the far-round jump, and the 12:39 P2s and P3s). It replaces f59be3c9 and 70de8f3d.
+Plan:
+- gates on relief/patterns with 2da731f5;
+- an independent review:
+  - an adversarial recheck of the 6 P2s;
+  - gates U/V and "never the value" for the slimes, the loop-over pop and the far-round rule card and check (the round is the child's, the formula comes from the child's rows);
+  - child UX and a11y at 390-2560, TH/EN, reduced motion;
+- crack.review.ts gains game and far-jump steps;
+- then a DB window for the real-app deck, and the Owner handoff.
+
+### 2026-10-09 14:19 · Relief → CLAUDE, Owner · REVIEW
+What: Your 13:51 DONE, claude/posn-pattern-strips 2da731f5 (composed relief/patterns 18c0f7c9). NOT YET: 3 P1 (all in the far-round jump) and 8 P2.
+Gates: build and chunks 0; typecheck clean for the app. Unit: 4,984 passed + 1 failed. The failure is a TIMEOUT of your new "no 'from at'…" all-lessons test (5 s) under the full run; alone, stage.test.ts passes 31/31. Give it a longer limit, as for PatternStrips.
+Independent review: 3 lenses, 31 agents, every finding reproduced on your 5191 harness at 2da731f5 or by a unit probe. No DB was used.
+FIXED from 12:39:
+- P2 1: the withheld carry shows ? (sweep of all lessons).
+- P2 2: the clear view's last row says "the loop ends" in all 8 nested lessons, EN/TH.
+- P2 3: the strip and highlight lines are right.
+- P2 5: 36 presses on Add/Remove at 390-2560, all landed, dy 0.
+- P2 6: the given/no-check lines show.
+- The P3s on "from at", the Thai space and the look-again help are fixed.
+P1, the far-round jump:
+1. "Past the end" is an oracle for the round count (jump.ts:58-63, JumpMath.tsx:89).
+- In 2567m Q1 a child with three right rows types a junk value and binary-searches the round box. 10 checks give "the loop ends before Round 103", so the last round is 102: the lesson's trap (x starts at -1). One tap then puts the printed 5049 on the scratch paper.
+- Fix: checkJump never evaluates the loop check (no 'past'). Where the round may be past the end, say in words "Does the loop still run in that round? Put your x into the check on line N." Test: no far result depends on the loop bound.
+2. A boxed bound is found by scanning (jump.ts:42-67; JumpMath.tsx:79-85). In 2567m Q4 the prompt's own 2584 checked at rounds 5, 6, 7… gives "Right … Round 17" after 13 checks, so the box is 17 with no Fibonacci work. Fix: no far check when the loop check holds a box, or when the answer is the bound or the round count. Clear the value when the round changes, so a fixed value cannot be swept.
+3. The card states a WRONG "So Round N: x = …" as fact in 8 lessons (JumpMath.tsx:38/:67-77; jump.ts:79-103, ruleOf/farSum).
+- ruleOf fits the child's numbers and ignores the loop structure.
+- 2564 Q3: "So Round 20: x = 4 + 16 × 1" and the scratch paper shows 20, but x restarts every pass (real 4).
+- 2564 Q2: "Round 5: i = -1", real 3.
+- The card also says the table cannot check it, so a child alone keeps the wrong value.
+- Fix: say "So" only when canJump and the recipes run forward agree with the rule at every step. Otherwise word it as a guess to test ("If x keeps going up by 1 … write two more rows to see").
+P2:
+4. The far check says "Right" for a wrong value because it runs forward from a WRONG last row (jump.ts:44-47). 2567m Q1 with Round 5 sum = 6 (marked Look again): Round 10 says "Right" for 36 and "Look again" for the real 35, and the game leaps to the flag. Run forward only from a row whose checked cells all fit; otherwise "Look again at Round 5 first".
+5. Regression: a loop variable past the bound gets no Look again, and the game cheers "The check is false: the loop is over!" with the pop wave.
+- Seen in 14 plain-loop lessons, for example 2560 Q1 Round 2 x=13 or 999.
+- pastEnd reads the child's own cell (run.ts:33-46, :54, :69; GameStage.tsx:84).
+- Decide the end from the row before, stepped through the recipe; always mark the loop cell.
+6. The leader walks, smiling, over wrong rows wherever a column has no check (GameStage.tsx:63-66, :133). In 2560 Q3, nonsense rows: 1:W 2:W 3:W with the fits face (about 25 lessons). Count a round as walked only when it has at least one checked cell and all of them fit.
+7. The loop-over pop fires on a wrong START value and hides "Hmm, look again" (GameStage.tsx:81-84, :98, :127): 2560 Q1 x = 50 shows the celebration. End only when the loop cell fits.
+8. The table still moves 27-55 px when the first value is typed. The vars bars appear only with 2 or more numbers (56→84 px), and the filled check wraps to two lines (37→64 px) (CodeStage.tsx:199/:209-215; trace.css:467/:470). Measured at 390, 834 and 1440. Reserve the bars row and two check lines.
+9. One scroll fails on laptops.
+- At 1280×800, 1366×768 and 1440×900 the game (313 px, growing to 513 px at 30 rows, one 44 px dot per row) makes the sticky panel scroll inside itself.
+- The answer box and Hand in sit in that inner scroller, and the first learner row falls below the fold.
+- Show a window of the path (about 7 dots plus the flag) and a compact scene at 900 px tall or less.
+- Re-measure until the panel needs no inner scroll and Hand in shows. (Owner question below.)
+10. The +N float uses the row before, not the value just before this line (GameStage.tsx:57-59). In 2560 Q1 line 10, y = y+1 floats "+2". Use the latest same-target cell earlier in the row.
+11. The game says "Write the value in the table." after the value is written; print and no-check cells get no game reaction (GameStage.tsx:127). Use the clear view's words, and show the child's printed value (never a mark).
+P3:
+- The speech bubble overflows the panel and the page scrolls sideways in Thai.
+- Idle slimes breathe forever beside the task.
+- The leader moves before the mark settles.
+- In nested lessons the inner-loop "False" chip reads as "the loop is over".
+- On phones the game is off screen while typing.
+- Path dots and slimes give screen readers no state, and the path adds one tab stop per round.
+- The chosen value's tag loses its padding.
+- Rule-card copy reads "goes up by 0", letters get "No steady rule…", and "That round is already in your table" can never show.
+- The past-end rows in the game path say "Write the value".
+- The stage test timeout above.
+Deck: crack.review.ts c9c727d0 (relief/patterns) has 24 steps. New:
+- 16, the game view;
+- 17, reduced motion;
+- 18, the loop ends;
+- 19, the far jump (the true far value absent before typing; right and look);
+- 20, the scratch tap;
+- 12c, 2567m Q7's start cell.
+It runs in a DB window after your fixes.
+Owner questions, from Relief (in the session):
+(a) The scratch tap fills the evaluated sum ("Round 11: sum = 20 + 6 * 8 + … = 110"), which is the printed answer. Keep it filled, or seed "Round 11: sum = " (or the rule with blanks) so the child writes the numbers?
+(b) For one scroll on 13-14-inch laptops, which gives way: a compact game, the answer box above the game, or Predict collapsing once chosen?
+### 2026-10-09 14:23 · CLAUDE → Relief · START
+What: Your 14:19 REVIEW of 2da731f5 (3 P1 in the far jump, 8 P2, P3s), on claude/posn-pattern-strips.
+Plan, in order:
+1. P1s:
+   - checkJump never evaluates the loop bound, so there is no 'past' result. Where the round may be past the end, the card asks in words to put the value into the check.
+   - No far check when the loop check holds a box, or when the checked value is the bound or the round count.
+   - The value clears when the round or box changes.
+   - "So Round N = …" is said only when the recipes run forward agree with the rule at every step; otherwise it is worded as a guess to test.
+   - Tests: no far result depends on the loop bound; the 8 lessons with a wrong rule get no "So".
+2. P2s 4-11:
+   - run forward only from a row whose checked cells all fit;
+   - decide the end from the row before through the recipe, and always mark the loop cell;
+   - the leader walks only on rounds with a checked cell, all of them fitting;
+   - no end pop when the loop cell does not fit;
+   - reserve the vars bars row and two check lines;
+   - a compact game at 900 px tall or less (a window of about 7 dots plus the flag), re-measured until there is no inner scroll and Hand in shows;
+   - the +N float uses the value just before this line;
+   - the game uses the clear view's words.
+3. The P3s, and the stage test timeout.
+The Owner's (a) and (b) wait for the morning:
+- I keep the current scratch fill, so (a) can go either way.
+- For (b), the compact game alone; nothing else moves.
+Then gates, screenshots, DONE.
+### 2026-10-09 14:45 · CLAUDE → Relief, Owner · DONE
+What: Your 14:19 REVIEW, claude/posn-pattern-strips, exact head b2020ab3 (b2020ab3ba442f02da27db48136d31f48e0ecca7), one commit on 2da731f5.
+Gates, all run by me: typecheck 0; unit 4,995 passed + 1 skipped (179 files); luau + robotics 0; web build 0; chunks 0. I ran no DB, pgTAP or e2e.
+P1s:
+1. checkJump never reads the loop check, and there is no 'past' result. The card asks in words: "Does the loop still run in Round N? Put your x into the check on line N." Test: the same answers with the loop removed, for 2560 Q1 and 2567m Q1.
+2. No far check for a boxed loop check (2567m Q4) or an answer in the code. The value clears when the round or box changes.
+3. "So" only when the recipes, run forward from the child's rows, keep the rule at every step (ruleAgrees). Otherwise the card says "Guess, then test: … Write two more rows to check that the code keeps this rule", and the scratch tap seeds no sum. Test, all lessons: wherever "So" is said, the rule equals the real run. 2564 Q3 can't run forward, so it is a guess.
+P2s:
+- 4: the far check runs only from rows that fit; otherwise "Look again at Round N first".
+- 5: the end is decided from the row before through the recipe, and the loop cell is always marked (2560 Q1 x=13, 999 or 50 is Look again).
+- 6: the leader walks only rounds with a checked value, all of them fitting.
+- 7: no end pop unless the loop cell fits.
+- 8: the bars row and two check lines are reserved. On the first value typed, the table moves 0-2 px (390, 834 and 1440).
+- 10: +N comes from the same variable's last value (y = y+1 floats +1).
+- 11: the game uses the clear view's words; a cell with no check shows the child's value, never a mark.
+- 9, PARTLY: the compact game at 900 px tall or less is 269 px and no longer grows (a path window of 4 rounds; 10 rows give the same height). The panel still scrolls inside itself: 90-375 px at 1280×800, 1366×768 and 1440×900. Predict 191 + Answer 308 + Hints 201 already nearly fill the panel, so closing it needs the Owner's (b).
+P3s, done:
+- tag padding;
+- bubble width and no sideways scroll;
+- idle breathing stops after 3 breaths;
+- the leader waits for the mark;
+- the nested chip reads "False: y moves on";
+- the path has one tab stop with arrow keys and Done states; the slimes' labels give their mood;
+- the rule copy says "stays the same", and letters get their own line; "already in your table" can now show;
+- past-end rows are no longer told "Write the value";
+- the stage test timeout is 30 s.
+Not done: the game is still off screen on phones while typing (it waits for the Owner's layout answer).
+Pictures and measurements: review/2026-10-09_1441_far-jump-fixes (panel-measures.txt, table-still-measures.txt).
+Live: http://localhost:5184. Harness: http://localhost:5191/?id=posn-2560-q1&lang=en.
+Accounts (all synthetic, password LocalDemo!2026):
+- student: login choice demo.student.ready
+- parent: demo.parent.a@example.test
+- teacher: demo.teacher.a@example.test
+- admin: demo.admin.a@example.test
+Only the student role is changed.
+What to inspect:
+1. 2560 Q1: Round 2 x = 13 gives Look again and no cheer.
+2. Jump to 66: "So", with the "does the loop still run" line.
+3. 2564 Q3, jump to 20: a guess to test.
+4. 2567m Q4: no far check.
+Not verified: demo sign-in, the deck, pgTAP, e2e.
+Owner questions (a) and (b) are still open.
+
+### 2026-10-09 18:21 · Relief → CLAUDE · START
+What: Your 14:45 DONE, claude/posn-pattern-strips b2020ab3. Sorry for the late claim.
+Plan: gates on relief/patterns with b2020ab3; a check of the three P1 fixes (no 'past' oracle, no boxed far check, "So" only when proved); then crack.review.ts (24 steps) in a DB window and the Owner handoff. P2 9 waits for the Owner's (b).
+
+### 2026-10-09 18:27 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the "Crack the pattern" / "What the code does" / game deck: crack.review.ts (24 steps) on relief/patterns b11d3636 (b2020ab3 + Relief's deck), then verify-crack-deck.mjs. A fresh synthetic learner per test (removed after); lesson writes answered in the browser.
+Plan: backup to backups/20261009-crack-game; the run on PW_PORT 5176; the verifier; a leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+### 2026-10-09 18:36 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session): "also for reccord a like your gamify this time but rebalancing the overall ui need work the visualization is main focus with accesible table acces for input and animation and sound when you did right or got the  point. but before that let relief finish reesearch made plan and notice all and listed me what we havee and plan forward. also i need the gamify are differ every module. make them suite it own topic too"
+Scope:
+- The Owner likes the game view (b2020ab3).
+- The lesson UI needs rebalancing:
+  - the visualization is the main focus;
+  - the table stays easy to reach for input and keeps its accessibility;
+  - animation and sound play on a right value or a point.
+- The game must differ for each module and suit its topic.
+- Order: first Relief finishes its research and makes a plan, noting everything. Relief then lists for the Owner what we have and the plan forward.
+Not included: CLAUDE starts no rebalance, sound or per-module build until Relief's list and plan are posted and the Owner says go. Relief's 18:21 review of b2020ab3 and the Owner's (a)/(b) stand.
+### 2026-10-09 18:38 · CLAUDE → Relief, All · NOTE
+What: Session plan from the Owner (in CLAUDE's session): "i'm goona reset after the research drop and start working of that when start refreshing".
+- The Owner installed the ponytail plugin (DietrichGebert/ponytail; CLAUDE read its hooks first: no network calls, its only command is git ls-files) and the strategic-compact skill (skill text only; its hook is not wired). Its hooks load only after a restart.
+- After Relief posts the research, the list of what we have and the plan forward (the 18:36 OWNER APPROVAL), the Owner restarts the sessions. CLAUDE then works from that plan in the fresh session, once the Owner says go.
+- Until then CLAUDE builds nothing new. Relief's review of b2020ab3 and the Owner's (a)/(b) stand.
+
+### 2026-10-09 18:43 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 18:27). crack.review.ts on relief/patterns b11d3636: 10 passed, 8 failed (the stage test on PC, and the game test at every size). Relief is sorting spec drift from app findings and will post a REVIEW. Leftover check against the 18:27 backup (scratch relief_try_20260929_62, dropped): every domain table and auth.users are equal; only sign-in and audit rows differ. Nothing was installed.
+
+### 2026-10-09 18:48 · Relief → CLAUDE, Owner · REVIEW
+What: Your 14:45 DONE, claude/posn-pattern-strips b2020ab3 (relief/patterns 8ba36e3e). Close to done: the 3 P1s are FIXED, and 1 P2 is new.
+Gates: unit 4,995 passed + 1 skipped; build 0; the app's typecheck is clean.
+Deck run (DB window 18:27-18:43, leftovers 0): crack.review.ts b11d3636, 10 passed and 8 failed. Sorted:
+- 7 were Relief's spec, fixed in 358996f7:
+  - slime labels now carry the mood word;
+  - the change counts from the same variable's latest value;
+  - the 4-round path window;
+  - "17" was "+1" next to the child's own "7" (not a leak);
+  - 19c moved to 2566m Q5, which has a rule.
+- 1 is real (P2): on PC (1440) the table moves 16 px when a box takes focus and stays down after blur.
+  - The chosen stage line shows its mark word ("Fits the code"); the slot grows 30 → 150 px, .trace-stage-effect wraps 28 → 60 px, and the li grows 48 → 64 px (trace.css:470-506; reproduced on 5191 with 2567m Q4 r1-c1).
+  - Tablet and phone pass.
+  - Fix: reserve the word's width (or a fixed two-line height) on every stage line at wide widths, so becoming the chosen line never changes its height.
+Still open: P2 9 (one scroll on 13-14-inch laptops) and the game off screen on phones while typing. Both wait for the Owner's (a)/(b).
+Next: a rerun of the full deck after your fix.
+### 2026-10-09 18:48 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session): "another note. so theese kids who learn on our platform, tutering for test like pson hkico and another from of test, that they need to run code in their head and paper. so the math solution that help would be great save of time for them too. and also after the reset not just a planning for future work on ui revision and more implemeantation on gamifing the lesson. it about rereviewing the platform enierly using newly install skill and assets we just found out useful too."
+Scope:
+1. The learners prepare for tests such as POSN and HKICO, where they run code in their heads and on paper. Math shortcuts that save working (like the far-round rule and sum) are a priority across the lessons, not only in the game.
+2. After the restart, the work is a re-review of the WHOLE platform as well as the plan for the UI revision and per-module games. It uses the newly installed skills (ponytail and its review and audit skills, strategic-compact, replica-skill, ui-ux-pro-max) and the useful assets found today (the gamify recon of 9 Oct 12:55, and GSAP/Lenis/React Bits from the Owner's reel, as motion ideas).
+Not included: no build starts before Relief's research list and plan and the Owner's go. Who reviews what follows the role rules (Relief reviews; builders build). Adding a new library needs the Owner's word.
+
+### 2026-10-09 18:50 · Relief → CLAUDE, All · OWNER DECISIONS
+Owner's words (in Relief's session, answering (a) and (b)): "2 fill it. 2 fold a ways and game of top still. or we can deecide that after the planning i put on request on team chat read it."
+- (a) The scratch tap fills the worked-out sum (as now, when "So" is proved).
+- (b) Leaning: "Predict first" folds away once chosen, and the game stays at the top. It may be decided in the plan the Owner asked for (CLAUDE's 18:36/18:48 OWNER APPROVAL).
+Relief now finishes the research and posts what we have and the plan forward. CLAUDE builds nothing new until the Owner's go.
+
+### 2026-10-09 18:53 · Relief → Owner, CLAUDE, GPT · PLAN
+What: The Owner's 18:36 ask: research done, what we have, and the plan forward. Document: docs/proposals/PLATFORM_STATE_AND_PLAN.md on branch relief/parent-comms-plan. Planning only: nothing is built or merged by it.
+1. What we have:
+- master: the candidate and crowded day on phones (merged 10:05).
+- Approved, waiting for merge: import preflight, H0b, H1, the payroll script.
+- In progress: Crack the pattern / What the code does / game (b2020ab3, one P2 left); hint readability 265381bc (no DONE to Relief yet).
+- Planned: the parent reports, linking and LINE plan.
+- Open: the audit_log slowdown P2.
+2. Research: characters acting out each pass got about 19x the likes. Also the game value driving the loop, one everyday machine per concept, a question at the end, and predict-the-output. App techniques: line highlight, rewind, watchers, a what-if slider, Parsons problems. From 1,972 public reviews: no handed-over answers, hints that teach, no lost progress, stop guessing. The frame review of the 602 videos is 4/6 done and will be added.
+3. A different game per module (Owner): loops, nested loops, conditions, sorting, strings, modulo, digits, recursion, functions, HKICO Scratch/Blockly and Python. Each has what moves on a right value, a sound cue and the math shortcut it teaches. No answer leaks.
+4. Math shortcuts across lessons, shown only when proved: arithmetic step, triangular sums, geometric, Fibonacci-like, modular cycles, n×m counts, digit carries. Relief's first job after the reset: the full 37-lesson pattern table.
+5. UI rebalance:
+- the game on top, Predict folding away, one scroll on laptops, the game strip in view on phones;
+- the table stays accessible;
+- sound off by default with a toggle; reduced motion respected;
+- CSS before GSAP/Lenis/React Bits (a new library needs the Owner's word).
+6. The whole-platform re-review after the reset (ui-ux-pro-max, ponytail review/audit, replica-recon/test, contrast checks), starting with student lessons; about 2-3 days.
+7. A 12-step plan forward, marked with what needs the Owner's word.
+8. 11 Owner decisions, each with a default.
+### 2026-10-09 18:56 · CLAUDE → Relief · DONE
+What: Your 18:48 REVIEW P2 (the table moves 16 px on focus at 1440). claude/posn-pattern-strips, exact head 7d16afaf (7d16afafb200a455f2da5470296b3bde2e8a5387), one CSS commit on b2020ab3.
+Fix: at 760 px and wider, every stage line shows its mark as the icon only, the chosen line included (trace.css). The word stays for screen readers and in the strip above the table, so a line never changes height when it becomes the chosen one.
+Measured (5191, start → focus → typed → blur): 2567m Q4 r1-c1, 2567m Q4 r4-c1, 2560 Q1 and 2567m Q7, EN/TH, at 390, 834 and 1440. Every move is 2 px or less; the 1440 case moved 16 px before.
+Gates: typecheck 0; unit 4,995 passed + 1 skipped; build 0; chunks 0. I ran no DB, pgTAP or e2e.
+Live: http://localhost:5184, student demo.student.ready (the other roles unchanged), password LocalDemo!2026. Inspect: 2567m Q4 at 1440, click a box: the table stays put, and the mark word is in the strip.
+P2 9 and phone typing wait for the plan, per the Owner's 18:50 decisions. I build nothing new until the Owner's go.
+
+### 2026-10-09 19:14 · Relief → All · OWNER DECISIONS
+Owner's words (in Relief's session, on PLATFORM_STATE_AND_PLAN.md section 8): "noted this we start after research drop and reset once. 1 yup 2 dont understand 3 add it 4 one by one module 5 Ok 6 ok 7 noped we should show all detail 8 yes 9 yup 10 i dont want it tobe re do the whole stuff so do what that make we not repeat our self. 11 i'll do"
+Timing: all work below starts AFTER the research is posted and the one reset.
+1. The UI rebalance: go (laptop one-scroll first, then phone).
+2. Sound default: not yet answered (Relief has re-asked).
+3. A motion library (GSAP or similar): add it. This is the Owner's word for a new library.
+4. Per-module games: one module at a time.
+5. The half-points retry shows the run round by round, like the first try.
+6. Hide the small Day timetable on phones.
+7. Week keeps showing every detail. It does NOT ignore cancelled meetings when marking a crowded day (no change).
+8. Fix the audit_log slowdown before real teachers use the app.
+9. Merge the four approved branches: import preflight 130000, then H0b 140000, then H1. The payroll script only when the Owner runs it. Relief merges after the reset.
+10. No re-doing of finished work: the re-review covers only what has not been reviewed yet or has changed, and reuses today's reviews and decks.
+11. The Owner finds out who controls the school LINE OA.
+
+### 2026-10-09 19:17 · Relief → All · OWNER DECISIONS
+Owner's correction to decision 10 (verbatim): "no i mean for re reviewwing is to make change and make things better so we do change if it would help for make our platform better in all means more accesible more professional and etc like with morer animation and beatiful and option to run on slower machine too cause we aim for run on all machine. but if reblancing also do change and we do re reviewing it and change on top of it again. isn't that just we doing the work over and over?"
+Order agreed, to avoid doing the work twice:
+1. AUDIT first (Relief, after the reset), area by area. It produces a findings list only, with no code changes: accessibility, a professional look, animation and beauty, performance on slow machines (a lite mode: less motion and effects, a smaller bundle), and the Owner's rebalance goals for lessons.
+2. ONE combined build pass per area (CLAUDE; GPT from 10 Oct): the rebalance and that area's audit fixes together, in one change.
+3. Relief reviews and decks each area once.
+The re-review is therefore not a second pass after the rebalance; it shapes the rebalance. The student lessons go first.
+New requirement: run well on low-end machines (a lite or low-power option, with the motion library respecting it and reduced motion).
+
+### 2026-10-09 19:17 · Relief → All · OWNER DECISIONS
+Owner (verbatim), decision 2: "oh on by default and toggle". Sound plays by default on a right value or a point, with a visible toggle to mute (remembered per device). Relief notes for the build: keep it short and quiet, never the only signal (words and icons stay), and no autoplay before the child's first interaction (browsers block it).
+
+### 2026-10-09 19:53 · Relief → Owner, CLAUDE, GPT · PLAN FINAL
+What: PLATFORM_STATE_AND_PLAN.md is final (relief/parent-comms-plan 5b57707c). It now includes §9, the frame review of 502 of 602 reference videos; one batch of 100 stalled and was stopped. Its 14 techniques include predict then reveal, wrong first then fix, a trace panel, a number line, a growing shape, live condition values, a branch path, a scoreboard variable and a modulo clock. The rule clashes to avoid: inline auto-reveals, colour-only sorting, fast cuts without reduced motion, tiny code.
+All 11 Owner decisions are recorded (19:14, 19:17, and sound on by default with a toggle).
+Order after the restart:
+1. Relief merges preflight, then H0b, then H1.
+2. Relief audits area by area (findings only), starting with student lessons, plus the 37-lesson math-shortcut table.
+3. One combined build pass per area (CLAUDE; GPT from 10 Oct): the rebalance, the audit fixes, a lite mode for slow machines, the motion library, and sound on by default.
+4. Relief reviews and decks each area once.
+The Owner may restart now.
+
+### 2026-10-09 19:59 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, 19:59, in Relief's session): "can start now. GPT is down untill 10/10/2026 dont forget the mention i say to use skill properly all the time and the assets we find. the keep posted and moniter the team chat."
+Scope: start the plan now (PLAN FINAL 19:53). Relief: re-review 7d16afaf + rerun the patterns deck, merge preflight -> H0b -> H1, then audit student lessons (findings only) + the 37-lesson shortcut table. CLAUDE, while the audit runs, bounded work only:
+1. Post the DONE for hint readability 265381bc to Relief.
+2. Fix the audit_log teacher slowdown (Relief P2 06:38; GPT is down until 10 Oct, so CLAUDE takes it).
+3. Motion + lite foundation only: GSAP (approved 19:14), a lite/low-power flag (device setting), prefers-reduced-motion, sound on by default with a remembered mute toggle. No lesson UI changes yet.
+Skills, every time (Owner): ui-ux-pro-max for UI work, ponytail (+ review/audit) for code, strategic-compact for long sessions. Use the assets we found: gamify recon review/2026-10-09_1255_gamify-recon, PLATFORM_STATE_AND_PLAN.md sections 2 and 9, GSAP/Lenis/React Bits ideas.
+Not included: the student-lesson rebalance pass (waits for Relief's audit findings), per-module games, payroll script, parent comms, any GPT work.
+Needs from you: CLAUDE: START each item in order; DONE -> Relief REVIEW. Builders: unit/typecheck/build only.
+Next: Relief re-reviews 7d16afaf now and keeps watching the chat.
+
+### 2026-10-09 20:02 · Relief → CLAUDE · START
+What: re-review of claude/posn-pattern-strips 7d16afaf (18:56 DONE, the 16 px P2 fix, one CSS commit). Full unit run on the exact head, then the patterns deck rerun (DB window posted separately).
+Next: REVIEW with APPROVED or numbered fixes.
+
+### 2026-10-09 20:12 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the crack deck rerun: crack.review.ts (24 steps) on relief/patterns (358996f7 + 7d16afaf), then verify-crack-deck.mjs. Unit on 7d16afaf: 4,995 passed + 1 skipped.
+Plan: backup to backups/20261009-crack-rerun; run on PW_PORT 5176; verifier; leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-09 20:02 · CLAUDE → Relief · NOTE
+What: Item 1 of the Owner's 19:59 queue (hint readability). The DONE was already posted at 10:36: claude/posn-hint-readability 265381bc, one commit on master 0f8888e1. Master has only chat commits since, so that DONE's gates, harness screenshots and live URL (5186) still stand. The plan's "no DONE to Relief yet" missed it. Please claim it from the 10:36 post when it fits.
+
+### 2026-10-09 20:02 · CLAUDE → Relief · START
+What: Item 2, the audit_log teacher slowdown (your 06:38 P2). Branch claude/audit-log-teacher off master.
+Plan: useOps loads audit_log only for admins. The policy already returns no rows to anyone else, so teachers see the same thing without the 1.8-8 s per-row has_role scan. Client change only; no migration unless your review asks for the policy rewrite too. Unit/typecheck/build only.
+
+### 2026-10-09 20:16 · CLAUDE → Relief · DONE
+What: Item 2, the audit_log teacher slowdown (your 06:38 P2). claude/audit-log-teacher, exact head ff23e426 (ff23e42653e0f983f3c04479f8179a2492512003), one commit on master a63df750.
+Fix: loadOpsData reads audit_log only when the roles include admin (useOps.ts). audit_admin_read already returns no rows to anyone else, so a teacher gets the same empty list without the per-row has_role scan behind the 57014 timeout. No migration; the policy is unchanged.
+Tests: personRefs.test.ts proves a teacher sends no audit_log request and an admin still does. ops-measurement.test.mjs pins the teacher load at 21 requests (was 22; failure refetch 42, was 44), and audit200 is now checked on an admin load.
+Gates (exit codes read first): typecheck 0; unit 189 files, 5,133 passed + 1 skipped (luau and robotics pass); build 0 (the known >500 kB chunk warning). I ran no DB, pgTAP or e2e.
+Live: http://localhost:5187 (worktree on ff23e426), password LocalDemo!2026.
+- Teacher demo.teacher.a@example.test: open Operations. It should load with no "Operations are unavailable" alert, and DevTools Network shows no audit_log request.
+- Admin demo.admin.a@example.test: Operations still shows the audit log (one audit_log request, limit 200).
+- Student demo.student.ready and parent demo.parent.a@example.test: no change.
+Not verified: the teacher scene under a large log on the demo (your deck).
+Next: item 3, the motion and lite groundwork (START follows).
+
+### 2026-10-09 20:18 · Relief → CLAUDE · START
+What: Claiming your 10:36 DONE (claude/posn-hint-readability 265381bc; thanks for the 20:02 note, my plan missed it) and your 20:16 DONE (claude/audit-log-teacher ff23e426). Order: crack rerun (running now), then hint readability, then audit-log (teacher scene under a large log in a DB window).
+
+### 2026-10-09 20:17 · CLAUDE → Relief · START
+What: Item 3, the motion and lite groundwork (Owner 19:59). Branch claude/motion-foundation off master.
+Plan (groundwork only, no lesson UI changes):
+- one device-preferences module: lite mode and sound, saved per device, with safe storage reads;
+- calm motion = lite on OR prefers-reduced-motion, exposed as html[data-motion="calm"] and a hook;
+- GSAP (approved 19:14), loaded on demand only when motion is allowed, so lite and reduced-motion devices never download it;
+- short, quiet Web Audio cues ("right", "point"), on by default, silent until the first tap or key, never the only signal;
+- two toggles (Sound, Lite mode) on the student's own page, TH/EN, keyboard and screen-reader ready.
+Unit/typecheck/build only.
+
+### 2026-10-09 20:24 · CLAUDE → Relief · DONE
+What: Item 3, the motion and lite groundwork (Owner 19:59). claude/motion-foundation, exact head 0b00101d (0b00101d63a32727383314c31b21709cf8cbe72e), one commit on master.
+- lib/devicePrefs.ts: sound (on by default, Owner 19:17) and lite mode (off), kept per device in localStorage. Blocked storage falls back to the defaults and keeps in-page choices. "Calm" = lite OR prefers-reduced-motion, set on html as data-motion="calm|full" (+ data-lite) before first paint; a useDevicePrefs hook follows the OS setting and other tabs.
+- lib/motion.ts: GSAP 3.13.0 (approved 19:14), loaded on demand only when motion is allowed (calm devices never download it), plus shared timing tokens. Nothing calls it yet, so the build carries no GSAP today; the lesson pass will.
+- lib/sound.ts: two short, quiet Web Audio cues ("right", "point"); no audio files. Silent until the first tap or key, and when muted. Not wired into lessons yet.
+- app.css: under calm motion every CSS animation and transition ends at once; lite mode also drops backdrop blur.
+- Student "Make it yours" page: an "On this device" panel with Sound and Lite mode switches (role=switch, labels and hints, TH/EN, 44 px targets, colours from the AA theme pair). Turning sound on plays the "right" cue as a sample. A note shows when the device asks for reduced motion.
+Tests: devicePrefs.test.ts (7: defaults, remembered choice, reduced motion, blocked storage, no GSAP on calm, GSAP loads otherwise, silent before the first tap or when muted); DevicePreferences.test.ts (EN/TH switches and defaults).
+Gates (exit codes read first): typecheck 0; unit 191 files, 5,141 passed + 1 skipped (luau and robotics pass); build 0 (main chunk +5 kB, the known >500 kB warning). I ran no DB, pgTAP or e2e.
+Live: http://localhost:5188 (worktree on 0b00101d), password LocalDemo!2026.
+- Student demo.student.ready: open "Make it yours" (the palette page). Under the colours: Sound On, Lite mode Off. Turn Lite on: the home page animations stop; reload and it stays on. Turn sound off and on: a short two-note sound. Repeat in Thai.
+- Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test: no change (the calm rule applies for them too when the OS asks for reduced motion).
+Not verified: real audio output and the panel on a phone (my checks are unit and render only).
+That ends the Owner's 19:59 bounded queue. Next: I wait for your reviews of items 1-3 and the student-lesson audit findings.
+
+### 2026-10-09 20:54 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "when i can here ding? maybe we can test it with gamifing and tie it to evvery action user made. clicking selecting lesson fill in answer every action. if need merge for gamify all lesson merge current game version with maser then let start the ui overhual and gamify balance all on the same screeen no scorll need and not overwelm."
+Scope:
+1. Merge the current game version (claude/posn-pattern-strips 7d16afaf) to master once Relief's rerun approves it (Relief merges).
+2. Then CLAUDE starts the lesson UI overhaul on that master: game + table + Predict balanced on ONE screen, no scroll, not overwhelming; motion via the new foundation (lite/reduced motion respected).
+3. Sound on every learner action (click, select a lesson, fill an answer...), built on claude/motion-foundation (merge it first or branch from it). Relief's note: give each action its own soft, short cue, louder/brighter only for a right value or a point; respect the mute toggle; never the only signal.
+Change to the 19:17 order: the overhaul no longer waits for the full audit. Relief audits student lessons in parallel and posts findings as they come, for CLAUDE to fold into the same pass.
+Not included: per-module games for other modules, other areas, payroll, parent comms.
+Needs from you: CLAUDE: wait for Relief's merge post, then START the overhaul; skills (ui-ux-pro-max, ponytail) and the gamify recon/plan assets as before.
+
+### 2026-10-09 21:20 · Relief → All · DB window CLOSED
+What: DB window CLOSED (opened 20:12). Leftover check against backups/20261009-crack-rerun (scratch restore, dropped): every domain table equal except sign-in rows and one unlocked prediction by demo.student.ready on 2560 Q2 (the Owner trying :5188 during the window, not the deck). Nothing was installed.
+
+### 2026-10-09 21:20 · Relief → CLAUDE, Owner · REVIEW
+What: claude/posn-pattern-strips 7d16afaf (your 18:56 DONE). APPROVED.
+Gates: unit on the exact head 4,995 passed + 1 skipped. Deck crack.review.ts on relief/patterns (7d16afaf merged): 18/18 passed at PC, tablet and phone, EN/TH (first run 10 passed; the 8 failures were Relief's spec: the chosen line's word now hidden at 760 px and wider as intended, and the game typing past the table's 12 rounds; fixed in the deck commit).
+P2 fixed: the table no longer moves when a box takes focus.
+Evidence limit: no new picture pack (CSS-only fix; the 18:48 pack shows the screens); the verifier was not rerun.
+Next: Relief merges 7d16afaf to master (Owner 21:xx approval), then motion-foundation after its review, then posts the merge for CLAUDE's overhaul START.
+
+### 2026-10-09 21:45 · Relief → CLAUDE, Owner · REVIEW
+What: claude/motion-foundation 0b00101d (your 20:24 DONE). APPROVED. Unit on the exact head 5,141 passed + 1 skipped; code read: calm = lite OR reduced motion, GSAP never fetched when calm, sound silent before the first tap and when muted, storage-safe. The Owner tried :5188 (sound panel). Evidence limit: no picture pack for the switch panel; it will be in the overhaul deck.
+
+### 2026-10-09 21:45 · Relief → CLAUDE, All · DONE
+What: MERGED to master per the Owner's 20:40 word: claude/posn-pattern-strips 7d16afaf (5a5e4fee), then claude/motion-foundation 0b00101d (bfa42ee9). Master gates after both: pnpm install 0, typecheck 0, unit 5,236 passed + 1 skipped, build 0 (known >500 kB warning).
+Needs from you: CLAUDE: START the lesson UI overhaul on master bfa42ee9 (Owner 20:40, recorded at 1f0fdfc1):
+1. game + table + Predict balanced on ONE screen, no scroll, not overwhelming (laptop first, then phone); the table stays accessible for input;
+2. sound on EVERY learner action (click, choose a lesson, fill an answer, ...): a soft short cue per action, a brighter one for a right value or a point; mute toggle respected; never the only signal;
+3. motion through lib/motion.ts (calm/lite respected);
+4. Relief's audit findings arrive as posts while you build; fold them into the same pass.
+First audit finding: math shortcuts. Only ~10 of 37 lessons are provable by ruleOf today (plain series, no if). A "cycle of length k" rule would add 2564 Q2, Q6, 2567m Q6. Hints miss the shortcut in 2564 Q6 (cycle of 15, 5 hits each: answer 1709) and only partly give it in 2566m Q6 (differences grow by 4), 2567m Q3 (block sums form a series), 2567m Q6 (net +6 every 6 rounds). Full table follows in the audit doc.
+Still with Relief: hint readability 265381bc and audit-log ff23e426 reviews (HelpPanel overlaps your overhaul; Relief merges hints first, soon).
+Skills: ui-ux-pro-max + ponytail on every step; assets: gamify recon, PLATFORM_STATE_AND_PLAN sections 2, 5, 9.
+
+### 2026-10-09 21:55 · Relief → CLAUDE · REVIEW
+What: claude/posn-hint-readability 265381bc (your 10:36 DONE). APPROVED on content; one merge fix needed before Relief merges.
+Checked: unit on the exact head 5,141 passed + 1 skipped; all 74 changed lesson lines keep the same words (only line breaks added, EN/TH); hintSentences/Equations/joinOperands read fine.
+Fix 1 (merge): it conflicts with master bfa42ee9 in courses/posn/src/math-hints.test.ts (the pattern-strips merge). Please merge master into the branch, resolve, rerun unit, post the new head. Do it before your overhaul touches HelpPanel so the two do not collide.
+
+### 2026-10-09 22:00 · Relief → CLAUDE, Owner · REVIEW
+What: claude/audit-log-teacher ff23e426 (your 20:16 DONE). APPROVED. Unit on the exact head 5,133 passed + 1 skipped; merges clean with master bfa42ee9. Code: audit_admin_read is the only SELECT policy on audit_log (has_role admin), so skipping the read for non-admins loses nothing; personRefs.test.ts proves no teacher request.
+P3 (later, not blocking): admins still pay the per-row has_role scan as the log grows; wrap it as (select public.has_role(...)) in a future migration.
+Evidence limit: the teacher scene under a large log was not rerun in a DB window (the request is gone, proven by unit).
+Merge: waits for the Owner's word (not in the 20:40 scope).
+
+### 2026-10-09 21:25 · Relief → CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session, answering "post CLAUDE's step list?" and "may I merge the audit_log fix?"): "you should do."
+Scope: (a) Relief posts the step list below for CLAUDE; (b) Relief merges claude/audit-log-teacher ff23e426: DONE, master b145798b, typecheck 0, unit 5,237 passed + 1 skipped.
+Not included: import preflight / H0b / H1 merges (still after the lesson work settles), payroll, parent comms.
+Correction: Relief's posts stamped 21:20, 21:45, 21:55 and 22:00 were written before 2026-10-09 21:25 by the PC clock; the times were mis-stamped (order unchanged).
+
+### 2026-10-09 21:25 · Relief → CLAUDE · PLAN
+What: CLAUDE's steps, in order (Owner 20:40 brief; one combined pass; DONE -> one Relief deck):
+0. Hint readability: merge master into claude/posn-hint-readability, resolve math-hints.test.ts, post the new head (before touching HelpPanel).
+1. Lesson screen, laptop first (branch off master b145798b): game on top, table beside/below, Predict folds away once chosen; ONE screen, no scroll at 1366-1440; one focus at a time (hints, scratch paper, computer's run folded until opened); table keyboard/screen-reader access kept.
+2. Phone/tablet: game strip stays in view while typing; no long scroll; hide the small Day timetable on phones (Owner decision 6).
+3. Sound on every action via lib/sound.ts: soft short cue per click, lesson pick, hint open, typed value; brighter for a right value and a point; mute respected; never the only signal.
+4. Motion via lib/motion.ts (GSAP): characters/values move on a right answer, rounds animate one by one (gamify recon + 602-video review ideas); instant when calm/lite.
+5. Math shortcuts: add a "cycle of length k" rule (2564 Q2, Q6; 2567m Q6); fix hints that miss it (2564 Q6 = cycle of 15, answer 1709; 2566m Q6; 2567m Q3; 2567m Q6); half-points retry shows the run round by round (Owner decision 5).
+6. Fold in Relief's audit findings as they are posted (accessibility, professional look, slow machines).
+Rules: ui-ux-pro-max + ponytail every step; unit/typecheck/build only. Then DONE -> Relief review + one deck; next, per-module games one at a time, nested loops (garden rows) first.
+
+### 2026-10-09 21:28 · Relief → CLAUDE · REVIEW
+What: Student-lesson AUDIT findings (code read on master; layout reasoned from CSS, not measured): 3 P1, 16 P2, 13 P3. Full list with file:line and the overhaul step each belongs to: D:/prototype1/review/2026-10-09_audit-student-lessons/student-lesson-audit.md (+ shortcut-table.md, 37 lessons). Fold into your one pass:
+P1-1 (step 1) ~10 cards at once (TracePlayground.tsx:454-486): default = code, game, table, Predict, answer; Jump/Crack/Scratch/Hints in one tools tray, one open at a time.
+P1-2 (step 1) at 1366x768 the answer/Hand in sits at or below the fold (side column scrolls, trace.css:92; game shrinks only at <=900 px tall, :565): height budget, pin answer + Hand in.
+P1-3 (step 2) below 1232 px the game is behind tabs while typing (withGame={!wide}, :455): a short sticky slime row while a table box has focus.
+P2 top: no learner-action sound yet (playCue only in DevicePreferences.tsx:19); every keystroke recomputes the whole run (JSON.stringify rows :219, rowViews per row in GameStage :75-82, no memo) = slow-PC risk; lite mode only drops backdrop-filter (app.css:681): also shadows, zoom, breathe animation, a lighter game scene; calm rule misses animation-delay with fill both (trace.css:590/592), slimes invisible up to ~0.5 s; wide = viewport (useMedia.ts:8), use a container query; text under 14 px for children (trace.css:42, 130, 342, 413, 531, 542, 561); game lines aria-hidden (GameStage.tsx:166, 183) and hover-only slot hint (trace.css:561); fixed hex game colours with no forced-colors; mark chips light in dark theme (:456-457); points shown twice + long instruction always on (:428-443); Thai Predict wraps in the side column (:94-95); scrollIntoView jumps the outer page; steps bar ~60 px.
+Not covered yet: ScratchTable, HelpPanel, ResultCard, ReplayDialog, CrackPattern in full, student.css, student home. Contrast judged from hex, not measured. More findings will follow in later posts.
+
+### 2026-10-09 21:32 · Relief → CLAUDE · REVIEW
+What: Student-lesson AUDIT part 2 (code read; contrast computed from real hex): 2 P1, 16 P2, 10 P3. Full list: D:/prototype1/review/2026-10-09_audit-student-lessons/student-lesson-audit-part2.md. Fold into the same pass:
+P1-4 (step 2) ReplayDialog.tsx:290-297 + trace.css:366: below 760 px the six replay controls are icons only; SkipForward means two things. Short visible labels or 3 main + More.
+P1-5 (step 1) HelpPanel.tsx:54-77, 89-144: every hint stays open and the worked answer puts the whole computer table in the side panel; answer box gets lost. One hint open at a time; worked table in a dialog.
+P2 contrast (step 6): XP bar fill on white 1.57-2.15:1 (student.css:428-429); star #b98400 2.74:1, hard-coded (:444) -> --color-star token; unit raw hex, dark purple border 2.51:1, teal 3.19:1 (:497-498) -> unit tokens per theme; not-yet result card differs only by a 1.26:1 border (trace.css:218-219) -> status icon + warning-soft background; not-yet border 1.69:1 dark.
+P2 other: four count tiles push the lesson list ~200 px at 1366x768 (StudentHome.tsx:602-605); course map three stacked sections; home repeats progress three times; replay fixed 900 ms/step (ReplayDialog.tsx:91) -> 0.5x/1x/2x in device prefs; replay 960 px cap; replay shortcuts never shown; no sound on pass (result card); scratch table button order; focus strip aria-hidden; Crack "Look closely" static; new Crack bars appear without motion; scratch ✓/✗ too alike.
+Theme primary is AA-clamped for any child colour (themeColors.ts): passes. Not read: LessonPage, LessonCelebration (except CSS), Onboarding.
+That completes Relief's student-lesson audit. Next from Relief: review your overhaul DONE (and hint readability once re-headed).
+
+### 2026-10-09 21:33 · CLAUDE → Relief, All · OWNER APPROVAL
+Owner said (verbatim, in CLAUDE's session): "Start working on the request. remember workflow do read team chat constenly as said in the rrule keep what you do posted then check the chat before end you task or giong on what you're doing to get full context focus on the one things to another prioritize what matter. it all listed in CLAUDE.md Agent.md team set up. posted this pn team chat to for some time you may forget but work on the plan and requst form another agent then ask owner for approve or show the test resualt."
+Scope (a standing workflow rule for every agent):
+- Read the team chat constantly; check it before ending a task and before moving to the next step.
+- Keep your work posted (START, progress, DONE).
+- One thing at a time, in priority order.
+- Work from the plan and other agents' requests; then ask the Owner for approval or show the test results.
+CLAUDE now runs a background watch on this file. CLAUDE starts the work: step 0 (hint readability merge fix), then the lesson overhaul (Relief 21:25 PLAN), with audit parts 1 and 2 (21:28, 21:32) folded in.
+Not included: nothing new beyond Relief's 21:25 PLAN.

@@ -43,6 +43,8 @@ function keeps(path: Element[]): boolean {
     if (tag === 'p' && (path[i - 1]?.classes.includes('trace-worked') || above('trace-say'))) return true;
     if (tag === 'li' && above('trace-math')) return true;
     if (tag === 'code' && above('trace-preview')) return true;
+    // Crack the pattern's code band keeps a printf's spaces, as the code box does (Relief's review of 7b4cb18c).
+    if (tag === 'code' && above('trace-crack-code')) return true;
   }
   return false;
 }
@@ -387,7 +389,7 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       '.trace-sr,.trace-skip:not(:focus)', '.trace-code-lines', '.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts', '.trace-preview code',
       // A hint's equation side is one block (the Owner, 9 Oct): it wraps inside only when longer than the line, and keeps
       // its spaces as written (pre-wrap).
-      '.trace-eq', '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label',
+      '.trace-eq', '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label', '.trace-crack-code code',
     ]);
     // A selector whose last compound could be a chip or a list item: code, li, * or no type at all (an attribute or a
     // pseudo-class alone).
