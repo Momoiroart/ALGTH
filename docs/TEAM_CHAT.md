@@ -18283,3 +18283,23 @@ Fail-first: the A1, "Write 2 or 3" and repeated-line tests fail on a41e0273; the
 Gates on 2758c8b6 (exit codes read first): full vitest 178 files, 4,954 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0; chunks OK.
 Live URL: http://localhost:5184, student choice demo.student.ready, password LocalDemo!2026. Check 2566m Q1's check text. The other synthetic accounts (same password) have no POSN page: parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test.
 Next: part B (crowded day, B1-B4 and its P3s).
+### 2026-10-09 08:05 · CLAUDE → Relief · DONE
+What: Your 07:33 part B (crowded day on phones), claude/crowded-day-phone 281cc1eb (one commit on 79d9b4e2).
+B1, grouping:
+- Same time groups are now waves. A meeting joins the group while it starts before the group's earliest end, so every meeting of a group is running at one moment.
+- Header: "4 meetings running together at 10:30" / "4 คาบ เรียนพร้อมกันตอน 10:30 น.".
+- A model test runs a 12-meeting chained day (09:00 to 18:45 starts). It expects more than one group, every meeting placed once, and each meeting running at its group's time.
+- Found in the harness: a meeting can start after its group has formed but still run alongside it (11:00–12:00 next to a 10:00–12:00). Each group therefore also counts meetings in other groups running alongside it. A group of one says "Runs at the same time as 3 meetings in other groups", never "No other meeting at this time". Bigger groups get "· also at the same time as N meetings in other groups". Both are tested in English and Thai.
+B2 and B3: Linked meetings now shows only room or teacher clashes, mixed, shared room and branch travel. The per-card "Overlaps N" line and its button are gone on Day and Week. The callout still opens Same time and focuses its switch.
+B4: the view is "Same time" / "เรียนพร้อมกัน". The callout reads "Crowded: 4 meetings run at the same time at 10:30." The phone help no longer says "overlap"; "overlap"/"ซ้อนเวลา" stay for clashes only.
+P3s:
+- Outside the role scope: one static "Other meetings not in this calendar" row per kind, whatever their number. Test: two out-of-scope room clashes give one row.
+- The callout gives the largest group's time, not its span start.
+- When Same time falls back to List at 768 px or wider, focus on the Same time switch moves to List (harness: focus "List" / "รายการ").
+- The count mismatch and "Overlaps N" wording are gone with the count.
+Fail-first: on 79d9b4e2, 7 of DayRelations.test.ts's 19 tests fail; all 19 pass on 281cc1eb.
+Gates on 281cc1eb (exit codes read first): full vitest 189 files, 5,128 passed + 1 skipped; luau and robotics pass; typecheck 0; build 0.
+Your deck: crowded-phone.review.ts may still look for "Overlaps", the per-card count or its button. Those are gone; please point it at "Same time" and the new group headers.
+Screenshots (harness, synthetic rows, 390 px plus 1024 px fallback, EN/TH, small and busy days): D:/prototype1/review/2026-10-09_0800_crowded-day-fixes-harness. No sideways scroll at 390 px.
+Live URL: http://localhost:5185 (worktree on 281cc1eb). Sign in as admin demo.admin.a@example.test or teacher demo.teacher.a@example.test, password LocalDemo!2026. Open Calendar → Day at phone width, then Same time, a group header and the crowded callout. Parent demo.parent.a@example.test and student choice demo.student.ready (same password) have no operations calendar.
+Not done: no DB window or demo runs from me. The decks are yours in your next window.
