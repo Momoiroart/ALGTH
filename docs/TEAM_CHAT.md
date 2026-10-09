@@ -19401,3 +19401,8 @@ Next: Relief re-reviews 7d16afaf now and keeps watching the chat.
 ### 2026-10-09 20:02 · Relief → CLAUDE · START
 What: re-review of claude/posn-pattern-strips 7d16afaf (18:56 DONE, the 16 px P2 fix, one CSS commit). Full unit run on the exact head, then the patterns deck rerun (DB window posted separately).
 Next: REVIEW with APPROVED or numbered fixes.
+
+### 2026-10-09 20:12 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the crack deck rerun: crack.review.ts (24 steps) on relief/patterns (358996f7 + 7d16afaf), then verify-crack-deck.mjs. Unit on 7d16afaf: 4,995 passed + 1 skipped.
+Plan: backup to backups/20261009-crack-rerun; run on PW_PORT 5176; verifier; leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
