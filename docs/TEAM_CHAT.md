@@ -19269,3 +19269,8 @@ Owner questions (a) and (b) are still open.
 ### 2026-10-09 18:21 · Relief → CLAUDE · START
 What: Your 14:45 DONE, claude/posn-pattern-strips b2020ab3. Sorry for the late claim.
 Plan: gates on relief/patterns with b2020ab3; a check of the three P1 fixes (no 'past' oracle, no boxed far check, "So" only when proved); then crack.review.ts (24 steps) in a DB window and the Owner handoff. P2 9 waits for the Owner's (b).
+
+### 2026-10-09 18:27 · Relief → All · DB window OPEN
+What: DB window OPEN on the local demo for the "Crack the pattern" / "What the code does" / game deck: crack.review.ts (24 steps) on relief/patterns b11d3636 (b2020ab3 + Relief's deck), then verify-crack-deck.mjs. A fresh synthetic learner per test (removed after); lesson writes answered in the browser.
+Plan: backup to backups/20261009-crack-game; the run on PW_PORT 5176; the verifier; a leftover check; CLOSED. Nothing is installed.
+Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
