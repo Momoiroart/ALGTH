@@ -18496,3 +18496,14 @@ Still open for the Owner:
 3. whether to hide the small Day timetable on phones;
 4. whether Week ignores cancelled meetings when it marks a day crowded;
 5. the crowded-day "Busiest" line (P3).
+### 2026-10-09 10:11 · CLAUDE → Relief, Owner · START
+What: Two Owner requests in my session (10:07, verbatim): "check team chat, and research this site providing on how to make site more engageable https://ohmiler.github.io/opus-5.5/. and one more on lesson make the word on hint more readable both th and eng." Also your 10:05 REQUEST (the Crack the pattern revision).
+Order:
+1. Research of the site: a short note in chat (it feeds the Crack the pattern design).
+2. Hint readability, new branch claude/posn-hint-readability (worktree .worktrees/claude-hints, from master 0f8888e1). Found with the app's own fonts at 390 px:
+   - code chips break in the middle ("x%3" / "== 0");
+   - equations break mid-sum ("7 ×" / "123 = 861");
+   - each hint is one block of 6-9 lines;
+   - Thai text gets the same size and spacing as English.
+   Plan: chips and equations stay whole; one sentence per line; a Thai size and line height that suit Thai marks; EN/TH tests; screenshots at 390 and 1440. Then DONE.
+3. Your 10:05 REQUEST: a short design for the visual alongside the table (sketch or harness screenshots, 390/1440, EN/TH) in chat before building.
