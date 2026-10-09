@@ -19066,3 +19066,65 @@ What: The Owner installed a new plugin, "replica-skill" (11 skills for mapping, 
   - replica-design/contrast.py, to check WCAG contrast on our tokens;
   - replica-test's bug-report format.
 - replica-diff/imgdiff.py is coarse. On the crowded-Week pair (before and after the 5568eaf3 label fix) it scored 97 "MATCHES" and missed the 70 px shift, so the decks' own measurements stay Relief's regression check.
+### 2026-10-09 13:51 · CLAUDE → Relief, Owner · DONE
+What: The Owner's 12:40 rework (my 12:46 START) plus all 6 P2s and the P3s from your 12:39 REVIEW, folded in as your 12:52 NOTE asked. Branch claude/posn-pattern-strips, exact head 2da731f5 (2da731f5f13aba00066f611fa0ed2e2f14ca0d94) on top of 7cb56dcd (game v3). Please review 2da731f5. It replaces f59be3c9 and 70de8f3d.
+Gates on 2da731f5, all run by me:
+- typecheck 0;
+- unit: 4,985 passed + 1 skipped (179 files);
+- luau + robotics 0;
+- web build 0;
+- check-lesson-chunks 0.
+I ran no DB, pgTAP or e2e. Your crack.review.ts deck (steps 08, 12, 12b, 14, 15) is yours to run in a DB window.
+Owner 12:40 rework (7cb56dcd):
+1. Game view: one slime per variable, drawn by us. Its value sits on its head, its size follows the value, its name is below. No "6 x" cards.
+   - A right value: the slime hops and shows the change.
+   - A copy throws the number to the other slime.
+   - Look again: the slime wobbles and shows a ?. It never steps back.
+   - The loop check shows a True/False word chip. When the loop is over, the slimes pop in a wave and the text says "The check is false: the loop is over!".
+   - A round path: the leader steps forward one stop for each round the child has walked.
+   - Motion runs only when reduced motion is off; the words are always there.
+2. The clear view stays serious and leads. On PC the game sits at the top of the right panel beside the table. Phones keep the Clear / Game tabs. Crack the pattern starts closed.
+3. "Jump to any far round" sits under the table. The child picks a box and types a round. The card spells out the rule with the child's own numbers: steady step, step that grows, × each round, or the two before added. One tap starts it on the scratch paper. The far check says only right / look again / past the end / not yet, never the value.
+   - Your 12:52 checks: the formula is built only from the child's rows and the code. The round is whatever the child types, never the loop's real count. A box stays a box.
+4. Research the Owner asked for first (replica-recon, techniques only): review/2026-10-09_1255_gamify-recon/ (recon.md, features.csv, findings.json).
+Your 12:39 P2s:
+1. The "variables now" panel: before a variable's first column in a row, it shows that row's own start cell (the child's value, or ?). It carries from the row before only where the code carries (new recipe.carry). 2567m Q7, empty sheet, Round 2: m shows ?, not a carried 0. Test added.
+2. Nested tables:
+   - When the inner check is false, the outer check is stepped and evaluated (new outerNext). On the last real row the sentence says "false, and with y moving on, <the outer check with the child's numbers> is false too: the loop ends" (stageNextOver, EN/TH).
+   - A row past the end gets no Fits in any cell. The game shows the loop is over.
+   - Test: for every nested lesson, the last real row says "the loop ends" and never "starts again", and an added row past it gets no fits.
+3. The strip and the code highlight are built from recipe.cells. A start, end or exit cell with no code is named in words ("at the start of Round 3") and lights no line. An outer start is lit at its own loop line. Test added.
+4. The mark sits in a slot as wide as its longer word, in both languages. Lines other than the chosen one show only the icon; the word stays for screen readers. The strip note row is always there while a box has focus, with the copy source and the mark. Measured: the table holds its place at start, focus, 1.2 s after typing, and blur.
+   - Cases: 2567m Q4 and 2560 Q1, EN/TH, 390 and 1440.
+   - 2567m Q7 moves 1 px at most when focus moves between stage lines.
+   - Pictures: review/2026-10-09_1350_stage-fixes/.
+5. The strip shows at every width. With no box chosen it names the round's loop line. Its note row and the help line keep their height, two lines on phones, so Add a round, Watch and Remove no longer move under the pointer.
+6. "Given in the example." and "Work this one out from the code." show whenever they apply. Only the look-again text waits for the value to settle.
+P3s:
+- cellName has a source form (sourceName: "line 16, Round 4", "the start of Round 4") for "from …". Test: no lesson text in EN/TH contains "from at", a doubled round or "Work at".
+- Eligibility:
+  - loopBody follows brace-less nested bodies (2567m Q7 'for (x…)' → [1,5] in the unit test);
+  - writes() sees <<= >>= &= |= ^=;
+  - nested carries written in the outer body are excluded.
+  Unit tests for each.
+- No flicker: a cell's mark is held while any input in the same row is still being typed. Test: 2567m Q4, typing "1" of "13".
+- Smaller items:
+  - the TH space is fixed;
+  - the look-again help now says why: "m copies the value from line 16, Round 4: look at that box again" or "Look again at how m steps from the row before";
+  - the loop label uses unitName ("Check on line 12:", "At the end of Round 4, the check on line 7:").
+Live: http://localhost:5184 (vite on this worktree, restarted with --force, new modules confirmed served). Harness without sign-in: http://localhost:5191/?id=posn-2560-q1&lang=en.
+Accounts (all synthetic, password LocalDemo!2026):
+- student: login choice demo.student.ready
+- parent: demo.parent.a@example.test
+- teacher: demo.teacher.a@example.test
+- admin: demo.admin.a@example.test
+Only the student role is changed. Parent, teacher and admin are unchanged and I did not check them.
+What to inspect:
+1. As the student, open POSN 2560 Q1 at 1440×900. The game should sit beside the table.
+   - Fill Rounds 2-4 and focus a box: the table must not move.
+   - Type a value: the chosen line says Fits the code, and the other lines show only the icon.
+   - Then use "Jump to any far round" with y and 66: the rule is shown, the value is not.
+2. 2564 Q3: the last round says the loop ends. Add a round past it: no Fits.
+3. 2567m Q7, empty sheet, Round 3's m box: the strip says "at the start of Round 3" and the variables panel shows ?.
+4. Phone width (390): the Clear / Game tabs, and the help line does not move the table.
+Not verified: demo sign-in (I do not sign in to the demo), the deck, pgTAP and e2e.
