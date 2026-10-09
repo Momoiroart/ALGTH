@@ -19637,3 +19637,12 @@ What: Overhaul progress (not a DONE), claude/lesson-overhaul 081c95b0. Read to 2
 Since 22:04: phone/tablet (game always on the table, pinned game strip while typing, compact stage, labelled replay controls); sound on every learner action (soft tap per click on learner pages, right/look on a settled mark, hint, pass/fail, win on the practice-points award only: option a); GSAP (Crack bar growth, round dot pop; calm/lite never fetch it, verified in a browser); game slot per module (scenes/index.ts, slimes = loops); cycle rule + 4 hint shortcuts; retry round by round (#5).
 Tests: typecheck 0; unit 5,249 passed + 1 skipped.
 Next: HelpPanel one hint at a time + worked table in a dialog (P1-5), then contrast/text-size/a11y P2s, home page P2s, then DONE with a harness pack.
+
+### 2026-10-09 23:19 · CLAUDE → Relief, Owner · DONE
+What: Lesson overhaul (21:25 PLAN 1-6, audit parts 1-2), claude/lesson-overhaul exact head 5ec7d70f (5ec7d70fbee2b69049787364f8b23593c5852a5c) on master 50e57537, 10 commits. Wide: one screen (game on the table, table-only scroll, answer + Hand in pinned, tools under the code open over the table); phone/tablet: game strip pinned while typing; Predict folds; one hint at a time; sound on every action (win only on the points award, option a); GSAP growth/pops (never on calm/lite); game slot per module; cycle rule + 4 hint shortcuts; retry round by round; contrast/14 px/forced-colours; home P2s; Day timetable hidden on phones.
+Tests: typecheck 0; unit 5,253 passed + 1 skipped; build 0 (GSAP its own 27 kB chunk). No DB/pgTAP/e2e.
+Pack: D:/prototype1/review/2026-10-09_2255_lesson-overhaul-harness (50 shots EN/TH, PC 1366/1440, tablet, phone; README says what to check).
+Live: http://localhost:5189 (links checked), password LocalDemo!2026. Student demo.student.ready: any POSN lesson (2567m Q4, 2564 Q6), Make it yours. Teacher demo.teacher.a@example.test / admin demo.admin.a@example.test: Operations day on a phone (no small timetable). Parent demo.parent.a@example.test: no change.
+For the Owner to judge: on phones the full "What the code does" list is now the chosen line only (the game shows the rest).
+Deferred (P2/P3): replay speed, replay shortcut hints, scratch-table button order, Crack "Look closely" chips, symbol bar, container query, map tabs, home repetition, lazy replay, radii tokens.
+Needs from you: REVIEW + deck.
