@@ -6,16 +6,20 @@
 // rounds: the leader steps forward for each round whose values all fit, and leaps to the flag when a far round is right.
 // Techniques only from the Owner's reference videos (characters for values, sizes for amounts, a move for each change);
 // no artwork, frames or words copied. Everything comes from the child's rows and the recipes: no points, no answers.
+import { useRef, type KeyboardEvent } from 'react';
 import { Flag } from 'lucide-react';
 import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellView, StageRecipe } from '../stage/model.ts';
 import { lastFull } from '../stage/jump.ts';
-import { rowViews, type StageFamily } from '../stage/run.ts';
+import { pastEnd, rowViews, type StageFamily } from '../stage/run.ts';
 import { sourceName, valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
+
+/** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
+const PATH_WINDOW = 4;
 
 /** The slimes' colours: one per variable, in the order they appear. */
 const COLOURS = ['#b9a2ff', '#7ee2c6', '#ffb38a', '#8fc4ff', '#ffd36e', '#f59fcf'];
@@ -53,17 +57,41 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
   const sizeOf = (value: string) => (/^-?\d+$/.test(value) ? 0.8 + 0.5 * (Number(value) - low) / Math.max(1, high - low) : 0.9);
-  // The change the chosen value made, floated over its slime when it fits.
-  const before = current?.target ? norm(rows[r - 1]?.[lastColumn(current.target)]) : '';
+  // The change the chosen value made, floated over its slime when it fits: from the same variable's latest value earlier
+  // in this row, else from the row before (Relief 14:19 P2 10: 2560 Q1's y = y+1 is +1, not +2 from the row before).
+  const beforeOf = (name: string) => {
+    if (current.kind !== 'start') for (let c = col - 1; c >= 0; c--) if (recipe.cells[c].target === name) return norm(rows[r]?.[c]);
+    return norm(rows[r - 1]?.[lastColumn(name)]);
+  };
+  const before = current?.target ? beforeOf(current.target) : '';
   const now = norm(rows[r]?.[col]);
   const change = view?.mark === 'fits' && /^-?\d+$/.test(now) && /^-?\d+$/.test(before) ? Number(now) - Number(before) : null;
   // A copy's source slime: where the thrown number starts.
   const source = view?.from && recipe.cells[view.from.column]?.target ? names.indexOf(recipe.cells[view.from.column].target) : -1;
   const target = current?.target ? names.indexOf(current.target) : -1;
-  // The path of rounds: a round counts as walked when no value in it needs a look again.
+  // The path of rounds: a round counts as walked when it has a checked value, every checked value in it fits, it is not
+  // past the loop's end, and nothing in it is still being typed (Relief 14:19 P2 6 and P3).
   const base = lastFull(rows);
-  const walked = (row: number) => row < example || (row <= base && rowViews(recipe, family, rows, row, chars, charTargets).every(each => each.mark !== 'look'));
-  let leader = 0; for (let k = 0; k < rows.length && walked(k); k++) leader = k;
+  const rowMarks = (row: number) => rowViews(recipe, family, rows, row, chars, charTargets, row === r ? settled : undefined);
+  const walked = (row: number) => {
+    if (row < example) return true;
+    if (row > base || pastEnd(recipe, family, rows, row, chars, charTargets)) return false;
+    const marks = rowMarks(row);
+    return marks.some(each => each.mark === 'fits') && marks.every(each => each.mark !== 'look');
+  };
+  const states = rows.map((_, k) => walked(k));
+  let leader = 0; for (let k = 0; k < rows.length && states[k]; k++) leader = k;
+  // A window of the path around the chosen round, so a long table never grows the panel.
+  const from = Math.max(0, Math.min(r - Math.floor(PATH_WINDOW / 2), rows.length - PATH_WINDOW));
+  const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
+  const dots = useRef<(HTMLButtonElement | null)[]>([]);
+  // One tab stop for the path: the arrow keys move between rounds (Relief 14:19 P3).
+  const step = (event: KeyboardEvent, k: number) => {
+    const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;
+    if (next === null || next < example || next >= rows.length) return;
+    event.preventDefault(); onPick(next, col);
+    requestAnimationFrame(() => dots.current[next]?.focus());
+  };
   const goal = jump && jump.round > rows.length ? jump.round : null;
   const won = jump?.result === 'right';
   // The loop's check with the child's value and a True/False word in colour (the recon's videos 350 and 019): at the row's
@@ -81,7 +109,17 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const loopHolds = loop && loopFilled && !loop.boxed ? family.holds(loopCheck, loopValues, chars) : null;
   // A plain loop false at this row's start, or a nested one whose inner and outer checks both fail at its end (P2 2).
   const outerHolds = loop?.outerNext && loopUsable ? family.holds(loop.outerNext, loopValues, chars) : null;
-  const ended = !!loop && loopHolds === false && (!loop.next || outerHolds === false);
+  // Only when the loop's own cell fits (or has no check): a wrong start value is a look again, never the end (P2 7).
+  const loopCellOk = !!loop && (!recipe.cells[loop.column]?.recipe ? true : views[loop.column]?.mark === 'fits');
+  const ended = !!loop && loopCellOk && loopHolds === false && (!loop.next || outerHolds === false);
+  // The game's line, in the clear view's words (P2 11): the example, a cell with no check (a printed value is shown, never
+  // marked), the end, the mark, or what to do next.
+  const mine = norm(rows[r]?.[col]);
+  const says = ended ? t.gameEnded : r < example ? t.stageGiven
+    : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}</> : t.stageNoCheck)
+    : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
+    : mine ? '…' : t.gameIdle;
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
   return (
     <section className="trace-game" aria-labelledby={`${id}-game`}>
       <div className="trace-game-top">
@@ -90,7 +128,8 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
         {loop && (
           <span className="trace-game-check" data-holds={loopHolds === null ? undefined : String(loopHolds)}>
             <code translate="no" lang="en" dir="ltr"><Boxed text={loopFilled ?? loopCheck} locale={locale}/></code>
-            {loopHolds !== null && <b>{loopHolds ? t.gameTrue : t.gameFalse}</b>}
+            {/* A nested table's inner check false with the outer one going on reads "False: x moves on", not an ending. */}
+            {loopHolds !== null && <b>{loopHolds ? t.gameTrue : loop.next && outerHolds !== false ? <Prose text={fill(t.gameNextOuter, { outer: loop.outer ?? '' })}/> : t.gameFalse}</b>}
           </span>
         )}
       </div>
@@ -102,7 +141,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
           const pick = recipe.cells.findIndex(cell => cell.target === name);
           return (
             <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
-              aria-label={`${name} = ${value || '?'}`} title={t.gamePick} data-hint={t.gamePick} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
+              aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} title={t.gamePick} data-hint={t.gamePick} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
               {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
               {isTarget && (
                 <span className="trace-game-bubble" aria-hidden="true">
@@ -124,13 +163,15 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
           );
         })}
       </div>
-      <p className="trace-game-says" aria-hidden="true">{ended ? t.gameEnded : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook : t.gameIdle}</p>
+      <p className="trace-game-says" aria-hidden="true">{says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. */}
       <div className="trace-game-path" role="group" aria-label={t.gameTrack} data-won={won || undefined}>
-        {rows.map((_, k) => (
-          <button key={k} type="button" className="trace-game-dot" data-now={k === r || undefined} data-walked={walked(k) || undefined} disabled={k < example}
-            aria-label={roundOf(k)} onClick={() => onPick(k, col)}>
-            {k + 1}{k === leader && !won && <span className="trace-game-leader" aria-hidden="true"><Slime colour={COLOURS[0]} mood={walked(k) && k > 0 ? 'fits' : 'idle'} size={0.55}/></span>}
+        {from > 0 && <span className="trace-game-dots" aria-hidden="true">···</span>}
+        {shown.map(k => (
+          <button key={k} ref={node => { dots.current[k] = node; }} type="button" className="trace-game-dot" data-now={k === r || undefined} data-walked={states[k] || undefined} disabled={k < example}
+            tabIndex={k === r ? 0 : -1} aria-current={k === r ? 'step' : undefined}
+            aria-label={`${roundOf(k)}${k < example ? '' : states[k] ? `, ${t.gameDone}` : ''}`} onClick={() => onPick(k, col)} onKeyDown={event => step(event, k)}>
+            {k + 1}{k === leader && !won && <span className="trace-game-leader" aria-hidden="true"><Slime colour={COLOURS[0]} mood={states[k] && k > 0 ? 'fits' : 'idle'} size={0.55}/></span>}
           </button>
         ))}
         <span className="trace-game-dots" aria-hidden="true">···</span>

@@ -459,6 +459,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* The computer's whole run only after a pass; once the answer was shown the worked answer has it. */}
             {/* The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check. */}
             <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
+              answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
               onScratch={scratchLine} onResult={setJump}/>
             <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={passed && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
             <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/>

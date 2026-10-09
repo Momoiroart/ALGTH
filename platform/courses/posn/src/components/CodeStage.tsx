@@ -195,12 +195,11 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
             <div key={name} className="trace-stage-var" data-target={target || undefined} data-carried={at.carried || undefined}>
               <code translate="no" lang="en" dir="ltr">{name}</code>
               <code className="trace-stage-now" translate="no" lang="en" dir="ltr">{at.value || '?'}</code>
-              {/* The child's rows, lowest to highest (a value below 0 is lower, not taller). */}
-              {plain && numbers.length > 1 && (
-                <span className="trace-stage-bars" aria-hidden="true">
-                  {series.map((value, k) => <i key={k} data-blank={value === '' || undefined} style={{ blockSize: `${value === '' ? 2 : 4 + Math.round(24 * (Number(value) - low) / Math.max(1, high - low))}px` }}/>)}
-                </span>
-              )}
+              {/* The child's rows, lowest to highest (a value below 0 is lower, not taller). The row is always there, empty
+                  until two numbers show, so the first value never moves the table (Relief 14:19 P2 8). */}
+              <span className="trace-stage-bars" aria-hidden="true">
+                {plain && numbers.length > 1 && series.map((value, k) => <i key={k} data-blank={value === '' || undefined} style={{ blockSize: `${value === '' ? 2 : 4 + Math.round(24 * (Number(value) - low) / Math.max(1, high - low))}px` }}/>)}
+              </span>
             </div>
           );
         })}

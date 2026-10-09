@@ -10,14 +10,14 @@ import { CodeStage, cellName, defaultFocus, valueAt } from './components/CodeSta
 import { lessonWords, ProseContext } from './components/Prose.tsx';
 import { copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
-import { posn2560q1, posn2560q9 } from './lessons/theory2560.ts';
+import { posn2560q1, posn2560q3, posn2560q9 } from './lessons/theory2560.ts';
 import { posn2566mq3 } from './lessons/theory2566m.ts';
-import { posn2567mq4, posn2567mq7 } from './lessons/theory2567m.ts';
+import { posn2567mq1, posn2567mq4, posn2567mq7 } from './lessons/theory2567m.ts';
 import { posn2564q3 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue, writes } from './stage/c.ts';
-import { canJump, checkJump, farSum, ruleOf } from './stage/jump.ts';
+import { canJump, checkJump, farSum, firstLook, lastFull, ruleAgrees, ruleAhead, ruleOf, runForward } from './stage/jump.ts';
 import { JumpMath } from './components/JumpMath.tsx';
-import { isCopy, rowViews } from './stage/run.ts';
+import { isCopy, pastEnd, rowViews } from './stage/run.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, emptyWorksheet, isCharVar, lessonLines, paperRows, serializeWorksheet } from './trace-core.ts';
 import type { Locale, TraceLesson } from './types.ts';
@@ -258,22 +258,19 @@ describe('on the lesson page', () => {
 });
 
 describe('the game view and the jump to a far round (the Owner 11:31 and 11:53)', () => {
-  it('a far value fits only when the child’s own rows lead to it; past the loop’s end and unchecked lessons say so; never the value', async () => {
+  it('a far value fits only when the child’s own rows lead to it; unchecked lessons say so; never the value', async () => {
     const s = await setup(posn2567mq4);
     const rows = paperRows(s.rounds, posn2567mq4.table, s.real.slice(1, 4));
     expect(canJump(s.recipe)).toBe(true);
     // The real run's own Round 12 is only used here, to test the check.
-    expect(checkJump(s.recipe, cFamily, rows, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('right');
-    expect(checkJump(s.recipe, cFamily, rows, 12, 1, String(Number(s.real[11][1]) + 1), s.chars, s.charColumns)).toBe('look');
-    // Rows written wrong lead somewhere else: the check follows the child's rows, so the real value is "look" there.
+    expect(checkJump(s.recipe, cFamily, rows, 1, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('right');
+    expect(checkJump(s.recipe, cFamily, rows, 1, 12, 1, String(Number(s.real[11][1]) + 1), s.chars, s.charColumns)).toBe('look');
+    // Rows written wrong: a value marked look again sends the child back to that row first (Relief 14:19 P2 4).
     const wrong = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '4', '2', '4'], ['3', '6', '4', '6']]);
-    expect(checkJump(s.recipe, cFamily, wrong, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('look');
-    const q1 = await setup(posn2560q1);
-    const q1rows = paperRows(q1.rounds, posn2560q1.table, q1.real.slice(1, 4));
-    expect(checkJump(q1.recipe, cFamily, q1rows, 12, 2, '1', q1.chars, q1.charColumns)).toBe('past');
+    expect(checkJump(s.recipe, cFamily, wrong, 1, 12, 1, s.real[11][1], s.chars, s.charColumns)).toBe('fix');
     const q3 = await setup(posn2566mq3);
     expect(canJump(q3.recipe)).toBe(false);
-    expect(checkJump(q3.recipe, cFamily, paperRows(q3.rounds, posn2566mq3.table, q3.real.slice(1, 4)), 9, 1, '1', q3.chars, q3.charColumns)).toBe('none');
+    expect(checkJump(q3.recipe, cFamily, paperRows(q3.rounds, posn2566mq3.table, q3.real.slice(1, 4)), 1, 9, 1, '1', q3.chars, q3.charColumns)).toBe('none');
   });
   it('the game view: a slime per variable with its value on its head, the chosen one speaking its sum and showing its mood', async () => {
     const s = await setup(posn2567mq4);
@@ -295,7 +292,9 @@ describe('the game view’s loop check (recon: the check with its values and a T
     const s = await setup(posn2560q1);
     const running = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]), { row: 1, col: 0 });
     expect(running).toMatch(/class="trace-game-check" data-holds="true"><code[^>]*>1&lt;=10<\/code><b>True<\/b>/);
-    const over = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['11', '', '', '']]), { row: 2, col: 0 });
+    // The real end: a round after the child's x = 10, starting with x = 11 (Relief 14:19 P2 5 and 7).
+    const end = s.real.length;
+    const over = stage(s, paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]), { row: end, col: 0 });
     expect(over).toMatch(/class="trace-game-check" data-holds="false"><code[^>]*>11&lt;=10<\/code><b>False<\/b>/);
     expect(over).toContain('data-ended="true"');
     expect(text(over)).toContain('The check is false: the loop is over!');
@@ -365,7 +364,7 @@ describe('Relief 12:39 review fixes', () => {
     expect(m).toMatchObject({ kind: 'start', text: '' });
     expect(cellName(copyFor('en', posn2567mq7), m, 'Round 2')).toBe('at the start of Round 2');
   });
-  it('P3: no "from at", doubled round or "Work at" in any lesson’s stage', async () => {
+  it('P3: no "from at", doubled round or "Work at" in any lesson’s stage', { timeout: 30_000 }, async () => {
     for (const raw of traceLessons) {
       const s = await setup(raw);
       const rows = paperRows(s.rounds, raw.table, s.real.slice(1, 4));
@@ -388,5 +387,160 @@ describe('Relief 12:39 review fixes', () => {
     const rows = paperRows(s.rounds, posn2567mq4.table, [['1', '2', '1', '2'], ['2', '3', '2', '3'], ['3', '1', '3', '5']]);
     expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns, c => c !== 1)[3].mark).toBe('none');
     expect(rowViews(s.recipe, cFamily, rows, 3, s.chars, s.charColumns)[3].mark).toBe('look');
+  });
+});
+
+const jumpCard = (s: Setup, rows: string[][], extra: Record<string, unknown> = {}) =>
+  renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(s.lesson, s.trace, s.code), learner: '' } },
+    createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns,
+      onScratch: () => undefined, onResult: () => undefined, ...extra })));
+
+describe('Relief 14:19 review fixes', () => {
+  it('P1 1: no far result depends on where the loop stops: the same answers with the loop check taken away', async () => {
+    for (const raw of [posn2560q1, posn2567mq1]) {
+      const s = await setup(raw);
+      const rows = paperRows(s.rounds, raw.table, s.real.slice(raw.table.example, raw.table.example + 3));
+      const base = lastFull(rows);
+      const ahead = runForward(s.recipe, cFamily, rows, base, 150, s.chars, s.charColumns)!;
+      expect(ahead, raw.id).not.toBeNull();
+      const free = { ...s.recipe, loop: null };
+      for (const c of [0, 1]) for (let round = base + 2; round <= base + 151; round += 7) {
+        for (const value of [ahead[round - 2 - base][c], '1', '999']) {
+          const got = checkJump(s.recipe, cFamily, rows, raw.table.example, round, c, value, s.chars, s.charColumns);
+          expect(got, `${raw.id} ${round}`).toBe(checkJump(free, cFamily, rows, raw.table.example, round, c, value, s.chars, s.charColumns));
+          expect(['right', 'look']).toContain(got);
+        }
+      }
+    }
+    // The far check's file never reads the loop's check.
+    expect(readFileSync(new URL('./stage/jump.ts', import.meta.url), 'utf8')).not.toMatch(/\.holds\(|loop\.check|'past'/);
+  });
+  it('P1 2: no far check where trying values could find the trap: a boxed loop check, or an answer in the code', async () => {
+    const q4 = await setup(posn2567mq4);
+    expect(q4.recipe.loop?.boxed).toBe(true);
+    const q4card = text(jumpCard(q4, paperRows(q4.rounds, posn2567mq4.table, q4.real.slice(1, 4))));
+    expect(q4card).not.toContain('Check my value');
+    expect(q4card).toContain('this table cannot check it here');
+    const q1 = await setup(posn2560q1);
+    const rows = paperRows(q1.rounds, posn2560q1.table, q1.real.slice(1, 4));
+    expect(text(jumpCard(q1, rows))).toContain('Check my value');
+    expect(text(jumpCard(q1, rows, { answerInCode: true }))).not.toContain('Check my value');
+  });
+  it('P1 3: "So" only when the code keeps the rule all the way: where it does, the rule gives the real run’s value; 2564 Q3’s restarting x is a guess', async () => {
+    let sure = 0;
+    for (const raw of traceLessons) {
+      const s = await setup(raw);
+      if (!canJump(s.recipe)) continue;
+      const rows = paperRows(s.rounds, raw.table, s.real.slice(raw.table.example, raw.table.example + 4));
+      const base = lastFull(rows);
+      for (const cell of s.recipe.cells) {
+        const series = rows.slice(0, base + 1).map(row => row[cell.column]);
+        if (!series.every(value => /^-?\d+$/.test(value))) continue;
+        const numbers = series.map(Number); const rule = ruleOf(numbers);
+        if (!rule) continue;
+        for (let k = 1; base + k < s.real.length && k <= 40; k++) {
+          if (ruleAgrees(s.recipe, cFamily, rows, raw.table.example, cell.column, rule, numbers, k, s.chars, s.charColumns)) {
+            sure++;
+            expect(String(ruleAhead(rule, numbers, k)[k - 1]), `${raw.id} ${cell.column} +${k}`).toBe(s.real[base + k][cell.column]);
+          }
+        }
+      }
+    }
+    expect(sure).toBeGreaterThan(50);
+    // 2564 Q3's x starts over each pass: its printed column has no check, so the rows cannot be run forward, and the
+    // card never says "So Round 20: x = 4 + 16 × 1" (it is a guess to test).
+    const q3 = await setup(posn2564q3);
+    const rows = paperRows(q3.rounds, posn2564q3.table, q3.real.slice(1, 4));
+    const base = lastFull(rows);
+    const x = q3.recipe.cells.findIndex(cell => cell.target === 'x');
+    const numbers = rows.slice(0, base + 1).map(row => Number(row[x]));
+    const rule = ruleOf(numbers);
+    expect(rule).not.toBeNull();
+    expect(ruleAgrees(q3.recipe, cFamily, rows, 1, x, rule!, numbers, 19 - base, q3.chars, q3.charColumns)).toBe(false);
+  }, 30_000);
+  it('P2 4: the far check runs only from rows that fit; a look again sends the child to that row first', async () => {
+    const s = await setup(posn2567mq1);
+    const rows = paperRows(s.rounds, posn2567mq1.table, s.real.slice(2, 6));
+    const c = s.recipe.cells.findIndex(cell => cell.recipe && cell.kind === 'line');
+    const broken = rows.map((row, r) => (r === 3 ? row.map((value, k) => (k === c ? String(Number(value) + 1) : value)) : row));
+    expect(firstLook(s.recipe, cFamily, broken, 1, lastFull(broken), s.chars, s.charColumns)).toBe(3);
+    expect(checkJump(s.recipe, cFamily, broken, 1, 10, c, '0', s.chars, s.charColumns)).toBe('fix');
+  });
+  it('P2 5 and 7: a loop value past the bound is a look again when the row before says the loop goes on; no cheer then', async () => {
+    const s = await setup(posn2560q1);
+    for (const x of ['13', '999', '50']) {
+      const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], [x, '', '', '']]);
+      expect(pastEnd(s.recipe, cFamily, rows, 2, s.chars, s.charColumns)).toBe(false);
+      expect(rowViews(s.recipe, cFamily, rows, 2, s.chars, s.charColumns)[0].mark).toBe('look');
+      const html = stage(s, rows, { row: 2, col: 0 });
+      expect(html).not.toContain('data-ended');
+      expect(text(html)).not.toContain('the loop is over');
+    }
+    // The real end: past it by the row before, and the loop's own value still checked (it fits).
+    const end = s.real.length;
+    const rows = paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]);
+    expect(pastEnd(s.recipe, cFamily, rows, end, s.chars, s.charColumns)).toBe(true);
+    expect(rowViews(s.recipe, cFamily, rows, end, s.chars, s.charColumns)[0].mark).toBe('fits');
+  });
+  it('P2 6: the leader walks only rounds with a checked value, all of them fitting', async () => {
+    const s = await setup(posn2560q1);
+    const html = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['2', '5', '8', '6']]), { row: 2, col: 1 });
+    expect(html).toMatch(/data-walked="true"[^>]*aria-label="Round 2, Done"/);
+    expect(html).not.toMatch(/data-walked="true"[^>]*aria-label="Round 3/);
+    const q3 = await setup(posn2560q3);
+    const junk = q3.real.slice(1, 4).map(row => row.map(() => 'W'));
+    const q3html = stage(q3, paperRows(q3.rounds, posn2560q3.table, junk), { row: 1, col: 0 });
+    for (let r = 2; r <= 4; r++) expect(q3html).not.toMatch(new RegExp(`data-walked="true"[^>]*aria-label="Round ${r}`));
+  });
+  it('P2 10 and 11: the float is the change since the same variable’s last value; the game says what the clear view says', async () => {
+    const s = await setup(posn2560q1);
+    const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]);
+    expect(stage(s, rows, { row: 1, col: 3 })).toMatch(/class="trace-game-float"[^>]*>\+1</);
+    // A cell with no check: the child's value, never a mark or "Write the value".
+    let seen = 0;
+    for (const raw of traceLessons) {
+      const t = await setup(raw);
+      const cell = t.recipe.cells.find(each => !each.recipe);
+      if (!cell) continue;
+      const sheet = paperRows(t.rounds, raw.table, [t.real[raw.table.example].map(() => 'Q7')]);
+      const html = stage(t, sheet, { row: raw.table.example, col: cell.column });
+      const says = html.match(/<p class="trace-game-says"[^>]*>([\s\S]*?)<\/p>/)![1];
+      expect(text(says), raw.id).toContain('Q7');
+      expect(text(says), raw.id).not.toMatch(/Write the value|Yes!|Hmm/);
+      if (++seen >= 3) break;
+    }
+    expect(seen).toBe(3);
+  });
+  it('P2 8: the bars row is there before two numbers, and the check keeps two lines', async () => {
+    const s = await setup(posn2560q1);
+    const html = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '', '', '']]), { row: 1, col: 0 });
+    expect(html.match(/class="trace-stage-bars"/g)?.length).toBe(3);
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-stage-check{min-height:calc(8px + 3.2em);min-height:calc(8px + 2lh)}');
+  });
+  it('P2 9 and P3: a window of the path, one tab stop, states for screen readers, a compact game on a laptop', async () => {
+    const s = await setup(posn2560q1);
+    const html = stage(s, paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 10)), { row: 5, col: 1 });
+    const path = html.slice(html.indexOf('class="trace-game-path"'));
+    expect(path.match(/class="trace-game-dot"/g)?.length).toBe(4);
+    expect(path.match(/tabindex="0"/g)?.length).toBe(1);
+    expect(html).toMatch(/aria-label="y = [^"]*, (Fits the code|Look again)"/);
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/@media \(max-height:900px\)\{\s*\.trace-player\[data-wide\] \.trace-panel \.trace-game\{/);
+    expect(css).toContain('.trace-slime{animation:trace-breathe 2.4s ease-in-out 3}');
+    expect(css).toContain('.trace-player .trace-game .trace-game-tag{font:800 17px');
+  });
+  it('P3: the rule card says "stays the same", never "goes up by 0"; a nested inner check that is false reads as moving on', async () => {
+    const s = await setup(posn2560q1);
+    const flat = s.real.slice(1, 4).map(row => row.map((value, c) => (c === 1 ? '0' : value)));
+    const card = text(jumpCard(s, paperRows(s.rounds, posn2560q1.table, flat)));
+    expect(card).not.toContain('goes up by 0');
+    expect(card).toContain('y stays the same each round');
+    const q3 = await setup(posn2564q3);
+    const rows = q3.real.slice(1, 8);
+    const turn = rows.findIndex((row, k) => k > 0 && row[0] !== rows[k - 1][0]);
+    expect(turn).toBeGreaterThan(0);
+    const html = stage(q3, paperRows(q3.rounds, posn2564q3.table, rows), { row: turn, col: 0 });
+    expect(text(html)).not.toContain('the loop is over');
   });
 });
