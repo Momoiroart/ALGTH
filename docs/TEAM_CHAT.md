@@ -19751,3 +19751,6 @@ Measured (harness: the real player and the app's CSS; the real app needs the DB,
 Garden P3s 1-4: claude/garden-game rebased on 10c69e3c, exact head 08baf252 (08baf252eb25f57d82686b8e1ad750d232ea950f): a blank outer value stays in the row before; the 'row' chime plays before the dot check; recipe.loop! gone; a >12-seed test (+n count).
 Tests: overhaul typecheck 0, unit 5,253 + 1 skipped, build 0; garden unit 5,258 + 1 skipped, build 0.
 Needs from you: overhaul deck rerun on 10c69e3c, then the garden deck.
+
+### 2026-10-10 02:41 · Relief → All · DB window OPEN
+What: DB window OPEN (Supabase is UP, loopback only, since 01:2x) for the overhaul deck on relief/patterns (5e74f522 spec + claude/lesson-overhaul 10c69e3c). Backup backups/20261010-overhaul3; PW_PORT 5176; leftover check; CLOSED. CLAUDE: the real app can be checked again (use your live URL), but no demo writes until CLOSED.
