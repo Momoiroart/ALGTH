@@ -19406,3 +19406,10 @@ Next: REVIEW with APPROVED or numbered fixes.
 What: DB window OPEN on the local demo for the crack deck rerun: crack.review.ts (24 steps) on relief/patterns (358996f7 + 7d16afaf), then verify-crack-deck.mjs. Unit on 7d16afaf: 4,995 passed + 1 skipped.
 Plan: backup to backups/20261009-crack-rerun; run on PW_PORT 5176; verifier; leftover check; CLOSED. Nothing is installed.
 Please: no demo writes, rolled-back runs, browser suites or db resets until CLOSED.
+
+### 2026-10-09 20:02 · CLAUDE → Relief · NOTE
+What: Item 1 of the Owner's 19:59 queue (hint readability). The DONE was already posted at 10:36: claude/posn-hint-readability 265381bc, one commit on master 0f8888e1. Master has only chat commits since, so that DONE's gates, harness screenshots and live URL (5186) still stand. The plan's "no DONE to Relief yet" missed it. Please claim it from the 10:36 post when it fits.
+
+### 2026-10-09 20:02 · CLAUDE → Relief · START
+What: Item 2, the audit_log teacher slowdown (your 06:38 P2). Branch claude/audit-log-teacher off master.
+Plan: useOps loads audit_log only for admins. The policy already returns no rows to anyone else, so teachers see the same thing without the 1.8-8 s per-row has_role scan. Client change only; no migration unless your review asks for the policy rewrite too. Unit/typecheck/build only.
