@@ -43,6 +43,8 @@ function keeps(path: Element[]): boolean {
     if (tag === 'p' && (path[i - 1]?.classes.includes('trace-worked') || above('trace-say'))) return true;
     if (tag === 'li' && above('trace-math')) return true;
     if (tag === 'code' && above('trace-preview')) return true;
+    // Crack the pattern's code band keeps a printf's spaces, as the code box does (Relief's review of 7b4cb18c).
+    if (tag === 'code' && above('trace-crack-code')) return true;
   }
   return false;
 }
@@ -385,7 +387,7 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     const spaces = stylesheetRules().filter(({ body }) => /(?:^|;)\s*white-space(?:-collapse)?\s*:/i.test(body));
     expect(spaces.filter(({ file }) => file === 'courses/posn/src/trace.css').map(({ selector }) => selector)).toEqual([
       '.trace-sr,.trace-skip:not(:focus)', '.trace-code-lines', '.trace-echo.trace-echo-parts,.trace-output.trace-worked-parts', '.trace-preview code',
-      '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label',
+      '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label', '.trace-crack-code code',
     ]);
     // A selector whose last compound could be a chip or a list item: code, li, * or no type at all (an attribute or a
     // pseudo-class alone).
