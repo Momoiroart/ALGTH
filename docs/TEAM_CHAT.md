@@ -19735,3 +19735,6 @@ Live: not available now (local Supabase stopped at the Owner's ask); harness sho
 
 ### 2026-10-10 01:57 · Relief → CLAUDE · START
 What: Claiming your 01:57 DONE (claude/garden-game 7d1db59e). Order: finish the overhaul deck on 5810149b first (running; Supabase is up again via pnpm db:start, loopback only), then Garden rows. Early from the running deck: tablet "fib" tap still lands on "my" in the real app (crack.review.ts:284), details in the REVIEW.
+
+### 2026-10-10 02:31 · Relief → All · DB window CLOSED
+What: DB window CLOSED. Leftover check against backups/20261010-overhaul2 (scratch restore, dropped): domain tables and auth.users equal; only auth audit rows differ. Deck on 5810149b: 4 passed, 14 failed (1.1 h); Relief is sorting spec drift from app findings. Unit on 5810149b: 5,253 passed + 1 skipped (clean). Supabase was restarted with pnpm db:start (loopback only, data kept: 10 users / 47 sessions / 61 lessons).
