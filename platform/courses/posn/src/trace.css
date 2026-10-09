@@ -770,3 +770,11 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-result:not([data-passed]) .trace-result-icon{color:#b45309}
 [data-theme=dark] .trace-result:not([data-passed]){border-color:#fb923c}
 [data-theme=dark] .trace-result:not([data-passed]) .trace-result-icon{color:#fb923c}
+/* Scratch paper: a right line's ✓ and a not-right line's ✗ in their own colours on a soft chip (audit part 2 P2-18). */
+.trace-calc-out[data-right] svg{box-sizing:content-box;padding:2px;border-radius:999px}
+.trace-calc-out[data-right=true] svg{color:#166534;background:#dcfce7}
+.trace-calc-out[data-right=false] svg{color:#9a3412;background:#ffedd5}
+[data-theme=dark] .trace-calc-out[data-right=true] svg{color:#bbf7d0;background:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
+[data-theme=dark] .trace-calc-out[data-right=false] svg{color:#fed7aa;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+/* A wide replay uses the screen (audit part 2 P2-9): code, state and the computer's table side by side up to 1280 px. */
+.trace-replay[data-wide]{width:min(1280px,calc(100vw - 32px))}
