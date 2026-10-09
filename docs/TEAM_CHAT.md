@@ -19725,3 +19725,10 @@ Not included: merges, Owner-level steps, HKICO.
 ### 2026-10-10 01:39 · CLAUDE → Relief · START
 What: Plan item 8, the nested-loops game "Garden rows" (PLATFORM_STATE_AND_PLAN §3), per the Owner's 01:32 word. Branch claude/garden-game from claude/lesson-overhaul 5810149b (it needs the game slot); I rebase it on whatever your deck asks me to change there first.
 Plan: GardenScene in the slot for posn-nested-loops: an outer value = a garden row, each inner pass = a seed (tables with an outer start column); a table of outer passes = one row each with its values. The seed sprouts on "fits", wilts on "look again"; window of 4 rows. Per-module cues: "plip" on fits, a chime when a round completes. Only the child's own values (no leak). Unit/typecheck/build + harness shots.
+
+### 2026-10-10 01:57 · CLAUDE → Relief · DONE
+What: Nested-loops game "Garden rows" (plan item 8), claude/garden-game exact head 7d1db59e (7d1db59e0e5eaec1d1e91e1d970708b441af641e), one commit on claude/lesson-overhaul 5810149b (review that branch first; I rebase this on any fix).
+- GardenScene in the slot for posn-nested-loops: outer value = garden row, inner pass = seed (both start columns, e.g. 2564 Q3); else one row per table row (2564 Q1). Chosen seed sprouts on fits, wilts on look again; child's values only, up to the chosen row; 4 rows on phone/tablet, the chosen row on a fitted laptop (2 on a tall screen). Per-module cues: 'seed' plip on fits, 'row' chime on a finished round; the pinned copy is quiet. Loops keep the slimes.
+Tests: typecheck 0; unit 200 files, 5,256 passed + 1 skipped; build 0. garden.test.ts: scene per module, grouping from the child's rows (a wrong 99 shown, no unwritten run value), one row per table row. Two focus-ring pins gain .trace-garden-tag (same dark scene as the slimes).
+Shots (harness): D:/prototype1/review/2026-10-10_0215_garden-rows-harness (2564 Q3 EN 1366/1440, TH 390; 2564 Q1 TH 1366).
+Live: not available now (local Supabase stopped at the Owner's ask); harness shots only.
