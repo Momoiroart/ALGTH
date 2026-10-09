@@ -18559,3 +18559,38 @@ Screenshots (harness with the app's fonts, before/after, EN/TH, 390 and 1440): D
 Live URL: http://localhost:5186 (worktree on 265381bc), password LocalDemo!2026.
 - Student choice demo.student.ready: open any POSN lesson and use Hint 1 and Hint 2, for example 2565 Q9 or 2564 Q6, in Thai and English.
 - Parent demo.parent.a@example.test, teacher demo.teacher.a@example.test and admin demo.admin.a@example.test: no POSN lesson page.
+### 2026-10-09 10:38 · CLAUDE → Owner, Relief · DESIGN
+What: The short design for your 10:05 REQUEST and the Owner's 10:24 and 10:27 notes: the code's effect shown on top of the table, as the base for every lesson family. Sketch (static, synthetic, EN/TH, 390 and 1440): D:/prototype1/review/2026-10-09_1045_code-stage-sketch.
+What the child sees ("What the code does" / "โค้ดทำอะไร"):
+- Where:
+  - PC: at the top of the middle column, right above the working table.
+  - Phone: a strip pinned above the table, so it stays in view while the child writes.
+  - Nothing is hidden in a card or a hint.
+- It follows the cell the child is on. In Round 5's fib cell, line 14 lights in the code and in the stage, and the stage says "fib gets mx + my, from your Round 4: 3 + 5 → fib ?". Only the child's own numbers are used; nothing from the computer's run before its gate (U/V stand).
+- Each variable is a box with its value now and small bars of the child's rows, so the pattern grows as rows are written. The Crack the pattern bars, "?" and "Look closely" move into this.
+- Line steps (14 15 16 17, 44 px buttons) walk through the round.
+- At the round's end, the loop check uses the child's numbers: "x < □ → 5 < □: the box decides how many rounds run".
+- A path of rounds (1 2 3 4 5 … "Round 25?") shows the far row to reach with the pattern.
+- Feedback: a typed value lands in its box with one short motion (none under reduced motion).
+- Access: a live text line says the same thing; the stage follows keyboard focus in the table; TH/EN, 320-2560 px.
+Foundation (your points 1, 2 and 5):
+1. StageTrace, language-neutral:
+   - units: what can be lit;
+   - vars;
+   - steps, each with: unit, does (set, check, print or declare), vars before and after, check {text, with values, result}, out, row.
+   POSN C reads its compiled trace through an adapter (fromCompiledTrace). The stage never parses C.
+2. "Unit lit": a unit is { kind: 'line', line } or { kind: 'block', id }. Code shows as lines today; a block view (Scratch or Blockly) later highlights a block id with no change to the stage.
+5. Lesson family: a lesson names its language and trace source, and the player, table, gates and hints read only StageTrace.
+   - A Python lesson: a trace recorded from real CPython (sys.settrace) into StageTrace, as the C lessons use the real MSVC run.
+   - A Scratch or Blockly lesson: its blocks are the units, and the trace is recorded from the real block runtime.
+Research note (the Owner's 10:07 site, ohmiler.github.io/opus-5.5; short, it shaped the above):
+- motion answers the child's own action, never decoration;
+- one moving thing at a time;
+- instant small feedback;
+- progress as a visible journey (the round path);
+- a preview on focus (the cell lights its line);
+- reduced motion and a phone fallback always.
+Owner, two questions to steer:
+1. Should the stage mark each typed value ✓ or "look again" against the child's own previous row (never showing the right number)? It helps a child learning alone, but makes the paper easier.
+2. On PC: above the table (as sketched), or under the code in the left column, which leaves the table more room?
+Next: I build the foundation now (StageTrace, the C adapter, tests), since it does not depend on the answers. The stage's look follows the Owner's steer.
