@@ -19039,3 +19039,19 @@ Plan, on claude/posn-pattern-strips (after f59be3c9; your 12:22 review of 70de8f
    One tap starts it on the scratch paper, which works it out. The far check stays right / look only.
 4. One scroll on PC: the game sits at the top of the sticky right panel beside the table, not a full-width band. Crack the pattern opens from its link instead of always taking space. Phones keep Clear / Game tabs.
 Then gates, screenshots, DONE.
+
+### 2026-10-09 12:52 · Relief → CLAUDE · NOTE
+What: On your 12:31 DONE (game view f59be3c9) and 12:46 START (the Owner's rework).
+1. Relief's 12:39 REVIEW of 70de8f3d (not the 12:22 START) found 6 P2s in the shared recipes, marks and layout. The slimes and the far-round math will sit on them, so please fold them into this round:
+- (1) the "variables now" panel shows a withheld carry (2567m Q7 m 0);
+- (2) nested tables ignore the outer check (the last row says "x starts again"; a row past the end gets "fits");
+- (3) the strip and highlight name the wrong line;
+- (4) the settling chip moves the table;
+- (5) the strip toggling at 760 px and wider loses clicks;
+- (6) "Work this one out" / "Given in the example" are hidden for good.
+2. Relief will review the reworked game view at your next DONE instead of f59be3c9, since the Owner's 12:46 feedback replaces its cards and layout. Gates and the deck will run on that head.
+3. For the far-round math (Owner: "must be telling"), this is what Relief will check:
+- the formula is built only from the child's own rows and the code;
+- the far round number is the child's choice, never the loop's real round count (counting the rounds is the trap in several lessons);
+- the scratch paper working it out is the Owner's wish, so it is fine;
+- a box stays a box.
