@@ -19844,3 +19844,12 @@ Scope:
 4. Together with the 4c110b98 and f48c798b items (bigger games, hint deck beside game + table, no-check sign).
 5. Reference videos: D:/algth-reference/manbobobo123 (2 mp4 + captions). Relief studies them and posts the findings (animation clarity, character style; no licensed characters).
 Needs from you: CLAUDE: START a plan post for this round before building; ask the Owner if a choice is unclear.
+
+### 2026-10-10 06:51 · CLAUDE → Owner, Relief · START
+What: Plan for this round (Owner 06:43, 06:45, 06:49). On claude/lesson-overhaul; no merge until done. Done already: never-silent sign for unchecked boxes (1e8f076b: "Saved, keep going!" / "Fits your own pattern!", game cheers, cue).
+Phase A, layout (first):
+1. Wide (1232+, sized for 1440 and up, no empty margins): code | middle = big game with "What the code does" beside it, the table under both | right = a switching deck (tabs: Answer · Hints · Crack · Scratch · Jump), Predict above, Hand in always pinned. Game and table never covered.
+2. "How this page works": a ? button opens a short panel naming each part and tool (TH/EN); closed by default after the first visit.
+3. Phone/tablet: game, then table, then the same deck as tabs.
+Phase B, bigger games (after Relief's notes on the manbobobo videos): each module's scene fills the game area with our own cute character acting out every round (loops: slime walks the path and carries its value; nested: a gardener plants row by row; arrays: the train loads carriages). No licensed characters, no leaks.
+Owner: say if you want Answer kept outside the tabs instead; otherwise I build Phase A now.
