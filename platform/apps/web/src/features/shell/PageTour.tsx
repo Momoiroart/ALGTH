@@ -73,14 +73,15 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
   useLayoutEffect(() => {
     if (!current) return;
     const target = visibleTourTarget(current.steps[current.index].selector);
-    if (!target) { setSelected(value => {
-      if (!value) return null;
+    const skipMissing = () => { setGeometry(null); setSpotlight(null); setSelected(value => {
+      if (!value || value.steps[value.index] !== current.steps[current.index]) return value;
       const steps = value.steps.filter((_, index) => index !== value.index);
-      return steps.length ? { ...value, steps, index: Math.max(0, value.index - 1) } : null;
-    }); return; }
+      return steps.length ? { ...value, steps, index: Math.min(value.index, steps.length - 1) } : null;
+    }); };
+    if (!target) { skipMissing(); return; }
     target.scrollIntoView({ block: 'center', behavior: 'instant' }); next.current?.focus({ preventScroll: true });
     const measure = () => {
-      if (!target.isConnected || !target.getClientRects().length) { finish(); return; }
+      if (!target.isConnected || !target.getClientRects().length) { skipMissing(); return; }
       const rect = target.getBoundingClientRect(), view = window.visualViewport;
       const width = view?.width ?? window.innerWidth, height = view?.height ?? window.innerHeight, vx = view?.offsetLeft ?? 0, vy = view?.offsetTop ?? 0;
       const left = Math.max(vx + 4, rect.left), right = Math.min(vx + width - 4, rect.right), top = Math.max(vy + 4, rect.top), bottom = Math.min(vy + height - 4, rect.bottom);
@@ -94,8 +95,12 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
   useEffect(() => {
     if (!current) return;
     const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(); } };
-    // This is a non-modal guide: moving into the page closes it without stealing the new focus.
-    const outside = (event: Event) => { if (event.target instanceof Node && !card.current?.contains(event.target)) finish(false, false); };
+    // Touch/pen pointerdown may start a scroll, not a dismissal. An actual focus move
+    // or mouse press dismisses once, without stealing the new page focus.
+    const outside = (event: Event) => {
+      if (event.type === 'pointerdown' && ['touch', 'pen'].includes((event as PointerEvent).pointerType)) return;
+      if (event.target instanceof Node && !card.current?.contains(event.target)) finish(false, true);
+    };
     document.addEventListener('keydown', key, true); document.addEventListener('focusin', outside); document.addEventListener('pointerdown', outside);
     return () => { document.removeEventListener('keydown', key, true); document.removeEventListener('focusin', outside); document.removeEventListener('pointerdown', outside); };
   }, [current]);

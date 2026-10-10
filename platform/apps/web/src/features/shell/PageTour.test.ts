@@ -17,6 +17,7 @@ Object.defineProperty(dom.FakeElement.prototype, 'tabIndex', { get() { return th
 Object.assign(dom.document, { querySelectorAll: (selector: string) => anchor.get(selector) ?? [], querySelector: (selector: string) => anchor.get(selector)?.[0] ?? null, getElementById: () => dom.document.body });
 Object.assign(globalThis.window, { innerWidth: 390, innerHeight: 844 });
 let root: Root | undefined;
+let resizeTour: (() => void) | undefined;
 const target = (selector: string, tag = 'SECTION') => {
   const element = dom.document.createElement(tag); dom.document.body.appendChild(element); anchor.set(selector, [element]); return element;
 };
@@ -33,7 +34,7 @@ beforeEach(() => {
   vi.useFakeTimers(); anchor.clear();
   vi.stubGlobal('HTMLElement', dom.FakeElement); vi.stubGlobal('Node', dom.FakeNode);
   vi.stubGlobal('getComputedStyle', () => ({ visibility: 'visible' }));
-  vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+  vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resizeTour = callback; } observe() {} disconnect() {} });
   vi.stubGlobal('MutationObserver', class { observe() {} disconnect() {} });
   for (const key of ['game', 'code', 'table', 'tools', 'answer']) target(`[data-tour="${key}"]`);
   const module = target('[data-tour-module]'); module.setAttribute('data-tour-module', 'loops');
@@ -42,6 +43,32 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 
 describe('rendered guided tour controls and focus', () => {
+  it('skips an anchor hidden on resize without marking the whole introduction seen', async () => {
+    await show(true, 'resize-a'); await wait();
+    const first = anchor.get('[data-tour="game"]')![0];
+    Object.assign(first, { getClientRects: () => [] });
+    await act(async () => { resizeTour!(); });
+    expect(guide()?.textContent).toContain('Read the spell book');
+    await act(async () => root!.unmount()); root = undefined;
+    await show(true, 'resize-a'); await wait(); expect(guide() !== null).toBe(true);
+  });
+  it.each(['pointerdown', 'focusin'])('remembers an outside %s dismissal across remount without stealing focus', async type => {
+    const user = `outside-${type}`;
+    await show(true, user); await wait(); expect(guide()).not.toBeNull();
+    const field = target('external-dismiss', 'INPUT');
+    await act(async () => { field.focus(); field.dispatchEvent(Object.assign(dom.event(type), { pointerType: 'mouse' })); });
+    expect(guide()).toBeNull(); expect(dom.document.activeElement).toBe(field);
+    await act(async () => root!.unmount()); root = undefined;
+    await show(true, user); await wait(); expect(guide()).toBeNull();
+    await click(button('?')); expect(guide()).not.toBeNull();
+  });
+  it.each(['touch', 'pen'])('keeps the guide open when a %s scroll begins outside it', async pointerType => {
+    await show(true, `scroll-${pointerType}`); await wait();
+    const page = target('scroll-page');
+    await act(async () => { page.dispatchEvent(Object.assign(dom.event('pointerdown'), { pointerType })); });
+    expect(guide()?.textContent).toContain('Step 1 of 5');
+    expect(button('?')?.getAttribute('aria-label')).toBe('Show the page tour');
+  });
   it('automatically introduces a learner, advances and goes back, then Skip returns to the first empty cell', async () => {
     const empty = target('[data-tour-first-empty]:not(:disabled):not([readonly])', 'INPUT');
     Object.defineProperty(empty, 'value', { get() { throw Error('Tour must not read an answer'); } });

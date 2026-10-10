@@ -2,7 +2,7 @@ import type { TourKey, tourPageKind } from './pageTourModel';
 type Copy = { help: string; next: string; back: string; skip: string; done: string; progress: (step: number, total: number) => string; steps: Record<TourKey, [string, string]>; pages: Record<ReturnType<typeof tourPageKind>, [string, string]> };
 export const pageTourCopy: Record<'en' | 'th', Copy> = {
   en: {
-    help: 'How this page works', next: 'Next', back: 'Back', skip: 'Skip tour', done: 'Ready to try', progress: (n, total) => `Step ${n} of ${total}`,
+    help: 'Show the page tour', next: 'Next', back: 'Back', skip: 'Skip tour', done: 'Ready to try', progress: (n, total) => `Step ${n} of ${total}`,
     pages: {
       home: ['Choose your next lesson', 'Pick a class or course, then open a lesson. Completed work stays recorded. Use the question mark whenever you need a reminder.'],
       courses: ['Find the course you need', 'Use the available search and filters. Learners open their assigned lessons; administrators manage the school catalog. Check the selected course before changing it.'],
@@ -27,7 +27,7 @@ export const pageTourCopy: Record<'en' | 'th', Copy> = {
     },
   },
   th: {
-    help: 'วิธีใช้หน้านี้', next: 'ถัดไป', back: 'ย้อนกลับ', skip: 'ข้ามคำแนะนำ', done: 'พร้อมลองแล้ว', progress: (n, total) => `ขั้นที่ ${n} จาก ${total}`,
+    help: 'แนะนำหน้านี้ทีละขั้น', next: 'ถัดไป', back: 'ย้อนกลับ', skip: 'ข้ามคำแนะนำ', done: 'พร้อมลองแล้ว', progress: (n, total) => `ขั้นที่ ${n} จาก ${total}`,
     pages: {
       home: ['เลือกบทเรียนถัดไป', 'เลือกชั้นเรียนหรือหลักสูตร แล้วเปิดบทเรียน งานที่ทำเสร็จจะยังมีบันทึกอยู่ หากต้องการทบทวนวิธีใช้ ให้กดเครื่องหมายคำถาม'],
       courses: ['ค้นหาหลักสูตรที่ต้องการ', 'ใช้การค้นหาและตัวกรองที่มี นักเรียนเปิดบทเรียนที่ได้รับ ผู้ดูแลจัดการรายการหลักสูตรของโรงเรียน ตรวจสอบหลักสูตรที่เลือกก่อนเปลี่ยนแปลง'],
