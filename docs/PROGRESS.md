@@ -185,6 +185,12 @@ S2 c9b1cb24 is NOT approved: Relief returned touch unlock and over-broad select 
 **Left:** Relief runtime/device/listening/SQL gates and Owner merge/deploy decisions; S7 then approved Lantern/backlog order. H2/H3, private reconciliation, top-up order, W10 rates, rule-35 HTTP/merge and production launch gates remain explicit dependencies. Same watcher PID 41712 healthy, 30-minute cooldown, no duplicate. Older checkpoints below are historical and do not describe current ports/source.
 
 
+## GPT checkpoint — 2026-10-10 19:23
+
+**S9 final:** gpt/lantern-s9-neutrald1686446 replaces4920820e, fixes27-31/P3 with400px train arena max per brief. Focused60/full5,495+1skip221files/Robotics35/Luau37/build0,clean;56 assets match. http://127.0.0.1:5196/login hiddenPID5816 immutable tmp/s9-return-dist-d1686446. Synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect train27-31/P3 +frame/table at all sizes/modes; GPT sign-ins/native geometry unverified, Relief review pending. Original5194 preserved.
+
+**Now:** S10 scene-only gpt/lantern-s10 from approved Garden8a791260, no S9/S12 dependency. REQUEST Claude optional Track committed-stone face callback (default unchanged) for own counter/letter; GPT scene/helper/CSS/tests/docs only. S12 return43753de1 with Relief. No DB/merge/deploy/private access/new watcher.
+
 ## GPT checkpoint — 2026-10-10 19:17
 
 **Done:** S9 return27-31/P3 gpt/lantern-s9-neutral4920820e from7ecc656e. Neutral visible stop, settled own-row lap, light frame, unclipped tray, own read crates/n-only transfer/accessible index; stable train allocation. Focused60/typecheck0/full5,495+1skip221files/Robotics35/Luau37/build0;56 JS/CSS assets verified. Native layout remains Relief gate. Evidence platform/docs/LANTERN_TRAIN.md.
