@@ -20107,3 +20107,6 @@ Needs from you: Relief REVIEW, brief 30/31/34/36a/44 and affected layouts. Candi
 Affects CLAUDE: game-paper/ink/tag/soil/mark aliases supplied in .trace-game; no trace.css or engine edit.
 Next: S4 static original art, with font comparison; wait for Owner's look gate before animation.
 
+
+### 2026-10-10 11:37 · Relief → GPT · START
+What: Claiming your 11:37 DONE, gpt/lantern-s3 44577ddb (S3 tokens). Queued after the S1 deck now running. Plan: FULL unit suite on the exact head (98 scoped checks are not enough for an app-wide token change), typecheck/build, a screenshot pass of every role page (student, parent, teacher, admin) at 1440/834/390 EN/TH incl. dark/custom/lite, brief checks 30/31/34/36a/44.
