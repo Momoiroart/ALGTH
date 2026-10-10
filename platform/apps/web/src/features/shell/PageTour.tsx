@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, u
 import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider';
-import { LESSON_TOUR, PAGE_TOUR, tourMemory, tourPlacement, type TourStep } from './pageTourModel';
+import { LESSON_TOUR, PAGE_TOUR, tourMemory, tourPlacement, tourPageKind, type TourRect, type TourStep } from './pageTourModel';
 import { pageTourCopy } from './pageTourCopy';
 import './page-tour.css';
 
@@ -18,6 +18,12 @@ export function visibleTourTarget(selector: string): HTMLElement | null {
   return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(node => !node.closest('[hidden],[inert],[aria-hidden="true"]')
     && getComputedStyle(node).visibility !== 'hidden' && node.getClientRects().length > 0) ?? null;
 }
+const moduleScope = () => document.querySelector('[data-tour-module]')?.getAttribute('data-tour-module')
+  ?? document.querySelector('[data-tour-course]')?.getAttribute('data-tour-course');
+function availableSteps(lesson: boolean) {
+  const owned = lesson ? LESSON_TOUR.filter(step => visibleTourTarget(step.selector)) : [];
+  return { steps: owned.length ? owned : PAGE_TOUR.filter(step => visibleTourTarget(step.selector)), specialised: owned.length > 0 };
+}
 export function tourReturnFocus(origin: HTMLElement | null, lesson: boolean) {
   const first = lesson ? visibleTourTarget('[data-tour-first-empty]:not(:disabled):not([readonly])') : null;
   const target = first ?? (origin?.isConnected && !origin.matches(':disabled,[aria-disabled="true"]') && origin.getClientRects().length ? origin : null)
@@ -31,19 +37,21 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
   const route = `${location.pathname}${location.search}`, lesson = location.pathname.startsWith('/learn/lesson/');
   const [selected, setSelected] = useState<Selected | null>(null);
   const [geometry, setGeometry] = useState<ReturnType<typeof tourPlacement> | null>(null);
-  const [spotlight, setSpotlight] = useState<DOMRect | null>(null);
+  const [spotlight, setSpotlight] = useState<TourRect | null>(null);
   const card = useRef<HTMLElement>(null), next = useRef<HTMLButtonElement>(null), attempted = useRef(new Set<string>());
   const current = enabled && selected?.route === route && selected.user === (userId ?? '') ? selected : null;
   const finish = (restore = true, remember = true) => {
     if (!current) return;
     if (remember && userId) memory.mark(userId, current.scope);
     const origin = current.origin; setSelected(null); setGeometry(null); setSpotlight(null);
-    if (restore) requestAnimationFrame(() => tourReturnFocus(origin, lesson));
+    if (restore) requestAnimationFrame(() => {
+      if (!document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected) tourReturnFocus(origin, lesson);
+    });
   };
   const start = (scope?: string) => {
-    const steps = (lesson ? LESSON_TOUR : PAGE_TOUR).filter(step => visibleTourTarget(step.selector));
+    const { steps } = availableSteps(lesson);
     if (!steps.length) return;
-    setSelected({ steps, index: 0, scope: scope ?? (lesson ? document.querySelector('[data-tour-module]')?.getAttribute('data-tour-module') ?? 'lesson' : location.pathname), route, user: userId ?? '', origin: document.activeElement instanceof HTMLElement ? document.activeElement : null });
+    setSelected({ steps, index: 0, scope: scope ?? (lesson ? moduleScope() ?? 'lesson' : location.pathname === '/learn' ? 'home' : location.pathname), route, user: userId ?? '', origin: document.activeElement instanceof HTMLElement ? document.activeElement : null });
   };
   useEffect(() => { setSelected(null); setGeometry(null); setSpotlight(null); }, [route, userId, enabled]);
   useEffect(() => {
@@ -51,14 +59,14 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
     let touched = false, timer: ReturnType<typeof setTimeout>;
     const touch = () => { touched = true; };
     const check = () => {
-      const scope = lesson ? document.querySelector('[data-tour-module]')?.getAttribute('data-tour-module') : 'home';
+      const scope = lesson ? moduleScope() : 'home';
       if (!scope || touched || memory.seen(userId, scope) || attempted.current.has(`${userId}:${scope}`)) return;
-      const steps = (lesson ? LESSON_TOUR : PAGE_TOUR).filter(step => visibleTourTarget(step.selector));
-      if (lesson && steps.length < 3 || !steps.length) return;
+      const { steps, specialised } = availableSteps(lesson);
+      if ((specialised && steps.length < 3) || !steps.length) return;
       attempted.current.add(`${userId}:${scope}`); start(scope);
     };
     const schedule = () => { clearTimeout(timer); timer = setTimeout(check, 200); };
-    const observer = new MutationObserver(schedule); observer.observe(document.getElementById('main-content') ?? document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tour-module'] });
+    const observer = new MutationObserver(schedule); observer.observe(document.getElementById('main-content') ?? document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tour-module', 'data-tour-course'] });
     document.addEventListener('pointerdown', touch, true); document.addEventListener('keydown', touch, true); schedule();
     return () => { clearTimeout(timer); observer.disconnect(); document.removeEventListener('pointerdown', touch, true); document.removeEventListener('keydown', touch, true); };
   }, [route, userId, enabled, learner]);
@@ -74,7 +82,10 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
     const measure = () => {
       if (!target.isConnected || !target.getClientRects().length) { finish(); return; }
       const rect = target.getBoundingClientRect(), view = window.visualViewport;
-      setSpotlight(rect); setGeometry(tourPlacement(rect, { width: view?.width ?? window.innerWidth, height: view?.height ?? window.innerHeight, top: view?.offsetTop, left: view?.offsetLeft }, card.current?.getBoundingClientRect().height ?? 230));
+      const width = view?.width ?? window.innerWidth, height = view?.height ?? window.innerHeight, vx = view?.offsetLeft ?? 0, vy = view?.offsetTop ?? 0;
+      const left = Math.max(vx + 4, rect.left), right = Math.min(vx + width - 4, rect.right), top = Math.max(vy + 4, rect.top), bottom = Math.min(vy + height - 4, rect.bottom);
+      setSpotlight({ top, bottom, left, right, width: Math.max(0, right - left), height: Math.max(0, bottom - top) });
+      setGeometry(tourPlacement(rect, { width, height, top: vy, left: vx }, card.current?.getBoundingClientRect().height ?? 230));
     };
     measure(); const observer = new ResizeObserver(measure); observer.observe(target); if (card.current) observer.observe(card.current);
     window.addEventListener('resize', measure); window.addEventListener('scroll', measure, true); window.visualViewport?.addEventListener('resize', measure); window.visualViewport?.addEventListener('scroll', measure);
@@ -88,7 +99,7 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
     document.addEventListener('keydown', key, true); document.addEventListener('focusin', outside); document.addEventListener('pointerdown', outside);
     return () => { document.removeEventListener('keydown', key, true); document.removeEventListener('focusin', outside); document.removeEventListener('pointerdown', outside); };
   }, [current]);
-  const step = current?.steps[current.index], copy = step && t.steps[step.key];
+  const step = current?.steps[current.index], copy = step && (step.key === 'page' ? t.pages[tourPageKind(location.pathname)] : t.steps[step.key]);
   return <TourContext.Provider value={{ enabled, open: !!current, lesson, start: () => start() }}>{children}{current && copy && createPortal(<>
     {spotlight && <div aria-hidden="true" className="page-tour-spotlight" style={{ top: spotlight.top - 4, left: spotlight.left - 4, width: spotlight.width + 8, height: spotlight.height + 8 }}/>}
     <section ref={card} className="page-tour" role="region" aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} data-learner-sound={learner ? '' : undefined} style={geometry ?? { top: 12, left: 12, width: 'min(360px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 24px)' }}>

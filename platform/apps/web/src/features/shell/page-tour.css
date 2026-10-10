@@ -3,7 +3,6 @@
 .page-tour{position:fixed;z-index:1001;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:18px;border:2px solid var(--color-primary);border-radius:20px;background:var(--color-surface,#fff);color:var(--color-ink,#1b2440);box-shadow:0 8px 24px #1b244033;font-family:var(--font-body,inherit);font-size:15px;line-height:1.6}
 .page-tour h2{font-size:20px;line-height:1.4;margin:4px 0 8px}.page-tour p{margin:0 0 12px}.page-tour .page-tour-count{font-size:13px;font-weight:800;color:var(--color-muted)}
 .page-tour-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px}.page-tour button{min-height:44px;padding:8px 14px;border:1px solid var(--color-input-border,var(--color-border));border-radius:14px;background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:800}.page-tour button.primary{background:var(--color-primary);color:var(--color-on-primary)}
-.page-tour button:focus-visible,.page-tour-help:focus-visible{outline:3px solid var(--color-focus-ring,var(--color-ink));outline-offset:2px}
-.page-tour-spotlight{position:fixed;z-index:1000;box-sizing:border-box;border:3px solid var(--color-primary);outline:2px solid var(--color-surface);border-radius:14px;pointer-events:none}
+.page-tour-spotlight{position:fixed;z-index:1000;box-sizing:border-box;border:3px solid var(--color-primary);border-radius:14px;pointer-events:none}
 :root[data-lite] .page-tour{box-shadow:none}
 @media(max-width:639px){.page-tour{padding:14px;font-size:14px}.page-tour h2{font-size:18px}.page-tour .page-tour-count{font-size:14px}}

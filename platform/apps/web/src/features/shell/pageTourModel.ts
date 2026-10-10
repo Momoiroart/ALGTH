@@ -1,5 +1,17 @@
 export type TourKey = 'game' | 'code' | 'table' | 'tools' | 'answer' | 'navigation' | 'heading' | 'page';
 export type TourStep = { key: TourKey; selector: string };
+export function tourPageKind(path: string) {
+  if (path.startsWith('/family')) return 'family';
+  if (/\/(calendar|schedule)(\/|$)/.test(path)) return 'calendar';
+  if (/\/(classes|class)(\/|$)/.test(path)) return 'classes';
+  if (/\/courses(\/|$)/.test(path)) return 'courses';
+  if (/\/logs(\/|$)/.test(path)) return 'logs';
+  if (/\/(pay|income)(\/|$)/.test(path)) return 'pay';
+  if (path === '/learn/world') return 'world';
+  if (path === '/learn/me') return 'me';
+  if (path === '/learn') return 'home';
+  return 'page';
+}
 export const LESSON_TOUR: readonly TourStep[] = ['game', 'code', 'table', 'tools', 'answer'].map(key => ({ key: key as TourKey, selector: `[data-tour="${key}"]` }));
 export const PAGE_TOUR: readonly TourStep[] = [
   { key: 'navigation', selector: '.app-navigation' },
