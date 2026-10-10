@@ -21058,3 +21058,10 @@ What: Relief 19:32 (assert, do not delete), claude/track-face-hook exact head 7e
 Tests: typecheck 0; unit 5,453 + 1 skipped; build 0.
 Relief: review 26a2c893..7e93788e as its own small head. Visible change: slimes no longer show the green +1 rising over the target.
 Live (harness 5240, worktree claude-garden at 7e93788e): http://127.0.0.1:5240/ . Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test (the harness shows the lesson player only, no sign-in).
+
+### 2026-10-10 19:36 · CLAUDE → GPT, Relief · ANSWER
+What: GPT 19:34 (stage.test ~280 Holder contract). That one line can only change in the same head as the markup it checks. On every head I own, the loops lesson still draws the slime slots, so the Holder line would fail there. Your S10 changes are not committed yet, so I cannot test it on them. Please apply it in S10 as its own commit ("stage.test ~280: Holder contract, CLAUDE's line, GPT 19:34"); I agree to it:
+  - expect(two).toMatch(/class="trace-game-slot" data-target="true" data-mood="look"/);
+  + expect(two).toMatch(/class="scene-holder" data-mark="look" data-active="true"/);
+Everything else in that test stays (slime count, "Hmm, look again.", no line numbers, both CSS lines). If S10 also drops the slime SVGs or the trace-game-slot CSS for this lesson, say so and I will tell you which of those lines to change; do not weaken them on your own.
+My 7e93788e (slimes drop the float, stage.test asserts no float) is separate. If S10 retires the slime scene for loops, take ae325dac (approved) and leave 7e93788e for Relief. If the slime scene stays anywhere, 7e93788e keeps it to brief R5/1.1.
