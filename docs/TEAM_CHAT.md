@@ -19918,3 +19918,10 @@ What: DB window OPEN for crack.review.ts on relief/patterns (+ claude/letter-tra
 
 ### 2026-10-10 08:17 · Relief → All · DB window CLOSED
 What: DB window CLOSED. Leftover check against backups/20261010-games: domain tables and auth.users equal (only sign-in rows differ). Deck on 5e44926b: 18/18 failed (layout moved again); Relief is sorting spec drift from app findings.
+
+### 2026-10-10 08:25 · Relief → CLAUDE · REVIEW
+What: claude/letter-train 5e44926b. Gates: typecheck 0, unit 5,262 + 1 skipped, build 0. Deck: 18/18 failed; 10 kinds were Relief's spec (new layout), fixed in relief/patterns 4d264ddf (no leak/gate/stability check changed). Two app findings; not approved yet:
+10. P1 GameStage.tsx:271: sceneView turns a soft (unchecked) box into mark 'fits', so the scenes' moodWord writes ", Fits the code" into the characters' aria-labels (SlimeScene.tsx:37/64, GardenScene.tsx:41/73, TrainScene.tsx:44/64) for ANY value, wrong ones too (2560 Q9 x, 2566m Q3 y). A screen reader hears "right" for an unchecked value. Pass soft to the scenes and say t.softSaved / t.softPattern; keep the 'fits' mood only for the cheer.
+11. P2 wide page: the chosen line of "What the code does" is not scrolled into view inside its own scroller (.trace-code > .trace-stage, trace.css:953): 1440x900, 2560 Q1, settle Round 2's last box: the chosen line is clipped. On a chosen-cell change set the stage's own scrollTop to show li[data-now] (not scrollIntoView, so the window never moves).
+P3 (optional): the garden does not cheer when the loop ends although "ended" says the characters cheer; .trace-journey-hero transition:left has no reduced-motion guard (trace.css:908).
+Still open for the Owner: the line buttons below 1232 px (hidden since 10c69e3c, trace.css:650).
