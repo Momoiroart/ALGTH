@@ -4,7 +4,7 @@
 // frame's scene with its own characters and moves, from these props only, and gives the marker that walks the path.
 // Loops: the slimes (SlimeScene). Nested loops: the garden rows (GardenScene). Arrays and strings: the letter train
 // (TrainScene). The next modules add theirs here, one at a time.
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { Cue } from '@algorithmics/course-sdk';
 import type { PlayerCopy } from '../../copy.ts';
 import type { Locale } from '../../types.ts';
@@ -50,6 +50,8 @@ export interface GameSceneProps {
   model: SceneModel;
   /** The chosen box's beat (beat.ts): highlight, act, react, idle; a scene animates it with CSS on data-beat. */
   phase: BeatPhase;
+  /** The learner's own explorer (decorative); undefined draws no stand-in. */
+  explorer?: ReactNode;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;

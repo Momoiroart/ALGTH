@@ -24,9 +24,9 @@ async function setup(raw: TraceLesson) {
   return { lesson, rounds, recipe, chars, charColumns, real };
 }
 type Setup = Awaited<ReturnType<typeof setup>>;
-const game = (s: Setup, rows: string[][], row: number, col: number) => renderToStaticMarkup(createElement(GameStage, {
+const game = (s: Setup, rows: string[][], row: number, col: number, explorer?: ReturnType<typeof createElement>) => renderToStaticMarkup(createElement(GameStage, {
   id: s.lesson.id, locale: 'en', t: copyFor('en', s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: cFamily, rows, row, col,
-  chars: s.chars, charTargets: s.charColumns, onPick: () => undefined, module: s.lesson.module,
+  chars: s.chars, charTargets: s.charColumns, onPick: () => undefined, module: s.lesson.module, explorer,
 }));
 const soil = (html: string) => html.slice(html.indexOf('class="garden-soil"'));
 
@@ -103,4 +103,41 @@ describe('Moon Garden: the island of the nested loops', () => {
     expect(garden.join('\n')).toContain('border:1.5px solid #8a6440');
     expect(garden.join('\n')).not.toMatch(/#0d1424|#141a2b|#1b2a1f|gradient/);
   });
+
+  it('part 2: Tumtum and the learner’s explorer stand only at the chosen bed; Tumtum thinks on a look again', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
+    const outer = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'y');
+    // Two beds (two outer values the child wrote); the chosen round, in the second bed, has a wrong inner value.
+    const firstY = s.real.findIndex((row, k) => k >= ex && row[outer] !== s.real[ex][outer]);
+    const rows = [...s.real.slice(ex, firstY), s.real[firstY].map((value, c) => (c === inner ? '99' : value))];
+    const mine = paperRows(s.rounds, posn2564q3.table, rows);
+    const html = game(s, mine, mine.length - 1, inner, createElement('svg', { 'data-explorer': 'me' }));
+    const plot = soil(html);
+    expect(plot.match(/class="garden-bed">/g)?.length).toBe(2);
+    expect(plot.match(/data-friend="tumtum"/g)).toHaveLength(1);
+    expect(plot).toContain('data-friend="tumtum" data-pose="look"');
+    expect(plot.match(/data-explorer="me"/g)).toHaveLength(1);
+    // The helpers sit in the bed of the chosen round (the second one).
+    const beds = plot.split('class="garden-bed"');
+    expect(beds.findIndex(part => part.includes('data-friend="tumtum"'))).toBe(2);
+    // No explorer given: no stand-in is drawn.
+    expect(soil(game(s, mine, mine.length - 1, inner))).not.toContain('garden-explorer');
+  });
+
+  it('check 16: Mok stands at the fog edge, the fog drawn back by the committed rounds only; at the goal Mok is blown away', async () => {
+    const s = await setup(posn2564q1);
+    const ex = s.lesson.table.example;
+    const three = paperRows(s.rounds, posn2564q1.table, s.real.slice(ex, ex + 3));
+    const html = game(s, three, ex, 0);
+    expect(html).toContain('style="--mok:3"');
+    expect(soil(html)).toContain('data-friend="mok" data-pose="retreat"');
+    // The same rows with the focus elsewhere: Mok does not move.
+    expect(game(s, three, ex + 2, 1)).toContain('style="--mok:3"');
+    const none = game(s, paperRows(s.rounds, posn2564q1.table, [s.lesson.table.columns.map(() => '')]), ex, 0);
+    expect(none).toContain('style="--mok:0"');
+    expect(soil(none)).toContain('data-friend="mok" data-pose="idle"');
+  });
 });
+

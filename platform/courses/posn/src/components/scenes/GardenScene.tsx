@@ -5,8 +5,10 @@
 // gets a "?" stake and nothing wilts; a round the code cannot fully check stays a seed. Fog lies over the far side until
 // the child's end check fits, then the lanterns rise and the tower lights. Every drawn value is the child's own (sceneModel,
 // brief R5): the stakes and plant tags show what the child wrote. The variables are cream seed-packet cards.
-// Art is our own (S4's approved look); Tumtum joins from the shared art package when it lands (GPT, 10 Oct 14:32).
+// Tumtum and Mok are the Owner-approved masters from the shared art package (@algorithmics/lantern-art); the explorer is
+// the learner's own avatar, handed in by the app. Only these three have idle life (brief R9, check 43).
 import type { ReactNode } from 'react';
+import { FriendArt, type Pose } from '@algorithmics/lantern-art';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import { norm } from '../../trace-core.ts';
@@ -69,7 +71,7 @@ function Sky({ lit }: { lit: boolean }) {
   );
 }
 
-export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model }: GameSceneProps) {
+export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, explorer }: GameSceneProps) {
   // An unchecked box cheers with the fits mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
   const mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
@@ -92,13 +94,24 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // The plant tag: the child's inner value (grouped), else the value of the box being written in that round.
   const tagOf = (row: number) => norm(rows[row]?.[grouped ? innerCol : col]) || '?';
   const word = (each: SlotState) => (each === 'walked' ? `, ${t.gameDone}` : each === 'look' ? `, ${t.stageLook}` : `, ${t.softSaved}`);
+  // The helpers stand at the bed of the chosen round (brief 1.2: the explorer points, Tumtum plants): Tumtum cheers on a value
+  // that fits (or a saved one), thinks on a look again, and waits otherwise. Every bed keeps their column, so the beds never shift.
+  const tumtum: Pose = mood === 'look' ? 'look' : mood === 'fits' ? 'fits' : 'idle';
+  const helpers = (here: boolean) => (
+    <span className="garden-helpers" aria-hidden="true">
+      {here && <>
+        {explorer && <span className="garden-explorer"><span className="garden-breathe">{explorer}</span></span>}
+        <span className="garden-tumtum"><FriendArt friend="tumtum" pose={tumtum} className="garden-breathe"/></span>
+      </>}
+    </span>
+  );
   const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>) => (
     <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
       tabIndex={row === chosen ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
       onClick={() => onPick(row, col)} onKeyDown={event => keys.onKeyDown(event, row)}>{art}</button>
   );
   return (
-    <div className="trace-game-scene trace-garden" data-goal={model.goal}>
+    <div className="trace-game-scene trace-garden" data-goal={model.goal} data-beat={phase === 'idle' ? undefined : phase} style={{ ['--mok' as string]: model.mok }}>
       <Sky lit={model.goal === 'reached'}/>
       {/* The variables as seed packets: the one being written speaks its sum, as the slimes do. */}
       <div className="garden-packets">
@@ -128,6 +141,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         {!beds.length && <span className="garden-tilled" aria-hidden="true"><i/><i/><i/></span>}
         {beds.map(bed => (
           <div key={`${bed.key}-${bed.rows[0]}`} className="garden-bed" data-whole={bed.whole || undefined}>
+            {helpers(bed.rows.includes(chosen))}
             <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{bed.key}</code>
             <span className="garden-furrow">
               {bed.more && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
@@ -144,10 +158,16 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         ))}
         {next >= 0 && (
           <div className="garden-bed" data-next="">
+            {helpers(chosen === next)}
+            <span className="garden-stake-space" aria-hidden="true"/>
             <span className="garden-furrow">{plot(next, t.sceneNext, <Plant state="next"/>, { 'data-next': '' })}</span>
           </div>
         )}
-        {model.goal !== 'reached' && <span className="garden-fog" aria-hidden="true"/>}
+        {/* Mok at the fog's edge: the fog draws back one step per committed round (--mok = model.mok, nothing else: check 16);
+            when the end check fits the fog is gone and Mok is blown away (pose away), never bigger or stronger. */}
+        {model.goal !== 'reached'
+          ? <span className="garden-fog-clip" aria-hidden="true"><span className="garden-fog"><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span></span>
+          : <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
         {model.goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
         {model.goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
       </div>

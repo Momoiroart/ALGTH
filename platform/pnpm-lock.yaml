@@ -139,6 +139,9 @@ importers:
       '@algorithmics/course-sdk':
         specifier: workspace:*
         version: link:../../packages/course-sdk
+      '@algorithmics/lantern-art':
+        specifier: workspace:*
+        version: link:../../packages/lantern-art
       lucide-react:
         specifier: 1.48.0
         version: 1.48.0(react@19.3.0)

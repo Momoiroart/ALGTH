@@ -1042,9 +1042,10 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player .trace-game .garden-tag{padding:0 4px;border-radius:4px;background:#fff7e6;color:#1b2440;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace}
 .garden-plant{display:block;overflow:visible}
 .garden-earlier{align-self:center;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#3d2b17}
-.garden-fog{position:absolute;top:0;right:0;bottom:0;width:26%;border-radius:0 9px 9px 0;background:rgb(255 255 255/.4);pointer-events:none}
+.garden-fog-clip{position:absolute;inset:0;overflow:hidden;border-radius:9px;pointer-events:none}
+.garden-fog{position:absolute;top:0;right:0;bottom:0;width:30%;background:rgb(255 255 255/.4);transform:translateX(min(calc(var(--mok,0) * 6.6%),60%))}
 .garden-goal-sign{position:absolute;top:8px;right:8px;max-width:180px;padding:2px 8px;border:1px solid #8c8576;border-radius:999px;background:#fff;color:#1b2440;font:800 14px var(--font-body,inherit)}
-html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576;border-radius:0}
+html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-scene.trace-garden{flex:1 1 auto;min-height:0}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:0;overflow-y:auto}
 @media (max-width:759px){.garden-soil{width:100%}}
@@ -1076,3 +1077,29 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576;borde
 @media (prefers-reduced-motion:no-preference){.trace-garden-value[data-changed]{animation:trace-flash .35s ease-out}}
 @media (forced-colors:active){.trace-player .trace-garden-tag[data-target]{border:2px dashed Highlight}}
 .trace-player .trace-garden-tag .trace-game-bubble{max-width:240px}
+/* The garden's helpers (part 2): Tumtum and the learner's explorer at the chosen bed, Mok at the fog's edge. Each sits in
+   a wrapper that takes the beat's move; the art inside breathes (brief R9: only these three have idle life). */
+.garden-helpers{flex:none;display:flex;align-items:flex-end;justify-content:flex-end;gap:2px;width:96px;min-height:52px}
+.garden-stake-space{flex:none;min-width:4.5em}
+.garden-explorer,.garden-tumtum,.garden-mok{display:block;line-height:0}
+.garden-explorer svg{width:40px;height:40px}
+.garden-tumtum svg{width:54px;height:54px}
+.garden-mok{position:absolute;left:4px;bottom:4px}
+.garden-mok svg{width:50px;height:50px}
+.garden-mok[data-away]{left:auto;right:6px;top:6px;bottom:auto}
+.garden-mok[data-away] svg{width:40px;height:40px}
+.garden-breathe{display:block;transform-origin:50% 100%}
+@media (max-width:759px){.garden-helpers{width:72px}.garden-explorer svg{width:32px;height:32px}.garden-tumtum svg{width:42px;height:42px}.garden-mok svg{width:40px;height:40px}}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]) .garden-fog{transition:transform .6s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .garden-breathe{animation:garden-breathe 3.4s ease-in-out infinite alternate}
+  html:not([data-motion=calm]) .garden-explorer .garden-breathe{animation-duration:3.1s;animation-delay:-1.3s}
+  html:not([data-motion=calm]) .garden-mok .garden-breathe{animation-duration:3.9s;animation-delay:-2.2s}
+  html:not([data-motion=calm]) .trace-garden[data-beat=act] .garden-tumtum{animation:garden-plant .42s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .trace-garden[data-beat=highlight] .garden-explorer{animation:garden-point .3s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .garden-mok[data-away]{animation:garden-away .6s cubic-bezier(.16,1,.3,1) both}
+  @keyframes garden-breathe{0%{transform:none}100%{transform:scale(1.03,.97)}}
+  @keyframes garden-plant{0%,100%{transform:none}45%{transform:translateY(-8px) rotate(-8deg)}}
+  @keyframes garden-point{0%,100%{transform:none}50%{transform:translateX(4px)}}
+  @keyframes garden-away{0%{opacity:0;transform:translateX(-16px) rotate(-8deg)}100%{opacity:1;transform:none}}
+}

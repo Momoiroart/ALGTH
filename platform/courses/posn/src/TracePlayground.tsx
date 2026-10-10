@@ -79,6 +79,11 @@ export interface TracePlaygroundProps {
   onRetry?: () => Promise<boolean> | void;
   /** The app's next step after the lesson is finished, shown under the passed result, where hand-in brings the learner. */
   finishSlot?: ReactNode;
+  /**
+   * The learner's own explorer (the app's Avatar, decorative), drawn by the island scene where the brief puts the explorer;
+   * omitted, a scene draws no stand-in (Lantern Isles brief 1.0 R8).
+   */
+  explorer?: ReactNode;
 }
 
 /** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
@@ -643,7 +648,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <div className="trace-arena" data-tour="game">
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
-              run={runButton} say={run ? runSay : undefined}/>
+              run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
             <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
             {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
