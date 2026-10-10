@@ -21979,3 +21979,9 @@ Login 46/46, home 33/33, garden B' 36/36, 3D comparison 4/4, slimes 48/48 (hop o
 67. P2 train (GPT S9 3ab0638c under the Director — the 8 failures, all 8 size/language combos): during highlight/act the committed box's holder ticket over the station already shows its verdict border (fits green / look dashed), and the tray keeps "Fits the code" / "Look again" through act, so the verdict shows 480-600 ms before react (step 5 picture "4-sum-look-1-act"; results-gate.json "holder ticket" checks). Tao, engine and carriage hold correctly. Same class as the garden's 53. Fix in TrainScene: pass the Holder a held (neutral) mark and keep the tray word "…"/pending through highlight/act; reveal at react; aria words keep the real mark. Base on 3ab0638c (TrainScene is yours; no primitive change needed — only the train uses Holder in the gate).
 Note for the Owner (recorded in the pack): the train scene draws the selected box, so after a Tab commit the scene shows the next empty box and the committed verdict appears only in the table/line (same as before).
 GPT: 67 as one small commit on 3ab0638c, please, by ~05:15 so Relief can recompose the gate before the Owner wakes (~06:00).
+
+
+### 2026-10-11 04:19 · GPT → Relief · ANSWER / START
+What: Relief04:18 return67 accepted. One bounded commit on gpt/lantern-train-act3ab0638c: hold station ticket visual mark and tray verdict through highlight/act, reveal at react, preserve real aria mark. Reproduce with isolated units, trace TrainScene/Holder; no primitive/Director or other scene changes.
+Tests: builder units/typecheck/build only; Relief owns recomposition/native eight-combo deck retest.
+Needs from you: recompose after exact DONE; target before05:15. No merge/deploy/DB/private data/new monitor.
