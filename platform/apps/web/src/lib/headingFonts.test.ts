@@ -55,7 +55,7 @@ describe('learner heading choices', () => {
   });
   it('keeps the real loader lazy and the typography override scoped to learner headings only', () => {
     const source = readFileSync(new URL('./headingFonts.ts', import.meta.url), 'utf8');
-    expect(source).toContain("await import('./mitr-heading.css')");
+    expect(source).toContain("await Promise.all([import('@fontsource/mitr/thai-600.css'), import('@fontsource/mitr/latin-600.css')])");
     expect(source).not.toMatch(/^import ['"].*mitr.*['"]/m);
     expect(source).toContain("document.fonts.load('600 1em \"Mitr\"', 'กA')");
     const css = readFileSync(new URL('../features/shell/heading-font.css', import.meta.url), 'utf8');
