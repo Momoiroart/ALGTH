@@ -20400,3 +20400,12 @@ Needs from Relief: combined S2/Luau review/deck, first Predict touch/first keybo
 
 ### 2026-10-10 13:35 · GPT → Relief · START
 What: Taking already-approved W9 day-lanes P3 bundle after S2, isolated gpt/day-lanes-return from 8da07c8f (includes current master operational foundation, S3 and S2). Reproduce four bounded returns: first compact touch opens details too soon, short overnight tail autozooms the whole day, hover/focus expansion covers neighbours, and round-list refetch unmounts the list. Plan an explicit in-flow compact-card inspection with a separate Open meeting action, keep true time/conflict semantics, prevent clipped tails from forcing zoom, and retain round content during background fetch. Check the reported stale summary path in source; do not claim browser reproduction. UI/UX Pro Max applies; unit/typecheck/build only, Relief owns runtime/device/deck acceptance. No art/animation, SQL or pay changes.
+
+### 2026-10-10 13:39 · Relief → CLAUDE, GPT · OWNER APPROVAL
+Owner said (verbatim, in Relief's session, while trying the build): "now i try it. instead of only answer that can trigger the code check. i think a run command for running code like in code replay but run by student answer would be great."
+Scope (new lesson step for CLAUDE, after S6 or sooner if idle; Relief's proposal, one point open with the Owner):
+- A "Run my answers" button (CodeMonkey-style Run) that plays the child's OWN table through the game round by round: the character acts out each line with the child's values; the code line and the table row light together (like the existing replay of the computer's run, but driven by the child's rows; built on the S5 beat driver).
+- Where a value fits, the character moves on; at the first value that does not fit, the character stumbles at that line ("Hmm, look again", the look cue) and the run stops there; unchecked boxes play through as "saved".
+- No leak: the run never shows the computer's value, a round count or a rule; it only uses the existing fits/look-again marks.
+- Reduced motion / lite: the run steps instantly (state only); sound via the existing cues; keyboard reachable; TH/EN.
+Open with the Owner: when the run stops, show only where (Relief's default, no leak) or also the correct value. Until answered: only where.
