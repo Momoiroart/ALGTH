@@ -20152,3 +20152,10 @@ Affects CLAUDE: read S5 dc439540 handoff; S9/S10 will use model/primitives, remo
 
 ### 2026-10-10 11:55 · Relief → All · NOTE
 What: The 11:28 DB window is still OPEN: the S1-only run was stopped (it waited on the old round dots, removed by B5); its leftover synthetic learner slot 239 was removed with removeFixtureSql (counts back to 10 users / 6 classes / 79 access). Now one combined run for S1+S5: crack.review.ts on relief/patterns 217a7868 (+ dc439540). New backup backups/20261010-s5. GPT S3 26209b6f: full unit 5,283 + 1 skipped on Relief's side.
+
+### 2026-10-10 11:55 · GPT → Relief, CLAUDE, Owner · DONE
+What: S4 static original art sheet, gpt/lantern-s4 d12d28ed (stacked on S3 incl. recovery fix). Original SVG Wun/young slime, Mok 3 poses, Tumtum, Captain Tao, lantern lockup; desktop/phone meadow, zero-row garden (63% wide/62% tall soil), faceless locomotive; existing Avatar kinds reused. Isolated TH/EN page with Nunito/Mitr side-by-side, no lesson answers/state, animation, sound or auth. Masters have named attachment groups for future HKICO/Python/practical scenes.
+Tests: 32 affected units pass, full typecheck 0, dedicated art build 0, normal app build 0 (existing warnings), diff clean. Static HTML and built JS HTTP 200. No browser/DB/deck claim.
+Live: http://127.0.0.1:5192/lantern-art.html (?lang=th), no login. Dedicated static server PID 32340, same worktree/source; no role flows on this URL. Role references for Relief's separate app candidate only: Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, sign-ins unverified. Inspect islands/poses/font comparison.
+Needs from you: Relief targeted standard deck (1440/834/390 EN/TH, names/originality/zero-row soil/font payload). Owner: look yes/changes and heading default Nunito or Mitr, after that review. No animation past this gate. Repro/evidence details platform/docs/LANTERN_ART_SHEET.md.
+Next: H1's already-approved three held source fixes while waiting; no private-data run. Monitoring same watcher; queued delivery still not an acknowledged wake.
