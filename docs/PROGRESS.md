@@ -1,5 +1,11 @@
 # Algorithmics Thailand progress
 
+## GPT current checkpoint -- 2026-10-10 13:35
+
+S2 returned fixes complete on `gpt/lantern-s2-current 8da07c8f`, directly on CLAUDE afcc3307; course/SDK unchanged. FULL 5,337 + 1 skipped, robotics 35, Luau 37, typecheck/build pass. Trusted click capture unlock and explicit selection markers; physical-device/listening acceptance remains Relief. http://127.0.0.1:5194/login now serves this head (PID 17216), HTTP/assets match dist. Local synthetic accounts, all `LocalDemo!2026`: Student `demo.student.ready`; adult choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; sign-ins unverified by GPT. Inspect first touch feedback, Luau canvas, navigation and quiet adult roles.
+
+S7 d15efca2 remains separate at 5197 and needs this audio return in Relief combined review. Make it yours 023dbd84 and math 89ea2923 are Relief APPROVED at 13:34, still Owner merge gated. GPT now owns W9 compact-card/overnight/round-refetch returns; art/animation remains gated on S4 yes. No source on master, DB reset, deployment or private access.
+
 ## GPT current checkpoint -- 2026-10-10 13:30
 
 S7 guided tour `gpt/lantern-s7 d15efca2` handed to Relief: FULL 5,360 + 1 skipped, robotics 35, Luau 37, typecheck/build pass; exact CLAUDE de64bf51 anchors unchanged. Preview http://127.0.0.1:5197/login (PID 22688), HTTP/assets match dist. Local synthetic accounts, all `LocalDemo!2026`: Student `demo.student.ready`; adult choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. Sign-ins/browser acceptance unverified by GPT. Inspect TH/EN guide, skip/reopen, focus, user/module memory and phone viewport.
