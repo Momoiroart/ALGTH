@@ -491,7 +491,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     : run.stop === 'look' ? fill(t.runLook, { where: runWhere(runStep) }) : t.runAllFit;
   const runButton = (
     <button type="button" className="trace-btn trace-run" onClick={() => (run && !run.done ? setRun(null) : startRun())}>
-      {run && !run.done ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}{run && !run.done ? t.runStop : t.runMine}
+      {run && !run.done ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}
+      {/* Both labels share one cell, the other one hidden: the button keeps the wider label's width (stage contract). */}
+      <span className="trace-run-label"><span data-on={!(run && !run.done) || undefined}>{t.runMine}</span><span data-on={(run && !run.done) || undefined}>{t.runStop}</span></span>
     </button>
   );
   // The scene's next stone past the table's last row picks the add-a-round button (the answer when the table is full).

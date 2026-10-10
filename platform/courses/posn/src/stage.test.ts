@@ -648,3 +648,33 @@ describe('the wide sheet keeps still while the stage steps (the Owner, 10 Oct 21
     expect(css).toContain('.trace-player[data-wide] .trace-code>.trace-stage{contain:inline-size}');
   });
 });
+
+describe('stage contract, phase 0 (plan 5.6; the Owner 10 Oct 21:32)', () => {
+  it('saved and own-pattern boxes stay neutral: no happy mood, their own words', async () => {
+    const s = await setup(posn2560q3);
+    const rows = paperRows(s.rounds, posn2560q3.table, s.real.slice(posn2560q3.table.example, posn2560q3.table.example + 2));
+    const html = stage(s, rows, { row: posn2560q3.table.example + 1, col: 1 });
+    const slot = html.match(/<button[^>]*class="trace-game-slot"[^>]*data-target="true"[^>]*>/)![0];
+    expect(slot).not.toContain('data-mood="fits"');
+    expect(slot).toMatch(/aria-label="[^"]*(?:Saved, keep going!|Fits your own pattern)/);
+  });
+  it('the slimes keep one box whatever their value; no whole-scene zoom; no remount per round', async () => {
+    const s = await setup(posn2560q1);
+    const html = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['2', '500', '9', '1']]), { row: 2, col: 1 });
+    const boxes = [...html.matchAll(/<svg class="trace-slime"[^>]*width="(\d+)" height="(\d+)"/g)].map(m => `${m[1]}x${m[2]}`);
+    expect(new Set(boxes)).toEqual(new Set(['52x42']));
+    expect(html).toMatch(/class="trace-slime"[^>]*style="transform:scale\(1\.15\)/);
+    const scene = readFileSync(new URL('./components/scenes/SlimeScene.tsx', import.meta.url), 'utf8');
+    expect(scene).not.toMatch(/loadMotion|scale: 1\.12|trace-game-float/);
+    const registry = readFileSync(new URL('./components/scenes/index.ts', import.meta.url), 'utf8');
+    expect(registry).not.toMatch(/freshPerRound: true/);
+  });
+  it('fixed rows: the top bar, the two-line stage line, the run log and the run marker never resize the frame', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-game-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"title round check run";align-items:center;gap:8px;min-height:44px}');
+    expect(css).toContain('.trace-game-says{margin:0;font-weight:800;color:#e8ecf7;line-height:1.5;height:3em;');
+    expect(css).toContain('height:min(40vh,320px);');
+    expect(css).toContain('.trace-table tr[data-running]>th{position:relative}.trace-table tr[data-running]>th::before{content:"▸";position:absolute;');
+    expect(css).toContain('.trace-run-label{display:inline-grid}.trace-run-label>span{grid-area:1/1}.trace-run-label>span:not([data-on]){visibility:hidden}');
+  });
+});

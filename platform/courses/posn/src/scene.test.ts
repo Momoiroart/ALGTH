@@ -349,7 +349,7 @@ describe('"Run my answers" (the Owner, 10 Oct 13:39)', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: posn2560q1, locale, trace }));
       const top = html.slice(html.indexOf('class="trace-game-top"'), html.indexOf('class="trace-game-scene'));
-      expect(top).toContain(locale === 'en' ? '>Run my answers</button>' : '>เล่นคำตอบในตาราง</button>');
+      expect(top).toContain(locale === 'en' ? '<span data-on="true">Run my answers</span><span>Stop</span></span></button>' : '<span data-on="true">เล่นคำตอบในตาราง</span><span>หยุด</span></span></button>');
       const t = copyFor(locale, posn2560q1);
       for (const key of ['runMine', 'runStop', 'runGoing', 'runLook', 'runAllFit', 'runNothing', 'runWhereLine'] as const)
         expect(String(t[key]).replace(/\{[a-z]+\}/g, ''), key).not.toMatch(/\d/);

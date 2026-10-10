@@ -72,8 +72,8 @@ function Sky({ lit }: { lit: boolean }) {
 }
 
 export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, explorer }: GameSceneProps) {
-  // An unchecked box cheers with the fits mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
-  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
+  // Only a checked fits cheers; a saved or own-pattern box stays neutral with its own words (the Owner, 10 Oct 21:32).
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : soft ? `, ${soft === 'pattern' ? t.softPattern : t.softSaved}` : '');
   const mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
   // Beds: a start column for both loops groups the rounds by the child's outer value (2564 Q3's y then x, model.beds);
   // a table whose inner loop runs inside one row plants one full-width furrow per round, staked with its loop value.

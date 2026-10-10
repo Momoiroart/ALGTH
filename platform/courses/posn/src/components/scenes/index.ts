@@ -65,7 +65,7 @@ export interface GameScene {
   freshPerRound?: boolean;
 }
 
-const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, freshPerRound: true, roundCue: 'slimeRound' };
+const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, roundCue: 'slimeRound' };
 const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, ownTrack: true, fitsCue: 'seed', roundCue: 'row' };
 const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'clack', roundCue: 'whistle' };
 const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };

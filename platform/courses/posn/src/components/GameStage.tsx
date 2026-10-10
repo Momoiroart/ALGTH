@@ -119,8 +119,8 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const mine = norm(rows[r]?.[col]);
   // A box the stage cannot check still answers (the Owner 06:45): saved for any value, brighter when it fits the child's pattern.
   const soft = !current?.recipe && r >= example && settled(col) ? softMark(rows, r, col) : null;
-  // The character cheers for a saved value too (never silent); the words say saved / fits your pattern, never right.
-  const sceneView = view && soft ? { ...view, mark: 'fits' as const } : view;
+  // A saved or own-pattern value gets a calm, neutral beat with its own words; only a checked fits cheers (the Owner, 10 Oct
+  // 21:32, reversing 06:45). The scene gets the cell's real mark (view below), so it never plays the happy act for it.
   // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
   // on a move to another box. Bright only for checked fits; own-pattern and saved stay neutral (S2). The pinned copy
   // (quiet) plays the beat without its sound, so a sound never plays twice and the phone's pinned scene still moves.
@@ -146,7 +146,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
         {run}
       </div>
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
-      <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
+      <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
         stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} explorer={explorer}/>

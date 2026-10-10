@@ -390,6 +390,9 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       // A hint's equation side is one block (the Owner, 9 Oct): it wraps inside only when longer than the line, and keeps
       // its spaces as written (pre-wrap).
       '.trace-eq', '.trace-worked>p,.trace-say p,.trace-math li', '.trace-output,.trace-echo', '.trace-screen', '.trace-ctl-label', '.trace-crack-code code',
+      // The game's loop check stays on one line with an ellipsis (stage contract, 10 Oct 21:32): nowrap collapses spaces exactly
+      // as the default does, and its full text is in the stage line and the clear view.
+      '.trace-game-check',
     ]);
     // A selector whose last compound could be a chip or a list item: code, li, * or no type at all (an attribute or a
     // pseudo-class alone).
