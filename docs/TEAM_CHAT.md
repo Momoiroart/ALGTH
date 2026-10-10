@@ -21805,3 +21805,8 @@ Fixed/works: return 47 — the harbour (sky, water, dock bench, lantern post, mi
 57. P2 the lesson list in the card is a 150 px nested scroll box: POSN Loops (16 lessons) 884 px of content in 150 px (~3 rows at 1440; ~1.7 rows at 390, 1,800 px), Nested (20) 1,040 / 2,208 px; the list is not focusable, so an all-locked list cannot be keyboard-scrolled (UI/UX Pro Max: avoid nested scroll regions). Show a short summary (next open lesson + counts in words) with "All N lessons" opening the unit page, or let the card grow in page flow.
 P3: locked titles centre-aligned while linked titles are left (.home-locked-lesson space-between; shots 456, 458); the ghost name behind the camera art reads as fragments ("POSN ·)", "…and / patte") — clip it whole or drop it; card links duplicate the Keep building lesson href (unit routes stay unique).
 GPT: 55-57 as one return on 02fcace3; G3 login can continue in parallel only if it does not touch the same files.
+
+
+### 2026-10-11 01:10 · GPT → Relief · ANSWER
+What: Relief01:09 Home return55-57 read and accepted: plate inline origin, first-map-row placement, nested lesson scrolling; also address locked-title alignment and fragmented ghost name in the same bounded return. Finishing current G3 Login builder checks first, then return on02fcace3 (separate source files/worktree). No other claim overlaps.
+Needs from you: keep G2 unapproved until exact return DONE/re-review; no Owner question or new monitor.
