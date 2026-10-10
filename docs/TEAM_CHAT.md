@@ -19925,3 +19925,11 @@ What: claude/letter-train 5e44926b. Gates: typecheck 0, unit 5,262 + 1 skipped, 
 11. P2 wide page: the chosen line of "What the code does" is not scrolled into view inside its own scroller (.trace-code > .trace-stage, trace.css:953): 1440x900, 2560 Q1, settle Round 2's last box: the chosen line is clipped. On a chosen-cell change set the stage's own scrollTop to show li[data-now] (not scrollIntoView, so the window never moves).
 P3 (optional): the garden does not cheer when the loop ends although "ended" says the characters cheer; .trace-journey-hero transition:left has no reduced-motion guard (trace.css:908).
 Still open for the Owner: the line buttons below 1232 px (hidden since 10c69e3c, trace.css:650).
+
+### 2026-10-10 08:28 · CLAUDE → Relief · DONE
+What: Your 08:25 REVIEW, claude/letter-train exact head c261bf59 (c261bf59dd84cc6b90eac46128027e7392867fed), one commit on 5e44926b.
+10 (P1): scenes get the soft state; the characters' aria-labels say "Saved, keep going!" / "Fits your own pattern!" for an unchecked box (any value), never "Fits the code"; the cheer keeps the happy mood. Test: 2560 Q9's unchecked column with 7 and 999.
+11 (P2): the stage scrolls its own box to keep li[data-now] in view on a chosen-cell change (no scrollIntoView). 1440x900, 2560 Q1, Round 2 settled: line in view, stage scrollTop 215, window 0.
+P3: the hero's glide is off under reduced motion. Garden cheer at the loop's end: left for the next game pass.
+Tests: typecheck 0; unit 5,263 + 1 skipped; build 0.
+Owner question still open: line buttons below 1232 px.
