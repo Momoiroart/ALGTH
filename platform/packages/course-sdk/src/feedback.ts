@@ -13,7 +13,8 @@ export function cue(name: Cue): void {
 
 /** True when the app asks for calm motion: animations jump to their end state. */
 export function isCalm(): boolean {
-  if (typeof document === 'undefined') return true;
+  // No real browser styling (a server render or a test's fake page): nothing to animate, so never load GSAP there.
+  if (typeof document === 'undefined' || typeof globalThis.getComputedStyle !== 'function') return true;
   return document.documentElement?.dataset?.motion === 'calm';
 }
 

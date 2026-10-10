@@ -22,6 +22,7 @@ import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPap
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
+import { colourMap } from './components/scenes/colours.ts';
 import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
@@ -135,6 +136,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const rounds = useMemo(() => deriveRounds(trace, table, code), [trace, table, code]);
   // What the code does: each column's recipe, from the code alone (Relief 11:37, P1 2), and which names hold letters.
   const recipe = useMemo(() => cRecipe(lesson, code), [lesson, code]);
+  // Each column in its variable's colour, as the game draws it (the same value, the same colour in both views).
+  const columnColours = useMemo(() => { const map = colourMap(recipe); return recipe.cells.map(cell => (cell.target ? map.get(cell.target) : undefined)); }, [recipe]);
   const charNames = useMemo(() => new Set(trace.vars.filter(name => isCharVar(trace, name))), [trace]);
   const charColumns = useMemo(() => table.columns.map(column => isCharVar(trace, column.var)), [trace, table]);
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
@@ -570,7 +573,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             </div>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
-              onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
+              onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
           </div>
           <div className="trace-panel">
             {wide && predictCard}

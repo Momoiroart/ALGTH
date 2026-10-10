@@ -148,6 +148,8 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
           <Flag size={14}/>{goal ?? '?'}
         </span>
       </div>
+      {/* Confetti only on the win the game already has (the flag reached: Relief 07:06), visual only; calm shows none. */}
+      {won && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
       {won && <p className="trace-game-says" aria-hidden="true"><Prose text={fill(t.gameWon, { round: roundOf((goal ?? 1) - 1) })}/></p>}
       {/* The loop's end and the reached flag, said once to a screen reader (audit P2-5): the lines above are visual only,
           and the stage's live region says each mark. Always there, so a change in it is read out. */}

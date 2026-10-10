@@ -1,11 +1,13 @@
 // The loops module's scene: a slime per variable with its value on its head; the one being written speaks its sum,
 // hops when the value fits, wobbles to look again, and catches a copied value thrown from its source.
+import { useEffect, useRef } from 'react';
+import { loadMotion } from '@algorithmics/course-sdk';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import type { GameSceneProps } from './index.ts';
 
 /** The slimes' colours: one per variable, in the order they appear. */
-const COLOURS = ['#b9a2ff', '#7ee2c6', '#ffb38a', '#8fc4ff', '#ffd36e', '#f59fcf'];
+import { VAR_COLOURS as COLOURS } from './colours.ts';
 
 /** A slime of our own: a soft body, two eyes and a mouth that follows its mood. */
 function Slime({ colour, mood, size }: { colour: string; mood: 'fits' | 'look' | 'idle'; size: number }) {
@@ -34,8 +36,20 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   const sizeOf = (value: string) => (/^-?\d+$/.test(value) ? 0.8 + 0.5 * (Number(value) - low) / Math.max(1, high - low) : 0.9);
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
   // GameStage keys the scene by the round: a new round drops the slimes in one after another (the recon's Y2K desktop entrance).
+  // The camera (Relief 07:06, the reference videos): a value that fits zooms in on its slime for a moment, then back out;
+  // a calm or lite device never moves it (loadMotion gives null).
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const fits = target >= 0 && view?.mark === 'fits';
+  useEffect(() => {
+    const el = sceneRef.current;
+    if (!fits || !el) return;
+    let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
+    const x = ((target + 0.5) / Math.max(1, names.length)) * 100;
+    void loadMotion().then(gsap => { if (gsap && live) tween = gsap.fromTo(el, { scale: 1 }, { scale: 1.12, transformOrigin: `${x}% 85%`, duration: 0.3, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); });
+    return () => { live = false; tween?.progress(1).kill(); };
+  }, [fits, target, names.length, r, col, now]);
   return (
-    <div className="trace-game-scene" data-ended={ended || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
+    <div ref={sceneRef} className="trace-game-scene" data-spot={target >= 0 || undefined} data-ended={ended || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
       {names.map((name, k) => {
         const value = at(name); const isTarget = k === target;
         const mood = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';

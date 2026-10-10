@@ -15,6 +15,8 @@ function setup({ stored = {}, reduce = false, blocked = false }: Env = {}) {
     removeEventListener: () => {},
     setTimeout: (fn: () => void) => { fn(); return 0; },
   });
+  // A real browser has computed styles (course-sdk's isCalm treats a page without them as calm).
+  vi.stubGlobal('getComputedStyle', () => ({}));
   const dataset: Record<string, string> = {};
   vi.stubGlobal('document', { documentElement: { dataset }, addEventListener: (type: string, fn: () => void) => { (listeners[`document:${type}`] ??= []).push(fn); } });
   return { store, dataset, listeners };

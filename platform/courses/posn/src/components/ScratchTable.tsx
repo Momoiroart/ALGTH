@@ -13,7 +13,9 @@ import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
 
-export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove }: {
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours }: {
+  /** Each column's variable colour, as the game draws that variable (a stripe on its head). */
+  colours?: readonly (string | undefined)[];
   ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
   /** The box the child is on (its row counts the examples), for "What the code does" (CodeStage). */
@@ -104,7 +106,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
           <tr>
             <td/>
             {table.columns.map((column, c) => (
-              <th key={column.id} scope="col" id={`${id}-col-${c}`}>
+              <th key={column.id} scope="col" id={`${id}-col-${c}`} data-coloured={colours?.[c] ? '' : undefined} style={colours?.[c] ? { ['--var-colour' as string]: colours[c] } : undefined}>
                 <span className="trace-sr"><Prose text={headText(column) + (kinds[c].loops ? `, ${kinds[c].loops}` : '') + (kinds[c].letter ? `, ${t.letterCell}` : '') + (column.sparse ? `, ${t.sparseCell}` : '')}/></span>
                 <span aria-hidden="true" className="trace-col-head">
                   {column.at === 'start' || column.at === 'end'

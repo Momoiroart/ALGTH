@@ -567,7 +567,9 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player .trace-game-dot:disabled{cursor:default}
 .trace-game-leader{position:absolute;left:50%;bottom:calc(100% - 4px);transform:translateX(-50%);line-height:0}
 .trace-game-goal{position:relative;display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:22px;border:2px dashed #f6c35b;color:#f6c35b}
-.trace-game :is(.trace-game-slot,.trace-game-dot):focus-visible{outline:3px solid #4fd1c5;outline-offset:2px}
+.trace-game .trace-game-dot:focus-visible{outline:3px solid #4fd1c5;outline-offset:2px}
+/* The slimes stand on the pastel sky: a dark ring there (about 13:1), the teal one stays on the dark frame. */
+.trace-game-scene .trace-game-slot:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
 /* A hint at the pointer or the focus, as the recon's sites do ("press", "view"): what tapping a slime does. */
 .trace-game-slot:is(:hover,:focus-visible)::after{content:attr(data-hint);position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);width:max-content;max-width:140px;padding:2px 8px;border-radius:8px;background:#e8ecf7;color:#141a2b;font:700 12px var(--font-body,inherit);z-index:4;pointer-events:none}
 .trace-game-goal[data-won]{border-style:solid;color:#ffd36e;border-color:#ffd36e}
@@ -815,3 +817,23 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game .trace-game-tag{font-size:clamp(15px,9cqh,28px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-name{font-size:clamp(14px,7cqh,22px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-bubble{font-size:clamp(14px,7cqh,20px)}
+/* The loops scene, the reference videos' look (Relief 07:06): a pastel sky and grass, the slime being written in a soft
+   spotlight while the others wait a little dimmer (one action at a time), dark text kept readable on the light ground. */
+.trace-game-scene:not(.trace-garden):not(.trace-train){background:#d9ecff;box-shadow:inset 0 -48px 0 #c4e8c8,inset 0 -58px 0 #a9d9ae}
+.trace-game-scene:not(.trace-garden):not(.trace-train) .trace-game-name{color:#1b2440}
+.trace-game-scene:not(.trace-garden):not(.trace-train) .trace-game-huh{color:#b45309}
+.trace-game-scene:not(.trace-garden):not(.trace-train) .trace-game-float{color:#15803d}
+.trace-game-scene:not(.trace-garden):not(.trace-train) .trace-game-throw{color:#a16207}
+.trace-game-scene[data-spot] .trace-game-slot:not([data-target]) .trace-game-body{opacity:.6;filter:saturate(.7)}
+.trace-game-scene[data-spot] .trace-game-slot[data-target]::before{content:"";position:absolute;left:50%;bottom:16px;width:86%;height:22px;transform:translateX(-50%);border-radius:50%;background:rgba(255,255,255,.8);filter:blur(5px);pointer-events:none}
+html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target]) .trace-game-body{filter:none}
+/* The table's column heads carry their variable's colour (the same value, the same colour in the game). */
+.trace-table th[data-coloured]{box-shadow:inset 0 4px 0 var(--var-colour)}
+/* Confetti on the flag reached: a short burst, once; none under calm or lite (the calm rule ends animations at once). */
+.trace-game{position:relative}
+.trace-confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.trace-confetti i{position:absolute;top:-10px;left:calc(4% + var(--k) * 6%);width:8px;height:12px;border-radius:2px;background:hsl(calc(var(--k) * 40) 85% 70%);opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion="calm"]) .trace-confetti i{animation:trace-confetti 1.4s ease-in calc(var(--k) * 40ms) 1 both}
+  @keyframes trace-confetti{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(260px) rotate(540deg)}}
+}
