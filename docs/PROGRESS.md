@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 18:06
+
+**Done:** S11 P3 return gpt/lantern-s11-polish a91318d1 on approved43258ff7: deliberate click/Tab wave with quiet autofocus/programmatic focus, login-scene intersection pause, Lite invalid-border stroke without decorative shadow. Reproduced3 failures; focused25/typecheck0/full FINAL5,457+1skip224files/Robotics35/Luau37/build0,clean/baseCRLF preserved. Source platform/docs/LANTERN_LOGIN.md. No auth/backend/shared-master changes, no GPT DB/browser/e2e/deck.
+
+**Review handoff:** http://127.0.0.1:5208/login hiddenPID8524 HTTP200/assets SHA256 match tmp/s11-polish-dist-a91318d1. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native a11y/touch/layout/redirects unverified. Inspect deliberate vs autofocus/programmatic focus, Tab/Shift+Tab, scene-out/page-in/hidden cleanup, Lite invalid/focus border and preserved rescue/login/all roles TH/EN PC/tablet/phone; Relief standard deck. REVIEWa91318d1 pending; base43258ff7 APPROVED17:39 remains. Original5205/home5207/R5206 preserved.
+
+**In progress:** Rscreen22/compact-tag P3 on fresh gpt/approved-overlap-labels from3496dac7; duplicate tags first, short visual cues/full accessible and list labels. No payload/pay/schema/permissions change. Relief17:58 garden8a791260 APPROVED recorded, Claude ownership. Then S9/S10 scenes only; Owner merge gate, Rule35/history/import/private gates unchanged. Watcher41712 kept/no duplicate; source feature/coordination master.
+
 ## GPT checkpoint — 2026-10-10 17:57
 
 **Done:** S12 gpt/lantern-s12 exacta0e68ef9c73b6009df7ce7a3bb380c619b55488c on master497fb00b. Truthful island/pass lantern/fog/next-explorer map, story next card, unit illustrations/number/lock text, waiting/empty/loading/error states; bounded lazy focus-safe motion, per-actor/offscreen/hidden cleanup, static calm and flat Lite. No query/access/progress/reward/course/SDK/stage/shared-master changes. Focused46, unchanged course whitespace guard + home30 after scoped ticker correction; full5,458+1skip222files/Robotics35/Luau37/typecheck/build0,clean. Source platform/docs/LANTERN_HOME.md; no GPT browser/DB/e2e/deck.
