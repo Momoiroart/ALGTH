@@ -48,7 +48,13 @@ def difference(a,b):
 for a,b in [('dig-07.png','plant-00.png'),('plant-06.png','idle-00.png'),('drip-09.png','idle-00.png'),('fits-07.png','idle-00.png'),('look-07.png','idle-00.png')]:
     d=difference(a,b);assert d<1,(a,b,d);joins[a+' -> '+b]=round(d,6)
 assert difference('idle-00.png','idle-15.png')>.05,'Blink must visibly differ from idle'
+assert any(m.get('name') == 'straw' for m in doc['materials']), 'Master crown detail must ship in the same GLB'
+# Catch the washed-out scene-linear outline regression before delivery.
+poster=Image.open(frames/'idle-00.png').convert('RGBA')
+outline_pixels=sum(1 for r,g,b,a in poster.get_flattened_data() if a>200 and abs(r-113)<18 and abs(g-83)<18 and abs(b-72)<18)
+assert outline_pixels>100,('Missing dark master-colour outline',outline_pixels)
 report={'result':'PASS','checks':['glTF v2 buffer ranges','one skin, ToolAttachment, no texture/decoder','exact clip durations and stationary root','finite positions, normalized skin weights sum to255','asset hashes and byte limits','unclipped sprite frames (pack assertion)','dig/plant continuity and resting end poses','visible full-mode blink'],
         'triangles':tris,'weightedVertices':weight_count,'glbBytes':len(raw),'runtimeBytes':manifest['runtimeBytes'],'clipSeconds':timings,'joinMeanPixelDifference':joins,
+        'masterOutlinePixels':outline_pixels,
         'notVerified':['Owner identity acceptance','Relief browser/viewport/native performance','Director runtime integration','real school PC and phone','authentication and role flows']}
 Path(args.report).write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report,indent=2))

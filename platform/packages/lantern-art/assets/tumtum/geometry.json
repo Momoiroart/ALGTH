@@ -1,8 +1,8 @@
 {
   "blender": "5.2.2 LTS",
-  "triangles": 7078,
-  "vertices": 3608,
-  "materials": 13,
+  "triangles": 7094,
+  "vertices": 3630,
+  "materials": 14,
   "textures": 0,
   "textureSize": null,
   "armatures": 1,
@@ -15,6 +15,7 @@
     0,
     0
   ],
+  "spriteStyle": "Freestyle #715348 outline; straw crown strokes; darker brim edge",
   "camera": {
     "azimuth": -80,
     "elevation": 10,

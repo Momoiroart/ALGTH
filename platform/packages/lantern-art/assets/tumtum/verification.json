@@ -10,10 +10,10 @@
     "dig/plant continuity and resting end poses",
     "visible full-mode blink"
   ],
-  "triangles": 7078,
-  "weightedVertices": 4432,
-  "glbBytes": 274924,
-  "runtimeBytes": 538880,
+  "triangles": 7094,
+  "weightedVertices": 4577,
+  "glbBytes": 282900,
+  "runtimeBytes": 621016,
   "clipSeconds": {
     "idle": 4.0,
     "dig": 0.26,
@@ -29,6 +29,7 @@
     "fits-07.png -> idle-00.png": 0.0,
     "look-07.png -> idle-00.png": 0.0
   },
+  "masterOutlinePixels": 1974,
   "notVerified": [
     "Owner identity acceptance",
     "Relief browser/viewport/native performance",

@@ -8,7 +8,7 @@ One private Meshy T2 smart-topology / 2K / GLB attempt used our approved isolate
 
 The starter preserved the front identity but produced a flattened face/profile and a raised hat seam; cleanup introduced broken shading. Per the approved fallback, the final geometry is **original local Blender primitives**, hand-authored from the approved SVG palette/silhouette. No generated geometry, third-party art, private school data or external texture enters the final asset. The rejected starter and its inspection/cleanup milestones remain under `D:/prototype1/tmp/tumtum-g1/`, outside the runtime/repo payload.
 
-`tumtum.blend` is the editable source. `platform/scripts/art/tumtum/model.py` rebuilds its geometry; `build.py` authors the hand rig, clips, exports and renders. Both GLB and sprites come from that same model, rig and fixed orthographic camera. The flat palette materials are in `model.py`. GLB contains no lights/camera, textures, Draco, Meshopt or other decoder requirement.
+`tumtum.blend` is the editable source. `platform/scripts/art/tumtum/model.py` rebuilds its geometry; `build.py` authors the hand rig, clips, exports and renders. Both GLB and sprites come from that same model, rig and fixed orthographic camera. P2 49 adds three original straw crown strokes and the darker brim edge to the same mesh; `toon.py` bakes the master #715348 Freestyle outline into sprites only. The GLB has no outline shell, leaving that renderer choice to the narrowed B spike. The approved e7643cea milestone remains unchanged. The flat palette materials are in `model.py`. GLB contains no lights/camera, textures, Draco, Meshopt or other decoder requirement.
 
 ## Contract for CLAUDE
 
@@ -22,7 +22,7 @@ The starter preserved the front identity but produced a flattened face/profile a
 
 ## Builder verification and limits
 
-`verification.json` records binary ranges, exact durations, stationary root, normalized skin weights, finite geometry, hashes, byte gates, unclipped sprites, continuity/resting poses and visible blink. `gltf-check.mjs` additionally loads and samples all six clips through the real Three 0.186 GLTFLoader/AnimationMixer without a browser/WebGL. Mesh uses 7,078 triangles, 13 material primitives; GLB is 274,924 bytes. GLB + six atlases + poster total 538,880 bytes, leaving the rest of the shared 2 MB Garden budget for scene assets. Editable source and technical art-sheet/turnaround images are not runtime assets.
+`verification.json` records binary ranges, exact durations, stationary root, normalized skin weights, finite geometry, hashes, byte gates, unclipped sprites, continuity/resting poses and visible blink. `gltf-check.mjs` additionally loads and samples all six clips through the real Three 0.186 GLTFLoader/AnimationMixer without a browser/WebGL. Mesh uses 7,094 triangles, 14 material primitives; exact GLB and runtime byte counts are recorded in `verification.json`, leaving the rest of the shared 2 MB Garden budget for scene assets. Editable source and technical art-sheet/turnaround images are not runtime assets.
 
 No app source changed, so no unrelated app unit/build rerun was necessary. Blender build exits 0. Asset/Python and Three loader checks pass. **Not verified:** Owner identity acceptance; Relief's Director integration, native frame timing, sound, Lite/RM network gates, keyboard, bilingual PC/tablet/phone containment; real school PC/phone; any authentication/role flow. Relief owns browser/DB/e2e and the standard numbered Owner deck.
 
@@ -40,3 +40,10 @@ node platform/scripts/art/tumtum/gltf-check.mjs platform/packages/lantern-art/as
 ```
 
 To re-export/render the committed editable source, substitute `--reuse platform/packages/lantern-art/assets/tumtum/tumtum.blend` in the first command. `compact_glb.py` converts only skin weights to normalized UNSIGNED_BYTE (glTF core); it changes no positions, normals, clip poses or timing. Scripts never call paid APIs, upload assets or read credentials. Preserve milestones before changes; do not purge Blender orphans.
+
+## P2 49 style-return verification ledger
+
+- Before: e7643cea has smooth shading with no silhouette line or straw strokes. This reproduces the mismatch next to the outlined SVG cast.
+- First outline trial: the four inspection angles showed the right silhouette and crown strokes, but the line rendered too pale. Freestyle takes linear colour: storing raw sRGB was disproved by the render; converting #715348 to linear restores the master's dark line.
+- First full render: binary/animation/hash/budget checks passed; top inspection exposed an outline on the original dome's zero-area pole seam. Welding coincident vertices and dissolving only zero-length edges removes that artifact without changing its silhouette or clip poses.
+- Final: repeat all seven views and six clips, pixel joins, small samples, dark-outline pixel check, real Three loader and byte gates. These are builder asset checks, not Relief browser or Owner style acceptance.

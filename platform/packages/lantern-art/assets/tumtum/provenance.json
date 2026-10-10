@@ -46,7 +46,7 @@
     "method": "Original Blender primitives from approved SVG; no generated geometry used",
     "reason": "Single Meshy starter retained identity front-on but flattened face/profile and generated hat seam; cleanup produced broken shading. No paid retries.",
     "author": "GPT",
-    "renderer": "Blender Cycles",
+    "renderer": "Blender Cycles + render-only Freestyle #715348 outline",
     "generatorScript": "platform/scripts/art/tumtum/model.py",
     "editableSource": "tumtum.blend"
   },
@@ -54,5 +54,16 @@
     "blender": "5.2.2 LTS d13f752e3b9c",
     "pillow": "12.3.0",
     "three": "0.186.0"
+  },
+  "styleReturn": {
+    "request": "Relief 2026-10-11 00:15 P2 49",
+    "base": "e7643cea",
+    "changes": [
+      "master-colour outline baked in sprites",
+      "original three crown strokes in saved mesh",
+      "darker existing brim edge"
+    ],
+    "paidCalls": 0,
+    "clipContractChanged": false
   }
 }

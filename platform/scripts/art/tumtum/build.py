@@ -104,6 +104,11 @@ else:
     rig.animation_data.action=None;reset_pose();scene.frame_set(0)
     bpy.ops.wm.save_as_mainfile(filepath=str(out/'tumtum.blend'),compress=True)
 
+sys.path.insert(0,str(Path(__file__).parent))
+from toon import apply as apply_toon
+apply_toon(body,rig,scene)
+bpy.ops.wm.save_as_mainfile(filepath=str(out/'tumtum.blend'),compress=True)
+
 # Export only the same character and rig used for sprite renders (no lights/camera).
 bpy.ops.object.select_all(action='DESELECT')
 for o in [body,rig,bpy.data.objects['ToolAttachment']]:o.select_set(True)
@@ -118,12 +123,14 @@ print('COMPACT_GLB',compact(out/'tumtum.glb'))
 for t in rig.animation_data.nla_tracks:t.mute=True
 scene.render.resolution_percentage=100
 scene.render.resolution_x=512;scene.render.resolution_y=512
+scene.render.line_thickness=512/192
 rig.animation_data.action=bpy.data.actions['idle'];scene.frame_set(0)
 for name,az,el in [('front',-90,8),('side',0,12),('back',90,8),('three-quarter',-70,12),('reference-high',-45,55),('front-left',225,35),('top',-90,88)]:
     orient(cam,az,el);scene.render.filepath=str(frames/(name+'.png'));bpy.ops.render.render(write_still=True)
 orient(cam,-80,10)
 if not opt.stills_only:
     scene.render.resolution_x=192;scene.render.resolution_y=192;scene.cycles.samples=12
+    scene.render.line_thickness=1
     for kind,(ms,count) in CLIPS.items():
         rig.animation_data.action=bpy.data.actions[kind]
         for i in range(count):
@@ -135,7 +142,8 @@ rig.animation_data.action=None;scene.frame_set(0)
 info={'blender':bpy.app.version_string,'triangles':sum(len(p.vertices)-2 for p in body.data.polygons),
     'vertices':len(body.data.vertices),'materials':len(body.data.materials),'textures':0,
     'textureSize':None,'armatures':1,'attachment':'ToolAttachment','units':'metres','up':'Y','forward':'+Z',
-    'feetOrigin':[0,0,0],'camera':{'azimuth':-80,'elevation':10,'orthographicScale':1.32},
+    'feetOrigin':[0,0,0],'spriteStyle':'Freestyle #715348 outline; straw crown strokes; darker brim edge',
+    'camera':{'azimuth':-80,'elevation':10,'orthographicScale':1.32},
     'clips':{name:{'durationMs':ms,'frameCount':n,'loop':name=='idle'} for name,(ms,n) in CLIPS.items()}}
 (out/'geometry.json').write_text(json.dumps(info,indent=2)+'\n')
 print('TUMTUM_BUILD',json.dumps(info))

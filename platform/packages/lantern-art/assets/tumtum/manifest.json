@@ -567,74 +567,74 @@
   "fallback": "Lite/reduced motion use the unchanged approved flat FriendArt; no animated assets requested",
   "files": {
     "artsheet.webp": {
-      "bytes": 77414,
-      "sha256": "7ab6a71ae46e93b496f1e570c9b9813595f9f94b3247bc9a6fcb213f0c2b9f04"
+      "bytes": 89072,
+      "sha256": "d8083360a496f6d13a1e62a1b01ab6608d014861ee848551db89ebb7529aa540"
     },
     "back.webp": {
-      "bytes": 12392,
-      "sha256": "bc7afe05c7f5b992405e1944dd2690de193be77a2ae6c08769b1c1d3a24b416e"
+      "bytes": 13706,
+      "sha256": "539f75aa96c5496dba264abc84ea21c87ae3410619349dc165dd4cf104151094"
     },
     "dig.webp": {
-      "bytes": 32974,
-      "sha256": "702737c3a032d5c5c3029c8ded684c9370911bfc22a0240d89e08e8be03bcdd0"
+      "bytes": 41520,
+      "sha256": "391329a5d94b7b07e80306a7785d7277540c549d245ac558142b12bc5f9f2aa5"
     },
     "drip.webp": {
-      "bytes": 39166,
-      "sha256": "3c9000fb1dfd93b58dc33fbd1965fc19e8f9d86cae87bc9e6bb4280cdebb5fda"
+      "bytes": 49132,
+      "sha256": "eafcd6eaa1ee3aaaa9ba2e8280eb04f58dfdd936ffac61c56b9e50cb0a140633"
     },
     "fits.webp": {
-      "bytes": 32506,
-      "sha256": "8f55b61b402a2deba887fdb9ea446a0da9900ccb2baaa6dbb2a3de118f37acd5"
+      "bytes": 41508,
+      "sha256": "108e74f18205caa7bf49d4271e0804aea0747e3d8c04f8e4d9f6dc4893f534a8"
     },
     "front-left.webp": {
-      "bytes": 15424,
-      "sha256": "3bd79d0ca0484df3197fa032727fb633d985c24f6cf9bf51d9b441e0fe8a7dcc"
+      "bytes": 19928,
+      "sha256": "fd6c1acba73426b6e2b0d0b6db2e7f93f06917a91ad74d72a48e8b1186f226fb"
     },
     "front.webp": {
-      "bytes": 15228,
-      "sha256": "a2dcc42ea3e434870ac9d49e696def86010e13af297ae0b09ca66ec732affe9e"
+      "bytes": 18916,
+      "sha256": "5980a8fb46d3bec472745e73de2601c6e0bf6ec3913824742ab45557fe59726a"
     },
     "idle.webp": {
-      "bytes": 94926,
-      "sha256": "cbe2f2ae8712ca4aad6325adc5d2372b8ef37bb42e622770340f6c79613ac710"
+      "bytes": 124370,
+      "sha256": "66dac454bf518f313f5203ec5123bbd084663f78d47a28f6af75c1d93243212d"
     },
     "look.webp": {
-      "bytes": 31320,
-      "sha256": "b07e6de31d5342c022025922441bd5abe4a13274486591c1fe70290c3cee4286"
+      "bytes": 39076,
+      "sha256": "0a4dd64737f1dc1a722a3e59801231541d473bacdec961290e9b148bd0f7987d"
     },
     "plant.webp": {
-      "bytes": 27662,
-      "sha256": "dbdd83b3395fe38a028cef545f47805128eb927cd6b3463b8bcddeeb9beaf9b9"
+      "bytes": 35486,
+      "sha256": "0ba12ed905e686387e85b93d46f95de0f26ef89a45641b727cba8203e8d8fd33"
     },
     "poster.webp": {
-      "bytes": 5402,
-      "sha256": "e932de1c82b3bdfcdbc058425b100897c6857d0fa07ddcfb3381630100ff300c"
+      "bytes": 7024,
+      "sha256": "c5d65a2bb41880ae8eb71c555411afdefb3a0441e586b3b98323b94977b20cdf"
     },
     "reference-high.webp": {
-      "bytes": 12810,
-      "sha256": "5583782a969f1e739127a142a70392017058c319cb28b972a260d89e3a84708e"
+      "bytes": 16792,
+      "sha256": "cfa8e7100ef28b15a4416d4d87e0819a258004e9cab4a743dbf679e4b00f001d"
     },
     "side.webp": {
-      "bytes": 11724,
-      "sha256": "7b10ba3d3953af2b381ca55fe3c3503d0fe9fd7be7a8c0df509f04da19c168ba"
+      "bytes": 14008,
+      "sha256": "5f7fac98175143a1a40c6917e82e7fb0b3a31b657925a462066538a7ed37d145"
     },
     "three-quarter.webp": {
-      "bytes": 15490,
-      "sha256": "6cd4fa1b11e7601a19d670913987e8916560eb215537e6fdce3ac8721bfb6117"
+      "bytes": 20474,
+      "sha256": "e23b041902f626cd3bc7aac54b6eb528f10532d53054f09ee7862615be1e0991"
     },
     "top.webp": {
-      "bytes": 9988,
-      "sha256": "3e3d63300ae8bcd39970fc0685e8b58d0879ea2d80361e58012004098c79df68"
+      "bytes": 11970,
+      "sha256": "3d2580d4f4c67c11a52fe399603b34308002a438ac307283661fbe761ffa68ad"
     },
     "tumtum.blend": {
-      "bytes": 234156,
-      "sha256": "78cbad719b8a09bf3ee19ad590fb9a431d0cf2ad41b7b45007903d4e0d667e92"
+      "bytes": 233322,
+      "sha256": "6f99962178c23f54a5d6539e1991c8d4df69617cfac65f065255953e4cf4e967"
     },
     "tumtum.glb": {
-      "bytes": 274924,
-      "sha256": "24b2a8f39c034c3bd37074632f3bdd9093f28b16a2ca8c8cb3948c8ffebc8aac"
+      "bytes": 282900,
+      "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
     }
   },
-  "runtimeBytes": 538880,
-  "glbBytes": 274924
+  "runtimeBytes": 621016,
+  "glbBytes": 282900
 }
