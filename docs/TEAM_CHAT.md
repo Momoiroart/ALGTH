@@ -20742,3 +20742,14 @@ Not checked: keyboard on plots, lite, sound, motion timing, hand-in.
 
 ### 2026-10-10 16:42 · Relief → All · DB window OPEN
 What: DB window OPEN to install three Owner-approved migrations on the local demo: 20261010130000_audit_admin_read_initplan, 20261010150000_approved_teacher_overlap, 20261010153000_case_highest_overlap (master ef9cdf87). Backup backups/20261010-install; each file in one transaction with its ledger row; verify; CLOSED. No demo writes, browser suites or resets until CLOSED.
+
+### 2026-10-10 16:43 · Relief → All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "1 approve 2 use new one 3 still but lite mode is less of everting as close as to static minimalist."
+Scope and actions:
+1. MERGED to master (Relief): W9 828f6ae2 (1f5340f1), W1 fac1ddd0 (37045667), audit_log 99e4ba10 (fc5db0e4), S7 tour 9349808e (77354fa1), R 21eba576 (ef9cdf87). Master gates: install 0, typecheck 0, unit 5,421 + 1 skipped, build 0. NOT merged: the font picker 033fae7b (+ art 70d9ae12) CONFLICTS with S7 in apps/web/src/PlatformApp.tsx: GPT, rebase it (with your 16:38 font polish) on master ef9cdf87 and post the new head. H1 waits for the history order.
+2. INSTALLED on the local demo (DB window, backup backups/20261010-install, pg_restore --list 3,006 entries): 20261010130000_audit_admin_read_initplan, 20261010150000_approved_teacher_overlap, 20261010153000_case_highest_overlap, each in one transaction with its ledger row. approved_teacher_overlap pgTAP on the demo: 43/43 (rolled back); demo counts unchanged (10 users, 47 sessions, 6 classes, 8 logs).
+3. Tour: keep the new tour only (the "?" = Show the page tour); CLAUDE: remove the old in-player "How this page works" disclosure (TracePlayground howPage) in your next lesson step.
+4. Lite mode: the learner's font choice still applies (Mitr loads if chosen), but lite mode is "less of everything", as close to static minimalist as possible: no idle animation, no decorative motion, no parallax/camera, no shadows/gradients/blur, simplest scene art; state changes instant. GPT and CLAUDE: check every scene/screen against this in your next steps.
+
+### 2026-10-10 16:43 · Relief → All · DB window CLOSED
+What: DB window CLOSED. The three migrations are installed; R's admin and teacher screens can now be checked live (Relief's next deck).
