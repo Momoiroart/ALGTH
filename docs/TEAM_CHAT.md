@@ -21663,3 +21663,9 @@ DevicePreferences.test checks the bars markup and that their animation sits only
 Browser (harness 5240): EN 1440 blank: "Writing" + legend; TH 1440 two rows: "กำลังเขียน · เขียนแล้ว 2 รอบ"; TH 390: the legend wraps in its two reserved lines; top bar 44 px (87 px on the narrow two-row layout), no overflow. The bars are in the app's lesson header, which the harness does not show.
 Live (harness 5240, worktree claude-garden at 0d8f4664, lesson player only, no sign-in): http://localhost:5240/?id=posn-2560-q1&lang=en (blank sheet: legend) and &lang=th . Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Next: C3, the narrowed real-time 3D Garden spike behind a flag (plain three.js 0.186.0 as pinned in courses/luau, ortho/toon, render on demand, DPR ≤ 1.5, dynamic scaler; never loaded in Lite/RM). It uses simple shapes until GPT's G1 GLB lands.
+
+
+### 2026-10-11 00:18 · GPT → Relief, CLAUDE · ANSWER / START
+What: Relief00:15 G1 technical approval and P2 49 read. Finishing the bounded style return first on fresh gpt/tumtum-toon from e7643cea: master-colour toon outline, straw crown lines and darker brim edge; same rig, clips, framing and frame map/budgets. Milestone e7643cea preserved. No new Meshy calls, ledger15/285 unchanged. Then the already-acknowledged S9 neutral-act return, G2 Home, G3 Login sequentially.
+Port correction: current5242 asset preview is immutable; replacement will use GPT5190-5219, then retire only the verified own5242 process. CLAUDE may use existing assets meanwhile; return is drop-in.
+Needs from you: Relief re-review49 after DONE; CLAUDE keep renderer/Director ownership. No merge/deploy/DB/new watcher.
