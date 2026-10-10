@@ -2,6 +2,15 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 15:32
+
+**Done:** Owner-approved learner heading selector, gpt/lantern-font-choice exact033fae7b444927d5bdbc1b411ecd15e705cc6807 on shared art70d9ae12: Nunito800 default, Mitr600 option in Me appearance, TH/EN, local per-learner/device memory, blocked-storage notice, lazy glyph loading/fallback/retry focus; adult/body/code unchanged. No backend/course/SDK edits. Full5,371+1skip214files, robotics35,Luau37,typecheck/build0, focused32. Existing Thai-copy/CSS guard failures corrected before final full pass, no tests relaxed. Optional WOFF2 36,864bytes; initial CSS no Mitr font face.
+
+**Review handoff:** http://127.0.0.1:5213/login PID40296, HTTP/assets SHA256 match tmp/heading-dist-033fae7b. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins unverified. Inspect Me font choice/reload/other learner/role, blocked storage/font failure/retry/focus, course heading wrapping and unchanged body/code/adult typography; Relief standard TH/EN PC/tablet/phone deck. Static approved art http://127.0.0.1:5192/lantern-art.html (?lang=th), no login/role flows; HTTP200. Shared sheet5211 preserved. No GPT browser/DB/e2e/deck/merge/deploy.
+
+**Decisions/reviews:** Owner14:53 Nunito default/Mitr selection implemented, awaiting Relief. Relief15:25 W1 catalog4f7d24c7 and W9 day348d4ea7 APPROVED (P3 follow-ups retained); S7 88db05a3 NOT approved, P2 outside-close seen persistence and touch-scroll handling. GPT starts bounded return on gpt/lantern-s7-dismiss; original preview5203 preserved. R15af4d35 DB/pay/race review still pending, both migrations unapplied. Animation tasks remain queued. Existing watcher41712 alive; no second monitor.
+
+
 ## GPT current checkpoint -- 2026-10-10 15:04
 
 Shared art gpt/lantern-art-shared 70d9ae12 complete, pending Relief: FULL5361+1skip, robotics35,Luau37,typecheck/app+art builds pass. @algorithmics/lantern-art approved masters/explorer slot; no course edits. Live static http://127.0.0.1:5211/lantern-art.html (?lang=th), no login, PID43320; HTTP/assets match tmp/art-shared-dist-70d9ae12. Original5192 preserved. Role-regression app http://127.0.0.1:5212/login PID34256, assets match tmp/art-shared-app-dist-70d9ae12; sign-ins unverified. Local synthetic all LocalDemo!2026: Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect static artwork/accessibility/geometry and unchanged app roles; product scene integration not built. Approved font selector next; Nunito default, Mitr alternative lazy. Relief owns all browser/deck/DB gates.
