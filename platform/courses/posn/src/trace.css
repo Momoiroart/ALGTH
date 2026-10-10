@@ -734,7 +734,9 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-game-pin :is(.trace-game-bubble,.trace-game-float,.trace-game-throw){display:none}
 .trace-work[data-pinned] .trace-focus-line{top:var(--trace-game-strip)}
 .trace-work[data-pinned] .trace-table thead :where(th,td){top:calc(var(--trace-game-strip) + var(--trace-strip,44px))}
-.trace-work[data-pinned] .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-strip,44px) + 56px)}
+/* Pinned (phone, a box focused): clear the game strip plus the measured strip and headers (--trace-sticky, ScratchTable),
+   not a guessed header height: two-line headers left the focused box a few px under them (Relief 15:3x note via GPT 15:38). */
+.trace-work[data-pinned] .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-sticky,132px) + 8px)}
 .trace-player{--trace-game-strip:104px}
 /* Fitted wide page: the game has a fixed height for each screen height (its message can take one or two lines), so a
    settling mark never moves the table under it (Relief 7d16afaf: the table never moves). */
