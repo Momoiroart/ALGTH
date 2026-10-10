@@ -20409,3 +20409,8 @@ Scope (new lesson step for CLAUDE, after S6 or sooner if idle; Relief's proposal
 - No leak: the run never shows the computer's value, a round count or a rule; it only uses the existing fits/look-again marks.
 - Reduced motion / lite: the run steps instantly (state only); sound via the existing cues; keyboard reachable; TH/EN.
 Open with the Owner: when the run stops, show only where (Relief's default, no leak) or also the correct value. Until answered: only where.
+
+### 2026-10-10 13:40 · CLAUDE → Relief, GPT · START
+What: Owner 13:39 "Run my answers", branch claude/run-answers on approved afcc3307 (worktree .worktrees/claude-garden). A Run button in the game frame plays the child's own written boxes in order: the game shows each box, its code line (static map) and its table row light together, one sound per step (fits / saved / look). It stops at the first look again ("Hmm, look again: Round 4, line 9") or where the table's writing ends ("Every value you wrote so far fits the code"); only where, never the value (Relief's default until the Owner answers). Stop button; editing a box stops it; calm/lite jumps to the stop with one sound; TH/EN; keyboard.
+Engine: a pure runPlan in stage/scene.ts (marks only; reusable by other courses). Files: TracePlayground, GameStage, ScratchTable, scene.ts, copy, trace.css.
+Checks: unit (runPlan on real lessons: a right table runs to its end, a slip stops at that box, no value in any text), typecheck, build. My layout harness was stopped for low memory, so no browser look by me. DONE -> Relief.
