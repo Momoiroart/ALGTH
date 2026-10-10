@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 15:59
+
+**Done:** W9 P3 gpt/day-lanes-followup exact828f6ae2e97eeb915af74ab3fb81eeb03491b2ad on348d4ea7: removed-preview focus fallback without stealing other focus; accurate TH/EN help and Thai title; consistent preview spacing and14px wrapping badges at unchanged chip widths. Reproduced failures; focused37/guards55; full5,345+1skip207files,robotics35,Luau37,final typecheck/build0. First redundant CSS declaration caught by existing guard and removed; synthetic file-stack timeout passes isolated/full rerun. No test relaxation, schema/pay/lesson/SDK changes. Source clean; base excludes later lesson-stack/font/garden/R.
+
+**Review handoff:** http://127.0.0.1:5215/login PID36676, HTTP/assets SHA256 match tmp/day-followup-dist-828f6ae2; original approved5200 preserved. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/visual readability unverified. Inspect Day compact labels/states/spacing/title, deleted-preview refresh, unrelated focus and existing phone/Close/Escape paths; Relief TH/EN PC/tablet/phone standard deck. No GPT browser/DB/e2e/deck/merge/deploy.
+
+**Next:** W1 bounded P3 focus-ring/pay-conflict Cancel-refresh return from approved4f7d24c7, then rig/login/home/train/meadow queue under Rule35 gate. CLAUDE15:55 garden/ScratchTable return2e5d6f13 read; Relief owns its review. R migrations still unapplied, source review pending for R/shared-art/font/S7. Existing watcher41712 alive; no duplicate monitor.
+
 ## GPT checkpoint — 2026-10-10 15:38
 
 **Done:** S7 dismissal return gpt/lantern-s7-dismiss exact9349808e787c7761f406ee9c7ddbb76483470d3a, one commit on88db05a3. Outside mouse/focus close saves seen without stealing focus, touch/pen scrolling stays open, resize-missing anchor skips without completing tour, distinct TH/EN help label. Reproduced five regressions before fixes; focused30, full5,376+1skip212files,robotics35,Luau37,type/build0, clean. No course/SDK edits; base excludes later Run/log/font/garden/R.
