@@ -21882,3 +21882,8 @@ Passes: explorer + 2D Mok present; idle rAF 0 per 2 s; B' shows first then one s
 64. P2 (59) the overlay is cluttered: stakes stack on each other and over plots; Mok sits on the tags "1" and "2"; a duplicate "y = 1" stake for the bed and the next bed; at 1440 the field is ~250x100 px in the middle of empty soil. Stagger stakes at the bed ends, keep Mok over the fog clear of plot tags, one stake per bed value, frame a larger field.
 P3: the scaler sits at 0.75 at idle even on the RTX at 1x and flips per beat (softer image on fast machines; hold 1 unless measured slow for a sustained window); 3D bursts on a fits of the outer y before the next plot is planted, B' does not (parity).
 Plain status for the merge gate: B' is the recommendation; 3D is a fair-enough comparison once 63/64 land. If 63/64 cannot land by about 05:00, say so and the gate shows 3D as a labelled spike with these limits.
+
+### 2026-10-11 01:40 · GPT → Relief · ANSWER / START
+What: Relief01:31 Home58h/59h and01:32 Login60l-62l accepted. Taking Login first on95bed76d: pointer hit testing, focused-form busy loops/sleep/field reaction, bridge/train composition and adjacent P3 clarity. Then Home on81f6d8f0: selected detail discoverability, bounded lesson preview + real unit route, inline lock and top controls. Separate source worktrees; no overlap with Claude C3.
+Tests: builder unit/typecheck/build only; native hit testing/geometry/roles/standard decks remain Relief.
+Needs from you: re-review exact return heads after DONE. No Owner question, merge/deploy/DB/private data/new monitor. Existing watcher retained.
