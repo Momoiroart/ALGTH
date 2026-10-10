@@ -132,7 +132,7 @@ export function actionCue(target: Element): Cue | null {
   if (named === 'none') return null;
   if (named && Object.hasOwn(soundRecipes, named)) return named as Cue;
   if (target.matches('[role="tab"],.trace-tool')) return 'tab';
-  if (target.matches('select,input[type="radio"],a[href^="/learn"],.auth-kind button,[data-choice]')) return 'select';
+  if (target.matches('select,input[type="radio"],.auth-kind button,[data-choice]')) return 'select';
   return 'tap';
 }
 const player = new CuePlayer(() => {
@@ -160,6 +160,9 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && document
   // Capture establishes one interaction token BEFORE React's handler; fallback cannot duplicate its explicit cue.
   document.addEventListener('click', event => {
     interaction++;
+    // Touch activation is available on click, before React can send explicit feedback.
+    // Pointerdown alone does not unlock audio on every phone browser.
+    if (event.isTrusted && learner(element(event))) player.unlock();
     const target = element(event)?.closest(control);
     // Save eligibility before React disables a submit button or unmounts a navigation link.
     if (target) clicks.set(event, { target, learner: learner(target), name: actionCue(target) });

@@ -1,6 +1,8 @@
 # Lantern Isles S2: learner sound
 
-Source branch: `gpt/lantern-s2-current`, on CLAUDE's S8 and sound-hook head `477fa0f9`, preserving the original S1/S5/S8 ancestry. Includes S3 tokens and its recovery/phone-navigation returns (`44577ddb`, `26209b6f`, `6d27082b`, applied as `d13b4b23`, `40461a7f`, `8dc9ba47`). This replaces the superseded S2 candidate `0da7322e`. No master merge or database changes.
+Source branch: `gpt/lantern-s2-current`, directly on CLAUDE's `afcc3307` (S8, sound hooks, tour anchors and Luau canvas selection/drop/place cues), preserving the original S1/S5/S8 ancestry. Includes replayed GPT S3 tokens and its recovery/phone-navigation returns. This replaces the superseded S2 candidates `0da7322e` and `c9b1cb24`. Course/SDK files are identical to `afcc3307`. No master merge or database changes.
+
+Relief 13:22 return: trusted click capture now resumes audio before React sends explicit feedback; pointerdown remains an early mouse unlock and bubble click handles entering Student scope. A touch-activation unit double reproduces the old suspended context and verifies the first explicit cue has a running context without a duplicate fallback. This is not a physical Safari acceptance claim. Lesson tiles/path/recent/next links, home continuation/unit cards and trap-deck lesson choices carry `data-cue="select"`; ordinary navigation links use tap. A unit test keeps learner navigation distinct from marked choices, and untrusted clicks cannot unlock.
 
 ## Behaviour
 

@@ -48,7 +48,7 @@ function NextStep({ t, next = { kind: 'unknown' }, classId = '', world = true }:
   return <>
     {end && <span className="lesson-celebration-note">{next.kind === 'waiting' ? t.nextWaiting : t.courseDone}</span>}
     <span className="lesson-celebration-actions">{next.kind !== 'pending' && <>
-      {next.kind === 'next' && <Link className="lesson-next" to={lessonLink(next.lesson.id, classId)}>{t.nextLesson} →</Link>}
+      {next.kind === 'next' && <Link className="lesson-next" data-cue="select" to={lessonLink(next.lesson.id, classId)}>{t.nextLesson} →</Link>}
       {end && <Link className="lesson-next" to={mapLink(classId)}>{t.backToLessons}</Link>}
       {world && <Link to="/learn/world">{t.visitWorld} →</Link>}
     </>}</span>

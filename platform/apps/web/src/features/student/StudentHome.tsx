@@ -31,7 +31,7 @@ function LessonTile({ lesson, index, classId }: { lesson: MapLesson; index: numb
   const body = <><span className="lesson-number">{String(index + 1).padStart(2, '0')}</span><h3>{lesson.title[auth.locale] || lesson.slug}</h3><span className="lesson-state">{icon}{label[lesson.state]}</span><span className="lesson-action">{action[lesson.state]}</span></>;
   return lesson.state === 'locked'
     ? <div className="lesson-tile" data-state="locked" aria-disabled="true">{body}</div>
-    : <Link className="lesson-tile" data-state={lesson.state} to={lessonLink(lesson.id, classId)}>{body}</Link>;
+    : <Link className="lesson-tile" data-cue="select" data-state={lesson.state} to={lessonLink(lesson.id, classId)}>{body}</Link>;
 }
 
 // My lessons (LuauLabs-style): units down the left side, the chosen unit's lessons in the middle.
@@ -135,7 +135,7 @@ function PathCard({ map }: { map: CourseMap }) {
     {!steps.length ? <p className="panel-note">{t.pathEnd}</p> : <ol className="path-steps">{steps.map(({ lesson, position }, index) => {
       const body = <><span className="path-dot" aria-hidden="true">{lesson.state === 'locked' ? <Lock size={16}/> : position}</span>
         <span className="path-text"><small>{t.pathStep(position, map.lessons.length)}{index === 0 && <b className="path-now">{t.pathNow}</b>}</small><strong>{lesson.title[auth.locale] || lesson.slug}</strong>{lesson.state === 'locked' && <small>{t.lockedHint}</small>}</span></>;
-      return <li key={lesson.id} data-state={lesson.state}>{lesson.state === 'locked' ? <div className="path-step">{body}</div> : <Link className="path-step" to={`/learn/lesson/${lesson.id}`}>{body}</Link>}</li>;
+      return <li key={lesson.id} data-state={lesson.state}>{lesson.state === 'locked' ? <div className="path-step">{body}</div> : <Link className="path-step" data-cue="select" to={`/learn/lesson/${lesson.id}`}>{body}</Link>}</li>;
     })}</ol>}
   </section>;
 }
@@ -146,7 +146,7 @@ function DiscoveriesCard({ map, highlights }: { map: CourseMap; highlights?: Hig
   return <section className="home-panel discoveries-card" aria-labelledby="discoveries-title"><h2 id="discoveries-title">{t.discoveriesTitle}</h2>
     {!done.length && !badges.length ? <p className="panel-note"><Sparkles size={18} aria-hidden="true"/>{t.discoveriesEmpty}</p> : <>
       {badges.length > 0 && <><h3>{t.badgesTitle}</h3><ul className="badge-list">{badges.map(badge => <li key={badge.awardedAt + (badge.name.en ?? '')}><Trophy size={20} aria-hidden="true"/><span><strong>{badge.name[auth.locale] || badge.name.en}</strong><small>{date(badge.awardedAt)}</small></span></li>)}</ul></>}
-      {done.length > 0 && <><h3>{t.recentTitle}</h3><ul className="finished-list">{done.map(lesson => <li key={lesson.id}><Link to={`/learn/lesson/${lesson.id}`}>{lesson.state === 'mastered' ? <Star size={18} fill="currentColor" aria-label={t.mastered}/> : <CheckCircle2 size={18} aria-label={t.finished}/>}<span>{lesson.title[auth.locale] || lesson.slug}</span></Link></li>)}</ul></>}
+      {done.length > 0 && <><h3>{t.recentTitle}</h3><ul className="finished-list">{done.map(lesson => <li key={lesson.id}><Link data-cue="select" to={`/learn/lesson/${lesson.id}`}>{lesson.state === 'mastered' ? <Star size={18} fill="currentColor" aria-label={t.mastered}/> : <CheckCircle2 size={18} aria-label={t.finished}/>}<span>{lesson.title[auth.locale] || lesson.slug}</span></Link></li>)}</ul></>}
     </>}
   </section>;
 }
@@ -163,7 +163,7 @@ function HomeSummary({ map, highlights }: { map: CourseMap; highlights?: Highlig
       <section className="next-card">
         <span className="eyebrow">{t.nextUp}</span>
         <Rocket className="next-card-art" size={96} aria-hidden="true"/>
-        {next ? <><small>{unitName(next.moduleId)}</small><h2>{next.title[auth.locale] || next.slug}</h2><Link className="primary-action big" to={`/learn/lesson/${next.id}`}><ArrowRight size={22}/>{t.keepBuilding}</Link></>
+        {next ? <><small>{unitName(next.moduleId)}</small><h2>{next.title[auth.locale] || next.slug}</h2><Link className="primary-action big" data-cue="select" to={`/learn/lesson/${next.id}`}><ArrowRight size={22}/>{t.keepBuilding}</Link></>
           : <h2 className="all-done"><Star size={22}/>{t.allDone}</h2>}
       </section>
       <section className="progress-card" aria-label={t.doneOf(all.completed, all.total)}>
@@ -176,7 +176,7 @@ function HomeSummary({ map, highlights }: { map: CourseMap; highlights?: Highlig
       const lessons = map.lessons.filter(lesson => lesson.moduleId === module.id);
       const count = countLessons(lessons); const unitStars = lessons.filter(lesson => lesson.state === 'mastered').length;
       const allLocked = count.locked === count.total; const complete = count.total > 0 && count.completed === count.total;
-      return <Link key={module.id} className="unit-card" data-state={allLocked ? 'locked' : complete ? 'done' : 'open'} to={`/learn/courses?unit=${module.id}`}>
+      return <Link key={module.id} className="unit-card" data-cue="select" data-state={allLocked ? 'locked' : complete ? 'done' : 'open'} to={`/learn/courses?unit=${module.id}`}>
         <h3>{module.title[auth.locale] || module.title.en}</h3>
         {allLocked ? <p className="unit-status"><Lock size={16}/>{t.unitLocked}</p> : <>
           <div className="unit-bar" role="img" aria-label={t.doneOf(count.completed, count.total)}><span style={{ width: `${(count.completed / count.total) * 100}%` }}/></div>

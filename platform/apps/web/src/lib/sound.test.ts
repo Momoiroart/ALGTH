@@ -184,7 +184,7 @@ describe('learner action coverage', () => {
     const { ctx, click, send } = await delegation();
     for (const target of [new ElementDouble(), new ElementDouble('a', { href: '/other' }), new ElementDouble('summary'), new ElementDouble('button', { role: 'switch' })]) click(target);
     expect(pitches(ctx)).toEqual([1100, 1100, 1100, 1100]);
-    click(new ElementDouble('a', { href: '/learn/lesson/demo' })); expect(pitches(ctx).slice(-2)).toEqual([520, 1040]);
+    click(new ElementDouble('a', { href: '/learn/lesson/demo', 'data-cue': 'select' })); expect(pitches(ctx).slice(-2)).toEqual([520, 1040]);
     click(new ElementDouble('button', { role: 'tab' })); expect(pitches(ctx).at(-1)).toBe(1320);
     send('keydown', new ElementDouble('button', { role: 'tab' }), undefined, { key: 'ArrowRight' }); vi.advanceTimersByTime(40);
     expect(pitches(ctx).at(-1)).toBe(1320);
@@ -195,12 +195,31 @@ describe('learner action coverage', () => {
     const { ctx, click, sound } = await delegation(); click(new ElementDouble(), () => { sound.playCue('look'); });
     expect(pitches(ctx)).toEqual([392, 330]);
   });
+  it('uses tap for ordinary learner navigation and select only for marked lesson/home/map choices', async () => {
+    const { ctx, click } = await delegation();
+    for (const href of ['/learn', '/learn/courses', '/learn/world', '/learn/me']) click(new ElementDouble('a', { href }));
+    expect(pitches(ctx)).toEqual([1100, 1100, 1100, 1100]);
+    click(new ElementDouble('a', { href: '/learn/courses?unit=python', 'data-cue': 'select' }));
+    expect(pitches(ctx).slice(-2)).toEqual([520, 1040]);
+  });
+  it('unlocks during trusted touch click capture before explicit React feedback, even if pointerdown could not resume audio', async () => {
+    const { ctx, send, sound } = await delegation();
+    ctx.state = 'suspended'; let touchClick = false;
+    ctx.resume = vi.fn(async () => { if (touchClick) ctx.state = 'running'; });
+    const target = new ElementDouble('button', { 'data-choice': 'yes' });
+    send('pointerdown', target); expect(ctx.state).toBe('suspended');
+    touchClick = true;
+    send('click', target, () => { expect(ctx.state).toBe('running'); sound.playCue('look'); });
+    vi.advanceTimersByTime(40);
+    expect(ctx.resume).toHaveBeenCalledTimes(2);
+    expect(pitches(ctx)).toEqual([392, 330]);
+  });
   it('keeps the press cue when React disables the submitting button or replaces a learner link', async () => {
     const { ctx, click } = await delegation();
     const button = new ElementDouble('button', { 'data-cue': 'lock' });
     click(button, () => { button.attrs.disabled = ''; });
     expect(ctx.buffers).toHaveLength(2); // one silent unlock, one lock texture
-    const link = new ElementDouble('a', { href: '/learn/lesson/demo' });
+    const link = new ElementDouble('a', { href: '/learn/lesson/demo', 'data-cue': 'select' });
     click(link, () => { link.learner = false; });
     expect(pitches(ctx)).toEqual([520, 1040]);
   });
@@ -234,7 +253,9 @@ describe('learner action coverage', () => {
   });
   it('requires trusted input to unlock, and mute/hidden stop active and queued sound', async () => {
     const { ctx, send, sound, prefs, doc } = await delegation();
-    send('pointerdown', new ElementDouble(), undefined, { isTrusted: false }); expect(sound.playCue('fits')).toBe(false);
+    send('pointerdown', new ElementDouble(), undefined, { isTrusted: false });
+    send('click', new ElementDouble(), undefined, { isTrusted: false });
+    expect(sound.playCue('fits')).toBe(false); expect(ctx.buffers).toHaveLength(0);
     send('keydown', new ElementDouble(), undefined, { key: 'Enter' }); expect(sound.playCue('fits')).toBe(true);
     prefs.setDevicePref('sound', false); expect(ctx.oscillators.every(n => n.stops.at(-1) === undefined)).toBe(true);
     prefs.setDevicePref('sound', true); sound.playCue('look'); doc.hidden = true; send('visibilitychange', new ElementDouble());
