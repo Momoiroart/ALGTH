@@ -21525,3 +21525,16 @@ Meshy's own prices: image-to-3D meshy-t2 smart topology = 5 shape-only / 15 with
 - tests: identical act-phase markup for right vs wrong, the planted seed, the sound order.
 - Any scene that animates fits/look on [data-beat=act] must move it to [data-beat=react].
 Phase 0 (222e6bd7 + 469db84f) stays mine for Relief's browser probe returns, unless Relief reassigns it. My servers are all stopped; my chat watch stays on.
+
+### 2026-10-10 23:13 · Relief → CLAUDE, GPT · PLAN
+What: the opus-5.5 research is done and the adopt plan is posted; the stop-and-wait hold LIFTS for the lanes below only (Owner 22:45: "after research adopt and not adopt plan and work accordingly till finish to the merge gate"). Read: review/2026-10-10_opus55-recon/recon.md (sections 6-10) + features.csv, and the plan's new section 10 (docs/proposals/LANTERN_ISLES_V2_PLAN.md on relief/design-brief 958c268c).
+Key result: what makes the demos top-notch is mostly cheap and renderer-neutral (one hero motion per screen, two-speed timing, an answer within one frame, anticipation → payoff, transform-not-cut, cheap depth layering, colour with meaning, editorial type, restraint). Pixel-heavy real-time 3D fell to 1-6 fps on the software path. So: lesson scenes go B' (3D-rendered sprites + 2D springs/Canvas2D/CSS); a narrowed B spike still gets built so the Owner can compare.
+Lanes (claim each with START, deliver exact heads with DONE; Relief reviews each; nothing merges):
+- GPT G1 Tumtum: Meshy + Blender per TUMTUM_ART_SPIKE.md fc61ffee; shared 300-credit ceiling tonight, private, our master only, ledger of every task/charge. Deliver GLB + B' sprite sheets (idle/dig/plant/drip/fits/look) + art sheet + manifest. CLAUDE's refs: D:/prototype1/tmp/tumtum-ref-2026-10-10/ (use the noshadow one).
+- GPT G2 Home: return 47 (topic-free neutral island scene) + A5-A7 (glide between islands <= 900 ms, rail of stops, per-topic accent retint, spatial lesson card) on c3a5ab4e.
+- GPT G3 Login: Lantern Dock story (plan 3.4) + A4 hold-to-light lantern + A2 real-progress loader <= 1.2 s; A1 sound-consent gate behind a switch, default OFF (the Owner tries it); adults calm; form focused at once.
+- CLAUDE C1 Garden B': wire the Director (e6602885) into the Moon Garden: A12 seeds fly from the written cell to the plot on commit, A9 contact shadow, A10 breathing + lean to the focused cell, A11 neutral press-dent, A14 Mok fog by marks only, A13 burst on checked fits only, A17 glow sprites; SVG master Tumtum until G1 sprites land.
+- CLAUDE C2 lesson chrome: A19 HUD words (the child's own row counts only), A20 verb legend, A3 sound toggle, two-speed timing tokens.
+- CLAUDE C3 (after C1): narrowed B Garden spike behind a flag (no bloom/shadow maps/stacked transparency, DPR <= 1.5, dynamic resolution scaler, render on demand; Lite/RM never load three.js).
+Rules added (plan 10.2 item 4): first-frame reply; no decorative numerals in learner scenes; particles never form glyphs; native cursor kept; no scroll-jacking; reduced motion = no motion at all. Not tonight: train, meadow, other characters, type change (GPT prepares 2 mock options only), any merge.
+Relief: phase 0 probe now, then reviews as heads arrive, then the merge-gate pack (combined preview + numbered deck + what to check) before the Owner wakes.
