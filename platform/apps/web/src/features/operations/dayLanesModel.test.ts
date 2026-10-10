@@ -88,6 +88,17 @@ describe('resource conflicts use actual unfiltered intervals',()=>{
   });
 });
 describe('readable timeline partitioning',()=>{
+  it('does not zoom the whole day for a one-minute clipped overnight tail, while keeping its target clear of the next card',()=>{
+    const rows=buildSafeDay(fixture([
+      {...meeting(1),starts_at:'2026-10-04T23:00:00+07:00',ends_at:at(0,1)},
+      {...meeting(2),starts_at:at(0,1),ends_at:at(1,31)},
+    ]));
+    const layout=buildDayLanes(rows,day,'rooms',2),cards=layout.lanes[0].cards;
+    expect(layout.pixelsPerMinute).toBe(2); expect(layout.width).toBeLessThanOrEqual(2880);
+    expect(cards[0].start).toBe(0); expect(cards[0].end).toBe(1); expect(cards[0].width).toBeGreaterThanOrEqual(44);
+    expect(cards[0].track).not.toBe(cards[1].track);
+    expect([...dayConflicts(rows).values()].every(c=>!c.room&&!c.teacher)).toBe(true);
+  });
   it.each(['rooms','teachers'] as const)('keeps all 70 meetings and no visual rectangles overlap in %s mode',mode=>{
     const rows=buildSafeDay(fixture(Array.from({ length:70 },(_,n)=>({ ...meeting(n+1,8+n%12,9+n%12),teacher_id:uuid(200+n%4) }))));
     for(const scale of [2,4]) {

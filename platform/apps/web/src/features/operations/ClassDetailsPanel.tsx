@@ -115,7 +115,7 @@ export function ClassDetailsPanel({ row, data, admin, meeting, disabled = false 
         <p className="ops-muted">{t.older}</p>
         {(meetings.isPending || meetings.isFetching) && <p role="status">{t.loading}</p>}
         {meetings.isError ? <div role="alert"><p>{t.meetingError}</p><button disabled={meetings.isFetching} onClick={async () => { await meetings.refetch(); heading.current?.focus(); }}>{t.retry}</button></div>
-          : meetings.isSuccess && !meetings.isFetching && <>
+          : meetings.isSuccess && <>
             {!meetings.data.length && <p>{t.noMeetings}</p>}
             <ol className="class-meeting-list">{visibleMeetings.map(m => <li key={m.id}>
               <strong>{m.round_meeting_number == null ? t.notNumbered : `${t.meeting} ${m.round_meeting_number}`}</strong>
