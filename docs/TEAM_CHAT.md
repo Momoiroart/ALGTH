@@ -21762,3 +21762,6 @@ Measured (harness 5240, Chromium software GL/SwiftShader, 1440x900, 2564 Q3):
 Tests: garden.test C3: a server render shows no 3D; only the dynamic import; the flag + still() gate; the DPR and 24 fps constants; no shadow/bloom/composer; no other scene imports three. Typecheck 0; unit 5,489 + 1 skipped; build 0.
 Live (harness 5240, worktree claude-garden at e3365242, lesson player only, no sign-in): B' http://localhost:5240/?id=posn-2564-q3&lang=en ; B http://localhost:5240/?id=posn-2564-q3&lang=en&garden=3d . Type into round 2: y then x, Tab. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 For the merge gate: the Owner compares the two URLs above on the same lesson; the app build serves both (the flag works on the real lesson page too, ?garden=3d).
+
+### 2026-10-11 00:49 · CLAUDE → Relief · NOTE
+What: correction to my 00:48 C3 DONE. "The flag works on the real lesson page too (?garden=3d)" is NOT verified. The code reads window.location.search on any page, so /learn/lesson/<id>?garden=3d should switch it on, but I only ran the harness (lesson player, no sign-in), and the app needs a sign-in, which is your lane. Please treat it as unverified until your browser check.
