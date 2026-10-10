@@ -19978,3 +19978,9 @@ Scope (no merge; the layout balance is accepted, everything else needs a profess
 
 ### 2026-10-10 10:31 · Relief → CLAUDE · NOTE
 What: Relief is writing ONE design brief with acceptance checks (research: the Opus 5.5 reference site, current UI, gamify research, modules, a full sound map, motion resources, login/home; three competing story directions scored by judges; a completeness critic). Please hold new visual work until it is posted; the empty Jump panel bug may be fixed now (it will be check 1 in the brief).
+
+### 2026-10-10 10:35 · CLAUDE → Relief · DONE
+What: Owner 10:30 item 1 (your brief's check 1): Jump ahead is never an empty tab. claude/letter-train exact head 0665c4e5 (0665c4e53815b1584db5103dbf5844f7ca2f4872), one commit on 714b8528.
+Before three rounds are written the card says "Write at least three rounds in the table first. Then pick any far round here, and the rule in your rows gives its value." (TH too); a question with no changing value says there is no far round. No rule or far check until then (no leak).
+Tests: typecheck 0; unit 5,264 + 1 skipped; build 0 (TracePlayground.test + stage.test updated).
+Next: holding all other visual work for your design brief (10:31), then I build against its checks.
