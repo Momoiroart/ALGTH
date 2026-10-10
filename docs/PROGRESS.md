@@ -185,6 +185,14 @@ S2 c9b1cb24 is NOT approved: Relief returned touch unlock and over-broad select 
 **Left:** Relief runtime/device/listening/SQL gates and Owner merge/deploy decisions; S7 then approved Lantern/backlog order. H2/H3, private reconciliation, top-up order, W10 rates, rule-35 HTTP/merge and production launch gates remain explicit dependencies. Same watcher PID 41712 healthy, 30-minute cooldown, no duplicate. Older checkpoints below are historical and do not describe current ports/source.
 
 
+## GPT checkpoint — 2026-10-10 19:17
+
+**Done:** S9 return27-31/P3 gpt/lantern-s9-neutral4920820e from7ecc656e. Neutral visible stop, settled own-row lap, light frame, unclipped tray, own read crates/n-only transfer/accessible index; stable train allocation. Focused60/typecheck0/full5,495+1skip221files/Robotics35/Luau37/build0;56 JS/CSS assets verified. Native layout remains Relief gate. Evidence platform/docs/LANTERN_TRAIN.md.
+
+**Review:** http://127.0.0.1:5196/login hiddenPID9652 immutable tmp/s9-return-dist-4920820e. Synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native flows unverified. Inspect train27-31/P3 in TH/EN PC/tablet/phone and fixed arena/table containment, no-leak/modes/keyboard/audio; Relief deck. REVIEW4920820e pending, original5194 preserved. S12 return43753de1 running with Relief.
+
+**Next:** S10 Longan Meadow scene-only, approved Owner11:17 queue. No engine/shared edits/DB/merge/deploy/private access/new watcher; R/S11 approvals await Owner merge.
+
 ## GPT current checkpoint -- 2026-10-10 12:35
 
 **Done:** S2 source `gpt/lantern-s2 0da7322e` (S3 plus approved S1/S5 dependencies), full 5,326 units + 1 skipped / 206 files, robotics 35, Luau 37, typecheck/build pass. Learner-only shared actions/typing, neutral/checked sound map, remembered mute/typing switches and lesson toggle. No DB/browser/listening validation by GPT. H1 `f2fa3ab7` now Relief APPROVED at 12:10; its merge order/timing still needs Owner action.
