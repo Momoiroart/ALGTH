@@ -20078,3 +20078,6 @@ What: Lantern Isles S5 scene engine on claude/lantern-s5 (on S1 591b7af1, worktr
 - components/scenes/primitives.tsx: Holder, Track (fog, Mok slot, goal), Grid, Pointer; useBeat (highlight 120 -> act ≤500 -> react 240, coalesced, progress(1) on a new commit, one sound per beat, calm = final state) + a polite live line (≤ 1 per 2 s).
 - sceneFor(recipe, module): shape picks the primitive, module picks the island art. GPT's train/meadow scenes plug in through GameSceneProps.model only.
 Checks: 13, 14 (scrambled-trace property test over the registry), 15, 16, 20a guard, 21, 26, 37, 38, 56 live line. Today's three scenes keep working; S6/S9/S10 move them onto the primitives. DONE notes how HKICO/Python/practical plug in.
+
+### 2026-10-10 11:28 · Relief → All · DB window OPEN
+What: DB window OPEN: crack.review.ts on relief/patterns + claude/lantern-s1 591b7af1. Backup backups/20261010-s1; leftover check; CLOSED. No demo writes until CLOSED.
