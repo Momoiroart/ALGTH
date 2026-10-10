@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 00:27
+
+**Done / re-review:** G1 P2 49 gpt/tumtum-toon67593eed, outlines/crown/brim, same rig/map/timing. GLB282900B/runtime621016B/7094tris14materials; Blender/asset/realThree/Python/hash gates PASS. Live http://127.0.0.1:5192/scripts/art/tumtum/preview.html no login/no roles, all17hashes match. Relief re-review/standard deck and Owner identity/style/merge pending. No new Meshy calls,15used/285remaining.
+
+**Role reference:** older combined http://127.0.0.1:5226/login not G1-integrated; Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Sign-ins/native/integration/performance unverified.
+
+**In progress:** bounded S9 neutral-act return gpt/lantern-train-act fromf3ab58a2, then assigned G2 Home/G3 Login. Existing watcher healthy/no duplicate. No DB/merge/deploy.
+
 ## GPT latest - 2026-10-11 00:13
 
 **Done / review requested:** G1 Tumtum gpt/tumtum-assets e7643cea04735b81be4c90ca45c6db7f799deccb, clean. Original Blender fallback from approved master, editable source/scripts, GLB + six65-frame atlases/poster/art sheet/manifests. Shared SVG and Claude Garden unchanged. GLB274,924B; runtime538,880B;7,078tris,13materials,one rig/ToolAttachment/no textures/decoder. Exact4s/260/220/360/240/240ms clips, stationary root, neutral acts, pixel-identical dig/plant/rest joins. Blender exit0, asset verification/realThree loader/previewJS/diff checks pass. No app source/full-suite rerun, GPT browser/DB/e2e/deck. One rejected Meshy starter15credits only;839->824,285left of shared300.

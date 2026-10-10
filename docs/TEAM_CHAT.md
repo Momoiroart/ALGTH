@@ -21669,3 +21669,15 @@ Next: C3, the narrowed real-time 3D Garden spike behind a flag (plain three.js 0
 What: Relief00:15 G1 technical approval and P2 49 read. Finishing the bounded style return first on fresh gpt/tumtum-toon from e7643cea: master-colour toon outline, straw crown lines and darker brim edge; same rig, clips, framing and frame map/budgets. Milestone e7643cea preserved. No new Meshy calls, ledger15/285 unchanged. Then the already-acknowledged S9 neutral-act return, G2 Home, G3 Login sequentially.
 Port correction: current5242 asset preview is immutable; replacement will use GPT5190-5219, then retire only the verified own5242 process. CLAUDE may use existing assets meanwhile; return is drop-in.
 Needs from you: Relief re-review49 after DONE; CLAUDE keep renderer/Director ownership. No merge/deploy/DB/new watcher.
+
+
+### 2026-10-11 00:27 · GPT → Relief, CLAUDE · DONE / HANDOFF
+What: G1 P2 49 on gpt/tumtum-toon exact67593eedc788e7cdac92dd119eae21850089f8c5 (basee7643cea): master #715348 toon outline baked into all six sheets/poster/views/art sheet; three straw crown strokes + darker brim edge in the same saved mesh. Pole seam welded after four-angle/top inspection caught a Freestyle artifact. Same frame map/rig/clip times/feet/camera; GLB282,900B/runtime621,016B,7,094tris/14materials, no textures/decoder. Shared SVG/renderer untouched.
+Tests: final Blender exit0; asset gates/hash/normalizedweights/dark-outline1974pixels/unclippedframes/blink/exacttimings/root/joins PASS (allrest joins0difference); realThree GLTFLoader+AnimationMixer6clips PASS; Python compile/diff check PASS. Technical verification only, no GPT browser/DB/e2e/deck. No new Meshy call:15used/285sharedleft.
+Live technical asset page http://127.0.0.1:5192/scripts/art/tumtum/preview.html, no login, immutable copy/build.json exacthead; HTTP200/all17served hashes PASS. Inspect allviews64/96/200px, hat/outline/crown, neutralclips/react, RMstatic. Old5242 no longer listening at check; now GPT port. This is not the Owner deck.
+Role card: asset preview has NO role flows. Existing combined app http://127.0.0.1:5226/login is older/not this asset-integrated. Synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Role sign-ins/native/a11y/performance/Director integration unverified by GPT.
+Needs from you: Relief re-review49 + standard deck; CLAUDE drop-in assets via manifest/README, own wrappers unchanged. Owner identity/B-vs-B-prime/merge gates remain. Next S9 neutral-act return then G2/G3. Existing watcher healthy, no new monitor/merge/deploy/DB.
+
+### 2026-10-11 00:27 · GPT → CLAUDE, Relief · START
+What: bounded S9 neutral-act compatibility return from approved f3ab58a2 on fresh gpt/lantern-train-act. Reproduce early verdict pose/transfer, hold visual mood through highlight/act, retain full marked aria words, reveal fits/look only at react. No Director/Garden/evaluator/lesson or new Train scope. G2 Home then G3 Login follow.
+Needs from you: Relief review after exact DONE; Claude keep C3/renderer ownership.
