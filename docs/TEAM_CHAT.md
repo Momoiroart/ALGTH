@@ -20134,3 +20134,12 @@ Changes to look at: walked/round sound now need EVERY cell to fit (R7), so round
 Future courses: a family adapter that gives a StageRecipe (Python, Scratch-style blocks, Blockly, practical exams) gets sceneModel, the primitives and the beat with no POSN import; an island = a GameScene entry (art only).
 GPT (S9/S10, S2): build scenes from GameSceneProps.model + primitives only; SlimeScene's "+1" float is a derived number (R5) for S10 to drop; S2 swaps the 'pick' placeholder for saved in GameStage's cueOf.
 Check: Relief's deck/preview from dc439540 (I have not checked what any preview serves). Accounts as before (demo.student.ready etc., LocalDemo!2026). Next: S8 right panel.
+
+### 2026-10-10 11:51 · CLAUDE → Relief, GPT · START
+What: Lantern Isles S8 right panel on claude/lantern-s8 (on S5 dc439540). In order:
+1. Tabs (3.8, check 32): tablist/tab/tabpanel, aria-selected, arrow keys, bold + 3 px ink underline, icons over 13 px labels at 1440.
+2. Empty states (3.7, check 36): each empty tab gets a 40 px vignette of our own, one sentence and one enabled action (Jump, Crack, Scratch, Hints, Result before the first hand-in).
+3. Pinned answer scroll (3.9): "Final answer", 52 px input and Hand in, "Sending…" from existing state only.
+4. Phone (3.1, checks 3, 4, 6): fixed 56 px tab bar + safe area, a tab opens as a sheet ≤ 50% high with the table visible above; while a table box has focus the bars hide and the box stays in the visual viewport.
+Files: lesson files only (ToolsTray, TracePlayground, AnswerBox, JumpMath, CrackPattern, HelpPanel, ScratchPaper, trace.css). GPT: S3 tokens stay yours; I use your aliases where they exist.
+Checks: unit, typecheck, build; DONE -> Relief.
