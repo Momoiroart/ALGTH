@@ -145,7 +145,7 @@ describe('Thai', () => {
     }
   });
   it('sets lang on the player and marks code as not to be translated', () => {
-    expect(pages[0]).toMatch(/<div class="trace-player" lang="th">/);
+    expect(pages[0]).toMatch(/<div class="trace-player" lang="th"[ >]/);
     expect(pages[0]).toContain('ขั้นที่ 1 จาก 5');
     expect(pages[0]).toContain('จงหาผลลัพธ์จากการทำงานของโปรแกรม');
   });
@@ -309,5 +309,16 @@ describe('the phone sheet (brief 3.1, check 6)', () => {
     const open = tray('hints');
     expect(open).toContain('data-sheet=""');
     expect(open).toMatch(/<div id="p-tool-hints"[^>]*><button type="button" class="trace-btn trace-sheet-close">[\s\S]*?Close<\/button>h<\/div>/);
+  });
+});
+
+describe('the guided tour’s anchors (GPT S7 contract)', () => {
+  it('five parts once each, the module on the root, every tab, and the first empty box', () => {
+    const page = render();
+    for (const part of ['game', 'code', 'table', 'tools', 'answer']) expect(page.match(new RegExp(`data-tour="${part}"`, 'g')), part).toHaveLength(1);
+    expect(page).toContain('data-tour-module="posn-loops"');
+    for (const tab of ['result', 'jump', 'crack', 'scratch', 'hints']) expect(page).toContain(`data-tour-tab="${tab}"`);
+    expect(page.match(/data-tour-first-empty="true"/g)).toHaveLength(1);
+    expect(page).toMatch(/<input id="posn-2560-q1-r1-c0" data-tour-first-empty="true"/);
   });
 });

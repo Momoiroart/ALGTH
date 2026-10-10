@@ -535,7 +535,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   return (
     <ProseContext.Provider value={{ locale, words, learner }}>
       {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
-      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined}>
+      {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
+      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-tour-module={lesson.module || undefined}>
         <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
         {/* Wide: the steps sit in the sheet's top row (one screen); narrower, above everything. */}
         {!wide && steps}
@@ -572,7 +573,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               </ul>
             </details>
           </header>
-          <div className="trace-code">
+          <div className="trace-code" data-tour="code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
             <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
             {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
@@ -591,7 +592,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
-            <div className="trace-arena">
+            <div className="trace-arena" data-tour="game">
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}/>
             {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}

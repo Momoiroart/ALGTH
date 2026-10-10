@@ -35,7 +35,7 @@ export function ToolsBar({ id, title, open, onOpen, tools, labelled = false }: T
         const Icon = icons[key];
         return (
           <button key={key} ref={node => { refs.current.set(key, node); }} type="button" role="tab" id={`${id}-tab-${key}`} className="trace-btn trace-tool"
-            aria-selected={open === key} aria-controls={`${id}-tool-${key}`} tabIndex={key === stop ? 0 : -1}
+            aria-selected={open === key} aria-controls={`${id}-tool-${key}`} tabIndex={key === stop ? 0 : -1} data-tour-tab={key}
             onClick={() => { cue('tab'); onOpen(key); }} onKeyDown={event => move(event, at)}>
             <Icon size={18} aria-hidden="true"/><span className="trace-tool-label">{label}</span>
           </button>
@@ -58,7 +58,7 @@ export function ToolPanels({ id, open, tools, sheet }: Pick<TrayProps, 'id' | 'o
 
 export function ToolsTray(props: TrayProps) {
   return (
-    <section className="trace-tools" aria-label={props.title} data-open={props.open ?? undefined} data-sheet={props.sheet ? '' : undefined}>
+    <section className="trace-tools" aria-label={props.title} data-open={props.open ?? undefined} data-sheet={props.sheet ? '' : undefined} data-tour="tools">
       <ToolsBar {...props}/>
       <ToolPanels {...props}/>
     </section>
