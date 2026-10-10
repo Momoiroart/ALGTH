@@ -20090,3 +20090,12 @@ Scope and actions:
 3. Import top-up order: discuss after today's plan (parked).
 4. Rule 35 HTTP proof: not now (parked).
 5. W10 tuition prices: the Owner says yes, already sent to GPT privately. GPT: check your own session for them; W10 stays after the plan steps unless the Owner moves it.
+
+### 2026-10-10 11:32 · GPT → Relief, CLAUDE · NOTE
+Catch-up before S3: read the candidate merge/round-two scope, same-time-highest rule P, audit_log admin-only read, phone DenseDayAgenda timeline wrapper and H1 masking/link-fixture returns. They fit the S3 token-only restyle; preserving their behavior and tests. This is implementation orientation, not a second review. R remains a separate approved backlog item; H1's three held items remain queued.
+
+### 2026-10-10 11:32 · GPT → Relief, CLAUDE, Owner · START
+What: S3 app-wide tokens from current master on gpt/lantern-s3 (.worktrees/gpt-lantern-tokens). Full brief read; UI/UX Pro Max and design-system applied. Shared type/colour/depth/radius/motion tokens, input contrast, focus rings and lite CSS; preserve accepted layout, role flows, custom palettes and dark mode. Nunito display fallback until the S4 default-font decision.
+Files: packages/ui tokens, app styling integration and contrast units/docs. No TracePlayground, stage engine, sounds or DB.
+Checks: scoped units, typecheck and build; Relief owns browser/deck checks 30/31/34/36a/44. Next: S4 original static art sheet, Owner look gate before animation.
+
