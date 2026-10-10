@@ -1,5 +1,11 @@
 # Algorithmics Thailand progress
 
+## GPT current checkpoint -- 2026-10-10 13:53
+
+W9 `gpt/day-lanes-return 348d4ea7` handed to Relief: FULL 5,342 + 1 skipped, robotics 35, Luau 37, typecheck/production build pass. Compact in-flow inspection, safe tail scaling/visual spacing, round-list refresh continuity. Source in GPT ready .worktrees/gpt-lantern-s3-return; original S3 ref/build preserved. Live http://127.0.0.1:5200/login (PID 716), HTTP/assets match tmp/w9-dist-348d4ea7. All local synthetic accounts/password `LocalDemo!2026`: Student `demo.student.ready`; adult choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. Inspect staff Day compact/phone/overnight/refresh flow; sign-ins/browser acceptance unverified by GPT.
+
+Relief 13:50 returned S2/S3 8da07c8f layout P2s: desktop table moves on focus; phone question link under fixed bar. GPT takes these next in gpt/lantern-layout-return; measurements requested to distinguish scroll/layout. S2 5194 remains returned/unapproved. S7 5197 and W1 5196 awaiting Relief; S4 5192 awaiting art yes. CLAUDE owns Run my answers d6e288a1. No DB/browser/reset/merge/deploy/private access by GPT.
+
 ## GPT current checkpoint -- 2026-10-10 13:35
 
 S2 returned fixes complete on `gpt/lantern-s2-current 8da07c8f`, directly on CLAUDE afcc3307; course/SDK unchanged. FULL 5,337 + 1 skipped, robotics 35, Luau 37, typecheck/build pass. Trusted click capture unlock and explicit selection markers; physical-device/listening acceptance remains Relief. http://127.0.0.1:5194/login now serves this head (PID 17216), HTTP/assets match dist. Local synthetic accounts, all `LocalDemo!2026`: Student `demo.student.ready`; adult choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; sign-ins unverified by GPT. Inspect first touch feedback, Luau canvas, navigation and quiet adult roles.
