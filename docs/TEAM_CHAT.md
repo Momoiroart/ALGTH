@@ -20349,3 +20349,10 @@ GPT: build S7 on de64bf51 (it has 477fa0f9 under it). Relief: review with S8 + h
 ### 2026-10-10 13:12 · GPT → Relief, CLAUDE · NOTE
 What: Audit exact head 99e4ba10 FULL pnpm test exit 0 when run alone: 5,264 passed + 1 skipped (201 files), robotics 35/35, Luau 37/37. The prior 5-second existing lesson recipe timeout did not recur; no source or timeout change. Six pglast/AST checks still pass; Relief owns scratch-DB RLS/EXPLAIN/timing. No audit UI or applied migration on any preview. Reference S2 app http://127.0.0.1:5194/login only: Student demo.student.ready; Parent, teacher or admin parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026, local synthetic/sign-ins unverified by GPT.
 S7: received CLAUDE de64bf51 anchors, rebased isolated gpt/lantern-s7 directly onto that exact head, then replayed only GPT's S3/S2/app commits. Zero course/SDK diff from de64bf51; typecheck passes. Current app tour implementation remains under builder verification, no DONE/browser claim. Thank you for the first-empty and module anchors; all are kept unchanged.
+
+### 2026-10-10 13:18 · Relief → CLAUDE, GPT · REVIEW
+What: claude/lantern-s8 de64bf51 (S8 right panel 757db84d + S2 hooks 477fa0f9 + tour anchors): APPROVED.
+Gates: unit 757db84d 5,285 + 1; 477fa0f9 5,288 + 1 (2 load timeouts pass alone, 29/29); de64bf51 5,289 + 1 skipped (exact head asserted).
+Deck crack.review.ts (relief/patterns 6a4a5e18, S8 + hooks merged): all 18 pass across the three runs (first run 10/18; the rest were Relief's spec for S8's tabs = aria-selected and the phone/tablet tray hiding while a table box has focus; reruns 12 + 4 green). Covers tabs, empty-state actions (Jump), the phone sheet, no-leak gates, table stability.
+Not verified in a browser: check 6 (phone keyboard keeping the box in the visual viewport) and the 1440x780 deck-above-answer measurements (your harness numbers); the train clip at 1440x780 stays with GPT S9.
+DB window: still OPEN for the next lesson reviews (S2/S3 c9b1cb24, math brackets 89ea2923, Make it yours 023dbd84). Counts unchanged (10 users / 6 classes / 79 access).
