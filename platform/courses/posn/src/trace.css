@@ -570,7 +570,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-game .trace-game-dot:focus-visible{outline:3px solid #4fd1c5;outline-offset:2px}
 /* The slimes stand on the pastel sky: a dark ring there (about 13:1), the teal one stays on the dark frame. */
 .trace-game-scene .trace-game-slot:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
-.trace-game .trace-garden-tag:focus-visible{outline:3px solid #4fd1c5;outline-offset:2px}
+.trace-game .trace-garden-tag:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
 /* A hint at the pointer or the focus, as the recon's sites do ("press", "view"): what tapping a slime does. */
 .trace-game-slot:is(:hover,:focus-visible)::after{content:attr(data-hint);position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);width:max-content;max-width:140px;padding:2px 8px;border-radius:8px;background:#e8ecf7;color:#141a2b;font:700 12px var(--font-body,inherit);z-index:4;pointer-events:none}
 .trace-game-goal[data-won]{border-style:solid;color:#ffd36e;border-color:#ffd36e}
@@ -912,3 +912,37 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .trace-journey-gate[data-ended]{border-color:#a16207;background:#fff6cc}
 /* What the code does beside the game: long lines wrap inside its column, never past it. */
 .trace-player[data-wide] .trace-arena .trace-stage-line code{text-wrap-mode:wrap;overflow-wrap:anywhere}
+/* The garden and the train in the same look as the loops journey (the Owner 06:43: bigger, fewer words; Relief 07:06):
+   pastel ground, bigger characters that grow with the arena, dark text that reads on the light ground. */
+.trace-game-scene.trace-garden{background:#e3f4d7;box-shadow:inset 0 -10px 0 #c9e6b5}
+.trace-garden-row{background:#e2c9a2;border-color:#b8925f}
+.trace-garden-row[data-now]{border-color:#3f9d55;box-shadow:0 0 0 2px #3f9d55}
+.trace-garden-label,.trace-garden-count,.trace-garden-more{color:#1b2440}
+.trace-garden-seed code{color:#1b2440}
+.trace-garden-seed[data-now] code{color:#0f766e}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-plant{width:auto;height:clamp(28px,13cqh,60px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-row{min-height:clamp(38px,16cqh,72px)}
+.trace-game-scene.trace-train{background:#dcefff;box-shadow:inset 0 -12px 0 #c4d9ee}
+.trace-train-track{border-bottom-color:#8a7f6a}
+.trace-train-engine code{color:#1b2440}
+.trace-train-car{background:#ffffff;border-color:#8fa3c7}
+.trace-train-letter{color:#1b2440}
+.trace-train-index{color:#4a5876}
+.trace-train-car[data-lit]{border-color:#0f766e;background:#d9f7f2}
+.trace-train-car[data-mood=fits]{border-color:#15803d}
+.trace-train-car[data-mood=look]{border-color:#b45309}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-letter{font-size:clamp(20px,12cqh,44px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-car{min-width:clamp(44px,12cqw,96px);padding:clamp(6px,2cqh,14px) 8px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-marker{width:clamp(26px,9cqw,64px);height:auto}
+/* With the arena's room, the garden shows its latest three rows again (not only the chosen one). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-row:not(:last-child){display:flex}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-row:not(:nth-last-child(-n+3)){display:none}
+/* In the arena the game is a column and its scene fills it: the garden and the train stretch like the slimes do. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene:is(.trace-garden,.trace-train){align-self:stretch}
+/* These labels are code elements: the game's ".trace-game code {color: inherit}" would give them the dark frame's light
+   text; on the pastel scenes they keep the dark ink (4.5:1 or more). */
+.trace-player .trace-game :is(.trace-garden-label,.trace-garden-count,.trace-garden-seed code,.trace-train-letter,.trace-train-engine code){color:#1b2440}
+.trace-player .trace-game .trace-garden-seed[data-now] code{color:#0f766e}
+.trace-player .trace-game .trace-train-index{color:#4a5876}
+/* In the arena the round path keeps clear of a two-line message above it. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-path{padding-top:30px}
