@@ -6,7 +6,7 @@
 // rounds: the leader steps forward for each round whose values all fit, and leaps to the flag when a far round is right.
 // Techniques only from the Owner's reference videos (characters for values, sizes for amounts, a move for each change);
 // no artwork, frames or words copied. Everything comes from the child's rows and the recipes: no points, no answers.
-import { useEffect, useRef, type KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { cue, loadMotion } from '@algorithmics/course-sdk';
 import { Flag } from 'lucide-react';
 import type { PlayerCopy } from '../copy.ts';
@@ -26,7 +26,7 @@ import { stageCue } from './feedback.ts';
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [] }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
@@ -39,6 +39,8 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   code?: readonly string[];
   /** A copy of the game (the phone's pinned strip): no sounds, no motion, so nothing plays twice. */
   quiet?: boolean;
+  /** The "Run my answers" button, at the end of the frame's top bar; `say` replaces the game's line while it runs. */
+  run?: ReactNode; say?: string;
 }) {
   const views: CellView[] = rowViews(recipe, family, rows, r, chars, charTargets, settled);
   const roundOf = (row: number) => fill(t.round, { n: row + 1 });
@@ -140,13 +142,14 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
             {loopHolds !== null && <b>{loopHolds ? t.gameTrue : loop.next && outerHolds !== false ? <Prose text={fill(t.gameNextOuter, { outer: loop.outer ?? '' })}/> : t.gameFalse}</b>}
           </span>
         )}
+        {run}
       </div>
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
       <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
         stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase}/>
-      <p className="trace-game-says" aria-hidden="true">{says}</p>
+      <p className="trace-game-says" aria-hidden="true">{say ?? says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}
       {ownTrack ? (goal || won) && (

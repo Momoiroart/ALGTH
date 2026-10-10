@@ -1047,3 +1047,8 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
   .trace-player[data-phone] .trace-sheet-close{display:inline-flex;float:inline-end;margin:0 0 4px 8px}
   .trace-player[data-phone][data-entry] .trace-tools{display:none}
 }
+/* "Run my answers": the button at the end of the game's top bar; the round on show lights in the table with a ▸. */
+.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:36px;padding:4px 12px;font-size:14px}
+.trace-game-top .trace-game-check+.trace-run{margin-inline-start:8px}
+.trace-table tr[data-running]>*{background:color-mix(in srgb,#f6c35b 26%,var(--color-surface,#fff))}
+.trace-table tr[data-running]>th::before{content:"▸ ";color:#1b2440}

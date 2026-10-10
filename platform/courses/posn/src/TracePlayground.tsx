@@ -2,8 +2,9 @@
 // optional working space), then compare with "Computer's turn", a replay of the real MSVC run.
 // Host contract = the Luau player's (LessonPlaygroundProps without the Luau-only fields) plus `trace`.
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
-import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
+import { ArrowDown, ChartColumnIncreasing, Play, Square, Star } from 'lucide-react';
+import { cue, isCalm, type LearningEvidence } from '@algorithmics/course-sdk';
+import { runPlan, type RunStep } from './stage/scene.ts';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { EmptyState } from './components/EmptyState.tsx';
 import { jumpCue } from './components/feedback.ts';
@@ -78,6 +79,9 @@ export interface TracePlaygroundProps {
   /** The app's next step after the lesson is finished, shown under the passed result, where hand-in brings the learner. */
   finishSlot?: ReactNode;
 }
+
+/** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
+const RUN_STEP_MS = 800;
 
 export function TracePlayground(props: TracePlaygroundProps) {
   return <Loader key={props.lesson.id} {...props}/>;
@@ -182,6 +186,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [notice, setNotice] = useState<'' | 'empty' | 'predict'>(''); const [nudged, setNudged] = useState(false);
   const [focusColumn, setFocusColumn] = useState<number | null>(null);
   const [stageCell, setStageCell] = useState<StageFocus | null>(null);
+  // "Run my answers" (the Owner, 10 Oct 13:39): the child's own boxes played in order; `at` is the step on show.
+  const [run, setRun] = useState<{ steps: RunStep[]; stop: 'look' | 'end'; at: number; done: boolean } | null>(null);
   // The far round's check from "Jump to a far round", for the game's leap to the flag.
   const [jump, setJump] = useState<JumpState | null>(null);
   // The cell being typed in: no mark for it until a pause, Enter or leaving the box (Relief 11:37, P2 6).
@@ -346,7 +352,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const askConfirm = (kind: 'answer' | 'practise') => { launcher.current = document.activeElement as HTMLElement | null; setConfirm(kind); };
   const closeConfirm = () => { setConfirm(null); launcher.current?.focus(); };
   const editCell = (row: number, col: number, value: string) => {
-    setTyping({ row: row + table.example, col }); cue('type');
+    setTyping({ row: row + table.example, col }); cue('type'); setRun(null);
     update({ ...sheet, rows: sheet.rows.map((cells, r) => (r === row ? cells.map((cell, c) => (c === col ? value.slice(0, 12) : cell)) : cells)) });
   };
   const canAdd = sheet.rows.length + table.example < table.maxRows;
@@ -435,14 +441,50 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // The chosen cell as the stage names it (Relief 12:39 P2 3): a line that writes it is lit and named; a row-start, row-end
   // or exit cell no single line writes is named in words, and no line is lit for it.
   const stripCell = focusColumn === null ? null : recipe.cells[focusColumn];
-  const active = !stripCell ? null
-    : stripCell.kind === 'line' || stripCell.kind === 'out' ? columnLine(lesson, code, table.columns[focusColumn!])
-    : stripCell.text && stripCell.unit.kind === 'line' ? { line: stripCell.unit.line, hl: null } : null;
+  // While the child's answers run, the code lights the line of the box on show (the static column map, brief R3).
+  const runStep = run ? run.steps[run.at] ?? null : null;
+  const lineColumn = runStep ? runStep.col : focusColumn;
+  const lineCell = lineColumn === null ? null : recipe.cells[lineColumn];
+  const active = !lineCell ? null
+    : lineCell.kind === 'line' || lineCell.kind === 'out' ? columnLine(lesson, code, table.columns[lineColumn!])
+    : lineCell.text && lineCell.unit.kind === 'line' ? { line: lineCell.unit.line, hl: null } : null;
   // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
   const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
   const stripLabel = stripCell ? { label: stripCell.text ? unitName(ctx.t, stripCell.unit) : cellName(ctx.t, stripCell, fill(ctx.t.round, { n: stageFocus.row + 1 })), code: stripCell.text } : null;
   // A round chosen by the arrow keys on the game's stones: the stage follows, focus stays on the stone (Relief 12:06).
   const chooseCell = (row: number, col: number) => setStageCell({ row, col });
+  // "Run my answers": each written box in order shows in the game, its line and its row, with its sound; the run stops at
+  // the first look again (saying where, never the value) or where the writing ends. A calm device jumps to the stop.
+  const runCue = (mark: RunStep['mark']) => cue(mark === 'fits' ? 'fits' : mark === 'look' ? 'look' : 'saved');
+  const startRun = () => {
+    const plan = runPlan({ recipe, family: cFamily, rows: mine, example: table.example, chars: charNames, charTargets: charColumns });
+    const last = plan.steps.at(-1);
+    if (!last || isCalm()) {
+      if (last) { setStageCell({ row: last.row, col: last.col }); runCue(last.mark); }
+      setRun({ ...plan, at: Math.max(0, plan.steps.length - 1), done: true });
+      return;
+    }
+    setRun({ ...plan, at: 0, done: false });
+  };
+  useEffect(() => {
+    if (!run || run.done) return;
+    const step = run.steps[run.at];
+    setStageCell({ row: step.row, col: step.col }); runCue(step.mark);
+    const last = run.at >= run.steps.length - 1;
+    const timer = window.setTimeout(() => setRun(now => now && (last ? { ...now, done: true } : { ...now, at: now.at + 1 })), last ? 0 : RUN_STEP_MS);
+    return () => window.clearTimeout(timer);
+  }, [run?.at, run?.done, run?.steps]);
+  const runWhere = (step: RunStep) => {
+    const cell = recipe.cells[step.col]; const round = fill(t.round, { n: step.row + 1 });
+    return cell && (cell.kind === 'line' || cell.kind === 'out') ? fill(t.runWhereLine, { round, n: columnLine(lesson, code, table.columns[step.col]).line }) : round;
+  };
+  const runSay = !run ? '' : !runStep ? t.runNothing : !run.done ? fill(t.runGoing, { where: runWhere(runStep) })
+    : run.stop === 'look' ? fill(t.runLook, { where: runWhere(runStep) }) : t.runAllFit;
+  const runButton = (
+    <button type="button" className="trace-btn trace-run" onClick={() => (run && !run.done ? setRun(null) : startRun())}>
+      {run && !run.done ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}{run && !run.done ? t.runStop : t.runMine}
+    </button>
+  );
   // The scene's next stone past the table's last row picks the add-a-round button (the answer when the table is full).
   const pickCell = (row: number, col: number) => (document.getElementById(`${id}-r${row}-c${col}`) ?? (row >= table.example + sheet.rows.length ? document.getElementById(`${id}-add`) ?? answerRef.current : null))?.focus();
   // The first empty box of the child's table, else the add-a-round button (the Jump card's action, brief 3.7).
@@ -594,12 +636,15 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             <div className="trace-arena" data-tour="game">
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}/>
+              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
+              run={runButton} say={run ? runSay : undefined}/>
+            {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
+            <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
             {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
             {!wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
             </div>
-            <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
+            <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} runRow={runStep?.row ?? null} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
           </div>

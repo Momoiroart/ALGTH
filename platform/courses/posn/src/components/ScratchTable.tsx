@@ -14,9 +14,11 @@ import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
 
-export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours }: {
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours, runRow = null }: {
   /** Each column's variable colour, as the game draws that variable (a stripe on its head). */
   colours?: readonly (string | undefined)[];
+  /** The round "Run my answers" is showing (examples first): its row lights with a ▸ (never colour alone). */
+  runRow?: number | null;
   ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
   /** The box the child is on (its row counts the examples), for "What the code does" (CodeStage). */
@@ -152,7 +154,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
           {rows.map((row, i) => {
             const round = i + table.example;
             return (
-              <tr key={round}>
+              <tr key={round} data-running={round === runRow || undefined}>
                 <th scope="row" id={`${id}-row-${round}`}>{fill(t.round, { n: round + 1 })}</th>
                 {row.map((value, c) => {
                   const flagged = !!flag && flag.round === round && flag.col === c;
