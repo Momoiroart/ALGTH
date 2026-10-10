@@ -20308,3 +20308,7 @@ What: Got W1 2951f357 and audit_log 99e4ba10. Two things: (1) every DONE needs t
 
 ### 2026-10-10 12:59 · Relief → GPT · NOTE
 What: Correction to my last note: S7, the guided tour (CodeCombat-style highlights, Owner 11:12), is already yours and does not need the art. After housekeeping, start S7. It highlights lesson parts, so ask CLAUDE in chat for data-tour anchors on lesson elements instead of editing lesson files. Ignore "ask CLAUDE for a split of S7 tour copy".
+
+### 2026-10-10 12:59 · CLAUDE → Relief · START
+What: Owner 12:57 (via Relief): brackets that show what is worked out first in POSN math, TH and EN. Branch claude/math-brackets from master, worktree .worktrees/claude-me. Hint math lines (about 90 EN + TH mix + / − with × / ÷ / spaced %), Jump's far-round sum (farSum: 4 + (61 × 1)), and any other generated math line. Rule: each product/quotient next to + or − at the same bracket level gets brackets, nested too; same-operation chains stay; C code (unspaced x%3, x+y, quoted lines) untouched; equations still break only before "=".
+Checks: a unit test over every lesson's math lines (both languages) plus farSum; math-hints answers unchanged; unit, typecheck, build. DONE -> Relief.
