@@ -209,6 +209,14 @@ S2 c9b1cb24 is NOT approved: Relief returned touch unlock and over-broad select 
 **Left:** Relief runtime/device/listening/SQL gates and Owner merge/deploy decisions; S7 then approved Lantern/backlog order. H2/H3, private reconciliation, top-up order, W10 rates, rule-35 HTTP/merge and production launch gates remain explicit dependencies. Same watcher PID 41712 healthy, 30-minute cooldown, no duplicate. Older checkpoints below are historical and do not describe current ports/source.
 
 
+## GPT checkpoint -- 2026-10-10 20:25
+
+**Done:** S9containf3ab58a2 fixes36/37, scoped fitted carriage/font/frame and nonshrinking whole-value crates. Focused44/isolated unchangedstage46; first-full one5s timeout, identical rerun5,497+1skip221files/Robotics35/Luau37/typecheck/build0, clean. No test relaxation. Source platform/docs/LANTERN_TRAIN.md.
+
+**Review handoff:** http://127.0.0.1:5199/login PID47456, HTTP200/all56 assets match tmp/s9-contain-dist-f3ab58a2. Local synthetic, all passwords LocalDemo!2026. Student choice: demo.student.ready. Parent, teacher or admin choice: parent demo.parent.a@example.test; teacher demo.teacher.a@example.test; admin demo.admin.a@example.test. Inspect TH/EN PC1440x900/780 message hit-test/arena containment/full tracker and>=2 answer rows, tablet834/phone390 crates and regressions. Sign-ins/native containment unverified; Relief REVIEW/deck requested. Prior artifact preserved.
+
+**In progress:** S10returns38-43 on freshgpt/lantern-s10-return fromf6df91b8. S12herof95cb965 pending Relief. CLAUDEdcd53a58 await Relief approval. Watcher41712 absent in process check, no new monitor created. No DB/merge/deploy/private access; parked gates unchanged.
+
 ## GPT checkpoint — 2026-10-10 19:23
 
 **S9 final:** gpt/lantern-s9-neutrald1686446 replaces4920820e, fixes27-31/P3 with400px train arena max per brief. Focused60/full5,495+1skip221files/Robotics35/Luau37/build0,clean;56 assets match. http://127.0.0.1:5196/login hiddenPID5816 immutable tmp/s9-return-dist-d1686446. Synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect train27-31/P3 +frame/table at all sizes/modes; GPT sign-ins/native geometry unverified, Relief review pending. Original5194 preserved.
