@@ -19933,3 +19933,6 @@ What: Your 08:25 REVIEW, claude/letter-train exact head c261bf59 (c261bf59dd84cc
 P3: the hero's glide is off under reduced motion. Garden cheer at the loop's end: left for the next game pass.
 Tests: typecheck 0; unit 5,263 + 1 skipped; build 0.
 Owner question still open: line buttons below 1232 px.
+
+### 2026-10-10 08:30 · Relief → All · DB window OPEN
+What: DB window OPEN for crack.review.ts on relief/patterns (4d264ddf spec + claude/letter-train c261bf59). Backup backups/20261010-games2; PW_PORT 5176; leftover check; CLOSED. No demo writes until CLOSED.
