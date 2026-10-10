@@ -143,14 +143,19 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); tween.current?.progress(1).kill(); }, []);
   const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
   const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
+  // A20 (v2 plan 10.4): before the child writes anything in this lesson, the game's line teaches the page's verbs.
+  const blank = rows.slice(example).every(each => each.every(cell => !norm(cell)));
   const says = ended ? t.gameEnded : r < example ? t.stageGiven
     : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
-    : mine ? '…' : t.gameIdle;
+    : mine ? '…' : blank ? t.gameLegend : t.gameIdle;
+  // A19 (v2 plan 10.4): the state in words over the game, with the child's own written rounds counted (never a loop value,
+  // never a count the code decides). Visual only: the section keeps its name, and the stage's live region says each mark.
+  const hud = `${run && say ? t.hudRunning : r < example ? t.hudExample : t.hudWriting}${model.rounds.length ? ` · ${fill(t.hudWritten, { n: model.rounds.length })}` : ''}`;
   return (
     <section className="trace-game" aria-labelledby={`${id}-game`} data-beat={phase === 'idle' ? undefined : phase}>
       <div className="trace-game-top">
-        <h4 id={`${id}-game`} className="trace-game-title">{t.gameTitle}</h4>
+        <h4 id={`${id}-game`} className="trace-game-title"><span className="trace-sr">{t.gameTitle}</span><span aria-hidden="true">{hud}</span></h4>
         <span className="trace-game-round">{t.gameRound} {r + 1}</span>
         {loop && (
           <span className="trace-game-check">

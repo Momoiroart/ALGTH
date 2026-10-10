@@ -90,6 +90,10 @@ export const traceCopy = {
     gameTitle: 'Game view',
     gameRound: 'ROUND',
     gameIdle: 'Write the value in the table.',
+    // A20 verb legend (v2 plan 10.4): the game line before the child writes anything in this lesson.
+    gameLegend: 'Tap any box · Type your value · Run my answers to check.',
+    // A19 state in words over the game (only the child's own written rounds are counted).
+    hudWriting: 'Writing', hudRunning: 'Running', hudExample: 'Example', hudWritten: '{n} written',
     gameBox: 'the box decides',
     gameTrack: 'Your rounds', sceneNext: 'The next round', sceneEarlier: 'Earlier rounds',
     jumpTitle: 'Jump to any far round',
@@ -426,6 +430,8 @@ export const traceCopy = {
     gameTitle: 'แบบเกม',
     gameRound: 'รอบ',
     gameIdle: 'เขียนค่าลงในตาราง',
+    gameLegend: 'แตะช่องในตาราง · พิมพ์ค่า · กดเล่นคำตอบในตารางเพื่อตรวจ',
+    hudWriting: 'กำลังเขียน', hudRunning: 'กำลังเล่น', hudExample: 'ตัวอย่าง', hudWritten: 'เขียนแล้ว {n} รอบ',
     gameBox: 'กรอบสี่เหลี่ยมเป็นตัวกำหนด',
     gameTrack: 'รอบที่เขียนแล้ว', sceneNext: 'รอบถัดไป', sceneEarlier: 'รอบก่อนหน้า',
     jumpTitle: 'กระโดดไปรอบที่อยู่ไกล',

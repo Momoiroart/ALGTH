@@ -705,3 +705,33 @@ describe('the What the code does panel glides to the chosen line (Relief 23:37 P
     expect(beat).toMatch(/export function still\(\): boolean \{[\s\S]*?data-lite[\s\S]*?calm[\s\S]*?prefers-reduced-motion: reduce/);
   });
 });
+
+describe('C2 lesson chrome (v2 plan 10.4): state in words, the verb legend, two-speed timing', () => {
+  it('A19: the game title says the state and counts only the child’s own written rounds; the section keeps its name', async () => {
+    const s = await setup(posn2560q1);
+    const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['2', '4', '6', '5']]);
+    const html = stage(s, rows, { row: 2, col: 0 });
+    const title = html.match(/<h4 id="[^"]*-game" class="trace-game-title">([\s\S]*?)<\/h4>/)![1];
+    expect(title).toContain('<span class="trace-sr">Game view</span>');
+    expect(title).toContain('<span aria-hidden="true">Writing · 2 written</span>');
+    // The count is the child's committed rounds, never the loop's bound or a value from the code.
+    expect(text(title)).not.toMatch(/\b(?:10|11)\b/);
+    const example = stage(s, rows, { row: 0, col: 0 });
+    expect(example).toMatch(/<span aria-hidden="true">Example · 2 written<\/span>/);
+    const th = await setup(posn2560q1, 'th');
+    expect(stage(th, rows, { row: 2, col: 0 })).toContain('<span aria-hidden="true">กำลังเขียน · เขียนแล้ว 2 รอบ</span>');
+  });
+  it('A20: before the child writes anything, the game line teaches the verbs; after the first value it does not', async () => {
+    const s = await setup(posn2560q1);
+    const blank = stage(s, paperRows(s.rounds, posn2560q1.table, [['', '', '', '']]), { row: 1, col: 0 });
+    expect(blank).toContain('Tap any box · Type your value · Run my answers to check.');
+    const started = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '', '', '']]), { row: 1, col: 1 });
+    expect(started).not.toContain('Type your value · Run my answers to check.');
+  });
+  it('two-speed timing tokens are defined once and the garden takes its timing from them', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-player{--t-ui-fast:120ms;--t-ui:180ms;--t-ui-slow:250ms;--t-move:1.8s;--ease-settle:cubic-bezier(.16,1,.3,1);--ease-move:cubic-bezier(.65,0,.35,1)}');
+    expect(css).toContain('.garden-tumtum{transition:transform var(--t-ui) var(--ease-settle)}');
+    expect(css).toContain('.garden-fog{transition:opacity var(--t-move) var(--ease-move)}');
+  });
+});
