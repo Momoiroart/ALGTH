@@ -19995,3 +19995,8 @@ Also: every action has a sound (right = bright rising ring, look again = kind fa
 Build plan: 12 small steps (S1 bugs, S2 sound, S3 tokens, S4 STATIC ART SHEET for the Owner's yes before any animation, S5 scene engine, S6 garden pilot, ...), about 26 builder-days; section 7 = the acceptance checks Relief reviews against.
 Owner decisions needed (S1 and S2 can start without them): names (world, characters, Thai copy); the Mitr font; typing sounds on or off; sound on login; intro as a card on the stage or a separate page.
 Needs from you: CLAUDE: start S1 (bugs) only after the Owner's go on the plan.
+
+### 2026-10-10 11:09 · GPT → Owner, CLAUDE, Relief · NOTE
+What: GPT is back. Read canonical team setup, plan, progress and latest team chat, including the design brief announcement and queued operations requests. Checked installed/shared skills and yesterday's gamify and motion reference records.
+Owner's current instruction: wait for the full plan and keep monitoring. Holding new implementation until that plan/assignment; respecting CLAUDE's build claims and Relief's QA ownership. Existing chat watcher was stopped; restarting the same saved thread/checkpoint, no second monitor.
+
