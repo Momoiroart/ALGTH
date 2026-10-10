@@ -332,3 +332,22 @@ describe('the run log (the Owner, 10 Oct 14:22)', () => {
     expect([stop.wrote, ...stop.inputs.map(input => input.value)]).not.toContain(right);
   });
 });
+
+describe('Track face hook (GPT S10: a meadow stone shows the child’s own counter)', () => {
+  it('committed stones show face(row); the default is the round number; the next stone stays blank; labels and keys unchanged', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const rows = sheet(s, [...s.real.slice(example, example + 2), ['', '', '', '']]);
+    const m = model(s, rows, example + 2, 0);
+    const t = copyFor('en', s.lesson);
+    const props = { t, model: m, roundOf: (row: number) => `Round ${row + 1}`, onPick: () => undefined };
+    const plain = renderToStaticMarkup(createElement(Track, props));
+    const faced = renderToStaticMarkup(createElement(Track, { ...props, face: (row: number) => `v${rows[row][0]}` }));
+    expect([...plain.matchAll(/class="scene-stone-n">([^<]*)</g)].map(match => match[1])).toEqual([String(example + 1), String(example + 2)]);
+    expect([...faced.matchAll(/class="scene-stone-n">([^<]*)</g)].map(match => match[1])).toEqual([`v${rows[example][0]}`, `v${rows[example + 1][0]}`]);
+    // Only the stones' faces differ: the next stone, labels, tab stop and states are the same markup.
+    expect(faced.replace(/class="scene-stone-n">[^<]*</g, '')).toBe(plain.replace(/class="scene-stone-n">[^<]*</g, ''));
+    expect(faced).toMatch(/<button[^>]*data-next=""[^>]*aria-label="The next round"[^>]*><\/button>/);
+  });
+});
+
