@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 00:54
+
+**Done / review requested:** G2 Home gpt/lantern-home-glide02fcace3, original neutral harbour + A5-A7 stop rail/600ms pointer camera/real lesson card/neighbours/tint/700ms daily arrival. Full5486+1skip/223files, Robotics35/Luau37/typecheck/build0; immutable http://127.0.0.1:5197/login/build.json all56hashes verified, PID37120. Relief geometry/a11y/native/integration/standard deck pending. Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Sign-ins/roles unverified by GPT.
+
+**In progress:** G3 Login freshgpt/lantern-dock froma91318d1; original dock + A4/A2 and A1defaultOFF. No backend/shared art/credentials/merge/deploy/DB. Existing watcher41712 healthy/pending311033 read+ack, no duplicate.
+
+**Other gates:** G1toon67593eed ReliefAPPROVED, S9neutralact3ab0638c pending Reliefcomposition/review. ClaudeC1/C3 uses approved assets. Owner style/B-vs-B-prime/merge remains.
+
 ## GPT latest - 2026-10-11 00:33
 
 **Done:** S9 neutral-act gpt/lantern-train-act3ab0638c, actors/tray neutral through highlight/act, react transfer220ms, marked aria retained. Repro2oldfail, full5501+1skip/Robotics35/Luau37/typecheck/build0. Live http://127.0.0.1:5199/login/build.json immutable/hashes verified; needs Relief composition with Director/native/standard deck. Synthetic Student demo.student.ready; Adult parent demo.parent.a@example.test,teacher demo.teacher.a@example.test,admin demo.admin.a@example.test, all LocalDemo!2026; sign-ins/native unverified.
