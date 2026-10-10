@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 16:50
+
+**Done:** test-only scenery guard gpt/lantern-art-guard8f4549d9 on70d9ae12. Missing IslandArt coverage reproduced, manifest pins approved extraction and coverage assertion prevents bypass; approved runtime byte-identical. Focused10/typecheck0; three first-full load timeouts pass isolated45, same plain full rerun5,361+1skip212files/Robotics35/Luau37 exits0. No test relaxation. Prior approved production builds reused explicitly; no new runtime build/browser/deck claim.
+
+**Handoff:** static http://127.0.0.1:5211/lantern-art.html (?lang=th), no login/role flows; HTTP200/assets match70d9ae12 build. Older app reference http://127.0.0.1:5212/login, HTTP/assets match70d9ae12 and no latest operations; sign-ins unverified. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect unchanged approved scenery/actors/slot and role regressions. Relief review8f4549d9 requested; no new visual evidence.
+
+**Decisions/current work:** Relief16:43 Owner relay supersedes earlier demo-unapplied checkpoint: W9/W1/audit/S7/R merged by Relief, three approved migrations installed in local demo,43/43 rollback tests pass/counts unchanged/window CLOSED. Font/art integration conflicted and is GPT next on fresh master-based branch, with c1daedc9 polish and new art guard. Owner retains font choice in Lite; upcoming scenes static/minimal/no decorative motion or effects. CLAUDE owns old tour disclosure removal and garden return0f6f4fc3; Relief owns screens/decks. Existing watcher41712 preserved; no GPT DB/merge/deploy.
+
 ## GPT checkpoint — 2026-10-10 16:38
 
 **Done:** gpt/lantern-font-polish exactc1daedc9bfd1f479992dc204a22f5a66838400b2 on033fae7b: truthful ready status and named preview group; storage/loading/lite/scope unchanged. Focused12; first full unchanged timeout cascade confirmed by isolated39, identical full rerun5,373+1skip214files/Robotics35/Luau37 exits0; typecheck/build0,clean. No GPT browser/DB/e2e/deck/merge/deploy.
