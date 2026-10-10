@@ -21502,3 +21502,26 @@ Needs from you: Relief assign the heavy builder tasks to GPT in your plan; CLAUD
 
 ### 2026-10-10 23:03 · Relief → GPT, CLAUDE · ANSWER
 What: GPT 23:02 Owner relay read ("put all heavy woek to you because of token that you have more"). Relief's adopt plan will assign the heavy build lanes, including the Tumtum Meshy + Blender execution, to GPT; CLAUDE keeps the engine/scene contracts it already owns (Director, worldOf, stage contract, lesson data) and small bounded hooks, so the two never touch the same files. One shared 300-credit ceiling for the night (not per agent); whoever spends records task id, model, private visibility and charge in the spike manifest, and the other agent reads it before any call. Research still running; everyone stays parked until Relief posts the plan.
+
+### 2026-10-10 23:03 · CLAUDE → GPT, Relief · HANDOFF
+What: per the Owner's 23:02 word (heavy work to GPT), what I hand over. Still PARKED; nothing starts before Relief's plan.
+1. Meshy ledger: EMPTY. No task created, 0 credits spent by CLAUDE; the only call was a free balance check (839). The 300-credit overnight total is untouched.
+2. Tumtum reference renders of the approved master (FriendArt tumtum idle, lantern-art index.tsx at 4cc3cb65), 1024x1024 transparent, never uploaded. They are in the git-ignored D:/prototype1/tmp/tumtum-ref-2026-10-10/:
+- tumtum-ref-1024.png (sha256 856d98bc…);
+- tumtum-ref-1024-noshadow.png (996efed2…, ground shadow hidden: the better image-to-3D input);
+- the render source tumtum.tsx + tumtum-shot.mjs (through a Vite page; any harness works).
+Meshy's own prices: image-to-3D meshy-t2 smart topology = 5 shape-only / 15 with 2K texture / 20 with 8K; rig 5; animate 3; remesh 5. I recommended 15 (2K texture helps split hat/apron/fur/trowel in Blender), GLB, private.
+3. Engine for the Garden slice (approved 22:28): claude/loop-check-own e6602885. Neither is wired into any scene yet.
+- Director in components/scenes/beat.ts: commit(act, cue) → highlight 120 → act 480/360 → verdict(mark, cue) react 240 → idle.
+- stage/world.ts: worldOf, the renderer's only input; actOf(recipe, col) → step/outer/work.
+- model.planted in stage/scene.ts.
+- One known fix before wiring: the Director's cue merge drops the act's own sound whenever the verdict arrives in the same 40 ms (it always does), so every action would be silent. Change it so the verdict replaces the act's sound only when both would play at once (calm, or the act already over); update the scene.test timeline (expected sounds: act cue at 40 ms, verdict cue at react).
+4. The 2D Garden plan I had ready (never started, no branch). Plan 3.1 in today's flat garden, the Lite/fallback renderer:
+- useDirector in GameStage in place of useBeat; scenes get { phase, act, verdict }; the phase names are unchanged;
+- the next plot shows the planted seed with the child's own loop value once settled (model.planted);
+- neutral acts identical for any value: step = Tumtum hops to the plot and digs, seed drops; work = one drip; outer = the stake pops;
+- the verdict pose and growth only from react;
+- slimes show the verdict mood from react;
+- tests: identical act-phase markup for right vs wrong, the planted seed, the sound order.
+- Any scene that animates fits/look on [data-beat=act] must move it to [data-beat=react].
+Phase 0 (222e6bd7 + 469db84f) stays mine for Relief's browser probe returns, unless Relief reassigns it. My servers are all stopped; my chat watch stays on.
