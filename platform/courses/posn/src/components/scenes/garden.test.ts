@@ -291,3 +291,36 @@ describe('Tumtum B′ sprite in the garden (GPT G1)', () => {
     expect(html).not.toMatch(/garden-sprite|\.webp/);
   });
 });
+
+describe('Relief 00:28 returns on C1 (50-53)', () => {
+  it('51: the next bed carries the child’s own outer value on its stake once it is written (the outer act plants it)', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const outer = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === s.recipe.loop!.outer);
+    const done = [s.real[ex], s.real[ex + 1]];
+    const typed = s.real[ex + 2].map((_, c) => (c === outer ? '8' : ''));
+    const html = soil(draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [...done, typed]), ex + 2, outer)));
+    const nextBed = html.slice(html.indexOf('class="garden-bed" data-next=""'));
+    expect(nextBed).toMatch(/class="garden-stake"[^>]*>y = 8</);
+    const blank = soil(draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [...done, s.real[ex + 2].map(() => '')]), ex + 2, outer)));
+    expect(blank.slice(blank.indexOf('class="garden-bed" data-next=""'))).toContain('garden-stake-space');
+  });
+  it('52: the chosen round never sprouts while one of its boxes is still being typed, even a box the code cannot check', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const rows = paperRows(s.rounds, posn2564q3.table, [s.real[ex], s.real[ex + 1]]);
+    const last = s.recipe.cells.length - 1;
+    const typing = sceneModel({ recipe: s.recipe, family: cFamily, rows, row: ex + 1, col: last, example: ex, chars: s.chars, charTargets: s.charColumns, settled: c => c !== last });
+    const settled = sceneModel({ recipe: s.recipe, family: cFamily, rows, row: ex + 1, col: last, example: ex, chars: s.chars, charTargets: s.charColumns });
+    expect(typing.rounds.find(each => each.row === ex + 1)?.sprout).toBe(false);
+    expect(settled.rounds.find(each => each.row === ex + 1)?.sprout).toBe(settled.rounds.find(each => each.row === ex + 1)?.state !== 'look');
+  });
+  it('50: the planted next plot carries the commit’s effects, so a checked fits there can burst', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
+    const typed = s.real[ex + 2].map((value, c) => (c === inner ? value : ''));
+    const html = soil(draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [s.real[ex], s.real[ex + 1], typed]), ex + 2, inner, { phase: 'react', verdict: 'fits', commit: { row: ex + 2, col: inner, cellId: 'x' } })));
+    expect(html.slice(html.indexOf('data-next=""'))).toContain('class="garden-fx"');
+  });
+});

@@ -58,8 +58,11 @@ export class BeatDriver {
  * drip for any other line), then the verdict's react, then idle. 840 ms or 720 ms in all, under the 900 ms cap.
  */
 export const ACT_MS = { highlight: 120, act: { step: 480, outer: 480, work: 360 } as Record<string, number>, react: 240 } as const;
-/** A verdict sound due this soon after the act's own sound replaces it, so one commit never plays two sounds on top of each other. */
-export const CUE_MERGE_MS = 40;
+/**
+ * The act's own sound waits this long (one tick) so a verdict sound that plays at once (calm, or the act already over) can
+ * replace it; otherwise it plays with the act's first frame (plan 5.4: <= 50 ms; Relief 00:28 P3 measured 70-80 ms at 40).
+ */
+export const CUE_MERGE_MS = 0;
 export interface DirectorStage {
   phase: BeatPhase; act: string | null; verdict: string | null;
   /** The box the beat belongs to (useDirector: "row-col"), null when idle: focus may move on while it plays. */

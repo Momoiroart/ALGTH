@@ -75,7 +75,8 @@ function SeedFlight({ run, to }: { run: { n: number; from: string; row: number }
   useLayoutEffect(() => {
     if (!run || still()) return;
     const start = document.getElementById(run.from)?.getBoundingClientRect(); const end = to(run.row)?.getBoundingClientRect();
-    if (!start || !end || !start.width || !end.width) return;
+    // No flight to a plot scrolled out of view (a phone while typing): it would cross the page, not the garden.
+    if (!start || !end || !start.width || !end.width || end.bottom < 0 || end.top > window.innerHeight) return;
     const x = start.left + start.width / 2, y = start.top + start.height / 2;
     setPath({ x, y, dx: end.left + end.width / 2 - x, dy: end.top + end.height * 0.7 - y });
     const done = setTimeout(() => setPath(null), 640);
@@ -126,7 +127,7 @@ function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: strin
 /** A13: the reward is for a checked fits only, from its react (saved, pattern and look stay neutral; the Owner, 21:32). */
 export const rewarded = (phase: string, verdict: string | null) => phase === 'react' && verdict === 'fits';
 /** How long the reward burst shows from the react (it ends near the beat's 900 ms cap). */
-export const REWARD_MS = 300;
+export const REWARD_MS = 280;
 
 /** A17: a few soft fireflies over the garden (decorative; still in Lite and reduced motion). */
 const FIREFLIES = [[12, 30], [28, 62], [47, 24], [63, 55], [81, 34]] as const;
@@ -207,7 +208,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const tumtum: Pose = phase === 'react' ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle')
     : holding || chosen < 0 ? 'idle' : mood === 'look' ? 'look' : mood === 'fits' ? 'fits' : 'idle';
   // A10: Tumtum leans toward the chosen plot, further for a plot further along its bed (the focus only, never a value).
-  const lean = chosen >= 0 ? Math.min(8, 2 + Math.max(0, beds.find(bed => bed.rows.includes(chosen))?.rows.indexOf(chosen) ?? 0) * 1.5) : 0;
+  const lean = chosen >= 0 ? Math.min(9, 3 + Math.max(0, beds.find(bed => bed.rows.includes(chosen))?.rows.indexOf(chosen) ?? 0) * 2) : 0;
   // A11: a press on Tumtum dents and settles it, with a tap: the same neutral squish whatever the table holds.
   const [dent, setDent] = useState(0);
   const press = () => { setDent(value => value + 1); if (!quiet) cue('tap'); };
@@ -273,7 +274,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // whether it fits).
   const planted = next >= 0 && model.planted.includes(next);
   const nextArt = planted
-    ? <><Plant state="saved"/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(next)}</code>{next === fxRow && <Effects burst={false}/>}</>
+    ? <><Plant state="saved"/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(next)}</code>{(next === fxRow || next === burst) && <Effects burst={burst === next}/>}</>
     : <Plant state="next"/>;
   const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>) => (
     <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
@@ -302,7 +303,8 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       </div>
       {/* What the box being written works out, on its own line under the packets (Relief 15:32 P2 12: a chip over a packet
           covered its neighbour and ran past the frame): the child's own numbers in the sum, its source, or the code line. */}
-      {target >= 0 && (
+      {/* Always there (empty when no box is chosen), so the soil never moves when it comes and goes (Relief 00:28 P3). */}
+      {target < 0 ? <p className="garden-sum" data-empty="" aria-hidden="true">{' '}</p> : (
         <p className="garden-sum" aria-hidden="true">
           {view?.filled ? <><code className="garden-sum-name" translate="no" lang="en" dir="ltr">{names[target]} =</code>{' '}<code translate="no" lang="en" dir="ltr"><Boxed text={view.filled} locale={locale}/></code></>
             : view?.from ? sourceName(t, recipe.cells[view.from.column], roundOf(r + view.from.row))
@@ -339,7 +341,9 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         {!inline && next >= 0 && (
           <div className="garden-bed" data-next="">
             {helpers(helperRow === next)}
-            <span className="garden-stake-space" aria-hidden="true"/>
+            {/* The next bed's stake: the child's own outer value once it is written (the outer act plants it, plan 3.1). */}
+            {grouped && norm(rows[next]?.[startOf(loop?.outer)]) ? <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{stake(loop!.outer!, norm(rows[next]?.[startOf(loop?.outer)]))}</code>
+              : <span className="garden-stake-space" aria-hidden="true"/>}
             <span className="garden-furrow">
               {plot(next, t.sceneNext, nextArt, { 'data-next': '' })}
               {fog}

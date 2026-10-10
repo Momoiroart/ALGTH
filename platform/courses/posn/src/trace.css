@@ -1016,6 +1016,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-game-scene.trace-garden{position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;min-width:0;min-height:240px;padding:0 6px 8px;border-radius:14px;background:#cfe8b9;box-shadow:none}
 .garden-sum{margin:0;align-self:center;max-width:100%;padding:2px 10px;border:1px solid #cbbfae;border-radius:999px;background:#fffaf0;color:#1b2440;font:700 14px var(--font-body,inherit);overflow-wrap:anywhere;text-align:center}
 .trace-player .trace-game .garden-sum code{color:#1b2440}
+.garden-sum[data-empty]{visibility:hidden}
 .garden-sum-name{font-weight:800}
 .garden-sky{position:relative;flex:none;height:clamp(44px,15%,64px);border-radius:12px 12px 0 0;background:#e8f3ff}
 .garden-fence{position:absolute;left:0;bottom:0;width:calc(100% - 52px);height:16px}
@@ -1137,7 +1138,7 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 .garden-burst{position:absolute;left:50%;top:40%;width:0;height:0}
 .garden-burst::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;background:rgb(255 236 150/.55);box-shadow:0 0 14px 6px rgb(255 226 122/.5);opacity:0}
 .garden-burst>i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 6px #ffd23f;opacity:0}
-.garden-ghost{position:absolute;inset:auto 0 18%;z-index:0;text-align:center;font:italic 800 clamp(22px,5vw,40px)/1 var(--font-heading,var(--font-body,inherit));color:#2f7d45;opacity:0;pointer-events:none}
+.garden-ghost{position:absolute;inset:auto 0 18%;z-index:0;text-align:center;font:italic 800 clamp(18px,3.4vw,30px)/1 var(--font-heading,var(--font-body,inherit));color:#2f7d45;opacity:0;pointer-events:none}
 .garden-firefly{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3a8;box-shadow:0 0 6px 2px rgb(255 236 120/.7);opacity:.55}
 /* A9: a contact shadow under the explorer (the masters bring their own). */
 .garden-explorer{position:relative}
@@ -1161,25 +1162,27 @@ html[data-lite] .garden-firefly{box-shadow:none}
   html:not([data-motion=calm]):not([data-lite]) .garden-tumtum{transition:transform var(--t-ui) var(--ease-settle)}
   html:not([data-motion=calm]):not([data-lite]) .garden-fog{transition:opacity var(--t-move) var(--ease-move)}
   html:not([data-motion=calm]):not([data-lite]) .garden-flight{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
-  html:not([data-motion=calm]):not([data-lite]) .garden-flight>i{position:absolute;left:-4px;top:-3px;width:8px;height:6px;border-radius:50%;background:#e8c27a;border:1px solid #5b4026;animation:garden-fly .44s cubic-bezier(.45,0,.2,1) calc(var(--k) * 16ms) both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-flight>i{position:absolute;left:-5px;top:-4px;width:10px;height:8px;border-radius:50%;background:#e8c27a;border:1px solid #5b4026;animation:garden-fly .44s cubic-bezier(.45,0,.2,1) calc(var(--k) * 16ms) both}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-puff{animation:garden-puff .4s cubic-bezier(.16,1,.3,1) .24s both}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=work][data-beat=act] .garden-drip{animation:garden-drip .36s cubic-bezier(.55,0,.75,.2) both}
-  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] .garden-bed:has(.garden-fx) .garden-stake{animation:garden-pop .36s cubic-bezier(.34,1.56,.64,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] :is(.garden-bed:has(.garden-fx),.garden-bed[data-next]) .garden-stake{animation:garden-pop .36s cubic-bezier(.34,1.56,.64,1) .12s both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] .garden-explorer{animation:garden-stake .48s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]):not([data-lite]) .garden-dent[data-on]{animation:garden-squish .34s cubic-bezier(.34,1.56,.64,1)}
-  html:not([data-motion=calm]):not([data-lite]) .garden-burst::before{animation:garden-glow .3s ease-out both}
-  html:not([data-motion=calm]):not([data-lite]) .garden-burst>i{animation:garden-spark .3s cubic-bezier(.16,1,.3,1) both}
-  html:not([data-motion=calm]):not([data-lite]) .garden-ghost{animation:garden-ghost .3s ease-out both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-burst::before{animation:garden-glow .28s ease-out both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-burst>i{animation:garden-spark .28s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-ghost{animation:garden-ghost .28s ease-out both}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-verdict=look][data-beat=react] .garden-fog{animation:garden-drift .24s ease-in-out}
   html:not([data-motion=calm]):not([data-lite]) .garden-firefly{animation:garden-float 4.2s ease-in-out calc(var(--k) * -0.9s) infinite alternate}
   .trace-player[data-game-out] .trace-arena .garden-firefly{animation-play-state:paused}
   @keyframes garden-fly{0%{opacity:0;transform:translate(var(--spread),0) scale(.6)}15%{opacity:1}55%{transform:translate(calc(var(--dx) * .55 + var(--spread) * .5),calc(var(--dy) * .55 - 46px)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.8)}}
   @keyframes garden-puff{0%{opacity:0;transform:scale(.4)}40%{opacity:.85}100%{opacity:0;transform:scale(1.25,1)}}
   @keyframes garden-drip{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(16px) scale(.8,1.1)}}
+  @keyframes garden-stake{0%,100%{transform:none}40%{transform:translateX(8px) translateY(-4px)}70%{transform:translateX(6px) translateY(1px)}}
   @keyframes garden-pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
   @keyframes garden-squish{0%{transform:none}30%{transform:scale(1.12,.84)}65%{transform:scale(.95,1.06)}100%{transform:none}}
   @keyframes garden-glow{0%{opacity:0;transform:scale(.5)}35%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
   @keyframes garden-spark{0%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(0)}30%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(-26px)}}
-  @keyframes garden-ghost{0%{opacity:0;transform:translateY(6px)}40%{opacity:.18}100%{opacity:0;transform:none}}
+  @keyframes garden-ghost{0%{opacity:0;transform:translateY(6px)}40%{opacity:.32}100%{opacity:0;transform:none}}
   @keyframes garden-drift{0%,100%{transform:none}50%{transform:translateX(-6px)}}
   @keyframes garden-float{0%{transform:translate(0,0)}100%{transform:translate(6px,-5px)}}
 }

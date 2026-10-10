@@ -29,7 +29,7 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase }: GameSceneProps) {
+export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase, verdict = null, commit = null }: GameSceneProps) {
   // The verdict (the target's mood) waits for the Director's react; the words in its label never wait (v2 plan 3.0).
   const holding = phase === 'highlight' || phase === 'act';
   // Sizes follow the values (bigger values, bigger slimes), between 0.85 and 1.15 of the base: a transform inside a fixed box.
@@ -45,7 +45,9 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
       {names.map((name, k) => {
         const value = at(name); const isTarget = k === target;
         const marked = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
-        const mood = holding ? 'idle' : marked;
+        // At the react the committed variable's slime shows the verdict, even when Tab or Enter has moved the focus on.
+        const committed = phase === 'react' && commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
+        const mood = committed >= 0 ? (k === committed ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle') : 'idle') : holding ? 'idle' : marked;
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
           <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}

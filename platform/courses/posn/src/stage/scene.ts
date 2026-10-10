@@ -126,8 +126,10 @@ export function sceneModel(input: SceneInput): SceneModel {
   // them, the plant does not. A line that reads them is checked with the child's own values (stage/c.ts sameRowSource: 2564
   // Q1's sum = sum + x), so a wrong sum is a look again, never a sprout (Relief 16:39 P2 17 and 21).
   const checkable = recipe.cells.filter(cell => cell.recipe).map(cell => cell.column);
-  const sproutOf = (k: number, state: SlotState) => state === 'walked'
-    || (state === 'saved' && checkable.length > 0 && checkable.every(c => viewsOf(k)[c]?.mark === 'fits'));
+  // The chosen round sprouts only once every one of its boxes has settled: a box still being typed (even one the code cannot
+  // check, such as a printed letter) never grows the plant at the keystroke (Relief 00:28 P2 52: grow, vanish, regrow).
+  const sproutOf = (k: number, state: SlotState) => (k !== r || recipe.cells.every(cell => settled(cell.column))) && (state === 'walked'
+    || (state === 'saved' && checkable.length > 0 && checkable.every(c => viewsOf(k)[c]?.mark === 'fits')));
   const committed = states.flatMap((state, k) => (k >= example && state ? [{ row: k, state, sprout: sproutOf(k, state) }] : []));
 
   // The goal (R2): the first round whose loop cell the child wrote and whose check, with the child's values, is false.

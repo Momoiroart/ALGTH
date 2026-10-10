@@ -115,12 +115,14 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // on a move to another box. Bright only for checked fits; own-pattern and saved stay neutral (S2). The pinned copy
   // (quiet) plays the beat without its sound, so a sound never plays twice and the phone's pinned scene still moves.
   const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
-  // The game's live line (brief 3.13, check 56): the loop's end and the reached flag, from committed values, at most one every 2 s.
-  const live = useLiveLine(won ? 'won' : ended ? 'ended' : '');
   // The Director (v2 plan 3.0): the column's neutral act first (the same for any value), then the mark's react.
   const act = actOf(recipe, col);
   const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
   const phase = stage.phase;
+  // The neutral act holds the verdict's words too: the line under the scene and the live line wait for the react.
+  const holding = phase === 'highlight' || phase === 'act';
+  // The game's live line (brief 3.13, check 56): the loop's end and the reached flag, from committed values, at most one every 2 s.
+  const live = useLiveLine(won ? 'won' : ended && !holding ? 'ended' : '');
   // A round the child just finished right: its sound and its dot's pop are the verdict, so they wait for the commit's react
   // (v2 plan 3.0: never during the neutral act). A burst that cut the beat, or a still device, plays them without waiting.
   const tween = useRef<{ progress: (value: number) => { kill: () => void } } | null>(null);
@@ -145,7 +147,9 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
   // A20 (v2 plan 10.4): before the child writes anything in this lesson, the game's line teaches the page's verbs.
   const blank = rows.slice(example).every(each => each.every(cell => !norm(cell)));
-  const says = ended ? t.gameEnded : r < example ? t.stageGiven
+  // The line under the scene says the verdict with the scene, from the react on (Relief 00:28 P2 53); during the neutral
+  // act it shows the child's own value being worked out.
+  const says = holding ? (mine ? '…' : t.gameIdle) : ended ? t.gameEnded : r < example ? t.stageGiven
     : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
     : mine ? '…' : blank ? t.gameLegend : t.gameIdle;
