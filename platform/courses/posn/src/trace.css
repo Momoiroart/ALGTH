@@ -1145,6 +1145,15 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 /* A10: Tumtum leans toward the chosen plot (the focus only). */
 .garden-tumtum{transform:rotate(var(--lean,0deg));transform-origin:50% 100%}
 .garden-dig,.garden-dent{display:block;transform-origin:50% 100%}
+/* Tumtum's B' sprite (GPT G1): one 192 px atlas cell scaled to --size; the Director picks the clip and frame (the frames
+   are the motion, nothing keyframed here). Lite, calm and reduced motion keep the flat SVG master instead. */
+.garden-sprite{--size:64px;display:block;width:var(--size);height:var(--size);background-repeat:no-repeat;background-size:calc(var(--aw) / 192 * var(--size)) calc(var(--ah) / 192 * var(--size));background-position:calc(var(--fx) / -192 * var(--size)) calc(var(--fy) / -192 * var(--size))}
+@media (max-width:759px){.garden-sprite{--size:52px}}
+/* The sprite needs a little more room than the flat master beside the explorer (64 + 40 px wide, 52 + 32 narrow). */
+.garden-helpers:has(.garden-sprite){width:110px}
+@media (max-width:759px){.garden-helpers:has(.garden-sprite){width:88px}}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-helpers:has(.garden-sprite){width:100px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-sprite{--size:56px}
 /* A14: the fog's density follows walked rounds only. */
 .garden-fog{opacity:var(--fog,1)}
 html[data-lite] .garden-firefly{box-shadow:none}
@@ -1156,7 +1165,6 @@ html[data-lite] .garden-firefly{box-shadow:none}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-puff{animation:garden-puff .4s cubic-bezier(.16,1,.3,1) .24s both}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=work][data-beat=act] .garden-drip{animation:garden-drip .36s cubic-bezier(.55,0,.75,.2) both}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] .garden-bed:has(.garden-fx) .garden-stake{animation:garden-pop .36s cubic-bezier(.34,1.56,.64,1) both}
-  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-dig{animation:garden-dig .48s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]):not([data-lite]) .garden-dent[data-on]{animation:garden-squish .34s cubic-bezier(.34,1.56,.64,1)}
   html:not([data-motion=calm]):not([data-lite]) .garden-burst::before{animation:garden-glow .3s ease-out both}
   html:not([data-motion=calm]):not([data-lite]) .garden-burst>i{animation:garden-spark .3s cubic-bezier(.16,1,.3,1) both}
@@ -1168,7 +1176,6 @@ html[data-lite] .garden-firefly{box-shadow:none}
   @keyframes garden-puff{0%{opacity:0;transform:scale(.4)}40%{opacity:.85}100%{opacity:0;transform:scale(1.25,1)}}
   @keyframes garden-drip{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(16px) scale(.8,1.1)}}
   @keyframes garden-pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
-  @keyframes garden-dig{0%,100%{transform:none}35%{transform:translateY(2px) scale(1.06,.92) rotate(6deg)}70%{transform:translateY(-3px) rotate(-3deg)}}
   @keyframes garden-squish{0%{transform:none}30%{transform:scale(1.12,.84)}65%{transform:scale(.95,1.06)}100%{transform:none}}
   @keyframes garden-glow{0%{opacity:0;transform:scale(.5)}35%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
   @keyframes garden-spark{0%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(0)}30%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(-26px)}}

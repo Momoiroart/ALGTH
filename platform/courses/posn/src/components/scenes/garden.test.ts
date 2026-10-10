@@ -16,6 +16,8 @@ import { GardenScene, REWARD_MS, rewarded } from './GardenScene.tsx';
 import { SlimeScene } from './SlimeScene.tsx';
 import { sceneFor, type GameSceneProps } from './index.ts';
 import { sceneModel } from '../../stage/scene.ts';
+import { ACT_MS } from './beat.ts';
+import { TUMTUM_DIRECTOR } from '@algorithmics/lantern-art/tumtum';
 import { rowViews, valueAt } from '../../stage/run.ts';
 
 async function setup(raw: TraceLesson) {
@@ -259,7 +261,7 @@ describe('C1 Garden B′: the Director on the flat garden (plan 3.0, 10.4; recon
     const block = css.slice(css.indexOf("/* Garden B' (v2 plan 10.4, C1"));
     expect(block.length).toBeGreaterThan(100);
     const motion = block.slice(block.indexOf('@media (prefers-reduced-motion:no-preference){'));
-    for (const name of ['garden-fly', 'garden-puff', 'garden-drip', 'garden-pop', 'garden-dig', 'garden-squish', 'garden-glow', 'garden-spark', 'garden-ghost', 'garden-drift', 'garden-float'])
+    for (const name of ['garden-fly', 'garden-puff', 'garden-drip', 'garden-pop', 'garden-squish', 'garden-glow', 'garden-spark', 'garden-ghost', 'garden-drift', 'garden-float'])
       expect(motion, name).toMatch(new RegExp(`@keyframes ${name}\\{`));
     for (const frames of motion.matchAll(/@keyframes [\w-]+\{([^@]*?)\}\n/g)) expect(frames[1]).not.toMatch(/\b(?:width|height|top|left|margin|padding)\s*:/);
     expect(block.slice(0, block.indexOf('@media (prefers-reduced-motion'))).not.toMatch(/animation:/);
@@ -275,5 +277,17 @@ describe('C1 Garden B′: the Director on the flat garden (plan 3.0, 10.4; recon
     expect(act).toMatch(/class="trace-game-slot" data-target="true" data-mood="idle"[^>]*aria-label="[^"]*Fits the code"/);
     const react = renderToStaticMarkup(createElement(SlimeScene, { ...fits, phase: 'react', verdict: 'fits' }));
     expect(react).toMatch(/data-target="true" data-mood="fits"/);
+  });
+});
+
+describe('Tumtum B′ sprite in the garden (GPT G1)', () => {
+  it('the Director and the sprite contract agree on every length; still devices draw the flat master and ask for no sheet', async () => {
+    expect(ACT_MS.highlight).toBe(TUMTUM_DIRECTOR.highlightMs);
+    expect([ACT_MS.act.step, ACT_MS.act.outer, ACT_MS.act.work, ACT_MS.react]).toEqual([TUMTUM_DIRECTOR.stepActMs, TUMTUM_DIRECTOR.stepActMs, TUMTUM_DIRECTOR.workActMs, TUMTUM_DIRECTOR.reactMs]);
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const html = draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [s.real[ex]]), ex, 0));
+    expect(html).toContain('data-friend="tumtum"');
+    expect(html).not.toMatch(/garden-sprite|\.webp/);
   });
 });

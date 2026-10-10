@@ -11,6 +11,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
 import { FriendArt, type Pose } from '@algorithmics/lantern-art';
+import { TUMTUM_CELL, tumtumFrame, tumtumPoster, tumtumSheet, tumtumUrls, type TumtumClip } from '@algorithmics/lantern-art/tumtum';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import { norm } from '../../trace-core.ts';
@@ -85,6 +86,41 @@ function SeedFlight({ run, to }: { run: { n: number; from: string; row: number }
     <span className="garden-flight" aria-hidden="true" style={{ left: path.x, top: path.y, ['--dx' as string]: `${path.dx}px`, ['--dy' as string]: `${path.dy}px` }}>
       {Array.from({ length: SEEDS }, (_, k) => <i key={k} style={{ ['--k' as string]: k, ['--spread' as string]: `${(k - (SEEDS - 1) / 2) * 7}px` }}/>)}
     </span>, document.body);
+}
+
+/**
+ * Tumtum, B' (v2 plan 10.2 item 1; GPT G1 sprites): the Director picks the clip, never a value. Highlight shows the rest
+ * pose; the neutral act is dig then plant (a step or a new outer round) or one drip (any other line); the react is fits
+ * for a checked fits, look for a look again and the rest pose for saved or pattern; idle loops its breath and blink. Lite,
+ * calm, reduced motion and the server keep the approved flat master, and those never fetch a sheet.
+ */
+function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: string | null; verdict: string | null; pose: Pose }) {
+  const [moving] = useState(() => !still());
+  const [now, setNow] = useState(0);
+  const since = useRef(0);
+  // The clock restarts with each phase; finite clips run on frames, idle at its own 6 fps, paused while the tab is hidden.
+  useEffect(() => {
+    if (!moving) return;
+    since.current = performance.now(); setNow(0);
+    let frame = 0; let timer: ReturnType<typeof setInterval> | undefined;
+    const tick = () => setNow(performance.now() - since.current);
+    if (phase === 'idle') timer = setInterval(() => { if (!document.hidden) tick(); }, 1000 / 6);
+    else { const loop = () => { tick(); frame = requestAnimationFrame(loop); }; frame = requestAnimationFrame(loop); }
+    return () => { cancelAnimationFrame(frame); if (timer) clearInterval(timer); };
+  }, [moving, phase]);
+  useEffect(() => { if (moving) for (const url of tumtumUrls()) { const image = new Image(); image.src = url; } }, [moving]);
+  if (!moving) return <FriendArt friend="tumtum" pose={pose} className="garden-breathe"/>;
+  const digging = act === 'step' || act === 'outer';
+  const clip: TumtumClip | null = phase === 'act' ? (digging ? (now < 260 ? 'dig' : 'plant') : 'drip')
+    : phase === 'react' ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : null)
+    : phase === 'idle' ? 'idle' : null;
+  const sheet = clip ? tumtumSheet(clip) : null;
+  const at = clip ? tumtumFrame(clip, clip === 'plant' ? now - 260 : now) : null;
+  return (
+    <span className="garden-sprite" data-clip={clip ?? 'rest'} style={sheet && at ? {
+      backgroundImage: `url("${sheet.url}")`, ['--aw' as string]: sheet.atlas[0], ['--ah' as string]: sheet.atlas[1], ['--fx' as string]: at.x, ['--fy' as string]: at.y,
+    } : { backgroundImage: `url("${tumtumPoster()}")`, ['--aw' as string]: TUMTUM_CELL, ['--ah' as string]: TUMTUM_CELL, ['--fx' as string]: 0, ['--fy' as string]: 0 }}/>
+  );
 }
 
 /** A13: the reward is for a checked fits only, from its react (saved, pattern and look stay neutral; the Owner, 21:32). */
@@ -181,7 +217,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         {explorer && <span className="garden-explorer"><span className="garden-breathe">{explorer}</span></span>}
         <span className="garden-tumtum" style={{ ['--lean' as string]: `${lean}deg` }} onPointerDown={press}>
           {/* Lean on the outer box, the dig on this one, the squish on the keyed inner one: no animation undoes another. */}
-          <span className="garden-dig"><span key={dent} className="garden-dent" data-on={dent > 0 || undefined}><FriendArt friend="tumtum" pose={tumtum} className="garden-breathe"/></span></span>
+          <span className="garden-dig"><span key={dent} className="garden-dent" data-on={dent > 0 || undefined}><TumtumSprite phase={phase} act={act} verdict={verdict} pose={tumtum}/></span></span>
         </span>
       </>}
     </span>
