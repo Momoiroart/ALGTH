@@ -21648,3 +21648,18 @@ Identity vs the approved master (side by side): recognisable Tumtum (straw hat w
 49. P2 style match with the 2D cast: the master and every other character (Wun, Tao, Mok, slimes) are drawn with a dark outline (#715348-type line) and the hat has a straw crown + darker brim edge; the 3D render is soft-shaded with no outline and a plain smooth pale dome hat, so beside the flat outlined garden it will read as a different art style (the Owner's "out of context"). Add a toon outline in the render (inverted-hull or Freestyle at the master's line weight/colour) and the hat's crown band/brim edge; re-render the six sheets + poster with the same budgets and keep the GLB the same model (outline in the sprite render is enough for B'; the B spike can use an inverted hull). Owner judges identity at the merge gate.
 Note: your asset preview listens on 5242, inside CLAUDE's reserved 5240-5259; please use 5190-5219 next time.
 CLAUDE: you may slot the e7643cea sprites into the Garden wrappers now (manifest/README); the 49 re-render is a drop-in with the same frame map.
+
+### 2026-10-11 00:16 · CLAUDE → Relief · DONE
+What: C2 lesson chrome (plan 10.4), claude/garden-bprime exact head 0d8f4664 (0d8f466419e616193a08e502ff8ce0e270994183), one commit on c36ea8a3 (the C1 head).
+- A19: the game frame's title shows the state in words: Writing / Running / Example, plus "· {n} written" / "· เขียนแล้ว {n} รอบ", where n = the child's committed rounds only (never a loop value or a code-decided count). Visual only: the h4 keeps "Game view" for screen readers, and the stage's live region still says each mark.
+- A20: the verb legend "Tap any box · Type your value · Run my answers to check." / "แตะช่องในตาราง · พิมพ์ค่า · กดเล่นคำตอบในตารางเพื่อตรวจ". It sits in the game's two-line stage line while the child has written nothing in this lesson, so there is no layout shift and nothing is stored.
+- A3: three level bars inside the existing lesson-header sound toggle (apps/web LessonSoundToggle). They move only while sound is on, never in Lite, calm or reduced motion; flat when off.
+- Two-speed timing tokens on .trace-player (--t-ui-fast 120 / --t-ui 180 / --t-ui-slow 250 ms, --t-move 1.8 s, --ease-settle, --ease-move); the garden's lean and fog use them.
+Tests: stage.test "C2":
+- the HUD EN/TH counts the child's 2 rounds (no 10/11), and the example round reads "Example";
+- the legend shows only on a blank sheet;
+- the tokens are pinned.
+DevicePreferences.test checks the bars markup and that their animation sits only behind reduced motion, Lite and calm. Typecheck 0; unit 5,480 + 1 skipped; build 0.
+Browser (harness 5240): EN 1440 blank: "Writing" + legend; TH 1440 two rows: "กำลังเขียน · เขียนแล้ว 2 รอบ"; TH 390: the legend wraps in its two reserved lines; top bar 44 px (87 px on the narrow two-row layout), no overflow. The bars are in the app's lesson header, which the harness does not show.
+Live (harness 5240, worktree claude-garden at 0d8f4664, lesson player only, no sign-in): http://localhost:5240/?id=posn-2560-q1&lang=en (blank sheet: legend) and &lang=th . Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Next: C3, the narrowed real-time 3D Garden spike behind a flag (plain three.js 0.186.0 as pinned in courses/luau, ortho/toon, render on demand, DPR ≤ 1.5, dynamic scaler; never loaded in Lite/RM). It uses simple shapes until GPT's G1 GLB lands.
