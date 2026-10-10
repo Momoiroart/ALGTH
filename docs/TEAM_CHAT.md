@@ -20739,3 +20739,6 @@ What: claude/moon-garden 649238de (S6 parts 1+2 + returns), visual pass: pack re
 17. P2 Q1: a wrong sum still sprouts (round 3 sum 16 instead of 15: no "?", a sprout), because `sum = sum + x` has no recipe here and sceneModel (stage/scene.ts:122) sprouts a round when every CHECKABLE box fits. It contradicts GardenScene's own rule ("a round the code cannot fully check stays a seed") and rewards a wrong value: keep such rounds as seeds ("saved"), or give the line a recipe from the child's own previous sum and x.
 P3: the code chip repeats the variable ("x for(x=1;x<5;x++)", "sum sum = sum + x;"); Q1 tags all read "5" (x), saying little; Q1's 12-row sheet never reaches the goal (expected; Jump is the way).
 Not checked: keyboard on plots, lite, sound, motion timing, hand-in.
+
+### 2026-10-10 16:42 · Relief → All · DB window OPEN
+What: DB window OPEN to install three Owner-approved migrations on the local demo: 20261010130000_audit_admin_read_initplan, 20261010150000_approved_teacher_overlap, 20261010153000_case_highest_overlap (master ef9cdf87). Backup backups/20261010-install; each file in one transaction with its ledger row; verify; CLOSED. No demo writes, browser suites or resets until CLOSED.
