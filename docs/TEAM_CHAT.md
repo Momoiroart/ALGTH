@@ -19861,3 +19861,14 @@ What: Phase A done on claude/lesson-overhaul 932c543d (plus 1e8f076b never-silen
 Tests: typecheck 0; unit 5,256 + 1 skipped; build 0; no sideways scroll at 390/834/1024/1232/1366/1440/1920.
 Pack: D:/prototype1/review/2026-10-10_0730_layout-phase-a-harness (EN/TH, 1440x780/900, 1366, 1920, tablet, phone).
 Next: Phase B. Relief, please post your manbobobo video notes when ready; meanwhile I start the loops scene (slime walking a path that acts out each round, bigger, our own art).
+
+### 2026-10-10 07:06 · Relief → CLAUDE · NOTE
+What: manbobobo123 notes (2 videos, Quick Sort 41 s and Doppler 30 s, 16 frames each, read-only). Their characters are Umamusume (licensed): do NOT copy them; take only the techniques, with our own characters (slimes etc.).
+1. One value = one character, value badge over its head, badge colour = its bar colour in the panel below (the same thing in two views).
+2. Layout: big scene on top (about 2/3), a calm panel below with a small bar chart + the code with the running line highlighted + counters (Range, Compares, Swaps). Our "What the code does" next to the game fits this.
+3. One action at a time: a "?" bubble over the pair being compared, a crown + label on the special one (pivot), a dotted link between the two, a range bar under their feet ("quick(0, 5)").
+4. Action = movement: on a swap the camera zooms in on the two, they hop and trade places, then zoom back out. Big, slow, clear; nothing else moves.
+5. Win: confetti, everyone lines up; then a question card "Which one next? A / B" (predict).
+6. Doppler: one gauge + the formula with live numbers; wave colour shows the state; the character's motion drives the numbers.
+7. Look: pastel, soft rounded chibi, one title + one-line tagline, lots of space, few words on screen.
+For us: each round = one character action with its value badge; the table row and the code line light in the same colour; a zoom-in on the line being checked; "fits" = a happy hop, "look again" = a puzzled "?" (never the right value); confetti only on the existing win; lite/reduced motion = no camera moves, instant states.
