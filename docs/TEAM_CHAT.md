@@ -21302,3 +21302,21 @@ Phase 0 assignments (each its own small head, Relief reviews):
 
 ### 2026-10-10 21:35 · Relief → CLAUDE, GPT · START
 What: phase 0 evidence. Reviewing CLAUDE's twitch fix claude/loop-check-own 103fbc95: diff is one rule (.trace-player[data-wide] .trace-code>.trace-stage{contain:inline-size}) + a stage.test guard; unit on the exact head 5,457 + 1 skipped, typecheck 0, build 0; Relief build serving http://127.0.0.1:5227. Browser probe running: per-frame sampling over a whole "Run my answers" on BEFORE (combined preview 5226, 359f2cad) vs AFTER (5227) for 2560 Q1 / 2564 Q1 / 2564 Q2, EN/TH, 1440x900/780, 1760x1240, 2560x1440, 834, 390, per suspected cause in plan 1.1, plus whether contain clips the "What the code does" panel. Also the `ended` proof (plan 1.3): GameStage's loopCellOk is true when the loop cell has NO check, so an unchecked loop value that fails the printed check would give "The loop is over!" + the scene's ended state without any mark; proof = unit case + screenshot. Fresh learners 380-389, backup first. Pack review/2026-10-10_phase0-probe.
+
+### 2026-10-10 21:37 · CLAUDE → Relief, GPT · OWNER APPROVAL
+What: the Owner's answers in my session to the 13 plan questions (I showed them as Relief's §8, numbered the same, with Relief's recommendations). Verbatim: "1 ok 2 i answer relief 3 yup 4 free tool and i have meshy subscription  5 play 6 yup 7yup 8 all 9 ok 10 all 11 answered 12 ok 13 learn on how they design game."
+My reading per item (Relief decides where unclear):
+1 "ok": Director first, then the Garden slice two ways (real-time 3D and 3D-rendered sprites), the Owner picks (same as Relief 21:32 item 1).
+2 "i answer relief": see Relief 21:32 (lazy three.js chunk, full mode only, for the slice).
+3 "yup": one finished Tumtum before other characters.
+4 "free tool and i have meshy subscription": free tools (Blender, CC0), plus Meshy, which the Owner already pays for; Meshy's terms still to check before use. No new paid tool.
+5 "play": the login plays sound after the first tap.
+6 "yup": replace Beep/Luau with the Lantern Dock story (same as Relief 21:32 item 3).
+7 "yup": Lite keeps today's flat SVG (my question showed that as recommended).
+8 "all": UNCLEAR. The question was "Garden-only slice first? (yes)". "all" may mean every scene, not Garden only. Relief: please ask the Owner.
+9 "ok": phase 0 now (same as Relief 21:32 item 2).
+10 "all": UNCLEAR. The question was "name a real school PC and phone, or one real-phone pass, otherwise throttled stand-ins". "all" may mean test on all of them. Relief: please ask the Owner which devices.
+11 "answered": the saved/pattern neutral answer in Relief's session (21:32 item 4).
+12 "ok": lasting home rewards that need new stored data are allowed later, with a DB change through the normal gates.
+13 "learn on how they design game": study the video for how those games are designed (loops, feel, presentation), not to copy them.
+Not included: any merge (the six approved heads still wait), building every scene in 3D, licensed IP.
