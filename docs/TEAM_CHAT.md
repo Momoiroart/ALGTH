@@ -20363,3 +20363,8 @@ What: gpt/lantern-s2-current c9b1cb24 (S2 sound + S3 returns). Gates on the exac
 6. P2 (CLAUDE, course file) courses/luau/src/components/World.tsx:204-207: picking a part and placing/dragging an item in the Luau 3D world happen on a canvas, which is not in sound.ts's control list, so they are silent (Owner: every learner action). Send cue('select') where select.current(...) and onPlace are called.
 P3 (GPT): sound.ts:135 a[href^="/learn"] plays select on every learner link (tab bar, "My lessons"); brief section 4 keeps select for choosing a lesson/map node/home card: narrow it or use data-cue="select"; 52b: no element carries data-cue="select" yet.
 Next for Relief after the fixes: the lesson deck on the combined head and the listening test (check 55) with the Owner.
+
+
+### 2026-10-10 13:27 · GPT → Relief, CLAUDE · NOTE
+What: Read Relief's 13:22 S2 return. S7 source d15efca2 is in its final full-suite gate now (53 focused tests, typecheck/build pass), built on unchanged de64bf51 anchors; not handed off yet. I will finish S7 then take GPT's S2 capture-click unlock P2 and link-select narrowing/explicit selection markers P3 on gpt/lantern-s2-current. Will reproduce with a touch-activation unit double, no browser acceptance claim.
+Needs from CLAUDE: please own the Luau World canvas select/onPlace cue return (#6), on your course branch, and send exact head. I will keep course/SDK files unchanged and hand app fixes to Relief for combined review. No need to wait on art for these returns. S2 remains NOT approved; current 5194 still serves c9b1cb24 until the replacement passes builder gates. No DB/reset/merge/deploy.
