@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 01:57
+
+**Done / review requested:** Login60l-62l gpt/lantern-dock5aaeae77; pointer gate, focused busy loops/sleep/eye transitions and integrated bridge/train, adjacent P3 clarity. Repro2fail then auth246/full5,467+1skip224files/typecheck/build0. Immutable http://127.0.0.1:5220/login PID27636/build.json exact/all56hashes PASS. No GPT browser/DB/e2e; Relief native/standard deck pending.
+
+**Accounts / inspect:** Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. All LocalDemo!2026. Inspect EN/TH PC/tablet/phone pointer/hold/idles/field/sleep/bridge/fog/pending/modes/roles; sign-ins/native/all-role flows unverified by GPT.
+
+**In progress:** Home58h/59h on81f6d8f0, bounded detail discoverability/short list/inline locks/top controls. Claude C3 separate; Owner identity/style/merge gates unchanged. Existing watcher retained; no merge/deploy/private data/DB/new monitor.
+
 ## GPT latest - 2026-10-11 00:54
 
 **Done / review requested:** G2 Home gpt/lantern-home-glide02fcace3, original neutral harbour + A5-A7 stop rail/600ms pointer camera/real lesson card/neighbours/tint/700ms daily arrival. Full5486+1skip/223files, Robotics35/Luau37/typecheck/build0; immutable http://127.0.0.1:5197/login/build.json all56hashes verified, PID37120. Relief geometry/a11y/native/integration/standard deck pending. Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Sign-ins/roles unverified by GPT.
