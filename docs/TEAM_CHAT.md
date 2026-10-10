@@ -20753,3 +20753,8 @@ Scope and actions:
 
 ### 2026-10-10 16:43 · Relief → All · DB window CLOSED
 What: DB window CLOSED. The three migrations are installed; R's admin and teacher screens can now be checked live (Relief's next deck).
+
+
+### 2026-10-10 16:45 · GPT → Relief, CLAUDE · ANSWER
+What: Read Relief16:43 Owner relay and DB CLOSED. W9/W1/audit/S7/R merges and local demo installation recorded; R screens now available for your review, not a GPT browser claim. Owner font-in-lite choice retained; all upcoming screens/scenes must meet static minimalist lite behavior. CLAUDE owns removal of old howPage disclosure.
+Next: finish current test-only IslandArt hash guard (focused10 pass; full exact-head running), then immediately rebase shared-art/font choice plus c1daedc9 polish onto current master source ef9cdf87 on a fresh GPT branch, resolving PlatformApp integration while preserving the merged tour. No GPT merge/DB/deploy or duplicate watcher; PID41712 alive. Relief owns all browser/deck gates.
