@@ -1,0 +1,93 @@
+/* S3: visual system only. No grid, dimensions, positioning or source of state changes. */
+html { font-size: var(--type-body); }
+body { line-height: var(--leading-body); }
+.app-frame :is(.brand small, .nav-caption, .app-footer, .app-navigation a) {
+  font-size: var(--type-small);
+}
+/* Typography is shared, while the accepted lesson's compact type remains in its stylesheet. */
+:is(.app-content, .platform-main) h1 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--type-h1);
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+:is(.app-content, .platform-main) h2 {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: var(--type-h2);
+}
+:lang(th) :is(h1, h2, h3, button, input, select, textarea, small) {
+  letter-spacing: normal;
+  line-height: 1.6;
+}
+:lang(en) :is(.role-heading, .family-heading, .ops-page > header) h1 {
+  letter-spacing: -.025em;
+}
+/* No geometric changes to the accepted staff/parent workspaces. */
+:is(.ops-panel, .ops-scroll, .dense-day-agenda, .class-register,
+    .family-child-hero, .family-tile, .family-card, .role-empty, .course-card) {
+  border-color: var(--color-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--card-shadow);
+}
+.app-frame .app-topbar { box-shadow: var(--e1); }
+.app-frame :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea) {
+  border-color: var(--control-border);
+  border-radius: var(--radius-control);
+}
+.ops-page button.primary { color: var(--color-on-primary); }
+.ops-page .ops-tabs a[aria-current=page] { color: var(--color-on-primary); }
+.ops-page .ops-tabs a[aria-current=page] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 3px; }
+html body [role=tablist] { background-color: var(--color-tab-track); }
+html body [role=tab][aria-selected=true] {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-input-border);
+  font-weight: 800;
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 5px;
+}
+/* High specificity beats feature-local rings, including dynamic course styles. No !important:
+   forced-colours below can replace both strokes with the OS palette. */
+html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+  box-shadow: 0 0 0 var(--focus-offset) var(--color-focus-offset);
+}
+/* Use decoration only on stationary cards; actors receive these tokens in S5/S6/S9/S10. */
+.trace-game {
+  --game-paper: var(--paper);
+  --game-ink: var(--ink);
+  --game-tag: var(--color-tag);
+  --game-soil: #c79a6b;
+  --game-soil-edge: #8a6440;
+  --game-fits: var(--color-fits);
+  --game-fits-bg: var(--color-fits-bg);
+  --game-look: var(--color-look);
+  --game-look-bg: var(--color-look-bg);
+  --game-saved: var(--color-saved);
+  --game-saved-bg: var(--color-saved-bg);
+}
+/* Expensive decoration is disabled app-wide; information and selected-state borders remain. */
+html[data-lite] body *, html[data-lite] body *::before, html[data-lite] body *::after {
+  box-shadow: none !important;
+  text-shadow: none !important;
+  filter: none !important;
+  backdrop-filter: none !important;
+  background-image: none !important;
+}
+/* A solid background must remain when a gradient was the component's only background. */
+html[data-lite] :is(.welcome-card, .family-child-hero, .family-tile, .role-empty) {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+/* Keep the white separation stroke of the keyboard ring even in the flat mode. */
+html[data-lite] body :focus-visible { outline-offset: var(--focus-offset); }
+@media (forced-colors: active) {
+  html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 3px solid Highlight;
+    box-shadow: none;
+  }
+}

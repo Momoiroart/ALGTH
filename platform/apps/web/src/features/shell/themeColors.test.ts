@@ -11,7 +11,7 @@ describe('theme primary colour always reaches AA', () => {
     test(`${dark ? 'dark' : 'light'} mode, ${picks.length} colours`, () => {
       for (const color of picks) {
         const { primary, onPrimary, soft } = themeColors(color, dark);
-        const surfaces = dark ? ['#20283b', '#151b2b'] : ['#ffffff', '#f7f8fc'];
+      const surfaces = dark ? ['#20283b', '#151b2b'] : ['#ffffff', '#fbf8f3'];
         for (const partner of [onPrimary, soft, ...surfaces]) expect(contrast(primary, partner), `${color} → ${primary} on ${partner}`).toBeGreaterThanOrEqual(4.5);
       }
     });
@@ -74,6 +74,9 @@ describe('the focus ring in the theme’s primary', () => {
       // The primary itself, by its full name: --color-primary-soft is no ring colour (1:1 on the soft tint; Relief's 16:54 P2).
       .filter(([, colour]) => !/^var\(--color-primary\s*[,)]/.test(colour)).map(([where, colour]) => `${where} → ${colour}`);
     expect(kept.sort()).toEqual([
+      // S3 ink ring supersedes the feature-local primary rings. Forced colours use the OS palette.
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible → Highlight',
       // Focus targets of the skip link and the page heading, not controls.
       'apps/web/src/app.css: main → none',
       'apps/web/src/features/shell/platform-shell.css: .app-content:focus → none',
