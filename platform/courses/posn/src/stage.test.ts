@@ -538,12 +538,12 @@ describe('Relief 14:19 review fixes', () => {
   it('P2 6: the leader walks only rounds with a checked value, all of them fitting', async () => {
     const s = await setup(posn2560q1);
     const html = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['2', '5', '8', '6']]), { row: 2, col: 1 });
-    expect(html).toMatch(/data-walked="true"[^>]*aria-label="Round 2, Done"/);
-    expect(html).not.toMatch(/data-walked="true"[^>]*aria-label="Round 3/);
+    expect(html).toMatch(/data-state="walked"[^>]*aria-label="Round 2, Done"/);
+    expect(html).not.toMatch(/data-state="walked"[^>]*aria-label="Round 3/);
     const q3 = await setup(posn2560q3);
     const junk = q3.real.slice(1, 4).map(row => row.map(() => 'W'));
     const q3html = stage(q3, paperRows(q3.rounds, posn2560q3.table, junk), { row: 1, col: 0 });
-    for (let r = 2; r <= 4; r++) expect(q3html).not.toMatch(new RegExp(`data-walked="true"[^>]*aria-label="Round ${r}`));
+    for (let r = 2; r <= 4; r++) expect(q3html).not.toMatch(new RegExp(`data-state="walked"[^>]*aria-label="Round ${r}`));
   });
   it('P2 10 and 11: the float is the change since the same variable’s last value; the game says what the clear view says', async () => {
     const s = await setup(posn2560q1);
@@ -576,9 +576,9 @@ describe('Relief 14:19 review fixes', () => {
     const html = stage(s, paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 10)), { row: 5, col: 1 });
     // One round tracker (brief B5, check 11): the slimes' stones, a window of six, one tab stop, each with a label.
     expect(html).not.toContain('class="trace-game-dot"');
-    const track = html.slice(html.indexOf('class="trace-journey"'), html.indexOf('class="trace-journey-hero"'));
+    const track = html.slice(html.indexOf('class="scene-track"'), html.indexOf('class="scene-fog"'));
     expect(html.match(/role="group" aria-label="Your rounds"/g)?.length).toBe(1);
-    expect(track.match(/<button[^>]*class="trace-journey-stone"[^>]*aria-label="Round \d+[^"]*"/g)?.length).toBe(6);
+    expect(track.match(/<button[^>]*class="scene-stone"[^>]*aria-label="Round \d+[^"]*"/g)?.length).toBe(6);
     expect(track.match(/tabindex="0"/g)?.length).toBe(1);
     expect(html).toMatch(/aria-label="y = [^"]*, (Fits the code|Look again)"/);
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');

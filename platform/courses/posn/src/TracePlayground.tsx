@@ -23,7 +23,6 @@ import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
 import { colourMap } from './components/scenes/colours.ts';
-import { sceneFor } from './components/scenes/index.ts';
 import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
@@ -38,7 +37,6 @@ import {
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
 import { rowViews } from './stage/run.ts';
-import { softMark } from './stage/jump.ts';
 import './trace.css';
 
 export type { Prediction };
@@ -440,7 +438,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
   const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
   const stripLabel = stripCell ? { label: stripCell.text ? unitName(ctx.t, stripCell.unit) : cellName(ctx.t, stripCell, fill(ctx.t.round, { n: stageFocus.row + 1 })), code: stripCell.text } : null;
-  const pickCell = (row: number, col: number) => document.getElementById(`${id}-r${row}-c${col}`)?.focus();
+  // The scene's next stone past the table's last row picks the add-a-round button (the answer when the table is full).
+  const pickCell = (row: number, col: number) => (document.getElementById(`${id}-r${row}-c${col}`) ?? (row >= table.example + sheet.rows.length ? document.getElementById(`${id}-add`) ?? answerRef.current : null))?.focus();
   // The first empty box of the child's table, else the add-a-round button (the Jump card's action, brief 3.7).
   const focusTable = () => {
     const boxes = [...document.querySelectorAll<HTMLInputElement>(`input[id^="${id}-r"]`)].filter(box => /-r\d+-c\d+$/.test(box.id) && !box.disabled && !box.readOnly);
@@ -459,17 +458,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       {recipe.cells[focusColumn]?.recipe && <MarkSlot t={ctx.t} mark={stripView.mark}/>}
     </>
   ) : null;
-  // A sound when the chosen box's mark settles (the Owner, 9 Oct 20:40): brighter for "fits the code", soft for "look
-  // again"; only a change on the same box, never a move between boxes. Words and icons still say it (never sound alone).
-  // A box the stage cannot check sounds too once it settles: soft for saved, the bright cue for "fits your pattern".
-  const softNow = focusColumn !== null && !recipe.cells[focusColumn]?.recipe && settled(focusColumn) ? softMark(mine, stageFocus.row, focusColumn) : null;
-  const focusMark = focusColumn === null ? null : softNow ? `soft-${softNow}` : stripView?.mark ?? null;
-  const lastMark = useRef<{ key: string; mark: string | null }>({ key: '', mark: null });
-  useEffect(() => {
-    const key = `${stageFocus.row}-${focusColumn}`; const was = lastMark.current;
-    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits' || focusMark === 'soft-pattern') cue(sceneFor(lesson.module).fitsCue ?? 'fits'); else if (focusMark === 'look') cue('look'); else if (focusMark === 'soft-saved') cue('pick'); }
-    lastMark.current = { key, mark: focusMark };
-  }, [focusMark, stageFocus.row, focusColumn]);
+  // The chosen box's mark sound plays with its beat in the arena's game (GameStage, brief R3): one sound per beat.
   const points = pointsText(t, lesson.points);
   // In a retry, a status line under the score: there from the retry's first hand-in (the result's heading takes focus
   // then), filled when the server says the pass was clean, so it is read out once, as it arrives. No XP: that stays as it was.

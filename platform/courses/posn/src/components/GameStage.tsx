@@ -13,12 +13,14 @@ import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellView, StageRecipe } from '../stage/model.ts';
-import { lastFull, softMark } from '../stage/jump.ts';
-import { pastEnd, rowViews, type StageFamily } from '../stage/run.ts';
+import { softMark } from '../stage/jump.ts';
+import { rowViews, type StageFamily } from '../stage/run.ts';
+import { roundStates, sceneModel } from '../stage/scene.ts';
 import { valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { sceneFor } from './scenes/index.ts';
+import { useBeat, useLiveLine } from './scenes/beat.ts';
 
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
@@ -54,22 +56,16 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // A copy's source slime: where the thrown number starts.
   const source = view?.from && recipe.cells[view.from.column]?.target ? names.indexOf(recipe.cells[view.from.column].target) : -1;
   const target = current?.target ? names.indexOf(current.target) : -1;
-  // The path of rounds: a round counts as walked when it has a checked value, every checked value in it fits, it is not
-  // past the loop's end, and nothing in it is still being typed (Relief 14:19 P2 6 and P3).
-  const base = lastFull(rows);
-  const rowMarks = (row: number) => rowViews(recipe, family, rows, row, chars, charTargets, row === r ? settled : undefined);
-  const walked = (row: number) => {
-    if (row < example) return true;
-    if (row > base || pastEnd(recipe, family, rows, row, chars, charTargets)) return false;
-    const marks = rowMarks(row);
-    return marks.some(each => each.mark === 'fits') && marks.every(each => each.mark !== 'look');
-  };
-  const states = rows.map((_, k) => walked(k));
+  // The engine's model (stage/scene.ts): what every scene draws. A round counts as walked only when every cell of it
+  // fits (brief R7); a round with a look again or a cell the code cannot check is not (nor one still being typed).
+  const input = { recipe, family, rows, row: r, col, example, chars, charTargets, settled, code };
+  const model = sceneModel(input);
+  const states = roundStates(input).map(state => state === 'given' || state === 'walked');
   let leader = 0; for (let k = 0; k < rows.length && states[k]; k++) leader = k;
   // A window of the path around the chosen round, so a long table never grows the panel.
   const from = Math.max(0, Math.min(r - Math.floor(PATH_WINDOW / 2), rows.length - PATH_WINDOW));
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
-  const { Scene, Marker, roundCue, ownTrack } = sceneFor(module);
+  const { Scene, Marker, roundCue, fitsCue, ownTrack } = sceneFor(module, recipe);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
   // A round the child just finished right: its dot pops once (GSAP; a calm or lite device keeps it still).
   const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
@@ -118,12 +114,19 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const soft = !current?.recipe && r >= example && settled(col) ? softMark(rows, r, col) : null;
   // The character cheers for a saved value too (never silent); the words say saved / fits your pattern, never right.
   const sceneView = view && soft ? { ...view, mark: 'fits' as const } : view;
+  // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
+  // on a move to another box. Bright for fits or "fits your pattern", soft for look again and for saved. The pinned copy
+  // (quiet) plays nothing, so a sound never plays twice.
+  const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
+  // The game's live line (brief 3.13, check 56): the loop's end and the reached flag, from committed values, at most one every 2 s.
+  const live = useLiveLine(won ? 'won' : ended ? 'ended' : '');
+  const phase = useBeat(`${r}-${col}`, beatMark, mark => (mark === 'fits' || mark === 'soft-pattern' ? fitsCue ?? 'fits' : mark === 'look' ? 'look' : mark === 'soft-saved' ? 'pick' : null), quiet);
   const says = ended ? t.gameEnded : r < example ? t.stageGiven
     : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
     : mine ? '…' : t.gameIdle;
   return (
-    <section className="trace-game" aria-labelledby={`${id}-game`}>
+    <section className="trace-game" aria-labelledby={`${id}-game`} data-beat={phase === 'idle' ? undefined : phase}>
       <div className="trace-game-top">
         <h4 id={`${id}-game`} className="trace-game-title">{t.gameTitle}</h4>
         <span className="trace-game-round">{t.gameRound} {r + 1}</span>
@@ -139,7 +142,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
-        onStep={step} stoneRef={k => node => { dots.current[k] = node; }}/>
+        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase}/>
       <p className="trace-game-says" aria-hidden="true">{says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}
@@ -172,7 +175,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       {won && <p className="trace-game-says" aria-hidden="true"><Prose text={fill(t.gameWon, { round: roundOf((goal ?? 1) - 1) })}/></p>}
       {/* The loop's end and the reached flag, said once to a screen reader (audit P2-5): the lines above are visual only,
           and the stage's live region says each mark. Always there, so a change in it is read out. */}
-      <p className="trace-sr" aria-live="polite">{won ? <Prose text={fill(t.gameWon, { round: roundOf((goal ?? 1) - 1) })}/> : ended ? t.gameEnded : ''}</p>
+      <p className="trace-sr" aria-live="polite">{live === 'won' ? <Prose text={fill(t.gameWon, { round: roundOf((goal ?? 1) - 1) })}/> : live === 'ended' ? t.gameEnded : ''}</p>
     </section>
   );
 }

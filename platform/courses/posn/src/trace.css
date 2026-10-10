@@ -820,7 +820,7 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-body{zoom:1}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-journey-team .trace-slime{width:auto;height:clamp(48px,46cqh,200px)}
 /* The walking hero stays smaller than every Holder (brief B4). */
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-journey-hero .trace-slime{width:auto;height:clamp(28px,18cqh,64px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .scene-explorer .trace-slime{width:auto;height:clamp(28px,18cqh,64px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game .trace-game-tag{font-size:clamp(15px,9cqh,28px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-name{font-size:clamp(14px,7cqh,22px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-bubble{font-size:clamp(14px,7cqh,20px)}
@@ -907,15 +907,45 @@ html[data-lite] .trace-garden-row{border-color:transparent}
    stone per round, the loop's check as the gate at its end (green while true, closed when false, gold at the end). */
 .trace-game-scene.trace-slimes{display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .trace-journey-team{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;flex:1 1 auto;min-height:0}
-.trace-journey{position:relative;flex:none;display:grid;grid-template-columns:repeat(var(--stones),minmax(0,1fr));align-items:end;gap:6px;padding:26px 128px 6px 8px;min-height:76px}
-/* Each stone is a 44 px button (brief B5: the one round tracker); the oval is drawn under its number. */
-.trace-player .trace-journey-stone{position:relative;z-index:0;justify-self:center;display:grid;place-items:end center;width:44px;height:44px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;cursor:pointer}
-.trace-player .trace-journey-stone:disabled{cursor:default}
-.trace-journey-stone::before{content:"";position:absolute;z-index:-1;left:4px;right:4px;bottom:0;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;box-sizing:border-box}
-.trace-journey-stone[data-walked]::before{background:#bfe8c6;border-color:#3f9d55}
-.trace-journey-stone[data-now]::before{border:3px solid #1b2440}
-.trace-game-scene .trace-journey-stone:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
-.trace-journey-hero{position:absolute;bottom:30px;pointer-events:none;left:calc(8px + (100% - 136px) * (var(--at) + .5) / var(--stones));transform:translateX(-50%);line-height:0;transition:left .45s cubic-bezier(.3,.7,.4,1)}
+/* The engine's primitives (components/scenes/primitives.tsx; brief R2, R10, B5). Track: the child's committed rounds as
+   44 px stones (the one round tracker), a plain dashed next stone, the fog with Mok at its edge, the goal at the far end. */
+.scene-track{position:relative;flex:none;display:flex;align-items:flex-end;gap:6px;padding:26px 8px 6px;min-height:76px}
+.scene-earlier{align-self:center;padding:0 2px;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#4a5570}
+.trace-player .scene-stone{position:relative;z-index:0;flex:none;display:grid;place-items:end center;width:44px;height:44px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;cursor:pointer}
+.scene-stone::before{content:"";position:absolute;z-index:-1;left:4px;right:4px;bottom:0;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;box-sizing:border-box}
+.scene-stone[data-state=walked]::before{background:#bfe8c6;border-color:#3f9d55}
+.scene-stone[data-state=look]::before{background:#fff4e5;border:2px dashed #b45309}
+.scene-stone[data-next]::before{background:none;border:2px dashed #8c8576}
+.scene-stone[data-now]::before{border:3px solid #1b2440}
+.trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
+.scene-explorer{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);line-height:0;pointer-events:none}
+.scene-fog{position:relative;flex:1 1 auto;align-self:stretch;min-width:24px;border-radius:12px;background:rgb(255 255 255/.45)}
+.scene-mok{position:absolute;left:0;bottom:0;line-height:0}
+.scene-goal{position:relative;flex:none;display:inline-flex;align-items:center}
+.scene-goal .trace-journey-gate{position:static}
+.scene-goal:not([data-state=reached])>:not(b){opacity:.55}
+.scene-goal-sign,.scene-goal-chip{position:absolute;bottom:calc(100% + 4px);right:0;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #8c8576;color:#1b2440;font:800 14px var(--font-body,inherit);width:max-content;max-width:180px}
+html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border-radius:0}
+/* Grid (nested loops): a bed per outer round the child wrote, a 44 px plot per committed round. */
+.scene-grid{display:flex;flex-direction:column;gap:6px}
+.scene-bed{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.scene-bed-key{min-width:2.5em;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#1b2440}
+.trace-player .scene-plot{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px;border:2px solid #b9ad93;background:#efe6d2;color:#1b2440;cursor:pointer}
+.scene-plot[data-state=walked]{border-color:#3f9d55;background:#dff3e2}
+.scene-plot[data-state=look]{border-style:dashed;border-color:#b45309;background:#fff4e5}
+.scene-plot[data-next]{border-style:dashed;border-color:#8c8576;background:none}
+.scene-plot[data-now]{border:3px solid #1b2440}
+/* Pointer: the lamp over the child's index. Holder: a variable's art sized by --size (0..1) and its tag. */
+.scene-pointer{display:flex;flex-wrap:wrap;gap:4px}
+.scene-pointer-stop{border:3px solid transparent;border-radius:10px}
+.scene-pointer-stop[data-lit]{border-color:#b45309}
+.trace-player .scene-holder{display:grid;justify-items:center;align-content:end;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.trace-player .scene-holder:disabled{cursor:default}
+.scene-holder-art{line-height:0;transform:scale(calc(.8 + .5 * var(--size,.5)));transform-origin:50% 100%}
+.scene-holder-tag{font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#1b2440}
+/* The beat (beat.ts): the explorer hops in the act phase; calm devices never get a phase. */
+@media (prefers-reduced-motion:no-preference){.trace-game[data-beat=act] .scene-explorer{animation:scene-hop .42s cubic-bezier(.16,1,.3,1)}}
+@keyframes scene-hop{0%,100%{transform:translateX(-50%)}45%{transform:translate(-50%,-10px)}}
 .trace-journey-gate{position:absolute;right:8px;bottom:6px;display:inline-flex;align-items:center;min-height:44px;max-width:116px;padding:2px 8px;border-radius:12px;border:3px solid #3f9d55;background:#f3fbf4;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
 .trace-player .trace-journey-gate code{color:#1b2440}
 .trace-journey-gate[data-holds=false]{border-style:dashed;border-color:#b45309;background:#fff4e5}
@@ -973,4 +1003,3 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .trace-stage-gets{text-wrap-mode:nowrap}
 /* Its foot shows a soft edge, so a child sees there is more to scroll (Relief 07:33: no card cut without a sign). */
 .trace-player[data-wide] .trace-code>.trace-stage{box-shadow:inset 0 -14px 12px -12px color-mix(in srgb,var(--color-ink) 35%,transparent)}
-@media (prefers-reduced-motion:reduce){.trace-journey-hero{transition:none}}
