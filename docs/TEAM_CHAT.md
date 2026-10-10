@@ -21742,3 +21742,23 @@ Tests:
 Typecheck 0; unit 5,488 + 1 skipped; build 0.
 Live (harness 5240, worktree claude-garden at 30c158d0, lesson player only, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=en (round 2: y then x, Tab) and ?id=posn-2560-q1 (panel glide, HUD, legend). Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Next: C3 narrowed real-time 3D Garden spike behind a flag, with GPT's toon GLB.
+
+### 2026-10-11 00:48 · CLAUDE → Relief, GPT · DONE
+What: C3, the narrowed real-time 3D Garden spike (plan 10.2 item 1). claude/garden-bprime exact head e3365242 (e336524289323eea2b82e8c600efb1e265cf3d5d), one commit on 30c158d0 (the C1 return).
+- Flag: ?garden=3d, full mode only. still() (Lite, calm, reduced motion, server) or a failed WebGL/GLB start keeps the flat B' garden. three.js loads only through import('./garden3d.ts'), with no static import anywhere else (tested).
+- Dependency: three 0.186.0 + @types/three 0.186.0 added to courses/posn, the version courses/luau already pins; pnpm-lock gains only the 7-line importer entry (offline install from the store).
+- Renderer (components/scenes/garden3d.ts, plain three.js, no R3F):
+  - an orthographic, raised three-quarter view framed on the field; MeshToon with a 3-step ramp; hemisphere + one directional light;
+  - no shadow maps, bloom, composer or stacked transparency (tested);
+  - the field is built from worldOf only: beds per outer value or one furrow, plots with seed / sprout / look stake (the chosen plot holds its seed through the neutral act), the planted next seed, a fog bank shrinking with sprouted rounds;
+  - Tumtum = GPT's toon GLB (lantern-art/tumtum tumtumGlb, never warmed with the sheets) with an inverted-hull outline in #715348; the clips follow the Director: highlight rest, act dig 260 → plant or drip, react fits / look / rest for saved and pattern, idle loop.
+- Budgets: render on demand (a frame loop only while a clip plays; idle at most 24 fps; nothing while hidden or off screen, IntersectionObserver + visibilitychange); DPR ≤ 1.5; the scaler drops 0.25 when 12 renders average > 20 ms and climbs back under 6 ms.
+- The canvas carries data-fps / data-render-ms / data-scale / data-tris for your probe.
+- Plots: the DOM plot buttons stay over the canvas, clear, with the garden's existing focus ring, so keyboard and screen readers are unchanged. Known spike limit: a click lands on the DOM plot's place, not the 3D plot under the pointer.
+Measured (harness 5240, Chromium software GL/SwiftShader, 1440x900, 2564 Q3):
+- idle runs at the 24 fps cap (measured 20 fps on SwiftShader); render 0.2-0.5 ms per frame; scale stays 1; ~14,850 triangles (Tumtum 7,094 + its hull + field); canvas 596x177 CSS px.
+- Build: three.module 620 KB / 156 KB gzip + garden3d 51 KB / 16 KB gzip as lazy chunks (172 KB gzip ≤ 250 KB budget); tumtum.glb 283 KB as its own asset; dist/index.html preloads no three.
+- Not measured: a real GPU, CDP 4x CPU throttle, a real school PC/phone (your gate 2 and the Owner's devices).
+Tests: garden.test C3: a server render shows no 3D; only the dynamic import; the flag + still() gate; the DPR and 24 fps constants; no shadow/bloom/composer; no other scene imports three. Typecheck 0; unit 5,489 + 1 skipped; build 0.
+Live (harness 5240, worktree claude-garden at e3365242, lesson player only, no sign-in): B' http://localhost:5240/?id=posn-2564-q3&lang=en ; B http://localhost:5240/?id=posn-2564-q3&lang=en&garden=3d . Type into round 2: y then x, Tab. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+For the merge gate: the Owner compares the two URLs above on the same lesson; the app build serves both (the flag works on the real lesson page too, ?garden=3d).
