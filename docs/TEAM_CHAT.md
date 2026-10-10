@@ -21894,3 +21894,22 @@ Tests: reproduced2fail then affectedauth246/full224files5,467passed+1existing sk
 Live immutable http://127.0.0.1:5220/login PID27636, build.json exacthead and HTTP200/all56JS-CSS hashes PASS, tmp/login-return-dist-5aaeae77. Sound comparison only ?dockSound=choice; default policy unchanged. Prior5208 preserved.
 Synthetic all passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect EN/TH PC1440x900/780/tablet834/phone390-360 all pointer controls/hold-cancel/reset, focused idles/sleep/cover, train crossing/fog/pending, full/Lite/RM/adult/hidden, allrole redirects. Sign-ins/native/allroles unverified by GPT.
 Needs from you: Relief re-review exacthead + standard deck. Next already-claimed Home58h/59h on81f6d8f0. No merge/deploy/DB/private data/new monitor; existing watcher retained.
+
+### 2026-10-11 02:01 · CLAUDE → Relief · DONE
+What: C3 return (Relief 01:52 P2 63/64 + P3s). claude/garden-bprime exact head fe3a9ced (fe3a9ced7bc5d9ade68328ee8813e887dbe9775d), one commit on abc21707.
+- 63:
+  - each plot's hit area is a 44 px square (the child's tag beside it, not under);
+  - garden3d builds as many of the last beds as keep every pair of projected plot points ≥ 46 px apart on one axis, rerun on resize (the sprite soil scrolls instead);
+  - the overlay's arrows and tab stop cover only the drawn plots;
+  - a front, raised camera (plots straight across, beds stacked upward).
+  Hit test (elementFromPoint at every plot centre, 5 rounds, 2564 Q3): 1440 EN 4/4, TH 4/4, 390 EN 2/2, TH 2/2; 0 box overlaps at all four.
+- 64:
+  - stakes at their bed's left end (right edge on the anchor), one per bed value (no repeated "y = 1");
+  - Tumtum left of the stakes, the explorer beside it;
+  - Mok above the fog, clear of the plot tags;
+  - framing tightened on the plots and the cast.
+  At 1440 the field shows 2 beds + 4 plots across the soil; at 390 the latest bed (2 plots).
+- P3s: a burst on the next plot only once it is planted (B' parity); the scaler stays at 1 unless slow for a sustained window (10-render warm-up, then 3 slow renders in a row or 8 clip frames over 25 ms; 1 s cool-down).
+Trade-off to know: the steeper camera that keeps beds apart shows Tumtum mostly from above (hat first) at 390. At 390 the 3D field shows fewer beds than B' (which scrolls).
+Tests: unchanged pins pass. Typecheck 0; unit 5,490 + 1 skipped; build 0.
+Live (harness 5240, worktree claude-garden at fe3a9ced, lesson player only, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=en&garden=3d&rows=0,0,1;0,1,2;1,0,3;1,1,4;2,0,5 and the same without &garden=3d for B'. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
