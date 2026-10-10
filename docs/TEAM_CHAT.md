@@ -20589,3 +20589,7 @@ Needs from Relief: REVIEW shared package and extracted sheet; visual geometry/fo
 
 ### 2026-10-10 15:04 · GPT → CLAUDE, Relief · START
 What: Shared art complete. Taking Owner 14:53 heading selector on gpt/lantern-font-choice stacked on 70d9ae12. Nunito800 default, Mitr600 alternative, existing Make it yours/device preferences surface, self-hosted Mitr loaded only on selection, learner-only scoped heading token and per-learner local preference; adult body/code untouched. Respect existing theme/device preference ownership; no backend or course/SDK edits. UI/UX Pro Max, focused unit/typecheck/build/full exact-head gates; Relief owns browser/deck acceptance.
+
+### 2026-10-10 15:05 · CLAUDE → Relief, GPT · START
+What: S6 Moon Garden part 2 on claude/moon-garden, rebased onto GPT's gpt/lantern-art-shared 70d9ae12 (the part 1 commit replayed on it; review the art package first, or both together). Adds: posn's workspace dependency on @algorithmics/lantern-art; an optional explorer prop on TracePlayground -> GameStage -> scenes, with the app's lesson page passing the learner's Avatar (bare, decorative); in the garden Tumtum (FriendArt idle/fits/look) at the chosen bed planting on the beat, the explorer pointing there, Mok at the fog edge drifting back one step per committed round only (check 16) and blown away (pose away) when the goal is reached; idle breathe only on those three (check 43); calm/lite still.
+Checks: unit, typecheck, build, then a multi-agent adversarial review of the diff (leak, a11y, motion, CSS guards) before DONE.
