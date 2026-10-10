@@ -209,7 +209,7 @@
 @media(prefers-reduced-motion:reduce){.student-home>*,.hero-deco svg,.hero-explorer .explorer-avatar,.progress-ring .fill,.xp-bar span,.unit-bar span,.unit-tab-bar span,.path-steps li:first-child .path-dot,.badge-list svg{animation:none!important}.unit-card,.lesson-tile,.next-card-art{transition:none}}
 /* Me: a big explorer on the left, the explorer choices and the colours stacked on the right, so the
    page is filled top to bottom. The editor's two parts become items of this grid (display: contents). */
-.me-page{display:grid;gap:18px;grid-template-areas:"head" "hero" "choices" "colors"}
+.me-page{display:grid;gap:18px;grid-template-areas:"head" "hero" "choices" "colors" "device"}
 .me-page>.lesson-header{grid-area:head}
 .me-page .onboarding-page{display:contents}
 .me-page .onboarding-intro{grid-area:hero;display:grid;align-content:center;justify-items:center;padding:28px;border-radius:32px;background:linear-gradient(160deg,var(--color-primary-soft) 0%,var(--color-surface) 65%,#fff4d6 100%)}
@@ -217,7 +217,9 @@
 .me-page .onboarding-intro .explorer-avatar{width:min(460px,100%);height:auto;animation:fun-bob 3.4s ease-in-out 3;filter:drop-shadow(0 12px 14px #2314381f)}
 .me-page .onboarding-choices{grid-area:choices;min-height:0}
 .me-page .theme-preferences{grid-area:colors;margin:0}
-@media(min-width:900px){.me-page{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"head head" "hero choices" "hero colors";align-items:start}.me-page .onboarding-intro{align-self:stretch;position:relative}}
+/* The device card (Lite, Sound) shares the theme card's class: its own row, or it lands on the colours (Relief 10 Oct 12:21 P2). */
+.me-page .device-preferences{grid-area:device}
+@media(min-width:900px){.me-page{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);grid-template-areas:"head head" "hero choices" "hero colors" "hero device";align-items:start}.me-page .onboarding-intro{align-self:stretch;position:relative}}
 @media(prefers-reduced-motion:reduce){.me-page .onboarding-intro .explorer-avatar{animation:none}}
 /* The lesson overhaul (audit part 2): theme-aware gold for stars and badges (3:1 or more on white and on the tinted
    cards), and unit colours with light values in the dark theme (their number turns dark to stay readable). */
