@@ -115,10 +115,17 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const soilRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = soilRef.current; const now = box?.querySelector<HTMLElement>('[data-now]') ?? box?.querySelector<HTMLElement>('[data-next]');
-    if (!box || !now || box.scrollHeight <= box.clientHeight) return;
-    const view = box.getBoundingClientRect(); const spot = now.getBoundingClientRect();
-    if (spot.top < view.top) box.scrollTop -= view.top - spot.top + 8;
-    else if (spot.bottom > view.bottom) box.scrollTop += spot.bottom - view.bottom + 8;
+    if (!box || !now) return;
+    const keep = (frame: Element, axis: 'x' | 'y') => {
+      const view = frame.getBoundingClientRect(); const spot = now.getBoundingClientRect();
+      const [start, end, viewStart, viewEnd] = axis === 'y' ? [spot.top, spot.bottom, view.top, view.bottom] : [spot.left, spot.right, view.left, view.right];
+      const shift = start < viewStart ? start - viewStart - 8 : end > viewEnd ? end - viewEnd + 8 : 0;
+      if (axis === 'y') frame.scrollTop += shift; else frame.scrollLeft += shift;
+    };
+    // The plot's own furrow first (sideways), then the soil (up and down).
+    const furrow = now.closest('.garden-furrow');
+    if (furrow && furrow.scrollWidth > furrow.clientWidth) keep(furrow, 'x');
+    if (box.scrollHeight > box.clientHeight) keep(box, 'y');
   }, [chosen, model.mok]);
   const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>) => (
     <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
@@ -128,6 +135,8 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   return (
     <div className="trace-game-scene trace-garden" data-goal={model.goal} data-beat={phase === 'idle' ? undefined : phase} style={{ ['--mok' as string]: model.mok }}>
       <Sky lit={model.goal === 'reached'}/>
+      {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
+      {model.goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
       {/* The variables as seed packets: the one being written speaks its sum, as the slimes do. */}
       <div className="garden-packets">
         {names.map((name, k) => {
@@ -189,8 +198,6 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
           </div>
         )}
         </div>
-        {/* At the goal the fog is gone and Mok is blown away (pose away), never bigger or stronger. */}
-        {model.goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
         {model.goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
         {model.goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
       </div>

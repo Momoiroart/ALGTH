@@ -147,7 +147,8 @@ describe('Moon Garden: the island of the nested loops', () => {
     const ex = s.lesson.table.example;
     const html = game(s, paperRows(s.rounds, posn2564q3.table, s.real.slice(ex)), ex, 0);
     expect(html).toContain('data-goal="reached"');
-    expect(soil(html)).toContain('data-friend="mok" data-pose="away"');
+    // Blown away across the sky, outside the soil, so it is in view whatever the soil's scroll.
+    expect(html.slice(0, html.indexOf('class="garden-soil"'))).toContain('data-friend="mok" data-pose="away"');
     expect(soil(html)).not.toContain('class="garden-fog"');
     expect(html).toContain('class="garden-lanterns"');
     expect(html).toMatch(/class="garden-tower" data-lit="true"/);
