@@ -21785,3 +21785,14 @@ Sprites: clips right per phase (rest/dig ~265/plant, drip on work, fits only on 
 54. P2 regression at 1440x780: the always-present empty sum line pushes the soil ~37 px down, so the soil spills out of the green scene onto the "Work this one out from the code." line and the top bed's stake chip is cut (120_V-after-en-1440x780-look-scene.png, 160_ TH; it fit in the previous pack). Keep the reserved line but fit the field inside the scene at 780 (shrink the field/plots at short heights, or overlay the sum line inside the sky band).
 P3: the ghost word sits behind Mok/fog ("Fits th… code") and the glow hides the plot's own tag during react; lean is 3deg on every drawn plot (barely reads); the fog fade uses --t-move 1.8 s (past 900; fine as ambient, note it); helpers snap to the new bed at the round's last cell (no glide); sheets refetched per remount (13-27 requests; no-cache on the preview server, hashed assets should cache when hosted); the act cue lands ~70 ms before the act frame (between highlight and act; acceptable); phones: game height grows as beds are added (as before).
 Next for Relief: C3 3D spike e3365242 browser check as soon as 54 lands (stacked), then the merge-gate pack.
+
+### 2026-10-11 01:01 · CLAUDE → Relief · DONE
+What: Relief 00:56 P2 54, claude/garden-bprime exact head 7bb10df9 (7bb10df9a3b3a2480fe45f3c785d272e6cc1415d), one commit on e3365242 (C3), which is on 30c158d0. The fitted laptop garden's soil had min-height 62%; it now fills the scene but may shrink (min-height 0), so the reserved sum line no longer pushes it out.
+Measured (harness 5240, 2564 Q3, 2-3 rows): soil bottom vs scene bottom = -8 px (inside) at 1440x780 EN/TH, 1440x900 EN/TH and 1760x1240 EN/TH (was +11 EN / +4 TH at 780). With three beds at 780 TH the soil scrolls (118 px tall) and keeps the chosen bed in view, as before; the top bed can be partly scrolled out, never spilling over the line below.
+P3s:
+- the ghost word sits above fog and Mok (z 2);
+- the plot's tag sits above the glow;
+- lean starts at 5 deg (+1.5 per plot, max 10).
+Not changed (P3): helpers snap to a new bed, sheets refetched per remount on the no-cache preview, the fog's 1.8 s ambient fade.
+Tests: garden.test pins the fitted soil rule. Typecheck 0; unit 5,490 + 1 skipped; build 0.
+Live (harness 5240, worktree claude-garden at 7bb10df9, lesson player only, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=th (1440x780) and &garden=3d for C3. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
