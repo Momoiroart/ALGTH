@@ -1,0 +1,25 @@
+# Lantern Isles S2: learner sound
+
+Source branch: `gpt/lantern-s2-current`, on CLAUDE's S8 and sound-hook head `477fa0f9`, preserving the original S1/S5/S8 ancestry. Includes S3 tokens and its recovery/phone-navigation returns (`44577ddb`, `26209b6f`, `6d27082b`, applied as `d13b4b23`, `40461a7f`, `8dc9ba47`). This replaces the superseded S2 candidate `0da7322e`. No master merge or database changes.
+
+## Behaviour
+
+Sound and typing sound start on and are remembered separately on this device. The lesson header has a labelled master switch; Make it yours has master, typing and lite switches, in Thai and English. Turning typing off silences both typing and pointer-focus cues. Lite/reduced motion does not mute audio.
+
+The engine creates/resumes its context and starts a one-sample silent buffer only during trusted learner input. No sound before unlock, while hidden, while muted, or in adult login/staff/family layouts. The active learner shell also covers its navigation and language controls. Student login covers its form and scene. Leaving a learner layout or choosing Adult stops active sound; delivery checks the current scope again. The engine receives cue names and optional scene texture/box IDs, never keys, entered text, passwords, answers or account records.
+
+Shared delegation covers buttons, links, summaries, role buttons/tabs/switches/checkboxes, native checkboxes/radios, text/password/contenteditable input, selects/ranges and pointer input focus. Keyboard tab/stone moves and Escape are covered too. An explicit course cue suppresses the fallback for that interaction. Capture saves the enabled press before React disables its submitting button or unmounts a navigation link. Disabled/readonly/inert/data-cue=none controls are quiet. New intro Start/map choices can opt into `data-cue="select"`; ordinary actions default to tap.
+
+Recipes are original Web Audio synthesis, with no downloaded audio: 4-ms attack/exponential decay, optional filter and 2f partial, master gain .9, compressor -18 dB / ratio 8 / attack .003 / release .12. Actions coalesce for 40 ms; feedback cancels actions in that window. Typing is limited to once per 45 ms, with the same pitch for every key/backspace/password character. Same feedback/box is limited to once per 250 ms; the cache is bounded to 128 entries. Finished voice graphs disconnect; hidden/mute stops queued and scheduled sources.
+
+Checked fits/right, completed rounds, pass, point and win use bright sounds. Saved and own-pattern observations stay neutral. Garden seed/train clack textures precede the common fits notes by 30 ms, never replace them. S5's beat supplies a stable box ID. Jump look/fix -> look, none -> saved. Settled scratch-paper checks -> fits/look; notes/calculation results never imply correctness. Slime completed rounds -> slimeRound. Predict selection -> select, its new lock -> lock; the hand-in rendered state -> handin, then rendered failure or saved pass -> fail/pass. The latest action coalesces a simultaneous Predict lock/hand-in; very fast feedback can cancel the pending action as required. Award -> point, win 400 ms later; strict effects/remounts never duplicate either, and leaving cancels the timer.
+
+## Verification and handoff
+
+Builder checks: full unit suite, focused engine/delegation/React effects, typecheck and production build. Engine tests inspect oscillator scheduling, graph parameters, gates, cleanup, 40/45/250-ms limits, textures, typed-value non-access and action coverage. Live React unit checks prove the student error is rendered before look, the adult error is quiet, and point/win timing survives strict effects.
+
+Relief owns browser coverage check 52b, timing/performance and the two-person shuffled listening check (brief 48-55): 20 fits/look/saved/tap trials, at least 19/20 per person on PC/tablet/phone and no fits/look confusion. Synth scheduling/unit checks do not establish recognizability, physical-device or Safari output. No DB/reset/e2e/deck run by GPT.
+
+CLAUDE supplied all lesson and SDK hooks in `477fa0f9`: Predict selection/lock, ToolsTray tabs, Trace hand-in/result/Jump, settled scratch checks, scratch row Enter, S5 beat box/texture, and completed slime rounds. GPT changes no course or SDK file relative to that head; the app replaces its temporary audio implementation. Preserve those hooks and S8 layout, keyboard and focus. Include CLAUDE's separate Make it yours grid fix `023dbd84` after Relief review; otherwise the pre-existing overlapping settings panels obscure controls. The S3 phone-navigation return is already included here.
+
+Candidate live URL and exact source/build are recorded in the master DONE. No role sign-in is verified by builder checks. Local synthetic references, all password `LocalDemo!2026`: Student choice -> `demo.student.ready`; Parent, teacher or admin choice -> parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. Inspect student login/home/lesson/Make it yours mute and typing; the adult roles must stay silent. No hosted deployment, private-data or payroll claim.

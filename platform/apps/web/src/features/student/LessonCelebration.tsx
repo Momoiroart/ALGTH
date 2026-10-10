@@ -30,6 +30,7 @@ import { playCue } from '../../lib/sound';
 
 /** Awards already cheered (a remount, or React's development double run, never plays the cue twice). */
 const cheered = new WeakSet<object>();
+const won = new WeakSet<object>();
 
 /** complete_lesson's answer. cleanRetry (a repeat pass only, 20261005140000): the pass was a clean retry; no XP with it. */
 export type Award = { completed: boolean; alreadyCompleted: boolean; xpAwarded: number; totalXp: number; level: number; cleanRetry?: boolean };
@@ -76,7 +77,12 @@ export function LessonCelebration({ award, t, name, mastered = false, compact = 
   const fill = { '--from': String(bar.from), '--to': String(bar.to) } as CSSProperties;
   const folded = compact && collapsed;
   // The bright cue when the lesson's practice points are awarded (the Owner, 9 Oct 21:48 option a): once per award.
-  useEffect(() => { if (!repeat && !cheered.has(award)) { cheered.add(award); playCue('win'); } }, [award, repeat]);
+  useEffect(() => {
+    if (repeat || won.has(award)) return;
+    if (!cheered.has(award)) { cheered.add(award); playCue('point'); }
+    const timer = setTimeout(() => { won.add(award); playCue('win'); }, 400);
+    return () => clearTimeout(timer);
+  }, [award, repeat]);
   // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
   return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} data-collapsed={folded || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
     <p className="lesson-celebration-head"><CheckCircle2 className="lesson-celebration-check" size={repeat ? 21 : compact ? 24 : 40} aria-hidden="true"/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {repeat ? t.alreadyInStory : `+${award.xpAwarded} XP`}</span></p>

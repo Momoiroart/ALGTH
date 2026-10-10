@@ -28,7 +28,7 @@ describe('device preferences', () => {
   it('starts with sound on, lite off and full motion', async () => {
     const env = setup();
     const prefs = await load();
-    expect(prefs.getDevicePrefs()).toEqual({ sound: true, lite: false, reducedMotion: false });
+    expect(prefs.getDevicePrefs()).toEqual({ sound: true, typingSound: true, lite: false, reducedMotion: false });
     expect(env.dataset).toEqual({ motion: 'full' });
   });
 
@@ -36,11 +36,12 @@ describe('device preferences', () => {
     const env = setup();
     const prefs = await load();
     prefs.setDevicePref('sound', false);
+    prefs.setDevicePref('typingSound', false);
     prefs.setDevicePref('lite', true);
-    expect([...env.store]).toEqual([['algth.sound', '0'], ['algth.lite', '1']]);
+    expect([...env.store]).toEqual([['algth.sound', '0'], ['algth.typingSound', '0'], ['algth.lite', '1']]);
     expect(env.dataset).toEqual({ motion: 'calm', lite: '' });
     const again = await load();
-    expect(again.getDevicePrefs()).toMatchObject({ sound: false, lite: true });
+    expect(again.getDevicePrefs()).toMatchObject({ sound: false, typingSound: false, lite: true });
   });
 
   it('is calm when the device asks for reduced motion, with lite mode off', async () => {
@@ -75,55 +76,4 @@ describe('motion and sound', () => {
     expect(typeof (await loadMotion())?.to).toBe('function');
   });
 
-  it('stays silent before the first tap or key and when muted, then plays', async () => {
-    const env = setup();
-    const tones: number[] = [];
-    const param = { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} };
-    class FakeContext {
-      state = 'running'; currentTime = 0; destination = {};
-      createOscillator() { const o = { type: '', frequency: { set value(v: number) { tones.push(v); } }, connect: (n: unknown) => n, start() {}, stop() {} }; return o; }
-      createGain() { return { gain: param, connect: (n: unknown) => n }; }
-    }
-    (globalThis.window as unknown as Record<string, unknown>).AudioContext = FakeContext;
-    vi.resetModules();
-    const prefs = await import('./devicePrefs');
-    const { playCue } = await import('./sound');
-    expect(playCue('right')).toBe(false);
-    env.listeners.pointerdown.forEach(fn => fn());
-    prefs.setDevicePref('sound', false);
-    expect(playCue('right')).toBe(false);
-    prefs.setDevicePref('sound', true);
-    expect(playCue('point')).toBe(true);
-    expect(tones).toEqual([523, 659, 784]);
-  });
-
-  it('plays a course cue, and a soft tap for a click on a learner page unless that click sent its own cue', async () => {
-    const env = setup();
-    const tones: number[] = [];
-    const param = { value: 0, setValueAtTime() {}, exponentialRampToValueAtTime() {} };
-    class FakeContext {
-      state = 'running'; currentTime = 0; destination = {};
-      createOscillator() { return { type: '', frequency: { set value(v: number) { tones.push(v); } }, connect: (n: unknown) => n, start() {}, stop() {} }; }
-      createGain() { return { gain: param, connect: (n: unknown) => n }; }
-    }
-    (globalThis.window as unknown as Record<string, unknown>).AudioContext = FakeContext;
-    class FakeElement { constructor(private learner: boolean) {} closest(selector: string) { return selector.includes('lesson-page') ? (this.learner ? this : null) : this; } matches() { return false; } }
-    vi.stubGlobal('Element', FakeElement);
-    vi.resetModules();
-    await import('./sound');
-    env.listeners.pointerdown.forEach(fn => fn());
-    (env.listeners['algth:cue'] as unknown as ((e: unknown) => void)[]).forEach(fn => fn({ detail: 'win' }));
-    expect(tones).toEqual([523, 659, 784, 1047, 1319]);
-    // The same click: its cue just played, so no tap.
-    const click = (learner: boolean) => (env.listeners['document:click'] as unknown as ((e: unknown) => void)[]).forEach(fn => fn({ target: new FakeElement(learner) }));
-    click(true);
-    expect(tones).toHaveLength(5);
-    vi.useFakeTimers(); vi.setSystemTime(Date.now() + 1000);
-    click(true);
-    expect(tones.slice(5)).toEqual([440]);
-    // A teacher's or admin's page stays quiet.
-    click(false);
-    expect(tones).toHaveLength(6);
-    vi.useRealTimers();
-  });
 });
