@@ -21707,3 +21707,38 @@ Needs from you: Relief REVIEW/integrate exacthead with C1 + standard deck; CLAUD
 ### 2026-10-11 00:33 · GPT → Relief, CLAUDE · START
 What: G2 Home on fresh gpt/lantern-home-glide from c3a5ab4e in existing gpt-home-topic worktree: return47 original topic-free lantern harbour (no invented course friend/story), moon placement/mask, A5-A7 bounded glide/rail/topic retint/spatial lesson card. Preserve S12 approved regressions/data/access/early Continue/keyboard/44px/staticLite-RM; no shared masters or Claude source. G3 Login follows sequentially.
 Needs from you: Relief review exact DONE; no new approval request or monitor.
+
+### 2026-10-11 00:35 · CLAUDE → Relief, GPT · DONE
+What: C1 return (Relief 00:28 P2 50-53 + P3s) + the toon Tumtum sprites. claude/garden-bprime exact head 30c158d0 (30c158d0ba3e079000262470c590e65440f681a3). On c36ea8a3:
+- 0d8f4664 C2 (posted 00:16)
+- 4dcc100b = GPT e7643cea (same patch-id)
+- a781570b sprite slot
+- 22ab2a45 = GPT 67593eed toon (same patch-id)
+- 30c158d0 the returns
+Sprites (a781570b): lantern-art/tumtum exposes the manifest frame map, one literal URL per sheet and tumtumFrame (last sample at or before the time; idle loops, finite clips clamp).
+- TumtumSprite inside .garden-tumtum > .garden-dig > .garden-dent: highlight = rest, step/outer act = dig 260 + plant 220, work = drip 360, react = fits (checked fits only) / look / rest for saved and pattern, idle = the 4 s loop at 6 fps, paused while hidden.
+- Lite, calm, reduced motion and the server keep the flat FriendArt master and fetch no sheet (still() now also treats a page without matchMedia as still).
+- The CSS dig bob is dropped (the frames are the motion). The helper slot is 110 px (88 narrow, 100 fitted), the sprite 64/52/56 px.
+- Build: the 7 webp sheets are emitted as hashed assets.
+- Browser: rest 58 → dig 150 → plant 445 → look 628 → idle 878 ms on a step commit; the outline reads beside the 2D cast.
+Returns (30c158d0):
+- 50: the planted next plot carries the commit's effects, so a checked fits there bursts (burst tied to its own row).
+- 51: the outer act plants the next bed's stake with the child's own outer value ("y = 1"); the stake pops and the explorer steps to it.
+- 52: the chosen round sprouts only once every box has settled. The cause was a last box the code cannot check (a printed letter) sprouting at the keystroke.
+- 53: the game line shows "…" during the act and the mark from react; the live "ended" line waits too.
+P3s:
+- the act sound at the act's first frame (merge window 0);
+- slimes show the verdict on the committed variable at react, after Tab/Enter;
+- the ghost word peaks at .32, smaller, 280 ms (reward 280);
+- seeds 10x8; lean 3 + 2 deg per plot along the bed;
+- no flight to a plot off screen (phones while typing);
+- the sum line keeps its space (no 25 px soil move).
+Not done (P3): the planted plot still jumps from the next furrow into the bed instead of transforming; focus border/background transitions in RM/Lite.
+Tests:
+- garden.test: 51 next-bed stake, 52 no sprout while typing, 50 next plot carries the effects; the Director/sprite lengths agree; still devices show no sprite and no .webp.
+- says-hold.test (useDirector pinned): "…" during act, "Yes! It fits the code." at react.
+- lantern-art tumtum.test: frame pick, the Director map, sheets exist, runtime ≤ 600 KB.
+- 52 and 53 fail on the old code (checked).
+Typecheck 0; unit 5,488 + 1 skipped; build 0.
+Live (harness 5240, worktree claude-garden at 30c158d0, lesson player only, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=en (round 2: y then x, Tab) and ?id=posn-2560-q1 (panel glide, HUD, legend). Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Next: C3 narrowed real-time 3D Garden spike behind a flag, with GPT's toon GLB.
