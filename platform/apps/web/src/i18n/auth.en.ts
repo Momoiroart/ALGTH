@@ -62,4 +62,8 @@ export const authEn = {
   },
   beepSays: { stuck: "Help! I can't cross!", blocked: 'The bridge is not there!', home: 'Thanks, friends!' },
   beepLabel: 'Beep the robot', friendsLabel: ['Say hi to the human explorer', 'Say hi to the alien explorer'],
+  headingTemporary: 'Remembered for this visit. Browser storage is unavailable.',
+  headingFont: 'Heading style', headingFontChoice: 'Choose a heading font', headingFontHint: 'Headings only. Your choice stays on this device for your account. Body text and code stay the same.',
+  headingNunito: 'Nunito · default', headingMitr: 'Mitr', headingPreview: 'Heading preview', headingSample: 'Your next adventure',
+  headingLoading: 'Loading your heading style. Nunito stays on while you wait.', headingFailed: 'This font could not load. Nunito is still on.', headingRetry: 'Try loading Mitr again', headingRemembered: 'Remembered on this device for you.',
 } as const;

@@ -9,6 +9,7 @@ import { StaffPasswordPage } from './features/auth/StaffPasswordPage';
 import { AccountControls } from './features/shell/AccountControls';
 import { ScrollToTop } from './features/shell/ScrollToTop';
 import { ThemeSync } from './features/shell/ThemeSync';
+import { useHeadingFont } from './lib/headingFonts';
 import { Onboarding } from './features/student/Onboarding';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview } from './features/school/Overview';
@@ -63,6 +64,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // (the top-bar link passes it), else the staff home space.
   const accountPage = location.pathname === STAFF_PASSWORD_PATH;
   const activeRole: Role = accountPage ? (staffReturn(location.state, auth.roles).startsWith('/admin') ? 'admin' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
+  const headingUser = activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? auth.session?.user.id ?? null : null;
+  const headingFont = useHeadingFont(headingUser);
   useEffect(() => { if (activeRole !== 'student') stopCues(); }, [activeRole]);
   // While the card password still has to be replaced, every link leads to the password step, the brand included; also
   // while that forced change is on its way (Relief's 09:18 P3 #4: a focus refresh may already read the flag as false).
@@ -87,7 +90,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const held = heldWhileSaving(auth.passwordSaving);
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged;
-  return <PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
+  return <PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}</nav>}<main className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>

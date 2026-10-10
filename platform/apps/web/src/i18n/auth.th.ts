@@ -61,4 +61,8 @@ export const authTh = {
   },
   beepSays: { stuck: 'ช่วยด้วย! ข้ามไม่ได้!', blocked: 'สะพานหายไปไหน!', home: 'ขอบคุณนะเพื่อน ๆ!' },
   beepLabel: 'หุ่นยนต์บี๊บ', friendsLabel: ['ทักทายนักสำรวจมนุษย์', 'ทักทายนักสำรวจต่างดาว'],
+  headingTemporary: 'จำไว้เฉพาะการใช้งานครั้งนี้ เนื่องจากเบราว์เซอร์บันทึกข้อมูลไม่ได้',
+  headingFont: 'รูปแบบหัวข้อ', headingFontChoice: 'เลือกแบบอักษรสำหรับหัวข้อ', headingFontHint: 'เปลี่ยนเฉพาะหัวข้อ โดยจำไว้บนอุปกรณ์นี้สำหรับบัญชีของคุณ ข้อความทั่วไปและโค้ดคงเดิม',
+  headingNunito: 'Nunito · ค่าเริ่มต้น', headingMitr: 'Mitr', headingPreview: 'ตัวอย่างหัวข้อ', headingSample: 'การผจญภัยครั้งต่อไปของคุณ',
+  headingLoading: 'กำลังโหลดรูปแบบหัวข้อ ระหว่างรอยังคงใช้ Nunito', headingFailed: 'โหลดแบบอักษรนี้ไม่ได้ ขณะนี้ยังใช้ Nunito อยู่', headingRetry: 'ลองโหลด Mitr อีกครั้ง', headingRemembered: 'จำรูปแบบของคุณไว้บนอุปกรณ์นี้แล้ว',
 } as const;
