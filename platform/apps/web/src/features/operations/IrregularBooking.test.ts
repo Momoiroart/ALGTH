@@ -40,7 +40,7 @@ describe('irregular booking interaction', () => {
   const setDefault = (field: string, value: string | boolean) => act(async () => { reactProps(find(e => e.getAttribute('data-booking-default') === field)).onChange({ target: { value, checked: value } }); await settle(); });
   const withRoom = { ...data, rooms: [{ id: 'room', name: 'Synthetic Room', branch: 'Samyan', active: true, allow_shared: false }] };
   it.each(['highest', 'separate'])('bulk copies the explicit %s mixed pay and sharing choices across dates', async mode => {
-    mock.rpc.mockResolvedValue({ data: { ...preview(2).data, scheduling_version: 2, warnings: [] } });
+    mock.rpc.mockResolvedValue({ data: { ...preview(2).data, scheduling_version: 3, warnings: [] } });
     await mount(withRoom); await day(); await anotherMonth(); await day();
     await setDefault('room', 'room'); await setDefault('mixedPay', mode); await setDefault('shareRoom', true);
     await setDefault('time', '15:00'); await setDefault('minutes', '60');

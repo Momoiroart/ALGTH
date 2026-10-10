@@ -9,6 +9,7 @@ import { sessionEditTh } from '../../i18n/session-edit.th';
 import { irregularBookingEn } from '../../i18n/irregular-booking.en';
 import { irregularBookingTh } from '../../i18n/irregular-booking.th';
 import { bangkokInput, cutoverInputMin, moveErrorText } from './calendarModel';
+import { bookingWarningText } from './bookingWarningText';
 import { bangkokInputToIso, formatBangkok } from './domain';
 import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 import { isDefiniteBatchFailure, parseBatchPreview, type BatchPreview, type MixedPayChoice } from './irregularBookingModel';
@@ -22,7 +23,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const copy = locale === 'en' ? sessionEditEn : sessionEditTh;
   const cc = locale === 'en' ? calendarEn : calendarTh, bc = locale === 'en' ? irregularBookingEn : irregularBookingTh;
   // A grouped meeting's current pay choice: the editor starts from it, Reset restores it, and the review's Before shows it.
-  const currentMode: MixedPayChoice = session.mixed_group_id && (session.mixed_pay_mode === 'highest' || session.mixed_pay_mode === 'separate') ? session.mixed_pay_mode : '';
+  const currentMode: MixedPayChoice = session.teacher_overlap_ok === true ? 'separate' : session.mixed_group_id && (session.mixed_pay_mode === 'highest' || session.mixed_pay_mode === 'separate') ? session.mixed_pay_mode : '';
   const [start, setStart] = useState(bangkokInput(session.starts_at));
   const originalMinutes = (Date.parse(session.ends_at) - Date.parse(session.starts_at)) / 60000;
   const [minutes, setMinutes] = useState(originalMinutes);
@@ -35,7 +36,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
   const startInput = useRef<HTMLInputElement>(null);
   // Any move clears an old sharing request (Relief 23:33 P3 4, as M does for a room change); ticking it again is a choice.
   const moveStart = (value: string) => {
-    setStart(value); setShare(false); setError('');
+    setStart(value); setShare(false); if (session.teacher_overlap_ok) setMode(''); setError('');
   };
   const args = () => ({ p_id: session.id as string, p_starts_at: bangkokInputToIso(start), p_ends_at: bangkokInputToIso(end),
     p_room: room || null, p_teacher: teacher, p_share: share, p_mode: mode || null });
@@ -65,7 +66,9 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
     }
     guard.current = true; setBusy('check'); setError(''); setPrepared(null); setAck(false); attempt.current = null;
     try { const a = args(), result = await rpc('preview_session_edit', a); if (result.error) throw result.error;
-      setPrepared({ args: a, preview: parseBatchPreview(result.data, 1) });
+      const preview = parseBatchPreview(result.data, 1);
+      if (a.p_mode === 'separate' && (preview.scheduling_version ?? 0) < 3) { setError(bc.mixedUnavailable); return; }
+      setPrepared({ args: a, preview });
     } catch (reason) { setError(errorText(reason) || copy.failed); }
     finally { guard.current = false; setBusy(null); }
   };
@@ -92,7 +95,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
     [ops.teacher, teacherText(session.teacher_id), teacherText(prepared?.args.p_teacher ?? teacher)],
     [ops.room, roomText(session.room_id), roomText(prepared?.args.p_room ?? room)],
     [bc.shareRoom, session.room_share_requested === true ? bc.shareOn : bc.shareOff, prepared?.args.p_share ? bc.shareOn : bc.shareOff],
-    [bc.mixedTitle, bc.mixedOptions[currentMode], bc.mixedOptions[(prepared ? (mixed?.group_id ? mixed.pay_mode ?? '' : '') : mode) as MixedPayChoice]],
+    [bc.mixedTitle, bc.mixedOptions[currentMode], bc.mixedOptions[(prepared ? ((mixed?.group_id || mixed?.teacher_overlap_ok) ? mixed.pay_mode ?? '' : '') : mode) as MixedPayChoice]],
   ];
   const reset = () => {
     setStart(bangkokInput(session.starts_at)); setMinutes(originalMinutes);
@@ -111,13 +114,13 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
     </ol>
     <fieldset disabled={locked} className="ops-workspace"><legend>{copy.stepEdit}</legend><div className="ops-form-grid">
       <label className="ops-field">{cc.start}<input ref={startInput} type="datetime-local" name="start" required min={min} value={start} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-feedback`} onChange={e => moveStart(e.target.value)} /></label>
-      <label className="ops-field">{ops.minutes}<input type="number" name="minutes" required min={15} max={480} step={1} value={Number.isFinite(minutes) ? minutes : ''} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-duration ${id}-feedback`} onChange={e => { setMinutes(e.target.value === '' ? NaN : Number(e.target.value)); setError(''); }} /></label>
-      <label className="ops-field">{ops.room}<select name="room" value={room} aria-invalid={!!error && invalidField === 'room'} aria-describedby={`${id}-feedback`} onChange={e => { setRoom(e.target.value); setShare(e.target.value === (session.room_id ?? '') && session.room_share_requested === true); setError(''); }}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active || r.id === session.room_id).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
-      <label className="ops-field">{ops.teacher}<select name="teacher" value={teacher} aria-invalid={!!error && invalidField === 'teacher'} aria-describedby={`${id}-feedback`} onChange={e => { setTeacher(e.target.value); setError(''); }}>{sessionTeacherOptions(data.profiles, data.user_roles, session.teacher_id).map(p => <option key={p.id} value={p.id}>{teacherOptionText(p, ops.frozen)}</option>)}</select></label>
+      <label className="ops-field">{ops.minutes}<input type="number" name="minutes" required min={15} max={480} step={1} value={Number.isFinite(minutes) ? minutes : ''} aria-invalid={!!error && invalidField === 'time'} aria-describedby={`${id}-duration ${id}-feedback`} onChange={e => { setMinutes(e.target.value === '' ? NaN : Number(e.target.value)); if (session.teacher_overlap_ok) setMode(''); setError(''); }} /></label>
+      <label className="ops-field">{ops.room}<select name="room" value={room} aria-invalid={!!error && invalidField === 'room'} aria-describedby={`${id}-feedback`} onChange={e => { setRoom(e.target.value); if (session.teacher_overlap_ok) setMode(''); setShare(e.target.value === (session.room_id ?? '') && session.room_share_requested === true); setError(''); }}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active || r.id === session.room_id).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
+      <label className="ops-field">{ops.teacher}<select name="teacher" value={teacher} aria-invalid={!!error && invalidField === 'teacher'} aria-describedby={`${id}-feedback`} onChange={e => { setTeacher(e.target.value); if (session.teacher_overlap_ok) setMode(''); setError(''); }}>{sessionTeacherOptions(data.profiles, data.user_roles, session.teacher_id).map(p => <option key={p.id} value={p.id}>{teacherOptionText(p, ops.frozen)}</option>)}</select></label>
     </div><p id={`${id}-duration`}>{copy.durationHelp}</p><p><strong>{cc.end}: </strong><output aria-live="polite">{end && Number.isInteger(minutes) && minutes >= 15 && minutes <= 480 ? formatBangkok(bangkokInputToIso(end), locale) : copy.invalidTime}</output></p><details className="session-edit-options" open={share || !!mode || undefined}>
       <summary>{copy.overlapOptions}</summary>
       <label className="ops-check"><input type="checkbox" name="shareRoom" checked={share} onChange={e => setShare(e.target.checked)} />{bc.shareRoom}</label><p className="ops-muted">{copy.sharingHelp}</p>
-      <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).filter(([value]) => !(currentMode && value === '')).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>
+      <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).filter(([value]) => !(session.mixed_group_id && value === '')).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>
     </details></fieldset>
     <div id={`${id}-feedback`} ref={feedback} tabIndex={-1} className="session-edit-feedback" aria-live="polite">
       {error && <p role="alert" className="ops-flag">{error}</p>}
@@ -126,9 +129,9 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
         {!!prepared.preview.issues.length && <ul>{prepared.preview.issues.map((i, n) => <li key={n}>{bc.issues[i.reason] ?? bc.unknownIssue}</li>)}</ul>}
         {prepared.args.p_share && <p className="calendar-booking-tag" data-booking="shared">{copy.shared}</p>}
         {!prepared.args.p_share && prepared.preview.rows[0].shared && <p>{copy.sharedPolicy}</p>}
-        {(prepared.args.p_mode || mixed?.group_id) && !mixed?.issue && (mixed?.group_id ? <section><p><strong>{bc.mixedSummary(mixed.members!.length, mixed.pay_mode === 'highest' ? bc.mixedHighest : bc.mixedSeparate)}</strong></p>
+        {(prepared.args.p_mode || mixed?.group_id) && !mixed?.issue && ((mixed?.group_id || mixed?.teacher_overlap_ok) ? <section><p><strong>{mixed.teacher_overlap_ok ? bc.overlapDetail : bc.mixedSummary(mixed.members!.length, mixed.pay_mode === 'highest' ? bc.mixedHighest : bc.mixedSeparate)}</strong></p>
           <ul>{mixed.members!.map(m => { const cls = data.classes.find(c => c.id === m.class_id); return <li key={m.id}><Link to={`/admin/classes?class=${encodeURIComponent(m.class_id)}`}>{cls?.name ?? m.class_id}</Link> · {formatBangkok(m.starts_at, locale)} – {formatBangkok(m.ends_at, locale)}</li>; })}</ul></section> : <p>{copy.noOverlap}</p>)}
-        {!!prepared.preview.warnings?.length && <section><h3>{bc.travelTitle}</h3><ul>{prepared.preview.warnings.map((w, n) => <li key={n}>{w.reason === 'travel' ? <>{bc.travelWarning(w.branch, w.other_branch, Math.floor(w.gap_minutes))} {formatBangkok(w.starts_at, locale)} – {formatBangkok(w.ends_at, locale)}</> : bc.travelUnknown}</li>)}</ul>
+        {!!prepared.preview.warnings?.length && <section><h3>{bc.travelTitle}</h3><ul>{prepared.preview.warnings.map((w, n) => <li key={n}>{bookingWarningText(w, data, locale)}</li>)}</ul>
           <label className="ops-check"><input type="checkbox" checked={ack} disabled={disabled || !!busy || uncertain} onChange={e => setAck(e.target.checked)} />{copy.acknowledge}</label></section>}
       </>}
     </div><div className="ops-toolbar">

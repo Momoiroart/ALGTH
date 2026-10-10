@@ -1,0 +1,24 @@
+# Approved teacher overlaps (R)
+
+Owner scope: separate pay beside an existing highest-pay group (9 October 21:54), with the 10 October answer “Allow highest pay for this crossing overlap too”. Ordinary highest booking retains its equal/nested timing rules. Rates are unchanged.
+
+## Admin flow
+
+1. In new booking, single edit or bulk existing-meeting edit, choose **Approve teacher overlap — pay this meeting separately**. Select room sharing independently when needed. Every overlapping teacher meeting is listed by class and exact time, including flagged meetings and both members of a highest-pay group. Confirm warnings before saving.
+2. Separate approval applies to this meeting only. Its report retains its own full eligible pay and has no highest group. A changed teacher, room or time needs a fresh explicit approval; unchanged bulk sharing edits preserve it. Calendar list/Day/Week/Month notices distinguish approved overlap, highest mix and shared room using labels/icons. A room clash remains a clash unless separately approved for sharing.
+3. To pay highest for a crossing overlap later, open the meeting in the calendar and choose **Review highest pay for this overlap**. This separate admin tool remains available for reported/past meetings. Review all affected classes, unchanged times and approved-report pay before/after; enter a reason and confirm. The action uses the complete overlapping group, not a hand-picked subset that could split existing highest pay. Every pair must overlap; no chain or duplicate class. Teacher, known branch and pay period must match.
+4. A case changes only group/pay allocation, never teaching evidence, report approval, rates or schedule. Original per-report calculations decide the highest eligible amount per author. Missing/unapproved/unpriced required reports leave allocation pending. An admin cannot change their own report pay. Closed and already paid periods are refused. A lost reply retries the identical case receipt; stale reports require a fresh review.
+
+## Database boundaries
+
+`teacher_overlap_ok` is disjoint from `mixed_group_id`. API roles cannot mint the private transaction/actor/coordinate-bound permits; a checked admin writer mints one, the trigger consumes it. Moving a flagged meeting first clears its old approval, then checked edit authorizes final coordinates. Org scheduling locks serialize booking/edit/pay entry points; older writers cannot borrow an existing flag for a fresh ordinary overlap. Audited highest cases have admin-only read RLS, no direct write grants, exact member coordinates and reason/CAS/receipt. The ordinary row-level highest rule has a narrow exception only for this immutable case record and one-use authorization. Room branch changes cannot reinterpret an approved overlap.
+
+Read-only `preview_legacy_separate_conversion()` returns groups/meetings/reports/fingerprint. Relief must inspect this count before `convert_legacy_separate_groups(expected)` is considered. Conversion runs once per org, compares the entire count/fingerprint, sets former separate members to independent flagged meetings and writes an audit marker. It does not rewrite reports, amounts, periods or rates. GPT has not executed either RPC.
+
+## Verification and limits
+
+Builder unit tests cover version/identity/time/pay parsing, complete warning labels, room-vs-teacher conflicts, reason/confirmation, stale review and exact uncertain retry. Static SQL boundaries and PostgreSQL/PLpgSQL parsing are source checks, not DB evidence. New reproducible synthetic source: `supabase/tests/database/approved_teacher_overlap.test.sql` (Relief executes).
+
+Relief gates: all migrations/pgTAP, old separate-group fixture updates, two flagged overlaps, flagged vs highest races, ordinary legacy writers, SQL/service/teacher/GUC bypass attempts, cross-org/branch/duplicate/chain, self-review, closed/payout periods, pending/no-rate/TA/ties, exact preview-vs-saved pay and audit, stale case, one-time conversion/read-only count, room-branch guard, rollback and idempotence. Existing mixed-booking/reschedule tests still assert legacy separate groups and `mix-cross-highest`; adapt these assertions to R while retaining ordinary highest-chain/timing tests.
+
+Relief produces standard TH/EN PC/tablet/phone deck. Migration-dependent R flows are unavailable until Relief applies both migrations in its DB window. Do not use this source as a merge or payroll acceptance claim. Shared operations apply to HKICO/Python/POSN/Algorithmics; no curriculum code changes.

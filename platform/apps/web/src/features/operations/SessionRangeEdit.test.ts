@@ -35,7 +35,7 @@ describe('existing range editing',()=>{
    mock.rpc.mockResolvedValue(p);await mount();await click(copy.load);await change('apply-share',true);await click(copy.check);
    const text=String(dom.document.body.textContent);
    expect(text).toContain('Sharing allowed → Use room’s normal setting');
-   expect(text).toContain('Mix classes — pay the highest meeting once → Mix classes — pay each meeting separately');
+   expect(text).toContain('Mix classes — pay the highest meeting once → Approve teacher overlap — pay this meeting separately');
    expect(text).toContain(`${copy.notMixed} → ${copy.notMixed}`);
    expect(text).toContain('Synthetic class');
  });

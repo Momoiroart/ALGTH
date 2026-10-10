@@ -21,7 +21,7 @@ export const sessionEditEn = {
   shared: 'Room sharing is approved for this meeting only.',
   sharedPolicy: 'This room already allows shared meetings.',
   sharingHelp: 'Approve room sharing separately from teacher mixing. This does not change the room’s general policy.',
-  acknowledge: 'I have checked these travel warnings and want to save.',
+  acknowledge: 'I have checked every teacher overlap and travel warning and want to save.',
   mixedNotice: 'Mixed class', sharedNotice: 'Shared room',
   sharedDetail: 'This meeting can share the room with overlapping classes. Teacher mixing needs its own approval.',
   highestBadge: 'Mixed · highest once', separateBadge: 'Mixed · separate pay',

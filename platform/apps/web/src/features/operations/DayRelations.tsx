@@ -4,7 +4,9 @@
 // It shows only below 768 px (day-relations.css); wider screens keep their lanes and grid unchanged.
 // Partners come only from rows the calendar already loaded (dayRelations), so a teacher sees only what the server lets
 // them read. Classes are named by their code (rule 27), rooms and teachers by their names.
-import { Merge, Route, TriangleAlert, Users } from 'lucide-react';
+import { CheckCheck, Merge, Route, TriangleAlert, Users } from 'lucide-react';
+import { irregularBookingEn } from '../../i18n/irregular-booking.en';
+import { irregularBookingTh } from '../../i18n/irregular-booking.th';
 import type { ReactNode } from 'react';
 import { dayLanesEn } from '../../i18n/day-lanes.en';
 import { dayLanesTh } from '../../i18n/day-lanes.th';
@@ -84,6 +86,7 @@ export function DayRelationList({ entry, context, locale }: { entry: DenseDayEnt
   const facts = (id: string) => context.byId.get(id)!;
   flagged('room', <TriangleAlert size={16} aria-hidden="true" />, t.roomWith(entry.roomName), r.room, id => facts(id).teacherName);
   flagged('teacher', <TriangleAlert size={16} aria-hidden="true" />, t.teacherWith(entry.teacherName || dc.missingTeacher), r.teacher, id => facts(id).roomName);
+  flagged('approved', <CheckCheck size={16} aria-hidden="true" />, (locale === 'en' ? irregularBookingEn : irregularBookingTh).overlapBadge, r.approved, id => facts(id).roomName);
   // Branch travel: one short heading per branch pair and gap, naming the teacher (not the booking dialog's instruction).
   const trips = new Map<string, { label: string; ids: string[] }>();
   for (const { id, minutes } of r.travel.filter(trip => visible(trip.id))) {

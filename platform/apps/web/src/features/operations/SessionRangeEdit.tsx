@@ -8,12 +8,13 @@ import { irregularBookingTh } from '../../i18n/irregular-booking.th';
 import { sessionEditEn, } from '../../i18n/session-edit.en';
 import { sessionEditTh } from '../../i18n/session-edit.th';
 import { bangkokInput } from './calendarModel';
+import { bookingWarningText } from './bookingWarningText';
 import { formatBangkok } from './domain';
 import { isDefiniteBatchFailure, parseBatchPreview, type BatchPreview, type MixedPayChoice } from './irregularBookingModel';
 import { rangeBounds, validRangeReceipt } from './sessionRangeModel';
 import { invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 
-type RangePlan = { id: string; before: { starts_at: string; ends_at: string; teacher: string; room: string | null; share?: boolean; group?: string | null; mode?: string | null }; preview: BatchPreview };
+type RangePlan = { id: string; before: { starts_at: string; ends_at: string; teacher: string; room: string | null; share?: boolean; group?: string | null; mode?: string | null; teacher_overlap_ok?: boolean }; preview: BatchPreview };
 type RangePreview = { count: number; plans: RangePlan[]; issues: {id: string; reason: string}[]; warnings: unknown[] };
 export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {session: Row; data: OpsData; disabled: boolean; onSaved:()=>void; onLocked:(locked:boolean)=>void}) {
   const {locale}=useAuth(), ops=useOpsCopy(), query=useQueryClient(), id=useId();
@@ -33,7 +34,7 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
   const load=async()=>{
     if(guard.current||locked)return; const bounds=rangeBounds(from,to);if(!bounds){setError(copy.invalid);return;}
     guard.current=true;setBusy('load');setError('');setLoaded(false);setRows([]);setIds([]);
-    try{const db=await getSupabaseClient();const r=await db.from('sessions').select('id,class_id,starts_at,ends_at,teacher_id,room_id,status,mixed_group_id,room_share_requested').eq('class_id',session.class_id).eq('status','scheduled').gte('starts_at',bounds.start).lt('starts_at',bounds.end).order('starts_at').order('id').limit(61);if(r.error)throw r.error;
+    try{const db=await getSupabaseClient();const r=await db.from('sessions').select('id,class_id,starts_at,ends_at,teacher_id,room_id,status,mixed_group_id,teacher_overlap_ok,room_share_requested').eq('class_id',session.class_id).eq('status','scheduled').gte('starts_at',bounds.start).lt('starts_at',bounds.end).order('starts_at').order('id').limit(61);if(r.error)throw r.error;
       if(r.data.length>60){setError(copy.tooMany);return;}setRows(r.data);setIds(r.data.map(s=>s.id));setLoaded(true);
     }catch(e){setError(reason(e));}finally{guard.current=false;setBusy(null);}
   };
@@ -47,7 +48,7 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
     try{const args={p_class:session.class_id as string,p_ids:ids,p_changes:changes};const r=await rpc('preview_session_range_edit',args);if(r.error)throw r.error;
       const raw=r.data as RangePreview;
       if(!raw||raw.count!==ids.length||!Array.isArray(raw.plans)||raw.plans.length!==ids.length||!Array.isArray(raw.issues)||!Array.isArray(raw.warnings)||new Set(raw.plans.map(p=>p.id)).size!==ids.length||!ids.every(i=>raw.plans.some(p=>p.id===i)))throw Error('Bad range preview');
-      const plans=raw.plans.map(p=>({...p,preview:p.preview.settings?parseBatchPreview(p.preview,1):p.preview}));setPrepared({args,raw,plans});
+      const plans=raw.plans.map(p=>({...p,preview:p.preview.settings?parseBatchPreview(p.preview,1):p.preview}));if (fields.mode && mode === 'separate' && plans.some(p => p.preview.settings && (p.preview.scheduling_version ?? 0) < 3)) throw Error(bc.mixedUnavailable);setPrepared({args,raw,plans});
     }catch(e){setError(reason(e));}finally{guard.current=false;setBusy(null);}
   };
   const save=async()=>{
@@ -82,13 +83,13 @@ export function SessionRangeEdit({session,data,disabled,onSaved,onLocked}: {sess
       {prepared&&<><h4>{copy.count(prepared.raw.count)}</h4><p>{copy.preserved}</p><p>{copy.atomic}</p><ul>{prepared.plans.map(p=><li key={p.id}><strong>{formatBangkok(p.before.starts_at,locale)} – {formatBangkok(p.before.ends_at,locale)}</strong>
         <p>{ops.teacher}: {person(p.before.teacher)} → {person(prepared.args.p_changes.teacher as string??p.before.teacher)}<br />{ops.room}: {place(p.before.room)} → {place(Object.hasOwn(prepared.args.p_changes,'room')?prepared.args.p_changes.room as string|null:p.before.room)}</p>
         <p>{bc.shareRoom}: {p.before.share?bc.shareOn:bc.shareOff} → {(Object.hasOwn(prepared.args.p_changes,'share')?prepared.args.p_changes.share===true:(Object.hasOwn(prepared.args.p_changes,'room')&&prepared.args.p_changes.room!==p.before.room?false:p.before.share))?bc.shareOn:bc.shareOff}</p>
-        <p>{bc.mixedTitle}: {p.before.group?bc.mixedOptions[(p.before.mode??'') as MixedPayChoice]:copy.notMixed} → {p.preview.rows?.[0]?.mixed?.group_id?bc.mixedOptions[(p.preview.rows[0].mixed!.pay_mode??'') as MixedPayChoice]:copy.notMixed}</p>
+        <p>{bc.mixedTitle}: {p.before.teacher_overlap_ok?bc.overlapBadge:p.before.group?bc.mixedOptions[(p.before.mode??'') as MixedPayChoice]:copy.notMixed} → {p.preview.rows?.[0]?.mixed?.teacher_overlap_ok?bc.overlapBadge:p.preview.rows?.[0]?.mixed?.group_id?bc.mixedOptions[(p.preview.rows[0].mixed!.pay_mode??'') as MixedPayChoice]:copy.notMixed}</p>
         {prepared.raw.issues.filter(i=>i.id===p.id).map((i,n)=><p key={n} role="alert">{i.reason==='edit-protected'?copy.protected:i.reason==='edit-grouped'?copy.grouped:(bc.issues as Record<string,string>)[i.reason]??copy.blocked}</p>)}
-        {p.preview.rows?.[0]?.mixed?.group_id&&<p>{bc.mixedSummary(p.preview.rows[0].mixed!.members!.length,p.preview.rows[0].mixed!.pay_mode==='highest'?bc.mixedHighest:bc.mixedSeparate)} {p.preview.rows[0].mixed!.members!.map(m=>data.classes.find(c=>c.id===m.class_id)?.name??'').filter(Boolean).join(', ')}</p>}
+        {(p.preview.rows?.[0]?.mixed?.group_id||p.preview.rows?.[0]?.mixed?.teacher_overlap_ok)&&<p>{bc.mixedSummary(p.preview.rows[0].mixed!.members!.length,p.preview.rows[0].mixed!.pay_mode==='highest'?bc.mixedHighest:bc.mixedSeparate)} {p.preview.rows[0].mixed!.members!.map(m=>data.classes.find(c=>c.id===m.class_id)?.name??'').filter(Boolean).join(', ')}</p>}
         {/* Relief 9 Oct 00:24 P3 5: a partner this edit leaves alone becomes an ordinary meeting; say which. */}
         {(()=>{const left=(p.preview.rows?.[0]?.mixed?.regroup??[]).filter(g=>g.id!==p.id&&!g.group_id).map(g=>data.classes.find(c=>c.id===(g.class_id??(data.sessions??[]).find(s=>s.id===g.id)?.class_id))?.name??'').filter(Boolean);
           return left.length>0&&<p>{copy.leftOrdinary(left.join(', '))}</p>;})()}
-        {!!p.preview.warnings?.length&&<ul>{p.preview.warnings.map((w,n)=><li key={n}>{w.reason==='travel'?bc.travelWarning(w.branch,w.other_branch,Math.floor(w.gap_minutes)):bc.travelUnknown}</li>)}</ul>}
+        {!!p.preview.warnings?.length&&<ul>{p.preview.warnings.map((w,n)=><li key={n}>{bookingWarningText(w,data,locale)}</li>)}</ul>}
       </li>)}</ul>{!!prepared.raw.warnings.length&&<label className="ops-check"><input type="checkbox" disabled={disabled||!!busy||uncertain} checked={ack} onChange={e=>setAck(e.target.checked)}/>{ec.acknowledge}</label>}</>}
     </div><div className="ops-toolbar">
       {!prepared&&<button ref={checkButton} disabled={disabled||!!busy||!loaded||!ids.length} onClick={()=>void check()}>{busy==='check'?copy.checking:copy.check}</button>}

@@ -1,4 +1,6 @@
-import { CircleSlash, Merge, Users } from 'lucide-react';
+import { CircleSlash, Merge, Users, CheckCheck } from 'lucide-react';
+import { irregularBookingEn } from '../../i18n/irregular-booking.en';
+import { irregularBookingTh } from '../../i18n/irregular-booking.th';
 import { sessionEditEn } from '../../i18n/session-edit.en';
 import { sessionEditTh } from '../../i18n/session-edit.th';
 import { opsEn } from '../../i18n/ops.en';
@@ -20,8 +22,9 @@ export const calendarBranchTone = (key: string) => ['branch:samyan', 'branch:pin
 export function CalendarMixedStatus({ session, locale, shared = session.room_shared === true }: { shared?: boolean; session: Record<string, any>; locale: 'en' | 'th' }) {
   const copy = locale === 'en' ? opsEn : opsTh;
   const edit = locale === 'en' ? sessionEditEn : sessionEditTh;
-  if (session.status === 'cancelled' || (!session.mixed_group_id && !shared)) return null;
+  if (session.status === 'cancelled' || (!session.mixed_group_id && !session.teacher_overlap_ok && !shared)) return null;
   return <span className="calendar-booking-tags">
+    {session.teacher_overlap_ok && <span className="calendar-booking-tag" data-booking="approved-overlap"><CheckCheck size={14} aria-hidden="true"/>{(locale === 'en' ? irregularBookingEn : irregularBookingTh).overlapBadge}</span>}
     {session.mixed_group_id && <span className="calendar-booking-tag" data-booking="mixed" title={session.mixed_pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate}><Merge size={14} aria-hidden="true"/>{session.mixed_pay_mode === 'highest' ? edit.highestBadge : edit.separateBadge}</span>}
     {shared && <span className="calendar-booking-tag" data-booking="shared"><Users size={14} aria-hidden="true"/>{edit.sharedNotice}</span>}
   </span>;
@@ -30,7 +33,7 @@ export function CalendarMixedStatus({ session, locale, shared = session.room_sha
 export function calendarBookingLabel(session: Record<string, any>, locale: 'en' | 'th', shared = session.room_shared === true) {
   const copy = locale === 'en' ? sessionEditEn : sessionEditTh;
   if (session.status === 'cancelled') return '';
-  return [session.mixed_group_id ? session.mixed_pay_mode === 'highest' ? copy.highestBadge : copy.separateBadge : '', shared ? copy.sharedNotice : ''].filter(Boolean).join(' · ');
+  return [session.teacher_overlap_ok ? (locale === 'en' ? irregularBookingEn : irregularBookingTh).overlapBadge : '', session.mixed_group_id ? session.mixed_pay_mode === 'highest' ? copy.highestBadge : copy.separateBadge : '', shared ? copy.sharedNotice : ''].filter(Boolean).join(' · ');
 }
 
 export function CalendarBookingNotice({ session, locale, shared = session.room_shared === true }: { shared?: boolean; session: Record<string, any>; locale: 'en' | 'th' }) {
@@ -38,6 +41,7 @@ export function CalendarBookingNotice({ session, locale, shared = session.room_s
   const ops = locale === 'en' ? opsEn : opsTh;
   if (session.status === 'cancelled') return null;
   return <div className="calendar-booking-notices">
+    {session.teacher_overlap_ok && <section className="calendar-booking-notice" data-booking="approved-overlap"><strong><CheckCheck size={20} aria-hidden="true"/>{(locale === 'en' ? irregularBookingEn : irregularBookingTh).overlapNotice}</strong><p>{(locale === 'en' ? irregularBookingEn : irregularBookingTh).overlapDetail}</p></section>}
     {session.mixed_group_id && <section className="calendar-booking-notice" data-booking="mixed"><strong><Merge size={20} aria-hidden="true"/>{copy.mixedNotice}</strong><p>{session.mixed_pay_mode === 'highest' ? ops.mixedHighest : ops.mixedSeparate}</p></section>}
     {shared && <section className="calendar-booking-notice" data-booking="shared"><strong><Users size={20} aria-hidden="true"/>{copy.sharedNotice}</strong><p>{copy.sharedDetail}</p></section>}
   </div>;
