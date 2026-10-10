@@ -640,3 +640,11 @@ describe('an unchecked box cheers but never says right to a screen reader (Relie
     }
   });
 });
+
+describe('the wide sheet keeps still while the stage steps (the Owner, 10 Oct 21:14: "page are enlarge and twitching")', () => {
+  it('only the code listing sizes the code column: the What the code does panel is contained, so a run never resizes the sheet', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-player[data-wide] .trace-sheet{grid-template-columns:fit-content(34%) minmax(0,1fr) clamp(320px,23vw,440px)}');
+    expect(css).toContain('.trace-player[data-wide] .trace-code>.trace-stage{contain:inline-size}');
+  });
+});

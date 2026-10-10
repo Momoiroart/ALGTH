@@ -797,6 +797,9 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 /* The side panel: Predict, the deck (its tabs and the open one, scrolling on its own), the answer pinned at the foot. */
 /* The code column takes its width up to 34% of the sheet, never more (brief B6: the game keeps the width); 260 px at least. */
 .trace-player[data-wide] .trace-sheet{grid-template-columns:fit-content(34%) minmax(0,1fr) clamp(320px,23vw,440px)}
+/* The code column is as wide as the code listing only: the "What the code does" panel under it changes with every step,
+   so it must not size the column, or the whole sheet jumps while Run my answers steps (the Owner, 10 Oct 21:14). */
+.trace-player[data-wide] .trace-code>.trace-stage{contain:inline-size}
 .trace-player[data-wide] .trace-sheet>.trace-code{min-width:260px}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{display:flex;flex-direction:column;gap:10px}
 .trace-player[data-wide] .trace-panel>.trace-tools{flex:1 1 auto;min-height:180px;overflow:auto;overscroll-behavior:contain}
