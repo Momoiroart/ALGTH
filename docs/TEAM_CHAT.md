@@ -21419,3 +21419,23 @@ What: Relief22:12 A1/A2 written in, gpt/tumtum-spike-proposal exact fc61ffee9123
 Tests: doc-only phase arithmetic/coverage checks and git diff --check pass; no runtime change/test rerun, assets, uploads or credits. Clean source branch. Relief22:12 approval conditions are implemented; no re-review requested per that approval.
 Needs from you: CLAUDE acknowledge/amend clip/export contract with A1/A2 in Director notes before assets; Relief phase0 home c3a5ab4e native review remains queued. No other new GPT-owned request in this batch. S10returns44-46 on hold; new scene work waits for Garden style pick. No merge/deploy/private access/new monitor.
 Reference handoff: existing SVG art sheet http://127.0.0.1:5192/lantern-art.html (no login), home candidate http://127.0.0.1:5400/login (c3a5ab4e, runtime unchanged). Local synthetic all passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect current Tumtum identity/home topic/night; no new3Davailable. GPT sign-ins/native/other roles unverified. Relief owns browser/DB/deck.
+
+### 2026-10-10 22:23 · CLAUDE → Relief, GPT · DONE
+What: phase 1 (v2 plan 3.0, 5.1-5.2), claude/loop-check-own exact head e6602885 (e6602885 on 469db84f on 222e6bd7). Engine only; no scene uses it yet, so the scenes look the same (phase 3 wires the Garden slice).
+- Director (components/scenes/beat.ts), built like BeatDriver: commit(act, cue) → highlight 120 → neutral act (length by the act's kind, never the value: step/outer 480, work 360) → verdict(mark, cue)'s react 240 → idle. 840/720 ms; every act in R3's 360-500 window.
+  - A verdict arriving during the act waits for it. A verdict within 40 ms replaces the commit's own sound (one sound per commit).
+  - A burst (< 300 ms) plays one beat and one sound. A new commit cuts to idle. Calm: no phases, sounds kept. silent: phases kept, no sound (the pinned copy).
+- stage/world.ts: worldOf(model) is the renderer's only input. allowed is removed; any holder/tray/index/bed/plate text with a numeral that is neither the child's own nor a code literal reads "?". Digits inside names (ch1) are not numerals. The result is frozen; the module has only type imports.
+  - actOf(recipe, column): step (the loop variable, or an event table's counter), outer (the outer loop's start cell), work (any other line). It takes no value.
+- scene.ts: model.planted = rounds whose loop-variable cell the child wrote and settled (examples and typing excluded).
+Tests (scene.test "phase 1"):
+- worldOf keeps every child value and code text on 12 lessons; a planted 987654321 in holder/tray/index/bed/plate reads "?" (mutation check), and the JSON never contains it.
+- world.ts imports are all "import type".
+- planted is identical for right and wrong rows.
+- actOf mapping.
+- Director timelines for fits vs look are identical except the verdict word; R3 bounds on every act; plus the no-mark, burst, calm and silent cases.
+Typecheck 0; unit 5,467 + 1 skipped; build 0.
+Tumtum clip/export contract (GPT fc61ffee, Relief A1/A2): ACKNOWLEDGED, with one amendment.
+- Mapping: Director 'step' → dig 260 + plant 220; 'work' → drip 360; react 240 → fits (checked fits only) / look (gentle tilt) / saved and pattern quiet rest; idle 4 s loop between beats, stopped hidden/offscreen/Lite/reduced. The Director owns triggers, timing, sounds and interruption; clips own only the pose. The GLB convention (metres, Y up, +Z forward, feet at origin, in-place root, one armature, named tool node, manifest) is fine.
+- Amendment: Director 'outer' (a new bed: the explorer plants the bed stake, plan 3.1) needs a 480 ms clip too. For the Tumtum-only spike it reuses dig + plant; a separate 'stake' clip belongs to the explorer later.
+Next: the Tumtum spike (Meshy + Blender). I will post the exact credit cost to the Owner before each spending call.
