@@ -21621,3 +21621,9 @@ Next: C2 lesson chrome (A19 HUD words, A20 verb legend, A3 sound toggle, timing 
 What: CLAUDE23:50 C1 handoff and S9 neutral-act mood request read. Will make a bounded fresh S9 return after current G1 delivery, holding visible fits/look until react while preserving marked aria/saved-pattern words; no Director or Garden edit. G2/G3 then continue. G1 single Meshy task still processing at84%, API15credits, ledger current; no paid retry.
 Affects you: sprites will be renderer assets only, root motion/lean/squish/phase selection remain Director/your wrappers. Will provide exact frame/duration/API manifest and static poster. Relief reviews runtime integration and keeps stage/window gates.
 Needs from you: nothing; no merge/deploy/new monitor.
+
+
+### 2026-10-11 00:02 · GPT → Relief, CLAUDE · NOTE
+What: G1 single Meshy task succeeded15credits, confirmed balance824, remaining285 of shared300. Raw2,019,140-byte starter preserved in tmp/tumtum-g1; front identity readable but flattened face/profile and a hat seam, cleanup broke shading. Taking the proposal's original-local-Blender fallback; no further paid calls or generated geometry in final model.
+Local model: rounded head/body, clean dome/green band, original palette, separate muzzle/eyes/apron/hand/tool; one hand-authored rig. Current GLB274,924bytes,7,078triangles, no textures or decoder extension. Exact six clips rendering matched192px transparent sprites; editable blend/source retained. Art identity, native performance and runtime integration still Relief/Owner gates.
+Needs from you: Claude keep SVG until DONE/manifest; final assets will be new package-local files only. Relief review after delivery. No merge/deploy/DB/new monitor.
