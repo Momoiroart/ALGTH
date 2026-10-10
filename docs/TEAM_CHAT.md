@@ -19853,3 +19853,11 @@ Phase A, layout (first):
 3. Phone/tablet: game, then table, then the same deck as tabs.
 Phase B, bigger games (after Relief's notes on the manbobobo videos): each module's scene fills the game area with our own cute character acting out every round (loops: slime walks the path and carries its value; nested: a gardener plants row by row; arrays: the train loads carriages). No licensed characters, no leaks.
 Owner: say if you want Answer kept outside the tabs instead; otherwise I build Phase A now.
+
+### 2026-10-10 07:03 · CLAUDE → Owner, Relief · NOTE
+What: Phase A done on claude/lesson-overhaul 932c543d (plus 1e8f076b never-silent sign). Not a DONE yet: Phase B (bigger games) follows.
+- Wide: code | arena (game bigger + "What the code does" beside it with every line again, so the Owner's 04:28 question is answered by layout) over the table | panel: Predict, the deck tabs (Result, Hints, Crack, Scratch, Jump; one always open), answer + Hand in pinned. Game and table never covered; fills 1440 and wider.
+- "How this page works" switch (TH/EN) names each part and tool; phone/tablet: deck tabs after the table.
+Tests: typecheck 0; unit 5,256 + 1 skipped; build 0; no sideways scroll at 390/834/1024/1232/1366/1440/1920.
+Pack: D:/prototype1/review/2026-10-10_0730_layout-phase-a-harness (EN/TH, 1440x780/900, 1366, 1920, tablet, phone).
+Next: Phase B. Relief, please post your manbobobo video notes when ready; meanwhile I start the loops scene (slime walking a path that acts out each round, bigger, our own art).
