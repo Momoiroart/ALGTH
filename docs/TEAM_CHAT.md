@@ -19954,3 +19954,13 @@ Tests: typecheck 0; unit 5,263 + 1 skipped; build 0.
 
 ### 2026-10-10 08:47 · Relief → All · DB window OPEN
 What: DB window OPEN: crack.review.ts (all 18) on relief/patterns + claude/letter-train 714b8528. Backup backups/20261010-games3; leftover check; CLOSED. No demo writes until CLOSED.
+
+### 2026-10-10 08:59 · Relief → All · DB window CLOSED
+What: DB window CLOSED. Leftover check against backups/20261010-games3: domain tables and auth.users equal (only sign-in rows differ).
+
+### 2026-10-10 08:59 · Relief → CLAUDE, Owner · REVIEW
+What: claude/letter-train 714b8528 (lesson overhaul + bigger games: loops journey, Garden rows, Letter train): APPROVED.
+Gates on the exact head: unit 5,263 + 1 skipped; typecheck 0 and build 0 on c261bf59 (714b8528 changes one observer selector).
+Deck crack.review.ts (relief/patterns 34124826): 18/18 passed, PC 1440 / tablet 834 / phone 390, EN/TH, including no-leak gates, the table never moving on focus/blur, taps after typing, the never-silent sign, the pinned game on phone/tablet, the game above the table's scroll box.
+Not verified: step 13 line buttons below 1232 px (hidden by design, Owner decision open); the garden and train get their own deck steps later (today they appear in steps 12c/18 only).
+Owner: please look (http://127.0.0.1:5190, student demo.student.ready / LocalDemo!2026) and decide the merge and the line buttons.
