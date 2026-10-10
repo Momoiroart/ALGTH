@@ -287,15 +287,19 @@ describe('the game view and the jump to a far round (the Owner 11:31 and 11:53)'
   });
 });
 
-describe('the game view’s loop check (recon: the check with its values and a True/False word)', () => {
-  it('says True while the loop runs and False when it ends, when the slimes cheer', async () => {
+describe('the game view’s loop check: the check with the child’s values, never a computed verdict (brief 13 and 20a)', () => {
+  it('shows the filled check with no True/False word or verdict colour, running or ended; the end still comes from the child’s values', async () => {
     const s = await setup(posn2560q1);
     const running = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]), { row: 1, col: 0 });
-    expect(running).toMatch(/class="trace-game-check" data-holds="true"><code[^>]*>1&lt;=10<\/code><b>True<\/b>/);
+    expect(running).toMatch(/class="trace-game-check"><code[^>]*>1&lt;=10<\/code><\/span>/);
+    expect(running).not.toMatch(/class="trace-game-check"[^>]*data-holds|<b>(?:True|False)<\/b>/);
+    // Run my answers beside it keeps a 44 px target (Relief 20:17).
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:44px;');
     // The real end: a round after the child's x = 10, starting with x = 11 (Relief 14:19 P2 5 and 7).
     const end = s.real.length;
     const over = stage(s, paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]), { row: end, col: 0 });
-    expect(over).toMatch(/class="trace-game-check" data-holds="false"><code[^>]*>11&lt;=10<\/code><b>False<\/b>/);
+    expect(over).toMatch(/class="trace-game-check"><code[^>]*>11&lt;=10<\/code><\/span>/);
+    expect(over).not.toMatch(/class="trace-game-check"[^>]*data-holds|<b>(?:True|False)<\/b>/);
     expect(over).toContain('data-ended="true"');
     expect(text(over)).toContain('The check is false: the loop is over!');
   });

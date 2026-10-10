@@ -138,10 +138,9 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
         <h4 id={`${id}-game`} className="trace-game-title">{t.gameTitle}</h4>
         <span className="trace-game-round">{t.gameRound} {r + 1}</span>
         {loop && (
-          <span className="trace-game-check" data-holds={loopHolds === null ? undefined : String(loopHolds)}>
+          <span className="trace-game-check">
             <code translate="no" lang="en" dir="ltr"><Boxed text={loopFilled ?? loopCheck} locale={locale}/></code>
-            {/* A nested table's inner check false with the outer one going on reads "False: x moves on", not an ending. */}
-            {loopHolds !== null && <b>{loopHolds ? t.gameTrue : loop.next && outerHolds !== false ? <Prose text={fill(t.gameNextOuter, { outer: loop.outer ?? '' })}/> : t.gameFalse}</b>}
+            {/* The check with the child's own values only: no computed True/False (brief 13 and 20a; no child-written end-check column exists). */}
           </span>
         )}
         {run}
