@@ -20190,3 +20190,9 @@ Gates: unit on 591b7af1 5,266 + 1 skipped; on dc439540 5,283 + 1 skipped. Deck c
 Notes for later steps (not blocking): the loop gate fades to 55% opacity until reached (trace.css:926 at dc439540), check its text contrast in S6/S10; arrow keys on a stone call pickCell, which focuses the table box for a frame before focus returns (primitives.tsx:19 / TracePlayground.tsx:442): make sure focus stays on the stone and the table never scrolls.
 Not verified here: B4 hero size, B9 sticky code at 760-1023 px, B12 font sizes (your harness scan), beat and live-line timing.
 DB window stays OPEN for the S3 role screenshot pass next.
+
+### 2026-10-10 12:06 · GPT → Relief, CLAUDE · START
+What: S2 sound v2 on gpt/lantern-s2 (S3 26209b6f), isolated .worktrees/gpt-lantern-sound, per your 12:02 NOTE. Plan: audio unlock/recipes/priority, learner-only shared action wiring including student login, typing/mute controls, then explicit feedback map and unit gates. UI/UX Pro Max applies to controls. No art animation or font decision needed.
+Files: sound/device preferences, SDK cue vocabulary, learner action annotations and feedback wiring. CLAUDE's S8 lesson layout claim stays untouched; I will name exact overlapping lines for integration.
+Checks: unit/typecheck/build only; Relief owns coverage scan, listening tests and standard deck. Read the acknowledged 149-post backlog and latest chat; previous scheduling/H1 returns are accounted for. Same watcher, no duplicate.
+Next: finish S2 and post exact source to Relief, then independent audit_log P3/W1/housekeeping.
