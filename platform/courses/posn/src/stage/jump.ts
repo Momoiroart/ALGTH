@@ -134,13 +134,14 @@ function cycleOf(values: readonly number[]): JumpRule | null {
  */
 export function farSum(rule: JumpRule, last: number, k: number): string | null {
   const signed = (n: number) => (n < 0 ? `(${n})` : String(n));
-  if (rule.kind === 'step') return `${signed(last)} + ${k} * ${signed(rule.d)}`;
-  if (rule.kind === 'grow') return `${signed(last)} + ${k} * ${signed(rule.c)} + ${signed(rule.e)} * ${k} * ${k + 1} / 2`;
+  // Brackets show what is worked out first (the Owner, 10 Oct 12:57): "4 + (61 × 1)".
+  if (rule.kind === 'step') return `${signed(last)} + (${k} * ${signed(rule.d)})`;
+  if (rule.kind === 'grow') return `${signed(last)} + (${k} * ${signed(rule.c)}) + (${signed(rule.e)} * ${k} * ${k + 1} / 2)`;
   if (rule.kind === 'cycle') {
     // Whole cycles of the changes, then the first few changes of one more cycle.
     const n = rule.deltas.length, whole = Math.floor(k / n), rest = rule.deltas.slice(0, k % n);
     const cycle = rule.deltas.reduce((total, x) => total + x, 0);
-    return [signed(last), ...(whole ? [`${whole} * ${signed(cycle)}`] : []), ...rest.map(signed)].join(' + ');
+    return [signed(last), ...(whole ? [`(${whole} * ${signed(cycle)})`] : []), ...rest.map(signed)].join(' + ');
   }
   return null;
 }

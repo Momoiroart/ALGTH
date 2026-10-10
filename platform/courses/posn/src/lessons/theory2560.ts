@@ -179,8 +179,8 @@ export const posn2560q2: TraceLesson = {
       math: [
         c('\'Z\' − \'A\' = 90 − 65 = 25, so there are 25 + 1 = {rounds} letters.',
           '\'Z\' − \'A\' = 90 − 65 = 25 จึงมีตัวอักษร 25 + 1 = {rounds} ตัว'),
-        c('y = 0 + 2 × {rounds} = {total}',
-          'y = 0 + 2 × {rounds} = {total}'),
+        c('y = 0 + (2 × {rounds}) = {total}',
+          'y = 0 + (2 × {rounds}) = {total}'),
         c('printf prints {output}.',
           'printf พิมพ์ {output}'),
       ] },
@@ -291,8 +291,8 @@ export const posn2560q3: TraceLesson = {
       math: [
         c('x%7 is the remainder of x ÷ 7, so (x%7)==0 means x = 7 × k.',
           'x%7 คือเศษของ x ÷ 7 ดังนั้น (x%7)==0 หมายถึง x = 7 × k'),
-        c('Adding multiples: 7 × 0 + 7 × 1 + … + 7 × n = 7 × (0 + 1 + … + n).',
-          'บวกพหุคูณ: 7 × 0 + 7 × 1 + … + 7 × n = 7 × (0 + 1 + … + n)'),
+        c('Adding multiples: (7 × 0) + (7 × 1) + … + (7 × n) = 7 × (0 + 1 + … + n).',
+          'บวกพหุคูณ: (7 × 0) + (7 × 1) + … + (7 × n) = 7 × (0 + 1 + … + n)'),
         c('And 0 + 1 + … + n = n × (n + 1) ÷ 2.',
           'และ 0 + 1 + … + n = n × (n + 1) ÷ 2'),
       ] },
@@ -445,8 +445,8 @@ export const posn2560q4: TraceLesson = {
       math: [
         c('x runs 0 … 20: 21 passes, and 0 + 1 + … + 20 = 20 × 21 ÷ 2 = 210.',
           'x เป็น 0 … 20 รวม 21 รอบย่อย และ 0 + 1 + … + 20 = 20 × 21 ÷ 2 = 210'),
-        c('So line 12 adds 210 + 21 × y in a round, and line 14 takes 1 off in each pass where (x*y)%3 == 0.',
-          'บรรทัด 12 จึงบวก 210 + 21 × y ในหนึ่งรอบ และบรรทัด 14 ลบ 1 ในทุกรอบย่อยที่ (x*y)%3 == 0'),
+        c('So line 12 adds 210 + (21 × y) in a round, and line 14 takes 1 off in each pass where (x*y)%3 == 0.',
+          'บรรทัด 12 จึงบวก 210 + (21 × y) ในหนึ่งรอบ และบรรทัด 14 ลบ 1 ในทุกรอบย่อยที่ (x*y)%3 == 0'),
         c('(x*y)%3 == 0 when x or y is a multiple of 3.',
           '(x*y)%3 == 0 เมื่อ x หรือ y เป็นพหุคูณของ 3'),
         c('sum % 26 is the remainder after dividing by 26. Nothing starts sum again from 0 for a new y, so it carries on into the next round; only line 18 replaces it, with that remainder.',
