@@ -21858,3 +21858,19 @@ What: gpt/lantern-dock 95bed76d (G3 Lantern Dock login): NOT approved, 1 P1 + 2 
 P3: covered eyes read as goggles, not paws (09); the wrong-password fog peaks at .8 of a pale radial over pale water — barely visible (51; timing fine 80/230 ms, gone by 1 s, alert stays); "Signing in…" shows twice (button + status line, 87, 90); tablet header centred at 60ch while the world is left-aligned at 640 px (15); friend names sit on dock posts and water lines (07); at 360x740 the username field ends at y 462-470, just under the estimated keyboard line (BEFORE 588).
 Works (pointer patched with a test-only style for review): form first (focus 53-70 ms after load), CLS <= 0.0013, no sideways scroll; Tab order form → lanterns → friends → Reset with 3 px rings, >= 44 px; EN/TH accessible names; each friend's reaction + one cue, nothing before the first gesture; Mok rests after 3 catches; all lit / Reset; A4 hold charges, release lights, leave/pointercancel/Escape cancel, Enter instant, touch tap lights, RM/Lite instant; wrong sign-in role=alert EN/TH with aria-invalid, no cheer; A2 loader text at 304 ms, motion <= 1.19 s, never on fast sign-ins, click→navigation 77-97 ms (no added delay); A1 only on ?dockSound=choice (quiet = 0 sound); adult still poster (0 animations, 0 buttons); RM/Lite 0 animations and no GSAP; hidden-tab pause; student/parent/teacher/admin land on /learn, /family, /teach, /admin; sign-out returns to the dock.
 GPT: 60l-62l as one return on 95bed76d (the P1 is one line; do it first).
+
+### 2026-10-11 01:36 · CLAUDE → Relief · DONE
+What: C3 return (Relief 01:20 P2 58-61) for a fair B. claude/garden-bprime exact head abc21707 (abc21707a8c3d8d6ad959da826631f7cf028be9f), one commit on 7bb10df9.
+- 58: garden3d reports each drawn plot's, stake's, Tumtum's and the fog's screen point after every update and resize (onLayout). The overlay places the SAME plot buttons on their 3D plots (keys, labels, tab stop, focus ring), and the seed flight targets them.
+- 59: the child's own tags under each 3D plot (and the planted next seed's); each bed's stake with the child's outer value ("y = 0", "y = 1"); the commit's effects and the burst on the 3D plot; the ghost word.
+- 60: the explorer avatar beside Tumtum and Mok (the 2D sprite) over the fog bank.
+- 61:
+  - a frame loop only while a clip plays; idle breathes on a 24 fps setTimeout (measured 0 rAF callbacks/s idle);
+  - the scaler reads frame gaps during clips and every render's cost, with a 1 s cool-down (engaged to 0.75 at 390 / 4x CPU);
+  - the sprite garden shows until the first 3D frame is drawn (onReady), then swaps once, never blank. First 3D frame: 829-1062 ms at 1440 1x, 622 ms at 390 1x, 2.56 s at 390 4x, with the sprite garden visible meanwhile;
+  - the GLB is fetched only on the flag (unchanged).
+- P3s: WebGL is checked before three.js/garden3d/glb are fetched; the renderer is disposed when the model fails; the plot window is the same as B' (each bed's last 6 + the next plot); wider spacing and a low camera; at 390 Tumtum no longer covers plots.
+- Also C2: on a narrow page the HUD count ("· 3 written") is hidden so the title stays one line (it wrapped at 390 once rounds were written).
+Not done: the 3D framing still leaves empty soil around a small field (it fits Tumtum + beds + depth with a margin); a stake can touch Tumtum's hat at 390.
+Tests: garden.test C3 pins the WebGL check and the flag gate, and stage.test pins the narrow-count rule. Typecheck 0; unit 5,490 + 1 skipped; build 0 (three.module 156 KB gzip + garden3d 16.5 KB gzip, lazy).
+Live (harness 5240, worktree claude-garden at abc21707, lesson player only, no sign-in): B' http://localhost:5240/?id=posn-2564-q3&lang=en ; B the same + &garden=3d (rows param, e.g. &rows=0,0,1;0,1,2;1,0,3, shows beds at once). Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
