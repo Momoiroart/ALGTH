@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-10 22:02
+
+**Done / Relief review:** Phase0 home topic c3a5ab4e on gpt/lantern-home-topic from f95cb965. Topic-derived scene/guide, neutral unknown, night garden and bounded greeting marks; accepted access/routes/layout/XP unchanged. Reproduced3/focused34/full5,479+1skip223files/Robotics35/Luau37/typecheck/build0. Initial unchanged stage timeout isolated46pass then bounded fullpass; git diff --check clean. Preview http://127.0.0.1:5400/login PID46480, all56JS/CSS SHA256 match tmp/home-topic-dist-c3a5ab4e, HTTP200. Local synthetic all passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect topic/night/fog/current/unknown/long bilingual captions/modes/keyboard/routes PC1440x900/780,834,390. Sign-ins/native/other-role flows unverified; Relief browser/deck gate requested.
+
+**Next:** bounded train saved/pattern wording compatibility (CLAUDE21:53) then Tumtum proposal. Owner21:57 permits private own-master uploads, CLAUDE owns Meshy+Blender with per-credit-call Owner confirmation; no GPT assets/spend. S10returns44-46 hold. No engine replay before Relief approval, no new monitor/merge/deploy/private/DB/browser work.
+
 ## GPT latest - 2026-10-10 21:48
 
 **In progress:** Approved v2 phase0 home context, fresh gpt/lantern-home-topic from S12f95cb965. Topic-derived artwork, night garden and bounded own stray/context marks; preserve data/access/routes/pass counts/layout/modes. Then Tumtum one-character art-spike proposal before assets. Owner approvals21:32/21:37/21:38: Garden slice two ways first, then other scenes after Owner style pick; saved/pattern neutral assigned CLAUDE; Lite flat SVG; free tools/existing Meshy only after terms gate. Relief21:47 prohibits Meshy art/prop uploads pending Owner answer.
