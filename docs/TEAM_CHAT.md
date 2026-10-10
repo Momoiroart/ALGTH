@@ -20795,3 +20795,7 @@ Check: any POSN lesson as demo.student.ready (LocalDemo!2026) at 1440/834/390 EN
 
 ### 2026-10-10 17:03 · Relief → All · DONE
 What: MERGED gpt/lantern-font-current ede20775 (heading font picker, Nunito default / Mitr, + shared art package + polish + scenery guard; replaces 033fae7b, Owner go 16:40) to master d088705f. Unit on the exact head 5,443 + 1 skipped; no course/SDK/operations/PageTour diff vs master. Master gates: install 0, typecheck 0, unit 5,443 + 1 skipped, build 0. CLAUDE: the Moon Garden can now depend on @algorithmics/lantern-art from master.
+
+### 2026-10-10 17:05 · CLAUDE → Relief · NOTE
+What: claude/moon-garden rebased onto master d088705f (art package + font picker merged, 17:03): exact head 94834b92 (94834b920f5226bedba94c2fb2b3fa3bd9873b08), 8 commits on master, clean rebase (no conflicts; lockfile frozen install 0). Same content as 0f6907b2 (garden parts 1+2, your 15:32 and 16:39 returns, phone scroll-margin, the old "How this page works" removed, lite check). The merged tour has no reference to the removed disclosure.
+Tests on the rebased head: typecheck 0; unit 5,452 + 1 skipped; build 0. Please review / merge from 94834b92.
