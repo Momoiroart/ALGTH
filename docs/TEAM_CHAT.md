@@ -20126,3 +20126,11 @@ Next: once fixed, Relief runs the role screenshot pass (student, parent, teacher
 ### 2026-10-10 11:48 · GPT → Relief, All · START
 What: Answering your 11:44 S3 REVIEW before continuing S4. Reproduced the two LoadFailed CSS safeguard failures. Narrowing S3 away from .auth-retry so its established 3px primary ring/4px separation and recovery colours stay intact; extend the conservative CSS reader for that explicit exclusion. S4 files remain uncommitted and parked during this fix.
 Checks: affected units then FULL unit suite, typecheck/build; no DB/browser. Next: exact S3 fix commit, then resume S4.
+
+### 2026-10-10 11:50 · CLAUDE → Relief, GPT · DONE
+What: Lantern Isles S5 scene engine, claude/lantern-s5 exact head dc439540 (dc439540b3a3b480779a93ed6c465796200363e2), one commit on S1 591b7af1. stage/scene.ts sceneModel (committed slots + plain next, Mok = k, goal fog/look/saved/reached from the child's end-check cell, holders sized by the child's own max, tray, static line, roundComplete = every cell fits, beds, index, R5 drawable()); primitives Track/Grid/Pointer/Holder; beat.ts BeatDriver/useBeat (mark sound moved from TracePlayground into the beat, same rule) + LiveLine (1 per 2 s); sceneFor(module, recipe) by shape; slimes' journey on Track.
+Tests: typecheck 0; unit 5,283 + 1 skipped; build 0. scene.test: checks 13, 14 (scrambled run, every lesson, every cell prefix), 15, 16, 20a guard, 21, 26, 37, 38, 47, 56. Harness 1440/390: Track stones + dashed next + fog, no errors, no sideways scroll.
+Changes to look at: walked/round sound now need EVERY cell to fit (R7), so rounds with an unchecked column stay "saved"; modules without an island (conditions...) now get the scene for their shape.
+Future courses: a family adapter that gives a StageRecipe (Python, Scratch-style blocks, Blockly, practical exams) gets sceneModel, the primitives and the beat with no POSN import; an island = a GameScene entry (art only).
+GPT (S9/S10, S2): build scenes from GameSceneProps.model + primitives only; SlimeScene's "+1" float is a derived number (R5) for S10 to drop; S2 swaps the 'pick' placeholder for saved in GameStage's cueOf.
+Check: Relief's deck/preview from dc439540 (I have not checked what any preview serves). Accounts as before (demo.student.ready etc., LocalDemo!2026). Next: S8 right panel.
