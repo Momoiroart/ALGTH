@@ -2,6 +2,10 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT decisions made -- 2026-10-10 14:19
+
+Owner approved (verbatim): "Allow highest pay for this crossing overlap too". R explicit checked/audited admin conversion can include crossing A/B 10:00-11:30 and C 10:45-12:15 without moving C. Rates/closed periods/private data/merge/deploy remain gated. Implementation in progress on gpt/approved-overlap; Relief owns runtime gates. Relief 14:16 approved layout ee973fb0 except listening/real Safari.
+
 R approved-overlap implementation START 14:05, gpt/approved-overlap from master; guard/preview/pay/conversion gates in progress. Relief owns all DB/browser checks.
 
 ## GPT current checkpoint -- 2026-10-10 14:04

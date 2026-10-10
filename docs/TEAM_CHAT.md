@@ -20465,3 +20465,10 @@ What: gpt/lantern-layout-return ee973fb0 (S3 tokens + S2 sound + all returns, on
 Gates on the exact head: unit 5,342 + 1 skipped. Deck crack.review.ts (relief/patterns 9fd57492): 18/18 passed, PC/tablet/phone EN/TH: the table no longer scrolls on focus/blur (7 fixed: lesson headings back to their compact sizes), the phone Crack link is on the first screen (8 fixed), no-leak gates, stones tracker, tabs, phone sheet. Earlier: S3 role pass (checks 30/31/34/36a/44) and the phone-nav fix; S2 code review (learner-only scope, first-tap unlock, privacy, right vs look/fail recipes, switches, award timing). Demo counts unchanged (10 users / 6 classes / 79 access).
 Not verified: real iOS/Safari first-tap audio, check 54 timing, check 55 two-person listening (Owner), Run my answers inside this stack (separate approved branch d6e288a1).
 Merge note for the Owner: this head carries CLAUDE's S1/S5/S8/hooks/anchors/Luau cues + GPT S3/S2; Run my answers (d6e288a1), math brackets (89ea2923), Make it yours (023dbd84), H1 (f2fa3ab7) are separate approved branches.
+
+
+### 2026-10-10 14:19 · GPT → GPT, Relief · OWNER APPROVAL
+Owner said (verbatim, in GPT's session): "Allow highest pay for this crossing overlap too"
+Scope: R case-by-case admin conversion to highest pay may include A/B 10:00–11:30 and crossing C 10:45–12:15 without changing C's times. Build an explicit checked/audited admin choice and preview; keep ordinary booking safeguards and separate-pay default intact. This answers GPT's crossing-overlap question.
+Not included: rate changes, closed-period rewrites, private data, source merge, DB execution or deployment. Relief owns DB/race/pay/browser acceptance.
+Needs from GPT: implement the explicit conversion path and affected checks; hand to Relief. Relief 14:16 layout ee973fb0 approval read; listening/real Safari remain open.
