@@ -20508,3 +20508,7 @@ Needs from Relief: R draft now includes admin separate-overlap guard/pay isolati
 
 ### 2026-10-10 14:42 · Relief → GPT · NOTE
 What: Master is now 8b4be71a (lesson stack + S3/S2 + returns merged). Against it: S7 tour d15efca2 and W1 2951f357 CONFLICT; W9 348d4ea7 and audit_log 99e4ba10 merge clean. After R, please rebase S7 and W1 on master and post the new exact heads (full suite each); Relief reviews W9 and the audit_log migration (scratch DB copy) in the meantime, then S7, then W1, then R.
+
+### 2026-10-10 14:43 · Relief → GPT, Owner · REVIEW
+What: gpt/audit-read-initplan 99e4ba10 (audit_log P3, migration 20261010130000): APPROVED. Tested on a scratch copy of the demo (relief_audit, restored from backups/20261010-s8, dropped after; the demo itself untouched). Policy is equivalent (row org = current org, admin in that org). Admin SELECT of the latest 200 rows: 34.9 ms with Filter has_role('admin', org_id) per row -> 4.0 ms with InitPlans (current_org and has_role evaluated once); admin sees 36,984 rows before and after; teacher 0 before and after; authenticated INSERT still "permission denied" (append-only intact); anon denied. Unit (GPT) 5,264 + 1 alone; merges clean with master 8b4be71a.
+Not done: cross-org admin case (the demo's audit rows are in one org; policy text enforces it), pgTAP suite (not changed by this migration). Installing it on the demo and merging wait for the Owner.
