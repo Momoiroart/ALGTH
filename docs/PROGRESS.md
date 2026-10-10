@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 19:03
+
+**Done:** S12 return23-26/P3 gpt/lantern-s12-return43753de1 on approved fog846bd174 plus original S12 source. One connected floating-island path, early next action, completed fog clear, no opacity flash/late entrance, single unit navigation, exact lantern strip, honest locked copy, empty action/Lite XP/ring resume. Focused43/typecheck0/full5,473+1skip222files/Robotics35/Luau37/build0,clean. No GPT browser/DB/e2e/deck; source platform/docs/LANTERN_HOME.md.
+
+**Review handoff:** http://127.0.0.1:5195/login hiddenPID45636 HTTP200/assets match tmp/s12-return-dist-43753de1. Synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native placement/layout/a11y/performance unverified. Inspect Home TH/EN PC/tablet/phone first CTA/Tab, connected map/full captions/current ring, complete fog/exact20lanterns, locked/empty states, delayed motion/ring resume/Lite XP; Relief standard deck. REVIEW43753de1 pending, replacesa0e68ef9; original5207 preserved.
+
+**In progress:** S9 neutral loop-exit copy on fresh gpt/lantern-s9-neutral from7ecc656e (Relief18:50 note). S9 original review running on Relief5224; preserve5194. Then S10 scene-only. R05ad3780/S11a91318d1 APPROVED awaiting Owner merge; hook846bd174/aebda6b8 APPROVED. Existing watcher only; no DB/merge/deploy/private access, Rule35/history/import gates parked.
+
 ## GPT checkpoint — 2026-10-10 18:48
 
 **Done:** S9 gpt/lantern-s9 exact7ecc656e on approved Claude aebda6b8/Garden8a791260. Scene-only literal/written carriage window, own explorer/farebox, neutral missing/outside, existing single Track/Mok/fog, bounded static-safe motion. Focused67/typecheck0/full5,480+1skip221files/Robotics35/Luau37/build0,clean. No GPT browser/DB/e2e/deck. Evidence platform/docs/LANTERN_TRAIN.md.
