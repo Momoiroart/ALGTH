@@ -141,6 +141,15 @@ export function sceneModel(input: SceneInput): SceneModel {
       goal = !recipe.cells[loop.column]?.recipe ? 'saved' : mark === 'fits' ? 'reached' : mark === 'look' ? 'look' : 'fog';
       break;
     }
+  } else if (recipe.ends) {
+    // An event-row table (2560 Q3): the first row whose own counter fails the printed check. The counter there is never
+    // checked, so the goal stays fogged with the saved chip and the hand-in decides (Relief 20:29).
+    const { check, name, column } = recipe.ends;
+    for (let k = example; k < rows.length; k++) {
+      const value = norm(rows[k]?.[column]);
+      if (!value || isDash(value) || (k === r && !settled(column))) continue;
+      if (family.holds(check, { [name]: value }, chars) === false) { goal = 'saved'; break; }
+    }
   }
 
   // Holders: each variable's value at the chosen cell, sized against the child's own largest number so far.

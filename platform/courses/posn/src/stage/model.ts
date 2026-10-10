@@ -66,6 +66,12 @@ export interface StageRecipe {
    * between rows): its last cell in the row before. A variable missing here is not carried (Relief 12:39 P2 1).
    */
   carry: Readonly<Record<string, CellSource>>;
+  /**
+   * A table whose rows are not its loop's rounds (event rows, then rows: 2560 Q3) has no loop above, but its printed loop
+   * check still says when the child's counter has run past the end: only the scene's goal reads it, with the child's own
+   * values, and it never marks a cell (Relief 10 Oct 20:29: at most saved, never reached).
+   */
+  ends?: { check: string; name: string; column: number };
 }
 
 /**

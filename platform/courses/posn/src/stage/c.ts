@@ -263,7 +263,10 @@ export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
   }
   const carry: Record<string, CellSource> = {};
   for (const name of new Set(table.columns.map(column => column.var).filter(Boolean))) { const from = endOf(name); if (from) carry[name] = from; }
-  return { language: 'c', cells, loop, carry };
+  // An event-row or then table: its rows are not the loop's rounds, so no loop above; the printed check, when it is the
+  // child's own (no box, no outer loop to step), still tells the scene's goal that the counter ran past the end.
+  const ends = !plainTable && isLoop && start >= 0 && !table.outer && !boxedCheck.includes(BOX) ? { check: boxedCheck, name: round.var, column: start } : null;
+  return { language: 'c', cells, loop, carry, ...(ends ? { ends } : {}) };
 }
 
 /** True when the recipe gives the real run's own cell in every row after the first (a test of the adapter, never used to decide). */

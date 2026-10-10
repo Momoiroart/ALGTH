@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { boxed } from './box.ts';
 import { traceLessons } from './lessons.ts';
-import { posn2560q1, posn2560q2 } from './lessons/theory2560.ts';
+import { posn2560q1, posn2560q2, posn2560q3 } from './lessons/theory2560.ts';
 import { posn2564q2, posn2564q3 } from './lessons/theory2564.ts';
 import { BeatDriver, BEAT_MS, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
 import { sceneFor } from './components/scenes/index.ts';
@@ -77,6 +77,35 @@ describe('scene model: slots, Mok and the goal (checks 15 and 16)', () => {
       if (!s.recipe.loop?.boxed) continue;
       expect(model(s, sheet(s, s.real.slice(s.lesson.table.example))).goal, raw.id).toBe('fog');
     }
+  });
+  it('an event-row table (2560 Q3, Relief 20:29): the printed check reads the child’s own x; past the end the goal is saved, never reached', async () => {
+    const s = await setup(posn2560q3);
+    expect(s.recipe.loop).toBeNull();
+    expect(s.recipe.ends).toEqual({ check: 'x<=60', name: 'x', column: 0 });
+    const mine = s.real.slice(s.lesson.table.example);
+    expect(model(s, sheet(s, mine)).goal).toBe('fog');
+    // The child's own x, never a computed x+7: 60 still passes x<=60, 63 does not (whatever the sum says).
+    expect(model(s, sheet(s, [...mine, ['60', 'W']])).goal).toBe('fog');
+    expect(model(s, sheet(s, [...mine, ['63', 'W']])).goal).toBe('saved');
+    expect(model(s, sheet(s, [...mine.slice(0, 2), ['99', '']])).goal).toBe('saved');
+    // A value still being typed does not count yet.
+    const typing = sheet(s, [...mine, ['63', '']]);
+    expect(sceneModel({ recipe: s.recipe, family: cFamily, rows: typing, row: typing.length - 1, col: 0, example: s.lesson.table.example, chars: s.chars,
+      charTargets: s.charTargets, settled: () => false }).goal).toBe('fog');
+    // The counter cell is never checked: no stone of it turns into a look again or a fits.
+    expect(s.recipe.cells[0]?.recipe).toBeUndefined();
+  });
+  it('every event-row or then table: the real rows never end the goal; only plain unboxed checks without an outer loop get an end check', async () => {
+    let seen = 0;
+    for (const raw of traceLessons.filter(lesson => lesson.table.rowsWhen || lesson.table.then)) {
+      const s = await setup(raw);
+      expect(s.recipe.loop, raw.id).toBeNull();
+      if (raw.table.outer || s.recipe.ends === undefined) { expect(!!raw.table.outer || !s.recipe.ends, raw.id).toBe(true); continue; }
+      expect(s.recipe.ends.check, raw.id).not.toContain('□');
+      expect(model(s, sheet(s, s.real.slice(s.lesson.table.example))).goal, raw.id).toBe('fog');
+      seen++;
+    }
+    expect(seen).toBeGreaterThanOrEqual(5);
   });
 });
 
