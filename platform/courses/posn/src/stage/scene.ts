@@ -213,3 +213,23 @@ export function runPlan({ recipe, family, rows, example, chars, charTargets }: O
   }
   return { steps, stop: 'end' };
 }
+
+/** A line of the run log: the box, what the child wrote there, and the child's own values the line reads. */
+export interface RunLogLine extends RunStep {
+  target: string; wrote: string;
+  /** Each name the line reads, once, with the child's value ('' when blank); `before`: from the round before ("was"). */
+  inputs: readonly { name: string; value: string; before: boolean }[];
+}
+/**
+ * The run log (the Owner, 10 Oct 14:22: "give back the console log too, so they know how and why"): for each step of a
+ * run, the child's own values plugged into its line and what the child wrote. Never the value the code gives: at a look
+ * again the child works the sum out from the values shown (Relief's guard).
+ */
+export function runLog({ recipe, rows }: Pick<SceneInput, 'recipe' | 'rows'>, steps: readonly RunStep[]): RunLogLine[] {
+  return steps.map(step => {
+    const cell = recipe.cells[step.col]; const seen = new Set<string>();
+    const inputs = (cell?.recipe?.inputs ?? []).filter(input => !seen.has(input.name) && !!seen.add(input.name))
+      .map(input => ({ name: input.name, value: norm(rows[step.row + input.from.row]?.[input.from.column]), before: input.from.row === -1 }));
+    return { ...step, target: cell?.target ?? '', wrote: norm(rows[step.row]?.[step.col]), inputs };
+  });
+}

@@ -4,7 +4,8 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { ArrowDown, ChartColumnIncreasing, Play, Square, Star } from 'lucide-react';
 import { cue, isCalm, type LearningEvidence } from '@algorithmics/course-sdk';
-import { runPlan, type RunStep } from './stage/scene.ts';
+import { runLog, runPlan, type RunStep } from './stage/scene.ts';
+import { RunLog } from './components/RunLog.tsx';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { EmptyState } from './components/EmptyState.tsx';
 import { jumpCue } from './components/feedback.ts';
@@ -457,6 +458,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // the first look again (saying where, never the value) or where the writing ends. A calm device jumps to the stop.
   const runCue = (mark: RunStep['mark']) => cue(mark === 'fits' ? 'fits' : mark === 'look' ? 'look' : 'saved');
   const startRun = () => {
+    setTool('run'); setSheetOpen(true);
     const plan = runPlan({ recipe, family: cFamily, rows: mine, example: table.example, chars: charNames, charTargets: charColumns });
     const last = plan.steps.at(-1);
     if (!last || isCalm()) {
@@ -466,6 +468,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     }
     setRun({ ...plan, at: 0, done: false });
   };
+  // The run log follows the run: the steps shown so far, all of them once it is done (the Owner 14:22).
+  const runLines = run ? runLog({ recipe, rows: mine }, run.done ? run.steps : run.steps.slice(0, run.at + 1)) : [];
+  const lineOf = (col: number) => { const cell = recipe.cells[col]; return cell && (cell.kind === 'line' || cell.kind === 'out') ? columnLine(lesson, code, table.columns[col]).line : 0; };
   useEffect(() => {
     if (!run || run.done) return;
     const step = run.steps[run.at];
@@ -546,6 +551,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const tools: Tool[] = [
     // Before the first hand-in the Result tab says what fills it, with a way to the answer (brief 3.7).
     { key: 'result', label: t.resultTab, content: resultCard || <EmptyState vignette="scroll" text={t.resultEmptyState} action={t.resultGoAnswer} onAction={() => answerRef.current?.focus()}/> },
+    { key: 'run', label: t.runLogTab, content: <RunLog id={id} t={ctx.t} recipe={recipe} lines={runLines} lineOf={lineOf} onRun={startRun}/> },
     { key: 'jump', label: t.toolJump, content: (
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
       <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}

@@ -14,7 +14,7 @@ import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx
 import { copyFor } from './components/shared.ts';
 import { posn2564q6 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
-import { codeLiterals, drawable, runPlan, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
+import { codeLiterals, drawable, runLog, runPlan, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, isCharVar, lessonLines, paperRows } from './trace-core.ts';
 import type { CompiledTrace, TraceLesson } from './types.ts';
@@ -310,5 +310,25 @@ describe('"Run my answers" (the Owner, 10 Oct 13:39)', () => {
       for (const key of ['runMine', 'runStop', 'runGoing', 'runLook', 'runAllFit', 'runNothing', 'runWhereLine'] as const)
         expect(String(t[key]).replace(/\{[a-z]+\}/g, ''), key).not.toMatch(/\d/);
     }
+  });
+});
+
+describe('the run log (the Owner, 10 Oct 14:22)', () => {
+  it('each line has the child’s own values and what the child wrote; the stopped box never shows the code’s value', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const slip = s.real.slice(example, example + 3).map((row, k) => (k === 1 ? row.map((value, c) => (c === 2 ? String(Number(value) + 5) : value)) : row));
+    const rows = sheet(s, slip);
+    const plan = runPlan({ recipe: s.recipe, family: cFamily, rows, example, chars: s.chars, charTargets: s.charTargets });
+    const log = runLog({ recipe: s.recipe, rows }, plan.steps);
+    expect(log).toHaveLength(plan.steps.length);
+    const stop = log.at(-1)!;
+    expect(stop.mark).toBe('look');
+    expect(stop.target).toBe('sum');
+    expect(stop.wrote).toBe(slip[1][2]);
+    // sum = sum + y reads sum from the round before and y from this round: the child's values only.
+    expect(stop.inputs).toEqual([{ name: 'sum', value: rows[example][2], before: true }, { name: 'y', value: rows[example + 1][1], before: false }]);
+    const right = s.real[example + 1][2];
+    expect([stop.wrote, ...stop.inputs.map(input => input.value)]).not.toContain(right);
   });
 });

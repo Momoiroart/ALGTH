@@ -1052,3 +1052,14 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-game-top .trace-game-check+.trace-run{margin-inline-start:8px}
 .trace-table tr[data-running]>*{background:color-mix(in srgb,#f6c35b 26%,var(--color-surface,#fff))}
 .trace-table tr[data-running]>th::before{content:"▸ ";color:#1b2440}
+/* The run log (RunLog): a console of the child's own run, one line per step, scrolling on its own; a mark is a sign and a
+   word, never colour alone. */
+.trace-runlog h3{margin:0 0 6px;font-size:16px}
+.trace-runlog-lines{margin:0;padding:6px 8px;list-style:none;display:grid;gap:4px;max-height:min(40vh,320px);overflow:auto;overscroll-behavior:contain;border:1px solid #cbbfae;border-radius:12px;background:#fbf8f2;font-size:14px;line-height:1.5}
+.trace-runlog-lines:lang(th){font-size:15px}
+.trace-runlog-lines>li{display:flex;flex-wrap:wrap;gap:2px 8px;padding:4px 6px;border:1px solid transparent;border-radius:8px}
+.trace-runlog-lines>li>span+span::before{content:"· ";color:#6b5b3e}
+.trace-runlog-lines>li[data-mark=look]{background:#fff4e5;border:1px dashed #b45309}
+.trace-runlog-mark{margin-inline-start:auto}
+.trace-runlog-lines>li[data-mark=fits] .trace-runlog-mark{color:#256c3a}
+.trace-runlog-lines>li[data-mark=look] .trace-runlog-mark{color:#8a3f06}
