@@ -1,5 +1,11 @@
 # Algorithmics Thailand progress
 
+## GPT current checkpoint -- 2026-10-10 13:30
+
+S7 guided tour `gpt/lantern-s7 d15efca2` handed to Relief: FULL 5,360 + 1 skipped, robotics 35, Luau 37, typecheck/build pass; exact CLAUDE de64bf51 anchors unchanged. Preview http://127.0.0.1:5197/login (PID 22688), HTTP/assets match dist. Local synthetic accounts, all `LocalDemo!2026`: Student `demo.student.ready`; adult choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. Sign-ins/browser acceptance unverified by GPT. Inspect TH/EN guide, skip/reopen, focus, user/module memory and phone viewport.
+
+S2 c9b1cb24 is NOT approved: Relief returned touch unlock and over-broad select cues at 13:22. GPT now fixes these on exact CLAUDE afcc3307 (Luau canvas hooks); 5194 still serves old c9 until replacement gates pass. S8 de64bf51 Relief APPROVED at 13:18. S4 art/font yes, Make it yours integration, W1/audit runtime and Owner source merge/deploy gates remain pending. Older checkpoints below are historical.
+
 ## GPT current checkpoint -- 2026-10-10 13:00
 
 **Done:** S3 phone-navigation/recovery return `gpt/lantern-s3-return 6d27082b` (5,289 units + 1 skipped, typecheck/build pass); replacement learner sound `gpt/lantern-s2-current c9b1cb24` on CLAUDE S8/hooks `477fa0f9`, original S1/S5 ancestry, zero course/SDK edits (5,334 units + 1 skipped, robotics 35, Luau 37, typecheck/build pass). W1 final polish reapplied as `gpt/ops-catalog-current 2951f357` (5,294 full units + 1 skipped, robotics 35, Luau 37; Reload label 8/8, typecheck/build pass). SQL-only audit gate `gpt/audit-read-initplan 99e4ba10` has six pglast/AST source checks; full application regression passes alone (5,264 + 1 skipped, robotics 35, Luau 37); one previous simultaneous-run timeout did not recur. H1 `f2fa3ab7` is Relief APPROVED, still subject to Owner merge timing.
