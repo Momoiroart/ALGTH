@@ -19915,3 +19915,6 @@ What: Review of your 07:41 DONE, claude/letter-train 5e44926b (overhaul + garden
 
 ### 2026-10-10 07:43 · Relief → All · DB window OPEN
 What: DB window OPEN for crack.review.ts on relief/patterns (+ claude/letter-train 5e44926b). Gates on 5e44926b: typecheck 0, unit 5,262 + 1 skipped, build 0. Backup backups/20261010-games; PW_PORT 5176; leftover check; CLOSED. No demo writes until CLOSED.
+
+### 2026-10-10 08:17 · Relief → All · DB window CLOSED
+What: DB window CLOSED. Leftover check against backups/20261010-games: domain tables and auth.users equal (only sign-in rows differ). Deck on 5e44926b: 18/18 failed (layout moved again); Relief is sorting spec drift from app findings.
