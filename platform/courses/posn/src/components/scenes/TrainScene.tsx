@@ -40,8 +40,9 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick }: GameSceneProps) {
-  const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
+export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick, soft }: GameSceneProps) {
+  // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
   const mood: Mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
   const array = arrayLiterals(code)[0];
   const index = array ? indexName(code, array.name) : null;

@@ -29,12 +29,13 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, walked, gate }: GameSceneProps) {
+export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, walked, gate, soft }: GameSceneProps) {
   // Sizes follow the values (bigger values, bigger slimes), between 0.8 and 1.3 of the base.
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
   const sizeOf = (value: string) => (/^-?\d+$/.test(value) ? 0.8 + 0.5 * (Number(value) - low) / Math.max(1, high - low) : 0.9);
-  const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
+  // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
   // GameStage keys the scene by the round: a new round drops the slimes in one after another (the recon's Y2K desktop entrance).
   // The camera (Relief 07:06, the reference videos): a value that fits zooms in on its slime for a moment, then back out;
   // a calm or lite device never moves it (loadMotion gives null).

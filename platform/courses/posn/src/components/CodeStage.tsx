@@ -133,10 +133,20 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
     {view?.mark === 'fits' ? ` ${t.stageSayFits}` : view?.mark === 'look' ? ` ${t.stageSayLook}` : ''}
     {!given && !current.recipe && (softMark(rows, r, col) === 'pattern' ? ` ${t.softPattern}` : softMark(rows, r, col) === 'saved' ? ` ${t.softSaved}` : '')}</>;
   // The value that lands: a short move when the child's value for the chosen cell changes (none with reduced motion).
+  // Where the stage scrolls on its own (beside the code on a wide page), the chosen line is kept in its view: only the
+  // stage's own scroll moves, never the window (Relief 08:25 P2).
+  const boxRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const box = boxRef.current; const now = box?.querySelector('li[data-now]');
+    if (!box || !now || box.scrollHeight <= box.clientHeight) return;
+    const view = box.getBoundingClientRect(); const line = now.getBoundingClientRect();
+    if (line.top < view.top) box.scrollTop -= view.top - line.top + 8;
+    else if (line.bottom > view.bottom) box.scrollTop += line.bottom - view.bottom + 8;
+  }, [r, col]);
   const [landed, setLanded] = useState(0); const last = useRef(mine);
   useEffect(() => { if (last.current !== mine) { last.current = mine; if (mine) setLanded(n => n + 1); } }, [mine]);
   return (
-    <section className="trace-stage" aria-labelledby={`${id}-stage`} data-given={given || undefined}>
+    <section ref={boxRef} className="trace-stage" aria-labelledby={`${id}-stage`} data-given={given || undefined}>
       <h3 id={`${id}-stage`}><Cpu size={20} aria-hidden="true"/>{t.stageTitle}<small>{roundName}</small></h3>
       <p className="trace-help"><Prose text={t.stageHelp}/></p>
       {/* On a wide page the game is beside the table in the side panel (the Owner 12:40: one scroll); narrower, tabs here. */}

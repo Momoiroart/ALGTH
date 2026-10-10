@@ -37,8 +37,9 @@ export function GardenMarker({ happy }: { happy: boolean }) {
   return <Plant mood={happy ? 'fits' : 'idle'} size={0.7}/>;
 }
 
-export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, ended, roundOf, onPick }: GameSceneProps) {
-  const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
+export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft }: GameSceneProps) {
+  // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
   const mood: Mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
   // Which loop plants and which seeds: a start column for each (2564 Q3's y then x), else the table's rows are the rows.
   const outer = recipe.loop?.outer;

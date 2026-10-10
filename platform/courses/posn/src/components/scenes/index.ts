@@ -29,6 +29,8 @@ export interface GameSceneProps {
   change: number | null; source: number; now: string;
   /** The loop is over (the characters cheer). */
   ended: boolean;
+  /** A box the stage cannot check: saved (any value) or fits the child's own pattern; the cheer's words say which. */
+  soft: 'saved' | 'pattern' | null;
   /** Each round the child has walked (every checked value in it fits): the journey's done stones. */
   walked: readonly boolean[];
   /** The loop's check with the child's values, and whether it holds (null until it can be worked out): the journey's gate. */

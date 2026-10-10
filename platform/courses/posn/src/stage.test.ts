@@ -600,3 +600,18 @@ describe('never silent: feedback for a box the stage cannot check (the Owner, 10
     }
   });
 });
+
+describe('an unchecked box cheers but never says right to a screen reader (Relief 10 Oct 08:25 P1)', () => {
+  it('2560 Q9: any value in a column with no check is "saved" in the character’s label, never "Fits the code"', async () => {
+    const s = await setup(posn2560q9);
+    const cell = s.recipe.cells.find(each => !each.recipe && each.target);
+    expect(cell).toBeTruthy();
+    for (const value of ['7', '999']) {
+      const rows = paperRows(s.rounds, posn2560q9.table, [s.real[1].map((v, c) => (c === cell!.column ? value : v))]);
+      const html = stage(s, rows, { row: 1, col: cell!.column });
+      const label = html.match(new RegExp(`aria-label="${cell!.target} = ${value}[^"]*"`))?.[0] ?? '';
+      expect(label, value).toContain('Saved, keep going!');
+      expect(label, value).not.toContain('Fits the code');
+    }
+  });
+});

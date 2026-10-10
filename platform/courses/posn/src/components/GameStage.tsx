@@ -138,7 +138,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
       <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick}
-        walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}/>
+        soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}/>
       <p className="trace-game-says" aria-hidden="true">{says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. */}
       <div className="trace-game-path" role="group" aria-label={t.gameTrack} data-won={won || undefined}>

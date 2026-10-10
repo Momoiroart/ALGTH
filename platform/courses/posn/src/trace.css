@@ -963,3 +963,4 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .trace-stage-gets{text-wrap-mode:nowrap}
 /* Its foot shows a soft edge, so a child sees there is more to scroll (Relief 07:33: no card cut without a sign). */
 .trace-player[data-wide] .trace-code>.trace-stage{box-shadow:inset 0 -14px 12px -12px color-mix(in srgb,var(--color-ink) 35%,transparent)}
+@media (prefers-reduced-motion:reduce){.trace-journey-hero{transition:none}}
