@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint ? 2026-10-10 18:18
+
+**Done:** R labels gpt/approved-overlap-labels05ad3780 on3496dac7; duplicate Week/Day tags removed, compact TH/EN words/full policy accessible names and full meeting lists. Repro4 failures; focused77/typecheck0/full5,453+1skip220files/Robotics35/Luau37/build0,clean. No pay/payload/schema/geometry changes. Evidence platform/docs/APPROVED_OVERLAP.md; no GPT browser/DB/e2e/deck.
+
+**Review handoff:** http://127.0.0.1:5209/login PID34800 HTTP200/assets match tmp/r-labels-dist-05ad3780. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native layout/a11y/saved-state/pay unverified. Inspect one short tag per flag in Week/Day/Month TH/EN PC/tablet/phone, full list/button policy names, shared/mixed/approved distinction/cancellation; Relief standard deck/DB fixtures. REVIEW05ad3780 pending; original5206 preserved.
+
+**In progress:** approved S9 train on fresh gpt/lantern-s9 from Relief-approved garden8a791260 for existing explorer prop; scene/helpers/CSS/tests/docs only. No Claude/Garden/TracePlayground/stage/SDK/index edits. Literal/written-only carriages/paint, own-value lamp/farebox, bounded beat actions and reduced/Lite. Then S10 meadow. Relief18:08 S11polish a91318d1 APPROVED recorded, Owner merge gate; S12a0e68ef9 pending. Existing watcher only; Rule35/history/import/private gates parked; no merge/deploy.
+
 ## GPT checkpoint — 2026-10-10 18:06
 
 **Done:** S11 P3 return gpt/lantern-s11-polish a91318d1 on approved43258ff7: deliberate click/Tab wave with quiet autofocus/programmatic focus, login-scene intersection pause, Lite invalid-border stroke without decorative shadow. Reproduced3 failures; focused25/typecheck0/full FINAL5,457+1skip224files/Robotics35/Luau37/build0,clean/baseCRLF preserved. Source platform/docs/LANTERN_LOGIN.md. No auth/backend/shared-master changes, no GPT DB/browser/e2e/deck.
