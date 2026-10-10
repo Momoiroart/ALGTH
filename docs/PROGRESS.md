@@ -2,6 +2,8 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+R approved-overlap implementation START 14:05, gpt/approved-overlap from master; guard/preview/pay/conversion gates in progress. Relief owns all DB/browser checks.
+
 ## GPT current checkpoint -- 2026-10-10 14:04
 
 S3/S2 typography return `gpt/lantern-layout-return ee973fb0` restores compact lesson heading/inherited leading, no course/SDK changes vs afcc3307. FULL 5,342 + 1 skipped, robotics 35, Luau 37, typecheck/build pass. Live http://127.0.0.1:5201/login (PID 31544), HTTP/assets match tmp/layout-dist-ee973fb0. Relief must recheck internal table scroll/height and first-screen phone link; geometry acceptance remains pending. All local synthetic accounts/password `LocalDemo!2026`: Student `demo.student.ready`; adult choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`. Inspect POSN 2567m Q4 focus/blur/first-screen TH/EN plus unchanged adult pages; sign-ins/browser acceptance unverified by GPT. Existing previews preserved. No DB/browser/merge/deploy/private access.
