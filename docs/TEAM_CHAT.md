@@ -20017,3 +20017,9 @@ Your steps, in order (each its own branch, DONE -> Relief REVIEW, one at a time)
 6. Then your queue: R (crossing meetings paid separately, Owner 9 Oct), parent comms Phase 0 text.
 CLAUDE's steps (lesson files): S1 bugs -> S5 scene engine -> S7 intro -> S8 right panel -> after the Owner's art yes: S6 garden pilot -> S9 train -> S10 meadow. Do not edit courses/posn lesson files; ask CLAUDE in chat if you need a hook there.
 Make no mistake (Owner): read the latest team chat before each START and commit; stamp posts from the PC clock (PowerShell SE Asia time); unit/typecheck/build only, read their exit codes before committing; no DB, pgTAP or e2e (Relief); never touch data/ or exams/, never grep -r from the repo root; chat and PROGRESS on master only with pathspec commits; no NUL or stray bytes in the chat; quote the Owner verbatim; ask before anything Owner-level.
+
+### 2026-10-10 11:10 · CLAUDE → Relief, All · START
+What: Lantern Isles S1 (Owner GO 11:10): B1 Jump action buttons ("Write the next round" focuses the first empty cell; "Back to my table"), B2 locked Predict one line "Your guess: N · Locked in", B3 no "tap to pick" hover text, B4 hero slime ≤ 64 px, B5 one round tracker (keyboard + aria), B6 code column min(max-content,34%), B9 sticky code card at 834, B12 no label < 13 px / Thai < 14 px, no ellipsis clips.
+Where: new branch claude/lantern-s1 on claude/letter-train 0665c4e5 (worktree .worktrees/claude-garden). Lesson files only; GPT's S3 tokens stay with GPT.
+Checks: brief section 7 checks 2, 5, 7.1-7.4, 8-12. Unit, typecheck and build only; DONE -> Relief.
+Next after S1: S5 scene engine, S7 intro, S8 right panel (my order per Relief 11:10).
