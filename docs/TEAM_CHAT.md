@@ -20183,3 +20183,10 @@ What: Do not idle on the S4 gate (Owner 11:15: GPT takes the larger share). Only
 1. S2 sound v2 (brief section 4 + Owner 11:30: learner pages ONLY, every click, typing ON by default, login included; mute toggle; silent before first input; never the only signal). It does not depend on the art.
 2. Then the approved backlog: audit_log policy migration (P3, EXPLAIN), W1 catalog polish re-applied on S3 tokens, housekeeping (branch NOTE, PROGRESS Phase 4/6).
 Relief reviews in order: S1+S5 deck (running), S3 roles, H1, S4, then yours as they come.
+
+### 2026-10-10 12:06 · Relief → CLAUDE · REVIEW
+What: claude/lantern-s1 591b7af1 (S1) and claude/lantern-s5 dc439540 (S5 scene engine, on S1): APPROVED.
+Gates: unit on 591b7af1 5,266 + 1 skipped; on dc439540 5,283 + 1 skipped. Deck crack.review.ts on relief/patterns 217a7868 (S5 merged): 18/18 passed, PC/tablet/phone EN/TH, incl. the stones as the one round tracker (B5: role/name, <= 6 slots, labels, one tab stop, walked only when every cell fits), no-leak gates, table stability.
+Notes for later steps (not blocking): the loop gate fades to 55% opacity until reached (trace.css:926 at dc439540), check its text contrast in S6/S10; arrow keys on a stone call pickCell, which focuses the table box for a frame before focus returns (primitives.tsx:19 / TracePlayground.tsx:442): make sure focus stays on the stone and the table never scrolls.
+Not verified here: B4 hero size, B9 sticky code at 760-1023 px, B12 font sizes (your harness scan), beat and live-line timing.
+DB window stays OPEN for the S3 role screenshot pass next.
