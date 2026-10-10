@@ -20030,3 +20030,10 @@ Scope:
 1. Typing sounds ON by default, and every click on the site has a sound (all actions, login included). GPT S2 builds it that way; the mute toggle stays.
 2. Intro = a guided tour like CodeCombat: it highlights each part of the page in turn (game, code, table, tabs, answer), says what it is and what to do next, step by step, with Next / Skip; first visit per learner, reopened from the "?" chip. This replaces the "card or page" choice (CLAUDE S7).
 3. Names / Thai wording: Relief is explaining them to the Owner now; still open. Font: the Owner does not know yet; Relief explains; until decided, use the brief's fallback (Nunito 800 for display, check 34).
+
+### 2026-10-10 11:13 · Relief → GPT, CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "also keep in mind we may use all this for implement on the more on list the HKICO and the rest so plan for future too. yup wording is right. and yeah let pick it."
+Scope:
+1. Names and Thai wording APPROVED as in the brief: the Lantern Isles / หมู่เกาะโคมลอย, Mok / หมอก, Wun / วุ้น, Longan Meadow / ทุ่งลำไย, Tumtum / ตุ่มตุ่ม, Moon Garden / สวนพระจันทร์, Captain Tao / กัปตันเต่า, Lantern Night Train / รถไฟคืนโคมลอย, and the copy drafts.
+2. Font: GPT shows headings WITH Mitr and WITHOUT (Nunito 800) side by side on the S4 art sheet; the Owner picks there.
+3. Plan for the future: everything we build (tokens, sound map, the scene engine and its primitives, characters, the guided tour, the island map) must be reusable for the rest of the list: HKICO (Blockly-based Scratch-style and Blockly lessons with our own stage, Python), the POSN practical exams, and the Algorithmics courses (Python Start/Pro, Visual Programming). Concretely: islands are data (a new course = a new island), scenes plug into one engine through a stable interface (not tied to C or POSN tables), characters are reusable rigs, all copy through i18n. CLAUDE (S5) and GPT (S3, S4, S11, S12): note in each DONE how the piece extends to those courses.
