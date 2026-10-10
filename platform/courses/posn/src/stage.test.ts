@@ -695,3 +695,13 @@ describe('no computed end (Relief 21:57, plan 1.3)', () => {
     expect(honest).toContain('data-ended="true"');
   });
 });
+
+describe('the What the code does panel glides to the chosen line (Relief 23:37 P2 48)', () => {
+  it('scrolls only when the line leaves the view, smoothly, and at once on still devices (Lite, calm, reduced motion)', () => {
+    const source = readFileSync(new URL('./components/CodeStage.tsx', import.meta.url), 'utf8');
+    expect(source).toContain("if (shift) box.scrollTo({ top: box.scrollTop + shift, behavior: still() ? 'auto' : 'smooth' });");
+    expect(source).not.toMatch(/box\.scrollTop\s*[-+]?=/);
+    const beat = readFileSync(new URL('./components/scenes/beat.ts', import.meta.url), 'utf8');
+    expect(beat).toMatch(/export function still\(\): boolean \{[\s\S]*?data-lite[\s\S]*?calm[\s\S]*?prefers-reduced-motion: reduce/);
+  });
+});

@@ -17,6 +17,7 @@ import { norm } from '../../trace-core.ts';
 import type { SlotState } from '../../stage/scene.ts';
 import type { GameSceneProps } from './index.ts';
 import { useStops } from './primitives.tsx';
+import { still } from './beat.ts';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
 
 /** The beds drawn at once (brief R10): the latest ones; older beds show as "⋮" (no count). */
@@ -60,13 +61,6 @@ function Effects({ burst }: { burst: boolean }) {
 
 export function GardenMarker({ happy }: { happy: boolean }) {
   return <Plant state={happy ? 'walked' : 'saved'}/>;
-}
-
-/** Still or moving: Lite, calm devices and reduced motion get the end states only (brief 3.6; v2 plan 10.2). */
-function still() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') return true;
-  const root = document.documentElement;
-  return root.hasAttribute('data-lite') || root.dataset.motion === 'calm' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 }
 
 /**

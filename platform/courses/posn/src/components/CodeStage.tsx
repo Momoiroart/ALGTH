@@ -16,6 +16,7 @@ import { rowViews, valueAt, type StageFamily } from '../stage/run.ts';
 export { valueAt };
 import { softMark } from '../stage/jump.ts';
 import { GameStage } from './GameStage.tsx';
+import { still } from './scenes/beat.ts';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 
@@ -124,14 +125,16 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
     {!given && !current.recipe && (softMark(rows, r, col) === 'pattern' ? ` ${t.softPattern}` : softMark(rows, r, col) === 'saved' ? ` ${t.softSaved}` : '')}</>;
   // The value that lands: a short move when the child's value for the chosen cell changes (none with reduced motion).
   // Where the stage scrolls on its own (beside the code on a wide page), the chosen line is kept in its view: only the
-  // stage's own scroll moves, never the window (Relief 08:25 P2).
+  // stage's own scroll moves, never the window (Relief 08:25 P2), and only when the line leaves the view. It glides there
+  // instead of jumping in one frame (Relief 23:37 P2 48: each step, and the jump back up at a new round, read as twitching);
+  // Lite, calm and reduced motion move at once.
   const boxRef = useRef<HTMLElement>(null);
   useEffect(() => {
     const box = boxRef.current; const now = box?.querySelector('li[data-now]');
     if (!box || !now || box.scrollHeight <= box.clientHeight) return;
     const view = box.getBoundingClientRect(); const line = now.getBoundingClientRect();
-    if (line.top < view.top) box.scrollTop -= view.top - line.top + 8;
-    else if (line.bottom > view.bottom) box.scrollTop += line.bottom - view.bottom + 8;
+    const shift = line.top < view.top ? line.top - view.top - 8 : line.bottom > view.bottom ? line.bottom - view.bottom + 8 : 0;
+    if (shift) box.scrollTo({ top: box.scrollTop + shift, behavior: still() ? 'auto' : 'smooth' });
   }, [r, col]);
   const [landed, setLanded] = useState(0); const last = useRef(mine);
   useEffect(() => { if (last.current !== mine) { last.current = mine; if (mine) setLanded(n => n + 1); } }, [mine]);

@@ -7,6 +7,13 @@ import { useEffect, useRef, useState } from 'react';
 import { cue, isCalm, type Cue, type CueOptions } from '@algorithmics/course-sdk';
 
 export type BeatPhase = 'idle' | 'highlight' | 'act' | 'react';
+
+/** Still or moving: Lite, calm devices and reduced motion get end states only, with no motion at all (brief 3.6; v2 plan 10.2). */
+export function still(): boolean {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return true;
+  const root = document.documentElement;
+  return root.hasAttribute('data-lite') || root.dataset.motion === 'calm' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
 /** Phase lengths in ms (highlight 120, act 360-500, react 240): 780 ms in all, under the 900 ms cap. */
 export const BEAT_MS = { highlight: 120, act: 420, react: 240 } as const;
 /** Commits closer together than this are one burst (no hand types and settles two boxes this fast). */
