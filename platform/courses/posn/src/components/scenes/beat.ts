@@ -4,7 +4,7 @@
 // beat cuts it to its end and starts the new one; a burst (commits closer than BURST_MS, a paste) plays only its first
 // beat, so 20 commits in a second give one animation and one sound. Calm devices skip the phases; the sound still plays.
 import { useEffect, useRef, useState } from 'react';
-import { cue, isCalm, type Cue } from '@algorithmics/course-sdk';
+import { cue, isCalm, type Cue, type CueOptions } from '@algorithmics/course-sdk';
 
 export type BeatPhase = 'idle' | 'highlight' | 'act' | 'react';
 /** Phase lengths in ms (highlight 120, act 360-500, react 240): 780 ms in all, under the 900 ms cap. */
@@ -48,10 +48,12 @@ export class BeatDriver {
  * The beat of the chosen box: a beat (and its sound) when that box's mark changes to a settled one, never when the
  * choice moves to another box. `cueOf` names the sound for a mark; `quiet` (the phone's pinned copy) plays nothing.
  */
-export function useBeat(box: string, mark: string | null, cueOf: (mark: string) => Cue | null, quiet = false): BeatPhase {
+export function useBeat(box: string, mark: string | null, cueOf: (mark: string) => Cue | null, quiet = false, texture?: CueOptions['texture']): BeatPhase {
   const [phase, setPhase] = useState<BeatPhase>('idle');
   const driver = useRef<BeatDriver | null>(null);
-  driver.current ??= new BeatDriver(setPhase, cue);
+  // The sound carries the box (a stable id) and, for fits, the module's texture (seed, clack) for GPT's S2 sound map.
+  const sound = useRef({ box, texture }); sound.current = { box, texture };
+  driver.current ??= new BeatDriver(setPhase, name => cue(name, { box: sound.current.box, texture: name === 'fits' ? sound.current.texture : undefined }));
   const was = useRef({ box, mark });
   useEffect(() => {
     const before = was.current; was.current = { box, mark };

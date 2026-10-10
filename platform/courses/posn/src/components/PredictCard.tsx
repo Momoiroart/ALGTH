@@ -3,7 +3,7 @@
 // locked it stays one line, so the answer and the result fit below.
 // The card moves between the page and the side panel at the wide breakpoint; it reports where focus is (a
 // choice, '' for the card, null when focus left it) so the player can put focus back after the move.
-import { useState, type FocusEvent, type RefObject } from 'react';
+import { useEffect, useRef, useState, type FocusEvent, type RefObject } from 'react';
 import { cue } from '@algorithmics/course-sdk';
 import { fill } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -24,9 +24,12 @@ export function PredictCard({ t, question, prediction, locked, compact, firstRef
     onBlur: (event: FocusEvent<HTMLFieldSetElement>) => { const next = event.relatedTarget as Node | null; if (next && !event.currentTarget.contains(next)) onFocusChange?.(null); },
   };
   const [changing, setChanging] = useState(false);
+  // The guess locks at the first hand-in: its own sound once (S2 hook).
+  const wasLocked = useRef(locked);
+  useEffect(() => { const before = wasLocked.current; wasLocked.current = locked; if (locked && !before && prediction) cue('lock'); }, [locked, prediction]);
   // Folding or unfolding replaces the focused button: focus moves to what took its place (Change, or the first choice).
   const refocus = () => { if (compact) requestAnimationFrame(() => firstRef.current?.focus()); };
-  const choose = (value: Prediction) => { cue('pick'); setChanging(false); onPredict(value); refocus(); };
+  const choose = (value: Prediction) => { cue('select'); setChanging(false); onPredict(value); refocus(); };
   if (compact && prediction && !locked && !changing) {
     return (
       <fieldset className="trace-predict" data-compact="" data-folded="" {...box}>

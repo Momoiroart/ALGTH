@@ -1,4 +1,4 @@
-import { CUE_EVENT, type Cue } from '@algorithmics/course-sdk';
+import { CUE_EVENT, type Cue, type CueSignal } from '@algorithmics/course-sdk';
 import { getDevicePrefs } from './devicePrefs';
 
 // Short, quiet tones made in the browser (no audio files to download). Sound is never the only signal: the words
@@ -21,6 +21,10 @@ const tones: Record<Cue, { notes: number[]; gain: number; wave?: OscillatorType 
   row: { notes: [784, 988, 1175], gain: 0.05, wave: 'triangle' },
   clack: { notes: [220, 330], gain: 0.05, wave: 'square' },
   whistle: { notes: [1319, 1568], gain: 0.04 },
+  // Stand-ins for the lesson's new hooks (Lantern S2 hooks on S8); GPT's S2 sound map replaces these.
+  select: { notes: [494], gain: 0.03 }, tab: { notes: [440], gain: 0.025 }, focus: { notes: [587], gain: 0.012 },
+  lock: { notes: [523, 659], gain: 0.035 }, step: { notes: [494, 587], gain: 0.03 }, handin: { notes: [440, 523], gain: 0.035 },
+  saved: { notes: [494], gain: 0.03 }, pattern: { notes: [587, 698], gain: 0.04 }, slimeRound: { notes: [659, 784, 988], gain: 0.05 },
 };
 const NOTE = 0.09;
 
@@ -39,7 +43,7 @@ if (typeof window !== 'undefined' && typeof window.addEventListener === 'functio
   window.addEventListener('pointerdown', unlock, true);
   window.addEventListener('keydown', unlock, true);
   // A course's cue (course-sdk's cue()).
-  window.addEventListener(CUE_EVENT, event => { const name = (event as CustomEvent<Cue>).detail; lastCue = Date.now(); if (name in tones) playCue(name); });
+  window.addEventListener(CUE_EVENT, event => { const signal = (event as CustomEvent<CueSignal>).detail; const name = typeof signal === 'object' ? signal.texture ?? signal.name : signal; lastCue = Date.now(); if (name in tones) playCue(name); });
   // Every click on a learner's page gets a soft tap (the Owner, 9 Oct 20:40: a sound on every action), unless the same
   // click already sent its own cue (a hint, a right value): that one plays alone.
   document.addEventListener('click', event => {

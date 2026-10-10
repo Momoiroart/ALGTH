@@ -6,6 +6,7 @@ import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
 import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
 import { EmptyState } from './components/EmptyState.tsx';
+import { jumpCue } from './components/feedback.ts';
 import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
 import { JumpMath, type JumpState } from './components/JumpMath.tsx';
@@ -303,7 +304,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
     const marks = checks.map(check => check.test(sheet.answer));
     // Not yet sounds at once; a pass only once its save resolves (Relief 23:23 P2 2).
-    if (!marks.every(Boolean)) cue('fail');
+    if (!marks.every(Boolean)) setHandInFeedback({ attempt: next, cue: 'fail' });
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
@@ -318,7 +319,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       if (evidence.passed) {
         const reply = await props.onComplete?.(evidence);
         // Said once, for the pass that brought the points back (the server calls every later pass of that retry clean too).
-        if (mounted.current) { cue('pass'); setSavedPass(true); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
+        if (mounted.current) { setSavedPass(true); setHandInFeedback({ attempt: next, cue: 'pass' }); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
       }
     }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
@@ -463,6 +464,12 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     </>
   ) : null;
   // The chosen box's mark sound plays with its beat in the arena's game (GameStage, brief R3): one sound per beat.
+  // Hand-in, pass/fail and Jump sound after their visual state is on the page (S2 hooks for GPT's sound map).
+  const [handInFeedback, setHandInFeedback] = useState<{ attempt: number; cue: 'pass' | 'fail' } | null>(null);
+  const soundedAttempt = useRef(attempts);
+  useEffect(() => { const before = soundedAttempt.current; soundedAttempt.current = attempts; if (attempts > before) cue('handin'); }, [attempts]);
+  useEffect(() => { if (handInFeedback) cue(handInFeedback.cue); }, [handInFeedback]);
+  useEffect(() => { const name = jumpCue(jump?.result ?? null); if (name) cue(name); }, [jump]);
   // A phone's keyboard (check 4): the focused table box stays inside the visual viewport as the keyboard opens.
   useEffect(() => {
     const view = typeof window === 'undefined' ? null : window.visualViewport;
@@ -501,7 +508,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
       <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
         answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
-        onScratch={scratchLine} onTable={focusTable} onResult={result => { if (result?.result === 'right' && jump?.result !== 'right') cue('right'); setJump(result); }}/>
+        onScratch={scratchLine} onTable={focusTable} onResult={setJump}/>
     ) },
     { key: 'crack', label: t.crackTitle, content: (
       // The computer's whole run only after a pass; once the answer was shown the worked answer has it.

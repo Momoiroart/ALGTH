@@ -5,6 +5,7 @@
 // loop, or each loop, makes.
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
+import { cue } from '@algorithmics/course-sdk';
 import { lineList } from '../copy.ts';
 import { columnInputs, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
 import type { TraceColumn } from '../types.ts';
@@ -52,9 +53,11 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     : column.at === 'out' ? `${fill(t.line, { n: column.line })}, ${column.code}, ${t.printsCell}`
     : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, round: number, col: number) => {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
     event.preventDefault();
     const next = document.getElementById(col + 1 < width ? cellId(round, col + 1) : cellId(round + 1, 0)) ?? document.getElementById(`${id}-answer`);
+    // Enter at a round's last box steps to the next round (S2 hook); an IME's Enter only ends its composition.
+    if (col + 1 === width && next) cue('step');
     next?.focus();
   };
   // Below 760 px the "→ line N" strip and the column headers stick to the top of the screen (trace.css). Their measured

@@ -21,6 +21,7 @@ import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { sceneFor } from './scenes/index.ts';
 import { useBeat, useLiveLine } from './scenes/beat.ts';
+import { stageCue } from './feedback.ts';
 
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
@@ -117,12 +118,12 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // The character cheers for a saved value too (never silent); the words say saved / fits your pattern, never right.
   const sceneView = view && soft ? { ...view, mark: 'fits' as const } : view;
   // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
-  // on a move to another box. Bright for fits or "fits your pattern", soft for look again and for saved. The pinned copy
+  // on a move to another box. Bright only for checked fits; own-pattern and saved stay neutral (S2). The pinned copy
   // (quiet) plays nothing, so a sound never plays twice.
   const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
   // The game's live line (brief 3.13, check 56): the loop's end and the reached flag, from committed values, at most one every 2 s.
   const live = useLiveLine(won ? 'won' : ended ? 'ended' : '');
-  const phase = useBeat(`${r}-${col}`, beatMark, mark => (mark === 'fits' || mark === 'soft-pattern' ? fitsCue ?? 'fits' : mark === 'look' ? 'look' : mark === 'soft-saved' ? 'pick' : null), quiet);
+  const phase = useBeat(`${r}-${col}`, beatMark, stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
   const says = ended ? t.gameEnded : r < example ? t.stageGiven
     : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook

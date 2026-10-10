@@ -27,7 +27,7 @@ export function ToolsBar({ id, title, open, onOpen, tools, labelled = false }: T
       : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? (at - 1 + tools.length) % tools.length
       : event.key === 'Home' ? 0 : event.key === 'End' ? tools.length - 1 : -1;
     if (to < 0) return;
-    event.preventDefault(); cue('tap'); onOpen(tools[to].key); refs.current.get(tools[to].key)?.focus();
+    event.preventDefault(); cue('tab'); onOpen(tools[to].key); refs.current.get(tools[to].key)?.focus();
   };
   return (
     <div className="trace-tools-bar" role="tablist" aria-label={labelled ? title : undefined} aria-orientation="horizontal">
@@ -36,7 +36,7 @@ export function ToolsBar({ id, title, open, onOpen, tools, labelled = false }: T
         return (
           <button key={key} ref={node => { refs.current.set(key, node); }} type="button" role="tab" id={`${id}-tab-${key}`} className="trace-btn trace-tool"
             aria-selected={open === key} aria-controls={`${id}-tool-${key}`} tabIndex={key === stop ? 0 : -1}
-            onClick={() => { cue('tap'); onOpen(key); }} onKeyDown={event => move(event, at)}>
+            onClick={() => { cue('tab'); onOpen(key); }} onKeyDown={event => move(event, at)}>
             <Icon size={18} aria-hidden="true"/><span className="trace-tool-label">{label}</span>
           </button>
         );

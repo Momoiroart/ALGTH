@@ -4,6 +4,8 @@
 // other line is a note. Never marked: the lines are saved with the lesson's work (Worksheet.calc).
 import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 import { Check, Minus, Plus, X } from 'lucide-react';
+import { cue } from '@algorithmics/course-sdk';
+import { scratchCue } from './feedback.ts';
 import { formatValue, readLine, type CalcError, type CalcNote, type CValue, type LineRead } from '../scratch-calc.ts';
 import { CALC_LINE, CALC_LINES, fill } from '../trace-core.ts';
 import { EmptyState } from './EmptyState.tsx';
@@ -120,6 +122,18 @@ export function ScratchPaper({ ctx, lines, onEdit, onAdd, onRemove, onPaste }: {
   // the line typed in until the pause; `kept` keeps what Enter (or a paste that moved on) said when the focus then
   // leaves the line. `cut`: the last paste did not all fit (shown under the lines too, until the next change).
   const [said, setSaid] = useState(''); const [typing, setTyping] = useState<number | null>(null); const [cut, setCut] = useState(false);
+  // A line's settled ✓ or ✗ sounds once it shows (S2 hook); restoring saved work and plain notes stay quiet.
+  const committed = useRef([...lines]);
+  useEffect(() => {
+    let feedback: ReturnType<typeof scratchCue> = null;
+    lines.forEach((text, i) => {
+      if (typing === i) return;
+      if (committed.current[i] !== text) feedback = scratchCue(shownRead(readLine(text), false)) ?? feedback;
+      committed.current[i] = text;
+    });
+    committed.current.length = lines.length;
+    if (feedback) cue(feedback);
+  }, [lines, typing]);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined); const kept = useRef(false);
   useEffect(() => () => clearTimeout(timer.current), []);
   // A line added (Enter on the last line, "Add a line") gets focus once it is rendered; so does the new last line when
