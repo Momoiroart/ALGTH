@@ -263,7 +263,7 @@ describe('irregular booking interaction', () => {
     expect(reactProps(first)['aria-pressed']).toBe(false);
     expect(find(e=>e.tagName==='UL'&&e.getAttribute('aria-label')==='Branch and cancellation colours')).not.toBeNull();
   });
-  it.each(['teacher-conflict', 'pay-locked'])('requires changes and another check when preview reports %s', async reason => {
+  it.each(['teacher-conflict', 'pay-locked', 'mix-approved-separate'])('requires changes and another check when preview reports %s', async reason => {
     mock.rpc.mockResolvedValue(preview(1, [{ row: 1, reason }]));
     await mount(); await day(); await click(copy.check);
     expect(dom.document.body.textContent).toContain(copy.issues[reason]);

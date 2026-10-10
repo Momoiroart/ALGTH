@@ -26,9 +26,11 @@ create function public.guard_teacher_overlap() returns trigger
 language plpgsql security definer set search_path=pg_catalog as $$
 begin
  perform public.lock_room_schedule(new.org_id);
- -- First clear on a move; checked edits re-authorize the FINAL coordinates in a second statement.
- if tg_op='UPDATE' and (new.org_id,new.class_id,new.teacher_id,new.room_id,new.starts_at,new.ends_at)
-   is distinct from (old.org_id,old.class_id,old.teacher_id,old.room_id,old.starts_at,old.ends_at) then
+ -- Moves and restoring a cancelled meeting need a fresh overlap check.
+ -- Checked edits re-authorize the FINAL coordinates in a second statement.
+ if tg_op='UPDATE' and ((new.org_id,new.class_id,new.teacher_id,new.room_id,new.starts_at,new.ends_at)
+   is distinct from (old.org_id,old.class_id,old.teacher_id,old.room_id,old.starts_at,old.ends_at)
+   or (old.status='cancelled' and new.status<>'cancelled')) then
   new.teacher_overlap_ok:=false;
  end if;
  if new.teacher_overlap_ok and (tg_op='INSERT' or not old.teacher_overlap_ok) then
@@ -88,7 +90,7 @@ begin
  end if;
  -- Ordinary highest booking cannot consume another meeting's separate approval.
  if exists(select 1 from public.sessions s where s.org_id=p_org and s.id=any(ids) and s.teacher_overlap_ok) then
-  return jsonb_build_object('issue','mix-pay-choice'); end if;
+  return jsonb_build_object('issue','mix-approved-separate'); end if;
  -- Highest allocation ignores separately approved meetings entirely. They retain their own full pay.
  select array_agg(s.id order by s.id),array_agg(distinct s.mixed_group_id) filter(where s.mixed_group_id is not null)
  into ids,groups from public.sessions s where s.org_id=p_org and s.teacher_id=p_teacher and s.status<>'cancelled'
@@ -101,9 +103,8 @@ begin
   order by s.id for update of s nowait loop
   if item.room_branch is distinct from branch or item.teacher_id<>p_teacher then return pg_catalog.jsonb_build_object('issue','mix-branch'); end if;
   if item.class_id=p_class then return pg_catalog.jsonb_build_object('issue','mix-same-class'); end if;
-  -- R (Relief 23:33): a meeting that crosses a member of a highest group (neither equal to it, nor inside it, nor wholly
-  -- containing it) cannot join it in any mode: one issue, whatever the choice. The design for booking it beside the
-  -- group with its own pay is the PROPOSAL of 8 Oct 23:37.
+  -- Ordinary highest groups still require equal or nested times. Separately
+  -- approved overlaps return above without joining or repricing this group.
   if item.mixed_pay_mode='highest' and not ((item.starts_at<=p_start and item.ends_at>=p_end) or (p_start<=item.starts_at and p_end>=item.ends_at)) then
    return pg_catalog.jsonb_build_object('issue','mix-not-same-time'); end if;
   if item.mixed_pay_mode is not null and item.mixed_pay_mode<>p_mode then return pg_catalog.jsonb_build_object('issue','mix-pay-choice'); end if;

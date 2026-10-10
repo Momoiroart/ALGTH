@@ -26,8 +26,9 @@ language plpgsql security definer set search_path=pg_catalog as $$
 declare case_group boolean;
 begin
  perform public.lock_room_schedule(new.org_id);
- if tg_op='UPDATE' and (new.org_id,new.class_id,new.teacher_id,new.room_id,new.starts_at,new.ends_at)
-  is distinct from (old.org_id,old.class_id,old.teacher_id,old.room_id,old.starts_at,old.ends_at) then new.teacher_overlap_ok:=false; end if;
+ if tg_op='UPDATE' and ((new.org_id,new.class_id,new.teacher_id,new.room_id,new.starts_at,new.ends_at)
+  is distinct from (old.org_id,old.class_id,old.teacher_id,old.room_id,old.starts_at,old.ends_at)
+  or (old.status='cancelled' and new.status<>'cancelled')) then new.teacher_overlap_ok:=false; end if;
  case_group:=exists(select 1 from public.highest_overlap_cases where id=new.mixed_group_id and org_id=new.org_id);
  if case_group and not public.is_case_highest_member(new.org_id,new.mixed_group_id,new.id,new.class_id,new.teacher_id,new.room_id,new.starts_at,new.ends_at) then
   raise exception 'Audited group coordinates changed' using errcode='40001'; end if;
@@ -87,6 +88,13 @@ begin
   where a.org_id=org and a.id=any(ids) and b.id=any(ids)
    and (a.class_id=b.class_id or not(a.starts_at<b.ends_at and b.starts_at<a.ends_at))) then
   raise exception 'Every pair must overlap and use distinct classes' using errcode='22023'; end if;
+ -- An outside peer of any included member would survive conversion as an
+ -- unapproved overlap. Reject the chain now, instead of offering an unsavable case.
+ if exists(select 1 from public.sessions x where x.org_id=org and x.teacher_id=s.teacher_id
+  and x.status<>'cancelled' and not(x.id=any(ids)) and exists(
+   select 1 from public.sessions member where member.org_id=org and member.id=any(ids)
+    and tstzrange(member.starts_at,member.ends_at) && tstzrange(x.starts_at,x.ends_at))) then
+  raise exception 'Every pair must overlap and use distinct classes' using errcode='22023'; end if;
  for item in select x.*,public.schedule_branch(r.branch) as room_branch from public.sessions x
   left join public.rooms r on r.id=x.room_id and r.org_id=x.org_id
   where x.org_id=org and x.id=any(ids) order by x.id for update of x nowait loop
@@ -140,21 +148,21 @@ grant execute on function public.preview_highest_overlap_case(uuid) to authentic
 
 create function public.save_highest_overlap_case(p_id uuid,p_reason text,p_expected jsonb) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
-declare org uuid:=public.current_org(); plan jsonb; m jsonb; case_id uuid; reason text:=btrim(p_reason,E' \t\r\n');
+declare org uuid:=public.current_org(); plan jsonb; m jsonb; case_id uuid; case_reason text:=btrim(p_reason,E' \t\r\n');
 begin
  if auth.role() is distinct from 'authenticated' or org is null or not public.has_role('admin',org) then raise exception 'Admin required' using errcode='42501'; end if;
- if reason is null or length(reason) not between 1 and 500 then raise exception 'A reason is required' using errcode='22023'; end if;
+ if case_reason is null or length(case_reason) not between 1 and 500 then raise exception 'A reason is required' using errcode='22023'; end if;
  perform public.lock_room_schedule(org);
  -- Exact retry after a lost reply returns the committed receipt, never repeats the pay write.
  if p_expected->>'anchor'=p_id::text then
-  select id into case_id from public.highest_overlap_cases c where c.org_id=org and c.id=(p_expected->>'case_id')::uuid
-   and c.actor_id=auth.uid() and c.reason=reason and c.preview=p_expected;
+  select c.id into case_id from public.highest_overlap_cases c where c.org_id=org and c.id=(p_expected->>'case_id')::uuid
+   and c.actor_id=auth.uid() and c.reason=case_reason and c.preview=p_expected;
   if case_id is not null then return jsonb_build_object('case_id',case_id); end if;
  end if;
  plan:=public.plan_highest_overlap_case(p_id);
  if p_expected is distinct from plan then raise exception 'Pay case changed; preview again' using errcode='40001'; end if;
  case_id:=(plan->>'case_id')::uuid;
- insert into public.highest_overlap_cases(id,org_id,actor_id,reason,preview) values(case_id,org,auth.uid(),reason,plan);
+ insert into public.highest_overlap_cases(id,org_id,actor_id,reason,preview) values(case_id,org,auth.uid(),case_reason,plan);
  set constraints public.sessions_teacher_free deferred;
  perform set_config('algth.mixed_regroup','checked-edit',true);
  for m in select value from jsonb_array_elements(plan->'meetings') loop
@@ -166,7 +174,7 @@ begin
  set constraints public.sessions_teacher_free immediate;
  perform public.refresh_mixed_pay(case_id);
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
-  values(org,auth.uid(),'sessions.highest_overlap_case','sessions',p_id::text,jsonb_build_object('reason',reason,'case_id',case_id,'preview',plan));
+  values(org,auth.uid(),'sessions.highest_overlap_case','sessions',p_id::text,jsonb_build_object('reason',case_reason,'case_id',case_id,'preview',plan));
  return jsonb_build_object('case_id',case_id);
 end $$;
 revoke all on function public.save_highest_overlap_case(uuid,text,jsonb) from public,anon,authenticated,service_role;

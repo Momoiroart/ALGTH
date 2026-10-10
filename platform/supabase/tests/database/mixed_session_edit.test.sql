@@ -7,7 +7,7 @@ select no_plan();
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
  select ('8e070000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
- begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('role','authenticated',true); end $$;
+ begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('request.jwt.claim.role','authenticated',true); perform set_config('role','authenticated',true); end $$;
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic mixed booking school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
  select pg_temp.k(n),'authenticated','authenticated','mixed-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,4) n;
@@ -63,8 +63,9 @@ select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1) 
 select throws_ok($$select pg_temp.save(40,101,'highest','separate',true)$$,'40001','Request already used','changed payload cannot reuse save receipt');
 select is(jsonb_array_length(pg_temp.preview(40,'highest',true)->'issues'),0,'an existing mixed meeting can be previewed for a checked reschedule (20261008120000)');
 insert into plans values('separate',pg_temp.preview(41,'separate',false,21,'2026-09-11'));
-select lives_ok($$select pg_temp.save(41,102,'separate','separate',false,21,'2026-09-11')$$,'edit joins separate-pay group in another room');
-select is((select mixed_pay_mode from public.sessions where id=pg_temp.k(41)),'separate','separate policy is saved');
+select lives_ok($$select pg_temp.save(41,102,'separate','separate',false,21,'2026-09-11')$$,'edit approves separate pay in another room');
+select ok((select teacher_overlap_ok and mixed_group_id is null and mixed_pay_mode is null from public.sessions where id=pg_temp.k(41)),'edited meeting is separately approved without a group');
+select ok((select not teacher_overlap_ok and mixed_group_id is null from public.sessions where id=pg_temp.k(31)),'the existing peer is not rewritten');
 select ok((select not room_shared from public.sessions where id=pg_temp.k(41)),'mixed choice alone does not share an unoccupied room');
 -- A room policy change invalidates the compare-and-swap, with no partial write.
 insert into plans values('stale',pg_temp.preview(42,null,true,21,'2026-09-14'));
@@ -78,15 +79,15 @@ insert into plans values('travel',public.preview_session_edit(pg_temp.k(42),'202
 select is(((select p#>>'{warnings,0,gap_minutes}' from plans where label='travel'))::numeric,120::numeric,'edit checks 120 minute physical travel');
 select throws_ok($$select public.save_session_edit(pg_temp.k(104),pg_temp.k(42),'2026-09-12 12:00+07','2026-09-12 13:30+07',pg_temp.k(22),pg_temp.k(3),false,null,(select p->'settings' from plans where label='travel'),false)$$,'22023','Travel acknowledgment required','edit requires travel acknowledgment');
 select lives_ok($$select public.save_session_edit(pg_temp.k(104),pg_temp.k(42),'2026-09-12 12:00+07','2026-09-12 13:30+07',pg_temp.k(22),pg_temp.k(3),false,null,(select p->'settings' from plans where label='travel'),true)$$,'acknowledged travel edit saves normally');
--- Real report calculations for both edited groups.
+-- Real report calculations for the highest group and separately approved edit.
 reset role;
 insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,submitted_at)
  select pg_temp.k(200+row_number() over(order by s.starts_at,s.id)::int),s.org_id,s.id,s.teacher_id,'submitted',1,1,now()
- from public.sessions s where s.org_id=pg_temp.k(1) and s.mixed_group_id is not null;
+ from public.sessions s where s.org_id=pg_temp.k(1) and (s.mixed_group_id is not null or s.id in(pg_temp.k(31),pg_temp.k(41)));
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$select public.review_teaching_log(id,true,null) from public.teaching_logs where org_id=pg_temp.k(1) order by id desc$$,'reports from edited groups approve in reverse order');
 select is((select sum(l.pay_amount) from public.teaching_logs l join public.sessions s on s.id=l.session_id where l.org_id=pg_temp.k(1) and s.mixed_pay_mode='highest'),600::numeric,'highest edited group pays 600 once');
-select is((select sum(l.pay_amount) from public.teaching_logs l join public.sessions s on s.id=l.session_id where l.org_id=pg_temp.k(1) and s.mixed_pay_mode='separate'),1100::numeric,'separate edited group pays 600 plus 500');
+select is((select sum(l.pay_amount) from public.teaching_logs l where l.org_id=pg_temp.k(1) and l.session_id in(pg_temp.k(31),pg_temp.k(41))),1100::numeric,'separately approved edit and ordinary peer pay 600 plus 500');
 select pg_temp.as_user(pg_temp.k(3));
 select throws_ok($$select pg_temp.preview(42)$$,'42501','Admin required','teacher cannot preview another editable meeting or schedule');
 select throws_ok($$select pg_temp.save(42,105,'stale')$$,'42501','Admin required','teacher cannot save explicit mixed edit');

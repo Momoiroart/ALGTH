@@ -7,7 +7,7 @@ select no_plan();
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
  select ('8e070000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
- begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('role','authenticated',true); end $$;
+ begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('request.jwt.claim.role','authenticated',true); perform set_config('role','authenticated',true); end $$;
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic mixed booking school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
  select pg_temp.k(n),'authenticated','authenticated','mixed-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,4) n;
