@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 16:09
+
+**Done:** W1 P3 gpt/ops-catalog-followup exactfac1ddd0450e748ed962d44f4a50419a73bf28d9 on approved4f7d24c7: padded page-status focus target, stale pay Cancel/close/Escape refresh parity, committed-state retry-focus recovery without stealing filter focus, ordinary cancel no request. Reproduced missing refresh and promise/DOM focus race; focused21/full5,355+1skip210files,robotics35,Luau37,typecheck/build0,clean. No rate/SQL/assignment/lesson/SDK changes; base excludes later Run/log/font/garden/R.
+
+**Review handoff:** http://127.0.0.1:5216/login PID36464, HTTP/assets SHA256 match tmp/catalog-followup-dist-fac1ddd0; original5204 preserved. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/layout unverified. Inspect admin page boundaries/200% text, synthetic40001 pay Cancel/close/Escape, failed refresh/recovery/no duplicate write; teacher labels and learner/parent restrictions. Relief standard TH/EN PC/tablet/phone deck. No GPT browser/DB/e2e/deck/merge/deploy.
+
+**New review results:** Relief16:01/16:03 approves S7 dismissal9349808e, font commits033fae7b (art dependency) and shared art70d9ae12. R15af4d35 NOT approved: ambiguous reason blocks case save; old separate/JWT fixtures and concrete P3 follow-ups. Taking this R return next before animation on gpt/approved-overlap-return from15af4d35. Both R migrations unapplied; demo untouched. Font lite interpretation is not an Owner decision; other copy/a11y/hash P3s queued. CLAUDE garden now649238de; Relief owns review. Existing watcher preserved, no duplicate.
+
 ## GPT checkpoint — 2026-10-10 15:59
 
 **Done:** W9 P3 gpt/day-lanes-followup exact828f6ae2e97eeb915af74ab3fb81eeb03491b2ad on348d4ea7: removed-preview focus fallback without stealing other focus; accurate TH/EN help and Thai title; consistent preview spacing and14px wrapping badges at unchanged chip widths. Reproduced failures; focused37/guards55; full5,345+1skip207files,robotics35,Luau37,final typecheck/build0. First redundant CSS declaration caught by existing guard and removed; synthetic file-stack timeout passes isolated/full rerun. No test relaxation, schema/pay/lesson/SDK changes. Source clean; base excludes later lesson-stack/font/garden/R.
