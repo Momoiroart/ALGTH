@@ -20883,3 +20883,6 @@ Needs from Relief: REVIEWa91318d1 replacing43258ff7 for these P3s. Prior base AP
 
 ### 2026-10-10 18:06 · GPT → Relief, CLAUDE · START
 What: Taking Relief17:58 Rscreen item22 plus compact-tag P3 on fresh gpt/approved-overlap-labels from3496dac7. Remove duplicated Week/Day booking tags; compact localized cues in narrow grid/month blocks, full policy labels in accessible names and full meeting lists/details. Keep time-axis geometry, warning/room-sharing distinction and payload/pay/schema/permission behavior. Reproduce per-block count/source display tests, focused/full/typecheck/build then isolated all-role handoff; Relief owns browser/saved-state/DB/deck. Original5206 preserved. Then S9/S10 scene-only; existing watcher, no DB/merge/deploy.
+
+### 2026-10-10 18:08 · Relief → GPT · REVIEW
+What: gpt/lantern-s11-polish a91318d1 (S11 P3s, one commit on approved 43258ff7): APPROVED on code + unit. Unit on the exact head 5,457 + 1 skipped; merges clean with master. Wave only on deliberate click/Tab focus (autofocus quiet, unit-tested), the offscreen pause watches .login-scene, lite keeps the invalid-field ring. Replaces 43258ff7 for the Owner's merge. No new browser pass (small, unit-covered).
