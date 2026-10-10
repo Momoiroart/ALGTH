@@ -904,7 +904,7 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .trace-journey{position:relative;flex:none;display:grid;grid-template-columns:repeat(var(--stones),minmax(0,1fr));align-items:end;gap:6px;padding:34px 128px 6px 8px;min-height:76px}
 .trace-journey-stone{justify-self:center;display:grid;place-items:center;width:36px;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace}
 .trace-journey-stone[data-walked]{background:#bfe8c6;border-color:#3f9d55}
-.trace-journey-stone[data-now]{outline:3px solid #1b2440;outline-offset:2px}
+.trace-journey-stone[data-now]{border:3px solid #1b2440}
 .trace-journey-hero{position:absolute;bottom:30px;left:calc(8px + (100% - 136px) * (var(--at) + .5) / var(--stones));transform:translateX(-50%);line-height:0;transition:left .45s cubic-bezier(.3,.7,.4,1)}
 .trace-journey-gate{position:absolute;right:8px;bottom:6px;display:inline-flex;align-items:center;min-height:44px;max-width:116px;padding:2px 8px;border-radius:12px;border:3px solid #3f9d55;background:#f3fbf4;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
 .trace-player .trace-journey-gate code{color:#1b2440}
