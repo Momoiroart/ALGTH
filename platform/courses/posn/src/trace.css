@@ -95,7 +95,7 @@
 .trace-player[data-wide] .trace-panel .trace-predict{padding:6px 12px 12px;border-radius:var(--radius-control)}
 .trace-player[data-wide] .trace-panel .trace-predict .trace-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{padding:6px 8px;font-size:15px;line-height:1.25}
-.trace-player[data-wide] .trace-answer textarea{height:76px;min-height:76px}
+.trace-player[data-wide] .trace-answer textarea{height:52px;min-height:52px}
 /* Where supported, the answer box grows with what the learner writes (a six-line answer is not squeezed into 76px). */
 @supports (field-sizing:content){.trace-player[data-wide] .trace-answer textarea{height:auto}}
 /* The code box: as wide as its longest line up to about 50 characters (2566m Q5 prints 49; trace-data.test keeps
@@ -779,7 +779,7 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-replay[data-wide]{width:min(1280px,calc(100vw - 32px))}
 /* Fitted side panel: the answer box and Hand in stay pinned at its foot; Predict and the result scroll above them, so a
    child fixing the table after a "not yet" can always hand in again (the result is above the answer on a wide page). */
-.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{position:sticky;bottom:0;z-index:2;background:var(--color-surface);padding-top:8px;box-shadow:0 -10px 10px -10px color-mix(in srgb,var(--color-ink) 30%,transparent)}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{position:sticky;bottom:0;z-index:2;background:#fbf3df;padding:10px 12px;box-shadow:0 -10px 10px -10px color-mix(in srgb,var(--color-ink) 30%,transparent)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:static;box-shadow:none;padding:0}
 /* The line strip keeps one shape focused or not (Relief 02:34 P2 9): the icon, a label of exactly two lines (clipped
    with an ellipsis when longer), then the note in a row of its own fixed height; so focus, typing and blur never move
@@ -1009,3 +1009,25 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-empty{display:grid;justify-items:start;gap:8px;padding:12px;border:1px dashed #8c8576;border-radius:14px;background:#fbf8f2;color:#1b2440}
 .trace-empty-art{color:#4a5570}
 .trace-empty-text{margin:0;line-height:1.5}
+/* The answer scroll (brief 3.9): a cream card pinned at the panel's foot; a 52 px box and a 52 px Hand in. */
+.trace-answer-story{margin:0;font-size:13px;font-weight:800;letter-spacing:.02em;color:#6b5b3e}
+.trace-answer-story:lang(th){font-size:14px;letter-spacing:normal}
+.trace-player[data-wide] .trace-panel>.trace-answer{padding:10px 12px;border:1px solid #cbbfae;border-radius:20px;background:#fbf3df}
+.trace-player[data-wide] .trace-panel>.trace-answer .trace-hand-in-row{background:none}
+.trace-player .trace-hand-in-row .trace-btn[data-primary]{min-height:52px}
+/* A laptop-height panel (S8: at 1440x900 and 1440x780 the deck stays in view above the pinned answer): the story label
+   goes, Show spaces and the marking note share one line, Predict is tighter; under 820 px the answer's help is kept for
+   screen readers only (it stays the box's description). */
+@media (max-height:1000px){
+  .trace-player[data-wide] .trace-panel .trace-answer-story{display:none}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools{flex-wrap:nowrap;gap:10px;font-size:13px}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools>*{min-height:32px}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools .trace-marking summary{padding:4px 0}
+  .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{min-height:36px;padding:4px 6px;font-size:14px}
+  .trace-player[data-wide] .trace-panel .trace-predict>p:not(.trace-help){font-size:14px;line-height:1.4}
+}
+@media (max-height:820px){
+  .trace-player[data-wide] .trace-panel .trace-answer>.trace-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .trace-player[data-wide] .trace-panel>.trace-tools{min-height:110px}
+  .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{gap:8px}
+}
