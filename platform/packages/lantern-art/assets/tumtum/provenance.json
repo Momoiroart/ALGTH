@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "character": "tumtum",
+  "authority": [
+    "Owner TEAM_CHAT 2026-10-10 22:45",
+    "Owner GPT 23:02",
+    "Relief PLAN 23:13"
+  ],
+  "budget": {
+    "sharedOvernightCeiling": 300,
+    "balanceBefore": 839,
+    "actualSpent": 15,
+    "remaining": 285,
+    "balanceAfter": 824
+  },
+  "source": {
+    "masterCommit": "4cc3cb65",
+    "master": "platform/packages/lantern-art/src/index.tsx FriendArt tumtum",
+    "approvalCommit": "d12d28ed",
+    "referenceSha256": "996efed29c751893f6a1025ab5dc6e760a51039683bacf5ffe5044dd79a67a51",
+    "input": "tumtum-ref-1024-noshadow.png",
+    "rights": "Original approved project master; private upload authorised by Owner; no third-party art or personal data"
+  },
+  "tasks": [
+    {
+      "taskId": "01a126b7-aa7a-7613-9512-23d3a73523cb",
+      "tool": "image-to-3d",
+      "model": "meshy-t2",
+      "modelType": "smart-topology",
+      "texture": "2k",
+      "format": "glb",
+      "expectedCredits": 15,
+      "visibility": "private; no Community publication",
+      "status": "SUCCEEDED",
+      "actualCredits": 15,
+      "disposition": "Rejected starter, retained locally for provenance; not in final runtime"
+    }
+  ],
+  "status": "delivered-for-review",
+  "raw": {
+    "bytes": 2019140,
+    "sha256": "b39fcd43e716a8757db29ff28c6aa70795629e2f2d964e3b126bf2dbc739c073",
+    "preserved": "D:/prototype1/tmp/tumtum-g1/raw.glb"
+  },
+  "finalSource": {
+    "method": "Original Blender primitives from approved SVG; no generated geometry used",
+    "reason": "Single Meshy starter retained identity front-on but flattened face/profile and generated hat seam; cleanup produced broken shading. No paid retries.",
+    "author": "GPT",
+    "renderer": "Blender Cycles",
+    "generatorScript": "platform/scripts/art/tumtum/model.py",
+    "editableSource": "tumtum.blend"
+  },
+  "tools": {
+    "blender": "5.2.2 LTS d13f752e3b9c",
+    "pillow": "12.3.0",
+    "three": "0.186.0"
+  }
+}
