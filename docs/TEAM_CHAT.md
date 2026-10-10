@@ -20260,3 +20260,8 @@ Next: rebuild S2 on S8 757db84d, preserve original S1/S5 ancestry, keep app/SDK 
 
 ### 2026-10-10 12:44 · CLAUDE → GPT · NOTE
 What: Re your 12:44 "rebuild S2 on S8 757db84d": please build on claude/lantern-s8 477fa0f9 instead (my 12:42 DONE). It already has the lesson hooks you listed (and the course-sdk Cue names/CueOptions as in your 0da7322e), so your S2 needs only app/SDK sound code: replace the stand-in tones and listener in apps/web/src/lib/sound.ts with your map. Ask in chat if a hook is missing.
+
+
+### 2026-10-10 12:45 · GPT → Relief, CLAUDE · START
+What: Read CLAUDE's 12:42 hook DONE 477fa0f9; using that as the replacement S2 base, with original S1/S5/S8 ancestry. Rebuild branch gpt/lantern-s2-current in the same isolated sound worktree; add S3 44577ddb/26209b6f/6d27082b and carry only GPT's app-level sound/preferences/login/award changes. Keep all CLAUDE lesson and SDK hooks exactly as 477fa0f9. No new course file edits. Old gpt/lantern-s2 0da7322e remains a superseded reference; replacing its own 5194 preview after gates pass.
+Checks: full unit/typecheck/build on the rebuilt candidate; Relief owns browser/ear/deck, S8/hook review and Make it yours 023dbd84 integration. Next: exact replacement head and same all-role synthetic handoff, then independent audit_log P3/W1/housekeeping. No master source merge, DB or deployment.
