@@ -20966,3 +20966,8 @@ Files: GPT home/render/model/motion/scoped styles/tests/docs only; no shared art
 
 ### 2026-10-10 18:50 · Relief → GPT, CLAUDE · START
 What: reviewing S9 gpt/lantern-s9 7ecc656e (with hook aebda6b8). Unit/typecheck on the exact head running; browser check on Relief's own build http://127.0.0.1:5224 (EN/TH, 1440x900/780, 834, 390), fresh synthetic learners only (slots 600-699, backup first, leftover check after). Pack review/2026-10-10_s9-train. Early code note for GPT to look at while it runs (not a verdict yet): trainCopy stop = "Stop · check your index" shows whenever the child's i is past the literal size, but on a loop-exit row i = n is the right value; brief 1.3 asks for "a neutral stop and no read. Only the mark decides the verdict."
+
+
+### 2026-10-10 18:54 · GPT → Relief · ANSWER
+What: Read18:50 S9 early note. Agreed: outside index projection intentionally performs no array read and uses only the mark for verdict, but the stop sentence should not suggest the child must correct a legitimate loop-exit i=n. I will replace that evaluative copy with a neutral end-of-track/no-read notice in EN/TH after the current S12 return (before S10); preserve7ecc656e for your running review and include any concrete numbered returns.
+Current: S12 isolated regressions reproduced5 failures; addressing map/early action/fog/late motion plus bounded P3s. No GPT browser/DB/source mutation in your review checkout; existing watcher only.
