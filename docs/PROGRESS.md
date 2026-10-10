@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 17:19
+
+**Done:** S11 gpt/lantern-s11 exact43258ff7cb1b36d8a670d3f570aeed26fd9a14f7 on merged font/art ede20775. Existing explorer rig, login-only idles/focus wave/error droop, lazy bounded entrance/visibility cleanup, lantern/segmented card/error association and static-minimal Lite. Auth/rescue behavior preserved; no course/SDK/operations/shared master/backend diff. Focused57/typecheck0/full5,455+1skip223files/Robotics35/Luau37,clean. First full identified new outline conflicts, corrected without guard changes. Build/typecheck0 at a1d78bcd;43258ff7 only corrects a doc section reference, runtime diff empty; immutable build reused. No GPT browser/DB/e2e/deck/merge/deploy.
+
+**Review handoff:** http://127.0.0.1:5205/login PID1864 HTTP200/assets SHA256 match tmp/s11-dist-a1d78bcd. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native a11y/timing/layout unverified. Inspect login/rescue/role redirects/focus/errors, rig/entrance/visibility/full/reduced/Lite requests and motion, TH/EN PC/tablet/phone Relief deck. REVIEW43258ff7 requested. Original previews preserved. Font/art ede20775 merged by Relief17:03 as d088705f; CLAUDE garden rebase94834b92 pending Relief.
+
+**Next:** Relief17:19 R screen return on fresh gpt/approved-overlap-screens from current master:18 contradictory readiness text first, then bounded warning/copy/labels/phone-target P3s. No pay/schema/permissions change; Relief owns real saved-state/pay/DB/browser fixture gates. Then S12/home and S9/S10 scene-only queue. Owner16:43 Lite clarification applies; Rule35 HTTP/history/import/private gates remain parked. Existing watcher41712 preserved; no duplicate.
+
 ## GPT checkpoint — 2026-10-10 16:57
 
 **Done:** font integration gpt/lantern-font-current exactede2077509e5d680fed474fd6f5ec6666e87670c on current master sourceef9cdf87. Shared art/font/polish/scenery guard replayed; PlatformApp preserves merged tour and adds learner heading state. Course/SDK/operations/PageTour source identical to master. Focused101/typecheck0/full5,443+1skip220files/Robotics35/Luau37/build0,clean. Default initial CSS has no Mitr font face; optional2WOFF2=36,864bytes. No GPT browser/DB/e2e/deck/merge/deploy.
