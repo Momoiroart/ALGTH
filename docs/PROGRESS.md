@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint -- 2026-10-10 19:53
+
+**Done:** S10 gpt/lantern-s10 f6df91b8898574a0500af3cf65812d79aab01640 on approved Garden/Track hooks. Own-model-only meadow, original squash-hop, static-safe bounded harvest/bars/stones/gate. Full 5,466+1 skip /221 files, Robotics35/Luau37; typecheck/build0; final draft/meadow48 and mounted105. Exact authorized test adaptations separate, negative controls verified; explicit no-derived-float test retained. Clean source, no GPT browser/DB/e2e/deck. Evidence platform/docs/LANTERN_MEADOW.md.
+
+**Review handoff:** http://127.0.0.1:5197/login PID48004, HTTP200/all56 JS/CSS SHA256 match tmp/s10-dist-f6df91b8. Synthetic password LocalDemo!2026 for all: Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect EN/TH PC/tablet/phone meadow own-values/no-leak/hop/harvest/gate/Track/keyboard/Lite/reduced/visibility/audio and scene/table allocation. Sign-ins/native flows unverified; Relief REVIEW/deck requested, no approval assumed.
+
+**In progress:** S9 concrete 34/35 layout returns on fresh gpt/lantern-s9-fit from d1686446, compact actual scene within original arena, no enlargement workaround; preserve 5196/5194. Then S12 32/33/P3 from 43753de1. R labels05ad3780/S11a91318d1 approved awaiting Owner merge. Existing watcher only; no merge/deploy/private data, parked rules/history/import gates unchanged.
+
 ## GPT checkpoint — 2026-10-10 19:03
 
 **Done:** S12 return23-26/P3 gpt/lantern-s12-return43753de1 on approved fog846bd174 plus original S12 source. One connected floating-island path, early next action, completed fog clear, no opacity flash/late entrance, single unit navigation, exact lantern strip, honest locked copy, empty action/Lite XP/ring resume. Focused43/typecheck0/full5,473+1skip222files/Robotics35/Luau37/build0,clean. No GPT browser/DB/e2e/deck; source platform/docs/LANTERN_HOME.md.
