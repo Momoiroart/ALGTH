@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 16:38
+
+**Done:** gpt/lantern-font-polish exactc1daedc9bfd1f479992dc204a22f5a66838400b2 on033fae7b: truthful ready status and named preview group; storage/loading/lite/scope unchanged. Focused12; first full unchanged timeout cascade confirmed by isolated39, identical full rerun5,373+1skip214files/Robotics35/Luau37 exits0; typecheck/build0,clean. No GPT browser/DB/e2e/deck/merge/deploy.
+
+**Review handoff:** http://127.0.0.1:5218/login PID34228 HTTP/assets SHA256 match tmp/heading-polish-dist-c1daedc9; original5213 preserved. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. All sign-ins/native a11y unverified. Inspect learner Me TH/EN ready/loading/error/temporary status, accessible preview/sample, keyboard/retry, stored choice/account separation and unchanged adult typography; Relief standard PC/tablet/phone deck. Art70d9ae12 must be integrated before/together.
+
+**Decision/evidence:** Relief16:34 APPROVED R21eba576 code+scratch DB, five updated SQL suites43/68/56/40/1 plus remaining pay/scheduling suites all pass; highest save/receipt/CAS/self-review/locked/paid refusal/unchanged times and two races verified. Demo untouched, legacy conversion count0/0/0 and not run. R screens pending Owner approval to install migrations and merge. No GPT DB action. Next test-only scenery hash coverage, then approved animation queue. Existing watcher preserved.
+
 ## GPT checkpoint — 2026-10-10 16:27
 
 **Done:** R return gpt/approved-overlap-return exact21eba576146b87a4400149712febea928359a2de on15af4d35: ambiguous reason fixed, complete-member outside-peer rejection, restoration clears approval, TH/EN recovery text, four JWT/separate fixtures and deterministic report order. Ordinary highest chain/timing/pay guards retained. Focused38/full5,287+1skip205files,Robotics35,Luau37,typecheck/build0,clean source. pglast54 migration statements/19 functions plus447 test statements/5 helpers accepted. Synthetic SQL runtime remains Relief's; both migrations UNAPPLIED to shared demo.
