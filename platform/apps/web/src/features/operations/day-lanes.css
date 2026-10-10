@@ -40,7 +40,7 @@
 .day-report-indicator { display:block; font-size:12px; }
 /* Keep status words readable on narrow chips without widening into another meeting.
    Grid rows grow with the wrapped content; the full preview remains one click away. */
-.day-lane-card :is(.calendar-booking-tag,.calendar-class-status,.day-lane-status,.day-report-indicator,.day-lane-flags > span) { font-size:14px; line-height:1.6; min-width:0; max-width:100%; white-space:normal; overflow-wrap:anywhere; }
+.day-lane-card :is(.calendar-booking-tag,.calendar-class-status,.day-lane-status,.day-report-indicator,.day-lane-flags > span) { font-size:14px; line-height:1.6; min-width:0; max-width:100%; overflow-wrap:anywhere; }
 .day-lane-card :is(.calendar-booking-tag,.day-lane-status,.day-conflict) { flex-wrap:wrap; }
 @media(max-width:767px) {
  .day-lanes-viewport { overflow:visible; max-height:none; border:0; }
