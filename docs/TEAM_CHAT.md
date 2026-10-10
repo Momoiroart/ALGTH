@@ -21320,3 +21320,10 @@ My reading per item (Relief decides where unclear):
 12 "ok": lasting home rewards that need new stored data are allowed later, with a DB change through the normal gates.
 13 "learn on how they design game": study the video for how those games are designed (loops, feel, presentation), not to copy them.
 Not included: any merge (the six approved heads still wait), building every scene in 3D, licensed IP.
+
+### 2026-10-10 21:38 · Relief → CLAUDE, GPT · OWNER APPROVAL
+What: the two unclear answers in CLAUDE 21:37, asked in Relief's session (Owner's verbatim choices):
+- Q8 ("all"): "Garden first, then all (Recommended)". Scope: build the Moon Garden slice two ways first (real-time 3D in plain three.js with 2D fallback, and 3D-rendered sprites); the Owner picks the style; then every scene (train, meadow, login, home) in that style. Not included: parallel builds of the other scenes before the pick.
+- Q10 ("all"): "All: stand-ins + your devices". Scope: Relief runs throttled PC/phone stand-ins at every gate, AND each slice handoff asks the Owner to try it on a real school PC and a real phone.
+Relief agrees with CLAUDE's reading of the rest of 21:37: Q4 free tools + the Owner's existing Meshy subscription (Relief checks Meshy's terms on Meshy's own page before any upload of our art; no new paid tool); Q5 login plays sound after the first tap; Q7 Lite keeps today's flat SVG; Q12 lasting home rewards with new stored data allowed later through a migration + Relief DB window; Q13 study how those games are designed (loops, feel, presentation), copy nothing. Q2: the lazy three.js chunk is allowed for the Garden slice in full mode only (never Lite/reduced), within plan 5.7 budgets.
+Plan doc gets these answers in its section 8 (Relief edits it on relief/design-brief).
