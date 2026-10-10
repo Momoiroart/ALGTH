@@ -193,6 +193,21 @@ describe('the beat (checks 37, 38 and 54)', () => {
     expect(BEAT_MS.highlight + BEAT_MS.act + BEAT_MS.react).toBeLessThanOrEqual(900);
     vi.useRealTimers();
   });
+  it('a silent beat (the phone pinned copy) runs the same phases with no sound; bursts and calm still apply (Relief 20:17 P2 38)', () => {
+    vi.useFakeTimers();
+    const d = driver();
+    d.beat.commit('fits', true);
+    vi.advanceTimersByTime(BEAT_MS.highlight + BEAT_MS.act + BEAT_MS.react);
+    expect(d.phases).toEqual(['highlight', 'act', 'react', 'idle']); expect(d.sounds).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    for (let k = 0; k < 5; k++) { d.beat.commit('look', true); vi.advanceTimersByTime(50); }
+    vi.advanceTimersByTime(2000);
+    expect(d.phases.filter(phase => phase === 'highlight')).toHaveLength(2); expect(d.sounds).toEqual([]);
+    const calm = driver(true);
+    calm.beat.commit('fits', true);
+    expect(calm.phases).toEqual([]); expect(calm.sounds).toEqual([]);
+    vi.useRealTimers();
+  });
   it('20 commits in one second give one animated beat and one sound; a cut beat ends at idle (the static state)', () => {
     vi.useFakeTimers();
     const d = driver();

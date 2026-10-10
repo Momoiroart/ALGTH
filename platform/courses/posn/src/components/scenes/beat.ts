@@ -21,12 +21,12 @@ export class BeatDriver {
   constructor(private readonly show: (phase: BeatPhase) => void, private readonly sound: (name: Cue) => void,
     private readonly calm: () => boolean = isCalm, private readonly clock: Clock = realClock) {}
 
-  /** A committed mark: plays its beat and its sound, unless it is part of a burst. */
-  commit(name: Cue | null): void {
+  /** A committed mark: plays its beat and its sound, unless it is part of a burst. `silent` (the pinned copy) keeps the beat, drops the sound. */
+  commit(name: Cue | null, silent = false): void {
     const now = this.clock.now(); const burst = now - this.last < BURST_MS; this.last = now;
     this.cut();
     if (burst) return;
-    if (name) this.sound(name);
+    if (name && !silent) this.sound(name);
     if (this.calm()) return;
     this.show('highlight');
     this.timers.push(this.clock.set(() => this.show('act'), BEAT_MS.highlight));
@@ -46,7 +46,8 @@ export class BeatDriver {
 
 /**
  * The beat of the chosen box: a beat (and its sound) when that box's mark changes to a settled one, never when the
- * choice moves to another box. `cueOf` names the sound for a mark; `quiet` (the phone's pinned copy) plays nothing.
+ * choice moves to another box. `cueOf` names the sound for a mark; `quiet` (the phone's pinned copy) plays the same beat
+ * without its sound, so a sound never plays twice and the pinned scene still moves (Relief 20:17 P2 38).
  */
 export function useBeat(box: string, mark: string | null, cueOf: (mark: string) => Cue | null, quiet = false, texture?: CueOptions['texture']): BeatPhase {
   const [phase, setPhase] = useState<BeatPhase>('idle');
@@ -57,8 +58,8 @@ export function useBeat(box: string, mark: string | null, cueOf: (mark: string) 
   const was = useRef({ box, mark });
   useEffect(() => {
     const before = was.current; was.current = { box, mark };
-    if (quiet || before.box !== box || before.mark === mark || !mark) return;
-    driver.current?.commit(cueOf(mark));
+    if (before.box !== box || before.mark === mark || !mark) return;
+    driver.current?.commit(cueOf(mark), quiet);
   }, [box, mark, quiet]);
   useEffect(() => () => driver.current?.stop(), []);
   return phase;

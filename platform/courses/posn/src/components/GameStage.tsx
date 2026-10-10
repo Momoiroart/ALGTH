@@ -123,7 +123,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const sceneView = view && soft ? { ...view, mark: 'fits' as const } : view;
   // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
   // on a move to another box. Bright only for checked fits; own-pattern and saved stay neutral (S2). The pinned copy
-  // (quiet) plays nothing, so a sound never plays twice.
+  // (quiet) plays the beat without its sound, so a sound never plays twice and the phone's pinned scene still moves.
   const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
   // The game's live line (brief 3.13, check 56): the loop's end and the reached flag, from committed values, at most one every 2 s.
   const live = useLiveLine(won ? 'won' : ended ? 'ended' : '');
