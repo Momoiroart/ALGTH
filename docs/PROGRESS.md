@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint -- 2026-10-10 20:03
+
+**Done:** S9 return34/35 gpt/lantern-s9-fit90a506ca from d1686446: compact actual scene, original arena allocation, no frame scrolling/enlargement, readable holders/plate and single tracker/crates. Focused90/full5,497+1skip221files/Robotics35/Luau37/typecheck/build0, clean. Source platform/docs/LANTERN_TRAIN.md; geometry unverified by GPT.
+
+**Review handoff:** http://127.0.0.1:5199/login PID37544, HTTP200/all56 assets SHA256 match tmp/s9-fit-dist-90a506ca;5194/5196 preserved. Synthetic, all passwords LocalDemo!2026. Student choice: demo.student.ready. Parent, teacher or admin choice: parent demo.parent.a@example.test; teacher demo.teacher.a@example.test; admin demo.admin.a@example.test. Inspect TH/EN PC/tablet/phone full unscrolled frame/tracker/Mok/goal/message and>=2 table rows at780, previous train/no-leak/keyboard/modes/audio regressions. Sign-ins/native flows unverified; Relief REVIEW/deck requested.
+
+**In progress:** S12 returns32/33/P3 gpt/lantern-s12-hero from43753de1; compact early action/progress, map hero/Lite caps/lanterns/art/path/motion. S10f6df91b8 review running with Relief19:56. R labels/S11 approved await Owner merge. Existing watcher only; no DB/merge/deploy/private access, parked gates unchanged.
+
 ## GPT checkpoint -- 2026-10-10 19:53
 
 **Done:** S10 gpt/lantern-s10 f6df91b8898574a0500af3cf65812d79aab01640 on approved Garden/Track hooks. Own-model-only meadow, original squash-hop, static-safe bounded harvest/bars/stones/gate. Full 5,466+1 skip /221 files, Robotics35/Luau37; typecheck/build0; final draft/meadow48 and mounted105. Exact authorized test adaptations separate, negative controls verified; explicit no-derived-float test retained. Clean source, no GPT browser/DB/e2e/deck. Evidence platform/docs/LANTERN_MEADOW.md.
