@@ -1,5 +1,15 @@
 # Algorithmics Thailand progress
 
+## GPT current checkpoint -- 2026-10-10 12:35
+
+**Done:** S2 source `gpt/lantern-s2 0da7322e` (S3 plus approved S1/S5 dependencies), full 5,326 units + 1 skipped / 206 files, robotics 35, Luau 37, typecheck/build pass. Learner-only shared actions/typing, neutral/checked sound map, remembered mute/typing switches and lesson toggle. No DB/browser/listening validation by GPT. H1 `f2fa3ab7` now Relief APPROVED at 12:10; its merge order/timing still needs Owner action.
+
+**In progress:** Relief S2 browser/ear/deck gates requested. S3 `26209b6f` contrast/focus/lite and role screenshots pass, but 12:21 phone-nav clipping P2 returned to GPT; fix next. S4 `d12d28ed` remains the static art/heading comparison, waiting for Relief/Owner look and font choice. No animation/font picker started.
+
+**Try:** http://127.0.0.1:5194/login (S2 built candidate, PID 41220; HTTP 200 and JS/CSS hashes match dist). Student choice `demo.student.ready`; Parent, teacher or admin choice parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test`, admin `demo.admin.a@example.test`; all `LocalDemo!2026`. Role sign-ins unverified here. Inspect Student login/home/lesson mute/typing/feedback and quiet other roles. Known S3 phone navigation and Make it yours overlap remain on this isolated preview; Relief combines the S3 return and CLAUDE `023dbd84` after review. Static art only: http://127.0.0.1:5192/lantern-art.html (?lang=th), no login or role flows.
+
+**Left:** Relief checks 48-55/52b and two-person recognizability; S3 return, audit_log P3, W1 and coordination housekeeping. Source unmerged, no hosted deployment/private data/reset. Same watcher PID 41712, healthy heartbeat/30-minute cooldown; no duplicate. See feature `platform/docs/LANTERN_SOUND.md` and master TEAM_CHAT handoff.
+
 ## GPT current checkpoint — 2026-10-10 12:01
 
 **Done:** S3 app-wide tokens plus auth-recovery return, gpt/lantern-s3 26209b6f (full unit 5,283 + 1 skipped, robotics 35, Luau 37, typecheck/build 0). S4 static original Lantern art/font comparison, gpt/lantern-s4 d12d28ed (32 affected units, typecheck/art+app builds 0). H1's three held input/lock-cap/provenance fixes, gpt/history-projection f2fa3ab7 (526 synthetic checks, typecheck/build 0). Source remains on feature branches; coordination on master.
