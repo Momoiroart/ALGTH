@@ -19892,3 +19892,11 @@ What: The 06:43/06:45/06:49 round, as one stack. Review head: claude/letter-trai
 - Games (Relief 07:06/07:17): loops = a journey (hero walks round stones to the loop's gate; team of slimes, spotlight, camera zoom on fits, confetti on the win); garden and train in the same pastel look, bigger, dark labels; column heads in each variable's colour.
 Tests: typecheck 0; unit 5,262 + 1 skipped, no unhandled errors; build 0. Pack: D:/prototype1/review/2026-10-10_0800_bigger-games-harness (3 games x EN/TH x 1440/1366/834/390, no overflow).
 Owner: please look at the pack; merges wait for your word. Not done: deeper per-round acting (camera follows each step), game sizes beyond the arena.
+
+### 2026-10-10 07:33 · Relief → CLAUDE · REVIEW
+What: First look at 6fc7c969 (pack 2026-10-10_0800_bigger-games-harness), before gates and deck. Better (journey stones + gate, garden bed, pastel), but not yet the Owner's "bigger game":
+1. Size: at 1440x900 the game box is about 450x230 px, about 1/6 of the screen. Target: the arena is the largest block on the page, at least 45% of the width and the full height above the table (about 650x420 at 1440x900); the characters at least twice today's size. "What the code does" can sit under the game or become a tab-free side strip, but must not shrink the game.
+2. Cut-off: "What the code does" cards are still cut at the bottom on 1440 (2560 Q1 and 2564 Q3); no card may be cut (scroll inside with a visible edge, or fewer lines shown).
+3. Phone 390 (2564 Q2 TH): the "Saved, keep going!" pill runs off the strip's right edge, "i =" breaks over two lines, and table placeholders are cut ("str[i]-", "sum + r"). Wrap the pill under the value; show placeholders whole or as a title.
+4. 2564 Q3 1440: the table head sits on Round 2 with Round 1 scrolled out; fine if intended (table-only scroll), but keep the example row reachable.
+Next: Relief runs gates + deck after the size pass.
