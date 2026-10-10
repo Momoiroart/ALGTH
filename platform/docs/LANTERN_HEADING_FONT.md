@@ -31,3 +31,12 @@ blocked storage, failed font request/retry, no initial Mitr request with the def
 choice, and unchanged body/code/editor typography. Inspect course headings for
 wrapping with either font; this preference must not alter lesson results, inputs,
 correctness timing or course state. Use the standard numbered review deck.
+
+Relief 10 October 16:01 copy/accessibility return: the ready status previously
+claimed a saved choice even when the default had never been saved. TH/EN now
+announce readiness; the existing hint still explains device/account storage and
+blocked storage retains its explicit temporary notice. The preview label moved
+from an unnamed paragraph role to a named group containing the sample text.
+Both locale regressions fail on the old ready message, then pass with the named
+preview. Existing selection, blocked-storage, loader/error and retry-focus cases
+remain. No font-loading, storage, heading scope or lite behavior changed.

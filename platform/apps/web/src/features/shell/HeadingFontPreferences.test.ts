@@ -17,6 +17,12 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 
 describe('heading selector', () => {
+  it.each([['en', authEn], ['th', authTh]])('labels the preview as a named group and announces readiness without claiming a save in %s', async (lang, copy) => {
+    state.lang = lang as string; await show();
+    expect(find(e => e.getAttribute('role') === 'status')!.textContent).toBe(copy.headingReady);
+    const preview = find(e => e.getAttribute('role') === 'group' && e.getAttribute('aria-label') === copy.headingPreview);
+    expect(preview?.textContent).toBe(copy.headingSample);
+  });
   it.each([['en', authEn], ['th', authTh]])('has native labelled options and stores only this learner choice in %s', async (lang, copy) => {
     state.lang = lang as string; await show(); const select = find(e => e.tagName === 'SELECT')!;
     expect(dom.document.body.textContent).toContain(copy.headingNunito);
@@ -38,6 +44,6 @@ describe('heading selector', () => {
   it('does not claim persistence when browser storage is blocked', async () => {
     state.temporary = true; await show();
     expect(dom.document.body.textContent).toContain(authEn.headingTemporary);
-    expect(dom.document.body.textContent).not.toContain(authEn.headingRemembered);
+    expect(dom.document.body.textContent).not.toContain(authEn.headingReady);
   });
 });
