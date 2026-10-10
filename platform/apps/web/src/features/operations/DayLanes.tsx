@@ -34,10 +34,18 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
   const [inspectionId,setInspectionId]=useState<string|null>(null);
   const [timeline,setTimeline]=useState(()=>typeof window==='undefined'||!window.matchMedia||window.matchMedia('(min-width:768px)').matches);
   const origin=useRef<HTMLButtonElement|null>(null),openInspection=useRef<HTMLButtonElement>(null);
+  const viewport=useRef<HTMLDivElement>(null);
   const inspection=entries.find(entry=>entry.session.id===inspectionId);
   useEffect(()=>{const media=window.matchMedia?.('(min-width:768px)');if(!media)return;const update=()=>setTimeline(media.matches);update();media.addEventListener('change',update);return()=>media.removeEventListener('change',update);},[]);
   useEffect(()=>{setInspectionId(null);},[day,mode,scale,timeline]);
-  useEffect(()=>{if(inspectionId&&!inspection)setInspectionId(null);},[inspectionId,inspection?.session.id]);
+  useEffect(()=>{
+    if(!inspectionId||inspection)return;
+    setInspectionId(null);
+    // The removed preview's focused button leaves focus on body. Keep keyboard users
+    // in the calendar, but do not interrupt someone who already moved to a filter.
+    const active=document.activeElement;
+    if(!active||active===document.body||!active.isConnected)viewport.current?.focus({preventScroll:true});
+  },[inspectionId,inspection?.session.id]);
   useEffect(()=>{if(inspection)openInspection.current?.focus();},[inspection?.session.id]);
   const closeInspection=()=>{setInspectionId(null);if(origin.current?.isConnected)origin.current.focus({preventScroll:true});};
   const layout=buildDayLanes(entries,day,mode,scale);
@@ -53,7 +61,7 @@ export function DayLanes({ entries,day,mode,scale,locale,conflicts,onSelect,repo
       <DayConflictFlags conflict={conflicts.get(inspection.session.id)} locale={locale}/>{report(inspection.session.id)}
       <div className="day-lane-inspection-actions"><button type="button" ref={openInspection} onClick={()=>onSelect(inspection.session)}>{t.details}</button><button type="button" onClick={closeInspection}>{t.closeInspection}</button></div>
     </section>}
-    <div className="day-lanes-viewport" role="region" aria-label={mode==='rooms'?t.rooms:mode==='times'?t.times:t.teachers} aria-describedby={`${id}-help`} tabIndex={0}>
+    <div className="day-lanes-viewport" ref={viewport} role="region" aria-label={mode==='rooms'?t.rooms:mode==='times'?t.times:t.teachers} aria-describedby={`${id}-help`} tabIndex={0}>
       <div className="day-lanes-canvas" style={{ width:layout.width+160 }}>
         <div className="day-lanes-axis" aria-hidden="true"><span>{dc.timezone}</span><div style={{ width:layout.width }}>{ticks.map(tick=><span key={tick} style={{ left:(tick-layout.from)*layout.pixelsPerMinute }}>{String(tick/60).padStart(2,'0')}:00</span>)}</div></div>
         {layout.lanes.map(lane=><section className="day-lane-row" key={lane.key} aria-labelledby={`${id}-${lane.key}`}>

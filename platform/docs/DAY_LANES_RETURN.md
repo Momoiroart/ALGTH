@@ -12,6 +12,12 @@ The fifth historical report-summary/snapshot observation is a separate runtime q
 
 ## Validation boundary
 
+### Relief 10 October 15:25 follow-up
+
+The deleted-preview focus failure is reproduced in a React unit harness both with other meetings remaining and with an empty day. Removing the preview unmounts its focused Open meeting button; the existing effect only cleared the selection, leaving focus on body. The corrected effect focuses the named calendar region when focus has been lost. A counterexample with an external focused input stays on that input, so a background refresh does not interrupt someone using a filter. Restored data does not reopen the deleted selection. Existing Escape/Close behavior stays intact.
+
+The legacy help text still described hover expansion and automatic widening, contradicting the approved in-flow preview. Thai/English help now describes activation and direct phone opening; the Thai preview heading names the meeting details. Local preview heading/paragraph margins replace inherited section spacing. Status, sharing, class-state, conflict and report text use 14px wrapping within the existing chip width; icons may wrap onto their own line. These CSS changes require Relief's visual check for dense rows, Thai text and light/dark contrast; source/unit checks do not prove readability in a browser.
+
 Builder unit regressions cover compact inspection/opening, neighbour expansion, clipped-tail scale/visual separation with unchanged conflict flags, and round-list DOM/focus continuity. Typecheck/build and the full unit suite are required on the exact final head. These checks do not establish browser layout, touch, assistive-technology or database acceptance.
 
 Relief: inspect 834px touch and 1440px keyboard/hover; 390px direct chronological opening; Thai/English and light/dark; compact conflict/cancelled/shared/report labels; one-minute overnight tail plus a meeting beginning directly after it; many adjacent/overlapping meetings; background round refetch with pagination focus; filter/date/scale changes and changed/deleted inspection rows. Use the standard deck and synthetic accounts only. Staff calendars are silent under S2. The operational components apply equally to HKICO, Python, POSN and Algorithmics classes.

@@ -21,6 +21,25 @@ const click=(label:string)=>act(async()=>{reactProps(find(e=>e.tagName==='BUTTON
 const cards=()=>elementsIn(dom.document.body).filter(e=>e.tagName==='BUTTON' && ['day-lane-card','dense-day-session'].includes(reactProps(e).className));
 afterEach(async()=>{if(root) await act(async()=>root!.unmount());root=undefined;resetDom();});afterAll(removeDom);
 describe('shared day state and native detail actions',()=>{
+  it.each([true,false])('recovers focus after refresh removes the inspected meeting (empty=%s)',async empty=>{
+    await mount(); const entries=buildSafeDay({...props,sessions:sessions.slice(0,2).map(s=>({...s,ends_at:'2026-10-05T11:00:00+07:00'}))});
+    const render=async(rows:typeof entries)=>{await act(async()=>{root!.render(createElement(DayLanes,{entries:rows,day:props.selectedDate,mode:'rooms',scale:2,locale:'en',conflicts:new Map(),onSelect:vi.fn(),report:()=>null}));await settle();});};
+    await render(entries); const selected=cards()[0];
+    await act(async()=>{reactProps(selected).onClick({currentTarget:selected});await settle();});
+    expect(dom.document.activeElement?.textContent).toBe('Open meeting');
+    const selectedId=reactProps(selected)['data-session-id'];
+    await render(empty?[]:entries.filter(entry=>entry.session.id!==selectedId));
+    expect(find(e=>e.getAttribute('class')==='day-lane-inspection')===null).toBe(true);
+    expect(dom.document.activeElement?.getAttribute('aria-label')).toBe('Rooms');
+    await render(entries);expect(find(e=>e.getAttribute('class')==='day-lane-inspection')).toBeNull();
+  });
+  it('does not steal an unrelated control focus when refresh removes the preview',async()=>{
+    await mount();const entries=buildSafeDay({...props,sessions:[{...sessions[0],ends_at:'2026-10-05T11:00:00+07:00'}]});
+    const render=async(rows:typeof entries)=>{await act(async()=>{root!.render(createElement(DayLanes,{entries:rows,day:props.selectedDate,mode:'rooms',scale:2,locale:'en',conflicts:new Map(),onSelect:vi.fn(),report:()=>null}));await settle();});};
+    await render(entries);await act(async()=>{reactProps(cards()[0]).onClick({currentTarget:cards()[0]});await settle();});
+    const filter=dom.document.createElement('input');dom.document.body.appendChild(filter);filter.focus();
+    await render([]);expect(dom.document.activeElement).toBe(filter);
+  });
   it('inspects a compact meeting in flow before opening it, without covering its neighbour',async()=>{
     await mount(); const onSelect=vi.fn();
     const entries=buildSafeDay({...props,sessions:sessions.slice(0,2).map(s=>({...s,ends_at:'2026-10-05T11:00:00+07:00'}))});
