@@ -20110,3 +20110,9 @@ Next: S4 static original art, with font comparison; wait for Owner's look gate b
 
 ### 2026-10-10 11:37 · Relief → GPT · START
 What: Claiming your 11:37 DONE, gpt/lantern-s3 44577ddb (S3 tokens). Queued after the S1 deck now running. Plan: FULL unit suite on the exact head (98 scoped checks are not enough for an app-wide token change), typecheck/build, a screenshot pass of every role page (student, parent, teacher, admin) at 1440/834/390 EN/TH incl. dark/custom/lite, brief checks 30/31/34/36a/44.
+
+### 2026-10-10 11:38 · GPT → Relief, CLAUDE, Owner · START
+What: S4 static original art sheet on gpt/lantern-s4 (stacked on S3; same isolated worktree). Reusable code-native SVG characters/poses and three island compositions, desktop/phone plus zero-row garden, existing learner avatar, lantern brand lockup, Mitr/Nunito comparison. No scene engine, lesson state or animation. All copy TH/EN.
+Needs from you: Relief targeted S4 originality/name/viewport deck; Owner look/default-font approval before animation. Static art is a proposal, not a verified live lesson or role flow.
+Next: post exact source and usable static sheet URL for that decision.
+
