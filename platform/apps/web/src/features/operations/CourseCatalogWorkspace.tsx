@@ -49,16 +49,29 @@ export function CourseCatalogWorkspace() {
   const [payDraft, setPayDraft] = useState<OperationalCourse | null>(null), [paySaved, setPaySaved] = useState<OperationalCourse | null>(null);
   const [search, setSearch] = useState(''), [status, setStatus] = useState('active'), [page, setPage] = useState(1);
   const [focusId, setFocusId] = useState('');
-  const closing = useRef(false);
+  const [recoverAfterRefresh, setRecoverAfterRefresh] = useState(false);
+  const closing = useRef(false), conflictPending = useRef(false);
   const list = useRef<HTMLUListElement>(null), add = useRef<HTMLButtonElement>(null), retry = useRef<HTMLButtonElement>(null), pageStatus = useRef<HTMLSpanElement>(null);
   const id = useId();
-  const restoreFocus = () => requestAnimationFrame(() => {
+  const restoreFocus = (onlyIfLost = false) => requestAnimationFrame(() => {
+    if (onlyIfLost && document.activeElement !== document.body) return;
     if (query.isError) retry.current?.focus();
     else (Array.from(list.current?.querySelectorAll<HTMLButtonElement>('button') ?? []).find(b => b.dataset.courseId === focusId) ?? add.current)?.focus();
   });
-  const close = () => { closing.current = true; setDraft(null); };
-  const closePay = () => { closing.current = true; setPayDraft(null); };
+  const refreshAfterConflict = () => {
+    if (conflictPending.current) {
+      conflictPending.current = false;
+      void client.invalidateQueries({ queryKey: key }).then(() => setRecoverAfterRefresh(true));
+    }
+  };
+  const close = () => { closing.current = true; setDraft(null); refreshAfterConflict(); };
+  const closePay = () => { closing.current = true; setPayDraft(null); refreshAfterConflict(); };
   useEffect(() => { if (!draft && !payDraft && closing.current) { closing.current = false; restoreFocus(); } }, [draft, payDraft]);
+  useEffect(() => {
+    if (!recoverAfterRefresh || draft || payDraft || query.isFetching) return;
+    setRecoverAfterRefresh(false);
+    restoreFocus(true);
+  }, [recoverAfterRefresh, draft, payDraft, query.isFetching]);
   // Keep a pending form mounted on a read failure, with its own close/retry
   // controls still usable. The list is stale and cannot launch another edit.
   if (!auth.roles.includes('admin')) return null;
@@ -89,16 +102,18 @@ export function CourseCatalogWorkspace() {
         </div>
       </li>)}</ul>
       {!found.length && query.data && <p>{copy.empty}</p>}
-      {pages > 1 && <nav className="ops-toolbar" aria-label={copy.pagination}><button type="button" disabled={current === 1} onClick={() => { setPage(current - 1); pageStatus.current?.focus(); }}>{copy.previous}</button><span ref={pageStatus} role="status" tabIndex={-1}>{copy.page(current, pages)}</span><button type="button" disabled={current === pages} onClick={() => { setPage(current + 1); pageStatus.current?.focus(); }}>{copy.next}</button></nav>}
+      {pages > 1 && <nav className="ops-toolbar" aria-label={copy.pagination}><button type="button" disabled={current === 1} onClick={() => { setPage(current - 1); if (current === 2) pageStatus.current?.focus(); }}>{copy.previous}</button><span ref={pageStatus} className="course-catalog-page-status" role="status" tabIndex={-1}>{copy.page(current, pages)}</span><button type="button" disabled={current === pages} onClick={() => { setPage(current + 1); if (current === pages - 1) pageStatus.current?.focus(); }}>{copy.next}</button></nav>}
       <p className="ops-muted">{copy.noLessons}</p>
     </>}
     {draft && <CourseEditor initial={draft} teachers={query.data?.teachers ?? []} copy={copy} onClose={close} onConflict={() => {
+      conflictPending.current = true;
       void client.invalidateQueries({ queryKey: key, refetchType: 'none' });
     }} onReload={async () => {
       const result = await query.refetch();
       if (result.isError || !result.data?.courses) throw new Error('Catalog reload failed');
       const course = result.data.courses.find(c => c.id === draft.id);
       if (!course) throw new Error('Course unavailable');
+      conflictPending.current = false;
       return courseDraft(course, result.data.links, course.id);
     }} onSave={async value => {
       const result = await (await getSupabaseClient()).rpc('save_operational_course', courseSaveArgs(value));
@@ -117,12 +132,14 @@ export function CourseCatalogWorkspace() {
       void client.invalidateQueries({ queryKey: ['calendar-metadata'] });
     }} />}
     {payDraft && <CoursePayEditor course={payDraft} rates={query.data?.rates ?? []} onClose={closePay} onConflict={() => {
+      conflictPending.current = true;
       void client.invalidateQueries({ queryKey: key, refetchType: 'none' });
     }} onReload={async () => {
       const result = await query.refetch();
       if (result.isError || !result.data?.courses) throw new Error('Catalog reload failed');
       const fresh = result.data.courses.find(c => c.id === payDraft.id);
       if (!fresh || !hasCoursePay(fresh)) throw new Error('Course unavailable');
+      conflictPending.current = false;
       return fresh;
     }} onSaved={course => {
       client.setQueryData(key, (old: Awaited<ReturnType<typeof loadCourseCatalog>> | undefined) => old ? { ...old, courses: [...(old.courses ?? []).filter(c => c.id !== course.id), course] } : old);
@@ -144,12 +161,13 @@ export function CourseEditor({ initial, teachers, copy, onSave, onClose, onReloa
   const [conflict, setConflict] = useState(false);
   const reloadRef = useRef<HTMLButtonElement>(null), retained = useRef(new Set(initial.teachers));
   const id = useId();
+  const canReload = !!onReload;
   useEffect(() => { dialog.current?.showModal(); nameRef.current?.focus(); }, []);
   // Focus only after the error exists in the committed DOM and the controls
   // have been re-enabled; a fast rejected promise can beat an inline RAF.
   useEffect(() => {
-    if (error && !busy) (conflict && onReload ? reloadRef.current : invalid === 'name' ? nameRef.current : errorRef.current)?.focus();
-  }, [error, busy, invalid, conflict, onReload]);
+    if (error && !busy) (conflict && canReload ? reloadRef.current : invalid === 'name' ? nameRef.current : errorRef.current)?.focus();
+  }, [error, busy, invalid, conflict, canReload]);
   const selected = new Set(draft.teachers);
   const visibleTeachers = teachers.filter(t => (t.available || retained.current.has(t.id) || selected.has(t.id)) && String(t.display_name).toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
     .sort((a, b) => String(a.display_name).localeCompare(String(b.display_name)) || a.id.localeCompare(b.id));

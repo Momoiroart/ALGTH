@@ -11,13 +11,16 @@ import { rpc, type OpsData } from './useOps';
 export function assignmentError(reason: unknown, copy: OperationalCourseCopy) {
   const code = (reason as { code?: string })?.code;
   return code === '40001' ? copy.assignmentChanged : code === '55000' ? copy.assignmentIneligible
-    : code === '22023' ? copy.assignmentUnavailable : code === '42501' ? copy.denied : copy.assignmentFailed;
+    : code === '22023' ? copy.assignmentUnavailable : code === '42501' ? copy.assignmentDenied : copy.assignmentFailed;
 }
 
 /** Key by class id: an unsaved choice must never leak into the next class. */
 export function ClassCoursePicker({ data, classId, admin }: { data: OperationalLabels; classId: string; admin: boolean }) {
   const copy = useCourseCopy(), client = useQueryClient(), id = useId(), auth = useAuth();
-  const current = operationalCourseFor(data, classId);
+  const [reloadedLabels, setReloadedLabels] = useState<OperationalLabels | null>(null);
+  useEffect(() => { setReloadedLabels(null); }, [data]);
+  const labels = reloadedLabels ?? data;
+  const current = operationalCourseFor(labels, classId);
   const [choice, setChoice] = useState<{ value: string; expected: string | null } | null>(null), [busy, setBusy] = useState(false), [error, setError] = useState(''), [saved, setSaved] = useState(false);
   const [reloadNeeded, setReloadNeeded] = useState(false);
   const guard = useRef(false), errorRef = useRef<HTMLParagraphElement>(null), heading = useRef<HTMLHeadingElement>(null);
@@ -28,10 +31,10 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
     if (loaded.current) { loaded.current = false; selectRef.current?.focus(); }
     else if (error || saved) (error ? reloadNeeded ? reloadRef.current : errorRef.current : heading.current)?.focus();
   }, [busy, error, saved, reloadNeeded]);
-  if (!data.operational_courses) return data.operational_courses === null && admin ? <p className="ops-muted">{copy.unavailable}</p> : null;
+  if (!labels.operational_courses) return labels.operational_courses === null && admin ? <p className="ops-muted">{copy.unavailable}</p> : null;
   if (!admin) return current ? <p><strong>{copy.assignment}: </strong>{current.name}</p> : null;
   const value = choice?.value ?? current?.id ?? '';
-  const chosen = data.operational_courses.find(c => c.id === value);
+  const chosen = labels.operational_courses.find(c => c.id === value);
   const optionText = (course: NonNullable<typeof chosen>) => `${course.name}${course.status === 'archived' ? ` · ${copy.assignedArchived}` : ''}`;
   return <section className="class-course-picker" aria-labelledby={`${id}-title`}>
     <h3 ref={heading} tabIndex={-1} id={`${id}-title`}>{copy.assignment}</h3><p className="ops-muted">{copy.assignmentHelp}</p>
@@ -60,7 +63,7 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
       finally { guard.current = false; setBusy(false); }
     }}>
       <label>{copy.choose}<select ref={selectRef} disabled={busy || reloadNeeded} value={value} onChange={e => { setChoice({ value: e.target.value, expected: choice ? choice.expected : current?.id ?? null }); setSaved(false); setError(''); }}>
-        <option value="">{copy.unassigned}</option>{data.operational_courses.filter(c => c.status === 'active' || c.id === current?.id).sort((a,b) => a.name.localeCompare(b.name)).map(c => <option key={c.id} value={c.id}>{optionText(c)}</option>)}
+        <option value="">{copy.unassigned}</option>{labels.operational_courses.filter(c => c.status === 'active' || c.id === current?.id).sort((a,b) => a.name.localeCompare(b.name)).map(c => <option key={c.id} value={c.id}>{optionText(c)}</option>)}
       </select>{chosen && <small className="course-choice-label" aria-hidden="true">{optionText(chosen)}</small>}</label>
       <button disabled={busy || reloadNeeded || value === (current?.id ?? '')}>{busy && !reloadNeeded ? copy.saving : copy.assign}</button>
       <Link to="/admin/courses">{copy.manage}</Link>
@@ -72,8 +75,7 @@ export function ClassCoursePicker({ data, classId, admin }: { data: OperationalL
         const fresh = await loadOperationalLabels(await getSupabaseClient());
         if (!fresh.operational_courses) throw new Error('Catalog unavailable');
         client.setQueryData<OpsData>(key, old => old ? { ...old, ...fresh } : old);
-        const assigned = operationalCourseFor(fresh, classId)?.id ?? null;
-        setChoice({ value: assigned ?? '', expected: assigned }); setError(''); setReloadNeeded(false); loaded.current = true;
+        setReloadedLabels(fresh); setChoice(null); setError(''); setReloadNeeded(false); loaded.current = true;
         void client.invalidateQueries({ queryKey: ['calendar-metadata'] });
       } catch { setError(copy.assignmentLoadError); }
       finally { guard.current = false; setBusy(false); }

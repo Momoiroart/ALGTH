@@ -23,6 +23,13 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 
 describe('course editor', () => {
+  it('does not refocus an existing error when a parent supplies a new Reload callback', async () => {
+    const initial = draft(), onSave = vi.fn().mockRejectedValue({ code: '23505' }), onClose = vi.fn();
+    await mount(initial, onSave, operationalCoursesEn, { onReload: vi.fn() }); await submit();
+    const select = find(e => e.tagName === 'SELECT')!; select.focus();
+    await act(async () => { root!.render(createElement(CourseEditor, { initial, teachers: [], copy: operationalCoursesEn, onSave, onClose, onReload: vi.fn() })); await settle(); });
+    expect(dom.document.activeElement).toBe(select);
+  });
   it('reloads a stale revision explicitly and blocks resaving until the reload succeeds', async () => {
     const save = vi.fn().mockRejectedValueOnce({ code: '40001' }).mockResolvedValue(undefined);
     const fresh = { ...draft(), revision: 8, name: 'Latest synthetic course' };

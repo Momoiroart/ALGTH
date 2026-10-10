@@ -340,6 +340,8 @@ describe('actual exported operations reads with wholly fictional clients', () =>
     expect(fake.requests.filter(row => row.kind === 'rpc').map(row => row.key)).toEqual(roles.includes('teacher') ? ['get_teaching_context'] : []);
     expect(fake.requests.some(row => row.key === 'person_refs')).toBe(roles.includes('admin'));
     expect(fake.requests.some(row => row.key === 'pay_periods')).toBe(roles.includes('admin'));
+    expect(fake.requests.filter(row => ['operational_courses', 'class_operational_courses', 'operational_course_teachers'].includes(row.key)).map(row => row.key).sort())
+      .toEqual(['class_operational_courses', 'operational_courses']);
   });
   it('counts populated pay-period pages without retaining their values in the public report', async () => {
     const periods = ['2026-09-01', '2026-09-16'].map(start_date => ({
