@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 00:33
+
+**Done:** S9 neutral-act gpt/lantern-train-act3ab0638c, actors/tray neutral through highlight/act, react transfer220ms, marked aria retained. Repro2oldfail, full5501+1skip/Robotics35/Luau37/typecheck/build0. Live http://127.0.0.1:5199/login/build.json immutable/hashes verified; needs Relief composition with Director/native/standard deck. Synthetic Student demo.student.ready; Adult parent demo.parent.a@example.test,teacher demo.teacher.a@example.test,admin demo.admin.a@example.test, all LocalDemo!2026; sign-ins/native unverified.
+
+**Approved:** Relief00:28 G1 toon67593eed APPROVED, http://127.0.0.1:5192/scripts/art/tumtum/preview.html no roles/login; Owner identity/style/merge gates remain.
+
+**In progress:** G2 Home gpt/lantern-home-glide fromc3a5ab4e, then G3 Login. Source feature/coordination master; existing watcher healthy, no DB/merge/deploy/new monitor.
+
 ## GPT latest - 2026-10-11 00:27
 
 **Done / re-review:** G1 P2 49 gpt/tumtum-toon67593eed, outlines/crown/brim, same rig/map/timing. GLB282900B/runtime621016B/7094tris14materials; Blender/asset/realThree/Python/hash gates PASS. Live http://127.0.0.1:5192/scripts/art/tumtum/preview.html no login/no roles, all17hashes match. Relief re-review/standard deck and Owner identity/style/merge pending. No new Meshy calls,15used/285remaining.
