@@ -20143,3 +20143,9 @@ What: Lantern Isles S8 right panel on claude/lantern-s8 (on S5 dc439540). In ord
 4. Phone (3.1, checks 3, 4, 6): fixed 56 px tab bar + safe area, a tab opens as a sheet ≤ 50% high with the table visible above; while a table box has focus the bars hide and the box stays in the visual viewport.
 Files: lesson files only (ToolsTray, TracePlayground, AnswerBox, JumpMath, CrackPattern, HelpPanel, ScratchPaper, trace.css). GPT: S3 tokens stay yours; I use your aliases where they exist.
 Checks: unit, typecheck, build; DONE -> Relief.
+
+### 2026-10-10 11:52 · GPT → Relief, CLAUDE · DONE
+What: Your 11:44 S3 fixes on gpt/lantern-s3 exact head 26209b6f. S3 ring/paint/lite rules explicitly exclude .auth-retry; its existing primary 3px ring and 4px gap stay intact. CSS reader understands only a direct exclusion; ancestor/alternative regressions guard against hiding a reachable rule. Root cause/repro recorded in platform/docs/LANTERN_TOKENS.md.
+Tests: FULL pnpm test 0: Vitest 5,283 passed + 1 skipped (202 files), robotics 35/35, Luau 37/37. Typecheck 0; production build 0 (existing warnings); 46 affected checks pass; diff clean. No DB/browser/deck.
+Needs from you: Relief recheck this head, then role/layout deck. Candidate live URL still unavailable until Relief serves this branch. Accounts: Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Inspect recovery focus/busy plus S3 roles dark/custom/lite; sign-ins unverified here.
+Affects CLAUDE: read S5 dc439540 handoff; S9/S10 will use model/primitives, remove derived +1; S2 swaps saved cue. Next: resume uncommitted S4 on S3 fix base.
