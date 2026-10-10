@@ -69,7 +69,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // A window of the path around the chosen round, so a long table never grows the panel.
   const from = Math.max(0, Math.min(r - Math.floor(PATH_WINDOW / 2), rows.length - PATH_WINDOW));
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
-  const { Scene, Marker, roundCue } = sceneFor(module);
+  const { Scene, Marker, roundCue, ownTrack } = sceneFor(module);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
   // A round the child just finished right: its dot pops once (GSAP; a calm or lite device keeps it still).
   const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
@@ -138,9 +138,19 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
       <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick}
-        soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}/>
+        soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
+        onStep={step} stoneRef={k => node => { dots.current[k] = node; }}/>
       <p className="trace-game-says" aria-hidden="true">{says}</p>
-      {/* The path of rounds: steps forward for each round that fits, toward the far goal. */}
+      {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
+          only the far goal here, so there is one round tracker (brief B5). */}
+      {ownTrack ? (goal || won) && (
+        <div className="trace-game-path" data-won={won || undefined}>
+          <span className="trace-game-goal" data-won={won || undefined} aria-hidden="true">
+            {won && <span className="trace-game-leader" data-won=""><Marker happy/></span>}
+            <Flag size={14}/>{goal ?? '?'}
+          </span>
+        </div>
+      ) : (
       <div className="trace-game-path" role="group" aria-label={t.gameTrack} data-won={won || undefined}>
         {from > 0 && <span className="trace-game-dots" aria-hidden="true">···</span>}
         {shown.map(k => (
@@ -156,6 +166,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
           <Flag size={14}/>{goal ?? '?'}
         </span>
       </div>
+      )}
       {/* Confetti only on the win the game already has (the flag reached: Relief 07:06), visual only; calm shows none. */}
       {won && <div className="trace-confetti" aria-hidden="true">{Array.from({ length: 16 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</div>}
       {won && <p className="trace-game-says" aria-hidden="true"><Prose text={fill(t.gameWon, { round: roundOf((goal ?? 1) - 1) })}/></p>}

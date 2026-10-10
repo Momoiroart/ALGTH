@@ -1,7 +1,9 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import { PredictCard } from './components/PredictCard.tsx';
 import { codeWords, englishPieces, thaiPieces } from './components/Prose.tsx';
+import { copyFor } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { posn2560q1 as lesson } from './lessons/theory2560.ts';
 import { TracePlayground, type TracePlaygroundProps } from './TracePlayground.tsx';
@@ -269,5 +271,16 @@ describe('Jump ahead is never an empty tab (the Owner, 10 Oct 10:30)', () => {
     const jump = page.slice(page.indexOf('id="posn-2560-q1-tool-jump"'), page.indexOf('id="posn-2560-q1-tool-crack"'));
     expect(jump).toContain('class="trace-jump"');
     expect(jump).toContain('Write at least three rounds in the table first.');
+    expect(jump).toMatch(/<button type="button" class="trace-btn">Write the next round<\/button>/);
+  });
+});
+
+describe('the locked Predict card is never empty (brief B2, check 8)', () => {
+  const card = (locale: 'en' | 'th') => renderToStaticMarkup(createElement(PredictCard, {
+    t: copyFor(locale, lesson), question: 'q', prediction: 'pass', locked: true, compact: true, firstRef: { current: null }, onPredict: () => undefined }));
+  it('folds to one line that says the guess and that it is locked', () => {
+    expect(card('en')).toContain('data-folded=""');
+    expect(card('en')).toMatch(/<p class="trace-help">Your guess: “[^”<]+” · Locked in<\/p>/);
+    expect(card('th')).toMatch(/<p class="trace-help">คำทาย: “[^”<]+” · ล็อกแล้ว<\/p>/);
   });
 });

@@ -332,15 +332,31 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     const s = await setup(posn2560q1);
     const rows = paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 4));
     const html = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(s.lesson, s.trace, s.code), learner: '' } },
-      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })));
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
     expect(text(html)).toContain('Jump to any far round');
     expect(text(html)).toContain('y goes up by 2 each round (0 → 2 → 4 → 6)');
     // Fewer than three full rows: the card says what it needs, with no rule and no far-round check (the Owner, 10 Oct 10:30).
     const few = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
-      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })));
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
     expect(text(few)).toContain('Write at least three rounds in the table first.');
     expect(few).not.toContain('trace-jump-rule');
     expect(few).not.toContain('trace-jump-input');
+    // Its one action (brief 3.7, check 7.1): a button to the next empty box.
+    expect(text(few)).toContain('Write the next round');
+    // No changing value (check 7.2): the "no far round" text plus its action, and still no rule or far check (7.3).
+    const none = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: { ...s.recipe, cells: s.recipe.cells.map(cell => ({ ...cell, target: '' })) }, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined })));
+    expect(text(none)).toContain('there is no far round to jump to');
+    expect(text(none)).toContain('Back to my table');
+    expect(none).not.toContain('trace-jump-rule');
+    expect(none).not.toContain('trace-jump-input');
+  });
+  it('check 7.4: every lesson has more than three rounds for the child to write, or Jump says there is no far round', async () => {
+    for (const raw of traceLessons) {
+      const s = await setup(raw);
+      const targets = s.recipe.cells.filter(cell => cell.target).length;
+      expect(targets === 0 || s.rounds.rows.length - s.lesson.table.example > 3, s.lesson.id).toBe(true);
+    }
   });
 });
 
@@ -406,7 +422,7 @@ describe('Relief 12:39 review fixes', () => {
 const jumpCard = (s: Setup, rows: string[][], extra: Record<string, unknown> = {}) =>
   renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: lessonWords(s.lesson, s.trace, s.code), learner: '' } },
     createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns,
-      onScratch: () => undefined, onResult: () => undefined, ...extra })));
+      onScratch: () => undefined, onResult: () => undefined, onTable: () => undefined, ...extra })));
 
 describe('Relief 14:19 review fixes', () => {
   it('P1 1: no far result depends on where the loop stops: the same answers with the loop check taken away', async () => {
@@ -558,9 +574,12 @@ describe('Relief 14:19 review fixes', () => {
   it('P2 9 and P3: a window of the path, one tab stop, states for screen readers, a compact game on a laptop', async () => {
     const s = await setup(posn2560q1);
     const html = stage(s, paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 10)), { row: 5, col: 1 });
-    const path = html.slice(html.indexOf('class="trace-game-path"'));
-    expect(path.match(/class="trace-game-dot"/g)?.length).toBe(4);
-    expect(path.match(/tabindex="0"/g)?.length).toBe(1);
+    // One round tracker (brief B5, check 11): the slimes' stones, a window of six, one tab stop, each with a label.
+    expect(html).not.toContain('class="trace-game-dot"');
+    const track = html.slice(html.indexOf('class="trace-journey"'), html.indexOf('class="trace-journey-hero"'));
+    expect(html.match(/role="group" aria-label="Your rounds"/g)?.length).toBe(1);
+    expect(track.match(/<button[^>]*class="trace-journey-stone"[^>]*aria-label="Round \d+[^"]*"/g)?.length).toBe(6);
+    expect(track.match(/tabindex="0"/g)?.length).toBe(1);
     expect(html).toMatch(/aria-label="y = [^"]*, (Fits the code|Look again)"/);
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
     expect(css).toMatch(/@media \(max-height:900px\)\{\s*\.trace-player\[data-wide\] \.trace-work \.trace-game\{/);

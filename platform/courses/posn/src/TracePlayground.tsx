@@ -441,6 +441,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
   const stripLabel = stripCell ? { label: stripCell.text ? unitName(ctx.t, stripCell.unit) : cellName(ctx.t, stripCell, fill(ctx.t.round, { n: stageFocus.row + 1 })), code: stripCell.text } : null;
   const pickCell = (row: number, col: number) => document.getElementById(`${id}-r${row}-c${col}`)?.focus();
+  // The first empty box of the child's table, else the add-a-round button (the Jump card's action, brief 3.7).
+  const focusTable = () => {
+    const boxes = [...document.querySelectorAll<HTMLInputElement>(`input[id^="${id}-r"]`)].filter(box => /-r\d+-c\d+$/.test(box.id) && !box.disabled && !box.readOnly);
+    (boxes.find(box => !box.value.trim()) ?? document.getElementById(`${id}-add`) ?? boxes[0])?.focus();
+  };
   const settled = useCallback((column: number) => !(typing && typing.row === stageFocus.row && typing.col === column), [typing, stageFocus.row]);
   // The strip that sticks above the table (at every width while a box has focus: P2 5) carries the chosen line's numbers
   // and its settled mark, as a chip with a word like the stage's (P3).
@@ -486,7 +491,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
       <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
         answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
-        onScratch={scratchLine} onResult={result => { if (result?.result === 'right' && jump?.result !== 'right') cue('right'); setJump(result); }}/>
+        onScratch={scratchLine} onTable={focusTable} onResult={result => { if (result?.result === 'right' && jump?.result !== 'right') cue('right'); setJump(result); }}/>
     ) },
     { key: 'crack', label: t.crackTitle, content: (
       // The computer's whole run only after a pass; once the answer was shown the worked answer has it.

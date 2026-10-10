@@ -39,10 +39,11 @@ export function PredictCard({ t, question, prediction, locked, compact, firstRef
     );
   }
   if (compact && locked) {
+    // Folded, so its one line shows (brief B2: the wide panel hides an unfolded card's help line).
     return (
-      <fieldset className="trace-predict" data-compact="" {...box}>
+      <fieldset className="trace-predict" data-compact="" data-folded="" data-locked="" {...box}>
         <legend>{t.predictTitle}</legend>
-        <p className="trace-help">{prediction ? fill(t.predictSaved, { choice: t[prediction] }) : t.predictNone}</p>
+        <p className="trace-help">{prediction ? fill(t.predictLockedLine, { choice: t[prediction] }) : t.predictNone}</p>
       </fieldset>
     );
   }

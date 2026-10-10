@@ -4,7 +4,7 @@
 // frame's scene with its own characters and moves, from these props only, and gives the marker that walks the path.
 // Loops: the slimes (SlimeScene). Nested loops: the garden rows (GardenScene). Arrays and strings: the letter train
 // (TrainScene). The next modules add theirs here, one at a time.
-import type { ComponentType } from 'react';
+import type { ComponentType, KeyboardEvent } from 'react';
 import type { Cue } from '@algorithmics/course-sdk';
 import type { PlayerCopy } from '../../copy.ts';
 import type { Locale } from '../../types.ts';
@@ -37,6 +37,9 @@ export interface GameSceneProps {
   gate: { text: string; holds: boolean | null } | null;
   roundOf: (row: number) => string;
   onPick: (row: number, col: number) => void;
+  /** For a scene with its own round tracker (ownTrack): the frame's arrow-key step and the pop on a finished round. */
+  onStep: (event: KeyboardEvent, row: number) => void;
+  stoneRef: (row: number) => (node: HTMLButtonElement | null) => void;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;
@@ -44,9 +47,11 @@ export interface GameScene {
   Marker: ComponentType<{ happy: boolean }>;
   /** The module's own sounds (the Owner, 9 Oct 18:36: each game suits its topic): a value that fits, a finished round. */
   fitsCue?: Cue; roundCue?: Cue;
+  /** The scene draws the rounds itself (the slimes' stones): the frame shows no second path (brief B5), only the far goal. */
+  ownTrack?: boolean;
 }
 
-const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker };
+const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true };
 const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, fitsCue: 'seed', roundCue: 'row' };
 const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'clack', roundCue: 'whistle' };
 const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };

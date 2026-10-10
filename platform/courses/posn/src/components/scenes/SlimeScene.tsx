@@ -29,7 +29,7 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, walked, gate, soft }: GameSceneProps) {
+export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, onStep, stoneRef, walked, gate, soft }: GameSceneProps) {
   // Sizes follow the values (bigger values, bigger slimes), between 0.8 and 1.3 of the base.
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
@@ -62,7 +62,7 @@ export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, ex
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
           <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
-            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} data-hint={t.gamePick} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
+            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
             {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
             {isTarget && (
               <span className="trace-game-bubble" aria-hidden="true">
@@ -86,9 +86,14 @@ export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, ex
       </div>
       {/* The journey (Relief 07:17: a path the slime walks one step per round, the loop's check as its gate): visual only,
           the frame's round dots are the way to move between rounds by keyboard. */}
-      <div className="trace-journey" aria-hidden="true" style={{ ['--stones' as string]: shown.length, ['--at' as string]: Math.max(0, r - from) }}>
-        {shown.map(k => <span key={k} className="trace-journey-stone" data-walked={walked[k] || undefined} data-now={k === r || undefined}>{k + 1}</span>)}
-        <span className="trace-journey-hero"><Slime colour={COLOURS[0]} mood={walked[r] && r >= example ? 'fits' : view?.mark === 'look' ? 'look' : 'idle'} size={0.8}/></span>
+      {/* The one round tracker (brief B5): one tab stop, the arrow keys move between rounds, each stone says its state. */}
+      <div className="trace-journey" role="group" aria-label={t.gameTrack} style={{ ['--stones' as string]: shown.length, ['--at' as string]: Math.max(0, r - from) }}>
+        {shown.map(k => (
+          <button key={k} ref={stoneRef(k)} type="button" className="trace-journey-stone" data-walked={walked[k] || undefined} data-now={k === r || undefined}
+            disabled={k < example} tabIndex={k === r ? 0 : -1} aria-current={k === r ? 'step' : undefined}
+            aria-label={`${roundOf(k)}${k < example ? '' : walked[k] ? `, ${t.gameDone}` : ''}`} onClick={() => onPick(k, col)} onKeyDown={event => onStep(event, k)}>{k + 1}</button>
+        ))}
+        <span className="trace-journey-hero" aria-hidden="true"><Slime colour={COLOURS[0]} mood={walked[r] && r >= example ? 'fits' : view?.mark === 'look' ? 'look' : 'idle'} size={0.8}/></span>
         {gate && <span className="trace-journey-gate" data-holds={gate.holds === null ? undefined : String(gate.holds)} data-ended={ended || undefined}>
           <code translate="no" lang="en" dir="ltr"><Boxed text={gate.text} locale={locale}/></code></span>}
       </div>

@@ -71,7 +71,7 @@
    padding keeps focus rings inside it). The page itself never scrolls sideways. */
 @media(min-width:760px){
   .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(0,1fr);grid-template-areas:"head head" "code work" "code panel"}
-  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:12px;align-self:start}.trace-work{grid-area:work}.trace-panel{grid-area:panel}
+  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:16px;align-self:start;max-height:calc(100dvh - 32px);overflow-y:auto;overscroll-behavior:contain}.trace-work{grid-area:work}.trace-panel{grid-area:panel}
   .trace-work{overflow:auto hidden;overscroll-behavior-x:contain;padding:6px;margin:-6px}
   .trace-work .trace-table{min-width:calc(58px + 53px * var(--trace-cols,2))}
   .trace-work .trace-table:has(col:nth-child(4)){--trace-cols:3}
@@ -125,6 +125,8 @@
 .trace-col-round{width:max(16%,58px)}
 .trace-col-head{display:grid;justify-items:center;gap:2px;line-height:1.3}
 .trace-col-head small{font-weight:600;color:var(--color-muted)}
+/* No label under 13 px, Thai under 14 px (brief B12): the table's small words were 11.7 px. */
+.trace-table small{font-size:13px}.trace-table small:lang(th){font-size:14px}
 .trace-col-head code{background:none;border:0;padding:0}
 .trace-table input{width:100%;min-height:44px;font:16px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:center;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 2px}
 .trace-table input::placeholder{color:var(--color-muted);opacity:1;font-size:14px}
@@ -349,12 +351,12 @@
 .trace-screen-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px}.trace-screen-head>span{font-weight:800}
 .trace-screen[data-drawn]{overflow-x:auto}
 .trace-draw{display:grid;grid-template-columns:auto repeat(var(--cols),minmax(14px,1.75em));gap:2px;width:max-content;max-width:100%;font-size:15px;line-height:1}
-.trace-draw-num{display:grid;place-items:center;min-height:1.6em;padding:0 4px;color:#a9b4cc;font-size:11px}
+.trace-draw-num{display:grid;place-items:center;min-height:1.6em;padding:0 4px;color:#a9b4cc;font-size:13px}
 .trace-draw-cell{display:grid;place-items:center;height:1.75em;border:1px solid #4a5570;border-radius:4px;color:#e8f0ff;font-weight:700}
 .trace-draw-cell[data-kind=space]{border-style:dotted;border-color:#7c879f}.trace-draw-cell[data-kind=empty]{border-color:#2a3144}
 .trace-draw-cell[data-fresh]{background:#3d4f8a;border-color:#b9c8ff}
 .trace-draw-cell[data-cursor]{border:2px dashed #b9c8ff}
-@media(max-width:480px){.trace-draw{font-size:12px}}
+@media(max-width:480px){.trace-draw{font-size:13px}}
 .trace-say{display:grid;gap:4px;padding:10px 12px;border-left:4px solid var(--color-primary);background:var(--color-primary-soft);border-radius:0 12px 12px 0}
 .trace-narration{font-weight:700}
 .trace-pause,.trace-quiz-done{font-weight:600}
@@ -571,8 +573,8 @@ details.trace-computer,.trace-worked{min-width:0}
 /* The slimes stand on the pastel sky: a dark ring there (about 13:1), the teal one stays on the dark frame. */
 .trace-game-scene .trace-game-slot:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
 .trace-game .trace-garden-tag:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
-/* A hint at the pointer or the focus, as the recon's sites do ("press", "view"): what tapping a slime does. */
-.trace-game-slot:is(:hover,:focus-visible)::after{content:attr(data-hint);position:absolute;bottom:-26px;left:50%;transform:translateX(-50%);width:max-content;max-width:140px;padding:2px 8px;border-radius:8px;background:#e8ecf7;color:#141a2b;font:700 12px var(--font-body,inherit);z-index:4;pointer-events:none}
+/* No hover words (brief B3: they clipped): a pickable slime lifts under the pointer; focus keeps the 3 px ink ring. */
+@media (hover:hover) and (prefers-reduced-motion:no-preference){html:not([data-motion=calm]) .trace-game-slot:not(:disabled) .trace-game-body{transition:transform .15s cubic-bezier(.16,1,.3,1)}html:not([data-motion=calm]) .trace-game-slot:not(:disabled):hover .trace-game-body{transform:translateY(-4px)}}
 .trace-game-goal[data-won]{border-style:solid;color:#ffd36e;border-color:#ffd36e}
 /* A compact game beside the table on a laptop screen (Relief 14:19 P2 9): a lower scene and smaller slimes, so more of
    the side panel shows at once. The path is a window of rounds (GameStage), so it never grows with the table. */
@@ -643,7 +645,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] .trace-sheet>header h2{font-size:19px;line-height:1.45}
 .trace-player[data-wide] .trace-tools-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 .trace-player[data-wide] .trace-tools-bar .trace-tool{justify-content:flex-start;text-align:start}
-.trace-player[data-wide] .trace-code{position:static}
+.trace-player[data-wide] .trace-code{position:static;max-height:none;overflow:visible}
 .trace-player[data-wide] .trace-work{gap:10px}
 .trace-player[data-wide] .trace-scratch>h3+.trace-help{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
 .trace-player .trace-stage>.trace-help,.trace-player .trace-stage-why,.trace-player .trace-stage-check{display:none}
@@ -712,7 +714,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-sheet-label .trace-steps{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
 .trace-sheet-label .trace-steps ol{display:flex;gap:4px}
 .trace-sheet-label .trace-step-name{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
-.trace-sheet-label .trace-step-dot{width:22px;height:22px;font-size:12px}
+.trace-sheet-label .trace-step-dot{width:22px;height:22px;font-size:13px}
 .trace-sheet-label .trace-step-now{font-size:14px;font-weight:700;color:var(--color-ink);margin:0}
 /* Fitted side panel: Hand in sticks to its bottom edge while the panel scrolls (audit P1-2). */
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:sticky;bottom:0;z-index:2;padding:6px 0;background:var(--color-surface);box-shadow:0 -8px 8px -8px color-mix(in srgb,var(--color-ink) 25%,transparent)}
@@ -796,7 +798,9 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-arena .trace-stage-lines>li:not([data-now]){display:grid}
 .trace-player[data-wide] .trace-arena .trace-stage>h3{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;font-size:16px}
 /* The side panel: Predict, the deck (its tabs and the open one, scrolling on its own), the answer pinned at the foot. */
-.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(320px,23vw,440px)}
+/* The code column takes its width up to 34% of the sheet, never more (brief B6: the game keeps the width); 260 px at least. */
+.trace-player[data-wide] .trace-sheet{grid-template-columns:fit-content(34%) minmax(0,1fr) clamp(320px,23vw,440px)}
+.trace-player[data-wide] .trace-sheet>.trace-code{min-width:260px}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{display:flex;flex-direction:column;gap:10px}
 .trace-player[data-wide] .trace-panel>.trace-tools{flex:1 1 auto;min-height:180px;overflow:auto;overscroll-behavior:contain}
 .trace-tools-bar .trace-tool{min-height:36px;padding:4px 10px;font-size:14px;gap:6px}
@@ -814,7 +818,9 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{display:flex;flex-direction:column}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene{flex:1 1 auto;min-height:0;container-type:size;padding-top:clamp(28px,12%,56px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-body{zoom:1}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-scene:not(.trace-garden):not(.trace-train) .trace-slime{width:auto;height:clamp(48px,46cqh,200px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-journey-team .trace-slime{width:auto;height:clamp(48px,46cqh,200px)}
+/* The walking hero stays smaller than every Holder (brief B4). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-journey-hero .trace-slime{width:auto;height:clamp(28px,18cqh,64px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game .trace-game-tag{font-size:clamp(15px,9cqh,28px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-name{font-size:clamp(14px,7cqh,22px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-bubble{font-size:clamp(14px,7cqh,20px)}
@@ -901,11 +907,15 @@ html[data-lite] .trace-garden-row{border-color:transparent}
    stone per round, the loop's check as the gate at its end (green while true, closed when false, gold at the end). */
 .trace-game-scene.trace-slimes{display:flex;flex-direction:column;align-items:stretch;gap:6px}
 .trace-journey-team{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;flex:1 1 auto;min-height:0}
-.trace-journey{position:relative;flex:none;display:grid;grid-template-columns:repeat(var(--stones),minmax(0,1fr));align-items:end;gap:6px;padding:34px 128px 6px 8px;min-height:76px}
-.trace-journey-stone{justify-self:center;display:grid;place-items:center;width:36px;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace}
-.trace-journey-stone[data-walked]{background:#bfe8c6;border-color:#3f9d55}
-.trace-journey-stone[data-now]{border:3px solid #1b2440}
-.trace-journey-hero{position:absolute;bottom:30px;left:calc(8px + (100% - 136px) * (var(--at) + .5) / var(--stones));transform:translateX(-50%);line-height:0;transition:left .45s cubic-bezier(.3,.7,.4,1)}
+.trace-journey{position:relative;flex:none;display:grid;grid-template-columns:repeat(var(--stones),minmax(0,1fr));align-items:end;gap:6px;padding:26px 128px 6px 8px;min-height:76px}
+/* Each stone is a 44 px button (brief B5: the one round tracker); the oval is drawn under its number. */
+.trace-player .trace-journey-stone{position:relative;z-index:0;justify-self:center;display:grid;place-items:end center;width:44px;height:44px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;cursor:pointer}
+.trace-player .trace-journey-stone:disabled{cursor:default}
+.trace-journey-stone::before{content:"";position:absolute;z-index:-1;left:4px;right:4px;bottom:0;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;box-sizing:border-box}
+.trace-journey-stone[data-walked]::before{background:#bfe8c6;border-color:#3f9d55}
+.trace-journey-stone[data-now]::before{border:3px solid #1b2440}
+.trace-game-scene .trace-journey-stone:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
+.trace-journey-hero{position:absolute;bottom:30px;pointer-events:none;left:calc(8px + (100% - 136px) * (var(--at) + .5) / var(--stones));transform:translateX(-50%);line-height:0;transition:left .45s cubic-bezier(.3,.7,.4,1)}
 .trace-journey-gate{position:absolute;right:8px;bottom:6px;display:inline-flex;align-items:center;min-height:44px;max-width:116px;padding:2px 8px;border-radius:12px;border:3px solid #3f9d55;background:#f3fbf4;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
 .trace-player .trace-journey-gate code{color:#1b2440}
 .trace-journey-gate[data-holds=false]{border-style:dashed;border-color:#b45309;background:#fff4e5}
