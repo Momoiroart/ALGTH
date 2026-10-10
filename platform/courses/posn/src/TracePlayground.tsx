@@ -589,7 +589,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     <ProseContext.Provider value={{ locale, words, learner }}>
       {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
       {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
-      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-game-out={gameOut || undefined} data-tour-module={lesson.module || undefined}>
+      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-game-out={(!wide && gameOut) || undefined} data-tour-module={lesson.module || undefined}>
         <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
         {/* Wide: the steps sit in the sheet's top row (one screen); narrower, above everything. */}
         {!wide && steps}

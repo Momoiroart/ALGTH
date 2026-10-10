@@ -731,7 +731,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-game-pin .trace-game-scene{min-height:0;padding-top:22px}
 .trace-game-pin .trace-game-body{zoom:.55}
 /* The line strip under it says the sum: no bubble cut at the strip's edge (Relief 23:23 P3 3). */
-.trace-game-pin :is(.trace-game-bubble,.trace-game-float,.trace-game-throw){display:none}
+.trace-game-pin :is(.trace-game-bubble,.trace-game-float,.trace-game-throw,.garden-sum){display:none}
 .trace-work[data-pinned] .trace-focus-line{top:var(--trace-game-strip)}
 .trace-work[data-pinned] .trace-table thead :where(th,td){top:calc(var(--trace-game-strip) + var(--trace-strip,44px))}
 /* Pinned (phone, a box focused): clear the game strip plus the measured strip and headers (--trace-sticky, ScratchTable),
@@ -1047,8 +1047,8 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player .garden-plot[data-now]{border-color:#1b2440;background:#d9b48a}
 .trace-player .garden-plot[data-next]{border:2px dashed #5b4026}
 .trace-player .garden-plot[data-next][data-now]{border:2px solid #1b2440}
-/* Centred while the beds fit; when they do not, the oldest stay reachable by scrolling (no centred overflow). */
-.garden-soil>:first-child{margin-top:auto}.garden-soil>:last-child{margin-bottom:auto}
+/* Centred while the beds fit; when they do not, the oldest stay reachable by scrolling (auto margins drop to 0 on overflow). */
+.garden-beds{display:flex;flex-direction:column;gap:6px;margin-block:auto}
 .trace-player .trace-game .garden-tag{padding:0 4px;border-radius:4px;background:#fff7e6;color:#1b2440;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace}
 .garden-plant{display:block;overflow:visible}
 .garden-earlier{align-self:center;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#3d2b17}
@@ -1059,8 +1059,9 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene.trace-garden{flex:1 1 auto;min-height:0;padding-top:0}
 /* A fitted laptop page: the sky band lies behind the packets, so the soil keeps at least half the scene (check 23). */
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-sky{position:absolute;top:0;left:0;right:0;height:clamp(40px,16%,64px)}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-packets{position:relative;padding-top:6px}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:50%;overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-packets{position:relative;padding:6px 128px 0 8px;justify-content:flex-start}
+/* At least 62% of the scene: about half of the whole game frame once its top bar and line are counted (check 23). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:62%;overflow-y:auto}
 @media (max-width:759px){.garden-soil{width:100%}}
 @media (forced-colors:active){.trace-player .garden-plot[data-now]{border-color:Highlight}.trace-player .garden-packet[data-target]{border-color:Highlight}}
 /* The garden's motion (brief 3.6: transform and opacity only, about 300-420 ms, eased; calm and lite stay still): a seed
@@ -1111,7 +1112,7 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
   html:not([data-motion=calm]) .trace-garden[data-beat=highlight] .garden-explorer{animation:garden-point .3s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]) .garden-mok[data-away]{animation:garden-away .6s cubic-bezier(.16,1,.3,1) both}
   /* Idle loops rest while the game is scrolled out of view (brief 3.6); a hidden tab already stops them. */
-  .trace-player[data-game-out] .garden-breathe{animation-play-state:paused}
+  .trace-player[data-game-out] .trace-arena .garden-breathe{animation-play-state:paused}
   @keyframes garden-breathe{0%{transform:none}100%{transform:scale(1.03,.97)}}
   @keyframes garden-plant{0%,100%{transform:none}45%{transform:translateY(-8px) rotate(-8deg)}}
   @keyframes garden-point{0%,100%{transform:none}50%{transform:translateX(4px)}}

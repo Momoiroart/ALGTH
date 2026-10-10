@@ -99,7 +99,9 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const word = (each: SlotState) => (each === 'walked' ? `, ${t.gameDone}` : each === 'look' ? `, ${t.stageLook}` : `, ${t.softSaved}`);
   // The helpers stand at the bed of the chosen round (brief 1.2: the explorer points, Tumtum plants): Tumtum cheers on a value
   // that fits (or a saved one), thinks on a look again, and waits otherwise. Every bed keeps their column, so the beds never shift.
-  const tumtum: Pose = mood === 'look' ? 'look' : mood === 'fits' ? 'fits' : 'idle';
+  // When the chosen round is not drawn (behind the "⋮"), the helpers wait at the next bed, idle: no pose for a round not shown.
+  const helperRow = chosen >= 0 ? chosen : next;
+  const tumtum: Pose = chosen < 0 ? 'idle' : mood === 'look' ? 'look' : mood === 'fits' ? 'fits' : 'idle';
   const helpers = (here: boolean) => (
     <span className="garden-helpers" aria-hidden="true">
       {here && <>
@@ -152,12 +154,14 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
       <div ref={soilRef} className="garden-soil" role="group" aria-label={t.gameTrack}>
+        {/* The beds sit in one block that centres itself while it fits and scrolls from its top when it does not. */}
+        <div className="garden-beds">
         {allBeds.length > beds.length && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
         {/* Tilled soil before any round: texture only, never a count. */}
         {!beds.length && <span className="garden-tilled" aria-hidden="true"><i/><i/><i/></span>}
         {beds.map(bed => (
           <div key={`${bed.key}-${bed.first}`} className="garden-bed" data-whole={bed.whole || undefined}>
-            {helpers(bed.rows.includes(chosen))}
+            {helpers(bed.rows.includes(helperRow))}
             <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{bed.key}</code>
             <span className="garden-furrow">
               {bed.more && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
@@ -174,7 +178,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         ))}
         {next >= 0 && (
           <div className="garden-bed" data-next="">
-            {helpers(chosen === next)}
+            {helpers(helperRow === next)}
             <span className="garden-stake-space" aria-hidden="true"/>
             <span className="garden-furrow">
               {plot(next, t.sceneNext, <Plant state="next"/>, { 'data-next': '' })}
@@ -184,6 +188,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
             </span>
           </div>
         )}
+        </div>
         {/* At the goal the fog is gone and Mok is blown away (pose away), never bigger or stronger. */}
         {model.goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
         {model.goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}

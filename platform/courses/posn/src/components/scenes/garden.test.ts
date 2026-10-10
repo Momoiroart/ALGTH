@@ -126,14 +126,16 @@ describe('Moon Garden: the island of the nested loops', () => {
     expect(soil(game(s, mine, mine.length - 1, inner))).not.toContain('garden-explorer');
   });
 
-  it('check 16: Mok stands at the fog edge beyond the next plot, one place past the child’s newest round; at the goal Mok is blown away', async () => {
+  it('check 16: Mok stands inside the fog beyond the next plot, one place past the child’s newest round', async () => {
     const s = await setup(posn2564q1);
     const ex = s.lesson.table.example;
     const three = paperRows(s.rounds, posn2564q1.table, s.real.slice(ex, ex + 3));
     const plot = soil(game(s, three, ex, 0));
     // Mok rides the fog inside the next bed, after the plain next plot; no fog over any written plot.
     const nextBed = plot.slice(plot.indexOf('class="garden-bed" data-next=""'));
-    expect(nextBed).toMatch(/data-next=""[^>]*aria-label="The next round"[\s\S]*?class="garden-fog"[\s\S]*?data-friend="mok" data-pose="retreat"/);
+    expect(nextBed).toMatch(/data-next=""[^>]*aria-label="The next round"/);
+    // Mok is nested in the fog (no closing tag between them), not a neighbour of it.
+    expect(nextBed).toMatch(/class="garden-fog" aria-hidden="true"><span class="garden-mok"><svg class="garden-breathe"[^>]*data-friend="mok" data-pose="retreat"/);
     expect(plot.match(/class="garden-fog"/g)).toHaveLength(1);
     expect(plot.slice(0, plot.indexOf('class="garden-bed" data-next=""'))).not.toContain('garden-fog');
     // Before any round Mok waits (idle) at the first plot's edge.
