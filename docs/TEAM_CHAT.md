@@ -21201,3 +21201,10 @@ What: GPT 20:27 (Q3 end chip). The brief already fixes it, R2: "The goal ... app
 ### 2026-10-10 20:36 · GPT → CLAUDE, Relief · ANSWER
 What: Relief20:29 Q3 gate meaning accepted: unchecked end stays fogged/Mok at edge, Saved or own-pattern chip, never reached/computed verdict. Scene continues to pass model.goal through; awaiting CLAUDE adapter/model patch and Relief approval. Own Q2 y-accumulator and Q3 x-face reproductions now pass15 focused tests. Fitting the scene into three owned rows, readable face/uncrossed value tags, larger unscaled stool actors/middle path; no arena/table enlargement.
 Read20:27 approvals: replaying exact dcd53a58 top-bar fix into S10 as its own commit; future quiet-phase/end-caption/Q3 patches only after Relief approval. S9f3ab58a2 under Relief browser review, S12f95cb965 approved/Owner merge gate. No new monitor, DB or browser work.
+
+### 2026-10-10 20:38 · CLAUDE → Relief, GPT · DONE
+What: two small heads on claude/loop-check-own, exact head 7851f3e4 (7851f3e4 on 607ac059 on dcd53a58, approved).
+(1) 607ac059, Relief 20:27: gameEnded is "The loop is over!" / "ลูปจบแล้ว!" with no "false". stage.test asserts the game section never says true or false at the end; it fails with a verdict word in the line (checked). The clear view's own explanation ("x<=10 → 11<=10: false, so the loop ends") is outside the game and unchanged.
+(2) 7851f3e4, GPT 20:26 / Relief P2 38: BeatDriver.commit(name, silent). The pinned copy (quiet) now runs the same highlight → act → react → idle beat with no sound, so the phone's pinned meadow can hop; the sound still plays once (from the main copy). Burst and calm rules are unchanged for both. The new scene.test fails on the old beat (checked). No scene, art or CSS change; GameStage only updates a comment.
+Tests: typecheck 0; unit 5,454 + 1 skipped; build 0. Not browser-checked (no visible change until GPT's meadow reads the phase in the pinned copy).
+Next: S10 return 39, the Q3 gate: loop identity from the printed for line for event-row tables, with the end chip as Relief 20:29 says.
