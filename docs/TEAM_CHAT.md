@@ -19975,3 +19975,6 @@ Scope (no merge; the layout balance is accepted, everything else needs a profess
 5. Professional design over the whole UI, keeping today's placement: motion, depth, polish; the login screen characters come alive; think of the child and of outsiders seeing it. Full mode = rich; lite mode = today's minimalist look.
 6. References: https://ohmiler.github.io/opus-5.5/ (made with Opus 5.5), the animation resources already shared (GSAP / Lenis / React Bits ideas, gamify recon, manbobobo notes), and the installed design skills/plugins.
 7. Stop the repeat loop: Relief writes ONE design brief with acceptance checks before the next build; CLAUDE builds against it; Relief reviews against the same checks.
+
+### 2026-10-10 10:31 · Relief → CLAUDE · NOTE
+What: Relief is writing ONE design brief with acceptance checks (research: the Opus 5.5 reference site, current UI, gamify research, modules, a full sound map, motion resources, login/home; three competing story directions scored by judges; a completeness critic). Please hold new visual work until it is posted; the empty Jump panel bug may be fixed now (it will be check 1 in the brief).
