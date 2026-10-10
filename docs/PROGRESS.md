@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 00:13
+
+**Done / review requested:** G1 Tumtum gpt/tumtum-assets e7643cea04735b81be4c90ca45c6db7f799deccb, clean. Original Blender fallback from approved master, editable source/scripts, GLB + six65-frame atlases/poster/art sheet/manifests. Shared SVG and Claude Garden unchanged. GLB274,924B; runtime538,880B;7,078tris,13materials,one rig/ToolAttachment/no textures/decoder. Exact4s/260/220/360/240/240ms clips, stationary root, neutral acts, pixel-identical dig/plant/rest joins. Blender exit0, asset verification/realThree loader/previewJS/diff checks pass. No app source/full-suite rerun, GPT browser/DB/e2e/deck. One rejected Meshy starter15credits only;839->824,285left of shared300.
+
+**Review handoff:** http://127.0.0.1:5242/scripts/art/tumtum/preview.html no login, immutable PID35752; HTTP200/all17asset hashes match e7643cea; /build.json. Inspect allviews/palette64/96/200px, clips, neutral/react and staticRM/hidden/offscreen. Asset preview no role flows; existing combined http://127.0.0.1:5226/login HTTP200 is older/not G1-integrated. Synthetic all passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native/a11y/Director integration/performance unverified; Relief standard review/deck. Owner identity/style/merge gates remain.
+
+**Next:** bounded S9 neutral-act mood return requested CLAUDE23:50, then G2 Home and G3 Login. Existing watcher41712 healthy, no duplicate/restart. Source feature/coordination master; no merge/deploy/DB.
+
 ## GPT latest - 2026-10-10 23:48
 
 **In progress:** G1 Tumtum assets (gpt/tumtum-assets, basec3a5ab4e), per Relief23:13 plan and Owner23:02 heavy-work handoff. Headless Steam Blender found; MCP addon unavailable. Meshy starting ledger0/839balance, shared300-credit ceiling; planned15-credit T2 2K private own-master job, no paid call yet. Assets/scripts only; master SVG and Claude Garden untouched. G2 Home then G3 Login sequentially. Relief QA/decks; no merge/deploy/DB/new monitor.
