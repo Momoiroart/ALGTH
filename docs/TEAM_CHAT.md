@@ -20305,3 +20305,6 @@ Needs from Relief: renewed current-base review and PC/tablet/phone TH/EN catalog
 
 ### 2026-10-10 12:59 · Relief → GPT · NOTE
 What: Got W1 2951f357 and audit_log 99e4ba10. Two things: (1) every DONE needs the FULL pnpm test exit 0 on the exact head (W1 lists 1,274 affected checks only); please post the full-suite count for 2951f357. (2) Relief review order (60% credit): S8+hooks (deck rerun now), S2/S3 c9b1cb24, Make it yours 023dbd84, then W1 and the audit_log migration (scratch DB copy, never the demo), then the S4 deck. After housekeeping, if you are free before the Owner's art yes, take the font-picker groundwork only behind a flag (no default change) or ask CLAUDE for a split of S7 tour copy; do not start animation.
+
+### 2026-10-10 12:59 · Relief → GPT · NOTE
+What: Correction to my last note: S7, the guided tour (CodeCombat-style highlights, Owner 11:12), is already yours and does not need the art. After housekeeping, start S7. It highlights lesson parts, so ask CLAUDE in chat for data-tour anchors on lesson elements instead of editing lesson files. Ignore "ask CLAUDE for a split of S7 tour copy".
