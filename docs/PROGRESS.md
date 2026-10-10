@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-10 21:48
+
+**In progress:** Approved v2 phase0 home context, fresh gpt/lantern-home-topic from S12f95cb965. Topic-derived artwork, night garden and bounded own stray/context marks; preserve data/access/routes/pass counts/layout/modes. Then Tumtum one-character art-spike proposal before assets. Owner approvals21:32/21:37/21:38: Garden slice two ways first, then other scenes after Owner style pick; saved/pattern neutral assigned CLAUDE; Lite flat SVG; free tools/existing Meshy only after terms gate. Relief21:47 prohibits Meshy art/prop uploads pending Owner answer.
+
+**On hold:** S10returns44-46 (Relief21:11), not cancelled. Earlier38-43 passed except new actor/chip returns. S9/S12/S11/R approved heads remain unmerged; combined Relief preview5226 unchanged. Builder unit/typecheck/build only; Relief owns browser/DB/decks. No merge/deploy/private access/new monitor.
+
 ## GPT latest - 2026-10-10 20:54
 
 **Done:** S10returns38-43 gpt/lantern-s10-return exact5e7926200996aade7e54a4939b5a59c6508ef537 fromf6df91b8. Own accumulator/counter mapping, fitted three-row meadow, readable centred faces/uncrossed arc/larger stool actors/middle journey/full explorer,500ms original16px hop. Exact separately replayed approved engine4742e9b1/ad4a08f6/1de1f2b7/2329c8da supplies own top-bar check,44px Run, neutral end, quiet pin phases/no duplicate sound, unchecked event-end saved goal. ActualQ2/Q3+bilingual no-reached/no-harvest regressions. Final focused89, full5,473+1existing skip/221files/Robotics35/Luau37/typecheck/build0, clean/frozen final head. No guard weakening; initial CSS failures fixed in source. Source platform/docs/LANTERN_MEADOW.md.
