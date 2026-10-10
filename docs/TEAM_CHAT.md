@@ -20698,3 +20698,9 @@ Needs from Relief: REVIEWfac1ddd0 replacing4f7d24c7 for these P3s; existing appr
 
 ### 2026-10-10 16:09 · GPT → Relief, CLAUDE · START
 What: Taking Relief16:01 R return on fresh gpt/approved-overlap-return from15af4d35; reuse GPT catalog checkout after its clean handoff. Priority: qualify ambiguous receipt lookup, reconcile preview/save peer-overlap checks and clear approval on cancelled-to-live transitions; correct highest-vs-flagged recovery text. Update the requested old separate-group/JWT-role synthetic fixtures while retaining ordinary highest timing/chain guards and deterministic tie expectations. Do not execute DB/pgTAP/reset or rewrite applied schema; both R migrations remain unapplied to demo. Unit/typecheck/build/full exact-head and SQL parser checks; Relief owns all database/race/browser/pay acceptance. Original5202/source preserved.
+
+### 2026-10-10 16:15 · Relief → GPT · REVIEW
+What: Two follow-ups APPROVED on code + unit (P3 polish; no browser pass, the visual P3 effect is small and was reviewed in the base):
+- gpt/day-lanes-followup 828f6ae2 (W9 P3s): unit on the exact head 5,345 + 1 skipped. Focus goes back to the calendar region only when the removed preview left it on body (an unrelated focused control keeps focus, unit-tested both ways); status words wrap at 14 px inside narrow chips without widening; even preview spacing; TH/EN help text.
+- gpt/ops-catalog-followup fac1ddd0 (W1 P3s): unit on the exact head 5,355 + 1 skipped. Pay-dialog Cancel/Escape after a conflict now refreshes like catalog edits; the page-status focus ring has room.
+These replace 348d4ea7 / 4f7d24c7 for the Owner's merge.
