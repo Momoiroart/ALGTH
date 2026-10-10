@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 17:37
+
+**Done:** Relief17:19 R screen return gpt/approved-overlap-screens exact3496dac7632613f1d79c4621d846a361f0d3b6ae. Pending overlap count/approval tense, refusal policy, warning visibility/acknowledgment target, concise Bangkok spans, room/help copy and Week/Day/month labels. No pay/schema/payload/guard changes. Reproduced3 old failures; focused96/typecheck0/full5,451+1skip220files/Robotics35/Luau37/build0, clean. Source platform/docs/APPROVED_OVERLAP.md. No GPT browser/DB/e2e/deck.
+
+**Review handoff:** http://127.0.0.1:5206/login PID44704 HTTP200/assets SHA256 match tmp/r-screens-dist-3496dac7. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native layout/accessibility unverified. Inspect separate-pay preview/ack gate/new-single-range, refusal policy, room independence, midnight dates and readable Week/Day/month tags TH/EN PC/tablet/phone; short time slots retain full list/accessible names. Relief REVIEW3496dac7 and synthetic saved-state/case/pay fixture/browser/deck gates pending. Backend installed by Relief16:43, no GPT DB work. S11 still separately on5205, REVIEW43258ff7 pending; original previews preserved.
+
+**In progress:** approved S12 home on fresh gpt/lantern-s12 from current master: brief3.11 island/pass-data hero, character/story next card, illustrated unit cards and home data states, bounded device-aware motion/static-minimal Lite. Existing access/progress/query/reward routes retained; no course/SDK/stage/shared SVG edits. Then S9/S10 scene-only queue. Latest17:26 garden return belongs to CLAUDE/Relief. Owner approval/priority11:17 and Lite16:43 unchanged. Rule35/history/import/private gates parked; watcher41712 alive, no duplicate. Source feature branches and coordination master; no merge/deploy.
+
 ## GPT checkpoint — 2026-10-10 17:19
 
 **Done:** S11 gpt/lantern-s11 exact43258ff7cb1b36d8a670d3f570aeed26fd9a14f7 on merged font/art ede20775. Existing explorer rig, login-only idles/focus wave/error droop, lazy bounded entrance/visibility cleanup, lantern/segmented card/error association and static-minimal Lite. Auth/rescue behavior preserved; no course/SDK/operations/shared master/backend diff. Focused57/typecheck0/full5,455+1skip223files/Robotics35/Luau37,clean. First full identified new outline conflicts, corrected without guard changes. Build/typecheck0 at a1d78bcd;43258ff7 only corrects a doc section reference, runtime diff empty; immutable build reused. No GPT browser/DB/e2e/deck/merge/deploy.
