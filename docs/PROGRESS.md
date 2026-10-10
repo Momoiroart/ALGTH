@@ -1,3 +1,13 @@
+## GPT latest - 2026-10-10 20:44
+
+**Approved / Owner merge gate:** Relief20:27 S12home f95cb965; Relief20:42 S9train f3ab58a2. Both native EN/TH PC1440x900/780, tablet834 and phone390 checked by Relief with standard packs review/2026-10-10_s12-hero and review/2026-10-10_s9-contain. S9 frame/arena and message hit testing pass; narrow crates whole. Optional P3s are nonblocking, no reopen. Earlier S11a91318d1/R labels05ad3780 approvals unchanged.
+
+**In progress:** S10returns38-43 gpt/lantern-s10-return own4f33517e plus separately replayed approved engine dcd53a58/607ac059/7851f3e4 (4742e9b1/ad4a08f6/1de1f2b7). Q2 accumulator and Q3 own-face regressions pass; bounded three-row scene/centred clear stones/stool actors/uncrossed arc,500ms original16px hop through act/react. Two initial full CSS failures fixed in source, original guards+meadow45 pass; typecheck0. Await Claude Q3 loop identity/end-chip patch and Relief gate; final combined full/build/immutable preview follows. No GPT DB/browser/e2e/deck.
+
+**Live approved candidates:** home http://127.0.0.1:5193/login (tmp/s12-hero-dist-f95cb965); train http://127.0.0.1:5199/login (tmp/s9-contain-dist-f3ab58a2). HTTP200/all56 JS/CSS SHA256 verified by GPT at each DONE; Relief's browser acceptance uses its own exact builds. Local synthetic, all passwords LocalDemo!2026. Student choice: demo.student.ready. Parent, teacher or admin choice: parent demo.parent.a@example.test; teacher demo.teacher.a@example.test; admin demo.admin.a@example.test. Inspect respective home/map and train/camera/labels/scene/table gates. GPT sign-ins unverified; other role flows unchanged/unverified. S10return not live yet;5197 remains old f6df91b8, not the fixes.
+
+**Limits:** no merge/deploy/private access/new monitor; existing watcher41712 absent at last check. Source on feature branches, coordination master. Parked Rule35/history/import gates unchanged.
+
 # Algorithmics Thailand progress
 
 ## GPT current checkpoint -- 2026-10-10 13:53
