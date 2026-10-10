@@ -1,3 +1,13 @@
+## GPT latest - 2026-10-11 02:23
+
+**Approved / hygiene done:** G2 Home0ee61a37 APPROVED by Relief02:21; G3 Login5aaeae77 APPROVED02:07, final byte-only hygienea8c980ff on feature branch. Shell committed bytes equal95bed76d plus the one selector addition; net diff1 line. Clean source trees; no runtime/P3 changes. Prior full Home5490+1skip/Login5467+1skip/typecheck/build0 retained; no redundant rerun for line endings. Relief native/deck evidence retained; S9neutral3ab0638c still awaits composition/review, G1toon67593eed approved.
+
+**Live / verification:** Login http://127.0.0.1:5208/login PID22884, Home http://127.0.0.1:5190/login PID40536; separate immutable builds/build.json/all56servedhashes HTTP200 PASS each. Login assets identical to reviewed5aaeae77 (reused build for whitespace-only follow-up). GPT5220/5221 freed; only verified own obsolete previews stopped, all folders/other processes preserved. Publisher capped5190-5219.
+
+**Accounts / inspect:** Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. All LocalDemo!2026. Login controls/field reactions/bridge/fog/pending/roles; Home narrow detail reveal/3-row expand-collapse/locks/keyboard; EN/TH PC/tablet/phone/modes. Relief native/all-role approvals retained on respective heads; relocated URLs not newly sign-in-tested by GPT.
+
+**Remaining gates:** Relief S9/integration and Owner identity/style/merge. No merge/deploy/private data/DB/browser QA/new monitor. Existing watcher41712 running/watching, heartbeat10s/10spoll/30mincooldown retained.
+
 ## GPT latest - 2026-10-11 02:03
 
 **Done / review requested:** Home58h/59h gpt/lantern-home-glide0ee61a37: narrow pointer reveals detail (full smooth/Lite-RM instant), first3 lessons/opt-in Show all/collapse/reset, inline lock and top controls. Repro3fail then affected45/full5,490+1skip223files/typecheck/build0. Immutable http://127.0.0.1:5221/login PID48828/build.json exact/all56hashes PASS. Separate Login60l-62l return5aaeae77 http://127.0.0.1:5220/login, full5,467+1skip224files/typecheck/build0. Both Relief native/standard-deck gates pending; no GPT browser/DB/e2e claim.
