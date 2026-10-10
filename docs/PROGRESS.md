@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 16:27
+
+**Done:** R return gpt/approved-overlap-return exact21eba576146b87a4400149712febea928359a2de on15af4d35: ambiguous reason fixed, complete-member outside-peer rejection, restoration clears approval, TH/EN recovery text, four JWT/separate fixtures and deterministic report order. Ordinary highest chain/timing/pay guards retained. Focused38/full5,287+1skip205files,Robotics35,Luau37,typecheck/build0,clean source. pglast54 migration statements/19 functions plus447 test statements/5 helpers accepted. Synthetic SQL runtime remains Relief's; both migrations UNAPPLIED to shared demo.
+
+**Review handoff:** http://127.0.0.1:5217/login PID37328, HTTP/assets SHA256 match tmp/overlap-return-dist-21eba576; original5202 preserved. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins unverified; R DB flows unavailable until Relief gate. Inspect admin independent overlap booking/edit/bulk, highest case first save/reason/CAS/retry/unchanged times, cancelled restoration/warnings/sharing; teacher separate full pay/case restrictions and learner/parent staff restrictions. Relief TH/EN PC/tablet/phone standard deck plus five updated SQL suites/pay/race/security gate. No GPT DB/browser/e2e/deck/merge/deploy/private access.
+
+**Review decisions:** Relief16:15 APPROVED W9follow-up828f6ae2 and W1follow-upfac1ddd0 on code+unit, no new browser pass; these replace original348d4ea7/4f7d24c7 for Owner merge. S7dismiss9349808e/font033fae7b/sharedart70d9ae12 prior approvals remain. Art dependency order required. Next bounded font status/preview-label P3, then scenery hash coverage and approved animation queue; lite/module scope unchanged pending Owner. CLAUDE garden649238de review stays Relief's. Existing watcher41712 alive; no duplicate.
+
 ## GPT checkpoint — 2026-10-10 16:09
 
 **Done:** W1 P3 gpt/ops-catalog-followup exactfac1ddd0450e748ed962d44f4a50419a73bf28d9 on approved4f7d24c7: padded page-status focus target, stale pay Cancel/close/Escape refresh parity, committed-state retry-focus recovery without stealing filter focus, ordinary cancel no request. Reproduced missing refresh and promise/DOM focus race; focused21/full5,355+1skip210files,robotics35,Luau37,typecheck/build0,clean. No rate/SQL/assignment/lesson/SDK changes; base excludes later Run/log/font/garden/R.
