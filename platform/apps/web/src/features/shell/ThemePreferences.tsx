@@ -3,6 +3,7 @@ import { ArrowRight, Check, Palette } from 'lucide-react';
 import { themeColors, themePresets as presets } from './themeColors';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth, useAuthCopy } from '../auth/AuthProvider';
+import { HeadingFontPreferences } from './HeadingFontPreferences';
 import './shell.css';
 
 export function ThemePreferences() {
@@ -21,5 +22,5 @@ export function ThemePreferences() {
       <label className="theme-custom" data-active={custom || undefined}><span className="theme-custom-swatch" style={{ background: custom ? color : undefined }} aria-hidden="true"><Palette size={16}/></span>{t.customColor}<input type="color" value={color} onChange={event => setColor(event.target.value)}/>{custom && <Check size={17} aria-hidden="true"/>}</label></div></fieldset>
       <div className="theme-preview" aria-label={t.themePreview} role="group" style={{ ['--preview-primary' as string]: preview.primary, ['--preview-on' as string]: preview.onPrimary, ['--preview-soft' as string]: preview.soft }}>
         <span className="theme-preview-button"><ArrowRight size={16} aria-hidden="true"/>{t.themePreviewButton}</span><span className="theme-preview-chip">{t.themePreviewText}</span>
-      </div><label htmlFor={`${id}-mode`}>{t.mode}</label><select id={`${id}-mode`} value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option value="light">{t.light}</option><option value="dark">{t.dark}</option><option value="system">{t.system}</option></select><button disabled={busy}>{busy ? t.saving : t.saveTheme}</button><p role="status">{notice}</p></form></section>;
+      </div><label htmlFor={`${id}-mode`}>{t.mode}</label><select id={`${id}-mode`} value={mode} onChange={event => setMode(event.target.value as typeof mode)}><option value="light">{t.light}</option><option value="dark">{t.dark}</option><option value="system">{t.system}</option></select><button disabled={busy}>{busy ? t.saving : t.saveTheme}</button><p role="status">{notice}</p></form><HeadingFontPreferences userId={auth.student.user_id}/></section>;
 }

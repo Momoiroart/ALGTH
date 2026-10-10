@@ -1,0 +1,13 @@
+{
+  "approvedSource": "gpt/lantern-s4 d12d28ed",
+  "approval": "Owner 2026-10-10 14:22 and 14:53 relays",
+  "scenerySource": "gpt/lantern-art-shared 70d9ae12 (Relief approved 2026-10-10 16:03; unchanged S4 scenery)",
+  "functions": {
+    "Eyes": "089067a3ddc4b2959de9aebcbbe515968b609d5ec54d25ef519306bfc52195b5",
+    "LanternMark": "b8d020989d0662699346b258db3f9a215a6d236cd403f3bf51639d9b6902012f",
+    "FriendArt": "3014b7c87e5e2259fa9abf1b6d0eb9732f3c4c305b619794c99d3e2af9094858",
+    "PlaceFriend": "25bf532eec31c64d751764e2f5b2fcc69bca3291f07bcbc2f6d19f3e1272fe00",
+    "Tree": "e61294183b7f1ec0296a223c2fc2e4440a55c7fd19d9dca344a8ee53732ad3b1",
+    "IslandArt": "acb65d2878b7ef638251fd0c4f6aca85069857ac9108d750a378c05228628797"
+  }
+}
