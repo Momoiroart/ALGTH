@@ -40,7 +40,15 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
   // "So" only when the code, run forward from the child's rows, keeps the rule at every round up to the far one (P1 3).
   const sure = useMemo(() => !!rule && k > 0 && ruleAgrees(recipe, family, rows, example, col, rule, numbers, k, chars, charTargets),
     [rule, k, recipe, family, rows, example, col, numbers, chars, charTargets]);
-  if (base - example + 1 < 3 || !columns.length) return null;
+  // Never an empty tab (the Owner, 10 Oct 10:30: "the jumping show no option"): say what it needs first.
+  if (base - example + 1 < 3 || !columns.length) {
+    return (
+      <section className="trace-jump" aria-labelledby={`${id}-jump`}>
+        <h3 id={`${id}-jump`}><Calculator size={20} aria-hidden="true"/>{t.jumpTitle}</h3>
+        <p className="trace-help"><Prose text={columns.length ? t.jumpNeedRows : t.jumpNoColumns}/></p>
+      </section>
+    );
+  }
   const cell = recipe.cells[col]; const target = cell?.target ?? '';
   const last = numbers.at(-1) ?? 0;
   const sum = rule && k > 0 ? farSum(rule, last, k) : null;

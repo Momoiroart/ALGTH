@@ -335,9 +335,12 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
       createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })));
     expect(text(html)).toContain('Jump to any far round');
     expect(text(html)).toContain('y goes up by 2 each round (0 → 2 → 4 → 6)');
-    // Fewer than three full rows: no card yet.
-    expect(renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
-      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })))).toBe('');
+    // Fewer than three full rows: the card says what it needs, with no rule and no far-round check (the Owner, 10 Oct 10:30).
+    const few = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })));
+    expect(text(few)).toContain('Write at least three rounds in the table first.');
+    expect(few).not.toContain('trace-jump-rule');
+    expect(few).not.toContain('trace-jump-input');
   });
 });
 

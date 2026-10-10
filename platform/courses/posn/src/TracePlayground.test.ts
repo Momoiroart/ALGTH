@@ -262,3 +262,12 @@ describe('the line strip keeps one shape (Relief 02:34 P2 9)', () => {
     expect(css).toMatch(/\.trace-focus-line \.trace-strip-note\{[^}]*height:3\.4em;/);
   });
 });
+
+describe('Jump ahead is never an empty tab (the Owner, 10 Oct 10:30)', () => {
+  it('before three rounds are written it says what it needs', () => {
+    const page = render();
+    const jump = page.slice(page.indexOf('id="posn-2560-q1-tool-jump"'), page.indexOf('id="posn-2560-q1-tool-crack"'));
+    expect(jump).toContain('class="trace-jump"');
+    expect(jump).toContain('Write at least three rounds in the table first.');
+  });
+});
