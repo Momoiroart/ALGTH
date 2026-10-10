@@ -81,7 +81,7 @@ describe('Moon Garden: the island of the nested loops', () => {
     expect(plot.match(/class="garden-plot"[^>]*data-state=/g)).toHaveLength(3);
   });
 
-  it('R5 and R10: a long bed shows its latest six plots and "⋮", never a count; at most four beds', async () => {
+  it('R5: a long bed shows its latest six plots and "⋮", never a count', async () => {
     const s = await setup(posn2564q3);
     const ex = posn2564q3.table.example;
     const outer = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'y');
@@ -126,18 +126,38 @@ describe('Moon Garden: the island of the nested loops', () => {
     expect(soil(game(s, mine, mine.length - 1, inner))).not.toContain('garden-explorer');
   });
 
-  it('check 16: Mok stands at the fog edge, the fog drawn back by the committed rounds only; at the goal Mok is blown away', async () => {
+  it('check 16: Mok stands at the fog edge beyond the next plot, one place past the child’s newest round; at the goal Mok is blown away', async () => {
     const s = await setup(posn2564q1);
     const ex = s.lesson.table.example;
     const three = paperRows(s.rounds, posn2564q1.table, s.real.slice(ex, ex + 3));
-    const html = game(s, three, ex, 0);
-    expect(html).toContain('style="--mok:3"');
-    expect(soil(html)).toContain('data-friend="mok" data-pose="retreat"');
-    // The same rows with the focus elsewhere: Mok does not move.
-    expect(game(s, three, ex + 2, 1)).toContain('style="--mok:3"');
-    const none = game(s, paperRows(s.rounds, posn2564q1.table, [s.lesson.table.columns.map(() => '')]), ex, 0);
-    expect(none).toContain('style="--mok:0"');
-    expect(soil(none)).toContain('data-friend="mok" data-pose="idle"');
+    const plot = soil(game(s, three, ex, 0));
+    // Mok rides the fog inside the next bed, after the plain next plot; no fog over any written plot.
+    const nextBed = plot.slice(plot.indexOf('class="garden-bed" data-next=""'));
+    expect(nextBed).toMatch(/data-next=""[^>]*aria-label="The next round"[\s\S]*?class="garden-fog"[\s\S]*?data-friend="mok" data-pose="retreat"/);
+    expect(plot.match(/class="garden-fog"/g)).toHaveLength(1);
+    expect(plot.slice(0, plot.indexOf('class="garden-bed" data-next=""'))).not.toContain('garden-fog');
+    // Before any round Mok waits (idle) at the first plot's edge.
+    const none = soil(game(s, paperRows(s.rounds, posn2564q1.table, [s.lesson.table.columns.map(() => '')]), ex, 0));
+    expect(none).toContain('data-friend="mok" data-pose="idle"');
+  });
+  it('the goal: the whole table written right lights the tower, lifts the fog and blows Mok away (2564 Q3)', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const html = game(s, paperRows(s.rounds, posn2564q3.table, s.real.slice(ex)), ex, 0);
+    expect(html).toContain('data-goal="reached"');
+    expect(soil(html)).toContain('data-friend="mok" data-pose="away"');
+    expect(soil(html)).not.toContain('class="garden-fog"');
+    expect(html).toContain('class="garden-lanterns"');
+    expect(html).toMatch(/class="garden-tower" data-lit="true"/);
+  });
+  it('R10: five outer values show the latest four beds and "⋮" (2564 Q3)', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const html = game(s, paperRows(s.rounds, posn2564q3.table, s.real.slice(ex)), ex, 0);
+    const plot = soil(html);
+    expect(new Set(s.real.slice(ex).map(row => row[0])).size).toBeGreaterThanOrEqual(5);
+    expect(plot.match(/class="garden-bed">/g)).toHaveLength(4);
+    expect(plot.slice(0, plot.indexOf('class="garden-bed"'))).toContain('class="garden-earlier"');
   });
 });
 

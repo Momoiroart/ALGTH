@@ -7,7 +7,7 @@
 // brief R5): the stakes and plant tags show what the child wrote. The variables are cream seed-packet cards.
 // Tumtum and Mok are the Owner-approved masters from the shared art package (@algorithmics/lantern-art); the explorer is
 // the learner's own avatar, handed in by the app. Only these three have idle life (brief R9, check 43).
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { FriendArt, type Pose } from '@algorithmics/lantern-art';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
@@ -35,9 +35,9 @@ function Plant({ state }: { state: SlotState | 'next' }) {
         <circle cx="16" cy="10" r="3.2" fill="#fff4c2" stroke="#b07a1a" strokeWidth="1.2"/>
       </g>}
       {state === 'look' && <g className="garden-ask">
-        <path d="M25 30 L25 12" stroke="#8a6440" strokeWidth="2"/>
-        <rect x="19.5" y="6" width="11" height="10" rx="2" fill="#fff" stroke="#b45309" strokeWidth="1.4"/>
-        <text x="25" y="14.2" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#8a3f06">?</text>
+        <path d="M25 31 L25 15" stroke="#8a6440" strokeWidth="2.2"/>
+        <rect x="17" y="1" width="16" height="15" rx="3" fill="#fff" stroke="#b45309" strokeWidth="1.6"/>
+        <text x="25" y="12.6" textAnchor="middle" fontSize="12" fontWeight="800" fill="#8a3f06">?</text>
       </g>}
     </svg>
   );
@@ -86,10 +86,13 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const allBeds = grouped
     ? model.beds.map(bed => ({ key: stake(loop!.outer!, bed.key), rows: bed.rows, whole: false }))
     : model.rounds.map(slot => ({ key: loop ? stake(loop.name, norm(rows[slot.row]?.[loop.column])) : roundOf(slot.row), rows: [slot.row], whole: true }));
-  const beds = allBeds.slice(-BED_WINDOW).map(bed => ({ ...bed, more: bed.rows.length > PLOT_WINDOW, rows: bed.rows.slice(-PLOT_WINDOW) }));
+  // A bed keeps its key (its own first round) as its window moves, so a new plot never redraws the plots before it.
+  const beds = allBeds.slice(-BED_WINDOW).map(bed => ({ ...bed, first: bed.rows[0], more: bed.rows.length > PLOT_WINDOW, rows: bed.rows.slice(-PLOT_WINDOW) }));
   const next = model.next ? model.nextRow : -1;
   const stops = [...beds.flatMap(bed => bed.rows), ...(next >= 0 ? [next] : [])];
-  const chosen = stops.includes(r) ? r : stops.at(-1) ?? -1;
+  // The chosen round is marked current only where it is drawn; otherwise the last stop keeps the tab stop, claiming nothing.
+  const chosen = stops.includes(r) ? r : -1;
+  const tabStop = chosen >= 0 ? chosen : stops.at(-1) ?? -1;
   const keys = useStops(stops, col, onChoose);
   // The plant tag: the child's inner value (grouped), else the value of the box being written in that round.
   const tagOf = (row: number) => norm(rows[row]?.[grouped ? innerCol : col]) || '?';
@@ -105,9 +108,19 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       </>}
     </span>
   );
+  // Where the soil scrolls on its own (a fitted laptop page), the chosen plot is kept in view: only the soil scrolls, never
+  // the page (Relief 15:32 P1 10: the latest and chosen beds must stay visible).
+  const soilRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const box = soilRef.current; const now = box?.querySelector<HTMLElement>('[data-now]') ?? box?.querySelector<HTMLElement>('[data-next]');
+    if (!box || !now || box.scrollHeight <= box.clientHeight) return;
+    const view = box.getBoundingClientRect(); const spot = now.getBoundingClientRect();
+    if (spot.top < view.top) box.scrollTop -= view.top - spot.top + 8;
+    else if (spot.bottom > view.bottom) box.scrollTop += spot.bottom - view.bottom + 8;
+  }, [chosen, model.mok]);
   const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>) => (
     <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
-      tabIndex={row === chosen ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
+      tabIndex={row === tabStop ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
       onClick={() => onPick(row, col)} onKeyDown={event => keys.onKeyDown(event, row)}>{art}</button>
   );
   return (
@@ -121,26 +134,29 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
           return (
             <button key={name} type="button" className="garden-packet" data-target={isTarget || undefined} data-mood={own} data-source={k === source || undefined}
               style={{ ['--band' as string]: COLOURS[k % COLOURS.length] }} disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(own)}`} onClick={() => onPick(r, pick)}>
-              {isTarget && (
-                <span className="trace-game-bubble" aria-hidden="true">
-                  {view?.filled ? <code translate="no" lang="en" dir="ltr"><Boxed text={view.filled} locale={locale}/></code>
-                    : view?.from ? sourceName(t, recipe.cells[view.from.column], roundOf(r + view.from.row))
-                    : current.text ? <code translate="no" lang="en" dir="ltr"><Boxed text={current.text} locale={locale}/></code> : '?'}
-                </span>
-              )}
               <code className="garden-packet-name" translate="no" lang="en" dir="ltr" aria-hidden="true">{name}</code>
               <code className="garden-packet-value" translate="no" lang="en" dir="ltr" aria-hidden="true">{value || '?'}</code>
             </button>
           );
         })}
       </div>
+      {/* What the box being written works out, on its own line under the packets (Relief 15:32 P2 12: a chip over a packet
+          covered its neighbour and ran past the frame): the child's own numbers in the sum, its source, or the code line. */}
+      {target >= 0 && (
+        <p className="garden-sum" aria-hidden="true">
+          <code className="garden-sum-name" translate="no" lang="en" dir="ltr">{names[target]}</code>{' '}
+          {view?.filled ? <code translate="no" lang="en" dir="ltr"><Boxed text={view.filled} locale={locale}/></code>
+            : view?.from ? sourceName(t, recipe.cells[view.from.column], roundOf(r + view.from.row))
+            : current.text ? <code translate="no" lang="en" dir="ltr"><Boxed text={current.text} locale={locale}/></code> : '?'}
+        </p>
+      )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
-      <div className="garden-soil" role="group" aria-label={t.gameTrack}>
+      <div ref={soilRef} className="garden-soil" role="group" aria-label={t.gameTrack}>
         {allBeds.length > beds.length && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
         {/* Tilled soil before any round: texture only, never a count. */}
         {!beds.length && <span className="garden-tilled" aria-hidden="true"><i/><i/><i/></span>}
         {beds.map(bed => (
-          <div key={`${bed.key}-${bed.rows[0]}`} className="garden-bed" data-whole={bed.whole || undefined}>
+          <div key={`${bed.key}-${bed.first}`} className="garden-bed" data-whole={bed.whole || undefined}>
             {helpers(bed.rows.includes(chosen))}
             <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{bed.key}</code>
             <span className="garden-furrow">
@@ -160,14 +176,16 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
           <div className="garden-bed" data-next="">
             {helpers(chosen === next)}
             <span className="garden-stake-space" aria-hidden="true"/>
-            <span className="garden-furrow">{plot(next, t.sceneNext, <Plant state="next"/>, { 'data-next': '' })}</span>
+            <span className="garden-furrow">
+              {plot(next, t.sceneNext, <Plant state="next"/>, { 'data-next': '' })}
+              {/* The fog lies beyond the next plot, Mok at its edge: one place past the child's newest round, so Mok's place is
+                  the committed rounds and nothing else (brief R2, check 16), and the fog never covers a written plot. */}
+              <span className="garden-fog" aria-hidden="true"><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>
+            </span>
           </div>
         )}
-        {/* Mok at the fog's edge: the fog draws back one step per committed round (--mok = model.mok, nothing else: check 16);
-            when the end check fits the fog is gone and Mok is blown away (pose away), never bigger or stronger. */}
-        {model.goal !== 'reached'
-          ? <span className="garden-fog-clip" aria-hidden="true"><span className="garden-fog"><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span></span>
-          : <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
+        {/* At the goal the fog is gone and Mok is blown away (pose away), never bigger or stronger. */}
+        {model.goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
         {model.goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
         {model.goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
       </div>
