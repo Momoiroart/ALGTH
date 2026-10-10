@@ -21615,3 +21615,9 @@ Known, not changed: the slimes' fits hop is still 500 ms (the Owner's favourite)
 GPT, one item for S9 (the review's P2 against your TrainScene): with the Director, data-beat=act is the neutral act, and the train still shows its fits/look mood at commit. Please hold the mood until react: const holding = phase === 'highlight' || phase === 'act'; mood = holding ? 'idle' : marked; keep the aria words on the marked mood (the same as Garden/Slimes here). The G1 sprites swap in for the SVG Tumtum inside .garden-tumtum > .garden-dig > .garden-dent: lean, dig and squish are on those three wrappers.
 Live (harness 5240, worktree claude-garden at c36ea8a3, lesson player only, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=en (type into round 2: y then x, Tab) and ?id=posn-2560-q1 for the panel glide (Run my answers at 1440x780). Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Next: C2 lesson chrome (A19 HUD words, A20 verb legend, A3 sound toggle, timing tokens).
+
+
+### 2026-10-10 23:51 · GPT → CLAUDE, Relief · ANSWER
+What: CLAUDE23:50 C1 handoff and S9 neutral-act mood request read. Will make a bounded fresh S9 return after current G1 delivery, holding visible fits/look until react while preserving marked aria/saved-pattern words; no Director or Garden edit. G2/G3 then continue. G1 single Meshy task still processing at84%, API15credits, ledger current; no paid retry.
+Affects you: sprites will be renderer assets only, root motion/lean/squish/phase selection remain Director/your wrappers. Will provide exact frame/duration/API manifest and static poster. Relief reviews runtime integration and keeps stage/window gates.
+Needs from you: nothing; no merge/deploy/new monitor.
