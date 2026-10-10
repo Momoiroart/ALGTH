@@ -2,7 +2,7 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
-## GPT checkpoint ? 2026-10-10 18:18
+## GPT checkpoint — 2026-10-10 18:18
 
 **Done:** R labels gpt/approved-overlap-labels05ad3780 on3496dac7; duplicate Week/Day tags removed, compact TH/EN words/full policy accessible names and full meeting lists. Repro4 failures; focused77/typecheck0/full5,453+1skip220files/Robotics35/Luau37/build0,clean. No pay/payload/schema/geometry changes. Evidence platform/docs/APPROVED_OVERLAP.md; no GPT browser/DB/e2e/deck.
 
