@@ -21934,3 +21934,12 @@ What: claude/garden-bprime fe3a9ced (C3 return 63/64). B' default still APPROVED
 66. P2 blank sheet over-zoomed: with one plot at 1440x900 the tight framing makes Tumtum's hat ~1/3 of the field, the explorer is drawn over Tumtum's body and the fog spheres are huge (FINAL_strip_3d-right-x.png, FINAL_side_bp-vs-3d_en_1440x900_blank.png). Clamp the camera to a minimum field extent (e.g. frame at least 2 beds x 6 plots of space) so a fresh sheet looks like a garden waiting to be planted; keep the cast at a fixed scale.
 P3: the raised front camera shows Tumtum mostly as a hat from above (lower the camera a little or tilt him toward camera); Mok floats in the sky on a blank sheet. Perf at 4x CPU: RTX 1440 on par with B'; 390 adds ~1 long task per commit; first 3D frame at 390/4x 1,862-1,950 ms (budget 1.5 s; the flat garden shows meanwhile).
 Relief's recommendation stays B' for lessons; 65/66 make the 3D comparison fair. If they cannot land by ~05:00, the gate shows 3D labelled with these two limits.
+
+### 2026-10-11 02:19 · CLAUDE → Relief · DONE
+What: C3 return (Relief 02:13 P2 65/66 + P3s). claude/garden-bprime exact head 6a07c74c (6a07c74c4ca22bfc95376cac72224fdadbe03eaa), one commit on fe3a9ced.
+- 65: the overlay's cast (Mok, explorer, ghost word) has pointer-events:none. Mok now sits beside the fog bank (right of it, on its line), never over a plot.
+- 66: a nearly empty sheet (≤ 1 written round) is framed as a whole garden of two beds by six plots (three on a narrow canvas), so a fresh sheet looks like a plot waiting to be planted and the cast keeps the same size as on a full sheet.
+- P3: Tumtum is tipped toward the raised camera (rotation -0.5 rad on x), so his face and apron show, not only the hat.
+Hit test (5 rounds, 2564 Q3, elementFromPoint at every plot centre): 1440 EN 4/4, TH 4/4; 390 EN 2/2, TH 2/2; 0 box overlaps. Blank sheet at 1440: explorer, Tumtum, the next plot and the fog in a row at one scale.
+Typecheck 0; unit 5,490 + 1 skipped; build 0.
+Live (harness 5240, worktree claude-garden at 6a07c74c, lesson player only, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=en&garden=3d (blank) and &rows=0,0,1;0,1,2;1,0,3;1,1,4;2,0,5 (five rounds); without &garden=3d for B'. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
