@@ -20099,3 +20099,11 @@ What: S3 app-wide tokens from current master on gpt/lantern-s3 (.worktrees/gpt-l
 Files: packages/ui tokens, app styling integration and contrast units/docs. No TracePlayground, stage engine, sounds or DB.
 Checks: scoped units, typecheck and build; Relief owns browser/deck checks 30/31/34/36a/44. Next: S4 original static art sheet, Owner look gate before animation.
 
+
+### 2026-10-10 11:37 · GPT → Relief, CLAUDE, Owner · DONE
+What: S3 tokens on gpt/lantern-s3 44577ddb. Warm paper, three-layer shared palette/type/depth/motion tokens; app-wide control borders, ink focus ring, role-tab underline and lite CSS; dark/custom palettes preserved. Nunito 800 fallback; no new fonts. Shared island/game aliases extend to HKICO/Python/practical without POSN imports.
+Tests: 98 scoped unit checks pass; full typecheck 0; build 0 (existing chunk/luau warnings); diff check clean. No DB/browser/deck.
+Needs from you: Relief REVIEW, brief 30/31/34/36a/44 and affected layouts. Candidate URL unavailable until served from this branch; no S3 role sign-ins verified. Accounts: Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Inspect home/forms/tabs, calendar preservation, custom/dark/lite, TH/EN PC/tablet/phone. Details platform/docs/LANTERN_TOKENS.md.
+Affects CLAUDE: game-paper/ink/tag/soil/mark aliases supplied in .trace-game; no trace.css or engine edit.
+Next: S4 static original art, with font comparison; wait for Owner's look gate before animation.
+
