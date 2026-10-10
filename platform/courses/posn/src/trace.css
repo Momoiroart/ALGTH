@@ -789,8 +789,8 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
    view beside it on a wide page; both fill a fixed share of the column's height (so the table under them never moves),
    and on a 1440 px screen and wider they use the room instead of leaving margins. Narrower, the stage sits under the game. */
 .trace-arena{display:grid;gap:10px;min-width:0}
-.trace-player[data-wide] .trace-arena{grid-template-columns:minmax(0,1fr) clamp(220px,34%,340px);align-items:stretch}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena{height:clamp(260px,60%,680px);overflow:clip}
+.trace-player[data-wide] .trace-arena{grid-template-columns:minmax(0,1fr);align-items:stretch}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena{height:clamp(300px,64%,760px);overflow:clip}
 .trace-player[data-wide] .trace-arena>.trace-stage{height:auto;min-height:0;overflow:auto}
 /* Beside the game there is room for every line again: the chosen one stays marked, the others are buttons that move to their box. */
 .trace-player[data-wide] .trace-arena .trace-stage-lines>li:not([data-now]){display:grid}
@@ -814,7 +814,7 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{display:flex;flex-direction:column}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene{flex:1 1 auto;min-height:0;container-type:size;padding-top:clamp(28px,12%,56px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-body{zoom:1}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-scene:not(.trace-garden):not(.trace-train) .trace-slime{width:auto;height:clamp(40px,42cqh,150px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-scene:not(.trace-garden):not(.trace-train) .trace-slime{width:auto;height:clamp(48px,46cqh,200px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game .trace-game-tag{font-size:clamp(15px,9cqh,28px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-name{font-size:clamp(14px,7cqh,22px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-bubble{font-size:clamp(14px,7cqh,20px)}
@@ -946,3 +946,20 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .trace-player .trace-game .trace-train-index{color:#4a5876}
 /* In the arena the round path keeps clear of a two-line message above it. */
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-path{padding-top:30px}
+/* Wide (Relief 07:33): the game takes the whole middle column; What the code does sits under the code in the left column,
+   every line, scrolling on its own with its border as the visible edge (no card is cut off without a way to it). */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-code{display:flex;flex-direction:column;gap:10px;overflow:hidden}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-code>.trace-code-lines{flex:0 1 auto;min-height:120px;overflow:auto}
+.trace-player[data-wide] .trace-code>.trace-stage{flex:1 1 0;min-height:150px;height:auto;overflow:auto;overscroll-behavior:contain}
+.trace-player[data-wide] .trace-code .trace-stage-lines>li:not([data-now]){display:grid}
+.trace-player[data-wide] .trace-code .trace-stage>h3{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;font-size:16px}
+.trace-player[data-wide] .trace-code .trace-stage-effect{flex-wrap:wrap;overflow:visible}
+.trace-player[data-wide] .trace-code .trace-stage-line code{text-wrap-mode:wrap;overflow-wrap:anywhere}
+/* Phone and tablet: the "saved" sign goes under the value on its own line, in a stage a little taller (still fixed, so the
+   table never moves). */
+.trace-player:not([data-wide]) .trace-stage{height:136px}
+.trace-stage-effect:has(.trace-stage-nocheck){flex-wrap:wrap}
+.trace-stage-nocheck{flex-basis:100%}
+.trace-stage-gets{text-wrap-mode:nowrap}
+/* Its foot shows a soft edge, so a child sees there is more to scroll (Relief 07:33: no card cut without a sign). */
+.trace-player[data-wide] .trace-code>.trace-stage{box-shadow:inset 0 -14px 12px -12px color-mix(in srgb,var(--color-ink) 35%,transparent)}
