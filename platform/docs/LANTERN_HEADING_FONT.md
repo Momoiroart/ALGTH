@@ -40,3 +40,16 @@ from an unnamed paragraph role to a named group containing the sample text.
 Both locale regressions fail on the old ready message, then pass with the named
 preview. Existing selection, blocked-storage, loader/error and retry-focus cases
 remain. No font-loading, storage, heading scope or lite behavior changed.
+
+Integration return, 10 October 16:43: replayed the approved shared art, font choice
+and ready/preview polish onto master source `ef9cdf87` after the calendar, catalog,
+tour and approved-overlap merges. The `PlatformApp` conflict keeps the current
+`PageTourProvider`, `TourHelp`, navigation and password gates, then adds only the
+learner heading hook and frame attribute. Course/SDK and operations sources remain
+identical to that master base. The approved scenery hash guard is included.
+
+The Owner's 16:43 relay confirms that the learner's font choice still applies in
+Lite mode, including loading Mitr when chosen. Lite remains static and minimal;
+this integration adds no animation, decorative effects or new font scope. Original
+art/font previews are preserved. Relief must review this combined master-based
+candidate before integration; earlier browser evidence is not a new browser pass.
