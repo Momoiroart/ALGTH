@@ -301,7 +301,8 @@ describe('the game view’s loop check: the check with the child’s values, nev
     expect(over).toMatch(/class="trace-game-check"><code[^>]*>11&lt;=10<\/code><\/span>/);
     expect(over).not.toMatch(/class="trace-game-check"[^>]*data-holds|<b>(?:True|False)<\/b>/);
     expect(over).toContain('data-ended="true"');
-    expect(text(over)).toContain('The check is false: the loop is over!');
+    expect(text(over)).toContain('The loop is over!');
+    expect(text(over.slice(over.indexOf('<section class="trace-game"')))).not.toMatch(/\b(?:true|false)\b/i);
   });
 });
 
