@@ -545,10 +545,8 @@ describe('Relief 14:19 review fixes', () => {
     const q3html = stage(q3, paperRows(q3.rounds, posn2560q3.table, junk), { row: 1, col: 0 });
     for (let r = 2; r <= 4; r++) expect(q3html).not.toMatch(new RegExp(`data-state="walked"[^>]*aria-label="Round ${r}`));
   });
-  it('P2 10 and 11: the float is the change since the same variable’s last value; the game says what the clear view says', async () => {
-    const s = await setup(posn2560q1);
-    const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]);
-    expect(stage(s, rows, { row: 1, col: 3 })).toMatch(/class="trace-game-float"[^>]*>\+1</);
+  // The old P2 10 float (+1) went with brief R5/1.1 (no derived numeral, GPT S10 19:25); S10 carries its own no-float check.
+  it('P2 11: the game says what the clear view says', async () => {
     // A cell with no check: the child's value, never a mark or "Write the value".
     let seen = 0;
     for (const raw of traceLessons) {
