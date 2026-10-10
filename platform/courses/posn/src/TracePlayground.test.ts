@@ -221,7 +221,7 @@ describe('the app’s next step under a passed result', () => {
     // In the panel's deck (the Result tab, where the result was: the Owner 10 Oct 06:43), above the pinned answer box.
     const deck = page.slice(page.indexOf('class="trace-panel"'), page.indexOf('class="trace-answer'));
     expect(deck, 'in the panel deck, before the answer box').toContain('trace-finish');
-    expect(deck).toMatch(/id="posn-2560-q1-tool-result" class="trace-tool-panel">/);
+    expect(deck).toMatch(/id="posn-2560-q1-tool-result" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-result" tabindex="0">/);
     expect(render({ initialAttempts: 1, finishSlot }), 'not passed: nothing').not.toContain('synthetic-next-step');
   });
 });
@@ -235,16 +235,29 @@ describe('the overhaul (the Owner, 9 Oct 20:40; audit P1-1, part 2 P1-2)', () =>
     // One hint: no switch.
     expect(render({ initialHints: 1 })).not.toContain('trace-hint-switch');
   });
-  it('keeps the tools in one deck, one tab always open: Hints first, the others until their tab opens them', () => {
+  it('keeps the tools in one deck of tabs, one always open: Hints first, the others until their tab opens them (check 32)', () => {
     const page = render();
-    expect(page).toContain('aria-expanded="true" aria-controls="posn-2560-q1-tool-hints"');
-    expect(page).toMatch(/<div id="posn-2560-q1-tool-hints" class="trace-tool-panel">/);
-    for (const tool of ['jump', 'crack', 'scratch']) {
-      expect(page).toContain(`aria-expanded="false" aria-controls="posn-2560-q1-tool-${tool}"`);
-      expect(page).toMatch(new RegExp(`<div id="posn-2560-q1-tool-${tool}" class="trace-tool-panel" hidden="">`));
+    expect(page).toContain('<div class="trace-tools-bar" role="tablist"');
+    expect(page).toMatch(/role="tab" id="posn-2560-q1-tab-hints" class="trace-btn trace-tool" aria-selected="true" aria-controls="posn-2560-q1-tool-hints" tabindex="0"/);
+    expect(page).toMatch(/<div id="posn-2560-q1-tool-hints" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-hints" tabindex="0">/);
+    for (const tool of ['result', 'jump', 'crack', 'scratch']) {
+      expect(page).toMatch(new RegExp(`id="posn-2560-q1-tab-${tool}" class="trace-btn trace-tool" aria-selected="false" aria-controls="posn-2560-q1-tool-${tool}" tabindex="-1"`));
+      expect(page).toMatch(new RegExp(`<div id="posn-2560-q1-tool-${tool}" class="trace-tool-panel" role="tabpanel" aria-labelledby="posn-2560-q1-tab-${tool}" tabindex="0" hidden="">`));
     }
-    // No result yet: no Result tab.
-    expect(page).not.toContain('posn-2560-q1-tool-result');
+    // No result yet: the Result tab says what fills it, with a way to the answer (brief 3.7, check 36).
+    const result = page.slice(page.indexOf('id="posn-2560-q1-tool-result"'), page.indexOf('id="posn-2560-q1-tool-jump"'));
+    expect(result).toContain('Hand in your answer to see the keeper’s reply.');
+    expect(result).toMatch(/<button type="button" class="trace-btn">Go to my answer<\/button>/);
+  });
+  it('every empty tab has a vignette, one sentence and one enabled action (check 36)', () => {
+    const page = render();
+    for (const [tool, action] of [['result', 'Go to my answer'], ['jump', 'Write the next round'], ['crack', 'Go to the table'], ['scratch', 'Start the first line'], ['hints', 'Reveal hint 1 of 2']]) {
+      const panel = page.slice(page.indexOf(`id="posn-2560-q1-tool-${tool}"`));
+      const empty = panel.slice(panel.indexOf('<div class="trace-empty">'), panel.indexOf('</div>', panel.indexOf('<div class="trace-empty">')));
+      expect(empty, tool).toMatch(/<svg class="trace-empty-art"[^>]*width="40" height="40"/);
+      expect(empty, tool).toMatch(/<p class="trace-empty-text">/);
+      expect(empty, tool).toContain(`<button type="button" class="trace-btn">${action}</button>`);
+    }
   });
 });
 

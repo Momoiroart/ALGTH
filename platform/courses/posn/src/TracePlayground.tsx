@@ -5,6 +5,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
 import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
+import { EmptyState } from './components/EmptyState.tsx';
 import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
 import { JumpMath, type JumpState } from './components/JumpMath.tsx';
@@ -475,7 +476,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // The deck keeps one tab open (the Owner 06:43): a click on the open tab leaves it open.
   const openTool = (next: ToolKey | null) => { if (!next) return; setTool(next); if (next === 'crack') setCrackOpen(n => n + 1); };
   const tools: Tool[] = [
-    ...(resultCard ? [{ key: 'result' as const, label: t.resultTab, content: resultCard }] : []),
+    // Before the first hand-in the Result tab says what fills it, with a way to the answer (brief 3.7).
+    { key: 'result', label: t.resultTab, content: resultCard || <EmptyState vignette="scroll" text={t.resultEmptyState} action={t.resultGoAnswer} onAction={() => answerRef.current?.focus()}/> },
     { key: 'jump', label: t.toolJump, content: (
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
       <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
@@ -484,7 +486,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     ) },
     { key: 'crack', label: t.crackTitle, content: (
       // The computer's whole run only after a pass; once the answer was shown the worked answer has it.
-      <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={opened && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
+      <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={opened && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} onTable={focusTable} openSignal={crackOpen}/>
     ) },
     { key: 'scratch', label: t.calcTitle, content: <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/> },
     { key: 'hints', label: t.hintsTitle, content: (

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent } 
 import { Check, Minus, Plus, X } from 'lucide-react';
 import { formatValue, readLine, type CalcError, type CalcNote, type CValue, type LineRead } from '../scratch-calc.ts';
 import { CALC_LINE, CALC_LINES, fill } from '../trace-core.ts';
+import { EmptyState } from './EmptyState.tsx';
 import { Prose } from './Prose.tsx';
 import type { Ctx, PlayerCopy } from './shared.ts';
 
@@ -177,6 +178,7 @@ export function ScratchPaper({ ctx, lines, onEdit, onAdd, onRemove, onPaste }: {
     <section className="trace-calc" aria-labelledby={`${id}-calc-title`}>
       <h3 id={`${id}-calc-title`}>{t.calcTitle}</h3>
       <p id={`${id}-calc-help`} className="trace-help"><Prose text={t.calcHelp}/></p>
+      {lines.every(line => !line.trim()) && <EmptyState vignette="paper" text={t.calcEmptyState} action={t.calcStart} onAction={() => document.getElementById(lineId(0))?.focus()}/>}
       <ol className="trace-calc-lines" role="list">
         {lines.map((text, i) => {
           const read = shownRead(readLine(text), typing === i); const box = lineId(i);

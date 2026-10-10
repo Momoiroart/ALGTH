@@ -18,6 +18,7 @@ import { changes, changeText, defaultColumn, nextRound, paperStrips, sayValue } 
 import { barScale } from '../patternStrips.ts';
 import { fill, loopChain } from '../trace-core.ts';
 import { keepNewestInView, PatternStrips, stripNames } from './PatternStrips.tsx';
+import { EmptyState } from './EmptyState.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { columnLine, type Ctx, type PlayerCopy } from './shared.ts';
 import type { Locale, TraceLesson } from '../types.ts';
@@ -62,7 +63,7 @@ export function loopChecks(t: PlayerCopy, locale: Locale, lesson: Pick<TraceLess
   return { lines: [exitLine], say: fill(t.crackCheck, { n: exitLine, round }) };
 }
 
-export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperFull, onWorkOut, openSignal = 0 }: {
+export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperFull, onWorkOut, onTable, openSignal = 0 }: {
   ctx: Ctx; mine: readonly (readonly string[])[]; focusColumn: number | null;
   /** The lesson is passed and its answer was not shown: the computer's whole run may be seen. */
   whole: boolean;
@@ -71,6 +72,8 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
   paperFull: boolean;
   /** The "?": the next row's 1-based number, the column picked, and the start of a scratch line for a row past the table. */
   onWorkOut: (row: number, column: number, line: string) => void;
+  /** Focuses the first empty table box: the card's one action before two rounds are written (brief 3.7). */
+  onTable: () => void;
   /** Changes whenever the header's link is followed: the card opens if it was hidden. */
   openSignal?: number;
 }) {
@@ -127,6 +130,7 @@ export function CrackPattern({ ctx, mine, focusColumn, whole, headingRef, paperF
       </header>
       <div id={bodyId} className="trace-crack-body" hidden={!open}>
         <p className="trace-help"><Prose text={t.crackWhy}/></p>
+        {written < 2 && <EmptyState vignette="lens" text={t.crackEmptyState} action={t.crackGoTable} onAction={onTable}/>}
         {strips.length > 1 && (
           <div className="trace-crack-pick" role="group" aria-labelledby={`${id}-crack-pick`}>
             <span id={`${id}-crack-pick`}>{t.crackPick}</span>

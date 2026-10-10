@@ -12,6 +12,7 @@ import type { StageRecipe } from '../stage/model.ts';
 import { canJump, checkJump, farSum, firstLook, JUMP_LIMIT, lastFull, ruleAgrees, ruleOf, type JumpResult } from '../stage/jump.ts';
 import type { StageFamily } from '../stage/run.ts';
 import { cellName, unitName } from './CodeStage.tsx';
+import { EmptyState } from './EmptyState.tsx';
 import { Prose } from './Prose.tsx';
 
 export interface JumpState { round: number; column: number; result: JumpResult }
@@ -47,8 +48,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
     return (
       <section className="trace-jump" aria-labelledby={`${id}-jump`}>
         <h3 id={`${id}-jump`}><Calculator size={20} aria-hidden="true"/>{t.jumpTitle}</h3>
-        <p className="trace-help"><Prose text={columns.length ? t.jumpNeedRows : t.jumpNoColumns}/></p>
-        <button type="button" className="trace-btn" onClick={onTable}>{columns.length ? t.jumpWriteNext : t.jumpBackToTable}</button>
+        <EmptyState vignette="leap" text={columns.length ? t.jumpNeedRows : t.jumpNoColumns} action={columns.length ? t.jumpWriteNext : t.jumpBackToTable} onAction={onTable}/>
       </section>
     );
   }

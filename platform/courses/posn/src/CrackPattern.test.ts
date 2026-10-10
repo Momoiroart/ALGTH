@@ -24,7 +24,7 @@ async function ctxFor(lesson: TraceLesson, locale: Locale = 'en'): Promise<Ctx> 
 type Extra = Partial<{ focusColumn: number | null; whole: boolean; paperFull: boolean }>;
 const card = (ctx: Ctx, mine: string[][], extra: Extra = {}) => renderToStaticMarkup(createElement(ProseContext.Provider,
   { value: { locale: ctx.locale, words: lessonWords(ctx.lesson, ctx.trace, ctx.code), learner: '' } },
-  createElement(CrackPattern, { ctx, mine, focusColumn: null, whole: false, headingRef: createRef<HTMLHeadingElement>(), paperFull: false, onWorkOut: () => undefined, ...extra })));
+  createElement(CrackPattern, { ctx, mine, focusColumn: null, whole: false, headingRef: createRef<HTMLHeadingElement>(), paperFull: false, onWorkOut: () => undefined, onTable: () => undefined, ...extra })));
 /** The paper with `rows` draft rows, each cell `fill` (or blank). */
 const paper = (ctx: Ctx, rows: number, fill = '') => paperRows(ctx.rounds, ctx.lesson.table, Array.from({ length: rows }, () => ctx.lesson.table.columns.map(() => fill)));
 const values = (markup: string) => [...markup.matchAll(/<span class="trace-crack-value"[^>]*>([^<]*)<\/span>/g)].map(match => match[1]);

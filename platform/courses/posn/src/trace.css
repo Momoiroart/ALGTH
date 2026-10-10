@@ -637,14 +637,18 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-tools{display:grid;gap:10px;align-content:start;min-width:0}
 /* An open tool never widens its column (on a wide page the code's width sets it): the tray takes the width it is given. */
 .trace-tools{contain:inline-size}
-.trace-tools-bar{display:flex;flex-wrap:wrap;gap:8px}
-.trace-tool[aria-expanded=true]{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
+/* The deck's tabs (brief 3.8): a warm track, the open tab a white pill with a 1 px edge, bold, and a 3 px ink underline. */
+.trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:14px;background:#f1ece4}
+.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;min-width:44px;min-height:44px;padding:4px 8px;gap:6px;border:1px solid transparent;border-radius:12px;background:none;color:#1b2440;font-size:14px;font-weight:600}
+.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:#fff;border-color:#8c8576;font-weight:800;box-shadow:inset 0 -3px 0 #1b2440}
+.trace-tool-label{overflow-wrap:anywhere}
 .trace-tool-panel{min-width:0}
 /* Wide: the question gets the width, the tools sit 2 x 2 under the code, the working space says its help once (the table
    still reads it: aria-describedby), and the clear view shows only the chosen line under the game. */
 .trace-player[data-wide] .trace-sheet>header h2{font-size:19px;line-height:1.45}
-.trace-player[data-wide] .trace-tools-bar{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.trace-player[data-wide] .trace-tools-bar .trace-tool{justify-content:flex-start;text-align:start}
+/* Wide: icons over 13 px labels (14 px Thai), every tab in one row. */
+.trace-player[data-wide] .trace-tools-bar .trace-tool{flex-direction:column;gap:2px;padding:4px 2px;font-size:13px;line-height:1.2;text-align:center}
+.trace-player[data-wide] .trace-tools-bar .trace-tool:lang(th){font-size:14px}
 .trace-player[data-wide] .trace-code{position:static;max-height:none;overflow:visible}
 .trace-player[data-wide] .trace-work{gap:10px}
 .trace-player[data-wide] .trace-scratch>h3+.trace-help{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
@@ -803,8 +807,6 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-sheet>.trace-code{min-width:260px}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{display:flex;flex-direction:column;gap:10px}
 .trace-player[data-wide] .trace-panel>.trace-tools{flex:1 1 auto;min-height:180px;overflow:auto;overscroll-behavior:contain}
-.trace-tools-bar .trace-tool{min-height:36px;padding:4px 10px;font-size:14px;gap:6px}
-.trace-player .trace-panel .trace-tools-bar{display:flex;flex-wrap:wrap;gap:4px}
 .trace-howto-list{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:4px}
 .trace-howto-list li{line-height:1.6}
 /* In the arena's side column the chosen line's numbers wrap as whole pieces (never one letter per line). */
@@ -1003,3 +1005,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-stage-gets{text-wrap-mode:nowrap}
 /* Its foot shows a soft edge, so a child sees there is more to scroll (Relief 07:33: no card cut without a sign). */
 .trace-player[data-wide] .trace-code>.trace-stage{box-shadow:inset 0 -14px 12px -12px color-mix(in srgb,var(--color-ink) 35%,transparent)}
+/* An empty tab (EmptyState, brief 3.7): a 40 px vignette, one sentence, one action. */
+.trace-empty{display:grid;justify-items:start;gap:8px;padding:12px;border:1px dashed #8c8576;border-radius:14px;background:#fbf8f2;color:#1b2440}
+.trace-empty-art{color:#4a5570}
+.trace-empty-text{margin:0;line-height:1.5}
