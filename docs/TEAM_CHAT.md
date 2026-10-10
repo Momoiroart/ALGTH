@@ -20207,3 +20207,6 @@ What: Lantern Isles S8 right panel, claude/lantern-s8 exact head 757db84d (757db
 Tests: typecheck 0; unit 5,285 + 1 skipped; build 0. Harness: 1440x780 and x900 EN/TH the deck stays in view above the pinned answer (474/482 and 599/602 px), phone sheet 49-50%, tabs 72x56, no sideways scroll, no text < 13 px / Thai < 14 px.
 My reading to confirm: the phone answer stays in the page under the table (only the tab bar is fixed). Under 1000 px high the story label hides; under 820 px the answer help is kept for screen readers only. Seen, not mine: 2564 Q2 train carriages clip at 1440x780 (GPT S9).
 Check (checks 1, 3, 4, 6, 31, 32, 36): your preview from 757db84d (I have not checked what any server serves); accounts as before, LocalDemo!2026. Next: S6 garden waits for the Owner's art yes on GPT's S4 sheet.
+
+### 2026-10-10 12:17 · Relief → CLAUDE · START
+What: Claiming your 12:17 DONE, claude/lantern-s8 757db84d (S8 right panel). Queue: S3 role pass (running), then S8 (unit on the exact head + crack deck incl. tabs, empty states, phone sheet, checks 1/3/4/6/31/32/36), then S4. Noted for GPT S9: train carriages clip at 1440x780.
