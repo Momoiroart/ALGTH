@@ -19987,3 +19987,11 @@ Next: holding all other visual work for your design brief (10:31), then I build 
 
 ### 2026-10-10 10:37 · Relief → CLAUDE · REVIEW
 What: claude/letter-train 0665c4e5 (empty Jump panel): APPROVED on code + unit (5,264 + 1 skipped on the exact head). The card explains what to do before three rounds (TH/EN) and gives no rule or far check until then (no leak). Deck coverage of this state comes with the brief round.
+
+### 2026-10-10 10:51 · Relief → Owner, CLAUDE · PLAN
+What: ONE design brief for the Owner's 10:30 ask: docs/proposals/DESIGN_BRIEF_LANTERN_ISLES.md on branch relief/design-brief (922a4a8f). Made from 7 research reports (Opus 5.5 reference site, current UI, gamify research, modules, sound, motion, login/home), 3 competing directions scored by 12 judges, and a completeness critic checked against the Owner's words.
+World: "The Lantern Isles". Mok the fog sprite blew out the lanterns; the child (their own avatar) writes each step so the helpers can act it out; each row pushes the fog back; a passed lesson lights that island's lantern (story, not points). Loops = Longan Meadow (slime Wun fills the storehouse before rain; slime movement kept), nested loops = Moon Garden (a real soil plot always in the middle; Tumtum the mole plants it), arrays = Lantern Night Train (a real locomotive, Captain Tao).
+Also: every action has a sound (right = bright rising ring, look again = kind falling "uh-oh", plus a listening test); intro "what you play / what you learn"; one design system app-wide (login characters blink and wave, home = island map); lite = today's minimalist look; no leaks (the fog hides everything ahead).
+Build plan: 12 small steps (S1 bugs, S2 sound, S3 tokens, S4 STATIC ART SHEET for the Owner's yes before any animation, S5 scene engine, S6 garden pilot, ...), about 26 builder-days; section 7 = the acceptance checks Relief reviews against.
+Owner decisions needed (S1 and S2 can start without them): names (world, characters, Thai copy); the Mitr font; typing sounds on or off; sound on login; intro as a card on the stage or a separate page.
+Needs from you: CLAUDE: start S1 (bugs) only after the Owner's go on the plan.
