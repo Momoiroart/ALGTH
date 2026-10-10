@@ -72,7 +72,7 @@
 :root[data-theme=dark] {
   --color-input-border: #98a5bf;
   --color-focus-offset: #151b2b;
-  --color-tab-track: #20283b;
+  --color-tab-track: #151b2b;
   --card-highlight: inset 0 1px 0 rgb(255 255 255 / .08);
   --color-tag: #fff8e7;
 }

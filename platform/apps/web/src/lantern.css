@@ -1,8 +1,12 @@
 /* S3: visual system only. No grid, dimensions, positioning or source of state changes. */
 html { font-size: var(--type-body); }
 body { line-height: var(--leading-body); }
-.app-frame :is(.brand small, .nav-caption, .app-footer, .app-navigation a) {
+.app-frame :is(.brand small, .nav-caption, .app-footer) {
   font-size: var(--type-small);
+}
+/* Keep the accepted compact phone labels; this restyle must not resize its fixed navigation. */
+@media (min-width: 640px) {
+  .app-frame .app-navigation a { font-size: var(--type-small); }
 }
 /* Typography is shared, while the accepted lesson's compact type remains in its stylesheet. */
 :is(.app-content, .platform-main) h1 {
@@ -19,6 +23,8 @@ body { line-height: var(--leading-body); }
 }
 :lang(th) :is(h1, h2, h3, button, input, select, textarea, small) {
   letter-spacing: normal;
+}
+:lang(th) :is(h1, h2) {
   line-height: 1.6;
 }
 :lang(en) :is(.role-heading, .family-heading, .ops-page > header) h1 {
@@ -83,6 +89,9 @@ html[data-lite] body *:not(.auth-retry), html[data-lite] body *:not(.auth-retry)
 html[data-lite] :is(.welcome-card, .family-child-hero, .family-tile, .role-empty):not(.auth-retry) {
   background-color: var(--color-surface);
   color: var(--color-ink);
+}
+html[data-lite] :is(.ops-task, .family-tile):not(.auth-retry) {
+  border-color: var(--color-input-border);
 }
 /* Keep the white separation stroke of the keyboard ring even in the flat mode. */
 html[data-lite] body :not(.auth-retry):focus-visible { outline-offset: var(--focus-offset); }
