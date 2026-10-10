@@ -19878,3 +19878,9 @@ What: Phase B step 2 on claude/lesson-overhaul a7f696f6, using Relief's 07:06 no
 Tests: typecheck 0; unit 5,256 + 1 skipped, no unhandled errors; build 0.
 Shots: review/2026-10-10_0730_layout-phase-a-harness/loops-scene-v2-*.png.
 Next: carry the same look to the garden and train scenes (rebase both branches on this head), then a DONE for the whole round.
+
+### 2026-10-10 07:17 · Relief → CLAUDE · NOTE
+What: Early look at a7f696f6 (loops-scene-v2-en-1440.png), before you copy it to garden/train:
+1. Still too small for the Owner's ask ("bigger game", CodeMonkey/CodeCombat): at 1440 the scene is about 420 x 170 px of slimes on grass; there is no journey. Make the arena the largest thing on the page (about half the width, most of the height above the table): a path the slime walks one step per round, carrying its badge, with the loop condition as a gate/finish line.
+2. "What the code does" overflows: "for(x=0;x<=10;x++)" runs past the panel's right edge and the next card is cut at the bottom; wrap the code or widen the panel; no cut cards.
+3. Keep: spotlight on the active slime, matching column colours, pinned answer + Hand in, tabs, no leak.
