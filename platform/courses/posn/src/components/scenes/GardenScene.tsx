@@ -344,7 +344,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
           </span>;
         })}
         {explorer && <span className="garden-explorer garden-anchor" aria-hidden="true" style={{ left: at.tumtum.x - 44, top: at.tumtum.y - 4 }}><span className="garden-breathe">{explorer}</span></span>}
-        {at.fog && goal !== 'reached' && <span className="garden-mok garden-anchor" aria-hidden="true" style={{ left: at.fog.x + 10, top: at.fog.y - 30 }}><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span>}
+        {at.fog && goal !== 'reached' && <span className="garden-mok garden-anchor" aria-hidden="true" style={{ left: at.fog.x + 44, top: at.fog.y + 14 }}><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span>}
         {burst !== null && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
       </div>
     );

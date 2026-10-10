@@ -148,6 +148,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // The anchors of the last update, re-projected on every resize.
   let anchors: { plots: Map<number, THREE.Vector3>; stakes: { bed: number; at: THREE.Vector3 }[]; tumtum: THREE.Vector3; fog: THREE.Vector3 | null } = { plots: new Map(), stakes: [], tumtum: new THREE.Vector3(), fog: null };
   let plotBox = new THREE.Box3();
+  // A nearly empty sheet (at most one written round) is framed as a whole garden waiting to be planted.
+  let sparse = true;
   const frameCamera = () => {
     const width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;
     renderer.setSize(width, height, false);
@@ -155,6 +157,11 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     // The cast stays in frame (the explorer's room left of Tumtum, Tumtum, the fog bank's near half) without shrinking the plots.
     const box = plotBox.clone().expandByPoint(anchors.tumtum.clone().add(new THREE.Vector3(-0.9, 0, 0))).expandByPoint(anchors.tumtum.clone().add(new THREE.Vector3(0.4, 0.8, 0)));
     if (anchors.fog) box.expandByPoint(anchors.fog.clone().add(new THREE.Vector3(0.7, 0, 0)));
+    // Never closer than a garden of two beds by six plots (Relief 02:13 P2 66): a fresh sheet is a plot waiting to be planted,
+    // and the cast keeps one size on screen however few rounds are written.
+    const middleZ = (plotBox.min.z + plotBox.max.z) / 2;
+    const minPlots = width / height < 2.4 ? 3 : PLOTS;  // a narrow canvas frames fewer plots, so its plots stay large
+    if (sparse) box.expandByPoint(new THREE.Vector3(-0.4, 0, middleZ - GAP_Z / 2 - 0.4)).expandByPoint(new THREE.Vector3((minPlots - 1) * GAP_X + 0.4, 0, middleZ + GAP_Z / 2 + 0.4));
     const middle = box.getCenter(new THREE.Vector3());
     // A front, raised view: the plots run straight across (full width, no foreshortening) and the beds stack upward, so each
     // plot gets its own clear spot on screen for its button (Relief 01:52 P2 63).
@@ -183,6 +190,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // last `fit` beds of it.
   const build = (world: World, stage: DirectorStage, fit: number) => {
       field.clear();
+      sparse = world.rounds.length <= 1;
       const rounds = new Map(world.rounds.map(each => [each.row, each]));
       // The same window as the sprite garden: each bed's last 6 plots, then the next plot (its own bed when beds group).
       const next = world.next ? world.nextRow : -1;
@@ -215,7 +223,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
           fog = new THREE.Vector3(fogX, 0.75, z);
         }
       });
-      tumtum.position.copy(tumtumAt); tumtum.scale.setScalar(1.1);
+      // Tipped a little toward the raised camera, so Tumtum shows his face, not only his hat (Relief 02:13 P3).
+      tumtum.position.copy(tumtumAt); tumtum.scale.setScalar(1.1); tumtum.rotation.x = -0.5;
       anchors = { plots, stakes, tumtum: tumtumAt, fog };
   };
 

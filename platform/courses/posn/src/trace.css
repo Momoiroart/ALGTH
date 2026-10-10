@@ -1203,5 +1203,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-player .trace-game .garden-overlay .garden-plot>.garden-tag{position:absolute;left:calc(100% - 4px);top:50%;transform:translateY(-50%)}
 /* A stake stands at its bed's left end: its right edge on the anchor, so stakes never stack over the plots. */
 .garden-overlay .garden-stake[data-edge]{transform:translate(-100%,-50%)}
+/* The cast never takes a click from a plot (Relief 02:13 P2 65). */
+.garden-overlay :is(.garden-mok,.garden-explorer,.garden-ghost){pointer-events:none}
 .garden-overlay .garden-mok svg{width:46px;height:46px}
 .garden-overlay .garden-explorer svg{width:36px;height:36px}
