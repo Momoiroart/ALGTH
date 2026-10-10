@@ -314,8 +314,8 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     const cycle = ruleOf([0, 2, 7, 17, 17, 19, 24, 34, 34]);
     expect(cycle).toEqual({ kind: 'cycle', deltas: [2, 5, 10, 0] });
     expect(ruleAhead(cycle!, [0, 2, 7, 17, 17, 19, 24, 34, 34], 5)).toEqual([36, 41, 51, 51, 53]);
-    expect(farSum(cycle!, 34, 5)).toBe('34 + 1 * 17 + 2');
-    expect(farSum(cycle!, 34, 8)).toBe('34 + 2 * 17');
+    expect(farSum(cycle!, 34, 5)).toBe('34 + (1 * 17) + 2');
+    expect(farSum(cycle!, 34, 8)).toBe('34 + (2 * 17)');
     // Relief 23:23 P2 1: +1, +1, +1, +1, -4 twice is a cycle, not "+1 each round" off the last five values.
     expect(ruleOf([0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0])).toEqual({ kind: 'cycle', deltas: [1, 1, 1, 1, -4] });
     // Seen only once, or one steady change, is no cycle.
