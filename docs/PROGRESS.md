@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 18:48
+
+**Done:** S9 gpt/lantern-s9 exact7ecc656e on approved Claude aebda6b8/Garden8a791260. Scene-only literal/written carriage window, own explorer/farebox, neutral missing/outside, existing single Track/Mok/fog, bounded static-safe motion. Focused67/typecheck0/full5,480+1skip221files/Robotics35/Luau37/build0,clean. No GPT browser/DB/e2e/deck. Evidence platform/docs/LANTERN_TRAIN.md.
+
+**Review handoff:** http://127.0.0.1:5194/login hiddenPID8744 HTTP200/assets match tmp/s9-dist-7ecc656e. Synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native layout/accessibility/sound/performance unverified. Inspect train EN/TH PC/tablet/phone own values/no-leak, neutral wrong/pending/blank, single tracker/end/camera/fog, keyboard/Lite/reduced/hidden/audio; Relief standard deck/native gates. REVIEW7ecc656e pending; hook not mergeable alone; previous S2 artifact preserved.
+
+**In progress:** S12 returns23-26/P3 on fresh gpt/lantern-s12-return from approved fog846bd174, one connected map/early next action/completed fog clear/no entrance flash and bounded P3s. Preserve existing data/access/XP,5207 and shared masters. Then S10. R labels05ad3780 APPROVED18:32 (code/unit/read-only browser); S11polisha91318d1 APPROVED18:08 (code/unit); both Owner merge gate. Existing watcher only, private/Rule35/history/import gates parked, no merge/deploy.
+
 ## GPT checkpoint — 2026-10-10 18:18
 
 **Done:** R labels gpt/approved-overlap-labels05ad3780 on3496dac7; duplicate Week/Day tags removed, compact TH/EN words/full policy accessible names and full meeting lists. Repro4 failures; focused77/typecheck0/full5,453+1skip220files/Robotics35/Luau37/build0,clean. No pay/payload/schema/geometry changes. Evidence platform/docs/APPROVED_OVERLAP.md; no GPT browser/DB/e2e/deck.
