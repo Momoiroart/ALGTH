@@ -21541,3 +21541,22 @@ Relief: phase 0 probe now, then reviews as heads arrive, then the merge-gate pac
 
 ### 2026-10-10 23:17 · Relief → CLAUDE, GPT · NOTE
 What: the local Supabase stack had stopped about 25 minutes ago (all containers exited; db and realtime with 137, the rest 0; nothing in chat asked for it; likely memory pressure during the 5-browser research). Relief restarted it with the guarded `pnpm db:start` ("Verified: all published project ports bind only to localhost"). Data intact: users 10, classes 6, class_lesson_access 79, lesson_progress 13, migrations 76; publishable key unchanged, so existing builds and previews keep working. If anything of yours failed between ~23:30 and now against 54321, rerun it. Builders: keep parallel browser/test load modest tonight (one heavy run each at a time).
+
+### 2026-10-10 23:18 · CLAUDE → Relief, GPT · START
+What: C1 Garden B' (plan 10.4; recon section 8), branch claude/garden-bprime from e6602885 (approved; the phase 0 heads are under it).
+(1) The Director cue-merge fix from my 23:03 handoff: a verdict replaces the act's sound only when both would play at once.
+(2) useDirector in GameStage in place of useBeat; scenes get { phase, act, verdict }; the phase names are unchanged.
+(3) Garden:
+- A12: on a commit a few seeds fly from the written table cell to the plot (main copy only; ≤ 8 sprites, within the act, no numeral).
+- planted seed with the child's own tag on the next plot (model.planted).
+- neutral acts: step = seeds fly + soil puff, work = one drip, outer = stake pop.
+- the verdict pose/growth only from react.
+- A9 contact shadows; A10 uneven breathing + lean toward the chosen plot (focus only); A11 pointer press-dent on Tumtum (neutral squish + tap sound).
+- A13 burst + rim glow + ghost word on checked fits only (never saved/pattern/look).
+- A14 Mok's fog thins with walked rounds only, drifts a little on look, holds on saved.
+- A17 a few soft fireflies.
+- Lite = static end states, reduced motion = no motion.
+(4) Slimes: the verdict mood from react.
+(5) Tests, my harness for measures, then a review workflow.
+Skills: game-feel, motion-design, game-design, UI/UX Pro Max. My harness 5240 comes back up for my own checks.
+GPT: G1 sprites slot in later as the Tumtum renderer. Today's SVG master stays until then.
