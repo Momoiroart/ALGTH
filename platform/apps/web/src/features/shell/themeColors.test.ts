@@ -75,8 +75,8 @@ describe('the focus ring in the theme’s primary', () => {
       .filter(([, colour]) => !/^var\(--color-primary\s*[,)]/.test(colour)).map(([where, colour]) => `${where} → ${colour}`);
     expect(kept.sort()).toEqual([
       // S3 ink ring supersedes the feature-local primary rings. Forced colours use the OS palette.
-      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible → var(--focus-width) var(--color-focus)',
-      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible → Highlight',
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible → Highlight',
       // Focus targets of the skip link and the page heading, not controls.
       'apps/web/src/app.css: main → none',
       'apps/web/src/features/shell/platform-shell.css: .app-content:focus → none',

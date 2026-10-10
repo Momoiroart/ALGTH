@@ -26,21 +26,21 @@ body { line-height: var(--leading-body); }
 }
 /* No geometric changes to the accepted staff/parent workspaces. */
 :is(.ops-panel, .ops-scroll, .dense-day-agenda, .class-register,
-    .family-child-hero, .family-tile, .family-card, .role-empty, .course-card) {
+    .family-child-hero, .family-tile, .family-card, .role-empty, .course-card):not(.auth-retry) {
   border-color: var(--color-border);
   border-radius: var(--radius-card);
   box-shadow: var(--card-shadow);
 }
 .app-frame .app-topbar { box-shadow: var(--e1); }
-.app-frame :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea) {
+.app-frame :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea):not(.auth-retry) {
   border-color: var(--control-border);
   border-radius: var(--radius-control);
 }
 .ops-page button.primary { color: var(--color-on-primary); }
 .ops-page .ops-tabs a[aria-current=page] { color: var(--color-on-primary); }
 .ops-page .ops-tabs a[aria-current=page] { text-decoration: underline; text-underline-offset: 5px; text-decoration-thickness: 3px; }
-html body [role=tablist] { background-color: var(--color-tab-track); }
-html body [role=tab][aria-selected=true] {
+html body [role=tablist]:not(.auth-retry) { background-color: var(--color-tab-track); }
+html body [role=tab][aria-selected=true]:not(.auth-retry) {
   background-color: var(--color-surface);
   color: var(--color-ink);
   border-color: var(--color-input-border);
@@ -51,7 +51,8 @@ html body [role=tab][aria-selected=true] {
 }
 /* High specificity beats feature-local rings, including dynamic course styles. No !important:
    forced-colours below can replace both strokes with the OS palette. */
-html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+/* Recovery controls retain auth.css/app.css's established primary ring and 4px gap. */
+html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);
   box-shadow: 0 0 0 var(--focus-offset) var(--color-focus-offset);
@@ -71,7 +72,7 @@ html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-vis
   --game-saved-bg: var(--color-saved-bg);
 }
 /* Expensive decoration is disabled app-wide; information and selected-state borders remain. */
-html[data-lite] body *, html[data-lite] body *::before, html[data-lite] body *::after {
+html[data-lite] body *:not(.auth-retry), html[data-lite] body *:not(.auth-retry)::before, html[data-lite] body *:not(.auth-retry)::after {
   box-shadow: none !important;
   text-shadow: none !important;
   filter: none !important;
@@ -79,14 +80,14 @@ html[data-lite] body *, html[data-lite] body *::before, html[data-lite] body *::
   background-image: none !important;
 }
 /* A solid background must remain when a gradient was the component's only background. */
-html[data-lite] :is(.welcome-card, .family-child-hero, .family-tile, .role-empty) {
+html[data-lite] :is(.welcome-card, .family-child-hero, .family-tile, .role-empty):not(.auth-retry) {
   background-color: var(--color-surface);
   color: var(--color-ink);
 }
 /* Keep the white separation stroke of the keyboard ring even in the flat mode. */
-html[data-lite] body :focus-visible { outline-offset: var(--focus-offset); }
+html[data-lite] body :not(.auth-retry):focus-visible { outline-offset: var(--focus-offset); }
 @media (forced-colors: active) {
-  html body :is(button, a, input, select, textarea, summary, [tabindex]):focus-visible {
+  html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible {
     outline: 3px solid Highlight;
     box-shadow: none;
   }

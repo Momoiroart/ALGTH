@@ -8,7 +8,7 @@ The approved brief's section 3 is the source of palette, type, depth and motion 
 
 Display is Nunito 800 with Noto Sans Thai fallback, pending the S4 font comparison. No new font dependency or remote font request. Body and code have independent tokens. The font picker is a later approved task after the default decision.
 
-The focus ring is ink, 3 px with a 2 px contrasting separation; forced-colours uses the OS Highlight. Role tabs preserve their existing keyboard logic and receive an underline as well as colour. The selected route tabs retain aria-current. Lite removes gradients, shadows, filters and backdrop filters app-wide; calm duration tokens finish immediately, and neither mode changes sound.
+The focus ring is ink, 3 px with a 2 px contrasting separation; forced-colours uses the OS Highlight. The auth recovery button is explicitly excluded: its existing primary 3 px ring, 4 px offset, fill, spinner and busy colours stay under auth.css/app.css. Role tabs preserve their existing keyboard logic and receive an underline as well as colour. The selected route tabs retain aria-current. Lite removes gradients, shadows, filters and backdrop filters app-wide, except that recovery control; calm duration tokens finish immediately, and neither mode changes sound.
 
 Scene consumers: `.trace-game` exposes game-paper, game-ink, game-tag, game-soil/edge and fits/look/saved colour pairs. S5/S6/S9/S10 can consume these without importing the web app, expected traces or C-specific code. The shared package also exports island accent/ink tokens for future HKICO, Python and practical-exam modules. No game art or animation is created in S3; it follows S4's Owner gate.
 
@@ -28,3 +28,9 @@ Candidate live URL: unavailable until Relief serves **this branch**. Do not use 
 | Adult: admin | demo.admin.a@example.test | operations home, class register and booking/edit forms |
 
 Relief owns authenticated browser/DB runs and the standard numbered review deck. No DB/reset/merge/deploy performed.
+
+## S3 recovery safeguard return (10 October, Relief 11:44)
+
+Repro: `pnpm exec vitest run apps/web/src/features/auth/LoadFailed.test.ts` failed its ring and paint pins. The new global focus/lite rules reached the recovery button; the deliberately conservative CSS scanner also treated `:is()` and attribute-only selectors as possible button selectors. Running only the initial 98 scoped checks omitted this safeguard.
+
+Fix on `gpt/lantern-s3`: explicitly exclude `.auth-retry` from S3's ring and paint rules, preserving the existing recovery contract. Teach `reachesHere` only the exact exclusion on the styled compound, while still treating ancestor exclusions and alternatives inside `:is()` as possible matches. Regression examples falsify those unsafe shortcuts. The original 12 checks plus that exclusion regression and theme/token checks pass (46 total). Rendered dark/custom/lite recovery visibility still belongs to Relief's browser pass.
