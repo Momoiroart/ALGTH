@@ -88,19 +88,18 @@ describe('Moon Garden: the island of the nested loops', () => {
     expect(plot).toMatch(/data-next=""[^>]*aria-label="The next round"[^]*?class="garden-fog" aria-hidden="true"><span class="garden-mok">/);
   });
 
-  it('Relief 16:39 P2 17: a wrong value in a box the code cannot check never sprouts; only the printed output may stay unchecked', async () => {
+  it('Relief 16:39 P2 17 and 21: 2564 Q1’s sum = sum + x is checked with the child’s own sum and x: a wrong sum is a look again, right rounds sprout', async () => {
     const s = await setup(posn2564q1);
     const ex = s.lesson.table.example;
-    const unchecked = s.recipe.cells.findIndex(cell => !cell.recipe && cell.kind !== 'out');
-    expect(unchecked).toBeGreaterThanOrEqual(0);
-    const rows = s.real.slice(ex, ex + 2).map((row, k) => (k === 1 ? row.map((value, c) => (c === unchecked ? String(Number(value) + 1) : value)) : row));
-    const plot = soil(game(s, paperRows(s.rounds, posn2564q1.table, rows), ex + 1, 0));
-    // Even the right rounds of this table stay seeds: its sum line has no check, so no round can be shown as grown.
-    expect(plot).not.toContain('garden-sprout');
-    // 2564 Q3's only unchecked box is the printed letter (the answer): its right rounds still sprout.
-    const q3 = await setup(posn2564q3);
-    const q3plot = soil(game(q3, paperRows(q3.rounds, posn2564q3.table, q3.real.slice(q3.lesson.table.example, q3.lesson.table.example + 2)), q3.lesson.table.example, 0));
-    expect(q3plot.match(/garden-sprout/g)).toHaveLength(2);
+    const sum = s.recipe.cells.findIndex(cell => cell.target === 'sum');
+    expect(s.recipe.cells[sum].recipe?.expression).toBe('sum + x');
+    expect(s.recipe.cells[sum].recipe?.inputs).toEqual([{ name: 'sum', from: { row: -1, column: sum } }, { name: 'x', from: { row: 0, column: sum - 1 } }]);
+    const rows = s.real.slice(ex, ex + 3).map((row, k) => (k === 2 ? row.map((value, c) => (c === sum ? String(Number(value) + 1) : value)) : row));
+    const plot = soil(game(s, paperRows(s.rounds, posn2564q1.table, rows), ex + 2, 0));
+    const states = [...plot.matchAll(/class="garden-plot"[^>]*data-state="(\w+)"/g)].map(match => match[1]);
+    expect(states).toEqual(['saved', 'saved', 'look']);
+    expect(plot.match(/garden-sprout/g)).toHaveLength(2);
+    expect(plot.match(/garden-ask/g)).toHaveLength(1);
   });
 
   it('R5: a long bed shows its latest six plots and "⋮", never a count', async () => {

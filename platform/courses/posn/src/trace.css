@@ -1030,7 +1030,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .garden-packet-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace}
 .garden-packet-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
 .trace-player .garden-packet .trace-game-bubble{max-width:240px}
-.garden-soil{position:relative;flex:1 1 auto;align-self:center;box-sizing:border-box;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain;container-type:inline-size;max-height:min(46vh,360px);width:min(100%,max(64%,340px));min-height:clamp(150px,55%,420px);display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:10px;border:1.5px solid #8a6440;border-radius:10px;background:#c79a6b}
+.garden-soil{position:relative;flex:1 1 auto;align-self:center;box-sizing:border-box;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain;max-height:min(46vh,360px);width:min(100%,max(64%,340px));min-height:150px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:10px;border:1.5px solid #8a6440;border-radius:10px;background:#c79a6b}
 .garden-bed{display:flex;align-items:center;gap:8px;min-width:0;min-height:52px}
 .trace-player .trace-game .garden-stake{flex:none;min-width:4.5em;padding:2px 6px;border:1px solid #8a6440;border-radius:6px;background:#fff7e6;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:center}
 .garden-furrow{flex:1 1 auto;display:flex;align-items:flex-end;gap:6px;min-width:0;min-height:52px;padding:6px 7px;border:2px solid #8a6440;border-radius:8px;background:#b5875a;overflow-x:auto;overscroll-behavior-x:contain}
@@ -1114,10 +1114,12 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
   @keyframes garden-point{0%,100%{transform:none}50%{transform:translateX(4px)}}
   @keyframes garden-away{0%{opacity:0;transform:translateX(-16px) rotate(-8deg)}100%{opacity:1;transform:none}}
 }
-/* A narrow soil (a phone, a tablet's column): the furrow drops under its stake and helpers at full width, so a bed shows its
-   plots without its own sideways scroll. */
-@container (max-width:440px){
-  .garden-bed{flex-wrap:wrap;row-gap:2px}
-  .garden-bed>.garden-furrow{flex-basis:100%}
-  .garden-helpers{min-height:44px}
-}
+/* A narrow page (a phone, a tablet's column; no container query: size containment broke the scene's height): the furrow
+   drops under its stake and helpers at full width, so a bed shows its plots without its own sideways scroll. */
+.trace-player:not([data-wide]) .garden-bed{flex-wrap:wrap;row-gap:2px}
+.trace-player:not([data-wide]) .garden-bed>.garden-furrow{flex-basis:100%}
+.trace-player:not([data-wide]) .garden-helpers{min-height:44px}
+/* Phones and tablets: the scene is a one-column grid (a flex column let the soil spill under the line below it, Relief 17:26
+   P2 19); the soil and the sum line stay centred in their cells. The fitted laptop page keeps its flex column above. */
+.trace-player:not([data-wide]) .trace-game-scene.trace-garden{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
+.trace-player:not([data-wide]) .garden-soil,.trace-player:not([data-wide]) .garden-sum{justify-self:center}

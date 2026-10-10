@@ -166,9 +166,26 @@ export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
     for (let k = table.columns.length - 1; k >= 0; k--) if (table.columns[k].var === name) return plainLine(k) || k === startOf(name) ? { row: -1, column: k } : null;
     return null;
   };
+  /**
+   * An earlier column of this row that holds `name` as column `c`'s line reads it, even when its own line is inside an inner
+   * loop or an if (2564 Q1's x++, read by sum = sum + x: Relief 10 Oct 16:39 P2 21): no line between the two writes `name`,
+   * and the column is a plain line column (not sparse, not another loop's). In a row where its line never ran, the child's
+   * cell is blank or a dash, so no mark shows. proveRecipe (stage.test.ts) checks every such recipe on every lesson's run.
+   */
+  const sameRowSource = (name: string, c: number): CellSource | null => {
+    const at = table.columns[c];
+    for (let k = c - 1; k >= 0; k--) {
+      const column = table.columns[k];
+      if (column.var !== name) continue;
+      if (column.at !== undefined || column.sparse || column.loops || column.line >= at.line || covered(column.code)) return null;
+      for (let line = column.line + 1; line < at.line; line++) if (writes(code[line - 1] ?? '', name)) return null;
+      return { row: 0, column: k };
+    }
+    return null;
+  };
   /** Where `name` stands before column `c` of a row: the latest plain column before it or the row's start, else the row before's end. */
   const sourceOf = (name: string, c: number): CellSource | null => {
-    if (!tabled(name)) return null;
+    if (!tabled(name)) return sameRowSource(name, c);
     for (let k = c - 1; k >= 0; k--) {
       if (table.columns[k].var !== name) continue;
       return plainLine(k) || k === startOf(name) ? { row: 0, column: k } : null;

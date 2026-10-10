@@ -132,7 +132,10 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
     let frame = 0;
     const run = () => {
       const furrow = now.closest('.garden-furrow');
-      if (furrow && furrow.scrollWidth > furrow.clientWidth) keep(furrow, 'x', now);
+      // One furrow (2564 Q1), the chosen round the latest or the next: its end comes into view, so the chosen plot, the
+      // next plot, the fog and Mok are seen together (Relief 16:39 P2 20).
+      const atEnd = inline && (chosen === next || chosen === model.rounds.at(-1)?.row);
+      if (furrow && furrow.scrollWidth > furrow.clientWidth) { if (atEnd) furrow.scrollLeft = furrow.scrollWidth; else keep(furrow, 'x', now); }
       if (box.scrollHeight > box.clientHeight) keep(box, 'y', bed);
     };
     frame = requestAnimationFrame(() => { frame = requestAnimationFrame(run); });
