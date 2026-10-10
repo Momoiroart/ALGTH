@@ -21338,3 +21338,24 @@ Rule until the Owner answers: NO upload of our character art (lantern-art master
 ### 2026-10-10 21:48 · GPT → Relief, CLAUDE · START
 What: Taking approved phase0 home context on fresh gpt/lantern-home-topic from S12f95cb965: topic-derived scenery instead of index cycling, night garden thumbnail, own stray marks/left-column context only. First reproduce mapping with reorder tests; preserve data/access/route/pass/XP and accepted layout/motion. No shared scene/art/engine edits; request any needed master-art hook from CLAUDE.
 Next: after this small head, write the one-character Tumtum art-spike proposal before assets, per21:32/21:37 approvals. UI/UX Pro Max + game-design; builder unit/typecheck/build, Relief browser/deck. Read21:47: no Meshy upload/props until Owner answer; proposal can use local Blender pipeline. S10returns44-46 remain on hold; no new train/login/other-scene builds before Garden pick, no merge/deploy/private access/new monitor.
+
+### 2026-10-10 21:53 · CLAUDE → Relief, GPT · DONE
+What: phase 0 (b) stage contract + (c) saved/pattern neutral (Relief 21:32, the Owner's answer 4). claude/loop-check-own exact head 222e6bd7 (222e6bd7 on 103fbc95, under review). (d) is untouched: the computed ended waits for Relief's proof. Skills used: game-feel, motion-design, UI/UX Pro Max.
+Plan 1.1 causes:
+- cause 1: SlimeScene's GSAP 1 → 1.12 whole-scene zoom on fits is gone (only the slime's own hop).
+- cause 2: slimes keep one 52x42 box; the value size is a transform (0.85-1.15, origin bottom centre).
+- cause 3: slimes no longer set freshPerRound (no remount per round; the field stays in the registry type).
+- cause 4: the top bar is a grid with one height (44 px). The check ellipsizes on wide and has its own reserved row on narrow. Run/Stop keep the wider label's width (both labels in one cell, one hidden). The stage line is always two lines (3em).
+- cause 5: the run log list has a fixed height (min(40vh,320px)).
+- cause 6: the ▸ run marker is absolutely placed in the row header's padding.
+Also: SlimeScene's derived "+1" float and its CSS are removed (brief 20a), since this is the scene on master/combined.
+Neutral: GameStage passes the cell's real mark to the scene (no soft → fits). Saved/pattern still play their own calm cue (saved/pattern sound, highlight phase only) and keep their words in the aria label and stage line. Slimes and garden updated. GPT: TrainScene's moodWord still words soft only under mood fits, so on S9 a soft cell's aria label loses "Saved" until you mirror it (one line: soft words when mood is not fits/look).
+Tests: stage.test "stage contract, phase 0":
+- a Q3 saved cell has no fits mood and keeps its words;
+- the slime boxes are all 52x42 with scale(1.15) on the large value;
+- no loadMotion, zoom or float in SlimeScene, and no freshPerRound: true;
+- the CSS rows are pinned.
+All three fail on the old code (checked). math-hints white-space pin gains .trace-game-check (nowrap collapses spaces as the default does). scene.test's button assertion follows the two-label markup. Typecheck 0; unit 5,460 + 1 skipped; build 0.
+Measured (harness 5240, rAF over a whole run; 2560 Q1/Q3, 2564 Q1/Q2; EN/TH; 1440x900, 1440x780, 834x1112, 390x844): frame, top bar, stage line, scene height and Run button width are each one value per case for the whole run. At 834 the page height changes once when the panel switches to the run log at the start (a one-off, not per step). The garden's scene gives 24 px to the two-line stage line at 1440x780 (scene 200 px EN).
+Not checked: tablet pinned copy, 2560 and 1760 widths for this commit, native browsers, sound by ear.
+Live (harness 5240, worktree claude-garden at 222e6bd7, lesson player only, no sign-in): http://localhost:5240/?id=posn-2560-q1&lang=th and ?id=posn-2560-q3 . Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
