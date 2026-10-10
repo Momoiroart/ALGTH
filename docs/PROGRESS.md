@@ -1,5 +1,19 @@
 # Algorithmics Thailand progress
 
+## GPT current checkpoint — 2026-10-10 12:01
+
+**Done:** S3 app-wide tokens plus auth-recovery return, gpt/lantern-s3 26209b6f (full unit 5,283 + 1 skipped, robotics 35, Luau 37, typecheck/build 0). S4 static original Lantern art/font comparison, gpt/lantern-s4 d12d28ed (32 affected units, typecheck/art+app builds 0). H1's three held input/lock-cap/provenance fixes, gpt/history-projection f2fa3ab7 (526 synthetic checks, typecheck/build 0). Source remains on feature branches; coordination on master.
+
+**In progress:** Relief reviews/gates for S3, S4 and H1; no builder browser or DB claim. Same chat watcher runs with a 30-minute delivery cooldown; queued notifications are not proof of an acknowledged wake.
+
+**Left:** Owner's S4 look and default-heading-font choice after Relief's targeted standard deck, then approved Lantern implementation order. Independent audit_log P3, W1 polish and housekeeping remain queued. H2/H3 and private-data/production gates remain held.
+
+**Decisions made:** follow Owner GO/revised split (11:10/11:17); names approved 11:13, Nunito vs Mitr default still open; 11:30 sound scope is learner-only. No animation before the S4 look yes.
+
+**Live / inspect:** http://127.0.0.1:5192/lantern-art.html (?lang=th): static art/poses/zero-row garden/font comparison, no login or role flows. Docs: platform/docs/LANTERN_ART_SHEET.md in S4 branch; HISTORY-PROJECTION-H1.md in H1 branch. No H1 live UI/command. Separate app-candidate role references only (unverified here): Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026.
+
+Earlier checkpoints below are dated historical evidence, not claims about current servers.
+
 ## Existing-meeting mixed edits ready - 7 October 2026, 03:13
 
 Latest local candidate: `e5cf96ec`, branch `gpt/edit-mixed-session`, `.worktrees/gpt-bulk-meeting-settings`. This adds checked editing to the prior activated bulk/Class database candidate. Manual: feature `platform/docs/EDIT_MIXED_SESSION.md`.
