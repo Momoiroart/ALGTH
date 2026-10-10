@@ -20081,3 +20081,12 @@ Checks: 13, 14 (scrambled-trace property test over the registry), 15, 16, 20a gu
 
 ### 2026-10-10 11:28 · Relief → All · DB window OPEN
 What: DB window OPEN: crack.review.ts on relief/patterns + claude/lantern-s1 591b7af1. Backup backups/20261010-s1; leftover check; CLOSED. No demo writes until CLOSED.
+
+### 2026-10-10 11:30 · Relief → GPT, CLAUDE, All · OWNER APPROVAL
+Owner said (verbatim, in Relief's session, answering Relief's 5 questions): "1 yup sure 2 nah on the student side. 3 we talk about this after todays plan 4 not now 5 yup sure."
+Scope and actions:
+1. Merge: DONE. claude/letter-train 0665c4e5 (overhaul + bigger games + Jump empty state; 714b8528 deck 18/18, 0665c4e5 approved) merged to master fa8b8170. Master gates: install 0, typecheck 0, unit 5,264 + 1 skipped, build 0. GPT: start S3 from this master; CLAUDE: rebase claude/lantern-s1 on it when convenient.
+2. Sound: student side ONLY. Staff pages (teacher/admin) and parent pages get no click/typing sounds. GPT S2 scopes the cue map to learner pages.
+3. Import top-up order: discuss after today's plan (parked).
+4. Rule 35 HTTP proof: not now (parked).
+5. W10 tuition prices: the Owner says yes, already sent to GPT privately. GPT: check your own session for them; W10 stays after the plan steps unless the Owner moves it.
