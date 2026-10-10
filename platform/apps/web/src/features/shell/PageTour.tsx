@@ -1,0 +1,99 @@
+import { createContext, useContext, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router';
+import { useAuth } from '../auth/AuthProvider';
+import { LESSON_TOUR, PAGE_TOUR, tourMemory, tourPlacement, type TourStep } from './pageTourModel';
+import { pageTourCopy } from './pageTourCopy';
+import './page-tour.css';
+
+const memory = tourMemory((() => { try { return globalThis.localStorage ?? null; } catch { return null; } })());
+const TourContext = createContext({ enabled: false, open: false, lesson: false, start: () => {} });
+export function TourHelp({ lesson = false }: { lesson?: boolean }) {
+  const tour = useContext(TourContext), auth = useAuth(), t = pageTourCopy[auth.locale];
+  if (!tour.enabled || lesson !== tour.lesson) return null;
+  return <button type="button" className="page-tour-help" aria-label={t.help} title={t.help} aria-expanded={tour.open} onClick={tour.start} data-cue="select"><span aria-hidden="true">?</span></button>;
+}
+type Selected = { steps: TourStep[]; index: number; scope: string; route: string; user: string; origin: HTMLElement | null };
+export function visibleTourTarget(selector: string): HTMLElement | null {
+  return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(node => !node.closest('[hidden],[inert],[aria-hidden="true"]')
+    && getComputedStyle(node).visibility !== 'hidden' && node.getClientRects().length > 0) ?? null;
+}
+export function tourReturnFocus(origin: HTMLElement | null, lesson: boolean) {
+  const first = lesson ? visibleTourTarget('[data-tour-first-empty]:not(:disabled):not([readonly])') : null;
+  const target = first ?? (origin?.isConnected && !origin.matches(':disabled,[aria-disabled="true"]') && origin.getClientRects().length ? origin : null)
+    ?? visibleTourTarget('#main-content h1,#main-content h2,#main-content');
+  if (target) { const old = target.getAttribute('tabindex'); if (target.tabIndex < 0) target.setAttribute('tabindex', '-1'); target.focus({ preventScroll: true }); if (old === null && target.getAttribute('tabindex') === '-1') target.removeAttribute('tabindex'); }
+}
+
+/** Tour reads anchor names and geometry only; it never inspects inputs or activates lesson/save controls. */
+export function PageTourProvider({ children, enabled, learner, userId }: { children: ReactNode; enabled: boolean; learner: boolean; userId?: string }) {
+  const auth = useAuth(), location = useLocation(), t = pageTourCopy[auth.locale], id = useId();
+  const route = `${location.pathname}${location.search}`, lesson = location.pathname.startsWith('/learn/lesson/');
+  const [selected, setSelected] = useState<Selected | null>(null);
+  const [geometry, setGeometry] = useState<ReturnType<typeof tourPlacement> | null>(null);
+  const [spotlight, setSpotlight] = useState<DOMRect | null>(null);
+  const card = useRef<HTMLElement>(null), next = useRef<HTMLButtonElement>(null), attempted = useRef(new Set<string>());
+  const current = enabled && selected?.route === route && selected.user === (userId ?? '') ? selected : null;
+  const finish = (restore = true, remember = true) => {
+    if (!current) return;
+    if (remember && userId) memory.mark(userId, current.scope);
+    const origin = current.origin; setSelected(null); setGeometry(null); setSpotlight(null);
+    if (restore) requestAnimationFrame(() => tourReturnFocus(origin, lesson));
+  };
+  const start = (scope?: string) => {
+    const steps = (lesson ? LESSON_TOUR : PAGE_TOUR).filter(step => visibleTourTarget(step.selector));
+    if (!steps.length) return;
+    setSelected({ steps, index: 0, scope: scope ?? (lesson ? document.querySelector('[data-tour-module]')?.getAttribute('data-tour-module') ?? 'lesson' : location.pathname), route, user: userId ?? '', origin: document.activeElement instanceof HTMLElement ? document.activeElement : null });
+  };
+  useEffect(() => { setSelected(null); setGeometry(null); setSpotlight(null); }, [route, userId, enabled]);
+  useEffect(() => {
+    if (!enabled || !learner || !userId || (!lesson && location.pathname !== '/learn')) return;
+    let touched = false, timer: ReturnType<typeof setTimeout>;
+    const touch = () => { touched = true; };
+    const check = () => {
+      const scope = lesson ? document.querySelector('[data-tour-module]')?.getAttribute('data-tour-module') : 'home';
+      if (!scope || touched || memory.seen(userId, scope) || attempted.current.has(`${userId}:${scope}`)) return;
+      const steps = (lesson ? LESSON_TOUR : PAGE_TOUR).filter(step => visibleTourTarget(step.selector));
+      if (lesson && steps.length < 3 || !steps.length) return;
+      attempted.current.add(`${userId}:${scope}`); start(scope);
+    };
+    const schedule = () => { clearTimeout(timer); timer = setTimeout(check, 200); };
+    const observer = new MutationObserver(schedule); observer.observe(document.getElementById('main-content') ?? document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tour-module'] });
+    document.addEventListener('pointerdown', touch, true); document.addEventListener('keydown', touch, true); schedule();
+    return () => { clearTimeout(timer); observer.disconnect(); document.removeEventListener('pointerdown', touch, true); document.removeEventListener('keydown', touch, true); };
+  }, [route, userId, enabled, learner]);
+  useLayoutEffect(() => {
+    if (!current) return;
+    const target = visibleTourTarget(current.steps[current.index].selector);
+    if (!target) { setSelected(value => {
+      if (!value) return null;
+      const steps = value.steps.filter((_, index) => index !== value.index);
+      return steps.length ? { ...value, steps, index: Math.max(0, value.index - 1) } : null;
+    }); return; }
+    target.scrollIntoView({ block: 'center', behavior: 'instant' }); next.current?.focus({ preventScroll: true });
+    const measure = () => {
+      if (!target.isConnected || !target.getClientRects().length) { finish(); return; }
+      const rect = target.getBoundingClientRect(), view = window.visualViewport;
+      setSpotlight(rect); setGeometry(tourPlacement(rect, { width: view?.width ?? window.innerWidth, height: view?.height ?? window.innerHeight, top: view?.offsetTop, left: view?.offsetLeft }, card.current?.getBoundingClientRect().height ?? 230));
+    };
+    measure(); const observer = new ResizeObserver(measure); observer.observe(target); if (card.current) observer.observe(card.current);
+    window.addEventListener('resize', measure); window.addEventListener('scroll', measure, true); window.visualViewport?.addEventListener('resize', measure); window.visualViewport?.addEventListener('scroll', measure);
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); window.removeEventListener('scroll', measure, true); window.visualViewport?.removeEventListener('resize', measure); window.visualViewport?.removeEventListener('scroll', measure); };
+  }, [current?.index, current?.route, current?.scope, current?.steps, auth.locale]);
+  useEffect(() => {
+    if (!current) return;
+    const key = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); finish(); } };
+    // This is a non-modal guide: moving into the page closes it without stealing the new focus.
+    const outside = (event: Event) => { if (event.target instanceof Node && !card.current?.contains(event.target)) finish(false, false); };
+    document.addEventListener('keydown', key, true); document.addEventListener('focusin', outside); document.addEventListener('pointerdown', outside);
+    return () => { document.removeEventListener('keydown', key, true); document.removeEventListener('focusin', outside); document.removeEventListener('pointerdown', outside); };
+  }, [current]);
+  const step = current?.steps[current.index], copy = step && t.steps[step.key];
+  return <TourContext.Provider value={{ enabled, open: !!current, lesson, start: () => start() }}>{children}{current && copy && createPortal(<>
+    {spotlight && <div aria-hidden="true" className="page-tour-spotlight" style={{ top: spotlight.top - 4, left: spotlight.left - 4, width: spotlight.width + 8, height: spotlight.height + 8 }}/>}
+    <section ref={card} className="page-tour" role="region" aria-labelledby={`${id}-title`} aria-describedby={`${id}-body`} data-learner-sound={learner ? '' : undefined} style={geometry ?? { top: 12, left: 12, width: 'min(360px, calc(100vw - 24px))', maxHeight: 'calc(100dvh - 24px)' }}>
+      <p className="page-tour-count" role="status">{t.progress(current.index + 1, current.steps.length)}</p><h2 id={`${id}-title`}>{copy[0]}</h2><p id={`${id}-body`}>{copy[1]}</p>
+      <div className="page-tour-actions"><button type="button" onClick={() => finish()}>{t.skip}</button>{current.index > 0 && <button type="button" onClick={() => setSelected(value => value && { ...value, index: value.index - 1 })}>{t.back}</button>}<button ref={next} type="button" className="primary" aria-describedby={`${id}-title ${id}-body`} onClick={() => current.index === current.steps.length - 1 ? finish() : setSelected(value => value && { ...value, index: value.index + 1 })}>{current.index === current.steps.length - 1 ? t.done : t.next}</button></div>
+    </section>
+  </>, document.body)}</TourContext.Provider>;
+}
