@@ -806,3 +806,12 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-arena .trace-stage-line code{text-wrap-mode:wrap}
 /* The panel's one column is the width it is given (its deck's tabs and chips wrap; nothing sizes it wider than the page). */
 .trace-panel{grid-template-columns:minmax(0,1fr)}
+/* Bigger games (the Owner, 10 Oct 06:43): in the fitted arena the scene takes every spare pixel of the game and its
+   characters grow with it (container units), instead of staying small in a big box. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{display:flex;flex-direction:column}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene{flex:1 1 auto;min-height:0;container-type:size;padding-top:clamp(28px,12%,56px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-body{zoom:1}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-scene:not(.trace-garden):not(.trace-train) .trace-slime{width:auto;height:clamp(40px,42cqh,150px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game .trace-game-tag{font-size:clamp(15px,9cqh,28px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-name{font-size:clamp(14px,7cqh,22px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-bubble{font-size:clamp(14px,7cqh,20px)}
