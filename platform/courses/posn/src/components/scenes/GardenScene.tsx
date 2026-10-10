@@ -233,6 +233,10 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const [threeReady, setThreeReady] = useState(false);
   const [layout, setLayout] = useState<GardenLayout | null>(null);
   const takeLayout = (next: GardenLayout) => setLayout(was => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  // Over the 3D field the arrows and the tab stop cover only the plots it draws (it shows the beds that fit its height).
+  const drawn3d = layout ? stops.filter(row => layout.plots[row]) : stops;
+  const keys3d = useStops(drawn3d, col, onChoose);
+  const tabStop3d = drawn3d.includes(r) ? r : drawn3d.at(-1) ?? -1;
   // The plant tag: the child's inner value (grouped), else the value of the box being written in that round.
   const tagOf = (row: number) => norm(rows[row]?.[grouped ? innerCol : loop ? loop.column : col]) || '?';
   // One furrow: the next plot closes the last bed; grouped beds keep a bed of their own for the next round.
@@ -314,19 +318,21 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const nextArt = planted
     ? <><Plant state="saved"/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(next)}</code>{(next === fxRow || next === burst) && <Effects burst={burst === next}/>}</>
     : <Plant state="next"/>;
-  const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>) => (
+  const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>, stop = tabStop, arrows = keys) => (
     <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
-      tabIndex={row === tabStop ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
-      onClick={() => onPick(row, col)} onKeyDown={event => keys.onKeyDown(event, row)}>{art}</button>
+      tabIndex={row === stop ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
+      onClick={() => onPick(row, col)} onKeyDown={event => arrows.onKeyDown(event, row)}>{art}</button>
   );
   // B over the 3D field (Relief 01:20 P2 58-60): the same plot buttons (keys, labels, tab stop, focus ring), each placed on
   // its 3D plot, with the child's own tag and the commit's effects; each bed's stake with the child's outer value; the
   // explorer beside Tumtum and Mok over the fog as the same flat sprites. Nothing here is drawn from a value it computes.
   const overlay = (at: GardenLayout) => {
-    const stakeOf = (bed: number) => (bed < allBeds.length ? allBeds[bed]!.key : grouped && next >= 0 && norm(rows[next]?.[startOf(loop?.outer)]) ? stake(loop!.outer!, norm(rows[next]?.[startOf(loop?.outer)])) : '');
+    const own = (bed: number) => (bed < allBeds.length ? allBeds[bed]!.key : grouped && next >= 0 && norm(rows[next]?.[startOf(loop?.outer)]) ? stake(loop!.outer!, norm(rows[next]?.[startOf(loop?.outer)])) : '');
+    // One stake per bed value: the next bed repeats none that the bed before it already shows (Relief 01:52 P2 64).
+    const stakeOf = (bed: number) => (bed > 0 && own(bed) === own(bed - 1) ? '' : own(bed));
     return (
       <div ref={soilRef} className="garden-overlay" role="group" aria-label={t.gameTrack}>
-        {at.stakes.map(each => stakeOf(each.bed) && <code key={`s${each.bed}`} className="garden-stake garden-anchor" translate="no" lang="en" dir="ltr" aria-hidden="true" style={{ left: each.x, top: each.y }}>{stakeOf(each.bed)}</code>)}
+        {at.stakes.map(each => stakeOf(each.bed) && <code key={`s${each.bed}`} className="garden-stake garden-anchor" data-edge="" translate="no" lang="en" dir="ltr" aria-hidden="true" style={{ left: each.x, top: each.y }}>{stakeOf(each.bed)}</code>)}
         {stops.map(row => {
           const spot = at.plots[row]; if (!spot) return null;
           const isNext = row === next;
@@ -334,11 +340,11 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
           const art = isNext ? (planted ? <code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(next)}</code> : null)
             : <code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>;
           return <span key={row} className="garden-anchor" style={{ left: spot.x, top: spot.y }}>
-            {plot(row, isNext ? t.sceneNext : `${roundOf(row)}${word(each)}`, <>{art}{(row === fxRow || row === burst) && <Effects burst={burst === row}/>}</>, isNext ? { 'data-next': '' } : { 'data-state': each })}
+            {plot(row, isNext ? t.sceneNext : `${roundOf(row)}${word(each)}`, <>{art}{(row === fxRow || row === burst) && (!isNext || planted) && <Effects burst={burst === row}/>}</>, isNext ? { 'data-next': '' } : { 'data-state': each }, tabStop3d, keys3d)}
           </span>;
         })}
         {explorer && <span className="garden-explorer garden-anchor" aria-hidden="true" style={{ left: at.tumtum.x - 44, top: at.tumtum.y - 4 }}><span className="garden-breathe">{explorer}</span></span>}
-        {at.fog && goal !== 'reached' && <span className="garden-mok garden-anchor" aria-hidden="true" style={{ left: at.fog.x, top: at.fog.y }}><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span>}
+        {at.fog && goal !== 'reached' && <span className="garden-mok garden-anchor" aria-hidden="true" style={{ left: at.fog.x + 10, top: at.fog.y - 30 }}><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span>}
         {burst !== null && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
       </div>
     );

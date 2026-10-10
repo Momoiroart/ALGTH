@@ -24,7 +24,9 @@ const IDLE_FRAME_MS = 1000 / 24;
 /** The drawn window, as in the sprite garden: the last 4 beds, the last 6 plots of each. */
 const BEDS = 4, PLOTS = 6;
 /** Plot and bed spacing in scene units: wide enough that each plot's button and tag stand clear of the next. */
-const GAP_X = 1.3, GAP_Z = 1.5;
+const GAP_X = 1.8, GAP_Z = 1.5;
+/** The plots' hit areas (44 px) plus a hair: two plots closer than this on both axes would share a click. */
+const HIT_PX = 46;
 
 /** A three-step toon ramp (no texture file): flat bands like the 2D cast. */
 function toonRamp() {
@@ -87,14 +89,18 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // between frames, and the cost of every render; slow ones lower the resolution at once (with a cool-down), quick ones
   // raise it again.
   let frame = 0; let timer: ReturnType<typeof setTimeout> | undefined; let last = 0; let visible = true; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
-  let ready = false; let changedAt = 0;
+  let ready = false; let changedAt = 0; let renders = 0; let slowRuns = 0;
   const gaps: number[] = [];
+  // Full resolution unless measured slow for a sustained window (Relief 01:52 P3): the first renders (shader compile,
+  // model upload) never count; three slow renders in a row, or eight clip frames averaging over 25 ms, lower it.
   const tune = (cost: number, gap: number | null) => {
     const now = performance.now();
+    if (++renders <= 10) return;
     if (gap !== null) { gaps.push(gap); if (gaps.length > 8) gaps.shift(); }
-    const slowGaps = gaps.length >= 4 && gaps.reduce((sum, value) => sum + value, 0) / gaps.length > 20;
-    if ((cost > 20 || slowGaps) && scale > 0.5 && now - changedAt > 1000) { scale -= 0.25; applyRatio(); changedAt = now; gaps.length = 0; }
-    else if (cost < 6 && gaps.length >= 8 && gaps.every(value => value < 18) && scale < 1 && now - changedAt > 3000) { scale = Math.min(1, scale + 0.25); applyRatio(); changedAt = now; }
+    slowRuns = cost > 20 ? slowRuns + 1 : 0;
+    const slowGaps = gaps.length === 8 && gaps.reduce((sum, value) => sum + value, 0) / gaps.length > 25;
+    if ((slowRuns >= 3 || slowGaps) && scale > 0.5 && now - changedAt > 1000) { scale -= 0.25; applyRatio(); changedAt = now; gaps.length = 0; slowRuns = 0; }
+    else if (cost < 6 && gaps.length === 8 && gaps.every(value => value < 18) && scale < 1 && now - changedAt > 3000) { scale = Math.min(1, scale + 0.25); applyRatio(); changedAt = now; }
   };
   const render = (gap: number | null) => {
     const started = performance.now();
@@ -146,35 +152,43 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     const width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;
     renderer.setSize(width, height, false);
     // Frame the plots (with Tumtum beside them), from the same raised three-quarter angle, whatever the field's size.
-    const box = plotBox.clone().expandByPoint(anchors.tumtum.clone().add(new THREE.Vector3(0, 0.9, 0)));
+    // The cast stays in frame (the explorer's room left of Tumtum, Tumtum, the fog bank's near half) without shrinking the plots.
+    const box = plotBox.clone().expandByPoint(anchors.tumtum.clone().add(new THREE.Vector3(-0.9, 0, 0))).expandByPoint(anchors.tumtum.clone().add(new THREE.Vector3(0.4, 0.8, 0)));
+    if (anchors.fog) box.expandByPoint(anchors.fog.clone().add(new THREE.Vector3(0.7, 0, 0)));
     const middle = box.getCenter(new THREE.Vector3());
-    // A low three-quarter angle: the beds' depth takes little height, so a short, wide field still shows its plots large.
-    camera.position.set(middle.x + 2.2, middle.y + 3.4, middle.z + 6.4); camera.lookAt(middle); camera.updateMatrixWorld();
+    // A front, raised view: the plots run straight across (full width, no foreshortening) and the beds stack upward, so each
+    // plot gets its own clear spot on screen for its button (Relief 01:52 P2 63).
+    camera.position.set(middle.x, middle.y + 6, middle.z + 3.4); camera.lookAt(middle); camera.updateMatrixWorld();
     // Fit the box's corners in the view, with a margin, keeping the canvas's aspect.
     const corners = [0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(k => new THREE.Vector3(i ? box.max.x : box.min.x, j ? box.max.y : box.min.y, k ? box.max.z : box.min.z))));
     const inView = corners.map(corner => corner.clone().applyMatrix4(camera.matrixWorldInverse));
-    const halfW = Math.max(...inView.map(p => Math.abs(p.x))) * 1.18, halfH = Math.max(...inView.map(p => Math.abs(p.y))) * 1.25;
+    const halfW = Math.max(...inView.map(p => Math.abs(p.x))) * 1.08, halfH = Math.max(...inView.map(p => Math.abs(p.y))) * 1.14;
     const aspect = width / height; const half = Math.max(halfH, halfW / aspect, 0.55);
     camera.top = half; camera.bottom = -half; camera.left = -half * aspect; camera.right = half * aspect; camera.updateProjectionMatrix();
     const toScreen = (at: THREE.Vector3) => { const p = at.clone().project(camera); return { x: Math.round((p.x + 1) / 2 * width), y: Math.round((1 - p.y) / 2 * height) }; };
-    onLayout({
+    const layout: GardenLayout = {
       plots: Object.fromEntries([...anchors.plots].map(([row, at]) => [row, toScreen(at)])),
       stakes: anchors.stakes.map(each => ({ bed: each.bed, ...toScreen(each.at) })),
       tumtum: toScreen(anchors.tumtum), fog: anchors.fog && toScreen(anchors.fog),
-    });
+    };
+    // Clear when no two plots' 44 px buttons would meet (Relief 01:52 P2 63): the caller then shows this layout.
+    const spots = Object.values(layout.plots);
+    const clear = spots.every((a, i) => spots.slice(i + 1).every(c => Math.abs(a.x - c.x) >= HIT_PX || Math.abs(a.y - c.y) >= HIT_PX));
+    return { layout, clear };
   };
-  const resizer = new ResizeObserver(() => { frameCamera(); wake(); }); resizer.observe(canvas);
+  let lastArgs: [World, DirectorStage] | null = null;
+  const resizer = new ResizeObserver(() => { if (lastArgs) api.update(...lastArgs); }); resizer.observe(canvas);
 
-  return {
-    update(world, stage) {
-      // The field: a bed per outer value (or one furrow), a plot per committed round, the planted next seed, the fog bank.
+  // The field: a bed per outer value (or one furrow), a plot per committed round, the planted next seed, the fog bank; the
+  // last `fit` beds of it.
+  const build = (world: World, stage: DirectorStage, fit: number) => {
       field.clear();
       const rounds = new Map(world.rounds.map(each => [each.row, each]));
       // The same window as the sprite garden: each bed's last 6 plots, then the next plot (its own bed when beds group).
       const next = world.next ? world.nextRow : -1;
       const beds = (world.beds.length ? world.beds.map(bed => bed.rows) : world.rounds.length ? [world.rounds.map(each => each.row)] : []).map(rows => rows.slice(-PLOTS));
       if (next >= 0) { if (world.beds.length || !beds.length) beds.push([next]); else beds[beds.length - 1] = [...beds.at(-1)!, next]; }
-      const firstShown = Math.max(0, beds.length - BEDS);
+      const firstShown = Math.max(0, beds.length - fit);
       const shown = beds.slice(firstShown);
       const plots = new Map<number, THREE.Vector3>(); const stakes: { bed: number; at: THREE.Vector3 }[] = [];
       let tumtumAt = new THREE.Vector3(-2.25, 0.18, 0); let fog: THREE.Vector3 | null = null;
@@ -183,7 +197,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         const z = (b - (shown.length - 1) / 2) * GAP_Z;
         const bed = new THREE.Mesh(geo.bed, mats.bed); bed.scale.x = Math.max(1, rows.length) * GAP_X + 0.4; bed.position.set((rows.length - 1) * GAP_X / 2, 0.09, z); field.add(bed);
         plotBox.expandByObject(bed);
-        if (world.beds.length) stakes.push({ bed: firstShown + b, at: new THREE.Vector3(-1.05, 0.25, z) });
+        if (world.beds.length) stakes.push({ bed: firstShown + b, at: new THREE.Vector3(-0.75, 0.25, z) });
         rows.forEach((row, k) => {
           const x = k * GAP_X;
           const round = rounds.get(row);
@@ -192,7 +206,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
           if (round) plantAt(x, z, holding ? 'seed' : round.state === 'look' ? 'look' : round.sprout ? 'sprout' : 'seed');
           else if (row === next && world.planted.includes(next)) plantAt(x, z, 'seed');
           plots.set(row, new THREE.Vector3(x, 0.2, z));
-          if (row === world.row || (!rounds.has(world.row) && row === next)) tumtumAt = new THREE.Vector3(world.beds.length ? -2.25 : -1.05, 0.18, z + 0.15);
+          if (row === world.row || (!rounds.has(world.row) && row === next)) tumtumAt = new THREE.Vector3(world.beds.length ? -3.2 : -1.3, 0.18, z + 0.15);
         });
         if (b === shown.length - 1) {
           const thin = world.rounds.length ? world.rounds.filter(each => each.sprout).length / world.rounds.length : 0;
@@ -203,7 +217,20 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       });
       tumtum.position.copy(tumtumAt); tumtum.scale.setScalar(1.1);
       anchors = { plots, stakes, tumtum: tumtumAt, fog };
-      frameCamera();
+  };
+
+  const api: Garden3D = {
+    update(world, stage) {
+      lastArgs = [world, stage];
+      // As many of the last beds as keep every plot's button clear of the next (the sprite soil scrolls instead).
+      let shown: GardenLayout | null = null;
+      for (let fit = BEDS; fit >= 1; fit--) {
+        build(world, stage, fit);
+        const framed = frameCamera();
+        shown = framed.layout;
+        if (framed.clear || fit === 1) break;
+      }
+      if (shown) onLayout(shown);
       // The Director picks the clip: rest at highlight, dig then plant or one drip in the act, fits / look at react
       // (saved and pattern rest), idle breathing between beats.
       if (stage.phase !== phase) { phase = stage.phase; phaseAt = performance.now(); act = stage.act; }
@@ -220,4 +247,5 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       dispose();
     },
   };
+  return api;
 }
