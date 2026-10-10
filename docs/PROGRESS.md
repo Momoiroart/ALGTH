@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint -- 2026-10-10 20:13
+
+**Done:** S12hero return32/33/P3 gpt/lantern-s12-herof95cb965 from43753de1. Short early action/story strip, ring/count within map hero, compact greeting; one locked note/full names,16px overlapping exact lanterns, Lite SVG cap, soft art mask/outer turns/no entrance y-jolt. Reproduced4; focused46/full5,476+1skip222files/Robotics35/Luau37/typecheck/build0, clean/base EOL. Evidence platform/docs/LANTERN_HOME.md; no GPT browser/DB/e2e/deck.
+
+**Review handoff:** http://127.0.0.1:5193/login PID18088, HTTP200/all56 assets SHA256 match tmp/s12-hero-dist-f95cb965;5195/5207 preserved. Local synthetic, all passwords LocalDemo!2026. Student choice: demo.student.ready. Parent, teacher or admin choice: parent demo.parent.a@example.test; teacher demo.teacher.a@example.test; admin demo.admin.a@example.test. Inspect TH/EN PC1440x900/780,tablet834,phone390 early action/map hero/current visibility, captions/routes/lanterns/art/path/Lite/locked/data/motion/keyboard/dark/XP. Sign-ins/native geometry/accessibility/performance unverified; Relief REVIEW/deck requested.
+
+**Left / ownership:** S10f6df91b8 (5197) Relief review running19:56; S9fit90a506ca (5199) and S12herof95cb965 queued. All current GPT concrete returns implemented; respond to Relief's next numbered list. S11a91318d1/R labels05ad3780 approved await Owner merge. Existing watcher41712 only; no merge/deploy/private access; parked Rule35/history/import gates unchanged.
+
 ## GPT checkpoint -- 2026-10-10 20:03
 
 **Done:** S9 return34/35 gpt/lantern-s9-fit90a506ca from d1686446: compact actual scene, original arena allocation, no frame scrolling/enlargement, readable holders/plate and single tracker/crates. Focused90/full5,497+1skip221files/Robotics35/Luau37/typecheck/build0, clean. Source platform/docs/LANTERN_TRAIN.md; geometry unverified by GPT.
