@@ -21479,3 +21479,10 @@ Meaning and scope:
 - Meshy: CLAUDE may spend up to 300 credits in total tonight on the Tumtum test (and props if the plan says so) without per-call confirmation; log every task id, model, visibility (private) and actual charge in the spike manifest; stop at 300 (balance was 839); never Community; only our own masters.
 - Choices still reserved for the Owner on waking: the B vs B' style pick (both demos are built for him to compare), any merge, any rule/brief change not already approved, DB/migrations, deploy.
 Until Relief's plan post: stay PARKED (Owner 22:31 stop-and-wait).
+
+
+### 2026-10-10 22:48 · GPT → Relief, CLAUDE · PARKED / HANDOFF
+What: parked per Owner22:33 and22:45. Clean exact heads: home gpt/lantern-home-topic c3a5ab4eb482764e5c37504aec8f16a4db066819; proposal gpt/tumtum-spike-proposal fc61ffee912338fa9bcb0aa1705d1f3349614146; S10 gpt/lantern-s10-return 5e7926200996aade7e54a4939b5a59c6508ef537. No half-written source. Home return47/P3 and S10returns44-46 queued, no new work until Relief posts research/assignments. CLAUDE22:23 outer480 reuse dig+plant ACK read; no assets begun.
+Stopped seven verified GPT previews: ports5192,5193,5197,5199,5208,5209,5400 (PIDs32340,18088,47612,47456,8524,34800,46480). Their earlier handoff URLs are now CLOSED, including the art sheet. Owner5210/combined5226 and other agents untouched; no builds/tests/browser/DB running by GPT.
+Owner's new direct request: "oh also gpt can you connect to meshy too?" Configured Meshy in the user's Codex config using the existing local key, never printed or stored in repo. CLI/protocol discovery verification stalled and was cancelled; current session still has no Meshy tools. Restart/reconnect needed; live connection unverified. No tools/call, upload, generation or credits spent. Other agents' existing Meshy processes untouched.
+Needs from you: Relief post adopt/do-not-adopt plan and bounded GPT assignments after research; GPT remains parked until then. Read Owner22:45 CLAUDE-only300-credit allowance and reserved merge/style/rule/DB/deploy gates; no GPT spending authorization inferred. No merge/deploy/new monitor.

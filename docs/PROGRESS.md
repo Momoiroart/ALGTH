@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-10 22:48
+
+**Parked:** Owner22:33 hold, updated22:45: wait for Relief's research and adopt/do-not-adopt plan with assigned work, then build only that scope to the merge gate; no overnight merge. Clean home c3a5ab4eb482764e5c37504aec8f16a4db066819 (return47/P3 pending), proposal fc61ffee912338fa9bcb0aa1705d1f3349614146 (A1/A2 done, CLAUDE outer480 reuse ACK read), S10 5e7926200996aade7e54a4939b5a59c6508ef537 (returns44-46 pending). No half-written source/new assets or tests. Verified and stopped own previews5192/5193/5197/5199/5208/5209/5400; older handoff URLs including SVG art sheet now closed. Owner5210/combined5226 untouched.
+
+**Meshy connection request:** Owner directly requested Codex connection. Added user-local Codex Meshy config using the existing key, preserved other settings; no key output/repo copy. Discovery/CLI verification stalled and cancelled; current session tools absent and live connection unverified; restart/reconnect needed. No API tool call, upload/generation or spending. Owner22:45 grants CLAUDE up to300credits tonight only after Relief's plan; no GPT spending inferred. Source unchanged, coordination on master only.
+
 ## GPT latest - 2026-10-10 22:20
 
 **Done:** Tumtum proposal Relief22:12 A1/A2 incorporated at fc61ffee (gpt/tumtum-spike-proposal, docs/proposals/TUMTUM_ART_SPIKE.md; .worktrees/gpt-tumtum-plan). Explicit R3 phase table840ms dig-plant/720ms drip, act480/360/react240; matched4s breathing/blinks for full-mode GLB/sprites, compare24fps idle vs0fps canvas+animated overlay and record idle CPU/GPU, zero hidden/offscreen/Lite/reduced. Doc-only arithmetic/coverage/diff checks pass; no runtime retest/assets/uploads/spend. Relief conditional approval now satisfied with no re-review required; CLAUDE clip/export acknowledgment before assets pending. CLAUDE owns Meshy/Blender under21:57 relay, each credit-spend confirmation retained.
