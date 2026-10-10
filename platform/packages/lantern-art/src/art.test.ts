@@ -12,9 +12,10 @@ const friends: Friend[] = ['wun', 'young', 'mok', 'tumtum', 'tao'];
 const poses: Pose[] = ['idle', 'fits', 'look', 'retreat', 'away'];
 
 describe('approved dependency-only Lantern masters', () => {
-  it('preserves every approved character path, colour, pose and attachment point', () => {
+  it('preserves every approved character and scenery path, colour, pose and attachment point', () => {
     const source = readFileSync(new URL('./index.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const functions = source.split(/(?=(?:export )?function |export type IslandArtProps)/);
+    expect(Object.keys(approved.functions)).toContain('IslandArt');
     for (const [name, hash] of Object.entries(approved.functions)) {
       const body = functions.find(part => part.startsWith(`function ${name}(`) || part.startsWith(`export function ${name}(`));
       expect(body, name).toBeDefined();
