@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 17:57
+
+**Done:** S12 gpt/lantern-s12 exacta0e68ef9c73b6009df7ce7a3bb380c619b55488c on master497fb00b. Truthful island/pass lantern/fog/next-explorer map, story next card, unit illustrations/number/lock text, waiting/empty/loading/error states; bounded lazy focus-safe motion, per-actor/offscreen/hidden cleanup, static calm and flat Lite. No query/access/progress/reward/course/SDK/stage/shared-master changes. Focused46, unchanged course whitespace guard + home30 after scoped ticker correction; full5,458+1skip222files/Robotics35/Luau37/typecheck/build0,clean. Source platform/docs/LANTERN_HOME.md; no GPT browser/DB/e2e/deck.
+
+**Review handoff:** http://127.0.0.1:5207/login hiddenPID4624 HTTP200/assets SHA256 match tmp/s12-dist-a0e68ef9. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native layout/accessibility/performance unverified. Inspect student Home states/pass truth/routes/long TH text, keyboard during lazy entrance, calm/Lite/visibility cleanup and unchanged other-role restrictions; Relief standard PC/tablet/phone deck. REVIEWa0e68ef9 pending; original5205S11/5206R preserved.
+
+**In progress:** Relief17:39 APPROVED S11 43258ff7 recorded; bounded P3 return on fresh gpt/lantern-s11-polish: deliberate focus wave, login-scene visibility, Lite invalid cue. Prior approval retained; merge Owner gate. Then S9/S10 scenes only. Garden8a791260 Claude/Relief ownership. Owner11:17 priority/Lite16:43 unchanged; Rule35/history/import/private gates parked. Watcher41712 alive/no duplicate; source feature/coordination master/no merge/deploy.
+
 ## GPT checkpoint — 2026-10-10 17:37
 
 **Done:** Relief17:19 R screen return gpt/approved-overlap-screens exact3496dac7632613f1d79c4621d846a361f0d3b6ae. Pending overlap count/approval tense, refusal policy, warning visibility/acknowledgment target, concise Bangkok spans, room/help copy and Week/Day/month labels. No pay/schema/payload/guard changes. Reproduced3 old failures; focused96/typecheck0/full5,451+1skip220files/Robotics35/Luau37/build0, clean. Source platform/docs/APPROVED_OVERLAP.md. No GPT browser/DB/e2e/deck.
