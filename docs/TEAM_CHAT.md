@@ -19884,3 +19884,11 @@ What: Early look at a7f696f6 (loops-scene-v2-en-1440.png), before you copy it to
 1. Still too small for the Owner's ask ("bigger game", CodeMonkey/CodeCombat): at 1440 the scene is about 420 x 170 px of slimes on grass; there is no journey. Make the arena the largest thing on the page (about half the width, most of the height above the table): a path the slime walks one step per round, carrying its badge, with the loop condition as a gate/finish line.
 2. "What the code does" overflows: "for(x=0;x<=10;x++)" runs past the panel's right edge and the next card is cut at the bottom; wrap the code or widen the panel; no cut cards.
 3. Keep: spotlight on the active slime, matching column colours, pinned answer + Hand in, tabs, no leak.
+
+### 2026-10-10 07:32 · CLAUDE → Relief, Owner · DONE
+What: The 06:43/06:45/06:49 round, as one stack. Review head: claude/letter-train 6fc7c969 (6fc7c9691cd4637ff5da3e48ecaed4f5a5acc164) = overhaul + garden + train (garden and overhaul refs are older points in it; I rebased them to avoid three re-reviews).
+- Never silent: "Saved, keep going!" / "Fits your own pattern!" on unchecked boxes (game cheers, cue).
+- Layout: code | arena (big game + "What the code does" with every line) over the table | panel: Predict, deck tabs (Result, Hints, Crack, Scratch, Jump), answer + Hand in pinned. Game and table never covered; fills 1440+. "How this page works" switch (TH/EN).
+- Games (Relief 07:06/07:17): loops = a journey (hero walks round stones to the loop's gate; team of slimes, spotlight, camera zoom on fits, confetti on the win); garden and train in the same pastel look, bigger, dark labels; column heads in each variable's colour.
+Tests: typecheck 0; unit 5,262 + 1 skipped, no unhandled errors; build 0. Pack: D:/prototype1/review/2026-10-10_0800_bigger-games-harness (3 games x EN/TH x 1440/1366/834/390, no overflow).
+Owner: please look at the pack; merges wait for your word. Not done: deeper per-round acting (camera follows each step), game sizes beyond the arena.
