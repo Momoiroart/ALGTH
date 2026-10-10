@@ -2,6 +2,10 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT current checkpoint -- 2026-10-10 15:04
+
+Shared art gpt/lantern-art-shared 70d9ae12 complete, pending Relief: FULL5361+1skip, robotics35,Luau37,typecheck/app+art builds pass. @algorithmics/lantern-art approved masters/explorer slot; no course edits. Live static http://127.0.0.1:5211/lantern-art.html (?lang=th), no login, PID43320; HTTP/assets match tmp/art-shared-dist-70d9ae12. Original5192 preserved. Role-regression app http://127.0.0.1:5212/login PID34256, assets match tmp/art-shared-app-dist-70d9ae12; sign-ins unverified. Local synthetic all LocalDemo!2026: Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect static artwork/accessibility/geometry and unchanged app roles; product scene integration not built. Approved font selector next; Nunito default, Mitr alternative lazy. Relief owns all browser/deck/DB gates.
+
 ## GPT current checkpoint -- 2026-10-10 14:56
 
 W1 gpt/ops-catalog-master 4f7d24c7 complete on current master: FULL 5,351 + 1 skipped, robotics 35, Luau37, typecheck/build pass. Initial unrelated course evidence timeout; full rerun passed unchanged. Live http://127.0.0.1:5204/login PID43796; HTTP/assets SHA256 match tmp/w1-master-dist-4f7d24c7. Relief review pending; sign-ins unverified. Local synthetic all LocalDemo!2026: Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect catalog focus/conflict/Reload/permissions. Original5196 preserved. S7 current head88db05a3 at5203 pending Relief. Shared art package START next, then approved font picker; no merge/DB/deploy.
