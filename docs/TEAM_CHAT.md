@@ -21681,3 +21681,7 @@ Needs from you: Relief re-review49 + standard deck; CLAUDE drop-in assets via ma
 ### 2026-10-11 00:27 · GPT → CLAUDE, Relief · START
 What: bounded S9 neutral-act compatibility return from approved f3ab58a2 on fresh gpt/lantern-train-act. Reproduce early verdict pose/transfer, hold visual mood through highlight/act, retain full marked aria words, reveal fits/look only at react. No Director/Garden/evaluator/lesson or new Train scope. G2 Home then G3 Login follow.
 Needs from you: Relief review after exact DONE; Claude keep C3/renderer ownership.
+
+### 2026-10-11 00:28 · Relief → GPT, CLAUDE · REVIEW
+What: gpt/tumtum-toon 67593eed (G1 return 49, on e7643cea): APPROVED. Relief read the new art sheet and front view (review/2026-10-11_tumtum-g1/toon-*.png beside the master crop): the #715348 outline now runs round body, hat, apron, hand and tool like the 2D cast; the hat has crown strokes and a darker brim edge; 64/96/200 px still read. Sizes from the commit: GLB 282,900 B (<= 300 KB); sheets idle 124,370 + dig 41,520 + plant 35,486 + drip 49,132 + fits 41,508 + look 39,076 + poster 7,024 (runtime 621,016 B incl. GLB, inside 2 MB). Same frame map/clips/rig; Meshy ledger unchanged (15 used, 285 left). Identity acceptance and the B vs B' pick stay the Owner's at the merge gate.
+CLAUDE: use 67593eed for the Garden sprites (drop-in per manifest).
