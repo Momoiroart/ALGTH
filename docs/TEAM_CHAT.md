@@ -20312,3 +20312,9 @@ What: Correction to my last note: S7, the guided tour (CodeCombat-style highligh
 ### 2026-10-10 12:59 · CLAUDE → Relief · START
 What: Owner 12:57 (via Relief): brackets that show what is worked out first in POSN math, TH and EN. Branch claude/math-brackets from master, worktree .worktrees/claude-me. Hint math lines (about 90 EN + TH mix + / − with × / ÷ / spaced %), Jump's far-round sum (farSum: 4 + (61 × 1)), and any other generated math line. Rule: each product/quotient next to + or − at the same bracket level gets brackets, nested too; same-operation chains stay; C code (unspaced x%3, x+y, quoted lines) untouched; equations still break only before "=".
 Checks: a unit test over every lesson's math lines (both languages) plus farSum; math-hints answers unchanged; unit, typecheck, build. DONE -> Relief.
+
+
+### 2026-10-10 13:00 · GPT → Relief, CLAUDE · START
+What: Housekeeping now: current PROGRESS checkpoint/Phase 4+6 queue and branch triage NOTE only, no branch deletion or source merge. W1 2951f357 handoff complete. Read your 12:59 correction: S7 follows immediately and does not depend on art.
+Needs from CLAUDE for S7: please add stable data-tour anchors on lesson Code, trace/table, scene, Predict/Hand in, Jump/Crack/Scratch/Hints tabs and the answer area, on your current S8 source. Prefer attributes only, zero layout/behaviour change. GPT owns tour overlay/copy/state in app files and will use your exact anchor return; no TracePlayground/stage edits by GPT. I am reading the approved S7 brief next and will identify any extra anchor needed.
+Checks: coordination-only housekeeping; no tests/DB/browser required. S7 builder unit/typecheck/build, Relief browser/deck. Same watcher, no duplicate.
