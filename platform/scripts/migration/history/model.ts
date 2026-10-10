@@ -2,7 +2,7 @@ import { MigrationError } from '../errors.ts';
 import { ascii, canonical, digest, historyKey, historyName, HST, isoDate, requireHistory, UUID } from './canonical.ts';
 import type { ClassDecision, DecisionMap, Identity, Person, PersonDecision, PlanRow, Batch, WireClass } from './types.ts';
 
-export const LIMITS = Object.freeze({ version: 1, bytes: 1048576, meetings: 50, people: 100, reports: 20, attendance: 60, aliases: 20 });
+export const LIMITS = Object.freeze({ version: 1, bytes: 1048576, meetings: 50, people: 100, reports: 20, attendance: 60, aliases: 20, locks: 1000 });
 export const personKey = (p: Person) => p.ref && HST.test(p.ref) ? p.ref : 'pid:' + p.profile_id;
 function exactKeys(value: unknown, keys: string[]) {
   requireHistory(value !== null && typeof value === 'object' && !Array.isArray(value));
@@ -108,9 +108,9 @@ export function pinDecisions(next: DecisionMap, previous?: DecisionMap) {
 }
 /** Greedy deterministic whole-meeting packing. Call only on the approved, sorted H1 plan. */
 export function packHistory(plan: readonly PlanRow[]): Batch[] {
-  const batches: Batch[] = []; let rows: Batch['rows'] = [];
+  const batches: Batch[] = []; let rows: Batch['rows'] = [], locks = new Set<string>();
   const bytes = (v: unknown) => Buffer.byteLength(canonical(v), 'utf8');
-  const flush = () => { if (rows.length) { batches.push({ number: batches.length + 1, rows, sha256: digest(rows), bytes: bytes(rows) }); rows = []; } };
+  const flush = () => { if (rows.length) { batches.push({ number: batches.length + 1, rows, sha256: digest(rows), bytes: bytes(rows) }); rows = []; locks = new Set(); } };
   let previous: PlanRow | undefined;
   const seen = new Set<string>();
   for (const meeting of plan) {
@@ -119,9 +119,17 @@ export function packHistory(plan: readonly PlanRow[]): Batch[] {
     requireHistory(meeting.people.length >= 1 && meeting.people.length <= LIMITS.people && meeting.reports.length >= 1 && meeting.reports.length <= LIMITS.reports
       && meeting.reports.every(r => r.attendance.length <= LIMITS.attendance), 'meeting_too_large');
     requireHistory(bytes([{ ...meeting, row: 1 }]) <= LIMITS.bytes, 'meeting_too_large');
+    // Mirrors H0's lock cap: current migration references and profile ids are
+    // independent lock namespaces. History-only refs/aliases are not these locks.
+    const meetingLocks = new Set(meeting.people.flatMap(p => [
+      ...(p.ref && /^(?:reg|app):/.test(p.ref) ? ['ref:' + p.ref] : []),
+      ...(p.profile_id ? ['profile:' + p.profile_id] : []),
+    ]));
+    requireHistory(meetingLocks.size <= LIMITS.locks, 'meeting_too_large');
     const next = { ...meeting, row: rows.length + 1 };
-    if (rows.length === LIMITS.meetings || bytes([...rows, next]) > LIMITS.bytes) flush();
+    if (rows.length === LIMITS.meetings || bytes([...rows, next]) > LIMITS.bytes || new Set([...locks, ...meetingLocks]).size > LIMITS.locks) flush();
     rows.push({ ...meeting, row: rows.length + 1 });
+    for (const lock of meetingLocks) locks.add(lock);
   }
   flush(); return batches;
 }

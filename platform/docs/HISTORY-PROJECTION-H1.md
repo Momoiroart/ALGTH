@@ -90,6 +90,12 @@ GPT implementation against H0 revision 5 (`cf526b3f`), building on the adopted `
 
 The caller is responsible for strict UTF-8/CSV input, verifying each file hash against its bytes, the ref-key fingerprint, private paths, the preserved previous decision map, and the existing top-level scrubbed error handler. This is a pure source module, **not an executable importer or a new real-file command**. H2 will wire these prerequisites after Claude's H0b/H0c and Relief review. Source work does not authorize any run on original exports. A forged file hash is not proven by this in-memory API.
 
+H0 revision 6 F9: `projectHistory(...).files` (also exported as `historyFiles`) supplies one `{role:'feedback',sha256}` entry even for more than eight exports. Its preimage is the canonical JSON array of the whole-file lowercase SHA-256 strings sorted in ASCII order; hash its UTF-8 bytes with SHA-256. Keep duplicate hashes in that array so the exact input multiset remains pinned. Input order does not change it. Empty inputs and malformed hashes are refused without values. H2 must use this exact entry for begin/resume, while still verifying each source hash against its original bytes; this helper does not read or verify private files.
+
+H0 revision 6 blank-token guard: a genuinely absent source lesson (`''`) or an explicit empty lesson list remains valid. A supplied token made only of whitespace, U+200B–U+200D, U+2060 or U+FEFF goes to `needs_review` / `history_invalid`, including decision overrides. Do not silently erase that token. Meaningful lesson text retains NFC/trim and the existing control/link/code-point checks.
+
+Batch packing also caps the sum of distinct `reg:`/`app:` refs and distinct profile IDs at 1,000, matching H0’s pre-lock guard. The two namespaces count separately even when linked to one person; repeated refs/profiles across meetings count once. `hst:` refs and history aliases do not consume these locks, but a linked history person’s profile does. Flush before adding the whole meeting that would cross the cap; exactly 1,000 is allowed. Local row numbering, byte checks and receipt hashes are then recalculated for each batch. No meeting is split.
+
 Results contain private in-memory `plan`, `batches` and decision map hashes, positioned record dispositions and a `Counts` object. Only `counts.lines()` and `failureLine(mapError(error))` may reach agent-visible output. Never print the plan, workbook, map, exception message/stack, person identities or text. Counts use fixed registered keys; date counts below five print `<5`.
 
 ## Decisions and workbook
@@ -133,7 +139,9 @@ Relief still owns independent code/contract review; cross-language key/hash vect
 
 ## Current demo and review handoff
 
-Live baseline: http://127.0.0.1:5175/login (master 124bbfff, Relief four-role desktop/phone 8/8 at 16:11; **no history UI and no H1 import command**). GPT did not reverify live roles for this source-only task. 5179 is stopped; the existing ideas/ops decks do not evidence H1.
+10 October return: the three revision-6 safeguards above pass **526 synthetic checks across six files** (H1, links/vectors, workbook, Phase 1 projection and projection canaries). Typecheck and normal app build exit 0; existing chunk warnings remain. Source-only work, no original exports, H1 command, DB or browser run. H2 must adopt the new files entry and independently verify source bytes. Relief still owns H0/H1 integration/DB gates.
+
+H1 candidate live URL: unavailable (pure source module; no history UI or import command). Historical baseline only: http://127.0.0.1:5175/login (master 124bbfff, Relief four-role desktop/phone 8/8 at 16:11 on the original delivery date). This URL/build and the following role flows were **not reverified on 10 October**; do not treat the old baseline or existing ideas/ops decks as H1 evidence. No new server is started for this source fix.
 
 | Role | Login choice | Username/email | Password | Inspect |
 | --- | --- | --- | --- | --- |

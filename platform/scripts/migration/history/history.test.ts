@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { createHash,createHmac } from 'node:crypto';
 import { describe,expect,it } from 'vitest';
 import { parseCsv } from '../../import/csv.ts';
 import { toCSV } from '../../../apps/web/src/features/operations/csv.ts';
@@ -7,10 +7,10 @@ import { mapError, MigrationError } from '../errors.ts';
 import { keyedRef } from '../refs.ts';
 import { canonical,digest,historyKey,historyName,note,sourceKey } from './canonical.ts';
 import { keyRegistry,packHistory,personKey,pinDecisions,resolveClass,resolvePerson } from './model.ts';
-import { allowedCells,projectHistory } from './project.ts';
+import { allowedCells,historyFiles,projectHistory } from './project.ts';
 import { syntheticHistory,SYNTHETIC_KEY } from './synthetic.ts';
 import { historyWorkbook,readHistoryWorkbook } from './workbook.ts';
-import type { DecisionMap,SourceFile } from './types.ts';
+import type { DecisionMap,PlanRow,SourceFile } from './types.ts';
 
 const fixture=()=>{
   const s=syntheticHistory(1,1);s.file.records=s.file.records.slice(0,2);s.decisions.reports=s.decisions.reports.slice(0,1);return s;
@@ -162,6 +162,18 @@ describe('minimal history projection',()=>{
   });
 });
 describe('H1 review-return controls',()=>{
+  it.each([' ', '\t', '\u200B', '\u200C\u200D\u2060', ' \u200B \uFEFF '])('holds a supplied blank lesson token: %j', value=>{
+    const s=fixture();change(s,11,value);
+    expect(run(s).records[0]).toMatchObject({disposition:'needs_review',problems:['history_invalid']});
+    s.decisions.reports[0].lessons=[value];
+    expect(run(s).plan).toEqual([]);
+    expect(run(s).records[0].problems).toEqual(['history_invalid']);
+  });
+  it('keeps a genuinely absent lesson distinct from a supplied empty token',()=>{
+    const s=fixture();change(s,11,'');expect(run(s).plan[0].reports[0].lessons).toEqual([]);
+    s.decisions.reports[0].lessons=[''];expect(run(s).records[0].problems).toEqual(['history_invalid']);
+    s.decisions.reports[0].lessons=[];expect(run(s).plan).toHaveLength(1);
+  });
   it.each(['M1\r\nL1','M1\nL1','M1\u0085L1'])('holds a lesson token containing a control character: %j',value=>{
     const s=fixture();change(s,11,value);expect(run(s).plan).toEqual([]);expect(run(s).records[0].problems).toEqual(['history_invalid']);
   });
@@ -190,6 +202,38 @@ describe('H1 review-return controls',()=>{
   });
 });
 describe('whole meetings and workbook',()=>{
+  it('splits before 1,000 distinct current refs plus profiles, not at 1,000 occurrences',()=>{
+    const base=run(fixture()).plan[0];
+    const plan:PlanRow[]=Array.from({length:6},(_,m)=>({...structuredClone(base),
+      meeting:{...base.meeting,source_key:'hm:'+m.toString(16).padStart(16,'0')},
+      people:Array.from({length:100},(_,i)=>({ref:(i%2?'app:':'reg:')+(m*100+i).toString(16).padStart(16,'0'),profile_id:'00000000-0000-0000-0000-'+(m*100+i).toString(16).padStart(12,'0'),display_name:null,aliases:[]})),
+    }));
+    const batches=packHistory(plan);
+    expect(batches.map(b=>b.rows.length)).toEqual([5,1]);
+    expect(batches[1].rows[0].row).toBe(1);
+    for(const b of batches){expect(b.sha256).toBe(digest(b.rows));expect(b.bytes).toBe(Buffer.byteLength(canonical(b.rows),'utf8'));}
+    // Same profiles/refs recur across meetings: they are only locked once.
+    for(const row of plan)row.people=plan[0].people;
+    expect(packHistory(plan).map(b=>b.rows.length)).toEqual([6]);
+    // History refs do not count, but linked profiles still do.
+    for(const [m,row]of plan.entries())row.people=Array.from({length:100},(_,i)=>({ref:'hst:'+(m*100+i).toString(16).padStart(16,'0'),profile_id:null,display_name:'Synthetic',aliases:[]}));
+    expect(packHistory(plan).map(b=>b.rows.length)).toEqual([6]);
+    const linked=Array.from({length:12},(_,m)=>({...structuredClone(base),
+      meeting:{...base.meeting,source_key:'hm:'+m.toString(16).padStart(16,'0')},
+      people:Array.from({length:100},(_,i)=>({ref:'hst:'+(m*100+i).toString(16).padStart(16,'0'),profile_id:'00000000-0000-0000-0000-'+(m*100+i).toString(16).padStart(12,'0'),display_name:null,aliases:[]})),
+    }));
+    expect(packHistory(linked).map(b=>b.rows.length)).toEqual([10,2]);
+  });
+  it('aggregates more than eight export hashes into one stable files entry',()=>{
+    const files=Array.from({length:12},(_,i)=>({sha256:i.toString(16).padStart(64,'0')}));
+    const expected=createHash('sha256').update(JSON.stringify(files.map(f=>f.sha256).sort()),'utf8').digest('hex');
+    expect(historyFiles(files)).toEqual([{role:'feedback',sha256:expected}]);
+    expect(historyFiles([...files].reverse())).toEqual(historyFiles(files));
+    expect(historyFiles([...files,files[0]])).not.toEqual(historyFiles(files));
+    expect(()=>historyFiles([])).toThrow('history_invalid');
+    expect(()=>historyFiles([{sha256:'CANARY_INVALID'}])).toThrow('history_invalid');
+    const s=fixture();expect(run(s).files).toEqual(historyFiles([s.file]));
+  });
   it('packs max 50 rows, resets local row numbers and refuses oversize meetings',()=>{
     const s=syntheticHistory(3,6),r=run(s);expect(r.plan).toHaveLength(72);expect(r.batches.map(b=>b.rows.length)).toEqual([50,22]);expect(r.batches[1].rows[0].row).toBe(1);
     const huge=structuredClone(r.plan[0]);huge.reports[0].class_note='ก'.repeat(400000);expect(()=>packHistory([huge])).toThrow('meeting_too_large');

@@ -13,7 +13,14 @@ export function allowedCells(row: readonly string[]) {
 }
 type Candidate = { record: SourceRecord; value: PlanRow; overlap: boolean };
 const KINDS = ['private','group','weekly','intensive','intro','makeup','catchup'];
+/** H0 F9: one begin-run entry for any number of feedback exports. Duplicates
+ * remain in the sorted list; the hash describes the exact input multiset. */
+export function historyFiles(files: readonly Pick<SourceFile, 'sha256'>[]) {
+  requireHistory(files.length > 0 && files.every(f => SHA.test(f.sha256)));
+  return [{ role: 'feedback' as const, sha256: digest(files.map(f => f.sha256).sort(ascii)) }];
+}
 export function projectHistory(files: readonly SourceFile[], decisions: DecisionMap, key: Uint8Array, window: Window, previous?: DecisionMap) {
+  const provenance = historyFiles(files);
   isoDate(window.from); isoDate(window.to); requireHistory(window.from <= window.to, 'history_date');
   const cutover = minute(window.cutover);
   requireHistory(Date.parse(window.to + 'T00:00:00+07:00') + 86400000 <= cutover, 'history_date');
@@ -96,9 +103,12 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
         const submittedValue=d.submitted_at ?? (submitted ? bangkok(Date.parse(submitted)) : null);
         if(row[4].trim()) requireHistory(submittedValue!==null,'history_date');
         if(submittedValue!==null) { requireHistory(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/.test(submittedValue),'history_date'); isoDate(submittedValue.slice(0,10)); requireHistory(Number.isFinite(Date.parse(submittedValue)) && bangkok(Date.parse(submittedValue))===submittedValue,'history_date'); }
-        const lessons=(d.lessons ?? (row[11].trim() ? [row[11]] : [])).map(s=>s.replace(/\r\n?/g,'\n').normalize('NFC').trim());
+        const lessons=(d.lessons ?? (row[11] === '' ? [] : [row[11]])).map(s=>s.replace(/\r\n?/g,'\n').normalize('NFC').trim());
         // A link is named first: a long link is one to remove, not text to shorten (Relief 8 Oct 23:40 P3).
         requireHistory(!lessons.some(hasLink),'history_link');
+        // Do not silently erase a supplied token. A genuinely missing lesson is
+        // [], while whitespace / zero-width-only tokens need an admin decision.
+        requireHistory(lessons.every(s=>s.replace(/[\u200B-\u200D\u2060\uFEFF]/gu,'').trim().length>0),'history_invalid');
         requireHistory(lessons.length<=20 && lessons.every(s=>s.length>0 && [...s].length<=80),'history_text_limit');
         requireHistory(lessons.every(s=>!/\p{Cc}/u.test(s)),'history_invalid');
         const totals=row[10].trim() ? parseAttendance(row[10]).value : null;
@@ -167,5 +177,5 @@ export function projectHistory(files: readonly SourceFile[], decisions: Decision
   counts.add('history.notes',plan.reduce((n,p)=>n+p.reports.reduce((m,r)=>m+Number(r.class_note!==null)+r.attendance.filter(a=>a.comment!==null).length,0),0));
   counts.add('history.slots',sourceSlots);counts.add('history.matched',matched);counts.add('history.unmatched',unmatched);counts.add('history.excluded',excluded);
   for(const row of plan) counts.addByDate('history.meetings',row.meeting.starts_at.slice(0,10));
-  return {version:1 as const,window,decisionSha256,planSha256:digest(plan),plan,batches:packHistory(plan),records,decisionReviews,counts};
+  return {version:1 as const,window,files:provenance,decisionSha256,planSha256:digest(plan),plan,batches:packHistory(plan),records,decisionReviews,counts};
 }
