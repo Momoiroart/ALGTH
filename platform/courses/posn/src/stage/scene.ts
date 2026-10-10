@@ -37,7 +37,9 @@ export interface SceneModel {
   /** How many example rounds the table gives. */
   given: number;
   /** The child's committed rounds (every cell written), oldest first, with their state; at most the last six (R10). */
-  slots: readonly { row: number; state: SlotState }[];
+  slots: readonly { row: number; state: SlotState; sprout: boolean }[];
+  /** Every committed round with its state (a scene that draws more than the six slots, the garden's beds, reads this). */
+  rounds: readonly { row: number; state: SlotState; sprout: boolean }[];
   /** Committed rounds before the six: the "earlier rounds" strip (written rounds only). */
   earlier: readonly number[];
   /** One plain next slot, no number (R2), until the goal is reached. */
@@ -114,7 +116,11 @@ export function sceneModel(input: SceneInput): SceneModel {
   const { recipe, family, rows, row: r, col, example, chars, charTargets, settled = () => true, code = [] } = input;
   const viewsOf = (row: number) => rowViews(recipe, family, rows, row, chars, charTargets, row === r ? settled : undefined);
   const states = roundStates(input);
-  const committed = states.flatMap((state, k) => (k >= example && state ? [{ row: k, state }] : []));
+  // A seed sprouts (brief 1.2) when every box the code can check in that round fits; R7's walked also needs the boxes it
+  // cannot check, so a lesson with a printed letter column still grows a garden while its round sound waits.
+  const checkable = recipe.cells.filter(cell => cell.recipe).map(cell => cell.column);
+  const sproutOf = (k: number, state: SlotState) => state === 'walked' || (state === 'saved' && checkable.length > 0 && checkable.every(c => viewsOf(k)[c]?.mark === 'fits'));
+  const committed = states.flatMap((state, k) => (k >= example && state ? [{ row: k, state, sprout: sproutOf(k, state) }] : []));
 
   // The goal (R2): the first round whose loop cell the child wrote and whose check, with the child's values, is false.
   const loop = recipe.loop;
@@ -180,7 +186,7 @@ export function sceneModel(input: SceneInput): SceneModel {
 
   return {
     shape: shapeOf(recipe), row: r, col, given: example,
-    slots: committed.slice(-SCENE_SLOTS), earlier: committed.slice(0, -SCENE_SLOTS).map(slot => slot.row),
+    slots: committed.slice(-SCENE_SLOTS), rounds: committed, earlier: committed.slice(0, -SCENE_SLOTS).map(slot => slot.row),
     next: goal !== 'reached', nextRow, beds, index, mok: committed.length, goal, holders,
     tray: written(mine) ? { name: current?.target ?? '', text: mine, mark: markOf(col) } : null,
     unit: current?.unit ?? null, plate: current?.text ?? '',

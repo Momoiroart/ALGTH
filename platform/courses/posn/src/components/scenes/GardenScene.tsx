@@ -1,77 +1,113 @@
-// The nested-loops module's scene, "Garden rows" (PLATFORM_STATE_AND_PLAN §3): the outer loop plants a row, the inner
-// loop drops a seed in it. A table with a start column for both loops (one table row per inner pass) groups its rows by
-// the outer value: one garden row per outer value, one seed per inner pass, labelled with the child's inner value. A table
-// of outer passes (the inner loop runs inside one table row) plants one garden row per table row, labelled with the
-// chosen column's value. The seed of the chosen row sprouts when its value fits, wilts to look again. Only the child's own
-// values are drawn (never the computer's run), up to the chosen row, in a window of the latest rows.
+// The nested-loops island, Moon Garden (Lantern Isles brief 1.2; the Owner, 10 Oct 10:30: "I should see the garden plot in
+// the middle, not a black row with a small flower"). A light tilled soil plot always fills the middle of the stage, even
+// before any round is written; the child's committed rounds are planted in it: a bed (a wooden-edged furrow) per outer
+// value the child wrote, a plot per inner round in it. A seed sprouts only when every box of its round fits; a look again
+// gets a "?" stake and nothing wilts; a round the code cannot fully check stays a seed. Fog lies over the far side until
+// the child's end check fits, then the lanterns rise and the tower lights. Every drawn value is the child's own (sceneModel,
+// brief R5): the stakes and plant tags show what the child wrote. The variables are cream seed-packet cards.
+// Art is our own (S4's approved look); Tumtum joins from the shared art package when it lands (GPT, 10 Oct 14:32).
+import type { ReactNode } from 'react';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import { norm } from '../../trace-core.ts';
+import type { SlotState } from '../../stage/scene.ts';
 import type { GameSceneProps } from './index.ts';
+import { useStops } from './primitives.tsx';
+import { VAR_COLOURS as COLOURS } from './colours.ts';
 
-/** The garden rows shown at once: the chosen row's and the ones before it. */
-const ROW_WINDOW = 4;
-/** The most seeds drawn in a row; more say "+n". */
-const SEED_WINDOW = 12;
+/** The beds drawn at once (brief R10): the latest ones; older beds show as "⋮" (no count). */
+const BED_WINDOW = 4;
+/** The plots drawn in a bed: its latest ones; older plots in it show as "⋮" (never a number, brief R5). */
+const PLOT_WINDOW = 6;
 
-type Mood = 'fits' | 'look' | 'idle';
-
-/** A seed, a sprout once it fits, a drooping sprout to look again. */
-function Plant({ mood, size = 1 }: { mood: Mood; size?: number }) {
+/** A plot's plant: a seed in the soil, a sprout once its round fits, a seed with a "?" stake to look again. */
+function Plant({ state }: { state: SlotState | 'next' }) {
   return (
-    <svg className="trace-garden-plant" data-mood={mood} viewBox="0 0 32 32" width={Math.round(28 * size)} height={Math.round(28 * size)} aria-hidden="true" focusable="false">
-      <ellipse cx="16" cy="28" rx="11" ry="3.5" fill="#6b4a2b"/>
-      {mood === 'idle' && <ellipse cx="16" cy="24" rx="4" ry="3" fill="#e8c27a" stroke="#141a2b" strokeWidth="1.5"/>}
-      {mood !== 'idle' && <path d={mood === 'fits' ? 'M16 27 L16 12' : 'M16 27 Q17 18 22 16'} stroke="#3f9d55" strokeWidth="2.5" fill="none" strokeLinecap="round"/>}
-      {mood === 'fits' && <>
-        <path d="M16 17 Q9 14 8 8 Q14 9 16 15 Z" fill="#7ee2a0" stroke="#141a2b" strokeWidth="1.2"/>
-        <path d="M16 15 Q23 12 24 6 Q18 7 16 13 Z" fill="#7ee2a0" stroke="#141a2b" strokeWidth="1.2"/>
-        <circle cx="16" cy="9" r="3.4" fill="#ffd36e" stroke="#141a2b" strokeWidth="1.2"/>
-      </>}
-      {mood === 'look' && <path d="M22 16 Q26 18 25 22 Q21 21 22 16 Z" fill="#c9b27a" stroke="#141a2b" strokeWidth="1.2"/>}
+    <svg className="garden-plant" data-state={state} viewBox="0 0 32 36" width="30" height="34" aria-hidden="true" focusable="false">
+      <ellipse cx="16" cy="31" rx="10" ry="3" fill="#8a6440" opacity=".45"/>
+      {state !== 'next' && <ellipse className="garden-seed" cx="16" cy="28" rx="4" ry="3" fill="#e8c27a" stroke="#5b4026" strokeWidth="1.4"/>}
+      {state === 'walked' && <g className="garden-sprout">
+        <path d="M16 27 L16 13" stroke="#2f7d45" strokeWidth="2.4" strokeLinecap="round"/>
+        <path d="M16 19 Q8 17 7 10 Q14 11 16 17 Z" fill="#7ad08f" stroke="#2f7d45" strokeWidth="1.2"/>
+        <path d="M16 16 Q24 13 25 7 Q18 8 16 14 Z" fill="#7ad08f" stroke="#2f7d45" strokeWidth="1.2"/>
+        <circle cx="16" cy="10" r="3.2" fill="#fff4c2" stroke="#b07a1a" strokeWidth="1.2"/>
+      </g>}
+      {state === 'look' && <g className="garden-ask">
+        <path d="M25 30 L25 12" stroke="#8a6440" strokeWidth="2"/>
+        <rect x="19.5" y="6" width="11" height="10" rx="2" fill="#fff" stroke="#b45309" strokeWidth="1.4"/>
+        <text x="25" y="14.2" textAnchor="middle" fontSize="8.5" fontWeight="800" fill="#8a3f06">?</text>
+      </g>}
     </svg>
   );
 }
 
 export function GardenMarker({ happy }: { happy: boolean }) {
-  return <Plant mood={happy ? 'fits' : 'idle'} size={0.7}/>;
+  return <Plant state={happy ? 'walked' : 'saved'}/>;
 }
 
-export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft }: GameSceneProps) {
-  // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
-  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
-  const mood: Mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
-  // Which loop plants and which seeds: a start column for each (2564 Q3's y then x), else the table's rows are the rows.
-  const outer = recipe.loop?.outer;
-  const outerCol = outer ? recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === outer) : -1;
-  const inner = recipe.loop?.name;
-  const innerCol = outer && inner ? recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === inner) : -1;
-  const grouped = outerCol >= 0 && innerCol >= 0;
-  const upTo = Math.min(r, rows.length - 1);
-  // The garden rows up to the chosen table row, each with its seeds (one per table row) and the table rows they came from.
-  const beds: { label: string; seeds: { row: number; value: string }[] }[] = [];
-  for (let k = 0; k <= upTo; k++) {
-    if (grouped) {
-      // A blank outer value (not written yet) keeps its seed in the row before, rather than starting a new row (Relief P3).
-      const written = norm(rows[k]?.[outerCol]);
-      const last = beds.at(-1);
-      if (!last || (written && last.label !== written)) beds.push({ label: written || '?', seeds: [] });
-      beds.at(-1)!.seeds.push({ row: k, value: norm(rows[k]?.[innerCol]) || '?' });
-    } else {
-      beds.push({ label: roundOf(k), seeds: [{ row: k, value: norm(rows[k]?.[col]) || '?' }] });
-    }
-  }
-  const shown = beds.slice(-ROW_WINDOW);
+/** The sky band: a fence and the lantern tower; the tower lights and lanterns rise when the goal is reached. */
+function Sky({ lit }: { lit: boolean }) {
   return (
-    <div className="trace-game-scene trace-garden" data-ended={ended || undefined}>
-      {/* The variables as plant tags: the one being written speaks its sum, as the slimes do. */}
-      <div className="trace-garden-tags">
+    <div className="garden-sky" aria-hidden="true">
+      <svg className="garden-fence" viewBox="0 0 200 20" preserveAspectRatio="none" focusable="false">
+        <path d="M0 12 H200 M0 17 H200" stroke="#b08a5a" strokeWidth="2"/>
+        {Array.from({ length: 11 }, (_, k) => <path key={k} d={`M${k * 20 + 2} 20 V6 l2 -3 l2 3 V20`} fill="#d8b98c" stroke="#8a6440" strokeWidth="1"/>)}
+      </svg>
+      <svg className="garden-tower" data-lit={lit || undefined} viewBox="0 0 40 60" width="34" height="52" focusable="false">
+        <path d="M12 58 L16 20 H24 L28 58 Z" fill="#e9dcc4" stroke="#8a6440" strokeWidth="1.5"/>
+        <path d="M10 20 L20 8 L30 20 Z" fill="#c75b3a" stroke="#7a3320" strokeWidth="1.5"/>
+        <circle className="garden-tower-lamp" cx="20" cy="27" r="4.5" fill={lit ? '#ffd36e' : '#f3ead8'} stroke="#8a6440" strokeWidth="1.2"/>
+      </svg>
+      {lit && <span className="garden-lanterns">{[0, 1, 2].map(k => (
+        <svg key={k} className="garden-lantern" style={{ ['--k' as string]: k }} viewBox="0 0 16 22" width="16" height="22" focusable="false">
+          <path d="M5 3 H11 M8 3 V5" stroke="#8a3f06" strokeWidth="1.2"/>
+          <rect x="3" y="5" width="10" height="13" rx="5" fill="#ffb347" stroke="#8a3f06" strokeWidth="1.2"/>
+          <path d="M6 20 H10" stroke="#8a3f06" strokeWidth="1.2"/>
+        </svg>
+      ))}</span>}
+    </div>
+  );
+}
+
+export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model }: GameSceneProps) {
+  // An unchecked box cheers with the fits mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
+  const mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
+  // Beds: a start column for both loops groups the rounds by the child's outer value (2564 Q3's y then x, model.beds);
+  // a table whose inner loop runs inside one row plants one full-width furrow per round, staked with its loop value.
+  const loop = recipe.loop;
+  const startOf = (name: string | undefined) => (name ? recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === name) : -1);
+  const innerCol = loop?.outer ? startOf(loop.name) : -1;
+  const grouped = startOf(loop?.outer) >= 0 && innerCol >= 0;
+  const round = new Map(model.rounds.map(each => [each.row, each]));
+  const stake = (name: string, value: string) => `${name} = ${value || '?'}`;
+  const allBeds = grouped
+    ? model.beds.map(bed => ({ key: stake(loop!.outer!, bed.key), rows: bed.rows, whole: false }))
+    : model.rounds.map(slot => ({ key: loop ? stake(loop.name, norm(rows[slot.row]?.[loop.column])) : roundOf(slot.row), rows: [slot.row], whole: true }));
+  const beds = allBeds.slice(-BED_WINDOW).map(bed => ({ ...bed, more: bed.rows.length > PLOT_WINDOW, rows: bed.rows.slice(-PLOT_WINDOW) }));
+  const next = model.next ? model.nextRow : -1;
+  const stops = [...beds.flatMap(bed => bed.rows), ...(next >= 0 ? [next] : [])];
+  const chosen = stops.includes(r) ? r : stops.at(-1) ?? -1;
+  const keys = useStops(stops, col, onChoose);
+  // The plant tag: the child's inner value (grouped), else the value of the box being written in that round.
+  const tagOf = (row: number) => norm(rows[row]?.[grouped ? innerCol : col]) || '?';
+  const word = (each: SlotState) => (each === 'walked' ? `, ${t.gameDone}` : each === 'look' ? `, ${t.stageLook}` : `, ${t.softSaved}`);
+  const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>) => (
+    <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
+      tabIndex={row === chosen ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
+      onClick={() => onPick(row, col)} onKeyDown={event => keys.onKeyDown(event, row)}>{art}</button>
+  );
+  return (
+    <div className="trace-game-scene trace-garden" data-goal={model.goal}>
+      <Sky lit={model.goal === 'reached'}/>
+      {/* The variables as seed packets: the one being written speaks its sum, as the slimes do. */}
+      <div className="garden-packets">
         {names.map((name, k) => {
           const value = at(name); const isTarget = k === target; const own = isTarget ? mood : 'idle';
           const pick = recipe.cells.findIndex(cell => cell.target === name);
           return (
-            <button key={name} type="button" className="trace-garden-tag" data-target={isTarget || undefined} data-mood={own} data-source={k === source || undefined}
-              disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(own)}`} onClick={() => onPick(r, pick)}>
+            <button key={name} type="button" className="garden-packet" data-target={isTarget || undefined} data-mood={own} data-source={k === source || undefined}
+              style={{ ['--band' as string]: COLOURS[k % COLOURS.length] }} disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(own)}`} onClick={() => onPick(r, pick)}>
               {isTarget && (
                 <span className="trace-game-bubble" aria-hidden="true">
                   {view?.filled ? <code translate="no" lang="en" dir="ltr"><Boxed text={view.filled} locale={locale}/></code>
@@ -79,33 +115,42 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
                     : current.text ? <code translate="no" lang="en" dir="ltr"><Boxed text={current.text} locale={locale}/></code> : '?'}
                 </span>
               )}
-              <code className="trace-garden-name" translate="no" lang="en" dir="ltr" aria-hidden="true">{name}</code>
-              <code className="trace-garden-value" key={`v-${value}`} data-changed={value ? '' : undefined} translate="no" lang="en" dir="ltr" aria-hidden="true">{value || '?'}</code>
+              <code className="garden-packet-name" translate="no" lang="en" dir="ltr" aria-hidden="true">{name}</code>
+              <code className="garden-packet-value" translate="no" lang="en" dir="ltr" aria-hidden="true">{value || '?'}</code>
             </button>
           );
         })}
       </div>
-      {/* The garden: visual only (the tags above and the stage's live region speak); the latest rows, oldest first. */}
-      <ol className="trace-garden-bed" aria-hidden="true">
-        {beds.length > shown.length && <li className="trace-garden-more">⋮</li>}
-        {shown.map((bed, b) => (
-          <li key={`${bed.label}-${b}`} className="trace-garden-row" data-now={bed.seeds.some(seed => seed.row === upTo) || undefined}>
-            <code className="trace-garden-label" translate="no" lang="en" dir="ltr">{grouped ? `${outer} = ${bed.label}` : bed.label}</code>
-            <span className="trace-garden-seeds">
-              {bed.seeds.length > SEED_WINDOW && <span className="trace-garden-count">+{bed.seeds.length - SEED_WINDOW}</span>}
-              {bed.seeds.slice(-SEED_WINDOW).map(seed => {
-                const now = seed.row === upTo;
-                return (
-                  <span key={seed.row} className="trace-garden-seed" data-now={now || undefined} data-given={seed.row < example || undefined}>
-                    <span className="trace-garden-plant-box" key={now ? `${mood}-${seed.value}` : undefined}><Plant mood={now ? mood : seed.row < example ? 'fits' : 'idle'}/></span>
-                    <code translate="no" lang="en" dir="ltr">{seed.value}</code>
-                  </span>
-                );
+      {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
+      <div className="garden-soil" role="group" aria-label={t.gameTrack}>
+        {allBeds.length > beds.length && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
+        {/* Tilled soil before any round: texture only, never a count. */}
+        {!beds.length && <span className="garden-tilled" aria-hidden="true"><i/><i/><i/></span>}
+        {beds.map(bed => (
+          <div key={`${bed.key}-${bed.rows[0]}`} className="garden-bed" data-whole={bed.whole || undefined}>
+            <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{bed.key}</code>
+            <span className="garden-furrow">
+              {bed.more && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
+              {bed.rows.map(row => {
+                const each = round.get(row)?.state ?? 'saved';
+                // The plant grows on a sprout (every box the code can check fits); the words keep the round's own state.
+                const grown: SlotState = each === 'look' ? 'look' : round.get(row)?.sprout ? 'walked' : 'saved';
+                return plot(row, `${roundOf(row)}${word(each)}`, <>
+                  <Plant state={grown}/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>
+                </>, { 'data-state': each });
               })}
             </span>
-          </li>
+          </div>
         ))}
-      </ol>
+        {next >= 0 && (
+          <div className="garden-bed" data-next="">
+            <span className="garden-furrow">{plot(next, t.sceneNext, <Plant state="next"/>, { 'data-next': '' })}</span>
+          </div>
+        )}
+        {model.goal !== 'reached' && <span className="garden-fog" aria-hidden="true"/>}
+        {model.goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
+        {model.goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
+      </div>
     </div>
   );
 }

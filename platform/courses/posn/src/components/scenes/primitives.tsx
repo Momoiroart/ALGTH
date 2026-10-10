@@ -12,7 +12,7 @@ const stateWord = (t: PlayerCopy, state: SlotState) => (state === 'walked' ? `, 
  * Arrow keys move between the stops a group draws (one tab stop): chooses that round and focuses its stop. The scene
  * is drawn again for the new round, so the stop is found by its round inside the game frame, which stays (Relief 12:06).
  */
-function useStops(rows: readonly number[], col: number, onChoose: (row: number, col: number) => void) {
+export function useStops(rows: readonly number[], col: number, onChoose: (row: number, col: number) => void) {
   const onKeyDown = (event: KeyboardEvent<HTMLElement>, row: number) => {
     const at = rows.indexOf(row);
     const to = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? rows[at + 1] : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? rows[at - 1] : undefined;

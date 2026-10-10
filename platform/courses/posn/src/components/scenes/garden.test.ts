@@ -1,3 +1,6 @@
+// Moon Garden (Lantern Isles brief 1.2; section 7 checks 17, 18 and 23; the Owner, 10 Oct 10:30: "I should see the garden
+// plot in the middle, not a black row with a small flower"). Synthetic learner rows only (the real run or edits of it).
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -20,60 +23,84 @@ async function setup(raw: TraceLesson) {
   const real = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
   return { lesson, rounds, recipe, chars, charColumns, real };
 }
-const game = (s: Awaited<ReturnType<typeof setup>>, rows: string[][], row: number, col: number) => renderToStaticMarkup(createElement(GameStage, {
+type Setup = Awaited<ReturnType<typeof setup>>;
+const game = (s: Setup, rows: string[][], row: number, col: number) => renderToStaticMarkup(createElement(GameStage, {
   id: s.lesson.id, locale: 'en', t: copyFor('en', s.lesson), example: s.lesson.table.example, recipe: s.recipe, family: cFamily, rows, row, col,
   chars: s.chars, charTargets: s.charColumns, onPick: () => undefined, module: s.lesson.module,
 }));
+const soil = (html: string) => html.slice(html.indexOf('class="garden-soil"'));
 
-describe('the nested-loops game: garden rows (PLATFORM_STATE_AND_PLAN §3)', () => {
-  it('fills every nested-loops lesson with the garden and its own sounds; loops keep the slimes', () => {
+describe('Moon Garden: the island of the nested loops', () => {
+  it('fills every nested-loops lesson, with its own sounds, and its plots are the one round tracker', () => {
     expect(sceneFor('posn-nested-loops').Scene).toBe(GardenScene);
-    expect(sceneFor('posn-nested-loops')).toMatchObject({ fitsCue: 'seed', roundCue: 'row' });
-    expect(sceneFor('posn-loops').fitsCue).toBeUndefined();
+    expect(sceneFor('posn-nested-loops')).toMatchObject({ fitsCue: 'seed', roundCue: 'row', ownTrack: true });
     expect(traceLessons.filter(lesson => lesson.module === 'posn-nested-loops').length).toBeGreaterThanOrEqual(20);
   });
 
-  it('groups one seed per inner pass under its outer value (2564 Q3: y plants, x seeds), from the child’s rows only', async () => {
+  it('check 23: before any round the light soil plot is there, tilled, with only the plain next plot and no sprout', async () => {
     const s = await setup(posn2564q3);
-    // The child's own rows: three passes, the last one written wrong on purpose.
-    const mine = paperRows(s.rounds, posn2564q3.table, [s.real[1], s.real[2], s.real[3].map((value, c) => (c === 1 ? '99' : value))]);
-    const html = game(s, mine, 3, 1);
+    const html = game(s, paperRows(s.rounds, posn2564q3.table, [s.lesson.table.columns.map(() => '')]), s.lesson.table.example, 0);
     expect(html).toContain('class="trace-game-scene trace-garden"');
-    const bed = html.slice(html.indexOf('class="trace-garden-bed"'));
-    // Every seed value shown is one the child wrote (99 included), and no value from rows the child has not written.
-    const seeds = [...bed.matchAll(/class="trace-garden-seed[^>]*>.*?<code[^>]*>([^<]*)<\/code>/g)].map(match => match[1]);
-    expect(seeds.at(-1)).toBe('99');
-    expect(seeds).toHaveLength(4);
-    for (const unseen of s.real.slice(4).map(row => row[1])) if (!mine.some(row => row[1] === unseen)) expect(seeds).not.toContain(unseen);
-    expect(bed).toContain('y = ');
+    expect(html).toContain('class="garden-sky"');
+    const plot = soil(html);
+    expect(plot).toContain('class="garden-tilled"');
+    expect(plot.match(/class="garden-plot"[^>]*data-state=/g)).toBeNull();
+    expect(plot.match(/data-next=""[^>]*aria-label="The next round"/g)).toHaveLength(1);
+    expect(plot).not.toContain('garden-sprout');
+    expect(plot).toContain('class="garden-fog"');
   });
 
-  it('plants one row per table row when the inner loop runs inside a row (2564 Q1), up to the chosen row', async () => {
+  it('checks 17 and 18: a bed per outer value the child wrote, a plot per round, sprouts only where every box fits (2564 Q3)', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
+    // Three of the child's rounds, the last one with a wrong inner value.
+    const mine = paperRows(s.rounds, posn2564q3.table, [s.real[ex], s.real[ex + 1], s.real[ex + 2].map((value, c) => (c === inner ? '99' : value))]);
+    const html = game(s, mine, ex + 2, inner);
+    const plot = soil(html);
+    // 2564 Q3 prints a letter the code cannot check: its rounds stay saved (R7), but their seeds sprout where every box
+    // the code can check fits.
+    const states = [...plot.matchAll(/class="garden-plot"[^>]*data-state="(\w+)"/g)].map(match => match[1]);
+    expect(states).toEqual(['saved', 'saved', 'look']);
+    expect(plot.match(/garden-sprout/g)).toHaveLength(2);
+    expect(plot.match(/garden-ask/g)).toHaveLength(1);
+    // The stake is the child's outer value; the plant tags are the child's inner values, nothing the child has not written.
+    expect(plot).toContain(`y = ${s.real[ex][s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'y')]}`);
+    const tags = [...plot.matchAll(/class="garden-tag"[^>]*>([^<]*)</g)].map(match => match[1]);
+    expect(tags).toEqual([s.real[ex][inner], s.real[ex + 1][inner], '99']);
+    // One tab stop among the plots; each says its round and state.
+    expect(plot.match(/class="garden-plot"[^>]*tabindex="0"/g)).toHaveLength(1);
+    expect(plot).toMatch(/aria-label="Round \d+, Look again"/);
+  });
+
+  it('check 17: a table whose inner loop runs inside one row plants one full-width furrow per round (2564 Q1)', async () => {
     const s = await setup(posn2564q1);
-    const mine = paperRows(s.rounds, posn2564q1.table, s.real.slice(1, 4));
-    const html = game(s, mine, 2, 1);
-    // Every row (the chosen one included), then the chosen one alone.
-    const rowsShown = html.match(/class="trace-garden-row"/g)?.length ?? 0;
-    const nowRows = html.match(/class="trace-garden-row" data-now="true"/g)?.length ?? 0;
-    expect(rowsShown).toBe(3);
-    expect(nowRows).toBe(1);
+    const html = game(s, paperRows(s.rounds, posn2564q1.table, s.real.slice(1, 4)), 2, 1);
+    const plot = soil(html);
+    expect(plot.match(/class="garden-bed" data-whole="true"/g)).toHaveLength(3);
+    expect(plot.match(/class="garden-plot"[^>]*data-state=/g)).toHaveLength(3);
   });
-});
 
-describe('garden rows: long rows and blank outer values (Relief 02:34 P3s)', () => {
-  it('draws at most 12 seeds in a row with a +n count, and a blank outer value stays in the row before', async () => {
+  it('R5 and R10: a long bed shows its latest six plots and "⋮", never a count; at most four beds', async () => {
     const s = await setup(posn2564q3);
     const ex = posn2564q3.table.example;
     const outer = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'y');
     const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
     const width = posn2564q3.table.columns.length;
-    // 14 rows of the child's own, all with y = 0 (one garden row), then one with y blank.
-    const own = Array.from({ length: 14 }, (_, k) => Array.from({ length: width }, (_, c) => (c === outer ? '0' : c === inner ? String(k + 1) : '')));
-    const mine = [...s.real.slice(0, ex), ...own, Array.from({ length: width }, (_, c) => (c === inner ? '7' : ''))];
-    const html = game(s, mine, mine.length - 1, inner);
-    const bed = html.slice(html.indexOf('class="trace-garden-bed"'));
-    expect(bed.match(/class="trace-garden-row/g)).toHaveLength(1);
-    expect(bed.match(/class="trace-garden-seed"/g)?.length ?? 0).toBeLessThanOrEqual(12);
-    expect(bed).toMatch(/class="trace-garden-count">\+\d+</);
+    const own = Array.from({ length: 14 }, (_, k) => Array.from({ length: width }, (_, c) => (c === outer ? '0' : c === inner ? String(k + 1) : '1')));
+    const html = game(s, [...s.real.slice(0, ex), ...own], ex + 13, inner);
+    const plot = soil(html);
+    expect(plot.match(/class="garden-bed">/g)).toHaveLength(1);
+    expect(plot.match(/class="garden-plot"[^>]*data-state=/g)).toHaveLength(6);
+    expect(plot).toContain('class="garden-earlier"');
+    expect(plot).not.toMatch(/\+\d+/);
+  });
+
+  it('check 23: the garden CSS is light (soil #c79a6b, edge #8a6440) and draws no dark ground', () => {
+    const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
+    const garden = css.split('\n').filter(line => /\.garden-|trace-garden\b|:has\(>\.trace-garden\)/.test(line) && !/trace-garden-(tag|tags|name|value)\b/.test(line));
+    expect(garden.join('\n')).toContain('background:#c79a6b');
+    expect(garden.join('\n')).toContain('border:1.5px solid #8a6440');
+    expect(garden.join('\n')).not.toMatch(/#0d1424|#141a2b|#1b2a1f|gradient/);
   });
 });

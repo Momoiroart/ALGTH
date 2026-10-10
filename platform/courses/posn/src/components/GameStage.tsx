@@ -70,7 +70,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // A window of the path around the chosen round, so a long table never grows the panel.
   const from = Math.max(0, Math.min(r - Math.floor(PATH_WINDOW / 2), rows.length - PATH_WINDOW));
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
-  const { Scene, Marker, roundCue, fitsCue, ownTrack } = sceneFor(module, recipe);
+  const { Scene, Marker, roundCue, fitsCue, ownTrack, freshPerRound } = sceneFor(module, recipe);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
   // A round the child just finished right: its dot pops once (GSAP; a calm or lite device keeps it still).
   const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
@@ -145,7 +145,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
         {run}
       </div>
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
-      <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
+      <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
         stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase}/>

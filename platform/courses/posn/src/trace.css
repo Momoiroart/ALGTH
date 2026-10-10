@@ -572,7 +572,6 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-game .trace-game-dot:focus-visible{outline:3px solid #4fd1c5;outline-offset:2px}
 /* The slimes stand on the pastel sky: a dark ring there (about 13:1), the teal one stays on the dark frame. */
 .trace-game-scene .trace-game-slot:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
-.trace-game .trace-garden-tag:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
 /* No hover words (brief B3: they clipped): a pickable slime lifts under the pointer; focus keeps the 3 px ink ring. */
 @media (hover:hover) and (prefers-reduced-motion:no-preference){html:not([data-motion=calm]) .trace-game-slot:not(:disabled) .trace-game-body{transition:transform .15s cubic-bezier(.16,1,.3,1)}html:not([data-motion=calm]) .trace-game-slot:not(:disabled):hover .trace-game-body{transform:translateY(-4px)}}
 .trace-game-goal[data-won]{border-style:solid;color:#ffd36e;border-color:#ffd36e}
@@ -847,47 +846,6 @@ html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target])
   html:not([data-motion="calm"]) .trace-confetti i{animation:trace-confetti 1.4s ease-in calc(var(--k) * 40ms) 1 both}
   @keyframes trace-confetti{0%{opacity:1;transform:translateY(0) rotate(0)}100%{opacity:0;transform:translateY(260px) rotate(540deg)}}
 }
-/* The nested-loops game, "Garden rows" (scenes/GardenScene.tsx): plant tags for the variables, then the latest garden
-   rows, each a label (the outer value) and its seeds (one per inner pass, the child's value under each). */
-.trace-game-scene.trace-garden{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;align-items:stretch;padding:28px 6px 6px}
-.trace-garden-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.trace-player .trace-garden-tag{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border-radius:12px;border:1px solid #3a4768;background:#0d1424;color:#e8ecf7;font:inherit;cursor:pointer}
-.trace-player .trace-garden-tag:disabled{cursor:default}
-.trace-player .trace-garden-tag[data-target]{border:2px dashed #4fd1c5}
-.trace-player .trace-garden-tag[data-mood=fits]{border-style:solid;border-color:#7ee2a0}
-.trace-player .trace-garden-tag[data-mood=look]{border-style:solid;border-color:#ffc98f}
-.trace-garden-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
-.trace-garden-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
-.trace-garden-bed{list-style:none;margin:0;padding:0;display:grid;gap:4px}
-.trace-garden-row{display:flex;align-items:center;gap:8px;min-height:44px;padding:2px 8px;border-radius:10px;background:#1b2a1f;border:1px solid #2d4a33}
-.trace-garden-row[data-now]{border-color:#7ee2a0}
-.trace-garden-label{flex:none;min-width:5.5em;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
-.trace-garden-seeds{display:flex;flex-wrap:wrap;align-items:end;gap:4px;min-width:0}
-.trace-garden-seed{display:grid;justify-items:center;line-height:1}
-.trace-garden-seed code{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
-.trace-garden-seed[data-now] code{color:#4fd1c5}
-.trace-garden-plant-box{display:block;line-height:0}
-.trace-garden-count,.trace-garden-more{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
-.trace-garden-more{text-align:center;line-height:1}
-@media (prefers-reduced-motion:no-preference){
-  .trace-garden-seed[data-now] .trace-garden-plant-box{animation:trace-sprout .45s cubic-bezier(.2,.8,.2,1)}
-  .trace-garden-value[data-changed]{animation:trace-flash .35s ease-out}
-  @keyframes trace-sprout{0%{transform:translateY(6px) scale(.6)}70%{transform:translateY(-2px) scale(1.08)}100%{transform:none}}
-}
-html[data-lite] .trace-garden-row{border-color:transparent}
-@media (forced-colors:active){.trace-player .trace-garden-tag[data-target]{border:2px dashed Highlight}.trace-garden-row[data-now]{border:2px solid Highlight}}
-/* A fitted laptop page gives the game a fixed height: the garden shows its chosen row there (two on a tall screen, where
-   a garden game is 16 px taller), a little lower; phones and tablets show four. */
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-garden-row:not(:last-child),.trace-player[data-wide] .trace-sheet[data-fit] .trace-garden-more{display:none}
-@media (min-height:901px){
-  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game:has(.trace-garden){height:278px}
-  .trace-player[data-wide] .trace-sheet[data-fit] .trace-garden-row:nth-last-child(2){display:flex}
-}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-garden-row{min-height:38px}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-game-scene.trace-garden{padding-top:24px;gap:4px}
-.trace-player .trace-garden-tag .trace-game-bubble{max-width:240px}
-/* The game lines its message and path up at their row's end; the garden starts at the top of its row, so it never rides up over the round line. */
-.trace-game>.trace-game-scene.trace-garden{align-self:start}
 /* The arrays-and-strings game, "Letter train" (scenes/TrainScene.tsx): the tags (the garden's style), then the train,
    one carriage per element the code prints, its index under it; the carriage at the child's index lights up. */
 .trace-game-scene.trace-train{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:stretch;padding:28px 6px 6px}
@@ -920,7 +878,7 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .scene-stone[data-state=look]::before{background:#fff4e5;border:2px dashed #b45309}
 .scene-stone[data-next]::before{background:none;border:2px dashed #8c8576}
 .scene-stone[data-now]::before{border:3px solid #1b2440}
-.trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
+.trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible,.trace-game .garden-plot:focus-visible,.trace-game .garden-packet:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
 .scene-explorer{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);line-height:0;pointer-events:none}
 .scene-fog{position:relative;flex:1 1 auto;align-self:stretch;min-width:24px;border-radius:12px;background:rgb(255 255 255/.45)}
 .scene-mok{position:absolute;left:0;bottom:0;line-height:0}
@@ -957,14 +915,6 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player[data-wide] .trace-arena .trace-stage-line code{text-wrap-mode:wrap;overflow-wrap:anywhere}
 /* The garden and the train in the same look as the loops journey (the Owner 06:43: bigger, fewer words; Relief 07:06):
    pastel ground, bigger characters that grow with the arena, dark text that reads on the light ground. */
-.trace-game-scene.trace-garden{background:#e3f4d7;box-shadow:inset 0 -10px 0 #c9e6b5}
-.trace-garden-row{background:#e2c9a2;border-color:#b8925f}
-.trace-garden-row[data-now]{border-color:#3f9d55;box-shadow:0 0 0 2px #3f9d55}
-.trace-garden-label,.trace-garden-count,.trace-garden-more{color:#1b2440}
-.trace-garden-seed code{color:#1b2440}
-.trace-garden-seed[data-now] code{color:#0f766e}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-plant{width:auto;height:clamp(28px,13cqh,60px)}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-row{min-height:clamp(38px,16cqh,72px)}
 .trace-game-scene.trace-train{background:#dcefff;box-shadow:inset 0 -12px 0 #c4d9ee}
 .trace-train-track{border-bottom-color:#8a7f6a}
 .trace-train-engine code{color:#1b2440}
@@ -977,15 +927,11 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-letter{font-size:clamp(20px,12cqh,44px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-car{min-width:clamp(44px,12cqw,96px);padding:clamp(6px,2cqh,14px) 8px}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-train-marker{width:clamp(26px,9cqw,64px);height:auto}
-/* With the arena's room, the garden shows its latest three rows again (not only the chosen one). */
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-row:not(:last-child){display:flex}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-garden-row:not(:nth-last-child(-n+3)){display:none}
 /* In the arena the game is a column and its scene fills it: the garden and the train stretch like the slimes do. */
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-game-scene:is(.trace-garden,.trace-train){align-self:stretch}
 /* These labels are code elements: the game's ".trace-game code {color: inherit}" would give them the dark frame's light
    text; on the pastel scenes they keep the dark ink (4.5:1 or more). */
-.trace-player .trace-game :is(.trace-garden-label,.trace-garden-count,.trace-garden-seed code,.trace-train-letter,.trace-train-engine code){color:#1b2440}
-.trace-player .trace-game .trace-garden-seed[data-now] code{color:#0f766e}
+.trace-player .trace-game :is(.trace-train-letter,.trace-train-engine code){color:#1b2440}
 .trace-player .trace-game .trace-train-index{color:#4a5876}
 /* In the arena the round path keeps clear of a two-line message above it. */
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-path{padding-top:30px}
@@ -1063,3 +1009,70 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-runlog-mark{margin-inline-start:auto}
 .trace-runlog-lines>li[data-mark=fits] .trace-runlog-mark{color:#256c3a}
 .trace-runlog-lines>li[data-mark=look] .trace-runlog-mark{color:#8a3f06}
+/* Moon Garden (GardenScene; brief 1.2, check 23): a light frame with no dark ground, a sky band (fence, lantern tower),
+   cream seed packets, and the light tilled soil plot that always fills the middle, beds of the child's rounds in it.
+   Flat colours only (no gradients); every text on the light ground is the ink #1b2440 (about 13:1). */
+.trace-game:has(>.trace-garden){background:#fbf6ea;color:#1b2440;border-color:#cbbfae}
+.trace-game:has(>.trace-garden) :is(.trace-game-title,.trace-game-says,.trace-game-check,.trace-game-check code){color:#1b2440}
+.trace-game:has(>.trace-garden) .trace-game-round{color:#7a4a00;border-color:#b07a1a}
+.trace-game:has(>.trace-garden) .trace-game-goal{color:#7a4a00;border-color:#b07a1a}
+.trace-game-scene.trace-garden{position:relative;display:flex;flex-direction:column;gap:6px;min-height:240px;padding:0 6px 8px;border-radius:14px;background:#cfe8b9}
+.garden-sky{position:relative;flex:none;height:clamp(44px,15%,64px);border-radius:12px 12px 0 0;background:#e8f3ff}
+.garden-fence{position:absolute;left:0;bottom:0;width:calc(100% - 52px);height:16px}
+.garden-tower{position:absolute;right:10px;bottom:0}
+.garden-lanterns{position:absolute;right:46px;bottom:6px;display:flex;gap:10px}
+.garden-packets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.trace-player .garden-packet{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border:1px solid #cbbfae;border-top:6px solid var(--band,#8c8576);border-radius:10px;background:#fffaf0;color:#1b2440;cursor:pointer}
+.trace-player .garden-packet:disabled{cursor:default}
+.trace-player .garden-packet[data-target]{border-left:2px dashed #1b2440;border-right:2px dashed #1b2440;border-bottom:2px dashed #1b2440}
+.trace-player .garden-packet[data-mood=fits]{border-left-color:#2f7d45;border-right-color:#2f7d45;border-bottom-color:#2f7d45;border-left-style:solid;border-right-style:solid;border-bottom-style:solid}
+.trace-player .garden-packet[data-mood=look]{border-left-color:#b45309;border-right-color:#b45309;border-bottom-color:#b45309;border-left-style:solid;border-right-style:solid;border-bottom-style:solid}
+.trace-player .trace-game .garden-packet code{color:#1b2440}
+.garden-packet-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.garden-packet-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-player .garden-packet .trace-game-bubble{max-width:240px}
+.garden-soil{position:relative;flex:1 1 auto;align-self:center;box-sizing:border-box;width:min(100%,max(64%,340px));min-height:clamp(150px,55%,420px);display:flex;flex-direction:column;justify-content:center;gap:6px;padding:10px;border:1.5px solid #8a6440;border-radius:10px;background:#c79a6b}
+.garden-bed{display:flex;align-items:center;gap:8px;min-height:52px}
+.trace-player .trace-game .garden-stake{flex:none;min-width:4.5em;padding:2px 6px;border:1px solid #8a6440;border-radius:6px;background:#fff7e6;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:center}
+.garden-furrow{flex:1 1 auto;display:flex;align-items:flex-end;gap:6px;min-width:0;min-height:52px;padding:2px 6px;border:2px solid #8a6440;border-radius:8px;background:#b5875a;overflow-x:auto;overscroll-behavior-x:contain}
+.garden-bed[data-next] .garden-furrow{border-style:dashed;background:#c79a6b}
+.trace-player .garden-plot{display:grid;justify-items:center;align-content:end;gap:1px;min-width:44px;min-height:48px;padding:0 2px 2px;border:2px solid transparent;border-radius:8px;background:none;color:#1b2440;cursor:pointer}
+.trace-player .garden-plot[data-now]{border-color:#1b2440;background:#d9b48a}
+.trace-player .garden-plot[data-next]{border:2px dashed #5b4026}
+.trace-player .trace-game .garden-tag{padding:0 4px;border-radius:4px;background:#fff7e6;color:#1b2440;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.garden-plant{display:block;overflow:visible}
+.garden-earlier{align-self:center;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#3d2b17}
+.garden-fog{position:absolute;top:0;right:0;bottom:0;width:26%;border-radius:0 9px 9px 0;background:rgb(255 255 255/.4);pointer-events:none}
+.garden-goal-sign{position:absolute;top:8px;right:8px;max-width:180px;padding:2px 8px;border:1px solid #8c8576;border-radius:999px;background:#fff;color:#1b2440;font:800 14px var(--font-body,inherit)}
+html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576;border-radius:0}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-game-scene.trace-garden{flex:1 1 auto;min-height:0}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:0;overflow-y:auto}
+@media (max-width:759px){.garden-soil{width:100%}}
+@media (forced-colors:active){.trace-player .garden-plot[data-now]{border-color:Highlight}.trace-player .garden-packet[data-target]{border-color:Highlight}}
+/* The garden's motion (brief 3.6: transform and opacity only, about 300-420 ms, eased; calm and lite stay still): a seed
+   drops into a new plot, a sprout grows when its round fits, a "?" stake leans in, and the lanterns rise at the end. */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]) .garden-plot .garden-seed{animation:garden-drop .3s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .garden-sprout{transform-origin:16px 28px;animation:garden-sprout .42s cubic-bezier(.34,1.56,.64,1) .12s both}
+  html:not([data-motion=calm]) .garden-ask{transform-origin:25px 30px;animation:garden-ask .3s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .garden-lantern{animation:garden-rise 1.6s cubic-bezier(.16,1,.3,1) calc(var(--k) * 180ms) both}
+  @keyframes garden-drop{0%{opacity:0;transform:translateY(-12px)}100%{opacity:1;transform:none}}
+  @keyframes garden-sprout{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
+  @keyframes garden-ask{0%{opacity:0;transform:rotate(-14deg)}100%{opacity:1;transform:none}}
+  @keyframes garden-rise{0%{opacity:0;transform:translateY(18px)}100%{opacity:1;transform:translateY(-6px)}}
+}
+.garden-tilled{display:grid;gap:12px;padding:4px 6px}
+.garden-tilled>i{display:block;height:10px;border-radius:5px;background:#b5875a}
+/* The variable tags the letter train uses (TrainScene; GPT's S9 restyles the train): kept as they were. */
+.trace-game .trace-garden-tag:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
+.trace-garden-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.trace-player .trace-garden-tag{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border-radius:12px;border:1px solid #3a4768;background:#0d1424;color:#e8ecf7;font:inherit;cursor:pointer}
+.trace-player .trace-garden-tag:disabled{cursor:default}
+.trace-player .trace-garden-tag[data-target]{border:2px dashed #4fd1c5}
+.trace-player .trace-garden-tag[data-mood=fits]{border-style:solid;border-color:#7ee2a0}
+.trace-player .trace-garden-tag[data-mood=look]{border-style:solid;border-color:#ffc98f}
+.trace-garden-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-garden-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+@media (prefers-reduced-motion:no-preference){.trace-garden-value[data-changed]{animation:trace-flash .35s ease-out}}
+@media (forced-colors:active){.trace-player .trace-garden-tag[data-target]{border:2px dashed Highlight}}
+.trace-player .trace-garden-tag .trace-game-bubble{max-width:240px}

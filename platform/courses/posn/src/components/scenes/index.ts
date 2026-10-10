@@ -59,10 +59,12 @@ export interface GameScene {
   fitsCue?: Cue; roundCue?: Cue;
   /** The scene draws the rounds itself (the slimes' stones): the frame shows no second path (brief B5), only the far goal. */
   ownTrack?: boolean;
+  /** Drawn afresh for each chosen round (the slimes drop in again); a scene that animates only what changes leaves it off. */
+  freshPerRound?: boolean;
 }
 
-const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, roundCue: 'slimeRound' };
-const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, fitsCue: 'seed', roundCue: 'row' };
+const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, freshPerRound: true, roundCue: 'slimeRound' };
+const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, ownTrack: true, fitsCue: 'seed', roundCue: 'row' };
 const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'clack', roundCue: 'whistle' };
 const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };
 
