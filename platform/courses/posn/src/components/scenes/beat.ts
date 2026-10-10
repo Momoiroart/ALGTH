@@ -146,15 +146,20 @@ export function useDirector(box: string, mark: string | null, act: string, actCu
   const playing = useRef<string | null>(null);
   director.current ??= new Director(next => setStage({ ...next, box: next.phase === 'idle' ? null : playing.current }), name => cue(name, { box: sound.current.box, texture: name === 'fits' ? sound.current.texture : undefined }));
   const was = useRef({ box, mark });
+  // The render that brings the new mark is already the commit's first frame: it reads as highlight, so a scene never draws
+  // the verdict before the beat starts (the Director's own phases only begin in the effect below).
+  const pending = was.current.box === box && was.current.mark !== mark && !!mark;
   useEffect(() => {
     const before = was.current; was.current = { box, mark };
     if (before.box !== box || before.mark === mark || !mark) return;
     playing.current = box;
     director.current?.commit(act, actCue, quiet);
     director.current?.verdict(mark, cueOf(mark), quiet);
+    // A burst or a still device plays no phases: render once more so the pending highlight never lingers.
+    setStage(current => ({ ...current }));
   }, [box, mark, quiet]);
   useEffect(() => () => director.current?.stop(), []);
-  return stage;
+  return pending && stage.phase === 'idle' ? { phase: 'highlight', act, verdict: null, box } : stage;
 }
 
 /** A polite live line at most once every `gap` ms (brief 3.13, check 56): a newer line waits and replaces an older waiting one. */

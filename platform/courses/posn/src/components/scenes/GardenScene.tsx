@@ -69,17 +69,17 @@ export function GardenMarker({ happy }: { happy: boolean }) {
  * (the cell is outside the scene), gone after the act. The pinned copy and still devices skip it.
  */
 const SEEDS = 6;
-function SeedFlight({ from, to, run }: { from: string; to: () => Element | null | undefined; run: number }) {
+function SeedFlight({ run, to }: { run: { n: number; from: string; row: number } | null; to: (row: number) => Element | null | undefined }) {
   const [path, setPath] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
   useLayoutEffect(() => {
     if (!run || still()) return;
-    const start = document.getElementById(from)?.getBoundingClientRect(); const end = to()?.getBoundingClientRect();
+    const start = document.getElementById(run.from)?.getBoundingClientRect(); const end = to(run.row)?.getBoundingClientRect();
     if (!start || !end || !start.width || !end.width) return;
     const x = start.left + start.width / 2, y = start.top + start.height / 2;
     setPath({ x, y, dx: end.left + end.width / 2 - x, dy: end.top + end.height * 0.7 - y });
-    const done = window.setTimeout(() => setPath(null), 640);
-    return () => window.clearTimeout(done);
-  }, [run]);
+    const done = setTimeout(() => setPath(null), 640);
+    return () => clearTimeout(done);
+  }, [run?.n]);
   if (!path) return null;
   return createPortal(
     <span className="garden-flight" aria-hidden="true" style={{ left: path.x, top: path.y, ['--dx' as string]: `${path.dx}px`, ['--dy' as string]: `${path.dy}px` }}>
@@ -145,7 +145,14 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
     : model.rounds.length ? [{ key: loop ? loop.name : '', rows: model.rounds.map(slot => slot.row), whole: true }] : [];
   // A bed keeps its key (its own first round) as its window moves, so a new plot never redraws the plots before it.
   const beds = allBeds.slice(-BED_WINDOW).map(bed => ({ ...bed, first: bed.rows[0], more: bed.rows.length > PLOT_WINDOW, rows: bed.rows.slice(-PLOT_WINDOW) }));
-  const next = model.next ? model.nextRow : -1;
+  // The verdict's signs in the world (the goal: the tower, Mok blown away, the "?" or saved sign; the fog's density; the
+  // next plot that goes at the goal) keep their last settled state through the neutral act (review 23:40: they changed at
+  // commit for a right value only). They catch up at the react.
+  const thinNow = model.rounds.length ? model.rounds.filter(each => each.sprout).length / model.rounds.length : 0;
+  const settledSigns = useRef({ goal: model.goal, thin: thinNow });
+  if (!holding) settledSigns.current = { goal: model.goal, thin: thinNow };
+  const { goal, thin } = settledSigns.current;
+  const next = goal !== 'reached' ? model.nextRow : -1;
   const stops = [...beds.flatMap(bed => bed.rows), ...(next >= 0 ? [next] : [])];
   // The chosen round is marked current only where it is drawn; otherwise the last stop keeps the tab stop, claiming nothing.
   const chosen = stops.includes(r) ? r : -1;
@@ -167,29 +174,32 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const lean = chosen >= 0 ? Math.min(8, 2 + Math.max(0, beds.find(bed => bed.rows.includes(chosen))?.rows.indexOf(chosen) ?? 0) * 1.5) : 0;
   // A11: a press on Tumtum dents and settles it, with a tap: the same neutral squish whatever the table holds.
   const [dent, setDent] = useState(0);
-  const press = () => { setDent(value => value + 1); cue('tap'); };
+  const press = () => { setDent(value => value + 1); if (!quiet) cue('tap'); };
   const helpers = (here: boolean) => (
     <span className="garden-helpers" aria-hidden="true">
       {here && <>
         {explorer && <span className="garden-explorer"><span className="garden-breathe">{explorer}</span></span>}
         <span className="garden-tumtum" style={{ ['--lean' as string]: `${lean}deg` }} onPointerDown={press}>
-          <span key={dent} className="garden-dent" data-on={dent > 0 || undefined}><FriendArt friend="tumtum" pose={tumtum} className="garden-breathe"/></span>
+          {/* Lean on the outer box, the dig on this one, the squish on the keyed inner one: no animation undoes another. */}
+          <span className="garden-dig"><span key={dent} className="garden-dent" data-on={dent > 0 || undefined}><FriendArt friend="tumtum" pose={tumtum} className="garden-breathe"/></span></span>
         </span>
       </>}
     </span>
   );
   // A13: the reward plays on a checked fits only (never saved, pattern or look): 300 ms from the react, then gone.
-  const [burst, setBurst] = useState(false);
-  const burstTimer = useRef(0);
+  const [burst, setBurst] = useState<number | null>(null);
+  const burstTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     if (!rewarded(phase, verdict) || still()) return;
-    setBurst(true); window.clearTimeout(burstTimer.current);
-    burstTimer.current = window.setTimeout(() => setBurst(false), REWARD_MS);
+    setBurst(fxRow); clearTimeout(burstTimer.current);
+    burstTimer.current = setTimeout(() => setBurst(null), REWARD_MS);
   }, [phase, verdict]);
-  useEffect(() => () => window.clearTimeout(burstTimer.current), []);
+  useEffect(() => () => clearTimeout(burstTimer.current), []);
   // A12: one flight per commit of a step (the loop's own value), from the main copy only.
-  const [flight, setFlight] = useState(0);
-  useEffect(() => { if (!quiet && commit && phase === 'highlight' && act === 'step') setFlight(value => value + 1); }, [phase, act, quiet, commit?.row, commit?.col]);
+  const [flight, setFlight] = useState<{ n: number; from: string; row: number } | null>(null);
+  useEffect(() => {
+    if (!quiet && commit && phase === 'highlight' && act === 'step') setFlight(was => ({ n: (was?.n ?? 0) + 1, from: commit.cellId, row: commit.row }));
+  }, [phase, act, quiet, commit?.row, commit?.col]);
   // Where the soil scrolls on its own (a fitted laptop page), the chosen plot is kept in view: only the soil scrolls, never
   // the page (Relief 15:32 P1 10: the latest and chosen beds must stay visible).
   const soilRef = useRef<HTMLDivElement>(null);
@@ -221,8 +231,6 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // committed rounds and nothing else (brief R2, check 16), and the fog never covers a written plot.
   // A14: the fog thins with the rounds whose every checked box fits (their sprouts) and nothing else; it drifts a little
   // on a look again and holds on saved (the marks only: never a value, never a count on screen).
-  const sprouted = model.rounds.filter(each => each.sprout).length;
-  const thin = model.rounds.length ? sprouted / model.rounds.length : 0;
   const fog = <span className="garden-fog" aria-hidden="true" style={{ ['--fog' as string]: (1 - 0.55 * thin).toFixed(2) }}><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>;
   // Plant on action (v2 plan 3.1): once the child settles the next round's loop value, its seed is in the plot with the
   // child's own text on the tag, before the rest of the round is written (model.planted: whether it is written, never
@@ -237,11 +245,11 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       onClick={() => onPick(row, col)} onKeyDown={event => keys.onKeyDown(event, row)}>{art}</button>
   );
   return (
-    <div className="trace-game-scene trace-garden" data-goal={model.goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
-      {commit && <SeedFlight from={commit.cellId} to={() => soilRef.current?.querySelector(`[data-stop="${commit.row}"]`)} run={flight}/>}
-      <Sky lit={model.goal === 'reached'}/>
+    <div className="trace-game-scene trace-garden" data-goal={goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
+      <SeedFlight run={flight} to={row => soilRef.current?.querySelector(`[data-stop="${row}"]`)}/>
+      <Sky lit={goal === 'reached'}/>
       {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
-      {model.goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
+      {goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
       {/* The variables as seed packets: the one being written speaks its sum, as the slimes do. */}
       <div className="garden-packets">
         {names.map((name, k) => {
@@ -285,7 +293,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
                 const grown: SlotState = row === fxRow && holding ? 'saved' : each === 'look' ? 'look' : round.get(row)?.sprout ? 'walked' : 'saved';
                 return plot(row, `${roundOf(row)}${word(each)}`, <>
                   <Plant state={grown}/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>
-                  {row === fxRow && <Effects burst={burst}/>}
+                  {(row === fxRow || row === burst) && <Effects burst={burst === row}/>}
                 </>, { 'data-state': each });
               })}
               {inline && next >= 0 && <>{plot(next, t.sceneNext, nextArt, { 'data-next': '' })}{fog}</>}
@@ -304,8 +312,8 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         )}
         </div>
         {burst && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
-        {model.goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
-        {model.goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
+        {goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
+        {goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
       </div>
     </div>
   );

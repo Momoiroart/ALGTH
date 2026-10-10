@@ -20,7 +20,7 @@ import { valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { sceneFor } from './scenes/index.ts';
-import { useDirector, useLiveLine } from './scenes/beat.ts';
+import { ACT_MS, still, useDirector, useLiveLine } from './scenes/beat.ts';
 import { actCue, stageCue } from './feedback.ts';
 import { actOf } from '../stage/world.ts';
 
@@ -75,19 +75,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
   const { Scene, Marker, roundCue, fitsCue, ownTrack, freshPerRound } = sceneFor(module, recipe);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
-  // A round the child just finished right: its dot pops once (GSAP; a calm or lite device keeps it still).
   const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
-  useEffect(() => {
-    const was = lastWalked.current; lastWalked.current = walkedCount;
-    if (walkedCount <= was || quiet) return;
-    // The module's round sound plays even when the round's dot is outside the path's window (Relief P3).
-    if (roundCue) cue(roundCue);
-    const dot = dots.current[leader];
-    if (!dot) return;
-    let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
-    void loadMotion().then(gsap => { if (gsap && live) tween = gsap.fromTo(dot, { scale: 1 }, { scale: 1.3, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); });
-    return () => { live = false; tween?.progress(1).kill(); };
-  }, [walkedCount, leader, quiet, roundCue]);
   // One tab stop for the path: the arrow keys move between rounds (Relief 14:19 P3).
   const step = (event: KeyboardEvent, k: number) => {
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;
@@ -133,6 +121,26 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const act = actOf(recipe, col);
   const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
   const phase = stage.phase;
+  // A round the child just finished right: its sound and its dot's pop are the verdict, so they wait for the commit's react
+  // (v2 plan 3.0: never during the neutral act). A burst that cut the beat, or a still device, plays them without waiting.
+  const tween = useRef<{ progress: (value: number) => { kill: () => void } } | null>(null);
+  const roundDue = useRef<ReturnType<typeof setTimeout> | null>(null); const latest = useRef({ leader, roundCue }); latest.current = { leader, roundCue };
+  const celebrate = () => {
+    roundDue.current = null;
+    // The module's round sound plays even when the round's dot is outside the path's window (Relief P3).
+    if (latest.current.roundCue) cue(latest.current.roundCue);
+    const dot = dots.current[latest.current.leader];
+    if (dot) void loadMotion().then(gsap => { if (gsap) { tween.current?.progress(1).kill(); tween.current = gsap.fromTo(dot, { scale: 1 }, { scale: 1.3, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); } });
+  };
+  useEffect(() => {
+    const was = lastWalked.current; lastWalked.current = walkedCount;
+    if (walkedCount <= was || quiet) return;
+    if (still()) { celebrate(); return; }
+    if (roundDue.current) clearTimeout(roundDue.current);
+    roundDue.current = setTimeout(celebrate, ACT_MS.highlight + ACT_MS.act.step! + ACT_MS.react);
+  }, [walkedCount, quiet]);
+  useEffect(() => { if (phase === 'react' && roundDue.current) { clearTimeout(roundDue.current); celebrate(); } }, [phase]);
+  useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); tween.current?.progress(1).kill(); }, []);
   const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
   const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
   const says = ended ? t.gameEnded : r < example ? t.stageGiven

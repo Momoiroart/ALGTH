@@ -1065,8 +1065,8 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
    drops into a new plot, a sprout grows when its round fits, a "?" stake leans in, and the lanterns rise at the end. */
 @media (prefers-reduced-motion:no-preference){
   html:not([data-motion=calm]) .garden-plot .garden-seed{animation:garden-drop .3s cubic-bezier(.16,1,.3,1) both}
-  html:not([data-motion=calm]) .garden-sprout{transform-origin:16px 28px;animation:garden-sprout .42s cubic-bezier(.34,1.56,.64,1) .12s both}
-  html:not([data-motion=calm]) .garden-ask{transform-origin:25px 30px;animation:garden-ask .3s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .garden-sprout{transform-origin:16px 28px;animation:garden-sprout .28s cubic-bezier(.34,1.56,.64,1) both}
+  html:not([data-motion=calm]) .garden-ask{transform-origin:25px 30px;animation:garden-ask .26s cubic-bezier(.16,1,.3,1) both}
   html:not([data-motion=calm]) .garden-lantern{animation:garden-rise 1.6s cubic-bezier(.16,1,.3,1) calc(var(--k) * 180ms) both}
   @keyframes garden-drop{0%{opacity:0;transform:translateY(-12px)}100%{opacity:1;transform:none}}
   @keyframes garden-sprout{0%{opacity:0;transform:scale(.3)}100%{opacity:1;transform:none}}
@@ -1105,13 +1105,11 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
   html:not([data-motion=calm]) .garden-breathe{animation:garden-breathe 3.4s ease-in-out infinite alternate}
   html:not([data-motion=calm]) .garden-explorer .garden-breathe{animation-duration:3.1s;animation-delay:-1.3s}
   html:not([data-motion=calm]) .garden-mok .garden-breathe{animation-duration:3.9s;animation-delay:-2.2s}
-  html:not([data-motion=calm]) .trace-garden[data-beat=act] .garden-tumtum{animation:garden-plant .42s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]) .trace-garden[data-beat=highlight] .garden-explorer{animation:garden-point .3s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]) .garden-mok[data-away]{animation:garden-away .6s cubic-bezier(.16,1,.3,1) both}
   /* Idle loops rest while the game is scrolled out of view (brief 3.6); a hidden tab already stops them. */
   .trace-player[data-game-out] .trace-arena .garden-breathe{animation-play-state:paused}
   @keyframes garden-breathe{0%{transform:none}100%{transform:scale(1.03,.97)}}
-  @keyframes garden-plant{0%,100%{transform:none}45%{transform:translateY(-8px) rotate(-8deg)}}
   @keyframes garden-point{0%,100%{transform:none}50%{transform:translateX(4px)}}
   @keyframes garden-away{0%{opacity:0;transform:translateX(-16px) rotate(-8deg)}100%{opacity:1;transform:none}}
 }
@@ -1143,7 +1141,7 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 .garden-explorer::after{content:"";position:absolute;left:12%;right:12%;bottom:-2px;height:6px;border-radius:50%;background:rgb(41 52 66/.18);z-index:-1}
 /* A10: Tumtum leans toward the chosen plot (the focus only). */
 .garden-tumtum{transform:rotate(var(--lean,0deg));transform-origin:50% 100%}
-.garden-dent{display:block;transform-origin:50% 100%}
+.garden-dig,.garden-dent{display:block;transform-origin:50% 100%}
 /* A14: the fog's density follows walked rounds only. */
 .garden-fog{opacity:var(--fog,1)}
 html[data-lite] .garden-firefly{box-shadow:none}
@@ -1155,7 +1153,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-puff{animation:garden-puff .4s cubic-bezier(.16,1,.3,1) .24s both}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=work][data-beat=act] .garden-drip{animation:garden-drip .36s cubic-bezier(.55,0,.75,.2) both}
   html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] .garden-bed:has(.garden-fx) .garden-stake{animation:garden-pop .36s cubic-bezier(.34,1.56,.64,1) both}
-  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-tumtum .garden-dent{animation:garden-dig .48s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-dig{animation:garden-dig .48s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]):not([data-lite]) .garden-dent[data-on]{animation:garden-squish .34s cubic-bezier(.34,1.56,.64,1)}
   html:not([data-motion=calm]):not([data-lite]) .garden-burst::before{animation:garden-glow .3s ease-out both}
   html:not([data-motion=calm]):not([data-lite]) .garden-burst>i{animation:garden-spark .3s cubic-bezier(.16,1,.3,1) both}
