@@ -678,3 +678,20 @@ describe('stage contract, phase 0 (plan 5.6; the Owner 10 Oct 21:32)', () => {
     expect(css).toContain('.trace-run-label{display:inline-grid}.trace-run-label>span{grid-area:1/1}.trace-run-label>span:not([data-on]){visibility:hidden}');
   });
 });
+
+describe('no computed end (Relief 21:57, plan 1.3)', () => {
+  it('a loop cell the code cannot check never ends the loop or cheers, even when its value fails the printed check', async () => {
+    const s = await setup(posn2560q1);
+    const loopColumn = s.recipe.loop!.column;
+    const unchecked = { ...s, recipe: { ...s.recipe, cells: s.recipe.cells.map(cell => (cell.column === loopColumn ? { ...cell, recipe: undefined } : cell)) } };
+    const end = s.real.length;
+    const rows = paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['99', '', '', '']]);
+    const html = stage(unchecked, rows, { row: end, col: 0 });
+    expect(html).not.toContain('data-ended="true"');
+    expect(text(html)).not.toContain('The loop is over!');
+    expect(html).not.toMatch(/class="trace-game-slot"[^>]*data-target="true"[^>]*data-mood="fits"/);
+    // The checked lesson still ends honestly on the child's fitting x = 11.
+    const honest = stage(s, paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]), { row: end, col: 0 });
+    expect(honest).toContain('data-ended="true"');
+  });
+});

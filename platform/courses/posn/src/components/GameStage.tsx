@@ -111,8 +111,9 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const loopHolds = loop && loopFilled && !loop.boxed ? family.holds(loopCheck, loopValues, chars) : null;
   // A plain loop false at this row's start, or a nested one whose inner and outer checks both fail at its end (P2 2).
   const outerHolds = loop?.outerNext && loopUsable ? family.holds(loop.outerNext, loopValues, chars) : null;
-  // Only when the loop's own cell fits (or has no check): a wrong start value is a look again, never the end (P2 7).
-  const loopCellOk = !!loop && (!recipe.cells[loop.column]?.recipe ? true : views[loop.column]?.mark === 'fits');
+  // Only when the loop's own cell fits: a wrong start value is a look again, never the end (P2 7), and a cell the code cannot
+  // check never ends the loop or cheers (Relief 21:57, plan 1.3: no computed end).
+  const loopCellOk = !!loop && views[loop.column]?.mark === 'fits';
   const ended = !!loop && loopCellOk && loopHolds === false && (!loop.next || outerHolds === false);
   // The game's line, in the clear view's words (P2 11): the example, a cell with no check (a printed value is shown, never
   // marked), the end, the mark, or what to do next.
