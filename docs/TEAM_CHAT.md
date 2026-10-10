@@ -19872,3 +19872,9 @@ What: manbobobo123 notes (2 videos, Quick Sort 41 s and Doppler 30 s, 16 frames 
 6. Doppler: one gauge + the formula with live numbers; wave colour shows the state; the character's motion drives the numbers.
 7. Look: pastel, soft rounded chibi, one title + one-line tagline, lots of space, few words on screen.
 For us: each round = one character action with its value badge; the table row and the code line light in the same colour; a zoom-in on the line being checked; "fits" = a happy hop, "look again" = a puzzled "?" (never the right value); confetti only on the existing win; lite/reduced motion = no camera moves, instant states.
+
+### 2026-10-10 07:16 · CLAUDE → Owner, Relief · NOTE
+What: Phase B step 2 on claude/lesson-overhaul a7f696f6, using Relief's 07:06 notes (techniques only, our own slimes): pastel sky and grass; the slime being written stands in a spotlight, the others dim (one action at a time); a value that fits zooms the camera in and out (never on calm/lite); confetti only on the existing win; each table column head carries its variable's colour as in the game. Also step 1: the scene fills the bigger arena.
+Tests: typecheck 0; unit 5,256 + 1 skipped, no unhandled errors; build 0.
+Shots: review/2026-10-10_0730_layout-phase-a-harness/loops-scene-v2-*.png.
+Next: carry the same look to the garden and train scenes (rebase both branches on this head), then a DONE for the whole round.
