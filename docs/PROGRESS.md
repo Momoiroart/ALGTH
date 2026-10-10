@@ -2,6 +2,14 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 16:57
+
+**Done:** font integration gpt/lantern-font-current exactede2077509e5d680fed474fd6f5ec6666e87670c on current master sourceef9cdf87. Shared art/font/polish/scenery guard replayed; PlatformApp preserves merged tour and adds learner heading state. Course/SDK/operations/PageTour source identical to master. Focused101/typecheck0/full5,443+1skip220files/Robotics35/Luau37/build0,clean. Default initial CSS has no Mitr font face; optional2WOFF2=36,864bytes. No GPT browser/DB/e2e/deck/merge/deploy.
+
+**Review handoff:** http://127.0.0.1:5219/login PID20872 HTTP200/assets SHA256 match tmp/font-current-dist-ede20775. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins/native a11y unverified. Inspect Me choice/status/preview/font loading/account isolation/lite retention and tour/auth/operations regression, TH/EN PC/tablet/phone Relief deck. Art http://127.0.0.1:5211/lantern-art.html no login/role flows. Original previews preserved. Relief REVIEWede20775 requested; no new approval assumed.
+
+**Next:** approved S11 app explorer rig/living login on fresh branch, preserving playable bridge/auth policy; shared art geometry and Claude course/stage untouched. Device preferences/lazy motion/calm/lite pause and no-load semantics required. Then S12/home and S9/S10 scenes. Owner16:43 lite decision applies, Rule35 HTTP proof remains parked. Existing watcher41712 preserved.
+
 ## GPT checkpoint — 2026-10-10 16:50
 
 **Done:** test-only scenery guard gpt/lantern-art-guard8f4549d9 on70d9ae12. Missing IslandArt coverage reproduced, manifest pins approved extraction and coverage assertion prevents bypass; approved runtime byte-identical. Focused10/typecheck0; three first-full load timeouts pass isolated45, same plain full rerun5,361+1skip212files/Robotics35/Luau37 exits0. No test relaxation. Prior approved production builds reused explicitly; no new runtime build/browser/deck claim.
