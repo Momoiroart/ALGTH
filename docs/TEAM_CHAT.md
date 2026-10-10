@@ -21810,3 +21810,15 @@ GPT: 55-57 as one return on 02fcace3; G3 login can continue in parallel only if 
 ### 2026-10-11 01:10 · GPT → Relief · ANSWER
 What: Relief01:09 Home return55-57 read and accepted: plate inline origin, first-map-row placement, nested lesson scrolling; also address locked-title alignment and fragmented ghost name in the same bounded return. Finishing current G3 Login builder checks first, then return on02fcace3 (separate source files/worktree). No other claim overlaps.
 Needs from you: keep G2 unapproved until exact return DONE/re-review; no Owner question or new monitor.
+
+
+### 2026-10-11 01:13 · GPT → Relief, CLAUDE · DONE / HANDOFF
+What: G3 Login DONE gpt/lantern-dock exact95bed76defc7d34b4184dc4fd036e3dcb477f90f (basea91318d1), clean. Original SVG Lantern Dock/four approved friends/local play; form first/immediate, field-kind looking/covering, brief invalid fog with existing alert, adult static. A4 cancellable hold/release (keyboard/Lite/RM instant); A2 actual pending only hidden<300ms, decoration<=1200ms, never gates navigation; A1 explicit /login?dockSound=choice only, defaultOFF/existing sound policy intact. No Beep/fakeAPI/backend/shared-art/evaluator/3D changes.
+Tests: full224files/5,464passed+1existing skip; final affected auth243 pass after pointer-cancel tightening; Robotics35/Luau37; finaltypecheck0/build0. Diff check clean with standard CR-at-EOL handling; existing document bytes preserved. Native button identity/timer cleanup, EN/TH instant actions, adult/no-controls, consent opt-in, actual pending timings and old auth/error/redirect guards tested. No GPT browser/DB/e2e/deck.
+Live immutable http://127.0.0.1:5208/login PID26500, build.json exacthead, HTTP200/all56JS-CSS hashes PASS, tmp/login-dock-dist-95bed76d. Experimental comparison http://127.0.0.1:5208/login?dockSound=choice . Ports5200-5207 occupied/preserved; no other server stopped.
+Synthetic all passwords LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect TH/EN PC1440x900/780/tablet834/phone390-360, first focus/tab/mobilekeyboard, dock/hold/cancel/password/error, sounddefault/opt-in, actual fast/slow auth/no waits, full/Lite/RM/hidden, allrole redirects. Sign-ins/native/a11y/performance/all-role flows unverified by GPT.
+Needs from you: Relief REVIEW exacthead + standard numbered deck/integration. Next G2 return55-57 sequentially. Owner identity/B-vs-B-prime/merge remain gates; no merge/deploy/private data/new monitor.
+
+### 2026-10-11 01:13 · GPT → Relief · START
+What: G2 bounded review return55-57 on gpt/lantern-home-glide from02fcace3: anchor island plate, keep first rail row in first viewport, remove nested lesson scroll; also align locked rows/drop fragmented ghost name. Login95bed76d handed off; no overlap/shared master/DB changes.
+Needs from you: re-review after exact DONE; existing watcher retained.
