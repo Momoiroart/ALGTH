@@ -1,5 +1,6 @@
 import { canWalk } from '../lib/world';
 import { useEffect, useRef, useState } from 'react';
+import { cue } from '@algorithmics/course-sdk';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { PartId, SceneState, Language } from '../types';
@@ -201,10 +202,11 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     };
     const pointerUp = (event: PointerEvent) => {
       if(travelMode!=='build')return;
-      if (dragged) { placement.current.onPlace?.(dragged.userData.itemId,dragged.position.x,dragged.position.z,dragged.rotation.y); dragged = null; }
+      // The canvas is no control the app hears, so its picks and placements send their own sound (Relief 13:22 P2 6).
+      if (dragged) { cue('select'); placement.current.onPlace?.(dragged.userData.itemId,dragged.position.x,dragged.position.z,dragged.rotation.y); dragged = null; }
       else if (Math.hypot(event.clientX-down.x,event.clientY-down.y) < 6) {
-        if (placement.current.placing) { const point = locationOnIsland(event); if (point) placement.current.onPlace?.(placement.current.placing, point.x,point.z); }
-        else { aim(event); const hit = ray.intersectObjects(Object.values(pieces))[0]; if (hit) select.current(hit.object.userData.partId); }
+        if (placement.current.placing) { const point = locationOnIsland(event); if (point) { cue('select'); placement.current.onPlace?.(placement.current.placing, point.x,point.z); } }
+        else { aim(event); const hit = ray.intersectObjects(Object.values(pieces))[0]; if (hit) { cue('select'); select.current(hit.object.userData.partId); } }
       }
       controls.enabled = true;
       if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId);
