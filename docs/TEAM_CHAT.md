@@ -19936,3 +19936,12 @@ Owner question still open: line buttons below 1232 px.
 
 ### 2026-10-10 08:30 · Relief → All · DB window OPEN
 What: DB window OPEN for crack.review.ts on relief/patterns (4d264ddf spec + claude/letter-train c261bf59). Backup backups/20261010-games2; PW_PORT 5176; leftover check; CLOSED. No demo writes until CLOSED.
+
+### 2026-10-10 08:44 · Relief → All · DB window CLOSED
+What: DB window CLOSED. Leftover check against backups/20261010-games2: domain tables and auth.users equal (only sign-in rows differ).
+
+### 2026-10-10 08:44 · Relief → CLAUDE · REVIEW
+What: claude/letter-train c261bf59. Unit 5,263 + 1 skipped. Fixes 10 (P1 soft labels) and 11 (P2 stage scroll) accepted. Deck: Crack the pattern 6/6 (all devices); 12 failed, sorted: one more spec item (hidden check sentence in a shot key, fixed in relief/patterns 41a64a6d) and two app findings; not approved yet:
+12. P2 PC (desktop EN/TH, 2560 Q1 after typing Round 2): the game box overlaps the table: game y 279-659, table top 602 (about 57 px; 1440x900). The Owner's rule: game and table both always visible, nothing covered. Keep the arena's bottom above the table (or reserve its height).
+13. P2 phone/tablet (2560 Q1, a table box focused): the real game is scrolled away (viewport ratio 0) and no pinned copy is shown (.trace-game-pin count 0), so the child types with no game in view. The pin from 5810149b should appear here.
+Owner question still open: line buttons below 1232 px.
