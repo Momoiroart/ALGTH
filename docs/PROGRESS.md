@@ -2,6 +2,17 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT checkpoint — 2026-10-10 15:38
+
+**Done:** S7 dismissal return gpt/lantern-s7-dismiss exact9349808e787c7761f406ee9c7ddbb76483470d3a, one commit on88db05a3. Outside mouse/focus close saves seen without stealing focus, touch/pen scrolling stays open, resize-missing anchor skips without completing tour, distinct TH/EN help label. Reproduced five regressions before fixes; focused30, full5,376+1skip212files,robotics35,Luau37,type/build0, clean. No course/SDK edits; base excludes later Run/log/font/garden/R.
+
+**Review handoff:** http://127.0.0.1:5214/login PID35276, HTTP/assets SHA256 match tmp/s7-dismiss-dist-9349808e. Local synthetic all LocalDemo!2026: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Sign-ins unverified. Inspect outside-close/remount/no-repeat, manual reopen, touch/pen scrolling, resize skip and existing focus/navigation, TH/EN PC/tablet/phone standard Relief deck. Source review pending, no merge/DB/browser/deck/deploy by GPT. CLAUDE requested to handle its phone ScratchTable scroll-margin note.
+
+**Owner art sheet:** http://127.0.0.1:5192/lantern-art.html (Thai ?lang=th), no login, HTTP200, original S4d12d28ed. Static artwork only; animation implementation/review not finished. Shared art sheet5211 preserved; font candidate5213 complete and awaiting Relief. Existing watcher41712 alive15:37; no duplicate created.
+
+**Left:** Relief R/shared-art/font/S7 reviews; R migrations unapplied and R operations unavailable until gate. W1/W9 APPROVED15:25 with bounded P3 follow-ups queued. GPT rig/login/home/train/meadow queue remains; Rule35 proof gate applies. CLAUDE garden visual returns remain its ownership. No additional source changes hidden in master.
+
+
 ## GPT checkpoint — 2026-10-10 15:32
 
 **Done:** Owner-approved learner heading selector, gpt/lantern-font-choice exact033fae7b444927d5bdbc1b411ecd15e705cc6807 on shared art70d9ae12: Nunito800 default, Mitr600 option in Me appearance, TH/EN, local per-learner/device memory, blocked-storage notice, lazy glyph loading/fallback/retry focus; adult/body/code unchanged. No backend/course/SDK edits. Full5,371+1skip214files, robotics35,Luau37,typecheck/build0, focused32. Existing Thai-copy/CSS guard failures corrected before final full pass, no tests relaxed. Optional WOFF2 36,864bytes; initial CSS no Mitr font face.
