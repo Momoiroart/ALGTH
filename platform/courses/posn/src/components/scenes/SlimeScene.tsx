@@ -5,6 +5,7 @@ import { loadMotion } from '@algorithmics/course-sdk';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import type { GameSceneProps } from './index.ts';
+import { Track } from './primitives.tsx';
 
 /** The slimes' colours: one per variable, in the order they appear. */
 import { VAR_COLOURS as COLOURS } from './colours.ts';
@@ -29,7 +30,7 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, walked, gate, soft }: GameSceneProps) {
+export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model }: GameSceneProps) {
   // Sizes follow the values (bigger values, bigger slimes), between 0.8 and 1.3 of the base.
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
@@ -40,10 +41,6 @@ export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, ex
   // The camera (Relief 07:06, the reference videos): a value that fits zooms in on its slime for a moment, then back out;
   // a calm or lite device never moves it (loadMotion gives null).
   const sceneRef = useRef<HTMLDivElement>(null);
-  // The journey's stones: a window of up to six rounds around the chosen one.
-  const STONES = 6;
-  const from = Math.max(0, Math.min(r - 2, rows.length - STONES));
-  const shown = rows.map((_, k) => k).slice(from, from + STONES);
   const fits = target >= 0 && view?.mark === 'fits';
   useEffect(() => {
     const el = sceneRef.current;
@@ -62,7 +59,7 @@ export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, ex
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
           <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
-            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} data-hint={t.gamePick} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
+            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
             {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
             {isTarget && (
               <span className="trace-game-bubble" aria-hidden="true">
@@ -84,14 +81,12 @@ export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, ex
         );
       })}
       </div>
-      {/* The journey (Relief 07:17: a path the slime walks one step per round, the loop's check as its gate): visual only,
-          the frame's round dots are the way to move between rounds by keyboard. */}
-      <div className="trace-journey" aria-hidden="true" style={{ ['--stones' as string]: shown.length, ['--at' as string]: Math.max(0, r - from) }}>
-        {shown.map(k => <span key={k} className="trace-journey-stone" data-walked={walked[k] || undefined} data-now={k === r || undefined}>{k + 1}</span>)}
-        <span className="trace-journey-hero"><Slime colour={COLOURS[0]} mood={walked[r] && r >= example ? 'fits' : view?.mark === 'look' ? 'look' : 'idle'} size={0.8}/></span>
-        {gate && <span className="trace-journey-gate" data-holds={gate.holds === null ? undefined : String(gate.holds)} data-ended={ended || undefined}>
-          <code translate="no" lang="en" dir="ltr"><Boxed text={gate.text} locale={locale}/></code></span>}
-      </div>
+      {/* The journey (Relief 07:17) on the engine's Track (brief R2, B5): the child's committed rounds as stones, one plain
+          next stone, the fog, and the loop's check as the gate at the far end; the hero stands on the chosen round. */}
+      <Track t={t} model={model} roundOf={roundOf} onPick={onPick} onChoose={onChoose} stoneRef={stoneRef}
+        explorer={<Slime colour={COLOURS[0]} mood={model.slots.find(slot => slot.row === r)?.state === 'walked' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle'} size={0.8}/>}
+        goal={gate && <span className="trace-journey-gate" data-holds={gate.holds === null ? undefined : String(gate.holds)} data-ended={ended || undefined}>
+          <code translate="no" lang="en" dir="ltr"><Boxed text={gate.text} locale={locale}/></code></span>}/>
     </div>
   );
 }

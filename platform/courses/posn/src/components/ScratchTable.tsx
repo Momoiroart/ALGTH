@@ -5,6 +5,7 @@
 // loop, or each loop, makes.
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
+import { cue } from '@algorithmics/course-sdk';
 import { lineList } from '../copy.ts';
 import { columnInputs, DID_NOT_RUN, fill, holds, isCharVar, loopChain } from '../trace-core.ts';
 import type { TraceColumn } from '../types.ts';
@@ -52,9 +53,11 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     : column.at === 'out' ? `${fill(t.line, { n: column.line })}, ${column.code}, ${t.printsCell}`
     : `${fill(t.line, { n: column.line })}, ${column.code}, ${fill(t.writes, { var: column.var })}`;
   const onKeyDown = (event: KeyboardEvent<HTMLInputElement>, round: number, col: number) => {
-    if (event.key !== 'Enter') return;
+    if (event.key !== 'Enter' || event.nativeEvent.isComposing) return;
     event.preventDefault();
     const next = document.getElementById(col + 1 < width ? cellId(round, col + 1) : cellId(round + 1, 0)) ?? document.getElementById(`${id}-answer`);
+    // Enter at a round's last box steps to the next round (S2 hook); an IME's Enter only ends its composition.
+    if (col + 1 === width && next) cue('step');
     next?.focus();
   };
   // Below 760 px the "→ line N" strip and the column headers stick to the top of the screen (trace.css). Their measured
@@ -85,8 +88,11 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
       if (target.getBoundingClientRect().top < cover) target.scrollIntoView({ block: 'nearest' });
     });
   };
+  // The first empty box of the child's rows: where the guided tour hands focus back (GPT S7).
+  const firstRow = rows.findIndex(row => row.some(cell => !cell.trim()));
+  const firstEmpty = { row: firstRow, col: firstRow < 0 ? -1 : rows[firstRow].findIndex(cell => !cell.trim()) };
   return (
-    <section ref={sectionRef} className="trace-scratch" aria-labelledby={`${id}-work-title`} onFocus={unobscure}>
+    <section ref={sectionRef} className="trace-scratch" aria-labelledby={`${id}-work-title`} onFocus={unobscure} data-tour="table">
       <h3 id={`${id}-work-title`}>{t.workingTitle}</h3>
       <p id={`${id}-work-help`} className="trace-help"><Prose text={t.workingHelp}/>{sparse && <>{' '}<Prose text={t.sparseHelp}/></>}</p>
       {/* Always shown, its note row always there (Relief 12:39 P2 5): focus and blur never move the table, so a click on a
@@ -152,7 +158,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                   const flagged = !!flag && flag.round === round && flag.col === c;
                   return (
                     <td key={c} data-flag={flagged || undefined}>
-                      <input id={cellId(round, c)} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
+                      <input id={cellId(round, c)} data-tour-first-empty={i === firstEmpty.row && c === firstEmpty.col || undefined} value={value} maxLength={12} inputMode={kinds[c].input} enterKeyHint="next" autoComplete="off" autoCorrect="off"
                         autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
                         placeholder={i === 0 ? table.columns[c].guide : undefined} title={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}

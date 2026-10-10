@@ -1,16 +1,95 @@
 :root {
+  /* Primitives: the approved Lantern Isles palette (brief 3.2–3.6). */
+  --paper: #fbf8f3;
+  --surface: #ffffff;
+  --ink: #1b2440;
+  --ink-muted: #5b6275;
+  --edge-card: #cbbfae;
+  --edge-input: #8c8576;
   --font-body: Nunito, "Noto Sans Thai", sans-serif;
-  --color-ink: #25334b;
-  --color-background: #f7f8fc;
+  --font-display: Nunito, "Noto Sans Thai", sans-serif;
+  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --type-display: clamp(32px, 3.6vw, 48px);
+  --type-h1: clamp(26px, 2.8vw, 36px);
+  --type-h2: clamp(20px, 2vw, 26px);
+  --type-body: 16px;
+  --type-small: 14px;
+  --type-hud: 15px;
+  --leading-body: 1.6;
+  /* Semantic colours. Primary/soft/on-primary remain writable by ThemeSync. */
+  --color-ink: #1b2440;
+  --color-background: var(--paper);
   --color-surface: #ffffff;
   --color-primary: #663bc4;
+  --color-on-primary: #ffffff;
   --color-primary-soft: #eee7fb;
-  --color-border: #e2e5ef;
-  --color-muted: #5a657a;
-  --radius-control: 12px;
-  --radius-card: 24px;
+  --color-border: var(--edge-card);
+  --color-input-border: var(--edge-input);
+  --color-muted: #5b6275;
+  --color-focus: var(--color-ink);
+  --color-focus-offset: #ffffff;
+  --color-tab-track: #f1ece4;
+  --color-tag: #fff8e7;
+  --color-fits: #166534;
+  --color-fits-bg: #dcfce7;
+  --color-look: #9a3412;
+  --color-look-bg: #ffedd5;
+  --color-saved: #334155;
+  --color-saved-bg: #f1f5f9;
+  --island-meadow: #2ba59a;
+  --island-meadow-ink: #0f766e;
+  --island-garden: #5a9e3a;
+  --island-garden-ink: #3f7a25;
+  --island-train: #e2a33a;
+  --island-train-ink: #8a5a12;
+  --radius-control: 14px;
+  --radius-card: 20px;
+  --radius-stage: 24px;
+  --radius-chip: 999px;
   --target-size: 44px;
+  --e1: 0 1px 2px rgb(27 36 64 / .08);
+  --e2: 0 4px 12px -2px rgb(27 36 64 / .12);
+  --e3: 0 16px 40px -12px rgb(27 36 64 / .25);
+  --card-highlight: inset 0 1px 0 rgb(255 255 255 / .53);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --ease-io: cubic-bezier(.7, 0, .2, 1);
+  --duration-press: 120ms;
+  --duration-quick: 150ms;
+  --duration-enter: 300ms;
+  --duration-exit: 200ms;
+  --duration-beat: 900ms;
+  --duration-celebrate: 600ms;
+  /* Component aliases; new HKICO/Python scenes consume these without POSN imports. */
+  --card-shadow: var(--e2), var(--card-highlight);
+  --control-border: var(--color-input-border);
+  --focus-width: 3px;
+  --focus-offset: 2px;
   --purple: var(--color-primary);
   --line: var(--color-border);
   --muted: var(--color-muted);
+}
+
+:root[data-theme=dark] {
+  --color-input-border: #98a5bf;
+  --color-focus-offset: #151b2b;
+  --color-tab-track: #151b2b;
+  --card-highlight: inset 0 1px 0 rgb(255 255 255 / .08);
+  --color-tag: #fff8e7;
+}
+
+/* Calm preserves depth, lite removes it. Neither setting changes sound. */
+:root[data-motion=calm] {
+  --duration-press: .01ms;
+  --duration-quick: .01ms;
+  --duration-enter: .01ms;
+  --duration-exit: .01ms;
+  --duration-beat: .01ms;
+  --duration-celebrate: .01ms;
+}
+:root[data-lite] {
+  --e1: none;
+  --e2: none;
+  --e3: none;
+  --card-shadow: none;
+  --card-highlight: none;
 }

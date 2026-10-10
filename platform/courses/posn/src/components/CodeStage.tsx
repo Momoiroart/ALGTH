@@ -11,7 +11,9 @@ import type { PlayerCopy } from '../copy.ts';
 import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellSource, CellView, StageCell, StageRecipe, UnitRef } from '../stage/model.ts';
-import { rowViews, type StageFamily } from '../stage/run.ts';
+import { rowViews, valueAt, type StageFamily } from '../stage/run.ts';
+// valueAt moved to stage/run.ts (the scene model reads it too); re-exported for the callers that import it here.
+export { valueAt };
 import { softMark } from '../stage/jump.ts';
 import { GameStage } from './GameStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
@@ -50,18 +52,6 @@ export function sourceName(t: PlayerCopy, cell: StageCell, round: string): strin
   return fill(t.stageSourceLine, { unit: unitName(t, cell.unit), round });
 }
 
-/**
- * The value a variable holds at column `col` of row `r`: the latest of its cells up to there; before its first cell in
- * the row, that row's own row-start cell (the child's value, or ?); else, only where the code carries it from the row
- * before (recipe.carry), the row before's value (Relief 12:39 P2 1: never a carry the lesson withholds).
- */
-export function valueAt(recipe: StageRecipe, rows: readonly (readonly string[])[], name: string, r: number, col: number): { value: string; carried: boolean } {
-  for (let c = col; c >= 0; c--) if (recipe.cells[c].target === name) return { value: norm(rows[r]?.[c]), carried: false };
-  const start = recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === name);
-  if (start >= 0) return { value: norm(rows[r]?.[start]), carried: false };
-  const from = recipe.carry[name];
-  return from ? { value: norm(rows[r - 1]?.[from.column]), carried: true } : { value: '', carried: true };
-}
 /** A variable's value at the end of each row up to `r`: its last column in the row. */
 function history(recipe: StageRecipe, rows: readonly (readonly string[])[], name: string, r: number): string[] {
   let last = -1;

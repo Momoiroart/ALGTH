@@ -1,0 +1,267 @@
+// The scene engine's model (Lantern Isles brief R1-R7, R10; section 7 checks 13-16, 20a, 21 and 26). Synthetic learner
+// rows only: the child's rows are built from the real run or from edits of it, never from a person.
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { boxed } from './box.ts';
+import { traceLessons } from './lessons.ts';
+import { posn2560q1, posn2560q2 } from './lessons/theory2560.ts';
+import { posn2564q2, posn2564q3 } from './lessons/theory2564.ts';
+import { BeatDriver, BEAT_MS, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
+import { sceneFor } from './components/scenes/index.ts';
+import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx';
+import { copyFor } from './components/shared.ts';
+import { posn2564q6 } from './lessons/theory2564.ts';
+import { cFamily, cRecipe } from './stage/c.ts';
+import { codeLiterals, drawable, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
+import { deriveRounds, isCharVar, lessonLines, paperRows } from './trace-core.ts';
+import type { CompiledTrace, TraceLesson } from './types.ts';
+
+async function setup(raw: TraceLesson, trace?: CompiledTrace) {
+  const { lesson, trace: shown } = boxed(raw, trace ?? await raw.trace());
+  const code = lessonLines(lesson); const rounds = deriveRounds(shown, lesson.table, code);
+  const recipe = cRecipe(lesson, code);
+  const chars = new Set(shown.vars.filter(name => isCharVar(shown, name)));
+  const charTargets = lesson.table.columns.map(column => isCharVar(shown, column.var));
+  const real = rounds.rows.map(round => lesson.table.columns.map(column => round.cells[column.id]?.value ?? ''));
+  return { lesson, code, rounds, recipe, chars, charTargets, real };
+}
+type Setup = Awaited<ReturnType<typeof setup>>;
+/** The child's table: the examples, then these child rows. */
+const sheet = (s: Setup, mine: string[][]) => paperRows(s.rounds, s.lesson.table, mine);
+const model = (s: Setup, rows: string[][], row = rows.length - 1, col = 0) =>
+  sceneModel({ recipe: s.recipe, family: cFamily, rows, row, col, example: s.lesson.table.example, chars: s.chars, charTargets: s.charTargets, code: s.code });
+
+describe('scene model: slots, Mok and the goal (checks 15 and 16)', () => {
+  it('k committed rounds give k slots (the last six, older ones in the strip), Mok at k, and one plain next slot', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    for (let k = 0; k <= 9; k++) {
+      const rows = sheet(s, s.real.slice(example, example + k));
+      const m = model(s, rows);
+      expect(m.slots.length + m.earlier.length, `k=${k}`).toBe(k);
+      expect(m.slots.length).toBe(Math.min(k, SCENE_SLOTS));
+      expect(m.mok).toBe(k);
+      expect(m.next).toBe(true);
+    }
+    // A half-written round is not committed: Mok stays.
+    const half = sheet(s, [...s.real.slice(example, example + 2), [s.real[example + 2][0], '', '', '']]);
+    expect(model(s, half).mok).toBe(2);
+    // Mok follows committed rounds only, wherever the child's focus is.
+    const rows = sheet(s, s.real.slice(example, example + 4));
+    expect(model(s, rows, example, 2).mok).toBe(4);
+  });
+  it('the goal shows only when the child’s end-check cell fits; look again keeps it fogged with "?"', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const loopColumn = s.recipe.loop!.column;
+    // The whole run, then the round the child adds with the value that ends the loop (x = 11) and dashes: it fits.
+    const ending = (x: number) => s.lesson.table.columns.map((_, c) => (c === loopColumn ? String(x) : '—'));
+    const all = s.real.slice(example);
+    const last = Number(all.at(-1)![loopColumn]);
+    const done = model(s, sheet(s, [...all, ending(last + 1)]));
+    expect(done.goal).toBe('reached');
+    expect(done.next).toBe(false);
+    // The run without that round: fog.
+    expect(model(s, sheet(s, all)).goal).toBe('fog');
+    // The ending value is wrong (12): the check is false but the cell does not fit: look, still a next slot.
+    const look = model(s, sheet(s, [...all, ending(last + 2)]));
+    expect(look.goal).toBe('look');
+    expect(look.next).toBe(true);
+  });
+  it('a boxed loop never shows its goal (the bound is the lesson’s trap)', async () => {
+    for (const raw of traceLessons) {
+      const s = await setup(raw);
+      if (!s.recipe.loop?.boxed) continue;
+      expect(model(s, sheet(s, s.real.slice(s.lesson.table.example))).goal, raw.id).toBe('fog');
+    }
+  });
+});
+
+describe('scene model: holders, tray, line and round (checks 21, 22 and 26)', () => {
+  it('holders show only the child’s text, sized against the child’s own largest number', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const rows = sheet(s, s.real.slice(example, example + 3));
+    const m = model(s, rows, example + 2, s.lesson.table.columns.length - 1);
+    for (const holder of m.holders) {
+      expect(rows.flat()).toContain(holder.text);
+      if (holder.size !== null) { expect(holder.size).toBeGreaterThanOrEqual(0); expect(holder.size).toBeLessThanOrEqual(1); }
+    }
+    expect(m.holders.filter(holder => holder.active)).toHaveLength(1);
+    // A blank chosen cell has no tray; a written one carries the child's text.
+    const blank = sheet(s, [['', '', '', '']]);
+    expect(model(s, blank, example, 0).tray).toBeNull();
+    expect(model(s, rows, example, 0).tray).toEqual({ name: 'x', text: rows[example][0], mark: 'fits' });
+  });
+  it('the line is the static column map, even where the branch that ran differs (2560 Q2’s if (x%7)==0)', async () => {
+    const s = await setup(posn2560q2);
+    const rows = sheet(s, s.real.slice(s.lesson.table.example));
+    for (let c = 0; c < s.recipe.cells.length; c++)
+      for (let r = s.lesson.table.example; r < rows.length; r++) expect(model(s, rows, r, c).unit).toEqual(s.recipe.cells[c].unit);
+    expect(model(s, rows, s.lesson.table.example, 0).plate).toBe(s.recipe.cells[0].text);
+  });
+  it('a round is complete only when every cell fits; a look again or an unchecked cell is not', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const rows = sheet(s, s.real.slice(example, example + 2));
+    expect(model(s, rows, example, 0).roundComplete).toBe(true);
+    expect(model(s, rows, example, 0).slots[0].state).toBe('walked');
+    const slip = sheet(s, [s.real[example], s.real[example + 1].map((value, c) => (c === 2 ? String(Number(value) + 5) : value))]);
+    expect(model(s, slip, example + 1, 0).roundComplete).toBe(false);
+    expect(model(s, slip).slots[1].state).toBe('look');
+    // A lesson with a column the code cannot check (a printed value): its rounds are saved, never walked.
+    for (const raw of traceLessons) {
+      const t = await setup(raw);
+      if (!t.recipe.cells.some(cell => !cell.recipe)) continue;
+      const m = model(t, sheet(t, t.real.slice(t.lesson.table.example, t.lesson.table.example + 2)), t.lesson.table.example, 0);
+      expect(m.roundComplete, raw.id).toBe(false);
+      expect(m.slots.every(slot => slot.state !== 'walked'), raw.id).toBe(true);
+      break;
+    }
+  });
+  it('shapes by recipe: one loop a track, nested a grid, an index a pointer', async () => {
+    expect(shapeOf((await setup(posn2560q1)).recipe)).toBe('track');
+    expect(shapeOf((await setup(posn2564q3)).recipe)).toBe('grid');
+    expect(shapeOf((await setup(posn2564q2)).recipe)).toBe('pointer');
+  });
+});
+
+describe('only the child’s numbers (R5, check 20a guard)', () => {
+  it('code literals skip #include, strings and chars; the allowed set is the child’s texts and those literals', async () => {
+    expect([...codeLiterals(['#include <stdio.h>', 'for(x=0;x<=10;x++)', 'printf("%d 99\\n", y);', "c = '7';", 'y = x*2;'])].sort()).toEqual(['0', '10', '2']);
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const m = model(s, sheet(s, s.real.slice(example, example + 2)));
+    expect(drawable(m, `x = ${s.real[example][0]}`)).toBe(true);
+    // A far round's value the child has not written is derived: not drawable.
+    expect(drawable(m, s.real.at(-1)!.join(' '))).toBe(false);
+  });
+});
+
+describe('no leak (checks 13 and 14)', () => {
+  it('the stage, its scenes and the scene model import nothing that reaches the run or the answer', () => {
+    const files = ['./components/GameStage.tsx', './stage/scene.ts', './components/scenes/index.ts', './components/scenes/SlimeScene.tsx', './components/scenes/GardenScene.tsx', './components/scenes/TrainScene.tsx'];
+    for (const file of files) {
+      const source = readFileSync(new URL(file, import.meta.url), 'utf8');
+      const imports = source.match(/^import[^;]*;/gm)?.join('\n') ?? '';
+      expect(imports, file).not.toMatch(/CompiledTrace|deriveRounds|TraceLesson|lessons|box\.ts|answer/);
+      expect(source, file).not.toMatch(/\btrace\s*[:=]|\.trace\(\)|\bstdout\b/);
+    }
+  });
+  it('for every lesson, at every commit prefix, the model is the same with a scrambled run', async () => {
+    let checked = 0;
+    for (const raw of traceLessons) {
+      const realTrace = await raw.trace();
+      // The computer's run with every value and the output changed; the code, lines and branches stay.
+      const scrambled: CompiledTrace = { ...realTrace, stdout: realTrace.stdout.replace(/\d/g, digit => String((Number(digit) + 3) % 10)),
+        steps: realTrace.steps.map(step => (step.set ? { ...step, set: Object.fromEntries(Object.entries(step.set).map(([name, value]) => [name, value.t === 'int' ? { ...value, v: value.v * 7 + 3 } : value])) } : step)) };
+      const real = await setup(raw); const fake = await setup(raw, scrambled);
+      expect(fake.recipe, raw.id).toEqual(real.recipe);
+      const example = real.lesson.table.example; const mine = real.real.slice(example);
+      const width = real.lesson.table.columns.length;
+      const rows: string[][] = [];
+      for (let k = 0; k < mine.length; k++) {
+        rows.push(Array(width).fill(''));
+        for (let c = 0; c < width; c++) {
+          rows[k][c] = mine[k][c];
+          const table = sheet(real, rows.map(row => [...row]));
+          expect(model(fake, table, example + k, c), `${raw.id} r${k} c${c}`).toEqual(model(real, table, example + k, c));
+          checked++;
+        }
+      }
+    }
+    expect(checked).toBeGreaterThan(traceLessons.length * 8);
+  }, 60_000); // Every lesson at every cell: about 3 s alone, past the 5 s default under a full run.
+});
+
+
+describe('the beat (checks 37, 38 and 54)', () => {
+  const driver = (calm = false) => {
+    const phases: BeatPhase[] = []; const sounds: string[] = [];
+    return { phases, sounds, beat: new BeatDriver(phase => phases.push(phase), name => sounds.push(name), () => calm) };
+  };
+  it('one beat: highlight, act, react, then idle within 900 ms, with its sound at its start', () => {
+    vi.useFakeTimers();
+    const d = driver();
+    d.beat.commit('fits');
+    expect(d.sounds).toEqual(['fits']); expect(d.phases).toEqual(['highlight']);
+    vi.advanceTimersByTime(BEAT_MS.highlight + BEAT_MS.act + BEAT_MS.react);
+    expect(d.phases).toEqual(['highlight', 'act', 'react', 'idle']);
+    expect(BEAT_MS.highlight + BEAT_MS.act + BEAT_MS.react).toBeLessThanOrEqual(900);
+    vi.useRealTimers();
+  });
+  it('20 commits in one second give one animated beat and one sound; a cut beat ends at idle (the static state)', () => {
+    vi.useFakeTimers();
+    const d = driver();
+    for (let k = 0; k < 20; k++) { d.beat.commit('fits'); vi.advanceTimersByTime(50); }
+    vi.advanceTimersByTime(2000);
+    expect(d.sounds).toEqual(['fits']);
+    expect(d.phases.filter(phase => phase === 'highlight')).toHaveLength(1);
+    expect(d.phases.at(-1)).toBe('idle');
+    // A new commit at a hand's pace cuts the running beat to idle and plays its own, with its own sound.
+    const e = driver();
+    e.beat.commit('fits'); vi.advanceTimersByTime(400); e.beat.commit('look');
+    expect(e.phases).toEqual(['highlight', 'act', 'idle', 'highlight']);
+    expect(e.sounds).toEqual(['fits', 'look']);
+    // Unmount drops the timers: nothing changes after.
+    e.beat.stop(); const count = e.phases.length; vi.advanceTimersByTime(2000);
+    expect(e.phases).toHaveLength(count);
+    vi.useRealTimers();
+  });
+  it('the live line speaks at most once every 2 s; a newer line replaces a waiting one (check 56)', () => {
+    vi.useFakeTimers();
+    const said: string[] = []; const line = new LiveLine(text => said.push(text));
+    line.push('a'); line.push('b'); line.push('c');
+    expect(said).toEqual(['a']);
+    vi.advanceTimersByTime(1999); expect(said).toEqual(['a']);
+    vi.advanceTimersByTime(1); expect(said).toEqual(['a', 'c']);
+    vi.useRealTimers();
+  });
+  it('a calm device gets no phases but still hears the mark (check 47)', () => {
+    const d = driver(true);
+    d.beat.commit('fits');
+    expect(d.phases).toEqual([]); expect(d.sounds).toEqual(['fits']);
+  });
+});
+
+describe('the primitives and the scene for a shape', () => {
+  it('Track: committed stones, one plain next stone with no number, one tab stop, the fog and the goal state', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const rows = sheet(s, [...s.real.slice(example, example + 3), ['', '', '', '']]);
+    const m = model(s, rows, example + 3, 0);
+    const t = copyFor('en', s.lesson);
+    const html = renderToStaticMarkup(createElement(Track, { t, model: m, roundOf: (row: number) => `Round ${row + 1}`, onPick: () => undefined }));
+    expect(html.match(/class="scene-stone"/g)).toHaveLength(4);
+    expect(html).toMatch(/<button[^>]*data-next=""[^>]*aria-label="The next round"[^>]*><\/button>/);
+    expect(html.match(/tabindex="0"/g)).toHaveLength(1);
+    expect(html).toContain('class="scene-fog"');
+    expect(html).toContain('data-state="fog"');
+  });
+  it('Grid: a bed per outer value the child wrote; Pointer lights the child’s index; Holder says name = value or ?', async () => {
+    const s = await setup(posn2564q3);
+    const example = s.lesson.table.example;
+    const rows = sheet(s, s.real.slice(example, example + 6));
+    const m = model(s, rows);
+    const t = copyFor('en', s.lesson);
+    const grid = renderToStaticMarkup(createElement(Grid, { t, model: m, roundOf: (row: number) => `Round ${row + 1}`, onPick: () => undefined }));
+    expect(grid.match(/class="scene-bed">/g)?.length).toBe(m.beds.length);
+    expect(grid.match(/class="scene-plot"[^>]*data-state=/g)?.length).toBe(m.beds.reduce((total, bed) => total + bed.rows.length, 0));
+    expect(grid.match(/class="scene-bed" data-next=""/g)).toHaveLength(1);
+    const p = await setup(posn2564q2);
+    const pm = model(p, sheet(p, p.real.slice(p.lesson.table.example, p.lesson.table.example + 2)));
+    expect(pm.index?.name).toBe('i');
+    const lamp = renderToStaticMarkup(createElement(Pointer, { model: pm, stops: ['0', '1', '2', '3'], render: (stop: string) => stop }));
+    expect(lamp.match(/data-lit="true"/g)).toHaveLength(1);
+    const holder = renderToStaticMarkup(createElement(Holder, { t, holder: { name: 'x', text: '', size: null, mark: 'empty', active: true }, onPick: () => undefined }));
+    expect(holder).toContain('aria-label="x = ?"');
+  });
+  it('a module without its own island gets the scene for its recipe’s shape', async () => {
+    const nested = await setup(posn2564q3); const indexed = await setup(posn2564q2); const plain = await setup(posn2564q6);
+    expect(sceneFor('posn-conditions', nested.recipe)).toBe(sceneFor('posn-nested-loops'));
+    expect(sceneFor('posn-conditions', indexed.recipe)).toBe(sceneFor('posn-arrays-strings'));
+    expect(sceneFor('posn-conditions', plain.recipe)).toBe(sceneFor('posn-loops'));
+  });
+});

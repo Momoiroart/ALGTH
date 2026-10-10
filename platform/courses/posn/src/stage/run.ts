@@ -77,3 +77,16 @@ export function rowViews(recipe: StageRecipe, family: StageFamily, rows: readonl
     return { ...shape, filled, mark };
   });
 }
+
+/**
+ * The value a variable holds at column `col` of row `r`: the latest of its cells up to there; before its first cell in
+ * the row, that row's own row-start cell (the child's value, or ?); else, only where the code carries it from the row
+ * before (recipe.carry), the row before's value (Relief 12:39 P2 1: never a carry the lesson withholds).
+ */
+export function valueAt(recipe: StageRecipe, rows: readonly (readonly string[])[], name: string, r: number, col: number): { value: string; carried: boolean } {
+  for (let c = col; c >= 0; c--) if (recipe.cells[c].target === name) return { value: norm(rows[r]?.[c]), carried: false };
+  const start = recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === name);
+  if (start >= 0) return { value: norm(rows[r]?.[start]), carried: false };
+  const from = recipe.carry[name];
+  return from ? { value: norm(rows[r - 1]?.[from.column]), carried: true } : { value: '', carried: true };
+}

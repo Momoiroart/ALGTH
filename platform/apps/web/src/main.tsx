@@ -12,6 +12,7 @@ import "@fontsource/noto-sans-thai/thai-700.css";
 import "@algorithmics/ui/tokens.css";
 import App from "./App";
 import "./app.css";
+import "./lantern.css";
 // Sets html[data-motion] before the first paint.
 import "./lib/devicePrefs";
 // Plays the cues courses send (course-sdk cue()).

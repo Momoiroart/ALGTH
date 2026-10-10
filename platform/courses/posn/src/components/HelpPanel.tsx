@@ -9,6 +9,7 @@ import { expectedSets, namedSets, partName, setText } from '../sets.ts';
 import { fill, lines } from '../trace-core.ts';
 import { ComputerTable } from './ComputerTable.tsx';
 import { PatternStrips } from './PatternStrips.tsx';
+import { EmptyState } from './EmptyState.tsx';
 import { Prose } from './Prose.tsx';
 import type { Ctx } from './shared.ts';
 import type { Locale } from '../types.ts';
@@ -75,6 +76,8 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
       <h3 id={`${id}-hints`}>{t.hintsTitle} <small>{fill(t.hintsUsed, { n: hints })}</small></h3>
       {/* What hints cost, until nothing is left to open (audit part 2 P3-27). */}
       {!(hints === 2 && revealed) && <p className="trace-help">{t.hintCost}</p>}
+      {/* No hint open yet (brief 3.7): the lantern, one sentence, and the first hint as the one action. */}
+      {hints === 0 && <EmptyState vignette="bulb" text={t.hintsEmptyState} action={fill(t.revealHint, { n: 1 })} onAction={onReveal}/>}
       {hints > 1 && (
         <div className="trace-hint-switch" role="group" aria-label={t.hintsTitle}>
           {lesson.hints.slice(0, hints).map((_, i) => (
@@ -108,7 +111,7 @@ export function HelpPanel({ ctx, hints, revealed, facts, hintReach, mine, worked
         </div>
       ))}
       <div className="trace-row">
-        {hints < 2 && <button type="button" className="trace-btn" onClick={onReveal} aria-describedby={fullNext ? `${id}-hint2-full` : undefined}><Lightbulb size={18} aria-hidden="true"/>{fill(t.revealHint, { n: hints + 1 })}</button>}
+        {hints > 0 && hints < 2 && <button type="button" className="trace-btn" onClick={onReveal} aria-describedby={fullNext ? `${id}-hint2-full` : undefined}><Lightbulb size={18} aria-hidden="true"/>{fill(t.revealHint, { n: hints + 1 })}</button>}
         {!revealed && (
           // Waiting, it points at Hand in, which reads "Handing in…" (no new words), and the player ignores it, as Practise
           // again does.

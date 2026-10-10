@@ -12,11 +12,12 @@ import type { StageRecipe } from '../stage/model.ts';
 import { canJump, checkJump, farSum, firstLook, JUMP_LIMIT, lastFull, ruleAgrees, ruleOf, type JumpResult } from '../stage/jump.ts';
 import type { StageFamily } from '../stage/run.ts';
 import { cellName, unitName } from './CodeStage.tsx';
+import { EmptyState } from './EmptyState.tsx';
 import { Prose } from './Prose.tsx';
 
 export interface JumpState { round: number; column: number; result: JumpResult }
 
-export function JumpMath({ id, t, example, recipe, family, rows, chars, charTargets, answerInCode = false, onScratch, onResult }: {
+export function JumpMath({ id, t, example, recipe, family, rows, chars, charTargets, answerInCode = false, onScratch, onResult, onTable }: {
   id: string; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily; rows: readonly (readonly string[])[];
   chars: ReadonlySet<string>; charTargets: readonly boolean[];
   /** The lesson's answer is a box or a blank in the code: a far check could sweep for it, so there is none (P1 2). */
@@ -25,6 +26,8 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
   onScratch: (text: string) => void;
   /** The far check's result, so the game view can celebrate it. */
   onResult: (state: JumpState | null) => void;
+  /** Focuses the first empty table cell: the card's one action while there is no far round yet (brief 3.7). */
+  onTable: () => void;
 }) {
   const roundOf = (row: number) => fill(t.round, { n: row + 1 });
   const base = lastFull(rows);
@@ -45,7 +48,7 @@ export function JumpMath({ id, t, example, recipe, family, rows, chars, charTarg
     return (
       <section className="trace-jump" aria-labelledby={`${id}-jump`}>
         <h3 id={`${id}-jump`}><Calculator size={20} aria-hidden="true"/>{t.jumpTitle}</h3>
-        <p className="trace-help"><Prose text={columns.length ? t.jumpNeedRows : t.jumpNoColumns}/></p>
+        <EmptyState vignette="leap" text={columns.length ? t.jumpNeedRows : t.jumpNoColumns} action={columns.length ? t.jumpWriteNext : t.jumpBackToTable} onAction={onTable}/>
       </section>
     );
   }

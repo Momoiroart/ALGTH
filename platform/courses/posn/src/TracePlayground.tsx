@@ -5,6 +5,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { ArrowDown, ChartColumnIncreasing, Star } from 'lucide-react';
 import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { AnswerBox } from './components/AnswerBox.tsx';
+import { EmptyState } from './components/EmptyState.tsx';
+import { jumpCue } from './components/feedback.ts';
 import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
 import { JumpMath, type JumpState } from './components/JumpMath.tsx';
@@ -23,8 +25,7 @@ import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
 import { colourMap } from './components/scenes/colours.ts';
-import { sceneFor } from './components/scenes/index.ts';
-import { useMedia, WIDE } from './components/useMedia.ts';
+import { PHONE, useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
@@ -38,7 +39,6 @@ import {
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
 import { rowViews } from './stage/run.ts';
-import { softMark } from './stage/jump.ts';
 import './trace.css';
 
 export type { Prediction };
@@ -200,7 +200,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
-  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE); const crackRef = useRef<HTMLHeadingElement>(null); const [crackOpen, setCrackOpen] = useState(0);
+  const explainRef = useRef<HTMLHeadingElement>(null); const wide = useMedia(WIDE); const phone = useMedia(PHONE); const [sheetOpen, setSheetOpen] = useState(false); const crackRef = useRef<HTMLHeadingElement>(null); const [crackOpen, setCrackOpen] = useState(0);
   // Predict moves between the page and the side panel when the width crosses the wide breakpoint (a tablet
   // turning, a window resize). If it had keyboard focus, put focus back on the same choice (or the card).
   const predictBox = useRef<HTMLFieldSetElement>(null); const predictFocus = useRef<string | null>(null); const wasWide = useRef(wide);
@@ -304,7 +304,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const handed: Worksheet = { ...sheet, last: { answer: sheet.answer, rows: sheet.rows } };
     const marks = checks.map(check => check.test(sheet.answer));
     // Not yet sounds at once; a pass only once its save resolves (Relief 23:23 P2 2).
-    if (!marks.every(Boolean)) cue('fail');
+    if (!marks.every(Boolean)) setHandInFeedback({ attempt: next, cue: 'fail' });
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: checks.map((check, i) => ({ id: check.id, label: checkLabel(lesson, check), passed: marks[i] })),
       passed: marks.every(Boolean), contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeWorksheet(handed),
@@ -312,14 +312,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     };
     setSheet(handed); setAttempts(next); props.onProgress?.({ code: evidence.code, attempts: next });
     if (evidence.passed) setPassedOnce(true);
-    setSaving(true); setError(''); setTool('result');
+    setSaving(true); setError(''); setTool('result'); setSheetOpen(true);
     requestAnimationFrame(() => reveal(resultRef.current, '.trace-result'));
     try {
       await props.onRun?.(evidence);
       if (evidence.passed) {
         const reply = await props.onComplete?.(evidence);
         // Said once, for the pass that brought the points back (the server calls every later pass of that retry clean too).
-        if (mounted.current) { cue('pass'); setSavedPass(true); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
+        if (mounted.current) { setSavedPass(true); setHandInFeedback({ attempt: next, cue: 'pass' }); if (reply && reply.cleanRetry === true && !cleanBack) { setCleanBack(true); if (lap === round.current) setCleanLine(true); } }
       }
     }
     catch { if (mounted.current && ticket === generation.current) setError(t.saveError); }
@@ -337,7 +337,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // is not recorded, so a lesson passed on one's own stays passed on one's own. In a retry of a lesson at half points it
   // is confirmed and recorded again, as the retry's (costly).
   const showAnswer = () => {
-    setRevealed(true); setTool('hints');
+    setRevealed(true); setTool('hints'); setSheetOpen(true);
     if (costly) { if (retrying) setShownInRetry(true); else setShownBeforePass(true); props.onHint?.({ count: hints, answerRevealed: true }); }
     requestAnimationFrame(() => workedRef.current?.focus());
   };
@@ -396,6 +396,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const started = calc.findIndex(text => text.startsWith(start.trim()));
     // The scratch paper is a tool: opened first, its line focused after the render that shows it.
     if (tool !== 'scratch') setTool('scratch');
+    setSheetOpen(true);
     if (started >= 0) { if (tool === 'scratch') document.getElementById(`${id}-calc-${started}`)?.focus(); else workLine.current = started; return; }
     if (blankCalc >= 0) { workLine.current = blankCalc; editCalc(blankCalc, start); return; }
     if (!canAddCalc(calc)) return;
@@ -422,7 +423,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     }
   };
   // The way in at the top (Owner, 9 Oct 05:17) opens Crack the pattern in the tools tray, its card open, and brings it into view.
-  const openCrack = () => { setTool('crack'); setCrackOpen(n => n + 1); requestAnimationFrame(() => reveal(crackRef.current, '.trace-crack')); };
+  const openCrack = () => { setTool('crack'); setSheetOpen(true); setCrackOpen(n => n + 1); requestAnimationFrame(() => reveal(crackRef.current, '.trace-crack')); };
   const changeNote = (value: string) => { setNote(value); props.onNoteChange?.(value); };
   const goToDifference = () => {
     const kind = pause?.kind;
@@ -440,7 +441,15 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // What the code does: the cell chosen last (kept while focus moves to the stage's own buttons), else the next blank one.
   const stageFocus = stageCell && stageCell.row < mine.length ? stageCell : defaultFocus(mine, table.example);
   const stripLabel = stripCell ? { label: stripCell.text ? unitName(ctx.t, stripCell.unit) : cellName(ctx.t, stripCell, fill(ctx.t.round, { n: stageFocus.row + 1 })), code: stripCell.text } : null;
-  const pickCell = (row: number, col: number) => document.getElementById(`${id}-r${row}-c${col}`)?.focus();
+  // A round chosen by the arrow keys on the game's stones: the stage follows, focus stays on the stone (Relief 12:06).
+  const chooseCell = (row: number, col: number) => setStageCell({ row, col });
+  // The scene's next stone past the table's last row picks the add-a-round button (the answer when the table is full).
+  const pickCell = (row: number, col: number) => (document.getElementById(`${id}-r${row}-c${col}`) ?? (row >= table.example + sheet.rows.length ? document.getElementById(`${id}-add`) ?? answerRef.current : null))?.focus();
+  // The first empty box of the child's table, else the add-a-round button (the Jump card's action, brief 3.7).
+  const focusTable = () => {
+    const boxes = [...document.querySelectorAll<HTMLInputElement>(`input[id^="${id}-r"]`)].filter(box => /-r\d+-c\d+$/.test(box.id) && !box.disabled && !box.readOnly);
+    (boxes.find(box => !box.value.trim()) ?? document.getElementById(`${id}-add`) ?? boxes[0])?.focus();
+  };
   const settled = useCallback((column: number) => !(typing && typing.row === stageFocus.row && typing.col === column), [typing, stageFocus.row]);
   // The strip that sticks above the table (at every width while a box has focus: P2 5) carries the chosen line's numbers
   // and its settled mark, as a chip with a word like the stage's (P3).
@@ -454,17 +463,24 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       {recipe.cells[focusColumn]?.recipe && <MarkSlot t={ctx.t} mark={stripView.mark}/>}
     </>
   ) : null;
-  // A sound when the chosen box's mark settles (the Owner, 9 Oct 20:40): brighter for "fits the code", soft for "look
-  // again"; only a change on the same box, never a move between boxes. Words and icons still say it (never sound alone).
-  // A box the stage cannot check sounds too once it settles: soft for saved, the bright cue for "fits your pattern".
-  const softNow = focusColumn !== null && !recipe.cells[focusColumn]?.recipe && settled(focusColumn) ? softMark(mine, stageFocus.row, focusColumn) : null;
-  const focusMark = focusColumn === null ? null : softNow ? `soft-${softNow}` : stripView?.mark ?? null;
-  const lastMark = useRef<{ key: string; mark: string | null }>({ key: '', mark: null });
+  // The chosen box's mark sound plays with its beat in the arena's game (GameStage, brief R3): one sound per beat.
+  // Hand-in, pass/fail and Jump sound after their visual state is on the page (S2 hooks for GPT's sound map).
+  const [handInFeedback, setHandInFeedback] = useState<{ attempt: number; cue: 'pass' | 'fail' } | null>(null);
+  const soundedAttempt = useRef(attempts);
+  useEffect(() => { const before = soundedAttempt.current; soundedAttempt.current = attempts; if (attempts > before) cue('handin'); }, [attempts]);
+  useEffect(() => { if (handInFeedback) cue(handInFeedback.cue); }, [handInFeedback]);
+  useEffect(() => { const name = jumpCue(jump?.result ?? null); if (name) cue(name); }, [jump]);
+  // A phone's keyboard (check 4): the focused table box stays inside the visual viewport as the keyboard opens.
   useEffect(() => {
-    const key = `${stageFocus.row}-${focusColumn}`; const was = lastMark.current;
-    if (was.key === key && was.mark !== focusMark) { if (focusMark === 'fits' || focusMark === 'soft-pattern') cue(sceneFor(lesson.module).fitsCue ?? 'fits'); else if (focusMark === 'look') cue('look'); else if (focusMark === 'soft-saved') cue('pick'); }
-    lastMark.current = { key, mark: focusMark };
-  }, [focusMark, stageFocus.row, focusColumn]);
+    const view = typeof window === 'undefined' ? null : window.visualViewport;
+    if (!phone || focusColumn === null || !view) return;
+    const keep = () => {
+      const box = document.activeElement instanceof HTMLElement ? document.activeElement : null; const at = box?.getBoundingClientRect();
+      if (box && at && (at.bottom > view.offsetTop + view.height || at.top < view.offsetTop)) box.scrollIntoView({ block: 'center' });
+    };
+    view.addEventListener('resize', keep);
+    return () => view.removeEventListener('resize', keep);
+  }, [phone, focusColumn]);
   const points = pointsText(t, lesson.points);
   // In a retry, a status line under the score: there from the retry's first hand-in (the result's heading takes focus
   // then), filled when the server says the pass was clean, so it is read out once, as it arrives. No XP: that stays as it was.
@@ -479,18 +495,24 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
     ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>;
   // The deck keeps one tab open (the Owner 06:43): a click on the open tab leaves it open.
-  const openTool = (next: ToolKey | null) => { if (!next) return; setTool(next); if (next === 'crack') setCrackOpen(n => n + 1); };
+  // On a phone the deck is a bottom sheet (brief 3.1): a tab opens it, the open tab (or Close, or Esc) closes it.
+  const openTool = (next: ToolKey | null) => {
+    if (!next) return;
+    if (phone && sheetOpen && next === deckOpen) { setSheetOpen(false); return; }
+    setTool(next); setSheetOpen(true); if (next === 'crack') setCrackOpen(n => n + 1);
+  };
   const tools: Tool[] = [
-    ...(resultCard ? [{ key: 'result' as const, label: t.resultTab, content: resultCard }] : []),
+    // Before the first hand-in the Result tab says what fills it, with a way to the answer (brief 3.7).
+    { key: 'result', label: t.resultTab, content: resultCard || <EmptyState vignette="scroll" text={t.resultEmptyState} action={t.resultGoAnswer} onAction={() => answerRef.current?.focus()}/> },
     { key: 'jump', label: t.toolJump, content: (
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
       <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
         answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
-        onScratch={scratchLine} onResult={result => { if (result?.result === 'right' && jump?.result !== 'right') cue('right'); setJump(result); }}/>
+        onScratch={scratchLine} onTable={focusTable} onResult={setJump}/>
     ) },
     { key: 'crack', label: t.crackTitle, content: (
       // The computer's whole run only after a pass; once the answer was shown the worked answer has it.
-      <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={opened && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} openSignal={crackOpen}/>
+      <CrackPattern ctx={ctx} mine={mine} focusColumn={focusColumn} whole={opened && !revealed} headingRef={crackRef} paperFull={paperFull} onWorkOut={workOut} onTable={focusTable} openSignal={crackOpen}/>
     ) },
     { key: 'scratch', label: t.calcTitle, content: <ScratchPaper ctx={ctx} lines={calc} onEdit={editCalc} onAdd={addCalc} onRemove={removeCalc} onPaste={pasteCalc}/> },
     { key: 'hints', label: t.hintsTitle, content: (
@@ -512,7 +534,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // a side panel with Predict, the answer box and the result, so the task fits in one screen (the Owner 20:40).
   return (
     <ProseContext.Provider value={{ locale, words, learner }}>
-      <div className="trace-player" lang={locale} data-wide={wide || undefined}>
+      {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
+      {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
+      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-tour-module={lesson.module || undefined}>
         <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
         {/* Wide: the steps sit in the sheet's top row (one screen); narrower, above everything. */}
         {!wide && steps}
@@ -549,7 +573,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               </ul>
             </details>
           </header>
-          <div className="trace-code">
+          <div className="trace-code" data-tour="code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
             <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
             {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
@@ -564,13 +588,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
               {pinned && <GameStage id={`${id}-pin`} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module} code={code} quiet/>}
+                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
-            <div className="trace-arena">
+            <div className="trace-arena" data-tour="game">
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module} code={code}/>
+              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}/>
             {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
             {!wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
@@ -583,7 +607,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {wide && predictCard}
             {/* The deck: the result, the hints and the tools as tabs, one open at a time, beside the game and the table
                 (the Owner 06:43); the answer and Hand in stay pinned under it. */}
-            <ToolsTray id={id} title={t.toolsTitle} open={deckOpen} onOpen={openTool} tools={tools}/>
+            <ToolsTray id={id} title={t.toolsTitle} open={phone && !sheetOpen ? null : deckOpen} onOpen={openTool} tools={tools}
+              sheet={phone ? { closeLabel: t.sheetClose, onClose: () => setSheetOpen(false) } : undefined}/>
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>

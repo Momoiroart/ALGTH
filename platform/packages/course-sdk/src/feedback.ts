@@ -4,15 +4,18 @@
 
 /** Soft cues for actions; brighter ones for a right value, a point, a pass and the win. */
 export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' | 'point' | 'pass' | 'fail' | 'win'
+  | 'select' | 'tab' | 'focus' | 'lock' | 'step' | 'saved' | 'pattern' | 'handin' | 'slimeRound'
   // A module's own sounds: the garden's seed lands ("plip") and its row fills (a chime).
   | 'seed' | 'row'
   // The letter train's carriage clacks on, and its whistle at a finished round.
   | 'clack' | 'whistle';
 export const CUE_EVENT = 'algth:cue';
+export type CueOptions = { texture?: 'seed' | 'clack'; box?: string };
+export type CueSignal = Cue | ({ name: Cue } & CueOptions);
 
-export function cue(name: Cue): void {
+export function cue(name: Cue, options?: CueOptions): void {
   if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function' || typeof CustomEvent !== 'function') return;
-  window.dispatchEvent(new CustomEvent<Cue>(CUE_EVENT, { detail: name }));
+  window.dispatchEvent(new CustomEvent<CueSignal>(CUE_EVENT, { detail: options ? { name, ...options } : name }));
 }
 
 /** True when the app asks for calm motion: animations jump to their end state. */

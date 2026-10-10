@@ -9,6 +9,8 @@ import type { Cue } from '@algorithmics/course-sdk';
 import type { PlayerCopy } from '../../copy.ts';
 import type { Locale } from '../../types.ts';
 import type { CellView, StageCell, StageRecipe } from '../../stage/model.ts';
+import { shapeOf, type SceneModel, type SceneShape } from '../../stage/scene.ts';
+import type { BeatPhase } from './beat.ts';
 import { GardenMarker, GardenScene } from './GardenScene.tsx';
 import { TrainMarker, TrainScene } from './TrainScene.tsx';
 import { SlimeMarker, SlimeScene } from './SlimeScene.tsx';
@@ -37,6 +39,17 @@ export interface GameSceneProps {
   gate: { text: string; holds: boolean | null } | null;
   roundOf: (row: number) => string;
   onPick: (row: number, col: number) => void;
+  /** Chooses a round without moving focus: the arrow keys on a scene's own stones (Relief 12:06). */
+  onChoose: (row: number, col: number) => void;
+  /** The frame's handle on a round's stone (it pops the one just walked), for a scene with its own tracker (ownTrack). */
+  stoneRef: (row: number) => (node: HTMLButtonElement | null) => void;
+  /**
+   * The engine's model (stage/scene.ts): the child's committed rounds, Mok, the goal, holders, the tray and the line. A new
+   * scene reads this and the primitives (primitives.tsx), never the run; the props above stay for today's three scenes.
+   */
+  model: SceneModel;
+  /** The chosen box's beat (beat.ts): highlight, act, react, idle; a scene animates it with CSS on data-beat. */
+  phase: BeatPhase;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;
@@ -44,12 +57,18 @@ export interface GameScene {
   Marker: ComponentType<{ happy: boolean }>;
   /** The module's own sounds (the Owner, 9 Oct 18:36: each game suits its topic): a value that fits, a finished round. */
   fitsCue?: Cue; roundCue?: Cue;
+  /** The scene draws the rounds itself (the slimes' stones): the frame shows no second path (brief B5), only the far goal. */
+  ownTrack?: boolean;
 }
 
-const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker };
+const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, roundCue: 'slimeRound' };
 const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, fitsCue: 'seed', roundCue: 'row' };
 const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'clack', roundCue: 'whistle' };
 const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };
 
-/** The module's scene; a module without its own yet uses the loops scene until its game is built. */
-export const sceneFor = (module: string | undefined): GameScene => (module && scenes[module]) || slimes;
+/** A module without its own island yet gets the scene for its recipe's shape (brief R1: chosen by shape). */
+const byShape: Record<SceneShape, GameScene> = { track: slimes, grid: garden, pointer: train };
+
+/** The module's island scene, else the one for the recipe's shape (a new course needs no entry here to get a game). */
+export const sceneFor = (module: string | undefined, recipe?: StageRecipe): GameScene =>
+  (module && scenes[module]) || (recipe ? byShape[shapeOf(recipe)] : slimes);

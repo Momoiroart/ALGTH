@@ -299,6 +299,11 @@ describe('Try again’s colours', () => {
    * fit the button's ancestors in order (a child combinator is read as a descendant one). A sibling combinator (+ ~)
    * counts as reaching, as in reaches(). */
   const reachesHere = (part: string) => {
+    // S3 explicitly preserves this recovery control. Only a top-level exclusion on
+    // the styled compound counts: an ancestor or a nested :is alternative does not.
+    const styled = split(part, /[\s>+~]/).at(-1)!;
+    const topLevel = styled.replace(/:(?:is|where|has)\((?:[^()]|\([^()]*\))*\)/g, '');
+    if (/:not\(\.auth-retry\)/.test(topLevel)) return false;
     if (!reaches(part)) return false;
     if (/[+~]/.test(part.replace(/\([^)]*\)|\[[^\]]*\]/g, ''))) return true;
     let next = 0;
@@ -307,6 +312,12 @@ describe('Try again’s colours', () => {
       return next++ < ancestors.length;
     });
   };
+  it('only an explicit exclusion on the recovery button removes a rule from its local pins', () => {
+    expect(reachesHere('html body button:not(.auth-retry):focus-visible')).toBe(false);
+    expect(reachesHere('html body button:not(.auth-retry)::before')).toBe(false);
+    expect(reachesHere('html:not(.auth-retry) body button:focus-visible')).toBe(true);
+    expect(reachesHere('html body :is(button:not(.auth-retry), button):focus-visible')).toBe(true);
+  });
   it('its focus ring is app.css’s 3px solid ring in the theme’s primary, 4px outside the button, so it never merges with the same-coloured fill; no other rule recolours, thins or moves it (Relief 3 Oct 12:11 P3s #3 and #4)', () => {
     // The shell's frame, body and main open in this order before the routes.
     const shell = readFileSync(new URL('../../PlatformApp.tsx', import.meta.url), 'utf8');
@@ -329,6 +340,11 @@ describe('Try again’s colours', () => {
     // All of them, pinned: a ring on a wrapper the shell pin misses (around the header and body, above the frame, around
     // one route) would land here unseen (Relief's 3 Oct 16:54 P3 #7). Strings read empty ([role=""]).
     expect(elsewhere.sort()).toEqual([
+      // S3's ink rings explicitly exclude the recovery button (which keeps its
+      // primary 3px ring and 4px gap), including lite and forced-colour modes.
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
+      'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
+      'apps/web/src/lantern.css: html[data-lite] body :not(.auth-retry):focus-visible',
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible',
       'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible',
       'apps/web/src/features/operations/admin-pay-scope.css: .admin-pay-controls :focus-visible',
@@ -353,7 +369,7 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/student/student.css: .color-choices button:focus-visible',
       // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
-    ]);
+    ].sort());
   });
   it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {
     // An equivalent selector (.auth-state>.auth-retry), an !important, a renamed spinner or a rule in another sheet shows

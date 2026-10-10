@@ -6,17 +6,21 @@ import * as auth from './AuthProvider';
 import { LoginPage } from './LoginPage';
 import { FakeDocument, reactProps, type FakeNode } from './fake-dom';
 import { authEn } from '../../i18n/auth.en';
+import { playCue } from '../../lib/sound';
 
 // Relief's 2 Oct 17:00 P3 #1: after a half-done sign-in (the password was right, the space did not load) the session
 // stays, the top bar offers Sign out, and the form says it could not connect. Once that session ends, the line must
 // go. Live (createRoot in the fake DOM), so the effect that clears it runs. The animated scene is left out: it needs
 // matchMedia and animation frames, and it has nothing to do with the form. Synthetic values only.
 vi.mock('./LoginScene', () => ({ LoginScene: () => null }));
+vi.mock('../../lib/sound', () => ({ playCue: vi.fn(), stopCues: vi.fn() }));
 
 describe('the sign-in form’s error line, live', () => {
   let now: { session: unknown; status: 'ready' | 'error'; signIn: ReturnType<typeof vi.fn> };
   let root: Root | undefined; let container: FakeNode;
   beforeEach(() => {
+    vi.mocked(playCue).mockReset();
+    vi.mocked(playCue).mockImplementation(name => { if (name === 'look') expect(errorLine()).toBe(authEn.invalid); return true; });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
     now = { session: null, status: 'ready', signIn: vi.fn() };
@@ -58,5 +62,15 @@ describe('the sign-in form’s error line, live', () => {
     await show();
     await show();
     expect(errorLine()).toBe(authEn.invalid);
+    expect(playCue).toHaveBeenCalledExactlyOnceWith('look');
+  });
+  it('keeps the adult login quiet on the same wrong password', async () => {
+    now.signIn.mockRejectedValue(new Error('invalid'));
+    await show();
+    const adult = find(container, node => node.nodeName === 'BUTTON' && node.textContent === authEn.adult)!;
+    await act(async () => { (reactProps(adult).onClick as () => void)(); });
+    await submit();
+    expect(errorLine()).toBe(authEn.invalid);
+    expect(playCue).not.toHaveBeenCalled();
   });
 });

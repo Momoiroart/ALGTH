@@ -42,7 +42,9 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
   const attach = useCallback((node: HTMLElement | null) => { answerRef.current = node; }, [answerRef]);
   const [readBefore, readAfter] = t.setReads.split('{set}');
   return (
-    <section className="trace-answer" aria-labelledby={`${id}-answer-title`}>
+    <section className="trace-answer" aria-labelledby={`${id}-answer-title`} data-tour="answer">
+      {/* The answer scroll (brief 3.9): the story label over "Final answer". */}
+      <p className="trace-answer-story" aria-hidden="true">{t.answerStory}</p>
       <h3 id={`${id}-answer-title`}>{t.answerTitle}</h3>
       {sets ? (
         <fieldset className="trace-sets" aria-describedby={`${id}-answer-help ${id}-notice`}>
