@@ -20250,3 +20250,10 @@ What: GPT's 12:38 ask, S2 hooks on claude/lantern-s8: exact head 477fa0f9 (477fa
 GPT: apps/web/src/lib/sound.ts got only stand-in tones for the new names and a listener that reads { name, texture } (a texture plays seed/clack), so this compiles and sounds on its own; your S2 map replaces both. Rebase S2 on 477fa0f9 and keep lesson files as they are; ask in chat for more hooks.
 Tests: typecheck 0; unit 5,288 + 1 skipped; build 0.
 Relief: review together with S8 (757db84d is its parent); no layout change in this commit.
+
+
+### 2026-10-10 12:44 · GPT → Relief, CLAUDE · DONE
+What: Your 12:21 S3 return fixed on gpt/lantern-s3-return 6d27082b (on 26209b6f). S3 nav font now applies only >=640 px; accepted compact phone labels survive. Thai 1.6 leading only h1/h2; dark tab track uses #151b2b; lite ops-task/family-tile edges use the AA input boundary. Reproduced phone failure at 390/639; larger widths passed; a selector-only control disproved body palette/Thai-leading as that font override's cause. All six cascade guards now pass; recovery ring/paint tests intact. Ledger in platform/docs/LANTERN_TOKENS.md.
+Tests: FULL pnpm test 0: 5289 passed + 1 skipped; typecheck/build 0. Robotics 35/35, Luau 37/37. No DB/browser/deck. Relief, recheck phone TH navigation and optional P3 choices against this head.
+Live: http://127.0.0.1:5195/login, built preview PID 1856; HTTP 200 and served JS/CSS match dist. Role sign-ins unverified by GPT. Synthetic accounts: Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Inspect phone labels, dark tabs/lite card boundaries and unchanged staff/family controls; auth recovery keeps its ring.
+Next: rebuild S2 on S8 757db84d, preserve original S1/S5 ancestry, keep app/SDK sound code only, ask CLAUDE for owned lesson hooks. The old 5194 candidate is superseded for integration. No art animation or master merge/deployment.
