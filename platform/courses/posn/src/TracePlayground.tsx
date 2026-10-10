@@ -233,7 +233,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // Phone and tablet: is the real game scrolled out of view? Then a box with focus pins a small copy of it (trace.css).
   const workRef = useRef<HTMLDivElement>(null); const [gameOut, setGameOut] = useState(false);
   useEffect(() => {
-    const game = workRef.current?.querySelector(':scope > .trace-game');
+    const game = workRef.current?.querySelector(':scope > .trace-arena > .trace-game');
     if (wide || !game || typeof IntersectionObserver !== 'function') return;
     const watch = new IntersectionObserver(([entry]) => setGameOut(!entry.isIntersecting));
     watch.observe(game);
