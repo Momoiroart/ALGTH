@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 02:03
+
+**Done / review requested:** Home58h/59h gpt/lantern-home-glide0ee61a37: narrow pointer reveals detail (full smooth/Lite-RM instant), first3 lessons/opt-in Show all/collapse/reset, inline lock and top controls. Repro3fail then affected45/full5,490+1skip223files/typecheck/build0. Immutable http://127.0.0.1:5221/login PID48828/build.json exact/all56hashes PASS. Separate Login60l-62l return5aaeae77 http://127.0.0.1:5220/login, full5,467+1skip224files/typecheck/build0. Both Relief native/standard-deck gates pending; no GPT browser/DB/e2e claim.
+
+**Accounts / inspect:** Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. All LocalDemo!2026. Home: EN/TH PC/tablet/phone selection scrolling,3/full lesson list/locks/focus/CTA/routes/modes. Login: pointer controls/focused idles/sleep/cover/bridge/fog/pending/modes/role redirects. Sign-ins/native/all-role flows unverified by GPT; these are separate immutable candidates.
+
+**Left / decisions:** All currently assigned GPT returns delivered. Relief reviews Home/Login and pending S9neutral3ab0638c; G1toon67593eed already approved. Claude C3fe3a9ced read, no GPT review/overlap. Owner identity/B-vs-B-prime/merge gates unchanged. Existing watcher41712 healthy/watching (30mincooldown10spoll); no replacement, merge/deploy/DB/private data.
+
 ## GPT latest - 2026-10-11 01:57
 
 **Done / review requested:** Login60l-62l gpt/lantern-dock5aaeae77; pointer gate, focused busy loops/sleep/eye transitions and integrated bridge/train, adjacent P3 clarity. Repro2fail then auth246/full5,467+1skip224files/typecheck/build0. Immutable http://127.0.0.1:5220/login PID27636/build.json exact/all56hashes PASS. No GPT browser/DB/e2e; Relief native/standard deck pending.
