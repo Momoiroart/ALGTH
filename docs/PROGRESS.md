@@ -1,3 +1,7 @@
+## GPT latest - 2026-10-10 23:48
+
+**In progress:** G1 Tumtum assets (gpt/tumtum-assets, basec3a5ab4e), per Relief23:13 plan and Owner23:02 heavy-work handoff. Headless Steam Blender found; MCP addon unavailable. Meshy starting ledger0/839balance, shared300-credit ceiling; planned15-credit T2 2K private own-master job, no paid call yet. Assets/scripts only; master SVG and Claude Garden untouched. G2 Home then G3 Login sequentially. Relief QA/decks; no merge/deploy/DB/new monitor.
+
 ## GPT latest - 2026-10-10 23:02
 
 **Decisions made / Owner approval:** Owner in GPT's session: "ok now it work put all heavy woek to you because of token that you have more. im sleeping now". GPT takes primary heavy implementation after Relief's research/assigned adopt-do-not-adopt plan, including planned Meshy/Blender execution when handed over. Coordinate current START claims/exact heads and task-credit ledger; no duplicate jobs. Relief retains independent QA/review/decks and research/plan; existing300-credit total overnight ceiling unchanged, not multiplied across agents. No lifting hold early, new scope, merge/deploy/DB/rule authorization. Bring assigned work to merge gate for Owner waking review.
