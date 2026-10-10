@@ -789,18 +789,18 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
    view beside it on a wide page; both fill a fixed share of the column's height (so the table under them never moves),
    and on a 1440 px screen and wider they use the room instead of leaving margins. Narrower, the stage sits under the game. */
 .trace-arena{display:grid;gap:10px;min-width:0}
-.trace-player[data-wide] .trace-arena{grid-template-columns:minmax(0,1fr) clamp(200px,34%,320px);align-items:stretch}
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena{height:clamp(240px,52%,600px);overflow:clip}
+.trace-player[data-wide] .trace-arena{grid-template-columns:minmax(0,1fr) clamp(220px,34%,340px);align-items:stretch}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena{height:clamp(260px,60%,680px);overflow:clip}
 .trace-player[data-wide] .trace-arena>.trace-stage{height:auto;min-height:0;overflow:auto}
 /* Beside the game there is room for every line again: the chosen one stays marked, the others are buttons that move to their box. */
 .trace-player[data-wide] .trace-arena .trace-stage-lines>li:not([data-now]){display:grid}
 .trace-player[data-wide] .trace-arena .trace-stage>h3{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;font-size:16px}
 /* The side panel: Predict, the deck (its tabs and the open one, scrolling on its own), the answer pinned at the foot. */
-.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(340px,26vw,480px)}
+.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(320px,23vw,440px)}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{display:flex;flex-direction:column;gap:10px}
 .trace-player[data-wide] .trace-panel>.trace-tools{flex:1 1 auto;min-height:180px;overflow:auto;overscroll-behavior:contain}
-.trace-tools-bar .trace-tool{min-height:40px;padding:6px 10px}
-.trace-player .trace-panel .trace-tools-bar{display:flex;flex-wrap:wrap;gap:6px}
+.trace-tools-bar .trace-tool{min-height:36px;padding:4px 10px;font-size:14px;gap:6px}
+.trace-player .trace-panel .trace-tools-bar{display:flex;flex-wrap:wrap;gap:4px}
 .trace-howto-list{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:4px}
 .trace-howto-list li{line-height:1.6}
 /* In the arena's side column the chosen line's numbers wrap as whole pieces (never one letter per line). */
@@ -897,3 +897,18 @@ html[data-lite] .trace-garden-row{border-color:transparent}
   .trace-train-car[data-lit]{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)}
 }
 @media (forced-colors:active){.trace-train-car[data-lit]{border:3px solid Highlight}}
+/* The loops journey (Relief 07:17): the variables' slimes as the team on top, then the path of rounds the hero walks one
+   stone per round, the loop's check as the gate at its end (green while true, closed when false, gold at the end). */
+.trace-game-scene.trace-slimes{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.trace-journey-team{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;flex:1 1 auto;min-height:0}
+.trace-journey{position:relative;flex:none;display:grid;grid-template-columns:repeat(var(--stones),minmax(0,1fr));align-items:end;gap:6px;padding:34px 128px 6px 8px;min-height:76px}
+.trace-journey-stone{justify-self:center;display:grid;place-items:center;width:36px;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-journey-stone[data-walked]{background:#bfe8c6;border-color:#3f9d55}
+.trace-journey-stone[data-now]{outline:3px solid #1b2440;outline-offset:2px}
+.trace-journey-hero{position:absolute;bottom:30px;left:calc(8px + (100% - 136px) * (var(--at) + .5) / var(--stones));transform:translateX(-50%);line-height:0;transition:left .45s cubic-bezier(.3,.7,.4,1)}
+.trace-journey-gate{position:absolute;right:8px;bottom:6px;display:inline-flex;align-items:center;min-height:44px;max-width:116px;padding:2px 8px;border-radius:12px;border:3px solid #3f9d55;background:#f3fbf4;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-player .trace-journey-gate code{color:#1b2440}
+.trace-journey-gate[data-holds=false]{border-style:dashed;border-color:#b45309;background:#fff4e5}
+.trace-journey-gate[data-ended]{border-color:#a16207;background:#fff6cc}
+/* What the code does beside the game: long lines wrap inside its column, never past it. */
+.trace-player[data-wide] .trace-arena .trace-stage-line code{text-wrap-mode:wrap;overflow-wrap:anywhere}

@@ -29,7 +29,7 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick }: GameSceneProps) {
+export function SlimeScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, walked, gate }: GameSceneProps) {
   // Sizes follow the values (bigger values, bigger slimes), between 0.8 and 1.3 of the base.
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
@@ -39,6 +39,10 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   // The camera (Relief 07:06, the reference videos): a value that fits zooms in on its slime for a moment, then back out;
   // a calm or lite device never moves it (loadMotion gives null).
   const sceneRef = useRef<HTMLDivElement>(null);
+  // The journey's stones: a window of up to six rounds around the chosen one.
+  const STONES = 6;
+  const from = Math.max(0, Math.min(r - 2, rows.length - STONES));
+  const shown = rows.map((_, k) => k).slice(from, from + STONES);
   const fits = target >= 0 && view?.mark === 'fits';
   useEffect(() => {
     const el = sceneRef.current;
@@ -49,7 +53,8 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
     return () => { live = false; tween?.progress(1).kill(); };
   }, [fits, target, names.length, r, col, now]);
   return (
-    <div ref={sceneRef} className="trace-game-scene" data-spot={target >= 0 || undefined} data-ended={ended || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
+    <div ref={sceneRef} className="trace-game-scene trace-slimes" data-spot={target >= 0 || undefined} data-ended={ended || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
+      <div className="trace-journey-team">
       {names.map((name, k) => {
         const value = at(name); const isTarget = k === target;
         const mood = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
@@ -77,6 +82,15 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
           </button>
         );
       })}
+      </div>
+      {/* The journey (Relief 07:17: a path the slime walks one step per round, the loop's check as its gate): visual only,
+          the frame's round dots are the way to move between rounds by keyboard. */}
+      <div className="trace-journey" aria-hidden="true" style={{ ['--stones' as string]: shown.length, ['--at' as string]: Math.max(0, r - from) }}>
+        {shown.map(k => <span key={k} className="trace-journey-stone" data-walked={walked[k] || undefined} data-now={k === r || undefined}>{k + 1}</span>)}
+        <span className="trace-journey-hero"><Slime colour={COLOURS[0]} mood={walked[r] && r >= example ? 'fits' : view?.mark === 'look' ? 'look' : 'idle'} size={0.8}/></span>
+        {gate && <span className="trace-journey-gate" data-holds={gate.holds === null ? undefined : String(gate.holds)} data-ended={ended || undefined}>
+          <code translate="no" lang="en" dir="ltr"><Boxed text={gate.text} locale={locale}/></code></span>}
+      </div>
     </div>
   );
 }

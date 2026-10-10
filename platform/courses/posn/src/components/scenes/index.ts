@@ -29,6 +29,10 @@ export interface GameSceneProps {
   change: number | null; source: number; now: string;
   /** The loop is over (the characters cheer). */
   ended: boolean;
+  /** Each round the child has walked (every checked value in it fits): the journey's done stones. */
+  walked: readonly boolean[];
+  /** The loop's check with the child's values, and whether it holds (null until it can be worked out): the journey's gate. */
+  gate: { text: string; holds: boolean | null } | null;
   roundOf: (row: number) => string;
   onPick: (row: number, col: number) => void;
 }
