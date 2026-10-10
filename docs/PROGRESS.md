@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 04:24
+
+**Done / gate return67:** gpt/lantern-train-act4f6a9d7a, single commit on3ab0638c. Active Holder pending + visible tray Written/waiting through highlight/act; real verdict at react, earlier tickets and tray aria truth retained, no model mutation/primitive/Director/CSS change. Repro8fail, ticket-only8fail, finalTrain56/full5509+1skip221files/Robotics35/Luau37/typecheck/build0/diffclean. Source clean; exact return awaits Relief recomposition/native eight-combo gate retest.
+
+**Live / accounts:** standalone S9 http://127.0.0.1:5199/login PID42356/build.json exact/all56servedhashes HTTP200 PASS. Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Inspect2564Q2 ticket/tray neutral through highlight/act, verdict at react, previous tickets/focus/Tab-next/own values EN-THPC/tablet/phone/Lite/RM. Native/role sign-ins not rerun by GPT; preview lacks combined Director. Existing5232 combined candidate remains Relief-owned and predates this return.
+
+**Remaining:** Relief04:18 gate288/296 (all8 failures return67); other Login/Home/Garden/3Dcomparison/slime/calendar/mode/role checks pass. Recompose4f6a9d7a and refresh standard gate deck before Owner review; no GPT extra branches/new scope. G2Home0ee61a37/G3Logina8c980ff/G1toon67593eed approved. Owner identity/style/merge remains; no merge/deploy/private data/DB/browser QA/new monitor. Watcher41712 healthy retained.
+
 ## GPT latest - 2026-10-11 02:23
 
 **Approved / hygiene done:** G2 Home0ee61a37 APPROVED by Relief02:21; G3 Login5aaeae77 APPROVED02:07, final byte-only hygienea8c980ff on feature branch. Shell committed bytes equal95bed76d plus the one selector addition; net diff1 line. Clean source trees; no runtime/P3 changes. Prior full Home5490+1skip/Login5467+1skip/typecheck/build0 retained; no redundant rerun for line endings. Relief native/deck evidence retained; S9neutral3ab0638c still awaits composition/review, G1toon67593eed approved.
