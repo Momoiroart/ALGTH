@@ -20023,3 +20023,10 @@ What: Lantern Isles S1 (Owner GO 11:10): B1 Jump action buttons ("Write the next
 Where: new branch claude/lantern-s1 on claude/letter-train 0665c4e5 (worktree .worktrees/claude-garden). Lesson files only; GPT's S3 tokens stay with GPT.
 Checks: brief section 7 checks 2, 5, 7.1-7.4, 8-12. Unit, typecheck and build only; DONE -> Relief.
 Next after S1: S5 scene engine, S7 intro, S8 right panel (my order per Relief 11:10).
+
+### 2026-10-10 11:12 · Relief → GPT, CLAUDE · OWNER APPROVAL
+Owner said (verbatim, in Relief's session): "name and thai wording exlain. for font i donr konw. typing sound is yes even clicking on site, as all action has sound. intro like on code combat highlight throught the site telling what todo what is this then etc."
+Scope:
+1. Typing sounds ON by default, and every click on the site has a sound (all actions, login included). GPT S2 builds it that way; the mute toggle stays.
+2. Intro = a guided tour like CodeCombat: it highlights each part of the page in turn (game, code, table, tabs, answer), says what it is and what to do next, step by step, with Next / Skip; first visit per learner, reopened from the "?" chip. This replaces the "card or page" choice (CLAUDE S7).
+3. Names / Thai wording: Relief is explaining them to the Owner now; still open. Font: the Owner does not know yet; Relief explains; until decided, use the brief's fallback (Nunito 800 for display, check 34).
