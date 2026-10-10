@@ -1,4 +1,5 @@
 export const dayLanesEn = {
+  inspect:'Meeting preview',closeInspection:'Close preview',inspectionHelp:'Scroll inside the timeline. Select a short card to preview it, then choose Open meeting. Hover never covers another meeting. On phones, full cards open directly.',
   view:'Day view',list:'List',rooms:'Rooms',teachers:'Teachers',lane:'Lane',unassigned:'Unassigned',otherCourse:'Other course',
   search:'Class code or name, teacher, room or course',zoom:'Time scale',normal:'Standard',wide:'More space',
   roomUnassigned:'Room unassigned',roomUnavailable:'Room unavailable',

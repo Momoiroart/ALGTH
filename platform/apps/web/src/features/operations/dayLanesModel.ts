@@ -182,9 +182,9 @@ export type DayLane = { key:string; label:string; branch:string; branchName:stri
 export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|'teachers'|'times', pixelsPerMinute=2) {
   const times=mode==='times' ? overlapGroups(entries,day) : null;
   const start=Date.parse(`${day}T00:00:00+07:00`);
-  // Keep a 44px hit area without extending a card past its actual interval.
-  // Very short meetings zoom the entire time axis consistently, not one card.
-  const durations=entries.map(e=>Math.min(1440,(Date.parse(e.session.ends_at)-start)/minute)-Math.max(0,(Date.parse(e.session.starts_at)-start)/minute)).filter(n=>Number.isFinite(n)&&n>0);
+  // Full short meetings retain uniform zoom. A clipped overnight tail must not
+  // magnify a whole day; its minimum hit area reserves visual space below.
+  const durations=entries.filter(e=>!e.startsBeforeDay&&!e.endsOnLaterDay).map(e=>(Date.parse(e.session.ends_at)-Date.parse(e.session.starts_at))/minute).filter(n=>Number.isFinite(n)&&n>0);
   pixelsPerMinute=Math.max(pixelsPerMinute,48/Math.min(24,...durations));
   const groups=new Map<string,DayLane>(); let earliest=8*60,latest=21*60;
   for(const entry of entries) {
@@ -204,11 +204,11 @@ export function buildDayLanes(entries:DenseDayEntry[], day:string, mode:'rooms'|
     const occupied:number[]=[];
     lane.cards.sort((a,b)=>a.start-b.start || a.end-b.end || a.entry.session.id.localeCompare(b.entry.session.id));
     for(const card of lane.cards) {
-      // Only actual half-open time intervals allocate another row. Card widths
-      // and the 4px visual gap never turn adjacent meetings into overlaps.
+      // Reserve the minimum hit target for clipped tails too. This is visual
+      // spacing only: conflict flags and same-time counts use actual intervals.
       let track=occupied.findIndex(end=>end<=card.start);
       if(track<0) track=occupied.length;
-      card.track=track; occupied[track]=card.end;
+      card.track=track; occupied[track]=Math.max(card.end,card.start+(card.width+4)/pixelsPerMinute);
       extent=Math.max(extent,occupied[track]);
     }
     lane.tracks=occupied.length;
