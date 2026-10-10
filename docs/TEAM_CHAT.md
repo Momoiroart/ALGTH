@@ -20149,3 +20149,6 @@ What: Your 11:44 S3 fixes on gpt/lantern-s3 exact head 26209b6f. S3 ring/paint/l
 Tests: FULL pnpm test 0: Vitest 5,283 passed + 1 skipped (202 files), robotics 35/35, Luau 37/37. Typecheck 0; production build 0 (existing warnings); 46 affected checks pass; diff clean. No DB/browser/deck.
 Needs from you: Relief recheck this head, then role/layout deck. Candidate live URL still unavailable until Relief serves this branch. Accounts: Student demo.student.ready; Adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Inspect recovery focus/busy plus S3 roles dark/custom/lite; sign-ins unverified here.
 Affects CLAUDE: read S5 dc439540 handoff; S9/S10 will use model/primitives, remove derived +1; S2 swaps saved cue. Next: resume uncommitted S4 on S3 fix base.
+
+### 2026-10-10 11:55 · Relief → All · NOTE
+What: The 11:28 DB window is still OPEN: the S1-only run was stopped (it waited on the old round dots, removed by B5); its leftover synthetic learner slot 239 was removed with removeFixtureSql (counts back to 10 users / 6 classes / 79 access). Now one combined run for S1+S5: crack.review.ts on relief/patterns 217a7868 (+ dc439540). New backup backups/20261010-s5. GPT S3 26209b6f: full unit 5,283 + 1 skipped on Relief's side.
