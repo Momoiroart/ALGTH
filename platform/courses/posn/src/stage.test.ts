@@ -713,13 +713,13 @@ describe('C2 lesson chrome (v2 plan 10.4): state in words, the verb legend, two-
     const html = stage(s, rows, { row: 2, col: 0 });
     const title = html.match(/<h4 id="[^"]*-game" class="trace-game-title">([\s\S]*?)<\/h4>/)![1];
     expect(title).toContain('<span class="trace-sr">Game view</span>');
-    expect(title).toContain('<span aria-hidden="true">Writing · 2 written</span>');
+    expect(title).toContain('<span aria-hidden="true">Writing<span class="trace-game-count"> · 2 written</span></span>');
     // The count is the child's committed rounds, never the loop's bound or a value from the code.
     expect(text(title)).not.toMatch(/\b(?:10|11)\b/);
     const example = stage(s, rows, { row: 0, col: 0 });
-    expect(example).toMatch(/<span aria-hidden="true">Example · 2 written<\/span>/);
+    expect(example).toContain('<span aria-hidden="true">Example<span class="trace-game-count"> · 2 written</span></span>');
     const th = await setup(posn2560q1, 'th');
-    expect(stage(th, rows, { row: 2, col: 0 })).toContain('<span aria-hidden="true">กำลังเขียน · เขียนแล้ว 2 รอบ</span>');
+    expect(stage(th, rows, { row: 2, col: 0 })).toContain('<span aria-hidden="true">กำลังเขียน<span class="trace-game-count"> · เขียนแล้ว 2 รอบ</span></span>');
   });
   it('A20: before the child writes anything, the game line teaches the verbs; after the first value it does not', async () => {
     const s = await setup(posn2560q1);
@@ -733,5 +733,7 @@ describe('C2 lesson chrome (v2 plan 10.4): state in words, the verb legend, two-
     expect(css).toContain('.trace-player{--t-ui-fast:120ms;--t-ui:180ms;--t-ui-slow:250ms;--t-move:1.8s;--ease-settle:cubic-bezier(.16,1,.3,1);--ease-move:cubic-bezier(.65,0,.35,1)}');
     expect(css).toContain('.garden-tumtum{transition:transform var(--t-ui) var(--ease-settle)}');
     expect(css).toContain('.garden-fog{transition:opacity var(--t-move) var(--ease-move)}');
+    // The HUD keeps one line on a narrow page (the round count shows on wide pages only), so the frame keeps one height.
+    expect(css).toContain('.trace-player:not([data-wide]) .trace-game-count{display:none}');
   });
 });

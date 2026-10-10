@@ -334,7 +334,9 @@ describe('C3: the real-time 3D garden spike stays behind its flag (v2 plan 10.2 
     // The renderer module is only ever imported with import(): a static import would put three.js in every lesson's bundle.
     expect(scene).toMatch(/import\('\.\/garden3d\.ts'\)/);
     expect(scene).not.toMatch(/^import [^t][^;]*from '\.\/garden3d\.ts'/m);
-    expect(scene).toMatch(/get\('garden'\) === '3d' && !still\(\)/);
+    expect(scene).toMatch(/get\('garden'\) !== '3d' \|\| still\(\)\) return false;/);
+    // No WebGL, no download (checked before three.js is fetched).
+    expect(scene).toMatch(/getContext\('webgl2'\) \?\? probe\.getContext\('webgl'\)/);
     const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8');
     expect(renderer).toContain('const DPR_CAP = 1.5;');
     expect(renderer).toContain('const IDLE_FRAME_MS = 1000 / 24;');

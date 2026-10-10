@@ -155,7 +155,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
     : mine ? '…' : blank ? t.gameLegend : t.gameIdle;
   // A19 (v2 plan 10.4): the state in words over the game, with the child's own written rounds counted (never a loop value,
   // never a count the code decides). Visual only: the section keeps its name, and the stage's live region says each mark.
-  const hud = `${run && say ? t.hudRunning : r < example ? t.hudExample : t.hudWriting}${model.rounds.length ? ` · ${fill(t.hudWritten, { n: model.rounds.length })}` : ''}`;
+  const hud = <>{run && say ? t.hudRunning : r < example ? t.hudExample : t.hudWriting}{model.rounds.length > 0 && <span className="trace-game-count"> · {fill(t.hudWritten, { n: model.rounds.length })}</span>}</>;
   return (
     <section className="trace-game" aria-labelledby={`${id}-game`} data-beat={phase === 'idle' ? undefined : phase}>
       <div className="trace-game-top">
