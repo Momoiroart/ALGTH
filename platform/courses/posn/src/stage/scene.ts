@@ -191,3 +191,45 @@ export function sceneModel(input: SceneInput): SceneModel {
 
 /** True when every numeral in `text` may be drawn (R5): each is the child's own or a code literal. */
 export const drawable = (model: Pick<SceneModel, 'allowed'>, text: string) => [...text.matchAll(/\d+/g)].every(match => model.allowed.has(match[0]));
+
+/** One step of "Run my answers": a box the child wrote and its mark (fits, look again, or saved when the code cannot check it). */
+export interface RunStep { row: number; col: number; mark: 'fits' | 'look' | 'saved' }
+/**
+ * "Run my answers" (the Owner, 10 Oct 13:39): the child's own written boxes in order, round by round, each with its
+ * mark, stopping at the first look again ('look') or where the writing ends ('end'). Marks only: no value, no count and
+ * no rule of the computer's run; a dash (the line did not run) plays through as saved.
+ */
+export function runPlan({ recipe, family, rows, example, chars, charTargets }: Omit<SceneInput, 'row' | 'col'>): { steps: RunStep[]; stop: 'look' | 'end' } {
+  const steps: RunStep[] = [];
+  for (let r = example; r < rows.length; r++) {
+    const views = rowViews(recipe, family, rows, r, chars, charTargets);
+    for (let c = 0; c < rows[r].length; c++) {
+      const text = norm(rows[r][c]);
+      if (!text) return { steps, stop: 'end' };
+      const mark = isDash(text) ? 'saved' : views[c]?.mark === 'fits' ? 'fits' : views[c]?.mark === 'look' ? 'look' : 'saved';
+      steps.push({ row: r, col: c, mark });
+      if (mark === 'look') return { steps, stop: 'look' };
+    }
+  }
+  return { steps, stop: 'end' };
+}
+
+/** A line of the run log: the box, what the child wrote there, and the child's own values the line reads. */
+export interface RunLogLine extends RunStep {
+  target: string; wrote: string;
+  /** Each name the line reads, once, with the child's value ('' when blank); `before`: from the round before ("was"). */
+  inputs: readonly { name: string; value: string; before: boolean }[];
+}
+/**
+ * The run log (the Owner, 10 Oct 14:22: "give back the console log too, so they know how and why"): for each step of a
+ * run, the child's own values plugged into its line and what the child wrote. Never the value the code gives: at a look
+ * again the child works the sum out from the values shown (Relief's guard).
+ */
+export function runLog({ recipe, rows }: Pick<SceneInput, 'recipe' | 'rows'>, steps: readonly RunStep[]): RunLogLine[] {
+  return steps.map(step => {
+    const cell = recipe.cells[step.col]; const seen = new Set<string>();
+    const inputs = (cell?.recipe?.inputs ?? []).filter(input => !seen.has(input.name) && !!seen.add(input.name))
+      .map(input => ({ name: input.name, value: norm(rows[step.row + input.from.row]?.[input.from.column]), before: input.from.row === -1 }));
+    return { ...step, target: cell?.target ?? '', wrote: norm(rows[step.row]?.[step.col]), inputs };
+  });
+}

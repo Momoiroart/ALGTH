@@ -4,12 +4,12 @@
 // The deck (the Owner, 10 Oct 06:43: a switching deck like CodeMonkey's Console | Hints, never over the game or the
 // table): tabs for the result, the hints and the tools beside the game and the table; one tab is always open.
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { ChartColumnIncreasing, ClipboardCheck, Lightbulb, NotebookPen, Rocket, X } from 'lucide-react';
+import { ChartColumnIncreasing, ClipboardCheck, Lightbulb, NotebookPen, Rocket, ScrollText, X } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 
-export type ToolKey = 'result' | 'jump' | 'crack' | 'scratch' | 'hints';
+export type ToolKey = 'result' | 'run' | 'jump' | 'crack' | 'scratch' | 'hints';
 export interface Tool { key: ToolKey; label: string; content: ReactNode }
-const icons = { result: ClipboardCheck, jump: Rocket, crack: ChartColumnIncreasing, scratch: NotebookPen, hints: Lightbulb } as const;
+const icons = { result: ClipboardCheck, run: ScrollText, jump: Rocket, crack: ChartColumnIncreasing, scratch: NotebookPen, hints: Lightbulb } as const;
 
 /** A phone's bottom sheet (brief 3.1): the open panel gets Close, and Esc closes it with focus back on its tab. */
 interface Sheet { closeLabel: string; onClose: () => void }

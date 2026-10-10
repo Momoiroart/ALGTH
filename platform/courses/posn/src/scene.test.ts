@@ -14,7 +14,8 @@ import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx
 import { copyFor } from './components/shared.ts';
 import { posn2564q6 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
-import { codeLiterals, drawable, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
+import { codeLiterals, drawable, runLog, runPlan, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
+import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, isCharVar, lessonLines, paperRows } from './trace-core.ts';
 import type { CompiledTrace, TraceLesson } from './types.ts';
 
@@ -263,5 +264,71 @@ describe('the primitives and the scene for a shape', () => {
     expect(sceneFor('posn-conditions', nested.recipe)).toBe(sceneFor('posn-nested-loops'));
     expect(sceneFor('posn-conditions', indexed.recipe)).toBe(sceneFor('posn-arrays-strings'));
     expect(sceneFor('posn-conditions', plain.recipe)).toBe(sceneFor('posn-loops'));
+  });
+});
+
+describe('"Run my answers" (the Owner, 10 Oct 13:39)', () => {
+  const plan = (s: Setup, rows: string[][]) => runPlan({ recipe: s.recipe, family: cFamily, rows, example: s.lesson.table.example, chars: s.chars, charTargets: s.charTargets });
+  it('a right table plays every written box in order and ends where the writing ends', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const rows = sheet(s, [...s.real.slice(example, example + 3), ['', '', '', '']]);
+    const run = plan(s, rows);
+    expect(run.stop).toBe('end');
+    expect(run.steps).toHaveLength(12);
+    expect(run.steps.map(step => `${step.row}-${step.col}`).slice(0, 5)).toEqual(['1-0', '1-1', '1-2', '1-3', '2-0']);
+    expect(run.steps.every(step => step.mark === 'fits')).toBe(true);
+  });
+  it('stops at the first box that does not fit, and nothing after it plays', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const slip = s.real.slice(example, example + 4).map((row, k) => (k === 1 ? row.map((value, c) => (c === 2 ? String(Number(value) + 5) : value)) : row));
+    const run = plan(s, sheet(s, slip));
+    expect(run.stop).toBe('look');
+    expect(run.steps.at(-1)).toEqual({ row: example + 1, col: 2, mark: 'look' });
+    expect(run.steps).toHaveLength(7);
+  });
+  it('plays a box the code cannot check as saved, and an empty table has no step', async () => {
+    for (const raw of traceLessons) {
+      const s = await setup(raw);
+      const unchecked = s.recipe.cells.findIndex(cell => !cell.recipe);
+      if (unchecked < 0) continue;
+      const run = plan(s, sheet(s, s.real.slice(s.lesson.table.example, s.lesson.table.example + 1)));
+      expect(run.steps.find(step => step.col === unchecked)?.mark, raw.id).toBe('saved');
+      break;
+    }
+    const s = await setup(posn2560q1);
+    expect(plan(s, sheet(s, [['', '', '', '']]))).toEqual({ steps: [], stop: 'end' });
+  });
+  it('the button sits in the game frame; its words never carry a value (EN and TH)', async () => {
+    const trace = await posn2560q1.trace();
+    for (const locale of ['en', 'th'] as const) {
+      const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: posn2560q1, locale, trace }));
+      const top = html.slice(html.indexOf('class="trace-game-top"'), html.indexOf('class="trace-game-scene'));
+      expect(top).toContain(locale === 'en' ? '>Run my answers</button>' : '>เล่นคำตอบในตาราง</button>');
+      const t = copyFor(locale, posn2560q1);
+      for (const key of ['runMine', 'runStop', 'runGoing', 'runLook', 'runAllFit', 'runNothing', 'runWhereLine'] as const)
+        expect(String(t[key]).replace(/\{[a-z]+\}/g, ''), key).not.toMatch(/\d/);
+    }
+  });
+});
+
+describe('the run log (the Owner, 10 Oct 14:22)', () => {
+  it('each line has the child’s own values and what the child wrote; the stopped box never shows the code’s value', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const slip = s.real.slice(example, example + 3).map((row, k) => (k === 1 ? row.map((value, c) => (c === 2 ? String(Number(value) + 5) : value)) : row));
+    const rows = sheet(s, slip);
+    const plan = runPlan({ recipe: s.recipe, family: cFamily, rows, example, chars: s.chars, charTargets: s.charTargets });
+    const log = runLog({ recipe: s.recipe, rows }, plan.steps);
+    expect(log).toHaveLength(plan.steps.length);
+    const stop = log.at(-1)!;
+    expect(stop.mark).toBe('look');
+    expect(stop.target).toBe('sum');
+    expect(stop.wrote).toBe(slip[1][2]);
+    // sum = sum + y reads sum from the round before and y from this round: the child's values only.
+    expect(stop.inputs).toEqual([{ name: 'sum', value: rows[example][2], before: true }, { name: 'y', value: rows[example + 1][1], before: false }]);
+    const right = s.real[example + 1][2];
+    expect([stop.wrote, ...stop.inputs.map(input => input.value)]).not.toContain(right);
   });
 });

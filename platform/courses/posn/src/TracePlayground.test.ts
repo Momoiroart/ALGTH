@@ -252,7 +252,7 @@ describe('the overhaul (the Owner, 9 Oct 20:40; audit P1-1, part 2 P1-2)', () =>
   });
   it('every empty tab has a vignette, one sentence and one enabled action (check 36)', () => {
     const page = render();
-    for (const [tool, action] of [['result', 'Go to my answer'], ['jump', 'Write the next round'], ['crack', 'Go to the table'], ['scratch', 'Start the first line'], ['hints', 'Reveal hint 1 of 2']]) {
+    for (const [tool, action] of [['result', 'Go to my answer'], ['run', 'Run my answers'], ['jump', 'Write the next round'], ['crack', 'Go to the table'], ['scratch', 'Start the first line'], ['hints', 'Reveal hint 1 of 2']]) {
       const panel = page.slice(page.indexOf(`id="posn-2560-q1-tool-${tool}"`));
       const empty = panel.slice(panel.indexOf('<div class="trace-empty">'), panel.indexOf('</div>', panel.indexOf('<div class="trace-empty">')));
       expect(empty, tool).toMatch(/<svg class="trace-empty-art"[^>]*width="40" height="40"/);
