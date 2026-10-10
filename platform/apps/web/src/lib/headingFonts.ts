@@ -46,7 +46,7 @@ export function createHeadingFonts(storage: () => Pick<Storage, 'getItem' | 'set
 }
 
 export const headingFonts = createHeadingFonts(() => typeof localStorage === 'undefined' ? undefined : localStorage, async () => {
-  await Promise.all([import('@fontsource/mitr/thai-600.css'), import('@fontsource/mitr/latin-600.css')]);
+  await import('./loadMitrHeading');
   // Wait for both Thai and Latin glyphs before changing geometry. CSS is self-hosted and imported only on selection.
   if (typeof document !== 'undefined' && document.fonts) {
     const faces = await document.fonts.load('600 1em "Mitr"', 'กA');
