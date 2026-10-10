@@ -5,6 +5,8 @@ import { useSyncExternalStore } from 'react';
 export const WIDE = '(min-width: 1232px)';
 /** Two columns (code | work) from tablet portrait up. */
 export const MEDIUM = '(min-width: 760px)';
+/** A phone: the deck is a bottom bar with sheets (brief 3.1). False on a server render, so tests keep the panel layout. */
+export const PHONE = '(max-width: 759px)';
 
 const media = (query: string) => (typeof window !== 'undefined' && typeof window.matchMedia === 'function' ? window.matchMedia(query) : null);
 

@@ -25,11 +25,13 @@ import { useBeat, useLiveLine } from './scenes/beat.ts';
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, module, quiet = false, code = [] }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [] }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
   onPick: (row: number, col: number) => void;
+  /** Chooses a round without moving focus (the arrow keys on the stones); defaults to onPick. */
+  onChoose?: (row: number, col: number) => void;
   /** The lesson's topic module (modules.ts slug): which scene fills the frame. */
   module?: string;
   /** The code as printed, for a scene that draws what the code shows (the letter train's array). */
@@ -84,7 +86,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const step = (event: KeyboardEvent, k: number) => {
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;
     if (next === null || next < example || next >= rows.length) return;
-    event.preventDefault(); onPick(next, col);
+    event.preventDefault(); onChoose(next, col);
     requestAnimationFrame(() => dots.current[next]?.focus());
   };
   const goal = jump && jump.round > rows.length ? jump.round : null;
@@ -140,7 +142,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       </div>
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
       <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
-        change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick}
+        change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
         stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase}/>
       <p className="trace-game-says" aria-hidden="true">{says}</p>

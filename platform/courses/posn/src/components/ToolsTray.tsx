@@ -4,14 +4,16 @@
 // The deck (the Owner, 10 Oct 06:43: a switching deck like CodeMonkey's Console | Hints, never over the game or the
 // table): tabs for the result, the hints and the tools beside the game and the table; one tab is always open.
 import { useRef, type KeyboardEvent, type ReactNode } from 'react';
-import { ChartColumnIncreasing, ClipboardCheck, Lightbulb, NotebookPen, Rocket } from 'lucide-react';
+import { ChartColumnIncreasing, ClipboardCheck, Lightbulb, NotebookPen, Rocket, X } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 
 export type ToolKey = 'result' | 'jump' | 'crack' | 'scratch' | 'hints';
 export interface Tool { key: ToolKey; label: string; content: ReactNode }
 const icons = { result: ClipboardCheck, jump: Rocket, crack: ChartColumnIncreasing, scratch: NotebookPen, hints: Lightbulb } as const;
 
-interface TrayProps { id: string; title: string; open: ToolKey | null; onOpen: (tool: ToolKey | null) => void; tools: Tool[] }
+/** A phone's bottom sheet (brief 3.1): the open panel gets Close, and Esc closes it with focus back on its tab. */
+interface Sheet { closeLabel: string; onClose: () => void }
+interface TrayProps { id: string; title: string; open: ToolKey | null; onOpen: (tool: ToolKey | null) => void; tools: Tool[]; sheet?: Sheet }
 
 /**
  * The tabs (brief 3.8, check 32): a tablist with one tab stop, the arrow keys (and Home, End) move and open, the open tab
@@ -43,15 +45,20 @@ export function ToolsBar({ id, title, open, onOpen, tools, labelled = false }: T
   );
 }
 
-export function ToolPanels({ id, open, tools }: Pick<TrayProps, 'id' | 'open' | 'tools'>) {
+export function ToolPanels({ id, open, tools, sheet }: Pick<TrayProps, 'id' | 'open' | 'tools' | 'sheet'>) {
+  const close = () => { sheet?.onClose(); if (open) document.getElementById(`${id}-tab-${open}`)?.focus(); };
   return <>{tools.map(({ key, content }) => (
-    <div key={key} id={`${id}-tool-${key}`} className="trace-tool-panel" role="tabpanel" aria-labelledby={`${id}-tab-${key}`} tabIndex={0} hidden={open !== key}>{content}</div>
+    <div key={key} id={`${id}-tool-${key}`} className="trace-tool-panel" role="tabpanel" aria-labelledby={`${id}-tab-${key}`} tabIndex={0} hidden={open !== key}
+      onKeyDown={sheet ? event => { if (event.key === 'Escape') { event.stopPropagation(); close(); } } : undefined}>
+      {sheet && <button type="button" className="trace-btn trace-sheet-close" onClick={close}><X size={18} aria-hidden="true"/>{sheet.closeLabel}</button>}
+      {content}
+    </div>
   ))}</>;
 }
 
 export function ToolsTray(props: TrayProps) {
   return (
-    <section className="trace-tools" aria-label={props.title} data-open={props.open ?? undefined}>
+    <section className="trace-tools" aria-label={props.title} data-open={props.open ?? undefined} data-sheet={props.sheet ? '' : undefined}>
       <ToolsBar {...props}/>
       <ToolPanels {...props}/>
     </section>

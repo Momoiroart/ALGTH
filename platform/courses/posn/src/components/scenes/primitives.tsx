@@ -2,24 +2,26 @@
 // fog, Mok and the goal), Grid (beds of plots for nested loops), Pointer (a lamp over the child's index) and Holder (a
 // variable's tag). Each draws only a SceneModel (stage/scene.ts): the child's committed rounds, their states and the
 // child's own text; a scene gives the art (characters, props) as children. Any course with a StageRecipe uses them.
-import { useRef, type KeyboardEvent, type ReactNode } from 'react';
+import type { KeyboardEvent, ReactNode } from 'react';
 import type { PlayerCopy } from '../../copy.ts';
 import type { SceneHolder, SceneModel, SlotState } from '../../stage/scene.ts';
 
 const stateWord = (t: PlayerCopy, state: SlotState) => (state === 'walked' ? `, ${t.gameDone}` : state === 'look' ? `, ${t.stageLook}` : state === 'saved' ? `, ${t.softSaved}` : '');
 
-/** Arrow keys move between the stops a group draws (one tab stop): picks that round and focuses its stop. */
-function useStops(rows: readonly number[], col: number, onPick: (row: number, col: number) => void) {
-  const refs = useRef(new Map<number, HTMLButtonElement | null>());
-  const onKeyDown = (event: KeyboardEvent, row: number) => {
+/**
+ * Arrow keys move between the stops a group draws (one tab stop): chooses that round and focuses its stop. The scene
+ * is drawn again for the new round, so the stop is found by its round inside the game frame, which stays (Relief 12:06).
+ */
+function useStops(rows: readonly number[], col: number, onChoose: (row: number, col: number) => void) {
+  const onKeyDown = (event: KeyboardEvent<HTMLElement>, row: number) => {
     const at = rows.indexOf(row);
     const to = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? rows[at + 1] : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? rows[at - 1] : undefined;
     if (to === undefined) return;
-    event.preventDefault(); onPick(to, col);
-    requestAnimationFrame(() => refs.current.get(to)?.focus());
+    event.preventDefault(); onChoose(to, col);
+    const frame = event.currentTarget.closest('.trace-game') ?? event.currentTarget.parentElement;
+    requestAnimationFrame(() => frame?.querySelector<HTMLButtonElement>(`[data-stop="${to}"]`)?.focus());
   };
-  const ref = (row: number, also?: (node: HTMLButtonElement | null) => void) => (node: HTMLButtonElement | null) => { refs.current.set(row, node); also?.(node); };
-  return { onKeyDown, ref };
+  return { onKeyDown };
 }
 
 /**
@@ -27,9 +29,11 @@ function useStops(rows: readonly number[], col: number, onPick: (row: number, co
  * plain next stone with no number, then fog with Mok at its edge, and the goal at the far end, fogged until the child's
  * end-check cell fits. The explorer stands on the chosen round's stone. Every stone is a button; one tab stop.
  */
-export function Track({ t, model, roundOf, onPick, stoneRef, explorer, mok, goal }: {
+export function Track({ t, model, roundOf, onPick, onChoose = onPick, stoneRef, explorer, mok, goal }: {
   t: PlayerCopy; model: SceneModel; roundOf: (row: number) => string;
   onPick: (row: number, col: number) => void;
+  /** Chooses a round without moving focus (the arrow keys); defaults to onPick. */
+  onChoose?: (row: number, col: number) => void;
   /** The frame's handle on a stone (it pops the one just walked). */
   stoneRef?: (row: number) => (node: HTMLButtonElement | null) => void;
   explorer?: ReactNode; mok?: ReactNode; goal?: ReactNode;
@@ -37,9 +41,9 @@ export function Track({ t, model, roundOf, onPick, stoneRef, explorer, mok, goal
   const next = model.next ? model.nextRow : -1;
   const stops = [...model.slots.map(slot => slot.row), ...(next >= 0 ? [next] : [])];
   const chosen = stops.includes(model.row) ? model.row : stops.at(-1) ?? -1;
-  const keys = useStops(stops, model.col, onPick);
+  const keys = useStops(stops, model.col, onChoose);
   const stop = (row: number, label: string, body: ReactNode, extra: Record<string, unknown>) => (
-    <button key={row} ref={keys.ref(row, stoneRef?.(row))} type="button" className="scene-stone" data-now={row === chosen || undefined} {...extra}
+    <button key={row} ref={stoneRef?.(row)} type="button" className="scene-stone" data-stop={row} data-now={row === chosen || undefined} {...extra}
       tabIndex={row === chosen ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
       onClick={() => onPick(row, model.col)} onKeyDown={event => keys.onKeyDown(event, row)}>
       {body}{row === chosen && explorer && <span className="scene-explorer" aria-hidden="true">{explorer}</span>}
@@ -61,9 +65,10 @@ export function Track({ t, model, roundOf, onPick, stoneRef, explorer, mok, goal
 }
 
 /** Nested loops (Grid): a bed per outer round the child wrote, a plot per committed round in it, then the plain next plot. */
-export function Grid({ t, model, roundOf, onPick, plot }: {
+export function Grid({ t, model, roundOf, onPick, onChoose = onPick, plot }: {
   t: PlayerCopy; model: SceneModel; roundOf: (row: number) => string;
   onPick: (row: number, col: number) => void;
+  onChoose?: (row: number, col: number) => void;
   /** The art in a plot (a sprout, a flower), drawn from that round's state only. */
   plot?: (row: number, state: SlotState) => ReactNode;
 }) {
@@ -71,9 +76,9 @@ export function Grid({ t, model, roundOf, onPick, plot }: {
   const next = model.next ? model.nextRow : -1;
   const rows = [...model.beds.flatMap(bed => bed.rows), ...(next >= 0 ? [next] : [])];
   const chosen = rows.includes(model.row) ? model.row : rows.at(-1) ?? -1;
-  const keys = useStops(rows, model.col, onPick);
+  const keys = useStops(rows, model.col, onChoose);
   const button = (row: number, label: string, body: ReactNode, extra: Record<string, unknown>) => (
-    <button key={row} ref={keys.ref(row)} type="button" className="scene-plot" data-now={row === chosen || undefined} {...extra}
+    <button key={row} type="button" className="scene-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
       tabIndex={row === chosen ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
       onClick={() => onPick(row, model.col)} onKeyDown={event => keys.onKeyDown(event, row)}>{body}</button>
   );

@@ -39,6 +39,8 @@ export interface GameSceneProps {
   gate: { text: string; holds: boolean | null } | null;
   roundOf: (row: number) => string;
   onPick: (row: number, col: number) => void;
+  /** Chooses a round without moving focus: the arrow keys on a scene's own stones (Relief 12:06). */
+  onChoose: (row: number, col: number) => void;
   /** The frame's handle on a round's stone (it pops the one just walked), for a scene with its own tracker (ownTrack). */
   stoneRef: (row: number) => (node: HTMLButtonElement | null) => void;
   /**

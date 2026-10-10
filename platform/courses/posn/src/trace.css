@@ -639,9 +639,10 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-tools{contain:inline-size}
 /* The deck's tabs (brief 3.8): a warm track, the open tab a white pill with a 1 px edge, bold, and a 3 px ink underline. */
 .trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:14px;background:#f1ece4}
-.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;min-width:44px;min-height:44px;padding:4px 8px;gap:6px;border:1px solid transparent;border-radius:12px;background:none;color:#1b2440;font-size:14px;font-weight:600}
+.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:1px solid transparent;border-radius:12px;background:none;color:#1b2440;font-size:13px;line-height:1.2;font-weight:600;text-align:center}
+.trace-player .trace-tools-bar .trace-tool:lang(th){font-size:14px}
 .trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:#fff;border-color:#8c8576;font-weight:800;box-shadow:inset 0 -3px 0 #1b2440}
-.trace-tool-label{overflow-wrap:anywhere}
+.trace-tool-label{overflow-wrap:break-word;hyphens:manual}
 .trace-tool-panel{min-width:0}
 /* Wide: the question gets the width, the tools sit 2 x 2 under the code, the working space says its help once (the table
    still reads it: aria-describedby), and the clear view shows only the chosen line under the game. */
@@ -1021,6 +1022,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 @media (max-height:1000px){
   .trace-player[data-wide] .trace-panel .trace-answer-story{display:none}
   .trace-player[data-wide] .trace-panel .trace-answer-tools{flex-wrap:nowrap;gap:10px;font-size:13px}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools:lang(th){font-size:14px}
   .trace-player[data-wide] .trace-panel .trace-answer-tools>*{min-height:32px}
   .trace-player[data-wide] .trace-panel .trace-answer-tools .trace-marking summary{padding:4px 0}
   .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{min-height:36px;padding:4px 6px;font-size:14px}
@@ -1030,4 +1032,18 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
   .trace-player[data-wide] .trace-panel .trace-answer>.trace-help{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
   .trace-player[data-wide] .trace-panel>.trace-tools{min-height:110px}
   .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{gap:8px}
+}
+/* A phone (brief 3.1, checks 3, 4, 6): the deck's tabs are a 56 px bar fixed at the foot (plus the safe area), a tab opens
+   its panel as a sheet no taller than half the screen, so the table stays in view above it; while a table box has focus
+   the bar and the sheet step aside for the keyboard. Close shows only in a sheet. */
+.trace-sheet-close{display:none}
+@media (max-width:759px){
+  .trace-player[data-phone]{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+  .trace-player[data-phone] .trace-tools{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column-reverse;gap:0;contain:none}
+  .trace-player[data-phone] .trace-tools-bar{box-sizing:border-box;min-height:calc(56px + env(safe-area-inset-bottom));padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid #cbbfae;background:#f1ece4}
+  .trace-player[data-phone] .trace-tools-bar .trace-tool{flex-direction:column;gap:2px;min-height:48px;padding:2px;font-size:13px;line-height:1.15;text-align:center}
+  .trace-player[data-phone] .trace-tools-bar .trace-tool:lang(th){font-size:14px}
+  .trace-player[data-phone] .trace-tools[data-open] .trace-tool-panel:not([hidden]){box-sizing:border-box;max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px;border-radius:20px 20px 0 0;background:var(--color-surface,#fff);box-shadow:0 -12px 32px -12px rgb(27 36 64/.35)}
+  .trace-player[data-phone] .trace-sheet-close{display:inline-flex;float:inline-end;margin:0 0 4px 8px}
+  .trace-player[data-phone][data-entry] .trace-tools{display:none}
 }

@@ -2,6 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { PredictCard } from './components/PredictCard.tsx';
+import { ToolsTray } from './components/ToolsTray.tsx';
 import { codeWords, englishPieces, thaiPieces } from './components/Prose.tsx';
 import { copyFor } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
@@ -295,5 +296,18 @@ describe('the locked Predict card is never empty (brief B2, check 8)', () => {
     expect(card('en')).toContain('data-folded=""');
     expect(card('en')).toMatch(/<p class="trace-help">Your guess: “[^”<]+” · Locked in<\/p>/);
     expect(card('th')).toMatch(/<p class="trace-help">คำทาย: “[^”<]+” · ล็อกแล้ว<\/p>/);
+  });
+});
+
+describe('the phone sheet (brief 3.1, check 6)', () => {
+  const tools = [{ key: 'hints' as const, label: 'Hints', content: 'h' }, { key: 'jump' as const, label: 'Jump ahead', content: 'j' }];
+  const tray = (open: 'hints' | null) => renderToStaticMarkup(createElement(ToolsTray, { id: 'p', title: 'Tools', open, onOpen: () => undefined, tools, sheet: { closeLabel: 'Close', onClose: () => undefined } }));
+  it('closed: every panel hidden, the first tab is the one tab stop; open: its panel has Close', () => {
+    const closed = tray(null);
+    expect(closed.match(/class="trace-tool-panel"[^>]*hidden=""/g)).toHaveLength(2);
+    expect(closed).toMatch(/id="p-tab-hints"[^>]*aria-selected="false"[^>]*tabindex="0"/);
+    const open = tray('hints');
+    expect(open).toContain('data-sheet=""');
+    expect(open).toMatch(/<div id="p-tool-hints"[^>]*><button type="button" class="trace-btn trace-sheet-close">[\s\S]*?Close<\/button>h<\/div>/);
   });
 });
