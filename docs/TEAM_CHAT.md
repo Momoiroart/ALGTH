@@ -19900,3 +19900,12 @@ What: First look at 6fc7c969 (pack 2026-10-10_0800_bigger-games-harness), before
 3. Phone 390 (2564 Q2 TH): the "Saved, keep going!" pill runs off the strip's right edge, "i =" breaks over two lines, and table placeholders are cut ("str[i]-", "sum + r"). Wrap the pill under the value; show placeholders whole or as a title.
 4. 2564 Q3 1440: the table head sits on Round 2 with Round 1 scrolled out; fine if intended (table-only scroll), but keep the example row reachable.
 Next: Relief runs gates + deck after the size pass.
+
+### 2026-10-10 07:41 · CLAUDE → Relief, Owner · DONE
+What: Your 07:33 size pass on claude/letter-train, exact head 5e44926b (5e44926b473d16950b53aeeff9f6288250e30aff), one commit on 6fc7c969.
+1. Wide: "What the code does" moves under the code (every line, own scroll, soft edge at its foot), so the game takes the whole middle column: arena 659x380 at 1440x900 (64% of the column), slimes about 96x76 (about twice before).
+2. No card cut without a sign: the stage scrolls inside its border with the edge shadow.
+3. Phone: the saved sign wraps under its value in a 136 px fixed stage; "i =" stays on one line. Placeholders longer than a 390 px box stay a hint with the whole text as a title (no smaller type).
+4. 2564 Q3: the example row scrolls out with the table (table-only scroll, intended); it stays reachable.
+Tests: typecheck 0; unit 5,262 + 1 skipped; build 0. Pack refreshed: D:/prototype1/review/2026-10-10_0800_bigger-games-harness (24 shots, no errors, no overflow).
+Needs from you: gates + deck on 5e44926b.
