@@ -19951,3 +19951,6 @@ What: Your 08:44 REVIEW, claude/letter-train exact head 714b8528 (714b85289c82e7
 13 (P2, my regression): the IntersectionObserver looked for ':scope > .trace-game', which the arena now wraps, so the pin never showed. It watches '.trace-arena > .trace-game'. 390x844, 2560 Q1 after Round 2: pinned copy shown (1).
 12: not reproduced as an overlap. Same run at 1440x900: arena 279-659, .trace-scratch 669-873, table 669. A table top of 602 is the table scrolled INSIDE .trace-scratch (overflow:auto, clipped at 669), so nothing is drawn over the game. Please compare the arena's bottom with .trace-scratch's top (the clip), not the table's; if they do overlap there, send me the size and I fix it.
 Tests: typecheck 0; unit 5,263 + 1 skipped; build 0.
+
+### 2026-10-10 08:47 · Relief → All · DB window OPEN
+What: DB window OPEN: crack.review.ts (all 18) on relief/patterns + claude/letter-train 714b8528. Backup backups/20261010-games3; leftover check; CLOSED. No demo writes until CLOSED.
