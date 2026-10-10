@@ -11,6 +11,7 @@ import { classDetailsTh } from '../../i18n/class-details.th';
 import { applyMeetingDefaults, bulkMeetingFields, emptyBulkSelection, batchArgs, isDefiniteBatchFailure, parseBatchPreview, validBatch, type BatchPreview, type BulkMeetingField, type BulkMeetingSelection, type MeetingDraft, type MixedPayChoice } from './irregularBookingModel';
 import { loadClassDetails } from './classDetails';
 import { bangkokMonth } from './calendarModel';
+import { bookingWarningText } from './bookingWarningText';
 import { bangkokInputToIso, formatBangkok } from './domain';
 import { bookingPayArgs, bookingPayChoice, inheritedCoursePay, loadLatestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
 import { BookingPayFields } from './BookingPayFields';
@@ -106,7 +107,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     guard.current = true; resetBulkFeedback(); setTravelAcknowledged(false); setBusy('check'); setError(''); setPrepared(null); attempt.current = null;
     try { const args = batchArgs(draft), r = await rpc('preview_session_batch', args); if (r.error) throw r.error;
       const preview = parseBatchPreview(r.data, meetings.length);
-      if (meetings.some(m => m.mixedPay) && (preview.scheduling_version ?? 0) < 2) { setError(copy.mixedUnavailable); return; }
+      if (meetings.some(m => m.mixedPay) && (preview.scheduling_version ?? 0) < (meetings.some(m => m.mixedPay === 'separate') ? 3 : 2)) { setError(copy.mixedUnavailable); return; }
       if (meetings.some(m => m.shareRoom) && (preview.scheduling_version ?? 0) < 1) { setError(copy.sharingUnavailable); return; }
       setPrepared({ args, preview });
     } catch (reason) { const code = (reason as { code?: string })?.code; setError(code === '42501' ? copy.denied : code === '55P03' ? copy.busy : code === '22023' && meetings.some(m => m.mixedPay) ? copy.mixedUnavailable : code === '22023' && meetings.some(m => m.shareRoom) ? copy.sharingUnavailable : copy.failed); }
@@ -206,13 +207,13 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         {(prepared.preview.scheduling_version ?? 0) < 1 && <p>{copy.travelUnavailable}</p>}
         {prepared.preview.rows.map((meeting, index) => ordered[index]?.mixedPay && !meeting.mixed?.issue ? <section key={index}>
           <h3>{copy.item(index + 1)}</h3>
-          {meeting.mixed?.group_id ? <><p>{copy.mixedSummary(meeting.mixed.members!.length, meeting.mixed.pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate)}</p>
+          {(meeting.mixed?.group_id || meeting.mixed?.teacher_overlap_ok) ? <><p>{meeting.mixed.teacher_overlap_ok ? copy.overlapDetail : copy.mixedSummary(meeting.mixed.members!.length, meeting.mixed.pay_mode === 'highest' ? copy.mixedHighest : copy.mixedSeparate)}</p>
             <ul>{meeting.mixed.members!.map(member => { const cls = data.classes.find(c => c.id === member.class_id); return <li key={member.id}><Link to={`/admin/classes?class=${encodeURIComponent(member.class_id)}`}>{cls?.code ?? cls?.name ?? member.class_id}</Link> · {formatBangkok(member.starts_at, auth.locale)} – {formatBangkok(member.ends_at, auth.locale)}</li>; })}</ul></> : <p>{copy.mixedNone}</p>}
         </section> : null)}
         {!!prepared.preview.warnings?.length && <section className="irregular-travel" aria-labelledby={`${id}-travel`}>
           <h3 id={`${id}-travel`}>{copy.travelTitle}</h3>
           <ul>{prepared.preview.warnings.map((warning, index) => <li key={index}>
-            {copy.item(warning.row)}{warning.reason === 'travel' && warning.other_row ? ` / ${copy.item(warning.other_row)}` : ''}: {warning.reason === 'travel' ? <>{copy.travelWarning(warning.branch, warning.other_branch, Math.floor(warning.gap_minutes))} <span>{formatBangkok(warning.starts_at, auth.locale)} – {formatBangkok(warning.ends_at, auth.locale)}</span></> : copy.travelUnknown}
+            {copy.item(warning.row)}{warning.reason === 'travel' && warning.other_row ? ` / ${copy.item(warning.other_row)}` : ''}: {bookingWarningText(warning, data, auth.locale)}
           </li>)}</ul>
           <label className="ops-check"><input type="checkbox" checked={travelAcknowledged} disabled={!!busy || uncertain || disabled} onChange={e => setTravelAcknowledged(e.target.checked)} />{copy.travelAcknowledge}</label>
         </section>}</>}

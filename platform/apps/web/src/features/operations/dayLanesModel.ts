@@ -42,7 +42,7 @@ export function buildSafeDay(input: DenseDayInput, courseForSession?: (s: Row) =
     rooms:input.rooms.map(r => ({ id:r.id,...safeRoom(r) })),
     sessions:input.sessions.map(s => ({ id:s.id,class_id:s.class_id,teacher_id:s.teacher_id,room_id:s.room_id,
       starts_at:s.starts_at,ends_at:s.ends_at,status:s.status,room_shared:typeof s.room_shared==='boolean' ? s.room_shared : rooms.get(s.room_id)?.allow_shared,
-      mixed_group_id:s.mixed_group_id,mixed_pay_mode:s.mixed_pay_mode,
+      mixed_group_id:s.mixed_group_id,mixed_pay_mode:s.mixed_pay_mode,teacher_overlap_ok:s.teacher_overlap_ok === true,
       course_name:safeCourseName(courseForSession?.(s) || s.course_name || classes.get(s.class_id)?.course_name) })),
   });
   return result.map(e=>{
@@ -63,7 +63,7 @@ export function dayConflicts(entries: DenseDayEntry[]) {
     const a=entries[i],b=entries[j];
     if(a.session.status!=='scheduled'||b.session.status!=='scheduled' || Date.parse(a.session.starts_at)>=Date.parse(b.session.ends_at) || Date.parse(b.session.starts_at)>=Date.parse(a.session.ends_at)) continue;
     const ca=result.get(a.session.id)!,cb=result.get(b.session.id)!;
-    if(a.teacherId && a.teacherId===b.teacherId && !(a.session.mixed_group_id && a.session.mixed_group_id===b.session.mixed_group_id)) ca.teacher=cb.teacher=true;
+    if(a.teacherId && a.teacherId===b.teacherId && !a.session.teacher_overlap_ok && !b.session.teacher_overlap_ok && !(a.session.mixed_group_id && a.session.mixed_group_id===b.session.mixed_group_id)) ca.teacher=cb.teacher=true;
     if(a.session.room_id && a.session.room_id===b.session.room_id) {
       if(a.session.room_shared===true || b.session.room_shared===true) ca.shared=cb.shared=true;
       else ca.room=cb.room=true;
@@ -74,18 +74,18 @@ export function dayConflicts(entries: DenseDayEntry[]) {
 // ---- Crowded day on phones (Owner, 9 Oct 05:54): how the day's meetings relate, by name -------------------------
 /** The meetings each meeting is linked to, by id. Every list is sorted by start, then class code, and a partner appears
  * in one list only (a clash before a link). Cancelled meetings have empty lists and appear in nobody's. */
-export type DayRelations = { room:string[]; teacher:string[]; travel:{ id:string; minutes:number }[]; mixed:string[]; shared:string[]; overlap:string[] };
+export type DayRelations = { room:string[]; teacher:string[]; travel:{ id:string; minutes:number }[]; mixed:string[]; approved:string[]; shared:string[]; overlap:string[] };
 /** The physical branches the client can compare for travel; anything else (online, unknown) is left to the server. */
 const TRAVEL_BRANCHES = new Set(['branch:samyan','branch:pinklao','branch:eakamai']);
 export function dayRelations(entries: DenseDayEntry[]) {
   const live = entries.filter(e=>e.session.status==='scheduled');
-  const result = new Map<string,DayRelations>(entries.map(e=>[e.session.id,{ room:[],teacher:[],travel:[],mixed:[],shared:[],overlap:[] }]));
+  const result = new Map<string,DayRelations>(entries.map(e=>[e.session.id,{ room:[],teacher:[],travel:[],mixed:[],approved:[],shared:[],overlap:[] }]));
   const at = (e: DenseDayEntry) => [Date.parse(e.session.starts_at),Date.parse(e.session.ends_at)] as const;
   const sameGroup = (a: DenseDayEntry, b: DenseDayEntry) => !!a.session.mixed_group_id && a.session.mixed_group_id===b.session.mixed_group_id;
   for(let i=0;i<live.length;i++) for(let j=i+1;j<live.length;j++) {
     const a=live[i],b=live[j],ra=result.get(a.session.id)!,rb=result.get(b.session.id)!;
     const [as,ae]=at(a),[bs,be]=at(b);
-    const both=(key:'room'|'teacher'|'mixed'|'shared'|'overlap')=>{ ra[key].push(b.session.id); rb[key].push(a.session.id); };
+    const both=(key:'room'|'teacher'|'mixed'|'approved'|'shared'|'overlap')=>{ ra[key].push(b.session.id); rb[key].push(a.session.id); };
     if(sameGroup(a,b)) { both('mixed'); continue; }
     if(as<be && bs<ae) {
       // The same tests as dayConflicts, so a named partner always matches a flag on the card.
@@ -93,7 +93,7 @@ export function dayRelations(entries: DenseDayEntry[]) {
       const shared=sameRoom && (a.session.room_shared===true || b.session.room_shared===true);
       const sameTeacher=!!a.teacherId && a.teacherId===b.teacherId;
       if(sameRoom && !shared) both('room');
-      if(sameTeacher) both('teacher');
+      if(sameTeacher) both(a.session.teacher_overlap_ok || b.session.teacher_overlap_ok ? 'approved' : 'teacher');
       if(shared) both('shared');
       if(!sameRoom && !sameTeacher) both('overlap');
       continue;
@@ -108,7 +108,7 @@ export function dayRelations(entries: DenseDayEntry[]) {
   const start=(id:string)=>Date.parse(byId.get(id)!.session.starts_at);
   const order=(x:string,y:string)=>start(x)-start(y) || byId.get(x)!.classCode.localeCompare(byId.get(y)!.classCode) || x.localeCompare(y);
   for(const r of result.values()) {
-    for(const key of ['room','teacher','mixed','shared','overlap'] as const) r[key]=[...new Set(r[key])].sort(order);
+    for(const key of ['room','teacher','mixed','approved','shared','overlap'] as const) r[key]=[...new Set(r[key])].sort(order);
     // A room clash with the same teacher is said once, under the room; a shared room with the same teacher, under the teacher.
     r.teacher=r.teacher.filter(id=>!r.room.includes(id));
     r.shared=r.shared.filter(id=>!r.teacher.includes(id));

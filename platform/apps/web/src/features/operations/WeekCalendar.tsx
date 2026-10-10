@@ -1,5 +1,5 @@
 import { useId, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { Merge, Users, ChevronLeft, ChevronRight, CircleSlash, TriangleAlert, Columns3, Minimize2 } from 'lucide-react';
+import { CheckCheck, Merge, Users, ChevronLeft, ChevronRight, CircleSlash, TriangleAlert, Columns3, Minimize2 } from 'lucide-react';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -201,13 +201,14 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
             {isOpen(day) && day.lanes.slice(1).map(lane => <span key={lane.key} className="week-lane-line" aria-hidden="true"
               style={{ left: `calc(${roomUse ? useWidth : 0}px + (100% - ${roomUse ? useWidth : 0}px) * ${lane.offset / day.units})` }} />)}
             {day.cards.map(card => <button key={card.entry.session.id} type="button" className="week-block" data-calendar-block data-branch={tone(card.entry.branchKey)}
-              data-session-id={card.entry.session.id} data-mixed={!!card.entry.session.mixed_group_id} data-shared={card.entry.sharedRoom || card.conflict.shared} data-warning={card.conflict.teacher || card.conflict.room} data-room-clash={card.conflict.room || undefined} data-cancelled={card.entry.session.status === 'cancelled'}
+              data-approved-overlap={card.entry.session.teacher_overlap_ok || undefined} data-session-id={card.entry.session.id} data-mixed={!!card.entry.session.mixed_group_id} data-shared={card.entry.sharedRoom || card.conflict.shared} data-warning={card.conflict.teacher || card.conflict.room} data-room-clash={card.conflict.room || undefined} data-cancelled={card.entry.session.status === 'cancelled'}
               aria-label={cardLabel(card)} title={cardLabel(card)}
               style={{ top: (card.start - layout.from) * scale, height: (card.end - card.start) * scale, ...place(card, day) }} onClick={() => onSelect(card.entry.session)}>
               <span className="week-block-content" aria-hidden="true"><CalendarBranchLabel tone={tone(card.entry.branchKey)} locale={input.locale} cancelled={card.entry.session.status === 'cancelled'}/><strong>{card.entry.classCode || dc.missingClass}</strong>
                 <span className="week-block-time">{card.entry.startTime}–{card.entry.endTime}</span>{flags(card)}<span>{card.entry.roomName}</span><span>{card.entry.teacherName || dc.missingTeacher}</span>
                 <span className="week-status" data-status={status(card).key}>{status(card).label}</span></span>
               {card.entry.session.status !== 'cancelled' && <span className="week-booking-markers" aria-hidden="true">
+                {card.entry.session.teacher_overlap_ok && <span className="calendar-booking-tag" data-booking="approved-overlap"><CheckCheck size={16}/></span>}
                 {card.entry.session.mixed_group_id && <span className="calendar-booking-tag" data-booking="mixed"><Merge size={16}/></span>}
                 {(card.entry.sharedRoom || card.conflict.shared) && <span className="calendar-booking-tag" data-booking="shared"><Users size={16}/></span>}
               </span>}

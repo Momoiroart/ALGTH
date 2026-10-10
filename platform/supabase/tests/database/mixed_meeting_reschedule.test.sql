@@ -7,7 +7,7 @@ select no_plan();
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
  select ('8e080000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
- begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('role','authenticated',true); end $$;
+ begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('request.jwt.claim.role','authenticated',true); perform set_config('role','authenticated',true); end $$;
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic mixed reschedule school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
  select pg_temp.k(n),'authenticated','authenticated','mixed-move-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,4) n;
@@ -72,8 +72,14 @@ select ok(pg_temp.grp(32)=pg_temp.grp(31),'a room change in the same branch keep
 select ok(pg_temp.pv(32,'09:15','10:15',22)->'issues' @> '[{"reason":"mix-branch"}]','a room in another branch cannot stay mixed');
 
 -- P3. Crossing (sticks out past the others) cannot stay in a highest group.
-select ok(pg_temp.pv(32,'10:00','11:00',23)->'issues' @> '[{"reason":"mix-cross-highest"}]','a crossing overlap cannot stay in a highest group');
-select ok(pg_temp.pv(32,'10:00','11:00',23,'separate')->'issues' @> '[{"reason":"mix-cross-highest"}]','nor beside it with separate pay: one message, not a pay-choice one (Relief R)');
+select ok(pg_temp.pv(32,'10:00','11:00',23)->'issues' @> '[{"reason":"mix-not-same-time"}]','a crossing overlap cannot stay in an ordinary highest group');
+savepoint crossing_separate;
+insert into plans values('crossing-separate',pg_temp.pv(32,'10:00','11:00',23,'separate'));
+select is(jsonb_array_length((select p->'issues' from plans where label='crossing-separate')),0,'crossing edit can explicitly request separate approval');
+select lives_ok($$select pg_temp.sv(32,150,'crossing-separate','10:00','11:00',23,'separate')$$,'crossing member leaves the highest group with its own approval');
+select ok((select teacher_overlap_ok and mixed_group_id is null from public.sessions where id=pg_temp.k(32)),'crossing edit is independently approved');
+select ok(pg_temp.grp(30) is not null and pg_temp.grp(30)=pg_temp.grp(31) and pg_temp.mode(30)='highest','existing highest peers keep their group');
+rollback to crossing_separate;
 
 -- 3. One member leaves for a free time: the two left still overlap and stay grouped; the mover is ordinary.
 insert into plans values('e',pg_temp.pv(32,'15:00','16:30',23));
@@ -98,12 +104,14 @@ select is(pg_temp.issue('x0'),'mix-not-same-time','crossing meetings cannot be b
 insert into plans values('x1',pg_temp.pv(41,'10:00','11:30',21,'separate',3,'2026-09-11'));
 select is(jsonb_array_length((select p->'issues' from plans where label='x1')),0,'crossing meetings may be booked with separate pay');
 select lives_ok($$select pg_temp.sv(41,110,'x1','10:00','11:30',21,'separate',3,'2026-09-11')$$,'the crossing pair is saved as separate pay');
-select ok(pg_temp.grp(40) is not null and pg_temp.grp(40)=pg_temp.grp(41) and pg_temp.mode(41)='separate','40 and 41 are one separate group');
--- P4. 42 would overlap 41 (11:00-11:30) but not 40: that is a chain, never one group, in either pay mode.
+select ok((select teacher_overlap_ok and mixed_group_id is null from public.sessions where id=pg_temp.k(41)),'41 has separate approval, not a shared group');
+select ok((select not teacher_overlap_ok and mixed_group_id is null from public.sessions where id=pg_temp.k(40)),'40 stays ordinary');
+-- P4. 42 overlaps 41 but not 40: separate approval is allowed, never one highest group.
 insert into plans values('x2',pg_temp.pv(42,'11:00','12:00',23,'separate',3,'2026-09-11'));
-select is(pg_temp.issue('x2'),'mix-chain','a meeting that overlaps one member but not another cannot join');
-select throws_ok($$select pg_temp.sv(42,111,'x2','11:00','12:00',23,'separate',3,'2026-09-11')$$,'23P01','Batch has conflicts','the chain is not saved');
-select ok(pg_temp.grp(42) is null,'42 stays ordinary');
+select is(jsonb_array_length((select p->'issues' from plans where label='x2')),0,'an overlap beside a separately approved meeting can be checked');
+select lives_ok($$select pg_temp.sv(42,111,'x2','11:00','12:00',23,'separate',3,'2026-09-11')$$,'the independent separate overlap saves');
+select ok((select teacher_overlap_ok and mixed_group_id is null from public.sessions where id=pg_temp.k(42)),'42 receives its own approval');
+select throws_ok($$select public.preview_highest_overlap_case(pg_temp.k(40))$$,'22023','Every pair must overlap and use distinct classes','a peer of a member outside the anchor range prevents an unsavable highest case');
 -- P5. The same class never shares a group: 43 (class 10) at the same time as 40 (class 10).
 insert into plans values('x3',pg_temp.pv(43,'09:30','10:00',21,'highest',3,'2026-09-11'));
 select is(pg_temp.issue('x3'),'mix-same-class','two meetings of one class never share a group');
@@ -137,7 +145,7 @@ select throws_ok($$select pg_temp.pv(31,'15:00','16:30',21)$$,'42501','Session h
 select lives_ok($$select public.review_teaching_log(id,true,null) from public.teaching_logs where org_id=pg_temp.k(1) order by id desc$$,'all four reports approve');
 -- P6. Highest: the larger of python 600 and coding-knight 500, once. Separate: both, 600 + 500.
 select is((select sum(l.pay_amount) from public.teaching_logs l where l.org_id=pg_temp.k(1) and l.session_id in (pg_temp.k(30),pg_temp.k(31))),600::numeric,'a highest group pays its highest meeting once');
-select is((select sum(l.pay_amount) from public.teaching_logs l where l.org_id=pg_temp.k(1) and l.session_id in (pg_temp.k(40),pg_temp.k(41))),1100::numeric,'a separate group pays every meeting');
+select is((select sum(l.pay_amount) from public.teaching_logs l where l.org_id=pg_temp.k(1) and l.session_id in (pg_temp.k(40),pg_temp.k(41))),1100::numeric,'ordinary peer and separately approved meeting each retain full pay');
 
 select pg_temp.as_user(pg_temp.k(3));
 select throws_ok($$select pg_temp.pv(32,'16:00','17:00',23)$$,'42501','Admin required','a teacher cannot use the checked edit');

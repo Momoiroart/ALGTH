@@ -40,7 +40,7 @@ describe('irregular booking interaction', () => {
   const setDefault = (field: string, value: string | boolean) => act(async () => { reactProps(find(e => e.getAttribute('data-booking-default') === field)).onChange({ target: { value, checked: value } }); await settle(); });
   const withRoom = { ...data, rooms: [{ id: 'room', name: 'Synthetic Room', branch: 'Samyan', active: true, allow_shared: false }] };
   it.each(['highest', 'separate'])('bulk copies the explicit %s mixed pay and sharing choices across dates', async mode => {
-    mock.rpc.mockResolvedValue({ data: { ...preview(2).data, scheduling_version: 2, warnings: [] } });
+    mock.rpc.mockResolvedValue({ data: { ...preview(2).data, scheduling_version: 3, warnings: [] } });
     await mount(withRoom); await day(); await anotherMonth(); await day();
     await setDefault('room', 'room'); await setDefault('mixedPay', mode); await setDefault('shareRoom', true);
     await setDefault('time', '15:00'); await setDefault('minutes', '60');
@@ -263,7 +263,7 @@ describe('irregular booking interaction', () => {
     expect(reactProps(first)['aria-pressed']).toBe(false);
     expect(find(e=>e.tagName==='UL'&&e.getAttribute('aria-label')==='Branch and cancellation colours')).not.toBeNull();
   });
-  it.each(['teacher-conflict', 'pay-locked'])('requires changes and another check when preview reports %s', async reason => {
+  it.each(['teacher-conflict', 'pay-locked', 'mix-approved-separate'])('requires changes and another check when preview reports %s', async reason => {
     mock.rpc.mockResolvedValue(preview(1, [{ row: 1, reason }]));
     await mount(); await day(); await click(copy.check);
     expect(dom.document.body.textContent).toContain(copy.issues[reason]);

@@ -1,4 +1,5 @@
 import { SessionChangeWorkspace } from './SessionChangeWorkspace';
+import { HighestOverlapCase } from './HighestOverlapCase';
 import { loadClassDetails } from './classDetails';
 import { IrregularBooking } from './IrregularBooking';
 import { classDetailsEn } from '../../i18n/class-details.en';
@@ -180,7 +181,8 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
   const minePanel = selected ? moveMinePanel(selected, { userId: auth.session?.user.id, admin, unavailable: !!unavailableText,
     classStatus: data.classes.find((c) => c.id === selected.class_id)?.status }, reportStatus) : null;
   // What the admin typed in Starts, for the cutover minimum; cleared when another meeting is opened.
-  const [editLocked, setEditLocked] = useState(false);
+  const [scheduleEditLocked, setEditLocked] = useState(false), [payCaseLocked, setPayCaseLocked] = useState(false);
+  const editLocked = scheduleEditLocked || payCaseLocked;
   useEffect(() => { setTypeError(''); }, [selected?.id]);
   useEffect(() => {
     // Reconnect/refetch can invalidate the selected row. A native modal must not
@@ -308,8 +310,11 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
               </form></details>
           </fieldset>}
           {admin && canChangeSession(selected, now, freshReport(reportStatus)) && <SessionChangeWorkspace
-            key={selected.id} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText}
+            key={selected.id} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText || payCaseLocked}
             cutover={cutover} onSaved={() => dialog.current?.close()} onLocked={setEditLocked} />}
+          {admin && selected.status !== 'cancelled' && (selected.teacher_overlap_ok === true || selected.mixed_group_id) && <HighestOverlapCase
+            key={`highest:${selected.id}`} session={selected} data={data} disabled={mutationsDisabled || !!unavailableText || scheduleEditLocked}
+            onSaved={() => dialog.current?.close()} onLocked={setPayCaseLocked} />}
           {/* The edit tools are hidden for some meetings; say why, so a missing tool is never a mystery. */}
           {admin && !unavailableText && freshReport(reportStatus) !== undefined && !canChangeSession(selected, now, freshReport(reportStatus)) &&
             <p className="ops-flag" role="note" data-edit-locked-reason>{selected.status !== 'scheduled' ? calendarCopy.editLockedCancelled

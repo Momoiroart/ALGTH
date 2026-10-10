@@ -7,7 +7,7 @@ select no_plan();
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
  select ('8d070000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
- begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('role','authenticated',true); end $$;
+ begin perform set_config('request.jwt.claim.sub',p::text,true); perform set_config('request.jwt.claim.role','authenticated',true); perform set_config('role','authenticated',true); end $$;
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic mixed booking school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
  select pg_temp.k(n),'authenticated','authenticated','mixed-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,4) n;
@@ -67,8 +67,10 @@ insert into plans select 'separate',m,public.preview_session_batch(pg_temp.k(12)
  from (select jsonb_build_array(pg_temp.m('2026-09-11T10:00:00+07:00',21,'separate')) m) x;
 select is((public.book_session_batch(pg_temp.k(101),pg_temp.k(12),null,(select meetings from plans where label='separate'),'weekly','regular','{coding-knight}',
  (select preview->'settings' from plans where label='separate'))->>'count')::int,1,'same-branch separate-pay mixed booking books');
+select ok((select teacher_overlap_ok and mixed_group_id is null and mixed_pay_mode is null from public.sessions where org_id=pg_temp.k(1) and class_id=pg_temp.k(12)), 'separate approval belongs only to the new meeting');
+select ok((select not teacher_overlap_ok and mixed_group_id is null from public.sessions where id=pg_temp.k(31)), 'the existing peer remains ordinary');
 select ok(public.preview_session_batch(pg_temp.k(13),null,jsonb_build_array(pg_temp.m('2026-09-11T10:45:00+07:00',20,'highest',true)),
- 'weekly','regular','{coding-knight}')->'issues' @> '[{"reason":"mix-pay-choice"}]'::jsonb,'an existing group cannot switch its pay policy');
+ 'weekly','regular','{coding-knight}')->'issues' @> '[{"reason":"mix-approved-separate"}]'::jsonb,'highest booking explains the existing separate approval');
 
 -- Inclusive two-hour warning, independently of currently displayed month/filter.
 select is((public.preview_session_batch(pg_temp.k(13),null,jsonb_build_array(pg_temp.m('2026-09-12T12:00:00+07:00',22)),
@@ -93,14 +95,14 @@ select throws_ok($$select public.book_session_batch(pg_temp.k(102),pg_temp.k(13)
 -- Synthetic submitted reports exercise real approval calculations, not injected amounts.
 reset role;
 insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,submitted_at)
- select pg_temp.k(200+row_number() over(order by s.starts_at)::int),s.org_id,s.id,s.teacher_id,'submitted',1,1,now()
- from public.sessions s where s.org_id=pg_temp.k(1) and s.mixed_group_id is not null;
+ select pg_temp.k(200+row_number() over(order by s.starts_at,s.class_id,s.id)::int),s.org_id,s.id,s.teacher_id,'submitted',1,1,now()
+ from public.sessions s where s.org_id=pg_temp.k(1) and (s.mixed_group_id is not null or s.starts_at::date='2026-09-11');
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$select public.review_teaching_log(pg_temp.k(201),true,null)$$,'approve first highest group report');
 select ok((select pay_detail->'reasons' ? 'mixed-pending' from public.teaching_logs where id=pg_temp.k(201)),'one approved report waits for the other class');
 select throws_ok($$select public.lock_pay_period('2026-09-10')$$,'55000','Review all mixed class reports before locking pay period','unreviewed mixed class cannot silently fall out of payroll');
 select lives_ok($$select public.review_teaching_log(pg_temp.k(202),true,null)$$,'approve second highest report and allocate the group');
-select is((select sum(pay_amount) from public.teaching_logs where org_id=pg_temp.k(1) and id in (pg_temp.k(201),pg_temp.k(202))),600::numeric,'highest pays 600 total across partial overlaps, without adding non-overlap pay');
+select is((select sum(pay_amount) from public.teaching_logs where org_id=pg_temp.k(1) and id in (pg_temp.k(201),pg_temp.k(202))),600::numeric,'same-time highest group pays 600 total');
 select is((select (pay_detail#>>'{mixed_original,amount}')::numeric from public.teaching_logs where id=pg_temp.k(202)),500::numeric,'covered class preserves its original 500 calculation');
 select ok((select pay_detail->'reasons' ? 'mixed-covered' from public.teaching_logs where id=pg_temp.k(202)),'covered report explains zero allocation');
 select lives_ok($$select public.review_teaching_log(pg_temp.k(203),true,null)$$,'approve first separate report');
@@ -116,7 +118,7 @@ select ok(not has_function_privilege('authenticated','public.prepare_mixed_meeti
 select ok(not has_function_privilege('authenticated','public.review_teaching_log_before_mixed(uuid,boolean,text)','execute'),'old approval implementation cannot bypass group allocation');
 select ok(not has_function_privilege('anon','public.refresh_mixed_pay(uuid)','execute'),'anonymous caller cannot allocate pay');
 select pg_temp.as_user(pg_temp.k(3));
-select is((public.my_pay_summary('2026-09-10')->>'confirmed')::numeric,1700::numeric,'teacher confirmed summary counts highest group once and separate group twice');
+select is((public.my_pay_summary('2026-09-10')->>'confirmed')::numeric,1700::numeric,'teacher summary counts highest once and both separately paid meetings');
 select is((public.my_pay_summary('2026-09-10')->>'estimated')::numeric,0::numeric,'resolved approved groups are not counted again as estimates');
 select throws_ok($$select public.preview_session_batch(pg_temp.k(11),null,jsonb_build_array(pg_temp.m('2026-09-10T10:00:00+07:00',20,'highest',true)),'weekly','regular','{coding-knight}')$$,'42501',null,'teacher cannot grant mixed booking or sharing');
 reset role;
@@ -184,7 +186,7 @@ select throws_ok($$select public.book_session_batch(pg_temp.k(512),pg_temp.k(14)
 select is((select count(distinct mixed_group_id) from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09'),2::bigint,'the two groups stay apart');
 reset role;
 insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,submitted_at)
- select pg_temp.k(600+row_number() over(order by starts_at)::int),org_id,id,teacher_id,'submitted',1,1,now() from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09';
+ select pg_temp.k(600+row_number() over(order by starts_at,class_id,id)::int),org_id,id,teacher_id,'submitted',1,1,now() from public.sessions where org_id=pg_temp.k(1) and starts_at::date='2026-09-09';
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$select public.review_teaching_log(id,true) from public.teaching_logs where org_id=pg_temp.k(1) and id between pg_temp.k(601) and pg_temp.k(605) order by id desc$$,'four reports can approve in reverse order');
 select is((select sum(pay_amount) from public.teaching_logs where id between pg_temp.k(601) and pg_temp.k(605) and payable),1800::numeric,'each group pays its corrected highest amount once: 900 + 900');

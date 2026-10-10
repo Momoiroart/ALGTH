@@ -74,3 +74,5 @@
 
 /* Compact time blocks use persistent icons; full policy labels stay in the list. */
 .week-block-content .calendar-booking-tags { display:none; }
+.calendar-booking-tag[data-booking=approved-overlap] { background:var(--color-primary-soft);color:var(--color-primary);border:1px solid currentColor; }
+.week-block[data-approved-overlap=true]:not([data-cancelled=true]):not([data-warning=true]) { box-shadow:inset 0 0 0 2px var(--color-primary); }
