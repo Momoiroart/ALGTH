@@ -56,6 +56,14 @@ Three isolated regressions failed before the changes and pass afterward. The can
 
 ## Relief acceptance request (required before merge)
 
+### 10 October 15:25 P3 follow-up
+
+The approved `4f7d24c7` remains the base of the separate `gpt/ops-catalog-followup` candidate. The page indicator has an explicit padded, vertically centred 44px box, so its existing focus ring has space around the text. Relief must verify the actual Thai/English layout at page boundaries, phone sizes and 200% text.
+
+Pay edits now share catalog edits' conflict-close recovery. After a revision conflict, Cancel, the header close action and Escape close the draft and refresh the list. A failed read disables Add, Edit and Pay defaults until Reload list succeeds; it never retries the mutation. Successful in-dialog Reload clears the pending-conflict flag. An ordinary cancelled edit does not request a refresh or write.
+
+Debug evidence: new synthetic interaction tests reproduced missing refresh after both Cancel and Escape. Sharing the close path exposed a second failure: the query promise settled before the error/retry DOM committed, so its inline focus callback left focus on body. Recovery now waits for committed query state and only restores focus if it is still lost; a delayed failed read leaves a focused search filter alone. Existing catalog cancellation also checks recovery focus. A synthetic input locator was corrected to read the React type property rather than an unmodelled attribute; no product behavior was changed for that harness issue. These are React unit checks, not native browser, DB or device proof.
+
 Relief owns and supplies pgTAP coverage for every new table and the independent SQL/browser gate. GPT has not run migrations, DB reset, pgTAP or Playwright.
 
 1. Apply/reset in Relief's claimed local synthetic DB window. Check migration syntax, grants, fixed search paths, composite FKs and policy recursion. Add pgTAP for admin CRUD/RPC-only writes, current/historic/unrelated teacher, learner/parent/anon/frozen and cross-org cases on all three tables and RPCs.
