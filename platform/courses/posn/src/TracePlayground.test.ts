@@ -331,3 +331,12 @@ describe('a focused box clears the sticky headers on a phone (Relief, via GPT 15
     expect(css).not.toContain('var(--trace-strip,44px) + 56px');
   });
 });
+
+describe('the guided tour is the page’s only introduction (the Owner, 10 Oct 16:43)', () => {
+  it('has no "How this page works" disclosure; the question’s instruction stays', () => {
+    const page = render();
+    expect(page).not.toContain('trace-howto');
+    expect(page).not.toContain('How this page works');
+    expect(page).toContain('<p class="trace-instruction">');
+  });
+});

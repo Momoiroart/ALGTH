@@ -88,7 +88,6 @@
 .trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}
 .trace-player[data-wide] .trace-sheet>header h2{grid-area:question}
-.trace-player[data-wide] .trace-howto{grid-area:text}
 .trace-player[data-wide] .trace-sheet>header:has(.trace-goal){grid-template-areas:"label label" "question text" "goal text"}
 .trace-player[data-wide] .trace-goal{grid-area:goal}
 .trace-player[data-wide] .trace-panel{position:sticky;top:12px;align-self:start;max-height:calc(100dvh - 24px);overflow-y:auto;overscroll-behavior:contain;padding:4px 8px 4px 4px;margin:-4px -8px -4px -4px;gap:16px}
@@ -629,9 +628,6 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] .trace-stage-lines>li{padding:2px}
 /* The lesson overhaul (the Owner, 9 Oct 20:40; audit P1-1, P1-2, P2-14): one screen on a laptop, one thing at a time. */
 /* How to answer: open on a first visit, folded after; one line when folded. */
-.trace-howto summary{cursor:pointer;font-weight:800;color:var(--color-primary);min-height:var(--target-size);display:flex;align-items:center;gap:6px}
-.trace-howto[open] summary{min-height:0}
-.trace-howto .trace-instruction{margin:4px 0 0}
 /* The tools tray: one button each, one tool open at a time (its panel under the buttons). */
 .trace-tools{display:grid;gap:10px;align-content:start;min-width:0}
 /* An open tool never widens its column (on a wide page the code's width sets it): the tray takes the width it is given. */
@@ -696,8 +692,6 @@ details.trace-computer,.trace-worked{min-width:0}
 }
 /* Wide: headings the layout already makes plain stay for screen readers only; How to answer starts at the left. */
 .trace-player[data-wide] :is(.trace-scratch>h3,.trace-answer>h3){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
-.trace-player[data-wide] .trace-howto{justify-self:start}
-.trace-player[data-wide] .trace-howto[open]{max-width:46ch}
 /* A short laptop screen (720 px or less): a smaller game, so the table keeps room. */
 @media (max-height:720px){
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-scene{min-height:56px;padding-top:24px}
@@ -809,8 +803,6 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-sheet>.trace-code{min-width:260px}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{display:flex;flex-direction:column;gap:10px}
 .trace-player[data-wide] .trace-panel>.trace-tools{flex:1 1 auto;min-height:180px;overflow:auto;overscroll-behavior:contain}
-.trace-howto-list{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:4px}
-.trace-howto-list li{line-height:1.6}
 /* In the arena's side column the chosen line's numbers wrap as whole pieces (never one letter per line). */
 .trace-player[data-wide] .trace-arena .trace-stage-effect{flex-wrap:wrap;overflow:visible}
 .trace-player[data-wide] .trace-arena .trace-stage-effect code{text-wrap-mode:nowrap;overflow-wrap:normal}

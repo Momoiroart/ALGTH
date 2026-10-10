@@ -208,7 +208,6 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [tool, setTool] = useState<ToolKey | null>(null);
   // How to answer is open on a first visit, folded after (audit P2-14), and folded on a wide page to keep one screen;
   // the child can toggle it any time.
-  const [howToOpen] = useState(() => !props.initialAttempts && !props.initialPrediction);
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
@@ -616,15 +615,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 <pre className="trace-output" translate="no" lang="en" dir="ltr">{trace.stdout.replace(/\n$/, '')}</pre>
               </figure>
             )}
-            {/* How this page works (the Owner 06:49: the tools were never introduced): a switch, closed on a wide page and after
-                the first visit, so it costs no room; it names each part and each tool. */}
-            <details className="trace-howto" open={howToOpen && !wide}>
-              <summary>{t.howPage}</summary>
-              <p className="trace-instruction">{t.instruction}</p>
-              <ul className="trace-howto-list">
-                {[t.howGame, t.howStage, t.howTable, t.howTools, t.howAnswer].map(line => <li key={line}><Prose text={line}/></li>)}
-              </ul>
-            </details>
+            {/* The guided tour ("?", GPT S7) now introduces the page (the Owner, 10 Oct 16:43: keep the new tour only); the
+                question's own instruction stays, in view on a phone or tablet and for a screen reader on a wide page. */}
+            <p className={wide ? 'trace-instruction trace-sr' : 'trace-instruction'}>{t.instruction}</p>
           </header>
           <div className="trace-code" data-tour="code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
