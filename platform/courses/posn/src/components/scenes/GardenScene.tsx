@@ -11,13 +11,16 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 're
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
 import { FriendArt, type Pose } from '@algorithmics/lantern-art';
-import { TUMTUM_CELL, tumtumFrame, tumtumPoster, tumtumSheet, tumtumUrls, type TumtumClip } from '@algorithmics/lantern-art/tumtum';
+import { TUMTUM_CELL, tumtumFrame, tumtumPoster, tumtumGlb, tumtumSheet, tumtumUrls, type TumtumClip } from '@algorithmics/lantern-art/tumtum';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import { norm } from '../../trace-core.ts';
 import type { SlotState } from '../../stage/scene.ts';
 import type { GameSceneProps } from './index.ts';
 import { useStops } from './primitives.tsx';
+import { worldOf, type World } from '../../stage/world.ts';
+import type { DirectorStage } from './beat.ts';
+import type { Garden3D } from './garden3d.ts';
 import { still } from './beat.ts';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
 
@@ -124,6 +127,31 @@ function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: strin
   );
 }
 
+/**
+ * C3 (v2 plan 10.2 item 1): the narrowed real-time 3D garden, behind ?garden=3d, in full mode only, so the Owner can
+ * compare it with the sprite garden. three.js loads lazily on this path alone; Lite, calm, reduced motion and a failed
+ * WebGL start keep the flat garden. The plots stay the same buttons over it (keyboard and screen readers unchanged).
+ */
+function useGarden3d() {
+  const [on] = useState(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('garden') === '3d' && !still());
+  return on;
+}
+function Garden3DView({ world, stage, onFail }: { world: World; stage: DirectorStage; onFail: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const view = useRef<Garden3D | null>(null);
+  const latest = useRef({ world, stage }); latest.current = { world, stage };
+  useEffect(() => {
+    let live = true;
+    void import('./garden3d.ts').then(({ mountGarden3D }) => mountGarden3D(canvas.current!, tumtumGlb())).then(made => {
+      if (!live) { made.dispose(); return; }
+      view.current = made; made.update(latest.current.world, latest.current.stage);
+    }).catch(() => { if (live) onFail(); });
+    return () => { live = false; view.current?.dispose(); view.current = null; };
+  }, []);
+  useEffect(() => { view.current?.update(world, stage); }, [world, stage]);
+  return <canvas ref={canvas} className="garden-3d" aria-hidden="true"/>;
+}
+
 /** A13: the reward is for a checked fits only, from its react (saved, pattern and look stay neutral; the Owner, 21:32). */
 export const rewarded = (phase: string, verdict: string | null) => phase === 'react' && verdict === 'fits';
 /** How long the reward burst shows from the react (it ends near the beat's 900 ms cap). */
@@ -195,6 +223,8 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const chosen = stops.includes(r) ? r : -1;
   const tabStop = chosen >= 0 ? chosen : stops.at(-1) ?? -1;
   const keys = useStops(stops, col, onChoose);
+  const [threeFailed, setThreeFailed] = useState(false);
+  const three = useGarden3d() && !threeFailed;
   // The plant tag: the child's inner value (grouped), else the value of the box being written in that round.
   const tagOf = (row: number) => norm(rows[row]?.[grouped ? innerCol : loop ? loop.column : col]) || '?';
   // One furrow: the next plot closes the last bed; grouped beds keep a bed of their own for the next round.
@@ -281,6 +311,51 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       tabIndex={row === tabStop ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
       onClick={() => onPick(row, col)} onKeyDown={event => keys.onKeyDown(event, row)}>{art}</button>
   );
+  const soilBlock = (
+    <div ref={soilRef} className="garden-soil" role="group" aria-label={t.gameTrack}>
+      {/* The beds sit in one block that centres itself while it fits and scrolls from its top when it does not. */}
+      <div className="garden-beds">
+      {allBeds.length > beds.length && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
+      {/* Tilled soil before any round: texture only, never a count. */}
+      {!beds.length && <span className="garden-tilled" aria-hidden="true"><i/><i/><i/></span>}
+      {beds.map(bed => (
+        <div key={`${bed.key}-${bed.first}`} className="garden-bed" data-whole={bed.whole || undefined}>
+          {helpers(bed.rows.includes(helperRow) || (inline && helperRow === next))}
+          <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{bed.key}</code>
+          <span className="garden-furrow">
+            {bed.more && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
+            {bed.rows.map(row => {
+              const each = round.get(row)?.state ?? 'saved';
+              // The plant grows on a sprout (every box the code can check fits); the words keep the round's own state.
+              // The chosen plot keeps its seed through the neutral act; the growth comes with the react.
+              const grown: SlotState = row === fxRow && holding ? 'saved' : each === 'look' ? 'look' : round.get(row)?.sprout ? 'walked' : 'saved';
+              return plot(row, `${roundOf(row)}${word(each)}`, <>
+                <Plant state={grown}/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>
+                {(row === fxRow || row === burst) && <Effects burst={burst === row}/>}
+              </>, { 'data-state': each });
+            })}
+            {inline && next >= 0 && <>{plot(next, t.sceneNext, nextArt, { 'data-next': '' })}{fog}</>}
+          </span>
+        </div>
+      ))}
+      {!inline && next >= 0 && (
+        <div className="garden-bed" data-next="">
+          {helpers(helperRow === next)}
+          {/* The next bed's stake: the child's own outer value once it is written (the outer act plants it, plan 3.1). */}
+          {grouped && norm(rows[next]?.[startOf(loop?.outer)]) ? <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{stake(loop!.outer!, norm(rows[next]?.[startOf(loop?.outer)]))}</code>
+            : <span className="garden-stake-space" aria-hidden="true"/>}
+          <span className="garden-furrow">
+            {plot(next, t.sceneNext, nextArt, { 'data-next': '' })}
+            {fog}
+          </span>
+        </div>
+      )}
+      </div>
+      {burst && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
+      {goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
+      {goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
+    </div>
+  );
   return (
     <div className="trace-game-scene trace-garden" data-goal={goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
       <SeedFlight run={flight} to={row => soilRef.current?.querySelector(`[data-stop="${row}"]`)}/>
@@ -312,49 +387,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         </p>
       )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
-      <div ref={soilRef} className="garden-soil" role="group" aria-label={t.gameTrack}>
-        {/* The beds sit in one block that centres itself while it fits and scrolls from its top when it does not. */}
-        <div className="garden-beds">
-        {allBeds.length > beds.length && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
-        {/* Tilled soil before any round: texture only, never a count. */}
-        {!beds.length && <span className="garden-tilled" aria-hidden="true"><i/><i/><i/></span>}
-        {beds.map(bed => (
-          <div key={`${bed.key}-${bed.first}`} className="garden-bed" data-whole={bed.whole || undefined}>
-            {helpers(bed.rows.includes(helperRow) || (inline && helperRow === next))}
-            <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{bed.key}</code>
-            <span className="garden-furrow">
-              {bed.more && <span className="garden-earlier" aria-hidden="true" title={t.sceneEarlier}>⋮</span>}
-              {bed.rows.map(row => {
-                const each = round.get(row)?.state ?? 'saved';
-                // The plant grows on a sprout (every box the code can check fits); the words keep the round's own state.
-                // The chosen plot keeps its seed through the neutral act; the growth comes with the react.
-                const grown: SlotState = row === fxRow && holding ? 'saved' : each === 'look' ? 'look' : round.get(row)?.sprout ? 'walked' : 'saved';
-                return plot(row, `${roundOf(row)}${word(each)}`, <>
-                  <Plant state={grown}/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>
-                  {(row === fxRow || row === burst) && <Effects burst={burst === row}/>}
-                </>, { 'data-state': each });
-              })}
-              {inline && next >= 0 && <>{plot(next, t.sceneNext, nextArt, { 'data-next': '' })}{fog}</>}
-            </span>
-          </div>
-        ))}
-        {!inline && next >= 0 && (
-          <div className="garden-bed" data-next="">
-            {helpers(helperRow === next)}
-            {/* The next bed's stake: the child's own outer value once it is written (the outer act plants it, plan 3.1). */}
-            {grouped && norm(rows[next]?.[startOf(loop?.outer)]) ? <code className="garden-stake" translate="no" lang="en" dir="ltr" aria-hidden="true">{stake(loop!.outer!, norm(rows[next]?.[startOf(loop?.outer)]))}</code>
-              : <span className="garden-stake-space" aria-hidden="true"/>}
-            <span className="garden-furrow">
-              {plot(next, t.sceneNext, nextArt, { 'data-next': '' })}
-              {fog}
-            </span>
-          </div>
-        )}
-        </div>
-        {burst && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
-        {goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
-        {goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
-      </div>
+      {three ? <div className="garden-field" data-3d=""><Garden3DView world={worldOf(model)} stage={{ phase, act, verdict }} onFail={() => setThreeFailed(true)}/>{soilBlock}</div> : soilBlock}
     </div>
   );
 }

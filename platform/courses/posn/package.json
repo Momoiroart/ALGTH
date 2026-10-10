@@ -12,7 +12,11 @@
     "@algorithmics/lantern-art": "workspace:*",
     "lucide-react": "1.48.0",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "three": "0.186.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.186.0"
   },
   "scripts": {
     "trace": "node --experimental-strip-types scripts/trace-build.ts",

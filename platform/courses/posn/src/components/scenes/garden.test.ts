@@ -324,3 +324,22 @@ describe('Relief 00:28 returns on C1 (50-53)', () => {
     expect(html.slice(html.indexOf('data-next=""'))).toContain('class="garden-fx"');
   });
 });
+
+describe('C3: the real-time 3D garden spike stays behind its flag (v2 plan 10.2 item 1)', () => {
+  it('a server render and still devices draw the flat garden; three.js and the renderer only load lazily, on the flag', async () => {
+    const s = await setup(posn2564q3);
+    const html = draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [s.real[s.lesson.table.example]]), s.lesson.table.example, 0));
+    expect(html).not.toMatch(/garden-3d|garden-field/);
+    const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
+    // The renderer module is only ever imported with import(): a static import would put three.js in every lesson's bundle.
+    expect(scene).toMatch(/import\('\.\/garden3d\.ts'\)/);
+    expect(scene).not.toMatch(/^import [^t][^;]*from '\.\/garden3d\.ts'/m);
+    expect(scene).toMatch(/get\('garden'\) === '3d' && !still\(\)/);
+    const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8');
+    expect(renderer).toContain('const DPR_CAP = 1.5;');
+    expect(renderer).toContain('const IDLE_FRAME_MS = 1000 / 24;');
+    expect(renderer).not.toMatch(/shadowMap\.enabled\s*=\s*true|UnrealBloom|EffectComposer|castShadow\s*=\s*true/);
+    for (const file of ['./SlimeScene.tsx', './TrainScene.tsx', './primitives.tsx', '../GameStage.tsx', '../../TracePlayground.tsx'])
+      expect(readFileSync(new URL(file, import.meta.url), 'utf8'), file).not.toMatch(/from 'three'/);
+  });
+});

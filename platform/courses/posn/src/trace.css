@@ -1186,3 +1186,11 @@ html[data-lite] .garden-firefly{box-shadow:none}
   @keyframes garden-drift{0%,100%{transform:none}50%{transform:translateX(-6px)}}
   @keyframes garden-float{0%{transform:translate(0,0)}100%{transform:translate(6px,-5px)}}
 }
+/* C3: the real-time 3D spike (?garden=3d, full mode only). The canvas paints the field; the same plot buttons sit over it
+   (clear, with their focus ring) so the keyboard and screen readers work as before. Lite and reduced motion never get here. */
+.garden-field{position:relative;flex:1 1 auto;display:flex;flex-direction:column;align-self:stretch;min-height:0}
+.garden-field>.garden-soil{flex:1 1 auto;background:none;border-color:transparent;box-shadow:none}
+.garden-3d{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;border-radius:12px}
+.garden-field[data-3d] :is(.garden-furrow,.garden-stake,.garden-tilled>i){background:none;border-color:transparent;color:transparent}
+.garden-field[data-3d] :is(.garden-plot>*,.garden-helpers,.garden-fog,.garden-tilled,.garden-earlier){opacity:0}
+.trace-player .garden-field[data-3d] .garden-plot,.trace-player .garden-field[data-3d] .garden-plot[data-now]{background:none;border-color:transparent}
