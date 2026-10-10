@@ -45,6 +45,82 @@ export class BeatDriver {
 }
 
 /**
+ * The Director's beat (v2 plan 3.0 on brief R3; Tumtum clip contract, GPT/Relief 22:12-22:18): highlight, then the neutral
+ * act (its length set by the act's kind, never the value: dig + plant 260 + 220 for a step or a new outer round, one
+ * drip for any other line), then the verdict's react, then idle. 840 ms or 720 ms in all, under the 900 ms cap.
+ */
+export const ACT_MS = { highlight: 120, act: { step: 480, outer: 480, work: 360 } as Record<string, number>, react: 240 } as const;
+/** A verdict this soon after its commit replaces the commit's sound, so one commit never plays two sounds on top of each other. */
+export const CUE_MERGE_MS = 40;
+export interface DirectorStage { phase: BeatPhase; act: string | null; verdict: string | null }
+const actLength = (act: string) => ACT_MS.act[act] ?? ACT_MS.act.work!;
+
+/**
+ * The scene's director (v2 plan 3.0): a commit plays its neutral act at once (the world does the physical thing with the
+ * child's text: identical for any value, so it says nothing about right or wrong), then the verdict's react from the mark.
+ * Like BeatDriver: a burst (commits under BURST_MS apart) plays only its first commit and one sound, a new commit cuts the
+ * running beat to idle, calm devices skip the phases (the sounds still play), and React owns every final state.
+ */
+export class Director {
+  private timers: unknown[] = [];
+  private cue: { timer: unknown; name: Cue } | null = null;
+  private last = -Infinity;
+  private live = false;
+  private inAct = false;
+  private sounded = false;
+  private act: string | null = null;
+  private waiting: { mark: string; cue: Cue | null; silent: boolean } | null = null;
+  constructor(private readonly show: (stage: DirectorStage) => void, private readonly sound: (name: Cue) => void,
+    private readonly calm: () => boolean = isCalm, private readonly clock: Clock = realClock) {}
+
+  /** The child settled a cell: its act (chosen by the column, never the value) and its sound. `silent` drops the sound only. */
+  commit(act: string, cue: Cue | null, silent = false): void {
+    const now = this.clock.now(); const burst = now - this.last < BURST_MS; this.last = now;
+    if (burst) {
+      // The burst's one sound: whatever its first commit still owed (its verdict's, else its own), played now, once.
+      const owed = this.waiting?.silent === false ? this.waiting.cue : this.cue?.name ?? null;
+      this.cut();
+      if (owed && !this.sounded) { this.sounded = true; this.sound(owed); }
+      return;
+    }
+    this.cut();
+    this.live = true; this.sounded = false; this.act = act;
+    if (cue && !silent) this.cue = { name: cue, timer: this.clock.set(() => { this.cue = null; this.sounded = true; this.sound(cue); }, CUE_MERGE_MS) };
+    if (this.calm()) return;
+    this.inAct = true;
+    this.show({ phase: 'highlight', act, verdict: null });
+    this.timers.push(this.clock.set(() => this.show({ phase: 'act', act, verdict: null }), ACT_MS.highlight));
+    this.timers.push(this.clock.set(() => {
+      this.inAct = false; const next = this.waiting; this.waiting = null;
+      if (next) this.react(next); else this.show({ phase: 'idle', act, verdict: null });
+    }, ACT_MS.highlight + actLength(act)));
+  }
+  /** The commit's mark: its react follows the neutral act (at once when the act is over). Nothing after a burst commit. */
+  verdict(mark: string, cue: Cue | null, silent = false): void {
+    if (!this.live) return;
+    if (cue && this.cue) { this.clock.clear(this.cue.timer); this.cue = null; }
+    if (this.calm()) { this.live = false; if (cue && !silent) { this.sounded = true; this.sound(cue); } return; }
+    if (this.inAct) this.waiting = { mark, cue, silent }; else this.react({ mark, cue, silent });
+  }
+  private react({ mark, cue, silent }: { mark: string; cue: Cue | null; silent: boolean }): void {
+    this.live = false;
+    if (cue && !silent) { this.sounded = true; this.sound(cue); }
+    this.show({ phase: 'react', act: this.act, verdict: mark });
+    this.timers.push(this.clock.set(() => this.cut(), ACT_MS.react));
+  }
+  /** Ends the running beat at idle (also before a new commit); a verdict still owed by it is dropped. */
+  cut(): void {
+    const running = this.timers.length > 0;
+    for (const handle of this.timers) this.clock.clear(handle);
+    if (this.cue) this.clock.clear(this.cue.timer);
+    this.timers = []; this.cue = null; this.waiting = null; this.inAct = false; this.live = false;
+    if (running) this.show({ phase: 'idle', act: null, verdict: null });
+  }
+  /** Unmount: drop the timers without touching state. */
+  stop(): void { for (const handle of this.timers) this.clock.clear(handle); if (this.cue) this.clock.clear(this.cue.timer); this.timers = []; this.cue = null; }
+}
+
+/**
  * The beat of the chosen box: a beat (and its sound) when that box's mark changes to a settled one, never when the
  * choice moves to another box. `cueOf` names the sound for a mark; `quiet` (the phone's pinned copy) plays the same beat
  * without its sound, so a sound never plays twice and the pinned scene still moves (Relief 20:17 P2 38).

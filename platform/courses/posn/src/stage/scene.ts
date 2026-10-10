@@ -64,6 +64,11 @@ export interface SceneModel {
   roundComplete: boolean;
   /** Numerals a scene may draw (R5): the child's own texts and the code's literals. Anything else is derived: never drawn. */
   allowed: ReadonlySet<string>;
+  /**
+   * The rounds whose loop-variable cell the child has written and settled (v2 plan 3.0: "plant on action"), examples
+   * excluded. Only whether the child wrote it counts, never whether it fits.
+   */
+  planted: readonly number[];
 }
 
 export interface SceneInput {
@@ -193,6 +198,9 @@ export function sceneModel(input: SceneInput): SceneModel {
     name: indexName, text: valueAt(recipe, rows, indexName, r, col).value,
     values: [...new Set(committed.flatMap(slot => indexColumns.map(c => norm(rows[slot.row][c]))).filter(Boolean))],
   } : null;
+  // Planted: the loop's own variable (or an event table's counter, else the first row-start cell) written and settled.
+  const plantAt = recipe.loop?.column ?? recipe.ends?.column ?? Math.max(0, recipe.cells.findIndex(cell => cell.kind === 'start'));
+  const planted = rows.flatMap((each, k) => (k >= example && written(each[plantAt]) && (k !== r || settled(plantAt)) ? [k] : []));
   const allowed = codeLiterals(code);
   for (const each of rows) for (const cell of each) for (const match of norm(cell).matchAll(/\d+/g)) allowed.add(match[0]);
 
@@ -203,7 +211,7 @@ export function sceneModel(input: SceneInput): SceneModel {
     tray: written(mine) ? { name: current?.target ?? '', text: mine, mark: markOf(col) } : null,
     unit: current?.unit ?? null, plate: current?.text ?? '',
     roundComplete: views.length > 0 && views.every(view => view.mark === 'fits'),
-    allowed,
+    allowed, planted,
   };
 }
 

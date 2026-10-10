@@ -8,13 +8,14 @@ import { boxed } from './box.ts';
 import { traceLessons } from './lessons.ts';
 import { posn2560q1, posn2560q2, posn2560q3 } from './lessons/theory2560.ts';
 import { posn2564q2, posn2564q3 } from './lessons/theory2564.ts';
-import { BeatDriver, BEAT_MS, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
+import { ACT_MS, BeatDriver, BEAT_MS, Director, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
 import { sceneFor } from './components/scenes/index.ts';
 import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx';
 import { copyFor } from './components/shared.ts';
 import { posn2564q6 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
 import { codeLiterals, drawable, runLog, runPlan, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
+import { actOf, worldOf } from './stage/world.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, isCharVar, lessonLines, paperRows } from './trace-core.ts';
 import type { CompiledTrace, TraceLesson } from './types.ts';
@@ -395,3 +396,91 @@ describe('Track face hook (GPT S10: a meadow stone shows the child’s own count
   });
 });
 
+describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 3.0, 5.1, 5.2; gate 1)', () => {
+  it('worldOf keeps every value the child wrote and every code literal; a planted derived number reads "?" (mutation check)', async () => {
+    for (const raw of traceLessons.slice(0, 12)) {
+      const s = await setup(raw);
+      const example = s.lesson.table.example;
+      const rows = sheet(s, s.real.slice(example, example + 3));
+      const m = model(s, rows);
+      const w = worldOf(m);
+      expect(w.holders.map(holder => holder.text), raw.id).toEqual(m.holders.map(holder => holder.text));
+      expect(w.tray?.text ?? null, raw.id).toBe(m.tray?.text ?? null);
+      expect(w.plate, raw.id).toBe(m.plate);
+      expect('allowed' in w, raw.id).toBe(false);
+    }
+    const s = await setup(posn2560q1);
+    const m = model(s, sheet(s, [['1', '2', '2', '3']]), 1, 1);
+    const leak = '987654321';
+    expect(m.allowed.has(leak)).toBe(false);
+    const planted = { ...m, holders: m.holders.map((holder, k) => (k === 0 ? { ...holder, text: leak } : holder)), tray: { name: 'x', text: `x = ${leak}`, mark: 'pending' as const },
+      index: { name: 'i', text: leak, values: ['1', leak] }, beds: [{ key: leak, rows: [1] }], plate: `y = ${leak}` };
+    const w = worldOf(planted);
+    expect(w.holders[0]?.text).toBe('?');
+    expect([w.tray?.text, w.index?.text, w.index?.values[1], w.beds[0]?.key, w.plate]).toEqual(['?', '?', '?', '?', '?']);
+    expect(JSON.stringify(w)).not.toContain(leak);
+    expect(Object.isFrozen(w)).toBe(true);
+  });
+  it('the world module has only type imports: a renderer that reads it has no import path to the run, the trace or the answer', () => {
+    const source = readFileSync(new URL('./stage/world.ts', import.meta.url), 'utf8');
+    const imports = source.match(/^import[^;]*;/gm) ?? [];
+    expect(imports.length).toBeGreaterThan(0);
+    for (const line of imports) expect(line).toMatch(/^import type /);
+  });
+  it('planted: rounds whose loop value the child wrote and settled, the same for right and wrong values; examples and typing excluded', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const right = sheet(s, s.real.slice(example, example + 3));
+    const wrong = sheet(s, s.real.slice(example, example + 3).map(row => row.map(() => '77')));
+    expect(model(s, right).planted).toEqual([1, 2, 3]);
+    expect(model(s, wrong).planted).toEqual(model(s, right).planted);
+    const typing = sceneModel({ recipe: s.recipe, family: cFamily, rows: right, row: 3, col: s.recipe.loop!.column, example, chars: s.chars, charTargets: s.charTargets, settled: () => false });
+    expect(typing.planted).toEqual([1, 2]);
+    const blank = sheet(s, [['', '5', '', '']]);
+    expect(model(s, blank).planted).toEqual([]);
+  });
+  it('actOf picks the neutral act from the column alone: the loop variable steps, the outer loop moves on, any other line works', async () => {
+    const q1 = await setup(posn2560q1);
+    expect(actOf(q1.recipe, q1.recipe.loop!.column)).toBe('step');
+    expect(q1.recipe.cells.filter(cell => cell.column !== q1.recipe.loop!.column).map(cell => actOf(q1.recipe, cell.column))).toEqual(q1.recipe.cells.slice(1).map(() => 'work'));
+    const q3 = await setup(posn2564q3);
+    const outer = q3.recipe.cells.find(cell => cell.kind === 'start' && cell.target === q3.recipe.loop!.outer)!;
+    expect(actOf(q3.recipe, outer.column)).toBe('outer');
+    const ev = await setup(posn2560q3);
+    expect(actOf(ev.recipe, 0)).toBe('step');
+    expect(actOf(ev.recipe, 99)).toBe('work');
+    expect(actOf.length).toBe(2);
+  });
+  it('the Director: the neutral act has one length for right and wrong values; the verdict follows; under 900 ms in all', () => {
+    vi.useFakeTimers();
+    const timeline = (mark: string) => {
+      const seen: string[] = []; const sounds: string[] = []; const start = Date.now();
+      const d = new Director(stage => seen.push(`${Date.now() - start}:${stage.phase}:${stage.act ?? ''}:${stage.verdict ?? ''}`), name => sounds.push(`${Date.now() - start}:${name}`), () => false);
+      d.commit('step', 'tap'); d.verdict(mark, mark === 'fits' ? 'fits' : 'look');
+      vi.advanceTimersByTime(2000);
+      return { seen, sounds };
+    };
+    const right = timeline('fits'), wrong = timeline('look');
+    const act = ACT_MS.highlight + ACT_MS.act.step!;
+    expect(right.seen).toEqual(['0:highlight:step:', `${ACT_MS.highlight}:act:step:`, `${act}:react:step:fits`, `${act + ACT_MS.react}:idle::`]);
+    expect(wrong.seen.map(line => line.replace(':look', ':fits'))).toEqual(right.seen);
+    expect(right.sounds).toEqual([`${act}:fits`]);
+    // R3: act 360-500 ms; every beat under 900 ms.
+    for (const length of Object.values(ACT_MS.act)) { expect(length).toBeGreaterThanOrEqual(360); expect(length).toBeLessThanOrEqual(500); expect(ACT_MS.highlight + length + ACT_MS.react).toBeLessThanOrEqual(900); }
+    vi.useRealTimers();
+  });
+  it('the Director: a commit with no mark yet plays its own sound; a burst plays one beat and one sound; calm skips the phases but keeps the sound; silent drops only the sound', () => {
+    vi.useFakeTimers();
+    const run = (calm: boolean, act: (d: Director) => void) => {
+      const seen: string[] = []; const sounds: string[] = [];
+      const d = new Director(stage => seen.push(stage.phase), name => sounds.push(name), () => calm);
+      act(d); vi.advanceTimersByTime(3000); return { seen, sounds };
+    };
+    expect(run(false, d => d.commit('work', 'tap'))).toEqual({ seen: ['highlight', 'act', 'idle'], sounds: ['tap'] });
+    const burst = run(false, d => { for (let k = 0; k < 10; k++) { d.commit('step', 'tap'); d.verdict('fits', 'fits'); vi.advanceTimersByTime(50); } });
+    expect(burst.seen.filter(stage => stage === 'highlight')).toHaveLength(1); expect(burst.sounds).toEqual(['fits']);
+    expect(run(true, d => { d.commit('step', 'tap'); d.verdict('fits', 'fits'); })).toEqual({ seen: [], sounds: ['fits'] });
+    expect(run(false, d => { d.commit('step', 'tap', true); d.verdict('fits', 'fits', true); })).toEqual({ seen: ['highlight', 'act', 'react', 'idle'], sounds: [] });
+    vi.useRealTimers();
+  });
+});
