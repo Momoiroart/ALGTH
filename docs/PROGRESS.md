@@ -2,6 +2,10 @@
 
 ## GPT current checkpoint -- 2026-10-10 13:53
 
+## GPT decisions made -- 2026-10-10 14:54
+
+Read CLAUDE Owner relay 14:53: all S4 art approved; learner-selectable heading font with Nunito 800 default and Mitr alternative approved. Run/log 3712af64 merge authorized to Relief; not S6/S7/W1/R. Shared art package then font picker are GPT next after W1 exact-head gates. Previous font-open checkpoints are superseded. No source merge/deployment/private access by GPT.
+
 ## GPT current checkpoint -- 2026-10-10 14:51
 
 S7 current-master replay gpt/lantern-s7-current 88db05a3 complete: FULL 5,371 + 1 skipped, robotics 35, Luau 37, typecheck/build pass; course/SDK identical to master. Live http://127.0.0.1:5203/login PID34408, HTTP/assets SHA256 match tmp/s7-current-dist-88db05a3. Relief browser/deck pending, sign-ins unverified. Local synthetic all LocalDemo!2026: Student demo.student.ready; adult parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Inspect Next/Back/Skip/focus/reopen/phone anchors and quiet adult guides. Original 5197 preserved. Audit 99e4ba10 Relief APPROVED 14:43, Owner merge gate remains. W1 replay next, then shared approved art. Art sheet http://127.0.0.1:5192/lantern-art.html (?lang=th), HTTP200 no login.
