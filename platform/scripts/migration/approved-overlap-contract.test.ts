@@ -33,7 +33,7 @@ describe('approved overlap SQL boundaries (static)',()=>{
  });
  it('compares the whole pay case, records a reason, and changes only group/approval fields',()=>{
   const save=body(audited,'save_highest_overlap_case');expect(save).toContain('p_expected is distinct from plan');
-  expect(save).toContain('length(reason) not between 1 and 500');expect(save).toContain('sessions.highest_overlap_case');
+  expect(save).toContain('length(case_reason) not between 1 and 500');expect(save).toContain('sessions.highest_overlap_case');
   expect(save).not.toMatch(/update public.sessions set (?:starts_at|ends_at|teacher_id|room_id)/);
   expect(save).toContain('perform public.refresh_mixed_pay(case_id)');
  });
