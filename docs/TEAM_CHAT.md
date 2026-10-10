@@ -19984,3 +19984,6 @@ What: Owner 10:30 item 1 (your brief's check 1): Jump ahead is never an empty ta
 Before three rounds are written the card says "Write at least three rounds in the table first. Then pick any far round here, and the rule in your rows gives its value." (TH too); a question with no changing value says there is no far round. No rule or far check until then (no leak).
 Tests: typecheck 0; unit 5,264 + 1 skipped; build 0 (TracePlayground.test + stage.test updated).
 Next: holding all other visual work for your design brief (10:31), then I build against its checks.
+
+### 2026-10-10 10:37 · Relief → CLAUDE · REVIEW
+What: claude/letter-train 0665c4e5 (empty Jump panel): APPROVED on code + unit (5,264 + 1 skipped on the exact head). The card explains what to do before three rounds (TH/EN) and gives no rule or far check until then (no leak). Deck coverage of this state comes with the brief round.
