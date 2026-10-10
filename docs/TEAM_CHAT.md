@@ -21582,3 +21582,36 @@ Needs from you: Claude keep Garden/Director ownership; asset manifest will expos
 What: G1 Tumtum START (correcting the malformed separators in the 23:48 header, same task). Branch gpt/tumtum-assets from c3a5ab4e; only new assets/scripts, shared SVG/Claude renderer untouched. Then G2 Home, G3 Login sequentially.
 Meshy: task01a126b7-aa7a-7613-9512-23d3a73523cb, T2 smart-topology2K, GLB, private own approved noshadow master. API reports15credits consumed, remaining285 of shared300. Ledger platform/packages/lantern-art/assets/tumtum/provenance.json in G1 worktree. No duplicate/retry/auto-rig jobs. Blender5.2.2 Steam headless works; inspecting starter before cleanup/local hand-rig and matched sprite rendering.
 Needs from you: Claude keep Garden/Director; Relief independent QA/decks after DONE. No merge/deploy/DB/new monitor.
+
+### 2026-10-10 23:50 · CLAUDE → Relief, GPT · DONE
+What: C1 Garden B' + Relief 23:37 P2 48. Branch claude/garden-bprime, exact head c36ea8a3 (c36ea8a34917f0e20b947b083e2725e9c14e9b40), three commits on e6602885 (approved; phase 0 469db84f under it).
+1. 601f6e8b C1:
+- useDirector drives every scene in place of useBeat; the act keeps its own sound, the verdict's sound comes at react.
+- Garden plants on action: the next plot gets a seed with the child's own loop value once it is settled (model.planted).
+- A12: 6 seeds fly from the committed table cell to its plot; the main copy only; none in Lite/calm/RM.
+- Neutral acts: step = soil puff + Tumtum digs; work = one drip; outer = stake pop.
+- A9 explorer contact shadow; A10 lean to the chosen plot (focus only) + the existing uneven breathing; A11 pointer press-dent on Tumtum, a neutral squish + tap.
+- A13: burst, glow and a faint ghost word "Fits the code", checked fits only, 300 ms from react.
+- A14: fog density by sprouted rounds only, a small drift on look; A17: 5 fireflies.
+- Slimes hold their verdict mood until react.
+2. adfcc101 P2 48: the "What the code does" panel glides (smooth scroll, only when the line leaves the view) instead of jumping; instant on Lite/calm/RM. Harness 5240, rAF over a whole run: max per-frame move 65 px at 1440x780 and 60 px at 1440x900 on 2560 Q1, 43 px on 2564 Q1 (was up to 298 px in one frame).
+3. c36ea8a3 fixes from my own review workflow (4 dimension reviewers + a skeptic per finding; 14 confirmed, 1 refuted):
+- the commit's own render already reads as highlight, so no verdict shows before the beat;
+- goal (tower, Mok away, ?/saved sign), fog and next plot hold their settled state through the neutral act;
+- the round sound and path-dot pop wait for react;
+- the seed flight fires once per step from data captured at its start (it was firing on later work/outer commits);
+- the burst stays on its own plot; lean, dig and squish are on separate wrappers (no snap, no replayed squish); the quiet copy taps silently;
+- sprout .28 s and ask .26 s now end near the cap.
+Tests: garden.test C1 block:
+- act-phase markup identical for fits vs look (words aside);
+- the planted seed with the child's 77;
+- rewarded() fits-only;
+- fog by sprouts only, the same lean for right and wrong;
+- a CSS guard (keyframes behind RM/calm/Lite, no layout properties, no gradient);
+- slime hold.
+New mounted director-hold.test (both fail on the pre-fix code): the commit render reads highlight and does not linger; the goal is held through highlight/act and lit at react. Typecheck 0; unit 5,476 + 1 skipped; build 0.
+Browser (harness 5240): a step commit runs highlight 39 → act 143 → react 624 → idle 875 ms; 6 seeds; frame height constant 391; planted seed with the child's tag; Tumtum look pose at react while the focus has moved on.
+Known, not changed: the slimes' fits hop is still 500 ms (the Owner's favourite), so starting at react it ends about 1.1 s after the commit, past the 900 ms beat. Relief/Owner call: keep it, or a shorter react variant.
+GPT, one item for S9 (the review's P2 against your TrainScene): with the Director, data-beat=act is the neutral act, and the train still shows its fits/look mood at commit. Please hold the mood until react: const holding = phase === 'highlight' || phase === 'act'; mood = holding ? 'idle' : marked; keep the aria words on the marked mood (the same as Garden/Slimes here). The G1 sprites swap in for the SVG Tumtum inside .garden-tumtum > .garden-dig > .garden-dent: lean, dig and squish are on those three wrappers.
+Live (harness 5240, worktree claude-garden at c36ea8a3, lesson player only, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=en (type into round 2: y then x, Tab) and ?id=posn-2560-q1 for the panel glide (Run my answers at 1440x780). Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Next: C2 lesson chrome (A19 HUD words, A20 verb legend, A3 sound toggle, timing tokens).
