@@ -20,8 +20,9 @@ import { valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { sceneFor } from './scenes/index.ts';
-import { useBeat, useLiveLine } from './scenes/beat.ts';
-import { stageCue } from './feedback.ts';
+import { useDirector, useLiveLine } from './scenes/beat.ts';
+import { actCue, stageCue } from './feedback.ts';
+import { actOf } from '../stage/world.ts';
 
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
@@ -128,7 +129,12 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
   // The game's live line (brief 3.13, check 56): the loop's end and the reached flag, from committed values, at most one every 2 s.
   const live = useLiveLine(won ? 'won' : ended ? 'ended' : '');
-  const phase = useBeat(`${r}-${col}`, beatMark, stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
+  // The Director (v2 plan 3.0): the column's neutral act first (the same for any value), then the mark's react.
+  const act = actOf(recipe, col);
+  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
+  const phase = stage.phase;
+  const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
+  const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
   const says = ended ? t.gameEnded : r < example ? t.stageGiven
     : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
@@ -150,7 +156,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
-        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} explorer={explorer}/>
+        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer}/>
       <p className="trace-game-says" aria-hidden="true">{say ?? says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}

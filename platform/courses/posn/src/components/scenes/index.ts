@@ -48,8 +48,19 @@ export interface GameSceneProps {
    * scene reads this and the primitives (primitives.tsx), never the run; the props above stay for today's three scenes.
    */
   model: SceneModel;
-  /** The chosen box's beat (beat.ts): highlight, act, react, idle; a scene animates it with CSS on data-beat. */
+  /**
+   * The chosen box's beat (beat.ts Director): highlight, act (the neutral act: the same for any value), react (the
+   * verdict), idle. A scene animates it with CSS on data-beat; a fits/look act belongs on react, never on act.
+   */
   phase: BeatPhase;
+  /** The neutral act playing (world.ts actOf: step, outer, work), null when idle. */
+  act?: string | null;
+  /** The verdict shown from react on: fits, look, soft-saved or soft-pattern; null before react. */
+  verdict?: string | null;
+  /** The phone's pinned copy: plays the beat without sound and without effects that start outside the scene. */
+  quiet?: boolean;
+  /** The box whose commit is playing (the focus may have moved on) and its table cell's element id, null when idle. */
+  commit?: { row: number; col: number; cellId: string } | null;
   /** The learner's own explorer (decorative); undefined draws no stand-in. */
   explorer?: ReactNode;
 }

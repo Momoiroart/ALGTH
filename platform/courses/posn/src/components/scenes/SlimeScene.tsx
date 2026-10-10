@@ -29,7 +29,9 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model }: GameSceneProps) {
+export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase }: GameSceneProps) {
+  // The verdict (the target's mood) waits for the Director's react; the words in its label never wait (v2 plan 3.0).
+  const holding = phase === 'highlight' || phase === 'act';
   // Sizes follow the values (bigger values, bigger slimes), between 0.85 and 1.15 of the base: a transform inside a fixed box.
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
@@ -42,11 +44,12 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
       <div className="trace-journey-team">
       {names.map((name, k) => {
         const value = at(name); const isTarget = k === target;
-        const mood = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
+        const marked = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
+        const mood = holding ? 'idle' : marked;
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
           <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
-            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
+            aria-label={`${name} = ${value || '?'}${moodWord(marked)}`} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
             {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
             {isTarget && (
               <span className="trace-game-bubble" aria-hidden="true">
@@ -55,7 +58,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
                   : current.text ? <code translate="no" lang="en" dir="ltr"><Boxed text={current.text} locale={locale}/></code> : '?'}
               </span>
             )}
-            {isTarget && source >= 0 && source !== target && view?.mark === 'fits' && (
+            {isTarget && source >= 0 && source !== target && mood === 'fits' && (
               <span className="trace-game-throw" key={`t-${r}-${col}-${now}`} style={{ ['--trace-from' as string]: source - target }} aria-hidden="true"><code translate="no" lang="en" dir="ltr">{now}</code></span>
             )}
             {mood === 'look' && <span className="trace-game-huh" aria-hidden="true">?</span>}

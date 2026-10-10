@@ -7,7 +7,9 @@
 // brief R5): the stakes and plant tags show what the child wrote. The variables are cream seed-packet cards.
 // Tumtum and Mok are the Owner-approved masters from the shared art package (@algorithmics/lantern-art); the explorer is
 // the learner's own avatar, handed in by the app. Only these three have idle life (brief R9, check 43).
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { cue } from '@algorithmics/course-sdk';
 import { FriendArt, type Pose } from '@algorithmics/lantern-art';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
@@ -43,14 +45,67 @@ function Plant({ state }: { state: SlotState | 'next' }) {
   );
 }
 
+/**
+ * The chosen plot's acts: the soil puff (a step), one water drip (any other line) and, on a checked fits only, the reward
+ * burst and rim glow (A13). CSS plays each in its phase (data-beat, data-act on the scene); still devices show none.
+ */
+function Effects({ burst }: { burst: boolean }) {
+  return (
+    <span className="garden-fx" aria-hidden="true">
+      <i className="garden-puff"/><i className="garden-drip"/>
+      {burst && <span className="garden-burst">{Array.from({ length: 8 }, (_, k) => <i key={k} style={{ ['--k' as string]: k }}/>)}</span>}
+    </span>
+  );
+}
+
 export function GardenMarker({ happy }: { happy: boolean }) {
   return <Plant state={happy ? 'walked' : 'saved'}/>;
 }
+
+/** Still or moving: Lite, calm devices and reduced motion get the end states only (brief 3.6; v2 plan 10.2). */
+function still() {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return true;
+  const root = document.documentElement;
+  return root.hasAttribute('data-lite') || root.dataset.motion === 'calm' || !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+}
+
+/**
+ * A12 (v2 plan 10.4; recon 8): on a commit a few seeds fly from the written cell to its plot. It is the neutral act: the
+ * same seeds, path and time for any value; no number is drawn. Transform and opacity only, in a layer above the page
+ * (the cell is outside the scene), gone after the act. The pinned copy and still devices skip it.
+ */
+const SEEDS = 6;
+function SeedFlight({ from, to, run }: { from: string; to: () => Element | null | undefined; run: number }) {
+  const [path, setPath] = useState<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!run || still()) return;
+    const start = document.getElementById(from)?.getBoundingClientRect(); const end = to()?.getBoundingClientRect();
+    if (!start || !end || !start.width || !end.width) return;
+    const x = start.left + start.width / 2, y = start.top + start.height / 2;
+    setPath({ x, y, dx: end.left + end.width / 2 - x, dy: end.top + end.height * 0.7 - y });
+    const done = window.setTimeout(() => setPath(null), 640);
+    return () => window.clearTimeout(done);
+  }, [run]);
+  if (!path) return null;
+  return createPortal(
+    <span className="garden-flight" aria-hidden="true" style={{ left: path.x, top: path.y, ['--dx' as string]: `${path.dx}px`, ['--dy' as string]: `${path.dy}px` }}>
+      {Array.from({ length: SEEDS }, (_, k) => <i key={k} style={{ ['--k' as string]: k, ['--spread' as string]: `${(k - (SEEDS - 1) / 2) * 7}px` }}/>)}
+    </span>, document.body);
+}
+
+/** A13: the reward is for a checked fits only, from its react (saved, pattern and look stay neutral; the Owner, 21:32). */
+export const rewarded = (phase: string, verdict: string | null) => phase === 'react' && verdict === 'fits';
+/** How long the reward burst shows from the react (it ends near the beat's 900 ms cap). */
+export const REWARD_MS = 300;
+
+/** A17: a few soft fireflies over the garden (decorative; still in Lite and reduced motion). */
+const FIREFLIES = [[12, 30], [28, 62], [47, 24], [63, 55], [81, 34]] as const;
 
 /** The sky band: a fence and the lantern tower; the tower lights and lanterns rise when the goal is reached. */
 function Sky({ lit }: { lit: boolean }) {
   return (
     <div className="garden-sky" aria-hidden="true">
+      {FIREFLIES.map(([x, y], k) => <i key={k} className="garden-firefly" style={{ left: `${x}%`, top: `${y}%`, ['--k' as string]: k }}/>)}
       <svg className="garden-fence" viewBox="0 0 200 20" preserveAspectRatio="none" focusable="false">
         <path d="M0 12 H200 M0 17 H200" stroke="#b08a5a" strokeWidth="2"/>
         {Array.from({ length: 11 }, (_, k) => <path key={k} d={`M${k * 20 + 2} 20 V6 l2 -3 l2 3 V20`} fill="#d8b98c" stroke="#8a6440" strokeWidth="1"/>)}
@@ -71,10 +126,16 @@ function Sky({ lit }: { lit: boolean }) {
   );
 }
 
-export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, explorer }: GameSceneProps) {
+export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, act = null, verdict = null, quiet = false, commit = null, explorer }: GameSceneProps) {
   // Only a checked fits cheers; a saved or own-pattern box stays neutral with its own words (the Owner, 10 Oct 21:32).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : soft ? `, ${soft === 'pattern' ? t.softPattern : t.softSaved}` : '');
-  const mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
+  // The Director (v2 plan 3.0): during the neutral act the world does the same thing for any value, so the chosen box's
+  // verdict (Tumtum's pose, its packet, its plot's growth) waits for the react. The words (aria labels) never wait.
+  const holding = phase === 'highlight' || phase === 'act';
+  const marked = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
+  const mood = holding ? 'idle' : marked;
+  // The plot the playing commit belongs to: Tab or Enter has often moved the focus on already, so its acts aim here.
+  const fxRow = commit?.row ?? r;
   // Beds: a start column for both loops groups the rounds by the child's outer value (2564 Q3's y then x, model.beds);
   // a table whose inner loop runs inside one row plants one full-width furrow per round, staked with its loop value.
   const loop = recipe.loop;
@@ -105,15 +166,36 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // that fits (or a saved one), thinks on a look again, and waits otherwise. Every bed keeps their column, so the beds never shift.
   // When the chosen round is not drawn (behind the "⋮"), the helpers wait at the next bed, idle: no pose for a round not shown.
   const helperRow = chosen >= 0 ? chosen : next;
-  const tumtum: Pose = chosen < 0 ? 'idle' : mood === 'look' ? 'look' : mood === 'fits' ? 'fits' : 'idle';
+  // Tumtum reacts to the playing commit's verdict (the focus may be on the next, empty box by then); otherwise to the chosen box.
+  const tumtum: Pose = phase === 'react' ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle')
+    : holding || chosen < 0 ? 'idle' : mood === 'look' ? 'look' : mood === 'fits' ? 'fits' : 'idle';
+  // A10: Tumtum leans toward the chosen plot, further for a plot further along its bed (the focus only, never a value).
+  const lean = chosen >= 0 ? Math.min(8, 2 + Math.max(0, beds.find(bed => bed.rows.includes(chosen))?.rows.indexOf(chosen) ?? 0) * 1.5) : 0;
+  // A11: a press on Tumtum dents and settles it, with a tap: the same neutral squish whatever the table holds.
+  const [dent, setDent] = useState(0);
+  const press = () => { setDent(value => value + 1); cue('tap'); };
   const helpers = (here: boolean) => (
     <span className="garden-helpers" aria-hidden="true">
       {here && <>
         {explorer && <span className="garden-explorer"><span className="garden-breathe">{explorer}</span></span>}
-        <span className="garden-tumtum"><FriendArt friend="tumtum" pose={tumtum} className="garden-breathe"/></span>
+        <span className="garden-tumtum" style={{ ['--lean' as string]: `${lean}deg` }} onPointerDown={press}>
+          <span key={dent} className="garden-dent" data-on={dent > 0 || undefined}><FriendArt friend="tumtum" pose={tumtum} className="garden-breathe"/></span>
+        </span>
       </>}
     </span>
   );
+  // A13: the reward plays on a checked fits only (never saved, pattern or look): 300 ms from the react, then gone.
+  const [burst, setBurst] = useState(false);
+  const burstTimer = useRef(0);
+  useEffect(() => {
+    if (!rewarded(phase, verdict) || still()) return;
+    setBurst(true); window.clearTimeout(burstTimer.current);
+    burstTimer.current = window.setTimeout(() => setBurst(false), REWARD_MS);
+  }, [phase, verdict]);
+  useEffect(() => () => window.clearTimeout(burstTimer.current), []);
+  // A12: one flight per commit of a step (the loop's own value), from the main copy only.
+  const [flight, setFlight] = useState(0);
+  useEffect(() => { if (!quiet && commit && phase === 'highlight' && act === 'step') setFlight(value => value + 1); }, [phase, act, quiet, commit?.row, commit?.col]);
   // Where the soil scrolls on its own (a fitted laptop page), the chosen plot is kept in view: only the soil scrolls, never
   // the page (Relief 15:32 P1 10: the latest and chosen beds must stay visible).
   const soilRef = useRef<HTMLDivElement>(null);
@@ -143,14 +225,26 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   }, [chosen, model.mok, beds.length]);
   // The fog lies beyond the next plot, Mok at its edge: one place past the child's newest round, so Mok's place is the
   // committed rounds and nothing else (brief R2, check 16), and the fog never covers a written plot.
-  const fog = <span className="garden-fog" aria-hidden="true"><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>;
+  // A14: the fog thins with the rounds whose every checked box fits (their sprouts) and nothing else; it drifts a little
+  // on a look again and holds on saved (the marks only: never a value, never a count on screen).
+  const sprouted = model.rounds.filter(each => each.sprout).length;
+  const thin = model.rounds.length ? sprouted / model.rounds.length : 0;
+  const fog = <span className="garden-fog" aria-hidden="true" style={{ ['--fog' as string]: (1 - 0.55 * thin).toFixed(2) }}><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>;
+  // Plant on action (v2 plan 3.1): once the child settles the next round's loop value, its seed is in the plot with the
+  // child's own text on the tag, before the rest of the round is written (model.planted: whether it is written, never
+  // whether it fits).
+  const planted = next >= 0 && model.planted.includes(next);
+  const nextArt = planted
+    ? <><Plant state="saved"/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(next)}</code>{next === fxRow && <Effects burst={false}/>}</>
+    : <Plant state="next"/>;
   const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>) => (
     <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
       tabIndex={row === tabStop ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
       onClick={() => onPick(row, col)} onKeyDown={event => keys.onKeyDown(event, row)}>{art}</button>
   );
   return (
-    <div className="trace-game-scene trace-garden" data-goal={model.goal} data-beat={phase === 'idle' ? undefined : phase} style={{ ['--mok' as string]: model.mok }}>
+    <div className="trace-game-scene trace-garden" data-goal={model.goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
+      {commit && <SeedFlight from={commit.cellId} to={() => soilRef.current?.querySelector(`[data-stop="${commit.row}"]`)} run={flight}/>}
       <Sky lit={model.goal === 'reached'}/>
       {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
       {model.goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
@@ -161,7 +255,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
           const pick = recipe.cells.findIndex(cell => cell.target === name);
           return (
             <button key={name} type="button" className="garden-packet" data-target={isTarget || undefined} data-mood={own} data-source={k === source || undefined}
-              style={{ ['--band' as string]: COLOURS[k % COLOURS.length] }} disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(own)}`} onClick={() => onPick(r, pick)}>
+              style={{ ['--band' as string]: COLOURS[k % COLOURS.length] }} disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(isTarget ? marked : 'idle')}`} onClick={() => onPick(r, pick)}>
               <code className="garden-packet-name" translate="no" lang="en" dir="ltr" aria-hidden="true">{name}</code>
               <code className="garden-packet-value" translate="no" lang="en" dir="ltr" aria-hidden="true">{value || '?'}</code>
             </button>
@@ -193,12 +287,14 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
               {bed.rows.map(row => {
                 const each = round.get(row)?.state ?? 'saved';
                 // The plant grows on a sprout (every box the code can check fits); the words keep the round's own state.
-                const grown: SlotState = each === 'look' ? 'look' : round.get(row)?.sprout ? 'walked' : 'saved';
+                // The chosen plot keeps its seed through the neutral act; the growth comes with the react.
+                const grown: SlotState = row === fxRow && holding ? 'saved' : each === 'look' ? 'look' : round.get(row)?.sprout ? 'walked' : 'saved';
                 return plot(row, `${roundOf(row)}${word(each)}`, <>
                   <Plant state={grown}/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>
+                  {row === fxRow && <Effects burst={burst}/>}
                 </>, { 'data-state': each });
               })}
-              {inline && next >= 0 && <>{plot(next, t.sceneNext, <Plant state="next"/>, { 'data-next': '' })}{fog}</>}
+              {inline && next >= 0 && <>{plot(next, t.sceneNext, nextArt, { 'data-next': '' })}{fog}</>}
             </span>
           </div>
         ))}
@@ -207,12 +303,13 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
             {helpers(helperRow === next)}
             <span className="garden-stake-space" aria-hidden="true"/>
             <span className="garden-furrow">
-              {plot(next, t.sceneNext, <Plant state="next"/>, { 'data-next': '' })}
+              {plot(next, t.sceneNext, nextArt, { 'data-next': '' })}
               {fog}
             </span>
           </div>
         )}
         </div>
+        {burst && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
         {model.goal === 'look' && <b className="garden-goal-sign" aria-hidden="true">?</b>}
         {model.goal === 'saved' && <b className="garden-goal-sign" aria-hidden="true">{t.softSaved}</b>}
       </div>

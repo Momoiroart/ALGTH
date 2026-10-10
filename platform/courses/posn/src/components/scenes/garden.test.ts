@@ -12,8 +12,11 @@ import { deriveRounds, isCharVar, lessonLines, paperRows } from '../../trace-cor
 import type { TraceLesson } from '../../types.ts';
 import { copyFor } from '../shared.ts';
 import { GameStage } from '../GameStage.tsx';
-import { GardenScene } from './GardenScene.tsx';
-import { sceneFor } from './index.ts';
+import { GardenScene, REWARD_MS, rewarded } from './GardenScene.tsx';
+import { SlimeScene } from './SlimeScene.tsx';
+import { sceneFor, type GameSceneProps } from './index.ts';
+import { sceneModel } from '../../stage/scene.ts';
+import { rowViews, valueAt } from '../../stage/run.ts';
 
 async function setup(raw: TraceLesson) {
   const { lesson, trace } = boxed(raw, await raw.trace());
@@ -85,7 +88,7 @@ describe('Moon Garden: the island of the nested loops', () => {
     const tags = [...plot.matchAll(/class="garden-tag"[^>]*>([^<]*)</g)].map(match => match[1]);
     expect(tags).toEqual(s.real.slice(ex, ex + 3).map(row => row[loopColumn]));
     // The next plot, then the fog with Mok, in the same furrow.
-    expect(plot).toMatch(/data-next=""[^>]*aria-label="The next round"[^]*?class="garden-fog" aria-hidden="true"><span class="garden-mok">/);
+    expect(plot).toMatch(/data-next=""[^>]*aria-label="The next round"[^]*?class="garden-fog" aria-hidden="true"[^>]*><span class="garden-mok">/);
   });
 
   it('Relief 16:39 P2 17 and 21: 2564 Q1’s sum = sum + x is checked with the child’s own sum and x: a wrong sum is a look again, right rounds sprout', async () => {
@@ -156,7 +159,7 @@ describe('Moon Garden: the island of the nested loops', () => {
     const nextBed = plot.slice(plot.indexOf('class="garden-bed" data-next=""'));
     expect(nextBed).toMatch(/data-next=""[^>]*aria-label="The next round"/);
     // Mok is nested in the fog (no closing tag between them), not a neighbour of it.
-    expect(nextBed).toMatch(/class="garden-fog" aria-hidden="true"><span class="garden-mok"><svg class="garden-breathe"[^>]*data-friend="mok" data-pose="retreat"/);
+    expect(nextBed).toMatch(/class="garden-fog" aria-hidden="true"[^>]*><span class="garden-mok"><svg class="garden-breathe"[^>]*data-friend="mok" data-pose="retreat"/);
     expect(plot.match(/class="garden-fog"/g)).toHaveLength(1);
     expect(plot.slice(0, plot.indexOf('class="garden-bed" data-next=""'))).not.toContain('garden-fog');
     // Before any round Mok waits (idle) at the first plot's edge.
@@ -185,3 +188,92 @@ describe('Moon Garden: the island of the nested loops', () => {
   });
 });
 
+// C1 Garden B' (v2 plan 10.4, recon section 8): the Director's neutral act and verdict on the flat garden.
+const sceneProps = (s: Setup, rows: string[][], row: number, col: number, extra: Partial<GameSceneProps> = {}): GameSceneProps => {
+  const names = [...new Set(s.recipe.cells.map(cell => cell.target).filter(Boolean))];
+  const current = s.recipe.cells[col]!;
+  const model = sceneModel({ recipe: s.recipe, family: cFamily, rows, row, col, example: s.lesson.table.example, chars: s.chars, charTargets: s.charColumns });
+  return {
+    t: copyFor('en', s.lesson), locale: 'en', recipe: s.recipe, rows, code: [], names, at: name => valueAt(s.recipe, rows, name, row, col).value,
+    row, col, example: s.lesson.table.example, target: names.indexOf(current.target), current, view: rowViews(s.recipe, cFamily, rows, row, s.chars, s.charColumns)[col],
+    change: null, source: -1, now: '', ended: false, soft: null, walked: [], gate: null, roundOf: k => `Round ${k + 1}`,
+    onPick: () => undefined, onChoose: () => undefined, stoneRef: () => () => undefined, model, phase: 'idle', ...extra,
+  };
+};
+const draw = (props: GameSceneProps) => renderToStaticMarkup(createElement(GardenScene, props));
+const noWords = (html: string) => html.replace(/ aria-label="[^"]*"/g, '');
+
+describe('C1 Garden B′: the Director on the flat garden (plan 3.0, 10.4; recon 8)', () => {
+  it('the neutral act draws the same for a right and a wrong value: the verdict (pose, packet, growth) waits for react', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
+    const rows = paperRows(s.rounds, posn2564q3.table, [s.real[ex], s.real[ex + 1]]);
+    const base = sceneProps(s, rows, ex + 1, inner);
+    const right = { ...base, view: { ...base.view!, mark: 'fits' as const } }, wrong = { ...base, view: { ...base.view!, mark: 'look' as const } };
+    for (const phase of ['highlight', 'act'] as const) {
+      const a = draw({ ...right, phase, act: 'step' }), b = draw({ ...wrong, phase, act: 'step' });
+      expect(noWords(a), phase).toBe(noWords(b));
+      expect(a).not.toMatch(/data-pose="(?:fits|look)"/);
+    }
+    // The words never wait: the packet's label says the mark during the act.
+    expect(draw({ ...right, phase: 'act', act: 'step' })).toMatch(/aria-label="x = [^"]*, Fits the code"/);
+    // From react on, the verdict shows.
+    expect(draw({ ...right, phase: 'react', act: 'step', verdict: 'fits' })).toContain('data-friend="tumtum" data-pose="fits"');
+    expect(draw({ ...wrong, phase: 'react', act: 'step', verdict: 'look' })).toContain('data-friend="tumtum" data-pose="look"');
+  });
+  it('plant on action: the next plot holds the seed with the child’s own loop value once it is settled, before the round is complete', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
+    const done = [s.real[ex], s.real[ex + 1]];
+    const typed = s.real[ex + 2].map((_, c) => (c === inner ? '77' : ''));
+    const planted = soil(draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [...done, typed]), ex + 2, inner)));
+    const nextPlot = planted.slice(planted.indexOf('data-next=""'));
+    expect(nextPlot).toContain('class="garden-seed"');
+    expect(nextPlot).toMatch(/class="garden-tag"[^>]*>77</);
+    const blank = soil(draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [...done, s.real[ex + 2].map(() => '')]), ex + 2, inner)));
+    expect(blank.slice(blank.indexOf('data-next=""'))).not.toContain('class="garden-seed"');
+  });
+  it('the reward is for a checked fits only, from react; never saved, pattern, look or during the act', () => {
+    expect(rewarded('react', 'fits')).toBe(true);
+    for (const [phase, verdict] of [['react', 'look'], ['react', 'soft-saved'], ['react', 'soft-pattern'], ['act', 'fits'], ['highlight', 'fits'], ['idle', 'fits'], ['react', null]] as const)
+      expect(rewarded(phase, verdict), `${phase} ${verdict}`).toBe(false);
+    expect(REWARD_MS + 600).toBeLessThanOrEqual(900);
+  });
+  it('the fog thins with walked rounds only; Tumtum leans to the chosen plot (the focus, never a value)', async () => {
+    const s = await setup(posn2564q3);
+    const ex = s.lesson.table.example;
+    const inner = s.recipe.cells.findIndex(cell => cell.kind === 'start' && cell.target === 'x');
+    const fogOf = (html: string) => Number(html.match(/class="garden-fog" aria-hidden="true" style="--fog:([\d.]+)"/)![1]);
+    const right = draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [s.real[ex], s.real[ex + 1]]), ex + 1, inner));
+    const wrong = draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [s.real[ex], s.real[ex + 1].map((v, c) => (c === inner ? '99' : v))]), ex + 1, inner));
+    expect(fogOf(right)).toBeLessThan(fogOf(wrong));
+    expect(right).toMatch(/class="garden-tumtum" style="--lean:[\d.]+deg"/);
+    // Same chosen plot, different values: the same lean.
+    const lean = (html: string) => html.match(/--lean:([\d.]+)deg/)![1];
+    expect(lean(right)).toBe(lean(wrong));
+  });
+  it('the CSS keeps the stage contract: transform and opacity only, every new motion behind reduced motion, calm and Lite; no gradient', () => {
+    const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const block = css.slice(css.indexOf("/* Garden B' (v2 plan 10.4, C1"));
+    expect(block.length).toBeGreaterThan(100);
+    const motion = block.slice(block.indexOf('@media (prefers-reduced-motion:no-preference){'));
+    for (const name of ['garden-fly', 'garden-puff', 'garden-drip', 'garden-pop', 'garden-dig', 'garden-squish', 'garden-glow', 'garden-spark', 'garden-ghost', 'garden-drift', 'garden-float'])
+      expect(motion, name).toMatch(new RegExp(`@keyframes ${name}\\{`));
+    for (const frames of motion.matchAll(/@keyframes [\w-]+\{([^@]*?)\}\n/g)) expect(frames[1]).not.toMatch(/\b(?:width|height|top|left|margin|padding)\s*:/);
+    expect(block.slice(0, block.indexOf('@media (prefers-reduced-motion'))).not.toMatch(/animation:/);
+    expect(block).not.toMatch(/gradient/);
+  });
+  it('the slimes hold their verdict mood until react too; their labels keep the words', async () => {
+    const s = await setup(posn2564q1);
+    const ex = s.lesson.table.example;
+    const rows = paperRows(s.rounds, posn2564q1.table, [s.real[ex]]);
+    const base = sceneProps(s, rows, ex, 0);
+    const fits = { ...base, view: { ...base.view!, mark: 'fits' as const } };
+    const act = renderToStaticMarkup(createElement(SlimeScene, { ...fits, phase: 'act' }));
+    expect(act).toMatch(/class="trace-game-slot" data-target="true" data-mood="idle"[^>]*aria-label="[^"]*Fits the code"/);
+    const react = renderToStaticMarkup(createElement(SlimeScene, { ...fits, phase: 'react', verdict: 'fits' }));
+    expect(react).toMatch(/data-target="true" data-mood="fits"/);
+  });
+});

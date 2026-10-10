@@ -1124,3 +1124,54 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
    P2 19); the soil and the sum line stay centred in their cells. The fitted laptop page keeps its flex column above. */
 .trace-player:not([data-wide]) .trace-game-scene.trace-garden{display:grid;grid-template-columns:minmax(0,1fr);align-content:start}
 .trace-player:not([data-wide]) .garden-soil,.trace-player:not([data-wide]) .garden-sum{justify-self:center}
+/* Garden B' (v2 plan 10.4, C1; recon section 8): the Director's acts on the flat garden. The neutral act (data-act on the
+   scene, during data-beat=act) is the same for any value: a step puffs the soil (the seeds fly in from the cell), any other
+   line drips once, a new outer round pops its stake. The verdict waits for react: only a checked fits bursts. Transform and
+   opacity only, in their own boxes (no layout moves); Lite, calm and reduced motion keep the end states only. */
+.trace-player .garden-plot{position:relative}
+.garden-fx{position:absolute;inset:0;pointer-events:none}
+.garden-fx>i{position:absolute;opacity:0}
+.garden-puff{left:50%;bottom:4px;width:30px;height:10px;margin-left:-15px;border-radius:50%;background:#e9d2b0}
+.garden-drip{left:50%;top:2px;width:6px;height:9px;margin-left:-3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7cc4e8;border:1px solid #2f6f8f}
+.garden-burst{position:absolute;left:50%;top:40%;width:0;height:0}
+.garden-burst::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;background:rgb(255 236 150/.55);box-shadow:0 0 14px 6px rgb(255 226 122/.5);opacity:0}
+.garden-burst>i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 6px #ffd23f;opacity:0}
+.garden-ghost{position:absolute;inset:auto 0 18%;z-index:0;text-align:center;font:italic 800 clamp(22px,5vw,40px)/1 var(--font-heading,var(--font-body,inherit));color:#2f7d45;opacity:0;pointer-events:none}
+.garden-firefly{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3a8;box-shadow:0 0 6px 2px rgb(255 236 120/.7);opacity:.55}
+/* A9: a contact shadow under the explorer (the masters bring their own). */
+.garden-explorer{position:relative}
+.garden-explorer::after{content:"";position:absolute;left:12%;right:12%;bottom:-2px;height:6px;border-radius:50%;background:rgb(41 52 66/.18);z-index:-1}
+/* A10: Tumtum leans toward the chosen plot (the focus only). */
+.garden-tumtum{transform:rotate(var(--lean,0deg));transform-origin:50% 100%}
+.garden-dent{display:block;transform-origin:50% 100%}
+/* A14: the fog's density follows walked rounds only. */
+.garden-fog{opacity:var(--fog,1)}
+html[data-lite] .garden-firefly{box-shadow:none}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .garden-tumtum{transition:transform .2s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .garden-fog{transition:opacity .9s ease-in-out}
+  html:not([data-motion=calm]):not([data-lite]) .garden-flight{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+  html:not([data-motion=calm]):not([data-lite]) .garden-flight>i{position:absolute;left:-4px;top:-3px;width:8px;height:6px;border-radius:50%;background:#e8c27a;border:1px solid #5b4026;animation:garden-fly .44s cubic-bezier(.45,0,.2,1) calc(var(--k) * 16ms) both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-puff{animation:garden-puff .4s cubic-bezier(.16,1,.3,1) .24s both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=work][data-beat=act] .garden-drip{animation:garden-drip .36s cubic-bezier(.55,0,.75,.2) both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=outer][data-beat=act] .garden-bed:has(.garden-fx) .garden-stake{animation:garden-pop .36s cubic-bezier(.34,1.56,.64,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-act=step][data-beat=act] .garden-tumtum .garden-dent{animation:garden-dig .48s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .garden-dent[data-on]{animation:garden-squish .34s cubic-bezier(.34,1.56,.64,1)}
+  html:not([data-motion=calm]):not([data-lite]) .garden-burst::before{animation:garden-glow .3s ease-out both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-burst>i{animation:garden-spark .3s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]):not([data-lite]) .garden-ghost{animation:garden-ghost .3s ease-out both}
+  html:not([data-motion=calm]):not([data-lite]) .trace-garden[data-verdict=look][data-beat=react] .garden-fog{animation:garden-drift .24s ease-in-out}
+  html:not([data-motion=calm]):not([data-lite]) .garden-firefly{animation:garden-float 4.2s ease-in-out calc(var(--k) * -0.9s) infinite alternate}
+  .trace-player[data-game-out] .trace-arena .garden-firefly{animation-play-state:paused}
+  @keyframes garden-fly{0%{opacity:0;transform:translate(var(--spread),0) scale(.6)}15%{opacity:1}55%{transform:translate(calc(var(--dx) * .55 + var(--spread) * .5),calc(var(--dy) * .55 - 46px)) scale(1)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.8)}}
+  @keyframes garden-puff{0%{opacity:0;transform:scale(.4)}40%{opacity:.85}100%{opacity:0;transform:scale(1.25,1)}}
+  @keyframes garden-drip{0%{opacity:0;transform:translateY(-10px)}20%{opacity:1}100%{opacity:0;transform:translateY(16px) scale(.8,1.1)}}
+  @keyframes garden-pop{0%{transform:scale(.85)}60%{transform:scale(1.08)}100%{transform:none}}
+  @keyframes garden-dig{0%,100%{transform:none}35%{transform:translateY(2px) scale(1.06,.92) rotate(6deg)}70%{transform:translateY(-3px) rotate(-3deg)}}
+  @keyframes garden-squish{0%{transform:none}30%{transform:scale(1.12,.84)}65%{transform:scale(.95,1.06)}100%{transform:none}}
+  @keyframes garden-glow{0%{opacity:0;transform:scale(.5)}35%{opacity:1}100%{opacity:0;transform:scale(1.3)}}
+  @keyframes garden-spark{0%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(0)}30%{opacity:1}100%{opacity:0;transform:rotate(calc(var(--k) * 45deg)) translateY(-26px)}}
+  @keyframes garden-ghost{0%{opacity:0;transform:translateY(6px)}40%{opacity:.18}100%{opacity:0;transform:none}}
+  @keyframes garden-drift{0%,100%{transform:none}50%{transform:translateX(-6px)}}
+  @keyframes garden-float{0%{transform:translate(0,0)}100%{transform:translate(6px,-5px)}}
+}

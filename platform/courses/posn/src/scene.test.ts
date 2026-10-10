@@ -8,7 +8,7 @@ import { boxed } from './box.ts';
 import { traceLessons } from './lessons.ts';
 import { posn2560q1, posn2560q2, posn2560q3 } from './lessons/theory2560.ts';
 import { posn2564q2, posn2564q3 } from './lessons/theory2564.ts';
-import { ACT_MS, BeatDriver, BEAT_MS, Director, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
+import { ACT_MS, BeatDriver, BEAT_MS, CUE_MERGE_MS, Director, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
 import { sceneFor } from './components/scenes/index.ts';
 import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx';
 import { copyFor } from './components/shared.ts';
@@ -464,7 +464,8 @@ describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 
     const act = ACT_MS.highlight + ACT_MS.act.step!;
     expect(right.seen).toEqual(['0:highlight:step:', `${ACT_MS.highlight}:act:step:`, `${act}:react:step:fits`, `${act + ACT_MS.react}:idle::`]);
     expect(wrong.seen.map(line => line.replace(':look', ':fits'))).toEqual(right.seen);
-    expect(right.sounds).toEqual([`${act}:fits`]);
+    // Every action keeps its own sound (at the merge window); the verdict's sound comes with its react (plan 5.4).
+    expect(right.sounds).toEqual([`${CUE_MERGE_MS}:tap`, `${act}:fits`]);
     // R3: act 360-500 ms; every beat under 900 ms.
     for (const length of Object.values(ACT_MS.act)) { expect(length).toBeGreaterThanOrEqual(360); expect(length).toBeLessThanOrEqual(500); expect(ACT_MS.highlight + length + ACT_MS.react).toBeLessThanOrEqual(900); }
     vi.useRealTimers();
@@ -478,7 +479,7 @@ describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 
     };
     expect(run(false, d => d.commit('work', 'tap'))).toEqual({ seen: ['highlight', 'act', 'idle'], sounds: ['tap'] });
     const burst = run(false, d => { for (let k = 0; k < 10; k++) { d.commit('step', 'tap'); d.verdict('fits', 'fits'); vi.advanceTimersByTime(50); } });
-    expect(burst.seen.filter(stage => stage === 'highlight')).toHaveLength(1); expect(burst.sounds).toEqual(['fits']);
+    expect(burst.seen.filter(stage => stage === 'highlight')).toHaveLength(1); expect(burst.sounds).toEqual(['tap']);
     expect(run(true, d => { d.commit('step', 'tap'); d.verdict('fits', 'fits'); })).toEqual({ seen: [], sounds: ['fits'] });
     expect(run(false, d => { d.commit('step', 'tap', true); d.verdict('fits', 'fits', true); })).toEqual({ seen: ['highlight', 'act', 'react', 'idle'], sounds: [] });
     vi.useRealTimers();

@@ -50,9 +50,13 @@ export class BeatDriver {
  * drip for any other line), then the verdict's react, then idle. 840 ms or 720 ms in all, under the 900 ms cap.
  */
 export const ACT_MS = { highlight: 120, act: { step: 480, outer: 480, work: 360 } as Record<string, number>, react: 240 } as const;
-/** A verdict this soon after its commit replaces the commit's sound, so one commit never plays two sounds on top of each other. */
+/** A verdict sound due this soon after the act's own sound replaces it, so one commit never plays two sounds on top of each other. */
 export const CUE_MERGE_MS = 40;
-export interface DirectorStage { phase: BeatPhase; act: string | null; verdict: string | null }
+export interface DirectorStage {
+  phase: BeatPhase; act: string | null; verdict: string | null;
+  /** The box the beat belongs to (useDirector: "row-col"), null when idle: focus may move on while it plays. */
+  box?: string | null;
+}
 const actLength = (act: string) => ACT_MS.act[act] ?? ACT_MS.act.work!;
 
 /**
@@ -98,7 +102,9 @@ export class Director {
   /** The commit's mark: its react follows the neutral act (at once when the act is over). Nothing after a burst commit. */
   verdict(mark: string, cue: Cue | null, silent = false): void {
     if (!this.live) return;
-    if (cue && this.cue) { this.clock.clear(this.cue.timer); this.cue = null; }
+    // Only a verdict sound that plays now (calm, or the act already over) replaces the act's own, still queued sound; one
+    // that waits for the act's end leaves it, so every action keeps its own sound (plan 5.4).
+    if (cue && !silent && this.cue && (this.calm() || !this.inAct)) { this.clock.clear(this.cue.timer); this.cue = null; }
     if (this.calm()) { this.live = false; if (cue && !silent) { this.sounded = true; this.sound(cue); } return; }
     if (this.inAct) this.waiting = { mark, cue, silent }; else this.react({ mark, cue, silent });
   }
@@ -121,24 +127,27 @@ export class Director {
 }
 
 /**
- * The beat of the chosen box: a beat (and its sound) when that box's mark changes to a settled one, never when the
- * choice moves to another box. `cueOf` names the sound for a mark; `quiet` (the phone's pinned copy) plays the same beat
- * without its sound, so a sound never plays twice and the pinned scene still moves (Relief 20:17 P2 38).
+ * The chosen box's Director (v2 plan 3.0): when its mark settles on the same box (never on a move to another box), the
+ * commit plays `act` (from the column, never the value) with `actCue`, then the verdict's react with `cueOf(mark)`.
+ * `quiet` (the phone's pinned copy) keeps the phases and plays no sound, so a sound never plays twice.
  */
-export function useBeat(box: string, mark: string | null, cueOf: (mark: string) => Cue | null, quiet = false, texture?: CueOptions['texture']): BeatPhase {
-  const [phase, setPhase] = useState<BeatPhase>('idle');
-  const driver = useRef<BeatDriver | null>(null);
-  // The sound carries the box (a stable id) and, for fits, the module's texture (seed, clack) for GPT's S2 sound map.
+export function useDirector(box: string, mark: string | null, act: string, actCue: Cue | null, cueOf: (mark: string) => Cue | null, quiet = false, texture?: CueOptions['texture']): DirectorStage {
+  const [stage, setStage] = useState<DirectorStage>({ phase: 'idle', act: null, verdict: null, box: null });
+  const director = useRef<Director | null>(null);
   const sound = useRef({ box, texture }); sound.current = { box, texture };
-  driver.current ??= new BeatDriver(setPhase, name => cue(name, { box: sound.current.box, texture: name === 'fits' ? sound.current.texture : undefined }));
+  // The box whose commit is playing: Tab or Enter moves the focus at once, so the scene aims its act at this box, not the chosen one.
+  const playing = useRef<string | null>(null);
+  director.current ??= new Director(next => setStage({ ...next, box: next.phase === 'idle' ? null : playing.current }), name => cue(name, { box: sound.current.box, texture: name === 'fits' ? sound.current.texture : undefined }));
   const was = useRef({ box, mark });
   useEffect(() => {
     const before = was.current; was.current = { box, mark };
     if (before.box !== box || before.mark === mark || !mark) return;
-    driver.current?.commit(cueOf(mark), quiet);
+    playing.current = box;
+    director.current?.commit(act, actCue, quiet);
+    director.current?.verdict(mark, cueOf(mark), quiet);
   }, [box, mark, quiet]);
-  useEffect(() => () => driver.current?.stop(), []);
-  return phase;
+  useEffect(() => () => director.current?.stop(), []);
+  return stage;
 }
 
 /** A polite live line at most once every `gap` ms (brief 3.13, check 56): a newer line waits and replaces an older waiting one. */
