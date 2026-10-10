@@ -1059,7 +1059,7 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{width:min(100%,92%)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-helpers{width:84px}
 /* At least 62% of the scene: about half of the whole game frame once its top bar and line are counted (check 23). */
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:62%;max-height:none;overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:0;max-height:none;overflow-y:auto}
 @media (max-width:759px){.garden-soil{width:100%}}
 @media (forced-colors:active){.trace-player .garden-plot[data-now]{border-color:Highlight}.trace-player .garden-packet[data-target]{border-color:Highlight}}
 /* The garden's motion (brief 3.6: transform and opacity only, about 300-420 ms, eased; calm and lite stay still): a seed
@@ -1131,14 +1131,15 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
    line drips once, a new outer round pops its stake. The verdict waits for react: only a checked fits bursts. Transform and
    opacity only, in their own boxes (no layout moves); Lite, calm and reduced motion keep the end states only. */
 .trace-player .garden-plot{position:relative}
-.garden-fx{position:absolute;inset:0;pointer-events:none}
+.garden-fx{position:absolute;inset:0;z-index:0;pointer-events:none}
+.trace-player .trace-game .garden-plot>.garden-tag{position:relative;z-index:1}
 .garden-fx>i{position:absolute;opacity:0}
 .garden-puff{left:50%;bottom:4px;width:30px;height:10px;margin-left:-15px;border-radius:50%;background:#e9d2b0}
 .garden-drip{left:50%;top:2px;width:6px;height:9px;margin-left:-3px;border-radius:50% 50% 50% 50%/60% 60% 40% 40%;background:#7cc4e8;border:1px solid #2f6f8f}
 .garden-burst{position:absolute;left:50%;top:40%;width:0;height:0}
 .garden-burst::before{content:"";position:absolute;left:-16px;top:-16px;width:32px;height:32px;border-radius:50%;background:rgb(255 236 150/.55);box-shadow:0 0 14px 6px rgb(255 226 122/.5);opacity:0}
 .garden-burst>i{position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:#ffe27a;box-shadow:0 0 6px #ffd23f;opacity:0}
-.garden-ghost{position:absolute;inset:auto 0 18%;z-index:0;text-align:center;font:italic 800 clamp(18px,3.4vw,30px)/1 var(--font-heading,var(--font-body,inherit));color:#2f7d45;opacity:0;pointer-events:none}
+.garden-ghost{position:absolute;inset:auto 0 18%;z-index:2;text-align:center;font:italic 800 clamp(18px,3.4vw,30px)/1 var(--font-heading,var(--font-body,inherit));color:#2f7d45;opacity:0;pointer-events:none}
 .garden-firefly{position:absolute;width:5px;height:5px;border-radius:50%;background:#fff3a8;box-shadow:0 0 6px 2px rgb(255 236 120/.7);opacity:.55}
 /* A9: a contact shadow under the explorer (the masters bring their own). */
 .garden-explorer{position:relative}

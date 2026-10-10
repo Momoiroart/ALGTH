@@ -343,3 +343,11 @@ describe('C3: the real-time 3D garden spike stays behind its flag (v2 plan 10.2 
       expect(readFileSync(new URL(file, import.meta.url), 'utf8'), file).not.toMatch(/from 'three'/);
   });
 });
+
+describe('Relief 00:56 P2 54: the fitted laptop garden keeps its soil inside the scene', () => {
+  it('the soil fills the space but may shrink (no fixed 62% minimum), so the always-present sum line never pushes it out', () => {
+    const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .garden-soil{min-height:0;max-height:none;overflow-y:auto}');
+    expect(css).not.toContain('.trace-arena .garden-soil{min-height:62%');
+  });
+});

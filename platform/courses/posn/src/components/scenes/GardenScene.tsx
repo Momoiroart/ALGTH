@@ -238,7 +238,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const tumtum: Pose = phase === 'react' ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle')
     : holding || chosen < 0 ? 'idle' : mood === 'look' ? 'look' : mood === 'fits' ? 'fits' : 'idle';
   // A10: Tumtum leans toward the chosen plot, further for a plot further along its bed (the focus only, never a value).
-  const lean = chosen >= 0 ? Math.min(9, 3 + Math.max(0, beds.find(bed => bed.rows.includes(chosen))?.rows.indexOf(chosen) ?? 0) * 2) : 0;
+  const lean = chosen >= 0 ? Math.min(10, 5 + Math.max(0, beds.find(bed => bed.rows.includes(chosen))?.rows.indexOf(chosen) ?? 0) * 1.5) : 0;
   // A11: a press on Tumtum dents and settles it, with a tap: the same neutral squish whatever the table holds.
   const [dent, setDent] = useState(0);
   const press = () => { setDent(value => value + 1); if (!quiet) cue('tap'); };
