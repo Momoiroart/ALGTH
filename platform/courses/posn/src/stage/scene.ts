@@ -116,10 +116,12 @@ export function sceneModel(input: SceneInput): SceneModel {
   const { recipe, family, rows, row: r, col, example, chars, charTargets, settled = () => true, code = [] } = input;
   const viewsOf = (row: number) => rowViews(recipe, family, rows, row, chars, charTargets, row === r ? settled : undefined);
   const states = roundStates(input);
-  // A seed sprouts (brief 1.2) when every box the code can check in that round fits; R7's walked also needs the boxes it
-  // cannot check, so a lesson with a printed letter column still grows a garden while its round sound waits.
-  const checkable = recipe.cells.filter(cell => cell.recipe).map(cell => cell.column);
-  const sproutOf = (k: number, state: SlotState) => state === 'walked' || (state === 'saved' && checkable.length > 0 && checkable.every(c => viewsOf(k)[c]?.mark === 'fits'));
+  // A seed sprouts (brief 1.2) when every box of the round fits, except the printed output: that is the lesson's answer, so
+  // it is never checked, and a round needs it to fit for R7's walked only. Any other box the code cannot check (2564 Q1's
+  // sum = sum + x) keeps the round a seed, so a wrong value is never rewarded (Relief 16:39 P2 17).
+  const worked = recipe.cells.filter(cell => cell.kind !== 'out');
+  const sproutOf = (k: number, state: SlotState) => state === 'walked'
+    || (state === 'saved' && worked.length > 0 && worked.every(cell => !!cell.recipe && viewsOf(k)[cell.column]?.mark === 'fits'));
   const committed = states.flatMap((state, k) => (k >= example && state ? [{ row: k, state, sprout: sproutOf(k, state) }] : []));
 
   // The goal (R2): the first round whose loop cell the child wrote and whose check, with the child's values, is false.

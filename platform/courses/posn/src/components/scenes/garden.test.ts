@@ -73,12 +73,34 @@ describe('Moon Garden: the island of the nested loops', () => {
     expect(plot).toMatch(/aria-label="Round \d+, Look again"/);
   });
 
-  it('check 17: a table whose inner loop runs inside one row plants one full-width furrow per round (2564 Q1)', async () => {
+  it('check 17: a table whose inner loop runs inside one row plants its rounds in one furrow, tagged with each loop value; the next plot and the fog close it (2564 Q1)', async () => {
     const s = await setup(posn2564q1);
-    const html = game(s, paperRows(s.rounds, posn2564q1.table, s.real.slice(1, 4)), 2, 1);
+    const ex = s.lesson.table.example;
+    const html = game(s, paperRows(s.rounds, posn2564q1.table, s.real.slice(ex, ex + 3)), ex + 2, 1);
     const plot = soil(html);
-    expect(plot.match(/class="garden-bed" data-whole="true"/g)).toHaveLength(3);
+    expect(plot.match(/class="garden-bed" data-whole="true"/g)).toHaveLength(1);
+    expect(plot).not.toContain('class="garden-bed" data-next=""');
     expect(plot.match(/class="garden-plot"[^>]*data-state=/g)).toHaveLength(3);
+    const loopColumn = s.recipe.loop!.column;
+    const tags = [...plot.matchAll(/class="garden-tag"[^>]*>([^<]*)</g)].map(match => match[1]);
+    expect(tags).toEqual(s.real.slice(ex, ex + 3).map(row => row[loopColumn]));
+    // The next plot, then the fog with Mok, in the same furrow.
+    expect(plot).toMatch(/data-next=""[^>]*aria-label="The next round"[^]*?class="garden-fog" aria-hidden="true"><span class="garden-mok">/);
+  });
+
+  it('Relief 16:39 P2 17: a wrong value in a box the code cannot check never sprouts; only the printed output may stay unchecked', async () => {
+    const s = await setup(posn2564q1);
+    const ex = s.lesson.table.example;
+    const unchecked = s.recipe.cells.findIndex(cell => !cell.recipe && cell.kind !== 'out');
+    expect(unchecked).toBeGreaterThanOrEqual(0);
+    const rows = s.real.slice(ex, ex + 2).map((row, k) => (k === 1 ? row.map((value, c) => (c === unchecked ? String(Number(value) + 1) : value)) : row));
+    const plot = soil(game(s, paperRows(s.rounds, posn2564q1.table, rows), ex + 1, 0));
+    // Even the right rounds of this table stay seeds: its sum line has no check, so no round can be shown as grown.
+    expect(plot).not.toContain('garden-sprout');
+    // 2564 Q3's only unchecked box is the printed letter (the answer): its right rounds still sprout.
+    const q3 = await setup(posn2564q3);
+    const q3plot = soil(game(q3, paperRows(q3.rounds, posn2564q3.table, q3.real.slice(q3.lesson.table.example, q3.lesson.table.example + 2)), q3.lesson.table.example, 0));
+    expect(q3plot.match(/garden-sprout/g)).toHaveLength(2);
   });
 
   it('R5: a long bed shows its latest six plots and "⋮", never a count', async () => {
@@ -127,9 +149,9 @@ describe('Moon Garden: the island of the nested loops', () => {
   });
 
   it('check 16: Mok stands inside the fog beyond the next plot, one place past the child’s newest round', async () => {
-    const s = await setup(posn2564q1);
+    const s = await setup(posn2564q3);
     const ex = s.lesson.table.example;
-    const three = paperRows(s.rounds, posn2564q1.table, s.real.slice(ex, ex + 3));
+    const three = paperRows(s.rounds, posn2564q3.table, s.real.slice(ex, ex + 3));
     const plot = soil(game(s, three, ex, 0));
     // Mok rides the fog inside the next bed, after the plain next plot; no fog over any written plot.
     const nextBed = plot.slice(plot.indexOf('class="garden-bed" data-next=""'));
@@ -139,7 +161,7 @@ describe('Moon Garden: the island of the nested loops', () => {
     expect(plot.match(/class="garden-fog"/g)).toHaveLength(1);
     expect(plot.slice(0, plot.indexOf('class="garden-bed" data-next=""'))).not.toContain('garden-fog');
     // Before any round Mok waits (idle) at the first plot's edge.
-    const none = soil(game(s, paperRows(s.rounds, posn2564q1.table, [s.lesson.table.columns.map(() => '')]), ex, 0));
+    const none = soil(game(s, paperRows(s.rounds, posn2564q3.table, [s.lesson.table.columns.map(() => '')]), ex, 0));
     expect(none).toContain('data-friend="mok" data-pose="idle"');
   });
   it('the goal: the whole table written right lights the tower, lifts the fog and blows Mok away (2564 Q3)', async () => {
