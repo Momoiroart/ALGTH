@@ -12,6 +12,7 @@ import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellSource, CellView, StageCell, StageRecipe, UnitRef } from '../stage/model.ts';
 import { rowViews, type StageFamily } from '../stage/run.ts';
+import { softMark } from '../stage/jump.ts';
 import { GameStage } from './GameStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
@@ -129,12 +130,23 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
   // no Latin word outside code); a live region of its own (the scratch paper's announcer is the player's role=status).
   const say = <>{roundName}. {cellName(t, current, roundName)}{current.text && <>: <code translate="no" lang="en" dir="ltr">{current.text}</code></>}.
     {view?.filled && <> {current.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {view.filled}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{view.filled}</code></>}.</>}
-    {view?.mark === 'fits' ? ` ${t.stageSayFits}` : view?.mark === 'look' ? ` ${t.stageSayLook}` : ''}</>;
+    {view?.mark === 'fits' ? ` ${t.stageSayFits}` : view?.mark === 'look' ? ` ${t.stageSayLook}` : ''}
+    {!given && !current.recipe && (softMark(rows, r, col) === 'pattern' ? ` ${t.softPattern}` : softMark(rows, r, col) === 'saved' ? ` ${t.softSaved}` : '')}</>;
   // The value that lands: a short move when the child's value for the chosen cell changes (none with reduced motion).
+  // Where the stage scrolls on its own (beside the code on a wide page), the chosen line is kept in its view: only the
+  // stage's own scroll moves, never the window (Relief 08:25 P2).
+  const boxRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const box = boxRef.current; const now = box?.querySelector('li[data-now]');
+    if (!box || !now || box.scrollHeight <= box.clientHeight) return;
+    const view = box.getBoundingClientRect(); const line = now.getBoundingClientRect();
+    if (line.top < view.top) box.scrollTop -= view.top - line.top + 8;
+    else if (line.bottom > view.bottom) box.scrollTop += line.bottom - view.bottom + 8;
+  }, [r, col]);
   const [landed, setLanded] = useState(0); const last = useRef(mine);
   useEffect(() => { if (last.current !== mine) { last.current = mine; if (mine) setLanded(n => n + 1); } }, [mine]);
   return (
-    <section className="trace-stage" aria-labelledby={`${id}-stage`} data-given={given || undefined}>
+    <section ref={boxRef} className="trace-stage" aria-labelledby={`${id}-stage`} data-given={given || undefined}>
       <h3 id={`${id}-stage`}><Cpu size={20} aria-hidden="true"/>{t.stageTitle}<small>{roundName}</small></h3>
       <p className="trace-help"><Prose text={t.stageHelp}/></p>
       {/* On a wide page the game is beside the table in the side panel (the Owner 12:40: one scroll); narrower, tabs here. */}
@@ -169,6 +181,12 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
                 {each.from && !given && <button type="button" className="trace-stage-from" onClick={() => onPick(r + each.from!.row, each.from!.column)}>{fromText(each.from)}</button>}
                 <code className="trace-stage-value" data-blank={!value || undefined} key={now ? landed : undefined} translate="no" lang="en" dir="ltr">{value || '?'}</code>
                 <MarkSlot t={t} mark={each.mark}/>
+                {/* Always some feedback on the chosen line (the Owner 06:43 "why it not label when im right?"): a box the
+                    stage cannot check says so, and the example says it is given, beside the value. */}
+                {now && (given || !cell.recipe) && (() => {
+                  const soft = given ? null : softMark(rows, r, cell.column);
+                  return <span className="trace-stage-nocheck" data-soft={soft ?? undefined}>{given ? t.stageGiven : soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageNoCheck}</span>;
+                })()}
               </span>
             </li>
           );

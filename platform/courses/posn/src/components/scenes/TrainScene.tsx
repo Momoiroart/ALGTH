@@ -1,0 +1,95 @@
+// The arrays-and-strings module's scene, "Letter train" (PLATFORM_STATE_AND_PLAN §3): an array the code prints as a
+// literal (2564 Q2's str = {'A','K','F','C'}) is a train, one carriage per element with its index under it; the carriage
+// at the child's own index value lights up (and sprouts the mood of the chosen box: fits or look again). No leak: the
+// scene shows only what the code prints (the letters) and what the child wrote (the index and the values on the tags);
+// it never works a value out (never str[i] - 'A').
+import { Boxed } from '../Prose.tsx';
+import { sourceName } from '../CodeStage.tsx';
+import { norm } from '../../trace-core.ts';
+import type { GameSceneProps } from './index.ts';
+
+type Mood = 'fits' | 'look' | 'idle';
+
+/** The arrays a line of code prints as literals: `char str[] = {'A','K','F','C'};` gives str: A, K, F, C. */
+export function arrayLiterals(code: readonly string[]): { name: string; items: string[] }[] {
+  const found: { name: string; items: string[] }[] = [];
+  for (const line of code) {
+    const match = /\b(?:char|int|long|short)\s+(\w+)\s*\[\s*\d*\s*\]\s*=\s*\{([^}]*)\}/.exec(line);
+    if (match) found.push({ name: match[1], items: match[2].split(',').map(item => item.trim().replace(/^'(.*)'$/, '$1')).filter(Boolean) });
+  }
+  return found;
+}
+
+/** The name in the brackets where the code reads the array (`str[i]` gives i), or null. */
+export function indexName(code: readonly string[], array: string): string | null {
+  for (const line of code) {
+    const match = new RegExp(`\\b${array}\\s*\\[\\s*([A-Za-z_]\\w*)\\s*\\]`).exec(line);
+    // Not the declaration itself (`char str[4]`): a type word right before the array's name.
+    if (match && !/\b(?:char|int|long|short)\s+$/.test(line.slice(0, match.index))) return match[1];
+  }
+  return null;
+}
+
+export function TrainMarker({ happy }: { happy: boolean }) {
+  return (
+    <svg className="trace-train-marker" data-happy={happy || undefined} viewBox="0 0 32 24" width="26" height="20" aria-hidden="true" focusable="false">
+      <rect x="3" y="6" width="22" height="12" rx="3" fill={happy ? '#7ee2a0' : '#8fc4ff'} stroke="#141a2b" strokeWidth="1.5"/>
+      <rect x="18" y="2" width="5" height="6" rx="1" fill="#141a2b"/>
+      <circle cx="9" cy="20" r="2.6" fill="#141a2b"/><circle cx="20" cy="20" r="2.6" fill="#141a2b"/>
+    </svg>
+  );
+}
+
+export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick, soft }: GameSceneProps) {
+  // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
+  const mood: Mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
+  const array = arrayLiterals(code)[0];
+  const index = array ? indexName(code, array.name) : null;
+  // The child's own index value, when it is a whole number inside the train.
+  const written = index ? norm(at(index)) : '';
+  const lit = /^\d+$/.test(written) && Number(written) < (array?.items.length ?? 0) ? Number(written) : -1;
+  // The carriage takes the chosen box's mood when that box is the index or reads the array.
+  const targetName = names[target] ?? '';
+  const readsArray = !!array && !!current.text && current.text.includes(`${array.name}[`);
+  const carMood: Mood = targetName === index || readsArray ? mood : 'idle';
+  return (
+    <div className="trace-game-scene trace-train" data-ended={ended || undefined}>
+      {/* The variables as tags (the garden's tag style): the one being written speaks its sum. */}
+      <div className="trace-garden-tags">
+        {names.map((name, k) => {
+          const value = at(name); const isTarget = k === target; const own = isTarget ? mood : 'idle';
+          const pick = recipe.cells.findIndex(cell => cell.target === name);
+          return (
+            <button key={name} type="button" className="trace-garden-tag" data-target={isTarget || undefined} data-mood={own} data-source={k === source || undefined}
+              disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(own)}`} onClick={() => onPick(r, pick)}>
+              {isTarget && (
+                <span className="trace-game-bubble" aria-hidden="true">
+                  {view?.filled ? <code translate="no" lang="en" dir="ltr"><Boxed text={view.filled} locale={locale}/></code>
+                    : view?.from ? sourceName(t, recipe.cells[view.from.column], roundOf(r + view.from.row))
+                    : current.text ? <code translate="no" lang="en" dir="ltr"><Boxed text={current.text} locale={locale}/></code> : '?'}
+                </span>
+              )}
+              <code className="trace-garden-name" translate="no" lang="en" dir="ltr" aria-hidden="true">{name}</code>
+              <code className="trace-garden-value" key={`v-${value}`} data-changed={value ? '' : undefined} translate="no" lang="en" dir="ltr" aria-hidden="true">{value || '?'}</code>
+            </button>
+          );
+        })}
+      </div>
+      {/* The train: visual only (the tags and the stage's live region speak). The letters are the ones the code prints. */}
+      {array && (
+        <div className="trace-train-track" aria-hidden="true">
+          <span className="trace-train-engine"><TrainMarker happy={carMood === 'fits'}/><code translate="no" lang="en" dir="ltr">{array.name}</code></span>
+          <ol className="trace-train-cars">
+            {array.items.map((item, k) => (
+              <li key={k} className="trace-train-car" data-lit={k === lit || undefined} data-mood={k === lit ? carMood : undefined}>
+                <code className="trace-train-letter" translate="no" lang="en" dir="ltr">{item}</code>
+                <code className="trace-train-index" translate="no" lang="en" dir="ltr">[{k}]</code>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </div>
+  );
+}

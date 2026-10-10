@@ -18,3 +18,4 @@ export interface LessonExecution<Result> { result: Result; checks: CheckEvidence
 export interface LessonRuntime<Result> { run(code: string, signal?: AbortSignal): Promise<LessonExecution<Result>>; dispose(): void }
 export interface LearningEvidence<Result> extends LessonExecution<Result> { lessonId: string; code: string; attempts: number; hintsUsed: number; answerRevealed: boolean; prediction: 'pass' | 'more' | 'unsure' | null }
 export { LEARNER_SLOT, NAME_MAX, cleanName, withoutLearner, learnerPieces, fillLearner, type LearnerPiece } from './learner.ts';
+export { CUE_EVENT, cue, isCalm, loadMotion, motionTokens, type Cue } from './feedback.ts';

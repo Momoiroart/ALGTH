@@ -14,6 +14,8 @@ import App from "./App";
 import "./app.css";
 // Sets html[data-motion] before the first paint.
 import "./lib/devicePrefs";
+// Plays the cues courses send (course-sdk cue()).
+import "./lib/sound";
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } },

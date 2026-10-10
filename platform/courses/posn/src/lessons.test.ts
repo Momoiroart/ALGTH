@@ -677,7 +677,7 @@ describe('review fixes (29 Sep): the replay never runs ahead, letters are quoted
     expect(conditionParts('((x%3)==0)&&((x%5)==0)')).toEqual(['((x%3)==0)', '(x%3)==0', '(x%3)', 'x%3', '((x%5)==0)', '(x%5)==0', '(x%5)', 'x%5']);
     const { lesson, trace } = await load('posn-2566m-q7');
     const html = renderToStaticMarkup(createElement(TracePlayground, { lesson, locale: 'en', trace, initialHints: 1 }));
-    const hint = html.match(/<div class="trace-hint">[\s\S]*?<\/p>/)?.[0] ?? '';
+    const hint = html.match(/<div [^>]*class="trace-hint"[^>]*>[\s\S]*?<\/p>/)?.[0] ?? '';
     expect(hint).toContain('<code translate="no" lang="en" dir="ltr">(x%3)==0</code>');
     expect(hint).toContain('<code translate="no" lang="en" dir="ltr">(x%5)==0</code>');
   });

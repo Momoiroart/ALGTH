@@ -12,10 +12,10 @@ import { copyFor } from './components/shared.ts';
 import { traceLessons } from './lessons.ts';
 import { posn2560q1, posn2560q3, posn2560q9 } from './lessons/theory2560.ts';
 import { posn2566mq3 } from './lessons/theory2566m.ts';
-import { posn2567mq1, posn2567mq4, posn2567mq7 } from './lessons/theory2567m.ts';
-import { posn2564q3 } from './lessons/theory2564.ts';
+import { posn2567mq1, posn2567mq4, posn2567mq6, posn2567mq7 } from './lessons/theory2567m.ts';
+import { posn2564q1, posn2564q2, posn2564q3, posn2564q6 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe, evaluateC, fillC, holdsC, loopBody, proveRecipe, statementValue, writes } from './stage/c.ts';
-import { canJump, checkJump, farSum, firstLook, lastFull, ruleAgrees, ruleAhead, ruleOf, runForward } from './stage/jump.ts';
+import { canJump, checkJump, farSum, firstLook, lastFull, ruleAgrees, ruleAhead, ruleOf, runForward, softMark } from './stage/jump.ts';
 import { JumpMath } from './components/JumpMath.tsx';
 import { isCopy, pastEnd, rowViews } from './stage/run.ts';
 import { TracePlayground } from './TracePlayground.tsx';
@@ -310,6 +310,16 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     expect(ruleOf([3, 6, 12, 24])).toEqual({ kind: 'times', r: 2 });
     expect(ruleOf([1, 5, 2])).toBeNull();
     expect(ruleOf([1, 2])).toBeNull();
+    // A cycle (Relief's 21:28 audit): the changes 2, 5, 10, 0 seen twice; the far value is whole cycles plus a part.
+    const cycle = ruleOf([0, 2, 7, 17, 17, 19, 24, 34, 34]);
+    expect(cycle).toEqual({ kind: 'cycle', deltas: [2, 5, 10, 0] });
+    expect(ruleAhead(cycle!, [0, 2, 7, 17, 17, 19, 24, 34, 34], 5)).toEqual([36, 41, 51, 51, 53]);
+    expect(farSum(cycle!, 34, 5)).toBe('34 + 1 * 17 + 2');
+    expect(farSum(cycle!, 34, 8)).toBe('34 + 2 * 17');
+    // Relief 23:23 P2 1: +1, +1, +1, +1, -4 twice is a cycle, not "+1 each round" off the last five values.
+    expect(ruleOf([0, 1, 2, 3, 4, 0, 1, 2, 3, 4, 0])).toEqual({ kind: 'cycle', deltas: [1, 1, 1, 1, -4] });
+    // Seen only once, or one steady change, is no cycle.
+    expect(ruleOf([0, 2, 7, 17, 17])).toBeNull();
   });
   it('the far sum works out to the rule’s own value, as the scratch paper reads it', () => {
     // Steady: 4, then +1 each round: 61 jumps on is 65.
@@ -325,9 +335,12 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
       createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows, chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })));
     expect(text(html)).toContain('Jump to any far round');
     expect(text(html)).toContain('y goes up by 2 each round (0 → 2 → 4 → 6)');
-    // Fewer than three full rows: no card yet.
-    expect(renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
-      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })))).toBe('');
+    // Fewer than three full rows: the card says what it needs, with no rule and no far-round check (the Owner, 10 Oct 10:30).
+    const few = renderToStaticMarkup(createElement(ProseContext.Provider, { value: { locale: 'en', words: null, learner: '' } },
+      createElement(JumpMath, { id: 'j', t: copyFor('en', s.lesson), example: 1, recipe: s.recipe, family: cFamily, rows: paperRows(s.rounds, posn2560q1.table, s.real.slice(1, 2)), chars: s.chars, charTargets: s.charColumns, onScratch: () => undefined, onResult: () => undefined })));
+    expect(text(few)).toContain('Write at least three rounds in the table first.');
+    expect(few).not.toContain('trace-jump-rule');
+    expect(few).not.toContain('trace-jump-input');
   });
 });
 
@@ -458,6 +471,30 @@ describe('Relief 14:19 review fixes', () => {
     expect(rule).not.toBeNull();
     expect(ruleAgrees(q3.recipe, cFamily, rows, 1, x, rule!, numbers, 19 - base, q3.chars, q3.charColumns)).toBe(false);
   }, 30_000);
+  it('the cycle rule reads 2564 Q2 and Q6 from the child’s rows: a guess to test there (the code cannot be run forward), never a "So"', async () => {
+    for (const [raw, name, deltas] of [[posn2564q2, 'sum', [10, 0, 2, 5]], [posn2564q6, 'x', [3, 3, 2, 4, 3]]] as const) {
+      const s = await setup(raw);
+      const ex = raw.table.example;
+      // Two cycles of right rows written by the child (examples first).
+      const rows = paperRows(s.rounds, raw.table, s.real.slice(ex, ex + 2 * deltas.length + 1));
+      const base = lastFull(rows);
+      const column = s.recipe.cells.findIndex(cell => cell.target === name && cell.kind === 'line');
+      const numbers = rows.slice(0, base + 1).map(row => Number(row[column]));
+      const rule = ruleOf(numbers);
+      // The cycle starts with the change to the next round, so where it starts depends on how many rows there are.
+      expect(rule?.kind, raw.id).toBe('cycle');
+      const got = rule?.kind === 'cycle' ? rule.deltas : [];
+      expect(got.length, raw.id).toBe(deltas.length);
+      expect(got.reduce((a, b) => a + b, 0), raw.id).toBe(deltas.reduce((a: number, b: number) => a + b, 0));
+      // The rule's value for a far round is the real run's, so the guess is a good one ...
+      const k = s.real.length - 1 - base;
+      expect(String(ruleAhead(rule!, numbers, k)[k - 1]), raw.id).toBe(s.real[base + k][column]);
+      // ... but the card never states it as fact: these recipes cannot be run forward (canJump), so no "So".
+      expect(canJump(s.recipe), raw.id).toBe(false);
+      expect(ruleAgrees(s.recipe, cFamily, rows, ex, column, rule!, numbers, k, s.chars, s.charColumns), raw.id).toBe(false);
+    }
+    void posn2567mq6; // letters: the number rules do not read them (the hint carries its net +6 per 6 passes).
+  }, 30_000);
   it('P2 4: the far check runs only from rows that fit; a look again sends the child to that row first', async () => {
     const s = await setup(posn2567mq1);
     const rows = paperRows(s.rounds, posn2567mq1.table, s.real.slice(2, 6));
@@ -526,7 +563,7 @@ describe('Relief 14:19 review fixes', () => {
     expect(path.match(/tabindex="0"/g)?.length).toBe(1);
     expect(html).toMatch(/aria-label="y = [^"]*, (Fits the code|Look again)"/);
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/@media \(max-height:900px\)\{\s*\.trace-player\[data-wide\] \.trace-panel \.trace-game\{/);
+    expect(css).toMatch(/@media \(max-height:900px\)\{\s*\.trace-player\[data-wide\] \.trace-work \.trace-game\{/);
     expect(css).toContain('.trace-slime{animation:trace-breathe 2.4s ease-in-out 3}');
     expect(css).toContain('.trace-player .trace-game .trace-game-tag{font:800 17px');
   });
@@ -542,5 +579,42 @@ describe('Relief 14:19 review fixes', () => {
     expect(turn).toBeGreaterThan(0);
     const html = stage(q3, paperRows(q3.rounds, posn2564q3.table, rows), { row: turn, col: 0 });
     expect(text(html)).not.toContain('the loop is over');
+  });
+});
+
+describe('never silent: feedback for a box the stage cannot check (the Owner, 10 Oct 06:43/06:45)', () => {
+  it('softMark: saved for any value (the same sign, so no oracle), "fits your pattern" only from the child’s own rows', () => {
+    const col = (values: string[]) => values.map(value => [value]);
+    expect(softMark(col(['', '']), 1, 0)).toBeNull();
+    expect(softMark(col(['1', '7']), 1, 0)).toBe('saved');
+    // 2, 4, 6 written: 8 continues the child's own step; 9 is still just saved (never "wrong").
+    expect(softMark(col(['2', '4', '6', '8']), 3, 0)).toBe('pattern');
+    expect(softMark(col(['2', '4', '6', '9']), 3, 0)).toBe('saved');
+    expect(softMark(col(['A', 'B', 'C', 'D']), 3, 0)).toBe('saved');
+  });
+  it('the stage line and the game say "Saved, keep going!" for 2564 Q1’s unchecked x, whatever is typed', async () => {
+    const s = await setup(posn2564q1);
+    const x = s.recipe.cells.findIndex(cell => cell.target === 'x');
+    expect(s.recipe.cells[x].recipe).toBeFalsy();
+    for (const value of ['5', '123']) {
+      const rows = paperRows(s.rounds, posn2564q1.table, [s.real[1].map((v, c) => (c === x ? value : v))]);
+      const html = stage(s, rows, { row: 1, col: x });
+      expect(text(html)).toContain('Saved, keep going!');
+    }
+  });
+});
+
+describe('an unchecked box cheers but never says right to a screen reader (Relief 10 Oct 08:25 P1)', () => {
+  it('2560 Q9: any value in a column with no check is "saved" in the character’s label, never "Fits the code"', async () => {
+    const s = await setup(posn2560q9);
+    const cell = s.recipe.cells.find(each => !each.recipe && each.target);
+    expect(cell).toBeTruthy();
+    for (const value of ['7', '999']) {
+      const rows = paperRows(s.rounds, posn2560q9.table, [s.real[1].map((v, c) => (c === cell!.column ? value : v))]);
+      const html = stage(s, rows, { row: 1, col: cell!.column });
+      const label = html.match(new RegExp(`aria-label="${cell!.target} = ${value}[^"]*"`))?.[0] ?? '';
+      expect(label, value).toContain('Saved, keep going!');
+      expect(label, value).not.toContain('Fits the code');
+    }
   });
 });

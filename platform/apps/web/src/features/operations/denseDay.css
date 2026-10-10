@@ -54,3 +54,5 @@
   .dense-day-group h3 small { margin-inline-start: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .dense-day-session { transition: none; } }
+/* Phones: no small Day timetable (Same time replaces it; the Owner, 9 Oct 19:14 decision 6). */
+@media (max-width: 767px) { .dense-day-timeline { display: none; } }

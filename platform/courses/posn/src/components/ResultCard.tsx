@@ -2,7 +2,7 @@
 // and, when not yet right, where the paper and the computer first differ. Seeing that costs hint 1
 // (Owner, 28 Sep): until a hint is used the card offers it with its cost instead.
 import type { ReactNode, RefObject } from 'react';
-import { ArrowDown, Check, Crosshair, Lightbulb, Play, X } from 'lucide-react';
+import { ArrowDown, Check, CheckCircle2, Crosshair, Lightbulb, Play, RotateCcw, X } from 'lucide-react';
 import { gridPartName } from '../copy.ts';
 import { matrixCells, matrixLines, productGrids } from '../grid.ts';
 import { answerParts, boxesFirstWrap, boxesOctal, boxesWrap, partName } from '../sets.ts';
@@ -78,7 +78,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
   const octal = boxes && !passed ? boxesOctal(lesson, ctx.trace, answer) : null;
   return (
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
-      <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
+      <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{passed ? <CheckCircle2 className="trace-result-icon" size={26} aria-hidden="true"/> : <RotateCcw className="trace-result-icon" size={26} aria-hidden="true"/>}{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
       <p className="trace-score">{fill(t.score, { got: passed ? lesson.points : 0, points: pointsText(t, lesson.points) })}</p>
       {lessonPassed && finish}
       {answer.trim() ? (

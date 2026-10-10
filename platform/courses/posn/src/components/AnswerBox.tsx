@@ -158,7 +158,8 @@ export function AnswerBox({ ctx, answer, answerRef, notice, error, saving, chang
         </details>
       </div>
       {printed && spaces && <p className="trace-preview">{t.checkerReads} <code translate="no" lang="en" dir="ltr">{read || t.emptyAnswer}</code></p>}
-      <div className="trace-row">
+      {/* Pinned to the bottom of a fitted side panel (the overhaul, audit P1-2): Hand in is always in view. */}
+      <div className="trace-row trace-hand-in-row">
         <button type="button" id={`${id}-hand-in`} className="trace-btn" data-primary="" aria-disabled={saving || undefined} onClick={() => onHandIn()}>
           <Send size={18} aria-hidden="true"/>{saving ? t.handingIn : t.handIn}
         </button>

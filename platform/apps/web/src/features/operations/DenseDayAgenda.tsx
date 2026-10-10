@@ -150,7 +150,8 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
     <div className="day-view-switch" role="group" aria-label={laneCopy.view}>{(['list','rooms','teachers','times'] as const).map(mode=><button type="button" key={mode} ref={mode==='times'?timesRef:mode==='list'?listRef:undefined} className={mode==='times'?'day-view-phone':undefined} aria-pressed={view===mode} onClick={()=>setView(mode)}>{laneCopy[mode]}</button>)}</div>
     {/* A crowded day on a phone points to Same time (shown below 768 px only). */}
     {view === 'list' && !props.unavailableText && busiest && busiest.peak >= WEEK_CROWDED_COLUMNS && <div className="day-crowded-callout"><Columns3 size={20} aria-hidden="true"/><p>{laneCopy.crowded(busiest.peak, busiest.atTime)}</p><button type="button" onClick={showSameTime}>{laneCopy.seeTimes}</button></div>}
-    {view === 'list' && props.timeline}
+    {/* The small Day timetable: hidden on phones, where Same time replaces it (the Owner, 9 Oct 19:14 decision 6). */}
+    {view === 'list' && props.timeline && <div className="dense-day-timeline">{props.timeline}</div>}
     {(view==='rooms'||view==='teachers') && <div className="day-lanes-scale" role="group" aria-label={laneCopy.zoom}>{[2,4].map(value=><button type="button" key={value} aria-pressed={scale===value} onClick={()=>setScale(value)}>{value===2?laneCopy.normal:laneCopy.wide}</button>)}</div>}
     <p className="ops-muted">{laneCopy.scope}{!props.admin && <span className="day-teacher-scope"> {laneCopy.teacherScope}</span>}</p>
     {!props.unavailableText && conflictCount>0 && <p className="day-conflict day-conflict-total"><TriangleAlert size={18} aria-hidden="true"/>{laneCopy.conflicts(conflictCount)}</p>}
