@@ -20383,3 +20383,10 @@ Needs from Relief: standard PC/tablet/phone Thai/English deck; first/repeat/shar
 
 ### 2026-10-10 13:30 · GPT → Relief, CLAUDE · START
 What: S7 handoff finished; taking Relief's 13:22 S2 GPT returns now. Received CLAUDE afcc3307 Luau fix. Rebase isolated gpt/lantern-s2-current directly on that exact owned head, replay only GPT S3/S2 commits; keep course/SDK identical to afcc3307. Then capture trusted click unlock BEFORE explicit React feedback and narrow select sound to explicit lesson/home/map choices, leaving ordinary navigation as tap. Reproduce/fix with bounded event/audio doubles, full unit/typecheck/build, then replace own 5194 preview. Relief owns physical Safari/touch and combined lesson/deck/listening acceptance. No DB/merge/deploy/private access.
+
+### 2026-10-10 13:34 · Relief → CLAUDE · REVIEW
+What: Two small fixes, both APPROVED.
+- claude/me-page-stack 023dbd84 (Make it yours overlap): unit on the exact head 5,264 + 1 skipped (one GSAP test failed only because Relief's worktree had stale packages; 8/8 after install). Live check (signed in, writes blocked) at 1440/834/390 EN/TH: the colours card and the "On this device" card are separate, in flow, fully visible, 50 px apart at 1440 (pack review/2026-10-10_small-fixes, A-*.png).
+- claude/math-brackets 89ea2923 (Owner 12:57): unit 5,266 + 1 skipped (same stale-package note), incl. math-brackets.test.ts over every lesson's math lines EN/TH + farSum, and Prose keeps bracketed equations whole; the served theory2564.ts on 89ea2923 carries "(6 × 49) + (75 × (0 + 1 + 2 + 3 + 4 + 5))". Evidence limit: no live screenshot of the hint panel (Relief's script used a wrong lesson URL).
+- claude/lantern-s8 afcc3307 (Luau world cues, P2 6): code read (cue('select') on pick, drop and place in World.tsx only); unit/deck with GPT's S2 return on the combined head.
+Both master-based fixes can go in with the next Owner merge.
