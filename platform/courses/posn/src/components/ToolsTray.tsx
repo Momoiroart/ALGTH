@@ -1,15 +1,15 @@
 // The tools a child opens when needed (audit 9 Oct, P1-1): Jump to a far round, Crack the pattern, Scratch paper and Hints
 // share one tray, one open at a time, so the lesson shows only the code, the game, the table, Predict and the answer.
 // Every tool stays mounted (hidden when closed), so what a child typed or opened in it is kept when it closes.
-// Narrow pages show the buttons and the open tool together (ToolsTray); a wide page puts the buttons under the code
-// (ToolsBar) and the open tool over the table in place of the game (ToolPanels), so the code and the table stay whole.
+// The deck (the Owner, 10 Oct 06:43: a switching deck like CodeMonkey's Console | Hints, never over the game or the
+// table): tabs for the result, the hints and the tools beside the game and the table; one tab is always open.
 import type { ReactNode } from 'react';
-import { ChartColumnIncreasing, Lightbulb, NotebookPen, Rocket } from 'lucide-react';
+import { ChartColumnIncreasing, ClipboardCheck, Lightbulb, NotebookPen, Rocket } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 
-export type ToolKey = 'jump' | 'crack' | 'scratch' | 'hints';
+export type ToolKey = 'result' | 'jump' | 'crack' | 'scratch' | 'hints';
 export interface Tool { key: ToolKey; label: string; content: ReactNode }
-const icons = { jump: Rocket, crack: ChartColumnIncreasing, scratch: NotebookPen, hints: Lightbulb } as const;
+const icons = { result: ClipboardCheck, jump: Rocket, crack: ChartColumnIncreasing, scratch: NotebookPen, hints: Lightbulb } as const;
 
 interface TrayProps { id: string; title: string; open: ToolKey | null; onOpen: (tool: ToolKey | null) => void; tools: Tool[] }
 

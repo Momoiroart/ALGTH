@@ -21,7 +21,7 @@ import { ResultCard } from './components/ResultCard.tsx';
 import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPaper.tsx';
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
-import { ToolPanels, ToolsBar, ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
+import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
 import { useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
 import { boxed, boxStop, hidesBoxes, maskBoxes } from './box.ts';
@@ -308,7 +308,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     };
     setSheet(handed); setAttempts(next); props.onProgress?.({ code: evidence.code, attempts: next });
     if (evidence.passed) setPassedOnce(true);
-    setSaving(true); setError('');
+    setSaving(true); setError(''); setTool('result');
     requestAnimationFrame(() => reveal(resultRef.current, '.trace-result'));
     try {
       await props.onRun?.(evidence);
@@ -468,8 +468,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     ? <p className="trace-clean-retry" role="status">{cleanLine && <><Star size={18} fill="currentColor" aria-hidden="true"/>{t.cleanRetry}</>}</p>
     : null;
 
-  const openTool = (next: ToolKey | null) => { setTool(next); if (next === 'crack') setCrackOpen(n => n + 1); };
+  // Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place.
+  const resultCard = attempts > 0 && sheet.last && lastMarks ? (
+      <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
+        checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={retryLine ? <>{retryLine}{props.finishSlot}</> : props.finishSlot}
+        onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
+    ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>;
+  // The deck keeps one tab open (the Owner 06:43): a click on the open tab leaves it open.
+  const openTool = (next: ToolKey | null) => { if (!next) return; setTool(next); if (next === 'crack') setCrackOpen(n => n + 1); };
   const tools: Tool[] = [
+    ...(resultCard ? [{ key: 'result' as const, label: t.resultTab, content: resultCard }] : []),
     { key: 'jump', label: t.toolJump, content: (
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
       <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} chars={charNames} charTargets={charColumns}
@@ -489,12 +497,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
         onWatchHint={i => openReplay(rounds.rows[Math.max(hintReach[i].round - 1, 0)]?.start ?? 0)} onWatchAll={() => openReplay(0)}/>
     ) },
   ];
-  // Practise again clears the hand-in, so the result goes; the app's finish (its next step) stays in its place.
-  const resultCard = attempts > 0 && sheet.last && lastMarks ? (
-      <ResultCard ctx={ctx} attempts={attempts} answer={sheet.last.answer} headingRef={resultRef} paper={paper} unlocked={unlocked} diffRef={diffRef} onUnlock={unlockDifference}
-        checks={checks.map((check, i) => ({ label: checkLabel(lesson, check)[locale], passed: lastMarks[i] }))} lessonPassed={passed} finish={retryLine ? <>{retryLine}{props.finishSlot}</> : props.finishSlot}
-        onWatch={() => paper && openReplay(paper.limit)} onGoTo={goToDifference} onWatchAll={() => openReplay(0)} onRecap={() => explainRef.current?.focus()}/>
-    ) : passed && props.finishSlot && <div className="trace-finish">{props.finishSlot}</div>;
+  // The open tab: the one chosen, else the result once there is one, else the hints.
+  const deckOpen: ToolKey = tool && tools.some(each => each.key === tool) ? tool : resultCard ? 'result' : 'hints';
   const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>;
   const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
     boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
@@ -531,47 +535,51 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 <pre className="trace-output" translate="no" lang="en" dir="ltr">{trace.stdout.replace(/\n$/, '')}</pre>
               </figure>
             )}
-            <details className="trace-howto" open={howToOpen && !wide}><summary>{t.howTo}</summary><p className="trace-instruction">{t.instruction}</p></details>
+            {/* How this page works (the Owner 06:49: the tools were never introduced): a switch, closed on a wide page and after
+                the first visit, so it costs no room; it names each part and each tool. */}
+            <details className="trace-howto" open={howToOpen && !wide}>
+              <summary>{t.howPage}</summary>
+              <p className="trace-instruction">{t.instruction}</p>
+              <ul className="trace-howto-list">
+                {[t.howGame, t.howStage, t.howTable, t.howTools, t.howAnswer].map(line => <li key={line}><Prose text={line}/></li>)}
+              </ul>
+            </details>
           </header>
           <div className="trace-code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
             <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
             {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
-            {wide && <ToolsBar labelled id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools}/>}
           </div>
-          <div ref={workRef} className="trace-work" data-tool={(wide && tool) || undefined} data-pinned={pinned || undefined}>
-            {wide && <ToolPanels id={id} open={tool} tools={tools}/>}
+          <div ref={workRef} className="trace-work" data-pinned={pinned || undefined}>
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
               {pinned && <GameStage id={`${id}-pin`} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
                 col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module}/>}
             </div>}
-            {/* The game on top of the table at every width (the Owner 20:40: the visualization is the main focus); it never
-                changes size, so the table never moves (Relief 01:02 P2 7). */}
+            {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
+                (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
+            <div className="trace-arena">
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} module={lesson.module}/>
             {/* What the code does (the Owner, 9 Oct): on top of the table, the row the child is on as the code runs it, in the
                 clear view; it shows only the chosen line under the game (trace.css), so the two never say the same thing twice. */}
             <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>
+            </div>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} canAdd={canAdd} canRemove={canRemove}
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound}/>
           </div>
-          {/* Jump, Crack, Scratch paper and Hints: one tray, one open at a time (audit P1-1, P1-5); a wide page has the
-              buttons under the code and the open tool over the table (ToolsTray.tsx). */}
-          {!wide && <ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools}/>}
           <div className="trace-panel">
             {wide && predictCard}
-            {/* A wide page shows the result above the answer (DOM order too), so Hand in stays pinned at the panel's foot
-                under it while the child fixes the table (the overhaul); narrower, the result follows the answer. */}
-            {wide && resultCard}
+            {/* The deck: the result, the hints and the tools as tabs, one open at a time, beside the game and the table
+                (the Owner 06:43); the answer and Hand in stay pinned under it. */}
+            <ToolsTray id={id} title={t.toolsTitle} open={deckOpen} onOpen={openTool} tools={tools}/>
             <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
               onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
               onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
-            {!wide && resultCard}
           </div>
         </section>
         {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => { if (!saving) askConfirm('practise'); }} practiseWaits={saving}/>}

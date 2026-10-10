@@ -43,8 +43,8 @@ describe('first open (EN)', () => {
     expect(tag(html, 'posn-2560-q1-r1-c1')).toContain('placeholder="x*2"');
     expect(tag(html, 'posn-2560-q1-r2-c1')).not.toContain('placeholder');
   });
-  it('narrow by default (server render): Predict first, then the sheet with code, working space, the tools (hints among them) and the panel in that order', () => {
-    const order = ['class="trace-predict"', 'class="trace-sheet"', 'class="trace-code"', 'class="trace-work"', 'class="trace-tools"', 'class="trace-hints"', 'class="trace-panel"', 'id="posn-2560-q1-answer"'].map(part => html.indexOf(part));
+  it('narrow by default (server render): Predict first, then the sheet with code, working space, and the panel: the deck (hints among its tabs), then the answer', () => {
+    const order = ['class="trace-predict"', 'class="trace-sheet"', 'class="trace-code"', 'class="trace-work"', 'class="trace-panel"', 'class="trace-tools"', 'class="trace-hints"', 'id="posn-2560-q1-answer"'].map(part => html.indexOf(part));
     expect(order.every(at => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).not.toContain('data-wide');
@@ -216,7 +216,10 @@ describe('the app’s next step under a passed result', () => {
     expect(card(page), 'no result card').toBe('');
     expect(page).toContain('<div class="trace-finish"><p class="synthetic-next-step">Next lesson (synthetic)</p></div>');
     expect(page.match(/synthetic-next-step/g)).toHaveLength(1);
-    expect(page.indexOf('trace-finish'), 'in the panel, after the answer box').toBeGreaterThan(page.indexOf('class="trace-answer'));
+    // In the panel's deck (the Result tab, where the result was: the Owner 10 Oct 06:43), above the pinned answer box.
+    const deck = page.slice(page.indexOf('class="trace-panel"'), page.indexOf('class="trace-answer'));
+    expect(deck, 'in the panel deck, before the answer box').toContain('trace-finish');
+    expect(deck).toMatch(/id="posn-2560-q1-tool-result" class="trace-tool-panel">/);
     expect(render({ initialAttempts: 1, finishSlot }), 'not passed: nothing').not.toContain('synthetic-next-step');
   });
 });
@@ -230,12 +233,16 @@ describe('the overhaul (the Owner, 9 Oct 20:40; audit P1-1, part 2 P1-2)', () =>
     // One hint: no switch.
     expect(render({ initialHints: 1 })).not.toContain('trace-hint-switch');
   });
-  it('keeps the tools in one tray, every tool closed until its button opens it', () => {
+  it('keeps the tools in one deck, one tab always open: Hints first, the others until their tab opens them', () => {
     const page = render();
-    for (const tool of ['jump', 'crack', 'scratch', 'hints']) {
+    expect(page).toContain('aria-expanded="true" aria-controls="posn-2560-q1-tool-hints"');
+    expect(page).toMatch(/<div id="posn-2560-q1-tool-hints" class="trace-tool-panel">/);
+    for (const tool of ['jump', 'crack', 'scratch']) {
       expect(page).toContain(`aria-expanded="false" aria-controls="posn-2560-q1-tool-${tool}"`);
       expect(page).toMatch(new RegExp(`<div id="posn-2560-q1-tool-${tool}" class="trace-tool-panel" hidden="">`));
     }
+    // No result yet: no Result tab.
+    expect(page).not.toContain('posn-2560-q1-tool-result');
   });
 });
 

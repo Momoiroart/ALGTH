@@ -243,15 +243,17 @@ describe('on the lesson page', () => {
     const text = section.replace(/<[^>]+>/g, ' ').replace(/\bline \d+/g, ' ').replace(/Round \d+/g, ' ');
     expect(text).not.toMatch(/\b17\b/);
   });
-  it('every lesson has the way in at the top and the card between the working table and the scratch paper', async () => {
+  it('every lesson has the way in at the top and the card in the deck, before the scratch paper', async () => {
     for (const lesson of traceLessons) {
       const html = await lessonPage(lesson);
       const label = html.slice(html.indexOf('class="trace-sheet-label"'), html.indexOf('</div>', html.indexOf('class="trace-sheet-label"')));
       expect(label, lesson.id).toContain(`<a class="trace-link trace-crack-link" href="#${lesson.id}-crack"`);
       expect(html).toContain(`id="${lesson.id}-crack"`);
-      const work = html.slice(html.indexOf('<div class="trace-work">'), html.indexOf('<div class="trace-panel">'));
-      expect(work.indexOf('class="trace-crack"'), lesson.id).toBeGreaterThan(work.indexOf('class="trace-scratch"'));
-      expect(work.indexOf('class="trace-crack"'), lesson.id).toBeLessThan(work.indexOf('class="trace-calc"'));
+      // The deck in the side panel (the Owner, 10 Oct 06:43), after the working table, before the answer.
+      const deck = html.slice(html.indexOf('<div class="trace-panel">'), html.indexOf('class="trace-answer'));
+      expect(html.indexOf('<div class="trace-panel">'), lesson.id).toBeGreaterThan(html.indexOf('class="trace-scratch"'));
+      expect(deck.indexOf('class="trace-crack"'), lesson.id).toBeGreaterThan(0);
+      expect(deck.indexOf('class="trace-crack"'), lesson.id).toBeLessThan(deck.indexOf('class="trace-calc"'));
     }
   }, 120_000);
   it('after a pass the card holds the computer’s run; once the answer was shown the worked answer has it instead', async () => {

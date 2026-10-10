@@ -70,8 +70,8 @@
    (box, padding, border), and when its column is narrower the working space scrolls sideways on its own (the 6 px
    padding keeps focus rings inside it). The page itself never scrolls sideways. */
 @media(min-width:760px){
-  .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(0,1fr);grid-template-areas:"head head" "code work" "code tools" "code panel"}
-  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:12px;align-self:start}.trace-work{grid-area:work}.trace-tools{grid-area:tools}.trace-panel{grid-area:panel}
+  .trace-sheet{padding:20px;grid-template-columns:minmax(260px,max-content) minmax(0,1fr);grid-template-areas:"head head" "code work" "code panel"}
+  .trace-sheet>header{grid-area:head}.trace-code{grid-area:code;position:sticky;top:12px;align-self:start}.trace-work{grid-area:work}.trace-panel{grid-area:panel}
   .trace-work{overflow:auto hidden;overscroll-behavior-x:contain;padding:6px;margin:-6px}
   .trace-work .trace-table{min-width:calc(58px + 53px * var(--trace-cols,2))}
   .trace-work .trace-table:has(col:nth-child(4)){--trace-cols:3}
@@ -83,7 +83,7 @@
    column is served first and the working space takes the rest (at 1232-1366 px the old 360 px minimum cut 2566m Q5). */
 /* 760-1023 px (iPad portrait): a lesson with a line longer than 44 characters (2566m Q5) stacks the code above the work,
    so the working space and answer keep the full width instead of a sliver beside the code. */
-@media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "work" "tools" "panel"}}
+@media(min-width:760px) and (max-width:1023px){.trace-player:not([data-wide]) .trace-sheet[data-long-code]{grid-template-columns:minmax(0,1fr);grid-template-areas:"head" "code" "work" "panel"}}
 .trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(320px,25vw,400px);grid-template-areas:"head head head" "code work panel";column-gap:20px;row-gap:12px}
 .trace-player[data-wide] .trace-sheet>header{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label label" "question text";column-gap:32px;align-items:center}
 .trace-player[data-wide] .trace-sheet-label{grid-area:label}
@@ -654,7 +654,7 @@ details.trace-computer,.trace-worked{min-width:0}
 /* The middle column: the game and the chosen line stay put, only the table scrolls (its head pinned), so the
    chosen line, its numbers and its mark are always above the box (what the strip did: Relief 11:37, P2 5). */
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-work{display:flex;flex-direction:column;overflow:hidden;margin:0;padding:0}
-.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>:is(.trace-game,.trace-stage){flex:none}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-arena{flex:none}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-scratch{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 4px}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch thead :where(th,td){position:sticky;top:0;z-index:1}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input{scroll-margin-top:72px}
@@ -675,15 +675,13 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] .trace-sheet-label{gap:4px 10px}
 .trace-player[data-wide] .trace-sheet-label p{font-size:14px;line-height:1.5}
 /* Wide: the game's message and its round path share one row, so the table starts higher. */
-.trace-player[data-wide] .trace-work>.trace-game{grid-template-columns:minmax(0,1fr) auto;align-items:end;column-gap:12px}
-.trace-player[data-wide] .trace-work>.trace-game>:is(.trace-game-top,.trace-game-scene){grid-column:1/-1}
-.trace-player[data-wide] .trace-work>.trace-game>.trace-game-says{align-self:center}
+
 /* Wide: Predict says its question and three short choices; the lock note shows once chosen (folded line). */
 .trace-player[data-wide] .trace-panel .trace-predict>p:not(.trace-help){font-size:15px;line-height:1.5;margin:0}
 .trace-player[data-wide] .trace-panel .trace-predict:not([data-folded])>.trace-help{display:none}
 /* A laptop screen (fitted, up to 900 px tall): a lower game, so the table shows in the first screen. */
 @media (max-height:900px){
-  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game{padding:6px 8px;row-gap:4px}
+  .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{padding:6px 8px;row-gap:4px}
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-scene{min-height:72px;padding-top:26px}
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-path{padding-top:18px}
 }
@@ -691,20 +689,12 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] :is(.trace-scratch>h3,.trace-answer>h3){position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
 .trace-player[data-wide] .trace-howto{justify-self:start}
 .trace-player[data-wide] .trace-howto[open]{max-width:46ch}
-/* A laptop screen up to 800 px tall: the stage keeps only the chosen line's numbers and mark (the code view lights the
-   line itself), so the table keeps room. */
-@media (max-height:800px){
-  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-stage{height:58px}
-  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-stage-line{display:none}
-}
 /* A short laptop screen (720 px or less): a smaller game, so the table keeps room. */
 @media (max-height:720px){
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-scene{min-height:56px;padding-top:24px}
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-body{zoom:.6}
-  /* The game's bubble shows the chosen line's sum and the round chip names the round, so the line and the round path
-     step aside; the stage stays for screen readers (its live region says each mark). */
+  /* The round chip names the round, so the round path steps aside. */
   .trace-player[data-wide] .trace-sheet[data-fit] .trace-work .trace-game-path{display:none}
-  .trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-stage{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);border:0}
 }
 /* Every width: the chosen line is the only one (the game shows the rest): the line, then its numbers and its mark with the word
    (the strip that carried the word is not needed here); a fixed height, so moving between boxes never moves the table. */
@@ -739,9 +729,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player{--trace-game-strip:104px}
 /* Fitted wide page: the game has a fixed height for each screen height (its message can take one or two lines), so a
    settling mark never moves the table under it (Relief 7d16afaf: the table never moves). */
-.trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game{height:262px;overflow:hidden;align-content:start}
-@media (max-height:900px){.trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game{height:232px}}
-@media (max-height:720px){.trace-player[data-wide] .trace-sheet[data-fit] .trace-work>.trace-game{height:150px}}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game{height:100%;overflow:clip;align-content:start}
 /* Tablet: the work column scrolls sideways only for a narrow table; while a box has focus it lets the game strip stick. */
 @media(min-width:760px) and (max-width:1231px){.trace-work:has(.trace-scratch input:focus){overflow:visible}}
 /* Lite mode (a slow machine, html[data-lite]): no scene shadows, no idle breathing; the "now" ring stays (it is a state). */
@@ -750,9 +738,7 @@ html[data-lite] .trace-game-slot .trace-slime{animation:none!important}
 html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-width:3px}
 /* Wide: the tool buttons stay at the foot of the code column while the code scrolls above them, and never widen it; the
    open tool shows over the table in place of the game and the chosen line (closing it brings them back). */
-.trace-player[data-wide] .trace-code>.trace-tools-bar{contain:inline-size;margin-top:10px}
-.trace-player[data-wide] .trace-sheet[data-fit]>.trace-code>.trace-tools-bar{position:sticky;bottom:0;z-index:2;padding-top:8px;background:var(--color-surface)}
-.trace-player[data-wide] .trace-work[data-tool]>:is(.trace-game,.trace-stage){display:none}
+
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-tool-panel:not([hidden]){flex:0 1 auto;min-height:0;max-height:60%;overflow:auto;overscroll-behavior:contain}
 /* Hints: one open at a time, a switch between the two once both are open. */
 .trace-hint-switch{display:flex;flex-wrap:wrap;gap:8px}
@@ -796,3 +782,27 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 .trace-player[data-wide] .trace-focus-line{display:none!important}
 /* A box the stage cannot check (or the example row): a calm tag beside its value, so a value never goes unanswered. */
 .trace-stage-nocheck{flex:none;padding:2px 10px;border-radius:999px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font-size:14px;font-weight:700}
+/* The arena (the Owner, 10 Oct 06:43 and 06:49): the game is the main focus, big, with the clear "What the code does"
+   view beside it on a wide page; both fill a fixed share of the column's height (so the table under them never moves),
+   and on a 1440 px screen and wider they use the room instead of leaving margins. Narrower, the stage sits under the game. */
+.trace-arena{display:grid;gap:10px;min-width:0}
+.trace-player[data-wide] .trace-arena{grid-template-columns:minmax(0,1fr) clamp(200px,34%,320px);align-items:stretch}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena{height:clamp(240px,52%,600px);overflow:clip}
+.trace-player[data-wide] .trace-arena>.trace-stage{height:auto;min-height:0;overflow:auto}
+/* Beside the game there is room for every line again: the chosen one stays marked, the others are buttons that move to their box. */
+.trace-player[data-wide] .trace-arena .trace-stage-lines>li:not([data-now]){display:grid}
+.trace-player[data-wide] .trace-arena .trace-stage>h3{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;font-size:16px}
+/* The side panel: Predict, the deck (its tabs and the open one, scrolling on its own), the answer pinned at the foot. */
+.trace-player[data-wide] .trace-sheet{grid-template-columns:minmax(260px,max-content) minmax(0,1fr) clamp(340px,26vw,480px)}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{display:flex;flex-direction:column;gap:10px}
+.trace-player[data-wide] .trace-panel>.trace-tools{flex:1 1 auto;min-height:180px;overflow:auto;overscroll-behavior:contain}
+.trace-tools-bar .trace-tool{min-height:40px;padding:6px 10px}
+.trace-player .trace-panel .trace-tools-bar{display:flex;flex-wrap:wrap;gap:6px}
+.trace-howto-list{margin:6px 0 0;padding-inline-start:20px;display:grid;gap:4px}
+.trace-howto-list li{line-height:1.6}
+/* In the arena's side column the chosen line's numbers wrap as whole pieces (never one letter per line). */
+.trace-player[data-wide] .trace-arena .trace-stage-effect{flex-wrap:wrap;overflow:visible}
+.trace-player[data-wide] .trace-arena .trace-stage-effect code{text-wrap-mode:nowrap;overflow-wrap:normal}
+.trace-player[data-wide] .trace-arena .trace-stage-line code{text-wrap-mode:wrap}
+/* The panel's one column is the width it is given (its deck's tabs and chips wrap; nothing sizes it wider than the page). */
+.trace-panel{grid-template-columns:minmax(0,1fr)}
