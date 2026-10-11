@@ -1,0 +1,11 @@
+{
+  "purpose": "The Luau world's explorer (the Owner 12 Oct 05:5x: the player made of spheres, \"use more effort than just sphere\"; he named the Luau lesson world, answer \"1 and 3\").",
+  "files": {
+    "explorer.glb": {
+      "bytes": 279504,
+      "sha256": "30e30678a51df108e283b06382d16d5b7fefad1727ba35bad61b34e7806d4d67",
+      "clips": ["idle", "walk", "run", "wave"],
+      "source": "GPT overnight art e1b85067 (gpt/login-model-return, platform/art/overnight/player-animated.glb, pack.json sha256 pinned; private Meshy rig, provenance in platform/art/overnight/provenance.json; the Owner 00:55 Meshy approval); copied unchanged; waits for the Owner's look"
+    }
+  }
+}

@@ -3,11 +3,17 @@ import { useEffect, useRef, useState } from 'react';
 import { cue } from '@algorithmics/course-sdk';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
 
 type TravelMode = 'build' | 'walk' | 'camera';
+/** GPT's rigged explorer (assets/provenance.json), its height in the world (the figure it replaces stood about 2.95) and the island top it stands on. */
+const EXPLORER_URL = new URL('./assets/explorer.glb', import.meta.url).href;
+const EXPLORER_HEIGHT = 2.95, ISLAND_TOP = .18;
+type Clip = 'idle' | 'walk' | 'run';
 type WorldApi = { beat: (object: PartId | null) => void; travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
 export function World({ state, selected, onSelect, resetKey, lang, cosmetics, placing, onPlace, metrics, freeRoam = false, upgrades = [], focus = null }: { state: SceneState; selected: PartId;
   /** "Watch it build": the part the replay's step changes (a new step each time), null when no replay runs. */
@@ -119,6 +125,32 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     for (const child of [...scene.children]) if (!beforeAvatar.has(child)) avatar.add(child);
     scene.add(avatar);
     let avatarTargetX = 0, avatarTargetScale = 1;
+    // The explorer model (the Owner 12 Oct: the player "use more effort than just sphere"): GPT's rigged Meshy explorer with
+    // idle, walk and run, in place of the figure above, which stays as the fallback until (or unless) the model loads.
+    // Walking plays walk and faces the way it goes; a run that moves the explorer plays run toward its place; otherwise
+    // idle, facing the camera. The clips advance with the world's quiet life, so with reduced motion it holds a still pose.
+    // Reward hats sit on its head. Shirt and pants colours stay on the fallback figure only (the model has one texture).
+    const figure = [...avatar.children].filter(child => child !== hardHat && child !== hatGroup);
+    const pivot = new THREE.Group(); pivot.position.set(-9, ISLAND_TOP, 0); avatar.add(pivot);
+    let explorer: { root: THREE.Object3D; mixer: THREE.AnimationMixer; actions: Partial<Record<Clip, THREE.AnimationAction>>; playing: Clip } | null = null;
+    let hatY = 2.88, walkHeading = 0, lastMix = 0, disposed = false;
+    const disposeTree = (root: THREE.Object3D) => root.traverse(child => {
+      const mesh = child as THREE.Mesh; if (!mesh.isMesh) return; mesh.geometry.dispose();
+      for (const mat of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) { for (const value of Object.values(mat)) if ((value as THREE.Texture | null)?.isTexture) (value as THREE.Texture).dispose(); mat.dispose(); }
+    });
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(EXPLORER_URL).then(gltf => {
+      if (disposed) { disposeTree(gltf.scene); return; }
+      const root = gltf.scene; const box = new THREE.Box3().setFromObject(root); const size = box.getSize(new THREE.Vector3());
+      const scale = EXPLORER_HEIGHT / Math.max(size.y, 1e-6); root.scale.setScalar(scale);
+      root.position.set(-(box.min.x + box.max.x) / 2 * scale, -box.min.y * scale, -(box.min.z + box.max.z) / 2 * scale);
+      root.traverse(child => { const mesh = child as THREE.Mesh; if (mesh.isMesh) { mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; } });
+      const mixer = new THREE.AnimationMixer(root); const actions: Partial<Record<Clip, THREE.AnimationAction>> = {};
+      for (const name of ['idle', 'walk', 'run'] as const) { const clip = THREE.AnimationClip.findByName(gltf.animations, name); if (clip) actions[name] = mixer.clipAction(clip); }
+      actions.idle?.play(); mixer.update(0);
+      for (const child of figure) child.visible = false;
+      const top = ISLAND_TOP + EXPLORER_HEIGHT; hardHat.position.y = top - .32; hatY = top - .1; hatGroup.position.y = hatY;
+      pivot.add(root); explorer = { root, mixer, actions, playing: 'idle' }; busy();
+    }).catch(() => { /* the figure stays */ });
     const decor = new THREE.Group(); scene.add(decor);
     const spawn = (parent: THREE.Object3D, geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
       const material = new THREE.MeshStandardMaterial({ color, roughness: .78 });
@@ -321,7 +353,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
           const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
           const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0));
           const direction=new THREE.Vector3();if(held.has('up'))direction.add(forward);if(held.has('down'))direction.sub(forward);if(held.has('right'))direction.add(right);if(held.has('left'))direction.sub(right);
-          if(direction.lengthSq()>0)direction.normalize().multiplyScalar(dt*(travelMode==='camera'?10:4));
+          if(direction.lengthSq()>0){direction.normalize().multiplyScalar(dt*(travelMode==='camera'?10:4));walkHeading=Math.atan2(direction.x,direction.z);}
           if(travelMode==='walk'){
             const next=walkPosition.clone().add(direction);if(canWalk(next.x,walkPosition.z,activeUpgrades))walkPosition.x=next.x;if(canWalk(walkPosition.x,next.z,activeUpgrades))walkPosition.z=next.z;
             avatarTargetX=walkPosition.x+9;avatar.position.z=walkPosition.z;
@@ -351,7 +383,17 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       ambience.children.forEach((cloud,i)=>{cloud.position.x=-15+i*7+Math.sin(time*.1+i)*2;});
       flowers.forEach((flower,i)=>{flower.rotation.y=time*.5+i;});
       legL.rotation.x=freeRoam&&travelMode==='walk'&&held.size?Math.sin(time*10)*.15:0;legR.rotation.x=-legL.rotation.x;
-      hatGroup.position.y = 2.88 + Math.sin(time*2)*.06;
+      hatGroup.position.y = hatY + Math.sin(time*2)*.06;
+      if (explorer) {
+        const walking = freeRoam && travelMode === 'walk' && held.size > 0, running = Math.abs(avatarTargetX - avatar.position.x) > .01;
+        const want: Clip = walking ? 'walk' : running ? 'run' : 'idle';
+        const to = explorer.actions[want], from = explorer.actions[explorer.playing];
+        if (want !== explorer.playing && to) { to.reset().play(); if (from) to.crossFadeFrom(from, .2, false); explorer.playing = want; }
+        const facing = walking ? walkHeading : running ? (avatarTargetX > avatar.position.x ? Math.PI / 2 : -Math.PI / 2) : 0;
+        const turn = Math.atan2(Math.sin(facing - pivot.rotation.y), Math.cos(facing - pivot.rotation.y)); pivot.rotation.y += turn * .2;
+        explorer.mixer.update(Math.min(.1, Math.max(0, time - lastMix)));
+      }
+      lastMix = time;
       let growing = false;
       decor.children.forEach((item,i) => {
         if (item === dragged) return;
@@ -399,6 +441,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     busy();
     return () => {
       motion.removeEventListener('change', idleLife); controls.dispose();
+      disposed = true; if (explorer) { explorer.mixer.stopAllAction(); disposeTree(explorer.root); explorer = null; }
       renderer.domElement.removeEventListener('pointerdown', pointerDown, true);
       renderer.domElement.removeEventListener('pointerup', pointerUp);
       renderer.domElement.removeEventListener('pointermove', pointerMove);
