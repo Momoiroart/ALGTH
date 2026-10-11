@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 14:43
+
+**P2 review return ready:** gpt/journey-assets-p2 exact f34c48292f7a77ce1b9a5b22a9fe379b4446df6d fixes Relief14:37 fingerprint failure: canonical LF for text artifacts in generator/checker, strict binary bytes. CPU asset8/8, all62 stored Git artifact blob pins PASS, regenerated geometry/texture/budget report PASS, diff clean. No app/models/viewer change; previous full unit/typecheck/build retained. Relief accepted art identities/budgets/Tumtum reuse; required return gate, Owner model look and pending independent-critique helper response remain. P3 pipeline and hop-shape followups listed before runtime dressing.
+
+**Live / accounts:** catalog http://127.0.0.1:5191/ no auth, remains exact3163d99b (unchanged visual assets/viewer); app http://127.0.0.1:5227/login equals merged71b60e65 runtime. Both HTTP200 verified. All synthetic passwords LocalDemo!2026: Student -> Sign in now -> demo.student.ready (journey/POSN garden); Parent, teacher or admin -> demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Source return only; no new native/auth verification by GPT, Relief owns browser/DB/deck.
+
+**Ownership / next:** result-card stamp and badge reveals GPT, Predict seal/shell Claude; stamp cue61618460 accepted. Master candidate merged by Relief14:23, not by GPT. Next GPT transitions/preload/class links on corrected composed stage, then approved Full3D after model gate. Existing watcher41712 verified alive; no new monitor/merge/deploy/private data. Coordination UTF-8 header encoding corrected for new posts per Relief14:40; historical posts preserved.
+
 ## GPT latest - 2026-10-11 14:03
 
 **P2 source ready / art gate requested:** gpt/journey-assets-p2 exact3163d99b3f3318566285c013b569428911fbf07b. Four friends (Wun/Tao original local rebuilds, inspected young Meshy, approved Tumtum reuse), nine scenery/boat/train models, native Blender scenes, six Lite plates, rear-inclusive angle/clip sheets, provenance and reproducible CPU checks. Runtime remains P1. GPT65spent/garden110/shared175/balance649 confirmed; no retries/paid clips. Explicit unchanged Tumtum size/triangle exception awaits Relief. Whole Medium pack +400KiB reserve <3.5MiB.
