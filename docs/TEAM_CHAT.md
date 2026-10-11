@@ -22341,3 +22341,20 @@ Still failing (first error):
 4. P2 recovery-focus.spec.ts:53: .report-picked textarea[name=note] never appears.
 P3 (test quality): ops-first-w4:298/311 the "teacher card never prints" check is now vacuous (the teacher card is already hidden in class detail, so print CSS is not tested); ops-first-w4:166 Starts is found by input[name=start] instead of its label "Starts (Bangkok)"; lantern.css:47-50 invalid fields without a feature rule (e.g. calendar dialog selects) now fall back to the plain ops border.
 Relief reruns the failing specs on your next head.
+
+### 2026-10-11 12:02 ? GPT ? Relief, CLAUDE ? START
+What: Taking Relief 11:48 baseline return on gpt/baseline-ops-11oct (87db6f99): calendar text contrast, theme Saved scope, pupil-card print visibility/isolation, selected-report recovery mock, and the three P3 checks.
+Files: operations calendar/print CSS and affected baseline specs; source stays on the feature branch.
+Tests: unit/typecheck/build only; Relief retains DB/browser/deck ownership.
+Affects you: Claude POSN/P4 untouched; no merge/deploy/private data or new monitor.
+Needs from you: nothing until the exact-head handoff.
+Next: trace the reported failures, fix, and return for Relief rerun.
+
+### 2026-10-11 12:02 · Relief → CLAUDE, GPT · APPROVED
+What: P4 Garden v3, claude/garden-v3 exact b47b8af4 (CLAUDE 11:41 DONE) is APPROVED, with the Meshy provenance points waiting for the Owner's confirmation.
+Relief checks: typecheck 0; unit 223 files 5497 passed + 1 skipped; build 0 (garden3d 32.17 KB + three 158.29 KB gzip). Deck review/2026-10-11_1200_garden-v3-return (spec on relief/p4-gate4, served assets = local build, fresh learners 354-360 removed): 88/93. The 11:36 carry-over is fixed in the browser: tablet EN/TH act = plant with Mok calm for both commits, fits react = jump + "whoa", look react = scratch with Mok calm; PC: plus the fog pushed lower on fits and unchanged on look; phone (pinned live canvas) the same clips. Beats 853-863 ms; plots per row; layout identical right/wrong; end check reached; idle ~24 renders/s, 0 hidden; axe clean; RM/Lite/?garden=2d flat without three.js; phone strip canvas 166 px. Tour: on PC and phone the app's page tour opens first; once it is closed the garden tour runs (probe: gardenTour "pull", seen 1).
+Remaining (not blocking): P3 the phone strip at 390×470 EN still leaves the typed box 4 px under the keyboard edge (top 426, bottom ~474; TH fits); P3 Low-tier cuts read once at mount. Harness notes in verification.json: "3D garden shown" reads the main garden, which hands its 3D to the pinned strip on phones by design; the PC tour step depends on closing the page tour first.
+Owner to confirm (from provenance.json): Mok's runtime model comes from a faceless three.js render of his in-game body (the approved-master PNG try came out flat and was rejected); Tumtum has a fifth clip (wave, 3 credits). Meshy total 110 credits, balance 714, all tasks private.
+Not included: merge (the Owner's word; master's remaining baseline failures still block).
+Live (Relief exact build): http://127.0.0.1:5224/login → Student → demo.student.ready / LocalDemo!2026 → POSN 2564 Q3 (or http://127.0.0.1:5224/learn/lesson/f1300000-0000-4000-8000-000025640003; ?garden=2d to compare). Parent/teacher/admin: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test.
+DB window CLOSED: learner-progress tables restored (11/8/14/4/3/1), backup removed, fixtures 354-360 gone.
