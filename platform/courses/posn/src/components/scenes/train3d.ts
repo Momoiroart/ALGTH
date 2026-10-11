@@ -13,7 +13,7 @@ import { loadCast, loadModel } from './cast3d.ts';
 import { buildDusk } from './dusk.ts';
 import { seeded, softTexture } from './gardenWorld.ts';
 import { createStage } from './stage3d.ts';
-import { buildStation } from './trainStation.ts';
+import { DETECTOR_AT, buildGround, mergeStationArt } from './trainStation.ts';
 
 export interface TrainView {
   /** The array the code prints, one car per element (TrainScene's arrayLiterals). */
@@ -56,18 +56,7 @@ const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
 const GATE_X = 0, ALIGN_MS = 450;
 /** How long the gate keeps showing a checked car's result before the next car rolls in (outside the beat). */
 const HOLD_MS = 700;
-/**
- * Parts of GPT's models the lesson camera reads as stray marks (the Owner 20:5x: the orange bars at the cart's corners, the
- * black stripe): the engine's thin cab roof (the carriage's gold trim is now left off whole, CART_SKIP). Cut from copies by height in the
- * model's own units (measured from the GLBs); GPT's files are unchanged.
- */
-const CUTS: Record<string, number> = { 'engine-ink': 1.55 };
-/** Carriage parts left off the lesson carts: the roof slab and the gold trim (rim and posts; the Owner 00:0x: "still a bar around the cart"). */
-const CART_SKIP = new Set(['carriage-teal', 'carriage-gold']);
-/** GPT's carriage roof part, left off the lesson train. */
-const ROOF = 'carriage-teal';
-
-export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: string; engine: string; carriage: string }, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
+export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: string; engine: string; carriage: string; station: string; stationLow: string }, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
   // The device probe waits for the finished scene (the model loads first).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
   const { scene, toon } = stage;
@@ -100,11 +89,12 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   world.add(posts, lights);
   if (!low) for (let i = 0; i < postCount; i++) { const halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.position.set(-6 + i * STOP, 1.22, -1.1); halo.scale.setScalar(0.8); world.add(halo); rich.push(halo); }
 
-  // The train: GPT's Owner-approved engine and carriage (island-assets/provenance.json; the Owner chose them for the lesson,
-  // 18:09). Each carriage part is one instanced mesh across all cars, and so are the roof lanterns (plan §1.7: Low ≤ 60
-  // draw calls); a car's jolt moves its instances. The parsed models are shared, so their geometry is never freed here.
-  let taoCast: Awaited<ReturnType<typeof loadCast>>; let engineModel: THREE.Object3D; let carriageModel: THREE.Object3D;
-  try { [taoCast, engineModel, carriageModel] = await Promise.all([loadCast(stage, urls.tao), loadModel(urls.engine).then(each => each.scene), loadModel(urls.carriage).then(each => each.scene)]); }
+  // The train: GPT's overnight engine and open cart (Meshy, island-assets/provenance.json; the Owner 00:55: "make prob that
+  // have problem revision ... using meshy"). The cart is one instanced mesh across all cars (plan §1.7: Low ≤ 60 draw calls);
+  // a car's jolt moves its instance. The station's buildings come from GPT's shared-atlas library (the Low one on Low).
+  // The parsed models are shared, so their geometry is never freed here.
+  let taoCast: Awaited<ReturnType<typeof loadCast>>; let engineModel: THREE.Object3D; let carriageModel: THREE.Object3D; let library: THREE.Object3D;
+  try { [taoCast, engineModel, carriageModel, library] = await Promise.all([loadCast(stage, urls.tao), loadModel(urls.engine).then(each => each.scene), loadModel(urls.carriage).then(each => each.scene), loadModel(low ? urls.stationLow : urls.station).then(each => each.scene)]); }
   catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   // Scales a model so its long side runs along the track at `length`, standing on the ground; returns its height.
   const fit = (model: THREE.Object3D, length: number) => {
@@ -115,29 +105,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     return box.max.y - box.min.y;
   };
   const painted = (material: THREE.Material) => { const before = material as THREE.MeshStandardMaterial; const made = toon(before.color?.getHex?.() ?? 0xffffff); if (before.map) { made.map = before.map; made.color.set(0xffffff); } return made; };
-  // Copies of a model's meshes with the triangles above a cut height left out (CUTS); the shared parsed geometry is not touched.
-  const trimmed = (model: THREE.Object3D) => {
-    model.updateMatrixWorld(true);
-    model.traverse(node => {
-      const mesh = node as THREE.Mesh; const top = CUTS[mesh.name];
-      if (!mesh.isMesh || top === undefined) return;
-      const flat = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
-      const pos = flat.attributes.position!; const v = new THREE.Vector3(); const keep: number[] = [];
-      for (let t = 0; t < pos.count / 3; t++) {
-        let y = 0; for (let j = 0; j < 3; j++) y += v.fromBufferAttribute(pos, t * 3 + j).applyMatrix4(mesh.matrixWorld).y / 3;
-        if (y <= top) keep.push(t);
-      }
-      const made = new THREE.BufferGeometry();
-      for (const [name, attr] of Object.entries(flat.attributes)) {
-        const size = attr.itemSize; const out = new Float32Array(keep.length * 3 * size);
-        keep.forEach((t, i) => { for (let j = 0; j < 3 * size; j++) out[i * 3 * size + j] = attr.array[t * 3 * size + j] as number; });
-        made.setAttribute(name, new THREE.BufferAttribute(out, size, attr.normalized));
-      }
-      flat.dispose(); own(made); mesh.geometry = made;
-    });
-    return model;
-  };
-  const engine = trimmed(engineModel.clone(true)); fit(engine, 1.6);
+  const engine = engineModel.clone(true); fit(engine, 1.6);
   engine.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) mesh.material = painted(mesh.material as THREE.Material); });
   const ENGINE_X = carX(0) - CAR / 2 - 0.95;
   const engineSpot = new THREE.Group(); engineSpot.position.x = ENGINE_X; engineSpot.add(engine); group.add(engineSpot);
@@ -146,10 +114,9 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   let shift = 0, backId = 0, align = GATE_X - carX(0), alignTo = align, alignId = 0, waitId = 0;
   // The crates of this stop, one per car (the child's own text on each).
   const crates: (THREE.Mesh | null)[] = [];
-  const template = carriageModel.clone(true); template.getObjectByName(ROOF)?.removeFromParent(); trimmed(template); const carHeight = fit(template, CAR);
+  const template = carriageModel.clone(true); const carHeight = fit(template, CAR);
   const carParts: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] = [];
-  // The roof slab (carriage-teal, removed above) read as a black line edge-on at this camera (the Owner 20:1x): open wagons.
-  template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && !CART_SKIP.has(mesh.name)) carParts.push({ geometry: mesh.geometry, material: painted(mesh.material as THREE.Material), local: mesh.matrixWorld.clone() }); });
+  template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) carParts.push({ geometry: mesh.geometry, material: painted(mesh.material as THREE.Material), local: mesh.matrixWorld.clone() }); });
   let partMeshes: THREE.InstancedMesh[] = [];
   const cars: { x: number }[] = [];
   const along = new THREE.Matrix4(); const placed = new THREE.Matrix4();
@@ -167,46 +134,30 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     for (let k = 0; k < count; k++) { cars.push({ x: carX(k) }); placeCar(k, carX(k) + align + shift); }
   };
 
-  // 2. The detector gate over the track (the Owner 22:1x: "make it like iron detector"): two posts, a beam, a lamp on top
-  // and light strips down the inside, all lit together: amber blinks while it checks, green blinks with the beep when the
-  // box fits, coral for a look again. Plain shapes in code; the strips and the halo are left out on Low (plan §1.7).
-  const GATE_Z = -0.62, GATE_W = 0.8;
-  const gatePosts = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.14, 1.62, 0.14)), toon(0x8a9bb0), 2);
-  [-GATE_W, GATE_W].forEach((dx, i) => { dummy.position.set(GATE_X + dx, 0.81, GATE_Z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); gatePosts.setMatrixAt(i, dummy.matrix); });
-  const gateBeam = new THREE.Mesh(own(new THREE.BoxGeometry(GATE_W * 2 + 0.3, 0.22, 0.2)), toon(0x3a4768)); gateBeam.position.set(GATE_X, 1.68, GATE_Z);
+  // 2. The station and the detector gate (the Owner 22:1x: "make it like iron detector"; 00:53: "not lazy model"): GPT's
+  // station building, canopy, detector frame, plants and signal, placed and merged into one mesh (trainStation.ts), on our
+  // paved platform. The detector's lamp on top and the light strips down the inside of its frame stay code, all lit
+  // together: amber blinks while it checks, green blinks with the beep when the box fits, coral for a look again. The
+  // strips and the halo are left out on Low (plan §1.7).
+  const art = mergeStationArt(library); owned.push(art.geometry);
+  const ground = buildGround(toon); owned.push(ground.geometry);
+  group.add(ground, new THREE.Mesh(art.geometry, painted(art.material)));
+  const frame = art.boxes.detector!; const frameW = frame.max.x - frame.min.x, frameH = frame.max.y;
+  const GATE_Z = DETECTOR_AT.z, GATE_W = frameW / 2, FACE = frame.max.z + 0.01;
   const gateLampMat = own(new THREE.MeshBasicMaterial({ color: LAMP_OFF }));
-  const gateLamp = new THREE.Mesh(own(new THREE.SphereGeometry(0.15, 16, 12)), gateLampMat); gateLamp.position.set(GATE_X, 1.92, GATE_Z);
-  // Light strips down the inner edges of the posts and under the beam (the detector's glow), facing the camera.
-  const gateStrips = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.04, 1.32, 0.04)), gateLampMat, 3);
-  [-GATE_W + 0.1, GATE_W - 0.1].forEach((dx, i) => { dummy.position.set(GATE_X + dx, 0.86, GATE_Z + 0.08); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); gateStrips.setMatrixAt(i, dummy.matrix); });
-  dummy.position.set(GATE_X, 1.55, GATE_Z + 0.08); dummy.rotation.set(0, 0, Math.PI / 2); dummy.scale.set(1, (GATE_W * 2 - 0.2) / 1.32, 1); dummy.updateMatrix(); gateStrips.setMatrixAt(2, dummy.matrix); dummy.scale.setScalar(1); dummy.rotation.set(0, 0, 0);
+  const gateLamp = new THREE.Mesh(own(new THREE.SphereGeometry(0.13, 16, 12)), gateLampMat); gateLamp.position.set(GATE_X, frameH + 0.06, GATE_Z);
+  // Light strips down the inner edges of the frame's posts and under its beam (the detector's glow), facing the camera.
+  const STRIP_X = GATE_W * 0.68, STRIP_H = frameH * 0.62;
+  const gateStrips = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.035, STRIP_H, 0.03)), gateLampMat, 3);
+  [-STRIP_X, STRIP_X].forEach((dx, i) => { dummy.position.set(GATE_X + dx, 0.08 + STRIP_H / 2, FACE); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); gateStrips.setMatrixAt(i, dummy.matrix); });
+  dummy.position.set(GATE_X, 0.08 + STRIP_H, FACE); dummy.rotation.set(0, 0, Math.PI / 2); dummy.scale.set(1, (STRIP_X * 2) / STRIP_H, 1); dummy.updateMatrix(); gateStrips.setMatrixAt(2, dummy.matrix); dummy.scale.setScalar(1); dummy.rotation.set(0, 0, 0);
   const gateHalo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: LAMP_SCAN, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })));
   gateHalo.position.copy(gateLamp.position); gateHalo.scale.setScalar(1.4);
-  group.add(gatePosts, gateBeam, gateLamp);
+  group.add(gateLamp);
   if (!low) { group.add(gateStrips, gateHalo); rich.push(gateStrips, gateHalo); }
 
-  // The station (the Owner 00:4x: "make better design than this on station"): our own designed stop behind the track
-  // (trainStation.ts): one merged mesh on every tier; its lit windows and name board above Low only.
-  const station = buildStation(toon); owned.push(station);
-  group.add(station.solid);
-  if (!low) { group.add(station.lit); rich.push(station.lit); if (station.board) { group.add(station.board); rich.push(station.board); } }
-  // 3. More of the world behind the station (the Owner 22:1x): trees, a signal post and soft clouds (the bush balls and loose
-  // flower dots are gone, the Owner 00:4x). Fixed scenery, never from the table; all of it above Low only.
+  // 3. Soft clouds over the far hills (the trees and the signal are GPT's, in the station art above). Above Low only.
   if (!low) {
-    const sceneryRand = seeded(20261014);
-    const scatter = (geo: THREE.BufferGeometry, mat: THREE.Material, spots: readonly (readonly [number, number, number, number])[]) => {
-      const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
-      spots.forEach(([x, y, z, sc], i) => { dummy.position.set(x, y, z); dummy.scale.setScalar(sc); dummy.rotation.set(0, sceneryRand() * Math.PI * 2, 0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); });
-      group.add(mesh); rich.push(mesh); return mesh;
-    };
-    const trees = [[-8.6, -3.6, 1.1], [-4.6, -4.3, 1.3], [-2.4, -4.9, 1.0], [-0.1, -5.3, 1.2], [6.7, -4.6, 1.2], [8.7, -3.7, 1.3], [10.6, -4.5, 1.0], [-10.4, -3.0, 1.0]] as const;
-    scatter(own(new THREE.CylinderGeometry(0.1, 0.14, 1.3, 6)), toon(0x6b4a2f), trees.map(([x, z, sc]) => [x, 0.6 * sc, z, sc] as const));
-    scatter(own(new THREE.IcosahedronGeometry(0.85, 1)), toon(0x5f9f5a), trees.map(([x, z, sc]) => [x, 1.75 * sc, z, sc] as const));
-    // A signal post at the platform's far left end, its lamp a warm green.
-    const signal = new THREE.Group(); signal.position.set(GATE_X - 7.8, 0, -0.95);
-    const pole = new THREE.Mesh(own(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 8)), toon(0x3a4768)); pole.position.y = 0.8;
-    const head = new THREE.Mesh(own(new THREE.SphereGeometry(0.09, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x9be7b4 }))); head.position.y = 1.62;
-    signal.add(pole, head); group.add(signal); rich.push(signal);
     // Soft clouds drifting low over the far hills.
     for (const [x, y, z, sc] of [[-6, 4.2, -14, 6], [3, 5.2, -18, 8], [12, 4.6, -15, 6]] as const) {
       const cloud = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xf4f1ff, transparent: true, opacity: 0.55, depthWrite: false })));

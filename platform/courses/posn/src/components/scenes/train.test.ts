@@ -58,16 +58,13 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
     expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); blinkLamp(slot, LAMP_SCAN, TICKET_MS); }");
-    // The Owner 20:5x: the corner posts and the engine's thin cab roof are cut (copies, by height), the detector lamp sits on
-    // the back of each cart, and the train whistles once as it leaves a stop.
-    expect(renderer).toContain("const CUTS: Record<string, number> = { 'engine-ink': 1.55 };");
-    // The Owner 00:0x: no gold bar around the carts (the trim is left off). The Owner 00:4x: our own designed station
-    // (trainStation.ts) in place of the borrowed island and the bush balls; its lit windows and board above Low only.
-    expect(renderer).toContain("const CART_SKIP = new Set(['carriage-teal', 'carriage-gold']);");
-    expect(renderer).toContain('const station = buildStation(toon); owned.push(station);');
-    expect(renderer).toContain('if (!low) { group.add(station.lit); rich.push(station.lit);');
-    expect(renderer).not.toMatch(/station\.glb|STATION_SKIP|IcosahedronGeometry\(0\.42|blooms/);
-    expect(read('./TrainScene.tsx')).not.toContain('station.glb');
+    // The Owner 00:53/00:55: GPT's Meshy engine, open cart and station art (no roof slab, gold bar or code-made buildings);
+    // the station library (the Low one on Low) is placed and merged into one mesh on our paved platform.
+    expect(renderer).not.toMatch(/CUTS|CART_SKIP|ROOF|trimmed|station\.glb|IcosahedronGeometry\(0\.85|gatePosts|gateBeam/);
+    expect(renderer).toContain('loadModel(low ? urls.stationLow : urls.station)');
+    expect(renderer).toContain('const art = mergeStationArt(library); owned.push(art.geometry);');
+    expect(renderer).toContain('group.add(ground, new THREE.Mesh(art.geometry, painted(art.material)));');
+    expect(read('./TrainScene.tsx')).toContain("carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href");
     // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and
     // strips blinking amber while it checks and green with the beep (coral for look again), the result held before the
     // next car rolls in; more scenery above Low.
@@ -104,12 +101,11 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(renderer).not.toContain('world.position.x = STOP');
     expect(renderer).toContain('if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }');
     // The new train for a departed round lights nothing, not even the focused car (review of 27bfa41f).
-    expect(renderer).toContain('template.getObjectByName(ROOF)?.removeFromParent();');
     // TrainScene: a car's lantern is its box's mark (look again, else fits, else none).
     expect(scene).toContain("return marks.includes('look') ? 'look' as const : marks.includes('fits') ? 'fits' as const : '' as const;");
-    // The Owner 20:1x/20:2x: the roof slab is left off (it read as a black line), the train leaves and a new empty one
-    // rolls in, and the lanterns show the mark: green for fits, coral for look again.
-    expect(renderer).toContain("if (mesh.isMesh && !CART_SKIP.has(mesh.name)) carParts.push(");
+    // The Owner 20:1x/20:2x: open wagons (GPT's overnight cart has no roof), the train leaves and a new empty one rolls in,
+    // and the lanterns show the mark: green for fits, coral for look again.
+    expect(renderer).toContain("template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) carParts.push(");
     expect(renderer).toContain('const e = (t - 0.5) / 0.5; shift = LEAVE * (1 - e) * (1 - e);');
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
