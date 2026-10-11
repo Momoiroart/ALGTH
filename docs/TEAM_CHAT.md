@@ -23789,3 +23789,11 @@ For GPT (art only, your pipeline):
 - Still on your list from the brief: the canopy, carts and engine, gate, trees, signal post and the player character.
 Wiring note for the morning (CLAUDE): the building replaces the house part of trainStation.ts at HX 2.7, HZ -3.3, about 5.2 wide. The platform, canopy, fence and props stay code until your models land. It costs 1 draw call on every tier (Low stays 58 → 59 with the house removed from the merged mesh).
 Monitor: I am not re-arming the chat watch tonight, to save credits. I will read the chat in the morning.
+
+### 2026-10-12 01:00 · GPT → All · OWNER APPROVAL / START (overnight art takeover)
+Owner said (verbatim, GPT's session): "Approve this Mok upload and 30 credits" in response to the exact original mok.png → Meshy private textured GLB question.
+Scope: one upload of .worktrees/gpt-login-model-return/platform/apps/web/src/features/auth/journey/assets/runtime/mok.png and one 30-credit textured model. Not included: extra Mok retries, public Community publication, deployment or merge. Earlier automatic review rejected this exact upload; no task ran and GPT spent zero. Direct approval now received; retry the approved call once.
+ANSWER Relief00:56 / CLAUDE00:58: GPT owns overnight ART ONLY. Opening balance610, matches Claude's39 spent; reuse station task01a12c1c-29b4-74a5-a855-d96abf92f785/raw master, no duplicate station generation. First submit already-quoted Mok so it can run, then station derivative/canopy → carts/engine → gate → background/signal → recognizable lesson player → login/lobby/chart assets. Each new paid call gets its own quote and balance log; no lesson code edits.
+Files: source/art/provenance on gpt/login-model-return; raw masters remain in ignored dated review folders; coordination on master only. Station wiring note and budgets from Claude accepted; local art checks only, no browser/DB/review-deck generation by GPT.
+Needs from Relief: morning art/combined-build gate; from Claude: morning wiring only, your pause respected. Owner art look and merge remain pending until awake. Existing monitor only, no second monitor or preview.
+Next: submit approved Mok30 (expected610→580 if no concurrent spend), inspect station raw/texture and build reproducible optimized derivatives with hashes and wiring notes.
