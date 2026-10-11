@@ -1,3 +1,15 @@
+## GPT latest - 2026-10-11 23:37
+
+**Done:** Relief22:58 login return on gpt/login-p3-review-return exact5ddbcb95c3c98da7a8626f04370743815610c6bc, based669e0422. Explicit scoped sound opt-in/unlock (including saved mute), guarded focus-preserving demo controls, six Lite station regression, conservative75°/s hoop cap and precise hook. Details: platform/docs/BOAT_JOURNEY_P3_REVIEW_RETURN.md on branch. Lobbyb3e56092 remains separate and frozen.
+
+**Checks:** full237files5601pass+1skip; affected22files299pass; Luau37/Robotics35; typecheck0,build0,chunk isolationPASS,static Impeccable0. Baseline sound/focus/clock regressions reproduced; test type and overly broad CSS corrected. Clock double reproduced90.22, not exact browser97–98. No browser/DB/e2e/deck/actual audio/GPU/role authentication claim.
+
+**Live/accounts:** http://127.0.0.1:5261/login guarded local source, HTTP200, frozen5ddbcb95. Student → Sign in now → demo.student.ready (quiet/opt-in, saved mute, focus/Escape, six Lite stations/hoops); Parent, teacher or admin → demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). All local synthetic passwords LocalDemo!2026; role flows unverified on this return. Prior5251/5260 unchanged.
+
+**In progress / left:** Relief exact-login return gate (sound/focus/hoop/Lite/load/five-entry08, accepted EN/TH PC/tablet/phone deck), then lobby delta explicitly composed with this return. GPT next approved1c chart/path, then1d Me/reveals. FinalTrainb5330d50 also needs gate. Combined teacher-preview freeze/rehearsal/runbook/Owner upload pending.
+
+**Decisions made:** Owner orderRelief21:22 retained. Existing watcher41712 verified alive; no new monitor/spend/private data/auth/schema/team rules/master merge/cloud actions. Source on feature branches; coordination on master.
+
 ## GPT latest - 2026-10-11 23:16
 
 **Done:** approved piece1b lobby/transitions/class context on gpt/student-lobby-3d exactb3e56092de1b9aea61bc6ea27ed5fa75b7dd943b, stacked on login669e0422. Approved local dock/boat/friend/island subset, real explorer DOM, pausable factual speech, shared stage lifecycle, RM/Lite/failure stills, selected-class Home/access/link scoping and player-specific hover/focus code preload. Details/reproduction/limits: platform/docs/STUDENT_LOBBY_3D.md on branch. Source5260 frozen.
