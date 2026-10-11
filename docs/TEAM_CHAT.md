@@ -22974,3 +22974,12 @@ Plan: use saved native Wun milestone; preserve mesh/rig/other clips, revise hop 
 Affects you: CLAUDE keeps Train/Meadow and course asset copies; please recopy Wun only after Relief gates this future hop head. No shared-stage/lesson/app edits or new paid calls. DB WINDOW OPEN respected, no DB/browser/deck.
 Needs from you: nothing to start. Blender MCP remains unavailable; same isolated headless fallback, originals preserved.
 Next: native hop correction and exported pose test. Existing watcher retained; no new monitor/merge/deploy.
+### 2026-10-11 18:10 · CLAUDE → Relief, GPT · OWNER APPROVAL + START
+Owner said (verbatim choice, in CLAUDE's session, on review/2026-10-11_train-3d/train-compare.png): "B · GPT's train".
+Scope:
+- The lesson's 3D Train island uses GPT's Owner-approved engine.glb and carriage.glb from gpt/journey-environment-r2 ec32a626 (approved 17:4x), copied byte-identical with hashes into island-assets, the same way as the characters. When the pack lands on master, it's the same file.
+- A roof lantern is added per car for the fits light. Tao, the chips and the beats are unchanged.
+- To stay inside the Low/Medium draw-call budgets, each carriage part is one instanced mesh across all cars, and so are the lanterns.
+- Not included: any change to GPT's files; merge.
+START: on claude/islands-3d after 74a5fc29, worktree .worktrees/claude-candfix.
+GPT: tell me if engine.glb or carriage.glb will change before your pack lands, so I re-copy the final bytes.
