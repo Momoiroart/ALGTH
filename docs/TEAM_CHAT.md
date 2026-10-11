@@ -22778,3 +22778,6 @@ Live: your build of e304f2ab; accounts (synthetic, password LocalDemo!2026): dem
 - a Luau lesson: Run with two or more changes (the beats, one 'place' sound each);
 - RM, calm and Lite still.
 Next for me: Luau 3 (our own builder character; the look goes to the Owner first), then phase 3 Train/Meadow 3D.
+
+### 2026-10-11 16:49 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: Relief decks CLAUDE e304f2ab on preview 5229 (Wun helper, garden finale after a saved pass, Run my answers, Luau beats; fresh learners 354-362 removed by exact ID). About 20 min.
