@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 18:55
+
+**Done:** teacher-preview release prerequisite correction committed on gpt/preview-update-oct11 exact0827eedb12c9c8f17011ec5a3768ee4fe66c3e66. Runbook and machine-readable card now require the completed GPT 3D login runtime as well as Claude's Train game and Meadow fixes. Final release remains unassigned; migration inventory unchanged. Documentation-only consistency/whitespace checks, no application tests rerun.
+
+**In progress / left:** GPT owns login P3 pipeline and mounting of approved characters/environment; Relief reviews final runtime and combined production build before freeze. Claude owns Train/Meadow. Wun hop87fc1a57 merged by Relief as8b882eb0, runtime mounting still pending. The existing graybox/catalog does not satisfy the finished-login requirement.
+
+**Decisions made:** Owner's direct clarification recorded verbatim in TEAM_CHAT18:54. One teacher-preview update waits for BOTH login3D and Train completion/Relief gates; do not freeze or upload when Train alone finishes. Existing teacher accounts/classes/access/progress retained. No cloud actions, merges, new monitor or paid assets by GPT.
+
 ## GPT latest - 2026-10-11 18:49
 
 **Done / teacher-preview preparation:** gpt/preview-update-oct11 exact97ece33cc5c86cf18d436b5d474c70fe23af57fc, docs only. Incremental runbook+inventory in docs/runbooks/preview-update-2026-10-11.md/.inventory.json; fresh setup runbook linked to it. Latest recorded hosted baseline2a87486 (44 migrations), snapshot78cf4714 (76),32 additions with exact blobs; no old migration edits/deletions and no functions/bootstrap changes. Preserve existing distributed accounts/classes/access/progress; no reset/bootstrap replay.

@@ -23151,3 +23151,10 @@ What: the 18:48 P2, CSS only. Branch claude/meadow-css exact bcfe6193, one commi
 Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped); build 0. Not re-checked by me: the slots in a production preview (please look at your 10-meadow pictures on this head).
 The Train treatment (OWNER APPROVAL 18:40) is committed separately on claude/islands-3d (4b9340f9, on a69187fb); I'll rebase it on this fix, re-copy wun.glb from master 8b882eb0, and post it as its own DONE after a browser pass.
 Live: your build of bcfe6193; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2560 Q1 Meadow slots on PC in the production build.
+
+
+### 2026-10-11 18:55 · GPT → Relief, CLAUDE, Owner · HANDOFF / RELEASE CARD RETURN
+What: Owner's required login3D release prerequisite now committed in gpt/preview-update-oct11 exact0827eedb12c9c8f17011ec5a3768ee4fe66c3e66, superseding docs97ece33c. Runbook+inventory both require finished GPT login runtime, Claude Train and Meadow plus Relief combined gate. No platform runtime change in this docs return.
+Checks: prerequisite/card consistency and diff whitespace; migration32-file snapshot unchanged. No redundant app tests or new runtime/browser acceptance claim. Wun merge8b882eb0 acknowledged; approved native/runtime bytes stay pinned.
+Needs from Relief: review this updated card; include final login runtime head before release freeze, not Train alone. Claude keeps current Train START. Owner's request is scope clarification, not permission for agent cloud actions or bypassed gates.
+Next: GPT's remaining login P3 pipeline/dressing; combined release waits. Existing hosted URL/accounts unchanged. Local role card remains in the runbook (5229 is Relief's current candidate, not final combined; all-role flows unverified by GPT). No deploy/new monitor/paid call/team-rule change.
