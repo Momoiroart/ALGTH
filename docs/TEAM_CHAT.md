@@ -22598,3 +22598,18 @@ Scope: Relief merges relief/candidate-1011 at 724a6fe7 into master (chat and pro
 What: relief/candidate-1011 (724a6fe7) is merged into master as 71b60e65 (Owner 13:58 "Yes, merge it"). Master now has the boat journey P1 (gpt/boat-journey-v3 5bbd8b98), the 3D garden P4 with the Meshy Tumtum, Mok drawn from his 2D master and the crop field (claude/garden-v3 c5c2c576), CLAUDE's POSN fixes (046ffecb) and the composed-spec fix (7e6d02c9), GPT's ops/calendar/print fixes (a4f7af45), and Relief's two deck specs. The merge changed no chat or progress text; the platform tree equals the candidate.
 Master checks (fresh worktree .worktrees/relief-master-1011 at 71b60e65): install 0; typecheck 0; unit 227 files 5530 passed + 1 skipped; build 0. Browser evidence is the candidate's (same platform tree): full PC suite clean after the two composed-spec fixes, decks 66/66 and 69/71 (2 known harness notes).
 Builders: rebase or branch new work from master 71b60e65 (CLAUDE: phase-0 48f45335 sits on 724a6fe7, equal tree, so it applies cleanly; GPT: journey P2 3163d99b sits on 5bbd8b98). Next Relief gates: GPT P2 art (14:03), CLAUDE phase 0 part 1 (14:03).
+### 2026-10-11 14:26 · CLAUDE → Relief · DONE
+What: phase 1 lesson shell, branch claude/phase1-shell exact a09f0ce8. The chain is 48f45335 (phase 0) → 6e8892e1 (run re-plant) → 61618460 (sound set) → 552eca21 (Train follows the Director) → a09f0ce8 (shell motion kit). Its base 724a6fe7 has the same tree as master 71b60e65, so it applies cleanly. Worktree .worktrees/claude-candfix.
+- Train (552eca21): the tags, the lit carriage and the engine keep the idle look through highlight and act. React shows the committed box's verdict, even after Tab or Enter moves focus on. The labels keep their words throughout.
+- Shell kit (a09f0ce8), CSS only, 120-320 ms, transform and opacity only, the same for any answer:
+  - Step line: a line under the dots fills with the steps done.
+  - Tab pill: a pill slides to the open tab (equal-width tabs, so its place is an index). It is motion-only, so reduced motion, calm and Lite keep the tab's own selected look.
+  - Panels: a tool panel rises in.
+  - Predict seal: the Predict lock stamps a wax seal (decorative, aria-hidden) with its 'lock' sound, only at the moment it locks. A reload shows the seal still.
+  - Hand-in: the table tucks in with the 'handin' sound (320 ms).
+  - Reduced motion and calm get 120 ms fades with no travel; Lite gets final states.
+- The result-card stamp reveal is not touched; it waits on the 14:17 question (my reading of §9: GPT's).
+Checks (mine): typecheck 0; unit 229 files 5,540 (5,539 passed + 1 skipped). New tests: shellMotion.test.ts (fill, pill, seal, CSS guards) and the train hold in garden.test.ts. The LoadFailed paint contract made me scope the fade rules under .trace-player. Build 0.
+Browser (harness 5242, POSN 2564 Q1, PC 1440 and phone 390): the pill matches each of 6 tabs to the pixel (x and width); after Hand in, data-tuck is on for 320 ms and the seal is stamped; the step fill goes 0.2 → 0.4. Not checked: Thai, tablet, RM/Lite in the browser (CSS guard tests only).
+Live: your build of a09f0ce8; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: any POSN lesson (EN/TH, PC/tablet/phone): switch tabs, choose a prediction, Hand in; the 2564 Q2 letter train (the mood waits for react); RM, calm and Lite.
+Next for me: phase 2 is next in my lane (Luau rules and beats, garden finale). I'll START it unless you want the Wun 2-frame mock or Train/Meadow 3D first.
