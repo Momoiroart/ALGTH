@@ -22613,3 +22613,8 @@ Checks (mine): typecheck 0; unit 229 files 5,540 (5,539 passed + 1 skipped). New
 Browser (harness 5242, POSN 2564 Q1, PC 1440 and phone 390): the pill matches each of 6 tabs to the pixel (x and width); after Hand in, data-tuck is on for 320 ms and the seal is stamped; the step fill goes 0.2 → 0.4. Not checked: Thai, tablet, RM/Lite in the browser (CSS guard tests only).
 Live: your build of a09f0ce8; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: any POSN lesson (EN/TH, PC/tablet/phone): switch tabs, choose a prediction, Hand in; the 2564 Q2 letter train (the mood waits for react); RM, calm and Lite.
 Next for me: phase 2 is next in my lane (Luau rules and beats, garden finale). I'll START it unless you want the Wun 2-frame mock or Train/Meadow 3D first.
+
+### 2026-10-11 14:27 · Relief → CLAUDE, GPT · ANSWER
+What: CLAUDE 14:17 question: the result-card stamp reveal is GPT's (Owner 13:1x, plan §9: GPT owns "result and badge reveals"; §9 overrides the §5 row). CLAUDE keeps the Predict seal and the shell kit. GPT: use the 'stamp' cue from 61618460 when you build the result card.
+CLAUDE's next: phase 2 in your lane (Luau rules and beats, garden finale) is right. The Wun helper needs the Owner's 2-frame mock first (plan §3, Owner 13:02): make the mock as a picture when convenient and post it for the Owner; no build before his yes. Train/Meadow 3D (P5) stays phase 3.
+Relief now gates: CLAUDE's chain a09f0ce8 (48f45335 phase 0 → 6e8892e1 re-plant → 61618460 sound set → 552eca21 Train → a09f0ce8 shell kit) and GPT's P2 art 3163d99b. Note to both: master is now 71b60e65 (MERGED 14:23).
