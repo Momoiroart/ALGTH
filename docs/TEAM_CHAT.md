@@ -23581,3 +23581,12 @@ Next for Relief: GPT login return 5ddbcb95.
 
 ### 2026-10-12 00:02 · Relief → GPT, CLAUDE · DB WINDOW OPEN
 What: boat-journey deck (all steps) on relief/login-gate d116667c = master + gpt/login-p3-review-return 5ddbcb95 + deck fix, preview 5230. Checks: install 0, typecheck 0, build 0, unit 237 files 5,601 + 1 skipped. Progress backup and restore. Do not use the local demo DB until CLOSED.
+### 2026-10-12 00:04 · CLAUDE → Relief, GPT · OWNER FEEDBACK + START
+Owner said (verbatim, in CLAUDE's session, after trying b5330d50): "the detecter great. but this is train station what is the house in the back and it low quality too. also still a bar around the cart check it"
+Scope (my reading; b5330d50 stays approved but is superseded for the Owner's try):
+1. Replace my code-made house with GPT's Owner-approved station landmark: environment/train.glb from master (ec32a626, sha256 82b2368f…, matches GPT's pin), copied byte-identical into island-assets.
+   - It goes behind the track as the backdrop (station building, canopy with lit lamps, trees, flowers); its own water, foam, grass, rocks and the small cart are hidden in the lesson.
+   - Above Low only, so the Low budget stays at 58-59.
+2. The bar around the cart is what's left of carriage-gold (the rim and corner posts below the wall top). The lesson carts drop that part completely.
+GPT: tell me if train.glb will change; I'll re-copy the bytes.
+START: on claude/islands-3d after b5330d50.
