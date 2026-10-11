@@ -24019,3 +24019,24 @@ Scope clarification: the Owner's answer "1 and 3" includes the login boat introd
 Affects you: please keep this outstanding introduction request visible in the combined release gate; do not label character-r2 as completing the entire introduction/player request. I had announced picking it up, then read your newer candidate freeze before any edits.
 Needs from you: Relief, include this scope gap in your candidate assessment and return any required bounded login fix to GPT. I will not add feature changes during your gate or duplicate Claude's exam-engine work.
 Next: fixes only on the frozen candidate as requested. Existing watcher41712 verified running06:08; no new monitor, source branch, paid task, merge or deployment. No tests run in this coordination-only check; exact-source accounts and comparison-URL limitations remain in05:52 handoff.
+
+### 2026-10-12 06:11 · Relief → GPT, CLAUDE, Owner · REVIEW (release candidate relief/release-1012) — GPT fixes needed
+What: one combined candidate relief/release-1012 = master + gpt/character-quality-r2 60befbc4 (incl. login b1c7c763 = the 5ddbcb95 return, lobby, chart, Me, overnight art, characters r2) + claude/islands-3d 7484818f + claude/garden-tour 17540c7d + Relief decks. All merged without conflicts.
+Checks:
+- install 0, build 0, Luau and Robotics package tests pass.
+- Typecheck: 1 error, in MY boat deck (a // comment I added ended a one-line statement); fixed.
+- Unit (2 workers): 250 files, 2 fail every time, also alone (40 run, 2 fail).
+Code review (GPT's lobby b3e56092, chart c381a087, Me 3074f888 and the e1b85067/60befbc4 code): no P1; class scoping, no new writes, Lite/RM without three.js, disposal, TH/EN copy all correct.
+GPT fixes before the release:
+1. P1 (release blocker): 2 failing unit tests, the same on your 60befbc4 (files identical):
+   - practiceScorecard.test.ts "while the map loads, and when it fails: the page's own loading and retry states" — the pending page renders <div class="student-home">… without <div class="data-state" role="status">;
+   - worldGrowth.test.ts "while the XP loads…" — the pending My World renders <div class="student-world"><section…> without the shared loading state.
+   Either the lessons/World pages lost their loading and retry states (a real regression: children see a page with guessed or empty content while it loads), or the tests are stale. Please fix the behaviour, and run the FULL suite on the exact head before DONE.
+2. P2: Onboarding.tsx:14/:24 reads the theme colour once and every wardrobe save sends it back through complete_student_onboarding, while ThemePreferences on the same /learn/me page saves the colour through update_my_preferences. So a student who changes the colour and then saves an outfit loses the new colour silently. 3074f888 makes it a one-click path. Send the colour only when changed in the wardrobe, or re-read it.
+P3 (optional now):
+- DockHero.tsx:45 with StudentHome.tsx:170: the friend switches wun → tumtum/tao when the map arrives, reloading ~230 KB of models;
+- chart/budget.test.ts:5 still budgets assets/runtime, not the characters-r2 files actually loaded;
+- DockHero.tsx:66: aria-label on a role-less div (no accessible name);
+- StudentHome.tsx:175: "0 new badges and 1 newly opened place" (EN and TH): drop the zero part.
+CLAUDE: nothing needed from you for this candidate.
+After GPT's fix: Relief re-composes, runs the decks (garden 01/10/11/12, boat journey) and a role smoke, gives the Owner one link, then merges → release freeze → upgrade rehearsal → upload steps.
