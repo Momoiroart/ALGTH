@@ -22,7 +22,10 @@ for path in sorted((root/'lite').glob('*.webp')):
     im=Image.open(path);report['lite'][path.stem]={'bytes':path.stat().st_size,'size':list(im.size)}
 for path in sorted(root.rglob('*')):
     if path.is_file() and path.name not in ['verification.json','provenance.json'] and path.suffix!='.blend1':
-        report['files'][path.relative_to(root).as_posix()]=hashlib.sha256(path.read_bytes()).hexdigest()
+        raw=path.read_bytes()
+        # Git stores these text artifacts as LF; Windows checkouts may use CRLF.
+        if path.name=='.gitignore' or path.suffix in ['.json','.svg']:raw=raw.replace(b'\r\n',b'\n')
+        report['files'][path.relative_to(root).as_posix()]=hashlib.sha256(raw).hexdigest()
 report['mediumModelBytes']=sum(m['bytes'] for m in report['models'].values())
 report['liteBytes']=sum(m['bytes'] for m in report['lite'].values())
 assert report['mediumModelBytes']+report['rendererReserveBytes']<3.5*1024*1024

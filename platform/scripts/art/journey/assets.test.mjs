@@ -8,6 +8,7 @@ import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/js
 
 const root=fileURLToPath(new URL('../../../apps/web/src/features/auth/journey/assets/',import.meta.url));
 const hash=b=>createHash('sha256').update(b).digest('hex');
+const artifactHash=(file,bytes)=>hash(/(?:^|\/)\.gitignore$|\.(?:json|svg)$/.test(file)?bytes.toString('utf8').replaceAll('\r\n','\n'):bytes);
 function glb(path) {
   const bytes=readFileSync(root+path), jsonLength=bytes.readUInt32LE(12);
   expect(bytes.toString('ascii',0,4)).toBe('glTF');expect(bytes.readUInt32LE(4)).toBe(2);
@@ -85,6 +86,15 @@ describe('P2 asset contract',()=>{
   });
   it('pins every packed artifact to its offline fingerprint',()=>{
     const report=JSON.parse(readFileSync(root+'verification.json','utf8'));
-    for(const [file,expected] of Object.entries(report.files))expect(hash(readFileSync(root+file))).toBe(expected);
+    for(const [file,expected] of Object.entries(report.files))expect(artifactHash(file,readFileSync(root+file))).toBe(expected);
+  });
+  it('accepts Git LF and Windows CRLF text checkouts without hiding content changes or binary corruption',()=>{
+    const report=JSON.parse(readFileSync(root+'verification.json','utf8'));
+    for(const file of ['.gitignore','characters/tumtum-source-provenance.json','sources/wun-master.svg']) {
+      const lf=readFileSync(root+file,'utf8').replaceAll('\r\n','\n');
+      for(const text of [lf,lf.replaceAll('\n','\r\n')])expect(artifactHash(file,Buffer.from(text))).toBe(report.files[file]);
+      expect(artifactHash(file,Buffer.from(lf+'changed'))).not.toBe(report.files[file]);
+    }
+    expect(artifactHash('characters/wun.glb',Buffer.from('a\r\nb'))).not.toBe(artifactHash('characters/wun.glb',Buffer.from('a\nb')));
   });
 });

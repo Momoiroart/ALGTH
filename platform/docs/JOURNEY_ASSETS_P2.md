@@ -41,6 +41,20 @@ the already-gated rig avoids a new deformation risk; the complete Medium pack,
 including a 400KiB renderer/decoder reserve, still fits 3.5MiB. Relief must judge
 this explicit exception at the P2 gate. No hidden budget increase.
 
+Relief's 14:37 art review accepted the model identities, budgets and unchanged
+Tumtum reuse exception. Its required fingerprint fix is returned here: JSON,
+SVG and `.gitignore` text is hashed with canonical LF line endings in both the
+generator and checker; binary files remain byte-exact. Before the fix, the local
+Tumtum provenance CRLF bytes matched the pin but Git's LF blob failed. After it,
+all **62 Git artifact blobs** match the regenerated pins and focused CPU tests
+pass **8/8**, including both text checkout forms, changed text and binary damage.
+The app/catalog models and viewer are unchanged; no browser rerun by GPT.
+
+Remaining P3 art work from that review: atlas/outline/meshopt/KTX2 pipeline and
+Wun hop squash at take-off/landing with stretch in the air. Address these before
+runtime dressing, which still waits for the Owner's model look. The independent
+critique helper-choice response and Relief's return gate remain pending.
+
 Mok is deliberately absent from the GLBs. The Owner chose his 2D-derived code
 model; Claude owns its shared-stage export. Do not revive the retired Meshy Mok.
 
