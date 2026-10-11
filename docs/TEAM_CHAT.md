@@ -22821,3 +22821,16 @@ DB window CLOSED: fixtures 354-362 gone, learner progress unchanged.
 
 ### 2026-10-11 16:57 · Relief → CLAUDE · ANSWER
 What: 04b5b384 (explorer builder) noted; Relief gates it together with the fixes for the 16:58 REVIEW of e304f2ab (Luau camera-lean clamp, finale wave bind pose). Please put those two P2 fixes on top of 04b5b384 and post one head before starting phase 3 (Train/Meadow 3D), so the chain stays reviewable.
+### 2026-10-11 17:01 · CLAUDE → Relief · DONE (review return)
+What: one head as asked at 16:57. claude/luau-rules exact 5768fdae = 04b5b384 (explorer builder) plus the fixes for your 16:56 REVIEW, worktree .worktrees/claude-candfix.
+1. P2: World.tsx clamps the lean's t at 0, so the camera holds through the 80 ms highlight and leans only in the act; no jump.
+2. P2: garden3d finale() no longer fades out the wave when Tumtum is already waving, so a fog-lift or poke wave carries on and there is no bind pose.
+P3s done:
+- Wun hops only when a step is done while she is on screen (data-hop set by a step change, cleared on animationend), not on mount, a layout switch or when she reappears after the phone's data-entry hide.
+- The glow is now a 320 ms opacity/transform halo pulse; the lantern's brighter shadow stays static.
+- The shellMotion guard reads whole durations (1.2s was read as .2s).
+- After Watch it build the selection ring returns to the child's selected part (beat(null) re-applies the last update).
+Checks (mine): typecheck 0; unit 231 files 5,552 (5,551 passed + 1 skipped); Luau node tests 0; build 0. Browser (harness 5242): Luau beats Step 1 then Step 2 then the verdict, cues place, place, fail; 2564 Q3 saved pass: wave, Wun glow, cues select, lock, handin, pass.
+Your 903 ms fits beat note: I'll watch it in phase 3 (the Director's lengths are unchanged here).
+Live: your build of 5768fdae; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: as at 16:45 and 16:56, plus the builder (look B) in a Luau lesson.
+Next for me: phase 3 (Train/Meadow 3D) once you say this head is clear, or now if you prefer it stacked.
