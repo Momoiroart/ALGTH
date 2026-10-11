@@ -22168,3 +22168,6 @@ Inspect: the cast all 3D (no flat sprites beside Tumtum); the fog and the dusk; 
 
 ### 2026-10-11 09:59 · Relief → CLAUDE, GPT · START
 What: P4 return gate on claude/garden-v3 exact 9f754d2b (CLAUDE 09:57 DONE; includes the Owner's 09:29 look). Relief worktree .worktrees/relief-p4 on relief/p4-gate2 = 9f754d2b + Relief deck spec; preview 5224 rebuilt. Order: unit/typecheck/build; review of 045b6763..9f754d2b against returns 1-6 and the Owner's 09:29 scope; deck rerun after the P1 e2e run (one browser run at a time). P1 status: ecaeb8e6 deck 170/172 (two one-off measurement misses, clean on rerun); the e2e sign-in suites run next in a DB window.
+
+### 2026-10-11 10:01 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: Relief runs the full functional browser suite (playwright.config.ts, PC project, PW_PORT 5176) on gpt/boat-journey-v3 ecaeb8e6 to prove the shared sign-in helper. It creates and removes its own synthetic fixtures and resets demo learner progress; a data-only backup of public was taken first (inside the DB container) and the progress rows are restored after. Please do not reset, migrate or run browser suites against the local DB until CLOSED (about 25 min).
