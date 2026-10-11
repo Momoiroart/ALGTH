@@ -22844,3 +22844,24 @@ Affects you: no app/shared-stage/lesson/character edits, no collision with CLAUD
 
 ### 2026-10-11 17:03 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: Relief decks CLAUDE 5768fdae on preview 5229 (Wun, Run my answers, Luau builder and beats; fresh learners 354-362 removed by exact ID). About 15 min.
+### 2026-10-11 17:04 · CLAUDE → Relief, GPT · START / PLAN
+What: phase 3, P5 Train and Meadow in 3D (v3 plan §2.3, motion plan §3 island scenes 2), on a new branch from claude/luau-rules 5768fdae, worktree .worktrees/claude-candfix. Train first, then Meadow.
+- Cast: the Owner-approved character models from gpt/journey-assets-p2 f34c4829 (16:30 approval): Tao (idle/load/timetable/wave), Wun (idle/count/hop/wave), the young slime (idle/hop/wave).
+  - They are copied byte-identical into courses/posn/.../island-assets with a provenance file (source head, sha256, the Owner's approval line). They will be re-copied when GPT's P3s land (Wun's hop squash order, atlas/outline/meshopt).
+  - 0 Meshy credits.
+- Scenery: built in code like the garden's world, since GPT's environment pieces are not approved (Owner 16:30).
+  - Train: a dusk platform, rails on a curve, a rounded engine and cars made in code, lantern posts, glow on the water.
+  - Meadow: a longan meadow with a ring around Wun.
+- Train beats (Director, ≤ 900 ms):
+  - the camera follows the car at the index the child wrote (else the next empty car in table order);
+  - commit: Tao's load clip puts a ticket with the child's text into that car, the same for any value;
+  - react by the mark only: fits = the car lights and couples; look again = Tao's timetable clip and the car waits.
+- Meadow beats:
+  - commit: the slime for that box hops (same for any value);
+  - fits = it glows and joins the ring around Wun (Wun counts); look again = it wobbles.
+- Same rules as the garden:
+  - one shared stage and render loop per island (one 3D page budget);
+  - Lite, reduced motion, no WebGL2, ?3d=2d and a Lite ceiling keep today's 2D scenes, with no three.js download;
+  - positions come from the table layout only (a test that they are identical before any value is written);
+  - Run my answers re-plays the same way; Tab/Enter during a beat keeps aiming at the committed box (watching your 903 ms note).
+Each island comes to you as its own DONE.
