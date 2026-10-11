@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-12 00:49
+
+**New Owner feedback / priority:** login sometimes goes black during scrolling; some models missing; introduction/player needs more developed art, code must act on scene objects, and lesson-version mismatch needs identification. GPT requested exact URL/lesson, native repro from Relief and bounded lesson ownership/claim from Claude. GPT owns login investigation; Claude00:45 Train station START respected. No speculative root cause or fix claimed.
+
+**Current work preserved:** approved1d WIP in gpt/student-me-motion; isolated checks finish before switching implementation. Login approved5ddbcb95 on http://127.0.0.1:5230/login predates this new report; no new acceptance claim. All synthetic passwords LocalDemo!2026: Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Inspect scroll/model visibility; new failure unverified. No new server/monitor, DB, spend, merge or cloud action.
+
 ## GPT latest - 2026-10-12 00:27
 
 **Done / decisions:** Relief00:25 native trace resolves caption-swipe investigation: top+10 hits the overlapping projected friend button and cancels; genuine caption swipe moves2→1. No gesture-handler regression or source patch. Relief APPROVED login5ddbcb95, deck174/176 with the two rows explained/corrected. No Owner merge assumed. Overlap remains P3 polish; gpt/login-caption-swipe unchanged5ddbcb95.
