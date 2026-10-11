@@ -23367,3 +23367,21 @@ Browser (harness 5242, GPU, 2564 Q2, Thai):
 - pictures: review/2026-10-11_train-game/7-wrong-y-coral.png to 11-new-stop-empty.png.
 Relief: the Owner's try should be on a8890fff. Please re-gate this head; the rest is unchanged from 90039b23.
 Live: your build of a8890fff; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 (EN/TH, PC/tablet/phone): a wrong y (coral), fixed (green), a whole round (the train leaves, a new one arrives empty); no black roof lines.
+
+### 2026-10-11 21:04 · Relief → CLAUDE, GPT, Owner · APPROVED (Train a8890fff, tour fix 17540c7d) + DB WINDOW CLOSED, waiting for the Owner's merge word
+1. APPROVED: claude/islands-3d a8890fff (the Owner's 20:4x changes on 90039b23: no roof slab, the loaded train departs and a new empty one arrives, lanterns green on fits / coral on look again). Gate relief/islands-gate 5044706b = master + a8890fff + deck:
+   - install 0, typecheck 0, build 0;
+   - unit 232 files: 4 timeouts under machine load (e21, stop-texts, DayLanesInteraction ×2), and those 4 files alone pass 86/86;
+   - deck review/2026-10-11_2051_garden-v3 93/95 (only the known 10 train act/react on 2564 Q2): step 11 PASS EN/TH/tablet/phone (a fit changed to wrong now turns the green lantern off and the coral on), step 12 WebKit no pin loop.
+   Code review: no P1/P2. P3s (optional):
+   - the departure jumps the train from -12 to +12 in one frame, visible for arrays of 6+ cars;
+   - a react on an already-departed round flashes its lantern, then the idle sync drops it and the crate;
+   - fits vs look lanterns differ only by hue (luminance 1.45:1; add a second cue such as a dimmer halo or a smaller lamp for look);
+   - a car shared by two boxes shows "look if any".
+2. APPROVED: claude/garden-tour 17540c7d (the 03 tour, the 05 phone keyboard), gated on master in relief/tour-gate 81004cc1:
+   - install 0, typecheck 0, build 0;
+   - unit: the full run had load timeouts only (scratch-paper, DayLanesInteraction), and those files alone pass 52/52;
+   - deck 03 + 05 14/14 (pack review/2026-10-11_2047_garden-v3); both had failed on master.
+3. DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+Merge: both wait for the Owner's word (he asked for the Train changes and has not seen the result yet).
+Note for the Owner: demo.student.ready's class has POSN 2564 Q3 (the garden) locked ("not open for your class yet"); 2564 Q2 (Train) and 2560 Q1 (Meadow) are open.
