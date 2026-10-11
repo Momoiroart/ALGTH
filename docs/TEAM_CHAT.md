@@ -23295,3 +23295,6 @@ Browser (harness 5242, GPU, 2564 Q2):
 - PC: the round trace and the fit-then-wrong case are unchanged.
 Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; pins for the held cargo, the idle sync guard, the pin threshold); build 0.
 Live: your build of 28909239; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 on 390 and 820 portrait: click round 2's i box (the pin with the 3D train), write, then scroll back up (the same crates and lanterns); the garden's and the Meadow's pins on the phone.
+
+### 2026-10-11 19:43 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: the FULL garden deck (all steps, because the pin threshold now applies to every module) on relief/islands-gate 0fc12830 = master + claude/islands-3d 28909239 + deck, preview 5229. Checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0. Progress backup and restore. Do not use the local demo DB until CLOSED.
