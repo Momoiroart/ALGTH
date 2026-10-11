@@ -27,7 +27,7 @@ import { actOf } from '../stage/world.ts';
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0 }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
@@ -44,6 +44,8 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   run?: ReactNode; say?: string;
   /** The round "Run my answers" is on while it runs (null otherwise). */
   replay?: number | null;
+  /** A saved pass on this visit (its hand-in number), for the island's finale. */
+  finale?: number;
   /** The learner's explorer (the app's Avatar), passed to the scene. */
   explorer?: ReactNode;
 }) {
@@ -175,7 +177,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
-        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay}/>
+        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay} finale={finale}/>
       <p className="trace-game-says" aria-hidden="true">{say ?? says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}

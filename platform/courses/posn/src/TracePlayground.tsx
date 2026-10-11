@@ -546,6 +546,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     return () => clearTimeout(timer);
   }, [attempts]);
   useEffect(() => { if (handInFeedback) cue(handInFeedback.cue); }, [handInFeedback]);
+  // The island's finale after a saved pass (motion plan §3, results 2): 'pass' feedback comes only once the pass is saved.
+  const finale = handInFeedback?.cue === 'pass' ? handInFeedback.attempt : 0;
   // Wun's lantern glows once after a saved pass (the 'pass' feedback comes only once the pass is saved).
   const [wunGlow, setWunGlow] = useState(false);
   useEffect(() => { if (handInFeedback?.cue !== 'pass') return; setWunGlow(true); const timer = setTimeout(() => setWunGlow(false), 1400); return () => clearTimeout(timer); }, [handInFeedback]);
@@ -664,13 +666,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
-              {pinned && <GameStage id={`${id}-pin`} replay={runRound} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
                 col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             <div className="trace-arena" data-tour="game">
-            <GameStage id={id} replay={runRound} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+            <GameStage id={id} replay={runRound} finale={finale} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
               run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}

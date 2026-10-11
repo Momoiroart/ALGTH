@@ -153,7 +153,7 @@ function useGarden3d() {
 }
 /** Tumtum's Meshy model for the 3D garden (garden-assets/provenance.json; the G1 sprites still serve the flat garden). */
 const TUMTUM_MODEL = new URL('./garden-assets/tumtum.glb', import.meta.url).href;
-function Garden3DView({ world, stage, tour, pokes, replay, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
+function Garden3DView({ world, stage, tour, pokes, replay, finale, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; finale: number; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<Garden3D | null>(null);
   const latest = useRef({ world, stage, onLayout, onReady }); latest.current = { world, stage, onLayout, onReady };
@@ -172,6 +172,8 @@ function Garden3DView({ world, stage, tour, pokes, replay, onLayout, onReady, on
   useEffect(() => { if (pokes > 0) view.current?.poke(pokes); }, [pokes]);
   // "Run my answers": each round the run reaches is re-planted in 3D; Stop (null) hands the garden back at once.
   useEffect(() => { view.current?.replay(replay); }, [replay]);
+  // A saved pass on this visit: the garden's finale, once per pass.
+  useEffect(() => { if (finale > 0) view.current?.finale(); }, [finale]);
   // Tumtum turns toward the child's pointer over the island (life, never a hint).
   useEffect(() => {
     const field = canvas.current?.parentElement;
@@ -248,7 +250,7 @@ function Sky({ lit }: { lit: boolean }) {
   );
 }
 
-export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, act = null, verdict = null, quiet = false, commit = null, explorer, replay = null }: GameSceneProps) {
+export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, act = null, verdict = null, quiet = false, commit = null, explorer, replay = null, finale = 0 }: GameSceneProps) {
   // Only a checked fits cheers; a saved or own-pattern box stays neutral with its own words (the Owner, 10 Oct 21:32).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : soft ? `, ${soft === 'pattern' ? t.softPattern : t.softSaved}` : '');
   // The Director (v2 plan 3.0): during the neutral act the world does the same thing for any value, so the chosen box's
@@ -538,7 +540,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
       {three ? <div className="garden-field" data-3d={(threeReady && layout) ? '' : undefined}>
-        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} replay={replay} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
+        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} replay={replay} finale={finale} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
         {threeReady && layout ? overlay(layout) : soilBlock}
       </div> : soilBlock}
       {(shown3d || pinnedAway) && <CoachLine text={tour ? '' : coach} unseen={!shown3d}/>}

@@ -65,6 +65,8 @@ export interface GameSceneProps {
   explorer?: ReactNode;
   /** "Run my answers" (the Owner 13:35): the round the run is on, while it runs (a 3D island re-plays it); null otherwise. */
   replay?: number | null;
+  /** A saved pass on this visit (its hand-in number; 0 for none): a 3D island plays its finale once per pass. */
+  finale?: number;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;

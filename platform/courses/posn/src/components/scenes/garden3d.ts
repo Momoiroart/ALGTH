@@ -27,6 +27,8 @@ export interface Garden3D {
   update(world: World, stage: DirectorStage): void;
   /** "Run my answers" (the Owner 13:35): the run reached this round (null when it stops): Tumtum re-plants it, its mark reacts. */
   replay(row: number | null): void;
+  /** The finale after a saved pass (motion plan §3, results 2): the lantern posts light along the path and Tumtum waves. */
+  finale(): void;
   /** Where the child's pointer is across the island (-1 left to 1 right; 0 when it leaves): Tumtum turns a little toward it. */
   gaze(x: number): void;
   /** A tap on Tumtum (the count so far): a hop, and every third a spin. Never tied to an answer; ignored during a beat. */
@@ -521,6 +523,10 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         if (t >= 1) { tumtum.position.y = base; tumtum.rotation.y = turn; }
         return t < 1;
       });
+    },
+    finale() {
+      scenery.celebrate();
+      if (actions.wave) { const before = playing; playing = null; play(actions.wave, 0.2); before?.fadeOut(0.2); }
     },
     replay(row) {
       const redraw = () => { if (lastWorld && lastDirector) api.update(lastWorld, lastDirector); };

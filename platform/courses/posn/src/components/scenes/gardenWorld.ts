@@ -38,7 +38,11 @@ function pathDistance(x: number, z: number): number {
   return best;
 }
 
-export interface GardenWorld { idle(dt: number): void; dispose(): void; /** The tier dropped to Low after the build: hide what Low leaves out. */ lower(): void }
+export interface GardenWorld { idle(dt: number): void; dispose(): void; /** The tier dropped to Low after the build: hide what Low leaves out. */ lower(): void;
+  /** The finale after a saved pass: the lantern posts light up one by one along the path, nearest first. */ celebrate(): void }
+
+/** The lantern posts' light, before the finale brightens it. */
+const POST_LIGHT = 0xffc66b;
 
 export function buildGardenWorld(stage: Stage): GardenWorld {
   const { scene, toon } = stage;
@@ -179,7 +183,7 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   const posts: [number, number][] = [];
   for (let k = 0.5; k < PATH_STEPS; k += 2) { const s = plotSpot(k); const side = Math.round(k) % 4 === 0 ? 1 : -1; posts.push([s.x + Math.cos(s.heading) * (FIELD + 0.45) * side, s.z + Math.sin(s.heading) * (FIELD + 0.45) * side]); }
   scatter(own(new THREE.CylinderGeometry(0.035, 0.045, 1.1, 6)), toon(0x5b4026), posts.length, i => ({ x: posts[i]![0], z: posts[i]![1], y: 0.55, s: 1 }));
-  scatter(own(new THREE.SphereGeometry(0.11, 10, 8)), own(new THREE.MeshBasicMaterial({ color: 0xffc66b })), posts.length, i => ({ x: posts[i]![0], z: posts[i]![1], y: 1.16, s: 1 }));
+  const postLights = scatter(own(new THREE.SphereGeometry(0.11, 10, 8)), own(new THREE.MeshBasicMaterial({ color: 0xffffff })), posts.length, i => ({ x: posts[i]![0], z: posts[i]![1], y: 1.16, s: 1, color: POST_LIGHT }));
   if (!low) {
     const halo = new Float32Array(posts.length * 3); posts.forEach(([x, z], i) => halo.set([x, 1.16, z], i * 3));
     const haloGeo = own(new THREE.BufferGeometry()); haloGeo.setAttribute('position', new THREE.BufferAttribute(halo, 3));
@@ -194,7 +198,24 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   group.add(new THREE.Points(flyGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xfff0a0, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))));
   let clock = 0;
 
+  let celebration = 0;
   return {
+    celebrate() {
+      const gen = ++celebration; const start = performance.now(); const dim = new THREE.Color(POST_LIGHT), bright = new THREE.Color(0xfff6d8); const lit = new THREE.Color();
+      stage.animate((_, now) => {
+        if (gen !== celebration) return false;
+        let running = false;
+        posts.forEach(([x, z], i) => {
+          const t = Math.min(1, Math.max(0, (now - start - i * 140) / 320)); if (t < 1) running = true;
+          // A pop up to 1.6x that settles at 1.3x, and the warm light turning bright: it stays lit.
+          const s = 1 + 0.3 * t + 0.3 * Math.sin(t * Math.PI);
+          dummy.position.set(x, 1.16, z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(s); dummy.updateMatrix(); postLights.setMatrixAt(i, dummy.matrix);
+          postLights.setColorAt(i, lit.copy(dim).lerp(bright, t));
+        });
+        postLights.instanceMatrix.needsUpdate = true; if (postLights.instanceColor) postLights.instanceColor.needsUpdate = true;
+        return running;
+      });
+    },
     lower() { for (const each of rich) each.visible = false; grass.count = Math.min(grass.count, 260); flyGeo.setDrawRange(0, 14); },
     idle(dt) {
       clock += dt;

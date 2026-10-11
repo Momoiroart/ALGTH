@@ -471,6 +471,11 @@ describe('Run my answers re-plants in 3D (the Owner 11 Oct 13:35)', () => {
     // The device probe measures the finished scene, after the model is in (Relief 14:37 P2 4).
     expect(renderer).toContain('createStage(canvas, { onReady, onLost, deferProbe: true });');
     expect(renderer).toMatch(/stage\.probe\(\);\r?\n  return api;\r?\n\}/);
+    // The finale only after a saved pass ('pass' feedback is set once the pass is saved), once per pass, in both copies.
+    expect(page).toContain("const finale = handInFeedback?.cue === 'pass' ? handInFeedback.attempt : 0;");
+    expect(page.match(/replay=\{runRound\} finale=\{finale\}/g)?.length).toBe(2);
+    expect(scene).toContain('useEffect(() => { if (finale > 0) view.current?.finale(); }, [finale]);');
+    expect(renderer).toContain('    finale() {\n      scenery.celebrate();'.replace(/\n/g, renderer.includes('\r\n') ? '\r\n' : '\n'));
     // A Low result after the build drops the outline copies, three fog puffs and the world's extras (Relief 14:37 P3).
     expect(renderer).toContain("stage.onTier(tier => { if (tier !== 'low') return; for (const hull of hulls) hull.visible = false; fogSprites.slice(4)");
     expect(readFileSync(new URL('./gardenWorld.ts', import.meta.url), 'utf8')).toContain('lower() { for (const each of rich) each.visible = false; grass.count = Math.min(grass.count, 260); flyGeo.setDrawRange(0, 14); },');
