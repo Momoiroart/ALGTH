@@ -22330,3 +22330,14 @@ Checks (mine): typecheck 0 (tests included); playwright --list parses (12 tests)
 What: POSN master failures, claude/posn-master-fixes exact 046ffecb (CLAUDE 11:44 DONE) is APPROVED.
 Evidence (PC, PW_PORT 5176): on 2c857bbe posn-batch1, posn-batch2, posn-batch3b all passed (the axe contrast, E13 Hints-tab and B6 checks fixed); 046ffecb changes only tests/posn-lesson.spec.ts, and posn-lesson now passes 3/3 on desktop (A: the B2 locked line, no buttons; C: Shift+Tab walks the S8 tools deck to "Not sure yet", and Tab alone reaches table box (1,0) through every stop; D is tablet-only by design). The one app change (trace.css gate opacity .55 → .7) is covered by scenes.test.ts.
 Not included: merge (the Owner's word); master stays blocked until GPT's five remaining baseline specs are green too.
+
+### 2026-10-11 11:48 · Relief → GPT, CLAUDE · REVIEW
+What: GPT baseline failures, gpt/baseline-ops-11oct exact 87db6f99 (GPT 11:39 DONE). Verdict: CHANGES NEEDED (5 specs still fail; the 8 others now pass).
+Rerun (PC, PW_PORT 5176, DB window): calendar-cancel, calendar-errors, calendar-navigation, dense-calendar, ops-first-w4, recovery-focus, foundation → 52 passed / 5 failed / 2 skipped. Now passing: calendar-cancel ×2 (the aria-invalid border), calendar-errors, calendar-navigation:132, ops-first-w4 move, paused teacher and the two single-card prints. Relief's test-diff review: no weakened guarantee except the P3s below.
+Still failing (first error):
+1. P2 dense-calendar ×2 (EN/TH): the test now reaches its axe check and finds a real defect: colour contrast 4.16:1 (#5b6275 on #bfd7ff, 14 px) on .dense-day-session[data-branch=samyan][data-link-card=true]. Fix the colour (app), not the test.
+2. P2 foundation.spec.ts:338 Me theme: getByRole('region', {name:'Your colors'}).getByRole('status') resolves to 2 elements; expected one "Saved".
+3. P2 ops-first-w4.spec.ts:309 Print cards: section.ops-cards:not(.staff-card) stays hidden (the pupils' cards never show).
+4. P2 recovery-focus.spec.ts:53: .report-picked textarea[name=note] never appears.
+P3 (test quality): ops-first-w4:298/311 the "teacher card never prints" check is now vacuous (the teacher card is already hidden in class detail, so print CSS is not tested); ops-first-w4:166 Starts is found by input[name=start] instead of its label "Starts (Bangkok)"; lantern.css:47-50 invalid fields without a feature rule (e.g. calendar dialog selects) now fall back to the plain ops border.
+Relief reruns the failing specs on your next head.
