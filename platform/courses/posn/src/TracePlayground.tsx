@@ -79,6 +79,11 @@ export interface TracePlaygroundProps {
   onRetry?: () => Promise<boolean> | void;
   /** The app's next step after the lesson is finished, shown under the passed result, where hand-in brings the learner. */
   finishSlot?: ReactNode;
+  /**
+   * The learner's own explorer (the app's Avatar, decorative), drawn by the island scene where the brief puts the explorer;
+   * omitted, a scene draws no stand-in (Lantern Isles brief 1.0 R8).
+   */
+  explorer?: ReactNode;
 }
 
 /** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
@@ -203,7 +208,6 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const [tool, setTool] = useState<ToolKey | null>(null);
   // How to answer is open on a first visit, folded after (audit P2-14), and folded on a wide page to keep one screen;
   // the child can toggle it any time.
-  const [howToOpen] = useState(() => !props.initialAttempts && !props.initialPrediction);
   const launcher = useRef<HTMLElement | null>(null);
   const answerRef = useRef<HTMLElement>(null); const resultRef = useRef<HTMLHeadingElement>(null);
   const predictRef = useRef<HTMLButtonElement>(null); const workedRef = useRef<HTMLHeadingElement>(null); const diffRef = useRef<HTMLHeadingElement>(null);
@@ -247,6 +251,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     return () => watch.disconnect();
   }, [wide]);
   const pinned = !wide && focusColumn !== null && gameOut;
+  // The pinned game takes the top of the screen after the box was scrolled into view, so bring the typed box back above the
+  // keyboard once the pin is up (Relief 11:36: a phone with the keyboard up kept its last pixels under the keyboard).
+  useEffect(() => {
+    if (!pinned) return;
+    const timer = setTimeout(() => {
+      const box = document.activeElement as HTMLElement | null;
+      if (box?.closest?.('.trace-scratch table')) box.scrollIntoView?.({ block: 'nearest' });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [pinned]);
   const generation = useRef(0); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
 
@@ -487,7 +501,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     : run.stop === 'look' ? fill(t.runLook, { where: runWhere(runStep) }) : t.runAllFit;
   const runButton = (
     <button type="button" className="trace-btn trace-run" onClick={() => (run && !run.done ? setRun(null) : startRun())}>
-      {run && !run.done ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}{run && !run.done ? t.runStop : t.runMine}
+      {run && !run.done ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}
+      {/* Both labels share one cell, the other one hidden: the button keeps the wider label's width (stage contract). */}
+      <span className="trace-run-label"><span data-on={!(run && !run.done) || undefined}>{t.runMine}</span><span data-on={(run && !run.done) || undefined}>{t.runStop}</span></span>
     </button>
   );
   // The scene's next stone past the table's last row picks the add-a-round button (the answer when the table is full).
@@ -584,7 +600,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     <ProseContext.Provider value={{ locale, words, learner }}>
       {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
       {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
-      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-tour-module={lesson.module || undefined}>
+      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-game-out={(!wide && gameOut) || undefined} data-tour-module={lesson.module || undefined}>
         <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>
         {/* Wide: the steps sit in the sheet's top row (one screen); narrower, above everything. */}
         {!wide && steps}
@@ -611,15 +627,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 <pre className="trace-output" translate="no" lang="en" dir="ltr">{trace.stdout.replace(/\n$/, '')}</pre>
               </figure>
             )}
-            {/* How this page works (the Owner 06:49: the tools were never introduced): a switch, closed on a wide page and after
-                the first visit, so it costs no room; it names each part and each tool. */}
-            <details className="trace-howto" open={howToOpen && !wide}>
-              <summary>{t.howPage}</summary>
-              <p className="trace-instruction">{t.instruction}</p>
-              <ul className="trace-howto-list">
-                {[t.howGame, t.howStage, t.howTable, t.howTools, t.howAnswer].map(line => <li key={line}><Prose text={line}/></li>)}
-              </ul>
-            </details>
+            {/* The guided tour ("?", GPT S7) now introduces the page (the Owner, 10 Oct 16:43: keep the new tour only); the
+                question's own instruction stays, in view on a phone or tablet and for a screen reader on a wide page. */}
+            <p className={wide ? 'trace-instruction trace-sr' : 'trace-instruction'}>{t.instruction}</p>
           </header>
           <div className="trace-code" data-tour="code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
@@ -643,7 +653,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             <div className="trace-arena" data-tour="game">
             <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
-              run={runButton} say={run ? runSay : undefined}/>
+              run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
             <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
             {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
@@ -651,7 +661,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
             </div>
             <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} runRow={runStep?.row ?? null} canAdd={canAdd} canRemove={canRemove}
-              onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
+              onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
           </div>
           <div className="trace-panel">

@@ -92,7 +92,7 @@ describe('the focus ring in the theme’s primary', () => {
       // The slimes on the game's pastel sky (Relief's 10 Oct 07:06 notes): a dark ring, about 13:1 there.
       'courses/posn/src/trace.css: .trace-game-scene .trace-game-slot:focus-visible → #1b2440',
       // The engine's stones and plots stand on the same pastel ground (brief B5, R2: the one round tracker).
-      'courses/posn/src/trace.css: .trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible → #1b2440',
+      'courses/posn/src/trace.css: .trace-game-scene .scene-stone:focus-visible,.trace-game .scene-plot:focus-visible,.trace-game .garden-plot:focus-visible,.trace-game .garden-packet:focus-visible → #1b2440',
       // The garden's and the train's tags stand on their pastel scenes: the dark ring, as the slimes' (10 Oct).
       'courses/posn/src/trace.css: .trace-game .trace-garden-tag:focus-visible → #1b2440',
     ].sort());

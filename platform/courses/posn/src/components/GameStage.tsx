@@ -20,13 +20,14 @@ import { valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
 import { Boxed, Prose } from './Prose.tsx';
 import { sceneFor } from './scenes/index.ts';
-import { useBeat, useLiveLine } from './scenes/beat.ts';
-import { stageCue } from './feedback.ts';
+import { ACT_MS, still, useDirector, useLiveLine } from './scenes/beat.ts';
+import { actCue, stageCue } from './feedback.ts';
+import { actOf } from '../stage/world.ts';
 
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer }: {
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
@@ -41,6 +42,8 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   quiet?: boolean;
   /** The "Run my answers" button, at the end of the frame's top bar; `say` replaces the game's line while it runs. */
   run?: ReactNode; say?: string;
+  /** The learner's explorer (the app's Avatar), passed to the scene. */
+  explorer?: ReactNode;
 }) {
   const views: CellView[] = rowViews(recipe, family, rows, r, chars, charTargets, settled);
   const roundOf = (row: number) => fill(t.round, { n: row + 1 });
@@ -70,21 +73,9 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // A window of the path around the chosen round, so a long table never grows the panel.
   const from = Math.max(0, Math.min(r - Math.floor(PATH_WINDOW / 2), rows.length - PATH_WINDOW));
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
-  const { Scene, Marker, roundCue, fitsCue, ownTrack } = sceneFor(module, recipe);
+  const { Scene, Marker, roundCue, fitsCue, ownTrack, freshPerRound } = sceneFor(module, recipe);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
-  // A round the child just finished right: its dot pops once (GSAP; a calm or lite device keeps it still).
   const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
-  useEffect(() => {
-    const was = lastWalked.current; lastWalked.current = walkedCount;
-    if (walkedCount <= was || quiet) return;
-    // The module's round sound plays even when the round's dot is outside the path's window (Relief P3).
-    if (roundCue) cue(roundCue);
-    const dot = dots.current[leader];
-    if (!dot) return;
-    let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
-    void loadMotion().then(gsap => { if (gsap && live) tween = gsap.fromTo(dot, { scale: 1 }, { scale: 1.3, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); });
-    return () => { live = false; tween?.progress(1).kill(); };
-  }, [walkedCount, leader, quiet, roundCue]);
   // One tab stop for the path: the arrow keys move between rounds (Relief 14:19 P3).
   const step = (event: KeyboardEvent, k: number) => {
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;
@@ -109,46 +100,80 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const loopHolds = loop && loopFilled && !loop.boxed ? family.holds(loopCheck, loopValues, chars) : null;
   // A plain loop false at this row's start, or a nested one whose inner and outer checks both fail at its end (P2 2).
   const outerHolds = loop?.outerNext && loopUsable ? family.holds(loop.outerNext, loopValues, chars) : null;
-  // Only when the loop's own cell fits (or has no check): a wrong start value is a look again, never the end (P2 7).
-  const loopCellOk = !!loop && (!recipe.cells[loop.column]?.recipe ? true : views[loop.column]?.mark === 'fits');
+  // Only when the loop's own cell fits: a wrong start value is a look again, never the end (P2 7), and a cell the code cannot
+  // check never ends the loop or cheers (Relief 21:57, plan 1.3: no computed end).
+  const loopCellOk = !!loop && views[loop.column]?.mark === 'fits';
   const ended = !!loop && loopCellOk && loopHolds === false && (!loop.next || outerHolds === false);
   // The game's line, in the clear view's words (P2 11): the example, a cell with no check (a printed value is shown, never
   // marked), the end, the mark, or what to do next.
   const mine = norm(rows[r]?.[col]);
   // A box the stage cannot check still answers (the Owner 06:45): saved for any value, brighter when it fits the child's pattern.
   const soft = !current?.recipe && r >= example && settled(col) ? softMark(rows, r, col) : null;
-  // The character cheers for a saved value too (never silent); the words say saved / fits your pattern, never right.
-  const sceneView = view && soft ? { ...view, mark: 'fits' as const } : view;
+  // A saved or own-pattern value gets a calm, neutral beat with its own words; only a checked fits cheers (the Owner, 10 Oct
+  // 21:32, reversing 06:45). The scene gets the cell's real mark (view below), so it never plays the happy act for it.
   // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
   // on a move to another box. Bright only for checked fits; own-pattern and saved stay neutral (S2). The pinned copy
-  // (quiet) plays nothing, so a sound never plays twice.
+  // (quiet) plays the beat without its sound, so a sound never plays twice and the phone's pinned scene still moves.
   const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
+  // The Director (v2 plan 3.0): the column's neutral act first (the same for any value), then the mark's react.
+  const act = actOf(recipe, col);
+  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
+  const phase = stage.phase;
+  // The neutral act holds the verdict's words too: the line under the scene and the live line wait for the react.
+  const holding = phase === 'highlight' || phase === 'act';
   // The game's live line (brief 3.13, check 56): the loop's end and the reached flag, from committed values, at most one every 2 s.
-  const live = useLiveLine(won ? 'won' : ended ? 'ended' : '');
-  const phase = useBeat(`${r}-${col}`, beatMark, stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
-  const says = ended ? t.gameEnded : r < example ? t.stageGiven
+  const live = useLiveLine(won ? 'won' : ended && !holding ? 'ended' : '');
+  // A round the child just finished right: its sound and its dot's pop are the verdict, so they wait for the commit's react
+  // (v2 plan 3.0: never during the neutral act). A burst that cut the beat, or a still device, plays them without waiting.
+  const tween = useRef<{ progress: (value: number) => { kill: () => void } } | null>(null);
+  const roundDue = useRef<ReturnType<typeof setTimeout> | null>(null); const latest = useRef({ leader, roundCue }); latest.current = { leader, roundCue };
+  const celebrate = () => {
+    roundDue.current = null;
+    // The module's round sound plays even when the round's dot is outside the path's window (Relief P3).
+    if (latest.current.roundCue) cue(latest.current.roundCue);
+    const dot = dots.current[latest.current.leader];
+    if (dot) void loadMotion().then(gsap => { if (gsap) { tween.current?.progress(1).kill(); tween.current = gsap.fromTo(dot, { scale: 1 }, { scale: 1.3, duration: 0.15, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); } });
+  };
+  useEffect(() => {
+    const was = lastWalked.current; lastWalked.current = walkedCount;
+    if (walkedCount <= was || quiet) return;
+    if (still()) { celebrate(); return; }
+    if (roundDue.current) clearTimeout(roundDue.current);
+    roundDue.current = setTimeout(celebrate, ACT_MS.highlight + ACT_MS.act.step! + ACT_MS.react);
+  }, [walkedCount, quiet]);
+  useEffect(() => { if (phase === 'react' && roundDue.current) { clearTimeout(roundDue.current); celebrate(); } }, [phase]);
+  useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); tween.current?.progress(1).kill(); }, []);
+  const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
+  const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
+  // A20 (v2 plan 10.4): before the child writes anything in this lesson, the game's line teaches the page's verbs.
+  const blank = rows.slice(example).every(each => each.every(cell => !norm(cell)));
+  // The line under the scene says the verdict with the scene, from the react on (Relief 00:28 P2 53); during the neutral
+  // act it shows the child's own value being worked out.
+  const says = holding ? (mine ? '…' : t.gameIdle) : ended ? t.gameEnded : r < example ? t.stageGiven
     : !current?.recipe ? (mine ? <>{current?.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {mine}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{mine}</code></>}{soft && <> · {soft === 'pattern' ? t.softPattern : t.softSaved}</>}</> : t.stageNoCheck)
     : view?.mark === 'fits' ? t.gameFits : view?.mark === 'look' ? t.gameLook
-    : mine ? '…' : t.gameIdle;
+    : mine ? '…' : blank ? t.gameLegend : t.gameIdle;
+  // A19 (v2 plan 10.4): the state in words over the game, with the child's own written rounds counted (never a loop value,
+  // never a count the code decides). Visual only: the section keeps its name, and the stage's live region says each mark.
+  const hud = <>{run && say ? t.hudRunning : r < example ? t.hudExample : t.hudWriting}{model.rounds.length > 0 && <span className="trace-game-count"> · {fill(t.hudWritten, { n: model.rounds.length })}</span>}</>;
   return (
     <section className="trace-game" aria-labelledby={`${id}-game`} data-beat={phase === 'idle' ? undefined : phase}>
       <div className="trace-game-top">
-        <h4 id={`${id}-game`} className="trace-game-title">{t.gameTitle}</h4>
+        <h4 id={`${id}-game`} className="trace-game-title"><span className="trace-sr">{t.gameTitle}</span><span aria-hidden="true">{hud}</span></h4>
         <span className="trace-game-round">{t.gameRound} {r + 1}</span>
         {loop && (
-          <span className="trace-game-check" data-holds={loopHolds === null ? undefined : String(loopHolds)}>
+          <span className="trace-game-check">
             <code translate="no" lang="en" dir="ltr"><Boxed text={loopFilled ?? loopCheck} locale={locale}/></code>
-            {/* A nested table's inner check false with the outer one going on reads "False: x moves on", not an ending. */}
-            {loopHolds !== null && <b>{loopHolds ? t.gameTrue : loop.next && outerHolds !== false ? <Prose text={fill(t.gameNextOuter, { outer: loop.outer ?? '' })}/> : t.gameFalse}</b>}
+            {/* The check with the child's own values only: no computed True/False (brief 13 and 20a; no child-written end-check column exists). */}
           </span>
         )}
         {run}
       </div>
       {/* The module's own scene in the shared frame (the game slot: scenes/index.ts). */}
-      <Scene key={`round-${r}`} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={sceneView}
+      <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
-        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase}/>
+        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer}/>
       <p className="trace-game-says" aria-hidden="true">{say ?? says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}

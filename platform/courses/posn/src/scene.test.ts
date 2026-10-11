@@ -6,15 +6,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { boxed } from './box.ts';
 import { traceLessons } from './lessons.ts';
-import { posn2560q1, posn2560q2 } from './lessons/theory2560.ts';
+import { posn2560q1, posn2560q2, posn2560q3 } from './lessons/theory2560.ts';
 import { posn2564q2, posn2564q3 } from './lessons/theory2564.ts';
-import { BeatDriver, BEAT_MS, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
+import { ACT_MS, BeatDriver, BEAT_MS, CUE_MERGE_MS, Director, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
 import { sceneFor } from './components/scenes/index.ts';
+import { bedGroups, plotLayout } from './components/scenes/gardenLayout.ts';
+import { lower, p95, pickTier } from './components/scenes/stage3d.ts';
 import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx';
 import { copyFor } from './components/shared.ts';
 import { posn2564q6 } from './lessons/theory2564.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
 import { codeLiterals, drawable, runLog, runPlan, sceneModel, SCENE_SLOTS, shapeOf } from './stage/scene.ts';
+import { actOf, worldOf } from './stage/world.ts';
 import { TracePlayground } from './TracePlayground.tsx';
 import { deriveRounds, isCharVar, lessonLines, paperRows } from './trace-core.ts';
 import type { CompiledTrace, TraceLesson } from './types.ts';
@@ -77,6 +80,35 @@ describe('scene model: slots, Mok and the goal (checks 15 and 16)', () => {
       if (!s.recipe.loop?.boxed) continue;
       expect(model(s, sheet(s, s.real.slice(s.lesson.table.example))).goal, raw.id).toBe('fog');
     }
+  });
+  it('an event-row table (2560 Q3, Relief 20:29): the printed check reads the child’s own x; past the end the goal is saved, never reached', async () => {
+    const s = await setup(posn2560q3);
+    expect(s.recipe.loop).toBeNull();
+    expect(s.recipe.ends).toEqual({ check: 'x<=60', name: 'x', column: 0 });
+    const mine = s.real.slice(s.lesson.table.example);
+    expect(model(s, sheet(s, mine)).goal).toBe('fog');
+    // The child's own x, never a computed x+7: 60 still passes x<=60, 63 does not (whatever the sum says).
+    expect(model(s, sheet(s, [...mine, ['60', 'W']])).goal).toBe('fog');
+    expect(model(s, sheet(s, [...mine, ['63', 'W']])).goal).toBe('saved');
+    expect(model(s, sheet(s, [...mine.slice(0, 2), ['99', '']])).goal).toBe('saved');
+    // A value still being typed does not count yet.
+    const typing = sheet(s, [...mine, ['63', '']]);
+    expect(sceneModel({ recipe: s.recipe, family: cFamily, rows: typing, row: typing.length - 1, col: 0, example: s.lesson.table.example, chars: s.chars,
+      charTargets: s.charTargets, settled: () => false }).goal).toBe('fog');
+    // The counter cell is never checked: no stone of it turns into a look again or a fits.
+    expect(s.recipe.cells[0]?.recipe).toBeUndefined();
+  });
+  it('every event-row or then table: the real rows never end the goal; only plain unboxed checks without an outer loop get an end check', async () => {
+    let seen = 0;
+    for (const raw of traceLessons.filter(lesson => lesson.table.rowsWhen || lesson.table.then)) {
+      const s = await setup(raw);
+      expect(s.recipe.loop, raw.id).toBeNull();
+      if (raw.table.outer || s.recipe.ends === undefined) { expect(!!raw.table.outer || !s.recipe.ends, raw.id).toBe(true); continue; }
+      expect(s.recipe.ends.check, raw.id).not.toContain('□');
+      expect(model(s, sheet(s, s.real.slice(s.lesson.table.example))).goal, raw.id).toBe('fog');
+      seen++;
+    }
+    expect(seen).toBeGreaterThanOrEqual(5);
   });
 });
 
@@ -193,6 +225,21 @@ describe('the beat (checks 37, 38 and 54)', () => {
     expect(BEAT_MS.highlight + BEAT_MS.act + BEAT_MS.react).toBeLessThanOrEqual(900);
     vi.useRealTimers();
   });
+  it('a silent beat (the phone pinned copy) runs the same phases with no sound; bursts and calm still apply (Relief 20:17 P2 38)', () => {
+    vi.useFakeTimers();
+    const d = driver();
+    d.beat.commit('fits', true);
+    vi.advanceTimersByTime(BEAT_MS.highlight + BEAT_MS.act + BEAT_MS.react);
+    expect(d.phases).toEqual(['highlight', 'act', 'react', 'idle']); expect(d.sounds).toEqual([]);
+    vi.advanceTimersByTime(1000);
+    for (let k = 0; k < 5; k++) { d.beat.commit('look', true); vi.advanceTimersByTime(50); }
+    vi.advanceTimersByTime(2000);
+    expect(d.phases.filter(phase => phase === 'highlight')).toHaveLength(2); expect(d.sounds).toEqual([]);
+    const calm = driver(true);
+    calm.beat.commit('fits', true);
+    expect(calm.phases).toEqual([]); expect(calm.sounds).toEqual([]);
+    vi.useRealTimers();
+  });
   it('20 commits in one second give one animated beat and one sound; a cut beat ends at idle (the static state)', () => {
     vi.useFakeTimers();
     const d = driver();
@@ -305,7 +352,7 @@ describe('"Run my answers" (the Owner, 10 Oct 13:39)', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: posn2560q1, locale, trace }));
       const top = html.slice(html.indexOf('class="trace-game-top"'), html.indexOf('class="trace-game-scene'));
-      expect(top).toContain(locale === 'en' ? '>Run my answers</button>' : '>เล่นคำตอบในตาราง</button>');
+      expect(top).toContain(locale === 'en' ? '<span data-on="true">Run my answers</span><span>Stop</span></span></button>' : '<span data-on="true">เล่นคำตอบในตาราง</span><span>หยุด</span></span></button>');
       const t = copyFor(locale, posn2560q1);
       for (const key of ['runMine', 'runStop', 'runGoing', 'runLook', 'runAllFit', 'runNothing', 'runWhereLine'] as const)
         expect(String(t[key]).replace(/\{[a-z]+\}/g, ''), key).not.toMatch(/\d/);
@@ -330,5 +377,145 @@ describe('the run log (the Owner, 10 Oct 14:22)', () => {
     expect(stop.inputs).toEqual([{ name: 'sum', value: rows[example][2], before: true }, { name: 'y', value: rows[example + 1][1], before: false }]);
     const right = s.real[example + 1][2];
     expect([stop.wrote, ...stop.inputs.map(input => input.value)]).not.toContain(right);
+  });
+});
+
+describe('Track face hook (GPT S10: a meadow stone shows the child’s own counter)', () => {
+  it('committed stones show face(row); the default is the round number; the next stone stays blank; labels and keys unchanged', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const rows = sheet(s, [...s.real.slice(example, example + 2), ['', '', '', '']]);
+    const m = model(s, rows, example + 2, 0);
+    const t = copyFor('en', s.lesson);
+    const props = { t, model: m, roundOf: (row: number) => `Round ${row + 1}`, onPick: () => undefined };
+    const plain = renderToStaticMarkup(createElement(Track, props));
+    const faced = renderToStaticMarkup(createElement(Track, { ...props, face: (row: number) => `v${rows[row][0]}` }));
+    expect([...plain.matchAll(/class="scene-stone-n">([^<]*)</g)].map(match => match[1])).toEqual([String(example + 1), String(example + 2)]);
+    expect([...faced.matchAll(/class="scene-stone-n">([^<]*)</g)].map(match => match[1])).toEqual([`v${rows[example][0]}`, `v${rows[example + 1][0]}`]);
+    // Only the stones' faces differ: the next stone, labels, tab stop and states are the same markup.
+    expect(faced.replace(/class="scene-stone-n">[^<]*</g, '')).toBe(plain.replace(/class="scene-stone-n">[^<]*</g, ''));
+    expect(faced).toMatch(/<button[^>]*data-next=""[^>]*aria-label="The next round"[^>]*><\/button>/);
+  });
+});
+
+describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 3.0, 5.1, 5.2; gate 1)', () => {
+  it('worldOf keeps every value the child wrote and every code literal; a planted derived number reads "?" (mutation check)', async () => {
+    for (const raw of traceLessons.slice(0, 12)) {
+      const s = await setup(raw);
+      const example = s.lesson.table.example;
+      const rows = sheet(s, s.real.slice(example, example + 3));
+      const m = model(s, rows);
+      const w = worldOf(m);
+      expect(w.holders.map(holder => holder.text), raw.id).toEqual(m.holders.map(holder => holder.text));
+      expect(w.tray?.text ?? null, raw.id).toBe(m.tray?.text ?? null);
+      expect(w.plate, raw.id).toBe(m.plate);
+      expect('allowed' in w, raw.id).toBe(false);
+    }
+    const s = await setup(posn2560q1);
+    const m = model(s, sheet(s, [['1', '2', '2', '3']]), 1, 1);
+    const leak = '987654321';
+    expect(m.allowed.has(leak)).toBe(false);
+    const planted = { ...m, holders: m.holders.map((holder, k) => (k === 0 ? { ...holder, text: leak } : holder)), tray: { name: 'x', text: `x = ${leak}`, mark: 'pending' as const },
+      index: { name: 'i', text: leak, values: ['1', leak] }, beds: [{ key: leak, rows: [1] }], plate: `y = ${leak}` };
+    const w = worldOf(planted);
+    expect(w.holders[0]?.text).toBe('?');
+    expect([w.tray?.text, w.index?.text, w.index?.values[1], w.beds[0]?.key, w.plate]).toEqual(['?', '?', '?', '?', '?']);
+    expect(JSON.stringify(w)).not.toContain(leak);
+    expect(Object.isFrozen(w)).toBe(true);
+  });
+  it('the world module has only type imports: a renderer that reads it has no import path to the run, the trace or the answer', () => {
+    const source = readFileSync(new URL('./stage/world.ts', import.meta.url), 'utf8');
+    const imports = source.match(/^import[^;]*;/gm) ?? [];
+    expect(imports.length).toBeGreaterThan(0);
+    for (const line of imports) expect(line).toMatch(/^import type /);
+  });
+  it('planted: rounds whose loop value the child wrote and settled, the same for right and wrong values; examples and typing excluded', async () => {
+    const s = await setup(posn2560q1);
+    const example = s.lesson.table.example;
+    const right = sheet(s, s.real.slice(example, example + 3));
+    const wrong = sheet(s, s.real.slice(example, example + 3).map(row => row.map(() => '77')));
+    expect(model(s, right).planted).toEqual([1, 2, 3]);
+    expect(model(s, wrong).planted).toEqual(model(s, right).planted);
+    const typing = sceneModel({ recipe: s.recipe, family: cFamily, rows: right, row: 3, col: s.recipe.loop!.column, example, chars: s.chars, charTargets: s.charTargets, settled: () => false });
+    expect(typing.planted).toEqual([1, 2]);
+    const blank = sheet(s, [['', '5', '', '']]);
+    expect(model(s, blank).planted).toEqual([]);
+  });
+  it('Garden v3 layout independence (v3 plan §2.1): plot and bed places come from table positions only, never a value', async () => {
+    // Before any value: every lesson with the same number of examples draws the same plots, in the same places, no beds.
+    const blank = new Map<number, string>();
+    for (const raw of traceLessons) {
+      const s = await setup(raw);
+      const w = worldOf(model(s, sheet(s, []), s.lesson.table.example, 0));
+      const shown = JSON.stringify([plotLayout(w), bedGroups(w)]);
+      expect(shown, raw.id).toBe(blank.get(w.given) ?? shown);
+      blank.set(w.given, shown);
+      expect(bedGroups(w), raw.id).toEqual([]);
+    }
+    // Right and wrong values in the same cells open the same plots in the same places, even when the wrong outer values
+    // make different beds: plot spacing never shows where a bed starts.
+    const s = await setup(posn2564q3);
+    const example = s.lesson.table.example;
+    const outer = s.recipe.cells.find(cell => cell.kind === 'start' && cell.target === s.recipe.loop!.outer)!.column;
+    const right = sheet(s, s.real.slice(example, example + 3));
+    const wrong = sheet(s, s.real.slice(example, example + 3).map((row, i) => row.map((_, c) => (c === outer ? ['77', '78', '77'][i]! : '77'))));
+    expect(bedGroups(worldOf(model(s, wrong))).length).not.toBe(bedGroups(worldOf(model(s, right))).length);
+    expect(plotLayout(worldOf(model(s, wrong)))).toEqual(plotLayout(worldOf(model(s, right))));
+    expect(plotLayout(worldOf(model(s, right))).map(each => each.row)).toEqual([example, example + 1, example + 2, example + 3]);
+    // Beds are keyed by the child's own text, in the child's order.
+    expect(bedGroups(worldOf(model(s, wrong))).map(bed => bed.key)).toEqual(['77', '78', '77']);
+    // The next plot goes only when the scene says there is no next round (a held world keeps it through the act).
+    const ended = { ...worldOf(model(s, right)), next: false };
+    expect(plotLayout(ended).map(each => each.row)).toEqual([example, example + 1, example + 2]);
+  });
+  it('IslandStage3D tiers (v3 plan §1.7): phones start Low, strong PCs High, the rest Medium; the probe only steps down', () => {
+    expect([pickTier({ coarse: true, cores: 16, memory: 16 }), pickTier({ cores: 8, memory: 8 }), pickTier({ cores: 8 }), pickTier({})]).toEqual(['low', 'high', 'medium', 'medium']);
+    expect([lower('high'), lower('medium'), lower('low')]).toEqual(['medium', 'low', 'low']);
+    expect([p95([]), p95([5]), p95(Array.from({ length: 100 }, (_, k) => k + 1))]).toEqual([0, 5, 96]);
+  });
+  it('actOf picks the neutral act from the column alone: the loop variable steps, the outer loop moves on, any other line works', async () => {
+    const q1 = await setup(posn2560q1);
+    expect(actOf(q1.recipe, q1.recipe.loop!.column)).toBe('step');
+    expect(q1.recipe.cells.filter(cell => cell.column !== q1.recipe.loop!.column).map(cell => actOf(q1.recipe, cell.column))).toEqual(q1.recipe.cells.slice(1).map(() => 'work'));
+    const q3 = await setup(posn2564q3);
+    const outer = q3.recipe.cells.find(cell => cell.kind === 'start' && cell.target === q3.recipe.loop!.outer)!;
+    expect(actOf(q3.recipe, outer.column)).toBe('outer');
+    const ev = await setup(posn2560q3);
+    expect(actOf(ev.recipe, 0)).toBe('step');
+    expect(actOf(ev.recipe, 99)).toBe('work');
+    expect(actOf.length).toBe(2);
+  });
+  it('the Director: the neutral act has one length for right and wrong values; the verdict follows; under 900 ms in all', () => {
+    vi.useFakeTimers();
+    const timeline = (mark: string) => {
+      const seen: string[] = []; const sounds: string[] = []; const start = Date.now();
+      const d = new Director(stage => seen.push(`${Date.now() - start}:${stage.phase}:${stage.act ?? ''}:${stage.verdict ?? ''}`), name => sounds.push(`${Date.now() - start}:${name}`), () => false);
+      d.commit('step', 'tap'); d.verdict(mark, mark === 'fits' ? 'fits' : 'look');
+      vi.advanceTimersByTime(2000);
+      return { seen, sounds };
+    };
+    const right = timeline('fits'), wrong = timeline('look');
+    const act = ACT_MS.highlight + ACT_MS.act.step!;
+    expect(right.seen).toEqual(['0:highlight:step:', `${ACT_MS.highlight}:act:step:`, `${act}:react:step:fits`, `${act + ACT_MS.react}:idle::`]);
+    expect(wrong.seen.map(line => line.replace(':look', ':fits'))).toEqual(right.seen);
+    // Every action keeps its own sound (at the merge window); the verdict's sound comes with its react (plan 5.4).
+    expect(right.sounds).toEqual([`${CUE_MERGE_MS}:tap`, `${act}:fits`]);
+    // R3: act 360-500 ms; every beat under 900 ms.
+    for (const length of Object.values(ACT_MS.act)) { expect(length).toBeGreaterThanOrEqual(360); expect(length).toBeLessThanOrEqual(500); expect(ACT_MS.highlight + length + ACT_MS.react).toBeLessThanOrEqual(900); }
+    vi.useRealTimers();
+  });
+  it('the Director: a commit with no mark yet plays its own sound; a burst plays one beat and one sound; calm skips the phases but keeps the sound; silent drops only the sound', () => {
+    vi.useFakeTimers();
+    const run = (calm: boolean, act: (d: Director) => void) => {
+      const seen: string[] = []; const sounds: string[] = [];
+      const d = new Director(stage => seen.push(stage.phase), name => sounds.push(name), () => calm);
+      act(d); vi.advanceTimersByTime(3000); return { seen, sounds };
+    };
+    expect(run(false, d => d.commit('work', 'tap'))).toEqual({ seen: ['highlight', 'act', 'idle'], sounds: ['tap'] });
+    const burst = run(false, d => { for (let k = 0; k < 10; k++) { d.commit('step', 'tap'); d.verdict('fits', 'fits'); vi.advanceTimersByTime(50); } });
+    expect(burst.seen.filter(stage => stage === 'highlight')).toHaveLength(1); expect(burst.sounds).toEqual(['tap']);
+    expect(run(true, d => { d.commit('step', 'tap'); d.verdict('fits', 'fits'); })).toEqual({ seen: [], sounds: ['fits'] });
+    expect(run(false, d => { d.commit('step', 'tap', true); d.verdict('fits', 'fits', true); })).toEqual({ seen: ['highlight', 'act', 'react', 'idle'], sounds: [] });
+    vi.useRealTimers();
   });
 });

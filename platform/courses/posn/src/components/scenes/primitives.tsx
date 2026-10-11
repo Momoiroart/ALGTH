@@ -12,7 +12,7 @@ const stateWord = (t: PlayerCopy, state: SlotState) => (state === 'walked' ? `, 
  * Arrow keys move between the stops a group draws (one tab stop): chooses that round and focuses its stop. The scene
  * is drawn again for the new round, so the stop is found by its round inside the game frame, which stays (Relief 12:06).
  */
-function useStops(rows: readonly number[], col: number, onChoose: (row: number, col: number) => void) {
+export function useStops(rows: readonly number[], col: number, onChoose: (row: number, col: number) => void) {
   const onKeyDown = (event: KeyboardEvent<HTMLElement>, row: number) => {
     const at = rows.indexOf(row);
     const to = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? rows[at + 1] : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? rows[at - 1] : undefined;
@@ -29,7 +29,7 @@ function useStops(rows: readonly number[], col: number, onChoose: (row: number, 
  * plain next stone with no number, then fog with Mok at its edge, and the goal at the far end, fogged until the child's
  * end-check cell fits. The explorer stands on the chosen round's stone. Every stone is a button; one tab stop.
  */
-export function Track({ t, model, roundOf, onPick, onChoose = onPick, stoneRef, explorer, mok, goal }: {
+export function Track({ t, model, roundOf, onPick, onChoose = onPick, stoneRef, explorer, mok, goal, face }: {
   t: PlayerCopy; model: SceneModel; roundOf: (row: number) => string;
   onPick: (row: number, col: number) => void;
   /** Chooses a round without moving focus (the arrow keys); defaults to onPick. */
@@ -37,6 +37,11 @@ export function Track({ t, model, roundOf, onPick, onChoose = onPick, stoneRef, 
   /** The frame's handle on a stone (it pops the one just walked). */
   stoneRef?: (row: number) => (node: HTMLButtonElement | null) => void;
   explorer?: ReactNode; mok?: ReactNode; goal?: ReactNode;
+  /**
+   * What a committed stone shows (default: its round number). A scene may show the child's own value there (Longan Meadow:
+   * the counter as typed, GPT S10); it must come from the child's rows, never a computed value. The next stone stays blank.
+   */
+  face?: (row: number) => ReactNode;
 }) {
   const next = model.next ? model.nextRow : -1;
   const stops = [...model.slots.map(slot => slot.row), ...(next >= 0 ? [next] : [])];
@@ -52,7 +57,7 @@ export function Track({ t, model, roundOf, onPick, onChoose = onPick, stoneRef, 
   return (
     <div className="scene-track" role="group" aria-label={t.gameTrack} data-goal={model.goal}>
       {model.earlier.length > 0 && <span className="scene-earlier" aria-hidden="true" title={t.sceneEarlier}>···</span>}
-      {model.slots.map(slot => stop(slot.row, `${roundOf(slot.row)}${stateWord(t, slot.state)}`, <span className="scene-stone-n">{slot.row + 1}</span>, { 'data-state': slot.state }))}
+      {model.slots.map(slot => stop(slot.row, `${roundOf(slot.row)}${stateWord(t, slot.state)}`, <span className="scene-stone-n">{face ? face(slot.row) : slot.row + 1}</span>, { 'data-state': slot.state }))}
       {next >= 0 && stop(next, t.sceneNext, null, { 'data-next': '' })}
       <span className="scene-fog" aria-hidden="true">{model.goal !== 'reached' && mok && <span className="scene-mok">{mok}</span>}</span>
       <span className="scene-goal" data-state={model.goal} aria-hidden="true">

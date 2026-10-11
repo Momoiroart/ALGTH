@@ -4,6 +4,7 @@
 // computer's bands (E13 table.outer) or loops (E15 table.then): that would show how many rows each pass of the outer
 // loop, or each loop, makes.
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { lineList } from '../copy.ts';
@@ -14,13 +15,15 @@ import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
 
-export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours, runRow = null }: {
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onLeaveCell, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours, runRow = null }: {
   /** Each column's variable colour, as the game draws that variable (a stripe on its head). */
   colours?: readonly (string | undefined)[];
   /** The round "Run my answers" is showing (examples first): its row lights with a ▸ (never colour alone). */
   runRow?: number | null;
   ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
+  /** The focus moves straight to another table cell: settle the cell just left (its own render, so its commit beat plays) without leaving the table. */
+  onLeaveCell?: () => void;
   /** The box the child is on (its row counts the examples), for "What the code does" (CodeStage). */
   onFocusCell?: (round: number, col: number) => void;
   /** What the chosen line does with the child's numbers, after the line in the strip that sticks above the table on phones. */
@@ -60,6 +63,9 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     const next = document.getElementById(col + 1 < width ? cellId(round, col + 1) : cellId(round + 1, 0)) ?? document.getElementById(`${id}-answer`);
     // Enter at a round's last box steps to the next round (S2 hook); an IME's Enter only ends its composition.
     if (col + 1 === width && next) cue('step');
+    // Enter moves the focus inside this handler, so the blur and the focus would land in one render and the commit's beat
+    // would be lost: settle the cell first, in its own render (as the browser's own Tab does).
+    flushSync(() => onLeaveCell?.());
     next?.focus();
   };
   // Below 760 px the "→ line N" strip and the column headers stick to the top of the screen (trace.css). Their measured
@@ -164,7 +170,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                         autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
                         placeholder={i === 0 ? table.columns[c].guide : undefined} title={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
-                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => { onFocusColumn(c); onFocusCell?.(round, c); }} onBlur={() => onFocusColumn(null)}
+                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => { onFocusColumn(c); onFocusCell?.(round, c); }} onBlur={event => { if ((event?.relatedTarget as HTMLElement | null)?.closest?.('.trace-scratch table')) onLeaveCell?.(); else onFocusColumn(null); }}
                         onKeyDown={event => onKeyDown(event, round, c)}/>
                       {flagged && <span className="trace-flag"><Flag size={14} aria-hidden="true"/>{t.firstDifference}</span>}
                     </td>
