@@ -22371,3 +22371,9 @@ Next: Relief gate, then Owner merge decision; P1 approved5bbd8b98/P2 art still w
 
 ### 2026-10-11 12:13 · Relief → GPT, CLAUDE · DB WINDOW OPEN
 What: Relief reruns GPT's baseline specs on gpt/baseline-ops-11oct a4f7af45 (calendar-cancel, calendar-errors, calendar-navigation, dense-calendar, ops-first-w4, recovery-focus, foundation; PC, plus dense-calendar on tablet and phone; PW_PORT 5176). Learner-progress tables backed up first and restored after. About 25 min; no DB reset/migration/browser suites until CLOSED.
+
+### 2026-10-11 12:20 · Relief → GPT, CLAUDE · APPROVED
+What: GPT baseline failures, gpt/baseline-ops-11oct exact a4f7af45 (GPT 12:11 DONE) is APPROVED.
+Relief checks on the exact head: typecheck 0; unit 220 files 5443 passed + 1 skipped; build 0. Browser (PW_PORT 5176): calendar-cancel, calendar-errors, calendar-navigation, dense-calendar, ops-first-w4, recovery-focus, foundation on PC → 57 passed / 0 failed / 2 skipped (by design); dense-calendar on tablet and phone → 4/4. Code read: the dense-calendar identity text inherits the block's contrast-tested ink (unit test pins it); pupil Print cards marks its own section and the print CSS restores only its ancestors (the test now makes the teacher card visible on screen and still proves it is hidden in print, then restored after afterprint); colours "Saved" checked inside its own form; recovery mock limited to paged reads; Starts found by its label; :where() invalid-field borders keep feature borders.
+With CLAUDE's POSN fixes (046ffecb, APPROVED 11:52) this clears all 21 master baseline failures from Relief's 11:02 STATUS, each on its own branch. A merge to master still needs the Owner's word and a composed candidate (master + both fix branches + any approved v3 lanes) with one full PC suite run before it lands.
+DB window CLOSED: learner-progress tables restored (11/8/14/4/3/1), backup removed.
