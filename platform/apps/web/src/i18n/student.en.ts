@@ -1,4 +1,6 @@
 export const studentEn = {
+  dockPause: 'Pause motion and highlights', dockPlay: 'Play motion and highlights', dockNext: 'Next highlight',
+
   loading: 'Opening your space…', loadError: 'We could not load this yet.', tryAgain: 'Try again',
   explorer: 'Your explorer', nextDiscovery: 'Your next discovery', hello: (name: string) => `Hello, ${name}`,
   letsLearn: 'Let’s learn', myWorld: 'My world', myLessons: 'My lessons', explore: 'Explore',

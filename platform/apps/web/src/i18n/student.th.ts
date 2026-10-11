@@ -1,6 +1,7 @@
 import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
+  dockPause: 'หยุดภาพเคลื่อนไหวและเรื่องเล่า', dockPlay: 'เล่นภาพเคลื่อนไหวและเรื่องเล่า', dockNext: 'เรื่องถัดไป',
   loading: 'กำลังเปิดพื้นที่เรียนรู้…', loadError: 'ยังเปิดข้อมูลไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
   explorer: 'นักสำรวจของฉัน', nextDiscovery: 'การค้นพบครั้งต่อไป', hello: (name: string) => (name ? `สวัสดี ${name}` : 'สวัสดี'),
   letsLearn: 'ไปเรียนกัน', myWorld: 'โลกของฉัน', myLessons: 'บทเรียนของฉัน', explore: 'เริ่มสำรวจ',

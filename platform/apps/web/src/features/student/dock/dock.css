@@ -1,0 +1,25 @@
+.dock-hero{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:32px;align-items:center;margin:0 0 32px;padding:24px;background:var(--color-primary-soft);border-radius:28px}
+.dock-art{position:relative;min-width:0;min-height:340px;align-self:stretch;border-radius:20px;overflow:hidden;background:#bacbdb}
+.dock-still,.dock-canvas{position:absolute;inset:0}.dock-still>img{width:100%;height:100%;object-fit:cover}.dock-still>svg{position:absolute;width:25%;height:auto;bottom:17%;left:32%}
+.dock-canvas{opacity:0;pointer-events:none}.dock-canvas canvas{display:block;width:100%;height:100%}.dock-hero[data-ready] .dock-canvas{opacity:1}.dock-hero[data-ready] .dock-still{visibility:hidden}
+.dock-explorer{position:absolute;right:4%;bottom:7%;filter:drop-shadow(0 6px 6px #2314381f)}.dock-explorer .explorer-avatar{max-width:30vw;max-height:30vw}
+.dock-content{min-width:0}.dock-content h1{font-size:clamp(24px,3vw,38px);margin:0 0 8px;overflow-wrap:anywhere}.dock-content p{overflow-wrap:anywhere}.dock-content .level-row{margin-top:16px}
+.dock-speech{display:flex;align-items:center;gap:12px;margin:24px 0 8px;padding:16px 20px;border-radius:22px 22px 22px 4px;background:var(--color-surface);color:var(--color-ink);line-height:1.7}
+.dock-speaker{flex:none;width:48px;height:56px}.dock-speech ul{padding:0;margin:0;list-style:none;min-width:0}.dock-speech li{overflow-wrap:anywhere}.dock-speech li+li:not([hidden]){margin-top:8px}
+.dock-controls{display:flex;flex-wrap:wrap;gap:8px}.dock-controls button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);color:var(--color-ink);font:inherit;cursor:pointer}.dock-controls small{color:var(--color-muted)}
+@media(min-width:701px){html:not([data-motion=calm]) .dock-hero:not([data-paused]) .dock-explorer{animation:dock-breathe 4s ease-in-out infinite}}
+@keyframes dock-breathe{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.dock-explorer [data-life=eyes]{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){html:not([data-motion=calm]) .dock-hero:not([data-paused]) .dock-explorer [data-life=eyes]{animation:dock-blink 5.6s ease-in-out infinite}}
+@keyframes dock-blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
+@media(max-width:950px){.dock-hero{gap:20px;padding:20px;grid-template-columns:minmax(240px,.9fr) minmax(280px,1.1fr)}}
+@media(max-width:700px){.dock-hero{grid-template-columns:minmax(0,1fr);gap:16px;padding:16px}.dock-art{min-height:230px}.dock-explorer{right:8%;bottom:6%}.dock-speech{margin-top:18px;padding:12px 16px}.dock-content h1{font-size:26px}}
+@media(prefers-reduced-motion:reduce){.dock-explorer,.dock-explorer [data-life=eyes]{animation:none!important}}
+/* A single native transition surface; controls remain real DOM, unsupported browsers keep their usual cut. */
+main[data-learner]{view-transition-name:learner-page}
+::view-transition-old(learner-page){animation:learner-out 140ms ease-out both}
+::view-transition-new(learner-page){animation:learner-in 220ms ease-out both}
+@keyframes learner-out{to{opacity:0;transform:translateY(-4px)}}
+@keyframes learner-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){::view-transition-old(learner-page),::view-transition-new(learner-page){animation:none}}
+html[data-motion=calm] main[data-learner]{view-transition-name:none}

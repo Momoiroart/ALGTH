@@ -32,6 +32,10 @@ export function disposeModels(roots: THREE.Object3D[]) {
 
 export type ModelRequest = { promise: Promise<JourneyModels>; dispose: () => void };
 export function loadJourneyModels(renderer: THREE.WebGLRenderer): ModelRequest {
+  return loadModels(renderer, MODEL_NAMES);
+}
+/** A lobby mounts only its dock, boat and current island/friend. */
+export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, names: readonly T[]) {
   const abort = new AbortController(), manager = new THREE.LoadingManager();
   manager.setURLModifier(url => url.endsWith('basis_transcoder.js') ? basisJS : url.endsWith('basis_transcoder.wasm') ? basisWasm : url);
   const ktx = new KTX2Loader(manager).setTranscoderPath('journey-basis/').setWorkerLimit(1).detectSupport(renderer);
@@ -39,7 +43,7 @@ export function loadJourneyModels(renderer: THREE.WebGLRenderer): ModelRequest {
   const loaded: THREE.Object3D[] = [];
   let disposed = false;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
-  const promise = Promise.all(MODEL_NAMES.map(async name => {
+  const promise = Promise.all(names.map(async name => {
     const url = urls[`./assets/runtime/${name}.glb`];
     if (!url) throw new Error('journey-model-missing');
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
@@ -48,7 +52,7 @@ export function loadJourneyModels(renderer: THREE.WebGLRenderer): ModelRequest {
     if (disposed) { disposeModels([data.scene]); throw new Error('journey-disposed'); }
     loaded.push(data.scene);
     return [name, data] as const;
-  })).then(entries => Object.fromEntries(entries) as JourneyModels).catch(error => { dispose(); throw error; });
+  })).then(entries => Object.fromEntries(entries) as Record<T, GLTF>).catch(error => { dispose(); throw error; });
   return { promise, dispose };
 }
 

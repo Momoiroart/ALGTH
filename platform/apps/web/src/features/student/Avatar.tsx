@@ -41,7 +41,7 @@ function Human({ value, shirt }: { value: ExplorerAvatar; shirt: string }) {
     {hair === 'bun' && <circle cx="100" cy="21" r="15" fill="#46354a"/>}
     <path d={hairPath} fill="#46354a"/>
     {face === 'glasses' && <g fill="none" stroke={ink} strokeWidth="3"><rect x="71" y="58" width="24" height="18" rx="6"/><rect x="105" y="58" width="24" height="18" rx="6"/><path d="M95 65h10"/></g>}
-    <circle cx="83" cy="65" r="3" fill={ink}/><circle cx="117" cy="65" r="3" fill={ink}/>
+    <g data-life="eyes"><circle cx="83" cy="65" r="3" fill={ink}/><circle cx="117" cy="65" r="3" fill={ink}/></g>
     <path d={face === 'happy' ? 'M88 78q12 17 24 0Z' : 'M90 79q10 9 20 0'} stroke="#723c46" fill={face === 'happy' ? '#fff' : 'none'} strokeWidth="3" strokeLinecap="round"/>
   </>;
 }
@@ -60,15 +60,15 @@ function Robot({ value, shirt }: { value: ExplorerAvatar; shirt: string }) {
     {antenna === 'dish' && <><path d="M100 36V24" stroke="#6b7890" strokeWidth="4"/><path d="M84 22q16 12 32 0" fill="#f7c948" stroke="#6b7890" strokeWidth="3"/></>}
     <rect x="56" y="34" width="88" height="62" rx="20" fill={metal}/>
     <rect x="66" y="44" width="68" height="42" rx="12" fill="#1f2440"/>
-    {screen === 'visor' && <><rect x="74" y="57" width="52" height="12" rx="6" fill={glow}/><path d="M92 77h16" stroke={glow} strokeWidth="3" strokeLinecap="round"/></>}
-    {screen === 'pixel' && <><rect x="80" y="54" width="8" height="8" fill={glow}/><rect x="112" y="54" width="8" height="8" fill={glow}/><path d="M86 72h4v4h20v-4h4" stroke={glow} strokeWidth="4" fill="none"/></>}
-    {screen === 'smile' && <><circle cx="85" cy="60" r="5" fill={glow}/><circle cx="115" cy="60" r="5" fill={glow}/><path d="M88 72q12 10 24 0" stroke={glow} strokeWidth="3" fill="none" strokeLinecap="round"/></>}
+    {screen === 'visor' && <><g data-life="eyes"><rect x="74" y="57" width="52" height="12" rx="6" fill={glow}/></g><path d="M92 77h16" stroke={glow} strokeWidth="3" strokeLinecap="round"/></>}
+    {screen === 'pixel' && <><g data-life="eyes"><rect x="80" y="54" width="8" height="8" fill={glow}/><rect x="112" y="54" width="8" height="8" fill={glow}/></g><path d="M86 72h4v4h20v-4h4" stroke={glow} strokeWidth="4" fill="none"/></>}
+    {screen === 'smile' && <><g data-life="eyes"><circle cx="85" cy="60" r="5" fill={glow}/><circle cx="115" cy="60" r="5" fill={glow}/></g><path d="M88 72q12 10 24 0" stroke={glow} strokeWidth="3" fill="none" strokeLinecap="round"/></>}
   </>;
 }
 
 function Alien({ value, shirt }: { value: ExplorerAvatar; shirt: string }) {
   const tone = pick(tones, value.tone); const eyes = pick(eyeCounts, value.eyes); const ears = pick(earStyles, value.ears);
-  const eye = (cx: number, cy: number, r: number) => <g key={cx}><circle cx={cx} cy={cy} r={r} fill="#fff"/><circle cx={cx + r * .2} cy={cy + r * .15} r={r * .5} fill={ink}/></g>;
+  const eye = (cx: number, cy: number, r: number) => <g key={cx} data-life="eyes"><circle cx={cx} cy={cy} r={r} fill="#fff"/><circle cx={cx + r * .2} cy={cy + r * .15} r={r * .5} fill={ink}/></g>;
   return <>
     <path d="M69 136h62l-5 40h-23l-3-22-3 22H74Z" fill={legs}/>
     <path d="M63 102Q100 85 137 102L132 146H68Z" fill={shirt}/>
