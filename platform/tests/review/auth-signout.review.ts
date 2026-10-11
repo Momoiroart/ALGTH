@@ -1,3 +1,4 @@
+import { openSignIn, revealSignIn } from '../support/sign-in';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type BrowserContext, type Page, type TestInfo } from '@playwright/test';
@@ -82,6 +83,7 @@ async function guardWrites(context: BrowserContext, app: string, email: string, 
 }
 
 async function signIn(page: Page, copy: Copy, kind: 'student' | 'adult', identifier: string) {
+  await revealSignIn(page);
   const choice = page.getByRole('button', { name: kind === 'student' ? copy.student : copy.adult, exact: true });
   await choice.click();
   await expect(choice).toHaveAttribute('aria-pressed', 'true');
@@ -155,7 +157,7 @@ for (const locale of ['th', 'en'] as const) test(`offline sign-out notice: ${loc
   guard.labels.set(page, 'tab 1');
 
   // Sign in as the teacher through the app's own form, in the chosen language.
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await signIn(page, copy, 'adult', teacher);
   await teacherHome(page, locale);
@@ -324,7 +326,7 @@ for (const locale of ['th', 'en'] as const) test(`sign-in and opening failures: 
 
   // 06. No answer to Sign in: the form says it could not connect, not that the password is wrong.
   guard.phase = '06 sign-in, network down';
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.route(isToken, route => route.abort('failed'));
   await signIn(page, copy, 'adult', teacher);
@@ -437,7 +439,7 @@ test('account card: the four public demo roles sign in on this server', async ({
       const guard = await guardWrites(context, app, email, false);
       const page = await context.newPage();
       guard.labels.set(page, actor.role); guard.phase = 'role sign-in';
-      await page.goto('/login');
+      await openSignIn(page);
       await page.locator('.language-switch select').selectOption('en');
       await signIn(page, authEn, actor.kind, actor.identifier);
       await page.waitForURL(url => url.pathname === actor.home, { timeout: 30_000 });

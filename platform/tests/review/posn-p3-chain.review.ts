@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { posn2566mq3 as sumLesson, posn2566mq4 as setsLesson } from '../../courses/posn/src/lessons/theory2566m';
@@ -56,7 +57,7 @@ async function serve(page: Page) {
   await page.route('**/rest/v1/rpc/complete_lesson', route => route.fulfill({ json: { completed: true, alreadyCompleted: false, xpAwarded: 70, totalXp: 70, level: 1 } }));
 }
 async function signIn(page: Page, user: string, locale: Locale) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);

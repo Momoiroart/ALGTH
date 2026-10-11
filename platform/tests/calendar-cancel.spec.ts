@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { expect, test, type Page, type Route } from '@playwright/test';
 import { calendarEn } from '../apps/web/src/i18n/calendar.en';
 import { calendarTh } from '../apps/web/src/i18n/calendar.th';
@@ -17,7 +18,7 @@ const sessions = Object.entries(dates).map(([key, day], index) => ({
 }));
 
 async function login(page: Page, locale: 'en' | 'th', role: 'admin' | 'teacher' = 'admin') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(`demo.${role}.a@example.test`);

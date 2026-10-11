@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import {test,expect} from '@playwright/test';
 import {runLocalSql,seedPassword} from './support/local-db';
 
@@ -6,7 +7,7 @@ test('admin creates a teacher and the new login works',async({page},info)=>{
   const email=`browser-teacher-${Date.now()}-${info.project.name}@example.test`;
   let createdId='';
   try {
-    await page.goto('/login');await page.locator('.language-switch select').selectOption('en');
+    await openSignIn(page);await page.locator('.language-switch select').selectOption('en');
     await page.locator('.auth-kind button').nth(1).click();await page.locator('#login-identifier').fill('demo.admin.a@example.test');
     await page.locator('#login-password').fill(seedPassword);await page.locator('form .auth-primary').click();await page.waitForURL(/\/admin$/);
     await page.goto('/admin/classes');const panel=page.locator('details').filter({has:page.locator('summary').filter({hasText:'Create a teacher account'})});

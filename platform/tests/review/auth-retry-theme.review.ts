@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type BrowserContext, type Page, type Route, type TestInfo } from '@playwright/test';
@@ -140,7 +141,7 @@ for (const locale of ['th', 'en'] as const) test(`Try again in the student's the
   let theme: Theme = VARIANTS[0].theme;
   await mockTheme(page, () => theme);
 
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   const choice = page.getByRole('button', { name: copy.student, exact: true });
   await choice.click();

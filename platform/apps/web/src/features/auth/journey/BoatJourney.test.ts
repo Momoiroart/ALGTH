@@ -68,4 +68,61 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
     await click(button(journeyEn.back)); expect(returnToStudent).toHaveBeenCalledOnce();
   });
+  it('captures swipes on the Board and caption, never behind a sheet or on controls', async () => {
+    device.lite = true; await show();
+    const shell = () => find(container, n => n.attributes.class === 'boat-journey')!;
+    const swipe = async (target: FakeNode) => {
+      await act(async () => {
+        const props = reactProps(shell());
+        (props.onPointerDown as (e: unknown) => void)({ pointerType: 'touch', pointerId: 1, clientX: 10, clientY: 180, target, currentTarget: shell() });
+        (props.onPointerUp as (e: unknown) => void)({ pointerId: 1, clientX: 10, clientY: 100, target, currentTarget: shell() });
+      });
+    };
+    await swipe(shell()); expect(shell().attributes['data-station']).toBe('1');
+    const caption = find(container, n => n.attributes.class === 'journey-caption')!;
+    await swipe(caption); expect(shell().attributes['data-station']).toBe('2');
+    // Fake DOM has no closest(), so provide the native control exclusion explicitly.
+    const control = button(journeyEn.next); Object.assign(control, { closest: () => control });
+    await swipe(control); expect(shell().attributes['data-station']).toBe('2');
+    await click(button(`${journeyEn.meet} ${journeyEn.friends[2]}`));
+    await swipe(shell()); expect(shell().attributes['data-station']).toBe('2');
+    await click(button(journeyEn.back));
+    await click(button(journeyEn.skip)); await swipe(shell()); expect(shell().attributes['data-station']).toBe('2');
+  });
+  it('does not intercept wheel scrolling inside a Lite panel with room to scroll', async () => {
+    const listen = vi.spyOn(FakeNode.prototype, 'addEventListener'); device.lite = true; await show();
+    const wheel = (listen.mock.calls as unknown as [string, (e: unknown) => void][]).find(([type]) => type === 'wheel')![1];
+    const panel = find(container, n => n.attributes.class === 'journey-still')!;
+    Object.assign(panel, { scrollTop: 0, scrollHeight: 900, clientHeight: 300, closest: () => panel });
+    const preventDefault = vi.fn();
+    await act(async () => wheel({ target: panel, deltaY: 100, deltaMode: 0, preventDefault }));
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('0');
+  });
+  it('ignores held travel keys rather than skipping through chapters', async () => {
+    device.reducedMotion = true; await show();
+    const shell = find(container, n => n.attributes.class === 'boat-journey')!;
+    for (const key of [' ', 'ArrowDown', 'PageDown', 'End']) await act(async () => (reactProps(shell).onKeyDown as (e: unknown) => void)({ key, repeat: true, target: shell, preventDefault: vi.fn() }));
+    expect(shell.attributes['data-station']).toBe('0'); expect(shell.attributes['data-panel']).toBe('none');
+  });
+  it('opens sign-in when requested by an offline notice, showing the existing form immediately', async () => {
+    await act(async () => root.render(createElement(BoatJourney, { kind: 'student', locale: 'en', onAdult: vi.fn(), onStudent: vi.fn(), showSignIn: true, children: createElement('p', { className: 'synthetic-notice' }, 'Offline notice') })));
+    expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
+    expect(find(container, n => n.attributes.class === 'journey-sheet')!.attributes.hidden).toBeUndefined();
+    expect(find(container, n => n.attributes.class === 'synthetic-notice')!.textContent).toBe('Offline notice');
+  });
+  it('disables root pull-to-refresh only while mounted and restores the prior styles', async () => {
+    const bodyStyle = { overflow: 'scroll', overscrollBehaviorY: 'contain' }, htmlStyle = { overflow: 'auto', overscrollBehaviorY: 'auto' };
+    vi.stubGlobal('document', { body: { style: bodyStyle }, documentElement: { style: htmlStyle }, activeElement: null });
+    await show(); expect(bodyStyle).toEqual({ overflow: 'hidden', overscrollBehaviorY: 'none' }); expect(htmlStyle).toEqual({ overflow: 'hidden', overscrollBehaviorY: 'none' });
+    await act(async () => root.unmount());
+    expect(bodyStyle).toEqual({ overflow: 'scroll', overscrollBehaviorY: 'contain' }); expect(htmlStyle).toEqual({ overflow: 'auto', overscrollBehaviorY: 'auto' });
+  });
+  it('returns focus to Sign in now when a modal opener has disappeared', async () => {
+    device.lite = true; await show(); await click(button(journeyEn.next));
+    const previous = button(`${journeyEn.meet} ${journeyEn.friends[1]}`);
+    await click(previous); Object.assign(previous, { isConnected: false });
+    await click(button(journeyEn.back));
+    expect(container.ownerDocument?.activeElement).toBe(button(journeyEn.signIn));
+  });
 });

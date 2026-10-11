@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { capture } from './review/support';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -60,7 +61,7 @@ function denseFixture(info: TestInfo, locale: Locale) {
 }
 
 async function loginAdmin(page: Page, locale: Locale) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');

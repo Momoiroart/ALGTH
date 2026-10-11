@@ -1,6 +1,6 @@
 // Lazy entry point. No React/auth/lesson dependencies, no external assets, requests or storage.
 import * as THREE from 'three';
-import { DPR_CAP, STOPS, clamp, lowerTier, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
+import { DPR_CAP, STOPS, JourneyQuality, clamp, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
 
 export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; focus: number | null; held: boolean };
 export type SceneCallbacks = {
@@ -12,7 +12,7 @@ export type SceneCallbacks = {
 };
 export type JourneyScene = { wake: () => void; dispose: () => void };
 
-export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks): JourneyScene {
+export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks, quality = new JourneyQuality()): JourneyScene {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
   if (!context) throw new Error('webgl2');
@@ -45,6 +45,14 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const mesh = (parent: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, sx = 1, sy = sx, sz = sx) => {
     const o = new THREE.Mesh(g, m); o.position.set(x, y, z); o.scale.set(sx, sy, sz); parent.add(o); return o;
   };
+  // A lopsided set of bright/dark tabs makes rotation visible even in a graybox.
+  const markRing = (ring: THREE.Object3D, radius: number) => {
+    for (let i = 0; i < 3; i++) {
+      const angle = i * 0.73;
+      const tab = mesh(ring, cube, i === 0 ? light : dark, Math.cos(angle) * radius, Math.sin(angle) * radius, 0, 0.26, i === 0 ? 0.85 : 0.4, 0.3);
+      tab.rotation.z = angle - Math.PI / 2;
+    }
+  };
   const blob = (parent: THREE.Object3D, x: number, z: number, radius = 0.8) => { const s = mesh(parent, shadowGeo, shadowMat, x, 0.69, z, radius); s.rotation.x = -Math.PI / 2; };
   // Authored, winding rail. Progress is the sole position input; jumps traverse this same curve.
   const path = new THREE.CatmullRomCurve3([
@@ -69,7 +77,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     targets.push(root.position.clone().add(new THREE.Vector3(0, 1.8, 0)));
     // Capsule stand-ins are clustered in depth, never arranged on a horizontal line.
     if (i === 1) for (let j = 0; j < 3; j++) { const a = j * Math.PI * 2 / 3; mesh(root, ball, blue, Math.cos(a) * 2.4, 1, Math.sin(a) * 2.4, 0.65, 0.45, 0.65); blob(root, Math.cos(a) * 2.4, Math.sin(a) * 2.4, 0.6); }
-    if (i === 2) { for (let j = 0; j < 4; j++) mesh(root, cube, wood, Math.sin(j) * 2.5, 0.7, j - 2, 0.65, 0.15, 0.6); const gate = mesh(root, hoopGeo, blue, -3.7, 3.9, 0, 0.7); gate.name = 'moon-gate'; }
+    if (i === 2) { for (let j = 0; j < 4; j++) mesh(root, cube, wood, Math.sin(j) * 2.5, 0.7, j - 2, 0.65, 0.15, 0.6); const gate = mesh(root, hoopGeo, blue, -3.7, 3.9, 0, 0.7); gate.name = 'moon-gate'; markRing(gate, 4.6); }
     if (i === 3) { mesh(root, cube, wood, -2, 3, -2, 12, 0.3, 1.7); for (let j = 0; j < 4; j++) mesh(root, cube, dark, j * 1.5 - 4, 3.7, -2, 1.2, 1, 1); }
     if (i === 4) for (let j = 0; j < 3; j++) mesh(root, ball, blue, j * 2 - 2, 1.1, j - 2, 1.4, 0.75, 1.2);
   });
@@ -80,18 +88,18 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   mesh(boat, cube, wood, 0, 0.3, 0, 1.4, 0.55, 2.7); mesh(boat, cylinder, dark, 0, 0.9, -0.9, 0.06, 1, 0.06);
   const lantern = mesh(boat, ball, light, 0, 1.5, -0.9, 0.22);
   const hoops = new THREE.Group(); scene.add(hoops);
-  for (let i = 0; i < 7; i++) { const p = 0.51 + i * 0.016, h = mesh(hoops, hoopGeo, i % 2 ? light : blue, 0, 0, 0); h.position.copy(path.getPoint(p)).add(new THREE.Vector3(0, 3.6, 0)); h.lookAt(path.getPoint(p + 0.001).add(new THREE.Vector3(0, 3.6, 0))); }
+  for (let i = 0; i < 7; i++) { const p = 0.51 + i * 0.016, h = mesh(hoops, hoopGeo, i % 2 ? light : blue, 0, 0, 0); markRing(h, 4.6); h.position.copy(path.getPoint(p)).add(new THREE.Vector3(0, 3.6, 0)); h.lookAt(path.getPoint(p + 0.001).add(new THREE.Vector3(0, 3.6, 0))); }
   const projected = new THREE.Vector3(), desired = new THREE.Vector3(), look = new THREE.Vector3(), facing = new THREE.Vector3();
   let disposed = false, visible = true, raf = 0, timer: ReturnType<typeof setTimeout> | undefined;
-  let last = 0, station = -1, frames: number[] = [], tier: Tier = 'medium', probing = true, slowFor = 0, spin = 0, elapsed = 0, previousActive = false, probeFrames = 0;
+  let last = 0, station = -1, frames: number[] = [], tier: Tier = 'medium', probing = quality.tier === null, spin = 0, elapsed = 0, previousActive = false, probeFrames = quality.probeFrames;
   let previousFocus: number | null = null, previousSheet = false, previousCalm = false, dirty = true;
   const coarse = matchMedia('(pointer: coarse)').matches;
   const nav = navigator as Navigator & { deviceMemory?: number };
-  tier = coarse ? 'low' : 'medium';
+  tier = quality.tier ?? (coarse ? 'low' : 'medium');
   const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); camera.updateProjectionMatrix(); dirty = true; wake(); };
-  const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; };
+  const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
   function wake() { if (!disposed && visible && !document.hidden && !raf) { clearTimeout(timer); timer = undefined; raf = requestAnimationFrame(frame); } }
-  const dispose = () => { if (disposed) return; disposed = true; cancel(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); canvas.removeEventListener('webglcontextlost', lost); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); };
+  const dispose = () => { if (disposed) return; disposed = true; cancel(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); };
   const fail = () => { dispose(); cb.failed(); };
   function frame(now: number) {
     raf = 0; if (disposed || !visible || document.hidden) return;
@@ -126,13 +134,11 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       (scene.fog as THREE.FogExp2).density = index === 4 && !view.held ? 0.038 : 0.019;
       if (probing && frames.length < 60) {
         frames.push(gap); probeFrames = frames.length;
-        if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } frames = []; resize(); cb.ready(); }
-      } else if (active && previousActive && !calm && !view.sheet) {
-        frames.push(gap); if (frames.length > 60) frames.shift();
-        const p95 = frames.length === 60 ? [...frames].sort((a, b) => a - b)[57]! : 0;
-        slowFor = p95 > 28 ? slowFor + dt : 0;
-        if (slowFor > 2000) { tier = lowerTier(tier); slowFor = 0; frames = []; resize(); }
-      } else if (!probing) { frames = []; slowFor = 0; }
+        if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); cb.ready(); }
+      } else if (previousActive && !calm && !view.sheet) {
+        // Preserve actual busy samples across short rests, without measuring the idle scheduler.
+        if (quality.recordBusy(gap)) { tier = quality.tier!; resize(); }
+      }
       if (probing || active || !calm || dirty || view.focus !== previousFocus || view.sheet !== previousSheet || calm !== previousCalm) {
         const renderStart = performance.now(); renderer.render(scene, camera);
         canvas.dataset.renderMs = (performance.now() - renderStart).toFixed(2); canvas.dataset.fps = (1000 / gap).toFixed(1);
@@ -143,17 +149,25 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);
         host.dataset.hoopSpin = spin.toFixed(3); host.dataset.cameraRoll = '0'; host.dataset.probeFrames = String(probeFrames);
       }
-      previousActive = active && !calm && !view.sheet; previousFocus = view.focus; previousSheet = view.sheet; previousCalm = calm; dirty = false;
-      if (probing || rail.moving || (!calm && camera.position.distanceTo(desired) > 0.005)) wake();
+      const continuous = probing || rail.moving || (!calm && camera.position.distanceTo(desired) > 0.005);
+      previousActive = continuous && !calm && !view.sheet; previousFocus = view.focus; previousSheet = view.sheet; previousCalm = calm; dirty = false;
+      if (continuous) wake();
       else if (!calm) timer = setTimeout(wake, 1000 / 24); // Timer only wakes rAF; rendering happens exclusively in frame().
     } catch { fail(); }
   }
   const visibility = () => { if (document.hidden) cancel(); else { dirty = true; wake(); } };
   const lost = (event: Event) => { event.preventDefault(); fail(); };
+  let resolution = matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`);
+  const resolutionChanged = () => {
+    resolution.removeEventListener('change', resolutionChanged);
+    resolution = matchMedia(`(resolution: ${devicePixelRatio || 1}dppx)`);
+    resolution.addEventListener('change', resolutionChanged); resize();
+  };
+  resolution.addEventListener('change', resolutionChanged); window.addEventListener('resize', resize);
   const observer = new ResizeObserver(resize); observer.observe(host);
   const intersect = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? true; if (visible) wake(); else cancel(); }); intersect?.observe(host);
   document.addEventListener('visibilitychange', visibility); canvas.addEventListener('webglcontextlost', lost);
   camera.position.set(0, 8, 14); look.copy(path.getPoint(STOPS[0]));
-  resize(); wake();
+  resize(); if (!probing) cb.ready(); wake();
   return { wake: () => { dirty = true; wake(); }, dispose };
 }

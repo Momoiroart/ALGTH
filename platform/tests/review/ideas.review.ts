@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { lessons as luauLessons } from '../../courses/luau/src/lessons';
@@ -98,7 +99,7 @@ join (values ${amounts.map((amount, i) => `(${i + 1},${amount})`).join(',')}) v(
 }
 
 async function signIn(page: Page, user: string, locale: Locale) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);

@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { opsEn } from '../../apps/web/src/i18n/ops.en';
 import { opsTh } from '../../apps/web/src/i18n/ops.th';
@@ -14,7 +15,7 @@ import { capture } from './support';
 test.describe.configure({ mode: 'serial' });
 
 async function login(page: Page, locale: 'th' | 'en') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');

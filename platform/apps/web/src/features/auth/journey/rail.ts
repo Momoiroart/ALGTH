@@ -6,7 +6,7 @@ export const nearestStop = (p: number) => STOPS.reduce<number>((best, s, i) => M
 export const pacing = (p: number) => Math.abs(STOPS[nearestStop(p)]! - p) < 0.045 ? 0.4 : 1.6;
 export function wheelPixels(delta: number, mode: number, height: number) { return delta * (mode === 1 ? 16 : mode === 2 ? height : 1); }
 export function swipeDirection(dx: number, dy: number): -1 | 0 | 1 { return Math.abs(dy) >= 40 && Math.abs(dy) > Math.abs(dx) ? (dy < 0 ? 1 : -1) : 0; }
-type Leg = { from: number; to: number; elapsed: number; duration: number };
+type Leg = { from: number; to: number; elapsed: number; duration: number; touch: boolean };
 export class JourneyRail {
   progress: number = STOPS[0];
   target: number = STOPS[0];
@@ -15,6 +15,7 @@ export class JourneyRail {
   private queued: -1 | 0 | 1 = 0;
   private idle = Infinity;
   private snapped = true;
+  private calmWheel = { at: -Infinity, pixels: 0, used: false };
   get moving() { return this.leg !== null || Math.abs(this.target - this.progress) > 0.00005; }
   get destination() { return nearestStop(this.leg?.to ?? this.target); }
   go(index: number, reduced = false, touch = false) {
@@ -22,16 +23,27 @@ export class JourneyRail {
     this.queued = 0; this.target = to; this.idle = 0; this.snapped = true;
     if (reduced) { this.progress = to; this.velocity = 0; this.leg = null; return; }
     const legs = Math.abs(nearestStop(this.progress) - nearestStop(to));
-    this.leg = { from: this.progress, to, elapsed: 0, duration: touch ? 1000 : Math.min(3000, Math.max(600, legs * 600)) };
+    this.leg = { from: this.progress, to, elapsed: 0, touch, duration: touch ? 1000 : Math.min(3000, Math.max(600, legs * 600)) };
   }
   step(direction: -1 | 1, reduced = false, touch = false) {
     // One queued swipe survives the current leg. Further swipes replace that one, never build a long lock.
-    if (touch && this.leg && !reduced) { this.queued = direction; return; }
-    this.go(clamp(this.destination + direction, 0, STOPS.length - 1), reduced, touch);
+    if (touch && this.leg?.touch && !reduced) { this.queued = direction; return; }
+    const from = touch && this.leg ? nearestStop(this.progress) : this.destination;
+    this.go(clamp(from + direction, 0, STOPS.length - 1), reduced, touch);
   }
-  wheel(pixels: number, reduced = false) {
+  wheel(pixels: number, reduced = false, now = performance.now()) {
     if (!Number.isFinite(pixels) || !pixels) return;
-    if (reduced) { this.step(pixels > 0 ? 1 : -1, true); return; }
+    if (reduced) {
+      // One trackpad burst is one still chapter, including its momentum tail.
+      // A 220 ms quiet gap starts a new gesture, longer than the 200 ms fade.
+      if (now - this.calmWheel.at >= 220) this.calmWheel = { at: now, pixels: 0, used: false };
+      this.calmWheel.at = now; this.calmWheel.pixels += pixels;
+      if (!this.calmWheel.used && Math.abs(this.calmWheel.pixels) >= 80) {
+        this.calmWheel.used = true; this.step(this.calmWheel.pixels > 0 ? 1 : -1, true);
+      }
+      return;
+    }
+    if (this.leg) this.target = this.progress;
     this.leg = null; this.queued = 0;
     this.target = clamp(this.target + clamp(pixels, -600, 600) / 7200 * pacing(this.progress));
     this.idle = 0; this.snapped = false;
@@ -52,7 +64,7 @@ export class JourneyRail {
       if (!this.snapped && this.idle >= 400) {
         const stop = STOPS[nearestStop(this.target)]!;
         this.snapped = true;
-        if (Math.abs(stop - this.target) < 0.035) { this.target = stop; this.leg = { from: this.progress, to: stop, elapsed: 0, duration: 600 }; }
+        this.target = stop; this.leg = { from: this.progress, to: stop, elapsed: 0, duration: 600, touch: false };
       }
     }
     this.velocity = dt ? (this.progress - before) / (dt / 1000) : 0;
@@ -70,3 +82,27 @@ export function probeTier(frames: readonly number[], coarse: boolean, cores: num
   return cores >= 8 && (memory ?? 0) >= 8 && p95 <= 1000 / 55 ? 'high' : 'medium';
 }
 export const lowerTier = (tier: Tier): Tier => tier === 'high' ? 'medium' : tier === 'medium' ? 'low' : tier;
+
+/** Renderer lifetimes may change; the page's measured tier ceiling does not. */
+export class JourneyQuality {
+  tier: Tier | null = null;
+  probeFrames = 0;
+  private busyFrames: number[] = [];
+  private slowFor = 0;
+  limit(candidate: Tier) {
+    const order: Tier[] = ['high', 'medium', 'low', 'lite'];
+    if (this.tier === null || order.indexOf(candidate) > order.indexOf(this.tier)) this.tier = candidate;
+    return this.tier;
+  }
+  /** Call only for a continuously requested rAF gap, never a 24 fps wake or hidden-tab gap. */
+  recordBusy(gap: number) {
+    if (!Number.isFinite(gap) || gap <= 0 || this.tier === null) return false;
+    this.busyFrames.push(gap); if (this.busyFrames.length > 60) this.busyFrames.shift();
+    if (this.busyFrames.length < 60) return false;
+    const p95 = [...this.busyFrames].sort((a, b) => a - b)[57]!;
+    this.slowFor = p95 > 28 ? this.slowFor + gap : 0;
+    if (this.slowFor < 2000) return false;
+    const before = this.tier; this.limit(lowerTier(this.tier)); this.slowFor = 0; this.busyFrames = [];
+    return this.tier !== before;
+  }
+}

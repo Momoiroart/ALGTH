@@ -1,11 +1,12 @@
-﻿import { expect, test, type Page } from '@playwright/test';
+import { openSignIn } from './support/sign-in';
+import { expect, test, type Page } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from './support/local-db';
 
 const teacher = '00000000-0000-4000-8000-000000000002';
 const otherTeacher = '00000000-0000-4000-8000-000000000003';
 
 async function loginAdmin(page: Page) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');

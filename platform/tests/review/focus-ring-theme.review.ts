@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
@@ -137,7 +138,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in the student's t
   const blocked = await guardWrites(context, origin(info));
   let theme: Theme = THEMES[0].theme;
   await mockTheme(page, () => theme);
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await signIn(page, copy, 'student', student);
   await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });

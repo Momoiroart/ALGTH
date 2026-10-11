@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -23,7 +24,7 @@ const batch1 = ['posn-2560-q2', 'posn-2564-q2', 'posn-2566m-q7', 'posn-2566m-q6'
 const batch = batch1.map(id => traceLessons.find(lesson => lesson.id === id)!);
 
 async function signIn(page: Page, user: string, locale: 'en' | 'th') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);

@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { demoOrg, fixtureId, readLocalSql, removeFixtureSql, runLocalSql, runner, seedPassword, studentAccountSql } from './support/local-db';
 
@@ -24,7 +25,7 @@ async function openMeeting(page: Page, base: string, classId: string, sessionId:
 }
 
 async function login(page: Page, email: string) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);

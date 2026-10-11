@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { capture } from './review/support';
 import { expect, test } from '@playwright/test';
 import { seedPassword } from './support/local-db';
@@ -23,7 +24,7 @@ test('text fallback month box accepts sequential partial typing without committi
       set(value: string) { descriptor.set!.call(this, value === 'month' ? 'text' : value); },
     });
   });
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -66,7 +67,7 @@ test('text fallback month box accepts sequential partial typing without committi
 });
 
 test('first-load calendar Retry restores focus only after data mounts, including a second failed attempt', async ({ page }) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -94,7 +95,7 @@ test('first-load calendar Retry restores focus only after data mounts, including
 });
 
 test('a selected session removed by a successful refresh closes details and returns focus to its date', async ({ page, context }) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -129,7 +130,7 @@ test('a selected session removed by a successful refresh closes details and retu
 });
 
 test('metadata refresh failure explains disabled Manage controls inside an open session dialog', async ({ page, context }) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -177,7 +178,7 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
 test('calendar keeps filters and an unsaved room through month loading, failure and retry', async ({ page }, info) => {
   test.setTimeout(90_000);
   // Read-only synthetic demo account. No fixture creation or school-data writes.
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -285,7 +286,7 @@ test('calendar details release the modal when a reconnect read fails so retry st
   test.setTimeout(90_000);
   // Read-only synthetic demo account. Offline/reconnect uses the app's actual
   // query lifecycle; window focus deliberately does not refetch in this app.
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -348,7 +349,7 @@ test('an unresolved class link stays visible and choosing All clears its calenda
   test.setTimeout(90_000);
   // The unknown UUID is only a URL filter. No class or fixture is created.
   const linkedClass = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -380,7 +381,7 @@ test('an unresolved class link stays visible and choosing All clears its calenda
 
 test('failed metadata refresh retains month, filters and an unsaved room draft', async ({ page, context }, info) => {
   test.setTimeout(90_000);
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');

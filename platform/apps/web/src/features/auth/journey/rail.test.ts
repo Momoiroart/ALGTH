@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { JourneyRail, STOPS, DPR_CAP, lowerTier, nearestStop, pacing, probeTier, swipeDirection, wheelPixels } from './rail';
+import { JourneyQuality, JourneyRail, STOPS, DPR_CAP, lowerTier, nearestStop, pacing, probeTier, swipeDirection, wheelPixels } from './rail';
 const advance = (rail: JourneyRail, ms: number, frame = 10) => { for (let t = 0; t < ms; t += frame) rail.tick(Math.min(frame, ms - t)); };
 describe('boat navigation without WebGL or a browser', () => {
   it('follows the same damping at 60, 120 and 144 Hz (time based, not frame based)', () => {
@@ -20,6 +20,26 @@ describe('boat navigation without WebGL or a browser', () => {
   it('keyboard/jumps interrupt a pending touch leg and its queue immediately', () => {
     const r = new JourneyRail(); r.step(1, false, true); r.step(1, false, true); advance(r, 200); r.go(0); advance(r, 3000);
     expect(r.progress).toBe(STOPS[0]); expect(r.moving).toBe(false);
+  });
+  it('a touch swipe takes over a long Map trip from the current position, in either direction', () => {
+    for (const direction of [-1, 1] as const) {
+      const r = new JourneyRail(); r.go(5); advance(r, 300);
+      const before = r.progress, expected = STOPS[Math.max(0, nearestStop(before) + direction)]!;
+      r.step(direction, false, true); expect(r.progress).toBe(before);
+      advance(r, 1000); expect(r.progress).toBe(expected); expect(r.moving).toBe(false);
+    }
+  });
+  it('one calm trackpad flick selects one chapter, then a new flick can select the next', () => {
+    const r = new JourneyRail();
+    for (let t = 0; t < 800; t += 10) r.wheel(12, true, t);
+    expect(r.progress).toBe(STOPS[1]);
+    for (let t = 1100; t < 1900; t += 10) r.wheel(12, true, t);
+    expect(r.progress).toBe(STOPS[2]);
+  });
+  it('after idle, arbitrary water positions finish at the named stop rather than behind the boat', () => {
+    const r = new JourneyRail(); r.go(2, true); r.wheel(600); r.wheel(600);
+    const expected = STOPS[nearestStop(r.target)]; advance(r, 1000);
+    expect(r.progress).toBe(expected); expect(r.moving).toBe(false);
   });
   it('snap waits for 400 ms still then takes 600 ms; wheel cancels it', () => {
     const r = new JourneyRail(); r.wheel(100); advance(r, 390); expect(r.target).not.toBe(STOPS[0]);
@@ -44,5 +64,14 @@ describe('boat navigation without WebGL or a browser', () => {
     expect(probeTier(Array(60).fill(30), false, 12, 8)).toBe('low');
     expect(probeTier(Array(60).fill(110), false, 12, 8)).toBe('lite');
     expect([lowerTier('high'), lowerTier('medium'), lowerTier('low')]).toEqual(['medium', 'low', 'low']); expect(DPR_CAP.low).toBe(1);
+  });
+  it('keeps the measured tier ceiling across renderer exits and counts busy time across short rests', () => {
+    const q = new JourneyQuality(); expect(q.limit('high')).toBe('high');
+    expect(q.limit('medium')).toBe('medium'); expect(q.limit('high')).toBe('medium');
+    let changes = 0;
+    // Five short camera moves. Between moves the idle timer never calls recordBusy.
+    for (let move = 0; move < 5; move++) for (let f = 0; f < 30; f++) if (q.recordBusy(40)) changes++;
+    expect(q.tier).toBe('low'); expect(changes).toBe(1); expect(q.limit('high')).toBe('low');
+    expect(q.recordBusy(NaN)).toBe(false); expect(q.recordBusy(Infinity)).toBe(false);
   });
 });

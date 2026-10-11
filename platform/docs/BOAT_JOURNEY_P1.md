@@ -23,8 +23,9 @@ uses a static poster. Back restores the student journey and its opener.
 - Six stops: .07, .23, .44, .69, .82, .97; a winding spline visits them in order.
 - Wheel targets use 150 ms time-based damping, .4× station/1.6× water pacing,
   and a 400 ms idle / 600 ms station snap. Ctrl/Meta-wheel passes through.
-- A vertical swipe of at least 40 px starts one 1 s leg; one further swipe queues.
-  Keyboard or Map navigation interrupts immediately. Map jumps traverse the rail
+- A vertical swipe of at least 40 px starts one 1 s leg; one further swipe queues
+  only behind another touch leg. A swipe interrupts a longer Map leg from the
+  current position. Keyboard or Map navigation interrupts immediately. Map jumps traverse the rail
   in at most 3 s rather than cutting to the destination.
 - Arrow/Page keys and Space advance, Home returns to Dock, End opens sign-in,
   Escape backs out. Map entries are real DOM buttons. Sheets contain focus and
@@ -32,7 +33,17 @@ uses a static poster. Back restores the student journey and its opener.
 - Reduced motion uses SVG still poses with a 200 ms opacity chapter transition and no renderer import; Pause uses immediate still camera poses,
   no camera travel, hoop spin or idle loops. Lite uses six static DOM cards and no
   renderer import. Failed WebGL/probe loads retain sign-in and offer Retry.
-- Touch capture is confined to the canvas mount. Sheets keep native scrolling.
+- Canvas, Board and caption swipes bubble to one journey-root handler. Controls,
+  scrollable panels and open sheets are excluded. Lite/Map/sheet panels keep
+  native scrolling, including touch pan and pinch zoom. Ctrl/Meta-wheel passes
+  through. html/body disable vertical overscroll only during the journey mount,
+  then restore their previous inline styles along with page overflow.
+- Calm wheel input accumulates at least 80 px and permits one step per gesture;
+  a 220 ms quiet interval separates gestures, so a momentum tail cannot skip
+  all six chapters. Travel key auto-repeat is ignored. Idle wheel travel always
+  snaps to a station after 400 ms, with a 600 ms landing, including open water.
+- Offline sign-out opens the same native form immediately, exposing the existing
+  notice and its delayed live announcement. The regular entrance stays the boat.
 
 The graybox does not yet add the P3 final rendered Lite artwork, sound gate, typed
 titles, task loops, tap memory or demo runner. Those are
@@ -54,6 +65,11 @@ Initial 60-frame probe: coarse devices or <40 fps select Low, unknown memory
 selects Medium, High requires ≥8 cores, ≥8 GB and ≥55 fps; an unusable probe falls
 back to Lite. DPR caps are 1 / 1.25 / 1.5. Later p95 >28 ms for 2 s of moving
 frames downshifts only, clears its window, and never counts idle timer gaps.
+The measured tier ceiling and completed initial probe survive scene disposal for
+sign-in/adult sheets. Re-entry skips the probe and cannot raise the tier. Ongoing
+samples use continuously requested rAF intervals, preserving busy samples across
+short rests without counting the 24 fps scheduler's gaps. Resolution-media and
+window resize listeners re-apply DPR even if the host size is unchanged.
 
 rAF owns all rendering. A 24 fps timer only wakes rAF while idle; hidden/offscreen
 canvases stop. Calm scenes render on changes. Exiting disposes observers, event
@@ -90,3 +106,43 @@ Synthetic test accounts, all password `LocalDemo!2026`:
 The handoff in TEAM_CHAT/PROGRESS identifies the immutable live URL and exact
 head. Sign-ins and browser flows remain unverified on this candidate until
 Relief's gate. No merge or deployment is authorized by this delivery.
+
+## 11 October 09:14 review return
+
+Relief's original c298f3c5 gate reproduced 164/172 browser checks passing and
+eleven requested fixes. Those native results describe the original candidate,
+not the return. The return is on `gpt/boat-journey-v3`, after c298f3c5.
+
+The fail paths were separate: `step()` queued behind every leg rather than just
+touch legs; swipes listened only on the canvas below the hinted cards; wheel
+handling swallowed panel scrolling and treated each calm wheel event as a
+chapter; a narrow snap threshold stranded the boat between named stops. The
+modal disposal path also discarded the measured quality floor, and sign-out
+notices were mounted inside a closed sheet. Symmetric tori made numerically
+correct spin invisible. Key repeat was treated as repeated travel commands.
+
+Builder reproduction ledger: six newly added rail/fake-DOM cases failed on the
+original paths, while the fourteen existing cases passed. After fixing the
+scoped paths, all twenty passed. Additional tests cover offline notice entry,
+root overscroll restoration, disconnected modal openers, quality ceilings,
+shared form entry and real three.js scene graphs with a renderer double (DPR
+change, remount without a probe, continuous-vs-idle sampling, disposal and
+asymmetric gate marks). They do not prove native touch, pixels, GPU, axe or
+all-role sign-in behavior; Relief reruns those gates on the exact return head.
+
+`tests/support/sign-in.ts` provides `openSignIn(page)` and
+`revealSignIn(page)`: wait for the mounted identifier, click the stable
+`data-journey-sign-in` control only if the form is hidden, then wait for the
+visible identifier. It never changes auth/storage or waits for the scene and
+also works with the older inline form. The 65 affected functional/review source
+files use it (92 initial entries); sign-out re-entry uses the reveal helper.
+Four obsolete foundation bridge/orbit assertions now cover the current journey
+layout, calm chapters, Pause and retained form text. Historical review packs
+that describe the old world remain historical; Relief owns new visual evidence.
+
+Related P3 paths: the sign-in background is a static station poster and hides
+stale world controls; friend sheets cannot receive a background swipe; Meet
+controls retain their nodes across stations and move focus to Sign in now if
+hidden/offscreen, with a stable fallback if a modal opener is disconnected.
+Hoops and the moon gate carry asymmetric bright/dark tabs, without new assets
+or dependencies. All original previews and dated review packs are preserved.

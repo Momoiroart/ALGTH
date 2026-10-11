@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { expect, test } from '@playwright/test';
 import { seedPassword } from './support/local-db';
 
@@ -18,7 +19,7 @@ for (const inputMode of ['native', 'text fallback'] as const) {
     }
     const errors: string[] = [];
     page.on('pageerror', error => errors.push(error.message));
-    await page.goto('/login');
+    await openSignIn(page);
     await page.locator('.language-switch select').selectOption('en');
     await page.locator('.auth-kind button').nth(1).click();
     await page.locator('#login-identifier').fill('demo.teacher.a@example.test');

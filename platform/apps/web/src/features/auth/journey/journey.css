@@ -24,3 +24,9 @@
 .journey-still-picture[data-fade]{animation:journey-still-in 200ms linear!important}
 @keyframes journey-still-in{from{opacity:0}to{opacity:1}}
 .journey-lite-cards .journey-still-picture{height:64px;width:100%;object-fit:contain}
+
+/* Journey-wide swipes exclude native controls and scrollable panels in the handler. */
+.boat-journey{touch-action:pan-y pinch-zoom}
+.journey-canvas,.journey-board,.journey-caption{touch-action:pinch-zoom}
+.boat-journey button[hidden]{display:none}
+.journey-still,.journey-map,.journey-sheet{touch-action:pan-y pinch-zoom}

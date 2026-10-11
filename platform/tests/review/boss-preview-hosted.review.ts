@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test as base, expect, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
@@ -348,7 +349,7 @@ test('hosted public pages', { tag: '@hosted-public' }, async ({ page, context, r
   for (const locale of LOCALES) {
     const c = copyFor(locale);
     await recorder.check(`${locale}: /login shows the sign-in card`, async () => {
-      await page.goto('/login');
+      await openSignIn(page);
       await setLocale(page, locale);
       await expect(page.locator('.auth-card h1')).toHaveText(c.auth.login);
       await expect(page.locator('.auth-kind button')).toHaveText([c.auth.student, c.auth.adult]);
@@ -535,7 +536,7 @@ async function signIn(run: RoleRun, role: Role) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     const landed = await recorder.check(`${role}: sign-in${attempt > 1 ? ' (second try)' : ''}`, async () => {
       await page.setViewportSize(DEVICE_SIZES.desktop);
-      await page.goto('/login');
+      await openSignIn(page);
       await expect(page.locator('.auth-card')).toBeVisible();
       if (target.dryRun) {
         // Dry run only (local demo; hostedTarget refuses any other URL). The Owner's path is rehearsed (the same

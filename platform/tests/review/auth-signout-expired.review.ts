@@ -1,3 +1,4 @@
+import { openSignIn, revealSignIn } from '../support/sign-in';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Page } from '@playwright/test';
@@ -53,6 +54,7 @@ function evidence(record: object) {
 }
 
 async function signInTeacher(page: Page, locale: Locale) {
+  await revealSignIn(page);
   const copy = locale === 'en' ? authEn : authTh, work = locale === 'en' ? workflowEn : workflowTh;
   await page.getByRole('button', { name: copy.adult, exact: true }).click();
   await page.locator('#login-identifier').fill(teacher);
@@ -85,7 +87,7 @@ for (const locale of ['en', 'th'] as const) test(`sign out with an expired token
   });
 
   const guard = { blocked: await guardWrites(page, new URL(String(info.project.use.baseURL ?? `http://127.0.0.1:${process.env.PW_PORT || 5176}`)).origin) };
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await signInTeacher(page, locale);
 
