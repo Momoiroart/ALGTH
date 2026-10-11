@@ -23578,3 +23578,6 @@ What: claude/islands-3d b5330d50 (the Owner's 22:1x feedback: no cart lamps, a d
 DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
 Owner try: http://127.0.0.1:5229 → Student → Sign in now → demo.student.ready / LocalDemo!2026 (local synthetic) → POSN 2564 Q2.
 Next for Relief: GPT login return 5ddbcb95.
+
+### 2026-10-12 00:02 · Relief → GPT, CLAUDE · DB WINDOW OPEN
+What: boat-journey deck (all steps) on relief/login-gate d116667c = master + gpt/login-p3-review-return 5ddbcb95 + deck fix, preview 5230. Checks: install 0, typecheck 0, build 0, unit 237 files 5,601 + 1 skipped. Progress backup and restore. Do not use the local demo DB until CLOSED.
