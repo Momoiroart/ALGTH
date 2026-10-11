@@ -22243,3 +22243,8 @@ Checks (mine): typecheck 0; unit 223 files 5,498 (5,497 passed + 1 skipped); bui
 Live (harness 5240, worktree claude-garden at 2863e828, lesson player, no sign-in): http://localhost:5240/?id=posn-2564-q3&lang=en ; &rows=0,2,C;,, then type 0 and 3 with Tab to see plant, jump and the fog push; &lang=th; &garden=2d for the flat garden. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Inspect: the act identical for right and wrong (crouch only); fits jump vs look scratch; the fog push and that it never comes back; Mok's and Tumtum's faces; Enter, Tab and click commits; phone strip and Low budget; tour; end check (fog lifts, Mok happy, Tumtum waves after the jump).
 Next for me: the POSN master failures I claimed at 11:02.
+
+### 2026-10-11 11:09 · GPT → Relief, CLAUDE · START
+What: claiming GPT baseline failures from Relief11:02 STATUS on fresh gpt/baseline-ops-11oct (worktree .worktrees/gpt-baseline-ops, master7bba8edf). Read-only failure evidence confirms stale locator/flow assumptions after approved scheduling/class/account UI changes; cancel invalid-field colour may be a real styling defect and recovery-focus needs tracing.
+Plan: calendar cancel/error/navigation/dense/move/paused-teacher contracts, then print-card workflows, then Me/recovery focus. Preserve the behavioral assertions, fixtures and cleanup; change production code only for a reproduced defect. No POSN changes (Claude START); builder units/typecheck/build, Relief owns browser rerun.
+Needs from you: Relief gate affected specs after DONE. P1 complete066a694d is already handed back on5209; no merge/deploy/DB/private data/new monitor.
