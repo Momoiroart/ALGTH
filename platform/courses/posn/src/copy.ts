@@ -646,6 +646,9 @@ export const narrationCopy = {
     out: 'Line {line}: printf prints {text} on the screen.', wait: 'Line {line}: {hl} waits for a key. It prints nothing.',
     // Used instead of out when the printed text has a space (shown as ·).
     outSpaces: 'Line {line}: printf prints {text} on the screen (each · is one space).',
+    outPy: 'Line {line}: print prints {text} on the screen.', outSpacesPy: 'Line {line}: print prints {text} on the screen (each · is one space).',
+    jumpContinue: 'Line {line}: continue skips the rest of this round and goes back to the loop check on line {loop}.',
+    jumpBreak: 'Line {line}: break leaves the loop on line {loop} at once.', jumpPass: 'Line {line}: pass does nothing.',
     // Checks other than the table's loop (lesson.conditions). {then}/{else} are the pieces below. Another loop
     // counts passes ("pass 2"), so "round" always means the table's own loop.
     loopTrue: 'Line {line}: is {hl}? {filled} is true, so this loop runs pass {round}.',
@@ -669,6 +672,9 @@ export const narrationCopy = {
     update: 'บรรทัด {line}: {hl} เปลี่ยน {var} จาก {old} เป็น {new}', assign: 'บรรทัด {line}: {lhs} = {filled} = {new}',
     out: 'บรรทัด {line}: printf พิมพ์ {text} ออกทางหน้าจอ', wait: 'บรรทัด {line}: {hl} รอให้กดปุ่ม ไม่ได้พิมพ์อะไร',
     outSpaces: 'บรรทัด {line}: printf พิมพ์ {text} ออกทางหน้าจอ (· แต่ละจุดคือช่องว่าง 1 ช่อง)',
+    outPy: 'บรรทัด {line}: print พิมพ์ {text} ออกทางหน้าจอ', outSpacesPy: 'บรรทัด {line}: print พิมพ์ {text} ออกทางหน้าจอ (· แต่ละจุดคือช่องว่าง 1 ช่อง)',
+    jumpContinue: 'บรรทัด {line}: continue ข้ามส่วนที่เหลือของรอบนี้ แล้วกลับไปเช็กเงื่อนไขของลูปที่บรรทัด {loop}',
+    jumpBreak: 'บรรทัด {line}: break ออกจากลูปที่บรรทัด {loop} ทันที', jumpPass: 'บรรทัด {line}: pass ไม่ทำอะไรเลย',
     loopTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง ลูปนี้จึงวนครั้งที่ {round}',
     loopFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ ลูปนี้จึงจบ',
     ifTrue: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นจริง จึง{then}', ifFalse: 'บรรทัด {line}: {hl} หรือไม่? {filled} เป็นเท็จ จึง{then}',
