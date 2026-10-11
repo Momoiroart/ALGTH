@@ -63,7 +63,7 @@ export function DockHero({ friend, avatar, lines, t, children }: {
       <span className="dock-explorer"><Avatar value={avatar} decorative bare size={140}/></span>
     </div>
     <div className="dock-content">{children}
-      <div className="dock-speech" aria-label={t.tickerLabel}>
+      <div className="dock-speech" role="group" aria-label={t.tickerLabel}>
         <FriendArt friend={friend} className="dock-speaker"/>
         <ul>{lines.map((text, index) => <li key={index} hidden={!calm && index !== active}>{text}</li>)}</ul>
       </div>

@@ -152,11 +152,16 @@ describe('the learner’s lessons page', () => {
   it('in Thai too', () => {
     expect(cards(page({ isPending: false, isError: false, data: map([lesson('posn-2560-q1', 'completed')]) }, '/learn/courses', 'th'))).toEqual(['สอวน. 2560 | ผ่าน 1 จาก 1 ข้อ | คะแนนฝึก 0.5 จาก 1 คะแนน | stamp (stamp shown)']);
   });
-  it('while the map loads, and when it fails: the page’s own loading and retry states, no guessed scorecard', () => {
-    expect(page({ isPending: true, isError: false, data: undefined })).toContain(`<div class="data-state" role="status"><p>${studentEn.loading}</p></div>`);
-    const failed = page({ isPending: false, isError: true, data: undefined, refetch: vi.fn() as never });
+  it.each(['en', 'th'] as const)('while the map loads, and when it fails: loading and retry states, no guessed scorecard (%s)', locale => {
+    const t = locale === 'en' ? studentEn : studentTh;
+    const pending = page({ isPending: true, isError: false, data: undefined }, '/learn/courses', locale);
+    expect(pending).toContain('role="status"'); expect(pending).toContain(t.loading);
+    expect(pending).not.toContain('practice-papers'); expect(pending).not.toContain('island-chart');
+    const failed = page({ isPending: false, isError: true, data: undefined, refetch: vi.fn() as never }, '/learn/courses', locale);
     expect(failed).toContain('role="alert"');
+    expect(failed).toContain(t.loadError); expect(failed).toContain(`<button>${t.tryAgain}</button>`);
     expect(failed).not.toContain('practice-papers');
+    expect(failed).not.toContain('island-chart');
   });
   it('a map with only Luau lessons shows no section', () => {
     const luau = { ...lesson('luau-foundations-1', 'mastered'), courseId: 'posn' };

@@ -32,6 +32,8 @@ const click = (text: string) => act(async () => { const button = find(container,
 describe('the dock lifecycle, without a GPU or database', () => {
   it('paints links first; loads after two frames, pauses and frees the scene on calm mode', async () => {
     await show(); expect(container.textContent).toContain('Learn'); expect(mocks.mount).not.toHaveBeenCalled();
+    const speech = find(container, n => n.attributes.class === 'dock-speech')!;
+    expect(speech.attributes.role).toBe('group'); expect(speech.attributes['aria-label']).toBe(studentEn.tickerLabel);
     await frame(); expect(mocks.mount).not.toHaveBeenCalled(); await frame(); expect(mocks.mount).toHaveBeenCalledTimes(1);
     await click(studentEn.dockPause); expect(mocks.setPaused).toHaveBeenLastCalledWith(true);
     mocks.prefs.lite = true; await show(); expect(mocks.dispose).toHaveBeenCalledTimes(1);
@@ -73,4 +75,14 @@ it('speech is readable in EN/TH even before data, and never invents awards', () 
     expect(lines).toContain('ลองได้เสมอ'); expect(lines).not.toContain(t.tickerBadge('invented'));
     expect(t.dockPause).not.toMatch(/\?\?\?/);
   }
+});
+
+it('announces only the discoveries actually received, in both languages', () => {
+  expect(studentEn.newDiscoveries(0, 1)).toBe('1 newly opened place');
+  expect(studentEn.newDiscoveries(2, 0)).toBe('2 new badges');
+  expect(studentEn.newDiscoveries(1, 2)).toBe('1 new badge and 2 newly opened places');
+  expect(studentTh.newDiscoveries(0, 1)).toBe('เปิดสถานที่ใหม่ 1 แห่ง');
+  expect(studentTh.newDiscoveries(2, 0)).toBe('ได้รับตราใหม่ 2 ตรา');
+  expect(studentTh.newDiscoveries(1, 2)).toBe('ได้รับตราใหม่ 1 ตรา และเปิดสถานที่ใหม่ 2 แห่ง');
+  for (const t of [studentEn, studentTh]) expect(t.newDiscoveries(0, 0)).toBe('');
 });

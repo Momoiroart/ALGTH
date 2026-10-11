@@ -11,7 +11,9 @@ import './meMotion.css';
 export function Onboarding({ editing = false }: { editing?: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const navigate = useNavigate();
   const [step, setStep] = useState(editing ? 2 : 0); const [avatar, setAvatar] = useState<ExplorerAvatar>(auth.student?.avatar || {});
-  const [color, setColor] = useState(auth.student?.theme_color || '#7652c8'); const [name, setName] = useState(auth.student?.world_name || '');
+  const [draftColor, setColor] = useState<string | null>(null); const [name, setName] = useState(auth.student?.world_name || '');
+  // ThemePreferences shares this page: an untouched wardrobe follows its latest saved colour.
+  const color = draftColor ?? auth.student?.theme_color ?? '#7652c8';
   const [busy, setBusy] = useState(false); const [failed, setFailed] = useState(false);
   const [saved, setSaved] = useState(false);
   const titles = t.onboardingTitles; const kind = avatar.kind ?? 'human';
@@ -24,6 +26,7 @@ export function Onboarding({ editing = false }: { editing?: boolean }) {
       const { error } = await client.rpc('complete_student_onboarding', { p_avatar: avatar, p_world_name: name.trim(), p_theme_color: color, p_theme_mode: auth.student?.theme_mode || 'system' });
       if (error) throw error;
       await auth.refresh();
+      setColor(null);
       if (editing) setSaved(true); else navigate('/learn', { replace: true });
     } catch { setFailed(true); } finally { setBusy(false); }
   };
@@ -47,7 +50,7 @@ export function Onboarding({ editing = false }: { editing?: boolean }) {
     {step === 4 && <label className="world-name-label">{t.worldQuestion}<input autoFocus={!editing} disabled={busy} maxLength={80} value={name} onChange={event => { setName(event.target.value); setSaved(false); }} placeholder={t.worldPlaceholder}/></label>}
     </div>
     {failed && <p role="alert">{t.saveFailed}</p>}<p className="wardrobe-save-status" role="status">{editing && (busy ? t.saving : saved ? t.saved : '')}</p>
-    <div className="onboarding-actions">{editing ? <button type="button" aria-disabled={busy || undefined} onClick={() => { if (!busy) { setAvatar(auth.student?.avatar || {}); setColor(auth.student?.theme_color || '#7652c8'); setName(auth.student?.world_name || ''); setSaved(false); setFailed(false); } }}>{t.wardrobeReset}</button> : <button disabled={step === 0 || busy} onClick={() => setStep(step - 1)}><ArrowLeft size={18}/>{t.back}</button>}
+    <div className="onboarding-actions">{editing ? <button type="button" aria-disabled={busy || undefined} onClick={() => { if (!busy) { setAvatar(auth.student?.avatar || {}); setColor(null); setName(auth.student?.world_name || ''); setSaved(false); setFailed(false); } }}>{t.wardrobeReset}</button> : <button disabled={step === 0 || busy} onClick={() => setStep(step - 1)}><ArrowLeft size={18}/>{t.back}</button>}
     <button type="button" className="primary-button" aria-disabled={busy || ((editing || step === 4) && !name.trim())} onClick={() => void next()}>{busy ? t.saving : editing ? t.wardrobeSave : step === 4 ? t.finish : t.next}{editing ? <Check size={18}/> : <ArrowRight size={18}/>}</button></div>
   </div></section>;
 }

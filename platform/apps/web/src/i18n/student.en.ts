@@ -1,6 +1,6 @@
 export const studentEn = {
   wardrobeSections: 'Explorer settings', wardrobeNote: 'Try any section. Your preview changes now; Save keeps all your choices together.', wardrobeSave: 'Save my changes', wardrobeReset: 'Undo unsaved changes',
-  newDiscoveries: (badges: number, places: number) => `${badges} new ${badges === 1 ? 'badge' : 'badges'} and ${places} newly opened ${places === 1 ? 'place' : 'places'}.`,
+  newDiscoveries: (badges: number, places: number) => [badges > 0 ? `${badges} new ${badges === 1 ? 'badge' : 'badges'}` : '', places > 0 ? `${places} newly opened ${places === 1 ? 'place' : 'places'}` : ''].filter(Boolean).join(' and '),
   chartTitle: 'Your island route', chartGuide: 'Choose a unit below. The boat marks your next open lesson’s island.',
   chartBoat: 'Next open lesson', chartFriend: 'Your friend waits at the next open lesson.', chartPause: 'Pause the island motion', chartPlay: 'Play the island motion',
   chartWhyLocked: 'Why is this locked?', chartCompleted: (count: number) => `${count} ${count === 1 ? 'lesson finished' : 'lessons finished'}. Your route is updated.`,

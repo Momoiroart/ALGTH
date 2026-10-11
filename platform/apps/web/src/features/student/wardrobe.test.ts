@@ -18,6 +18,7 @@ const find = (node: FakeNode, check: (n: FakeNode) => boolean): FakeNode | null 
 let root: Root, container: FakeNode;
 beforeEach(() => {
   vi.clearAllMocks(); mocks.auth.locale = 'en'; mocks.auth.student.onboarding_complete = true;
+  mocks.auth.student.theme_color = '#7652c8'; mocks.auth.student.theme_mode = 'system';
   mocks.rpc.mockResolvedValue({ error: null }); mocks.auth.refresh.mockResolvedValue(undefined);
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {} });
@@ -31,6 +32,28 @@ const click = (node: FakeNode) => act(async () => (reactProps(node).onClick as (
 const show = (editing = true) => act(async () => root.render(createElement(Onboarding, { editing })));
 
 describe('direct wardrobe, with the existing server save contract', () => {
+  it('keeps a theme saved elsewhere on Me when only the outfit changes', async () => {
+    await show();
+    mocks.auth.student = { ...mocks.auth.student, theme_color: '#227766', theme_mode: 'dark' };
+    await show(); await click(button(studentEn.colors[1]!));
+    await click(button(studentEn.wardrobeSave));
+    expect(mocks.rpc).toHaveBeenLastCalledWith('complete_student_onboarding', expect.objectContaining({ p_theme_color: '#227766', p_theme_mode: 'dark' }));
+  });
+  it('keeps an intentional wardrobe colour through a failed save, then follows later theme changes after success', async () => {
+    await show(); await click(button(studentEn.onboardingTitles[3]!));
+    const input = find(container, n => n.nodeName === 'INPUT' && reactProps(n).type === 'color')!;
+    await act(async () => (reactProps(input).onChange as (e: unknown) => void)({ target: { value: '#aabbcc' } }));
+    mocks.auth.student = { ...mocks.auth.student, theme_color: '#227766' }; await show();
+    mocks.rpc.mockResolvedValueOnce({ error: { message: 'synthetic rejection' } });
+    await click(button(studentEn.wardrobeSave));
+    expect(mocks.rpc).toHaveBeenLastCalledWith('complete_student_onboarding', expect.objectContaining({ p_theme_color: '#aabbcc' }));
+    mocks.auth.refresh.mockImplementationOnce(async () => { mocks.auth.student = { ...mocks.auth.student, theme_color: '#aabbcc' }; });
+    await click(button(studentEn.wardrobeSave));
+    expect(mocks.rpc).toHaveBeenLastCalledWith('complete_student_onboarding', expect.objectContaining({ p_theme_color: '#aabbcc' }));
+    mocks.auth.student = { ...mocks.auth.student, theme_color: '#334455' }; await show();
+    await click(button(studentEn.wardrobeSave));
+    expect(mocks.rpc).toHaveBeenLastCalledWith('complete_student_onboarding', expect.objectContaining({ p_theme_color: '#334455' }));
+  });
   it.each(['en', 'th'])('opens every section directly, previews choices and saves in place (%s)', async locale => {
     mocks.auth.locale = locale; const t = locale === 'en' ? studentEn : studentTh; await show();
     expect(container.textContent).toContain(t.outfitColor);

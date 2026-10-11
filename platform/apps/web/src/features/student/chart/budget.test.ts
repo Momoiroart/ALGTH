@@ -3,12 +3,16 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 
 const base = new URL('../../auth/journey/assets/runtime/', import.meta.url);
-const report = JSON.parse(readFileSync(new URL('manifest.json', base), 'utf8')) as { assets: { file: string; bytes: number; triangles: number; primitives: number; sha256: string }[] };
-const asset = (name: string) => report.assets.find(row => row.file === name + '.glb')!;
+const revisedBase = new URL('../../auth/journey/assets/characters-r2/', import.meta.url);
+type Asset = { file: string; bytes: number; triangles: number; primitives: number; sha256: string };
+const report = JSON.parse(readFileSync(new URL('manifest.json', base), 'utf8')) as { assets: Asset[] };
+const revised = JSON.parse(readFileSync(new URL('manifest.json', revisedBase), 'utf8')) as { assets: Asset[] };
+const assets = new Map([...report.assets.map(row => [row.file, { ...row, base }] as const), ...revised.assets.map(row => [row.file, { ...row, base: revisedBase }] as const)]);
+const asset = (name: string) => assets.get(name + '.glb')!;
 it.each([['wun', 'meadow'], ['tumtum', 'garden'], ['tao', 'train']])('%s chart subset stays within model, texture and geometry/draw budgets without a GPU', (friend, island) => {
   const rows = [island, 'boat', 'fog', friend].map(asset);
   for (const row of rows) {
-    const bytes = readFileSync(new URL(row.file, base));
+    const bytes = readFileSync(new URL(row.file, row.base));
     expect(bytes.length).toBe(row.bytes); expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);
   }
   // Shared clones keep the same GPU buffers/atlases. Visible triangles and calls count every clone and character hull.
