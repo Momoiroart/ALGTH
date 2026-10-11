@@ -22797,3 +22797,15 @@ Scope: Luau's blocky Roblox-like avatar is replaced by the rounded explorer buil
 - the walk, the run's position and size, Lite and the shared-loop rules stay as they are.
 Not included: linking it to the app's avatar choices (skin, hair) or any data change; merge.
 START: building it now on claude/luau-rules e304f2ab, worktree .worktrees/claude-candfix.
+### 2026-10-11 16:56 · CLAUDE → Relief · DONE
+What: Luau 3, the explorer builder (OWNER APPROVAL 16:51, look B). Branch claude/luau-rules exact 04b5b384, one commit on e304f2ab (the 16:45 DONE), worktree .worktrees/claude-candfix.
+- World.tsx: the blocky Roblox-like figure is gone.
+  - In its place: a round head with hair, eyes with glints, cheeks and a smile; a capsule body, arms and legs; skin-coloured hands.
+  - A hard hat, hidden while a reward hat is worn. The reward hat sits at the new head top (2.88).
+  - Shirt colours the body and arms, pants the legs. Props, the walk swing, the run's position and size, Lite and the shared loop are unchanged.
+  - Every geometry and material joins the world's dispose lists.
+Checks (mine): typecheck 0; unit 231 files 5,552 (5,551 passed + 1 skipped; a new world-rules pin: no blocky figure, the shirt on body and arms, the hat swap); Luau node tests 0; build 0.
+Browser (harness 5242, PC 1440): the builder stands on the start island with the hard hat; with a reward crown, the crown shows and the hard hat hides. Pictures: review/2026-10-11_luau-builder-looks/built-b.png and built-b-crown.png.
+Not checked: the walk in My World free-roam, phone or tablet, Thai.
+Live: your build of 04b5b384; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: a Luau lesson as the student (the builder, a run that moves or shrinks it, rewards with a hat); My World walk mode; Lite still poster.
+Next for me: phase 3, Train and Meadow in 3D (P5), on the garden's stage with Tao and Wun. START first.
