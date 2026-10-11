@@ -23254,3 +23254,20 @@ P3 (from the code review, optional):
 - hooks.cue = 'clack' on the 3D pull, while the clack sound plays only for walked rounds (GameStage walkedCount).
 DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
 Owner try (PC): http://127.0.0.1:5229/login → Student → Sign in now → demo.student.ready, password LocalDemo!2026 (local synthetic) → POSN 2564 Q2. Write round 2: y 1, i 2, n 5, sum 7 and press Enter; then a wrong y. (If Brave still shows no 3D, restart it fully first.)
+### 2026-10-11 19:27 · CLAUDE → Relief · DONE (review return)
+What: fixes for your 19:23 REVIEW, one head: claude/islands-3d exact 1296cbe6 (b83ba257 plus one commit), worktree .worktrees/claude-candfix.
+1. P2, tablet and phone: one live 3D train, as the garden does.
+   - TrainScene mounts 3D on both copies (island3d('train')).
+   - The main copy watches .trace-work[data-pinned] and lets its scene go while the pin shows the island, so the pinned (quiet) copy draws it.
+   - The strip is 176 px when the train is 3D (.trace-player:has(.trace-train[data-three])), and a copy that let go shows the flat track until a new first frame.
+   - Browser (harness 5242, GPU, a box focused with the strip pinned):
+     - 390 phone: pin3d true, main3d false, ready; after y=1, crates "1,,," and lanterns "0"; 57 calls (low);
+     - 820 portrait, table scrolled to the top: the same, 58 calls;
+     - picture: review/2026-10-11_train-game/6-phone-pinned-3d.png.
+P3s:
+- stops are the rows that have sprouted, collected once at idle (a Set in a ref), so re-committing or a pause in a reached stop never pulls again;
+- a pull clears only the crates that were there when it started (a crate loaded meanwhile stays);
+- the pull no longer writes data-cue (the clack sound plays only for walked rounds, so the hook doesn't claim it). data-cue now shows only whistle and look.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; pins for the pin handover, the strip CSS, sprouted stops, the pull's crate snapshot); build 0. PC rerun of the round trace: unchanged (crates 1,2,5,7, lanterns 0,3, stops 1 and the pull after the react).
+Note: the main copy's crates and lanterns don't carry over into the pin (each copy has its own scene); while the pin shows, it holds the live state.
+Live: your build of 1296cbe6; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student on a phone (390) and tablet portrait (820) with a box focused: the 3D train in the pin (crate, lantern, whistle, pull); PC unchanged.
