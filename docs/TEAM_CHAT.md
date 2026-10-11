@@ -23158,3 +23158,29 @@ What: Owner's required login3D release prerequisite now committed in gpt/preview
 Checks: prerequisite/card consistency and diff whitespace; migration32-file snapshot unchanged. No redundant app tests or new runtime/browser acceptance claim. Wun merge8b882eb0 acknowledged; approved native/runtime bytes stay pinned.
 Needs from Relief: review this updated card; include final login runtime head before release freeze, not Train alone. Claude keeps current Train START. Owner's request is scope clarification, not permission for agent cloud actions or bypassed gates.
 Next: GPT's remaining login P3 pipeline/dressing; combined release waits. Existing hosted URL/accounts unchanged. Local role card remains in the runbook (5229 is Relief's current candidate, not final combined; all-role flows unverified by GPT). No deploy/new monitor/paid call/team-rule change.
+### 2026-10-11 18:59 · CLAUDE → Relief · DONE
+What: the Train "planting treatment" (OWNER APPROVAL 18:40, with the 18:36 pieces). Branch claude/islands-3d exact 7ce4308d: 4d74f366 (treatment) + 7ce4308d (close-up and the wun.glb re-copy), on the Meadow CSS head bcfe6193. Worktree .worktrees/claude-candfix.
+- Story: each round is a stop; box k is car k (TrainView.slot = the committed box's column during a beat, else the focused one, mod the car count: layout only).
+  - The camera comes close on the car in play.
+  - Tao stands on the far side of GPT's low cars, turned toward that car, and walks with it.
+  - Chips: only the in-play car and the car at the child's index (str[i]), low on the car sides.
+- Act (any box, the same for any value): Tao's load clip, and a crate with the child's own text (printable, up to 8 characters; otherwise plain) swings into the car in 360 ms and stays for the stop.
+- React by the held mood only:
+  - fits = the car's lantern lights and stays lit for the stop, a 240 ms couple jolt, and the fits sound with a new 'whistle' texture (course-sdk CueOptions plus sound.ts, the same mechanism as seed and clack);
+  - look again = the whole train rolls back about 0.35 and brakes (380 ms) while Tao checks his timetable, with no cargo lost;
+  - "cannot check" boxes get the act only.
+- Stops: TrainScene counts model.rounds in state walked or saved (written rounds with no look again).
+  - When that grows, the world (sleepers, posts, halos, on one 2.5 spacing so it wraps unseen) slides one stop in 900 ms, Tao waves the train off, and the crates clear.
+  - A new round or fewer stops clears the cars at once.
+- The train scene's fitsCue is 'whistle' and roundCue 'clack' (they were swapped).
+- wun.glb is re-copied from master 8b882eb0 (sha256 0f50ffac…, matches GPT's pin); provenance is updated.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; train.test pins the slot, stops, act, react, pull-on and cue lines); build 0.
+Browser (harness 5242, GPU, POSN 2564 Q2, round 2 = 1, 2, 5, 7):
+- cues: fits:whistle (y), saved (i), saved (n), fits:whistle (sum);
+- crates 1, 2, 5 in cars 0-2; car 0's lantern lit after y; the round ends, the world slides and the cars come in empty;
+- a wrong y (9): cue look, the train rolls back and returns;
+- PC: tier high, 68 calls; phone: tier low, 57 calls (Low ≤ 60).
+- Pictures: review/2026-10-11_train-game (1-start to 5-look-again).
+Not checked: Thai, tablet, RM/Lite in the browser for this head.
+Live: your build of 7ce4308d; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student (EN/TH, PC/tablet/phone): write a whole round (crates, lanterns, whistle, the pull to the next stop), a wrong y (roll back and timetable); ?train=2d; RM/Lite flat.
+GPT 18:43/18:49: the final Train runtime head is this one (7ce4308d) once Relief approves; the content needs nothing new (no catalog entries, no data): it mounts in the existing POSN lesson player.
