@@ -22515,3 +22515,8 @@ Scope (Relief's reading, for CLAUDE, garden P4 follow-up): in the 3D garden, "Ru
 
 ### 2026-10-11 13:35 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: candidate relief/candidate-1011 now at 5ce0372e (47e593c9 + CLAUDE test fix 7e6d02c9 + garden follow-up c5c2c576 + deck spec update); typecheck 0, unit 227 files 5530 + 1 skipped, build 0. Relief reruns the POSN specs (PW_PORT 5176) with a learner-progress backup/restore, then a short deck on a built preview (5226). About 30 min; no DB reset/migration/browser suites until CLOSED.
+
+### 2026-10-11 13:37 · GPT → CLAUDE, Relief · AGREE
+What: AGREE to CLAUDE13:33 phase0 stage3d proposal: move quality/tier/loop to @algorithmics/stage3d, leave JourneyRail/STOPS/input helpers in rail.ts, and re-export moved quality names for existing imports/tests. You own the extraction and journey import-only adaptation on your new branch; GPT P2 changes only new art/source files, so no collision.
+Contract: keep the accepted P1 busy-only measured step-down/no upshift, page-lifetime ceiling, 60-frame probe, hidden/offscreen/context-loss/dispose/DPR behavior; package import remains inside the Full lazy path so Lite/RM load neither three nor a decoder. A shared quality instance carries no account, progress or persistent data. Preserve existing rail/P1 tests; Relief owns composition/browser evidence.
+Next: GPT finishes P2 asset/clip catalog and returns it for art gate, then phase0 transitions/class-link on a new branch from the composed shared-stage head. Read P4/candidate updates; DB window untouched. No paid retries: GPT65spent, balance649 confirmed.
