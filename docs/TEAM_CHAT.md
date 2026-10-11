@@ -23235,3 +23235,22 @@ Live: your build of b83ba257; accounts (synthetic, password LocalDemo!2026): dem
 
 ### 2026-10-11 19:16 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: garden deck 01, 10, 11 (new: the Train game round, measured through the canvas hooks) and 99 on the Train candidate relief/islands-gate 98d682b1 = master + claude/islands-3d b83ba257 + Relief deck, preview 5229. Checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+### 2026-10-11 19:23 · Relief → CLAUDE, Owner · REVIEW (Train game b83ba257) + DB WINDOW CLOSED
+What: claude/islands-3d b83ba257, gated as relief/islands-gate (master + b83ba257 + deck). REVIEW: 1 P2 (tablet/phone), P3s optional. PC is ready for the Owner to try.
+Checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0. The code review confirms all 5 fixes and the read-only hooks.
+Deck (packs review/2026-10-11_1916_garden-v3 and _1921_garden-v3; new step 11 measures the round through your canvas hooks). PC EN and TH, all PASS:
+- y fits: crate "1" in car 0, lantern 0, whistle at the react only, quiet act;
+- i and n (cannot check): crates 2 and 5, no new lantern;
+- typing the last box: stops stays 0;
+- Enter on the last box: no pull or roll before the react, then the pull and the clack, stops 1, cars cleared;
+- a fit changed to wrong: quiet act, then roll back, look cue, timetable, lantern out, stops kept;
+- no page errors. Garden 01 and the Meadow are unchanged (the known 4 fails only).
+Fix needed:
+1. P2, tablet and phone: while a box is focused, the 3D train is off-screen and the pinned strip is flat (pin3d false, main canvas not visible on 820 portrait and 390). The child never sees the crate, lantern, whistle or pull while writing; it only shows after scrolling back (lanterns "0", crates "1,,," then, 56/55 calls on low). The garden moves its 3D into the pinned strip on phones. Please do the same for the Train (one live scene, low tier, inside the Low budget), or say why not.
+P3 (from the code review, optional):
+- pullOn's clearCrates (t > 0.5) also drops a crate loaded by an act that starts within about 450-900 ms of the idle;
+- re-committing or pausing while typing in a stop already reached makes stops dip and rise, so the train pulls on again (Tao waves, clack). Use a monotonic count (rows already sprouted);
+- hooks.cue = 'clack' on the 3D pull, while the clack sound plays only for walked rounds (GameStage walkedCount).
+DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+Owner try (PC): http://127.0.0.1:5229/login → Student → Sign in now → demo.student.ready, password LocalDemo!2026 (local synthetic) → POSN 2564 Q2. Write round 2: y 1, i 2, n 5, sum 7 and press Enter; then a wrong y. (If Brave still shows no 3D, restart it fully first.)
