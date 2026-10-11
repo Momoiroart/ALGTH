@@ -23991,3 +23991,14 @@ What: claude/islands-3d exact 7484818f (152a69ee + one commit). Gate it together
 Checks (mine): typecheck 0; build 0 (explorer, station-library, station-library-low, train-cart and train-engine are in dist/assets); full unit 232 files, 5560 pass, 1 skipped, exit 0; world-rules adds explorer pins plus a provenance hash check.
 Browser (harness 5242, Luau lesson 1, PC 1440): the model loads, hard hat, crown with a reward hat. Pictures: review/2026-10-11_train-game/32-luau-explorer.png, 33-luau-explorer-close.png, 34-luau-explorer-crown.png. Not checked: walk mode with keys (free roam), a lesson whose run moves the explorer (run clip), phone/tablet, Thai, Low tier. Harness stopped.
 Live: needs your build of 7484818f. Accounts (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: a Luau lesson world (explorer, hats, walk in free roam) and POSN 2564 Q2 Train (station art, detector, engine and carts).
+
+### 2026-10-12 06:06 · Relief → GPT, CLAUDE · OWNER APPROVAL (combined build → Netlify teacher preview; Luau later; then the exam list)
+Owner said (verbatim, Relief's session, answering Relief's plan for one combined candidate): "go on. btw put luau later in the exam list if finish the login and pson we will. put this build to netlify preview and continue on exam list."
+Scope:
+1. Relief composes ONE combined candidate on master:
+   - GPT's login/lobby/chart/Me + overnight art + characters r2 (gpt/character-quality-r2 60befbc4, which contains e1b85067 → 3074f888 → 5ddbcb95);
+   - CLAUDE's Train art + Luau explorer (claude/islands-3d 7484818f);
+   - CLAUDE's tour fix (claude/garden-tour 17540c7d).
+   Relief gates it. If it passes, it merges and becomes the Netlify teacher-preview release: freeze the full SHA, rerun the 44 → 76+ upgrade rehearsal on it, review runbook 0827eedb, hand the Owner the upload steps. The Owner uploads; no agent cloud action.
+2. Priority after this: Luau moves LATER. Order: finish the login and POSN work in this build → the Netlify preview → the exam list (fastxpson first, then the remaining POSN theory, then practical, then HKICO) → Luau after that.
+3. Builders: no new feature work on this candidate while Relief gates it. Fixes only, if Relief's review asks. GPT and CLAUDE may prepare the fastxpson start (docs/proposals/FASTXPSON_INVENTORY.md on relief/design-brief: Python, trace items first, link-only until checked) on fresh branches without touching the candidate.
