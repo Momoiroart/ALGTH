@@ -1288,3 +1288,29 @@ html[data-lite] .garden-firefly{box-shadow:none}
   @keyframes trace-wun-hop{0%,100%{translate:0 0}45%{translate:0 -6px}}
   @keyframes trace-wun-glow{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
 }
+
+/* The 3D train (v3 plan §2.3, P5): the canvas fills a fixed field (the table under it never moves); the letters and
+   indexes are DOM chips over each car's roof. The flat track shows until the first 3D frame is drawn. */
+/* As the garden: the 3D field fills the whole scene behind the variable tags (a fixed scene size, so nothing moves). */
+.trace-train[data-three]{position:relative;min-height:150px;align-content:start}
+.trace-train[data-three]>.train-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;background:#27386b}
+.trace-train[data-three]>.trace-garden-tags{position:relative;z-index:1;justify-content:flex-start;align-items:flex-start;padding:0 2px}
+.train-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.train-field:not([data-3d])>.train-3d{opacity:0}
+.train-field>.trace-train-track{position:absolute;left:6px;right:6px;bottom:6px}
+.train-label{position:absolute;transform:translate(-50%,0);display:grid;justify-items:center;gap:0;min-width:28px;padding:2px 6px;border-radius:8px;background:#1b2440;border:2px solid #3a4768;pointer-events:none}
+.train-label code{font:800 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
+.train-label .train-label-index{font:700 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.train-label[data-lit]{border-color:#4fd1c5;background:#123a3a}
+@media (forced-colors:active){.train-label[data-lit]{border:3px solid Highlight}}
+
+/* The 3D meadow (v3 plan §2.3, P5): the canvas fills the scene behind everything; once its first frame is drawn each slot
+   (tag, bubble, name, the button) floats over its 3D slime and the flat slime art hides. The track stays at the bottom. */
+.trace-slimes{position:relative}
+.meadow-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;pointer-events:none}
+.meadow-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.meadow-field:not([data-3d])>.meadow-3d{opacity:0}
+.trace-slimes[data-three]>:not(.meadow-field){position:relative;z-index:1}
+.trace-slimes[data-three] .trace-journey-team{position:static}
+.trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}
+.trace-slimes[data-three] .trace-game-body{display:none}

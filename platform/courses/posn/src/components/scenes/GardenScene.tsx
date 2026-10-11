@@ -21,7 +21,7 @@ import { useStops } from './primitives.tsx';
 import { worldOf, type World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import type { Garden3D, GardenLayout } from './garden3d.ts';
-import { liteCeiling } from '@algorithmics/stage3d';
+import { island3d } from './islandGate.ts';
 import { still, useLiveLine } from './beat.ts';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
 
@@ -133,22 +133,9 @@ function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: strin
  * compare it with the sprite garden. three.js loads lazily on this path alone; Lite, calm, reduced motion and a failed
  * WebGL start keep the flat garden. The plots stay the same buttons over it (keyboard and screen readers unchanged).
  */
-/** WebGL2, probed once per page load; the probe's context is released at once (each pinned strip mounts a scene). */
-let can3d: boolean | undefined;
-function probe3d(): boolean {
-  if (can3d === undefined) {
-    try { const gl = document.createElement('canvas').getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); can3d = !!gl; } catch { can3d = false; }
-  }
-  return can3d;
-}
 function useGarden3d() {
-  const [on] = useState(() => {
-    // A page that already measured Lite never fetches three.js again (Relief 14:37 P1).
-    if (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('garden') === '2d' || still() || liteCeiling()) return false;
-    // Garden v3 (plan §2): 3D is the full-mode default; ?garden=2d, Lite, reduced motion and no WebGL2 keep the sprite garden.
-    // No WebGL2, no download: three.js and the model are fetched only where they can draw (Relief 01:20 P3).
-    return probe3d();
-  });
+  // Garden v3 (plan §2): 3D is the full-mode default; the shared gate (islandGate.ts) keeps the sprite garden otherwise.
+  const [on] = useState(() => island3d('garden'));
   return on;
 }
 /** Tumtum's Meshy model for the 3D garden (garden-assets/provenance.json; the G1 sprites still serve the flat garden). */

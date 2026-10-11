@@ -1,0 +1,137 @@
+// The Longan Meadow in real 3D (v3 plan §2.3, P5; motion plan §3 island scenes 2), on the shared island stage. Wun (the
+// Owner-approved model) stands in the middle of a dusk meadow; one young slime per variable stands in a ring in front of
+// her, each at a place set by its position in the variable list alone. A commit makes that variable's slime hop (the same
+// for any value); the react follows the mark only: fits = it glows and steps into the ring while Wun counts, look again =
+// it wobbles. It reads only the meadow view SlimeScene hands it (how many slimes, which one acts, the Director-held
+// moods): never a value, the run or the answer. The slots (tags, names, buttons) stay DOM, placed from onLayout.
+import * as THREE from 'three';
+import type { BeatPhase } from './beat.ts';
+import { loadCast, loadModel, type CastMember } from './cast3d.ts';
+import { buildDusk } from './dusk.ts';
+import { seeded, softTexture } from './gardenWorld.ts';
+import { createStage } from './stage3d.ts';
+
+export interface MeadowView {
+  /** How many slimes (one per variable). */
+  count: number;
+  /** The slime whose box the beat belongs to (the target, or the committed one at react), or -1. */
+  actor: number;
+  /** Each slime's mood as the Director holds it (idle through highlight and act). */
+  moods: readonly ('idle' | 'fits' | 'look')[];
+  phase: BeatPhase;
+}
+/** Where each slime's slot goes (over its head), in CSS px from the canvas's top left. */
+export interface MeadowLayout { slimes: { x: number; y: number }[] }
+export interface Meadow3D { update(view: MeadowView): void; dispose(): void }
+
+/** A slime's place in the ring: spread on an arc in front of Wun, every other one a step deeper (depth, not a row). */
+export function ringSpot(k: number, count: number, inside: boolean): { x: number; z: number } {
+  const spread = Math.min(Math.PI * 0.9, 0.55 * Math.max(1, count - 1));
+  const angle = count <= 1 ? 0 : -spread / 2 + (spread * k) / (count - 1);
+  const radius = inside ? 1.25 : 1.75;
+  // Every other slime a step farther from the camera (depth, not a row); the ring sits around Wun, behind the track.
+  return { x: Math.sin(angle) * radius, z: WUN_Z + Math.cos(angle) * radius - (k % 2) * 0.45 };
+}
+const HOP_MS = 420, WOBBLE_MS = 360, STEP_MS = 240;
+/** Wun stands here, toward the back of the meadow. */
+const WUN_Z = -1.6;
+
+export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: string; slime: string }, onLayout: (layout: MeadowLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Meadow3D> {
+  const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
+  const { scene, toon } = stage;
+  const low = stage.tier === 'low';
+  const owned: { dispose(): void }[] = [];
+  const own = <T extends { dispose(): void }>(made: T) => { owned.push(made); return made; };
+  const group = new THREE.Group(); scene.add(group);
+  const dummy = new THREE.Object3D(); const rich: THREE.Object3D[] = [];
+  const soft = own(softTexture());
+  const rand = seeded(20261013);
+  buildDusk({ stage, group, own, rand, low, rich, soft, dummy });
+
+  // The meadow island: grass with a foam rim, longan trees around the edge, grass tufts and flowers (instanced).
+  const island = new THREE.Mesh(own(new THREE.CylinderGeometry(1, 1.06, 0.6, 48)), toon(0x84bf6a)); island.position.set(0, -0.3, -1); island.scale.set(9, 1, 7); group.add(island);
+  const foam = new THREE.Mesh(own(new THREE.RingGeometry(1.06, 1.13, 48)), own(new THREE.MeshBasicMaterial({ color: 0xdfe8f5 }))); foam.rotation.x = -Math.PI / 2; foam.position.set(0, -0.3, -1); foam.scale.set(9, 7, 1); group.add(foam);
+  const scatter = (geo: THREE.BufferGeometry, mat: THREE.Material, count: number, place: (i: number) => { x: number; z: number; y: number; s: number }) => {
+    const mesh = new THREE.InstancedMesh(geo, mat, count);
+    for (let i = 0; i < count; i++) { const p = place(i); dummy.position.set(p.x, p.y, p.z); dummy.scale.setScalar(p.s); dummy.rotation.set(0, rand() * Math.PI * 2, 0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); }
+    group.add(mesh); return mesh;
+  };
+  // Scatter keeps clear of the ring (radius 2.6 around Wun) and inside the island's oval.
+  const spot = (): [number, number] => {
+    for (let tries = 0; tries < 30; tries++) { const x = (rand() - 0.5) * 16, z = -1 + (rand() - 0.5) * 12; if ((x / 8.6) ** 2 + ((z + 1) / 6.6) ** 2 > 1) continue; if (Math.hypot(x, z - WUN_Z) > 2.6) return [x, z]; }
+    return [6, -4];
+  };
+  scatter(own(new THREE.ConeGeometry(0.06, 0.22, 3)), toon(0x6caa62), low ? 200 : 420, () => { const [x, z] = spot(); return { x, z, y: 0.08, s: 0.7 + rand() * 0.6 }; });
+  if (!low) rich.push(scatter(own(new THREE.IcosahedronGeometry(0.07, 0)), toon(0xfff1a8), 90, () => { const [x, z] = spot(); return { x, z, y: 0.09, s: 0.8 + rand() * 0.6 }; }));
+  const trees = [[-4.6, -3.2, 1.1], [4.4, -3.8, 1.2], [-6, 0.6, 1], [6.2, 0.2, 1.1], [-2.6, -5.4, 1.2], [2.8, -5.6, 1]] as const;
+  scatter(own(new THREE.CylinderGeometry(0.1, 0.14, 1.3, 6)), toon(0x6b4a2f), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 0.6 * trees[i]![2], s: trees[i]![2] }));
+  scatter(own(new THREE.IcosahedronGeometry(0.85, 1)), toon(0x5f9f5a), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 1.75 * trees[i]![2], s: trees[i]![2] }));
+  // Longan clusters on the crowns (warm brown fruit; the meadow's name).
+  if (!low) rich.push(scatter(own(new THREE.SphereGeometry(0.11, 8, 6)), toon(0xc8a060), trees.length * 5, i => { const t = trees[Math.floor(i / 5)]!; const a = (i % 5) * 1.3; return { x: t[0] + Math.cos(a) * 0.7 * t[2], z: t[1] + Math.sin(a) * 0.7 * t[2] + 0.2, y: (1.5 + (i % 2) * 0.3) * t[2], s: 1 }; }));
+
+  // Wun in the middle, facing the camera; the slimes come per view (one per variable).
+  let wun: CastMember;
+  try { [wun] = await Promise.all([loadCast(stage, urls.wun), loadModel(urls.slime)]); } catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  wun.root.position.set(0, 0, WUN_Z); stage.shadow(wun.root, 0.5);
+  const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
+  const build = async (count: number) => {
+    for (const each of slimes) each.cast.dispose();
+    slimes.length = 0;
+    for (let k = 0; k < count; k++) {
+      const cast = await loadCast(stage, urls.slime);
+      const at = ringSpot(k, count, false); cast.root.position.set(at.x, 0, at.z); cast.root.scale.setScalar(0.72);
+      cast.root.lookAt(0, 0, 6); stage.shadow(cast.root, 0.32);
+      let halo: THREE.Sprite | null = null;
+      if (!low) { halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xfff0a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.scale.setScalar(1.6); halo.position.y = 0.45; cast.root.add(halo); }
+      slimes.push({ cast, halo, inside: 0, tween: 0 });
+    }
+  };
+
+  let last = performance.now();
+  stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now; wun.advance(dt); for (const each of slimes) each.cast.advance(dt); });
+  stage.idle(() => undefined);
+  let laid = '';
+  stage.onFrame(() => {
+    const layout: MeadowLayout = { slimes: slimes.map(each => stage.project(new THREE.Vector3(each.cast.root.position.x, 1.0, each.cast.root.position.z)) ?? { x: -999, y: -999 }) };
+    // No layout before the slimes are in (Relief 18:24 P2 3): the flat slimes stay until the ring is drawn.
+    if (!layout.slimes.length) return;
+    const key = JSON.stringify(layout); if (key !== laid) { laid = key; onLayout(layout); }
+  });
+  stage.focus(new THREE.Vector3(0, 0.35, -1.0), true, 0.92);
+
+  const hop = (k: number) => { const each = slimes[k]; if (each) each.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); };
+  const wobble = (k: number) => {
+    const each = slimes[k]; if (!each) return; const start = performance.now();
+    stage.animate((_, now) => { const t = Math.min(1, (now - start) / WOBBLE_MS); each.cast.root.rotation.z = Math.sin(t * Math.PI * 3) * 0.18 * (1 - t); return t < 1; });
+  };
+  // A slime steps into the ring (fits) or back out (any other mood), eased over 240 ms.
+  const step = (k: number, count: number, inside: boolean) => {
+    const each = slimes[k]; if (!each || each.inside === Number(inside)) return;
+    each.inside = Number(inside); const from = each.cast.root.position.clone(); const to = ringSpot(k, count, inside); const id = ++each.tween; const start = performance.now();
+    stage.animate((_, now) => { if (id !== each.tween) return false; const t = Math.min(1, (now - start) / STEP_MS); const e = t * t * (3 - 2 * t); each.cast.root.position.set(from.x + (to.x - from.x) * e, Math.sin(t * Math.PI) * 0.15, from.z + (to.z - from.z) * e); return t < 1; });
+  };
+
+  let view: MeadowView | null = null; let building: Promise<void> | null = null;
+  const apply = (next: MeadowView, before: MeadowView | null) => {
+    if (next.phase === 'act' && before?.phase !== 'act' && next.actor >= 0) hop(next.actor);
+    if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
+      const mood = next.moods[next.actor];
+      if (mood === 'fits') wun.play('count', { speed: 2.5 });
+      else if (mood === 'look') wobble(next.actor);
+    }
+    next.moods.forEach((mood, k) => { step(k, next.count, mood === 'fits'); const halo = slimes[k]?.halo; if (halo) halo.material.opacity = mood === 'fits' ? 0.7 : 0; });
+    stage.render();
+  };
+
+  stage.onTier(tier => { if (tier !== 'low') return; for (const each of rich) each.visible = false; for (const each of slimes) if (each.halo) each.halo.visible = false; stage.render(); });
+  stage.probe();
+
+  return {
+    update(next) {
+      const before = view; view = next;
+      if (!before || before.count !== next.count) { building = build(next.count).then(() => { if (view) apply(view, null); }).catch(() => onLost()); return; }
+      if (building) void building.then(() => apply(next, before)); else apply(next, before);
+    },
+    dispose() { wun.dispose(); for (const each of slimes) each.cast.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
+  };
+}

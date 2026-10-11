@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -38,5 +40,65 @@ describe('the arrays-and-strings game: the letter train (PLATFORM_STATE_AND_PLAN
     const train = html.slice(html.indexOf('class="trace-train-track"'));
     expect(train).not.toContain(`>${real[1][n]}<`);
     expect(html).toContain('aria-label="n = ?');
+  });
+});
+
+describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
+  const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('mounts only on the main copy in full mode, through the shared gate; a server render keeps the flat track', async () => {
+    const scene = read('./TrainScene.tsx');
+    expect(scene).toContain("const [want3d] = useState(() => !quiet && island3d('train'));");
+    expect(scene).toContain("void import('./train3d.ts')");
+    expect(scene).not.toMatch(/^import [^;]*from 'three'/m);
+  });
+  it('reads only the view the scene holds (letters, the child index, the Director-held mood), and places cars by position in the array alone', async () => {
+    const renderer = read('./train3d.ts');
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
+    const { carX } = await import('./train3d.ts');
+    expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
+    // The act is the same for every value: Tao's load and the ticket; the react reads the mood only.
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); flyTicket(target); }");
+    expect(renderer).toContain("if (next.mood === 'fits' && next.lit === target) jolt(target);\n        else if (next.mood === 'look') tao.play('timetable', { speed: 2 });");
+  });
+  it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
+    const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
+    for (const [file, pin] of Object.entries(provenance.files)) {
+      const bytes = readFileSync(new URL(`./island-assets/${file}`, import.meta.url));
+      expect(bytes.length, file).toBe(pin.bytes);
+      expect(createHash('sha256').update(bytes).digest('hex'), file).toBe(pin.sha256);
+    }
+  });
+});
+
+describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
+  const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('mounts only on the main copy in full mode with room for the ring (phones keep the flat slimes)', () => {
+    const scene = read('./SlimeScene.tsx');
+    expect(scene).toContain("const [want3d] = useState(() => !quiet && island3d('meadow'));");
+    expect(scene).toContain('setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX)');
+    expect(scene).toContain("void import('./meadow3d.ts')");
+    // Relief 18:24/18:48: the act aims at the committed slime in every phase; 3D shows only once every slime is laid out.
+    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commitSlime >= 0 ? commitSlime : target, moods: names.map((_, k) => moodOf(k)), phase };');
+    expect(scene).toContain('const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;');
+    const renderer = read('./meadow3d.ts');
+    expect(renderer).toContain('if (!layout.slimes.length) return;');
+    expect(renderer).toContain('.catch(() => onLost());');
+    expect(read('../../trace.css')).toContain('.trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}');
+    // A standalone translate is dropped by the production CSS minifier (Relief 18:48): position with transform only.
+    expect(read('../../trace.css')).not.toMatch(/^\.trace-slimes\[data-three\][^{]*\{[^}]*[;{]translate:/m);
+    expect(scene).not.toMatch(/^import [^;]*from 'three'/m);
+  });
+  it('places each slime by its index and the count alone (identical before any value is written), and reads only the meadow view', async () => {
+    const { ringSpot } = await import('./meadow3d.ts');
+    const spots = [0, 1, 2].map(k => ringSpot(k, 3, false));
+    expect(spots).toEqual([0, 1, 2].map(k => ringSpot(k, 3, false)));
+    expect(spots[1]!.x).toBeCloseTo(0, 6);
+    // Fits steps into the ring: nearer Wun than the outer spot.
+    expect(Math.hypot(ringSpot(0, 3, true).x, ringSpot(0, 3, true).z + 1.6)).toBeLessThan(Math.hypot(spots[0]!.x, spots[0]!.z + 1.6));
+    const renderer = read('./meadow3d.ts');
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
+    // The act is the same for every value (that slime hops); the react reads the mood only.
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act' && next.actor >= 0) hop(next.actor);");
+    expect(renderer).toContain("if (mood === 'fits') wun.play('count', { speed: 2.5 });\n      else if (mood === 'look') wobble(next.actor);");
   });
 });

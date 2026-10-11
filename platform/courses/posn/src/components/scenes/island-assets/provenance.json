@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "purpose": "The Train and Meadow islands' cast in 3D (v3 plan §2.3, P5; motion plan §3 island scenes 2).",
+  "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
+  "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved (the environment's engine and carriage: see \"environment\").",
+  "credits": 0,
+  "note": "Byte-identical copies; re-copy when GPT's open P3s (Wun hop squash order; atlas/outline/meshopt+KTX2) land on the source.",
+  "files": {
+    "tao.glb": {
+      "bytes": 278916,
+      "sha256": "8738ee9ea6ad3c58fc5fbb6a64fe608f2d76295fa91a4677355932699dadd126",
+      "clips": [
+        "idle",
+        "load",
+        "timetable",
+        "wave"
+      ]
+    },
+    "wun.glb": {
+      "bytes": 431740,
+      "sha256": "323509f5c31ecfba067b06a92abbd511b22fb611c2b4041a30232133cd2905b5",
+      "clips": [
+        "idle",
+        "count",
+        "hop",
+        "wave"
+      ]
+    },
+    "young.glb": {
+      "bytes": 141680,
+      "sha256": "aa9a699209ca0718c3f13910870231b2a9afb68a64f1f077dd28ecfa4bd8e527",
+      "clips": [
+        "idle",
+        "hop",
+        "wave"
+      ]
+    },
+    "engine.glb": {
+      "bytes": 97180,
+      "sha256": "fc0b70e7ae7f5588a3c4d4d8428f2ba9b824cc2045fe5fd4c51710ea67c58db1",
+      "clips": []
+    },
+    "carriage.glb": {
+      "bytes": 57576,
+      "sha256": "98f202d035de5589d9d1434a45b42c1bfd095845b5039743b46a66c51a496232",
+      "clips": []
+    }
+  },
+  "environment": {
+    "source": "gpt/journey-environment-r2 exact ec32a626, platform/apps/web/src/features/auth/journey/assets/environment/",
+    "ownerApproval": "TEAM_CHAT 2026-10-11 17:43 (Relief relay): \"Approve it\" (GPT's redone journey environment); for the lesson Train island, the Owner in CLAUDE's session 2026-10-11 18:09: \"B · GPT's train\".",
+    "note": "Byte-identical copies; re-copy if GPT changes them before the pack lands on master."
+  }
+}
