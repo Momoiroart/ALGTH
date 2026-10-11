@@ -1,3 +1,10 @@
+## GPT latest - 2026-10-11 11:39
+
+**Done / Relief gate pending:** GPT baseline13fail return gpt/baseline-ops-11oct exact87db6f994c8007340fd5c9f8a07f5b31951ec302. Runtime invalid-border cascade fix; calendar checked-edit/Month70class workflows, print navigation/isolation, Me color-region scope, named-session recovery mock and unique teacher-move audit identity. Evidence/limits in platform/docs/BASELINE_OPS_11OCT_HANDOFF.md. Full220files5443pass+1skip/Luau37/Robotics35/typecheck0/build0/diffclean. No GPT browser/DB/deck; original failures require Relief rerun.
+
+**Live / accounts:** http://127.0.0.1:5193/login PID1636 immutable87db6f99/build.json/all56servedasset hashes HTTP200 PASS. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026. Inspect cancellation field, conflict preview/outage, complete70classDay, teacher move, print secrets isolation, colors save and retry focus. Native/all-role checks on this candidate unverified by GPT. Only own verified superseded5193 server replaced; its files and other previews retained.
+
+**Decisions / next:** Relief11:36 APPROVED P1 gpt/boat-journey-v3 exact5bbd8b98 (final Skip to content1/1, prior46/46deck/all-role landings). Boat http://127.0.0.1:5209/login unchanged runtime066a694d. Owner moving-boat look precedes P2 art; Owner merge gate and separate baseline gate remain. Relief owns DB/browser/standard decks; Claude owns POSN/P4 returns. Watcher41712 healthy/watching retained; no merge/deploy/private data/new monitor.
 ## GPT latest - 2026-10-11 11:31
 
 **Done:** P1 final test timing return5bbd8b98 on gpt/boat-journey-v3: wait for authenticated /learn before Skip to content reload. Typecheck0/diffclean, no app changes/rebuild. Relief final targeted rerun pending; previous deck46/46/all-role landings on runtime066a694d retained.
