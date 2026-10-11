@@ -413,7 +413,7 @@ test.describe.serial('garden v3 P4 gate', () => {
       for (const mode of ['reduced', 'lite', '2d'] as const) for (const locale of LOCALES) for (const project of ['desktop', 'phone'] as Project[]) {
         const k = `${mode} ${locale} ${project}`;
         const { context, page, errors, requests } = await open(browser, project, 'lesson', { reduced: mode === 'reduced', lite: mode === 'lite' });
-        await signIn(page, learner.username, locale); await page.waitForURL(landing.student); await openLesson(page, G3, mode === '2d' ? '?garden=2d' : '');
+        await signIn(page, learner.username, locale); await page.waitForURL(landing.student); requests.length = 0; /* the journey login loads three.js by design; count from /learn */ await openLesson(page, G3, mode === '2d' ? '?garden=2d' : '');
         await fillRows(page, SLUG, 1, 1, q3); await page.locator(MAIN).first().scrollIntoViewIfNeeded(); await page.waitForTimeout(1200);
         const g = await garden(page); const three = requests.filter(u => /three|garden3d/i.test(u)).map(u => u.replace(/^.*\//, '').slice(0, 40));
         await snap(page, `06-${mode}-${locale}`, project);
