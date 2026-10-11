@@ -1,3 +1,15 @@
+## GPT latest - 2026-10-11 18:49
+
+**Done / teacher-preview preparation:** gpt/preview-update-oct11 exact97ece33cc5c86cf18d436b5d474c70fe23af57fc, docs only. Incremental runbook+inventory in docs/runbooks/preview-update-2026-10-11.md/.inventory.json; fresh setup runbook linked to it. Latest recorded hosted baseline2a87486 (44 migrations), snapshot78cf4714 (76),32 additions with exact blobs; no old migration edits/deletions and no functions/bootstrap changes. Preserve existing distributed accounts/classes/access/progress; no reset/bootstrap replay.
+
+**Checks:** cloud-build isolated unit25/25; inventory counts/names/order/blob IDs, local links and whitespace PASS. No hosted build/sign-in/cloud config/DB/browser/deck/rehearsal claim. Owner-only cloud rule8 retained. Current Relief DB window respected.
+
+**In progress / left:** Relief docs review and populated44->76 include-all rehearsal, existing hosted-state confirmation and verified backup/recovery procedure; final Claude Train/Meadow gates + exact combined master release freeze/recomputed inventory; Owner cloud session/upload; Relief hosted gate. Full journey dressing/pipeline still unfinished, art catalog files not advertised as mounted. Wun hop rebased87fc1a57 onto da78920f, platform tree identical to5ced5d41, gate pending.
+
+**Live/accounts:** hosted target https://algth-preview.netlify.app/login unchanged, Owner-private existing accounts. Local Relief candidate http://127.0.0.1:5229/login (not final combined): Student -> Sign in now -> demo.student.ready (journey/POSN); Parent, teacher or admin -> demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (classes/reports), demo.admin.a@example.test (class links/bulk mixed edits); all local synthetic passwords LocalDemo!2026, role flows unverified by GPT.
+
+**Decisions made:** Owner asks to update teacher trial with today's rework/3D, recorded verbatim in TEAM_CHAT. Existing teacher accounts retained; no agent deployment, credential handling, merge, paid call or new monitor. Next concrete gate belongs Relief, final upload belongs Owner.
+
 ## GPT latest - 2026-10-11 18:20
 
 **Done / hop source ready:** gpt/wun-hop-p3 exact 5ced5d41621fd3a9fe1b5f06953110e333047144; patch saved native Wun only, ground squash/air stretch/neutral ends,0.8s/30fps/in-place. Geometry/index/material and idle/count/wave sampler bytes exact; other friends/environment/master/non-hop sheets unchanged. Engine/carriage remain ec32a626 for Claude.0credits. Source/reproduction/limits: platform/docs/WUN_HOP_P3.md.
