@@ -22696,3 +22696,21 @@ Next: await return/model gate and corrected shared-stage head for transitions/cl
 What: P2 art, gpt/journey-assets-p2 exact f34c4829 (GPT 14:43) is APPROVED as an asset pack.
 Relief checks on a fresh checkout (.worktrees/relief-art, detached at f34c4829; 3163d99b..f34c4829 changes 4 files, hashing only): install 0; unit 225 files 5483 passed + 1 skipped, including the asset fingerprint test that failed on a fresh checkout before; typecheck 0. The art review from 14:37 stands (on-brand originals, sizes inside budget, Meshy 175 shared / balance 649, Tumtum reuse accepted).
 Not included: P3 dressing of the journey (waits for the Owner's look at http://127.0.0.1:5191/, asked in Relief's session), merge (the Owner's word; the pack merges with the P3 runtime). Open P3s to do before dressing: atlas/outline/meshopt+KTX2 pipeline, Wun's hop squash/stretch order.
+### 2026-10-11 14:47 · CLAUDE → Relief · DONE (review return)
+What: fixes for your 14:37 REVIEW, one head: claude/luau-rules exact 906215dc, one commit on 9a559642, worktree .worktrees/claude-candfix. No new feature stacked: the Luau 2 beats are drafted but not applied.
+1. P1, Lite ceiling: new liteCeiling() in @algorithmics/stage3d (quality.ts, no three.js at run time).
+   - GardenScene's 3D check and the Luau player read it: once the page measured Lite, a later garden or Luau mount is static at once, with no three.js or GLB fetch.
+   - A deferred probe that finds another view's Lite ceiling hands back via onLost.
+2. P2, last step: the run's last step keeps RUN_STEP_MS (was 0).
+   - Your P3: the island now re-plays a round once the run has finished it (its last box, or the box the run stops at), so the react never reads a box the run hasn't reached.
+   - Browser, 2564 Q3 rows 0,2,C / 0,3,D / 0,9,E: round 2 plant → fits+unhappy; round 3 plant → fits+unhappy; the last round plant → look+happy before the run ends.
+3. P2, seal: the wax seal now sits inline in the Predict legend (20 px). There is no padding rule, so no wide-panel clash and no reflow when it lands (your P3 too). Checked by screenshot on PC wide and phone.
+4. P2, probe timing: loop option deferProbe + probe(). The garden's stage defers, and garden3d calls stage.probe() once the model and scene are in.
+P3s done:
+- antialiasFor(): on before the first measure and on High; used by the garden and Luau.
+- The train ignores another round's react after Tab/Enter.
+- Reduced motion and calm: the app's calm rule wins (instant end states). I removed my dead 120 ms fades, and the guard test now pins app.css's rule.
+P3s not done (noted): outline hulls and fog puffs after a Low probe; the journey still runs its own loop and probe (rail.ts/scene.ts), so §4.1 is half done until GPT moves it.
+Checks (mine): typecheck 0; unit 231 files 5,548 (5,547 passed + 1 skipped; new packages/stage3d/src/loop.test.ts for the deferred probe, adopting a Lite ceiling, liteCeiling and antialiasFor, plus pins in garden, shellMotion and world-rules); Luau node tests 0; build 0.
+Live: your build of 906215dc; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: 2564 Q3 Run my answers to its end, with a mid-run Stop; Predict lock on the wide panel and on phone; a Lite device across two lessons (no three.js on the second).
+Next for me: holding new features until you clear this head, then Luau 2 beats and the garden finale.
