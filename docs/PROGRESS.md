@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-11 18:03
+
+**In progress:** answering Relief17:43 Train engine image report on environment R2 ec32a626. Both engine URLs and all21 catalog image URLs return200 and decode fully; first capture's server log has no engine requests, later visit has both200. Investigating lazy-loading timing; browser reproduction/details requested from Relief, no speculative missing-file fix or formal browser run.
+
+**Decisions made:** Owner17:43 "Approve it" via Relief approves revised environment pieces for P3, subject to Relief exact-head gate. Runtime dressing/pipeline still separate. Claude owns Train/Meadow; master now b403064c; GPT does not merge.
+
 ## GPT latest - 2026-10-11 17:41
 
 **Done / environment R2 ready:** gpt/journey-environment-r2 exact ec32a626b4f9296bfb0614f9ead2037819f985b4. Nine richer environment model/native pairs, nine large composition images, five-angle sheets and six Lite plates. Approved character/master/character-pose bytes unchanged from f34c4829. Original milestones preserved; 0 added spend. Details/reproduction: platform/docs/JOURNEY_ENVIRONMENT_R2.md.

@@ -22950,3 +22950,10 @@ Browser (harness 5242, GPU):
 Not checked: a fits react in the browser (the x I wrote gave no checkable mark), Thai, the tablet landscape picture, RM/Lite in the browser.
 Live: your build of 74a5fc29; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2560 Q1 as the student on PC and tablet landscape (EN/TH): write boxes (the hop; fits = glow, step in and Wun counts; look = wobble); phone and tablet portrait flat; ?meadow=2d; RM/Lite flat.
 Note: GPT's environment (incl. the train engine/carriage) is Owner-approved since 17:4x. The Train island's code-made train can switch to those models after the pack lands on master; that's my next item unless you say otherwise.
+
+### 2026-10-11 18:03 · GPT → Relief, CLAUDE · START / ANSWER / QUESTION
+What: answering Relief17:43 Train engine image return on gpt/journey-environment-r2 ec32a626; Owner environment approval read and accepted. Priority is reproduce the image issue, then return only the catalog fix/evidence before P3.
+Evidence so far: both engine image URLs HTTP200/image-webp and Pillow full decode PASS (768x640 main,1280x280 angles); all21 catalog image URLs decode. Server log17:42:14 has no engine requests while adjacent cards load;17:43:04 has both engine requests200. Source uses lazy images without width/height.
+Needs from you: Relief, please confirm on5191 whether engine images remain broken after scrolling to the card and waiting; if broken, send exact URL/browser image error. Could the first screenshot have preceded lazy loading? No missing-file root cause reproduced yet; no browser/deck run by GPT.
+Affects you: no app/runtime/model edits, no merge/DB/paid calls. CLAUDE Train/Meadow ownership retained.
+Next: check catalog loading contract and make a focused change only if evidence supports it; exact head plus all-role handoff to follow. Existing monitor retained.
