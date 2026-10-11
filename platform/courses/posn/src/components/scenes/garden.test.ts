@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { boxed } from '../../box.ts';
 import { traceLessons } from '../../lessons.ts';
-import { posn2564q1, posn2564q3 } from '../../lessons/theory2564.ts';
+import { posn2564q1, posn2564q2, posn2564q3 } from '../../lessons/theory2564.ts';
 import { cFamily, cRecipe } from '../../stage/c.ts';
 import { deriveRounds, isCharVar, lessonLines, paperRows } from '../../trace-core.ts';
 import type { TraceLesson } from '../../types.ts';
@@ -14,6 +14,7 @@ import { copyFor } from '../shared.ts';
 import { GameStage } from '../GameStage.tsx';
 import { GardenScene, graphemes, REWARD_MS, rewarded, TOUR_MS } from './GardenScene.tsx';
 import { SlimeScene } from './SlimeScene.tsx';
+import { TrainScene } from './TrainScene.tsx';
 import { sceneFor, type GameSceneProps } from './index.ts';
 import { sceneModel } from '../../stage/scene.ts';
 import { ACT_MS } from './beat.ts';
@@ -278,6 +279,31 @@ describe('C1 Garden B′: the Director on the flat garden (plan 3.0, 10.4; recon
     const react = renderToStaticMarkup(createElement(SlimeScene, { ...fits, phase: 'react', verdict: 'fits' }));
     expect(react).toMatch(/data-target="true" data-mood="fits"/);
   });
+  it('the train holds its mood until react as well (motion plan §3: it used to cheer before the move ended)', async () => {
+    const s = await setup(posn2564q2);
+    const ex = s.lesson.table.example;
+    const i = s.recipe.cells.findIndex(cell => cell.target === 'i');
+    const rows = paperRows(s.rounds, posn2564q2.table, [s.real[ex]]);
+    const base = sceneProps(s, rows, ex, i, { code: lessonLines(s.lesson) });
+    const fits = { ...base, view: { ...base.view!, mark: 'fits' as const } };
+    const train = (extra: Partial<GameSceneProps>) => renderToStaticMarkup(createElement(TrainScene, { ...fits, ...extra }));
+    for (const phase of ['highlight', 'act'] as const) {
+      const html = train({ phase });
+      expect(html, phase).toMatch(/data-target="true" data-mood="idle"[^>]*aria-label="i = [^"]*Fits the code"/);
+      expect(html, phase).toContain('data-lit="true" data-mood="idle"');
+      expect(html, phase).not.toContain('data-happy');
+    }
+    const react = train({ phase: 'react', verdict: 'fits', commit: { row: ex, col: i, cellId: 'x' } });
+    expect(react).toMatch(/data-target="true" data-mood="fits"/);
+    expect(react).toContain('data-lit="true" data-mood="fits"');
+    expect(train({ phase: 'idle' })).toContain('data-lit="true" data-mood="fits"');
+    // Focus moved on (Tab) before the react: the committed i still shows its verdict, the new target stays calm.
+    const moved = train({ phase: 'react', verdict: 'look', commit: { row: ex, col: i, cellId: 'x' }, target: -1, view: { ...base.view!, mark: 'none' as const } });
+    expect(moved).toContain('data-lit="true" data-mood="look"');
+    // A react from another round (Enter moved to the next one) tints nothing in this round's train (Relief 14:37 P3).
+    const otherRound = train({ phase: 'react', verdict: 'look', commit: { row: ex - 1, col: i, cellId: 'x' } });
+    expect(otherRound).not.toMatch(/data-mood="(?:look|fits)"/);
+  });
 });
 
 describe('Tumtum B′ sprite in the garden (GPT G1)', () => {
@@ -334,13 +360,16 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     // The renderer module is only ever imported with import(): a static import would put three.js in every lesson's bundle.
     expect(scene).toMatch(/import\('\.\/garden3d\.ts'\)/);
     expect(scene).not.toMatch(/^import [^t][^;]*from '\.\/garden3d\.ts'/m);
-    expect(scene).toMatch(/get\('garden'\) === '2d' \|\| still\(\)\) return false;/);
+    // A page that already measured Lite (the shared ceiling) skips three.js too (Relief 14:37 P1).
+    expect(scene).toMatch(/get\('garden'\) === '2d' \|\| still\(\) \|\| liteCeiling\(\)\) return false;/);
     // No WebGL2, no download (checked before three.js is fetched).
     expect(scene).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\); gl\?\.getExtension\('WEBGL_lose_context'\)\?\.loseContext\(\)/);
-    const stage = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8');
-    expect(stage).toContain('high: 1.5, medium: 1.25, low: 1');
+    // The tiers and the loop are the shared ones (@algorithmics/stage3d, motion plan §4.1).
+    const shared = (file: string) => readFileSync(new URL(`../../../../../packages/stage3d/src/${file}`, import.meta.url), 'utf8');
+    const stage = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8') + shared('quality.ts') + shared('loop.ts');
+    expect(stage).toContain('high: 1.5, medium: 1.25, low: 1, lite: 1');
     const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8') + stage;
-    expect(renderer).toContain('const IDLE_FRAME_MS = 1000 / 24;');
+    expect(renderer).toContain('export const IDLE_FRAME_MS = 1000 / 24;');
     expect(renderer).not.toMatch(/shadowMap\.enabled\s*=\s*true|UnrealBloom|EffectComposer|castShadow\s*=\s*true/);
     for (const file of ['./SlimeScene.tsx', './TrainScene.tsx', './primitives.tsx', '../GameStage.tsx', '../../TracePlayground.tsx'])
       expect(readFileSync(new URL(file, import.meta.url), 'utf8'), file).not.toMatch(/from 'three'/);
@@ -422,6 +451,34 @@ describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within
     expect(provenance['tumtum.glb'].inputs).toMatch(/approved Tumtum sheet/);
     // Plan §1.7: the whole Medium download stays under 3.5 MB; Tumtum's model is under 1 MB (Mok is drawn in code since 12:45).
     expect(statSync(new URL('./garden-assets/tumtum.glb', import.meta.url)).size).toBeLessThan(1_000_000);
+  });
+});
+
+describe('Run my answers re-plants in 3D (the Owner 11 Oct 13:35)', () => {
+  it('passes the run’s round only while it runs, and the 3D garden replays each new round and stops at once', () => {
+    const page = readFileSync(new URL('../../TracePlayground.tsx', import.meta.url), 'utf8');
+    // The round the run has finished (never a box it has not reached), and the last step keeps its full time (Relief 14:37).
+    expect(page).toContain('if (run && !run.done) for (let k = run.at; k >= 0; k--) if (run.steps[k + 1]?.row !== run.steps[k]!.row) { runRound = run.steps[k]!.row; break; }');
+    expect(page).toContain('{ ...now, at: now.at + 1 })), RUN_STEP_MS);');
+    expect(page.match(/replay=\{runRound\}/g)?.length).toBe(2);
+    const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
+    expect(scene).toContain('useEffect(() => { view.current?.replay(replay); }, [replay]);');
+    const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8');
+    // The re-plant is the commit's own act; the react reads only the round's existing mark (sprout / look).
+    expect(renderer).toContain("if (round?.sprout) { play(actions.fits);");
+    expect(renderer).toContain("else if (round?.state === 'look') { play(actions.look);");
+    expect(renderer).toMatch(/if \(row === null\) \{ replayGen\+\+;/);
+    // The device probe measures the finished scene, after the model is in (Relief 14:37 P2 4).
+    expect(renderer).toContain('createStage(canvas, { onReady, onLost, deferProbe: true });');
+    expect(renderer).toMatch(/stage\.probe\(\);\r?\n  return api;\r?\n\}/);
+    // The finale only after a saved pass ('pass' feedback is set once the pass is saved), once per pass, in both copies.
+    expect(page).toContain("const finale = handInFeedback?.cue === 'pass' ? handInFeedback.attempt : 0;");
+    expect(page.match(/replay=\{runRound\} finale=\{finale\}/g)?.length).toBe(2);
+    expect(scene).toContain('useEffect(() => { if (finale > 0) view.current?.finale(); }, [finale]);');
+    expect(renderer).toContain('    finale() {\n      scenery.celebrate();'.replace(/\n/g, renderer.includes('\r\n') ? '\r\n' : '\n'));
+    // A Low result after the build drops the outline copies, three fog puffs and the world's extras (Relief 14:37 P3).
+    expect(renderer).toContain("stage.onTier(tier => { if (tier !== 'low') return; for (const hull of hulls) hull.visible = false; fogSprites.slice(4)");
+    expect(readFileSync(new URL('./gardenWorld.ts', import.meta.url), 'utf8')).toContain('lower() { for (const each of rich) each.visible = false; grass.count = Math.min(grass.count, 260); flyGeo.setDrawRange(0, 14); },');
   });
 });
 

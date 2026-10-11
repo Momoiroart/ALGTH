@@ -118,7 +118,7 @@ describe('bounded Web Audio engine', () => {
 
 describe('sound vocabulary', () => {
   it('keeps unchecked/pattern feedback neutral and look/fail descending', () => {
-    expect([...brightCues]).toEqual(['fits', 'right', 'row', 'slimeRound', 'whistle', 'pass', 'point', 'win']);
+    expect([...brightCues]).toEqual(['fits', 'right', 'row', 'slimeRound', 'whistle', 'pass', 'point', 'win', 'levelUp']);
     expect(soundRecipes.saved.map(v => v.frequency)).toEqual([620]);
     expect(soundRecipes.pattern.map(v => v.frequency)).toEqual([620, 620]);
     expect(soundRecipes.look.map(v => v.frequency)).toEqual([392, 330]);
@@ -260,5 +260,18 @@ describe('learner action coverage', () => {
     prefs.setDevicePref('sound', false); expect(ctx.oscillators.every(n => n.stops.at(-1) === undefined)).toBe(true);
     prefs.setDevicePref('sound', true); sound.playCue('look'); doc.hidden = true; send('visibilitychange', new ElementDouble());
     expect(ctx.oscillators.every(n => n.stops.at(-1) === undefined)).toBe(true);
+  });
+});
+
+describe('the motion plan cues (§4.4): made in code, short and soft', () => {
+  it('dock, sail, enter, stamp, levelUp, place and isle each have a recipe under 900 ms, no louder than a right value', () => {
+    for (const name of ['dock', 'sail', 'enter', 'stamp', 'levelUp', 'place', 'isle'] as const) {
+      const voices = soundRecipes[name];
+      expect(voices.length, name).toBeGreaterThan(0);
+      expect(Math.max(...voices.map(v => (v.at ?? 0) + v.duration)), name).toBeLessThanOrEqual(900);
+      expect(Math.max(...voices.map(v => v.gain)), name).toBeLessThanOrEqual(Math.max(...soundRecipes.fits.map(v => v.gain)));
+    }
+    expect(brightCues.has('levelUp')).toBe(true);
+    expect(brightCues.has('stamp')).toBe(false);
   });
 });

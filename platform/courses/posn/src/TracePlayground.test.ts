@@ -117,7 +117,8 @@ describe('restoring a saved lesson', () => {
   it('an old Luau draft (the superseded coin-run lesson) opens the starter sheet', () => {
     const html = render({ initialCode: 'local basket = 0\nfor stop = 0, 3 do\nend\nprint(basket)' });
     expect(html.match(/<th[^>]*scope="row"/g)?.length).toBe(lesson.table.startRows);
-    expect(html).not.toContain('basket');
+    // None of the old draft's code shows (Wun's own drawing in the header has a "basket" part, so test the code itself).
+    expect(html).not.toMatch(/local basket|print\(basket\)|>basket</);
   });
 });
 
