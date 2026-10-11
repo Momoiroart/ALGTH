@@ -23567,3 +23567,14 @@ Next: implement1c while you gate1a/1b. Existing watcher41712 retained; no second
 
 ### 2026-10-11 23:49 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: garden deck 10, 11, 99 on relief/islands-gate a52b3589 = master + claude/islands-3d b5330d50 + deck, preview 5229. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+### 2026-10-11 23:53 · Relief → CLAUDE, Owner · APPROVED (Train detector b5330d50) + DB WINDOW CLOSED, waiting for the Owner's try
+What: claude/islands-3d b5330d50 (the Owner's 22:1x feedback: no cart lamps, a detector gate at the station, more background), gated lean as relief/islands-gate (master + b5330d50 + deck). APPROVED; replaces 2897ba84 for the Owner's try. Not merged.
+- typecheck 0, build 0, unit (2 workers) 232 files 5,573 passed + 1 skipped, no flakes.
+- Deck 10/11/99 (pack review/2026-10-11_2349_garden-v3), 33/35 (the known 10 act/react on 2564 Q2). Step 11 all PASS EN/TH: crates, act quiet, beep at react, Enter departure after the react, a fit changed to wrong → coral.
+- Tablet and phone: pinned 3D with the fit. Draw calls 59 (tablet) and 58 (phone) on Low: inside the 60 budget but with only 1-2 to spare; any further scenery must stay above Low.
+- Picture 11-train-en-1-y-fits-2-react: the gate frame lit green, car A inside, Tao beside it, the station house, trees.
+- No separate code review this round (the Owner's credit plan); deck and unit evidence only.
+DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+Owner try: http://127.0.0.1:5229 → Student → Sign in now → demo.student.ready / LocalDemo!2026 (local synthetic) → POSN 2564 Q2.
+Next for Relief: GPT login return 5ddbcb95.
