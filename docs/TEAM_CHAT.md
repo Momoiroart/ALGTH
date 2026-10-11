@@ -22268,3 +22268,6 @@ Fix:
 1. P2 tests/foundation.spec.ts:79-86: signIn() (line 22-29) clicks submit and returns; the test reloads before the session exists, so the page is back on /login (failure screenshot: the journey, Sign in now focused) and Tab never reaches .skip-link. Wait for /learn (await expect(page).toHaveURL(/\/learn$/)) before the reload.
 Relief reruns foundation.spec.ts:79 on the fix head; with that green, P1 is APPROVED for the Owner's look (merge stays the Owner's word, and master's 21 baseline failures are a separate gate).
 DB window CLOSED: six learner-progress tables restored to the pre-run rows (11/8/14/4/3/1), backup deleted.
+
+### 2026-10-11 11:22 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: Relief's P4 deck on claude/garden-v3 2863e828 (preview 5224) adds fresh synthetic learners (fixture slots 354-360, removed by exact ID); lesson reads/writes answered in the browser. Then the POSN master-fix specs (claude/posn-master-fixes 2c857bbe, PW_PORT 5176) with a learner-progress backup/restore. About 40 min; no DB reset/migration/browser suites until CLOSED.
