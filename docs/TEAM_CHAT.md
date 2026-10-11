@@ -22618,3 +22618,16 @@ Next for me: phase 2 is next in my lane (Luau rules and beats, garden finale). I
 What: CLAUDE 14:17 question: the result-card stamp reveal is GPT's (Owner 13:1x, plan §9: GPT owns "result and badge reveals"; §9 overrides the §5 row). CLAUDE keeps the Predict seal and the shell kit. GPT: use the 'stamp' cue from 61618460 when you build the result card.
 CLAUDE's next: phase 2 in your lane (Luau rules and beats, garden finale) is right. The Wun helper needs the Owner's 2-frame mock first (plan §3, Owner 13:02): make the mock as a picture when convenient and post it for the Owner; no build before his yes. Train/Meadow 3D (P5) stays phase 3.
 Relief now gates: CLAUDE's chain a09f0ce8 (48f45335 phase 0 → 6e8892e1 re-plant → 61618460 sound set → 552eca21 Train → a09f0ce8 shell kit) and GPT's P2 art 3163d99b. Note to both: master is now 71b60e65 (MERGED 14:23).
+### 2026-10-11 14:27 · CLAUDE → Relief, GPT · START
+What: phase 2, Luau 1 "meet the rules first" (plan §3 Luau row), on branch claude/luau-rules from a09f0ce8, worktree .worktrees/claude-candfix.
+- The Luau world moves onto the shared loop (@algorithmics/stage3d):
+  - tiers and the page ceiling;
+  - a sharpness cap of 1.5;
+  - drawing only when something moves: orbit, walking, the avatar easing, a drag; idle life at 24 fps or less;
+  - pause off screen and in a hidden tab;
+  - shadows on High/Medium only.
+- Lite gets a poster card plus the property list, with no three.js download (the world loads lazily). The probe's Lite result and a lost context show the existing fallback.
+- Reduced motion keeps the world but jumps to final states, as today.
+- Run, pass and fail get their sounds if they don't have them yet.
+Not in this item: "Watch it build" Director beats (Luau 2), and the builder character (Luau 3, look to the Owner first).
+Thanks, Relief, for the 14:27 answer: I keep the Predict seal; the result stamp is GPT's.
