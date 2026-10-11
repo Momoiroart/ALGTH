@@ -30,7 +30,7 @@ export function PredictCard({ t, question, prediction, locked, compact, firstRef
   const wasLocked = useRef(locked);
   const [stamped, setStamped] = useState(false);
   useEffect(() => { const before = wasLocked.current; wasLocked.current = locked; if (locked && !before && prediction) { cue('lock'); setStamped(true); } }, [locked, prediction]);
-  const seal = locked && prediction ? <span className="trace-seal" data-stamped={stamped || undefined} aria-hidden="true"><Stamp size={16} strokeWidth={2.4}/></span> : null;
+  const seal = locked && prediction ? <span className="trace-seal" data-stamped={stamped || undefined} aria-hidden="true"><Stamp size={13} strokeWidth={2.4}/></span> : null;
   // Folding or unfolding replaces the focused button: focus moves to what took its place (Change, or the first choice).
   const refocus = () => { if (compact) requestAnimationFrame(() => firstRef.current?.focus()); };
   const choose = (value: Prediction) => { cue('select'); setChanging(false); onPredict(value); refocus(); };
@@ -48,17 +48,15 @@ export function PredictCard({ t, question, prediction, locked, compact, firstRef
   if (compact && locked) {
     // Folded, so its one line shows (brief B2: the wide panel hides an unfolded card's help line).
     return (
-      <fieldset className="trace-predict" data-compact="" data-folded="" data-locked="" data-sealed={!!seal || undefined} {...box}>
-        <legend>{t.predictTitle}</legend>
-        {seal}
+      <fieldset className="trace-predict" data-compact="" data-folded="" data-locked="" {...box}>
+        <legend>{t.predictTitle}{seal}</legend>
         <p className="trace-help">{prediction ? fill(t.predictLockedLine, { choice: t[prediction] }) : t.predictNone}</p>
       </fieldset>
     );
   }
   return (
-    <fieldset className="trace-predict" data-compact={compact || undefined} data-sealed={!!seal || undefined} {...box}>
-      <legend>{t.predictTitle}</legend>
-      {seal}
+    <fieldset className="trace-predict" data-compact={compact || undefined} {...box}>
+      <legend>{t.predictTitle}{seal}</legend>
       <p><Prose text={question}/></p>
       <div className="trace-row">
         {choices.map((choice, i) => (

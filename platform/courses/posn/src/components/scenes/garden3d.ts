@@ -84,7 +84,8 @@ const aim = (spot: { x: number; z: number }) => new THREE.Vector3(spot.x * 0.6, 
 
 export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, onLayout: (layout: GardenLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Garden3D> {
   // A lost WebGL context, or a probe that finds the device too slow (Lite, plan §1.7), hands back to the flat garden.
-  const stage = createStage(canvas, { onReady, onLost });
+  // The device probe waits for the finished scene (the model loads first; Relief 14:37 P2 4).
+  const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
   const { root, toon } = stage;
   const mats = { seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), soil: toon(SOIL), plot: toon(PLOT), stone: toon(STONE), sign: toon(SIGN), ask: toon(ASK), border: toon(BORDER) };
   // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
@@ -556,5 +557,6 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     },
     dispose() { if (dwell) clearTimeout(dwell); replayGen++; dispose(); },
   };
+  stage.probe();
   return api;
 }

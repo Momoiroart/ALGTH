@@ -300,6 +300,9 @@ describe('C1 Garden B′: the Director on the flat garden (plan 3.0, 10.4; recon
     // Focus moved on (Tab) before the react: the committed i still shows its verdict, the new target stays calm.
     const moved = train({ phase: 'react', verdict: 'look', commit: { row: ex, col: i, cellId: 'x' }, target: -1, view: { ...base.view!, mark: 'none' as const } });
     expect(moved).toContain('data-lit="true" data-mood="look"');
+    // A react from another round (Enter moved to the next one) tints nothing in this round's train (Relief 14:37 P3).
+    const otherRound = train({ phase: 'react', verdict: 'look', commit: { row: ex - 1, col: i, cellId: 'x' } });
+    expect(otherRound).not.toMatch(/data-mood="(?:look|fits)"/);
   });
 });
 
@@ -357,7 +360,8 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     // The renderer module is only ever imported with import(): a static import would put three.js in every lesson's bundle.
     expect(scene).toMatch(/import\('\.\/garden3d\.ts'\)/);
     expect(scene).not.toMatch(/^import [^t][^;]*from '\.\/garden3d\.ts'/m);
-    expect(scene).toMatch(/get\('garden'\) === '2d' \|\| still\(\)\) return false;/);
+    // A page that already measured Lite (the shared ceiling) skips three.js too (Relief 14:37 P1).
+    expect(scene).toMatch(/get\('garden'\) === '2d' \|\| still\(\) \|\| liteCeiling\(\)\) return false;/);
     // No WebGL2, no download (checked before three.js is fetched).
     expect(scene).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\); gl\?\.getExtension\('WEBGL_lose_context'\)\?\.loseContext\(\)/);
     // The tiers and the loop are the shared ones (@algorithmics/stage3d, motion plan §4.1).
@@ -453,7 +457,9 @@ describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within
 describe('Run my answers re-plants in 3D (the Owner 11 Oct 13:35)', () => {
   it('passes the run’s round only while it runs, and the 3D garden replays each new round and stops at once', () => {
     const page = readFileSync(new URL('../../TracePlayground.tsx', import.meta.url), 'utf8');
-    expect(page).toContain('const runRound = run && !run.done && runStep ? runStep.row : null;');
+    // The round the run has finished (never a box it has not reached), and the last step keeps its full time (Relief 14:37).
+    expect(page).toContain('if (run && !run.done) for (let k = run.at; k >= 0; k--) if (run.steps[k + 1]?.row !== run.steps[k]!.row) { runRound = run.steps[k]!.row; break; }');
+    expect(page).toContain('{ ...now, at: now.at + 1 })), RUN_STEP_MS);');
     expect(page.match(/replay=\{runRound\}/g)?.length).toBe(2);
     const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
     expect(scene).toContain('useEffect(() => { view.current?.replay(replay); }, [replay]);');
@@ -462,6 +468,9 @@ describe('Run my answers re-plants in 3D (the Owner 11 Oct 13:35)', () => {
     expect(renderer).toContain("if (round?.sprout) { play(actions.fits);");
     expect(renderer).toContain("else if (round?.state === 'look') { play(actions.look);");
     expect(renderer).toMatch(/if \(row === null\) \{ replayGen\+\+;/);
+    // The device probe measures the finished scene, after the model is in (Relief 14:37 P2 4).
+    expect(renderer).toContain('createStage(canvas, { onReady, onLost, deferProbe: true });');
+    expect(renderer).toMatch(/stage\.probe\(\);\r?\n  return api;\r?\n\}/);
   });
 });
 

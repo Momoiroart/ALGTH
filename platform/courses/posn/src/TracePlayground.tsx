@@ -458,8 +458,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const stripCell = focusColumn === null ? null : recipe.cells[focusColumn];
   // While the child's answers run, the code lights the line of the box on show (the static column map, brief R3).
   const runStep = run ? run.steps[run.at] ?? null : null;
-  // The round a running "Run my answers" is on, for a 3D island to re-play (null once it stops or finishes).
-  const runRound = run && !run.done && runStep ? runStep.row : null;
+  // The round a 3D island re-plays: the latest one the run has finished (its last box, or the box the run stops at), so
+  // its react never reads a box the run has not reached yet (Relief 14:37 P3); null before the first round ends and after.
+  let runRound: number | null = null;
+  if (run && !run.done) for (let k = run.at; k >= 0; k--) if (run.steps[k + 1]?.row !== run.steps[k]!.row) { runRound = run.steps[k]!.row; break; }
   const lineColumn = runStep ? runStep.col : focusColumn;
   const lineCell = lineColumn === null ? null : recipe.cells[lineColumn];
   const active = !lineCell ? null
@@ -492,7 +494,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const step = run.steps[run.at];
     setStageCell({ row: step.row, col: step.col }); runCue(step.mark);
     const last = run.at >= run.steps.length - 1;
-    const timer = window.setTimeout(() => setRun(now => now && (last ? { ...now, done: true } : { ...now, at: now.at + 1 })), last ? 0 : RUN_STEP_MS);
+    // The last step keeps its full time too, so a 3D island can re-plant and react to the round it ends in (Relief 14:37 P2 2).
+    const timer = window.setTimeout(() => setRun(now => now && (last ? { ...now, done: true } : { ...now, at: now.at + 1 })), RUN_STEP_MS);
     return () => window.clearTimeout(timer);
   }, [run?.at, run?.done, run?.steps]);
   const runWhere = (step: RunStep) => {

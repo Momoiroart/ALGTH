@@ -28,8 +28,8 @@ describe('the lesson shell motion kit', () => {
     }));
     for (const compact of [false, true]) {
       const locked = card(true, 'pass', compact);
-      expect(locked, String(compact)).toMatch(/data-sealed="true"/);
-      expect(locked).toContain('class="trace-seal" aria-hidden="true"');
+      // In the legend's own line, so the card never reflows when it lands (Relief 14:37 P2 3).
+      expect(locked, String(compact)).toMatch(/<legend>[^<]*<span class="trace-seal" aria-hidden="true">/);
       expect(locked).not.toContain('data-stamped');
     }
     expect(card(false, 'pass')).not.toContain('trace-seal');
@@ -39,14 +39,13 @@ describe('the lesson shell motion kit', () => {
     const css = readFileSync(new URL('../trace.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const block = css.slice(css.indexOf('/* The lesson shell in motion'));
     expect(block.length).toBeGreaterThan(500);
-    const motion = block.slice(block.indexOf('@media (prefers-reduced-motion:no-preference){'), block.indexOf('@media (prefers-reduced-motion:reduce){'));
-    // Nothing animates outside the motion block but the 120 ms fades.
+    const motion = block.slice(block.indexOf('@media (prefers-reduced-motion:no-preference){'));
+    // Nothing animates outside the motion block: calm and reduced motion end every animation at once (app.css), Lite too.
     const rest = block.replace(motion, '');
-    expect(rest.match(/animation:[^;}]*/g)).toEqual(['animation:trace-fade .12s ease-out', 'animation:trace-fade .12s ease-out']);
-    expect(rest).not.toMatch(/transition:/);
+    expect(rest).not.toMatch(/animation:|transition:/);
+    expect(readFileSync(new URL('../../../../apps/web/src/app.css', import.meta.url), 'utf8')).toMatch(/html\[data-motion="calm"\] \*,[\s\S]*?animation-duration: 0\.01ms !important;/);
     for (const rule of motion.split('\n').filter(line => /animation:|transition:/.test(line))) expect(rule).toContain('html:not([data-motion=calm]):not([data-lite])');
     for (const time of motion.matchAll(/(?:animation|transition):[^;}]*?\.(\d+)s/g)) expect(Number(`0.${time[1]}`)).toBeLessThanOrEqual(0.32);
     for (const frames of block.matchAll(/@keyframes [\w-]+\{(.*)\}/g)) expect(frames[1]).not.toMatch(/\b(?:width|height|top|left|margin|padding)\s*:/);
-    expect(block).toMatch(/html\[data-motion=calm\]:not\(\[data-lite\]\)/);
   });
 });

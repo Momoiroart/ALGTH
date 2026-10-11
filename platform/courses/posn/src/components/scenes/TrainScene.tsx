@@ -47,7 +47,9 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, example
   // The Director (motion plan §3, island scenes 1): the mood waits for react; the carriage lighting up is the neutral act and
   // the words in the labels never wait. At react the committed box shows its verdict even when Tab or Enter moved focus on.
   const holding = phase === 'highlight' || phase === 'act';
-  const reacting = phase === 'react' && commit ? recipe.cells[commit.col] ?? null : null;
+  const reacting = phase === 'react' && commit && commit.row === r ? recipe.cells[commit.col] ?? null : null;
+  // A react that belongs to another round (focus moved on to the next one) leaves this round's train calm.
+  const elsewhere = phase === 'react' && !!commit && commit.row !== r;
   const reacted: Mood = verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle';
   const array = arrayLiterals(code)[0];
   const index = array ? indexName(code, array.name) : null;
@@ -57,9 +59,9 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, example
   // The carriage takes the chosen box's mood when that box is the index or reads the array.
   const targetName = names[target] ?? '';
   const readsArray = (text?: string) => !!array && !!text && text.includes(`${array.name}[`);
-  const moodOf = (name: string): Mood => reacting ? (name === reacting.target ? reacted : 'idle') : holding || name !== targetName ? 'idle' : marked;
+  const moodOf = (name: string): Mood => reacting ? (name === reacting.target ? reacted : 'idle') : holding || elsewhere || name !== targetName ? 'idle' : marked;
   const carMood: Mood = reacting ? (reacting.target === index || readsArray(reacting.text) ? reacted : 'idle')
-    : holding ? 'idle' : targetName === index || readsArray(current.text) ? marked : 'idle';
+    : holding || elsewhere ? 'idle' : targetName === index || readsArray(current.text) ? marked : 'idle';
   return (
     <div className="trace-game-scene trace-train" data-ended={ended || undefined}>
       {/* The variables as tags (the garden's tag style): the one being written speaks its sum. */}

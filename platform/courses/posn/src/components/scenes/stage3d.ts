@@ -5,7 +5,7 @@
 // one measured ceiling per page. Each island brings its own sky, haze, light and scenery (gardenWorld.ts) and its react
 // mapping. Plain three.js, loaded lazily on the full-mode path only; Lite and reduced motion never get here.
 import * as THREE from 'three';
-import { createRenderLoop, pageQuality, type Tier } from '@algorithmics/stage3d';
+import { antialiasFor, createRenderLoop, type Tier } from '@algorithmics/stage3d';
 
 export type { Tier } from '@algorithmics/stage3d';
 /** The focus move (plan §2.2: 600 ms, eased). */
@@ -31,12 +31,14 @@ export interface Stage {
   project(point: THREE.Vector3): { x: number; y: number } | null;
   /** Called after every drawn frame (every resize and camera move), so DOM overlays can follow. */
   onFrame(listener: () => void): void;
+  /** Starts the deferred device probe once the island's models are in (deferProbe). */
+  probe(): void;
   render(): void;
   dispose(): void;
 }
 
-export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () => void; onLost?: () => void } = {}): Stage {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: pageQuality.tier === 'high', alpha: false, powerPreference: 'low-power' });
+export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () => void; onLost?: () => void; deferProbe?: boolean } = {}): Stage {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
 
   // The scene; each island brings its own sky, haze, light and scenery (gardenWorld.ts for the Moon Garden).
@@ -74,7 +76,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     canvas, renderer,
     draw: () => { for (const each of shadows) each.mesh.position.set(each.target.position.x, 0.03, each.target.position.z); renderer.render(scene, camera); },
     resize: (width, height) => { camera.aspect = width / height; camera.updateProjectionMatrix(); },
-    onReady: options.onReady, onLost: options.onLost,
+    onReady: options.onReady, onLost: options.onLost, deferProbe: options.deferProbe,
     onFrame: () => { for (const listener of listeners) listener(); },
   });
 
@@ -105,6 +107,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     },
     onFrame(listener) { listeners.push(listener); },
     render: loop.wake,
+    probe: loop.probe,
     dispose() {
       for (const each of shadows) scene.remove(each.mesh);
       blobGeo.dispose(); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose();

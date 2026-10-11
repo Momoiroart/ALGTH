@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cue } from '@algorithmics/course-sdk';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { createRenderLoop, pageQuality } from '@algorithmics/stage3d';
+import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
 
@@ -23,7 +23,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     let renderer: THREE.WebGLRenderer;
     // The shared rules (student-side motion plan §3, Luau 1): the page's tier ceiling and its sharpness cap (set by the
     // loop below), drawing only when something moves, shadows on High and Medium only.
-    try { renderer = new THREE.WebGLRenderer({ antialias: pageQuality.tier !== 'low', alpha: true }); }
+    try { renderer = new THREE.WebGLRenderer({ antialias: antialiasFor(), alpha: true }); }
     catch { setFailed(true); return; }
     renderer.shadowMap.enabled = pageQuality.tier !== 'low';
     renderer.shadowMap.type = THREE.PCFShadowMap;

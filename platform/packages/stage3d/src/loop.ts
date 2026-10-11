@@ -23,6 +23,8 @@ export interface RenderLoopOptions {
   onLost?: () => void;
   /** After every drawn frame (DOM overlays follow the camera here). */
   onFrame?: (dt: number, now: number) => void;
+  /** Wait for probe() before measuring: a view that is still loading its models would measure the load, not its scene. */
+  deferProbe?: boolean;
 }
 
 export interface RenderLoop {
@@ -33,6 +35,8 @@ export interface RenderLoop {
   idle(tick: ((dt: number) => void) | null): void;
   /** Draws one frame soon (a change that needs no animation). */
   wake(): void;
+  /** Starts a deferred probe (deferProbe): the next 60 frames measure the device, unless the page has measured already. */
+  probe(): void;
   dispose(): void;
 }
 
@@ -43,7 +47,7 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
   const coarse = typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches;
   let tier: Tier = quality.tier ?? (coarse ? 'low' : 'medium');
   // The first 60 rendered frames measure the device, once per page (a later view reuses the measured ceiling).
-  let probe: number[] | null = quality.tier === null ? [] : null;
+  let probe: number[] | null = quality.tier === null && !options.deferProbe ? [] : null;
   const ticks: ((dt: number, now: number) => boolean)[] = [];
   let idleTick: ((dt: number) => void) | null = null;
   let raf = 0; let timer: ReturnType<typeof setTimeout> | undefined; let last = 0;
@@ -119,6 +123,12 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     animate(tick) { ticks.push(tick); wake(); },
     idle(tick) { idleTick = tick; wake(); },
     wake,
+    probe() {
+      if (disposed || probe) return;
+      // Another view on the page may have measured while this one loaded: take its ceiling instead of measuring again.
+      if (quality.tier !== null) { tier = quality.tier; canvas.dataset.tier = tier; if (tier === 'lite') { options.onLost?.(); return; } ratio(); wake(); return; }
+      probe = []; wake();
+    },
     dispose() {
       if (disposed) return;
       disposed = true;

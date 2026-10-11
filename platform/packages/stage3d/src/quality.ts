@@ -55,3 +55,10 @@ export class StageQuality {
 
 /** The one ceiling every 3D view on this page shares (a new page load measures again). */
 export const pageQuality = new StageQuality();
+/**
+ * True once this page measured the device as too slow for 3D (Lite): a later 3D view shows its static version at once and
+ * never fetches three.js or its models (Relief 14:37 P1). Light to import: it needs no three.js.
+ */
+export const liteCeiling = () => pageQuality.tier === 'lite';
+/** Antialiasing is fixed when a renderer is made: on before the first measure and on High, off once a lower ceiling is known (Relief 14:37 P3). */
+export const antialiasFor = (quality: StageQuality = pageQuality) => quality.tier === null || quality.tier === 'high';

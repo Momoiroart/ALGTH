@@ -15,7 +15,8 @@ describe('the Luau world on the shared stage rules', () => {
   afterEach(() => { vi.unstubAllGlobals(); });
   it('draws through the shared loop: its tier ceiling and sharpness cap, no frame loop of its own', () => {
     const world = source('./components/World.tsx');
-    expect(world).toContain("import { createRenderLoop, pageQuality } from '@algorithmics/stage3d';");
+    expect(world).toContain("import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';");
+    expect(world).toContain('antialias: antialiasFor()');
     expect(world).toContain('createRenderLoop({');
     expect(world).not.toMatch(/requestAnimationFrame|setPixelRatio|new ResizeObserver/);
     // Shadows only on High and Medium; the idle life stops under reduced motion.
@@ -28,6 +29,13 @@ describe('the Luau world on the shared stage rules', () => {
     expect(playground).toContain("lazy(() => import('./components/World')");
     expect(source('./components/World.tsx')).toMatch(/^import \* as THREE from 'three';/m);
     for (const file of ['./LessonPlayground.tsx', './index.ts', './lib/replay.ts', './lib/adapt.ts']) expect(source(file), file).not.toMatch(/from 'three'/);
+  });
+  it('a page that measured Lite earlier gets the poster too, with no three.js (Relief 14:37 P1)', async () => {
+    const { pageQuality } = await import('@algorithmics/stage3d');
+    const before = pageQuality.tier;
+    pageQuality.tier = 'lite';
+    try { expect(renderToStaticMarkup(createElement(LessonPlayground, { lesson: lessons[0]!, locale: 'en' }))).toContain('world-poster'); }
+    finally { pageQuality.tier = before; }
   });
   it('Lite shows the poster card and its words in both languages, never the world', () => {
     vi.stubGlobal('document', { documentElement: { hasAttribute: (name: string) => name === 'data-lite' } });

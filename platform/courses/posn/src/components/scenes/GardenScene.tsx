@@ -21,6 +21,7 @@ import { useStops } from './primitives.tsx';
 import { worldOf, type World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import type { Garden3D, GardenLayout } from './garden3d.ts';
+import { liteCeiling } from '@algorithmics/stage3d';
 import { still, useLiveLine } from './beat.ts';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
 
@@ -142,7 +143,8 @@ function probe3d(): boolean {
 }
 function useGarden3d() {
   const [on] = useState(() => {
-    if (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('garden') === '2d' || still()) return false;
+    // A page that already measured Lite never fetches three.js again (Relief 14:37 P1).
+    if (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('garden') === '2d' || still() || liteCeiling()) return false;
     // Garden v3 (plan §2): 3D is the full-mode default; ?garden=2d, Lite, reduced motion and no WebGL2 keep the sprite garden.
     // No WebGL2, no download: three.js and the model are fetched only where they can draw (Relief 01:20 P3).
     return probe3d();

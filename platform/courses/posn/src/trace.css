@@ -1246,13 +1246,12 @@ html[data-lite] .garden-firefly{box-shadow:none}
 
 /* The lesson shell in motion (student-side motion plan §3, lesson shell 1): the step line fills, a pill slides to the open
    tab, a panel rises in, the Predict lock stamps its seal with its sound, the worksheet tucks in on hand-in. CSS only,
-   150-320 ms, transform and opacity only, the same for any answer. Lite: final states. Reduced motion or calm: 120 ms fades,
-   no travel; the pill is a motion-only look, so those keep the tab's own selected look. */
+   150-320 ms, transform and opacity only, the same for any answer. Lite, calm and reduced motion (the app's calm rule,
+   app.css, ends every animation at once): final states; the pill is a motion-only look, so those keep the tab's own look. */
 .trace-steps ol{position:relative}
 .trace-steps ol::before,.trace-steps ol::after{content:'';position:absolute;inset-inline:0;bottom:-3px;height:2px;border-radius:1px;background:var(--color-border);pointer-events:none}
 .trace-steps ol::after{background:var(--color-primary);transform:scaleX(var(--trace-fill,0));transform-origin:left}
-.trace-predict[data-sealed]{position:relative;padding-inline-end:48px}
-.trace-seal{position:absolute;top:6px;inset-inline-end:10px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#b8463a;color:#fff6ea;box-shadow:inset 0 0 0 3px #9b382e,0 1px 0 rgb(27 36 64/.25);transform:rotate(-10deg)}
+.trace-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-inline-start:8px;vertical-align:-4px;border-radius:50%;background:#b8463a;color:#fff6ea;box-shadow:inset 0 0 0 2px #9b382e,0 1px 0 rgb(27 36 64/.25);transform:rotate(-10deg)}
 @media (forced-colors:active){.trace-seal{border:2px solid CanvasText}}
 @media (prefers-reduced-motion:no-preference){
   html:not([data-motion=calm]):not([data-lite]) .trace-step-dot{transition:background-color .24s ease-out,border-color .24s ease-out,color .24s ease-out}
@@ -1268,8 +1267,3 @@ html[data-lite] .garden-firefly{box-shadow:none}
   @keyframes trace-stamp{0%{opacity:0;transform:rotate(-24deg) scale(1.8)}70%{opacity:1;transform:rotate(-8deg) scale(.92)}100%{transform:rotate(-10deg)}}
   @keyframes trace-tuck{0%,100%{transform:none}45%{opacity:.85;transform:translateY(4px) scale(.99)}}
 }
-@media (prefers-reduced-motion:reduce){
-  html:not([data-lite]) .trace-player :is(.trace-tool-panel:not([hidden]),.trace-seal[data-stamped]){animation:trace-fade .12s ease-out}
-}
-html[data-motion=calm]:not([data-lite]) .trace-player :is(.trace-tool-panel:not([hidden]),.trace-seal[data-stamped]){animation:trace-fade .12s ease-out}
-@keyframes trace-fade{from{opacity:0}}

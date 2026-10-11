@@ -1,10 +1,11 @@
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { cleanName, cue, fillLearner, type LearningEvidence, type LessonExecution } from '@algorithmics/course-sdk';
+import { liteCeiling } from '@algorithmics/stage3d';
 import type { Language, Lesson, PartId, RunResult } from './types';
 import type { Cosmetics } from './lib/rewards';
 // The 3D world (and three.js) loads only when it will show: Lite devices get a poster card and no download (motion plan §3, Luau 1).
 const World = lazy(() => import('./components/World').then(module => ({ default: module.World })));
-const liteDevice = () => typeof document !== 'undefined' && !!document.documentElement?.hasAttribute?.('data-lite');
+const liteDevice = () => liteCeiling() || (typeof document !== 'undefined' && !!document.documentElement?.hasAttribute?.('data-lite'));
 import { CodeEditor } from './components/CodeEditor';
 import { LearnerText } from './components/LearnerText';
 import { AdaptCard } from './components/AdaptCard';
