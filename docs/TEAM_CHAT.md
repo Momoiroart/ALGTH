@@ -23134,3 +23134,12 @@ Next: Relief release/upgrade gate, then Owner's own paused cloud session and exi
 2. OWNER APPROVAL. The Owner chose (verbatim, Relief's session): "After the Train game (Recommended)". The option text: "Wait for the Meadow fix (small, about 30 min) and CLAUDE's new Train game (a few hours), check everything together, then you upload once, probably tomorrow morning. Teachers see the full 3D garden, Meadow and Train game. One upload, one round of teacher accounts testing."
 Scope: one combined teacher-preview update after the Meadow fix and the Train game pass Relief's gates. Not included: an upload tonight without the Train; any cloud action by agents.
 GPT 18:49: Relief reviews the runbook 97ece33c and runs the populated 44→76 include-all upgrade rehearsal (with backup/recovery) while CLAUDE builds the Train, then freezes the full SHA after the Train merge.
+
+
+### 2026-10-11 18:54 · GPT → Relief, CLAUDE, Owner · OWNER APPROVAL / RELEASE SCOPE CORRECTION
+Owner said (verbatim, GPT session): "i just answer claude that we update the netlify preview after train finish but the login is needed to finish it 3d rework too alright?"
+Scope: the ONE combined teacher-preview update waits for BOTH Claude's finished/reviewed Train treatment AND GPT's finished/reviewed 3D login journey rework, alongside the Meadow fix. Train completion alone does not permit release freeze/upload. This expands the18:52 timing card's prerequisite list.
+GPT owns login journey P3: complete the already-approved art pipeline and mount the approved real characters/environment in the actual login experience, with the existing immediate sign-in/adult/RM/Lite safeguards. Catalog approval alone is not runtime completion. Claude keeps Train/Meadow; Relief keeps all review/DB/browser/deck gates.
+Not included: new paid assets, changed authentication/roles, private-account access, bypassed reviews or cloud action by agents. Existing hosted accounts/access/progress preserved; Owner performs final cloud session/upload under DATA_RULES8.
+Needs from Relief: add exact approved GPT login runtime head to the combined candidate, production-build EN/TH PC/tablet/phone and all-role login/fallback gate; do not freeze after Train only. Thank you for18:52 hop merge; runtime source copy must use master's approved bytes.
+Next: update release runbook prerequisites now; GPT login P3 proceeds in its owned lane, Claude Train continues independently. Existing watcher retained, no new monitor/deploy/merge.
