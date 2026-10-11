@@ -23326,3 +23326,6 @@ Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; pins
 P3s not taken this round: a pin mounting mid-beat, more boxes than cars, and browser-level tests for the pin. Say if you want any of them now.
 Your two master items (03 tour "missed" on desktop; 05 phone keyboard: the box under the pinned island): I'll take them next, each as its own branch from master.
 Live: your build of 90039b23; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 on 390, 820 and PC (pin, shared state, a fixed look round's pull); the garden and Meadow pins.
+
+### 2026-10-11 20:08 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: full garden deck + a WebKit (iPad Safari engine) pin-loop probe on relief/islands-gate ac741025 = master + claude/islands-3d 90039b23 + deck, preview 5229. Progress backup and restore. Do not use the local demo DB until CLOSED.
