@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { flushSync } from 'react-dom';
 import { Anchor, ArrowDown, ChevronLeft, ChevronRight, Map, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
 import { FriendArt, type Friend } from '@algorithmics/lantern-art';
-import { useDevicePrefs } from '../../../lib/devicePrefs';
-import { playCue, stopCues } from '../../../lib/sound';
+import { setDevicePref, useDevicePrefs } from '../../../lib/devicePrefs';
+import { playCue, stopCues, unlockCues } from '../../../lib/sound';
 import { journeyEn, journeyTh } from './copy';
 import { FriendDemo } from './FriendDemo';
 import type { DemoFrame } from './demo';
@@ -112,6 +113,12 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     field?.focus();
   }, [panel, kind]);
   const wake = () => { setBoarded(true); scene.current?.wake(); };
+  const chooseSound = (on: boolean, event: Pick<Event, 'isTrusted' | 'stopPropagation'>) => {
+    event.stopPropagation();
+    // Commit scope before unlocking, still inside the explicit user gesture.
+    flushSync(() => { setSound(on); setDevicePref('sound', on); });
+    if (on) { unlockCues(event); playCue('step'); } else stopCues();
+  };
   const go = (index: number, touch = false) => {
     wake(); rail.current.go(index, calm || paused || !scene.current, touch);
     if (calm || paused || !scene.current) arrive(nearestStop(rail.current.target));
@@ -163,7 +170,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     }
   };
   const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
-  return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-login-kind={kind} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
+  return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-learner-sound={boarded && sound && prefs.sound && !adult && panel !== 'login' && !paused ? '' : undefined} data-login-kind={kind} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
     onClick={event => { event.stopPropagation(); if (sound && prefs.sound && !adult && panel !== 'login') playCue('tap'); }}
     onPointerDown={event => { if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; event.currentTarget.setPointerCapture?.(event.pointerId); } }}
     onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) step(direction, true); }}
@@ -190,7 +197,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         {lite && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
         {failed && <><p role="status">{t.unavailable}</p><button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t.retry}</button></>}
       </div>}
-      {!boarded && !lite && <div className="journey-board"><h1>{t.name}</h1><p>{coarse ? t.touchHint : t.hint}</p><div className="journey-board-actions"><button type="button" className="journey-primary" onClick={() => { setSound(false); go(0); }}>{t.board}<ArrowDown size={18} aria-hidden="true"/></button><button type="button" onClick={() => { setSound(true); go(0); if (prefs.sound) playCue('step'); }}><Volume2 size={18} aria-hidden="true"/>{t.boardSound}</button></div></div>}
+      {!boarded && !lite && <div className="journey-board"><h1>{t.name}</h1><p>{coarse ? t.touchHint : t.hint}</p><div className="journey-board-actions"><button type="button" className="journey-primary" onClick={() => { setSound(false); go(0); }}>{t.board}<ArrowDown size={18} aria-hidden="true"/></button><button type="button" onClick={event => { go(0); chooseSound(true, event); }}><Volume2 size={18} aria-hidden="true"/>{t.boardSound}</button></div></div>}
       {boarded && <section className="journey-caption" aria-labelledby="journey-chapter"><small>{String(station + 1).padStart(2, '0')} / 06 · {t.concepts[station]}</small><h1 id="journey-chapter">{t.stations[station]}</h1><p>{calm ? t.calm : t.descriptions[station]}</p>
         <button ref={captionMeet} type="button" hidden={!character} onClick={event => open('friend', event.currentTarget)}>{t.meet} {character}</button>
         {station === 5 && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
@@ -208,7 +215,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         <p role="status" aria-live="polite" className="auth-sr-only">{stageText}</p>
         <button type="button" onClick={() => { rail.current.cancel(); setPaused(v => !v); }}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.resume : t.pause}</button>
         <button type="button" disabled={station === 5} onClick={() => step(1)}>{t.next}<ChevronRight size={18} aria-hidden="true"/></button>
-        {boarded && <button type="button" className="journey-sound" aria-label={sound && prefs.sound ? t.soundOn : t.soundOff} aria-pressed={sound && prefs.sound} onClick={() => setSound(v => !v)}>{sound && prefs.sound ? <Volume2 size={18} aria-hidden="true"/> : <VolumeX size={18} aria-hidden="true"/>}<span>{sound && prefs.sound ? t.soundOn : t.soundOff}</span></button>}
+        {boarded && <button type="button" className="journey-sound" aria-label={sound && prefs.sound ? t.soundOn : t.soundOff} aria-pressed={sound && prefs.sound} onClick={event => chooseSound(!(sound && prefs.sound), event)}>{sound && prefs.sound ? <Volume2 size={18} aria-hidden="true"/> : <VolumeX size={18} aria-hidden="true"/>}<span>{sound && prefs.sound ? t.soundOn : t.soundOff}</span></button>}
         <button type="button" className="journey-skip" onClick={event => open('login', event.currentTarget)}>{t.skip}</button>
       </footer>
     </div>

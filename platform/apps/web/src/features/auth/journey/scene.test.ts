@@ -76,4 +76,21 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(new Set(gate.children.map(child => child.position.x)).size).toBe(3);
     expect(gate.children[0]!.scale.y).toBeGreaterThan(gate.children[1]!.scale.y);
   });
+  it('keeps hoop motion below the 90 degree ceiling with independently sampled frame clocks', async () => {
+    const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); frame(100);
+    p.rail.go(5); p.scene.wake();
+    const samples: [number, number][] = [];
+    for (let f = 1; f <= 150; f++) {
+      const at = 100 + f * 16.67; frame(at);
+      // Another rAF reader can run before or after the scene in adjacent frames.
+      samples.push([at + (f % 13 === 0 ? -8 : 8), Number((p.host.dataset as Record<string, string>).hoopSpin)]);
+    }
+    let peak = 0;
+    for (let i = 0, j = 0; i < samples.length; i++) {
+      while (j < samples.length && samples[j]![0] - samples[i]![0] < 200) j++;
+      if (j >= samples.length) break;
+      peak = Math.max(peak, Math.abs(samples[j]![1] - samples[i]![1]) / ((samples[j]![0] - samples[i]![0]) / 1000) * 180 / Math.PI);
+    }
+    expect(peak).toBeGreaterThan(1); expect(peak).toBeLessThanOrEqual(90);
+  });
 });

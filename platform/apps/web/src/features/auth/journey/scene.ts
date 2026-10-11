@@ -157,7 +157,8 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
-      if (!calm) { spin += clamp(rail.velocity * 8, -Math.PI / 2, Math.PI / 2) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
+      // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
+      if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { mok.position.y = 1.5 + Math.sin(elapsed * .7) * .09; moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
       const gate = islands[2]!.getObjectByName('moon-gate'); if (gate) { gate.visible = index === 2; gate.rotation.z = calm ? 0 : clamp((p - 0.38) / 0.12) * Math.PI / 2; }
       (scene.fog as THREE.FogExp2).density = index === 4 && !view.held ? 0.038 : 0.012;
@@ -176,7 +177,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
         host.dataset.journeyRender = 'webgl2'; host.dataset.tier = tier; host.dataset.progress = p.toFixed(5);
         host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);
-        host.dataset.hoopSpin = spin.toFixed(3); host.dataset.cameraRoll = '0'; host.dataset.probeFrames = String(probeFrames);
+        host.dataset.hoopSpin = spin.toFixed(6); host.dataset.cameraRoll = '0'; host.dataset.probeFrames = String(probeFrames);
       }
       const continuous = probing && assetsReady || rail.moving || (!calm && (camera.position.distanceTo(desired) > 0.005 || !!view.demo?.running));
       previousActive = continuous && !calm && !view.sheet; previousFocus = view.focus; previousSheet = view.sheet; previousCalm = calm; dirty = false;

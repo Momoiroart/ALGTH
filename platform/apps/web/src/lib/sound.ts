@@ -149,6 +149,10 @@ export function playCue(name: Cue, options?: CueOptions): boolean {
   explicit = interaction;
   return player.play(name, options?.box ?? document.activeElement?.id ?? '', options?.texture);
 }
+/** A control entering learner scope must unlock inside its original trusted gesture (Safari included). */
+export function unlockCues(event: Pick<Event, 'isTrusted'>): void {
+  if (event.isTrusted && currentLearner()) player.unlock();
+}
 export const stopCues = () => player.stop();
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {

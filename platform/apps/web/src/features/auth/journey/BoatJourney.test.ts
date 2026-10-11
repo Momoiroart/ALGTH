@@ -41,6 +41,15 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('1');
     await click(button(journeyEn.skip)); expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
   });
+  it('has six Lite station articles; secondary Meet controls do not change the fourth-stop target', async () => {
+    device.lite = true; await show();
+    const cards = find(container, n => n.attributes.class === 'journey-lite-cards')!;
+    const articles = cards.childNodes.filter(n => n.nodeName === 'ARTICLE');
+    expect(articles).toHaveLength(6);
+    expect(articles.map(n => n.childNodes.filter(child => child.nodeName === 'BUTTON').length)).toEqual([1, 2, 2, 2, 2, 1]);
+    await click(articles[3]!.childNodes[0]!);
+    expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('3');
+  });
   it('passes browser zoom and sheet scrolling through, while normal wheel steps a Lite chapter', async () => {
     const listen = vi.spyOn(FakeNode.prototype, 'addEventListener'); device.lite = true; await show();
     const calls = listen.mock.calls as unknown as [string, (e: unknown) => void][];

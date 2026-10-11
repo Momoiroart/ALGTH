@@ -44,9 +44,9 @@ export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame 
     {station === 4 ? <p>{t.fogClear}</p> : <>
       <p className="journey-demo-note">{t.demoNote}</p>
       <div className="journey-stepper" role="group" aria-label={t.number}>
-        <button type="button" aria-label={t.less} disabled={count === 1} onClick={() => change(-1)}><Minus size={18} aria-hidden="true"/></button>
+        <button type="button" className="journey-demo-control" aria-label={t.less} aria-disabled={count === 1} onClick={() => { if (count > 1) change(-1); }}><Minus size={18} aria-hidden="true"/></button>
         <output aria-label={t.number}>{count}</output>
-        <button type="button" aria-label={t.more} disabled={count === 5} onClick={() => change(1)}><Plus size={18} aria-hidden="true"/></button>
+        <button type="button" className="journey-demo-control" aria-label={t.more} aria-disabled={count === 5} onClick={() => { if (count < 5) change(1); }}><Plus size={18} aria-hidden="true"/></button>
       </div>
       <ol className="journey-code" aria-label={t.code}>
         {locale === 'th' && <li className="journey-code-comment">// {t.demoComment}</li>}
@@ -55,7 +55,7 @@ export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame 
           <span className="auth-sr-only">{running && i === (station === 2 ? 2 : 1) ? t.running : completed === total ? t.done : ''}</span>
         </li>)}
       </ol>
-      <button type="button" className="journey-primary" disabled={running} onClick={() => { setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} aria-hidden="true"/>{completed ? t.runAgain : t.run}</button>
+      <button type="button" className="journey-primary journey-demo-control" aria-disabled={running} onClick={() => { if (running) return; setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} aria-hidden="true"/>{running ? t.running : completed ? t.runAgain : t.run}</button>
       {!calm && <button type="button" onClick={onPause}>{paused ? t.resume : t.pause}</button>}
       <p role="status" aria-live="polite" aria-atomic="true">{completed === total ? t.done : running ? `${t.running} · ${completed} / ${total}` : t.tryNumber}</p>
       <div className="journey-demo-still" aria-hidden="true">{Array.from({ length: total }, (_, i) => <span key={i} data-shown={i < completed || undefined}>{station === 2 ? '✦' : station === 3 ? `[${i}]` : '○'}</span>)}</div>

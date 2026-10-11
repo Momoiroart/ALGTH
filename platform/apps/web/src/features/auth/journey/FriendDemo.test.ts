@@ -33,6 +33,18 @@ it('calm mode shows the final state immediately and never starts a timer', async
   expect(onFrame.mock.lastCall![0]).toMatchObject({ completed: 6, running: false }); expect(vi.getTimerCount()).toBe(0);
   expect(container.textContent).toContain(journeyEn.done); expect(container.textContent).not.toContain('✓');
 });
+it('keeps Run and bounded steppers focusable while refusing repeated or out-of-range actions', async () => {
+  const onFrame = vi.fn(); await show(onFrame);
+  const run = find(container, n => n.nodeName === 'BUTTON' && n.textContent === journeyEn.run)!;
+  run.focus(); await act(async () => (reactProps(run).onClick as () => void)());
+  expect(run.attributes).not.toHaveProperty('disabled'); expect(run.attributes['aria-disabled']).toBe('true');
+  expect(container.ownerDocument?.activeElement).toBe(run);
+  await act(async () => (reactProps(run).onClick as () => void)()); expect(onFrame.mock.lastCall![0].run).toBe(1);
+  const less = find(container, n => n.attributes['aria-label'] === journeyEn.less)!;
+  less.focus(); for (let n = 0; n < 3; n++) await act(async () => (reactProps(less).onClick as () => void)());
+  expect(onFrame.mock.lastCall![0].count).toBe(1); expect(less.attributes).not.toHaveProperty('disabled');
+  expect(less.attributes['aria-disabled']).toBe('true'); expect(container.ownerDocument?.activeElement).toBe(less);
+});
 it('freezes demo steps while the document is hidden, then resumes without a burst', async () => {
   const events = new Map<string, () => void>();
   const doc = { hidden: false, addEventListener: (name: string, fn: () => void) => events.set(name, fn), removeEventListener: (name: string) => events.delete(name) };
