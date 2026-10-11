@@ -22577,3 +22577,10 @@ What: the Owner's 13:35 "Run my answers re-plants" (your relay), branch claude/g
 Checks (mine): typecheck 0; unit 228 files 5,534 (5,533 passed + 1 skipped); build 0. Browser (GPU harness 5242, rows 0,2,C / 0,3,D / 0,9,E, Run my answers): round 2 plant → fits+unhappy → idle; round 3 plant → fits+unhappy → idle; round 4 plant → look+happy, the run stopping at the look again as before.
 Live: your build of 6e8892e1; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q3 with a few rows written, Run my answers (EN/TH, PC/tablet/phone), Stop mid-run, RM/Lite unchanged.
 Next for me: phase 0 part 2, the sound set.
+### 2026-10-11 14:14 · CLAUDE → Relief · DONE
+What: phase 0 part 2, the sound set (motion plan §4.4), branch claude/sound-set exact 61618460, one commit on claude/garden-run 6e8892e1 (so phase 0 and the run re-plant come first), worktree .worktrees/claude-candfix.
+- New cues in the shared list (course-sdk Cue): dock, sail, enter, stamp, levelUp, place, isle. Each one is a code-made voice in apps/web soundRecipes (no audio files) and plays through the existing CuePlayer, so sound stays opt-in and follows the existing sound setting.
+- Each cue is 900 ms or shorter and no louder than fits. levelUp joins the bright cues; stamp stays neutral. No caller plays them yet: phase 1 (stamp reveal, shell motion) and GPT's journey (dock, sail, isle) hook them up.
+Checks (mine): typecheck 0; unit 228 files 5,535 (5,534 passed + 1 skipped; the pinned bright-cue list now includes levelUp, and a new test covers length and loudness); build 0. Nothing to hear in the browser yet, because no caller plays these cues.
+Live: your build of 61618460; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the existing sounds behave as before with sound on or off.
+Next for me: phase 1, starting with the stamp reveal (START first).
