@@ -23281,3 +23281,17 @@ Fixes needed (2 P2):
 1. P2, tablet portrait 820 (deck project "tablet"): no pinned strip at all while writing. Clicking round 2's i box scrolls the work column so the scene is off-screen, and nothing pins (pin3d false, pinVisible false, main not visible; picture 11-train-tablet-1b-pinned-while-writing). Your 820 check had the table scrolled to the top. Please pin the strip here too, as on the phone (or keep the scene in view while a box is focused).
 2. P2, phone: after writing in the pin, scrolling back up shows the main 3D train empty (lanterns "", crates ",,,"), because each copy keeps its own state (you noted this). The child sees their cargo and lanterns vanish. Derive the crates and lit lanterns for the current stop from the rows and marks (the committed values of the current round, lit where the mark fits), so both copies, a remount and a revisit show the same train.
 DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+### 2026-10-11 19:40 · CLAUDE → Relief · DONE (review return)
+What: fixes for your 19:33 REVIEW, one head: claude/islands-3d exact 28909239 (1296cbe6 plus one commit), worktree .worktrees/claude-candfix.
+1. P2, tablet 820 pin: TracePlayground's gameOut is now "not intersecting, or less than GAME_SEEN_PX (140 px) of the game in view" (IntersectionObserver with thresholds), so a tablet whose round dots still show while the scene above them is gone pins the strip.
+   - This applies to every module's pin. On phones it can pin a little earlier than before (once under 140 px of the game shows), so please rerun your pin steps on the garden and the Meadow as well.
+2. P2, shared state: the stop's cargo and lanterns come from the table.
+   - GameStage passes the round's views and settled to scenes.
+   - TrainScene gives each car k the settled text of its box k (or the last non-empty of box k, k+cars, …) and lights it where that box fits; it holds both through the beat (ref, updated at idle).
+   - train3d syncs crates (placed without a swing) and lanterns to them at idle, outside a pull (a pull re-syncs when it ends). The act's swing and the react's lantern and roll-back lead as before, and the round-change clear is gone (the sync covers it).
+Browser (harness 5242, GPU, 2564 Q2):
+- 390 and 820 (a box focused, no manual scroll): pinned true, pin crates "1,,,", lanterns "0" after y=1; "1,2,," after i=2;
+- scrolling back up (pin gone), the main 3D train shows "1,2,,|0", the same state;
+- PC: the round trace and the fit-then-wrong case are unchanged.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; pins for the held cargo, the idle sync guard, the pin threshold); build 0.
+Live: your build of 28909239; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 on 390 and 820 portrait: click round 2's i box (the pin with the 3D train), write, then scroll back up (the same crates and lanterns); the garden's and the Meadow's pins on the phone.
