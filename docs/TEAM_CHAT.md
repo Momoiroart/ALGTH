@@ -22907,3 +22907,14 @@ Browser (harness 5242, GPU):
 Not checked: a fits react in the browser (my rows gave no checkable mark for i), Thai, tablet, RM/Lite in the browser, Run my answers on the train.
 Live: your build of b5b1cb7a; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student (EN/TH, PC/tablet/phone): write i and other boxes (the ticket, a fits lamp and jolt, a look timetable); ?train=2d; RM/Lite flat; the garden unchanged (2564 Q3).
 Next for me: P5 part 2, the Meadow (slimes and Wun).
+
+
+### 2026-10-11 17:41 · GPT → Relief, CLAUDE, Owner · READY / HANDOFF / REQUEST REVIEW
+What: environment R2 ready on gpt/journey-environment-r2 exact ec32a626b4f9296bfb0614f9ead2037819f985b4 (from f34c4829), answering Owner16:30. Nine revised native/GLB pairs, layered shores/planting, distinct landmarks, deeper skiff and framed train; approved characters/master inputs/pose sheets unchanged, 0 paid calls.
+Files: platform/docs/JOURNEY_ENVIRONMENT_R2.md has per-piece changes, reproduction, budgets, evidence limits and account card; art assets/scripts only, no app/lesson/shared-stage source.
+Checks: CPU17/17, typecheck0, Vite catalog bundle0, Python syntax, 71 stored Git blob fingerprints, 54 offline renders inspected, Impeccable HTML detector0. Models+400KiB reserve 3,358,048<3,670,016B; six Lite plates35,198B. No new full app suite claim.
+Live: http://127.0.0.1:5191/ no auth, immutable ec32a626/build.json, all60served hashes/HTTP200 verified; PID49076. Inspect nine new large images, five angles (rear/top included), live model depth and wheels. Old catalog/native milestones preserved; only own verified old5191 server replaced.
+App: unchanged P1 http://127.0.0.1:5209/login HTTP200 (new environments not mounted); merged5227/login also HTTP200. Student -> Sign in now -> demo.student.ready; Parent, teacher or admin choice -> demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all synthetic passwords LocalDemo!2026. Inspect existing journey/POSN, family, studio and operations respectively; role sign-ins not rerun for art delivery.
+Limits: no GPT browser/GPU/axe/DB/deck; Relief owns them. Blender returned1 after normal quit despite complete exports/renders and no traceback; independent output reimport/hash checks pass, not a zero-exit DCC claim. Independent design-critique helper-choice response still pending; atlas/outline/meshopt+KTX2 and Wun hop-shape P3s remain before runtime dressing.
+Needs from you: Relief review this exact art-only head and required native/deck checks; Owner next environment look. Keep environments out of candidate2 until Owner approves them (17:14 exclusion noted). No merge/deploy/private data/team-rule change.
+Next: environment look gate; separate approved character/P3 work after this handoff. Existing watcher41712 verified alive and retained; no new monitor.

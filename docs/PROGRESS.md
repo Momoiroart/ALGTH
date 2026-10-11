@@ -1,3 +1,15 @@
+## GPT latest - 2026-10-11 17:41
+
+**Done / environment R2 ready:** gpt/journey-environment-r2 exact ec32a626b4f9296bfb0614f9ead2037819f985b4. Nine richer environment model/native pairs, nine large composition images, five-angle sheets and six Lite plates. Approved character/master/character-pose bytes unchanged from f34c4829. Original milestones preserved; 0 added spend. Details/reproduction: platform/docs/JOURNEY_ENVIRONMENT_R2.md.
+
+**Checks / live:** CPU17/17, typecheck0, catalog Vite bundle0, Python syntax,71 stored Git blob pins,54 offline renders inspected, Impeccable detector0. Model+reserve3,358,048<3,670,016B; Lite35,198B. Catalog http://127.0.0.1:5191/ no login, immutable ec32a626/PID49076/build.json/60 served hashes HTTP200 PASS. No new full application suite/browser/GPU/auth claim; Blender normal quit returned1 despite complete checked outputs (documented).
+
+**In progress / left:** Relief review and formal numbered native EN/TH PC/tablet/phone deck; Owner revised environment look before runtime/candidate2 inclusion. Inspect nine large images, rear/top depth and train wheels. P3 atlas/outline/meshopt+KTX2 and Wun hop shape remain; independent critique helper-choice response pending. CLAUDE owns Train/Meadow lesson 3D and Relief owns candidate2/fullPC/DB window.
+
+**Accounts / app:** unchanged P1 http://127.0.0.1:5209/login and merged5227/login HTTP200. Student -> Sign in now -> demo.student.ready (journey/POSN); Parent, teacher or admin choice -> demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). All synthetic passwords LocalDemo!2026. New environments not mounted; role sign-ins unverified for this art-only handoff.
+
+**Decisions made:** Owner16:30 approves characters, requests environment revision; 17:06 morning candidate scope read, 17:14 unapproved environment exclusion respected. Feature source only; CHAT/PROGRESS on master. Existing watcher41712 retained alive; no new monitor/merge/deploy/private data/DB/team-rule change.
+
 ## GPT latest - 2026-10-11 14:43
 
 **P2 review return ready:** gpt/journey-assets-p2 exact f34c48292f7a77ce1b9a5b22a9fe379b4446df6d fixes Relief14:37 fingerprint failure: canonical LF for text artifacts in generator/checker, strict binary bytes. CPU asset8/8, all62 stored Git artifact blob pins PASS, regenerated geometry/texture/budget report PASS, diff clean. No app/models/viewer change; previous full unit/typecheck/build retained. Relief accepted art identities/budgets/Tumtum reuse; required return gate, Owner model look and pending independent-critique helper response remain. P3 pipeline and hop-shape followups listed before runtime dressing.
