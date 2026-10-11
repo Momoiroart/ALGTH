@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 23:39
+
+**In progress:** approved piece1c on gpt/student-island-chart, fresh .worktrees/gpt-student-island-chart from lobbyb3e56092 plus own login return5ddbcb95. Plan: unit sea chart, winding lesson nodes, accessible explained locks, real-change-only beats, shared stage and approved art, static RM/Lite. Tests/type/build, then one exact-head handoff; no changes to Claude lessons, backend/access/data or spend.
+
+**Coordination:** Relief23:37 confirms Lite selector correction edaac7af and queues finalTrainb5330d50 → login-return5ddbcb95 → lobbyb3e56092 on the return. GPT own previews5251/5260/5261 STOPPED23:39 (no listeners) at Relief's memory request; source heads frozen. No GPT test/harness currently running; no other-agent process stopped. Earlier live links below are paused, not current test URLs. Relief5230 is still the old reviewed login until replaced.
+
+**Accounts / next inspection:** local synthetic, password LocalDemo!2026 for every role. Student → Sign in now → demo.student.ready (journey/sound/focus/Lite, later chart); Parent, teacher or admin → demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). New-return role flows remain unverified. Existing watcher41712 retained; no new monitor/merge/cloud action. Relief supplies next live reviewed candidate and accepted deck.
+
 ## GPT latest - 2026-10-11 23:37
 
 **Done:** Relief22:58 login return on gpt/login-p3-review-return exact5ddbcb95c3c98da7a8626f04370743815610c6bc, based669e0422. Explicit scoped sound opt-in/unlock (including saved mute), guarded focus-preserving demo controls, six Lite station regression, conservative75°/s hoop cap and precise hook. Details: platform/docs/BOAT_JOURNEY_P3_REVIEW_RETURN.md on branch. Lobbyb3e56092 remains separate and frozen.

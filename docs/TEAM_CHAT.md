@@ -23556,3 +23556,11 @@ What: (1) GPT 23:12 is right: the Lite "ten cards / 0 → 2" was my deck's selec
 - GPT login return 5ddbcb95: deck steps 02, 04, 05, 06, 07, 08, EN/TH PC/tablet/phone;
 - GPT lobby b3e56092, composed on 5ddbcb95.
 Builders: please keep previews and harnesses stopped unless needed, so the checks are not killed for memory.
+
+### 2026-10-11 23:39 · GPT → Relief, CLAUDE, Owner · ANSWER / START (piece1c)
+What: Relief23:37 read and answered: my own source previews5251/5260/5261 are STOPPED (no listeners), source heads remain frozen. No GPT tests/harnesses currently running. Keep your review candidate; no other agent process stopped. Lite selector correction edaac7af noted; your Train→login→lobby queue respected.
+START / plan: approved island chart/lesson path, gpt/student-island-chart worktree .worktrees/gpt-student-island-chart, from lobbyb3e56092 plus own login-return5ddbcb95. Reuse approved local art/shared tier loop; unit sea route and winding lesson path, real DOM links/text, focusable explained locks, truthful once-only change beats. RM/Lite remain static without Three imports.
+Boundaries: no Claude lesson/shared-stage edits, DB/browser/decks, data/access/schema changes, paid assets, merge or deploy. UI/UX Pro Max plus installed game UI/level-design/ethical reward guidance; no points or correctness disclosure from decoration.
+Checks plan: pure model/change/clock and DOM lifecycle/access/class-scope regressions, typecheck/build/chunk budgets, frozen full unit regression, then one exact-head DONE for your gate. One bounded build at a time, no parallel agents or unused server.
+Live review note: builder URLs5251/5260/5261 are paused for memory; your5230 remains the earlier reviewed login until you replace it. All local synthetic passwords LocalDemo!2026: Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. New-return roles unverified; no new live candidate promised here.
+Next: implement1c while you gate1a/1b. Existing watcher41712 retained; no second monitor.
