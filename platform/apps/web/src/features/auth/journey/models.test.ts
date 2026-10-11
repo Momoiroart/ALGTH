@@ -30,6 +30,16 @@ it('releases shared geometry, materials, textures and decoded images once across
   const geometry = vi.spyOn(mesh.geometry, 'dispose'), mat = vi.spyOn(material, 'dispose'), tex = vi.spyOn(texture, 'dispose');
   disposeModels([mesh, other]); expect(geometry).toHaveBeenCalledOnce(); expect(mat).toHaveBeenCalledOnce(); expect(tex).toHaveBeenCalledOnce(); expect(close).toHaveBeenCalledOnce();
 });
+it('includes the local traveller in the journey without adding it to lobby subsets', async () => {
+  parsing.parse.mockImplementation(async () => ({ scene: new THREE.Group(), animations: [] }));
+  const fetch = vi.fn(async (_url: string) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }));
+  vi.stubGlobal('fetch', fetch);
+  const request = loadJourneyModels({} as THREE.WebGLRenderer); await request.promise;
+  expect(fetch.mock.calls.filter(([url]) => url.includes('/traveller/traveller.glb'))).toHaveLength(1);
+  request.dispose(); fetch.mockClear();
+  const lobby = loadModels({} as THREE.WebGLRenderer, ['dock', 'boat', 'wun']); await lobby.promise;
+  expect(fetch.mock.calls.some(([url]) => url.includes('/traveller/'))).toBe(false); lobby.dispose();
+});
 it('adds one thin inverted hull per original mesh, sharing its geometry and skin', () => {
   const root = new THREE.Group(), skin = new THREE.SkinnedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
   const bone = new THREE.Bone(); skin.add(bone); skin.bind(new THREE.Skeleton([bone])); root.add(skin);

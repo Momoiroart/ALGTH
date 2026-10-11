@@ -20,6 +20,19 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   const skeletons = new Set<THREE.Skeleton>();
   ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'].forEach((name, i) => islands[i]!.add(models[name as keyof JourneyModels].scene));
   boat.add(models.boat.scene); models.boat.scene.rotation.y = Math.PI;
+  // The pre-login traveller is our default explorer, not an authenticated learner's saved avatar.
+  const traveller = new THREE.Group(); traveller.name = 'boat-traveller';
+  const explorer = clone(models.traveller.scene); fitHeight(explorer, 1.15);
+  explorer.traverse(node => { if ((node as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((node as THREE.SkinnedMesh).skeleton); });
+  traveller.position.set(0, .265, -.12); traveller.rotation.y = Math.PI;
+  traveller.add(explorer); boat.add(traveller);
+  for (const hull of outlineCharacter(explorer)) ownMaterial(hull.material as THREE.Material);
+  const travellerMixer = new THREE.AnimationMixer(explorer);
+  const idleClip = models.traveller.animations.find(clip => clip.name === 'idle');
+  const waveClip = models.traveller.animations.find(clip => clip.name === 'wave');
+  const idle = idleClip ? travellerMixer.clipAction(idleClip).play() : undefined;
+  const wave = waveClip ? travellerMixer.clipAction(waveClip).setLoop(THREE.LoopOnce, 1) : undefined;
+  let lastArrival = -1;
   const addActor = (asset: GLTF, index: number, height: number, x = 0, z = .9) => {
     const object = clone(asset.scene); fitHeight(object, height);
     object.traverse(node => { if ((node as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((node as THREE.SkinnedMesh).skeleton); });
@@ -62,7 +75,16 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   const puff = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.12, 7, 5)), puffMaterial, 6); puff.frustumCulled = false; islands[2]!.add(puff);
   const dummy = new THREE.Object3D(), offset = new THREE.Matrix4(), wheelTurn = new THREE.Matrix4();
   let previousRun = -1, previousStep = -1;
-  function tick(seconds: number, delta: number, station: number, frozen: boolean, focus: number | null, demo: DemoFrame | null, taps: number[], pointer = new THREE.Vector2()) {
+  function tick(seconds: number, delta: number, station: number, frozen: boolean, focus: number | null, demo: DemoFrame | null, taps: number[], pointer = new THREE.Vector2(), arrived = false) {
+    if (!arrived) lastArrival = -1;
+    if (arrived && lastArrival !== station) {
+      lastArrival = station;
+      if (!frozen && wave) { idle?.stop(); wave.reset().play(); }
+    }
+    if (!frozen) {
+      travellerMixer.update(delta);
+      if (wave && !wave.isRunning() && !idle?.isRunning()) idle?.reset().play();
+    }
     actors.forEach((actor, i) => { actor.visible = i === station; }); slimes.forEach(slime => { slime.visible = station === 1; });
     const step = demo?.completed ?? 0, newStep = demo?.run !== previousRun || step !== previousStep;
     const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', 'plant', demo?.station === 3 && demo.running ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
@@ -116,7 +138,8 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     if (!frozen) train.position.x = -2.7 + Math.sin(seconds * .35) * .2;
     previousRun = demo?.run ?? -1; previousStep = step;
   }
-  return { actors, slimes, tick, dispose: () => {
+  return { actors, slimes, traveller, tick, dispose: () => {
+    travellerMixer.stopAllAction(); travellerMixer.uncacheRoot(explorer);
     clips.forEach(c => { c.mixer.stopAllAction(); c.mixer.uncacheRoot(c.mixer.getRoot()); });
     skeletons.forEach(s => s.dispose()); skeletons.clear();
   } };

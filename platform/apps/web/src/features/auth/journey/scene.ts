@@ -130,7 +130,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       const p = rail.progress, index = nearestStop(p);
       if (index !== station) { station = index; cb.station(index); dirty = true; if (index === 5) beaconArrival = elapsed; }
       islands.forEach((isle, i) => { isle.visible = Math.abs(i - index) <= 1; rings[i]!.visible = view.focus === i; });
-      life?.tick(elapsed, dt / 1000, index, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer);
+      life?.tick(elapsed, dt / 1000, index, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer, !rail.moving && Math.abs(STOPS[index]! - p) < .002);
       const beaconAge = elapsed - beaconArrival;
       beaconRing.visible = index === 5; beaconRing.scale.setScalar(calm ? 2.5 : 1 + Math.min(1.5, beaconAge * .8));
       metLights.forEach((lamp, i) => { lamp.visible = index === 5 && !!view.met?.includes(i + 1) && (calm || beaconAge >= i * .2); });

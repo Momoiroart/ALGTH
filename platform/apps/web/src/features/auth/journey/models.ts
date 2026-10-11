@@ -5,8 +5,9 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
+import travellerUrl from './assets/traveller/traveller.glb?url';
 
-export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok'] as const;
+export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
 // Explicit local URLs let Vite fingerprint every file, including the decoder.
 const urls = import.meta.glob('./assets/runtime/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -45,7 +46,7 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
   let disposed = false;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
   const promise = Promise.all(names.map(async name => {
-    const url = revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
+    const url = name === 'traveller' ? travellerUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
     if (!url) throw new Error('journey-model-missing');
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');

@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { it, expect } from 'vitest';
-import { Box3, Vector3, AnimationMixer, LoopOnce } from '../../../apps/web/node_modules/three/build/three.module.js';
+import { Box3, Vector3, AnimationMixer, LoopOnce, Raycaster, DoubleSide } from '../../../apps/web/node_modules/three/build/three.module.js';
 import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
@@ -73,8 +73,39 @@ it.each(manifest.assets)('$file retains identity clips, compact textures, volume
 it('keeps the complete active login pack within transfer and decoded texture caps',()=>{
  const old=JSON.parse(readFileSync(new URL('runtime/manifest.json',root),'utf8'));
  const replaced=new Set(manifest.assets.map(a=>a.file));
- const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file)];
+ const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file),'traveller/traveller.glb'];
  let bytes=0,textureBytes=0;
  for(const path of files){const a=glb(path);bytes+=a.bytes.length;for(const image of a.doc.images){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
  expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);expect(textureBytes).toBeLessThan(24*1024*1024);
+});
+it('ships a pinned, animated traveller with a small atlas and stable feet',async()=>{
+ const pin=JSON.parse(readFileSync(new URL('traveller/manifest.json',root),'utf8'));
+ const asset=glb('traveller/traveller.glb');
+ expect(createHash('sha256').update(asset.bytes).digest('hex')).toBe(pin.sha256);
+ expect(asset.bytes.length).toBe(pin.bytes);expect(asset.bytes.length).toBeLessThan(170*1024);
+ expect(asset.doc.images).toHaveLength(1);
+ const v=asset.doc.bufferViews[asset.doc.images[0].bufferView],b=asset.bin.subarray(v.byteOffset);
+ expect(b.readUInt32LE(20)).toBeLessThanOrEqual(384);expect(b.readUInt32LE(24)).toBeLessThanOrEqual(384);
+ await MeshoptDecoder.ready;
+ const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
+ expect(model.animations.map(a=>a.name).sort()).toEqual(['idle','wave']);
+ const box=new Box3().setFromObject(model.scene),scale=1.15/box.getSize(new Vector3()).y;
+ model.scene.scale.multiplyScalar(scale);model.scene.position.y-=box.min.y*scale;
+ const rest=bounds(model.scene),height=rest.getSize(new Vector3()).y;
+ expect(rest.min.y).toBeCloseTo(0,2);expect(height).toBeCloseTo(1.15,2);
+ const boat=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(glb('runtime/boat.glb')),'');
+ boat.scene.rotation.y=Math.PI;boat.scene.updateMatrixWorld(true);
+ boat.scene.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});
+ const floor=new Raycaster(new Vector3(0,3,-.12),new Vector3(0,-1,0)).intersectObject(boat.scene,true)[0];
+ expect(floor.point.y).toBeCloseTo(.265,2);
+ const mixer=new AnimationMixer(model.scene);
+ for(const clip of model.animations){
+  mixer.stopAllAction();const action=mixer.clipAction(clip).setLoop(LoopOnce,1);action.clampWhenFinished=true;action.play();
+  for(let i=0;i<=16;i++){
+   mixer.setTime(clip.duration*i/16);const box=bounds(model.scene);
+   expect(Math.abs(box.min.y-rest.min.y)*1.15/height).toBeLessThan(.06);
+   expect(box.getSize(new Vector3()).x*1.15/height).toBeLessThan(1.5);
+  }
+ }
+ mixer.stopAllAction();mixer.uncacheRoot(model.scene);
 });

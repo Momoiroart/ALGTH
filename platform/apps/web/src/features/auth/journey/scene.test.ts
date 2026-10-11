@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Three from 'three';
 import { JourneyQuality, JourneyRail } from './rail';
 import { mountJourney, type JourneyScene } from './scene';
-import type { JourneyModels } from './models';
+import { MODEL_NAMES, type JourneyModels } from './models';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
 const rendered = vi.hoisted(() => ({ ratios: [] as number[], disposals: 0, contexts: 0, scene: null as unknown, camera: null as unknown }));
@@ -41,7 +41,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     const host = { dataset: {}, clientWidth: 1200, clientHeight: 800, getBoundingClientRect: () => ({ width: 1200, height: 800 }), appendChild: vi.fn(), removeAttribute: vi.fn() };
     const rail = new JourneyRail(), ready = vi.fn();
     const real = await import('three');
-    const assets = Object.fromEntries(['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok'].map(name => {
+    const assets = Object.fromEntries(MODEL_NAMES.map(name => {
       const scene = new real.Group(); scene.add(new real.Mesh(new real.BoxGeometry(1, 2, 1), new real.MeshStandardMaterial()));
       return [name, { scene, animations: [] }];
     })) as unknown as JourneyModels;
