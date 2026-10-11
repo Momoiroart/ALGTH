@@ -31,6 +31,12 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   actors[1] = addActor(models.wun, 1, 2.05, -.8, 1.2);
   actors[2] = addActor(models.tumtum, 2, 2.1, -.7, 1.7);
   actors[3] = addActor(models.tao, 3, 2, -.9, 1.65);
+  // Full-volume cloud, sharing the same abort/disposal path as every friend.
+  // It has raised face details; no billboard or separate image request.
+  const mok = clone(models.mok.scene); fitHeight(mok, 1.75);
+  actors[4]!.name = 'mok-friend'; actors[4]!.position.set(0, .75, 1.2);
+  actors[4]!.add(mok); islands[4]!.add(actors[4]!);
+  for (const hull of outlineCharacter(mok)) ownMaterial(hull.material as THREE.Material);
   // Three individuals form a depth ring around Wun, never a horizontal row.
   for (let i = 0; i < 3; i++) {
     const angle = i * Math.PI * 2 / 3;
@@ -75,6 +81,8 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       slimes.forEach((slime, i) => { const hop = Math.max(0, Math.sin(seconds * 2.2 - i * .7)); slime.position.y = .27 + hop * .18; });
       actors[1]!.rotation.y = Math.sin(seconds * .5) * .08 + pointer.x * .12;
       actors[3]!.rotation.y = Math.sin(seconds * .35) * .08 + pointer.x * .12;
+      actors[4]!.position.y = .75 + Math.sin(seconds * .7) * .09;
+      actors[4]!.rotation.y = Math.sin(seconds * .35) * .08 + pointer.x * .12;
       // The pre-login garden has three authored task spots, no lesson layout.
       const plot = Math.floor(seconds / 4) % 3;
       actors[2]!.position.set(-.7 + plot * .65, .27, 1.7 + plot % 2 * .35);

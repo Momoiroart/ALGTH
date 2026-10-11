@@ -4,7 +4,6 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadJourneyModels, type ModelRequest } from './models';
 import { dressStations, type StationLife } from './stationLife';
 import type { DemoFrame } from './demo';
-import mokUrl from './assets/runtime/mok.png?url';
 import { DPR_CAP, STOPS, JourneyQuality, clamp, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
 
 export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
@@ -87,10 +86,6 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const beaconRing = mesh(islands[5]!, geometry(new THREE.RingGeometry(.95, 1, 32)), shadowMat, 0, .32, 0);
   beaconRing.rotation.x = -Math.PI / 2;
   const metLights = Array.from({ length: 4 }, (_, i) => mesh(islands[5]!, ball, light, -1.2 + i * .8, .7, 2.3, .11));
-  const mokTexture = new THREE.TextureLoader().load(mokUrl, () => { if (disposed) mokTexture.dispose(); else { dirty = true; wake(); } }, undefined, () => fail());
-  mokTexture.colorSpace = THREE.SRGBColorSpace;
-  const mokMaterial = new THREE.SpriteMaterial({ map: mokTexture, transparent: true, depthWrite: false }); materials.add(mokMaterial);
-  const mok = new THREE.Sprite(mokMaterial); mok.scale.set(2.6, 2.6, 1); mok.position.set(0, 1.5, 1.2); islands[4]!.add(mok);
   const hoops = new THREE.Group(); scene.add(hoops);
   const markedHoop = new THREE.Group(); mesh(markedHoop, hoopGeo, light, 0, 0, 0); markRing(markedHoop, 4.6); markedHoop.updateMatrixWorld(true);
   const hoopParts = markedHoop.children.map(child => (child as THREE.Mesh).geometry.clone().applyMatrix4(child.matrixWorld));
@@ -122,7 +117,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
   function wake() { if (!disposed && visible && !document.hidden && !raf) { clearTimeout(timer); timer = undefined; raf = requestAnimationFrame(frame); } }
-  const dispose = () => { if (disposed) return; disposed = true; cancel(); clearTimeout(loadTimer); life?.dispose(); models?.dispose(); mokTexture.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); };
+  const dispose = () => { if (disposed) return; disposed = true; cancel(); clearTimeout(loadTimer); life?.dispose(); models?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); };
   const fail = () => { dispose(); cb.failed(); };
   function frame(now: number) {
     raf = 0; if (disposed || !visible || document.hidden) return;
@@ -159,7 +154,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
-      if (!calm) { mok.position.y = 1.5 + Math.sin(elapsed * .7) * .09; moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
+      if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
       const gate = islands[2]!.getObjectByName('moon-gate'); if (gate) { gate.visible = index === 2; gate.rotation.z = calm ? 0 : clamp((p - 0.38) / 0.12) * Math.PI / 2; }
       (scene.fog as THREE.FogExp2).density = index === 4 && !view.held ? 0.038 : 0.012;
       if (assetsReady && probing && frames.length < 60) {

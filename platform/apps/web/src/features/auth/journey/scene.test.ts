@@ -41,7 +41,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     const host = { dataset: {}, clientWidth: 1200, clientHeight: 800, getBoundingClientRect: () => ({ width: 1200, height: 800 }), appendChild: vi.fn(), removeAttribute: vi.fn() };
     const rail = new JourneyRail(), ready = vi.fn();
     const real = await import('three');
-    const assets = Object.fromEntries(['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao'].map(name => {
+    const assets = Object.fromEntries(['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok'].map(name => {
       const scene = new real.Group(); scene.add(new real.Mesh(new real.BoxGeometry(1, 2, 1), new real.MeshStandardMaterial()));
       return [name, { scene, animations: [] }];
     })) as unknown as JourneyModels;
@@ -75,6 +75,21 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(gate.children).toHaveLength(3);
     expect(new Set(gate.children.map(child => child.position.x)).size).toBe(3);
     expect(gate.children[0]!.scale.y).toBeGreaterThan(gate.children[1]!.scale.y);
+  });
+  it('places a real Mok mesh at the fog stop and hides it at other stops', async () => {
+    const p = await mount(); frame(100);
+    const mok = (rendered.scene as Three.Scene).getObjectByName('mok-friend')!;
+    expect(mok).toBeDefined(); expect(mok.visible).toBe(false);
+    let meshes = 0, sprites = 0;
+    mok.traverse(node => { if ((node as Three.Mesh).isMesh) meshes++; if ((node as Three.Sprite).isSprite) sprites++; });
+    expect(meshes).toBeGreaterThan(0); expect(sprites).toBe(0);
+    p.rail.go(4); p.scene.wake();
+    for (let f = 1; f < 150; f++) frame(100 + f * 16.67);
+    expect(mok.visible).toBe(true);
+    expect(mok.position.y).toBeGreaterThan(.6); expect(mok.position.y).toBeLessThan(.9);
+    p.rail.go(5); p.scene.wake();
+    for (let f = 1; f < 150; f++) frame(2600 + f * 16.67);
+    expect(mok.visible).toBe(false);
   });
   it('keeps hoop motion below the 90 degree ceiling with independently sampled frame clocks', async () => {
     const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); frame(100);
