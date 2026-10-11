@@ -1,4 +1,4 @@
-import { openSignIn } from './support/sign-in';
+import { openSignIn, revealSignIn } from './support/sign-in';
 import {test,expect} from '@playwright/test';
 import {runLocalSql,seedPassword} from './support/local-db';
 
@@ -19,7 +19,7 @@ test('admin creates a teacher and the new login works',async({page},info)=>{
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     await page.screenshot({path:info.outputPath('admin-create-teacher.png'),fullPage:true,mask:[panel.locator('code')]});
     await panel.getByRole('button',{name:'Clear login details'}).click();await expect(panel.locator('code')).toHaveCount(0);
-    await page.locator('.account-signout').click();await page.locator('.auth-kind button').nth(1).click();
+    await page.locator('.account-signout').click();await revealSignIn(page);await page.locator('.auth-kind button').nth(1).click();
     await page.locator('#login-identifier').fill(email);await page.locator('#login-password').fill(password);await page.locator('form .auth-primary').click();
     // Since C4 a new staff account starts on its card password: choose a new one first, then the teacher home.
     await page.waitForURL(/\/account\/password$/);
