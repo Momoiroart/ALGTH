@@ -107,7 +107,8 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   const shadows: { mesh: THREE.Mesh; target: THREE.Object3D }[] = [];
 
   // The camera rig: a point to look at, reached over FOCUS_MS from wherever the camera is.
-  const offset = new THREE.Vector3(0, 3.1, 5.2);
+  // About 25° down (plan §2.1: 30-35° at the plot itself, since the camera looks a little past it): the horizon stays in view.
+  const offset = new THREE.Vector3(0, 2.9, 6.3);
   const look = new THREE.Vector3(0, 0, -2); const lookFrom = look.clone(); const lookTo = look.clone();
   let moveAt = -Infinity;
   const placeCamera = (at: THREE.Vector3) => { camera.position.copy(at).add(offset); camera.lookAt(at.x, at.y + 0.4, at.z); };

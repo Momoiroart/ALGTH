@@ -21,7 +21,7 @@ export interface GardenLayout {
 }
 export interface Garden3D { update(world: World, stage: DirectorStage): void; dispose(): void }
 
-const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xe6edf3, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
+const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xf3f6f9, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
 /** The plots' hit areas (44 px) plus a hair: a farther plot this close to a nearer one gets no button (the table reaches it). */
 const HIT_PX = 46;
 /** Focus rests this long before the camera and Tumtum move (plan §2.2). */
@@ -29,24 +29,31 @@ export const DWELL_MS = 250;
 /** Tumtum's lantern-puff (out, then in) and his walk to the neighbouring plot. */
 export const PUFF_MS = 400;
 
+/** Tumtum's size on the island: beside the plot, never covering it. */
+const SIZE = 0.85;
 const toV = (spot: { x: number; z: number }, y = 0) => new THREE.Vector3(spot.x, y, spot.z);
+/** The camera looks this far past the plot in focus: the plot sits low in the frame, the path ahead and the horizon above it. */
+const AHEAD = 1.4;
+const aim = (spot: { x: number; z: number }) => new THREE.Vector3(spot.x * 0.6, 0, spot.z - AHEAD);
 
 export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, onLayout: (layout: GardenLayout) => void, onReady: () => void): Promise<Garden3D> {
   const stage = createStage(canvas, { onReady });
   const { root, toon } = stage;
-  const mats = { seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), soil: toon(SOIL), plot: toon(PLOT), stone: toon(STONE), sign: toon(SIGN), ask: toon(ASK), fog: toon(FOG), border: toon(BORDER) };
+  const mats = { seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), soil: toon(SOIL), plot: toon(PLOT), stone: toon(STONE), sign: toon(SIGN), ask: toon(ASK), border: toon(BORDER) };
+  // Mok's fog: unlit and flattened (shaded spheres read as rocks), opaque so nothing stacks transparency.
+  const fogMat = new THREE.MeshBasicMaterial({ color: FOG });
   const lanternMat = new THREE.MeshToonMaterial({ color: LANTERN, emissive: 0xff8a1f, emissiveIntensity: 0.9 });
   const geo = {
     plot: new THREE.CylinderGeometry(0.55, 0.62, 0.12, 20), seed: new THREE.SphereGeometry(0.1, 10, 8), stem: new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6),
     leaf: new THREE.SphereGeometry(0.14, 8, 6), bud: new THREE.SphereGeometry(0.09, 8, 6), post: new THREE.BoxGeometry(0.05, 0.55, 0.05), sign: new THREE.BoxGeometry(0.3, 0.24, 0.04),
-    stone: new THREE.CylinderGeometry(0.22, 0.24, 0.06, 10), puff: new THREE.SphereGeometry(0.9, 12, 10), border: new THREE.BoxGeometry(1, 0.1, 0.08), lantern: new THREE.SphereGeometry(0.16, 10, 8), fx: new THREE.SphereGeometry(0.12, 8, 6),
+    stone: new THREE.CylinderGeometry(0.22, 0.24, 0.06, 10), puff: new THREE.SphereGeometry(0.9, 12, 10), bed: new THREE.CylinderGeometry(0.85, 0.9, 0.08, 20), lane: new THREE.BoxGeometry(1, 0.08, 1), lantern: new THREE.SphereGeometry(0.16, 10, 8), fx: new THREE.SphereGeometry(0.12, 8, 6),
   };
-  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); stage.dispose(); };
+  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); fogMat.dispose(); stage.dispose(); };
 
   // Tumtum: GPT's toon GLB (G1), one rig, in-place clips, with an inverted hull in the master's line colour.
   let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
   try { gltf = await new GLTFLoader().loadAsync(glbUrl); } catch (error) { dispose(); throw error; }
-  const tumtum = gltf.scene; tumtum.scale.setScalar(1.05); stage.scene.add(tumtum);
+  const tumtum = gltf.scene; tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
   outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.012;\n#include <project_vertex>'); };
   const meshes: THREE.Mesh[] = [];
@@ -73,7 +80,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const field = new THREE.Group(); root.add(field);
   const fogBank = new THREE.Group(); root.add(fogBank);
   for (const [dx, dz, s] of [[-1.2, 0, 1.1], [0, -0.4, 1.4], [1.3, 0.1, 1], [0.4, -1.4, 1.2], [-0.8, -1.2, 0.9]] as const) {
-    const puff = new THREE.Mesh(geo.puff, mats.fog); puff.position.set(dx, 0.5, dz); puff.scale.setScalar(s); fogBank.add(puff);
+    const puff = new THREE.Mesh(geo.puff, fogMat); puff.position.set(dx, 0.45, dz); puff.scale.set(s, s * 0.55, s); fogBank.add(puff);
   }
   const lanterns = new THREE.Group(); root.add(lanterns);
 
@@ -113,7 +120,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       return t < 1;
     });
   };
-  const standAt = (row: number) => { const spot = plotSpot(row - (world?.given ?? 0)); return new THREE.Vector3(spot.x - 0.85, 0.1, spot.z + 0.25); };
+  const standAt = (row: number) => { const spot = plotSpot(row - (world?.given ?? 0)); return new THREE.Vector3(spot.x - 1.1, 0.1, spot.z - 0.3); };
   const moveTumtum = (row: number) => {
     if (row === tumtumRow) return;
     const from = tumtum.position.clone(); const to = standAt(row);
@@ -127,9 +134,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       let arrived = false;
       stage.animate((_, now) => {
         const t = Math.min(1, (now - start) / PUFF_MS);
-        if (t < 0.5) tumtum.scale.setScalar(1.05 * (1 - t * 2));
-        else { if (!arrived) { arrived = true; tumtum.position.copy(to); puffAt(to); } tumtum.scale.setScalar(1.05 * (t - 0.5) * 2); }
-        if (t >= 1) tumtum.scale.setScalar(1.05);
+        if (t < 0.5) tumtum.scale.setScalar(SIZE * (1 - t * 2));
+        else { if (!arrived) { arrived = true; tumtum.position.copy(to); puffAt(to); } tumtum.scale.setScalar(SIZE * (t - 0.5) * 2); }
+        if (t >= 1) tumtum.scale.setScalar(SIZE);
         return t < 1;
       });
     }
@@ -149,10 +156,12 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     }
     const stakes = bedGroups(current).flatMap((bed, index) => {
       const first = bed.rows[0]; if (first === undefined) return [];
-      const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x - 1.1, 0.3, spot.z));
+      const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x + 1.6, 0.15, spot.z + 0.1));
       return p ? [{ bed: index, ...p }] : [];
     });
-    const fog = lifted ? null : stage.project(fogAt.clone().setY(0.9));
+    const seen = lifted ? null : stage.project(fogAt.clone().setY(0.9));
+    // Mok stays on the canvas (the fog bank can sit near the horizon, above a short field).
+    const fog = seen && { x: Math.min(Math.max(seen.x, 28), canvas.clientWidth - 28), y: Math.min(Math.max(seen.y, 64), canvas.clientHeight - 28) };
     onLayout({ plots, stakes, tumtum: stage.project(tumtum.position.clone().setY(0.6)) ?? { x: 0, y: 0 }, fog });
   };
   stage.onFrame(layout);
@@ -182,15 +191,18 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
           : next.planted.includes(row) ? 'seed' : 'empty';
         plantAt(toV(spot), state, state === 'sprout' && chosen && phase === 'react');
       }
-      // Bed groups (only rows whose outer value the child wrote): a low rail each side of the group's path.
+      // Bed groups (only rows whose outer value the child wrote): one raised soil bed under the group's plots, joined along
+      // the path, so a bed reads as one patch of ground and a new bed starts a new patch.
       for (const bed of bedGroups(next)) {
-        for (let i = 1; i < bed.rows.length; i++) {
-          const a = plotSpot(bed.rows[i - 1]! - next.given), b = plotSpot(bed.rows[i]! - next.given);
-          for (const side of [-1, 1]) {
-            const rail = new THREE.Mesh(geo.border, mats.border);
-            rail.scale.x = Math.hypot(b.x - a.x, b.z - a.z); rail.position.set((a.x + b.x) / 2 + side * 0.7, 0.05, (a.z + b.z) / 2); rail.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); field.add(rail);
-          }
-        }
+        bed.rows.forEach((row, i) => {
+          const a = plotSpot(row - next.given);
+          const patch = new THREE.Mesh(geo.bed, mats.border); patch.position.set(a.x, 0.02, a.z); field.add(patch);
+          const prev = bed.rows[i - 1];
+          if (prev === undefined) return;
+          const b = plotSpot(prev - next.given);
+          const lane = new THREE.Mesh(geo.lane, mats.border);
+          lane.scale.set(1.5, 1, Math.hypot(b.x - a.x, b.z - a.z)); lane.position.set((a.x + b.x) / 2, 0.02, (a.z + b.z) / 2); lane.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); field.add(lane);
+        });
       }
       // Mok's fog lies just past the last open plot (the unfinished end), and lifts when the child's end check fits.
       const lastK = (open.at(-1)?.row ?? next.given) - next.given;
@@ -212,10 +224,10 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       // Focus (plan §2.2): resting 250 ms on a row eases the camera there and moves Tumtum; a newer focus restarts the wait.
       const target = next.row >= next.given ? next.row : next.nextRow;
       const spot = plotSpot(Math.max(0, target - next.given));
-      if (focusRow < 0) { focusRow = target; stage.focus(toV(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); }
+      if (focusRow < 0) { focusRow = target; stage.focus(aim(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); }
       else if (target !== focusRow) {
         focusRow = target; if (dwell) clearTimeout(dwell);
-        dwell = setTimeout(() => { stage.focus(toV(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))))); moveTumtum(focusRow); }, DWELL_MS);
+        dwell = setTimeout(() => { stage.focus(aim(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))))); moveTumtum(focusRow); }, DWELL_MS);
       }
       tumtum.rotation.y = spot.heading * 0.3;
 

@@ -396,7 +396,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
     </div>
   );
   return (
-    <div className="trace-game-scene trace-garden" data-goal={goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
+    <div className="trace-game-scene trace-garden" data-three={(three && threeReady && layout) ? '' : undefined} data-goal={goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
       <SeedFlight run={flight} to={row => soilRef.current?.querySelector(`[data-stop="${row}"]`)}/>
       <Sky lit={goal === 'reached'}/>
       {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
