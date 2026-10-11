@@ -146,8 +146,6 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
   await page.locator('.dense-day-session').filter({ hasText: 'Demo Class A' }).first().click();
   const dialog = page.locator('dialog[aria-labelledby="calendar-session-title"]');
   await expect(dialog).toBeVisible();
-  const manage = dialog.getByText('Change this session', { exact: true });
-  await manage.click();
   const start = dialog.locator('input[name="start"]');
   await start.fill('2034-05-06T10:30');
   let failMetadata = true;
@@ -164,7 +162,7 @@ test('metadata refresh failure explains disabled Manage controls inside an open 
     await expect.poll(() => failures).toBeGreaterThan(0);
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('.ops-calendar-dialog-unavailable')).toContainText('Operations are unavailable');
-    await expect(dialog.getByRole('button', { name: 'Save changes', exact: true })).toBeDisabled();
+    await expect(dialog.getByRole('button', { name: 'Check changes and conflicts', exact: true })).toBeDisabled();
     await expect(start).toHaveValue('2034-05-06T10:30');
     await expect(dialog.getByRole('button', { name: 'Close details', exact: true })).toBeEnabled();
     failMetadata = false;

@@ -398,6 +398,9 @@ describe('the stylesheet', () => {
   });
   it('text on every branch tint and on the black keeps 4.5:1 or more, light and dark', () => {
     const palette = read('../operations/calendar-appearance.css');
+    // The browser found muted identity labels at 4.16:1 on Samyan's tint.
+    // They now inherit the same tested ink as their containing block.
+    expect(palette).toContain('.calendar-palette [data-calendar-block] .dense-day-identity { color:inherit; }');
     const tints = (line: string) => [...line.matchAll(/--week-(samyan|pinklao|eakamai|online|other)-bg:(#[0-9a-f]{6})/g)].map(match => match[2]);
     const [light, dark] = [palette.split('\n')[0], palette.split('\n')[1]].map(tints);
     expect([light.length, dark.length]).toEqual([5, 5]);

@@ -52,20 +52,20 @@ test('calendar conflict stays visible inside the open details dialog', async ({ 
     await session.click();
     const dialog = page.getByRole('dialog', { name: title });
     await expect(dialog).toBeVisible();
-    await dialog.locator('summary').filter({ hasText: 'Change this session' }).click();
     await dialog.locator('select[name=teacher]').selectOption(otherTeacher);
-    await dialog.getByRole('button', { name: 'Save changes', exact: true }).click();
+    await dialog.getByRole('button', { name: 'Check changes and conflicts', exact: true }).click();
 
     // The global status behind a native modal is inaccessible to its user.
     // This assertion therefore requires the failure to appear INSIDE it.
-    await expect(dialog.getByRole('alert')).toHaveText('That time clashes with another class in the same room or for the same teacher. Nothing was saved.');
+    await expect(dialog.locator('.session-edit-feedback')).toContainText('The teacher already has an overlapping meeting.');
+    await expect(dialog.getByRole('button', { name: 'Save checked changes', exact: true })).toHaveCount(0);
     await expect(dialog).toBeVisible();
     await expect(dialog.locator('select[name=teacher]')).toHaveValue(otherTeacher);
     expect(await dialog.evaluate((element) => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
     await page.screenshot({ path: info.outputPath('calendar-conflict-in-dialog.png'), fullPage: true });
 
-    // Falsify a misleading UI-only error: the rejected transaction must not
+    // Falsify a misleading UI-only preview: the rejected change must not
     // have changed either teacher assignment or the target's timing.
     runLocalSql(`do $$ begin
       if not exists(select 1 from public.sessions where id='${sessionId}' and teacher_id='${teacher}' and starts_at='${startsAt}'::timestamptz and ends_at='${endsAt}'::timestamptz)

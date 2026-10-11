@@ -339,15 +339,17 @@ test('Me: my explorer comes first, and any theme colour can be chosen and saved'
   const learner = freshLearner(70 + ['desktop','tablet','phone'].indexOf(info.project.name)); removeFixture = learner.remove;
   await signIn(page, learner.username); await expect(page).toHaveURL(/\/learn$/);
   await page.goto('/learn/me');
+  const colors = page.getByRole('region', { name: 'Your colors', exact: true });
   // Big explorer on the left (desktop) or on top (phone); explorer choices above the colours.
-  const hero = (await page.locator('.onboarding-intro').boundingBox())!; const choices = (await page.locator('.onboarding-choices').boundingBox())!; const theme = (await page.locator('.theme-preferences').boundingBox())!;
+  const hero = (await page.locator('.onboarding-intro').boundingBox())!; const choices = (await page.locator('.onboarding-choices').boundingBox())!; const theme = (await colors.boundingBox())!;
   expect(choices.y).toBeLessThan(theme.y);
   if (page.viewportSize()!.width < 900) expect(hero.y).toBeLessThan(choices.y); else expect(hero.x + hero.width).toBeLessThanOrEqual(choices.x);
   await page.locator('.theme-custom input[type=color]').fill('#e0524a');
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   const previewBg = await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor);
   await page.getByRole('button', { name: 'Save colors' }).click();
-  await expect(page.locator('.theme-preferences [role=status]')).toHaveText('Saved');
+  // The nested heading-font preferences have their own live status.
+  await expect(colors.locator(':scope > form').getByRole('status')).toHaveText('Saved');
   await page.reload();
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   // The app now uses the saved colour (adjusted for contrast), the same as the preview showed.
