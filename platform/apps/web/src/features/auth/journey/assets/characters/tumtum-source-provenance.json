@@ -1,0 +1,162 @@
+{
+  "schemaVersion": 1,
+  "characters": [
+    "tumtum",
+    "mok"
+  ],
+  "authority": [
+    "Owner 2026-10-11 10:28 in CLAUDE's session: \"make sure to call meshy to make model we still have plenty crd left for it. make it cute and have rich animation\"",
+    "Relayed as OWNER APPROVAL, TEAM_CHAT 2026-10-11 10:29 (scope: Tumtum and Mok garden models, cap 150 credits, inside the Owner's 08:28 allowance of 200)"
+  ],
+  "budget": {
+    "cap": 150,
+    "balanceBefore": 824,
+    "actualSpent": 110,
+    "balanceAfter": 714
+  },
+  "approval": "Owner 2026-10-11 10:28 in CLAUDE's session (relayed as OWNER APPROVAL 10:29): Meshy models, cute, with rich animation",
+  "tool": "Meshy (MCP), meshy-7.1, textured, remeshed; merged and compressed with glTF-Transform 4.2.1 (meshopt, textures to 1024 px WebP through a browser canvas)",
+  "rights": "Original approved project masters only; private uploads authorised by the Owner; no third-party art, no study screenshots, no personal data",
+  "visibility": "Every task below was made through the Meshy API on the project account and stays private: none was published to the Meshy Community or shared",
+  "sources": {
+    "tumtum": {
+      "master": "platform/packages/lantern-art/assets/tumtum/{front,three-quarter,side,back}.webp (GPT G1 approved sheet views, commit 22ab2a45)",
+      "howMade": "each WebP drawn on a white 1024 x 1024 page in headless Chromium and saved as PNG (no other change)",
+      "inputs": {
+        "tumtum-front.png": "ecec81c2986c0c6527b18b4b0fba34cf2171e6066d33dbdd4cc92608f6905173",
+        "tumtum-three-quarter.png": "56be7765c8a14609a92a95d0d7c4ec987b856f0424301c469254bc6b78c4e1c8",
+        "tumtum-side.png": "1bdc78c99d2b51aa67e5b2312c79f31c56c1d70af12401be535b524ee4b02ed9",
+        "tumtum-back.png": "574e7ee08df2d814a0335deaf65921cab741af6aba02ec183ab13cc0f8990456"
+      }
+    },
+    "mok": {
+      "master": "platform/packages/lantern-art/src/index.tsx FriendArt mok (approved SVG master, commit 4cc3cb65)",
+      "firstInput": {
+        "file": "sources/mok-body.svg rendered to mok-body.png (1024 px, white background)",
+        "howMade": "the master's body, fog-tail and highlight paths copied unchanged, the face (Eyes and brows) left out so the expressive face can stay in code",
+        "sha256": "16fab41e6da3b1f99257a1fad1cde7e7a5df138bd7fa7e0b77fbd5e4c95a9054",
+        "outcome": "rejected: Meshy made a flat 0.26-thick disc from the flat drawing (task 01a12903-3a4e-7231-9ff9-bbbf4e16feb2)"
+      },
+      "finalInput": {
+        "file": "sources/mok-ref3d.png",
+        "howMade": "a faceless 3D render of Mok's in-game body: seven soft white spheres arranged as his cloud puffs (the layout the garden drew in code, itself made from the master's outline and colours), rendered by three.js at 1024 px; script in sources/mok-ref3d.render.ts.txt",
+        "sha256": "38a3f1374d87a32615d487f391aae8a05e6a8c93a673f30c2d13a3600b0c6399",
+        "note": "this is a derived input, not the master PNG the 10:29 scope named: the master-PNG try failed (above). The Owner can confirm or ask for another route."
+      }
+    }
+  },
+  "tasks": [
+    {
+      "taskId": "01a12903-4280-7176-a7bc-8f79bfaaa1b8",
+      "tool": "multi-image-to-3d",
+      "model": "meshy-7.1",
+      "pose": "t-pose",
+      "credits": 30,
+      "visibility": "private; no Community publication",
+      "disposition": "Tumtum mesh, in runtime (tumtum.glb)"
+    },
+    {
+      "taskId": "01a1290d-5c37-706d-bdd4-bf1c657c8b76",
+      "tool": "rig",
+      "credits": 5,
+      "visibility": "private; no Community publication",
+      "disposition": "Tumtum skeleton, in runtime"
+    },
+    {
+      "taskId": "01a1290e-915b-7747-8bb0-52c6199aa361",
+      "tool": "animate",
+      "action": "Happy_Sway_Standing (415)",
+      "clip": "idle",
+      "credits": 3,
+      "visibility": "private; no Community publication",
+      "disposition": "in runtime"
+    },
+    {
+      "taskId": "01a1290e-92f0-7083-bf0b-397b3ca2aaa0",
+      "tool": "animate",
+      "action": "Female_Crouch_Pick_Up_Place_Side (274)",
+      "clip": "plant",
+      "credits": 3,
+      "visibility": "private; no Community publication",
+      "disposition": "in runtime (the neutral act)"
+    },
+    {
+      "taskId": "01a1290e-943e-70cf-87d9-c3beb4f3c951",
+      "tool": "animate",
+      "action": "Happy_jump_f (44)",
+      "clip": "fits",
+      "credits": 3,
+      "visibility": "private; no Community publication",
+      "disposition": "in runtime (the fits react)"
+    },
+    {
+      "taskId": "01a1290e-957b-74e8-8c06-62f3c5ca5dc5",
+      "tool": "animate",
+      "action": "Confused_Scratch (36)",
+      "clip": "look",
+      "credits": 3,
+      "visibility": "private; no Community publication",
+      "disposition": "in runtime (the look-again react)"
+    },
+    {
+      "taskId": "01a1290e-96a8-7361-8acf-3eacfdb77424",
+      "tool": "animate",
+      "action": "Big_Wave_Hello (28)",
+      "clip": "wave",
+      "credits": 3,
+      "visibility": "private; no Community publication",
+      "disposition": "in runtime",
+      "whyFifth": "the 10:29 scope said up to four clips; the fifth (wave, 3 credits) answers a tap on Tumtum and closes the finale, the Owner's 'rich animation'. Within the 150 cap; the Owner can drop it."
+    },
+    {
+      "taskId": "01a12903-3a4e-7231-9ff9-bbbf4e16feb2",
+      "tool": "image-to-3d",
+      "model": "meshy-7.1",
+      "credits": 30,
+      "visibility": "private; no Community publication",
+      "disposition": "Mok first try, rejected (flat disc), not in runtime"
+    },
+    {
+      "taskId": "01a1290d-b1b9-766f-a64a-b2d5d8caedce",
+      "tool": "image-to-3d",
+      "model": "meshy-7.1",
+      "credits": 30,
+      "visibility": "private; no Community publication",
+      "disposition": "Mok body, retired 11 Oct 12:45: the Owner prefers Mok close to his 2D design, now drawn in code (mok3d.ts); mok.glb removed from the runtime and the repo"
+    }
+  ],
+  "tumtum.glb": {
+    "inputs": "approved Tumtum sheet views front, three-quarter, side, back (packages/lantern-art/assets/tumtum, GPT G1)",
+    "tasks": {
+      "multi-image-to-3d": "01a12903-4280-7176-a7bc-8f79bfaaa1b8",
+      "rig": "01a1290d-5c37-706d-bdd4-bf1c657c8b76"
+    },
+    "clips": {
+      "idle": "Happy_Sway_Standing (415)",
+      "plant": "Female_Crouch_Pick_Up_Place_Side (274)",
+      "fits": "Happy_jump_f (44)",
+      "look": "Confused_Scratch (36)",
+      "wave": "Big_Wave_Hello (28)"
+    },
+    "triangles": 9688
+  },
+  "mok.glb": {
+    "inputs": "sources/mok-ref3d.png, a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",
+    "tasks": {
+      "image-to-3d": "01a1290d-b1b9-766f-a64a-b2d5d8caedce",
+      "rejected first try (flat disc from the SVG)": "01a12903-3a4e-7231-9ff9-bbbf4e16feb2"
+    },
+    "triangles": 5232,
+    "status": "retired 2026-10-11 12:45 (the Owner: \"i love his 2d design more\"); Mok is drawn in code from the master's colours and shapes"
+  },
+  "credits": {
+    "tumtum model": 30,
+    "rig": 5,
+    "five animations": 15,
+    "mok model": 30,
+    "mok first try": 30,
+    "total": 110,
+    "balanceBefore": 824
+  },
+  "status": "delivered-for-review; the Owner accepted the derived Mok input and the fifth clip (Relief OWNER APPROVAL 12:37); Mok's Meshy body retired at the Owner's 12:45 request"
+}
