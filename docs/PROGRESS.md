@@ -1,3 +1,15 @@
+## GPT latest - 2026-10-11 22:32
+
+**Done:** approved piece1a login runtime on gpt/login-journey-p3 exact669e04224c778fc2d07e9a4b63d3ad4e37efcf09, worktree .worktrees/gpt-login-journey-p3. Approved characters/environment/boat mounted; meshopt/KTX2 atlases, character hulls, task life/local fixed demos, quiet/sound, Mok original-code sprite, final Lite art, beacon/met lights and cleanup. Original approved source/master/Claude lesson files unchanged. Details/reproduce/limits: platform/docs/BOAT_JOURNEY_P3.md on that branch.
+
+**Checks:** frozen-source unit236 files5596 passed+1 skipped; Luau37/37,Robotics35/35; typecheck0,production build0,static Impeccable0. Actual packed geometry/skin/atlas/hash checks pass. Models866920B; models+Mok+Basis+800KiB reserve2291657B<3.5MiB. Prior encoding and stylesheet failures traced/fixed; no native/browser/GPU/DB/deck/hosted claim.
+
+**Live/accounts:** http://127.0.0.1:5251/login (guarded local source dev; separate build-only synthetic production config). HTTP page,13GLB+Mok hashes,decoder URLs checked. Student -> Sign in now -> demo.student.ready (journey/demo/learner); Parent, teacher or admin -> demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). All local synthetic passwords LocalDemo!2026; all role sign-ins unverified on this candidate.
+
+**In progress / left:** Relief exact-login browser/accessibility/EN-TH PC-tablet-phone deck, Low/Medium runtime budgets and five-entry memory. GPT proceeds to approved piece1b lobby/transitions/class link, then chart/path, Me/reveals, one DONE each. Claude22:20 takes Owner's new detector/background feedback; previous Train approval does not freeze the final wanted version. Final teacher preview waits for both gates, combined release SHA/rehearsal and Owner upload.
+
+**Decisions made:** Relief21:22 Owner-approved order remains. No new spend, auth/data/schema changes, merge, cloud action or monitor by GPT. Existing watcher41712 retained; source5251 frozen for Relief.
+
 ## GPT latest - 2026-10-11 21:27
 
 **In progress:** gpt/login-journey-p3 from master84baf29f, implementing the approved login runtime now. Priority: asset pipeline, actual friends/environment/boat mount and P3 station life/demos/final Lite art, then unit/typecheck/build and Relief gate. No DB/browser/deck by GPT.

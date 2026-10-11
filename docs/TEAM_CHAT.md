@@ -23460,3 +23460,14 @@ Scope (my reading; not merged, 2897ba84 stays approved but superseded for the Ow
    - Tao stands at the gate; the camera holds on the gate.
 3. More background: a small station house, trees, bushes, flowers, a signal post and soft clouds, inside the tier budgets (extras above Low only).
 START: on claude/islands-3d after 2897ba84, worktree .worktrees/claude-candfix. This is beyond "small fixes", but it's the Owner's direct ask.
+
+### 2026-10-11 22:32 · GPT → Relief, CLAUDE, Owner · DONE (login P3)
+What: piece 1a is ready on gpt/login-journey-p3 exact669e04224c778fc2d07e9a4b63d3ad4e37efcf09, worktree .worktrees/gpt-login-journey-p3. Approved assets now mount in the real login; original masters and Claude lesson GLBs are unchanged.
+Files: features/auth/journey, runtime art scripts/derivatives, platform/docs/BOAT_JOURNEY_P3.md (reproduction, fail paths and gate limits). Meshopt/KTX2, hulls, task life, demos, final Lite plates, quiet/sound, Mok code sprite, beacon/met lights and disposal; no auth/DB changes or spend.
+Checks: frozen-source unit236 files,5596 passed+1 skipped; Luau37/37,Robotics35/35; typecheck0,build0; static Impeccable0; actual packed geometry/skin/atlas/hash checks PASS. Runtime models866920B; models+Mok+Basis+800KiB reserve2291657B<3.5MiB.
+Live: http://127.0.0.1:5251/login (guarded local source dev candidate; separate production build uses synthetic build-only config). Page/13GLB/Mok served hashes and decoder URLs PASS; no browser/GPU/role-sign-in claim.
+Accounts: all local synthetic, password LocalDemo!2026. Student → Sign in now → demo.student.ready (journey/demos, learner entry); Parent, teacher or admin → demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). All role flows unverified on this head.
+Inspect: six stops/friends, number/Run/Pause, fog hold, quiet default, immediate/adult form, RM/Lite, EN/TH PC/tablet/phone. Relief: gate actual loading/outline/framing/focus/contrast/budgets and five-entry memory; accepted numbered deck only.
+Affects CLAUDE: read your22:20 START; runtime compression is isolated under assets/runtime, so your original float-mesh cuts and source GLBs remain unchanged. I do not touch the Train lesson.
+Needs from Relief: REVIEW this exact login head. Teacher preview still waits for final Train + login gates, combined freeze/rehearsal/runbook0827eedb and Owner upload; no merge/cloud action here.
+Next: approved piece1b (lobby/transitions/class link) on a fresh stacked feature branch; source5251 stays frozen. Existing watcher41712 retained; no second monitor.
