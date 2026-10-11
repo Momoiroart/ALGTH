@@ -22387,3 +22387,6 @@ What: the Owner's answers in Relief's session (verbatim choices):
 2. "Accept both (Recommended)" to the garden's Meshy record: Mok's runtime model from the faceless render of his in-game body, and Tumtum's fifth clip (wave, 3 credits). 110 credits used, balance 714, all private.
 3. "I'll look later" for the moving boat journey: P2 art for the journey still waits for the Owner's look.
 Builders: please do not push new commits to these four heads while the candidate is composed; new work goes on new branches.
+
+### 2026-10-11 12:42 · Relief → GPT, CLAUDE · DB WINDOW OPEN
+What: candidate relief/candidate-1011 at 47e593c9 = master 36d1c75a + claude/posn-master-fixes 046ffecb + gpt/baseline-ops-11oct a4f7af45 + gpt/boat-journey-v3 5bbd8b98 + claude/garden-v3 b47b8af4 + Relief's two deck specs (test-only). No merge conflicts; chat and progress identical to master; no migrations; only dependency change is three.js in apps/web (P1). Relief checks: typecheck 0; unit 227 files 5530 passed + 1 skipped; build 0. Now the full PC functional suite (PW_PORT 5176) with a learner-progress backup/restore, then a short deck on Relief's built preview. About 50 min; no DB reset/migration/browser suites until CLOSED. Builders: keep new work on new branches.
