@@ -10,6 +10,8 @@ import { posn2560q1, posn2560q2, posn2560q3 } from './lessons/theory2560.ts';
 import { posn2564q2, posn2564q3 } from './lessons/theory2564.ts';
 import { ACT_MS, BeatDriver, BEAT_MS, CUE_MERGE_MS, Director, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
 import { sceneFor } from './components/scenes/index.ts';
+import { bedGroups, plotLayout } from './components/scenes/gardenLayout.ts';
+import { lower, p95, pickTier } from './components/scenes/stage3d.ts';
 import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx';
 import { copyFor } from './components/shared.ts';
 import { posn2564q6 } from './lessons/theory2564.ts';
@@ -438,6 +440,32 @@ describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 
     expect(typing.planted).toEqual([1, 2]);
     const blank = sheet(s, [['', '5', '', '']]);
     expect(model(s, blank).planted).toEqual([]);
+  });
+  it('Garden v3 layout independence (v3 plan §2.1): plot and bed places come from table positions only, never a value', async () => {
+    // Before any value: every lesson with the same number of examples draws the same plots, in the same places, no beds.
+    const blank = new Map<number, string>();
+    for (const raw of traceLessons) {
+      const s = await setup(raw);
+      const w = worldOf(model(s, sheet(s, []), s.lesson.table.example, 0));
+      const shown = JSON.stringify([plotLayout(w), bedGroups(w)]);
+      expect(shown, raw.id).toBe(blank.get(w.given) ?? shown);
+      blank.set(w.given, shown);
+      expect(bedGroups(w), raw.id).toEqual([]);
+    }
+    // Right and wrong values in the same cells open the same plots in the same places.
+    const s = await setup(posn2564q3);
+    const example = s.lesson.table.example;
+    const right = sheet(s, s.real.slice(example, example + 3));
+    const wrong = sheet(s, s.real.slice(example, example + 3).map(row => row.map(() => '77')));
+    expect(plotLayout(worldOf(model(s, wrong)))).toEqual(plotLayout(worldOf(model(s, right))));
+    expect(plotLayout(worldOf(model(s, right))).map(each => each.row)).toEqual([example, example + 1, example + 2, example + 3]);
+    // A bed only ever holds rows the child committed (its outer value written), keyed by the child's own text.
+    for (const bed of bedGroups(worldOf(model(s, right)))) for (const row of bed.rows) expect(row).toBeLessThan(example + 3);
+  });
+  it('IslandStage3D tiers (v3 plan §1.7): phones start Low, strong PCs High, the rest Medium; the probe only steps down', () => {
+    expect([pickTier({ coarse: true, cores: 16, memory: 16 }), pickTier({ cores: 8, memory: 8 }), pickTier({ cores: 8 }), pickTier({})]).toEqual(['low', 'high', 'medium', 'medium']);
+    expect([lower('high'), lower('medium'), lower('low')]).toEqual(['medium', 'low', 'low']);
+    expect([p95([]), p95([5]), p95(Array.from({ length: 100 }, (_, k) => k + 1))]).toEqual([0, 5, 96]);
   });
   it('actOf picks the neutral act from the column alone: the loop variable steps, the outer loop moves on, any other line works', async () => {
     const q1 = await setup(posn2560q1);

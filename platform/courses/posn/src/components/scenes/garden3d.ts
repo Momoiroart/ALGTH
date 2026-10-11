@@ -1,16 +1,19 @@
-// The narrowed real-time 3D Moon Garden (v2 plan 10.2 item 1, lane C3): a spike behind a flag, only so the Owner can
-// compare it with the sprite garden (B'). Plain three.js 0.186, loaded lazily, full mode only. Budgets (plan 5.7, recon
-// A29): an orthographic toon view, no bloom, no shadow maps, no stacked transparency, device pixel ratio at most 1.5 with
-// a scaler that drops it when frames run long, and rendering only when something changes (a frame loop only while a clip
-// plays; idle breathing on a 24 fps timer; nothing while hidden or off screen). It reads only worldOf and the Director's
-// stage: never a value, the run or the answer. The child's own texts, the buttons, the explorer and Mok stay DOM, placed
-// over the 3D field from the screen positions this reports (onLayout), so B and B' show the same scene (Relief 01:20).
+// Garden v3 (v3 plan §2): the Moon Garden close-up in real 3D on IslandStage3D. Depth, not a row: one winding path runs
+// away into the haze (gardenLayout.ts), a plot appears only when its row opens, and the camera eases to the plot in focus
+// while Tumtum lantern-puffs there (or walks to the neighbouring plot). A commit plays the neutral act (dig + plant, or
+// one drip: the same for any value); the react follows the mark only (fits: the sprout grows; look again: a "?" stake;
+// cannot check: the seed stays). Mok's fog lies over the unfinished end and lifts when the child's end check fits, with
+// lanterns rising one by one. It reads only worldOf and the Director's stage: never a value, the run or the answer. The
+// child's own texts, the plot buttons, the explorer and Mok stay DOM, placed from onLayout (as approved for C3). Budgets
+// (DPR by tier, 24 fps idle cap, no shadow maps or bloom, render only while something moves) live in stage3d.ts.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import type { World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
+import { bedGroups, plotLayout, plotSpot } from './gardenLayout.ts';
+import { createStage } from './stage3d.ts';
 
-/** Where things land on the canvas, in CSS px from its top left: each drawn plot by round, each bed's stake, the cast. */
+/** Where things land on the canvas, in CSS px from its top left: each clear plot by round, each bed's stake, the cast. */
 export interface GardenLayout {
   plots: Record<number, { x: number; y: number }>;
   stakes: { bed: number; x: number; y: number }[];
@@ -18,243 +21,223 @@ export interface GardenLayout {
 }
 export interface Garden3D { update(world: World, stage: DirectorStage): void; dispose(): void }
 
-const SOIL = 0xc79a6b, BED = 0xb5875a, EDGE = 0x8a6440, SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xdce4ed, LINE = 0x715348;
-const DPR_CAP = 1.5;
-const IDLE_FRAME_MS = 1000 / 24;
-/** The drawn window, as in the sprite garden: the last 4 beds, the last 6 plots of each. */
-const BEDS = 4, PLOTS = 6;
-/** Plot and bed spacing in scene units: wide enough that each plot's button and tag stand clear of the next. */
-const GAP_X = 1.8, GAP_Z = 1.5;
-/** The plots' hit areas (44 px) plus a hair: two plots closer than this on both axes would share a click. */
+const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xe6edf3, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
+/** The plots' hit areas (44 px) plus a hair: a farther plot this close to a nearer one gets no button (the table reaches it). */
 const HIT_PX = 46;
+/** Focus rests this long before the camera and Tumtum move (plan §2.2). */
+export const DWELL_MS = 250;
+/** Tumtum's lantern-puff (out, then in) and his walk to the neighbouring plot. */
+export const PUFF_MS = 400;
 
-/** A three-step toon ramp (no texture file): flat bands like the 2D cast. */
-function toonRamp() {
-  const ramp = new THREE.DataTexture(new Uint8Array([90, 170, 255]), 3, 1, THREE.RedFormat);
-  ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
-  return ramp;
-}
-
-/** Whether this browser can draw WebGL at all (checked before three.js is even downloaded). */
-export function canWebGL(): boolean {
-  try { const probe = document.createElement('canvas'); return !!(probe.getContext('webgl2') ?? probe.getContext('webgl')); } catch { return false; }
-}
+const toV = (spot: { x: number; z: number }, y = 0) => new THREE.Vector3(spot.x, y, spot.z);
 
 export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, onLayout: (layout: GardenLayout) => void, onReady: () => void): Promise<Garden3D> {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: 'low-power' });
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  let scale = 1;
-  const applyRatio = () => renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP) * scale);
-  applyRatio();
-  const scene = new THREE.Scene();
-  const camera = new THREE.OrthographicCamera(-2, 2, 1, -1, 0.1, 100);
-  scene.add(new THREE.HemisphereLight(0xfff6e8, 0x8a6440, 1.6));
-  const sun = new THREE.DirectionalLight(0xffffff, 1.4); sun.position.set(4, 8, 6); scene.add(sun);
-  const ramp = toonRamp();
-  const toon = (color: number) => new THREE.MeshToonMaterial({ color, gradientMap: ramp });
-  const mats = { soil: toon(SOIL), bed: toon(BED), edge: toon(EDGE), seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), sign: toon(SIGN), ask: toon(ASK), fog: toon(FOG) };
-  const geo = { bed: new THREE.BoxGeometry(1, 0.18, 0.8), seed: new THREE.SphereGeometry(0.09, 10, 8), stem: new THREE.CylinderGeometry(0.025, 0.025, 0.4, 6), leaf: new THREE.SphereGeometry(0.11, 8, 6), bud: new THREE.SphereGeometry(0.07, 8, 6), post: new THREE.BoxGeometry(0.04, 0.45, 0.04), sign: new THREE.BoxGeometry(0.26, 0.2, 0.03), puff: new THREE.SphereGeometry(0.5, 12, 10) };
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), mats.soil); ground.rotation.x = -Math.PI / 2; scene.add(ground);
-  const field = new THREE.Group(); scene.add(field);
-  const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
-  const dispose = () => {
-    renderer.dispose(); Object.values(geo).forEach(each => each.dispose()); Object.values(mats).forEach(each => each.dispose()); outline.dispose(); ramp.dispose(); ground.geometry.dispose();
+  const stage = createStage(canvas, { onReady });
+  const { root, toon } = stage;
+  const mats = { seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), soil: toon(SOIL), plot: toon(PLOT), stone: toon(STONE), sign: toon(SIGN), ask: toon(ASK), fog: toon(FOG), border: toon(BORDER) };
+  const lanternMat = new THREE.MeshToonMaterial({ color: LANTERN, emissive: 0xff8a1f, emissiveIntensity: 0.9 });
+  const geo = {
+    plot: new THREE.CylinderGeometry(0.55, 0.62, 0.12, 20), seed: new THREE.SphereGeometry(0.1, 10, 8), stem: new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6),
+    leaf: new THREE.SphereGeometry(0.14, 8, 6), bud: new THREE.SphereGeometry(0.09, 8, 6), post: new THREE.BoxGeometry(0.05, 0.55, 0.05), sign: new THREE.BoxGeometry(0.3, 0.24, 0.04),
+    stone: new THREE.CylinderGeometry(0.22, 0.24, 0.06, 10), puff: new THREE.SphereGeometry(0.9, 12, 10), border: new THREE.BoxGeometry(1, 0.1, 0.08), lantern: new THREE.SphereGeometry(0.16, 10, 8), fx: new THREE.SphereGeometry(0.12, 8, 6),
   };
+  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); stage.dispose(); };
 
-  // Tumtum: GPT's toon GLB (G1), one rig, in-place clips; an inverted hull in the master's line colour.
+  // Tumtum: GPT's toon GLB (G1), one rig, in-place clips, with an inverted hull in the master's line colour.
   let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
   try { gltf = await new GLTFLoader().loadAsync(glbUrl); } catch (error) { dispose(); throw error; }
-  const tumtum = gltf.scene; scene.add(tumtum);
+  const tumtum = gltf.scene; tumtum.scale.setScalar(1.05); stage.scene.add(tumtum);
+  const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
   outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.012;\n#include <project_vertex>'); };
-  const hulls: THREE.Object3D[] = [];
-  tumtum.traverse(node => {
-    const mesh = node as THREE.SkinnedMesh;
-    if (!mesh.isMesh) return;
+  const meshes: THREE.Mesh[] = [];
+  tumtum.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh); });
+  for (const mesh of meshes) {
     mesh.material = toon(((mesh.material as THREE.MeshStandardMaterial).color ?? new THREE.Color(0xffffff)).getHex());
     let hull: THREE.Mesh;
-    if (mesh.isSkinnedMesh) { const skinned = new THREE.SkinnedMesh(mesh.geometry, outline); skinned.bind(mesh.skeleton, mesh.bindMatrix); hull = skinned; }
+    const skinned = mesh as THREE.SkinnedMesh;
+    if (skinned.isSkinnedMesh) { const copy = new THREE.SkinnedMesh(mesh.geometry, outline); copy.bind(skinned.skeleton, skinned.bindMatrix); hull = copy; }
     else hull = new THREE.Mesh(mesh.geometry, outline);
-    hulls.push(hull); mesh.parent?.add(hull); hull.position.copy(mesh.position); hull.quaternion.copy(mesh.quaternion); hull.scale.copy(mesh.scale);
-  });
+    mesh.parent?.add(hull); hull.position.copy(mesh.position); hull.quaternion.copy(mesh.quaternion); hull.scale.copy(mesh.scale);
+  }
+  stage.shadow(tumtum, 0.55);
   const mixer = new THREE.AnimationMixer(tumtum);
   const clip = (name: string) => { const found = THREE.AnimationClip.findByName(gltf.animations, name); return found ? mixer.clipAction(found) : null; };
   const actions = { idle: clip('idle'), dig: clip('dig'), plant: clip('plant'), drip: clip('drip'), fits: clip('fits'), look: clip('look') };
   for (const [name, action] of Object.entries(actions)) if (action && name !== 'idle') { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; }
   let playing: THREE.AnimationAction | null = null;
   const play = (action: THREE.AnimationAction | null) => { if (!action || action === playing) return; playing?.stop(); action.reset().play(); playing = action; };
-  const rest = () => { playing?.stop(); playing = null; };
+  // Life between beats (playbook L1): the idle loop at the stage's 24 fps idle cap.
+  stage.idle(dt => { mixer.update(dt); });
 
-  // Rendering on demand. A frame loop runs only while a clip plays (act or react); idle breathes on a 24 fps timer; nothing
-  // runs while the canvas is hidden or off screen. The scaler (recon A29) reads real frame times: during a clip the gaps
-  // between frames, and the cost of every render; slow ones lower the resolution at once (with a cool-down), quick ones
-  // raise it again.
-  let frame = 0; let timer: ReturnType<typeof setTimeout> | undefined; let last = 0; let visible = true; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
-  let ready = false; let changedAt = 0; let renders = 0; let slowRuns = 0;
-  const gaps: number[] = [];
-  // Full resolution unless measured slow for a sustained window (Relief 01:52 P3): the first renders (shader compile,
-  // model upload) never count; three slow renders in a row, or eight clip frames averaging over 25 ms, lower it.
-  const tune = (cost: number, gap: number | null) => {
-    const now = performance.now();
-    if (++renders <= 10) return;
-    if (gap !== null) { gaps.push(gap); if (gaps.length > 8) gaps.shift(); }
-    slowRuns = cost > 20 ? slowRuns + 1 : 0;
-    const slowGaps = gaps.length === 8 && gaps.reduce((sum, value) => sum + value, 0) / gaps.length > 25;
-    if ((slowRuns >= 3 || slowGaps) && scale > 0.5 && now - changedAt > 1000) { scale -= 0.25; applyRatio(); changedAt = now; gaps.length = 0; slowRuns = 0; }
-    else if (cost < 6 && gaps.length === 8 && gaps.every(value => value < 18) && scale < 1 && now - changedAt > 3000) { scale = Math.min(1, scale + 0.25); applyRatio(); changedAt = now; }
-  };
-  const render = (gap: number | null) => {
-    const started = performance.now();
-    renderer.render(scene, camera);
-    const cost = performance.now() - started;
-    tune(cost, gap);
-    canvas.dataset.scale = String(scale); canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.renderMs = cost.toFixed(1);
-    if (gap) canvas.dataset.fps = String(Math.round(1000 / gap));
-    if (!ready) { ready = true; onReady(); }
-  };
-  const clipRunning = () => phase === 'act' || phase === 'react';
-  const step = (now: number) => {
-    frame = 0; timer = undefined;
-    if (!visible || document.hidden) return;
-    if ((act === 'step' || act === 'outer') && phase === 'act' && now - phaseAt >= 260) play(actions.plant);
-    const gap = last ? now - last : null;
-    mixer.update(Math.min(0.1, (gap ?? 0) / 1000)); last = now;
-    render(clipRunning() ? gap : null);
-    schedule();
-  };
-  const schedule = () => {
-    if (frame || timer || !visible || document.hidden) return;
-    if (clipRunning()) frame = requestAnimationFrame(step);
-    else if (playing === actions.idle) timer = setTimeout(() => step(performance.now()), IDLE_FRAME_MS);
-  };
-  const wake = () => { if (!visible || document.hidden) return; if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer); frame = 0; timer = undefined; last = 0; step(performance.now()); };
-  const observer = new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); if (visible) wake(); }, { threshold: 0 });
-  observer.observe(canvas);
-  const onVisibility = () => { if (!document.hidden) wake(); };
-  document.addEventListener('visibilitychange', onVisibility);
+  // The field: rebuilt from the world on every update (a few dozen meshes sharing the geometries above).
+  const field = new THREE.Group(); root.add(field);
+  const fogBank = new THREE.Group(); root.add(fogBank);
+  for (const [dx, dz, s] of [[-1.2, 0, 1.1], [0, -0.4, 1.4], [1.3, 0.1, 1], [0.4, -1.4, 1.2], [-0.8, -1.2, 0.9]] as const) {
+    const puff = new THREE.Mesh(geo.puff, mats.fog); puff.position.set(dx, 0.5, dz); puff.scale.setScalar(s); fogBank.add(puff);
+  }
+  const lanterns = new THREE.Group(); root.add(lanterns);
 
-  const plantAt = (x: number, z: number, state: 'seed' | 'sprout' | 'look') => {
-    const seed = new THREE.Mesh(geo.seed, mats.seed); seed.position.set(x, 0.2, z); field.add(seed);
+  let world: World | null = null; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
+  let focusRow = -1; let tumtumRow = -1; let dwell: ReturnType<typeof setTimeout> | undefined;
+  let lifted = false; let shown = '';
+  const fogAt = new THREE.Vector3();
+
+  const plantAt = (at: THREE.Vector3, state: 'seed' | 'sprout' | 'look' | 'empty', grow: boolean) => {
+    const plot = new THREE.Mesh(geo.plot, mats.plot); plot.position.set(at.x, 0.06, at.z); field.add(plot);
+    if (state === 'empty') return;
+    const seed = new THREE.Mesh(geo.seed, mats.seed); seed.position.set(at.x, 0.18, at.z); field.add(seed);
     if (state === 'sprout') {
-      const stem = new THREE.Mesh(geo.stem, mats.stem); stem.position.set(x, 0.42, z); field.add(stem);
-      for (const side of [-1, 1]) { const leaf = new THREE.Mesh(geo.leaf, mats.leaf); leaf.scale.set(1, 0.45, 0.6); leaf.position.set(x + side * 0.1, 0.48, z); field.add(leaf); }
-      const bud = new THREE.Mesh(geo.bud, mats.bud); bud.position.set(x, 0.66, z); field.add(bud);
+      const sprout = new THREE.Group(); sprout.position.set(at.x, 0.12, at.z);
+      const stem = new THREE.Mesh(geo.stem, mats.stem); stem.position.y = 0.25; sprout.add(stem);
+      for (const side of [-1, 1]) { const leaf = new THREE.Mesh(geo.leaf, mats.leaf); leaf.scale.set(1, 0.45, 0.6); leaf.position.set(side * 0.13, 0.36, 0); sprout.add(leaf); }
+      const bud = new THREE.Mesh(geo.bud, mats.bud); bud.position.y = 0.55; sprout.add(bud);
+      field.add(sprout);
+      // The react's growth (plan §2.2: fits = the sprout grows, 240 ms): caused by the checked mark, shown from the react on.
+      if (grow) { sprout.scale.setScalar(0.01); const start = performance.now(); stage.animate((_, now) => { const t = Math.min(1, (now - start) / 240); sprout.scale.setScalar(0.01 + 0.99 * (1 - (1 - t) ** 3)); return t < 1; }); }
     } else if (state === 'look') {
-      const post = new THREE.Mesh(geo.post, mats.edge); post.position.set(x + 0.22, 0.38, z); field.add(post);
-      const sign = new THREE.Mesh(geo.sign, mats.sign); sign.position.set(x + 0.22, 0.62, z); field.add(sign);
-      const mark = new THREE.Mesh(geo.bud, mats.ask); mark.scale.setScalar(0.6); mark.position.set(x + 0.22, 0.62, z + 0.03); field.add(mark);
+      const post = new THREE.Mesh(geo.post, mats.soil); post.position.set(at.x + 0.38, 0.32, at.z); field.add(post);
+      const sign = new THREE.Mesh(geo.sign, mats.sign); sign.position.set(at.x + 0.38, 0.6, at.z); field.add(sign);
+      const mark = new THREE.Mesh(geo.bud, mats.ask); mark.scale.setScalar(0.55); mark.position.set(at.x + 0.38, 0.6, at.z + 0.04); field.add(mark);
     }
   };
 
-  // The anchors of the last update, re-projected on every resize.
-  let anchors: { plots: Map<number, THREE.Vector3>; stakes: { bed: number; at: THREE.Vector3 }[]; tumtum: THREE.Vector3; fog: THREE.Vector3 | null } = { plots: new Map(), stakes: [], tumtum: new THREE.Vector3(), fog: null };
-  let plotBox = new THREE.Box3();
-  // A nearly empty sheet (at most one written round) is framed as a whole garden waiting to be planted.
-  let sparse = true;
-  const frameCamera = () => {
-    const width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;
-    renderer.setSize(width, height, false);
-    // Frame the plots (with Tumtum beside them), from the same raised three-quarter angle, whatever the field's size.
-    // The cast stays in frame (the explorer's room left of Tumtum, Tumtum, the fog bank's near half) without shrinking the plots.
-    const box = plotBox.clone().expandByPoint(anchors.tumtum.clone().add(new THREE.Vector3(-0.9, 0, 0))).expandByPoint(anchors.tumtum.clone().add(new THREE.Vector3(0.4, 0.8, 0)));
-    if (anchors.fog) box.expandByPoint(anchors.fog.clone().add(new THREE.Vector3(0.7, 0, 0)));
-    // Never closer than a garden of two beds by six plots (Relief 02:13 P2 66): a fresh sheet is a plot waiting to be planted,
-    // and the cast keeps one size on screen however few rounds are written.
-    const middleZ = (plotBox.min.z + plotBox.max.z) / 2;
-    const minPlots = width / height < 2.4 ? 3 : PLOTS;  // a narrow canvas frames fewer plots, so its plots stay large
-    if (sparse) box.expandByPoint(new THREE.Vector3(-0.4, 0, middleZ - GAP_Z / 2 - 0.4)).expandByPoint(new THREE.Vector3((minPlots - 1) * GAP_X + 0.4, 0, middleZ + GAP_Z / 2 + 0.4));
-    const middle = box.getCenter(new THREE.Vector3());
-    // A front, raised view: the plots run straight across (full width, no foreshortening) and the beds stack upward, so each
-    // plot gets its own clear spot on screen for its button (Relief 01:52 P2 63).
-    camera.position.set(middle.x, middle.y + 6, middle.z + 3.4); camera.lookAt(middle); camera.updateMatrixWorld();
-    // Fit the box's corners in the view, with a margin, keeping the canvas's aspect.
-    const corners = [0, 1].flatMap(i => [0, 1].flatMap(j => [0, 1].map(k => new THREE.Vector3(i ? box.max.x : box.min.x, j ? box.max.y : box.min.y, k ? box.max.z : box.min.z))));
-    const inView = corners.map(corner => corner.clone().applyMatrix4(camera.matrixWorldInverse));
-    const halfW = Math.max(...inView.map(p => Math.abs(p.x))) * 1.08, halfH = Math.max(...inView.map(p => Math.abs(p.y))) * 1.14;
-    const aspect = width / height; const half = Math.max(halfH, halfW / aspect, 0.55);
-    camera.top = half; camera.bottom = -half; camera.left = -half * aspect; camera.right = half * aspect; camera.updateProjectionMatrix();
-    const toScreen = (at: THREE.Vector3) => { const p = at.clone().project(camera); return { x: Math.round((p.x + 1) / 2 * width), y: Math.round((1 - p.y) / 2 * height) }; };
-    const layout: GardenLayout = {
-      plots: Object.fromEntries([...anchors.plots].map(([row, at]) => [row, toScreen(at)])),
-      stakes: anchors.stakes.map(each => ({ bed: each.bed, ...toScreen(each.at) })),
-      tumtum: toScreen(anchors.tumtum), fog: anchors.fog && toScreen(anchors.fog),
-    };
-    // Clear when no two plots' 44 px buttons would meet (Relief 01:52 P2 63): the caller then shows this layout.
-    const spots = Object.values(layout.plots);
-    const clear = spots.every((a, i) => spots.slice(i + 1).every(c => Math.abs(a.x - c.x) >= HIT_PX || Math.abs(a.y - c.y) >= HIT_PX));
-    return { layout, clear };
+  // Tumtum's move to a plot (plan §2.2): a lantern-puff (out, then in) for a far plot, a short walk to the neighbour.
+  const puffAt = (at: THREE.Vector3) => {
+    const sparks = new THREE.Group(); sparks.position.copy(at); root.add(sparks);
+    for (let k = 0; k < 6; k++) { const spark = new THREE.Mesh(geo.fx, lanternMat); spark.userData.dir = new THREE.Vector3(Math.cos(k), 0.6, Math.sin(k)).normalize(); sparks.add(spark); }
+    const start = performance.now();
+    stage.animate((_, now) => {
+      const t = Math.min(1, (now - start) / PUFF_MS);
+      for (const spark of sparks.children) { spark.position.copy((spark.userData.dir as THREE.Vector3).clone().multiplyScalar(0.2 + t * 0.7)); spark.scale.setScalar(1 - t); }
+      if (t >= 1) root.remove(sparks);
+      return t < 1;
+    });
   };
-  let lastArgs: [World, DirectorStage] | null = null;
-  const resizer = new ResizeObserver(() => { if (lastArgs) api.update(...lastArgs); }); resizer.observe(canvas);
-
-  // The field: a bed per outer value (or one furrow), a plot per committed round, the planted next seed, the fog bank; the
-  // last `fit` beds of it.
-  const build = (world: World, stage: DirectorStage, fit: number) => {
-      field.clear();
-      sparse = world.rounds.length <= 1;
-      const rounds = new Map(world.rounds.map(each => [each.row, each]));
-      // The same window as the sprite garden: each bed's last 6 plots, then the next plot (its own bed when beds group).
-      const next = world.next ? world.nextRow : -1;
-      const beds = (world.beds.length ? world.beds.map(bed => bed.rows) : world.rounds.length ? [world.rounds.map(each => each.row)] : []).map(rows => rows.slice(-PLOTS));
-      if (next >= 0) { if (world.beds.length || !beds.length) beds.push([next]); else beds[beds.length - 1] = [...beds.at(-1)!, next]; }
-      const firstShown = Math.max(0, beds.length - fit);
-      const shown = beds.slice(firstShown);
-      const plots = new Map<number, THREE.Vector3>(); const stakes: { bed: number; at: THREE.Vector3 }[] = [];
-      let tumtumAt = new THREE.Vector3(-2.25, 0.18, 0); let fog: THREE.Vector3 | null = null;
-      plotBox = new THREE.Box3();
-      shown.forEach((rows, b) => {
-        const z = (b - (shown.length - 1) / 2) * GAP_Z;
-        const bed = new THREE.Mesh(geo.bed, mats.bed); bed.scale.x = Math.max(1, rows.length) * GAP_X + 0.4; bed.position.set((rows.length - 1) * GAP_X / 2, 0.09, z); field.add(bed);
-        plotBox.expandByObject(bed);
-        if (world.beds.length) stakes.push({ bed: firstShown + b, at: new THREE.Vector3(-0.75, 0.25, z) });
-        rows.forEach((row, k) => {
-          const x = k * GAP_X;
-          const round = rounds.get(row);
-          // During the neutral act the chosen plot keeps its seed: growth is the verdict, shown from the react on.
-          const holding = (stage.phase === 'highlight' || stage.phase === 'act') && row === world.row;
-          if (round) plantAt(x, z, holding ? 'seed' : round.state === 'look' ? 'look' : round.sprout ? 'sprout' : 'seed');
-          else if (row === next && world.planted.includes(next)) plantAt(x, z, 'seed');
-          plots.set(row, new THREE.Vector3(x, 0.2, z));
-          if (row === world.row || (!rounds.has(world.row) && row === next)) tumtumAt = new THREE.Vector3(world.beds.length ? -3.2 : -1.3, 0.18, z + 0.15);
-        });
-        if (b === shown.length - 1) {
-          const thin = world.rounds.length ? world.rounds.filter(each => each.sprout).length / world.rounds.length : 0;
-          const fogX = (rows.length - 1) * GAP_X + 1.1;
-          for (const [dx, s] of [[0, 1], [0.55, 0.8], [1.05, 0.65]] as const) { const puff = new THREE.Mesh(geo.puff, mats.fog); puff.scale.setScalar(s * (1 - 0.5 * thin)); puff.position.set(fogX + dx, 0.35, z); field.add(puff); }
-          fog = new THREE.Vector3(fogX, 0.75, z);
-        }
+  const standAt = (row: number) => { const spot = plotSpot(row - (world?.given ?? 0)); return new THREE.Vector3(spot.x - 0.85, 0.1, spot.z + 0.25); };
+  const moveTumtum = (row: number) => {
+    if (row === tumtumRow) return;
+    const from = tumtum.position.clone(); const to = standAt(row);
+    const neighbour = tumtumRow >= 0 && Math.abs(row - tumtumRow) === 1;
+    tumtumRow = row;
+    const start = performance.now();
+    if (neighbour) {
+      stage.animate((_, now) => { const t = Math.min(1, (now - start) / PUFF_MS); tumtum.position.lerpVectors(from, to, t); tumtum.position.y = to.y + Math.sin(t * Math.PI * 3) * 0.05; return t < 1; });
+    } else {
+      puffAt(from);
+      let arrived = false;
+      stage.animate((_, now) => {
+        const t = Math.min(1, (now - start) / PUFF_MS);
+        if (t < 0.5) tumtum.scale.setScalar(1.05 * (1 - t * 2));
+        else { if (!arrived) { arrived = true; tumtum.position.copy(to); puffAt(to); } tumtum.scale.setScalar(1.05 * (t - 0.5) * 2); }
+        if (t >= 1) tumtum.scale.setScalar(1.05);
+        return t < 1;
       });
-      // Tipped a little toward the raised camera, so Tumtum shows his face, not only his hat (Relief 02:13 P3).
-      tumtum.position.copy(tumtumAt); tumtum.scale.setScalar(1.1); tumtum.rotation.x = -0.5;
-      anchors = { plots, stakes, tumtum: tumtumAt, fog };
+    }
   };
 
-  const api: Garden3D = {
-    update(world, stage) {
-      lastArgs = [world, stage];
-      // As many of the last beds as keep every plot's button clear of the next (the sprite soil scrolls instead).
-      let shown: GardenLayout | null = null;
-      for (let fit = BEDS; fit >= 1; fit--) {
-        build(world, stage, fit);
-        const framed = frameCamera();
-        shown = framed.layout;
-        if (framed.clear || fit === 1) break;
+  // The layout the DOM overlay follows: plots nearest first, a farther plot whose button would meet a nearer one gets none.
+  const layout = () => {
+    const current = world;
+    if (!current) return;
+    const plots: GardenLayout['plots'] = {}; const taken: { x: number; y: number }[] = [];
+    const spots = plotLayout(current).map(each => ({ row: each.row, at: toV(each.spot, 0.12), z: each.spot.z })).sort((a, b) => b.z - a.z);
+    for (const each of spots) {
+      const p = stage.project(each.at);
+      if (!p || p.x < 0 || p.y < 0 || p.x > canvas.clientWidth || p.y > canvas.clientHeight) continue;
+      if (taken.some(other => Math.abs(other.x - p.x) < HIT_PX && Math.abs(other.y - p.y) < HIT_PX)) continue;
+      taken.push(p); plots[each.row] = p;
+    }
+    const stakes = bedGroups(current).flatMap((bed, index) => {
+      const first = bed.rows[0]; if (first === undefined) return [];
+      const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x - 1.1, 0.3, spot.z));
+      return p ? [{ bed: index, ...p }] : [];
+    });
+    const fog = lifted ? null : stage.project(fogAt.clone().setY(0.9));
+    onLayout({ plots, stakes, tumtum: stage.project(tumtum.position.clone().setY(0.6)) ?? { x: 0, y: 0 }, fog });
+  };
+  stage.onFrame(layout);
+
+  return {
+    update(next, director) {
+      // A re-render with the same world and beat changes nothing (and must not restart a growth already playing).
+      const key = JSON.stringify([next, director.phase, director.act, director.verdict]);
+      if (key === shown) return;
+      shown = key; world = next;
+      field.clear();
+      const rounds = new Map(next.rounds.map(each => [each.row, each]));
+      const open = plotLayout(next);
+      // Stepping stones between neighbouring open plots: the path the child has walked so far.
+      for (let i = 1; i < open.length; i++) {
+        const a = open[i - 1]!.spot, b = open[i]!.spot;
+        for (const t of [0.33, 0.66]) { const stone = new THREE.Mesh(geo.stone, mats.stone); stone.position.set(a.x + (b.x - a.x) * t, 0.03, a.z + (b.z - a.z) * t); field.add(stone); }
       }
-      if (shown) onLayout(shown);
+      const changed = director.phase !== phase;
+      if (changed) { phase = director.phase; phaseAt = performance.now(); act = director.act; }
+      const holding = phase === 'highlight' || phase === 'act';
+      for (const { row, spot } of open) {
+        const round = rounds.get(row);
+        const chosen = row === next.row;
+        // During the neutral act the chosen plot keeps its seed; growth is the verdict, shown from the react on.
+        const state = round ? (holding && chosen ? 'seed' : round.state === 'look' ? 'look' : round.sprout ? 'sprout' : 'seed')
+          : next.planted.includes(row) ? 'seed' : 'empty';
+        plantAt(toV(spot), state, state === 'sprout' && chosen && phase === 'react');
+      }
+      // Bed groups (only rows whose outer value the child wrote): a low rail each side of the group's path.
+      for (const bed of bedGroups(next)) {
+        for (let i = 1; i < bed.rows.length; i++) {
+          const a = plotSpot(bed.rows[i - 1]! - next.given), b = plotSpot(bed.rows[i]! - next.given);
+          for (const side of [-1, 1]) {
+            const rail = new THREE.Mesh(geo.border, mats.border);
+            rail.scale.x = Math.hypot(b.x - a.x, b.z - a.z); rail.position.set((a.x + b.x) / 2 + side * 0.7, 0.05, (a.z + b.z) / 2); rail.rotation.y = -Math.atan2(b.z - a.z, b.x - a.x); field.add(rail);
+          }
+        }
+      }
+      // Mok's fog lies just past the last open plot (the unfinished end), and lifts when the child's end check fits.
+      const lastK = (open.at(-1)?.row ?? next.given) - next.given;
+      const end = plotSpot(lastK + 1.4); fogAt.set(end.x, 0, end.z); fogBank.position.set(end.x, fogBank.position.y, end.z);
+      const goal = holding ? 'held' : next.goal;
+      if (goal === 'reached' && !lifted) {
+        lifted = true; const start = performance.now();
+        // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
+        stage.animate((_, now) => { const t = Math.min(1, (now - start) / 1200); fogBank.scale.setScalar(Math.max(0.01, 1 - t)); fogBank.position.y = -t * 0.6; return t < 1; });
+        open.filter(each => rounds.get(each.row)?.sprout).forEach((each, k) => {
+          const lantern = new THREE.Mesh(geo.lantern, lanternMat); lantern.position.set(each.spot.x, 0.6, each.spot.z); lantern.visible = false; lanterns.add(lantern);
+          const at = start + 400 + k * 250;
+          stage.animate((_, now) => { if (now < at) return true; lantern.visible = true; const t = Math.min(1, (now - at) / 900); lantern.position.y = 0.6 + t * 1.6; return t < 1; });
+        });
+      } else if (goal !== 'reached' && goal !== 'held' && lifted) {
+        lifted = false; fogBank.scale.setScalar(1); fogBank.position.y = 0; lanterns.clear();
+      }
+
+      // Focus (plan §2.2): resting 250 ms on a row eases the camera there and moves Tumtum; a newer focus restarts the wait.
+      const target = next.row >= next.given ? next.row : next.nextRow;
+      const spot = plotSpot(Math.max(0, target - next.given));
+      if (focusRow < 0) { focusRow = target; stage.focus(toV(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); }
+      else if (target !== focusRow) {
+        focusRow = target; if (dwell) clearTimeout(dwell);
+        dwell = setTimeout(() => { stage.focus(toV(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))))); moveTumtum(focusRow); }, DWELL_MS);
+      }
+      tumtum.rotation.y = spot.heading * 0.3;
+
       // The Director picks the clip: rest at highlight, dig then plant or one drip in the act, fits / look at react
       // (saved and pattern rest), idle breathing between beats.
-      if (stage.phase !== phase) { phase = stage.phase; phaseAt = performance.now(); act = stage.act; }
-      if (phase === 'highlight') rest();
-      else if (phase === 'act') play(act === 'work' ? actions.drip : actions.dig);
-      else if (phase === 'react') { if (stage.verdict === 'fits') play(actions.fits); else if (stage.verdict === 'look') play(actions.look); else rest(); }
-      else play(actions.idle);
-      wake();
+      if (!changed) { /* the clip already running for this phase carries on */ }
+      else if (phase === 'highlight') { playing?.stop(); playing = null; }
+      else if (phase === 'act') {
+        const started = phaseAt;
+        play(act === 'work' ? actions.drip : actions.dig);
+        stage.animate((dt, now) => {
+          mixer.update(dt);
+          if (act !== 'work' && now - started >= 260 && phase === 'act') play(actions.plant);
+          return phase === 'act' && now - started < (act === 'work' ? 360 : 480);
+        });
+      } else if (phase === 'react') {
+        if (director.verdict === 'fits') play(actions.fits); else if (director.verdict === 'look') play(actions.look); else { playing?.stop(); playing = null; }
+        const started = phaseAt;
+        stage.animate((dt, now) => { mixer.update(dt); return phase === 'react' && now - started < 240; });
+      } else play(actions.idle);
+      stage.render();
     },
-    dispose() {
-      if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer);
-      observer.disconnect(); resizer.disconnect(); document.removeEventListener('visibilitychange', onVisibility);
-      for (const hull of hulls) hull.removeFromParent();
-      dispose();
-    },
+    dispose() { if (dwell) clearTimeout(dwell); dispose(); },
   };
-  return api;
 }
