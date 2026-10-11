@@ -10,6 +10,7 @@ export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'
 export type ModelName = typeof MODEL_NAMES[number];
 // Explicit local URLs let Vite fingerprint every file, including the decoder.
 const urls = import.meta.glob('./assets/runtime/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const revisedCharacters = import.meta.glob('./assets/characters-r2/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export type JourneyModels = Record<ModelName, GLTF>;
 
 /** Shared clones have shared buffers/textures. Release each resource once. */
@@ -44,7 +45,7 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
   let disposed = false;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
   const promise = Promise.all(names.map(async name => {
-    const url = urls[`./assets/runtime/${name}.glb`];
+    const url = revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
     if (!url) throw new Error('journey-model-missing');
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');

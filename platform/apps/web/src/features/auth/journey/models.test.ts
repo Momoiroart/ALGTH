@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { disposeModels, outlineCharacter, loadJourneyModels, MODEL_NAMES } from './models';
+import { disposeModels, outlineCharacter, loadJourneyModels, loadModels, MODEL_NAMES } from './models';
 
 const parsing = vi.hoisted(() => ({ parse: vi.fn(), dispose: vi.fn() }));
 vi.mock('three/addons/loaders/GLTFLoader.js', () => ({ GLTFLoader: class {
@@ -12,6 +12,17 @@ vi.mock('three/addons/loaders/KTX2Loader.js', () => ({ KTX2Loader: class {
   dispose() { parsing.dispose(); }
 } }));
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); parsing.parse.mockReset(); parsing.dispose.mockReset(); });
+
+it('loads the revised four friends through the same local abortable loader, including lobby subsets', async () => {
+  parsing.parse.mockImplementation(async () => ({ scene: new THREE.Group(), animations: [] }));
+  const fetch = vi.fn(async (_url: string) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }));
+  vi.stubGlobal('fetch', fetch);
+  const request = loadModels({} as THREE.WebGLRenderer, ['wun', 'tumtum', 'mok', 'tao', 'dock']);
+  expect(Object.keys(await request.promise)).toEqual(['wun', 'tumtum', 'mok', 'tao', 'dock']);
+  for (const [i, name] of ['wun', 'tumtum', 'mok', 'tao'].entries()) expect(fetch.mock.calls[i]?.[0]).toContain(`/characters-r2/${name}.glb`);
+  expect(fetch.mock.calls[4]?.[0]).toContain('/runtime/dock.glb');
+  request.dispose(); expect(parsing.dispose).toHaveBeenCalledOnce();
+});
 
 it('releases shared geometry, materials, textures and decoded images once across cloned actors', () => {
   const close = vi.fn(), texture = new THREE.Texture({ close } as unknown as TexImageSource), material = new THREE.MeshStandardMaterial({ map: texture });

@@ -32,7 +32,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   actors[2] = addActor(models.tumtum, 2, 2.1, -.7, 1.7);
   actors[3] = addActor(models.tao, 3, 2, -.9, 1.65);
   // Full-volume cloud, sharing the same abort/disposal path as every friend.
-  // It has raised face details; no billboard or separate image request.
+  // The revised sculpt has a painted face; no billboard or separate image request.
   const mok = clone(models.mok.scene); fitHeight(mok, 1.75);
   actors[4]!.name = 'mok-friend'; actors[4]!.position.set(0, .75, 1.2);
   actors[4]!.add(mok); islands[4]!.add(actors[4]!);

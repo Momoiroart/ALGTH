@@ -1,0 +1,80 @@
+// Decode the shipped compressed assets, without a GPU or browser acceptance claim.
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { it, expect } from 'vitest';
+import { Box3, Vector3, AnimationMixer, LoopOnce } from '../../../apps/web/node_modules/three/build/three.module.js';
+import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
+const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
+const manifest = JSON.parse(readFileSync(new URL('characters-r2/manifest.json', root), 'utf8'));
+const expected = { wun: ['count','hop','idle','wave'], tumtum: ['fits','idle','look','plant','wave'], tao: ['idle','load','timetable','wave'], mok: [] };
+function glb(path) {
+ const bytes=readFileSync(new URL(path,root)),n=bytes.readUInt32LE(12);
+ expect(bytes.readUInt32LE(8)).toBe(bytes.length);
+ return {bytes,doc:JSON.parse(bytes.toString('utf8',20,20+n)),bin:bytes.subarray(28+n)};
+}
+function geometryOnly({doc,bin}) {
+ doc=structuredClone(doc);delete doc.images;delete doc.textures;delete doc.samplers;doc.materials=[];
+ for(const m of doc.meshes)for(const p of m.primitives)delete p.material;
+ doc.extensionsRequired=doc.extensionsRequired.filter(e=>e!=='KHR_texture_basisu');
+ const raw=Buffer.from(JSON.stringify(doc)),json=Buffer.alloc(Math.ceil(raw.length/4)*4,32);json.set(raw);
+ const b=Buffer.alloc(28+json.length+bin.length);b.write('glTF');b.writeUInt32LE(2,4);b.writeUInt32LE(b.length,8);
+ b.writeUInt32LE(json.length,12);b.write('JSON',16);json.copy(b,20);b.writeUInt32LE(bin.length,20+json.length);b.write('BIN\0',24+json.length);bin.copy(b,28+json.length);
+ return b.buffer.slice(b.byteOffset,b.byteOffset+b.length);
+}
+function bounds(root) {
+ root.updateMatrixWorld(true);const b=new Box3(),v=new Vector3();
+ root.traverse(o=>{if(o.isMesh){o.skeleton?.update();for(let i=0;i<o.geometry.attributes.position.count;i++)b.expandByPoint(o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld));}});
+ return b;
+}
+it.each(manifest.assets)('$file retains identity clips, compact textures, volume and bounded skin deformation',async row=>{
+ const asset=glb('characters-r2/'+row.file),{bytes,doc,bin}=asset,name=row.file.slice(0,-4);
+ expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);
+ expect(bytes.length).toBeLessThan(500*1024);expect(bytes.length).toBe(row.bytes);
+ expect(doc.images).toHaveLength(1);expect(doc.materials).toHaveLength(1);
+ expect(doc.meshes.flatMap(m=>m.primitives)).toHaveLength(1);
+ const triangles=doc.meshes.flatMap(m=>m.primitives).reduce((sum,p)=>sum+doc.accessors[p.indices].count/3,0);
+ expect(triangles).toBe(row.triangles);expect(triangles).toBeLessThanOrEqual(16000);
+ expect(doc.extensionsRequired).toContain('EXT_meshopt_compression');expect(doc.extensionsRequired).toContain('KHR_texture_basisu');
+ const view=doc.bufferViews[doc.images[0].bufferView],image=bin.subarray(view.byteOffset,view.byteOffset+view.byteLength);
+ expect(image.subarray(0,12).toString('hex')).toBe('ab4b5458203230bb0d0a1a0a');expect([image.readUInt32LE(20),image.readUInt32LE(24)]).toEqual([1024,1024]);
+ await MeshoptDecoder.ready;
+ const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
+ expect(model.animations.map(a=>a.name).sort()).toEqual(expected[name]);
+ const rest=bounds(model.scene),size=rest.getSize(new Vector3());expect(size.z/size.x).toBeGreaterThan(.40);
+ expect(size.y).toBeGreaterThan(1.3);expect(size.y).toBeLessThan(2);
+ if(name==='mok'){expect(doc.skins??[]).toHaveLength(0);return;}
+ expect(doc.skins).toHaveLength(1);
+ if(name==='tao'||name==='tumtum')expect(doc.skins[0].joints).toHaveLength(24);
+ const mixer=new AnimationMixer(model.scene),hips=model.scene.getObjectByName('Hips');
+ for(const clip of model.animations) {
+  mixer.stopAllAction();const action=mixer.clipAction(clip);action.setLoop(LoopOnce,1);action.clampWhenFinished=true;action.play();
+  let first,last;const positions=[];
+  for(let i=0;i<=16;i++) {
+   mixer.setTime(clip.duration*i/16);const b=bounds(model.scene),s=b.getSize(new Vector3());
+   expect([...b.min,...b.max].every(Number.isFinite)).toBe(true);
+   expect(s.length()).toBeLessThan(size.length()*1.7);expect(b.min.y,`${name}/${clip.name}/${i}/16 floor`).toBeGreaterThan(-.2);
+   if(hips)positions.push(hips.getWorldPosition(new Vector3()));
+   if(i===0)first=b;if(i===16)last=b;
+  }
+  if(name==='tumtum') {
+   expect(Math.max(...positions.map(p=>p.x))-Math.min(...positions.map(p=>p.x))).toBeLessThan(.005);
+   expect(Math.max(...positions.map(p=>p.z))-Math.min(...positions.map(p=>p.z))).toBeLessThan(.005);
+   expect(first.min.distanceTo(last.min)).toBeLessThan(.02);expect(first.max.distanceTo(last.max)).toBeLessThan(.02);
+  }
+ }
+ if(name==='wun') {
+  mixer.stopAllAction();mixer.clipAction(model.animations.find(c=>c.name==='hop')).play();
+  const body=model.scene.getObjectByName('body');mixer.setTime(0);model.scene.updateMatrixWorld(true);const start=body.getWorldPosition(new Vector3());
+  mixer.setTime(.4);model.scene.updateMatrixWorld(true);expect(body.getWorldPosition(new Vector3()).y-start.y).toBeGreaterThan(.2);
+ }
+ mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+});
+it('keeps the complete active login pack within transfer and decoded texture caps',()=>{
+ const old=JSON.parse(readFileSync(new URL('runtime/manifest.json',root),'utf8'));
+ const replaced=new Set(manifest.assets.map(a=>a.file));
+ const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file)];
+ let bytes=0,textureBytes=0;
+ for(const path of files){const a=glb(path);bytes+=a.bytes.length;for(const image of a.doc.images){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
+ expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);expect(textureBytes).toBeLessThan(24*1024*1024);
+});

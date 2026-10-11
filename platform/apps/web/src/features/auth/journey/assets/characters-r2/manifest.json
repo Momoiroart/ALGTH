@@ -1,0 +1,71 @@
+{
+  "tool": "gltfpack 0.25",
+  "toolSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
+  "flags": [
+    "-cc",
+    "-tc",
+    "-tl",
+    "1024",
+    "-tq",
+    "10",
+    "-af",
+    "30",
+    "-kn",
+    "-si",
+    "0.88"
+  ],
+  "assets": [
+    {
+      "file": "wun.glb",
+      "sha256": "ce34c87dd4758863dafebc2cb292305da5b6975f2962f7ac039555632cac3489",
+      "bytes": 196040,
+      "sourceSha256": "b190fb74a6ce73d11b012dd8bf1269406a9901fb0d5d9ec5df1d9a63be211513",
+      "triangles": 14684,
+      "primitives": 1,
+      "clips": [
+        "wave",
+        "hop",
+        "count",
+        "idle"
+      ]
+    },
+    {
+      "file": "tumtum.glb",
+      "sha256": "e6fe266dda51be5c522dc7f21b3315136c31e7c794e59ce54706fbd63652810d",
+      "bytes": 489320,
+      "sourceSha256": "6573af1b676ad453d1af75084d928f689a93bd786c8454c811eeb258a9e1ad50",
+      "triangles": 14775,
+      "primitives": 1,
+      "clips": [
+        "wave",
+        "fits",
+        "plant",
+        "idle",
+        "look"
+      ]
+    },
+    {
+      "file": "mok.glb",
+      "sha256": "9e9999591007bb4f21d99ecd286303c7da1c47a033a929fb5bf7929db917509b",
+      "bytes": 162788,
+      "sourceSha256": "378b0ba343557dfc3b02acefe647b7b58df388e0dfff65a22cce40dd34283fbf",
+      "triangles": 9174,
+      "primitives": 1,
+      "clips": []
+    },
+    {
+      "file": "tao.glb",
+      "sha256": "349d87b825ff8875be9335cbda2839290b798a17908e6d1c2ca1b31734022f4a",
+      "bytes": 361208,
+      "sourceSha256": "aec4e1c9bca1b118e88500714144a5cbc4aa02dec1c8fe5ea388091329c0663b",
+      "triangles": 15854,
+      "primitives": 1,
+      "clips": [
+        "idle",
+        "load",
+        "timetable",
+        "wave"
+      ]
+    }
+  ]
+}
