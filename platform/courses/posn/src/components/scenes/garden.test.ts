@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { boxed } from '../../box.ts';
 import { traceLessons } from '../../lessons.ts';
-import { posn2564q1, posn2564q3 } from '../../lessons/theory2564.ts';
+import { posn2564q1, posn2564q2, posn2564q3 } from '../../lessons/theory2564.ts';
 import { cFamily, cRecipe } from '../../stage/c.ts';
 import { deriveRounds, isCharVar, lessonLines, paperRows } from '../../trace-core.ts';
 import type { TraceLesson } from '../../types.ts';
@@ -14,6 +14,7 @@ import { copyFor } from '../shared.ts';
 import { GameStage } from '../GameStage.tsx';
 import { GardenScene, graphemes, REWARD_MS, rewarded, TOUR_MS } from './GardenScene.tsx';
 import { SlimeScene } from './SlimeScene.tsx';
+import { TrainScene } from './TrainScene.tsx';
 import { sceneFor, type GameSceneProps } from './index.ts';
 import { sceneModel } from '../../stage/scene.ts';
 import { ACT_MS } from './beat.ts';
@@ -277,6 +278,28 @@ describe('C1 Garden B′: the Director on the flat garden (plan 3.0, 10.4; recon
     expect(act).toMatch(/class="trace-game-slot" data-target="true" data-mood="idle"[^>]*aria-label="[^"]*Fits the code"/);
     const react = renderToStaticMarkup(createElement(SlimeScene, { ...fits, phase: 'react', verdict: 'fits' }));
     expect(react).toMatch(/data-target="true" data-mood="fits"/);
+  });
+  it('the train holds its mood until react as well (motion plan §3: it used to cheer before the move ended)', async () => {
+    const s = await setup(posn2564q2);
+    const ex = s.lesson.table.example;
+    const i = s.recipe.cells.findIndex(cell => cell.target === 'i');
+    const rows = paperRows(s.rounds, posn2564q2.table, [s.real[ex]]);
+    const base = sceneProps(s, rows, ex, i, { code: lessonLines(s.lesson) });
+    const fits = { ...base, view: { ...base.view!, mark: 'fits' as const } };
+    const train = (extra: Partial<GameSceneProps>) => renderToStaticMarkup(createElement(TrainScene, { ...fits, ...extra }));
+    for (const phase of ['highlight', 'act'] as const) {
+      const html = train({ phase });
+      expect(html, phase).toMatch(/data-target="true" data-mood="idle"[^>]*aria-label="i = [^"]*Fits the code"/);
+      expect(html, phase).toContain('data-lit="true" data-mood="idle"');
+      expect(html, phase).not.toContain('data-happy');
+    }
+    const react = train({ phase: 'react', verdict: 'fits', commit: { row: ex, col: i, cellId: 'x' } });
+    expect(react).toMatch(/data-target="true" data-mood="fits"/);
+    expect(react).toContain('data-lit="true" data-mood="fits"');
+    expect(train({ phase: 'idle' })).toContain('data-lit="true" data-mood="fits"');
+    // Focus moved on (Tab) before the react: the committed i still shows its verdict, the new target stays calm.
+    const moved = train({ phase: 'react', verdict: 'look', commit: { row: ex, col: i, cellId: 'x' }, target: -1, view: { ...base.view!, mark: 'none' as const } });
+    expect(moved).toContain('data-lit="true" data-mood="look"');
   });
 });
 
