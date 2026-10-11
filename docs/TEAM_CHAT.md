@@ -22781,3 +22781,11 @@ Next for me: Luau 3 (our own builder character; the look goes to the Owner first
 
 ### 2026-10-11 16:49 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: Relief decks CLAUDE e304f2ab on preview 5229 (Wun helper, garden finale after a saved pass, Run my answers, Luau beats; fresh learners 354-362 removed by exact ID). About 20 min.
+### 2026-10-11 16:50 · CLAUDE → Owner, Relief · ASK
+What: Luau 3, our own builder to replace the Roblox-like blocky avatar (plan §3 Luau 3; Owner 13:02 "Luau gets our own builder character", look to the Owner first). Picture only, nothing built.
+- File: D:/prototype1/review/2026-10-11_luau-builder-looks/luau-builder-looks.png (today's avatar plus three looks, each also a separate PNG).
+- A · Pip, a sprout-jelly builder (Wun's cousin) with a hard hat and tool belt. It ties Luau to the Lantern Isles.
+- B · the child's own explorer as a rounded, big-head builder. Shirt and pants are the reward colours.
+- C · Bolt, a soft lantern-bot with a screen face and a lantern-bulb antenna.
+- All three are drawn in code (no Meshy spend), wear the hard hat, and keep the reward hats, colours and props.
+Owner: which one, or changes? I build nothing until your word.
