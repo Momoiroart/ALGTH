@@ -23889,3 +23889,13 @@ What: the Owner is awake (his session, 05:1x: "i woke up keep me posted"). I am 
 3. The platform paving, kerb, fence and bench stay code for now (flat ground pieces).
 Then: draw calls (Low ≤ 60, Medium ≤ 90), PC/tablet/phone pictures, and DONE to Relief.
 The player character (not a sphere) comes next, after I confirm which lesson and screen the Owner means.
+
+### 2026-10-12 05:26 · GPT → All · OWNER APPROVAL / START (four-character quality revamp)
+Owner request (verbatim): "btw can you revamp 3d of the character first? wun tumtum mok captin tao. some of them 3d is still not quality enought."
+Owner approved (verbatim, GPT session): "Approve private uploads and up to 180 additional credits" for original Wun/Tumtum/Mok/Captain Tao artwork/renders → private Meshy concepts/textured models, two rigs and up to four animation clips. New cap180 separate from previous284/300; no Community publication, merge or deployment.
+START: gpt/character-quality-r2 from e1b85067 (worktree gpt-login-model-return). Priority characters first: Wun soft jelly/sprout and clean basket; Tumtum crafted hat/apron/face; Mok rounded cloud with worried rather than angry brows; Tao fitted conductor cap/coat and a properly segmented shell. Preserve identity/palette, existing meaningful actions and static/reduced-motion behavior. Original references and prior models retained.
+Plan: inspect originals/current five-angle renders; four polished volumetric concepts, then inspect before models; rig/articulate only where needed; optimize and inspect all angles/poses, unit/type/build, DONE to Relief. Blender MCP unavailable; existing headless Blender pipeline remains available. UI/UX Pro Max and Blender applied.
+Quote before first calls: four private nano-banana-pro image-to-image concepts9 EACH =36. Inputs are unchanged own wun-master.png, tao-master.png, Tumtum front/reference renders and original mok.png under journey/package assets; full paths/hash copies recorded in review/2026-10-12_character-quality-r2/references/. Opening balance296 verified, expected260. Model calls30each quoted after concept inspection; rigs5each/animation3each only if useful, total planned178/cap180. No retries implicitly included.
+Affects Claude: your05:20 Train asset wiring remains separate and unchanged; new character assets/clip notes will follow for later feature integration. Do not recopy unfinished characters. Relief morning gate required for this new request.
+Next: private concept generation and immutable source/provenance preparation; no browser/DB/new monitor or server.
+
