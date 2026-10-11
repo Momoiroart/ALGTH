@@ -89,6 +89,8 @@ export interface TracePlaygroundProps {
 
 /** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
 const RUN_STEP_MS = 800;
+/** Less of the game than this in view (CSS px: about its round dots alone) counts as scrolled out, so a focused box pins it. */
+const GAME_SEEN_PX = 140;
 
 export function TracePlayground(props: TracePlaygroundProps) {
   return <Loader key={props.lesson.id} {...props}/>;
@@ -247,7 +249,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   useEffect(() => {
     const game = workRef.current?.querySelector(':scope > .trace-arena > .trace-game');
     if (wide || !game || typeof IntersectionObserver !== 'function') return;
-    const watch = new IntersectionObserver(([entry]) => setGameOut(!entry.isIntersecting));
+    // Out of view once less than GAME_SEEN_PX of the game shows (a tablet keeps its round dots in view while the scene above
+    // them is gone; Relief 19:33 P2 1).
+    const watch = new IntersectionObserver(([entry]) => setGameOut(!entry.isIntersecting || entry.intersectionRect.height < GAME_SEEN_PX), { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1] });
     watch.observe(game);
     return () => watch.disconnect();
   }, [wide]);

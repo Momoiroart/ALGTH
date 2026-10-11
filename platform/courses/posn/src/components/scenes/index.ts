@@ -65,6 +65,9 @@ export interface GameSceneProps {
   explorer?: ReactNode;
   /** "Run my answers" (the Owner 13:35): the round the run is on, while it runs (a 3D island re-plays it); null otherwise. */
   replay?: number | null;
+  /** The chosen round's settled views (one per column: its mark) and which boxes have settled (a box being typed has not). */
+  views?: readonly CellView[];
+  settled?: (column: number) => boolean;
   /** A saved pass on this visit (its hand-in number; 0 for none): a 3D island plays its finale once per pass. */
   finale?: number;
 }

@@ -69,7 +69,7 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model }: GameSceneProps) {
+export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model, views = [], settled = () => true }: GameSceneProps) {
   // The 3D train in full mode, one live scene at a time (Relief 19:23 P2, as the garden): while the phone or tablet pin
   // shows the island, the main copy lets its scene go and the pinned copy draws it; until a first frame the flat track shows.
   const [want3dHere] = useState(() => island3d('train'));
@@ -121,6 +121,15 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
   const ticket = beat ? norm(rows[beat.row]?.[beat.col] ?? '') : '';
   // Stops reached: settled rounds whose checkable boxes all fit (the model's sprout: a box still being typed never counts),
   // held until the beat is over, so the train pulls on only after the react (Relief 19:06 P1).
+  // The stop's cargo and lanterns come from the table (Relief 19:33 P2 2: both copies, a remount and a revisit agree): car k
+  // carries the settled text of its box (box k), lit where that box fits; held through a beat, so the act and react lead.
+  const cargoNow = Array.from({ length: carCount }, (_, k) => {
+    let text = ''; for (let c = k; c < (rows[r]?.length ?? 0); c += carCount) if (settled(c) && norm(rows[r]![c] ?? '')) text = norm(rows[r]![c] ?? '');
+    return text;
+  });
+  const lanternsNow = Array.from({ length: carCount }, (_, k) => views.some((each, c) => c % carCount === k && each?.mark === 'fits'));
+  const heldCargo = useRef({ cargo: cargoNow, lanterns: lanternsNow });
+  if (phase === 'idle') heldCargo.current = { cargo: cargoNow, lanterns: lanternsNow };
   const sprouted = useRef(new Set<number>());
   if (phase === 'idle' && model) for (const each of model.rounds) if (each.sprout) sprouted.current.add(each.row);
   const stops = sprouted.current.size;
@@ -164,7 +173,7 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
       {/* The train: visual only (the tags and the stage's live region speak). The letters are the ones the code prints. */}
       {array && want3d && !failed ? (
         <div className="train-field" data-3d={ready && layout ? '' : undefined} aria-hidden="true">
-          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
+          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket, cargo: heldCargo.current.cargo, lanterns: heldCargo.current.lanterns }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
           {/* Fewer chips (the Owner 18:40): only the car in play and the car at the child's index (str[i]). */}
           {ready && layout ? layout.cars.map((spot, k) => (k === slot || k === lit) && (
             <span key={k} className="train-label" data-lit={k === lit || undefined} data-play={k === slot || undefined} style={{ left: spot.x, top: spot.y }}>

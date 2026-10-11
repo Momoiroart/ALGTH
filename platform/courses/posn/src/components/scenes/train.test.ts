@@ -74,7 +74,12 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(read('../../trace.css')).toContain('.trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}');
     // A pull clears only the crates that were there when it started.
     expect(renderer).toContain('const leaving = crates.slice(); let cleared = false;');
-    expect(renderer).toContain('else if (before && next.round !== before.round) { lit = new Set(); clearCrates(); }');
+    // Relief 19:33 P2 2: the stop's cargo and lanterns come from the table (both copies, a remount and a revisit agree),
+    // held through a beat; the 3D syncs them at idle, outside a pull.
+    expect(scene).toContain('if (phase === \'idle\') heldCargo.current = { cargo: cargoNow, lanterns: lanternsNow };');
+    expect(renderer).toContain('if (next.phase !== \'idle\' || pulling) return;');
+    // Relief 19:33 P2 1: a tablet pins once the game's scene is out of view, even with its round dots still showing.
+    expect(read('../../TracePlayground.tsx')).toContain('setGameOut(!entry.isIntersecting || entry.intersectionRect.height < GAME_SEEN_PX)');
     expect(renderer).toContain('world.position.x = STOP * (t * t * (3 - 2 * t));');
     expect(renderer).toContain('if (before && next.stops > before.stops) { lit = new Set(); pullOn(); }');
   });
