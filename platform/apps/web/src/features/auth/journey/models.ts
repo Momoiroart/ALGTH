@@ -1,0 +1,87 @@
+// Loaded only by the optional scene, never by the immediate sign-in shell.
+import * as THREE from 'three';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
+import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
+
+export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao'] as const;
+export type ModelName = typeof MODEL_NAMES[number];
+// Explicit local URLs let Vite fingerprint every file, including the decoder.
+const urls = import.meta.glob('./assets/runtime/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+export type JourneyModels = Record<ModelName, GLTF>;
+
+/** Shared clones have shared buffers/textures. Release each resource once. */
+export function disposeModels(roots: THREE.Object3D[]) {
+  const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>(), textures = new Set<THREE.Texture>();
+  const skeletons = new Set<THREE.Skeleton>();
+  for (const root of roots) root.traverse(node => {
+    const mesh = node as THREE.Mesh;
+    if (mesh.geometry) geometries.add(mesh.geometry);
+    if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((mesh as THREE.SkinnedMesh).skeleton);
+    for (const material of mesh.material ? Array.isArray(mesh.material) ? mesh.material : [mesh.material] : []) {
+      materials.add(material);
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) textures.add(value);
+    }
+  });
+  geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
+  skeletons.forEach(s => s.dispose());
+  textures.forEach(t => { t.dispose(); const image = t.source?.data as { close?: () => void } | undefined; image?.close?.(); });
+}
+
+export type ModelRequest = { promise: Promise<JourneyModels>; dispose: () => void };
+export function loadJourneyModels(renderer: THREE.WebGLRenderer): ModelRequest {
+  const abort = new AbortController(), manager = new THREE.LoadingManager();
+  manager.setURLModifier(url => url.endsWith('basis_transcoder.js') ? basisJS : url.endsWith('basis_transcoder.wasm') ? basisWasm : url);
+  const ktx = new KTX2Loader(manager).setTranscoderPath('journey-basis/').setWorkerLimit(1).detectSupport(renderer);
+  const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
+  const loaded: THREE.Object3D[] = [];
+  let disposed = false;
+  const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
+  const promise = Promise.all(MODEL_NAMES.map(async name => {
+    const url = urls[`./assets/runtime/${name}.glb`];
+    if (!url) throw new Error('journey-model-missing');
+    const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
+    if (!response.ok) throw new Error('journey-model-unavailable');
+    const data = await loader.parseAsync(await response.arrayBuffer(), '');
+    if (disposed) { disposeModels([data.scene]); throw new Error('journey-disposed'); }
+    loaded.push(data.scene);
+    return [name, data] as const;
+  })).then(entries => Object.fromEntries(entries) as JourneyModels).catch(error => { dispose(); throw error; });
+  return { promise, dispose };
+}
+
+/** The thin inverted hull uses the same skeleton as the approved character. */
+export function outlineCharacter(root: THREE.Object3D) {
+  const hulls: THREE.Mesh[] = [];
+  const meshes: THREE.Mesh[] = [];
+  root.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh); });
+  for (const mesh of meshes) {
+    const material = new THREE.ShaderMaterial({
+      uniforms: { ink: { value: new THREE.Color('#715348') } }, side: THREE.BackSide,
+      vertexShader: `#include <common>
+        #include <skinning_pars_vertex>
+        void main() {
+          #include <beginnormal_vertex>
+          #include <skinbase_vertex>
+          #include <skinnormal_vertex>
+          #include <begin_vertex>
+          #include <skinning_vertex>
+          vec4 viewPosition = modelViewMatrix * vec4(transformed, 1.0);
+          viewPosition.xyz += normalize(normalMatrix * objectNormal) * 0.012;
+          gl_Position = projectionMatrix * viewPosition;
+        }`,
+      fragmentShader: 'uniform vec3 ink; void main() { gl_FragColor = vec4(ink, 1.0);\n#include <colorspace_fragment>\n}',
+    });
+    const hull = mesh.clone(false); hull.material = material; hull.name = `${mesh.name}-outline`;
+    if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) {
+      const original = mesh as THREE.SkinnedMesh, skin = hull as THREE.SkinnedMesh;
+      skin.bindMode = original.bindMode; skin.bind(original.skeleton, original.bindMatrix);
+    }
+    hulls.push(hull);
+    // A sibling retains the original's transform and does not scale bone origins.
+    mesh.parent!.add(hull);
+  }
+  return hulls;
+}

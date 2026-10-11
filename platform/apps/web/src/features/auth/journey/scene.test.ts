@@ -2,12 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Three from 'three';
 import { JourneyQuality, JourneyRail } from './rail';
 import { mountJourney, type JourneyScene } from './scene';
+import type { JourneyModels } from './models';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
 const rendered = vi.hoisted(() => ({ ratios: [] as number[], disposals: 0, contexts: 0, scene: null as unknown, camera: null as unknown }));
 vi.mock('three', async importOriginal => {
   const real = await importOriginal<typeof Three>();
-  return { ...real, WebGLRenderer: class {
+  return { ...real, TextureLoader: class { load() { return new real.Texture(); } }, WebGLRenderer: class {
     outputColorSpace = ''; info = { render: { triangles: 0, calls: 0 } };
     setClearColor() {} setSize() {}
     setPixelRatio(n: number) { rendered.ratios.push(n); }
@@ -36,34 +37,40 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
   });
   afterEach(() => { mounted.forEach(s => s.dispose()); vi.useRealTimers(); vi.unstubAllGlobals(); });
   const frame = (time: number) => { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(f => f(time)); };
-  const mount = (quality = new JourneyQuality()) => {
+  const mount = async (quality = new JourneyQuality()) => {
     const host = { dataset: {}, clientWidth: 1200, clientHeight: 800, getBoundingClientRect: () => ({ width: 1200, height: 800 }), appendChild: vi.fn(), removeAttribute: vi.fn() };
     const rail = new JourneyRail(), ready = vi.fn();
-    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => ({ calm: false, paused: false, sheet: false, focus: null, held: false }), station: vi.fn(), layout: vi.fn(), failed: vi.fn(), ready }, quality);
-    mounted.push(scene); return { scene, rail, ready, quality };
+    const real = await import('three');
+    const assets = Object.fromEntries(['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao'].map(name => {
+      const scene = new real.Group(); scene.add(new real.Mesh(new real.BoxGeometry(1, 2, 1), new real.MeshStandardMaterial()));
+      return [name, { scene, animations: [] }];
+    })) as unknown as JourneyModels;
+    const dispose = vi.fn(), failed = vi.fn();
+    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => ({ calm: false, paused: false, sheet: false, focus: null, held: false }), station: vi.fn(), layout: vi.fn(), failed, ready }, quality, () => ({ promise: Promise.resolve(assets), dispose }));
+    mounted.push(scene); await Promise.resolve(); return { scene, rail, ready, quality, dispose, failed, host };
   };
-  it('keeps the measured Low ceiling and skips the probe after disposing and remounting', () => {
-    const first = mount(); for (let f = 1; f <= 60; f++) frame(f * 16.67);
+  it('keeps the measured Low ceiling and skips the probe after disposing and remounting', async () => {
+    const first = await mount(); for (let f = 1; f <= 60; f++) frame(f * 16.67);
     expect(first.ready).toHaveBeenCalledOnce(); expect(first.quality.tier).toBe('high');
     first.quality.limit('low'); first.scene.dispose();
-    const second = mount(first.quality); frame(1100);
+    const second = await mount(first.quality); frame(1100);
     expect(second.ready).toHaveBeenCalledOnce(); expect(canvas.dataset.tier).toBe('low');
     expect(rendered.ratios.at(-1)).toBe(1); expect(first.quality.probeFrames).toBe(60);
     expect(rendered.disposals).toBe(1); expect(rendered.contexts).toBe(1);
   });
-  it('ignores idle wake gaps, samples continuous camera travel, and updates DPR without a host resize', () => {
+  it('ignores idle wake gaps, samples continuous camera travel, and updates DPR without a host resize', async () => {
     const quality = new JourneyQuality(); quality.limit('high'); quality.probeFrames = 60;
-    const record = vi.spyOn(quality, 'recordBusy'), p = mount(quality); frame(100);
+    const record = vi.spyOn(quality, 'recordBusy'), p = await mount(quality); frame(100);
     vi.advanceTimersByTime(50); frame(150); expect(record).not.toHaveBeenCalled();
     p.rail.go(5); p.scene.wake(); frame(200); frame(216.67); expect(record).toHaveBeenCalledOnce();
     expect(record.mock.calls[0]![0]).toBeCloseTo(16.67);
     vi.stubGlobal('devicePixelRatio', 0.8);
     const resolution = media[1]!; (resolution.addEventListener.mock.calls[0]![1] as () => void)();
     expect(rendered.ratios.at(-1)).toBe(0.8); expect(resolution.removeEventListener).toHaveBeenCalledOnce();
-    p.scene.dispose(); expect(callbacks.size).toBe(0); expect(vi.getTimerCount()).toBe(0); expect(canvas.remove).toHaveBeenCalledOnce();
+    p.scene.dispose(); expect(callbacks.size).toBe(0); expect(vi.getTimerCount()).toBe(0); expect(canvas.remove).toHaveBeenCalledOnce(); expect(p.dispose).toHaveBeenCalledOnce();
   });
-  it('gives the turning moon gate asymmetric marks instead of an indistinguishable torus', () => {
-    mount(); frame(100);
+  it('gives the turning moon gate asymmetric marks instead of an indistinguishable torus', async () => {
+    await mount(); frame(100);
     const gate = (rendered.scene as Three.Scene).getObjectByName('moon-gate')!;
     expect(gate.children).toHaveLength(3);
     expect(new Set(gate.children.map(child => child.position.x)).size).toBe(3);

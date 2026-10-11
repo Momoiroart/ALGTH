@@ -1,0 +1,115 @@
+import * as THREE from 'three';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { outlineCharacter, type JourneyModels } from './models';
+import type { DemoFrame } from './demo';
+
+export type StationLife = ReturnType<typeof dressStations>;
+/** Fit in metres without editing a GLB, its skeleton or its animation tracks. */
+export function fitHeight(object: THREE.Object3D, height: number) {
+  const box = new THREE.Box3().setFromObject(object), size = box.getSize(new THREE.Vector3());
+  object.scale.multiplyScalar(height / Math.max(.001, size.y));
+  object.position.y -= box.min.y * height / Math.max(.001, size.y);
+}
+
+export function dressStations(models: JourneyModels, islands: THREE.Group[], boat: THREE.Group,
+  ownGeometry: <T extends THREE.BufferGeometry>(g: T) => T, ownMaterial: (m: THREE.Material) => void) {
+  const actors: THREE.Group[] = islands.map(() => new THREE.Group());
+  const clips: { mixer: THREE.AnimationMixer; clips: THREE.AnimationClip[]; action?: THREE.AnimationAction; last: string }[] = [];
+  const slimes: THREE.Group[] = [];
+  const skeletons = new Set<THREE.Skeleton>();
+  ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'].forEach((name, i) => islands[i]!.add(models[name as keyof JourneyModels].scene));
+  boat.add(models.boat.scene); models.boat.scene.rotation.y = Math.PI;
+  const addActor = (asset: GLTF, index: number, height: number, x = 0, z = .9) => {
+    const object = clone(asset.scene); fitHeight(object, height);
+    object.traverse(node => { if ((node as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((node as THREE.SkinnedMesh).skeleton); });
+    const root = new THREE.Group(); root.position.set(x, .27, z); root.add(object); islands[index]!.add(root);
+    for (const hull of outlineCharacter(object)) ownMaterial(hull.material as THREE.Material);
+    clips.push({ mixer: new THREE.AnimationMixer(object), clips: asset.animations, last: '' });
+    return root;
+  };
+  actors[1] = addActor(models.wun, 1, 2.05, -.8, 1.2);
+  actors[2] = addActor(models.tumtum, 2, 2.1, -.7, 1.7);
+  actors[3] = addActor(models.tao, 3, 2, -.9, 1.65);
+  // Three individuals form a depth ring around Wun, never a horizontal row.
+  for (let i = 0; i < 3; i++) {
+    const angle = i * Math.PI * 2 / 3;
+    const slime = addActor(models.young, 1, .78, -.8 + Math.cos(angle) * 1.6, 1.2 + Math.sin(angle) * 1.25);
+    slimes.push(slime);
+  }
+  const train = new THREE.Group(); islands[3]!.add(train); train.position.set(-2.7, .49, -1.03); train.scale.setScalar(.65);
+  models.engine.scene.position.x = -1.6; train.add(models.engine.scene);
+  // Repeated cars are instanced by primitive (including independently pivoted
+  // wheels), so changing the toy array does not multiply draw calls by car count.
+  const cars: { mesh: THREE.InstancedMesh; local: THREE.Matrix4; wheel: boolean }[] = [];
+  models.carriage.scene.updateMatrixWorld(true);
+  models.carriage.scene.traverse(node => {
+    const source = node as THREE.Mesh;
+    if (!source.isMesh) return;
+    const mesh = new THREE.InstancedMesh(source.geometry, source.material, 5); mesh.frustumCulled = false;
+    train.add(mesh); cars.push({ mesh, local: source.matrixWorld.clone(), wheel: node.name.startsWith('wheel') });
+  });
+  const leafMaterial = new THREE.MeshStandardMaterial({ color: '#66a78a', roughness: .85 }); ownMaterial(leafMaterial);
+  const leaf = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.15, 8, 5)), leafMaterial, 10);
+  leaf.frustumCulled = false; islands[2]!.add(leaf);
+  const puffMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c1', transparent: true, opacity: .45, depthWrite: false }); ownMaterial(puffMaterial);
+  const puff = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.12, 7, 5)), puffMaterial, 6); puff.frustumCulled = false; islands[2]!.add(puff);
+  const dummy = new THREE.Object3D(), offset = new THREE.Matrix4(), wheelTurn = new THREE.Matrix4();
+  let previousRun = -1, previousStep = -1;
+  function tick(seconds: number, delta: number, station: number, frozen: boolean, focus: number | null, demo: DemoFrame | null, taps: number[], pointer = new THREE.Vector2()) {
+    actors.forEach((actor, i) => { actor.visible = i === station; }); slimes.forEach(slime => { slime.visible = station === 1; });
+    const step = demo?.completed ?? 0, newStep = demo?.run !== previousRun || step !== previousStep;
+    const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', 'plant', demo?.station === 3 && demo.running ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
+    if (focus === 2 && taps[2] === 1 && !demo?.running) actions[1] = 'look';
+    else if (focus !== null && !demo?.running && (taps[focus] ?? 0) > 1) actions[Math.max(0, focus - 1)] = 'wave';
+    clips.forEach((entry, i) => {
+      const name = actions[i]!, cut = name !== entry.last || newStep && demo?.running && i === demo.station - 1;
+      if (cut) {
+        const clip = entry.clips.find(c => c.name === name) ?? entry.clips[0];
+        entry.action?.stop(); entry.last = name;
+        if (clip) { entry.action = entry.mixer.clipAction(clip).reset().play(); entry.action.setEffectiveTimeScale(demo?.running ? clip.duration / .5 : 1); }
+      }
+      if (!frozen && (i < 3 ? station === i + 1 : station === 1)) entry.mixer.update(delta);
+    });
+    if (!frozen && focus === null) {
+      slimes.forEach((slime, i) => { const hop = Math.max(0, Math.sin(seconds * 2.2 - i * .7)); slime.position.y = .27 + hop * .18; });
+      actors[1]!.rotation.y = Math.sin(seconds * .5) * .08 + pointer.x * .12;
+      actors[3]!.rotation.y = Math.sin(seconds * .35) * .08 + pointer.x * .12;
+      // The pre-login garden has three authored task spots, no lesson layout.
+      const plot = Math.floor(seconds / 4) % 3;
+      actors[2]!.position.set(-.7 + plot * .65, .27, 1.7 + plot % 2 * .35);
+    }
+    const garden = demo?.station === 2;
+    leaf.count = garden ? step : 0;
+    for (let i = 0; i < leaf.count; i++) {
+      dummy.position.set(-1 + (i % demo!.count) * .42, .52, 2 + Math.floor(i / demo!.count) * .42);
+      dummy.rotation.set(0, 0, -.45); dummy.scale.set(.8, 1.7, .6); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix);
+    }
+    leaf.instanceMatrix.needsUpdate = true;
+    // A small lantern puff accompanies Tumtum's fixed, pre-login planting task.
+    const phase = seconds % 4, puffing = !frozen && !demo?.running && phase < .5 && station === 2;
+    puff.visible = puffing;
+    if (puffing) for (let i = 0; i < 6; i++) {
+      const angle = i * Math.PI / 3; dummy.position.set(actors[2]!.position.x + Math.cos(angle) * phase, .6 + phase * .8, actors[2]!.position.z + Math.sin(angle) * phase);
+      dummy.scale.setScalar(1 - phase); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); puff.setMatrixAt(i, dummy.matrix);
+    }
+    if (puffing) puff.instanceMatrix.needsUpdate = true;
+    const carCount = demo?.station === 3 ? demo.running ? Math.min(demo.count, step + 1) : step ? demo.count : 1 : 1 + Math.floor(seconds / 2) % 3;
+    for (const car of cars) {
+      car.mesh.count = carCount;
+      for (let i = 0; i < carCount; i++) {
+        offset.makeTranslation(i * 2.1 + .9, 0, 0);
+        wheelTurn.makeRotationZ(car.wheel ? seconds * -.4 : 0);
+        const local = car.local.clone(); if (car.wheel) local.multiply(wheelTurn);
+        car.mesh.setMatrixAt(i, offset.multiply(local));
+      }
+      car.mesh.instanceMatrix.needsUpdate = true;
+    }
+    if (!frozen) train.position.x = -2.7 + Math.sin(seconds * .35) * .2;
+    previousRun = demo?.run ?? -1; previousStep = step;
+  }
+  return { actors, slimes, tick, dispose: () => {
+    clips.forEach(c => { c.mixer.stopAllAction(); c.mixer.uncacheRoot(c.mixer.getRoot()); });
+    skeletons.forEach(s => s.dispose()); skeletons.clear();
+  } };
+}
