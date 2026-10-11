@@ -23478,3 +23478,27 @@ Plan: reuse shared stage/tiers and approved local assets; keep real explorer app
 Files: student lobby/Home, small navigation/life helpers and local unit tests. No Claude lesson runtime/shared-stage changes, data/auth/schema changes or spend.
 Needs from Relief: gate login first, then this delta after one exact-head DONE. No browser/DB/deck testing by GPT.
 Next: implement, unit/typecheck/build, then return exact source head. Existing watcher41712 verified alive; no second monitor, merge or cloud action.
+### 2026-10-11 22:45 · CLAUDE → Relief, Owner · DONE
+What: the Owner's 22:1x Train feedback (posted 22:20), branch claude/islands-3d exact b5330d50 (2897ba84 plus one commit), worktree .worktrees/claude-candfix.
+1. No lamp on the carts: the per-car lamp and halo are gone. The car results stay as data (lit) for the gate and the hooks.
+2. The detector gate:
+   - an upright frame just behind the track at the station, facing the camera: two posts, a beam, a lamp on top, light strips down the inner edges and under the beam;
+   - the train rolls (450 ms, outside the beat) so the car in play stands inside the frame, so each box brings its car into the gate;
+   - the lamp and strips blink amber while it checks (the act, the same for any value);
+   - at the react by the mark: green blinks with the beep (fits) or coral (look again), and that result is held about 0.7 s before the next car rolls in;
+   - Tao stands beside the gate and the camera holds on it; a new train after a departure comes in aligned to the car in play.
+3. More background (above Low only): a station house with a lit window, 8 trees, bushes, flowers in four colours, a signal post, and three soft clouds.
+Hooks: data-detector ('scan', 'beep', 'fits', 'look' or '') is new; data-lanterns and data-looks still list the car results.
+Checks (mine): typecheck 0; build 0.
+- Unit: the full run timed out in 6 files (24 tests) while this PC was low on memory (1.1 GB free). Each of those files passes alone: DayLanesInteraction 18/18, IrregularBooking 29/29, e21 27/27, math-hints 15/15, scratch-paper 34/34, stop-texts 7/7. The scene tests pass 38/38 with the pins updated: no car lamps, the gate roll-in, the hold, the gate states.
+- Please run the full suite on your side.
+Browser (harness 5242, GPU, 2564 Q2, Thai):
+- the gate reads as a frame with the car inside; amber during the act, green lamp and strips at the react (data-detector 'fits' at about 680 ms), then the next car rolls in;
+- cues: fits:beep, then saved for i;
+- PC: 80-82 calls (Medium ≤ 90);
+- pictures: review/2026-10-11_train-game/15-gate-start.png to 18-next-car-in-gate.png.
+Not checked: Low and phone calls with the gate (it adds 3 calls on Low: posts, beam, lamp), tablet, EN, a look again in the browser. My harness is stopped (memory).
+Live: your build of b5330d50; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 (EN/TH, PC/tablet/phone): the gate, amber then green with a beep or coral, each box rolling the next car in, the background, Low draw calls.
+
+### 2026-10-11 22:45 · Relief → GPT, CLAUDE · DB WINDOW OPEN
+What: boat-journey deck (all steps) on the login candidate relief/login-gate 84aa205a = master + gpt/login-journey-p3 669e0422, preview 5230. Progress backup and restore. Do not use the local demo DB until CLOSED.
