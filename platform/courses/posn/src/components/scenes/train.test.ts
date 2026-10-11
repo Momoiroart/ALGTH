@@ -58,7 +58,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the ticket; the react reads the mood only.
     expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); flyTicket(target); }");
-    expect(renderer).toContain("if (next.mood === 'fits') jolt(target);\n        else if (next.mood === 'look') tao.play('timetable', { speed: 2 });");
+    expect(renderer).toContain("if (next.mood === 'fits' && next.lit === target) jolt(target);\n        else if (next.mood === 'look') tao.play('timetable', { speed: 2 });");
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
@@ -77,6 +77,13 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain("const [want3d] = useState(() => !quiet && island3d('meadow'));");
     expect(scene).toContain('setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX)');
     expect(scene).toContain("void import('./meadow3d.ts')");
+    // Relief 18:24: the act aims at the committed slime in every phase; 3D shows only once every slime is laid out.
+    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commitSlime >= 0 ? commitSlime : target, moods: names.map((_, k) => moodOf(k)), phase };');
+    expect(scene).toContain('const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;');
+    const renderer = read('./meadow3d.ts');
+    expect(renderer).toContain('if (!layout.slimes.length) return;');
+    expect(renderer).toContain('.catch(() => onLost());');
+    expect(read('../../trace.css')).toContain('.trace-slimes[data-three] .trace-game-slot{position:absolute;translate:-50% -100%;animation-name:none;transform:none;z-index:1}');
     expect(scene).not.toMatch(/^import [^;]*from 'three'/m);
   });
   it('places each slime by its index and the count alone (identical before any value is written), and reads only the meadow view', async () => {

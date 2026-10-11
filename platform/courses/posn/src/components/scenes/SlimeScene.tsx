@@ -70,7 +70,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   const sceneRef = useRef<HTMLDivElement>(null); const [roomy, setRoomy] = useState(false);
   useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
   const on3d = want3d && roomy && !failed;
-  const shown3d = on3d && ready && !!layout;
+  const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;
   // The verdict (the target's mood) waits for the Director's react; the words in its label never wait (v2 plan 3.0).
   const holding = phase === 'highlight' || phase === 'act';
   // Sizes follow the values (bigger values, bigger slimes), between 0.85 and 1.15 of the base: a transform inside a fixed box.
@@ -86,7 +86,9 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
     const marked = k === target ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
     return committedSlime >= 0 ? (k === committedSlime ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle') : 'idle') : holding ? 'idle' : marked;
   };
-  const meadowView: MeadowView = { count: names.length, actor: committedSlime >= 0 ? committedSlime : target, moods: names.map((_, k) => moodOf(k)), phase };
+  // The beat belongs to the committed box in every phase (Tab or Enter moves focus at once; Relief 18:24 P2 2).
+  const commitSlime = commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
+  const meadowView: MeadowView = { count: names.length, actor: commitSlime >= 0 ? commitSlime : target, moods: names.map((_, k) => moodOf(k)), phase };
   return (
     <div ref={sceneRef} className="trace-game-scene trace-slimes" data-spot={target >= 0 || undefined} data-ended={ended || undefined} data-three={shown3d || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
       {on3d && (

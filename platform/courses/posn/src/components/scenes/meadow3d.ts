@@ -6,7 +6,7 @@
 // moods): never a value, the run or the answer. The slots (tags, names, buttons) stay DOM, placed from onLayout.
 import * as THREE from 'three';
 import type { BeatPhase } from './beat.ts';
-import { loadCast, type CastMember } from './cast3d.ts';
+import { loadCast, loadModel, type CastMember } from './cast3d.ts';
 import { buildDusk } from './dusk.ts';
 import { seeded, softTexture } from './gardenWorld.ts';
 import { createStage } from './stage3d.ts';
@@ -71,7 +71,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
 
   // Wun in the middle, facing the camera; the slimes come per view (one per variable).
   let wun: CastMember;
-  try { wun = await loadCast(stage, urls.wun); } catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  try { [wun] = await Promise.all([loadCast(stage, urls.wun), loadModel(urls.slime)]); } catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   wun.root.position.set(0, 0, WUN_Z); stage.shadow(wun.root, 0.5);
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
   const build = async (count: number) => {
@@ -93,6 +93,8 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
   let laid = '';
   stage.onFrame(() => {
     const layout: MeadowLayout = { slimes: slimes.map(each => stage.project(new THREE.Vector3(each.cast.root.position.x, 1.0, each.cast.root.position.z)) ?? { x: -999, y: -999 }) };
+    // No layout before the slimes are in (Relief 18:24 P2 3): the flat slimes stay until the ring is drawn.
+    if (!layout.slimes.length) return;
     const key = JSON.stringify(layout); if (key !== laid) { laid = key; onLayout(layout); }
   });
   stage.focus(new THREE.Vector3(0, 0.35, -1.0), true, 0.92);
@@ -127,7 +129,7 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
   return {
     update(next) {
       const before = view; view = next;
-      if (!before || before.count !== next.count) { building = build(next.count).then(() => { if (view) apply(view, null); }); return; }
+      if (!before || before.count !== next.count) { building = build(next.count).then(() => { if (view) apply(view, null); }).catch(() => onLost()); return; }
       if (building) void building.then(() => apply(next, before)); else apply(next, before);
     },
     dispose() { wun.dispose(); for (const each of slimes) each.cast.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },

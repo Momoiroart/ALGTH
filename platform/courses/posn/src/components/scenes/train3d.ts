@@ -101,7 +101,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     if (car.halo) car.halo.position.set(x, lampY, 0);
   };
   const build = (count: number) => {
-    for (const mesh of partMeshes) group.remove(mesh); if (lampMesh) group.remove(lampMesh);
+    for (const mesh of [...partMeshes, ...(lampMesh ? [lampMesh] : [])]) { group.remove(mesh); mesh.dispose(); }
     for (const car of cars) if (car.halo) group.remove(car.halo);
     cars.length = 0;
     partMeshes = carParts.map(part => new THREE.InstancedMesh(part.geometry, part.material, Math.max(1, count)));
@@ -109,7 +109,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     for (const mesh of [...partMeshes, lampMesh]) { mesh.count = count; group.add(mesh); }
     for (let k = 0; k < count; k++) {
       let halo: THREE.Sprite | null = null;
-      if (!low) { halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xffc66b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.scale.setScalar(0.9); group.add(halo); }
+      if (stage.tier !== 'low') { halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xffc66b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.scale.setScalar(0.9); group.add(halo); }
       cars.push({ x: carX(k), halo });
       lampMesh.setColorAt(k, new THREE.Color(LAMP_OFF));
       placeCar(k, carX(k));
@@ -182,7 +182,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); flyTicket(target); }
       // The react, by the mark only: fits lights and couples the car; look again: Tao checks his timetable.
       if (next.phase === 'react' && before?.phase !== 'react') {
-        if (next.mood === 'fits') jolt(target);
+        if (next.mood === 'fits' && next.lit === target) jolt(target);
         else if (next.mood === 'look') tao.play('timetable', { speed: 2 });
       }
       paint();

@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "purpose": "The Train and Meadow islands' cast in 3D (v3 plan §2.3, P5; motion plan §3 island scenes 2).",
   "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
-  "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved; environment pieces are not used here.",
+  "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved (the environment's engine and carriage: see \"environment\").",
   "credits": 0,
   "note": "Byte-identical copies; re-copy when GPT's open P3s (Wun hop squash order; atlas/outline/meshopt+KTX2) land on the source.",
   "files": {
