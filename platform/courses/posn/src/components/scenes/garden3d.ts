@@ -526,7 +526,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     },
     finale() {
       scenery.celebrate();
-      if (actions.wave) { const before = playing; playing = null; play(actions.wave, 0.2); before?.fadeOut(0.2); }
+      if (actions.wave) { const before = playing; playing = null; play(actions.wave, 0.2); if (before !== actions.wave) before?.fadeOut(0.2); }
     },
     replay(row) {
       const redraw = () => { if (lastWorld && lastDirector) api.update(lastWorld, lastDirector); };

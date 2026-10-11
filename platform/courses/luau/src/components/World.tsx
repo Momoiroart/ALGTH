@@ -245,7 +245,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     // to the part and pulses, 80 ms), act (the part takes its new colour and transparency and the camera leans in, 240 ms),
     // react (the builder hops, 80 ms). The same beat for every change: it shows what the code did, never a verdict.
     const BEAT = { highlight: 80, act: 240, react: 80 };
-    let beatObject: PartId | null = null; let beatAt = -Infinity;
+    let beatObject: PartId | null = null; let beatAt = -Infinity; let lastShown: { state: SceneState; selected: PartId } | null = null;
     const tweens = new Map<PartId, { from: THREE.Color; to: THREE.Color; fromOpacity: number; toOpacity: number }>();
     const leanFrom = new THREE.Vector3(), leanTo = new THREE.Vector3(); let leanAt = -Infinity; let leanMs = BEAT.act; let leaning = false;
     const lean = (to: THREE.Vector3, at: number, ms: number) => { leanFrom.copy(controls.target); leanTo.copy(to); leanAt = at; leanMs = ms; leaning = true; };
@@ -260,7 +260,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       ring.scale.multiplyScalar(1 / (ring.userData.pulse ?? 1)); ring.userData.pulse = since < BEAT.highlight ? 1 + .08 * Math.sin(since / BEAT.highlight * Math.PI) : 1; ring.scale.multiplyScalar(ring.userData.pulse);
       const hop = since - BEAT.highlight - BEAT.act; avatar.position.y = hop > 0 && hop < BEAT.react ? Math.sin(hop / BEAT.react * Math.PI) * .35 : 0;
       if (leaning) {
-        const l = Math.min(1, (now - leanAt) / leanMs); const k = l * l * (3 - 2 * l);
+        const l = Math.min(1, Math.max(0, (now - leanAt) / leanMs)); const k = l * l * (3 - 2 * l);
         const next = leanFrom.clone().lerp(leanTo, k); camera.position.add(next.clone().sub(controls.target)); controls.target.copy(next);
         if (l >= 1) leaning = false;
       }
@@ -275,6 +275,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
           if (!freeRoam) lean(new THREE.Vector3().lerp(pieces[object].position, .35).setY(0), now + BEAT.highlight, BEAT.act);
         } else if (beatObject) {
           beatObject = null; beatAt = -Infinity; tweens.clear();
+          if (lastShown) api.current?.update(lastShown.state, lastShown.selected);
           if (!freeRoam) lean(new THREE.Vector3(0, 0, 0), now, 400);
         }
         busy();
@@ -285,6 +286,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       upgrades:ids=>{buildExpansion(ids);loop.wake();},
       simulate: data => { avatarTargetX = (data?.x ?? -9)+9; avatarTargetScale = (data?.health ?? 100)<=0 ? .15 : 1; busy(); },
       update: (values, selection) => {
+        lastShown = { state: values, selected: selection };
         for (const id of Object.keys(pieces) as PartId[]) {
           const mesh = pieces[id], part = values[id];
           const beating = beatObject === id && performance.now() - beatAt < BEAT.highlight + BEAT.act;

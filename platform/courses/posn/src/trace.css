@@ -1279,10 +1279,12 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-steps>.trace-wun,.trace-sheet-label .trace-step-now>.trace-wun{display:none}
 .trace-sheet-label .trace-steps>.trace-wun{display:inline-block}
 .trace-step-now>.trace-wun{width:28px;height:28px}
+.trace-wun-halo{position:absolute;inset:-8px;border-radius:50%;background:rgb(255 214 140/.7);box-shadow:0 0 10px 6px rgb(255 214 140/.55);opacity:0}
 .trace-player[data-phone][data-entry] .trace-wun{display:none}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1);transition:transform .2s ease-out}
-  html:not([data-motion=calm]):not([data-lite]) .trace-wun[data-mood=glow] .trace-wun-lantern{animation:trace-wun-glow 1.2s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body{transition:transform .2s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body[data-hop]{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun[data-mood=glow] .trace-wun-halo{animation:trace-wun-glow .32s ease-out}
   @keyframes trace-wun-hop{0%,100%{translate:0 0}45%{translate:0 -6px}}
-  @keyframes trace-wun-glow{0%{box-shadow:0 0 6px 2px rgb(255 190 90/.45)}35%{box-shadow:0 0 18px 9px rgb(255 200 110/.95)}100%{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}}
+  @keyframes trace-wun-glow{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
 }

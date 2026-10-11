@@ -56,7 +56,7 @@ describe('the lesson shell motion kit', () => {
     expect(rest).not.toMatch(/animation:|transition:/);
     expect(readFileSync(new URL('../../../../apps/web/src/app.css', import.meta.url), 'utf8')).toMatch(/html\[data-motion="calm"\] \*,[\s\S]*?animation-duration: 0\.01ms !important;/);
     for (const rule of motion.split('\n').filter(line => /animation:|transition:/.test(line))) expect(rule).toContain('html:not([data-motion=calm]):not([data-lite])');
-    for (const time of motion.matchAll(/(?:animation|transition):[^;}]*?\.(\d+)s/g)) expect(Number(`0.${time[1]}`)).toBeLessThanOrEqual(0.32);
+    for (const time of motion.matchAll(/(?:animation|transition):[^;}]*?\s(\d*\.\d+|\d+)s\b/g)) expect(Number(time[1]), time[0]).toBeLessThanOrEqual(0.32);
     for (const frames of block.matchAll(/@keyframes [\w-]+\{(.*)\}/g)) expect(frames[1]).not.toMatch(/\b(?:width|height|top|left|margin|padding)\s*:/);
   });
 });
