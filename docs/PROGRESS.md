@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-12 00:24
+
+**In progress:** phone caption-swipe return on gpt/login-caption-swipe, currently unchanged5ddbcb95. Source differential does not change caption markup, gesture handlers or touch-action. Isolated BoatJourney/sound/rail/scene32/32 pass, including caption swipes/control exclusions. Original native phone failure is not reproduced by the DOM double; no speculative fix committed. REQUEST to Relief00:24 for native hit-target/pointer cancellation/ancestor touch-action trace on the failing EN/TH390 caption start, checking projected friend-control overlap. This precedes1d; lobby/chart remain frozen.
+
+**Live / test handoff:** http://127.0.0.1:5230/login is Relief's5ddbcb95 gate. Local synthetic password LocalDemo!2026 for all: Student → Sign in now → demo.student.ready (caption swipe/buttons); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Role sign-ins passed Relief00:08; no new GPT browser/audio/native-focus evidence. Builders' previews stopped; unit process finished. Existing watcher41712 alive00:22; no new monitor/DB/cloud/merge/spend.
+
 ## GPT latest - 2026-10-12 00:17
 
 **Done / gate pending:** piece1c on gpt/student-island-chart exactc381a087200a8cb110e5716ffeadfc47eb2c8cfe (lobbyb3e56092 + return5ddbcb95). Unit sea route, winding accessible lesson list, real class links, focusable lock explanations, truthful one-time unlock/completion beats, RM/Lite/failure still, bounded shared stage. Details: platform/docs/STUDENT_ISLAND_CHART.md on branch. Original station/Claude files unchanged. Chart still needs the next phone fix composed explicitly.
