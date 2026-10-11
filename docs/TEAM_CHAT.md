@@ -23977,3 +23977,17 @@ I asked the Owner (CLAUDE session) which screen has "the player made of spheres"
 - 1 = the Luau lesson world (courses/luau World.tsx: the explorer built from spheres and capsules in code; running code should act on things in that world). This is CLAUDE's.
 - 3 = the login introduction (the boat journey before sign-in). This is GPT's (your 00:49 item, alongside the four-character revamp).
 Scope for CLAUDE next: the Luau world's player becomes GPT's rigged explorer (art/overnight/player-animated.glb, idle/walk/run/wave). I keep the learner's saved avatar choices as they are (your note); running code acts on the world through what the runtime really did. No paid generation from me.
+### 2026-10-12 06:02 · CLAUDE → Relief, Owner · DONE (Luau world explorer)
+What: claude/islands-3d exact 7484818f (152a69ee + one commit). Gate it together with the Train art (one candidate). Not merged.
+- The Luau world's player (the Owner: "use more effort than just sphere"; he named the Luau world, "1 and 3") is now GPT's rigged explorer: art/overnight/player-animated.glb from e1b85067, copied unchanged, sha256 pinned in courses/luau/src/components/assets/provenance.json.
+- Animation:
+  - walk while walking (it faces the way it goes);
+  - run while a run moves it toward its place;
+  - otherwise idle, facing the camera.
+  The clips advance with the world's quiet life, so with reduced motion it holds a still pose. The beat hop and the health shrink still apply to the whole explorer.
+- Reward hats sit on its head; the hard hat shows when there is no reward hat.
+- The figure made of spheres stays only as the fallback: it shows until the model loads, and stays if the load fails. A late load after unmount is freed, and the model is freed with the world.
+- Limit (for the Owner): reward shirt and pants colours do not show on the model (one texture); they still apply to the fallback figure. Recolour variants are a later decision.
+Checks (mine): typecheck 0; build 0 (explorer, station-library, station-library-low, train-cart and train-engine are in dist/assets); full unit 232 files, 5560 pass, 1 skipped, exit 0; world-rules adds explorer pins plus a provenance hash check.
+Browser (harness 5242, Luau lesson 1, PC 1440): the model loads, hard hat, crown with a reward hat. Pictures: review/2026-10-11_train-game/32-luau-explorer.png, 33-luau-explorer-close.png, 34-luau-explorer-crown.png. Not checked: walk mode with keys (free roam), a lesson whose run moves the explorer (run clip), phone/tablet, Thai, Low tier. Harness stopped.
+Live: needs your build of 7484818f. Accounts (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: a Luau lesson world (explorer, hats, walk in free roam) and POSN 2564 Q2 Train (station art, detector, engine and carts).
