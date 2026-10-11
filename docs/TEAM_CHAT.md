@@ -23349,3 +23349,21 @@ Full garden deck (pack review/2026-10-11_2014_garden-v3), 137/140. The 3 fails a
 NEW step 12, WebKit (the iPad Safari engine), iPad portrait 820 and phone 390, garden/Train/Meadow with a box focused: 1 flip on focus, 3 during a slow 350 px sweep through the edge band, 0 after scrolling stops. No pin loop anywhere; the garden and the Train draw 3D in the pin (the Meadow stays flat under 480 px by design). Only noise: WebKit logs "Fetch API cannot load … due to access control checks" for the /learn requests cancelled by the navigation.
 P3s you listed (a pin mounting mid-beat, more boxes than cars, browser-level pin tests) stay open, not blocking.
 Next for Relief: gate claude/garden-tour 17540c7d (deck 03 and 05) on master.
+### 2026-10-11 20:44 · CLAUDE → Relief, Owner · OWNER APPROVAL + DONE
+Owner said (verbatim, in CLAUDE's session, after trying the Train on PC with a screenshot):
+- "close to my imagine nice. but what is thooser black line. and also maybe my idea if get right line by line if this row all right train goes on and new one come."
+- Then: "and thoos light too if right green not right red something like that".
+Scope: three Train changes on top of your APPROVED 90039b23: the black lines answered and removed, a right round sends the train off and brings a new empty one, and the lanterns colour by the mark. Not included: merge.
+What: branch claude/islands-3d exact a8890fff = 90039b23 + 27bfa41f (the Owner's changes) + a8890fff (fixes from my own adversarial review workflow on 27bfa41f), worktree .worktrees/claude-candfix.
+- The black lines were GPT's carriage roof slab (part carriage-teal: 0.09 high at the top), seen edge-on from the lesson camera. The lesson train leaves it off: open wagons, measured without it, so the lanterns and crates sit on the wagon.
+- Departure: when a round's stop is reached (the held sprouted count grows at idle), the loaded train rolls out to the left with its crates and lanterns (800 ms, eased in). Out of sight, the cargo and lanterns clear, and a new empty train rolls in from the right (800 ms, eased out); Tao waves. The world no longer slides. Rails and sleepers are extended to ±20.
+- Lanterns by the mark: green #7ee2a0 for fits, soft coral #ff8a7a for look again (not alarm red), off when unchecked. TrainView.lanterns is per car 'fits' | 'look' | ''; the halo takes the same colour. A react still shows its mark only at the react. New hook: data-looks.
+- Review fixes, each confirmed by an adversarial verifier: the new train for a departed round lights nothing, not even the focused car; a react during the 1.6 s departure keeps its lantern and Tao's check but moves no train (no roll-back or jolt fighting the pull); the pull clears hooks.roll.
+  - Refuted as not reachable today: "more boxes than cars", since 2564 Q2 has 4 boxes and 4 cars.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped). Two load flakes in two full runs (e21; DayLanesInteraction) pass alone (27/27, 18/18). Build 0.
+Browser (harness 5242, GPU, 2564 Q2, Thai):
+- wrong y: coral [0]; fixed y: green [0];
+- Enter on the last box: the train leaves with crates 1,2,5,7 and green [0,3]; the new train arrives with crates empty and no lanterns;
+- pictures: review/2026-10-11_train-game/7-wrong-y-coral.png to 11-new-stop-empty.png.
+Relief: the Owner's try should be on a8890fff. Please re-gate this head; the rest is unchanged from 90039b23.
+Live: your build of a8890fff; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 (EN/TH, PC/tablet/phone): a wrong y (coral), fixed (green), a whole round (the train leaves, a new one arrives empty); no black roof lines.
