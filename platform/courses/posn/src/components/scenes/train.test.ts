@@ -53,7 +53,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
   });
   it('reads only the view the scene holds (letters, the child index, the Director-held mood), and places cars by position in the array alone', async () => {
     const renderer = read('./train3d.ts');
-    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts', './trainStation.ts']);
     const { carX } = await import('./train3d.ts');
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
@@ -61,14 +61,13 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // The Owner 20:5x: the corner posts and the engine's thin cab roof are cut (copies, by height), the detector lamp sits on
     // the back of each cart, and the train whistles once as it leaves a stop.
     expect(renderer).toContain("const CUTS: Record<string, number> = { 'engine-ink': 1.55 };");
-    // The Owner 00:0x: no gold bar around the carts (the trim is left off), and GPT's station stands behind the track above
-    // Low (its own water, foam, grass, rocks and small cart hidden), in place of the code-made house.
+    // The Owner 00:0x: no gold bar around the carts (the trim is left off). The Owner 00:4x: our own designed station
+    // (trainStation.ts) in place of the borrowed island and the bush balls; its lit windows and board above Low only.
     expect(renderer).toContain("const CART_SKIP = new Set(['carriage-teal', 'carriage-gold']);");
-    expect(renderer).toContain("const STATION_SKIP = new Set(['train-water', 'train-foam', 'train-grass', 'train-rock', 'train-car']);");
-    expect(renderer).toContain("low ? Promise.resolve(null) : loadModel(urls.station)");
-    expect(renderer).toContain('group.add(station); rich.push(station);');
-    expect(renderer).not.toMatch(/station house|houseWall|chimney/);
-    expect(read('./TrainScene.tsx')).toContain("station: new URL('./island-assets/station.glb', import.meta.url).href");
+    expect(renderer).toContain('const station = buildStation(toon); owned.push(station);');
+    expect(renderer).toContain('if (!low) { group.add(station.lit); rich.push(station.lit);');
+    expect(renderer).not.toMatch(/station\.glb|STATION_SKIP|IcosahedronGeometry\(0\.42|blooms/);
+    expect(read('./TrainScene.tsx')).not.toContain('station.glb');
     // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and
     // strips blinking amber while it checks and green with the beep (coral for look again), the result held before the
     // next car rolls in; more scenery above Low.

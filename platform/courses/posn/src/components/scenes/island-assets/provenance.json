@@ -45,12 +45,6 @@
       "bytes": 57576,
       "sha256": "98f202d035de5589d9d1434a45b42c1bfd095845b5039743b46a66c51a496232",
       "clips": []
-    },
-    "station.glb": {
-      "bytes": 200760,
-      "sha256": "82b2368f4b9d1b6fdc4a2c123338b11b860e761c362cb29edf2df3af592a320f",
-      "clips": [],
-      "source": "master (GPT environment R2 ec32a626, environment/train.glb: the train island's station landmark; Owner 17:4x \"Approve it\"; for the lesson, the Owner 00:0x: \"this is train station\")"
     }
   },
   "environment": {
