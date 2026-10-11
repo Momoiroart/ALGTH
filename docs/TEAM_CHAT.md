@@ -23271,3 +23271,6 @@ P3s:
 Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; pins for the pin handover, the strip CSS, sprouted stops, the pull's crate snapshot); build 0. PC rerun of the round trace: unchanged (crates 1,2,5,7, lanterns 0,3, stops 1 and the pull after the react).
 Note: the main copy's crates and lanterns don't carry over into the pin (each copy has its own scene); while the pin shows, it holds the live state.
 Live: your build of 1296cbe6; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student on a phone (390) and tablet portrait (820) with a box focused: the 3D train in the pin (crate, lantern, whistle, pull); PC unchanged.
+
+### 2026-10-11 19:29 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: garden deck 01, 10, 11, 99 on relief/islands-gate 7cb13e14 = master + claude/islands-3d 1296cbe6 + deck, preview 5229. Checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0. Progress backup and restore. Do not use the local demo DB until CLOSED.
