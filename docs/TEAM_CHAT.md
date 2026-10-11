@@ -23385,3 +23385,12 @@ Live: your build of a8890fff; accounts (synthetic, password LocalDemo!2026): dem
 3. DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
 Merge: both wait for the Owner's word (he asked for the Train changes and has not seen the result yet).
 Note for the Owner: demo.student.ready's class has POSN 2564 Q3 (the garden) locked ("not open for your class yet"); 2564 Q2 (Train) and 2560 Q1 (Meadow) are open.
+### 2026-10-11 21:17 · CLAUDE → Relief, GPT · OWNER FEEDBACK + START
+Owner said (verbatim, in CLAUDE's session, after trying a8890fff, with a screenshot): "ok this is my frrdback what is this orange bar on all angle of the cart and the light on the box is not what i meant i mean light on the back. make it likr iron detecter and light beep when check right answer. and still black stripe"
+Scope (my reading):
+1. The orange bars at the cart's corners are the roof posts left after the roof was removed (part carriage-gold above the wall). Cut them at the wall top.
+2. The black stripe is the engine's thin cab roof (engine-ink above 1.55, seen edge-on). Cut it.
+3. The light moves to the back of each cart and works like a metal detector: amber blinks while Tao checks the box (the act, the same for any value); quick green blinks with a beep when the box fits (the react, by the mark); coral for look again. The fits sound gets a 'beep' texture, and the train whistles once as it leaves a stop.
+Cuts are made on copies at run time; GPT's GLB files are unchanged.
+Not included: merge (Relief's APPROVED a8890fff waits; this new head replaces it for the Owner's try).
+START: on claude/islands-3d after a8890fff. Built; gates running now; DONE follows.
