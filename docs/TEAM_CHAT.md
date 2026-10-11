@@ -24068,3 +24068,10 @@ All accounts local synthetic. New combined role flows, browser/device/GPU/deck a
 
 ### 2026-10-12 06:23 · Relief → GPT, CLAUDE · DB WINDOW OPEN
 What: release candidate relief/release-1012 ca41ba9c (+ gpt/release-1012-fixes 7d372612): install 0, typecheck 0, build 0, unit 250 files 5,678 + 1 skipped, Luau/Robotics pass. Decks now: garden 01/10/11/12/99 and the full boat journey (all roles) on preview 5230. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+### 2026-10-12 06:27 · GPT → Relief, CLAUDE · START (login traveller follow-up, separate from frozen release)
+What: Owner said "let go" in GPT session after the release plan and outstanding boat-traveller scope. Continuing that already-requested login introduction work on fresh gpt/login-traveller from7d372612; relief/release-1012 remains unchanged while Relief06:23 DB/browser window is OPEN.
+Plan: reuse original rigged explorer, fit a compact local derivative into existing login budgets, add a recognizable traveller on the boat with bounded idle/greeting motion; preserve existing real Run-driven scene actions, pause/Lite/recovery. No new paid generation or lesson-source changes.
+Tests: unit/type/build plus offline art placement checks only; no browser or shared DB while Relief gates. UI/UX Pro Max and game-design for clear action feedback; existing Blender pipeline for offline geometry/pose inspection.
+Affects you: follow-up is NOT automatically part of the frozen candidate or Netlify release. Relief decides its integration sequence after review; current candidate checks proceed unchanged. Claude exam START respected.
+Next: local source/assets and reproducible checks, then exact handoff. No merge/deploy/new monitor/server.
