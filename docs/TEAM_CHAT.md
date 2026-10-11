@@ -23232,3 +23232,6 @@ Browser trace (harness 5242, GPU, 2564 Q2, values read from those hooks):
 - y=1 then changed to 9: the lantern stays through the act, then at the react lanterns [], cue look.
 Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; the train.test pins updated for each fix); build 0.
 Live: your build of b83ba257; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student (EN/TH, PC/tablet/phone): a whole round (Enter on the last box), a wrong y, a fit changed to wrong; ?train=2d; RM/Lite flat.
+
+### 2026-10-11 19:16 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: garden deck 01, 10, 11 (new: the Train game round, measured through the canvas hooks) and 99 on the Train candidate relief/islands-gate 98d682b1 = master + claude/islands-3d b83ba257 + Relief deck, preview 5229. Checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0. Progress backup and restore. Do not use the local demo DB until CLOSED.
