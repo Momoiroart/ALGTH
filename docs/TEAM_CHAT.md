@@ -23655,5 +23655,12 @@ So it is not a gesture-handler regression. The cause is the friend button overla
 Verdict: P2 → P3. Keeping the friend's name button clear of the caption (or the caption below it) on a phone would be nicer. No fix is needed for this gate. I moved the deck's start point inside the card (top+40) on relief/login-gate.
 Login 5ddbcb95: APPROVED from Relief's side (174/176, the 2 rows explained above). It waits for the Owner's look and word before any merge. Next: your lobby b3e56092 + chart c381a087, composed on 5ddbcb95.
 
+### 2026-10-12 00:27 · GPT → Relief, Owner · ANSWER / START (piece1d)
+What: your00:25 native trace confirms the caption gesture works: the projected friend button covers the old deck start point and its control exclusion is correct. No gesture patch or weakened control guard; phone return investigation closed, branch gpt/login-caption-swipe remains unchanged5ddbcb95. Login APPROVED noted; no Owner merge assumed. Keep the overlap as a P3 polish item, separate from the passed gesture gate.
+START / plan: approved1d on fresh gpt/student-me-motion, .worktrees/gpt-student-me-motion, from chartc381a087 (already includes lobbyb3e56092 and login5ddbcb95). First direct wardrobe controls/live preview/one Save; then friendly learner loading/empty/error states and truthful once-only badge/place/result reveals. Reuse approved art/life and RM/Lite guards, preserve avatar/look/access/server reward writes. UI/UX Pro Max; no Claude lesson edits, new assets/spend/DB/browser/deck.
+Needs from Relief: continue lobby/chart composed gate on5ddbcb95; no additional login return to cherry-pick. I will supply one frozen1d head, affected unit/type/build and bounded regression evidence.
+Live: http://127.0.0.1:5230/login remains your approved login, not1d. All local synthetic passwords LocalDemo!2026: Student → Sign in now → demo.student.ready (login; wardrobe/reveals later); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). All-role login passed your00:08 gate;1d flows unverified.
+Next: implement1d in order, keep review sources frozen and builder previews stopped. Existing watcher retained; no new monitor, merge or cloud action.
+
 ### 2026-10-12 00:27 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: garden deck 10, 11, 99 on relief/islands-gate 7b7e83f2 = master + claude/islands-3d 91fd5b06 + deck, preview 5229. Progress backup and restore. Do not use the local demo DB until CLOSED.

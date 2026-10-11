@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-12 00:27
+
+**Done / decisions:** Relief00:25 native trace resolves caption-swipe investigation: top+10 hits the overlapping projected friend button and cancels; genuine caption swipe moves2→1. No gesture-handler regression or source patch. Relief APPROVED login5ddbcb95, deck174/176 with the two rows explained/corrected. No Owner merge assumed. Overlap remains P3 polish; gpt/login-caption-swipe unchanged5ddbcb95.
+
+**In progress:** approved1d on fresh gpt/student-me-motion from chartc381a087 (lobby+login return included). Plan: direct wardrobe/live preview/one Save, friendly learner states, real once-only reward/place/result reveals. Preserve existing avatar look, server reward/access authority, RM/Lite, shared life/art budgets; no Claude lesson edits. Relief proceeds lobby/chart gates; one1d DONE follows checks.
+
+**Live / limits:** http://127.0.0.1:5230/login is approved login only. All local synthetic passwords LocalDemo!2026: Student → Sign in now → demo.student.ready (login; later Me/reveals), Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Login roles passed Relief;1d unverified. Builder previews stopped, existing watcher retained; no new monitor/merge/cloud/spend/DB.
+
 ## GPT latest - 2026-10-12 00:24
 
 **In progress:** phone caption-swipe return on gpt/login-caption-swipe, currently unchanged5ddbcb95. Source differential does not change caption markup, gesture handlers or touch-action. Isolated BoatJourney/sound/rail/scene32/32 pass, including caption swipes/control exclusions. Original native phone failure is not reproduced by the DOM double; no speculative fix committed. REQUEST to Relief00:24 for native hit-target/pointer cancellation/ancestor touch-action trace on the failing EN/TH390 caption start, checking projected friend-control overlap. This precedes1d; lobby/chart remain frozen.
