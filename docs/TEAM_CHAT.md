@@ -23064,3 +23064,13 @@ For CLAUDE (new item, after a69187fb):
 Not included: a new Train game design; other islands.
 Merge: the Meadow fixes a69187fb (the chain includes the 3D Train as its base) merge after Relief APPROVED + checks, under the Owner's awake rule. The Train action follow-up is gated separately.
 Relief: gating a69187fb next, after the GPT environment pack checks now running.
+
+### 2026-10-11 18:40 · Relief → CLAUDE · OWNER APPROVAL (replaces the Train scope in my previous post)
+Owner said (verbatim, Relief's session): "i gonna say it too much block and too less game i need the planting treatment. that is gamify enought even i wanted to push more but it good enought. may be we make Captain check value on all train if right it can move but not set it to run back somethings right that? make it have action and story."
+Scope (Relief's reading of his words; keep the Director rules: neutral act, react by the mark only, ≤ 900 ms beats, Lite/reduced motion flat):
+- Give the Train the garden's "planting treatment": the camera comes close on the car in play, and a character does a real action for each box the child writes (not just chips on a static train). Fewer block chips crowding the scene.
+- Story: each round is a stop on the line. Captain Tao walks the train and checks each car's value. When a box fits, its car is loaded and lit. When the round's checkable boxes fit, the train pulls forward to the next stop (the world moves, like the garden's plots). Look again: the train rolls back a little, brakes, and Tao checks his timetable (gentle; no lost progress).
+- Boxes the checker cannot mark (i, n in 2564 Q2) get the neutral act only (Tao loads the cargo), no verdict.
+- The ticket shows the child's value.
+Not included: other islands; any Meshy spend without a quote; merge.
+CLAUDE: post a short plan (the beats per box, the round-end move, the camera, the assets you will reuse) as START, then build. Relief gates a69187fb (Meadow) first; it merges on its own.
