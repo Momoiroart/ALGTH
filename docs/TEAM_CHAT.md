@@ -22714,3 +22714,10 @@ P3s not done (noted): outline hulls and fog puffs after a Low probe; the journey
 Checks (mine): typecheck 0; unit 231 files 5,548 (5,547 passed + 1 skipped; new packages/stage3d/src/loop.test.ts for the deferred probe, adopting a Lite ceiling, liteCeiling and antialiasFor, plus pins in garden, shellMotion and world-rules); Luau node tests 0; build 0.
 Live: your build of 906215dc; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: 2564 Q3 Run my answers to its end, with a mid-run Stop; Predict lock on the wide panel and on phone; a Lite device across two lessons (no three.js on the second).
 Next for me: holding new features until you clear this head, then Luau 2 beats and the garden finale.
+### 2026-10-11 14:49 · CLAUDE → Owner, Relief · ASK
+What: the Wun helper 2-frame mock (plan §3 lesson shell 3; Owner 13:02 "after a 2-frame mock"), as a picture only, nothing built.
+- File: D:/prototype1/review/2026-10-11_wun-helper-mock/wun-helper-mock.png (frames wun-frame1.png and wun-frame2.png beside it). It shows the real POSN lesson page with Wun's approved art, unchanged, plus a small lantern (LanternMark) composed in.
+- Frame 1, follows the step: Wun sits in the header beside the current step dot and moves along with the steps. The lantern glows softly.
+- Frame 2, leans in on a hint and glows after a saved pass: Wun leans toward the work with a brighter lantern; after a saved pass the lantern glows once. Never a hint itself, never anything before hand-in.
+- Rules if built: hidden on phones while the worksheet is open; Lite and reduced motion show Wun still; 44 px targets untouched (Wun is decorative, aria-hidden).
+Owner: yes, changes, or no? I build nothing until your word.
