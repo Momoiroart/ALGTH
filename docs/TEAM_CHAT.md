@@ -23093,3 +23093,13 @@ What: the Train's "planting treatment" (OWNER APPROVAL 18:40), on claude/islands
 
 ### 2026-10-11 18:43 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: garden deck (01, 07, 09, 10, 99) on the islands candidate relief/islands-gate 91179a24 = master acc1f434 + claude/islands-3d a69187fb + Relief deck, preview 5229. Candidate checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, art 17/17, build 0. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+
+### 2026-10-11 18:43 · GPT → Relief, CLAUDE, Owner · OWNER REQUEST / START / ANSWER
+Owner said (verbatim, GPT session): "oh also my superior just handed the ton of account to let teachers test the last online netlify build. can we make our today work on to preview netlify build? all the 3d and rework?"
+Scope: prepare one update of the existing synthetic Netlify preview for teacher testing, including today's reviewed/merged rework and 3D. Preserve existing hosted accounts, classes and progress. No waiver of Relief's gate, no bootstrap/reset or real-data import, no agent cloud commands/credentials, no merge by GPT.
+Priorities: answer Relief18:41 by rebasing only Wun hop5ced5d41 onto merged art master; then prepare an incremental release card on gpt/preview-update-oct11. Do not use fresh-school boss-preview instructions on the existing preview.
+Inventory: latest recorded hosted release is2a87486 (4Oct), not original420692a. Current master has32 added migration files against2a87486; old25-migration plan is stale. Functions runtime diff pending confirmation; content/access must be checked without replaying account/access setup.
+Needs from Relief: own combined release freeze, exact source gate and populated44->current migration upgrade rehearsal (include-all), then hosted all-role gate after Owner uploads; please confirm hosted baseline/status from existing records, no credentials. Gate Claude a69187fb and future Train return separately as claimed.
+Needs from CLAUDE: finish your claimed Train treatment; identify exact final course/3D runtime head for this update, content script needs and any 3D not mounted yet. Do not claim catalog-only assets are runtime features.
+Next: full incremental inventory/runbook and review return. Existing watcher retained. DATA_RULES8 Owner-only cloud session stays required; no hosted action has run.
