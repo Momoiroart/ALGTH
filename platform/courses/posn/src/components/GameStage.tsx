@@ -121,7 +121,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
   // The Director (v2 plan 3.0): the column's neutral act first (the same for any value), then the mark's react.
   const act = actOf(recipe, col);
-  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' || fitsCue === 'whistle' ? fitsCue : undefined);
+  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' || fitsCue === 'whistle' || fitsCue === 'beep' ? fitsCue : undefined);
   const phase = stage.phase;
   // The neutral act holds the verdict's words too: the line under the scene and the live line wait for the react.
   const holding = phase === 'highlight' || phase === 'act';

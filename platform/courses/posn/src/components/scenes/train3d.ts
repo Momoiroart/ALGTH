@@ -49,6 +49,14 @@ const JOLT_MS = 240;
 const LAMP_OFF = 0x6b5a3a, LAMP_ON = 0xffc66b;
 /** The lanterns by the mark (the Owner 20:2x: "if right green not right red"): a soft green and a soft coral, never alarm red. */
 const LAMP_FITS = 0x7ee2a0, LAMP_LOOK = 0xff8a7a;
+/** The detector's scan while Tao checks a box (amber blinks), and its blink rate. */
+const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
+/**
+ * Parts of GPT's models the lesson camera reads as stray marks (the Owner 20:5x: the orange bars at the cart's corners, the
+ * black stripe): the carriage's roof posts above its wall, and the engine's thin cab roof. Cut from copies by height in the
+ * model's own units (measured from the GLBs); GPT's files are unchanged.
+ */
+const CUTS: Record<string, number> = { 'carriage-gold': 1.22, 'engine-ink': 1.55 };
 /** GPT's carriage roof part, left off the lesson train. */
 const ROOF = 'carriage-teal';
 /** Tao stands on the platform a little right of the car in focus, turned toward it. */
@@ -102,7 +110,29 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     return box.max.y - box.min.y;
   };
   const painted = (material: THREE.Material) => { const before = material as THREE.MeshStandardMaterial; const made = toon(before.color?.getHex?.() ?? 0xffffff); if (before.map) { made.map = before.map; made.color.set(0xffffff); } return made; };
-  const engine = engineModel.clone(true); fit(engine, 1.6);
+  // Copies of a model's meshes with the triangles above a cut height left out (CUTS); the shared parsed geometry is not touched.
+  const trimmed = (model: THREE.Object3D) => {
+    model.updateMatrixWorld(true);
+    model.traverse(node => {
+      const mesh = node as THREE.Mesh; const top = CUTS[mesh.name];
+      if (!mesh.isMesh || top === undefined) return;
+      const flat = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry.clone();
+      const pos = flat.attributes.position!; const v = new THREE.Vector3(); const keep: number[] = [];
+      for (let t = 0; t < pos.count / 3; t++) {
+        let y = 0; for (let j = 0; j < 3; j++) y += v.fromBufferAttribute(pos, t * 3 + j).applyMatrix4(mesh.matrixWorld).y / 3;
+        if (y <= top) keep.push(t);
+      }
+      const made = new THREE.BufferGeometry();
+      for (const [name, attr] of Object.entries(flat.attributes)) {
+        const size = attr.itemSize; const out = new Float32Array(keep.length * 3 * size);
+        keep.forEach((t, i) => { for (let j = 0; j < 3 * size; j++) out[i * 3 * size + j] = attr.array[t * 3 * size + j] as number; });
+        made.setAttribute(name, new THREE.BufferAttribute(out, size, attr.normalized));
+      }
+      flat.dispose(); own(made); mesh.geometry = made;
+    });
+    return model;
+  };
+  const engine = trimmed(engineModel.clone(true)); fit(engine, 1.6);
   engine.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) mesh.material = painted(mesh.material as THREE.Material); });
   const ENGINE_X = carX(0) - CAR / 2 - 0.95;
   const engineSpot = new THREE.Group(); engineSpot.position.x = ENGINE_X; engineSpot.add(engine); group.add(engineSpot);
@@ -110,12 +140,13 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   let shift = 0, backId = 0;
   // The crates of this stop, one per car (the child's own text on each).
   const crates: (THREE.Mesh | null)[] = [];
-  const template = carriageModel.clone(true); template.getObjectByName(ROOF)?.removeFromParent(); const carHeight = fit(template, CAR);
+  const template = carriageModel.clone(true); template.getObjectByName(ROOF)?.removeFromParent(); trimmed(template); const carHeight = fit(template, CAR);
   const carParts: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] = [];
   // The roof slab (carriage-teal, removed above) read as a black line edge-on at this camera (the Owner 20:1x): open wagons.
   template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && mesh.name !== ROOF) carParts.push({ geometry: mesh.geometry, material: painted(mesh.material as THREE.Material), local: mesh.matrixWorld.clone() }); });
-  const lampGeo = own(new THREE.SphereGeometry(0.14, 12, 8)); const lampMat = own(new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  const lampY = carHeight + 0.08;
+  const lampGeo = own(new THREE.SphereGeometry(0.1, 14, 10)); const lampMat = own(new THREE.MeshBasicMaterial({ color: 0xffffff }));
+  // The detector lamp sits on the back of the cart (the end away from the engine), on the side the camera sees.
+  const lampY = carHeight * 0.62, LAMP_DX = CAR / 2 - 0.02, LAMP_Z = 0.32;
   let partMeshes: THREE.InstancedMesh[] = []; let lampMesh: THREE.InstancedMesh | null = null;
   const cars: { x: number; halo: THREE.Sprite | null }[] = [];
   const along = new THREE.Matrix4(); const placed = new THREE.Matrix4();
@@ -123,8 +154,8 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     const car = cars[k]; if (!car) return; car.x = x;
     along.makeTranslation(x, 0, 0);
     partMeshes.forEach((mesh, part) => { mesh.setMatrixAt(k, placed.multiplyMatrices(along, carParts[part]!.local)); mesh.instanceMatrix.needsUpdate = true; });
-    if (lampMesh) { dummy.position.set(x, lampY, 0); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); lampMesh.setMatrixAt(k, dummy.matrix); lampMesh.instanceMatrix.needsUpdate = true; }
-    if (car.halo) car.halo.position.set(x, lampY, 0);
+    if (lampMesh) { dummy.position.set(x + LAMP_DX, lampY, LAMP_Z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); lampMesh.setMatrixAt(k, dummy.matrix); lampMesh.instanceMatrix.needsUpdate = true; }
+    if (car.halo) car.halo.position.set(x + LAMP_DX, lampY, LAMP_Z);
     const crate = crates[k]; if (crate && !crate.userData.flying) crate.position.x = x;
   };
   const build = (count: number) => {
@@ -264,13 +295,26 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     data.pull = hooks.pull ? '1' : '0'; data.roll = hooks.roll ? '1' : '0'; data.clip3d = hooks.clip; data.cue = hooks.cue;
   };
   stage.onFrame(writeHooks);
+  // The detector: amber blinks while Tao checks the box (the act, the same for any value), quick green blinks with the beep
+  // when it fits (the react); a look again simply turns coral. Outside a blink the lamp shows the mark (paint).
+  let blink: { car: number; color: number; on: boolean } | null = null; let blinkId = 0;
+  const blinkLamp = (car: number, color: number, ms: number) => {
+    const id = ++blinkId, start = performance.now();
+    stage.animate((_, now) => {
+      if (id !== blinkId) return false;
+      const t = now - start; if (t >= ms) { blink = null; paint(); return false; }
+      blink = { car, color, on: Math.floor(t / BLINK_MS) % 2 === 0 }; paint(); return true;
+    });
+  };
   const paint = () => {
     if (!view) return;
     cars.forEach((each, k) => {
       const mark = k === view!.slot && view!.mood !== 'idle' && !(view!.round === departed && arrived) ? view!.mood : lit.get(k);
-      const color = mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;
+      const blinking = blink && blink.car === k ? blink : null;
+      const color = blinking ? (blinking.on ? blinking.color : LAMP_OFF) : mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;
       lampMesh?.setColorAt(k, new THREE.Color(color));
-      if (each.halo) { each.halo.material.opacity = mark ? 0.75 : 0; each.halo.material.color.set(mark ? color : LAMP_ON); }
+      const glow = blinking ? blinking.on : !!mark;
+      if (each.halo) { each.halo.material.opacity = glow ? 0.75 : 0; each.halo.material.color.set(glow ? color : LAMP_ON); }
     });
     if (lampMesh?.instanceColor) lampMesh.instanceColor.needsUpdate = true;
     stage.render();
@@ -289,10 +333,10 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }
       focus(slot);
       // The neutral act (the same for any value): Tao loads the crate with the child's text into the car in play.
-      if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); }
+      if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); blinkLamp(slot, LAMP_SCAN, TICKET_MS); }
       // The react, by the mark only: fits lights and couples the car; look again rolls the train back and Tao checks.
       if (next.phase === 'react' && before?.phase !== 'react') {
-        if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'whistle'; }
+        if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); }
         else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }
       }
       sync(next);

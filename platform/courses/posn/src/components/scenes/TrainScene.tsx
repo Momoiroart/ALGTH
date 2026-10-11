@@ -4,6 +4,7 @@
 // scene shows only what the code prints (the letters) and what the child wrote (the index and the values on the tags);
 // it never works a value out (never str[i] - 'A').
 import { useEffect, useRef, useState } from 'react';
+import { cue } from '@algorithmics/course-sdk';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import { norm } from '../../trace-core.ts';
@@ -136,6 +137,9 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
   const sprouted = useRef(new Set<number>());
   if (phase === 'idle' && model) for (const each of model.rounds) if (each.sprout) sprouted.current.add(each.row);
   const stops = sprouted.current.size;
+  // The departure whistle: once per stop reached, from the main copy only (the pinned copy is quiet).
+  const whistled = useRef(stops);
+  useEffect(() => { if (stops > whistled.current && !quiet && want3d) cue('whistle'); whistled.current = stops; }, [stops]);
   // The flat train (Lite, calm, reduced motion, the pinned copy, and the 3D field until its first frame).
   const flatTrack = array && (
     <div className="trace-train-track" aria-hidden="true">

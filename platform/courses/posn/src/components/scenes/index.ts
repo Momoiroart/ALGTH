@@ -85,8 +85,9 @@ export interface GameScene {
 
 const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, roundCue: 'slimeRound' };
 const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, ownTrack: true, fitsCue: 'seed', roundCue: 'row' };
-// A fitting box whistles (the Owner 18:3x: lamp, jolt and a whistle); a finished round clacks on.
-const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'whistle', roundCue: 'clack' };
+// A fitting box beeps like a detector (the Owner 20:5x); the train whistles as it leaves a stop (TrainScene); a finished
+// round clacks on.
+const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'beep', roundCue: 'clack' };
 const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };
 
 /** A module without its own island yet gets the scene for its recipe's shape (brief R1: chosen by shape). */

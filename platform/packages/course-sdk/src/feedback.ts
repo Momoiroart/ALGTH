@@ -11,9 +11,11 @@ export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' |
   | 'clack' | 'whistle'
   // The student side in motion (plan §4.4): docking and sailing on the journey, entering a lesson, a stamp, a level-up,
   // placing an item, arriving at an isle.
-  | 'dock' | 'sail' | 'enter' | 'stamp' | 'levelUp' | 'place' | 'isle';
+  | 'dock' | 'sail' | 'enter' | 'stamp' | 'levelUp' | 'place' | 'isle'
+  // The train's detector lamp finding a fitting box (the Owner 20:5x: "light beep when check right answer").
+  | 'beep';
 export const CUE_EVENT = 'algth:cue';
-export type CueOptions = { texture?: 'seed' | 'clack' | 'whistle'; box?: string };
+export type CueOptions = { texture?: 'seed' | 'clack' | 'whistle' | 'beep'; box?: string };
 export type CueSignal = Cue | ({ name: Cue } & CueOptions);
 
 export function cue(name: Cue, options?: CueOptions): void {

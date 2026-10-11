@@ -16,7 +16,7 @@ describe('the arrays-and-strings game: the letter train (PLATFORM_STATE_AND_PLAN
   it('reads the array the code prints and the name that indexes it', () => {
     expect(arrayLiterals(["char str[] = {'A','K','F','C'};", 'int x,y,sum = 0;'])).toEqual([{ name: 'str', items: ['A', 'K', 'F', 'C'] }]);
     expect(indexName(['int i = 3 - x;', "int n = str[i]-'A';"], 'str')).toBe('i');
-    expect(sceneFor('posn-arrays-strings')).toMatchObject({ Scene: TrainScene, fitsCue: 'whistle', roundCue: 'clack' });
+    expect(sceneFor('posn-arrays-strings')).toMatchObject({ Scene: TrainScene, fitsCue: 'beep', roundCue: 'clack' });
   });
   it('lights the carriage at the child’s own i, and never shows n worked out from the array (2564 Q2)', async () => {
     const { lesson, trace } = boxed(posn2564q2, await posn2564q2.trace());
@@ -57,8 +57,13 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     const { carX } = await import('./train3d.ts');
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
-    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); }");
-    expect(renderer).toContain("if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'whistle'; }\n        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }");
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); blinkLamp(slot, LAMP_SCAN, TICKET_MS); }");
+    // The Owner 20:5x: the corner posts and the engine's thin cab roof are cut (copies, by height), the detector lamp sits on
+    // the back of each cart, and the train whistles once as it leaves a stop.
+    expect(renderer).toContain("const CUTS: Record<string, number> = { 'carriage-gold': 1.22, 'engine-ink': 1.55 };");
+    expect(renderer).toContain('const lampY = carHeight * 0.62, LAMP_DX = CAR / 2 - 0.02, LAMP_Z = 0.32;');
+    expect(read('./TrainScene.tsx')).toContain("useEffect(() => { if (stops > whistled.current && !quiet && want3d) cue('whistle'); whistled.current = stops; }, [stops]);");
+    expect(renderer).toContain("if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); }\n        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }");
     // The story (the Owner 18:40): box k = car k by layout; a stop reached (a round with no look again) pulls the train on.
     const scene = read('./TrainScene.tsx');
     // Relief 19:06: the beat follows the committed box (row, column, text) after Enter or Tab; stops count settled fitting
@@ -94,7 +99,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // rolls in, and the lanterns show the mark: green for fits, coral for look again.
     expect(renderer).toContain("if (mesh.isMesh && mesh.name !== ROOF) carParts.push(");
     expect(renderer).toContain('const e = (t - 0.5) / 0.5; shift = LEAVE * (1 - e) * (1 - e);');
-    expect(renderer).toContain("const color = mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;");
+    expect(renderer).toContain("const color = blinking ? (blinking.on ? blinking.color : LAMP_OFF) : mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;");
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
