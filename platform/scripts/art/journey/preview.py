@@ -1,0 +1,25 @@
+"""Build an immutable local asset catalog; Relief owns the review deck."""
+import argparse, html, json, shutil, struct
+from pathlib import Path
+ap=argparse.ArgumentParser();ap.add_argument('--assets',required=True);ap.add_argument('--out',required=True);opt=ap.parse_args()
+assets=Path(opt.assets);out=Path(opt.out);out.mkdir(parents=True,exist_ok=True)
+for folder in ['characters','environment','turntables','lite','sources']:
+    shutil.copytree(assets/folder,out/folder,dirs_exist_ok=True,ignore=shutil.ignore_patterns('*.blend*'))
+titles={'wun':'Wun · sprout jelly and longan basket','tao':'Captain Tao · conductor turtle','young':'Young · purple sprout jelly','tumtum':'Tumtum · approved Meshy reuse',
+        'dock':'Lantern Dock','meadow':'Longan Meadow','garden':'Moon Garden','train':'Lantern Station','fog':'Mok’s Fog Isles','beacon':'Home Beacon','engine':'Train engine','carriage':'Train carriage','boat':'Lantern skiff'}
+cards=[]
+for folder in ['environment','characters']:
+    for file in sorted((assets/folder).glob('*.glb')):
+        b=file.read_bytes();d=json.loads(b[20:20+struct.unpack_from('<I',b,12)[0]])
+        tris=sum(d['accessors'][p['indices']]['count']//3 for m in d['meshes'] for p in m['primitives'])
+        label=html.escape(titles[file.stem]);name=file.stem
+        image=f'<img src="turntables/{name}.webp" alt="Five angles: front, quarter, side, back and top" loading="lazy">' if (assets/'turntables'/(name+'.webp')).exists() else '<p>Reuse already gated by Relief; full model available.</p>'
+        hero=f'<img src="turntables/{name}-scene.webp" alt="{label}: revised environment, warm lantern light and cool fill" loading="lazy">' if folder=='environment' else ''
+        state='Environment revision · awaiting your look' if folder=='environment' else 'Character approved · unchanged'
+        cards.append(f'<article><h2>{label}</h2><p>{state}</p><p>{len(b)/1024:.1f} KiB · {tris:,} triangles · {len(d.get("animations",[]))} clips</p>{hero}{image}<button data-name="{label}" data-file="{folder}/{file.name}">Open 3D model</button></article>')
+page='''<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lantern Isles · revised environments</title><style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#293442;background:#edf5f2}*{box-sizing:border-box}body{margin:0}main{max-width:1400px;margin:auto;padding:32px 20px 80px}h1{font-size:clamp(28px,4vw,44px);margin:0 0 12px}h2{font-size:21px;margin:0 0 10px}p{line-height:1.6}header{max-width:850px;margin-bottom:28px}.note{padding:16px 20px;background:#fff8e7;border:1px solid #c6a05c;border-radius:16px}.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(min(100%,570px),1fr))}article{background:white;border:1px solid #c5d8ce;border-radius:16px;padding:24px}img{display:block;width:100%;height:auto;border-radius:12px;margin:16px 0}button,select{font:inherit;min-height:44px;border:1px solid #527b5b;border-radius:10px;padding:10px 16px;background:#fff;color:#293442;cursor:pointer}button:hover{background:#e3f1e7}button:focus-visible,select:focus-visible{outline:3px solid #583cb5;outline-offset:3px}button:disabled{cursor:default;opacity:.6}dialog{width:min(930px,96vw);max-height:95dvh;border:1px solid #527b5b;border-radius:20px;padding:20px;overflow:auto}dialog::backdrop{background:#172923aa}.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.bar h2{margin-right:auto}#stage{height:clamp(240px,52dvh,550px);width:100%;border-radius:14px;overflow:hidden;margin:16px 0}canvas{display:block;width:100%;height:100%}label{display:flex;gap:8px;align-items:center}a{color:#49318f}
+</style><main><header><h1>A richer Lantern Isles</h1><p>Revised islands, station, beacon and boats: layered shores, planting and warm lanterns. Start with the new scenery below, then compare it from five angles or open its 3D model. The approved characters remain unchanged.</p><p class="note">Environment revision for your next look; no paid generation. This is an art catalog, not the app. The new environments are not integrated into the journey yet. The shared dusk sky, moon and distant hills will be composed at runtime. This is not Relief’s numbered review deck. The approved moving login remains at <a href="http://127.0.0.1:5209/login">5209/login</a>. No sign-in is needed here.</p></header><div class="grid">'''+''.join(cards)+'''</div><dialog aria-labelledby="title"><div class="bar"><h2 id="title"></h2><button id="close" autofocus>Close preview</button></div><div id="stage"></div><div class="bar"><label>View <select id="angle"><option value="quarter">Quarter</option><option value="front">Front</option><option value="side">Side</option><option value="back">Back</option><option value="top">Top</option></select></label><label>Animation <select id="clip"></select></label><button id="play">Play animation</button></div><p id="status" role="status"></p></dialog></main><script type="module" src="preview.js"></script></html>'''
+(out/'index.html').write_text(page,encoding='utf-8')
+print('ASSET_CATALOG_READY',out)

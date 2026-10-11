@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "rendererReserveBytes": 409600,
+  "models": {
+    "tao": {
+      "path": "characters/tao.glb",
+      "bytes": 278916,
+      "triangles": 5180,
+      "primitives": 22,
+      "bones": 7,
+      "clips": [
+        "idle",
+        "load",
+        "timetable",
+        "wave"
+      ],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "tumtum": {
+      "path": "characters/tumtum.glb",
+      "bytes": 657692,
+      "triangles": 9688,
+      "primitives": 1,
+      "bones": 24,
+      "clips": [
+        "idle",
+        "plant",
+        "fits",
+        "look",
+        "wave"
+      ],
+      "textures": [
+        {
+          "size": [
+            1024,
+            1024
+          ],
+          "format": "WEBP"
+        }
+      ],
+      "extensionsRequired": [
+        "EXT_meshopt_compression",
+        "EXT_texture_webp",
+        "KHR_mesh_quantization"
+      ]
+    },
+    "wun": {
+      "path": "characters/wun.glb",
+      "bytes": 431740,
+      "triangles": 7640,
+      "primitives": 14,
+      "bones": 5,
+      "clips": [
+        "idle",
+        "count",
+        "hop",
+        "wave"
+      ],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "young": {
+      "path": "characters/young.glb",
+      "bytes": 141680,
+      "triangles": 1656,
+      "primitives": 1,
+      "bones": 1,
+      "clips": [
+        "idle",
+        "hop",
+        "wave"
+      ],
+      "textures": [
+        {
+          "size": [
+            512,
+            512
+          ],
+          "format": "JPEG"
+        }
+      ],
+      "extensionsRequired": []
+    },
+    "beacon": {
+      "path": "environment/beacon.glb",
+      "bytes": 200400,
+      "triangles": 4478,
+      "primitives": 14,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "boat": {
+      "path": "environment/boat.glb",
+      "bytes": 94060,
+      "triangles": 1804,
+      "primitives": 7,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "carriage": {
+      "path": "environment/carriage.glb",
+      "bytes": 57576,
+      "triangles": 1004,
+      "primitives": 10,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "dock": {
+      "path": "environment/dock.glb",
+      "bytes": 216416,
+      "triangles": 4652,
+      "primitives": 13,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "engine": {
+      "path": "environment/engine.glb",
+      "bytes": 97180,
+      "triangles": 1776,
+      "primitives": 10,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "fog": {
+      "path": "environment/fog.glb",
+      "bytes": 143156,
+      "triangles": 3628,
+      "primitives": 12,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "garden": {
+      "path": "environment/garden.glb",
+      "bytes": 248784,
+      "triangles": 6580,
+      "primitives": 15,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "meadow": {
+      "path": "environment/meadow.glb",
+      "bytes": 180088,
+      "triangles": 4456,
+      "primitives": 15,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    },
+    "train": {
+      "path": "environment/train.glb",
+      "bytes": 200760,
+      "triangles": 4280,
+      "primitives": 15,
+      "bones": 0,
+      "clips": [],
+      "textures": [],
+      "extensionsRequired": []
+    }
+  },
+  "lite": {
+    "beacon": {
+      "bytes": 5710,
+      "size": [
+        384,
+        320
+      ]
+    },
+    "dock": {
+      "bytes": 6338,
+      "size": [
+        384,
+        320
+      ]
+    },
+    "fog": {
+      "bytes": 5552,
+      "size": [
+        384,
+        320
+      ]
+    },
+    "garden": {
+      "bytes": 6838,
+      "size": [
+        384,
+        320
+      ]
+    },
+    "meadow": {
+      "bytes": 5678,
+      "size": [
+        384,
+        320
+      ]
+    },
+    "train": {
+      "bytes": 5082,
+      "size": [
+        384,
+        320
+      ]
+    }
+  },
+  "files": {
+    ".gitignore": "fe1306d79989af415d424789be215ddd3ddc55c066ada5f899d8dd959cb86210",
+    "characters/tao.blend": "036e4d2328d9adf466d646acfcf21f03dfc4452310dfaecd87d80350c60a7491",
+    "characters/tao.glb": "8738ee9ea6ad3c58fc5fbb6a64fe608f2d76295fa91a4677355932699dadd126",
+    "characters/tumtum-source-provenance.json": "7ed00e8381e661e32d17f883b3dd05d975435791665f2bfad2103db455adef5f",
+    "characters/tumtum.glb": "3a8669ed780262353bafd1483137619f1efb2789c62734fe4dbcaa20125f40be",
+    "characters/wun.blend": "e1658d82c0199b2f5f1a150c3baa0217412b8f0e4c1266007e02f897c442f119",
+    "characters/wun.glb": "323509f5c31ecfba067b06a92abbd511b22fb611c2b4041a30232133cd2905b5",
+    "characters/young.blend": "97be63aec58e182369aa2fd74d3ecc2dacc886398966d83bd6bdbc8c74392349",
+    "characters/young.glb": "aa9a699209ca0718c3f13910870231b2a9afb68a64f1f077dd28ecfa4bd8e527",
+    "environment/beacon.blend": "16768ffd6101ff30ebf0cbda8cebe6915518bbad6cd2313d410e16e839e5c0d1",
+    "environment/beacon.glb": "eb3c8696640e9446cc7951586aa2c2f8c55a43ecb9630227f70fb79e7da50afb",
+    "environment/boat.blend": "37b7d4784df06b08d2bfa6c25ecc7b2bd0f12b4db51bf37c2c8d26cecb8a378d",
+    "environment/boat.glb": "71b42a8802a497686c4bf331e1180c5a6a79fcb617b53a19adccbc308e7a69bf",
+    "environment/carriage.blend": "06d0cc16f858588f2a7c02ba232557eb34e3a9e32a6e0fb5fa45b923be367473",
+    "environment/carriage.glb": "98f202d035de5589d9d1434a45b42c1bfd095845b5039743b46a66c51a496232",
+    "environment/dock.blend": "4a738439112c0bc9bcdf10ec86ff8e9f2233f2f49b5bf6cfbe41dcc4e1c69a5e",
+    "environment/dock.glb": "c403eb56f13083553bc6180a9d8f9ee8c60e761d0f15d319d1bc0f1704ef112e",
+    "environment/engine.blend": "b8873f600b7a6a9a4d28a825fdb2b902fe14cbe9a94074e77018aedbc12e7869",
+    "environment/engine.glb": "fc0b70e7ae7f5588a3c4d4d8428f2ba9b824cc2045fe5fd4c51710ea67c58db1",
+    "environment/fog.blend": "845dfad831531d875f92182d28155df7fe46a2f8d0c51247912d48292a9ed3a4",
+    "environment/fog.glb": "f6b2a05d7204a395374bceb096d49a2e193d24a4b071476f62ab5909fb7d983b",
+    "environment/garden.blend": "1c8faaff61a274555df4cbdc5239224785a06bf21225dcc062356494f8ae49da",
+    "environment/garden.glb": "26c3435e20814994261c90061d74575054099911f7e61f02701f79e55381ce89",
+    "environment/meadow.blend": "38d992d0539a130caddc27a88030c84895424a9bc75788902bac362cc8c19b0f",
+    "environment/meadow.glb": "2e614004d72ea0bdf569a2dd94c81d87f6b144341157eea59da2f39e90edd594",
+    "environment/train.blend": "d81fd48c0be71621171704d95012bc649b09046477ab8a00fe395e197973bc67",
+    "environment/train.glb": "82b2368f4b9d1b6fdc4a2c123338b11b860e761c362cb29edf2df3af592a320f",
+    "lite/beacon.webp": "14559b45c328c249ccc1630c0211b7950ada666445c746b9479518bb14f55bcd",
+    "lite/dock.webp": "d543dbda517ea5a0030312c1e0a550d4b1d8762a3d85df9aef9251d0aaeb0c35",
+    "lite/fog.webp": "64efc415c31d8d427f0763572730cfff520a99273c106c24f9c83234f83afa5e",
+    "lite/garden.webp": "7b3c9354b3cc257422966310cd15bc410a21f115dbf3bdfcd15e04986a00430d",
+    "lite/meadow.webp": "f5c6ccdc6dfba60358843b74ca10f294b404418889ddc28cc559b1b01a8f8c9c",
+    "lite/train.webp": "74d924b09a7beac77e1623acf80f404e16ced455a6234de66903f89c8f159b6a",
+    "sources/tao-master.png": "3c560d7cbb8bbe414acf0c380b4c1deb2b8d3ac0517f2171e2ef36402a2d5ff6",
+    "sources/tao-master.svg": "6bec663ed6413e0f1f0005a412e0d7b31f5fec8b24a9d3a4b904459fbb287a89",
+    "sources/wun-master.png": "90abdf5de387500b21a644c115987137ad6dfd035adf6cc42cfcf8c36d8558e3",
+    "sources/wun-master.svg": "8dd452577192c50815723e54f375da5394d2996765be03a7da163b387537715b",
+    "sources/young-master.png": "ddd305f17b35337eca60af16a21abe1f373bcdf354e38a7bc69dcdf7f9f753d7",
+    "sources/young-master.svg": "4b580a8bb0cf4b68ea150311d35779a724b8e32ee4c6f86f1cb1796a29704913",
+    "turntables/beacon-scene.webp": "1631d0b789ef195d53577dbf6bac2c3d21ef4b7ecf466147f0bf14e86edd5daa",
+    "turntables/beacon.webp": "65d114a6aa0694ee87f02666da83340118842ad238770b4e1ffd993d352f2244",
+    "turntables/boat-scene.webp": "ab1dc5ab13c341ed60a321fc0a4a0c48fa04a6bc6e9ad454fe50530b41eb4605",
+    "turntables/boat.webp": "f978afeec8e00028fbc9018b6fb6280077947ef105e559feb8e30713ec34f3f9",
+    "turntables/carriage-scene.webp": "46b3047e368009878213c69bdd1b8de8f556ce2adc390b969089d624c5f271be",
+    "turntables/carriage.webp": "599070e9089083f67070382774dec4ef11038467af9f7acda288ebb21888b6cf",
+    "turntables/dock-scene.webp": "ce0fbae3dc36af55a76244ceb50372da8a678c28dcfc3e4e357bf212313cfab4",
+    "turntables/dock.webp": "66c0c988d2a257e87d6c896197be8ecc4b3679dc44898c88b5b21ab8edb9409b",
+    "turntables/engine-scene.webp": "d2f56c789cf5e371fead18fcd182a3d394832c3d6959afd44161cf420762745f",
+    "turntables/engine.webp": "956fb1c0bc025e09cd973a460dcbf29d4b2e6bc96d0a73e7d4b345a0db9c20b6",
+    "turntables/fog-scene.webp": "f6976c72ef4216b43d25ecf37fa13300364b7cb6cfe9cfe85394ea34346462b0",
+    "turntables/fog.webp": "db653cc0ea0297f5f4041a379a6910b4b315a259b81970b2a053b6fcb20585a1",
+    "turntables/garden-scene.webp": "a86e303df5ebc8b8cc347015434979b7588f9ae884233f7a9e9958392162ab1d",
+    "turntables/garden.webp": "76994044e6d8592f53e088e329910419ae474574fa7ecfb6805434c38eb7fd74",
+    "turntables/meadow-scene.webp": "435231159bbf2fdb154417f017285f7de7b35cc8e13c449705f12d15051fcda6",
+    "turntables/meadow.webp": "a6b19e66a6c662cdf3d05ac8bb5601f2e8ac4a3ecfa7144cc3e6b680789f822f",
+    "turntables/tao-idle.webp": "bc12889a49e15eb2fde008a3218dc4fbe840f7008e956a95053fa8e54486dcef",
+    "turntables/tao-load.webp": "73b8f08136cb3215514b34805418026cdf30cfdaa139d16768c755da3dd2ee07",
+    "turntables/tao-timetable.webp": "bf7d2974df527ab28aa2d38cb2124269f2bd21f0d62f7df7284ed19c79dc80a2",
+    "turntables/tao-wave.webp": "dd343fdabfe5ab962ccd457cc2ba10e1b4a418bfb78231a6f549240ddc768497",
+    "turntables/tao.webp": "980eb75b6ae0bf9c7db347ceef120f2db432ae20491c0d9b8307513a53a03d5e",
+    "turntables/train-scene.webp": "c22fca038518241295fca3887f0b3a4bfa747b93a3e867c4e58a4aec6d9edb7f",
+    "turntables/train.webp": "ed874781c737b91bf25a80ca935a9b2cb89232cd17565dc371f007b30476d11c",
+    "turntables/wun-count.webp": "cad3444eec3d74a9c15a1249f287580aaf8154657817dcd61ad5618a5aaca93a",
+    "turntables/wun-hop.webp": "410184bf9981b420ca4699a21b5efed672ebe219a0080e137321ca85e08f6eab",
+    "turntables/wun-idle.webp": "f25c17ec7e7b9a7efeff2df7a054410095bcb5b69faca1b87e553b9b69af03c8",
+    "turntables/wun-wave.webp": "412c5dc5a819dcf03bad328529a1d643d91246d9bf17e2a08c0aa4f29cbe91ad",
+    "turntables/wun.webp": "fa97fac673ab64d8387a797641409273f59329646b643ec7ea2b96787dfbb691",
+    "turntables/young-hop.webp": "8bc7f5ae25340892c3a80078d2644d40e3eef0be306bd16200df95e70457e222",
+    "turntables/young-idle.webp": "4d48384da371c3b1a245db1c555d6770a37202eee5e27ef003497b3abe53e84b",
+    "turntables/young-wave.webp": "76e795de3d610f1eb81bd905a6219e1a50ac5c929579bbd75771f2627d46d01a",
+    "turntables/young.webp": "5565db50b526ce2dce9fab8fd97cbe7c542c98acab21cc5845080e2c75c7ab25"
+  },
+  "mediumModelBytes": 2948448,
+  "liteBytes": 35198,
+  "reusedException": "Tumtum: unchanged Relief-approved garden GLB, 657692B/9688triangles/24bones. New friends <=600KiB/8000triangles; whole pack remains below Medium budget."
+}
