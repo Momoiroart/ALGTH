@@ -4,6 +4,7 @@
 // computer's bands (E13 table.outer) or loops (E15 table.then): that would show how many rows each pass of the outer
 // loop, or each loop, makes.
 import { useEffect, useMemo, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowRight, Flag, Minus, Play, Plus } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { lineList } from '../copy.ts';
@@ -62,6 +63,9 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
     const next = document.getElementById(col + 1 < width ? cellId(round, col + 1) : cellId(round + 1, 0)) ?? document.getElementById(`${id}-answer`);
     // Enter at a round's last box steps to the next round (S2 hook); an IME's Enter only ends its composition.
     if (col + 1 === width && next) cue('step');
+    // Enter moves the focus inside this handler, so the blur and the focus would land in one render and the commit's beat
+    // would be lost: settle the cell first, in its own render (as the browser's own Tab does).
+    flushSync(() => onLeaveCell?.());
     next?.focus();
   };
   // Below 760 px the "→ line N" strip and the column headers stick to the top of the screen (trace.css). Their measured

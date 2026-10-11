@@ -69,14 +69,15 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   })();
   const moon = new THREE.Mesh(own(new THREE.PlaneGeometry(6.4, 6.4)), own(new THREE.MeshBasicMaterial({ color: 0xffffff, map: crescent, transparent: true, depthWrite: false, fog: false })));
   moon.position.set(16, 13, -58); moon.lookAt(0, 0, 0); group.add(moon);
-  const moonHalo = new THREE.Sprite(glowMat(0xffe9b8, 0.55)); moonHalo.position.copy(moon.position); moonHalo.scale.setScalar(14); group.add(moonHalo);
+  // Low (≤ 60 draw calls, plan §1.7) keeps the moon but not its halo, the stars, the flowers or the trees' top crowns.
+  if (!low) { const moonHalo = new THREE.Sprite(glowMat(0xffe9b8, 0.55)); moonHalo.position.copy(moon.position); moonHalo.scale.setScalar(14); group.add(moonHalo); }
   const starCount = low ? 60 : 140; const stars = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
     const yaw = rand() * Math.PI * 2, pitch = 0.32 + rand() * 1.1;
     stars.set([Math.cos(yaw) * Math.cos(pitch) * 90, Math.sin(pitch) * 90, Math.sin(yaw) * Math.cos(pitch) * 90], i * 3);
   }
   const starGeo = own(new THREE.BufferGeometry()); starGeo.setAttribute('position', new THREE.BufferAttribute(stars, 3));
-  group.add(new THREE.Points(starGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xffffff, size: 0.9, transparent: true, depthWrite: false, fog: false }))));
+  if (!low) group.add(new THREE.Points(starGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xffffff, size: 0.9, transparent: true, depthWrite: false, fog: false }))));
 
   // Light: a warm low sun behind the hills on the left, the moon's cool light from the right, a blue sky dome.
   scene.add(new THREE.HemisphereLight(0xbcc6f4, 0x4f5f44, 1.1));
@@ -134,7 +135,7 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   const greens = [0x6caa62, 0x82bd6e, 0x5d9b5a];
   scatter(own(new THREE.ConeGeometry(0.06, 0.22, 3)), toon(0xffffff), low ? 260 : 520, () => { const [x, z] = spot(1.05); return { x, z, y: 0.08, s: 0.7 + rand() * 0.6, color: greens[Math.floor(rand() * 3)] }; });
   const blooms = [0xf6b6c8, 0xfff1a8, 0xffffff, 0xc9b6f6];
-  scatter(own(new THREE.IcosahedronGeometry(0.07, 0)), toon(0xffffff), low ? 50 : 110, () => { const [x, z] = spot(1.1); return { x, z, y: 0.09, s: 0.8 + rand() * 0.6, color: blooms[Math.floor(rand() * 4)] }; });
+  if (!low) scatter(own(new THREE.IcosahedronGeometry(0.07, 0)), toon(0xffffff), 110, () => { const [x, z] = spot(1.1); return { x, z, y: 0.09, s: 0.8 + rand() * 0.6, color: blooms[Math.floor(rand() * 4)] }; });
   // Bushes along the island, two of them close to the lens on each side (near-miss foreground, D5/D6).
   const bushGeo = own(new THREE.IcosahedronGeometry(0.6, 1));
   scatter(bushGeo, toon(0x62a35a), 16, i => { const [x, z] = i < 4 ? [(i % 2 ? 1 : -1) * (3.4 + rand() * 0.8), 1.6 + rand() * 1.4] : spot(1.8); return { x, z, y: 0.15, s: i < 4 ? 1.3 + rand() * 0.4 : 0.6 + rand() * 0.7 }; });
@@ -142,7 +143,7 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   const trees = [[-5.2, -2.4, 1.1], [5.4, -4, 1.2], [-5.8, -8.5, 1.3], [5.4, -11.5, 1.2], [-4.9, -15.5, 1.3], [4.5, -19, 1.1], [-7.4, 1.4, 1.2]] as const;
   scatter(own(new THREE.CylinderGeometry(0.1, 0.14, 1.3, 6)), toon(0x6b4a2f), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 0.6 * trees[i]![2], s: trees[i]![2] }));
   scatter(own(new THREE.IcosahedronGeometry(0.85, 1)), toon(0x6fb06a), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 1.75 * trees[i]![2], s: trees[i]![2] }));
-  scatter(own(new THREE.IcosahedronGeometry(0.5, 1)), toon(0xa3d67f), trees.length, i => ({ x: trees[i]![0] + 0.25, z: trees[i]![1] + 0.2, y: 2.25 * trees[i]![2], s: trees[i]![2] }));
+  if (!low) scatter(own(new THREE.IcosahedronGeometry(0.5, 1)), toon(0xa3d67f), trees.length, i => ({ x: trees[i]![0] + 0.25, z: trees[i]![1] + 0.2, y: 2.25 * trees[i]![2], s: trees[i]![2] }));
   // Near reeds at the water's edge.
   scatter(own(new THREE.ConeGeometry(0.05, 1, 5)), toon(0x5f8f4e), 26, i => { const side = i % 2 ? 1 : -1; return { x: side * (5.2 + rand() * 1.6), z: 2.6 - rand() * 2, y: 0.25, s: 0.8 + rand() * 0.5 }; });
 

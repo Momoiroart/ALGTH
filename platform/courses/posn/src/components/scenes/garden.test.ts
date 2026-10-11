@@ -389,7 +389,7 @@ describe('Mok in 3D (the Owner 11 Oct 10:03: faces and expressions)', () => {
     const THREE = await import('three');
     const { createMok } = await import('./mok3d.ts');
     const mok = createMok(color => new THREE.MeshBasicMaterial({ color }));
-    const [, , , , smile, oh] = mok.group.children;
+    const [, , smile, oh] = mok.group.children;
     expect([smile!.visible, oh!.visible]).toEqual([true, false]);
     mok.face('whoa'); expect([smile!.visible, oh!.visible]).toEqual([false, true]);
     mok.face('happy'); expect([smile!.visible, oh!.visible]).toEqual([true, false]);

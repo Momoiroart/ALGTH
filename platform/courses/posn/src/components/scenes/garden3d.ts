@@ -109,6 +109,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   tumtum.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh); });
   for (const mesh of meshes) {
     mesh.material = toon(((mesh.material as THREE.MeshStandardMaterial).color ?? new THREE.Color(0xffffff)).getHex());
+    // Low skips the outline copies: his 14 parts drawn twice are the biggest share of Low's 60 draw calls (plan §1.7).
+    if (stage.tier === 'low') continue;
     let hull: THREE.Mesh;
     const skinned = mesh as THREE.SkinnedMesh;
     if (skinned.isSkinnedMesh) { const copy = new THREE.SkinnedMesh(mesh.geometry, outline); copy.bind(skinned.skeleton, skinned.bindMatrix); hull = copy; }
@@ -119,12 +121,17 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // Tumtum's face (the Owner 10:03): blush on his cheeks (on the head bone, so they follow every clip), a blink every few
   // seconds and happy squinted eyes after a fitting answer, applied on top of the clip's own eye pose.
   const head = tumtum.getObjectByName('Head'); const eyeL = tumtum.getObjectByName('EyeL'); const eyeR = tumtum.getObjectByName('EyeR');
-  if (head) for (const side of [-1, 1]) { const cheek = new THREE.Mesh(geo.cheek, cheekMat); cheek.position.set(side * 0.155, 0.07, 0.185); cheek.scale.set(1, 0.62, 0.3); head.add(cheek); }
+  if (head) {
+    const cheeks = new THREE.InstancedMesh(geo.cheek, cheekMat, 2); const spot = new THREE.Object3D();
+    [-1, 1].forEach((side, i) => { spot.position.set(side * 0.155, 0.07, 0.185); spot.scale.set(1, 0.62, 0.3); spot.updateMatrix(); cheeks.setMatrixAt(i, spot.matrix); });
+    head.add(cheeks);
+  }
   let happyUntil = 0; let blinkClock = 0;
   const faceAfterMix = (dt: number, now: number) => {
     blinkClock += dt;
     const squint = now < happyUntil ? 0.4 : blinkClock % 4.2 < 0.12 ? 0.1 : 1;
-    if (squint !== 1) for (const eye of [eyeL, eyeR]) if (eye) eye.scale.y *= squint;
+    // Only while a clip writes the eye pose each frame (with no clip the squash would compound frame after frame).
+    if (squint !== 1 && playing) for (const eye of [eyeL, eyeR]) if (eye) eye.scale.y *= squint;
   };
   const mixer = new THREE.AnimationMixer(tumtum);
   const clip = (name: string) => { const found = THREE.AnimationClip.findByName(gltf.animations, name); return found ? mixer.clipAction(found) : null; };
@@ -143,7 +150,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // Mok's fog (the Owner 09:29): soft layered puffs that roll slowly, low over the unfinished end of the path, thick near
   // the ground and thin above; Mok himself, a 3D cloud with a face, sits in the front of his fog.
   const fogBank = new THREE.Group(); root.add(fogBank);
-  fogSprites = ([[-1.9, 0.3, 0.2, 2.6], [-0.6, 0.25, 0.5, 2.9], [0.9, 0.3, 0.3, 2.7], [2.1, 0.35, -0.2, 2.4], [-1.2, 0.55, -0.8, 3.2], [0.4, 0.6, -0.9, 3.4], [-2.6, 0.5, -1.6, 3]] as const).map(([x, y, z, size]) => {
+  // Low keeps the four lowest puffs (plan §1.7: Low ≤ 60 draw calls).
+  fogSprites = ([[-1.9, 0.3, 0.2, 2.6], [-0.6, 0.25, 0.5, 2.9], [0.9, 0.3, 0.3, 2.7], [2.1, 0.35, -0.2, 2.4], [-1.2, 0.55, -0.8, 3.2], [0.4, 0.6, -0.9, 3.4], [-2.6, 0.5, -1.6, 3]] as const).slice(0, stage.tier === 'low' ? 4 : 7).map(([x, y, z, size]) => {
     const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: FOG, transparent: true, opacity: FOG_OPACITY, depthWrite: false }));
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; sprite.userData.size = size; fogBank.add(sprite); return sprite;
   });
@@ -172,7 +180,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
 
   let world: World | null = null; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
   let focusRow = -1; let dwellRow = -1; let tumtumRow = -1; let moveId = 0; let lanternId = 0; let liftGen = 0; let dwell: ReturnType<typeof setTimeout> | undefined;
-  let lifted = false; let thin = 0; let fogGen = 0; let shown = ''; let openNext: boolean | null = null;
+  let lifted = false; let thin = 0; let pushes = 0; let fogGen = 0; let shown = ''; let openNext: boolean | null = null;
   let settledPlots = new Map<number, World['rounds'][number]>();
   const fogAt = new THREE.Vector3();
 
@@ -372,11 +380,15 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       // and cannot check leave it where it was.
       // Read only when a beat moves on (react, then idle) or on the first draw: a round still being typed counts as unsettled,
       // so reading it mid-typing would thicken the fog for no answer.
-      if (firstFog || (changed && (phase === 'react' || phase === 'idle'))) thin = next.rounds.length ? next.rounds.filter(each => each.sprout).length / next.rounds.length : 0;
+      // It only ever thins (review: a look-again round that lowered the share thickened the fog, punishing a wrong value).
+      const share = next.rounds.length ? next.rounds.filter(each => each.sprout).length / next.rounds.length : 0;
+      if (firstFog) thin = share; else if (changed && (phase === 'react' || phase === 'idle')) thin = Math.max(thin, share);
       const lastK = (open.at(-1)?.row ?? next.given) - next.given;
-      const end = plotSpot(lastK + 2 + 1.6 * thin); fogAt.set(end.x, 0, end.z);
       const pushed = changed && phase === 'react' && director.verdict === 'fits';
-      if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin), pushed);
+      // Each fitting react also leaves a lasting step back and a little less fog (capped), so a push never just bounces.
+      if (pushed) pushes = Math.min(pushes + 1, 4);
+      const end = plotSpot(lastK + 2 + 1.6 * thin + 0.35 * pushes); fogAt.set(end.x, 0, end.z);
+      if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
         lifted = true; fogGen++; moodOf('happy'); const gen = ++liftGen; const start = performance.now();

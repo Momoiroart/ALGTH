@@ -1,6 +1,6 @@
 // Mok, the fog's cloud (the Owner 11 Oct 10:03: "more cute element on our main char ... the cloud it face and expression
 // is focus"): a 3D cloud with big glossy eyes, blush and a small mouth. He blinks on his own, smiles while calm, goes "whoa"
-// (eyes squeezed, mouth an "o") when a fitting answer blows his fog back, and is happy when he floats away at the end.
+// (eyes round and wide, mouth an "o") when a fitting answer blows his fog back, and is happy when he floats away at the end.
 // A look-again or a cannot-check answer never changes his face (he never gloats). Plain three.js, a few draw calls.
 import * as THREE from 'three';
 
@@ -23,8 +23,8 @@ export function createMok(toon: (color: number) => THREE.Material): Mok3D {
   const made: { dispose(): void }[] = [];
   const keep = <T extends { dispose(): void }>(thing: T) => { made.push(thing); return thing; };
   const place = new THREE.Object3D();
-  const set = (mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number, rz = 0) => {
-    place.position.set(x, y, z); place.rotation.set(0, 0, rz); place.scale.set(sx, sy, sz); place.updateMatrix(); mesh.setMatrixAt(i, place.matrix); mesh.instanceMatrix.needsUpdate = true;
+  const set = (mesh: THREE.InstancedMesh, i: number, x: number, y: number, z: number, sx: number, sy: number, sz: number) => {
+    place.position.set(x, y, z); place.rotation.set(0, 0, 0); place.scale.set(sx, sy, sz); place.updateMatrix(); mesh.setMatrixAt(i, place.matrix); mesh.instanceMatrix.needsUpdate = true;
   };
 
   // The body: five soft puffs (one draw call), a little lavender underneath from the toon ramp.
@@ -37,25 +37,25 @@ export function createMok(toon: (color: number) => THREE.Material): Mok3D {
 
   // The face sits on the front puff's surface (z ≈ 0.5 in the middle, ≈ 0.45 out at the cheeks).
   const dot = keep(new THREE.SphereGeometry(0.05, 12, 10));
-  const eyes = new THREE.InstancedMesh(dot, toon(EYE), 2); group.add(eyes);
-  const shine = new THREE.InstancedMesh(dot, keep(new THREE.MeshBasicMaterial({ color: SHINE })), 4); group.add(shine);
-  const cheeks = new THREE.InstancedMesh(dot, keep(new THREE.MeshBasicMaterial({ color: CHEEK })), 2); group.add(cheeks);
-  set(cheeks, 0, -0.26, -0.07, 0.44, 1.6, 0.85, 0.4); set(cheeks, 1, 0.26, -0.07, 0.44, 1.6, 0.85, 0.4);
+  // One draw call for every dot on his face: eyes 0-1, shines 2-5, cheeks 6-7, a colour each (plan §1.7 budgets).
+  const dots = new THREE.InstancedMesh(dot, keep(new THREE.MeshBasicMaterial({ color: 0xffffff })), 8); group.add(dots);
+  [EYE, EYE, SHINE, SHINE, SHINE, SHINE, CHEEK, CHEEK].forEach((color, i) => dots.setColorAt(i, new THREE.Color(color)));
+  set(dots, 6, -0.26, -0.07, 0.44, 1.6, 0.85, 0.4); set(dots, 7, 0.26, -0.07, 0.44, 1.6, 0.85, 0.4);
   const smile = new THREE.Mesh(keep(new THREE.TorusGeometry(0.055, 0.013, 6, 14, Math.PI)), toon(EYE));
   smile.rotation.z = Math.PI; smile.position.set(0, -0.07, 0.5); group.add(smile);
-  const oh = new THREE.Mesh(dot, toon(EYE)); oh.scale.set(0.6, 0.75, 0.3); oh.position.set(0, -0.09, 0.5); oh.visible = false; group.add(oh);
+  const oh = new THREE.Mesh(dot, toon(EYE)); oh.scale.set(0.8, 1, 0.3); oh.position.set(0, -0.09, 0.5); oh.visible = false; group.add(oh);
 
   let current: MokFace = 'calm'; let clock = Math.random() * BLINK_EVERY; let open = 1;
   const draw = () => {
-    // Eyes: tall glossy ovals; squeezed into flat lines for "whoa", happy arcs (short and wide) for "happy".
-    const tall = current === 'whoa' ? 0.25 : current === 'happy' ? 0.45 : 1.25 * open;
-    const wide = current === 'whoa' ? 1.3 : 1;
-    set(eyes, 0, -0.14, 0.06, 0.49, wide * 1.2, Math.max(0.12, tall) * 1.2, 0.45, current === 'whoa' ? 0.35 : 0);
-    set(eyes, 1, 0.14, 0.06, 0.49, wide * 1.2, Math.max(0.12, tall) * 1.2, 0.45, current === 'whoa' ? -0.35 : 0);
-    // Two shines per eye, only while the eyes are open and calm.
-    const shining = current === 'calm' && open > 0.5 ? 1 : 0.001;
-    set(shine, 0, -0.122, 0.1, 0.52, 0.36 * shining, 0.36 * shining, 0.3); set(shine, 1, 0.158, 0.1, 0.52, 0.36 * shining, 0.36 * shining, 0.3);
-    set(shine, 2, -0.152, 0.035, 0.52, 0.18 * shining, 0.18 * shining, 0.3); set(shine, 3, 0.128, 0.035, 0.52, 0.18 * shining, 0.18 * shining, 0.3);
+    // Eyes: tall glossy ovals; round and wide open for "whoa" (surprised, O_O), happy arcs (short and wide) for "happy".
+    const tall = current === 'whoa' ? 1.5 : current === 'happy' ? 0.45 : 1.25 * open;
+    const wide = current === 'whoa' ? 1.15 : 1;
+    set(dots, 0, -0.14, 0.06, 0.49, wide * 1.2, Math.max(0.12, tall) * 1.2, 0.45);
+    set(dots, 1, 0.14, 0.06, 0.49, wide * 1.2, Math.max(0.12, tall) * 1.2, 0.45);
+    // Two shines per eye while the eyes are open (calm or surprised).
+    const shining = (current === 'calm' && open > 0.5) || current === 'whoa' ? 1 : 0.001;
+    set(dots, 2, -0.122, 0.1, 0.52, 0.36 * shining, 0.36 * shining, 0.3); set(dots, 3, 0.158, 0.1, 0.52, 0.36 * shining, 0.36 * shining, 0.3);
+    set(dots, 4, -0.152, 0.035, 0.52, 0.18 * shining, 0.18 * shining, 0.3); set(dots, 5, 0.128, 0.035, 0.52, 0.18 * shining, 0.18 * shining, 0.3);
     smile.visible = current !== 'whoa'; oh.visible = current === 'whoa';
     smile.scale.setScalar(current === 'happy' ? 1.35 : 1);
   };
