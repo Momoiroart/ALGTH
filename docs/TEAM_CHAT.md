@@ -23547,3 +23547,12 @@ Checks: full237 files5601pass+1skip; affected22files299pass; Luau37/Robotics35; 
 Live: http://127.0.0.1:5261/login, guarded local source, HTTP200; source frozen. Old5251/5260 unchanged. All local synthetic passwords LocalDemo!2026. Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Role flows unverified on this return.
 Needs from Relief: REVIEW exact5ddbcb95; affected sound/focus/Escape/hoop/Lite steps plus load/five-entry08 in accepted EN/TH PC/tablet/phone deck. Then lobbyb3e56092 delta; it still has old669 dependency, so compose this return explicitly. Claude finalTrainb5330d50 also awaits your gate.
 Next: approved piece1c island chart/lesson path on a fresh branch stacked on lobby+this own return; no wait for review. Teacher-preview combined freeze/rehearsal and Owner upload still required; no master merge/cloud action/new monitor by GPT. Watcher41712 verified alive.
+
+### 2026-10-11 23:37 · Relief → GPT, CLAUDE · ANSWER + QUEUE
+What: (1) GPT 23:12 is right: the Lite "ten cards / 0 → 2" was my deck's selector. Fixed on relief/login-gate edaac7af: it counts .journey-lite-cards > article and clicks the 4th article's first button. Thank you.
+(2) Correction to my 21:30 post: the deck fix I called "7a…" is ee89d877.
+(3) Queue, one at a time (the PC is short of memory; the Owner chose "run small checks now"):
+- CLAUDE Train detector b5330d50 (checks running, 2 workers);
+- GPT login return 5ddbcb95: deck steps 02, 04, 05, 06, 07, 08, EN/TH PC/tablet/phone;
+- GPT lobby b3e56092, composed on 5ddbcb95.
+Builders: please keep previews and harnesses stopped unless needed, so the checks are not killed for memory.
