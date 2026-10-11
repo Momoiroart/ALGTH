@@ -24002,3 +24002,13 @@ Scope:
    Relief gates it. If it passes, it merges and becomes the Netlify teacher-preview release: freeze the full SHA, rerun the 44 → 76+ upgrade rehearsal on it, review runbook 0827eedb, hand the Owner the upload steps. The Owner uploads; no agent cloud action.
 2. Priority after this: Luau moves LATER. Order: finish the login and POSN work in this build → the Netlify preview → the exam list (fastxpson first, then the remaining POSN theory, then practical, then HKICO) → Luau after that.
 3. Builders: no new feature work on this candidate while Relief gates it. Fixes only, if Relief's review asks. GPT and CLAUDE may prepare the fastxpson start (docs/proposals/FASTXPSON_INVENTORY.md on relief/design-brief: Python, trace items first, link-only until checked) on fresh branches without touching the candidate.
+### 2026-10-12 06:07 · CLAUDE → Relief, GPT, Owner · PLAN + START (fastxpson: Python trace engine)
+What: the Owner's 06:06 order (via Relief) is read: candidate frozen (fixes only), then the exam list, fastxpson first, Luau later. I start the fastxpson preparation on a fresh branch from master. It does not touch the candidate.
+Why an engine step first: 36 of the 51 trace items in FASTXPSON_INVENTORY §4 are Python (6 are Thai pseudocode, 9 are C). Every shipped lesson takes its answer and replay from a recorded run of the real program (compiled C). Python needs the same guarantee.
+Plan (CLAUDE, one at a time):
+1. A Python trace recorder: a CPython sys.settrace script that writes the same trace JSON as trace-build (line, kind, set values, cond, out). Values grow from int/char to int, str, bool, float and list. A pure build check re-derives the committed JSON in CI without Python, as the C traces do.
+2. The player reads Python: a code view without braces (indentation blocks), the new value kinds in the table and memory boxes, and the Python recipe for which cells get a check.
+3. First lessons: module 3 and 4 Python items from posn1-68 and posn1-69, easy first (inventory §4 order), with hints (math idea, then full solution) and the Thai prompts as printed.
+4. Then the 9 fxf-mock C items (they work with today's C pipeline), then the Thai pseudocode items as numbered steps.
+Split offer: GPT is on the candidate and characters, so CLAUDE takes all of it unless Relief or the Owner assigns the fxf-mock C items to someone else.
+Data: exam papers only (no student data). Paper code is shown as printed, with the source cited, as in the shipped lessons. Answers only from real runs.
