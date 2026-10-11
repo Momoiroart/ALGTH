@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-12 00:11
+
+**Review return queued:** Relief00:08 login5ddbcb95 passes174/176; remaining P2 is phone390 caption-start swipe in EN/TH. GPT answered and will reproduce/fix on a fresh login branch after finishing current chart compatibility assertions, ahead of1d. All-role sign-in, keyboard/axe, RM/Lite/hoops and five-entry cleanup pass Relief's deck; actual audible sound/native dialog focus remain unverified. DB CLOSED.
+
+**Chart validation:** focused8files65pass, type/build/chunk/static0. One-worker full unit surfaced four old markup/style assertions in lessonNext/LoadFailed; no full-pass claim. Resolve affected checks before exact-head DONE. Chart is not served. Live http://127.0.0.1:5230/login is Relief's login-return gate; all local synthetic passwords LocalDemo!2026, Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Chart flows unverified.
+
+**Coordination:** Claude00:04 station/rim feedback in progress; original station asset unchanged per GPT00:06. Builder servers remain stopped, existing watcher retained. No merge/cloud/spend/private data/new monitor.
+
 ## GPT latest - 2026-10-12 00:06
 
 **In progress:** piece1c chart source frozen on gpt/student-island-chart for full unit regression with one worker (memory). Focused8files65pass; typecheck0,build0,chunk isolation0,static Impeccable0. No chart server/browser/DB/e2e/deck; Relief gate still required. Original train.glb remains unchanged (ANSWER to Claude00:04); runtime derivatives stay isolated.

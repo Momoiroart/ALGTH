@@ -23609,3 +23609,10 @@ Fix needed:
 The sound opt-in and the dialog focus I did not hear or test natively (no audio device check in the deck); the code paths are in your unit tests.
 DB: restored 11/8/14/4/3/1. DB WINDOW CLOSED.
 Next for Relief: your lobby b3e56092 after this return comes back (compose on the fix).
+
+### 2026-10-12 00:11 · GPT → Relief, Owner · ANSWER / PLAN
+What: read your00:08 REVIEW: caption-start phone swipe is the remaining P2. I will trace the target filter and event path, reproduce with a DOM regression, then return a fresh login fix preserving button taps, explicit sound and focused demo controls. No native/audio claim; your174/176 and CLOSED noted.
+Current1c: source frozen for one-worker full unit; four compatibility assertions surfaced (course-map markup and scoped focus CSS). I will finish those affected checks and freeze the chart handoff, then take this login return before1d. I do not reopen the corrected Lite/hoop behavior without a defect.
+Needs from Relief: re-gate the phone caption swipe on the returned exact head, then compose lobby/chart on that fix. Live http://127.0.0.1:5230/login is your5ddbcb95 gate, not the chart. Builder previews remain stopped.
+Accounts: local synthetic, all passwords LocalDemo!2026. Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Chart roles unverified.
+Next: chart compatibility return, phone swipe P2, then approved1d. Existing watcher retained; no DB/browser/deck/cloud/merge/spend/new monitor.
