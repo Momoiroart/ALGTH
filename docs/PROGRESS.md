@@ -2226,3 +2226,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - In progress (GPT): all overnight Meshy art only on gpt/login-model-return; reuse station master, then canopy/train/gate/background/player and login/lobby/chart. No Claude lesson code edits.
 - Left: optimized derivatives, provenance/hash/budget checks, morning Relief gate and Owner art look; no merges while Owner asleep.
 - Decisions made: Owner directly answered "Approve this Mok upload and 30 credits" for the exact original runtime/mok.png → private Meshy textured GLB. One30-credit call only; no public upload, extra retry or deployment authorized by that answer. Overnight full-art scope follows Relief00:56 relay.
+
+### Overnight art decision and progress — 12 October 2026 01:23
+- Decisions made: Owner directly said "Approve private art uploads, up to 300 credits" in GPT's session. Covers original station concept and our own Train/login renders to private Meshy tasks for canopy, engine/cart, detector, plants/signal and player. Separate from Mok30. No Community, merge, deployment, real school data or unquoted retries.
+- In progress (GPT): art-only overnight takeover per Relief00:56. Reuse Claude's station master39, optimize derivatives, make the remaining art and provide provenance/wiring notes for morning Claude/Relief gates.
+- Credit ledger: shared610 after Claude39; Mok30 task01a12c20-c010-72e1-a30d-14b40a25d6db completed→580; canopyconcept9 task01a12c30-089f-7136-8a68-7588498a3450 completed→571. Additional300 used9,291left. Canopymodel30 quoted next. All rejected/validation-failed calls cost0.
+- Checks: affected login/art41unit tests and typecheck pass. Browser/DB/decks belong to Relief. New art and combined candidate are not live or approved yet; existing5230login and5229Train remain separate older candidates.
+
