@@ -33,6 +33,8 @@ export interface Stage {
   onFrame(listener: () => void): void;
   /** Starts the deferred device probe once the island's models are in (deferProbe). */
   probe(): void;
+  /** Called when the tier drops after the island was built (Low drops the extras it left out at build time). */
+  onTier(listener: (tier: Tier) => void): void;
   render(): void;
   dispose(): void;
 }
@@ -72,11 +74,13 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   placeCamera();
 
   const listeners: (() => void)[] = [];
+  const tierListeners: ((tier: Tier) => void)[] = [];
   const loop = createRenderLoop({
     canvas, renderer,
     draw: () => { for (const each of shadows) each.mesh.position.set(each.target.position.x, 0.03, each.target.position.z); renderer.render(scene, camera); },
     resize: (width, height) => { camera.aspect = width / height; camera.updateProjectionMatrix(); },
     onReady: options.onReady, onLost: options.onLost, deferProbe: options.deferProbe,
+    onTier: tier => { for (const listener of tierListeners) listener(tier); },
     onFrame: () => { for (const listener of listeners) listener(); },
   });
 
@@ -108,6 +112,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     onFrame(listener) { listeners.push(listener); },
     render: loop.wake,
     probe: loop.probe,
+    onTier(listener) { tierListeners.push(listener); },
     dispose() {
       for (const each of shadows) scene.remove(each.mesh);
       blobGeo.dispose(); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose();

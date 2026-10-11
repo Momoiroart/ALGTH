@@ -118,6 +118,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
   outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.012;\n#include <project_vertex>'); };
   const meshes: THREE.Mesh[] = [];
+  const hulls: THREE.Mesh[] = [];
   tumtum.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh); });
   for (const mesh of meshes) {
     // The model's own painted texture on the stage's toon ramp (flat bands like the 2D cast).
@@ -130,7 +131,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     const skinned = mesh as THREE.SkinnedMesh;
     if (skinned.isSkinnedMesh) { const copy = new THREE.SkinnedMesh(mesh.geometry, outline); copy.bind(skinned.skeleton, skinned.bindMatrix); hull = copy; }
     else hull = new THREE.Mesh(mesh.geometry, outline);
-    mesh.parent?.add(hull); hull.position.copy(mesh.position); hull.quaternion.copy(mesh.quaternion); hull.scale.copy(mesh.scale);
+    hulls.push(hull); mesh.parent?.add(hull); hull.position.copy(mesh.position); hull.quaternion.copy(mesh.quaternion); hull.scale.copy(mesh.scale);
   }
   stage.shadow(tumtum, 0.55);
   // Blush on his cheeks, on the head bone so it follows every clip: placed from the face's front point in the rest pose.
@@ -557,6 +558,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     },
     dispose() { if (dwell) clearTimeout(dwell); replayGen++; dispose(); },
   };
+  // A probe or a step down that lands on Low after the build drops the outline copies, three fog puffs and the world's
+  // extras, as a Low build leaves them out (Relief 14:37 P3).
+  stage.onTier(tier => { if (tier !== 'low') return; for (const hull of hulls) hull.visible = false; fogSprites.slice(4).forEach(each => { each.visible = false; }); scenery.lower(); stage.render(); });
   stage.probe();
   return api;
 }

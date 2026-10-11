@@ -33,6 +33,18 @@ describe('the shared render loop', () => {
     expect(lost).toBe(1);
     loop.dispose();
   });
+  it('says when its tier drops after the view was built, so the view can drop its extras', () => {
+    vi.stubGlobal('requestAnimationFrame', () => 1);
+    vi.stubGlobal('cancelAnimationFrame', () => undefined);
+    const quality = new StageQuality();
+    const seen: string[] = [];
+    const loop = createRenderLoop({ canvas: fakeCanvas(), renderer: fakeRenderer(), draw: () => undefined, quality, deferProbe: true, onTier: tier => { seen.push(tier); } });
+    expect(loop.tier).toBe('medium');
+    quality.limit('low');
+    loop.probe();
+    expect(seen).toEqual(['low']);
+    loop.dispose();
+  });
   it('liteCeiling and antialiasFor read the page ceiling', () => {
     const before = pageQuality.tier;
     try {

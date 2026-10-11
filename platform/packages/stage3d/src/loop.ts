@@ -25,6 +25,8 @@ export interface RenderLoopOptions {
   onFrame?: (dt: number, now: number) => void;
   /** Wait for probe() before measuring: a view that is still loading its models would measure the load, not its scene. */
   deferProbe?: boolean;
+  /** The tier changed after the view was built (the probe's result or a step down): drop what the new tier leaves out. */
+  onTier?: (tier: Tier) => void;
 }
 
 export interface RenderLoop {
@@ -80,14 +82,14 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
         probe.push(gap); quality.probeFrames = probe.length;
         if (probe.length === 60) {
           const measured = probeTier(probe, coarse, nav.hardwareConcurrency ?? 0, nav.deviceMemory);
-          probe = null; tier = quality.limit(measured); canvas.dataset.tier = tier;
+          const before = tier; probe = null; tier = quality.limit(measured); canvas.dataset.tier = tier;
           if (tier === 'lite') { options.onLost?.(); return; }
-          ratio();
+          ratio(); if (tier !== before) options.onTier?.(tier);
         }
       } else if (busy && gap) {
         canvas.dataset.fps = String(Math.round(1000 / gap));
         // Only continuously requested frames count toward a step down (an idle wake's gap is not a slow frame).
-        if (quality.recordBusy(gap)) { tier = quality.tier!; canvas.dataset.tier = tier; ratio(); }
+        if (quality.recordBusy(gap)) { tier = quality.tier!; canvas.dataset.tier = tier; ratio(); options.onTier?.(tier); }
       }
       if (busy) raf = requestAnimationFrame(step);
       else if (idleTick) timer = setTimeout(() => step(performance.now()), IDLE_FRAME_MS);
@@ -126,7 +128,7 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     probe() {
       if (disposed || probe) return;
       // Another view on the page may have measured while this one loaded: take its ceiling instead of measuring again.
-      if (quality.tier !== null) { tier = quality.tier; canvas.dataset.tier = tier; if (tier === 'lite') { options.onLost?.(); return; } ratio(); wake(); return; }
+      if (quality.tier !== null) { const before = tier; tier = quality.tier; canvas.dataset.tier = tier; if (tier === 'lite') { options.onLost?.(); return; } ratio(); if (tier !== before) options.onTier?.(tier); wake(); return; }
       probe = []; wake();
     },
     dispose() {
