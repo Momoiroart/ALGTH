@@ -1,32 +1,15 @@
-// IslandStage3D (v3 plan §2.1, §2.3, §1.7): the shared 3D stage every lesson island builds on. A perspective camera at a
-// low eye height looking a little down, soft blob contact shadows under the characters (D10), a toon material ramp, a
-// camera that eases to a focus point (F3), quality tiers from the device and a 60-frame probe, and rendering only when
-// something changes. Each island brings its own sky, haze, light and scenery (gardenWorld.ts) and its react mapping.
-// Plain three.js (no R3F), loaded lazily on the full-mode path only; Lite and reduced motion never get here.
+// IslandStage3D (v3 plan §2.1, §2.3, §1.7): the 3D stage every lesson island builds on. A perspective camera at a low eye
+// height looking a little down, soft blob contact shadows under the characters (D10), a toon material ramp and a camera
+// that eases to a focus point (F3). The quality tiers and the draw-on-demand loop are the shared ones (@algorithmics/
+// stage3d, the student-side motion plan §4.1), so the islands, the login journey and the lobby keep one set of rules and
+// one measured ceiling per page. Each island brings its own sky, haze, light and scenery (gardenWorld.ts) and its react
+// mapping. Plain three.js, loaded lazily on the full-mode path only; Lite and reduced motion never get here.
 import * as THREE from 'three';
+import { createRenderLoop, pageQuality, type Tier } from '@algorithmics/stage3d';
 
-export type Tier = 'high' | 'medium' | 'low';
-/** Device pixel ratio cap per tier (plan §1.7). */
-export const DPR: Record<Tier, number> = { high: 1.5, medium: 1.25, low: 1 };
-const IDLE_FRAME_MS = 1000 / 24;
+export type { Tier } from '@algorithmics/stage3d';
 /** The focus move (plan §2.2: 600 ms, eased). */
 export const FOCUS_MS = 600;
-
-/** The starting tier from what the device says about itself; unknown memory counts as a school PC (Medium). */
-export function pickTier(env: { cores?: number; memory?: number; coarse?: boolean }): Tier {
-  if (env.coarse) return 'low';
-  if ((env.cores ?? 0) >= 8 && (env.memory ?? 0) >= 8) return 'high';
-  return 'medium';
-}
-/** One step down (the probe never steps up during a session). */
-export const lower = (tier: Tier): Tier => (tier === 'high' ? 'medium' : 'low');
-
-/** The 95th percentile of frame times, in ms. */
-export function p95(frames: readonly number[]): number {
-  if (!frames.length) return 0;
-  const sorted = [...frames].sort((a, b) => a - b);
-  return sorted[Math.min(sorted.length - 1, Math.floor(sorted.length * 0.95))]!;
-}
 
 const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 
@@ -46,31 +29,23 @@ export interface Stage {
   idle(tick: ((dt: number) => void) | null): void;
   /** Screen position of a world point, in CSS px from the canvas's top left (null when behind the camera). */
   project(point: THREE.Vector3): { x: number; y: number } | null;
-  /** Called after every resize and every camera move, so DOM overlays can follow. */
+  /** Called after every drawn frame (every resize and camera move), so DOM overlays can follow. */
   onFrame(listener: () => void): void;
   render(): void;
   dispose(): void;
 }
 
-export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () => void } = {}): Stage {
-  const nav = (typeof navigator === 'undefined' ? {} : navigator) as { hardwareConcurrency?: number; deviceMemory?: number };
-  let tier = pickTier({ cores: nav.hardwareConcurrency, memory: nav.deviceMemory, coarse: typeof window !== 'undefined' && !!window.matchMedia?.('(pointer: coarse)').matches });
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: tier === 'high', alpha: false, powerPreference: 'low-power' });
+export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () => void; onLost?: () => void } = {}): Stage {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: pageQuality.tier === 'high', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  const applyRatio = () => renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR[tier]));
-  applyRatio();
 
   // The scene; each island brings its own sky, haze, light and scenery (gardenWorld.ts for the Moon Garden).
   const scene = new THREE.Scene();
-
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 240);
   const ramp = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat);
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
   const materials: THREE.Material[] = [];
   const toon = (color: number) => { const made = new THREE.MeshToonMaterial({ color, gradientMap: ramp }); materials.push(made); return made; };
-  const geometries: THREE.BufferGeometry[] = [];
-  const keep = <G extends THREE.BufferGeometry>(made: G) => { geometries.push(made); return made; };
-
   const root = new THREE.Group(); scene.add(root);
 
   // Blob shadows: one soft disc texture, drawn once.
@@ -83,102 +58,57 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat); tex.needsUpdate = true; return tex;
   })();
   const blobMat = new THREE.MeshBasicMaterial({ map: blob, transparent: true, depthWrite: false }); materials.push(blobMat);
-  const blobGeo = keep(new THREE.PlaneGeometry(1, 1));
+  const blobGeo = new THREE.PlaneGeometry(1, 1);
   const shadows: { mesh: THREE.Mesh; target: THREE.Object3D }[] = [];
 
   // The camera rig: a point to look at, reached over FOCUS_MS from wherever the camera is.
   // About 25° down (plan §2.1: 30-35° at the plot itself, since the camera looks a little past it): the horizon stays in view.
   const offset = new THREE.Vector3(0, 2.9, 6.3);
   const look = new THREE.Vector3(0, 0, -2); const lookFrom = look.clone(); const lookTo = look.clone();
-  let moveAt = -Infinity; let dist = 1, distFrom = 1, distTo = 1, moveMs = FOCUS_MS;
-  const placeCamera = (at: THREE.Vector3) => { camera.position.copy(at).addScaledVector(offset, dist); camera.lookAt(at.x, at.y + 0.4, at.z); };
-  placeCamera(look);
+  let dist = 1, distFrom = 1, distTo = 1; let moveId = 0;
+  const placeCamera = () => { camera.position.copy(look).addScaledVector(offset, dist); camera.lookAt(look.x, look.y + 0.4, look.z); };
+  placeCamera();
 
   const listeners: (() => void)[] = [];
-  const ticks: ((dt: number, now: number) => boolean)[] = [];
-  let idleTick: ((dt: number) => void) | null = null;
-  let frame = 0; let timer: ReturnType<typeof setTimeout> | undefined; let last = 0; let visible = true; let ready = false;
-  // A tick or a focus() inside a step must not start a second loop (review: each far puff leaked one); dispose ends all.
-  let stepping = false; let disposed = false;
-  // The probe (plan §1.7): the first 60 frames, then a step down when p95 stays over 28 ms for 2 s; never back up.
-  const probe: number[] = []; let slowSince = 0;
-  const watch = (gap: number, now: number) => {
-    probe.push(gap); if (probe.length > 60) probe.shift();
-    if (probe.length < 60) return;
-    if (p95(probe) > 28) { slowSince ||= now; if (now - slowSince > 2000 && tier !== 'low') { tier = lower(tier); applyRatio(); probe.length = 0; slowSince = 0; canvas.dataset.tier = tier; } }
-    else slowSince = 0;
-  };
-  const render = () => {
-    const started = performance.now();
-    for (const each of shadows) { each.mesh.position.set(each.target.position.x, 0.03, each.target.position.z); }
-    renderer.render(scene, camera);
-    canvas.dataset.renderMs = (performance.now() - started).toFixed(1);
-    canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.calls = String(renderer.info.render.calls);
-    for (const listener of listeners) listener();
-    if (!ready) { ready = true; options.onReady?.(); }
-  };
-  const moving = (now: number) => now - moveAt < moveMs;
-  const step = (now: number) => {
-    frame = 0; timer = undefined;
-    if (disposed || !visible || (typeof document !== 'undefined' && document.hidden)) return;
-    stepping = true;
-    try {
-      const gap = last ? now - last : 0; last = now;
-      if (moving(now)) { const t = ease((now - moveAt) / moveMs); look.lerpVectors(lookFrom, lookTo, t); dist = distFrom + (distTo - distFrom) * t; placeCamera(look); }
-      else if (moveAt > -Infinity) { look.copy(lookTo); dist = distTo; placeCamera(look); }
-      for (let i = ticks.length - 1; i >= 0; i--) if (!ticks[i]!(gap / 1000, now)) ticks.splice(i, 1);
-      const busy = moving(now) || ticks.length > 0;
-      if (!busy && idleTick) idleTick(gap / 1000);
-      render();
-      if (busy && gap) { watch(gap, now); canvas.dataset.fps = String(Math.round(1000 / gap)); }
-      if (busy) frame = requestAnimationFrame(step);
-      else if (idleTick) timer = setTimeout(() => step(performance.now()), IDLE_FRAME_MS);
-    } finally { stepping = false; }
-  };
-  const wake = () => {
-    // Inside a step the running loop books the next frame itself (a new tick or move makes it busy).
-    if (stepping || disposed || !visible || (typeof document !== 'undefined' && document.hidden)) return;
-    if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer); frame = 0; timer = undefined; last = 0;
-    step(performance.now());
-  };
-  const observer = new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); if (visible) wake(); }, { threshold: 0 });
-  observer.observe(canvas);
-  const onVisibility = () => { if (!document.hidden) wake(); };
-  document.addEventListener('visibilitychange', onVisibility);
-  const resize = () => {
-    const width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;
-    renderer.setSize(width, height, false); camera.aspect = width / height; camera.updateProjectionMatrix(); wake();
-  };
-  const resizer = new ResizeObserver(resize); resizer.observe(canvas);
-  canvas.dataset.tier = tier;
+  const loop = createRenderLoop({
+    canvas, renderer,
+    draw: () => { for (const each of shadows) each.mesh.position.set(each.target.position.x, 0.03, each.target.position.z); renderer.render(scene, camera); },
+    resize: (width, height) => { camera.aspect = width / height; camera.updateProjectionMatrix(); },
+    onReady: options.onReady, onLost: options.onLost,
+    onFrame: () => { for (const listener of listeners) listener(); },
+  });
 
   return {
-    scene, camera, renderer, root, get tier() { return tier; }, toon,
+    scene, camera, renderer, root, get tier() { return loop.tier; }, toon,
     shadow(target, radius) {
       const mesh = new THREE.Mesh(blobGeo, blobMat); mesh.rotation.x = -Math.PI / 2; mesh.scale.setScalar(radius * 2); scene.add(mesh);
       shadows.push({ mesh, target });
     },
     focus(point, now = false, distance = 1, ms = FOCUS_MS) {
-      lookTo.copy(point); distTo = distance; moveMs = ms;
-      if (now) { look.copy(point); lookFrom.copy(point); dist = distFrom = distance; moveAt = -Infinity; placeCamera(look); wake(); return; }
-      lookFrom.copy(look); distFrom = dist; moveAt = performance.now(); wake();
+      lookTo.copy(point); distTo = distance; const id = ++moveId;
+      if (now) { look.copy(point); lookFrom.copy(point); dist = distFrom = distance; placeCamera(); loop.wake(); return; }
+      lookFrom.copy(look); distFrom = dist; const start = performance.now();
+      // The move is one tick; a newer focus ends the older one (only the newest move writes the camera).
+      loop.animate((_, at) => {
+        if (id !== moveId) return false;
+        const t = Math.min(1, (at - start) / ms); const e = ease(t);
+        look.lerpVectors(lookFrom, lookTo, e); dist = distFrom + (distTo - distFrom) * e; placeCamera();
+        return t < 1;
+      });
     },
-    animate(tick) { ticks.push(tick); wake(); },
-    idle(tick) { idleTick = tick; wake(); },
+    animate: loop.animate,
+    idle: loop.idle,
     project(point) {
       const p = point.clone().project(camera);
       if (p.z > 1) return null;
       return { x: Math.round((p.x + 1) / 2 * (canvas.clientWidth || 1)), y: Math.round((1 - p.y) / 2 * (canvas.clientHeight || 1)) };
     },
     onFrame(listener) { listeners.push(listener); },
-    render: wake,
+    render: loop.wake,
     dispose() {
-      if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer);
-      observer.disconnect(); resizer.disconnect(); document.removeEventListener('visibilitychange', onVisibility);
       for (const each of shadows) scene.remove(each.mesh);
-      geometries.forEach(each => each.dispose()); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose();
-      // Release the WebGL context now (the phone's pinned strip mounts its own garden each time it pins).
-      disposed = true; renderer.forceContextLoss(); renderer.dispose();
+      blobGeo.dispose(); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose();
+      loop.dispose();
     },
   };
 }

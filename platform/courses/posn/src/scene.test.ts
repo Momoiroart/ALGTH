@@ -11,7 +11,6 @@ import { posn2564q2, posn2564q3 } from './lessons/theory2564.ts';
 import { ACT_MS, BeatDriver, BEAT_MS, CUE_MERGE_MS, Director, LiveLine, type BeatPhase } from './components/scenes/beat.ts';
 import { sceneFor } from './components/scenes/index.ts';
 import { bedGroups, plotLayout } from './components/scenes/gardenLayout.ts';
-import { lower, p95, pickTier } from './components/scenes/stage3d.ts';
 import { Grid, Holder, Pointer, Track } from './components/scenes/primitives.tsx';
 import { copyFor } from './components/shared.ts';
 import { posn2564q6 } from './lessons/theory2564.ts';
@@ -468,10 +467,12 @@ describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 
     const ended = { ...worldOf(model(s, right)), next: false };
     expect(plotLayout(ended).map(each => each.row)).toEqual([example, example + 1, example + 2]);
   });
-  it('IslandStage3D tiers (v3 plan §1.7): phones start Low, strong PCs High, the rest Medium; the probe only steps down', () => {
-    expect([pickTier({ coarse: true, cores: 16, memory: 16 }), pickTier({ cores: 8, memory: 8 }), pickTier({ cores: 8 }), pickTier({})]).toEqual(['low', 'high', 'medium', 'medium']);
-    expect([lower('high'), lower('medium'), lower('low')]).toEqual(['medium', 'low', 'low']);
-    expect([p95([]), p95([5]), p95(Array.from({ length: 100 }, (_, k) => k + 1))]).toEqual([0, 5, 96]);
+  it('IslandStage3D keeps the shared tier rules (motion plan §4.1): the loop and the ceiling come from @algorithmics/stage3d', () => {
+    const source = readFileSync(new URL('./components/scenes/stage3d.ts', import.meta.url), 'utf8');
+    expect(source).toMatch(/from '@algorithmics\/stage3d'/);
+    expect(source).toContain('createRenderLoop(');
+    // No private copy of the tiers, the probe or the loop's lifecycle is left in the island stage.
+    expect(source).not.toMatch(/function pickTier|IntersectionObserver|ResizeObserver|requestAnimationFrame|visibilitychange/);
   });
   it('actOf picks the neutral act from the column alone: the loop variable steps, the outer loop moves on, any other line works', async () => {
     const q1 = await setup(posn2560q1);

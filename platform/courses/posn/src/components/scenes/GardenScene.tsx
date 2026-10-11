@@ -159,7 +159,7 @@ function Garden3DView({ world, stage, tour, pokes, onLayout, onReady, onFail }: 
     let live = true;
     // Mounts only if still live: under StrictMode the throwaway first mount must not make a renderer on this canvas, or its
     // dispose would lose the WebGL context the surviving mount shares (Relief 09:39 P2 6).
-    void import('./garden3d.ts').then(({ mountGarden3D }) => (live ? mountGarden3D(canvas.current!, TUMTUM_MODEL, layout => latest.current.onLayout(layout), () => latest.current.onReady()) : null)).then(made => {
+    void import('./garden3d.ts').then(({ mountGarden3D }) => (live ? mountGarden3D(canvas.current!, TUMTUM_MODEL, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(made => {
       if (!made) return;
       if (!live) { made.dispose(); return; }
       view.current = made; made.update(latest.current.world, latest.current.stage);

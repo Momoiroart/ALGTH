@@ -337,10 +337,12 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     expect(scene).toMatch(/get\('garden'\) === '2d' \|\| still\(\)\) return false;/);
     // No WebGL2, no download (checked before three.js is fetched).
     expect(scene).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\); gl\?\.getExtension\('WEBGL_lose_context'\)\?\.loseContext\(\)/);
-    const stage = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8');
-    expect(stage).toContain('high: 1.5, medium: 1.25, low: 1');
+    // The tiers and the loop are the shared ones (@algorithmics/stage3d, motion plan §4.1).
+    const shared = (file: string) => readFileSync(new URL(`../../../../../packages/stage3d/src/${file}`, import.meta.url), 'utf8');
+    const stage = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8') + shared('quality.ts') + shared('loop.ts');
+    expect(stage).toContain('high: 1.5, medium: 1.25, low: 1, lite: 1');
     const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8') + stage;
-    expect(renderer).toContain('const IDLE_FRAME_MS = 1000 / 24;');
+    expect(renderer).toContain('export const IDLE_FRAME_MS = 1000 / 24;');
     expect(renderer).not.toMatch(/shadowMap\.enabled\s*=\s*true|UnrealBloom|EffectComposer|castShadow\s*=\s*true/);
     for (const file of ['./SlimeScene.tsx', './TrainScene.tsx', './primitives.tsx', '../GameStage.tsx', '../../TracePlayground.tsx'])
       expect(readFileSync(new URL(file, import.meta.url), 'utf8'), file).not.toMatch(/from 'three'/);
