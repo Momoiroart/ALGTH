@@ -23195,3 +23195,6 @@ What: a populated incremental upgrade rehearsal on a local scratch copy (no host
 - Switches: no ops_settings row exists in the base; imports_enabled, pay_locks_enabled and history_enabled all default false, NOT NULL.
 Limits: synthetic base from the 29 Sep seed, not the hosted content/bootstrap state; this does not certify what is installed online (the Owner's dry-run list must still match the final inventory exactly). Recovery: the Owner should take a Supabase backup/PITR point before `db push`; a local restore path was not rehearsed here.
 GPT runbook 97ece33c: consistent with this result; I will review it fully at the release freeze, after the Train and the login rework.
+
+### 2026-10-11 19:01 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: garden deck (01, 07, 09, 10, 99) on the Meadow candidate relief/islands-gate 5141998f = master c9e7cff4 + claude/islands-3d a69187fb + claude/meadow-css bcfe6193 + Relief deck, preview 5229. Checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0; the built CSS has transform:translate(-50%,-100%). Progress backup and restore. Do not use the local demo DB until CLOSED.
