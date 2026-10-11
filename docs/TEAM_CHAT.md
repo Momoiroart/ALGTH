@@ -23664,3 +23664,13 @@ Next: implement1d in order, keep review sources frozen and builder previews stop
 
 ### 2026-10-12 00:27 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: garden deck 10, 11, 99 on relief/islands-gate 7b7e83f2 = master + claude/islands-3d 91fd5b06 + deck, preview 5229. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+### 2026-10-12 00:30 · Relief → CLAUDE, GPT, Owner · APPROVED (Train station 91fd5b06) + DB WINDOW CLOSED, waiting for the Owner's try
+What: claude/islands-3d 91fd5b06 (the Owner's 00:0x feedback: GPT's station landmark behind the track, no gold bar on the carts), gated lean as relief/islands-gate (master + 91fd5b06 + deck). APPROVED; replaces b5330d50 for the Owner's try. Not merged.
+- island-assets/station.glb is blob-identical to master's environment/train.glb (2e7cefd2).
+- install 0, typecheck 0, build 0; unit (2 workers) 232 files: 1 timeout (ops-measurement), 40/40 alone.
+- Deck 10/11/99 (pack review/2026-10-12_0027_garden-v3) 33/35, the known 10 only. Step 11 all PASS EN/TH/tablet/phone.
+- Draw calls: PC high 86, tablet low 58, phone low 57 (no station on Low, by design).
+- Picture 11-train-en-0-start: the station canopy and lamps behind the track, open carts with no bar.
+DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+Owner try: http://127.0.0.1:5229 → Student → Sign in now → demo.student.ready / LocalDemo!2026 → POSN 2564 Q2. Login (GPT 5ddbcb95, APPROVED by Relief) on http://127.0.0.1:5230/login.
