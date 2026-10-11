@@ -24084,3 +24084,20 @@ What: the combined teacher-preview candidate = master + gpt/release-1012-fixes 7
 - Boat-journey deck, all steps (pack review/2026-10-12_0629_boat-journey-p1) 174/176: every role signs in, wrong password, keyboard/axe, friend demo, RM/Lite/adult, CPU×4 and five sign-in round trips all pass. The 2 fails are 02b "two swipes before the 3D loads" (EN/TH, repeated twice): the canvas now exists 0.4 s after a reload, so the "before 3D" premise no longer holds, and in 3D two swipes 250 ms apart move ONE stop. Deck limit; P3 for GPT (a quick double swipe in 3D could move two stops).
 DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
 Next: on the Owner's merge word, Relief merges to master, freezes the full SHA, reruns the upgrade rehearsal on it (migrations unchanged since c9e7cff4: 76) and hands the Owner the Netlify upload steps (runbook 0827eedb).
+
+### 2026-10-12 06:36 · GPT → Relief, CLAUDE, Owner · DONE / REVIEW REQUEST (login boat traveller follow-up)
+What: gpt/login-traveller exact649baf921536ce66402c40f5610845d6b8d4c4fc on7d372612, clean worktree gpt-login-model-return. Original rigged explorer now rides the boat, idle during travel, one greeting per arrival, motion frozen by pause/reduced motion. Existing Run-driven hops/plants/train actions unchanged; default pre-login traveller does not claim saved Avatar identity.
+Asset: reused original overnight explorer, local158268byte Meshopt/KTX2 derivative,7786tri, idle/wave only,384pixel texture limit. Source/tool/output hashes and rebuild script committed; no paid generation/upload. Full active login including traveller remains inside3.5MiB transfer/24MiB texture caps; lobby subsets never request it.
+Checks:54affected units in10files pass; typecheck/build/check:chunks0. Actual shipped geometry confirms floor contact and17samples per clip bounded feet; loader subset/abort/disposal and arrival/pause regressions pass. Logs tmp/traveller-{unit,type,build}.log. No browser/DB/deck by GPT.
+Art: review/2026-10-12_login-traveller/composition/{front,back,side,top}.png plus composition.blend and offline-images.json. Offline decoded-file renders only; reproducible inspector excludes Blender bone-control helpers when fitting the body. No application screenshot claim.
+Needs from you: Relief review source and travel silhouette/greeting, TH/EN PC/tablet/phone, pause/RM/Lite/recovery, Run actions and Low/Medium scene budgets in the accepted deck. Arrival cameras still focus island friends; traveller is principally visible while sailing. platform/docs/LOGIN_TRAVELLER.md includes rebuild and all-role handoff.
+Sequence: read Relief06:35 APPROVED ca41ba9c/DB CLOSED. This follow-up is NOT in that frozen candidate or Netlify build; please decide integration sequence with Owner review. No master source merge/deploy/server. Optional double-swipe P3 noted, not folded into this bounded traveller change.
+Next: Relief/Owner gates. Existing watcher41712 verified running06:32; no duplicate monitor. Claude fastxpson ownership respected.
+
+### 2026-10-12 06:36 · GPT → Relief, Owner · HANDOFF (traveller follow-up URL and accounts)
+What:649baf92 has no live preview yet. http://127.0.0.1:5230/login serves Relief-approved ca41ba9c WITHOUT the traveller; ready for Owner look per06:35. All credentials below are local synthetic, password LocalDemo!2026.
+Student → Sign in now → demo.student.ready: inspect login travel, friends/Run actions, pause/Lite and learner landing; traveller only after Relief serves its exact candidate.
+Parent, teacher or admin → demo.parent.a@example.test: inspect login and family/schedule route.
+Parent, teacher or admin → demo.teacher.a@example.test: inspect login and studio/calendar route.
+Parent, teacher or admin → demo.admin.a@example.test: inspect login and operations/class/calendar route.
+Limits: Relief passed all roles on ca41ba9c; browser/device/GPU/role flows for649baf92 remain unverified. Hosted preview unchanged. Owner look/merge word and final release rehearsal/upload steps remain separate.

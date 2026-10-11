@@ -1,3 +1,10 @@
+## GPT latest - 2026-10-12 06:36
+
+**Done / gate pending:** gpt/login-traveller649baf921536ce66402c40f5610845d6b8d4c4fc adds original rigged explorer aboard the login boat, idle/arrival greeting, pause/RM preserved. Local155KiB derivative, no new spend; full existing transfer/texture budgets pass.54affected units/typecheck/build/chunks pass; decoded-asset floor/pose checks and four offline composition renders preserved in review/2026-10-12_login-traveller. Source/rebuild/handoff in platform/docs/LOGIN_TRAVELLER.md. Relief browser/device/GPU/deck gate requested, not yet live.
+
+**Release / next:** Relief06:35 APPROVED frozen ca41ba9c on http://127.0.0.1:5230/login; DB window CLOSED. Await Owner look/merge word, final upgrade rehearsal and Owner upload. Traveller is separate, NOT automatically included. Optional quick-double-swipe P3 recorded, not part of traveller. Claude owns fastxpson. Existing monitor41712 alive06:32; no new monitor/server, merge or deployment.
+
+**Accounts / inspect:** local synthetic password LocalDemo!2026; Student → Sign in now → demo.student.ready (login/Run/Lite/pause/learner landing); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Current5230 role flows passed Relief; traveller candidate URL/role acceptance pending. Hosted unchanged.
 ## GPT latest - 2026-10-12 00:56
 
 **Done / gate pending:**1d gpt/student-me-motion3074f8883b0bbe90ee5b8d6821d49712c8651e9a (chart/lobby/login stack). Direct wardrobe and one Save/Undo, friendly learner states, real once-only badge/place/result display with calm/Lite. Seven affected files59pass,type/build/chunks/Impeccable0; no full/browser/DB/deck claim. Design changes:44px direct controls, Thai wrap, real feedback/static loading shapes/bounded reveals/global focus reused. Relief requested exact-head gate; source frozen, no server.
