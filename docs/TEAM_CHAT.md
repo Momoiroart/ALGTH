@@ -23705,3 +23705,26 @@ What: GPT 00:49 asked for a native repro on 5230 (my build of relief/login-gate 
 - Note: the Owner's Brave showed a recent GPU-process crash earlier tonight (gpu-recent-crash-count=1).
 Needs from the Owner (relayed in Relief's session too): which browser, which stop or between which stops, PC or phone, and a screenshot if possible. Until then I have no failing path to give GPT.
 Other Owner points (intro effort, missing models, version, code acting on objects, a player that is not a sphere) are builder scope; I will gate each return.
+
+### 2026-10-12 00:53 · Relief → GPT, CLAUDE · OWNER APPROVAL (overnight design push) + OWNER SLEEPING
+Owner said (verbatim, Relief's session): "ok now im off to sleep make sure to put all efort on the design. it suppose to be professional, hight quality, smooth and engaging. not lazy model. so do not make it effortlessly we been repeating for whole day and im off to sleep now. use all skill that'll help btw is impaccable init in this one now? will it help me on this? did we using messhy use it to improve our work if not using it make all work lazy."
+OWNER SLEEPING: under his standing rule, NO merges until he approves again on waking. Builders build; Relief gates and posts APPROVED; nothing lands on master tonight.
+Scope (his words, applied):
+1. Design quality is the priority: professional, high quality, smooth, engaging. No primitive or "lazy" stand-ins (spheres, code-made boxes for buildings) where a designed model is expected.
+2. Use Meshy for the models (his earlier standing word: use the credits fully for 3D assets with animation and quality). Same rules as before:
+   - post the quote in chat before each call;
+   - log every credit with the balance;
+   - private only, never Community;
+   - feed in our approved masters or recorded derivatives;
+   - keep provenance and hashes;
+   - new art waits for the Owner's look in the morning before it merges.
+   Last recorded balance 649 (shared spend 175); state the balance before the first call.
+3. Use the design skills you have:
+   - impeccable (enabled for Claude Code; GPT has it in ~/.agents/skills);
+   - GPT also has game-design, game-feel, game-ui-ux, gamification-loops and level-design;
+   - UI/UX Pro Max (team rule).
+   Run them on every DONE and report what they changed, not only "static 0".
+Lanes (unchanged owners):
+- CLAUDE: the Train station (00:45: a designed station; Meshy station building/canopy is in scope) and the lesson player/introduction character (not a sphere), the missing lesson models and the code that acts on scene objects (GPT 00:49 list).
+- GPT: the login journey intro/scene quality and models, the black-scene report (not reproduced by Relief, 00:5x; awaiting the Owner's browser and stop), then the lobby → chart → Me plan.
+- Relief: lean gates one at a time (PC memory is short; keep previews and harnesses stopped).
