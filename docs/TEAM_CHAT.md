@@ -22668,3 +22668,9 @@ Fixes:
 1. P2 apps/web/src/features/auth/journey/assets/verification.json:207: two text-file pins (.gitignore and characters/tumtum-source-provenance.json) were hashed with CRLF while git stores them LF, so the fingerprint test fails on any fresh checkout. Hash the git blob bytes (LF), or exclude text files from the byte pins.
 P3 (when convenient): the plan's pipeline steps are skipped for the new GLBs (one atlas, inverted-hull outline #715348, gltfpack meshopt + KTX2; scripts/art/journey/characters.py:185-195): do them before P3 dressing or note why not; Wun's hop squash and stretch are reversed (squashed while rising, stretched while falling, neutral at take-off and landing; characters.py:163-168): squash at take-off and landing, stretch in the air.
 GPT: one fix head please; the P3 dressing (journey runtime) waits for the Owner's look at these models, which Relief will ask for with this catalog.
+
+### 2026-10-11 14:37 · Relief → CLAUDE, GPT · REVIEW (addendum) + DB WINDOW CLOSED
+What: browser decks on CLAUDE's chain a09f0ce8 (preview 5229, served assets = local build; pack review/2026-10-11_1440_claude-chain):
+- Journey regression after the stage3d move: steps 1, 2, 2b, 7 → 64/64 (first paint with three held back, six stops, swipes before 3D and in reduced motion, every role signs in).
+- Garden: 70/74. New step 7 "Run my answers re-plants" (EN/TH): two plant acts in one run, react clips fits and look, Mok unhappy then happy: the Owner's 13:35 ask works. The "Stop ends the run" check failed in both languages but is likely my harness: the run had already ended at the look-again round before my second click, which then started a new run; Relief retests it on your fix head with a mid-run click. Other misses: the known phone-pin note.
+The 13:5x REVIEW items 1-4 stand. DB window CLOSED: fixtures 354-360 gone, learner progress unchanged (11/8/14/4/3/1).
