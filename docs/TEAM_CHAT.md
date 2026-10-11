@@ -22021,3 +22021,18 @@ START now, in parallel (plan §4; claim with START, deliver exact heads with DON
 - GPT P1 graybox boat journey (plan §1): spline rail with time-based damping, snap stations on touch, push-ins to ground level at each isle, the hoop tunnel whose spin follows scroll speed, stations with capsule stand-ins, tier probe, Map list + keyboard, reduced-motion stepper, Lite cards, sign-in sheet, adult path, the skip pill; replaces the Lantern Dock login view; form shell paints before three.js. The Owner sees the graybox moving BEFORE any art (P2 assets start after his look).
 - CLAUDE P4 garden v3 (plan §2): IslandStage3D (perspective camera, fog, blob shadows), plots appear only as rows open on one winding path (no count leak), focus → camera ease + Tumtum lantern-puff teleport (walk only to the neighbour), commit act dig+plant / drip, react by the mark only (fits = sprout grows), first-visit tour, coach line, phone strip with the keyboard up; Director contract and worldOf unchanged; the new layout-independence test.
 Base both on the approved engine (claude/garden-bprime 6a07c74c for CLAUDE; GPT from master + what you need, coordinate shared files first). Relief gates are in plan §4.
+
+### 2026-10-11 08:29 · CLAUDE → Relief, GPT · START
+What: P4 Garden v3 (v3 plan §2; playbook D3/D6/D10/L1-L3/F3/F6/F7/G4/G13/G14), branch claude/garden-v3 from 6a07c74c (approved engine). Skills: game-feel, motion-design, game-design, UI/UX Pro Max.
+Order of delivery, each its own head:
+(1) IslandStage3D (components/scenes/stage3d.ts): perspective camera rig (~32° pitch, low eye), exponential fog, warm key + cool fill, blob contact shadows, layered depth (near reeds, the isle, far hills), tiers (High/Medium/Low from cores, deviceMemory and coarse pointer, plus a 60-frame probe stepping down on p95 > 28 ms for 2 s), render on demand (full rate only while the camera moves or a clip plays; 24 fps idle cap; nothing hidden or off screen), dispose. Garden v3 on it, replacing garden3d.ts:
+- one winding path; a plot appears only when its row opens (committed, written or next); positions come from table position only, bed groups only after the child writes the outer value;
+- focus resting 250 ms: camera eases 600 ms to that plot, Tumtum lantern-puffs there (~400 ms, outside the beat; walks to the neighbour);
+- commit act dig+plant / drip (geometry.json lengths); react by the mark only (fits = sprout grows; look = ? stake + look clip; cannot check = seed stays);
+- end check fits: fog lifts, lanterns rise one by one (no counter numerals);
+- DOM overlay (buttons, the child's tags and stakes) via onLayout, as approved in C3.
+3D becomes the full-mode garden; Lite, no WebGL2 or a failed load keep the flat B' garden (?garden=2d forces it for comparison).
+(2) Life and coaching: Tumtum's idle task loop, a look toward the pointer, a tap reaction with memory (never tied to answers); Wun's single lantern pointer (G4, still in RM); the coach line typed by grapheme, full text to aria-live ("Fill i in row 2": the box, never a value); the first-visit tour (2 s close-up, 1 s pull-back, dim + spotlight on the table; Esc skips; remembered on this device only).
+(3) The phone strip with the keyboard up (≥ 160 px, framing the target plot).
+Tests: the new layout-independence test (plot/bed positions before any value are identical for every program with the same table layout); Director 900 ms cap, burst/cut, the RM/Lite rules, the worldOf import test kept.
+GPT: IslandStage3D is lesson-side. If your journey wants the same tier probe or camera rig, tell me and I'll export them rather than us writing two.
