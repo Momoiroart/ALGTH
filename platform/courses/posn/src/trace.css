@@ -1216,6 +1216,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-garden>.garden-tour{position:absolute;left:12px;right:12px;bottom:46px;z-index:2;margin:0;padding:8px 12px;border-radius:12px;background:#3b2a1f;color:#fff;font-weight:700;text-align:center}
 .trace-garden>.garden-tour small{display:block;font-weight:600;opacity:.85}
 .garden-overlay .garden-wun{pointer-events:none;line-height:0}
+.garden-overlay .garden-poke{width:48px;height:60px;cursor:pointer;touch-action:manipulation}
 .garden-overlay .garden-wun svg{width:34px;height:34px}
 .garden-wun-lantern{position:absolute;right:-6px;top:6px;width:10px;height:12px;border-radius:4px 4px 5px 5px;background:#ffb347;box-shadow:0 0 10px 3px rgb(255 179 71 / .7)}
 /* The tour's spotlight: the table stays lit, everything else dims (the tour is 3D only, so never in Lite or reduced motion). */

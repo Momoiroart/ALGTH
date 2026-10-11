@@ -21,6 +21,10 @@ export interface GardenLayout {
 }
 export interface Garden3D {
   update(world: World, stage: DirectorStage): void;
+  /** Where the child's pointer is across the island (-1 left to 1 right; 0 when it leaves): Tumtum turns a little toward it. */
+  gaze(x: number): void;
+  /** A tap on Tumtum (the count so far): a hop, and every third a spin. Never tied to an answer; ignored during a beat. */
+  poke(count: number): void;
   /** The first-visit tour: a close-up of Tumtum and the fog, then the 1 s pull-back to the play view. */
   tour(step: 'close' | 'pull'): void;
   dispose(): void;
@@ -80,8 +84,14 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   for (const [name, action] of Object.entries(actions)) if (action && name !== 'idle') { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; }
   let playing: THREE.AnimationAction | null = null;
   const play = (action: THREE.AnimationAction | null) => { if (!action || action === playing) return; playing?.stop(); action.reset().play(); playing = action; };
-  // Life between beats (playbook L1): the idle loop at the stage's 24 fps idle cap.
-  stage.idle(dt => { mixer.update(dt); });
+  // The idle clip runs at the stage's 24 fps idle cap.
+  // Life between beats (playbook L1, L2): a slow look along the path, and a turn toward the child's pointer over the island.
+  let facing = 0, gaze = 0, idleFor = 0;
+  stage.idle(dt => {
+    mixer.update(dt); idleFor += dt;
+    const want = facing + gaze + Math.sin(idleFor * 0.5) * 0.12;
+    tumtum.rotation.y += (want - tumtum.rotation.y) * Math.min(1, dt * 4);
+  });
 
   // The field: rebuilt from the world on every update (a few dozen meshes sharing the geometries above).
   const field = new THREE.Group(); root.add(field);
@@ -237,7 +247,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         focusRow = target; if (dwell) clearTimeout(dwell);
         dwell = setTimeout(() => { stage.focus(aim(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))))); moveTumtum(focusRow); }, DWELL_MS);
       }
-      tumtum.rotation.y = spot.heading * 0.3;
+      // Turned a little toward his plot (on his right), along the path's heading.
+      facing = spot.heading * 0.3 + 0.35;
 
       // The Director picks the clip: rest at highlight, dig then plant or one drip in the act, fits / look at react
       // (saved and pattern rest), idle breathing between beats.
@@ -257,6 +268,19 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         stage.animate((dt, now) => { mixer.update(dt); return phase === 'react' && now - started < 240; });
       } else play(actions.idle);
       stage.render();
+    },
+    gaze(x) { gaze = Math.max(-1, Math.min(1, x)) * 0.45; },
+    poke(count) {
+      if (phase === 'highlight' || phase === 'act') return;
+      const start = performance.now(); const base = tumtum.position.y; const spin = count % 3 === 0;
+      const turn = tumtum.rotation.y;
+      stage.animate((_, now) => {
+        const t = Math.min(1, (now - start) / 420);
+        tumtum.position.y = base + Math.sin(t * Math.PI) * 0.35;
+        if (spin) tumtum.rotation.y = turn + t * Math.PI * 2;
+        if (t >= 1) { tumtum.position.y = base; tumtum.rotation.y = turn; }
+        return t < 1;
+      });
     },
     tour(step) {
       const play = aim(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))));

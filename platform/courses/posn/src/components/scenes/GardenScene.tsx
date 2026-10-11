@@ -141,7 +141,7 @@ function useGarden3d() {
   });
   return on;
 }
-function Garden3DView({ world, stage, tour, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
+function Garden3DView({ world, stage, tour, pokes, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<Garden3D | null>(null);
   const latest = useRef({ world, stage, onLayout, onReady }); latest.current = { world, stage, onLayout, onReady };
@@ -154,6 +154,16 @@ function Garden3DView({ world, stage, tour, onLayout, onReady, onFail }: { world
     return () => { live = false; view.current?.dispose(); view.current = null; };
   }, []);
   useEffect(() => { view.current?.update(world, stage); }, [world, stage]);
+  useEffect(() => { if (pokes > 0) view.current?.poke(pokes); }, [pokes]);
+  // Tumtum turns toward the child's pointer over the island (life, never a hint).
+  useEffect(() => {
+    const field = canvas.current?.parentElement;
+    if (!field) return;
+    const move = (event: PointerEvent) => { const box = field.getBoundingClientRect(); view.current?.gaze(((event.clientX - box.left) / (box.width || 1)) * 2 - 1); };
+    const leave = () => view.current?.gaze(0);
+    field.addEventListener('pointermove', move); field.addEventListener('pointerleave', leave);
+    return () => { field.removeEventListener('pointermove', move); field.removeEventListener('pointerleave', leave); };
+  }, []);
   useEffect(() => { if (tour === 'close' || tour === 'pull') view.current?.tour(tour); else if (tour === null) view.current?.tour('pull'); }, [tour]);
   return <canvas ref={canvas} className="garden-3d" aria-hidden="true"/>;
 }
@@ -267,6 +277,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const shown3d = three && threeReady && !!layout;
   // The first-visit tour (once per device; Esc, any key or a tap skips it, and typing is never blocked).
   const [tour, setTour] = useState<Tour>(null);
+  const [pokes, setPokes] = useState(0);
   const sceneRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (!shown3d || tourSeen()) return;
@@ -384,6 +395,9 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
     const stakeOf = (bed: number) => (bed > 0 && own(bed) === own(bed - 1) ? '' : own(bed));
     return (
       <div ref={soilRef} className="garden-overlay" role="group" aria-label={t.gameTrack}>
+        {/* A tap on Tumtum makes him hop (every third a spin): play, not a control, so it has no tab stop or name;
+            first, so every plot button paints over it. */}
+        <span className="garden-poke garden-anchor" aria-hidden="true" style={{ left: at.tumtum.x, top: at.tumtum.y }} onPointerDown={() => setPokes(count => count + 1)}/>
         {at.stakes.map(each => stakeOf(each.bed) && <code key={`s${each.bed}`} className="garden-stake garden-anchor" data-edge="" translate="no" lang="en" dir="ltr" aria-hidden="true" style={{ left: each.x, top: each.y }}>{stakeOf(each.bed)}</code>)}
         {stops.map(row => {
           const spot = at.plots[row]; if (!spot) return null;
@@ -480,7 +494,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
       {three ? <div className="garden-field" data-3d={(threeReady && layout) ? '' : undefined}>
-        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict }} tour={tour} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
+        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict }} tour={tour} pokes={pokes} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
         {threeReady && layout ? overlay(layout) : soilBlock}
       </div> : soilBlock}
       {shown3d && <CoachLine text={tour ? '' : coach}/>}
