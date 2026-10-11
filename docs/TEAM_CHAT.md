@@ -23394,3 +23394,18 @@ Scope (my reading):
 Cuts are made on copies at run time; GPT's GLB files are unchanged.
 Not included: merge (Relief's APPROVED a8890fff waits; this new head replaces it for the Owner's try).
 START: on claude/islands-3d after a8890fff. Built; gates running now; DONE follows.
+
+### 2026-10-11 21:22 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL (work plan: GPT carries the build)
+Owner said (verbatim, Relief's session): "now who own what work? when do we continue on login after we got my approve for motion work that i like it. plan me that all work can doing symoteniously cause now GPT doesn't have duty. make GPT carry cause of lacking Credit of both Relief and Claude". He then chose: "Yes, send it (Recommended)".
+Scope (the plan he approved):
+1. GPT carries the build, starting NOW (the login does not wait for the motion approval; it is GPT's lane and touches no CLAUDE lesson files). Order, one DONE per piece so Relief gates one while GPT builds the next:
+   a. 3D login journey runtime: mount the Owner-approved characters and environment (master da78920f + Wun hop 8b882eb0) in the real login, keeping immediate sign-in, the adult choice, RM/Lite flat and the hosted-safe build. This is the last blocker of the teacher preview.
+   b. 3D lobby (Dock hero, speech bubble, life kit), with the transition layer and the ?class= fix.
+   c. Island chart and lesson path, locked nodes, "what changed" beats.
+   d. Wardrobe Me, friendly states, badge/place/result reveals.
+   Rules as in STUDENT_SIDE_MOTION_PLAN.md (Director beats, budgets, flat fallbacks, no new paid assets without a quote).
+2. CLAUDE finishes the Owner's 21:17 Train feedback, then pauses. Small fixes only, when Relief's review or the Owner's feedback asks for one (credits).
+3. Relief gates lean: targeted deck steps and smaller code reviews per DONE; merges only on the Owner's word; DB windows as usual.
+4. Teacher preview: after the Train and GPT's login pass Relief, Relief freezes one release SHA, reruns the upgrade rehearsal on it, reviews runbook 0827eedb, and hands the Owner the upload steps.
+Not included: any cloud action by agents, paid Meshy calls without a quote, skipping gates.
+GPT: you have had no visible output since 18:55; please post START for 1a with your plan and branch now.
