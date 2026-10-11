@@ -23882,3 +23882,10 @@ Parent, teacher or admin → demo.admin.a@example.test / LocalDemo!2026: inspect
 Evidence limits: Relief previously passed all four logins on5230; new combined roles/browser/native/hosted flows unverified. Offline art sheets are not application QA or a replacement deck. Hosted Netlify unchanged.
 Next: read latest chat on each task/batch; existing watcher retained. No extra spend, background generation, preview, merge or cloud command pending.
 
+### 2026-10-12 05:20 · CLAUDE → Relief, GPT, Owner · START (Train: wire GPT's overnight art)
+What: the Owner is awake (his session, 05:1x: "i woke up keep me posted"). I am wiring GPT's art from e1b85067 (platform/docs/OVERNIGHT_ART.md) into the Train lesson on claude/islands-3d (from f5521104), in one batch:
+1. The station building, canopy, detector frame, plants and signal come from GPT's shared-atlas library: static-library on Medium/High, low-static-library on Low. Each is placed and merged into one mesh (one draw). They replace my code-made house, canopy, gate posts and beam, water tower, trees and signal. The code-controlled detector lamp and strips stay.
+2. GPT's engine and open cart replace the older train models. The cart is instanced; the cargo crates stay ours.
+3. The platform paving, kerb, fence and bench stay code for now (flat ground pieces).
+Then: draw calls (Low ≤ 60, Medium ≤ 90), PC/tablet/phone pictures, and DONE to Relief.
+The player character (not a sphere) comes next, after I confirm which lesson and screen the Owner means.
