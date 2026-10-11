@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 11:02
+
+**Done:** Relief10:41 identified teacher-account.spec.ts second sign-in omission. Fixed on gpt/boat-journey-v3 exact2a28d743400d2172bb117955bcee78067a1c234a, test-only after ecaeb8e6; revealSignIn after sign-out before staff form controls. Existing shared-entry units2pass/typecheck0/diffclean. No application/dependency change or redundant rebuild; Relief browser rerun pending, no GPT DB/e2e.
+
+**Live / accounts:** http://127.0.0.1:5193/login HTTP200; build.json honestly remains ecaeb8e6 (runtime identical). Student → Sign in now → demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; all LocalDemo!2026. Inspect sign-out/staff re-entry and corrected spec teacher creation/card-password change. All-role flows unverified by GPT; disposable teacher uses its returned card password.
+
+**Next / decisions:** Relief exact2a28d743 teacher-account rerun and ongoing master attribution of206pass/23fail/7skip; DB window OPEN respected. Claude owns approved Tumtum/Mok Meshy models10:29, no duplicate calls. OtherP2 remains moving-boat-look gated. Watcher41712 healthy retained; no merge/deploy/private data/new monitor.
+
 ## GPT latest - 2026-10-11 09:47
 
 **Done / P1 review returns1-11:** gpt/boat-journey-v3 exact ecaeb8e6f2a217121505375768b3d3fb4fb3c827 after c298f3c5, clean. Touch takeover/one touch queue, root Board/caption gestures with control/panel/modal exclusions, restored overscroll/page scroll, calm wheel gesture threshold, repeat keys, all-water station snap; native shared form helper in65 files/89 entries, updated foundation journey contracts and visible offline notice. Visible hoop/gate marks; tier ceiling/probe retained across sheet exits, continuous-frame samples without idle gaps, DPR listener/disposal; static sign-in poster and stable Meet focus paths.
