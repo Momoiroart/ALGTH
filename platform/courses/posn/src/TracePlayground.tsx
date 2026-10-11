@@ -458,6 +458,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const stripCell = focusColumn === null ? null : recipe.cells[focusColumn];
   // While the child's answers run, the code lights the line of the box on show (the static column map, brief R3).
   const runStep = run ? run.steps[run.at] ?? null : null;
+  // The round a running "Run my answers" is on, for a 3D island to re-play (null once it stops or finishes).
+  const runRound = run && !run.done && runStep ? runStep.row : null;
   const lineColumn = runStep ? runStep.col : focusColumn;
   const lineCell = lineColumn === null ? null : recipe.cells[lineColumn];
   const active = !lineCell ? null
@@ -645,13 +647,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
-              {pinned && <GameStage id={`${id}-pin`} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              {pinned && <GameStage id={`${id}-pin`} replay={runRound} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
                 col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             <div className="trace-arena" data-tour="game">
-            <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+            <GameStage id={id} replay={runRound} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
               run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}

@@ -427,6 +427,21 @@ describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within
   });
 });
 
+describe('Run my answers re-plants in 3D (the Owner 11 Oct 13:35)', () => {
+  it('passes the run’s round only while it runs, and the 3D garden replays each new round and stops at once', () => {
+    const page = readFileSync(new URL('../../TracePlayground.tsx', import.meta.url), 'utf8');
+    expect(page).toContain('const runRound = run && !run.done && runStep ? runStep.row : null;');
+    expect(page.match(/replay=\{runRound\}/g)?.length).toBe(2);
+    const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
+    expect(scene).toContain('useEffect(() => { view.current?.replay(replay); }, [replay]);');
+    const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8');
+    // The re-plant is the commit's own act; the react reads only the round's existing mark (sprout / look).
+    expect(renderer).toContain("if (round?.sprout) { play(actions.fits);");
+    expect(renderer).toContain("else if (round?.state === 'look') { play(actions.look);");
+    expect(renderer).toMatch(/if \(row === null\) \{ replayGen\+\+;/);
+  });
+});
+
 describe('Relief 00:56 P2 54: the fitted laptop garden keeps its soil inside the scene', () => {
   it('the soil fills the space but may shrink (no fixed 62% minimum), so the always-present sum line never pushes it out', () => {
     const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');

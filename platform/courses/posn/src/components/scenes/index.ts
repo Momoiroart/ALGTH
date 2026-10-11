@@ -63,6 +63,8 @@ export interface GameSceneProps {
   commit?: { row: number; col: number; cellId: string } | null;
   /** The learner's own explorer (decorative); undefined draws no stand-in. */
   explorer?: ReactNode;
+  /** "Run my answers" (the Owner 13:35): the round the run is on, while it runs (a 3D island re-plays it); null otherwise. */
+  replay?: number | null;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;
