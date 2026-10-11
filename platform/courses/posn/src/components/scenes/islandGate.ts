@@ -15,6 +15,7 @@ export function probe3d(): boolean {
 
 /** True when `island` may mount its 3D view now. */
 export function island3d(island: 'garden' | 'train' | 'meadow'): boolean {
-  if (typeof window === 'undefined' || new URLSearchParams(window.location.search).get(island) === '2d' || still() || liteCeiling()) return false;
+  // still() first: a server render or a test's fake page (no media queries, maybe no location) never gets this far.
+  if (typeof window === 'undefined' || still() || liteCeiling() || new URLSearchParams(window.location?.search ?? '').get(island) === '2d') return false;
   return probe3d();
 }

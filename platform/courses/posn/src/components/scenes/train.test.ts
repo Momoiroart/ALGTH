@@ -69,3 +69,27 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     }
   });
 });
+
+describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
+  const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('mounts only on the main copy in full mode with room for the ring (phones keep the flat slimes)', () => {
+    const scene = read('./SlimeScene.tsx');
+    expect(scene).toContain("const [want3d] = useState(() => !quiet && island3d('meadow'));");
+    expect(scene).toContain('setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX)');
+    expect(scene).toContain("void import('./meadow3d.ts')");
+    expect(scene).not.toMatch(/^import [^;]*from 'three'/m);
+  });
+  it('places each slime by its index and the count alone (identical before any value is written), and reads only the meadow view', async () => {
+    const { ringSpot } = await import('./meadow3d.ts');
+    const spots = [0, 1, 2].map(k => ringSpot(k, 3, false));
+    expect(spots).toEqual([0, 1, 2].map(k => ringSpot(k, 3, false)));
+    expect(spots[1]!.x).toBeCloseTo(0, 6);
+    // Fits steps into the ring: nearer Wun than the outer spot.
+    expect(Math.hypot(ringSpot(0, 3, true).x, ringSpot(0, 3, true).z + 1.6)).toBeLessThan(Math.hypot(spots[0]!.x, spots[0]!.z + 1.6));
+    const renderer = read('./meadow3d.ts');
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
+    // The act is the same for every value (that slime hops); the react reads the mood only.
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act' && next.actor >= 0) hop(next.actor);");
+    expect(renderer).toContain("if (mood === 'fits') wun.play('count', { speed: 2.5 });\n      else if (mood === 'look') wobble(next.actor);");
+  });
+});

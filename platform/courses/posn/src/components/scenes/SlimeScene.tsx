@@ -1,5 +1,6 @@
 // The loops module's scene: a slime per variable with its value on its head; the one being written speaks its sum,
 // hops when the value fits, wobbles to look again, and catches a copied value thrown from its source.
+import { useEffect, useRef, useState } from 'react';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import type { GameSceneProps } from './index.ts';
@@ -7,6 +8,8 @@ import { Track } from './primitives.tsx';
 
 /** The slimes' colours: one per variable, in the order they appear. */
 import { VAR_COLOURS as COLOURS } from './colours.ts';
+import { island3d } from './islandGate.ts';
+import type { Meadow3D, MeadowLayout, MeadowView } from './meadow3d.ts';
 
 /** A slime of our own: a soft body, two eyes and a mouth that follows its mood. */
 function Slime({ colour, mood, size }: { colour: string; mood: 'fits' | 'look' | 'idle'; size: number }) {
@@ -29,7 +32,45 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase, verdict = null, commit = null }: GameSceneProps) {
+/** Wun and the young slime for the 3D meadow (island-assets/provenance.json: the Owner-approved character models). */
+/** The least scene width (CSS px) the 3D ring needs for its 44 px slots side by side; narrower scenes keep the flat slimes. */
+const MEADOW_MIN_PX = 480;
+const MEADOW_MODELS = { wun: new URL('./island-assets/wun.glb', import.meta.url).href, slime: new URL('./island-assets/young.glb', import.meta.url).href };
+
+/**
+ * The meadow in real 3D (v3 plan §2.3, P5): mounted lazily on the full-mode path only (islandGate.ts), fed only the view
+ * this scene already holds (how many slimes, which one acts, the Director-held moods). The slots stay DOM.
+ */
+function Meadow3DView({ view, onLayout, onReady, onFail }: { view: MeadowView; onLayout: (layout: MeadowLayout) => void; onReady: () => void; onFail: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const made = useRef<Meadow3D | null>(null);
+  const latest = useRef({ view, onLayout, onReady }); latest.current = { view, onLayout, onReady };
+  useEffect(() => {
+    let live = true;
+    // Mounts only if still live (StrictMode's throwaway mount must not take this canvas's WebGL context).
+    void import('./meadow3d.ts').then(({ mountMeadow3D }) => (live ? mountMeadow3D(canvas.current!, MEADOW_MODELS, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(meadow => {
+      if (!meadow) return;
+      if (!live) { meadow.dispose(); return; }
+      made.current = meadow; meadow.update(latest.current.view);
+    }).catch(() => { if (live) onFail(); });
+    return () => { live = false; made.current?.dispose(); made.current = null; };
+  }, []);
+  const key = JSON.stringify(view);
+  useEffect(() => { made.current?.update(view); }, [key]);
+  return <canvas ref={canvas} className="meadow-3d" aria-hidden="true"/>;
+}
+
+export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase, verdict = null, commit = null, quiet = false }: GameSceneProps) {
+  // The 3D meadow on the main copy in full mode (the pinned copy stays flat); the flat slimes show until its first frame.
+  const [want3d] = useState(() => !quiet && island3d('meadow'));
+  const [failed, setFailed] = useState(false); const [ready, setReady] = useState(false);
+  const [layout, setLayout] = useState<MeadowLayout | null>(null);
+  const takeLayout = (next: MeadowLayout) => setLayout(was => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  // Only a scene with room for the ring (a phone keeps the flat slimes), measured before any 3D download.
+  const sceneRef = useRef<HTMLDivElement>(null); const [roomy, setRoomy] = useState(false);
+  useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
+  const on3d = want3d && roomy && !failed;
+  const shown3d = on3d && ready && !!layout;
   // The verdict (the target's mood) waits for the Director's react; the words in its label never wait (v2 plan 3.0).
   const holding = phase === 'highlight' || phase === 'act';
   // Sizes follow the values (bigger values, bigger slimes), between 0.85 and 1.15 of the base: a transform inside a fixed box.
@@ -39,19 +80,29 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   // Only a checked fits cheers (the Owner 10 Oct 21:32: saved and own-pattern boxes stay neutral, with their own words).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : soft ? `, ${soft === 'pattern' ? t.softPattern : t.softSaved}` : '');
   // No camera zoom on fits (plan 1.1 cause 1: it scaled the whole stage over the line below): only the slime itself hops.
+  // Each slime's mood (the verdict waits for react; at the react the committed variable's slime shows it, even after Tab).
+  const committedSlime = phase === 'react' && commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
+  const moodOf = (k: number): 'idle' | 'fits' | 'look' => {
+    const marked = k === target ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
+    return committedSlime >= 0 ? (k === committedSlime ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle') : 'idle') : holding ? 'idle' : marked;
+  };
+  const meadowView: MeadowView = { count: names.length, actor: committedSlime >= 0 ? committedSlime : target, moods: names.map((_, k) => moodOf(k)), phase };
   return (
-    <div className="trace-game-scene trace-slimes" data-spot={target >= 0 || undefined} data-ended={ended || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
+    <div ref={sceneRef} className="trace-game-scene trace-slimes" data-spot={target >= 0 || undefined} data-ended={ended || undefined} data-three={shown3d || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
+      {on3d && (
+        <div className="meadow-field" data-3d={shown3d || undefined} aria-hidden="true">
+          <Meadow3DView view={meadowView} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
+        </div>
+      )}
       <div className="trace-journey-team">
       {names.map((name, k) => {
         const value = at(name); const isTarget = k === target;
         const marked = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
-        // At the react the committed variable's slime shows the verdict, even when Tab or Enter has moved the focus on.
-        const committed = phase === 'react' && commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
-        const mood = committed >= 0 ? (k === committed ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle') : 'idle') : holding ? 'idle' : marked;
+        const mood = moodOf(k);
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
           <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
-            aria-label={`${name} = ${value || '?'}${moodWord(marked)}`} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
+            aria-label={`${name} = ${value || '?'}${moodWord(marked)}`} style={{ ['--i' as string]: k, ...(shown3d && layout?.slimes[k] ? { left: layout.slimes[k]!.x, top: layout.slimes[k]!.y } : {}) }} onClick={() => onPick(r, pick)}>
             {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
             {isTarget && (
               <span className="trace-game-bubble" aria-hidden="true">

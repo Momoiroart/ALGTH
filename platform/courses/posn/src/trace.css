@@ -1303,3 +1303,14 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .train-label .train-label-index{font:700 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
 .train-label[data-lit]{border-color:#4fd1c5;background:#123a3a}
 @media (forced-colors:active){.train-label[data-lit]{border:3px solid Highlight}}
+
+/* The 3D meadow (v3 plan §2.3, P5): the canvas fills the scene behind everything; once its first frame is drawn each slot
+   (tag, bubble, name, the button) floats over its 3D slime and the flat slime art hides. The track stays at the bottom. */
+.trace-slimes{position:relative}
+.meadow-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;pointer-events:none}
+.meadow-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
+.meadow-field:not([data-3d])>.meadow-3d{opacity:0}
+.trace-slimes[data-three]>:not(.meadow-field){position:relative;z-index:1}
+.trace-slimes[data-three] .trace-journey-team{position:static}
+.trace-slimes[data-three] .trace-game-slot{position:absolute;transform:translate(-50%,-100%);z-index:1}
+.trace-slimes[data-three] .trace-game-body{display:none}
