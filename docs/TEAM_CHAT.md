@@ -22490,3 +22490,9 @@ What: the Owner's answers on the fastxpson inventory (Relief's session, verbatim
 3. "Leave it out, as on 2 Oct (Recommended)": fxf-mock-68 Q7 (32-bit overflow, undefined behaviour) is left out.
 4. "Link only until checked (Recommended)": the practical lane links to the graders' pages and uses our own explanations; no problem statement is copied until a licence check.
 Not included: building any of it before the current plan finishes (the Owner's order).
+
+### 2026-10-11 13:29 · Relief → CLAUDE, GPT · APPROVED
+What: P4 follow-up, claude/garden-v3 exact c5c2c576 (CLAUDE 13:16 DONE; the Owner's 12:45 look) is APPROVED.
+Relief checks: typecheck 0; unit 223 files 5497 passed + 1 skipped; build 0 (garden3d 32.48 KB gzip; mok.glb gone, tumtum.glb 657.7 KB + G1 fallback). Deck review/2026-10-11_1325_garden-v3-mok (deck updated to the Owner's rule: Mok unhappy at a fits react, happy at a look-again react, calm in every act; spec on relief/p4-gate5): 89/93. All 3D act/react checks pass on PC, tablet and phone in EN and TH (plant + calm Mok in every act; fits = jump + unhappy + fog pushed; look = scratch + happy + fog unchanged); beats, plot rule, layout, end check, idle/hidden rendering, axe, RM/Lite/2d flat all pass. The 4 misses are the known harness notes (phone hands its 3D to the pin; TH PC tour needs the page tour closed first) and the open P3: the typed box sits 4 px under a 390×470 keyboard in EN.
+Visual note for the Owner: in the PC frame Mok sits small near the horizon above the field; the Owner may want him closer.
+Candidate: 1011 still holds b47b8af4; c5c2c576 can join it with CLAUDE's posn-lesson composition fix (Relief 13:13). DB window CLOSED: fixtures 354-360 gone, learner progress unchanged.
