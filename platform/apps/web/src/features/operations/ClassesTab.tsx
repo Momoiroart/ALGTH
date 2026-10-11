@@ -572,11 +572,16 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
       </details>}
 
       {cards.classId === current && cards.list.length > 0 && (
-        <section className="ops-cards" aria-live="polite">
+        <section className="ops-cards ops-pupil-cards" aria-live="polite">
           <h3>{copy.cardsTitle}</h3>
           <p>{copy.cardsHelp}</p>
           <div>{cards.list.map((c) => <article key={c.username}><strong>{c.username}</strong><code>{c.temporary_password}</code></article>)}</div>
-          <button type="button" onClick={() => window.print()}>{copy.printCards}</button>
+          <button type="button" onClick={event => {
+            const card = event.currentTarget.closest('section')!;
+            card.setAttribute('data-print', '');
+            window.addEventListener('afterprint', () => card.removeAttribute('data-print'), { once: true });
+            window.print();
+          }}>{copy.printCards}</button>
           <button type="button" onClick={() => setCards(NO_CARDS)}>{copy.clearCodes}</button>
         </section>
       )}

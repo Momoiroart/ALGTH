@@ -348,7 +348,8 @@ test('Me: my explorer comes first, and any theme colour can be chosen and saved'
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   const previewBg = await page.locator('.theme-preview-button').evaluate(el => getComputedStyle(el).backgroundColor);
   await page.getByRole('button', { name: 'Save colors' }).click();
-  await expect(colors.getByRole('status')).toHaveText('Saved');
+  // The nested heading-font preferences have their own live status.
+  await expect(colors.locator(':scope > form').getByRole('status')).toHaveText('Saved');
   await page.reload();
   await expect(page.locator('.theme-custom')).toHaveAttribute('data-active', 'true');
   // The app now uses the saved colour (adjusted for contrast), the same as the preview showed.

@@ -35,8 +35,10 @@ test('recovering a selected report focuses its note instead of the unrelated cla
     const url = new URL(req.url());
     const table = url.pathname.split('/').pop() ?? '';
     if (table === 'get_teaching_context') return route.fulfill({ json: { classes: [syntheticClass], profiles: [], class_members: [] } });
+    // Only paged operations reads: Auth also selects profiles/roles, and empty
+    // fixture tables must not replace its single-row account reads on navigation.
     // Sessions use named columns to exclude private cancellation reasons.
-    if (req.method() === 'GET' && url.searchParams.has('select')) {
+    if (req.method() === 'GET' && url.searchParams.has('select') && url.searchParams.has('order') && url.searchParams.has('limit')) {
       if (table === 'classes' && failMetadata) {
         failures++;
         return route.fulfill({ status: 503, json: { code: 'synthetic_failure', message: 'Synthetic metadata failure' } });

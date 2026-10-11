@@ -38,3 +38,37 @@ print assertions are acceptance criteria, not claimed passing browser results.
 The P1 skip-link timing correction is a separate commit, `5bbd8b98`, on
 `gpt/boat-journey-v3`; do not replace its sign-in helpers when composing these
 test changes. The Owner still controls merges.
+
+## Return after Relief's 11:48 browser review
+
+Relief ran the seven affected specs on `87db6f99`: 52 passed, five failed,
+two skipped. The initial cancellation, conflict-preview, outage, teacher-move
+and single-card print failures passed. The remaining evidence is in
+`.worktrees/relief-baseops/platform/test-results` (read only).
+
+| Reproduced failure | Trace and correction |
+| --- | --- |
+| EN/TH dense calendar: 4.16:1 muted text on Samyan's tint | `.dense-day-identity` overrides the block ink with `--color-muted`. It now inherits the contrast-tested block ink on all branch tints, hover and cancelled blocks. The existing all-branch light/dark contrast unit check covers the corrected pairing. Axe remains unchanged. |
+| Me colors: two status elements | `HeadingFontPreferences` is nested inside the colors region and has its own live status. Check the colors form's status, preserving the save/reload checks. |
+| Pupil cards hidden in print | Class setup now wraps the cards in `.ops-class-manage`, which the old direct-child print rule hides. The Print cards action marks its pupil card section for the print lifetime; CSS restores that section's ancestors and hides every unrelated subtree. Existing teacher-card print behavior is unchanged. |
+| Recovery note missing, account unavailable | The saved failure snapshot shows the account-unavailable screen. The widened mock also answered AuthProvider's single-row profiles and user_roles reads with empty arrays. Restrict it to ordered, limited operations reads; auth identity reads continue to the local synthetic backend. Named session columns remain supported. |
+
+P3 follow-ups: the pupil print test explicitly reveals the retained accounts
+area before printing and requires its teacher password to be visible on screen,
+hidden in print, and visible again after printing. This makes the privacy check
+independent of the normal hidden class-list area. It also checks the pupil mark
+clears on `afterprint`. The cutover test locates Starts by its exact accessible
+label. Invalid controls now have a low-specificity red 2px fallback, with a dark
+pair; feature-specific validation borders still take precedence.
+
+No browser or database run by GPT. Relief must rerun dense-calendar EN/TH,
+foundation Me, pupil-card print and recovery-focus, plus cancellation and
+single-card print checks affected by the CSS. Builder results and exact live
+head are recorded in the master coordination handoff after validation.
+
+Final builder checks: 220 unit files passed (5,443 passed, one existing skip),
+Luau 37 passed, Robotics 35 passed, typecheck passed and build passed. The first
+unit run rejected the new generic validation selector in the existing recovery
+CSS guard; typed input/select/textarea selectors resolved that without changing
+the guard. The sandbox also refused Vite's child process before tests began;
+the authorized builder run outside that restriction completed successfully.

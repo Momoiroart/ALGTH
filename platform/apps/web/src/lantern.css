@@ -45,6 +45,16 @@ body { line-height: var(--leading-body); }
   border-radius: var(--radius-control);
 }
 /* Validation owns its field border; the shared neutral style must not hide it. */
+:where(.app-frame) input[aria-invalid=true],
+:where(.app-frame) select[aria-invalid=true],
+:where(.app-frame) textarea[aria-invalid=true] {
+  border: 2px solid var(--ops-danger, #a12727);
+}
+:where(:root[data-theme=dark] .app-frame) input[aria-invalid=true],
+:where(:root[data-theme=dark] .app-frame) select[aria-invalid=true],
+:where(:root[data-theme=dark] .app-frame) textarea[aria-invalid=true] {
+  border-color: var(--ops-danger, #ffb4ab);
+}
 .app-frame :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea):not(.auth-retry):not([aria-invalid=true]) {
   border-color: var(--control-border);
 }

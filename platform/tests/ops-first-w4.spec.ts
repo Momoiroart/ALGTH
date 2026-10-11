@@ -163,7 +163,7 @@ test("calendar: Starts takes the cutover minimum only once changed (05:07 web P3
       insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${teacherA}',date_trunc('hour',now())+interval '1 day',date_trunc('hour',now())+interval '1 day 1 hour');`);
     await login(page, 'demo.admin.a@example.test');
     const dialog = await openMeeting(page, '/admin', c, s, title);
-    const starts = dialog.locator('.session-edit input[name="start"]');
+    const starts = dialog.getByLabel('Starts (Bangkok)', { exact: true });
     await expect(starts).not.toHaveAttribute('min', /.+/);
     await starts.fill(cutover.replace(/T\d\d:\d\d$/, 'T00:00'));
     await expect(starts).toHaveAttribute('min', cutover);
@@ -303,6 +303,13 @@ test("Print cards prints the pupils' cards with their passwords, never a teacher
     await create.getByRole('button', { name: 'Create accounts' }).click();
     const pupilCards = page.locator('section.ops-cards:not(.staff-card)');
     await expect(pupilCards).toContainText(pupil);
+    // Stress print isolation with the retained teacher card visible too. The
+    // browser normally hides the accounts area in class setup; relying on that
+    // hidden ancestor would make the print privacy assertion vacuous.
+    await teacherCard.evaluate(card => { card.closest<HTMLElement>('.ops-class-areas')!.hidden = false; });
+    await expect(teacherCard).toBeVisible();
+    await expect(teacherCard.locator('code')).toBeVisible();
+    await expect(pupilCards).toBeVisible();
     await page.evaluate(() => { window.print = () => undefined; });
     await pupilCards.getByRole('button', { name: 'Print cards' }).click();
     await page.emulateMedia({ media: 'print' });
@@ -310,7 +317,10 @@ test("Print cards prints the pupils' cards with their passwords, never a teacher
     await expect(pupilCards.locator('code')).toBeVisible();
     await expect(teacherCard).toBeHidden();
     await expect(page.locator('.ops-tabs:visible')).toHaveCount(0);
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+    await expect(pupilCards).not.toHaveAttribute('data-print');
     await page.emulateMedia({ media: 'screen' });
+    await expect(teacherCard).toBeVisible();
   } finally {
     cleanup();
   }

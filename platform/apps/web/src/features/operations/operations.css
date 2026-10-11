@@ -92,4 +92,9 @@
 }
 @media print {
   .ops-page > *:not(.ops-workspace), .ops-workspace > *:not(.ops-cards), .ops-cards button { display: none !important; }
+  /* Class setup now wraps pupil cards. Restore only the requested cards'
+     ancestors, never adjacent teacher credentials or an invite token. */
+  body:has(.ops-pupil-cards[data-print]) *:not(:has(.ops-pupil-cards[data-print])):not(.ops-pupil-cards[data-print]):not(.ops-pupil-cards[data-print] *) { display: none !important; }
+  body:has(.ops-pupil-cards[data-print]) .ops-page > :has(.ops-pupil-cards[data-print]),
+  body:has(.ops-pupil-cards[data-print]) .ops-workspace > :has(.ops-pupil-cards[data-print]) { display: block !important; }
 }
