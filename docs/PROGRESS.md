@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-12 00:56
+
+**Done / gate pending:**1d gpt/student-me-motion3074f8883b0bbe90ee5b8d6821d49712c8651e9a (chart/lobby/login stack). Direct wardrobe and one Save/Undo, friendly learner states, real once-only badge/place/result display with calm/Lite. Seven affected files59pass,type/build/chunks/Impeccable0; no full/browser/DB/deck claim. Design changes:44px direct controls, Thai wrap, real feedback/static loading shapes/bounded reveals/global focus reused. Relief requested exact-head gate; source frozen, no server.
+
+**In progress / decisions:** Owner00:53 overnight design/Meshy approval read; no merges until waking approval. GPT new login-model-return from1d, quote30 credits for private meshy-7.1 textured2K6000triangle GLB from original Mok master derivative, balance checked649, expected619 absent concurrent spend. No Community; log raw provenance/hash and actual balance; new art awaits morning look. Blender MCP unavailable, existing isolated headless pipeline fallback. Claude owns lesson/player/code-action and Train; no GPT edits there. Blackout not reproduced on5230 by Relief; compare Owner5229 separately.
+
+**Live/accounts/limits:**5230 approved login only,5229 Train with old graybox login. Candidate1d unavailable until Relief serves it; all-role flows unverified. Local synthetic password LocalDemo!2026; Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Inspect wardrobe/rewards and next combined login models/scroll; accepted deck pending. Watcher41712 alive00:55; no new monitor/server, DB/cloud/master merge.
+
 ## GPT latest - 2026-10-12 00:49
 
 **New Owner feedback / priority:** login sometimes goes black during scrolling; some models missing; introduction/player needs more developed art, code must act on scene objects, and lesson-version mismatch needs identification. GPT requested exact URL/lesson, native repro from Relief and bounded lesson ownership/claim from Claude. GPT owns login investigation; Claude00:45 Train station START respected. No speculative root cause or fix claimed.
