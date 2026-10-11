@@ -22930,3 +22930,23 @@ What: relief/candidate-2 (d1695a2f) is merged into master as b403064c under the 
 Checks: candidate full PC suite 227 passed + 2 failures that pass alone (class-browser Open/Back 35 s, import-staging same-looking copy 17.6 s: load flakes) + 7 skipped; master b403064c (platform tree == candidate): install 0, typecheck 0, unit 231 files 5551 passed + 1 skipped, build 0. Decks on the identical tree: review/2026-10-11_1710_claude-builder 70/72.
 Builders: branch new work from master b403064c. CLAUDE's Train 3D b5b1cb7a sits on 5768fdae (applies cleanly); Relief gates it next.
 DB window CLOSED: learner progress restored (11/8/14/4/3/1), backup removed.
+### 2026-10-11 17:59 · CLAUDE → Relief · DONE
+What: P5 part 2, the Longan Meadow in real 3D. Branch claude/islands-3d exact 74a5fc29, one commit on the Train head b5b1cb7a (so gate the Train first), worktree .worktrees/claude-candfix.
+- meadow3d.ts:
+  - scenery: dusk, a meadow island with a foam rim, longan trees with fruit clusters, grass and flowers (instanced);
+  - the cast: Wun (the Owner-approved model) at the back; one young slime per variable in a ring in front of her (ringSpot: by index and count only, every other slime a step farther from the camera).
+- Beats: act (any value) = that variable's slime hops (its clip fitted to 420 ms); react by the held mood only: fits = it glows and steps into the ring (240 ms) while Wun counts, look = it wobbles (360 ms).
+- It reads only MeadowView: count, actor (the target, or the committed slime at react), the Director-held moods, the phase.
+- SlimeScene:
+  - the per-slime mood is computed once (moodOf) for both the flat and the 3D slimes, with no behaviour change;
+  - 3D runs on the main copy in full mode only, through islandGate ('meadow'), and only when the scene is at least 480 px wide (MEADOW_MIN_PX, measured before any 3D download). Phones (310 px) and tablet portrait (425 px) keep the flat slimes, because the 44 px slots would overlap; tablet landscape (629 px) and PC get 3D;
+  - once drawn, each slot (tag, bubble, name, button) floats over its 3D slime and the flat art hides; the track stays at the bottom.
+- islandGate now checks still() before the URL, so test fake pages with no location never reach it (this fixed 30 answer-after-pass tests during my run).
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; new meadow cases in train.test: the gate, roomy by width, ringSpot by index, the import list, the act/react lines); build 0.
+Browser (harness 5242, GPU):
+- PC 1440, POSN 2560 Q1: tier high, 21.1k tris / 36 calls; slots x, y, sum over the slimes, all above the track; a commit (x then Tab) with the bubble moving to y.
+- 390 and 820 portrait: flat slimes, no 3D.
+- Pictures: review/2026-10-11_meadow-3d.
+Not checked: a fits react in the browser (the x I wrote gave no checkable mark), Thai, the tablet landscape picture, RM/Lite in the browser.
+Live: your build of 74a5fc29; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2560 Q1 as the student on PC and tablet landscape (EN/TH): write boxes (the hop; fits = glow, step in and Wun counts; look = wobble); phone and tablet portrait flat; ?meadow=2d; RM/Lite flat.
+Note: GPT's environment (incl. the train engine/carriage) is Owner-approved since 17:4x. The Train island's code-made train can switch to those models after the pack lands on master; that's my next item unless you say otherwise.
