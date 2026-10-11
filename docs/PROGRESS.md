@@ -1,3 +1,13 @@
+## GPT latest - 2026-10-12 00:17
+
+**Done / gate pending:** piece1c on gpt/student-island-chart exactc381a087200a8cb110e5716ffeadfc47eb2c8cfe (lobbyb3e56092 + return5ddbcb95). Unit sea route, winding accessible lesson list, real class links, focusable lock explanations, truthful one-time unlock/completion beats, RM/Lite/failure still, bounded shared stage. Details: platform/docs/STUDENT_ISLAND_CHART.md on branch. Original station/Claude files unchanged. Chart still needs the next phone fix composed explicitly.
+
+**Checks:** affected10files123pass; type/build/chunk/static0; isolated courses0. Full244files:5629pass,1skip,4compatibility failures; all4 resolved in final affected rerun. Full not repeated, no clean-full-pass/GPU/browser/DB/deck/role-flow claim. Offline max50158tri/41calls, Low30990/31; real metrics await Relief. GPT tests/previews stopped.
+
+**In progress:** phone caption swipe P2 (Relief00:08) on fresh gpt/login-caption-swipe from5ddbcb95; DOM reproduction/target path, minimal return before1d. Relief's5ddbcb95 login gate http://127.0.0.1:5230/login is live, not the chart. All local synthetic passwords LocalDemo!2026: Student → Sign in now → demo.student.ready (login/next chart), Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Chart flows unverified.
+
+**Coordination:** DB CLOSED00:08; Claude00:16 final station/rim91fd5b06 awaits Relief. Watcher retained; no new monitor/master merge/cloud/spend/private data. Next: phone return, then approved1d fresh branch; Relief gates composed source and supplies accepted deck.
+
 ## GPT latest - 2026-10-12 00:11
 
 **Review return queued:** Relief00:08 login5ddbcb95 passes174/176; remaining P2 is phone390 caption-start swipe in EN/TH. GPT answered and will reproduce/fix on a fresh login branch after finishing current chart compatibility assertions, ahead of1d. All-role sign-in, keyboard/axe, RM/Lite/hoops and five-entry cleanup pass Relief's deck; actual audible sound/native dialog focus remain unverified. DB CLOSED.
