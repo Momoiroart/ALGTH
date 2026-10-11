@@ -122,8 +122,27 @@ const within = (span: LineSpan, line: number) => (typeof span === 'number' ? spa
 /** The lines a statement on `line` writes `name` on: an assignment, an op= or a ++/--. */
 export const writes = (text: string, name: string) => new RegExp(`(?:^|[^\\w.])${name}\\s*(?:(?:<<|>>|[-+*/%&|^])?=(?!=)|\\+\\+|--)|(?:\\+\\+|--)\\s*${name}\\b`).test(text);
 
+/**
+ * What a recipe needs from a language's syntax: a loop's body from its header line, what a statement gives its
+ * variable, a for line's init/check/update (C only), whether a line writes a name, and whether a line is a loop.
+ */
+export interface RecipeSyntax {
+  language: StageRecipe['language'];
+  loopBody: (code: readonly string[], line: number) => readonly [number, number];
+  statementValue: (statement: string, target: string) => string | null;
+  forParts: (line: string) => { init: string; check: string; update: string } | null;
+  writes: (text: string, name: string) => boolean;
+  isLoop: (line: string) => boolean;
+}
+/** C's syntax: braces or one statement for a body, ++/--/op= and for(init; check; update). */
+export const C_SYNTAX: RecipeSyntax = { language: 'c', loopBody, statementValue, forParts, writes, isLoop: line => /\b(?:for|while)\s*\(/.test(line) };
+
 /** The C lesson as the stage reads it, from its code alone (the trace only says which names hold letters). */
-export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
+export const cRecipe = (lesson: TraceLesson, code: string[]): StageRecipe => recipeFrom(lesson, code, C_SYNTAX);
+
+/** A lesson as the stage reads it, from its code alone, in the given language's syntax. */
+export function recipeFrom(lesson: TraceLesson, code: string[], syntax: RecipeSyntax): StageRecipe {
+  const { loopBody, statementValue, forParts, writes } = syntax;
   const { table } = lesson;
   // E17/E21: a line as the paper prints it, its boxes drawn as boxes, whichever code the caller passes (the player's is
   // boxed already): a box's value is never shown, put in or read (P1 1).
@@ -246,7 +265,7 @@ export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
   });
   // The loop check with the child's numbers: a real for or while (posn-2566m-q7's older form counts an if as its round).
   const start = startOf(round.var);
-  const isLoop = /\b(?:for|while)\s*\(/.test(code[round.line - 1] ?? '');
+  const isLoop = syntax.isLoop(code[round.line - 1] ?? '');
   const boxedCheck = covers.reduce((check, box) => (box.line === round.line ? check.replace(box.text.trim(), BOX) : check), round.hl);
   let loop: StageLoop | null = null;
   if (isLoop && plainTable && start >= 0) {
@@ -266,7 +285,7 @@ export function cRecipe(lesson: TraceLesson, code: string[]): StageRecipe {
   // An event-row or then table: its rows are not the loop's rounds, so no loop above; the printed check, when it is the
   // child's own (no box, no outer loop to step), still tells the scene's goal that the counter ran past the end.
   const ends = !plainTable && isLoop && start >= 0 && !table.outer && !boxedCheck.includes(BOX) ? { check: boxedCheck, name: round.var, column: start } : null;
-  return { language: 'c', cells, loop, carry, ...(ends ? { ends } : {}) };
+  return { language: syntax.language, cells, loop, carry, ...(ends ? { ends } : {}) };
 }
 
 /** True when the recipe gives the real run's own cell in every row after the first (a test of the adapter, never used to decide). */

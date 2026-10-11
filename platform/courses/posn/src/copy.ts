@@ -885,12 +885,27 @@ export type PlayerCopy = Widen<typeof traceCopy.en>;
  * (setsCopy), a number answer (E17) of the box or the sum (boxCopy, sumCopy); and the lesson's own rewording
  * (TraceLesson.copy) comes last, where it has one.
  */
-export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer'>>): PlayerCopy {
+/** A Python lesson's player texts (fastxpson): the replay was recorded by CPython, and the scratch paper works with Python's rules. */
+export const pythonCopy = {
+  en: {
+    replaySource: 'Recorded from this Python program run with {compiler}. Your browser only replays it.',
+    calcHelp: 'Optional. Write any calculation, like 23 % 4, to see its answer the way Python works it out: 7 / 2 is 3.5 and 7 // 2 is 3. Write your own answer after = to check it. Other lines are notes.',
+    calcWrong: 'not right: Python gives {value}',
+  },
+  th: {
+    replaySource: 'บันทึกจากโปรแกรม Python นี้ที่รันด้วย {compiler} เบราว์เซอร์แค่เล่นซ้ำเท่านั้น',
+    calcHelp: 'ไม่บังคับ เขียนการคำนวณ เช่น 23 % 4 เพื่อดูคำตอบแบบที่ภาษา Python คิด: 7 / 2 ได้ 3.5 และ 7 // 2 ได้ 3 เขียนคำตอบไว้หลัง = เพื่อตรวจ บรรทัดอื่นเป็นโน้ต',
+    calcWrong: 'ยังไม่ถูก ภาษา Python ได้ {value}',
+  },
+} as const satisfies Record<Locale, Partial<Record<keyof typeof traceCopy.en, string>>>;
+
+export function playerCopy(locale: Locale, lesson?: Pick<TraceLesson, 'copy'> & Partial<Pick<TraceLesson, 'table' | 'answer' | 'language'>>): PlayerCopy {
   const checks = lesson?.table?.rowsWhen ?? []; const loops = !!lesson?.table?.then;
   const when = checks.length ? whenText(locale, checks.map(check => check.line)) : '';
   const wording = {
     ...(checks.length || loops ? { ...rowCopy[locale], ...(loops ? (checks.length ? loopsRowsCopy : loopsCopy)[locale] : {}) } : {}),
     ...(lesson?.answer ? answerCopy[lesson.answer.kind][locale] : {}),
+    ...(lesson?.language === 'python' ? pythonCopy[locale] : {}),
   };
   const rows = Object.entries(wording).map(([key, text]) => [key, (text ?? '').replace('{when}', when)] as const);
   const own = Object.entries(lesson?.copy ?? {}).flatMap(([key, value]) => (value ? [[key, value[locale]] as const] : []));
