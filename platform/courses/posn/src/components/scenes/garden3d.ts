@@ -15,7 +15,7 @@ import type { DirectorStage } from './beat.ts';
 import { bedGroups, plotLayout, plotSpot } from './gardenLayout.ts';
 import { createStage } from './stage3d.ts';
 import { buildGardenWorld, softTexture } from './gardenWorld.ts';
-import { createMok } from './mok3d.ts';
+import { createMok, type MokFace } from './mok3d.ts';
 
 /** Where things land on the canvas, in CSS px from its top left: each clear plot by round, each bed's stake, the cast. */
 export interface GardenLayout {
@@ -50,8 +50,6 @@ export const PUFF_MS = 400;
 const SIZE = 1;
 /** Where his face features sit from the face's front bone: across (model units) and up (a share of the head's height). */
 const CHEEK_X = 0.13, CHEEK_UP = 0.22, EYE_X = 0.085, EYE_UP = 0.42;
-/** Mok's Meshy body (Tumtum's model URL comes from the scene). */
-const MOK_URL = new URL('./garden-assets/mok.glb', import.meta.url).href;
 /** Mok's fog: thin enough to read as haze over the path's end, not a white patch (review: glare). */
 const FOG_OPACITY = 0.6;
 /** Wun's lantern floats this high over its plot, a little toward the camera, so it marks that plot, not the one behind. */
@@ -107,8 +105,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
 
   // Tumtum and Mok from Meshy (the Owner 10:28: "make it cute and have rich animation"; garden-assets/provenance.json):
   // Tumtum from GPT's approved sheet views, one rigged mesh with five clips; Mok's puffy body (his face is drawn in code).
-  let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>; let mokModel: Awaited<ReturnType<GLTFLoader['loadAsync']>> | null;
-  try { [gltf, mokModel] = await Promise.all([loadOnce(glbUrl), loadOnce(MOK_URL).catch(() => null)]); } catch (error) { dispose(); throw error; }
+  let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
+  try { gltf = await loadOnce(glbUrl); } catch (error) { dispose(); throw error; }
   // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
   const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
@@ -197,7 +195,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; sprite.userData.size = size; fogBank.add(sprite); return sprite;
   });
   // Mok (mok3d.ts): a cloud with a face that blinks, smiles, goes "whoa" when a fitting answer blows his fog back.
-  mokFace = createMok(toon, mokModel?.scene); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
+  mokFace = createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
   stage.shadow(mok, 0.5);
   // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
   const lantern = new THREE.Group(); root.add(lantern);
@@ -304,7 +302,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   };
 
   // Mok's expression, also on the canvas for checks (as tier and fps are): data-mok, and the fog's opacity in data-fog.
-  const moodOf = (face: 'calm' | 'whoa' | 'happy') => { mokFace?.face(face); canvas.dataset.mok = face; };
+  const moodOf = (face: MokFace) => { mokFace?.face(face); canvas.dataset.mok = face; };
   // The fog eases to where it rests now; a push first blows the puffs back and out, Mok tumbling with a "whoa" face.
   let fogShown = FOG_OPACITY; let firstFog = true; let fogRest: { x: number; z: number; opacity: number } | null = null; let tumbleId = 0;
   // Mok tumbles back in his fog for a moment (his own run, so the fog's next ease never cuts it).
@@ -314,7 +312,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     // The same resting place and no push: let whatever is playing finish (a later update must not cut a push short).
     if (!push && fogRest && fogRest.x === to.x && fogRest.z === to.z && fogRest.opacity === opacity) return;
     fogRest = { x: to.x, z: to.z, opacity };
-    if (push) { moodOf('whoa'); whoaUntil = performance.now() + 700; tumble(); }
+    if (push) { moodOf('unhappy'); whoaUntil = performance.now() + 900; tumble(); }
     const gen = ++fogGen; const from = fogBank.position.clone(); const fade = fogShown; const start = performance.now(); const length = push ? 620 : 420;
     stage.animate((_, now) => {
       if (gen !== fogGen) return false;
@@ -442,7 +440,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
-        lifted = true; fogGen++; moodOf('happy'); if (phase === 'react') waveNext = true; else play(actions.wave); const gen = ++liftGen; const start = performance.now();
+        lifted = true; fogGen++; moodOf('away'); if (phase === 'react') waveNext = true; else play(actions.wave); const gen = ++liftGen; const start = performance.now();
         // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
         stage.animate((_, now) => {
           if (gen !== liftGen) return false;
@@ -490,7 +488,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         stage.animate(() => phase === 'act' && performance.now() - started < (act === 'work' ? 360 : 480));
       } else if (phase === 'react') {
         // The react, by the mark only: a happy jump for fits, a head scratch for look again; otherwise he stands back up.
-        if (director.verdict === 'fits') { play(actions.fits); happyUntil = phaseAt + 1100; } else if (director.verdict === 'look') play(actions.look); else play(actions.idle, 0.3);
+        if (director.verdict === 'fits') { play(actions.fits); happyUntil = phaseAt + 1100; } else if (director.verdict === 'look') { play(actions.look); if (!lifted) { moodOf('happy'); whoaUntil = performance.now() + 900; } } else play(actions.idle, 0.3);
         const started = phaseAt;
         stage.animate(() => phase === 'react' && performance.now() - started < 240);
       }

@@ -12,6 +12,8 @@ import { plotSpot } from './gardenLayout.ts';
 export const SKY_TOP = 0x27386b, SKY_MID = 0x6f7fb8, HORIZON = 0xe9c3b4, FOG = 0xb7b6d6;
 /** How far the path runs (in plot steps): past the last plot any lesson opens in view, then into the fog. */
 const PATH_STEPS = 16;
+/** Half the crop field's width across the plots' curve. */
+const FIELD = 3.1;
 
 /** A small seeded random (mulberry32): the same garden every visit, on every device. */
 export function seeded(seed: number) {
@@ -102,18 +104,6 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   };
   hills(9, 34, 9, 0x6b78a8); hills(11, 52, 14, 0x5d6898);
 
-  // The path: one sandy ribbon along the plots' curve, from just behind the camera into Mok's fog.
-  const left: number[] = []; const index: number[] = [];
-  const steps = (PATH_STEPS + 3) * 4;
-  for (let i = 0; i <= steps; i++) {
-    const k = -3 + i / 4; const s = plotSpot(k); const nx = Math.cos(s.heading), nz = Math.sin(s.heading);
-    const w = 0.95 + 0.12 * Math.sin(k * 2.3);
-    left.push(s.x - nx * w, 0.012, s.z - nz * w, s.x + nx * w, 0.012, s.z + nz * w);
-    if (i > 0) { const a = (i - 1) * 2; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
-  }
-  const pathGeo = own(new THREE.BufferGeometry()); pathGeo.setAttribute('position', new THREE.Float32BufferAttribute(left, 3)); pathGeo.setIndex(index); pathGeo.computeVertexNormals();
-  group.add(new THREE.Mesh(pathGeo, toon(0xd8c29a)));
-
   // Scatter: keep off the path, inside the island's oval.
   const spot = (minPath: number, near = false): [number, number] => {
     for (let tries = 0; tries < 40; tries++) {
@@ -131,14 +121,50 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
     }
     group.add(mesh); return mesh;
   };
+  // The crop field (the Owner 12:45: "more of crop field than the road"): a strip of tilled soil along the plots' curve,
+  // from just behind the camera into Mok's fog, with crop rows on raised ridges either side of the plots (leafy greens
+  // nearer, golden wheat further out) and a low wooden fence along its edges. It has one length for every lesson.
+  const ribbon = (half: number, y: number, color: number) => {
+    const at: number[] = []; const index: number[] = []; const steps = (PATH_STEPS + 3) * 4;
+    for (let i = 0; i <= steps; i++) {
+      const k = -3 + i / 4; const s = plotSpot(k); const nx = Math.cos(s.heading), nz = Math.sin(s.heading);
+      at.push(s.x - nx * half, y, s.z - nz * half, s.x + nx * half, y, s.z + nz * half);
+      if (i > 0) { const a = (i - 1) * 2; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+    }
+    const geo = own(new THREE.BufferGeometry()); geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); geo.setIndex(index); geo.computeVertexNormals();
+    group.add(new THREE.Mesh(geo, toon(color)));
+  };
+  // Light tilled soil, so the dark plots, the ridges and the stakes read against it.
+  ribbon(FIELD, 0.01, 0xa8875e);
+  // Each row follows the curve at a fixed offset: ridge segments, and a crop every other step.
+  // Rows from just beside the plots (clear of Tumtum's spot) to the edge, so the field is crops with a narrow working strip.
+  const rows = (low ? [1.6, 2.3, 2.9] : [1.6, 2.0, 2.4, 2.8]).flatMap(o => [o, -o]);
+  const ridgeAt: { x: number; z: number; len: number; turn: number }[] = []; const leafAt: [number, number][] = []; const stalkAt: [number, number][] = [];
+  for (const offset of rows) {
+    let prev: [number, number] | null = null;
+    for (let k = -2.5, n = 0; k <= PATH_STEPS; k += 0.3, n++) {
+      const s = plotSpot(k); const x = s.x + Math.cos(s.heading) * offset, z = s.z + Math.sin(s.heading) * offset;
+      if (prev) ridgeAt.push({ x: (x + prev[0]) / 2, z: (z + prev[1]) / 2, len: Math.hypot(x - prev[0], z - prev[1]), turn: Math.atan2(x - prev[0], z - prev[1]) });
+      prev = [x, z];
+      if (n % 2) (Math.abs(offset) < 2.1 ? leafAt : stalkAt).push([x, z]);
+    }
+  }
+  const ridges = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.34, 0.08, 1)), toon(0x82603f), ridgeAt.length);
+  ridgeAt.forEach(({ x, z, len, turn }, i) => { dummy.position.set(x, 0.04, z); dummy.rotation.set(0, turn, 0); dummy.scale.set(1, 1, len + 0.02); dummy.updateMatrix(); ridges.setMatrixAt(i, dummy.matrix); });
+  group.add(ridges);
+  const leafy = [0x6fb05c, 0x84c46a, 0x5c9c52];
+  scatter(own(new THREE.IcosahedronGeometry(0.15, 1)), toon(0xffffff), leafAt.length, i => ({ x: leafAt[i]![0], z: leafAt[i]![1], y: 0.14, s: 0.85 + rand() * 0.3, color: leafy[i % 3] }));
+  scatter(own(new THREE.CapsuleGeometry(0.05, 0.22, 3, 6)), toon(0xe2c26a), stalkAt.length, i => ({ x: stalkAt[i]![0] + (rand() - 0.5) * 0.06, z: stalkAt[i]![1], y: 0.24, s: 0.85 + rand() * 0.3 }));
+  // No fence: a fenced lane read as a road (review of the Owner's 12:45 crop field).
+
   // Grass tufts in three greens, flowers in moon colours.
   const greens = [0x6caa62, 0x82bd6e, 0x5d9b5a];
-  scatter(own(new THREE.ConeGeometry(0.06, 0.22, 3)), toon(0xffffff), low ? 260 : 520, () => { const [x, z] = spot(1.05); return { x, z, y: 0.08, s: 0.7 + rand() * 0.6, color: greens[Math.floor(rand() * 3)] }; });
+  scatter(own(new THREE.ConeGeometry(0.06, 0.22, 3)), toon(0xffffff), low ? 260 : 520, () => { const [x, z] = spot(FIELD + 0.4); return { x, z, y: 0.08, s: 0.7 + rand() * 0.6, color: greens[Math.floor(rand() * 3)] }; });
   const blooms = [0xf6b6c8, 0xfff1a8, 0xffffff, 0xc9b6f6];
-  if (!low) scatter(own(new THREE.IcosahedronGeometry(0.07, 0)), toon(0xffffff), 110, () => { const [x, z] = spot(1.1); return { x, z, y: 0.09, s: 0.8 + rand() * 0.6, color: blooms[Math.floor(rand() * 4)] }; });
+  if (!low) scatter(own(new THREE.IcosahedronGeometry(0.07, 0)), toon(0xffffff), 110, () => { const [x, z] = spot(FIELD + 0.4); return { x, z, y: 0.09, s: 0.8 + rand() * 0.6, color: blooms[Math.floor(rand() * 4)] }; });
   // Bushes along the island, two of them close to the lens on each side (near-miss foreground, D5/D6).
   const bushGeo = own(new THREE.IcosahedronGeometry(0.6, 1));
-  scatter(bushGeo, toon(0x62a35a), 16, i => { const [x, z] = i < 4 ? [(i % 2 ? 1 : -1) * (3.4 + rand() * 0.8), 1.6 + rand() * 1.4] : spot(1.8); return { x, z, y: 0.15, s: i < 4 ? 1.3 + rand() * 0.4 : 0.6 + rand() * 0.7 }; });
+  scatter(bushGeo, toon(0x62a35a), 16, i => { const [x, z] = i < 4 ? [(i % 2 ? 1 : -1) * (3.4 + rand() * 0.8), 1.6 + rand() * 1.4] : spot(FIELD + 0.9); return { x, z, y: 0.15, s: i < 4 ? 1.3 + rand() * 0.4 : 0.6 + rand() * 0.7 }; });
   // Round moon-pear trees: a trunk and a two-tone crown, framing the path left and right, smaller far away.
   const trees = [[-5.2, -2.4, 1.1], [5.4, -4, 1.2], [-5.8, -8.5, 1.3], [5.4, -11.5, 1.2], [-4.9, -15.5, 1.3], [4.5, -19, 1.1], [-7.4, 1.4, 1.2]] as const;
   scatter(own(new THREE.CylinderGeometry(0.1, 0.14, 1.3, 6)), toon(0x6b4a2f), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 0.6 * trees[i]![2], s: trees[i]![2] }));
@@ -147,9 +173,9 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   // Near reeds at the water's edge.
   scatter(own(new THREE.ConeGeometry(0.05, 1, 5)), toon(0x5f8f4e), 26, i => { const side = i % 2 ? 1 : -1; return { x: side * (5.2 + rand() * 1.6), z: 2.6 - rand() * 2, y: 0.25, s: 0.8 + rand() * 0.5 }; });
 
-  // Lantern posts along the path (D4: a rhythm as the camera moves), each lantern glowing; a halo on High/Medium.
+  // Lantern posts along the field's edge (D4: a rhythm as the camera moves), each lantern glowing; a halo on High/Medium.
   const posts: [number, number][] = [];
-  for (let k = 0.5; k < PATH_STEPS; k += 2) { const s = plotSpot(k); const side = Math.round(k) % 4 === 0 ? 1 : -1; posts.push([s.x + Math.cos(s.heading) * 1.35 * side, s.z + Math.sin(s.heading) * 1.35 * side]); }
+  for (let k = 0.5; k < PATH_STEPS; k += 2) { const s = plotSpot(k); const side = Math.round(k) % 4 === 0 ? 1 : -1; posts.push([s.x + Math.cos(s.heading) * (FIELD + 0.45) * side, s.z + Math.sin(s.heading) * (FIELD + 0.45) * side]); }
   scatter(own(new THREE.CylinderGeometry(0.035, 0.045, 1.1, 6)), toon(0x5b4026), posts.length, i => ({ x: posts[i]![0], z: posts[i]![1], y: 0.55, s: 1 }));
   scatter(own(new THREE.SphereGeometry(0.11, 10, 8)), own(new THREE.MeshBasicMaterial({ color: 0xffc66b })), posts.length, i => ({ x: posts[i]![0], z: posts[i]![1], y: 1.16, s: 1 }));
   if (!low) {

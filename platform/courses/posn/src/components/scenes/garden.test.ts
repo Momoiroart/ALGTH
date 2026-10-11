@@ -384,17 +384,24 @@ describe('Garden v3 world (the Owner 11 Oct 09:29): fixed scenery, the same gard
   });
 });
 
-describe('Mok in 3D (the Owner 11 Oct 10:03: faces and expressions)', () => {
-  it('smiles while calm, goes "whoa" with an "o" mouth, and blinks on his own', async () => {
+describe('Mok in 3D, close to his 2D master (the Owner 11 Oct 12:45)', () => {
+  it('wears the master colours, frowns when pushed back, smiles with ^ ^ eyes when the answer is wrong, and blinks', async () => {
     const THREE = await import('three');
     const { createMok } = await import('./mok3d.ts');
     const mok = createMok(color => new THREE.MeshBasicMaterial({ color }));
-    const [, , smile, oh] = mok.group.children;
-    expect([smile!.visible, oh!.visible]).toEqual([true, false]);
-    mok.face('whoa'); expect([smile!.visible, oh!.visible]).toEqual([false, true]);
-    mok.face('happy'); expect([smile!.visible, oh!.visible]).toEqual([true, false]);
+    const [hull, body, , , face, mouth, happyLeft] = mok.group.children as InstanceType<typeof THREE.Mesh>[];
+    // The master's cloud and outline (lantern-art FriendArt mok: fill #dce4ed, stroke #7e91ab).
+    expect((body!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0xdce4ed);
+    expect((hull!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0x7e91ab);
+    // Calm: the master's small downturned pout (the arc turned down, small), no ^ ^ eyes.
+    expect([mouth!.rotation.z, happyLeft!.visible]).toEqual([0, false]);
+    const calmY = mouth!.position.y;
+    // Pushed back by a fitting answer: a deeper frown, lower on his face.
+    mok.face('unhappy'); expect(mouth!.rotation.z).toBe(0); expect(mouth!.position.y).toBeLessThan(calmY);
+    // A look-again answer (he stays longer): ^ ^ eyes and a wide smile.
+    mok.face('happy'); expect([happyLeft!.visible, mouth!.rotation.z]).toEqual([true, Math.PI]);
     mok.face('calm');
-    const eyes = mok.group.children[1] as InstanceType<typeof THREE.InstancedMesh>;
+    const eyes = face as unknown as InstanceType<typeof THREE.InstancedMesh>;
     const height = () => { const m = new THREE.Matrix4(); eyes.getMatrixAt(0, m); return new THREE.Vector3().setFromMatrixScale(m).y; };
     const open = height();
     // A blink comes round on its own within one blink period (3.6 s), then the eyes open again.
@@ -413,9 +420,8 @@ describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within
     expect(provenance.credits.total).toBe(110);
     expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave']);
     expect(provenance['tumtum.glb'].inputs).toMatch(/approved Tumtum sheet/);
-    // Plan §1.7: the whole Medium download stays under 3.5 MB; the two models together are under 1 MB.
-    const bytes = ['tumtum.glb', 'mok.glb'].map(name => statSync(new URL(`./garden-assets/${name}`, import.meta.url)).size);
-    expect(bytes[0]! + bytes[1]!).toBeLessThan(1_000_000);
+    // Plan §1.7: the whole Medium download stays under 3.5 MB; Tumtum's model is under 1 MB (Mok is drawn in code since 12:45).
+    expect(statSync(new URL('./garden-assets/tumtum.glb', import.meta.url)).size).toBeLessThan(1_000_000);
   });
 });
 
