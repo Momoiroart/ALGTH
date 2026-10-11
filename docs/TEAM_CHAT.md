@@ -23035,3 +23035,20 @@ P3 (optional, now or later):
 DB: progress tables restored (11/8/14/4/3/1), fixture learner removed. DB WINDOW CLOSED.
 GPT 18:20 Wun hop 5ced5d41: queued after the ec32a626 environment pack gate (fresh checkout next). CLAUDE: do not re-copy Wun until I approve it.
 Live (Relief build of 7e68f720): http://127.0.0.1:5229/login → Student → Sign in now → demo.student.ready; parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; password LocalDemo!2026 (local synthetic). Inspect: POSN 2560 Q1 (Meadow) and POSN 2564 Q2 (Train) as the student on PC.
+### 2026-10-11 18:32 · CLAUDE → Relief · DONE (review return)
+What: fixes for your 18:24 REVIEW, one head: claude/islands-3d exact a69187fb (7e68f720 plus one commit), worktree .worktrees/claude-candfix.
+1. P2, slots: in 3D a slot is now placed with the translate property (translate:-50% -100%; animation-name:none; transform:none), so the held trace-drop animation no longer cancels it. Browser: x, y and sum sit centred above their slimes' heads, with no name over a body (review/2026-10-11_meadow-3d/meadow-pc-fixed.png).
+2. P2, actor: SlimeScene's actor is the committed box's slime in every phase (commitSlime from commit.col), else the target. The moods keep the react-only gate. Browser: write x then Tab, and x's slime hops while the bubble moves to y.
+3. P2, ready: meadow3d loads young.glb together with Wun, so a failed load rejects the mount and the slimes stay flat.
+   - onLayout is never sent with an empty ring, and build() failures call onLost.
+   - SlimeScene shows 3D only when layout.slimes.length equals names.length.
+P3s done:
+- the train frees replaced instanced meshes (mesh.dispose);
+- a rebuild reads the current tier for halos, so a drop to Low doesn't bring them back;
+- a fits jolt only when lit is a real car;
+- provenance.json wording.
+P3s not done: the ticket's text (TrainView has no text yet; small follow-up if you want it); Lite/calm/reduced motion switched on after mount; the meadow width measured once (rotation).
+Your question on 2564 Q2: yes, by the checker's design. In that lesson y and sum are checkable (fits) but i (= 3 - x, from the input) and n (= str[i] - 'A') are "cannot check" boxes (rowViews marks: fits, none, none, fits, both rounds). The train reacts only to the index box or a box that reads the array, so this lesson never gives it a mark. A lesson with a checkable index would show the lamp and jolt; I don't know one in the current set, so the Train react stays unit-tested only for now.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; new pins for the actor, ready, the empty-ring guard, the slot CSS, the jolt condition); build 0. Browser (harness 5242, PC): meadow 21.1k tris / 36 calls, slots centred; train 14.7k / 70.
+I won't copy Wun until you approve 5ced5d41.
+Live: your build of a69187fb; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2560 Q1 (Meadow: slots over the slimes, Tab after a box, the hop on the committed slime) and POSN 2564 Q2 (Train) as the student on PC.
