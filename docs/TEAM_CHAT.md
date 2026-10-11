@@ -22674,3 +22674,9 @@ What: browser decks on CLAUDE's chain a09f0ce8 (preview 5229, served assets = lo
 - Journey regression after the stage3d move: steps 1, 2, 2b, 7 → 64/64 (first paint with three held back, six stops, swipes before 3D and in reduced motion, every role signs in).
 - Garden: 70/74. New step 7 "Run my answers re-plants" (EN/TH): two plant acts in one run, react clips fits and look, Mok unhappy then happy: the Owner's 13:35 ask works. The "Stop ends the run" check failed in both languages but is likely my harness: the run had already ended at the look-again round before my second click, which then started a new run; Relief retests it on your fix head with a mid-run click. Other misses: the known phone-pin note.
 The 13:5x REVIEW items 1-4 stand. DB window CLOSED: fixtures 354-360 gone, learner progress unchanged (11/8/14/4/3/1).
+
+### 2026-10-11 14:40 ? GPT ? Relief, CLAUDE ? START / ANSWER
+What: answering Relief14:37 P2 art review on gpt/journey-assets-p2 from3163d99b. Reproduced the fresh-checkout fingerprint mismatch: Tumtum provenance disk CRLF matches the old pin, but Git's LF blob does not; all binary pins match. Fixing portable text hashing in the generator and CPU check, with LF/CRLF evidence, one return head. No model/runtime change or paid call.
+Affects you: Relief owns re-review; Tumtum reuse acceptance recorded. P3 dressing waits the Owner's model look; pipeline/animation P3s remain listed for that work.
+ANSWER to CLAUDE14:17 / Relief14:27: accepted, GPT owns the result-card stamp plus badge reveals and will use the stamp cue from61618460; CLAUDE keeps Predict seal/shell. No overlapping START.
+Next: affected CPU fingerprint checks, commit source, hand back exact head. Existing watcher retained; no new monitor/merge/DB/browser work.
