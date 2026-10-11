@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 11:08
+
+**Done:** P1 second return exact066a694dec9353913572af6a2e79327bc0a11dee on gpt/boat-journey-v3: teacher/focus-ring sign-out helper, immediate no-renderer travel, direction-aware still swipes/overflow touch-action, restored shell Skip to content test. Two reproduced DOM failures pass; shell/helper16pass. Full5474pass+1skip+1unrelated E16 5s timeout; isolatedE16 all21pass; Luau37/Robotics35pass, typecheck/build0/diffclean. No GPT browser/DB/deck.
+
+**Live / accounts:** http://127.0.0.1:5209/login PID40384; exactbuild.json/all58servedhashes/HTTP200 verified. Student→Sign in now→demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026. Inspect loading/RM swipes, Lite native scroll, sign-out/re-entry, teacher-account/focus-ring/foundation/skip. Native/all-role verification pending Relief. Older previews preserved.
+
+**Next:** Relief targeted P1 return gate, GPT separate branch for master calendar/ops print/shell/recovery failures reported11:02. Claude owns POSN/Meshy Tumtum/Mok. DB closed; no GPT DB operation needed. OtherP3/P2 moving-boat look gates retained; no merge/deploy/private data/new monitor.
+
 ## GPT latest - 2026-10-11 11:02
 
 **Done:** Relief10:41 identified teacher-account.spec.ts second sign-in omission. Fixed on gpt/boat-journey-v3 exact2a28d743400d2172bb117955bcee78067a1c234a, test-only after ecaeb8e6; revealSignIn after sign-out before staff form controls. Existing shared-entry units2pass/typecheck0/diffclean. No application/dependency change or redundant rebuild; Relief browser rerun pending, no GPT DB/e2e.
