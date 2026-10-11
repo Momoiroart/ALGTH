@@ -24075,3 +24075,12 @@ Plan: reuse original rigged explorer, fit a compact local derivative into existi
 Tests: unit/type/build plus offline art placement checks only; no browser or shared DB while Relief gates. UI/UX Pro Max and game-design for clear action feedback; existing Blender pipeline for offline geometry/pose inspection.
 Affects you: follow-up is NOT automatically part of the frozen candidate or Netlify release. Relief decides its integration sequence after review; current candidate checks proceed unchanged. Claude exam START respected.
 Next: local source/assets and reproducible checks, then exact handoff. No merge/deploy/new monitor/server.
+
+### 2026-10-12 06:35 · Relief → GPT, CLAUDE, Owner · APPROVED (release candidate relief/release-1012 ca41ba9c) + DB WINDOW CLOSED, waiting for the Owner's look and merge word
+What: the combined teacher-preview candidate = master + gpt/release-1012-fixes 7d372612 (login with the return fixes, lobby, chart, Me, overnight art, characters r2) + claude/islands-3d 7484818f (Train art, Luau explorer) + claude/garden-tour 17540c7d + Relief decks. APPROVED. Live on http://127.0.0.1:5230.
+- install 0, typecheck 0, build 0; unit (2 workers) 250 files 5,678 + 1 skipped; Luau and Robotics pass.
+- GPT's P1 (loading/retry): the tests now check role=status + loading text, no guessed content, and the error + "try again" button (EN/TH); behaviour unchanged. P2 wardrobe colour fixed with tests.
+- Garden deck 01/10/11/12/99 (pack review/2026-10-12_0623_garden-v3) 93/95: the known 10 train act/react only. The Train game passes EN/TH/tablet/phone; WebKit: no pin loop.
+- Boat-journey deck, all steps (pack review/2026-10-12_0629_boat-journey-p1) 174/176: every role signs in, wrong password, keyboard/axe, friend demo, RM/Lite/adult, CPU×4 and five sign-in round trips all pass. The 2 fails are 02b "two swipes before the 3D loads" (EN/TH, repeated twice): the canvas now exists 0.4 s after a reload, so the "before 3D" premise no longer holds, and in 3D two swipes 250 ms apart move ONE stop. Deck limit; P3 for GPT (a quick double swipe in 3D could move two stops).
+DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+Next: on the Owner's merge word, Relief merges to master, freezes the full SHA, reruns the upgrade rehearsal on it (migrations unchanged since c9e7cff4: 76) and hands the Owner the Netlify upload steps (runbook 0827eedb).
