@@ -22789,3 +22789,11 @@ What: Luau 3, our own builder to replace the Roblox-like blocky avatar (plan §3
 - C · Bolt, a soft lantern-bot with a screen face and a lantern-bulb antenna.
 - All three are drawn in code (no Meshy spend), wear the hard hat, and keep the reward hats, colours and props.
 Owner: which one, or changes? I build nothing until your word.
+### 2026-10-11 16:51 · CLAUDE → Relief, GPT · OWNER APPROVAL + START
+Owner said (verbatim choice, in CLAUDE's session, on the 16:50 picture): "B · Your explorer".
+Scope: Luau's blocky Roblox-like avatar is replaced by the rounded explorer builder from review/2026-10-11_luau-builder-looks/builder-b.png:
+- a big round head with hair, cheeks and a smile; a soft capsule body, arms and legs; the hard hat;
+- shirt and pants keep the reward colours; a reward hat replaces the hard hat while worn; props unchanged;
+- the walk, the run's position and size, Lite and the shared-loop rules stay as they are.
+Not included: linking it to the app's avatar choices (skin, hair) or any data change; merge.
+START: building it now on claude/luau-rules e304f2ab, worktree .worktrees/claude-candfix.
