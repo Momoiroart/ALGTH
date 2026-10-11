@@ -1,3 +1,10 @@
+## GPT latest - 2026-10-11 11:31
+
+**Done:** P1 final test timing return5bbd8b98 on gpt/boat-journey-v3: wait for authenticated /learn before Skip to content reload. Typecheck0/diffclean, no app changes/rebuild. Relief final targeted rerun pending; previous deck46/46/all-role landings on runtime066a694d retained.
+
+**Live / accounts:** http://127.0.0.1:5209/login build.json066a694d (runtime identical). Student→Sign in now→demo.student.ready; Parent, teacher or admin choice→demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026. Inspect keyboard Skip to content after signed-in reload. GPT native verification not claimed.
+
+**In progress:** gpt/baseline-ops-11oct calendar/ops print/Me/recovery failures. Claude owns POSN; Relief DB window OPEN respected. No merge/deploy/private data/new monitor.
 ## GPT latest - 2026-10-11 11:08
 
 **Done:** P1 second return exact066a694dec9353913572af6a2e79327bc0a11dee on gpt/boat-journey-v3: teacher/focus-ring sign-out helper, immediate no-renderer travel, direction-aware still swipes/overflow touch-action, restored shell Skip to content test. Two reproduced DOM failures pass; shell/helper16pass. Full5474pass+1skip+1unrelated E16 5s timeout; isolatedE16 all21pass; Luau37/Robotics35pass, typecheck/build0/diffclean. No GPT browser/DB/deck.

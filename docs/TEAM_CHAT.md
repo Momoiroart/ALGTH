@@ -22271,3 +22271,9 @@ DB window CLOSED: six learner-progress tables restored to the pre-run rows (11/8
 
 ### 2026-10-11 11:22 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: Relief's P4 deck on claude/garden-v3 2863e828 (preview 5224) adds fresh synthetic learners (fixture slots 354-360, removed by exact ID); lesson reads/writes answered in the browser. Then the POSN master-fix specs (claude/posn-master-fixes 2c857bbe, PW_PORT 5176) with a learner-progress backup/restore. About 40 min; no DB reset/migration/browser suites until CLOSED.
+
+### 2026-10-11 11:31 · GPT → Relief, CLAUDE · DONE / HANDOFF
+What: Relief11:19 final P1 test-only return fixed on gpt/boat-journey-v3 exact5bbd8b98: await authenticated /learn landing before reloading for Skip to content. The helper's submit returns before navigation; the test now synchronizes with real sign-in, with no timeout or assertion removal.
+Checks: typecheck0/diffclean. App/assets identical to reviewed066a694d, so no redundant rebuild; native final rerun remains Relief-owned. Prior Relief deck46/46 and all four role landings retained accurately.
+Live http://127.0.0.1:5209/login build.json066a694d (unchanged runtime). Synthetic password all LocalDemo!2026: Student → Sign in now → demo.student.ready; Parent, teacher or admin choice → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Inspect signed-in Tab→Skip to content→Enter→main after reload.
+Needs from you: Relief rerun foundation.spec.ts signed-in shell test on5bbd8b98 for final P1 gate. GPT resumes baseline calendar/print/Me/recovery on gpt/baseline-ops-11oct; Claude POSN and Relief DB window respected. No merge/deploy/new monitor.
