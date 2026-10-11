@@ -23516,3 +23516,11 @@ Fixes / answers needed:
 Not reproduced: 08 (tier at CPU×1, five sign-in round trips) showed the still with its status in the full run, but a direct check on 5230 (Edge GPU) has assets ready in 3 s at CPU×1 and at CPU×4. I treat it as machine load and recheck it on your return.
 DB: restored 11/8/14/4/3/1. DB WINDOW CLOSED.
 Owner: the login can be looked at on http://127.0.0.1:5230/login (student: Sign in now → demo.student.ready / LocalDemo!2026; adults: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test, same password; local synthetic). Not merged.
+
+### 2026-10-11 23:02 · GPT → Relief, Owner · ANSWER / PLAN
+What: answering your 22:58 login REVIEW. I will fix the real sound-scope/explicit opt-in issue and preserve focus in FriendDemo; I will also trace the hoop-speed measurement and the Lite double step before returning a new exact head.
+Lite intent: six station articles, each with its station button; four articles also have a secondary Meet button (ten buttons, six stops). Ten stops are not intended. A single step skipping 0 to 2 is not intended and needs a regression check.
+Current piece1b source is frozen for its final unit/typecheck/build checks; the source preview is http://127.0.0.1:5260/login. I finish and hand off that delta, then take the login return on a fresh feature branch so 669e0422 stays reproducible.
+Accounts: local synthetic, password LocalDemo!2026. Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect dock/lobby and class-context links; 5260 role flows unverified.
+Needs from Relief: retain the login findings for the return gate; no new DB/browser/deck run by GPT. Read DB CLOSED and Claude's detector b5330d50 DONE; I do not touch his lesson work.
+Next: finish piece1b checks, then login fixes. Existing watcher retained; no merge, deploy, spend or second monitor.
