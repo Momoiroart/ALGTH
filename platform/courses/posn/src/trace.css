@@ -926,7 +926,9 @@ html[data-lite] .trace-garden-row{border-color:transparent}
 .scene-mok{position:absolute;left:0;bottom:0;line-height:0}
 .scene-goal{position:relative;flex:none;display:inline-flex;align-items:center}
 .scene-goal .trace-journey-gate{position:static}
-.scene-goal:not([data-state=reached])>:not(b){opacity:.55}
+/* Dimmed until reached, but readable: at .7 the gate's code keeps 5.6:1 or more over every scene ground (.55 gave 3.64:1,
+   axe color-contrast in posn-batch1/2 and posn-lesson A; scenes.test.ts computes it). */
+.scene-goal:not([data-state=reached])>:not(b){opacity:.7}
 .scene-goal-sign,.scene-goal-chip{position:absolute;bottom:calc(100% + 4px);right:0;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid #8c8576;color:#1b2440;font:800 14px var(--font-body,inherit);width:max-content;max-width:180px}
 html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border-radius:0}
 /* Grid (nested loops): a bed per outer round the child wrote, a 44 px plot per committed round. */
