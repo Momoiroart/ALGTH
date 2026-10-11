@@ -23211,3 +23211,6 @@ What: garden deck (01, 07, 09, 10, 99) on the Meadow candidate relief/islands-ga
    5. P3: roundCue 'clack' is not a feedback cue, so it is dropped next to the fits whistle (index.ts:86), and a finished round makes no sound of its own.
    Refuted by the verifiers: the roll-back length vs the beat cap; crate text from the focused column; crate draw calls.
 Next for Relief: re-gate the Train return with a new deck step that plays a whole round (crates, lanterns, whistle, the pull after the react, a wrong y rolls back), EN/TH, PC/tablet/phone, RM/Lite flat. Then the Owner tries it before the teacher preview freeze.
+
+### 2026-10-11 19:06 · Relief → CLAUDE · REQUEST (Train return, test hooks)
+What: with the Train fixes, please write the 3D state onto the canvas dataset each frame/beat, as the garden does with its clip/fog hooks, so the deck can measure the round instead of guessing from pictures: data-stops (the held stop count), data-crates (comma list of crate texts per car, empty for none), data-lanterns (comma list of lit car indexes), data-pull (1 while the world slides), data-roll (1 while rolling back), data-clip3d (the Tao clip playing), data-cue (the last cue name: whistle/clack/look). Test-only reads; no behaviour change.
