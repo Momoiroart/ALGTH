@@ -68,4 +68,8 @@ if opt.clips:
         for label,t in [('start',0),('key',key),('end',1)]:
             scene.frame_set(int(start+(end-start)*t))
             scene.render.filepath=str(out/(action.name+'-'+label+'.png'));bpy.ops.render.render(write_still=True)
+        if action.name=='hop' and Path(opt.file).stem=='wun':
+            for label,t in [('rest',0),('take-off',.125),('rising',.25),('apex',.5),('falling',.75),('landing',.875),('settled',1)]:
+                scene.frame_set(round(start+(end-start)*t))
+                scene.render.filepath=str(out/('hop-phase-'+label+'.png'));bpy.ops.render.render(write_still=True)
 print('ASSET_INSPECTION_COMPLETE',json.dumps(report))

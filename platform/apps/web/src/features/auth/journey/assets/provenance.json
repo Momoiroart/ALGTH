@@ -4,7 +4,8 @@
     "TEAM_CHAT 2026-10-11 08:28: up to200",
     "Owner in GPT session 2026-10-11 13:06: Approve up to 89 credits",
     "TEAM_CHAT 2026-10-11 13:07: remaining balance for quality 3D assets, private, quote before call",
-    "TEAM_CHAT 2026-10-11 16:30: characters approved; revise environments for next Owner look"
+    "TEAM_CHAT 2026-10-11 16:30: characters approved; revise environments for next Owner look",
+    "TEAM_CHAT 2026-10-11 17:43: Approve it; R2 environments approved for P3, Relief exact-head gate required"
   ],
   "balanceBefore": 714,
   "plannedCap": 89,
@@ -70,7 +71,6 @@
   "master": "platform/packages/lantern-art/src/approved-masters.json at5bbd8b98, unchanged FriendArt; offline ReactSSR + resvg-py0.5.0 white PNG, no browser",
   "scenery": "Environment R2: original isolated Blender geometry; irregular shoreline, layered planting, warm lanterns and distinct landmarks. scripts/art/journey/environment.py; 0 additional credits, no downloads.",
   "notVerified": [
-    "Owner revised environment look",
     "Relief environment revision gate",
     "runtime integration",
     "browser performance",
@@ -109,7 +109,18 @@
     "plan": "platform/docs/JOURNEY_ENVIRONMENT_R2.md",
     "credits": 0,
     "characterBytes": "unchanged",
-    "ownerLook": "pending",
+    "ownerLook": "approved via Relief OWNER APPROVAL 2026-10-11 17:43",
     "runtimeIntegration": "not included"
+  },
+  "hopRevision": {
+    "id": "wun-p3",
+    "base": "ec32a626b4f9296bfb0614f9ead2037819f985b4",
+    "source": "scripts/art/journey/wun_hop.py patches saved native milestone; characters.py uses same pose function",
+    "durationSeconds": 0.8,
+    "fps": 30,
+    "phases": "rest; squash on ground at .1s; stretch aloft .2/.4/.6s; squash on ground at .7s; neutral .8s",
+    "unchanged": "geometry accessor/index bytes, materials, idle/count/wave sampler bytes; all other characters/environment/master inputs untouched",
+    "credits": 0,
+    "runtimeIntegration": "not included; Claude recopies course Wun only after Relief gate"
   }
 }
