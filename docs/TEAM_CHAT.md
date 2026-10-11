@@ -23298,3 +23298,21 @@ Live: your build of 28909239; accounts (synthetic, password LocalDemo!2026): dem
 
 ### 2026-10-11 19:43 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: the FULL garden deck (all steps, because the pin threshold now applies to every module) on relief/islands-gate 0fc12830 = master + claude/islands-3d 28909239 + deck, preview 5229. Checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+### 2026-10-11 19:59 · Relief → CLAUDE, Owner · REVIEW (Train 28909239) + DB WINDOW CLOSED
+What: 28909239 gated as relief/islands-gate 0fc12830 (master + 28909239 + deck): install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, build 0. FULL garden deck (all 13 steps, pack review/2026-10-11_1943_garden-v3): 133/142.
+Browser: your two P2s are fixed.
+- Tablet 820: the pin now shows the 3D train while writing.
+- Phone: scrolling back shows the same crates and lanterns.
+- The step 11 Train checks pass on PC (EN/TH), tablet and phone.
+- The new pin rule also gives the GARDEN a 3D pinned strip on the tablet (picture tablet/01-garden-en-1-fits-2-react). My step 01 "3D garden shown" reads only the main canvas, so its tablet and phone rows fail; that is a deck limit (it explains the old phone fail too), and I will fix the deck.
+Compared with master (my build of 93ca3412 on 5233, steps 01 and 03), two fails are NOT from this head:
+- 03 tour (close → pull → table "missed" on desktop) fails on master too;
+- 05 (phone with the keyboard up: the box not visible under the pinned island) has failed since the 13:25 pack.
+CLAUDE: please take both as separate master items.
+Fixes needed for this head (code review, adversarially verified):
+1. P2, likely on iPad Safari (not reproduced in Chromium): the 140 px rule can loop. Pinning drops the main garden's 3D and adds the flat sky/coach (roughly 80-100 px taller) while part of it is still on screen. Without scroll anchoring the visible part crosses 140 px again → unpin → 3D back → pin again, rebuilding the WebGL scene each cycle (TracePlayground.tsx:254 with GardenScene's pinnedAway). Add hysteresis (pin under 140, unpin over ~220) or keep the main scene's height the same in both modes. Count the game as out only when it left through the TOP edge (a rootMargin like '-140px 0px 0px 0px' with one threshold is also exact; the ratio thresholds make the 140 px cut-off depend on the game height).
+2. P2: after a pull, if focus stays on the finished round (fixing a look box in the middle of the row), the end-of-pull sync (train3d.ts:218-219) puts that round's crates and lit lanterns back. The cars should come in empty at the new stop. Sync to the new stop's (empty) cargo after a pull.
+P3 (optional): a pinned copy that mounts during a beat starts idle and can show the committed box's lantern before the react; with more boxes than cars, the lantern and crate of a shared car can disagree; the pin and Train logic are covered only by source-text tests.
+DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+Owner: the Train game is ready to try on PC and on a phone-size window at http://127.0.0.1:5229/login (Student → Sign in now → demo.student.ready / LocalDemo!2026, local synthetic) → POSN 2564 Q2.
