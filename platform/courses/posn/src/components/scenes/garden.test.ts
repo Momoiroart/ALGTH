@@ -12,7 +12,7 @@ import { deriveRounds, isCharVar, lessonLines, paperRows } from '../../trace-cor
 import type { TraceLesson } from '../../types.ts';
 import { copyFor } from '../shared.ts';
 import { GameStage } from '../GameStage.tsx';
-import { GardenScene, REWARD_MS, rewarded } from './GardenScene.tsx';
+import { GardenScene, graphemes, REWARD_MS, rewarded, TOUR_MS } from './GardenScene.tsx';
 import { SlimeScene } from './SlimeScene.tsx';
 import { sceneFor, type GameSceneProps } from './index.ts';
 import { sceneModel } from '../../stage/scene.ts';
@@ -344,6 +344,24 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     expect(renderer).not.toMatch(/shadowMap\.enabled\s*=\s*true|UnrealBloom|EffectComposer|castShadow\s*=\s*true/);
     for (const file of ['./SlimeScene.tsx', './TrainScene.tsx', './primitives.tsx', '../GameStage.tsx', '../../TracePlayground.tsx'])
       expect(readFileSync(new URL(file, import.meta.url), 'utf8'), file).not.toMatch(/from 'three'/);
+  });
+});
+
+describe('Garden v3 coaching (v3 plan §2.2): the coach line names the box and the row, never a value', () => {
+  it('its copy has only the box name and the row in it; it types whole Thai clusters; the tour is short and skippable', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const t = copyFor(locale, posn2564q3);
+      expect([...t.gardenCoach.matchAll(/\{(\w+)\}/g)].map(match => match[1]), locale).toEqual(['var', 'round']);
+      expect(t.gardenCoach, locale).not.toMatch(/\d/);
+    }
+    // ที่ (tho + sara i + mai ek) is one cluster: the line never shows a consonant without its vowel and tone mark.
+    expect(graphemes('เติม y ในแถวที่ 2').filter(part => part === 'ที่')).toEqual(['ที่']);
+    expect(graphemes('Fill i')).toEqual(['F', 'i', 'l', 'l', ' ', 'i']);
+    expect(TOUR_MS.close + TOUR_MS.pull).toBe(3000);
+    const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
+    // Esc, any key or a tap ends it, and it shows once per device (storage failures never throw).
+    expect(scene).toMatch(/document\.addEventListener\('keydown', skip, \{ once: true \}\)/);
+    expect(scene).toMatch(/function tourSeen\(\): boolean \{ try \{/);
   });
 });
 

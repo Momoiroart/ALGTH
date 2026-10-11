@@ -39,8 +39,8 @@ export interface Stage {
   toon(color: number): THREE.MeshToonMaterial;
   /** A soft round shadow under `target`, following it every frame. */
   shadow(target: THREE.Object3D, radius: number): void;
-  /** Eases the camera to look at `point` from the rig's offset (immediately when `now`). */
-  focus(point: THREE.Vector3, now?: boolean): void;
+  /** Eases the camera to look at `point` from the rig's offset times `distance` (1: the play view; less: a close-up), immediately when `now`. */
+  focus(point: THREE.Vector3, now?: boolean, distance?: number, ms?: number): void;
   /** Runs `tick` every frame while it returns true (an animation); the stage renders at full rate meanwhile. */
   animate(tick: (dt: number, now: number) => boolean): void;
   /** Breathing between beats: a tick called at most 24 times a second while nothing else moves. */
@@ -110,8 +110,8 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   // About 25° down (plan §2.1: 30-35° at the plot itself, since the camera looks a little past it): the horizon stays in view.
   const offset = new THREE.Vector3(0, 2.9, 6.3);
   const look = new THREE.Vector3(0, 0, -2); const lookFrom = look.clone(); const lookTo = look.clone();
-  let moveAt = -Infinity;
-  const placeCamera = (at: THREE.Vector3) => { camera.position.copy(at).add(offset); camera.lookAt(at.x, at.y + 0.4, at.z); };
+  let moveAt = -Infinity; let dist = 1, distFrom = 1, distTo = 1, moveMs = FOCUS_MS;
+  const placeCamera = (at: THREE.Vector3) => { camera.position.copy(at).addScaledVector(offset, dist); camera.lookAt(at.x, at.y + 0.4, at.z); };
   placeCamera(look);
 
   const listeners: (() => void)[] = [];
@@ -135,13 +135,13 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     for (const listener of listeners) listener();
     if (!ready) { ready = true; options.onReady?.(); }
   };
-  const moving = (now: number) => now - moveAt < FOCUS_MS;
+  const moving = (now: number) => now - moveAt < moveMs;
   const step = (now: number) => {
     frame = 0; timer = undefined;
     if (!visible || (typeof document !== 'undefined' && document.hidden)) return;
     const gap = last ? now - last : 0; last = now;
-    if (moving(now)) { look.lerpVectors(lookFrom, lookTo, ease((now - moveAt) / FOCUS_MS)); placeCamera(look); }
-    else if (moveAt > -Infinity) { look.copy(lookTo); placeCamera(look); }
+    if (moving(now)) { const t = ease((now - moveAt) / moveMs); look.lerpVectors(lookFrom, lookTo, t); dist = distFrom + (distTo - distFrom) * t; placeCamera(look); }
+    else if (moveAt > -Infinity) { look.copy(lookTo); dist = distTo; placeCamera(look); }
     for (let i = ticks.length - 1; i >= 0; i--) if (!ticks[i]!(gap / 1000, now)) ticks.splice(i, 1);
     const busy = moving(now) || ticks.length > 0;
     if (!busy && idleTick) idleTick(gap / 1000);
@@ -172,10 +172,10 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
       const mesh = new THREE.Mesh(blobGeo, blobMat); mesh.rotation.x = -Math.PI / 2; mesh.scale.setScalar(radius * 2); scene.add(mesh);
       shadows.push({ mesh, target });
     },
-    focus(point, now = false) {
-      lookTo.copy(point);
-      if (now) { look.copy(point); lookFrom.copy(point); moveAt = -Infinity; placeCamera(look); wake(); return; }
-      lookFrom.copy(look); moveAt = performance.now(); wake();
+    focus(point, now = false, distance = 1, ms = FOCUS_MS) {
+      lookTo.copy(point); distTo = distance; moveMs = ms;
+      if (now) { look.copy(point); lookFrom.copy(point); dist = distFrom = distance; moveAt = -Infinity; placeCamera(look); wake(); return; }
+      lookFrom.copy(look); distFrom = dist; moveAt = performance.now(); wake();
     },
     animate(tick) { ticks.push(tick); wake(); },
     idle(tick) { idleTick = tick; wake(); },

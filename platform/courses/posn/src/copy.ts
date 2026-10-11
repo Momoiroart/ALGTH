@@ -67,6 +67,8 @@ export const traceCopy = {
     stageGets: '{var} gets',
     stagePrints: 'prints',
     stageFits: 'Fits the code',
+    // Garden v3 coaching (v3 plan §2.2): the coach line names the box and the round, never a value; the first-visit tour.
+    gardenCoach: 'Fill {var} in {round}', gardenTour: 'Every box you fill in the table plants this garden.', gardenTourSkip: 'Esc or tap to skip',
     stageLook: 'Look again',
     stageLookWhy: 'Work {where} out again with the numbers above.',
     stageNoCheck: 'Work this one out from the code.', softSaved: 'Saved, keep going! This one is checked when you hand in.', softPattern: 'Fits your own pattern! It is checked when you hand in.',
@@ -407,6 +409,7 @@ export const traceCopy = {
     stageGets: '{var} รับค่า',
     stagePrints: 'พิมพ์',
     stageFits: 'ตรงกับโค้ด',
+    gardenCoach: 'เติม {var} ใน{round}', gardenTour: 'ทุกช่องที่เติมในตาราง จะปลูกสวนนี้', gardenTourSkip: 'กด Esc หรือแตะเพื่อข้าม',
     stageLook: 'ลองดูอีกครั้ง',
     stageLookWhy: 'ลองคิด{where} ใหม่ด้วยตัวเลขด้านบน',
     stageNoCheck: 'ค่านี้ให้คิดจากโค้ดเอง', softSaved: 'บันทึกแล้ว ไปต่อได้เลย! ช่องนี้จะตรวจตอนส่งคำตอบ', softPattern: 'เข้ากับรูปแบบของแถวก่อน ๆ เลย! ช่องนี้จะตรวจตอนส่งคำตอบ',

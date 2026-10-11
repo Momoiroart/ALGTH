@@ -393,6 +393,9 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       // The game's loop check stays on one line with an ellipsis (stage contract, 10 Oct 21:32): nowrap collapses spaces exactly
       // as the default does, and its full text is in the stage line and the clear view.
       '.trace-game-check',
+      // Garden v3's coach line ("Fill i in Row 2", v3 plan §2.2): plain text, no code chip, one line with an ellipsis; nowrap
+      // collapses spaces as the default does, and its full text is in the live region.
+      '.trace-garden[data-three]>.garden-coach',
     ]);
     // A selector whose last compound could be a chip or a list item: code, li, * or no type at all (an attribute or a
     // pseudo-class alone).

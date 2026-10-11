@@ -1209,6 +1209,24 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-garden[data-three]>:is(.garden-packets,.garden-sum){position:relative;z-index:1}
 .trace-garden[data-three]>.garden-packets{padding-top:8px}
 .trace-garden[data-three]>.garden-sum{align-self:center;padding:2px 10px;border-radius:999px;background:rgb(255 255 255 / .82)}
+/* The coach line (v3 plan §2.2) floats at the island's foot; the tour caption over it; Wun's lantern is the one pointer. */
+.trace-garden[data-three]>.garden-coach{position:absolute;left:50%;bottom:10px;z-index:1;transform:translateX(-50%);max-width:calc(100% - 24px);margin:0;padding:4px 12px;border-radius:999px;background:rgb(255 255 255 / .9);color:#3b2a1f;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.trace-garden[data-three]>.garden-coach[data-empty]{visibility:hidden}
+.trace-game-pin .trace-garden[data-three]>.garden-coach{bottom:4px;font-size:.85rem}
+.trace-garden>.garden-tour{position:absolute;left:12px;right:12px;bottom:46px;z-index:2;margin:0;padding:8px 12px;border-radius:12px;background:#3b2a1f;color:#fff;font-weight:700;text-align:center}
+.trace-garden>.garden-tour small{display:block;font-weight:600;opacity:.85}
+.garden-overlay .garden-wun{pointer-events:none;line-height:0}
+.garden-overlay .garden-wun svg{width:34px;height:34px}
+.garden-wun-lantern{position:absolute;right:-6px;top:6px;width:10px;height:12px;border-radius:4px 4px 5px 5px;background:#ffb347;box-shadow:0 0 10px 3px rgb(255 179 71 / .7)}
+/* The tour's spotlight: the table stays lit, everything else dims (the tour is 3D only, so never in Lite or reduced motion). */
+.trace-player[data-garden-tour=table]::after{content:'';position:fixed;inset:0;z-index:5;background:rgb(20 24 40 / .45);pointer-events:none}
+.trace-player[data-garden-tour=table] :is(.trace-scratch,.trace-game-scene.trace-garden){position:relative;z-index:6}
+.trace-player[data-garden-tour=close] .trace-garden[data-three]>:is(.garden-packets,.garden-sum),.trace-player[data-garden-tour=pull] .trace-garden[data-three]>:is(.garden-packets,.garden-sum){opacity:0}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]) .garden-bob{animation:garden-bob 1.6s ease-in-out infinite alternate}
+  .trace-player[data-game-out] .trace-arena .garden-bob{animation-play-state:paused}
+  @keyframes garden-bob{0%{transform:none}100%{transform:translateY(-4px)}}
+}
 .garden-anchor{position:absolute;transform:translate(-50%,-50%)}
 /* Square 44 px hit areas centred on their 3D plots (spaced so neighbours never meet); the child's tag sits beside, not under. */
 .trace-player .garden-overlay .garden-plot{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;border-color:transparent}

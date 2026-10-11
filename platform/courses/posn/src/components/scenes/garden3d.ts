@@ -19,11 +19,18 @@ export interface GardenLayout {
   stakes: { bed: number; x: number; y: number }[];
   tumtum: { x: number; y: number }; fog: { x: number; y: number } | null;
 }
-export interface Garden3D { update(world: World, stage: DirectorStage): void; dispose(): void }
+export interface Garden3D {
+  update(world: World, stage: DirectorStage): void;
+  /** The first-visit tour: a close-up of Tumtum and the fog, then the 1 s pull-back to the play view. */
+  tour(step: 'close' | 'pull'): void;
+  dispose(): void;
+}
 
 const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xf3f6f9, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
 /** The plots' hit areas (44 px) plus a hair: a farther plot this close to a nearer one gets no button (the table reaches it). */
 const HIT_PX = 46;
+/** Room a stake's label needs to the right of its point ("y = 10" in the chip font). */
+const STAKE_PX = 64;
 /** Focus rests this long before the camera and Tumtum move (plan §2.2). */
 export const DWELL_MS = 250;
 /** Tumtum's lantern-puff (out, then in) and his walk to the neighbouring plot. */
@@ -157,7 +164,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     const stakes = bedGroups(current).flatMap((bed, index) => {
       const first = bed.rows[0]; if (first === undefined) return [];
       const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x + 1.6, 0.15, spot.z + 0.1));
-      return p ? [{ bed: index, ...p }] : [];
+      // A stake's label runs right from its point: one that would leave the canvas is not drawn (the plot tags still show).
+      return p && p.x >= 0 && p.x <= canvas.clientWidth - STAKE_PX && p.y >= 12 && p.y <= canvas.clientHeight - 12 ? [{ bed: index, ...p }] : [];
     });
     const seen = lifted ? null : stage.project(fogAt.clone().setY(0.9));
     // Mok stays on the canvas (the fog bank can sit near the horizon, above a short field).
@@ -249,6 +257,13 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         stage.animate((dt, now) => { mixer.update(dt); return phase === 'react' && now - started < 240; });
       } else play(actions.idle);
       stage.render();
+    },
+    tour(step) {
+      const play = aim(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))));
+      if (step === 'pull') { stage.focus(play, false, 1, 1000); return; }
+      // Nearer Tumtum than the fog, close: no plots counted out, only the gardener and what is still to do.
+      const t = tumtum.position;
+      stage.focus(new THREE.Vector3(t.x * 0.6 + fogAt.x * 0.4, 0.3, t.z * 0.6 + fogAt.z * 0.4), true, 0.7);
     },
     dispose() { if (dwell) clearTimeout(dwell); dispose(); },
   };
