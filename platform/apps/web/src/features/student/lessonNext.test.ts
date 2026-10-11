@@ -108,7 +108,7 @@ describe('the course map keeps the picked class in the URL', () => {
     vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ isPending: false, isError: false, data: map(classCount) } as unknown as ReturnType<typeof courseMap.useCourseMap>);
     vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as unknown as ReturnType<typeof highlights.useHighlights>);
     const html = render(createElement(StudentHome, { courseList }), url);
-    return { html, hrefs: [...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href!.replaceAll('&amp;', '&')) };
+    return { html, hrefs: [...html.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(([, href]) => href!.replaceAll('&amp;', '&')) };
   };
   it('a picked class (?class=) goes into its lesson links and unit tabs, so the lesson’s next step stays in that class', () => {
     const { html, hrefs } = page('/learn/courses?class=class-b');

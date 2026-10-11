@@ -1,4 +1,8 @@
 export const studentEn = {
+  chartTitle: 'Your island route', chartGuide: 'Choose a unit below. The boat marks your next open lesson’s island.',
+  chartBoat: 'Next open lesson', chartFriend: 'Your friend waits at the next open lesson.', chartPause: 'Pause the island motion', chartPlay: 'Play the island motion',
+  chartWhyLocked: 'Why is this locked?', chartCompleted: (count: number) => `${count} ${count === 1 ? 'lesson finished' : 'lessons finished'}. Your route is updated.`,
+  chartOpened: (count: number) => `${count} ${count === 1 ? 'lesson is' : 'lessons are'} now open for your class.`,
   dockPause: 'Pause motion and highlights', dockPlay: 'Play motion and highlights', dockNext: 'Next highlight',
 
   loading: 'Opening your space…', loadError: 'We could not load this yet.', tryAgain: 'Try again',

@@ -1,6 +1,7 @@
 import { useSearchParams } from 'react-router';
 import { LearnerLink as Link } from './LearnerLink';
 import { DockHero } from './dock/DockHero';
+import { IslandChart, LessonPath } from './chart/IslandChart';
 import { dockFriend, lobbyScope, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
 import { ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Rocket, Sparkles, Star, Trophy } from 'lucide-react';
@@ -14,7 +15,7 @@ import { Onboarding } from './Onboarding';
 import { PracticePapers } from './PracticePapers';
 import { TrapDeck } from './TrapDeck';
 import { WorldPlaces } from './WorldPlaces';
-import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, useCourseMap, withClass, type CourseMap, type LessonState, type MapLesson } from './courseMap';
+import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, useCourseMap, withClass, type CourseMap } from './courseMap';
 import { EmptyCourseMap, LearnsElsewhere } from './LearnsElsewhere';
 import { useStudentCopy } from './copy';
 import { levelFor, useHighlights, XP_PER_LEVEL, type Highlights } from './highlights';
@@ -25,19 +26,7 @@ export function DataState({ loading = false, error = false, retry, empty }: { lo
   return <div className="data-state" role={error ? 'alert' : 'status'}><p>{loading ? t.loading : error ? t.loadError : empty}</p>{error && retry && <button onClick={retry}>{t.tryAgain}</button>}</div>;
 }
 
-// A lesson card on the Learn page: number, title, state, and one action (Walnut-style).
-function LessonTile({ lesson, index, classId, kind }: { lesson: MapLesson; index: number; classId: string; kind?: string }) {
-  const auth = useAuth(); const t = useStudentCopy();
-  const label: Record<LessonState, string> = { mastered: t.stateMastered, completed: t.stateCompleted, current: t.stateCurrent, ready: t.stateReady, locked: t.stateLocked };
-  const action: Record<LessonState, string> = { mastered: t.actionReview, completed: t.actionReview, current: t.actionContinue, ready: t.actionStart, locked: t.stateLocked };
-  const icon = lesson.state === 'locked' ? <Lock size={16}/> : lesson.state === 'mastered' ? <Star size={16}/> : lesson.state === 'completed' ? <CheckCircle2 size={16}/> : <ArrowRight size={16}/>;
-  const body = <><span className="lesson-number">{String(index + 1).padStart(2, '0')}</span><h3>{lesson.title[auth.locale] || lesson.slug}</h3><span className="lesson-state">{icon}{label[lesson.state]}</span><span className="lesson-action">{action[lesson.state]}</span></>;
-  return lesson.state === 'locked'
-    ? <div className="lesson-tile" data-state="locked" aria-disabled="true">{body}</div>
-    : <Link lessonKind={kind} className="lesson-tile" data-cue="select" data-state={lesson.state} to={lessonLink(lesson.id, classId)}>{body}</Link>;
-}
-
-// My lessons (LuauLabs-style): units down the left side, the chosen unit's lessons in the middle.
+// My lessons: unit islands above a winding path of real lesson controls.
 // The unit lives in the URL (?unit=), so home unit cards and the back button land on the same view. So does the class
 // picked here (?class=, only with more than one class): a lesson opened from it offers its next step in that class.
 function CourseMapView() {
@@ -59,23 +48,15 @@ function CourseMapView() {
   const lessons = source.filter(lesson => !activeModule || lesson.moduleId === activeModule);
   const counts = countLessons(lessons);
   const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? module.title[auth.locale] || module.title.en : ''; };
-  const tab = (id: string, title: string, unitLessons: MapLesson[]) => {
-    const unit = countLessons(unitLessons); const locked = unit.total > 0 && unit.locked === unit.total;
-    return <Link key={id || 'all'} className="unit-tab" to={mapLink(classId, id)} aria-current={activeModule === id ? 'page' : undefined} data-locked={locked || undefined}>
-      <span className="unit-tab-title">{title}</span>
-      <small>{locked ? <><Lock size={14} aria-hidden="true"/>{t.unitLocked}</> : t.doneOf(unit.completed, unit.total)}</small>
-      {!locked && <span className="unit-tab-bar" aria-hidden="true"><span style={{ width: `${unit.total ? unit.completed / unit.total * 100 : 0}%` }}/></span>}
-    </Link>;
-  };
-  return <div className="course-map">
+  const current = nextLesson(source);
+  const course = map.courses.find(item => item.id === (modules.find(unit => unit.id === activeModule)?.courseId ?? current?.courseId));
+  const friend = dockFriend(course?.slug, activeModule || current?.moduleId);
+  return <div className="course-map island-course-map">
     <aside className="course-map-side">
       {map.classes.length > 1 && <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
-      <nav className="unit-tabs" aria-label={t.unitsNav}>
-        {tab('', t.allUnits, source)}
-        {modules.map(module => tab(module.id, module.title[auth.locale] || module.title.en, source.filter(lesson => lesson.moduleId === module.id)))}
-      </nav>
     </aside>
     <div className="course-map-main">
+      <IslandChart modules={modules} lessons={source} active={activeModule} classId={classId} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>
       <section className="course-map-unit" aria-labelledby="unit-heading">
         <h2 id="unit-heading">{activeModule ? unitTitle(activeModule) : t.allUnits}</h2>
         <dl className="course-map-counts">
@@ -83,7 +64,7 @@ function CourseMapView() {
           <div><dt>{t.countCompleted}</dt><dd>{counts.completed}</dd></div><div><dt>{t.countLocked}</dt><dd>{counts.locked}</dd></div>
         </dl>
         {counts.locked > 0 && <p className="locked-note"><Lock size={16}/>{t.lockedNote}</p>}
-        {!lessons.length ? <DataState empty={t.noLessons}/> : <div className="lesson-grid">{lessons.map((lesson, index) => <LessonTile key={lesson.id} lesson={lesson} index={index} classId={classId} kind={playerKind(map, lesson.courseId)}/>)}</div>}
+        {!lessons.length ? <DataState empty={t.noLessons}/> : <LessonPath lessons={lessons} classId={classId} locale={auth.locale} friend={friend} t={t} currentId={current?.id} kind={courseId => playerKind(map, courseId)}/>}
       </section>
       {/* The POSN practice scorecard (idea 5): every paper's questions in the class picked, whatever the unit, so it sits
           after the unit's region, not in it (Relief's P3). */}

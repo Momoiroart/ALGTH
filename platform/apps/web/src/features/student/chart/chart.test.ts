@@ -1,0 +1,72 @@
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { MemoryRouter } from 'react-router';
+import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
+import { FakeDocument, FakeNode, reactProps } from '../../auth/fake-dom';
+import { studentEn } from '../../../i18n/student.en';
+import { studentTh } from '../../../i18n/student.th';
+import { IslandChart, LessonPath } from './IslandChart';
+import type { MapLesson, LessonState } from '../courseMapModel';
+
+const mocks = vi.hoisted(() => ({ prefs: { lite: false, reducedMotion: false }, dispose: vi.fn(), setPaused: vi.fn(), update: vi.fn(), mount: vi.fn(), fail: false }));
+vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => mocks.prefs }));
+vi.mock('../LearnerLink', () => ({ LearnerLink: ({ to, lessonKind: _kind, ...props }: { to: string; lessonKind?: string }) => createElement('a', { ...props, href: to }) }));
+vi.mock('./scene', () => ({ mountChart: (...args: unknown[]) => { mocks.mount(...args); (args[mocks.fail ? 4 : 3] as () => void)(); return { dispose: mocks.dispose, setPaused: mocks.setPaused, update: mocks.update }; } }));
+const lesson = (id: string, state: LessonState): MapLesson => ({ id, state, moduleId: 'u1', slug: id, title: { en: id, th: id }, courseId: 'c1', sortOrder: 1 });
+const find = (node: FakeNode, check: (n: FakeNode) => boolean): FakeNode | null => check(node) ? node : node.childNodes.reduce<FakeNode | null>((hit, child) => hit ?? find(child, check), null);
+let root: Root, container: FakeNode, frames: Map<number, FrameRequestCallback>, learner = 0;
+let rows: MapLesson[];
+beforeEach(() => {
+  vi.useFakeTimers(); vi.clearAllMocks(); mocks.prefs.lite = false; mocks.prefs.reducedMotion = false; mocks.fail = false; learner++;
+  rows = [lesson('open', 'current'), lesson('locked', 'locked')];
+  (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
+  vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {} }); vi.stubGlobal('document', { hidden: false });
+  frames = new Map(); let id = 0;
+  vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { frames.set(++id, fn); return id; });
+  vi.stubGlobal('cancelAnimationFrame', (key: number) => frames.delete(key));
+  container = new FakeDocument().createElement('div'); root = createRoot(container as unknown as HTMLElement);
+});
+afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); vi.unstubAllGlobals(); });
+const show = (locale: 'en' | 'th' = 'en') => act(async () => root.render(createElement(MemoryRouter, {}, createElement(IslandChart, {
+  modules: [{ id: 'u1', courseId: 'c1', sortOrder: 1, title: { en: 'Unit one', th: 'หน่วยหนึ่ง' } }], lessons: rows,
+  learner: `synthetic-${learner}`, classId: 'class B', active: 'u1', locale, friend: 'wun', t: locale === 'en' ? studentEn : studentTh,
+}))));
+const frame = () => act(async () => { const current = [...frames.values()]; frames.clear(); current.forEach(fn => fn(0)); });
+describe('real controls before decorative renderer', () => {
+  it('keeps unit links/class context immediately, mounts after two frames, pauses and disposes', async () => {
+    await show(); expect(mocks.mount).not.toHaveBeenCalled();
+    expect(find(container, n => n.nodeName === 'A' && n.textContent.includes('Unit one'))!.attributes.href).toBe('/learn/courses?unit=u1&class=class+B');
+    await frame(); expect(mocks.mount).not.toHaveBeenCalled(); await frame(); expect(mocks.mount).toHaveBeenCalledTimes(1);
+    const button = find(container, n => n.nodeName === 'BUTTON')!;
+    await act(async () => { (reactProps(button).onClick as () => void)(); }); expect(mocks.setPaused).toHaveBeenLastCalledWith(true);
+    mocks.prefs.reducedMotion = true; await show(); expect(mocks.dispose).toHaveBeenCalledTimes(1); expect(frames.size).toBe(0);
+  });
+  it.each(['lite', 'reducedMotion'] as const)('%s never starts a renderer and retains Thai unit controls', async key => {
+    mocks.prefs[key] = true; await show('th'); expect(mocks.mount).not.toHaveBeenCalled(); expect(frames.size).toBe(0);
+    expect(container.textContent).toContain('หน่วยหนึ่ง'); expect(container.textContent).toContain(studentTh.chartBoat);
+  });
+  it('keeps DOM controls after failure and never retries an unmounted scene', async () => {
+    mocks.fail = true; await show(); await frame(); await frame();
+    expect(container.textContent).toContain('Unit one'); expect(mocks.dispose).toHaveBeenCalledTimes(1);
+    await act(async () => vi.advanceTimersByTime(30_000)); expect(mocks.mount).toHaveBeenCalledTimes(1);
+  });
+  it('does not invent an initial change; motion ends at 900 ms while the readable message remains', async () => {
+    await show();
+    expect(find(container, n => n.attributes.role === 'status')!.textContent).toBe('');
+    rows = [lesson('open', 'completed'), lesson('locked', 'ready')]; await show();
+    expect(find(container, n => n.attributes.role === 'status')!.textContent).toBe(studentEn.chartCompleted(1));
+    expect(find(container, n => n.attributes['data-change'] === 'true')).not.toBeNull();
+    await act(async () => vi.advanceTimersByTime(900)); expect(find(container, n => n.attributes.role === 'status')!.textContent).toBe(studentEn.chartCompleted(1));
+    expect(find(container, n => n.attributes['data-change'] === 'true')).toBeNull();
+    rows = [...rows]; await show(); expect(find(container, n => n.attributes.role === 'status')!.textContent).toBe('');
+  });
+  it('gives a locked lesson a focusable explanation action and preserves the open class link', async () => {
+    await act(async () => root.render(createElement(LessonPath, { lessons: rows, classId: 'class B', locale: 'th', friend: 'wun', t: studentTh, currentId: 'open', kind: () => 'luau' })));
+    const button = find(container, n => n.nodeName === 'BUTTON')!;
+    expect(button.attributes.disabled).toBeUndefined(); expect(button.attributes['aria-describedby']).toBe('lesson-lock-locked');
+    expect(find(container, n => n.nodeName === 'A')!.attributes.href).toBe('/learn/lesson/open?class=class%20B');
+    await act(async () => { (reactProps(button).onClick as () => void)(); });
+    expect(find(container, n => n.attributes.role === 'status')!.textContent).toBe(studentTh.notOpen);
+    expect(find(container, n => n.nodeName === 'A' && n.attributes.href?.includes('locked'))).toBeNull();
+  });
+});

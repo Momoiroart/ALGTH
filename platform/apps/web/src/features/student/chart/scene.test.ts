@@ -1,0 +1,68 @@
+import { beforeEach, afterEach, expect, it, vi } from 'vitest';
+import * as THREE from 'three';
+import type { RenderLoopOptions, Tier } from '@algorithmics/stage3d';
+import type { ChartView } from './model';
+import { mountChart } from './scene';
+
+const mocks = vi.hoisted(() => ({ options: null as RenderLoopOptions | null, tier: 'medium' as Tier,
+  dispose: vi.fn(), modelsDispose: vi.fn(), rendererDispose: vi.fn(), contextDispose: vi.fn(), render: vi.fn(), idle: vi.fn(), animate: vi.fn(), wake: vi.fn(), probe: vi.fn(), load: vi.fn(), ready: vi.fn(), fail: vi.fn(),
+  assets: {} as Record<string, { scene: THREE.Object3D; animations: THREE.AnimationClip[] }> }));
+vi.mock('three', async original => ({ ...await original<typeof THREE>(), WebGLRenderer: class {
+  setClearColor() {} render(...args: unknown[]) { mocks.render(...args); } dispose() { mocks.rendererDispose(); } forceContextLoss() { mocks.contextDispose(); }
+} }));
+vi.mock('@algorithmics/stage3d', () => ({ antialiasFor: () => false, createRenderLoop: (options: RenderLoopOptions) => { mocks.options = options; return { tier: mocks.tier, dispose: mocks.dispose, idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe }; } }));
+vi.mock('../../auth/journey/models', () => ({ outlineCharacter: () => undefined, loadModels: (...args: unknown[]) => { mocks.load(...args); return { promise: Promise.resolve(mocks.assets), dispose: mocks.modelsDispose }; } }));
+let canvas: { dataset: Record<string, string>; setAttribute: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }, host: HTMLElement;
+const initial: ChartView = { units: ['u1', 'u2', 'u3', 'u4'].map(id => ({ id, total: 1, done: id === 'u1' ? 1 : 0, current: id === 'u2', state: id === 'u1' ? 'done' : id === 'u2' ? 'open' : 'locked' })), selected: 'u2', path: [{ id: 'l', current: true, locked: false, done: false }] };
+beforeEach(() => {
+  vi.useFakeTimers(); vi.clearAllMocks(); mocks.tier = 'medium'; mocks.options = null;
+  canvas = { dataset: {}, setAttribute: vi.fn(), remove: vi.fn() }; vi.stubGlobal('document', { createElement: () => canvas });
+  host = { appendChild: vi.fn() } as unknown as HTMLElement;
+  mocks.assets = Object.fromEntries(['meadow', 'garden', 'train', 'fog', 'boat', 'wun', 'tao', 'tumtum'].map(name => {
+    const root = new THREE.Group(); root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()));
+    return [name, { scene: root, animations: [] }];
+  }));
+});
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
+const load = async () => { await Promise.resolve(); await Promise.resolve(); };
+it('mounts a bounded route, real current marker and valid initial camera without WebGL', async () => {
+  const scene = mountChart(host, 'wun', initial, mocks.ready, mocks.fail); await load();
+  expect(canvas.dataset.units).toBe('u1 u2 u3'); expect(canvas.dataset.currentUnit).toBe('u2');
+  expect(mocks.load.mock.calls[0]![1]).toEqual(['meadow', 'boat', 'fog', 'wun']);
+  mocks.options!.draw(); const camera = mocks.render.mock.calls[0]![1] as THREE.PerspectiveCamera;
+  expect(camera.position.length()).toBeGreaterThan(10);
+  scene.update({ ...initial, selected: 'u4' }); expect(canvas.dataset.units).toBe('u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');
+  mocks.options!.onTier!('low'); expect(canvas.dataset.units).toBe('u4');
+  scene.setPaused(true); expect(mocks.idle).toHaveBeenLastCalledWith(null);
+  scene.dispose(); scene.dispose(); expect(mocks.modelsDispose).toHaveBeenCalledTimes(1); expect(mocks.dispose).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
+});
+it('disposes pending requests/renderers and refuses late async mounts', async () => {
+  const scene = mountChart(host, 'tao', initial, mocks.ready, mocks.fail); scene.dispose(); await load();
+  expect(mocks.options).toBeNull(); expect(mocks.modelsDispose).toHaveBeenCalledTimes(1); expect(mocks.rendererDispose).toHaveBeenCalledTimes(1); expect(mocks.contextDispose).toHaveBeenCalledTimes(1);
+});
+it('releases the renderer if decoder setup throws before returning a request', () => {
+  mocks.load.mockImplementationOnce(() => { throw new Error('synthetic-decoder-failure'); });
+  expect(() => mountChart(host, 'wun', initial, mocks.ready, mocks.fail)).toThrow('synthetic-decoder-failure');
+  expect(mocks.rendererDispose).toHaveBeenCalledTimes(1); expect(mocks.contextDispose).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
+});
+it('times out a pending asset load at 20 seconds without resurrecting the scene', async () => {
+  mountChart(host, 'tao', initial, mocks.ready, mocks.fail);
+  vi.advanceTimersByTime(20_000); await load();
+  expect(mocks.fail).toHaveBeenCalledTimes(1); expect(mocks.options).toBeNull(); expect(mocks.modelsDispose).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
+});
+it('falls back on context loss and cancels all owned resources', async () => {
+  const scene = mountChart(host, 'tumtum', initial, mocks.ready, mocks.fail); await load(); mocks.options!.onLost!();
+  expect(mocks.fail).toHaveBeenCalledTimes(1); expect(mocks.dispose).toHaveBeenCalledTimes(1); scene.dispose(); expect(mocks.modelsDispose).toHaveBeenCalledTimes(1);
+});
+it('runs genuine unlock/completion beats once, under 900 ms, and stops a paused beat', async () => {
+  const scene = mountChart(host, 'wun', initial, mocks.ready, mocks.fail); await load();
+  const changed = { key: 1, opened: ['u3'], completed: ['u1'] };
+  const next = { ...initial, units: initial.units.map(unit => unit.id === 'u3' ? { ...unit, state: 'open' as const } : unit), changed };
+  scene.update(next); expect(mocks.animate).toHaveBeenCalledTimes(1);
+  const tick = mocks.animate.mock.calls[0]![0] as (dt: number) => boolean;
+  expect(tick(.4)).toBe(true); expect(tick(.45)).toBe(false);
+  scene.update(next); expect(mocks.animate).toHaveBeenCalledTimes(1);
+  scene.update({ ...next, changed: { ...changed, key: 2 } });
+  const pausedTick = mocks.animate.mock.calls[1]![0] as (dt: number) => boolean;
+  scene.setPaused(true); expect(pausedTick(.01)).toBe(false); scene.dispose();
+});

@@ -1,6 +1,10 @@
 import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
+  chartTitle: 'เส้นทางหมู่เกาะของฉัน', chartGuide: 'เลือกหน่วยด้านล่าง เรืออยู่ที่เกาะของบทเรียนถัดไปที่เปิดแล้ว',
+  chartBoat: 'บทเรียนถัดไปที่เปิดแล้ว', chartFriend: 'เพื่อนรออยู่ที่บทเรียนถัดไปที่เปิดแล้ว', chartPause: 'หยุดภาพเคลื่อนไหวของเกาะ', chartPlay: 'เล่นภาพเคลื่อนไหวของเกาะ',
+  chartWhyLocked: 'ทำไมบทนี้ยังล็อกอยู่?', chartCompleted: (count: number) => `เรียนจบแล้ว ${count} บท อัปเดตเส้นทางแล้ว`,
+  chartOpened: (count: number) => `เปิดบทเรียนให้ชั้นเรียนแล้ว ${count} บท`,
   dockPause: 'หยุดภาพเคลื่อนไหวและเรื่องเล่า', dockPlay: 'เล่นภาพเคลื่อนไหวและเรื่องเล่า', dockNext: 'เรื่องถัดไป',
   loading: 'กำลังเปิดพื้นที่เรียนรู้…', loadError: 'ยังเปิดข้อมูลไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
   explorer: 'นักสำรวจของฉัน', nextDiscovery: 'การค้นพบครั้งต่อไป', hello: (name: string) => (name ? `สวัสดี ${name}` : 'สวัสดี'),

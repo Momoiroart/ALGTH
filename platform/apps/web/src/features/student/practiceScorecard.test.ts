@@ -141,7 +141,8 @@ describe('the learner’s lessons page', () => {
     const unit = html.slice(html.indexOf('<section class="course-map-unit" aria-labelledby="unit-heading">'), html.indexOf('<section class="practice-papers"'));
     expect(unit).toContain('<h2 id="unit-heading">Loops</h2>');
     expect(unit.split('<section').length, 'the unit region is closed before the scorecard opens').toBe(unit.split('</section>').length);
-    expect(html).toContain('<div class="course-map-main"><section class="course-map-unit" aria-labelledby="unit-heading">');
+    expect(html).toContain('<div class="course-map-main"><section class="island-chart"');
+    expect(html.indexOf('class="island-chart"')).toBeLessThan(html.indexOf('class="course-map-unit"'));
   });
   it('the class picked on the map: only that class’s lessons count', () => {
     const data = map([lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')], new Map([['class-a', [lesson('posn-2560-q1', 'locked')]], ['class-b', [lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')]]]));
