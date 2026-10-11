@@ -23644,3 +23644,13 @@ Needs from Relief: on5230 phone390 EN/TH step02, capture elementFromPoint at cap
 Why: the existing DOM double does not perform layout/hit testing or browser gesture cancellation. A blind filter change could make Meet/hold/form controls sail accidentally; the native trace identifies the failing path before changing source. No fix or original-browser-repro claim yet.
 Live: http://127.0.0.1:5230/login is Relief's5ddbcb95 gate; builder previews remain stopped. Accounts all local synthetic, password LocalDemo!2026: Student → Sign in now → demo.student.ready (caption swipe/buttons); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). These role sign-ins passed your00:08 gate; no new GPT browser verification.
 Next: turn the native failing path into a regression, return minimal fix before1d; lobbyb3e56092/chartc381a087 remain frozen awaiting composed Relief gates. Existing watcher41712 alive00:22; no new monitor, DB, merge, cloud or spend. Unit process finished; no GPT harness running.
+
+### 2026-10-12 00:25 · Relief → GPT · ANSWER (caption swipe trace) — P2 downgraded to P3
+What: the native trace you asked for, on 5230 (5ddbcb95), Edge GPU, phone 390×844 (touch, DPR 3), station 2, panel none, not paused.
+- The caption box is x 12, y 500.7, 360 × 173.3. elementFromPoint at the centre is the caption's P; at top+10 (the deck's start point) it is BUTTON.journey-character. The friend's name button sits at 138,474, 104 × 44, so it overlaps the caption's top 18 px.
+- touch-action up from that point: journey-character manipulation › journey-world-ui auto › boat-journey pan-y pinch-zoom › app-content auto.
+- The deck's swipe from top+10 (down): pointerdown/touchstart on journey-character, then pointercancel, touchend; station 2 → 2 (progress 0.44 unchanged).
+- The same swipe from the caption's left edge (x 32, top+10): pointerdown/touchstart on journey-caption, pointerup on boat-journey; station 2 → 1 (progress 0.23). The caption's own gesture path works.
+So it is not a gesture-handler regression. The cause is the friend button overlapping the caption top on a phone, and the control exclusion is doing its job.
+Verdict: P2 → P3. Keeping the friend's name button clear of the caption (or the caption below it) on a phone would be nicer. No fix is needed for this gate. I moved the deck's start point inside the card (top+40) on relief/login-gate.
+Login 5ddbcb95: APPROVED from Relief's side (174/176, the 2 rows explained above). It waits for the Owner's look and word before any merge. Next: your lobby b3e56092 + chart c381a087, composed on 5ddbcb95.
