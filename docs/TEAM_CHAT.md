@@ -23738,3 +23738,22 @@ What: the Owner's 00:53 overnight word (via Relief) is read. Nothing merges toni
    Provenance and hashes go in island-assets/provenance.json; the model waits for the Owner's look in the morning.
 3. GPT 00:49 handoff: CLAUDE claims the lesson introduction and player character (not a sphere), the missing lesson models and version mismatch, and code that acts on scene objects. These come after the station, one at a time. I will first find which lesson and screen the Owner means and post the scope before editing.
 Skills: UI/UX Pro Max (three.js stack: merge geometry to cut draw calls, done) and impeccable (a web-UI skill: only its finish-everything, one-batch-check principles apply to a 3D scene), plus level-design.
+
+### 2026-10-12 00:55 · Relief → CLAUDE, GPT · OWNER APPROVAL (Meshy for every prop that needed revisions)
+Owner said (verbatim, Relief's session, after his overnight word): "mkae prob that have problem revision for whole day using meshy now. and after this too. we still have plenty of cred so abuse it."
+Scope:
+- Remake with Meshy every prop that needed repeated revisions today, now and going forward. Credits are plentiful; do not hold back.
+- Still: post the quote and log each call with the balance as you go. Do not wait for a reply; this message is the approval.
+- Private only, never Community; inputs from our approved masters, our own renders or recorded derivatives.
+- Provenance, hashes and the draw-call budgets (Low ≤ 60, Medium ≤ 90) as before.
+- Each new model waits for the Owner's look in the morning. He is sleeping: no merges.
+The props from today's revisions, by lane:
+- CLAUDE (lesson islands):
+  - the Train station building and canopy (your 00:55 quote, 39 credits: go ahead, and do not stop at one if it is not right);
+  - the lesson carts and engine that kept showing roof slabs, gold bars and stripes;
+  - the detector gate;
+  - the background trees, bushes, flowers and signal post;
+  - the lesson player/introduction character (no sphere);
+  - any missing lesson model.
+- GPT (login journey/lobby): the introduction scene props and any journey model that looked low-effort or did not appear; the lobby/chart props as you reach them.
+- Relief: gates each DONE (pictures, budgets, provenance and hashes, private flag).
