@@ -29,7 +29,7 @@ export interface TrainView {
   /** The child's own text in the box being committed (written on its crate), '' for none. */
   ticket: string;
 }
-/** Where each car's label goes (on the platform edge in front of it), in CSS px from the canvas's top left. */
+/** Where each car's label goes (low on its side, facing the camera), in CSS px from the canvas's top left. */
 export interface TrainLayout { cars: { x: number; y: number }[] }
 export interface Train3D { update(view: TrainView): void; dispose(): void }
 
@@ -44,7 +44,7 @@ const PULL_MS = 900, STOP = 2.5, BACK = 0.35, BACK_MS = 380;
 const JOLT_MS = 240;
 const LAMP_OFF = 0x6b5a3a, LAMP_ON = 0xffc66b;
 /** Tao stands on the platform a little right of the car in focus, turned toward it. */
-const TAO_DX = 0.8;
+const TAO_DX = 0.55;
 
 export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: string; engine: string; carriage: string }, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
   // The device probe waits for the finished scene (the model loads first).
@@ -135,9 +135,10 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     if (lampMesh.instanceColor) lampMesh.instanceColor.needsUpdate = true;
   };
 
-  // Captain Tao on the platform beside the car in play, turned toward it.
+  // Captain Tao on the far side of the low cars, facing the camera and turned toward the car in play: he shows over the
+  // train without covering it.
   const tao = taoCast;
-  tao.root.position.set(carX(0) + TAO_DX, 0.3, 1.0); tao.root.rotation.y = -0.9;
+  tao.root.position.set(carX(0) + TAO_DX, 0, -0.9); tao.root.rotation.y = -0.35;
   stage.shadow(tao.root, 0.45);
 
   // A crate carries the child's own text (a short printable value; anything else leaves it plain: no script drawn in 3D).
@@ -164,7 +165,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   // Labels follow the cars on every frame (DOM letters over the canvas; TrainScene shows only the ones in play).
   let laid = '';
   stage.onFrame(() => {
-    const layout: TrainLayout = { cars: cars.map(each => stage.project(new THREE.Vector3(each.x, 0.32, 0.66)) ?? { x: -999, y: -999 }) };
+    const layout: TrainLayout = { cars: cars.map(each => stage.project(new THREE.Vector3(each.x, carHeight * 0.3, 0.46)) ?? { x: -999, y: -999 }) };
     const key = JSON.stringify(layout); if (key !== laid) { laid = key; onLayout(layout); }
   });
 
@@ -173,7 +174,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   const focus = (k: number) => {
     const x = carX(k); if (x === focusAt) return;
     focusAt = x;
-    stage.focus(new THREE.Vector3(x + 0.35, 0.8, 0.25), false, 0.7);
+    stage.focus(new THREE.Vector3(x + 0.3, 0.7, 0.3), false, 0.55);
     const from = tao.root.position.x, to = x + TAO_DX, id = ++taoMove, start = performance.now();
     stage.animate((_, now) => { if (id !== taoMove) return false; const t = Math.min(1, (now - start) / 400); tao.root.position.x = from + (to - from) * (t * t * (3 - 2 * t)); return t < 1; });
   };
@@ -182,7 +183,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     if (!cars[k]) return;
     dropCrate(k);
     const crate = new THREE.Mesh(crateGeo, crateLook(text)); crate.userData.flying = true; group.add(crate); crates[k] = crate;
-    const from = new THREE.Vector3(tao.root.position.x - 0.2, 0.95, 0.85), seat = new THREE.Vector3(cars[k]!.x, carHeight * 0.62, 0);
+    const from = new THREE.Vector3(tao.root.position.x - 0.25, 0.95, -0.6), seat = new THREE.Vector3(cars[k]!.x, carHeight * 0.62, 0);
     const start = performance.now();
     stage.animate((_, now) => {
       if (crates[k] !== crate) return false;

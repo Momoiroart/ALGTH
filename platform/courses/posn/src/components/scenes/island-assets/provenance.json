@@ -4,7 +4,7 @@
   "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
   "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved (the environment's engine and carriage: see \"environment\").",
   "credits": 0,
-  "note": "Byte-identical copies; re-copy when GPT's open P3s (Wun hop squash order; atlas/outline/meshopt+KTX2) land on the source.",
+  "note": "Byte-identical copies of the approved files; wun.glb re-copied from master 8b882eb0 after GPT's hop fix. Re-copy again when GPT's atlas/outline/meshopt+KTX2 head lands.",
   "files": {
     "tao.glb": {
       "bytes": 278916,
@@ -18,13 +18,14 @@
     },
     "wun.glb": {
       "bytes": 431740,
-      "sha256": "323509f5c31ecfba067b06a92abbd511b22fb611c2b4041a30232133cd2905b5",
+      "sha256": "0f50ffacf69f1e48703e57b7a3276f92af0bc9d79e3f2aaad72f39a50c0f9f62",
       "clips": [
         "idle",
         "count",
         "hop",
         "wave"
-      ]
+      ],
+      "source": "master 8b882eb0 (GPT Wun hop 87fc1a57, Relief merged 2026-10-11 18:52)"
     },
     "young.glb": {
       "bytes": 141680,
