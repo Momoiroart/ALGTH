@@ -155,7 +155,10 @@ function Garden3DView({ world, stage, tour, pokes, onLayout, onReady, onFail }: 
   const latest = useRef({ world, stage, onLayout, onReady }); latest.current = { world, stage, onLayout, onReady };
   useEffect(() => {
     let live = true;
-    void import('./garden3d.ts').then(({ mountGarden3D }) => mountGarden3D(canvas.current!, tumtumGlb(), layout => latest.current.onLayout(layout), () => latest.current.onReady())).then(made => {
+    // Mounts only if still live: under StrictMode the throwaway first mount must not make a renderer on this canvas, or its
+    // dispose would lose the WebGL context the surviving mount shares (Relief 09:39 P2 6).
+    void import('./garden3d.ts').then(({ mountGarden3D }) => (live ? mountGarden3D(canvas.current!, tumtumGlb(), layout => latest.current.onLayout(layout), () => latest.current.onReady()) : null)).then(made => {
+      if (!made) return;
       if (!live) { made.dispose(); return; }
       view.current = made; made.update(latest.current.world, latest.current.stage);
     }).catch(() => { if (live) onFail(); });
@@ -193,7 +196,7 @@ export function graphemes(text: string): string[] {
  * The coach line (v3 plan §2.2): types by grapheme cluster, the full text in a polite live region (at most once every 2 s).
  * It names the box and its row, never a value. Still devices show it whole at once.
  */
-function CoachLine({ text }: { text: string }) {
+function CoachLine({ text, unseen = false }: { text: string; unseen?: boolean }) {
   const [shown, setShown] = useState(text);
   const spoken = useLiveLine(text);
   useEffect(() => {
@@ -202,7 +205,8 @@ function CoachLine({ text }: { text: string }) {
     const timer = setInterval(() => { k += 1; setShown(parts.slice(0, k).join('')); if (k >= parts.length) clearInterval(timer); }, 28);
     return () => clearInterval(timer);
   }, [text]);
-  return <p className="garden-coach" data-empty={text ? undefined : ''}><span aria-hidden="true">{shown}</span><span className="trace-sr" aria-live="polite">{spoken}</span></p>;
+  // Unseen: the scene is off screen behind the phone's pinned copy (which is inert), so the line is only spoken.
+  return <p className={unseen ? 'garden-coach trace-sr' : 'garden-coach'} data-empty={text ? undefined : ''}><span aria-hidden="true">{shown}</span><span className="trace-sr" aria-live="polite">{spoken}</span></p>;
 }
 
 /** A13: the reward is for a checked fits only, from its react (saved, pattern and look stay neutral; the Owner, 21:32). */
@@ -270,6 +274,11 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const settledSigns = useRef({ goal: model.goal, thin: thinNow });
   if (!holding) settledSigns.current = { goal: model.goal, thin: thinNow };
   const { goal, thin } = settledSigns.current;
+  // Every plot's picture keeps its settled state through the beat too (Relief 09:39 P2 1): a commit can change another
+  // round's marks (a later row reads this one), and that plot must not flip before the react. The words never wait.
+  const settledPlots = useRef(new Map<number, { state: SlotState; sprout: boolean }>());
+  if (!holding) settledPlots.current = new Map(model.rounds.map(each => [each.row, { state: each.state, sprout: each.sprout }]));
+  const pictured = (row: number) => (holding ? settledPlots.current.get(row) : round.get(row));
   const next = goal !== 'reached' ? model.nextRow : -1;
   const stops = [...beds.flatMap(bed => bed.rows), ...(next >= 0 ? [next] : [])];
   // The chosen round is marked current only where it is drawn; otherwise the last stop keeps the tab stop, claiming nothing.
@@ -277,7 +286,19 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const tabStop = chosen >= 0 ? chosen : stops.at(-1) ?? -1;
   const keys = useStops(stops, col, onChoose);
   const [threeFailed, setThreeFailed] = useState(false);
-  const three = useGarden3d() && !threeFailed;
+  // While the phone's pinned copy shows the island, this (off-screen) scene lets its WebGL scene go, so only one runs
+  // (Relief 09:39 P2 5); it comes back when the pin goes.
+  const [pinnedAway, setPinnedAway] = useState(false);
+  const sceneRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const work = quiet ? null : sceneRef.current?.closest('.trace-work');
+    if (!work) return;
+    const read = () => setPinnedAway(work.hasAttribute('data-pinned'));
+    read();
+    const watch = new MutationObserver(read); watch.observe(work, { attributes: true, attributeFilter: ['data-pinned'] });
+    return () => watch.disconnect();
+  }, [quiet]);
+  const three = useGarden3d() && !threeFailed && !pinnedAway;
   // The 3D field shows only once its first frame is drawn; until then the sprite garden stays (no blank, Relief 01:20 P2 61).
   const [threeReady, setThreeReady] = useState(false);
   const [layout, setLayout] = useState<GardenLayout | null>(null);
@@ -286,15 +307,25 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // The first-visit tour (once per device; Esc, any key or a tap skips it, and typing is never blocked).
   const [tour, setTour] = useState<Tour>(null);
   const [pokes, setPokes] = useState(0);
-  const sceneRef = useRef<HTMLDivElement>(null);
+  // A scene that let its 3D go shows the sprite garden until a new one has drawn.
+  useEffect(() => { if (!three) { setThreeReady(false); setLayout(null); } }, [three]);
   useEffect(() => {
-    // Not in the pinned copy (it is inert and would mark the tour seen unseen), nor while the page tour is open.
-    if (quiet || !shown3d || tourSeen() || document.querySelector('.page-tour')) return;
-    markTourSeen(); setTour('close');
-    const at = [setTimeout(() => setTour('pull'), TOUR_MS.close), setTimeout(() => setTour('table'), TOUR_MS.close + TOUR_MS.pull), setTimeout(() => setTour(null), TOUR_MS.close + TOUR_MS.pull + TOUR_MS.table)];
+    // Not in the pinned copy (it is inert and would mark the tour seen unseen). While the page tour is open it waits, and
+    // starts when that closes (Relief 09:39 P2 3: on phones the page tour opens first).
+    if (quiet || !shown3d || tourSeen()) return;
+    let at: ReturnType<typeof setTimeout>[] = [];
     const skip = () => { at.forEach(clearTimeout); setTour(null); };
-    document.addEventListener('keydown', skip, { once: true, capture: true }); document.addEventListener('pointerdown', skip, { once: true, capture: true });
-    return () => { at.forEach(clearTimeout); document.removeEventListener('keydown', skip, { capture: true }); document.removeEventListener('pointerdown', skip, { capture: true }); };
+    const start = () => {
+      markTourSeen(); setTour('close');
+      at = [setTimeout(() => setTour('pull'), TOUR_MS.close), setTimeout(() => setTour('table'), TOUR_MS.close + TOUR_MS.pull), setTimeout(() => setTour(null), TOUR_MS.close + TOUR_MS.pull + TOUR_MS.table)];
+      document.addEventListener('keydown', skip, { once: true, capture: true }); document.addEventListener('pointerdown', skip, { once: true, capture: true });
+    };
+    let wait: MutationObserver | undefined;
+    if (document.querySelector('.page-tour')) {
+      wait = new MutationObserver(() => { if (!document.querySelector('.page-tour')) { wait?.disconnect(); wait = undefined; start(); } });
+      wait.observe(document.body, { childList: true, subtree: true });
+    } else start();
+    return () => { wait?.disconnect(); at.forEach(clearTimeout); document.removeEventListener('keydown', skip, { capture: true }); document.removeEventListener('pointerdown', skip, { capture: true }); };
   }, [shown3d, quiet]);
   // The spotlight on the table lives on the player (the table is outside this scene).
   useEffect(() => {
@@ -440,7 +471,8 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
               const each = round.get(row)?.state ?? 'saved';
               // The plant grows on a sprout (every box the code can check fits); the words keep the round's own state.
               // The chosen plot keeps its seed through the neutral act; the growth comes with the react.
-              const grown: SlotState = row === fxRow && holding ? 'saved' : each === 'look' ? 'look' : round.get(row)?.sprout ? 'walked' : 'saved';
+              const shown = pictured(row);
+              const grown: SlotState = row === fxRow && holding ? 'saved' : shown?.state === 'look' ? 'look' : shown?.sprout ? 'walked' : 'saved';
               return plot(row, `${roundOf(row)}${word(each)}`, <>
                 <Plant state={grown}/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>
                 {(row === fxRow || row === burst) && <Effects burst={burst === row}/>}
@@ -473,7 +505,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       <SeedFlight run={flight} to={row => soilRef.current?.querySelector(`[data-stop="${row}"]`)}/>
       <Sky lit={goal === 'reached'}/>
       {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
-      {goal === 'reached' && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
+      {goal === 'reached' && !shown3d && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
       {/* The variables as seed packets: the one being written speaks its sum, as the slimes do. */}
       <div className="garden-packets">
         {names.map((name, k) => {
@@ -503,8 +535,9 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
         <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
         {threeReady && layout ? overlay(layout) : soilBlock}
       </div> : soilBlock}
-      {shown3d && <CoachLine text={tour ? '' : coach}/>}
-      {tour === 'table' && <p className="garden-tour" role="status">{t.gardenTour} <small>{t.gardenTourSkip}</small></p>}
+      {(shown3d || pinnedAway) && <CoachLine text={tour ? '' : coach} unseen={!shown3d}/>}
+      {/* The status line is there from the start and fills at the table step, so its words are announced. */}
+      {shown3d && !quiet && <p className="garden-tour" role="status" data-empty={tour === 'table' ? undefined : ''}>{tour === 'table' && <>{t.gardenTour} <small>{t.gardenTourSkip}</small></>}</p>}
     </div>
   );
 }

@@ -60,8 +60,8 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   sky.renderOrder = -10; group.add(sky);
   const glowMat = (color: number, opacity: number) => own(new THREE.SpriteMaterial({ map: soft, color, transparent: true, opacity, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
   const moon = new THREE.Mesh(own(new THREE.CircleGeometry(3.2, 32)), own(new THREE.MeshBasicMaterial({ color: 0xfff6dc, fog: false })));
-  moon.position.set(26, 30, -70); moon.lookAt(0, 0, 0); group.add(moon);
-  const moonHalo = new THREE.Sprite(glowMat(0xffe9b8, 0.55)); moonHalo.position.copy(moon.position); moonHalo.scale.setScalar(22); group.add(moonHalo);
+  moon.position.set(16, 13, -58); moon.lookAt(0, 0, 0); group.add(moon);
+  const moonHalo = new THREE.Sprite(glowMat(0xffe9b8, 0.55)); moonHalo.position.copy(moon.position); moonHalo.scale.setScalar(14); group.add(moonHalo);
   const starCount = low ? 60 : 140; const stars = new Float32Array(starCount * 3);
   for (let i = 0; i < starCount; i++) {
     const yaw = rand() * Math.PI * 2, pitch = 0.32 + rand() * 1.1;
@@ -71,13 +71,13 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   group.add(new THREE.Points(starGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xffffff, size: 0.9, transparent: true, depthWrite: false, fog: false }))));
 
   // Light: a warm low sun behind the hills on the left, the moon's cool light from the right, a blue sky dome.
-  scene.add(new THREE.HemisphereLight(0xd2daff, 0x5d6f45, 1.25));
-  const sun = new THREE.DirectionalLight(0xffcf9e, 1.5); sun.position.set(-8, 6, -6); scene.add(sun);
-  const moonLight = new THREE.DirectionalLight(0xa9bcff, 0.7); moonLight.position.set(7, 9, 5); scene.add(moonLight);
+  scene.add(new THREE.HemisphereLight(0xbcc6f4, 0x4f5f44, 1.1));
+  const sun = new THREE.DirectionalLight(0xffbf8f, 1.15); sun.position.set(-8, 6, -6); scene.add(sun);
+  const moonLight = new THREE.DirectionalLight(0xa9bcff, 0.85); moonLight.position.set(7, 9, 5); scene.add(moonLight);
 
   // Water around the island with a pale foam rim, and far hills in two layers of haze (D3, D6).
   const water = new THREE.Mesh(own(new THREE.CircleGeometry(90, 48)), toon(0x5a76a8)); water.rotation.x = -Math.PI / 2; water.position.y = -0.32; group.add(water);
-  const island = new THREE.Mesh(own(new THREE.CylinderGeometry(1, 1.06, 0.6, 48)), toon(0x8cc271));
+  const island = new THREE.Mesh(own(new THREE.CylinderGeometry(1, 1.06, 0.6, 48)), toon(0x7db56c));
   island.position.set(0, -0.3, -9); island.scale.set(10, 1, 19); group.add(island);
   const foam = new THREE.Mesh(own(new THREE.RingGeometry(1.06, 1.13, 48)), own(new THREE.MeshBasicMaterial({ color: 0xdfe8f5 })));
   foam.rotation.x = -Math.PI / 2; foam.position.set(0, -0.3, -9); foam.scale.set(10, 19, 1); group.add(foam);
@@ -123,7 +123,7 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
     group.add(mesh); return mesh;
   };
   // Grass tufts in three greens, flowers in moon colours.
-  const greens = [0x7cbb66, 0x93cc75, 0x6aab5d];
+  const greens = [0x6caa62, 0x82bd6e, 0x5d9b5a];
   scatter(own(new THREE.ConeGeometry(0.06, 0.22, 3)), toon(0xffffff), low ? 260 : 520, () => { const [x, z] = spot(1.05); return { x, z, y: 0.08, s: 0.7 + rand() * 0.6, color: greens[Math.floor(rand() * 3)] }; });
   const blooms = [0xf6b6c8, 0xfff1a8, 0xffffff, 0xc9b6f6];
   scatter(own(new THREE.IcosahedronGeometry(0.07, 0)), toon(0xffffff), low ? 50 : 110, () => { const [x, z] = spot(1.1); return { x, z, y: 0.09, s: 0.8 + rand() * 0.6, color: blooms[Math.floor(rand() * 4)] }; });
@@ -146,7 +146,7 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   if (!low) {
     const halo = new Float32Array(posts.length * 3); posts.forEach(([x, z], i) => halo.set([x, 1.16, z], i * 3));
     const haloGeo = own(new THREE.BufferGeometry()); haloGeo.setAttribute('position', new THREE.BufferAttribute(halo, 3));
-    group.add(new THREE.Points(haloGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xffb656, size: 1.1, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }))));
+    group.add(new THREE.Points(haloGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xffb656, size: 0.75, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }))));
   }
 
   // Fireflies: a few soft lights drifting over the grass (life between beats; they rest with the stage's idle).

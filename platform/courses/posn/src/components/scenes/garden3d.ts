@@ -8,6 +8,7 @@
 // (DPR by tier, 24 fps idle cap, no shadow maps or bloom, render only while something moves) live in stage3d.ts.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import type { World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import { bedGroups, plotLayout, plotSpot } from './gardenLayout.ts';
@@ -31,11 +32,13 @@ export interface Garden3D {
   dispose(): void;
 }
 
-const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xe9ebf7, MOK = 0xf3f4fb, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
+const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xd9d8ec, MOK = 0xf3f4fb, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
 /** The plots' hit areas (44 px) plus a hair: a farther plot this close to a nearer one gets no button (the table reaches it). */
 const HIT_PX = 46;
-/** Room a stake's label needs to the right of its point ("y = 10" in the chip font). */
+/** Room a stake's label needs to the right of its post ("y = 10" in the chip font). */
 const STAKE_PX = 64;
+/** A bed's stake post stands this far right of its first plot, clear of the plot tags; its label hangs right of its top. */
+const STAKE_X = 1.5;
 /** Focus rests this long before the camera and Tumtum move (plan §2.2). */
 export const DWELL_MS = 250;
 /** Tumtum's lantern-puff (out, then in) and his walk to the neighbouring plot. */
@@ -43,6 +46,18 @@ export const PUFF_MS = 400;
 
 /** Tumtum's size on the island: beside the plot, never covering it. */
 const SIZE = 0.85;
+/** Mok's fog: thin enough to read as haze over the path's end, not a white patch (review: glare). */
+const FOG_OPACITY = 0.6;
+/** Wun's lantern floats this high over its plot, a little toward the camera, so it marks that plot, not the one behind. */
+const LANTERN_Y = 0.9, LANTERN_DZ = 0.35;
+/** Tumtum's model, fetched and parsed once per page (a failed load is forgotten, so a later mount can try again). */
+const models = new Map<string, Promise<Awaited<ReturnType<GLTFLoader['loadAsync']>>>>();
+function loadOnce(url: string) {
+  let made = models.get(url);
+  if (!made) { made = new GLTFLoader().loadAsync(url); made.catch(() => models.delete(url)); models.set(url, made); }
+  return made;
+}
+
 const toV = (spot: { x: number; z: number }, y = 0) => new THREE.Vector3(spot.x, y, spot.z);
 /** The camera looks this far past the plot in focus: the plot sits low in the frame, the path ahead and the horizon above it. */
 const AHEAD = 1.4;
@@ -56,6 +71,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const scenery = buildGardenWorld(stage);
   const soft = softTexture(64, 1.3);
   const lanternMat = new THREE.MeshToonMaterial({ color: LANTERN, emissive: 0xff8a1f, emissiveIntensity: 0.9 });
+  const haloMat = new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
+  // Filled after the model loads; declared here so a failed load can still dispose everything (review: TDZ in the catch).
+  let fogSprites: THREE.Sprite[] = [];
   const geo = {
     plot: new THREE.CylinderGeometry(0.55, 0.62, 0.12, 20), seed: new THREE.SphereGeometry(0.1, 10, 8), stem: new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6),
     leaf: new THREE.SphereGeometry(0.14, 8, 6), bud: new THREE.SphereGeometry(0.09, 8, 6), post: new THREE.BoxGeometry(0.05, 0.55, 0.05), sign: new THREE.BoxGeometry(0.3, 0.24, 0.04),
@@ -65,8 +83,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
 
   // Tumtum: GPT's toon GLB (G1), one rig, in-place clips, with an inverted hull in the master's line colour.
   let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
-  try { gltf = await new GLTFLoader().loadAsync(glbUrl); } catch (error) { dispose(); throw error; }
-  const tumtum = gltf.scene; tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
+  try { gltf = await loadOnce(glbUrl); } catch (error) { dispose(); throw error; }
+  // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
+  const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
   outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.012;\n#include <project_vertex>'); };
   const meshes: THREE.Mesh[] = [];
@@ -95,8 +114,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // Mok's fog (the Owner 09:29): soft layered puffs that roll slowly, low over the unfinished end of the path, thick near
   // the ground and thin above; Mok himself, a 3D cloud with a face, sits in the front of his fog.
   const fogBank = new THREE.Group(); root.add(fogBank);
-  const fogSprites = ([[-1.9, 0.35, 0.2, 2.6], [-0.6, 0.3, 0.5, 2.9], [0.9, 0.35, 0.3, 2.7], [2.1, 0.4, -0.2, 2.4], [-1.2, 0.9, -0.8, 3.2], [0.4, 1, -0.9, 3.4], [1.7, 0.85, -1.1, 3], [-0.3, 1.6, -1.8, 3.6], [-2.6, 0.6, -1.6, 3]] as const).map(([x, y, z, size]) => {
-    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: FOG, transparent: true, opacity: 0.92, depthWrite: false }));
+  fogSprites = ([[-1.9, 0.3, 0.2, 2.6], [-0.6, 0.25, 0.5, 2.9], [0.9, 0.3, 0.3, 2.7], [2.1, 0.35, -0.2, 2.4], [-1.2, 0.55, -0.8, 3.2], [0.4, 0.6, -0.9, 3.4], [-2.6, 0.5, -1.6, 3]] as const).map(([x, y, z, size]) => {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: FOG, transparent: true, opacity: FOG_OPACITY, depthWrite: false }));
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; fogBank.add(sprite); return sprite;
   });
   const mok = new THREE.Group(); mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
@@ -114,7 +133,6 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   mok.add(dots);
   stage.shadow(mok, 0.5);
   // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
-  const haloMat = new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
   const lantern = new THREE.Group(); root.add(lantern);
   const lanternBody = new THREE.Mesh(geo.body, lanternMat); lantern.add(lanternBody);
   for (const y of [-0.15, 0.15]) { const cap = new THREE.Mesh(geo.cap, mats.soil); cap.position.y = y; lantern.add(cap); }
@@ -128,31 +146,53 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     scenery.idle(dt);
     fogSprites.forEach((each, k) => { each.position.x = each.userData.x + Math.sin(idleFor * 0.25 + k) * 0.25; });
     mok.position.y = 0.95 + Math.sin(idleFor * 1.1) * 0.06;
-    lantern.position.y = 1.3 + Math.sin(idleFor * 1.6) * 0.05; lantern.rotation.z = Math.sin(idleFor * 1.2) * 0.08;
+    lantern.position.y = LANTERN_Y + Math.sin(idleFor * 1.6) * 0.05; lantern.rotation.z = Math.sin(idleFor * 1.2) * 0.08;
   });
   const lanterns = new THREE.Group(); root.add(lanterns);
 
   let world: World | null = null; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
-  let focusRow = -1; let tumtumRow = -1; let moveId = 0; let dwell: ReturnType<typeof setTimeout> | undefined;
+  let focusRow = -1; let dwellRow = -1; let tumtumRow = -1; let moveId = 0; let lanternId = 0; let liftGen = 0; let dwell: ReturnType<typeof setTimeout> | undefined;
   let lifted = false; let shown = ''; let openNext: boolean | null = null;
+  let settledPlots = new Map<number, World['rounds'][number]>();
   const fogAt = new THREE.Vector3();
 
-  const plantAt = (at: THREE.Vector3, state: 'seed' | 'sprout' | 'look' | 'empty', grow: boolean) => {
-    const plot = new THREE.Mesh(geo.plot, mats.plot); plot.position.set(at.x, 0.06, at.z); field.add(plot);
+  // The field is drawn as one instanced mesh per part (plan §1.7: Low ≤ 60 draw calls whatever the row count): put()
+  // collects each part's matrix during a rebuild, flush() makes the meshes. Only a sprout growing in the react is its own group.
+  const parts = new Map<THREE.BufferGeometry, Map<THREE.Material, THREE.Matrix4[]>>();
+  const slot = new THREE.Object3D();
+  const put = (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, scale: readonly [number, number, number] = [1, 1, 1], turn = 0) => {
+    slot.position.set(x, y, z); slot.rotation.set(0, turn, 0); slot.scale.set(scale[0], scale[1], scale[2]); slot.updateMatrix();
+    let byMat = parts.get(g); if (!byMat) parts.set(g, byMat = new Map());
+    let list = byMat.get(m); if (!list) byMat.set(m, list = []);
+    list.push(slot.matrix.clone());
+  };
+  const flush = () => {
+    for (const [g, byMat] of parts) for (const [m, list] of byMat) {
+      const mesh = new THREE.InstancedMesh(g, m, list.length); list.forEach((matrix, i) => mesh.setMatrixAt(i, matrix)); field.add(mesh);
+    }
+    parts.clear();
+  };
+  const sproutAt = (x: number, z: number, into: (g: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, scale?: readonly [number, number, number]) => void) => {
+    into(geo.stem, mats.stem, x, 0.37, z);
+    for (const side of [-1, 1]) into(geo.leaf, mats.leaf, x + side * 0.13, 0.48, z, [1, 0.45, 0.6]);
+    into(geo.bud, mats.bud, x, 0.67, z);
+  };
+  const plantAt = (at: THREE.Vector3, state: 'seed' | 'sprout' | 'look' | 'empty', growFrom: number | null) => {
+    put(geo.plot, mats.plot, at.x, 0.06, at.z);
     if (state === 'empty') return;
-    const seed = new THREE.Mesh(geo.seed, mats.seed); seed.position.set(at.x, 0.18, at.z); field.add(seed);
-    if (state === 'sprout') {
-      const sprout = new THREE.Group(); sprout.position.set(at.x, 0.12, at.z);
-      const stem = new THREE.Mesh(geo.stem, mats.stem); stem.position.y = 0.25; sprout.add(stem);
-      for (const side of [-1, 1]) { const leaf = new THREE.Mesh(geo.leaf, mats.leaf); leaf.scale.set(1, 0.45, 0.6); leaf.position.set(side * 0.13, 0.36, 0); sprout.add(leaf); }
-      const bud = new THREE.Mesh(geo.bud, mats.bud); bud.position.y = 0.55; sprout.add(bud);
-      field.add(sprout);
+    put(geo.seed, mats.seed, at.x, 0.18, at.z);
+    if (state === 'sprout' && growFrom !== null) {
       // The react's growth (plan §2.2: fits = the sprout grows, 240 ms): caused by the checked mark, shown from the react on.
-      if (grow) { sprout.scale.setScalar(0.01); const start = performance.now(); stage.animate((_, now) => { const t = Math.min(1, (now - start) / 240); sprout.scale.setScalar(0.01 + 0.99 * (1 - (1 - t) ** 3)); return t < 1; }); }
-    } else if (state === 'look') {
-      const post = new THREE.Mesh(geo.post, mats.soil); post.position.set(at.x + 0.38, 0.32, at.z); field.add(post);
-      const sign = new THREE.Mesh(geo.sign, mats.sign); sign.position.set(at.x + 0.38, 0.6, at.z); field.add(sign);
-      const mark = new THREE.Mesh(geo.bud, mats.ask); mark.scale.setScalar(0.55); mark.position.set(at.x + 0.38, 0.6, at.z + 0.04); field.add(mark);
+      // Timed from the react's start, so a rebuild inside the react carries the growth on instead of restarting it.
+      const sprout = new THREE.Group(); sprout.position.set(at.x, 0.12, at.z); field.add(sprout);
+      sproutAt(0, 0, (g, m, x, y, z, scale = [1, 1, 1]) => { const part = new THREE.Mesh(g, m); part.position.set(x, y - 0.12, z); part.scale.set(scale[0], scale[1], scale[2]); sprout.add(part); });
+      const grow = (now: number) => { const t = Math.min(1, (now - growFrom) / 240); sprout.scale.setScalar(0.01 + 0.99 * (1 - (1 - t) ** 3)); return t < 1; };
+      if (grow(performance.now())) stage.animate((_, now) => grow(now));
+    } else if (state === 'sprout') sproutAt(at.x, at.z, put);
+    else if (state === 'look') {
+      put(geo.post, mats.soil, at.x + 0.38, 0.32, at.z);
+      put(geo.sign, mats.sign, at.x + 0.38, 0.6, at.z);
+      put(geo.bud, mats.ask, at.x + 0.38, 0.6, at.z + 0.04, [0.55, 0.55, 0.55]);
     }
   };
 
@@ -195,8 +235,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
 
   // The lantern floats to the plot in focus (with the camera's move, outside the beat).
   const floatLantern = (to: { x: number; z: number }) => {
-    const from = lantern.position.clone(); const start = performance.now();
-    stage.animate((_, now) => { const t = Math.min(1, (now - start) / 600); const e = 1 - (1 - t) ** 3; lantern.position.x = from.x + (to.x - from.x) * e; lantern.position.z = from.z + (to.z - from.z) * e; return t < 1; });
+    // Only the newest float writes the lantern (review: overlapping floats fought, then it jumped).
+    const id = ++lanternId; const from = lantern.position.clone(); const start = performance.now(); const toZ = to.z + LANTERN_DZ;
+    stage.animate((_, now) => { if (id !== lanternId) return false; const t = Math.min(1, (now - start) / 600); const e = 1 - (1 - t) ** 3; lantern.position.x = from.x + (to.x - from.x) * e; lantern.position.z = from.z + (toZ - from.z) * e; return t < 1; });
   };
 
   // The layout the DOM overlay follows: plots nearest first, a farther plot whose button would meet a nearer one gets none.
@@ -214,8 +255,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     const stakeBoxes: { x: number; y: number }[] = [];
     const stakes = bedGroups(current).flatMap((bed, index) => {
       const first = bed.rows[0]; if (first === undefined) return [];
-      const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x + 1.6, 0.15, spot.z + 0.1));
-      // A stake's label runs right from its point: one that would leave the canvas is not drawn (the plot tags still show).
+      const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x + STAKE_X, 0.84, spot.z + 0.1));
+      // A stake's label hangs right of its post's top: one that would leave the canvas is not drawn (the plot tags still show).
       if (!p || p.x < 0 || p.x > canvas.clientWidth - STAKE_PX || p.y < 12 || p.y > canvas.clientHeight - 12) return [];
       // Nor one whose label would sit on another's (far beds crowd together on a phone).
       if (stakeBoxes.some(other => Math.abs(other.x - p.x) < STAKE_PX && Math.abs(other.y - p.y) < 26)) return [];
@@ -246,6 +287,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       for (const child of field.children) if ((child as THREE.InstancedMesh).isInstancedMesh) (child as THREE.InstancedMesh).dispose();
       field.clear();
       const rounds = new Map(next.rounds.map(each => [each.row, each]));
+      if (!holding) settledPlots = rounds;
       const open = plotLayout(held);
       // The plot the playing commit belongs to (Tab or Enter has often moved the focus on already, as fxRow in 2D).
       const commitRow = director.box ? Number(director.box.split('-')[0]) : next.row;
@@ -255,62 +297,67 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         const a = open[i - 1]!.spot, b = open[i]!.spot;
         for (const t of [0.33, 0.66]) stonesAt.push([a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t]);
       }
-      // One draw call for all the stones (plan §1.7: repeated props are instanced).
-      if (stonesAt.length) {
-        const stones = new THREE.InstancedMesh(geo.stone, mats.stone, stonesAt.length); const place = new THREE.Object3D();
-        stonesAt.forEach(([x, z], i) => { place.position.set(x, 0.03, z); place.updateMatrix(); stones.setMatrixAt(i, place.matrix); });
-        field.add(stones);
-      }
+      for (const [x, z] of stonesAt) put(geo.stone, mats.stone, x, 0.03, z);
       for (const { row, spot } of open) {
-        const round = rounds.get(row);
+        // Through the beat every plot shows its settled picture (a commit can change another round's marks, Relief 09:39 P2 1);
+        // the commit's own plot keeps its seed; growth is the verdict, shown from the react on.
+        const round = holding ? settledPlots.get(row) : rounds.get(row);
         const chosen = row === commitRow;
-        // During the neutral act the chosen plot keeps its seed; growth is the verdict, shown from the react on.
         const state = round ? (holding && chosen ? 'seed' : round.state === 'look' ? 'look' : round.sprout ? 'sprout' : 'seed')
-          : next.planted.includes(row) ? 'seed' : 'empty';
-        plantAt(toV(spot), state, state === 'sprout' && chosen && phase === 'react');
+          : next.planted.includes(row) || rounds.has(row) ? 'seed' : 'empty';
+        plantAt(toV(spot), state, state === 'sprout' && chosen && phase === 'react' ? phaseAt : null);
       }
       // Bed groups (only rows whose outer value the child wrote): one raised soil bed under the group's plots, joined along
       // the path, so a bed reads as one patch of ground and a new bed starts a new patch.
       for (const bed of bedGroups(next)) {
         bed.rows.forEach((row, i) => {
           const a = plotSpot(row - next.given);
-          const patch = new THREE.Mesh(geo.bed, mats.border); patch.position.set(a.x, 0.02, a.z); field.add(patch);
+          put(geo.bed, mats.border, a.x, 0.02, a.z);
+          // The bed's stake: a real post beside its first plot; the child's outer value hangs on its top (DOM, from onLayout).
+          if (i === 0) put(geo.post, mats.soil, a.x + STAKE_X, 0.42, a.z + 0.1, [1, 1.5, 1]);
           const prev = bed.rows[i - 1];
           if (prev === undefined) return;
           const b = plotSpot(prev - next.given);
-          const lane = new THREE.Mesh(geo.lane, mats.border);
-          lane.scale.set(1.5, 1, Math.hypot(b.x - a.x, b.z - a.z)); lane.position.set((a.x + b.x) / 2, 0.02, (a.z + b.z) / 2); lane.rotation.y = Math.atan2(b.x - a.x, b.z - a.z); field.add(lane);
+          put(geo.lane, mats.border, (a.x + b.x) / 2, 0.02, (a.z + b.z) / 2, [1.5, 1, Math.hypot(b.x - a.x, b.z - a.z)], Math.atan2(b.x - a.x, b.z - a.z));
         });
       }
+      flush();
       // Mok's fog lies just past the last open plot (the unfinished end), and lifts when the child's end check fits.
       const lastK = (open.at(-1)?.row ?? next.given) - next.given;
       const end = plotSpot(lastK + 2); fogAt.set(end.x, 0, end.z); fogBank.position.set(end.x, fogBank.position.y, end.z);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
-        lifted = true; const start = performance.now();
+        lifted = true; const gen = ++liftGen; const start = performance.now();
         // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
         stage.animate((_, now) => {
+          if (gen !== liftGen) return false;
           const t = Math.min(1, (now - start) / 1200);
-          fogSprites.forEach(each => { each.material.opacity = 0.92 * (1 - t); each.scale.x = each.scale.y / 0.62 * (1 + t * 0.4); });
+          fogSprites.forEach(each => { each.material.opacity = FOG_OPACITY * (1 - t); each.scale.x = each.scale.y / 0.62 * (1 + t * 0.4); });
           mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
           return t < 1;
         });
         open.filter(each => rounds.get(each.row)?.sprout).forEach((each, k) => {
           const lantern = new THREE.Mesh(geo.lantern, lanternMat); lantern.position.set(each.spot.x, 0.6, each.spot.z); lantern.visible = false; lanterns.add(lantern);
           const at = start + 400 + k * 250;
-          stage.animate((_, now) => { if (now < at) return true; lantern.visible = true; const t = Math.min(1, (now - at) / 900); lantern.position.y = 0.6 + t * 1.6; return t < 1; });
+          stage.animate((_, now) => { if (gen !== liftGen) return false; if (now < at) return true; lantern.visible = true; const t = Math.min(1, (now - at) / 900); lantern.position.y = 0.6 + t * 1.6; return t < 1; });
         });
       } else if (goal !== 'reached' && goal !== 'held' && lifted) {
-        lifted = false; fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); fogSprites.forEach(each => { each.material.opacity = 0.92; each.scale.x = each.scale.y / 0.62; }); lanterns.clear();
+        lifted = false; liftGen++; fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); fogSprites.forEach(each => { each.material.opacity = FOG_OPACITY; each.scale.x = each.scale.y / 0.62; }); lanterns.clear();
       }
 
-      // Focus (plan §2.2): resting 250 ms on a row eases the camera there and moves Tumtum; a newer focus restarts the wait.
+      // Focus (plan §2.2): resting 250 ms on a row eases the camera there and moves Tumtum, outside the beat: the wait starts
+      // only once the beat is idle (Relief 09:39 P2 2: Enter/Tab moves focus during the act), and a newer focus restarts it.
       const target = next.row >= next.given ? next.row : next.nextRow;
       const spot = plotSpot(Math.max(0, target - next.given));
-      if (focusRow < 0) { focusRow = target; stage.focus(aim(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); lantern.position.set(spot.x, 1.3, spot.z); }
-      else if (target !== focusRow) {
-        focusRow = target; if (dwell) clearTimeout(dwell);
-        dwell = setTimeout(() => { const to = plotSpot(Math.max(0, focusRow - (world?.given ?? 0))); stage.focus(aim(to)); moveTumtum(focusRow); floatLantern(to); }, DWELL_MS);
+      if (focusRow < 0) { focusRow = target; stage.focus(aim(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); lantern.position.set(spot.x, LANTERN_Y, spot.z + LANTERN_DZ); }
+      else if (phase !== 'idle' || target === focusRow) { if (dwell) clearTimeout(dwell); dwell = undefined; dwellRow = -1; }
+      else if (target !== dwellRow) {
+        if (dwell) clearTimeout(dwell);
+        dwellRow = target;
+        dwell = setTimeout(() => {
+          dwell = undefined; focusRow = dwellRow; dwellRow = -1;
+          const to = plotSpot(Math.max(0, focusRow - (world?.given ?? 0))); stage.focus(aim(to)); moveTumtum(focusRow); floatLantern(to);
+        }, DWELL_MS);
       }
       // Turned a little toward his plot (on his right), along the path's heading.
       facing = spot.heading * 0.3 + 0.35;

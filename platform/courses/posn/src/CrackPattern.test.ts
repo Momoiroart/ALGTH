@@ -329,6 +329,16 @@ describe('the "?" (mounted)', () => {
     expect(figure()?.getAttribute('data-active')).toBeNull();
     expect(pressed()?.textContent).toContain(lesson.table.columns[2].var);
   });
+  it('keeps the column while the focus moves straight to another table cell (no blur-then-focus flicker: Relief 09:39 P2 5)', async () => {
+    await mount(['']);
+    const cell = find(element => element.getAttribute('id') === `${lesson.id}-r1-c2`)!;
+    const figure = () => find(element => element.getAttribute('class') === 'trace-crack-figure');
+    await act(async () => { cell.focus(); reactProps(cell).onFocus(); await settle(); });
+    await act(async () => { reactProps(cell).onBlur({ relatedTarget: { closest: (selector: string) => (selector === '.trace-scratch table' ? {} : null) } }); await settle(); });
+    expect(figure()?.getAttribute('data-active')).toBe('true');
+    await act(async () => { reactProps(cell).onBlur({ relatedTarget: null }); await settle(); });
+    expect(figure()?.getAttribute('data-active')).toBeNull();
+  });
   it('starts closed (the Owner 9 Oct 12:40: too much to look at) and opens when the header link is followed', async () => {
     await mount(['']);
     const body = () => find(element => element.getAttribute('id') === `${lesson.id}-crack-body`)!;
