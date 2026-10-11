@@ -532,7 +532,15 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // Hand-in, pass/fail and Jump sound after their visual state is on the page (S2 hooks for GPT's sound map).
   const [handInFeedback, setHandInFeedback] = useState<{ attempt: number; cue: 'pass' | 'fail' } | null>(null);
   const soundedAttempt = useRef(attempts);
-  useEffect(() => { const before = soundedAttempt.current; soundedAttempt.current = attempts; if (attempts > before) cue('handin'); }, [attempts]);
+  // The worksheet tucks in with the hand-in sound (motion plan §3, shell kit): a 320 ms CSS beat, the same for any answer.
+  const [tucking, setTucking] = useState(false);
+  useEffect(() => {
+    const before = soundedAttempt.current; soundedAttempt.current = attempts;
+    if (attempts <= before) return;
+    cue('handin'); setTucking(true);
+    const timer = setTimeout(() => setTucking(false), 320);
+    return () => clearTimeout(timer);
+  }, [attempts]);
   useEffect(() => { if (handInFeedback) cue(handInFeedback.cue); }, [handInFeedback]);
   useEffect(() => { const name = jumpCue(jump?.result ?? null); if (name) cue(name); }, [jump]);
   // A phone's keyboard (check 4): the focused table box stays inside the visual viewport as the keyboard opens.
@@ -643,7 +651,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
-          <div ref={workRef} className="trace-work" data-pinned={pinned || undefined}>
+          <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>

@@ -1243,3 +1243,33 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .garden-overlay .garden-mok{bottom:auto}
 .garden-overlay .garden-mok svg{width:46px;height:46px}
 .garden-overlay .garden-explorer svg{width:36px;height:36px}
+
+/* The lesson shell in motion (student-side motion plan §3, lesson shell 1): the step line fills, a pill slides to the open
+   tab, a panel rises in, the Predict lock stamps its seal with its sound, the worksheet tucks in on hand-in. CSS only,
+   150-320 ms, transform and opacity only, the same for any answer. Lite: final states. Reduced motion or calm: 120 ms fades,
+   no travel; the pill is a motion-only look, so those keep the tab's own selected look. */
+.trace-steps ol{position:relative}
+.trace-steps ol::before,.trace-steps ol::after{content:'';position:absolute;inset-inline:0;bottom:-3px;height:2px;border-radius:1px;background:var(--color-border);pointer-events:none}
+.trace-steps ol::after{background:var(--color-primary);transform:scaleX(var(--trace-fill,0));transform-origin:left}
+.trace-predict[data-sealed]{position:relative;padding-inline-end:48px}
+.trace-seal{position:absolute;top:6px;inset-inline-end:10px;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#b8463a;color:#fff6ea;box-shadow:inset 0 0 0 3px #9b382e,0 1px 0 rgb(27 36 64/.25);transform:rotate(-10deg)}
+@media (forced-colors:active){.trace-seal{border:2px solid CanvasText}}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .trace-step-dot{transition:background-color .24s ease-out,border-color .24s ease-out,color .24s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-steps ol::after{transition:transform .32s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]{position:relative;isolation:isolate}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--tabs) - 1) * 4px) / var(--tabs));box-sizing:border-box;border:1px solid #8c8576;border-radius:12px;background:#fff;box-shadow:inset 0 -3px 0 #1b2440;transform:translateX(calc(var(--at) * (100% + 4px)));transition:transform .2s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-player[data-phone] .trace-tools-bar[data-pill]::before{left:8px;bottom:calc(4px + env(safe-area-inset-bottom));width:calc((100% - 16px - (var(--tabs) - 1) * 4px) / var(--tabs))}
+  html:not([data-motion=calm]):not([data-lite]) .trace-player .trace-tools-bar[data-pill] .trace-tool[aria-selected=true]{background:none;border-color:transparent;box-shadow:none}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tool-panel:not([hidden]){animation:trace-rise .22s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-seal[data-stamped]{animation:trace-stamp .24s cubic-bezier(.3,1.4,.5,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-work[data-tuck] .trace-table{animation:trace-tuck .32s ease-in-out}
+  @keyframes trace-rise{from{opacity:0;transform:translateY(8px)}}
+  @keyframes trace-stamp{0%{opacity:0;transform:rotate(-24deg) scale(1.8)}70%{opacity:1;transform:rotate(-8deg) scale(.92)}100%{transform:rotate(-10deg)}}
+  @keyframes trace-tuck{0%,100%{transform:none}45%{opacity:.85;transform:translateY(4px) scale(.99)}}
+}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-lite]) .trace-player :is(.trace-tool-panel:not([hidden]),.trace-seal[data-stamped]){animation:trace-fade .12s ease-out}
+}
+html[data-motion=calm]:not([data-lite]) .trace-player :is(.trace-tool-panel:not([hidden]),.trace-seal[data-stamped]){animation:trace-fade .12s ease-out}
+@keyframes trace-fade{from{opacity:0}}
