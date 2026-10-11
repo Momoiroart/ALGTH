@@ -73,16 +73,21 @@ export function createMok(toon: (color: number) => THREE.Material): Mok3D {
     // lifted and softened when happy.
     const browTilt = down ? -0.45 : happy ? 0.1 : 0.35;
     for (const [i, side] of [[4, -1], [5, 1]] as const) set(face, i, side * 0.16, happy ? 0.22 : 0.19, FRONT - 0.01, 0.07, 0.014, 0.02, side * browTilt);
-    // Mouth: the master's small flat smile; a frown when unhappy or away; a wide smile when happy.
+    // Mouth: the master's small downturned pout when calm; a deeper frown when unhappy or away; a wide smile when happy.
     mouth.position.set(0, down ? -0.07 : -0.04, FRONT + 0.004);
-    mouth.rotation.z = down ? 0 : Math.PI;
+    mouth.rotation.z = happy ? Math.PI : 0;
     mouth.scale.set(happy ? 1.3 : 0.8, happy ? 1.2 : down ? 0.7 : 0.45, 1);
   };
   draw();
 
   return {
     group,
-    face(next) { if (next === current) return; current = next; if (next === 'happy') bounce = 0.6; draw(); },
+    face(next) {
+      if (next === current) return; current = next;
+      // The bounce belongs to the happy face only: any other face stops it (it must not carry into the next beat's act).
+      if (next === 'happy') bounce = 0.6; else if (bounce) { bounce = 0; group.scale.setScalar(1); }
+      draw();
+    },
     tick(dt) {
       clock += dt;
       const next = clock % BLINK_EVERY < BLINK_FOR ? 0.1 : 1;

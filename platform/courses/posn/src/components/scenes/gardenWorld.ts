@@ -134,9 +134,11 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
     const geo = own(new THREE.BufferGeometry()); geo.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); geo.setIndex(index); geo.computeVertexNormals();
     group.add(new THREE.Mesh(geo, toon(color)));
   };
-  ribbon(FIELD, 0.01, 0x6a4c33);
+  // Light tilled soil, so the dark plots, the ridges and the stakes read against it.
+  ribbon(FIELD, 0.01, 0xa8875e);
   // Each row follows the curve at a fixed offset: ridge segments, and a crop every other step.
-  const rows = (low ? [1.9, 2.6] : [1.9, 2.4, 2.9]).flatMap(o => [o, -o]);
+  // Rows from just beside the plots (clear of Tumtum's spot) to the edge, so the field is crops with a narrow working strip.
+  const rows = (low ? [1.6, 2.3, 2.9] : [1.6, 2.0, 2.4, 2.8]).flatMap(o => [o, -o]);
   const ridgeAt: { x: number; z: number; len: number; turn: number }[] = []; const leafAt: [number, number][] = []; const stalkAt: [number, number][] = [];
   for (const offset of rows) {
     let prev: [number, number] | null = null;
@@ -144,7 +146,7 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
       const s = plotSpot(k); const x = s.x + Math.cos(s.heading) * offset, z = s.z + Math.sin(s.heading) * offset;
       if (prev) ridgeAt.push({ x: (x + prev[0]) / 2, z: (z + prev[1]) / 2, len: Math.hypot(x - prev[0], z - prev[1]), turn: Math.atan2(x - prev[0], z - prev[1]) });
       prev = [x, z];
-      if (n % 2) (Math.abs(offset) < 2.2 ? leafAt : stalkAt).push([x, z]);
+      if (n % 2) (Math.abs(offset) < 2.1 ? leafAt : stalkAt).push([x, z]);
     }
   }
   const ridges = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.34, 0.08, 1)), toon(0x82603f), ridgeAt.length);
@@ -153,23 +155,7 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   const leafy = [0x6fb05c, 0x84c46a, 0x5c9c52];
   scatter(own(new THREE.IcosahedronGeometry(0.15, 1)), toon(0xffffff), leafAt.length, i => ({ x: leafAt[i]![0], z: leafAt[i]![1], y: 0.14, s: 0.85 + rand() * 0.3, color: leafy[i % 3] }));
   scatter(own(new THREE.CapsuleGeometry(0.05, 0.22, 3, 6)), toon(0xe2c26a), stalkAt.length, i => ({ x: stalkAt[i]![0] + (rand() - 0.5) * 0.06, z: stalkAt[i]![1], y: 0.24, s: 0.85 + rand() * 0.3 }));
-  // The fence: low posts with a rail along both edges of the field (High and Medium).
-  if (!low) {
-    const fenceAt: [number, number][] = []; const railAt: { x: number; z: number; len: number; turn: number }[] = [];
-    for (const side of [1, -1]) {
-      let prev: [number, number] | null = null;
-      for (let k = -2.5; k <= PATH_STEPS; k += 0.9) {
-        const s = plotSpot(k); const x = s.x + Math.cos(s.heading) * (FIELD + 0.15) * side, z = s.z + Math.sin(s.heading) * (FIELD + 0.15) * side;
-        fenceAt.push([x, z]);
-        if (prev) railAt.push({ x: (x + prev[0]) / 2, z: (z + prev[1]) / 2, len: Math.hypot(x - prev[0], z - prev[1]), turn: Math.atan2(x - prev[0], z - prev[1]) });
-        prev = [x, z];
-      }
-    }
-    scatter(own(new THREE.BoxGeometry(0.07, 0.42, 0.07)), toon(0x8a6440), fenceAt.length, i => ({ x: fenceAt[i]![0], z: fenceAt[i]![1], y: 0.2, s: 1 }));
-    const rails = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.04, 0.05, 1)), toon(0x9c7650), railAt.length);
-    railAt.forEach(({ x, z, len, turn }, i) => { dummy.position.set(x, 0.3, z); dummy.rotation.set(0, turn, 0); dummy.scale.set(1, 1, len); dummy.updateMatrix(); rails.setMatrixAt(i, dummy.matrix); });
-    group.add(rails);
-  }
+  // No fence: a fenced lane read as a road (review of the Owner's 12:45 crop field).
 
   // Grass tufts in three greens, flowers in moon colours.
   const greens = [0x6caa62, 0x82bd6e, 0x5d9b5a];

@@ -393,10 +393,11 @@ describe('Mok in 3D, close to his 2D master (the Owner 11 Oct 12:45)', () => {
     // The master's cloud and outline (lantern-art FriendArt mok: fill #dce4ed, stroke #7e91ab).
     expect((body!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0xdce4ed);
     expect((hull!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0x7e91ab);
-    // Calm: the master's small smile (the arc turned up), no ^ ^ eyes.
-    expect([mouth!.rotation.z, happyLeft!.visible]).toEqual([Math.PI, false]);
-    // Pushed back by a fitting answer: a frown.
-    mok.face('unhappy'); expect(mouth!.rotation.z).toBe(0);
+    // Calm: the master's small downturned pout (the arc turned down, small), no ^ ^ eyes.
+    expect([mouth!.rotation.z, happyLeft!.visible]).toEqual([0, false]);
+    const calmY = mouth!.position.y;
+    // Pushed back by a fitting answer: a deeper frown, lower on his face.
+    mok.face('unhappy'); expect(mouth!.rotation.z).toBe(0); expect(mouth!.position.y).toBeLessThan(calmY);
     // A look-again answer (he stays longer): ^ ^ eyes and a wide smile.
     mok.face('happy'); expect([happyLeft!.visible, mouth!.rotation.z]).toEqual([true, Math.PI]);
     mok.face('calm');
