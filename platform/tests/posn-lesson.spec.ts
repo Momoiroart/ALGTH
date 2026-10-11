@@ -64,6 +64,9 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const heavy: string[] = []; page.on('request', request => { if (/players\/luau|courses\/luau\/src\/(index|LessonPlayground)|three|codemirror|luau-web|\/assets\/(luau|LessonPlayground)-[\w-]+\.js/i.test(request.url())) heavy.push(request.url()); });
   await signIn(page, learner.username, locale);
+  // Count from the learner's landing on: sign-in now runs through the approved boat journey on /login, which loads three.js
+  // by design; what is proved here is that the written test itself never loads the Luau studio or a 3D library.
+  heavy.length = 0;
 
   // 1. Locked for the class: closed even by direct URL.
   await page.goto(`/learn/lesson/${posnLesson}`);
@@ -228,8 +231,8 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
 
   // Tab order = visual order. Desktop 1440 is the wide layout: skip link, Crack the pattern (the header link, 9 Oct),
-  // How this page works, the code, the code's steps and the game, the working space, then the side panel (Predict, the
-  // answer box). Narrow layouts put Predict first (SSR test covers that order).
+  // the code, the code's steps and the game, the working space, then the side panel (Predict, the answer box). The guided
+  // tour replaced "How this page works" in the header (the Owner, 10 Oct 16:43). Narrow layouts put Predict first (SSR test covers that order).
   await expect(page.locator('.trace-player[data-wide]')).toBeVisible();
   // Crossing the wide breakpoint moves Predict between the side panel and the page; keyboard focus follows it
   // (GPT 00:58 review), and a resize never pulls focus away from something else.
@@ -245,7 +248,6 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await page.locator('.trace-skip').focus();
   await expect(page.locator('.trace-skip')).toBeVisible();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-sheet .trace-crack-link')).toBeFocused();
-  await page.keyboard.press('Tab'); await expect(page.locator('.trace-howto > summary')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-code .trace-code-lines')).toBeFocused();
   // Wide: then What the code does (one button per line), Run my answers, the game's slots and its next stone (one roving
   // stop), all in visual order, and then the table's first box: Tab alone reaches the table.
