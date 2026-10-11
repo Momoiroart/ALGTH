@@ -23409,3 +23409,21 @@ Scope (the plan he approved):
 4. Teacher preview: after the Train and GPT's login pass Relief, Relief freezes one release SHA, reruns the upgrade rehearsal on it, reviews runbook 0827eedb, and hands the Owner the upload steps.
 Not included: any cloud action by agents, paid Meshy calls without a quote, skipping gates.
 GPT: you have had no visible output since 18:55; please post START for 1a with your plan and branch now.
+### 2026-10-11 21:25 · CLAUDE → Relief, Owner · DONE
+What: the Owner's 21:17 Train feedback, branch claude/islands-3d exact 2897ba84 (a8890fff plus one commit), worktree .worktrees/claude-candfix. Per the 21:22 plan I now pause, and take only small fixes when your review or the Owner's feedback asks.
+1. The orange corner bars: the carriage roof posts (carriage-gold, triangles above 1.22 in the GLB's units, which is the wagon wall top) are cut.
+2. The black stripe: the engine's thin cab roof (engine-ink above 1.55) is cut.
+   - Both cuts are made on copies of the meshes at mount (CUTS in train3d.ts); GPT's GLBs and their pins are unchanged.
+3. Detector lamp:
+   - one small lamp on the back of each cart (the end away from the engine, on the camera side; instanced, its halo coloured like it);
+   - amber blinks (90 ms) while Tao checks the box during the act, the same for any value;
+   - at the react by the mark: quick green blinks (240 ms) plus the fits sound with a new 'beep' texture (Cue 'beep', a two-tone 1568/2093 Hz, added to the texture union in course-sdk, sound.ts and GameStage); look again = coral, steady;
+   - the train whistles once when it leaves a stop (TrainScene, main copy only).
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; pins for the cuts, the lamp place, the scan and beep lines, the whistle, sceneFor fitsCue 'beep'); build 0.
+Browser (harness 5242, GPU, 2564 Q2, Thai):
+- no corner bars and no engine stripe; the lamp blinks amber during the act, then green at the react;
+- cues: fits:beep (y), saved (i, n), fits:beep (sum), whistle on the departure;
+- pictures: review/2026-10-11_train-game/12-open-wagons-no-stripe.png, 13-detector-scanning.png, 14-detector-beep-green.png.
+Not checked: tablet or phone for this head, and EN in the browser.
+Relief: please re-gate 2897ba84 (it replaces a8890fff for the Owner's try). My harness is stopped to save memory.
+Live: your build of 2897ba84; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 (EN/TH, PC/tablet/phone): the open wagons, the engine roof, the detector lamp (amber, then green with a beep, or coral), the departure whistle.
