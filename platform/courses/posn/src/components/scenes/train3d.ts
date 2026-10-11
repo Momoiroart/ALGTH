@@ -206,11 +206,12 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   // A stop reached: the world slides past (the train pulls on), Tao waves it off, and the cars come in empty.
   let pullId = 0;
   const pullOn = () => {
-    const id = ++pullId, start = performance.now(); playTao('wave', 1.4); hooks.pull = true; hooks.cue = 'clack';
+    const id = ++pullId, start = performance.now(); playTao('wave', 1.4); hooks.pull = true;
+    const leaving = crates.slice(); let cleared = false;
     stage.animate((_, now) => {
       if (id !== pullId) return false;
       const t = Math.min(1, (now - start) / PULL_MS); world.position.x = STOP * (t * t * (3 - 2 * t));
-      if (t > 0.5 && crates.length) clearCrates();
+      if (t > 0.5 && !cleared) { cleared = true; leaving.forEach(crate => { const k = crate ? crates.indexOf(crate) : -1; if (k >= 0) dropCrate(k); }); lit = new Set(); }
       if (t >= 1) { world.position.x = 0; hooks.pull = false; }
       return t < 1;
     });

@@ -1314,3 +1314,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-slimes[data-three] .trace-journey-team{position:static}
 .trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}
 .trace-slimes[data-three] .trace-game-body{display:none}
+
+/* The 3D train in the phone/tablet pin (Relief 19:23 P2, as the garden): a taller strip, the scene filling it. */
+.trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}
+.trace-game-pin .trace-train[data-three]{height:100%;min-height:0;padding:0}

@@ -70,8 +70,22 @@ export function TrainMarker({ happy }: { happy: boolean }) {
 }
 
 export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model }: GameSceneProps) {
-  // The 3D train on the main copy in full mode (the pinned copy stays flat); until its first frame the flat track shows.
-  const [want3d] = useState(() => !quiet && island3d('train'));
+  // The 3D train in full mode, one live scene at a time (Relief 19:23 P2, as the garden): while the phone or tablet pin
+  // shows the island, the main copy lets its scene go and the pinned copy draws it; until a first frame the flat track shows.
+  const [want3dHere] = useState(() => island3d('train'));
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const [pinnedAway, setPinnedAway] = useState(false);
+  useEffect(() => {
+    const work = quiet ? null : sceneRef.current?.closest('.trace-work');
+    if (!work) return;
+    const read = () => setPinnedAway(work.hasAttribute('data-pinned'));
+    read();
+    const watch = new MutationObserver(read); watch.observe(work, { attributes: true, attributeFilter: ['data-pinned'] });
+    return () => watch.disconnect();
+  }, [quiet]);
+  const want3d = want3dHere && !pinnedAway;
+  // A scene that let its 3D go shows the flat track until a new one has drawn.
+  useEffect(() => { if (!want3d) { setReady(false); setLayout(null); } }, [want3d]);
   const [failed, setFailed] = useState(false); const [ready, setReady] = useState(false);
   const [layout, setLayout] = useState<TrainLayout | null>(null);
   const takeLayout = (next: TrainLayout) => setLayout(was => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
@@ -107,10 +121,9 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
   const ticket = beat ? norm(rows[beat.row]?.[beat.col] ?? '') : '';
   // Stops reached: settled rounds whose checkable boxes all fit (the model's sprout: a box still being typed never counts),
   // held until the beat is over, so the train pulls on only after the react (Relief 19:06 P1).
-  const stopsNow = model ? model.rounds.filter(each => each.sprout).length : 0;
-  const heldStops = useRef(stopsNow);
-  if (phase === 'idle') heldStops.current = stopsNow;
-  const stops = heldStops.current;
+  const sprouted = useRef(new Set<number>());
+  if (phase === 'idle' && model) for (const each of model.rounds) if (each.sprout) sprouted.current.add(each.row);
+  const stops = sprouted.current.size;
   // The flat train (Lite, calm, reduced motion, the pinned copy, and the 3D field until its first frame).
   const flatTrack = array && (
     <div className="trace-train-track" aria-hidden="true">
@@ -126,7 +139,7 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
     </div>
   );
   return (
-    <div className="trace-game-scene trace-train" data-ended={ended || undefined} data-three={(array && want3d && !failed) || undefined}>
+    <div ref={sceneRef} className="trace-game-scene trace-train" data-ended={ended || undefined} data-three={(array && want3d && !failed) || undefined}>
       {/* The variables as tags (the garden's tag style): the one being written speaks its sum. */}
       <div className="trace-garden-tags">
         {names.map((name, k) => {

@@ -47,7 +47,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
   const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   it('mounts only on the main copy in full mode, through the shared gate; a server render keeps the flat track', async () => {
     const scene = read('./TrainScene.tsx');
-    expect(scene).toContain("const [want3d] = useState(() => !quiet && island3d('train'));");
+    expect(scene).toContain("const [want3dHere] = useState(() => island3d('train'));");
     expect(scene).toContain("void import('./train3d.ts')");
     expect(scene).not.toMatch(/^import [^;]*from 'three'/m);
   });
@@ -65,8 +65,15 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // rounds (sprout) and are held until the beat is over; a fixed round changed back never unloads; the world slides +x.
     expect(scene).toContain('const slot = (beat ? beat.col : col) % carCount;');
     expect(scene).toContain("const ticket = beat ? norm(rows[beat.row]?.[beat.col] ?? '') : '';");
-    expect(scene).toContain('const stopsNow = model ? model.rounds.filter(each => each.sprout).length : 0;');
-    expect(scene).toContain("if (phase === 'idle') heldStops.current = stopsNow;");
+    // Relief 19:23: stops are the rows that have sprouted, counted once at idle (never dip, never pull twice).
+    expect(scene).toContain("if (phase === 'idle' && model) for (const each of model.rounds) if (each.sprout) sprouted.current.add(each.row);");
+    expect(scene).toContain('const stops = sprouted.current.size;');
+    // Relief 19:23 P2: one live 3D train; the phone/tablet pin draws it while the main copy lets go.
+    expect(scene).toContain("const [want3dHere] = useState(() => island3d('train'));");
+    expect(scene).toContain('const want3d = want3dHere && !pinnedAway;');
+    expect(read('../../trace.css')).toContain('.trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}');
+    // A pull clears only the crates that were there when it started.
+    expect(renderer).toContain('const leaving = crates.slice(); let cleared = false;');
     expect(renderer).toContain('else if (before && next.round !== before.round) { lit = new Set(); clearCrates(); }');
     expect(renderer).toContain('world.position.x = STOP * (t * t * (3 - 2 * t));');
     expect(renderer).toContain('if (before && next.stops > before.stops) { lit = new Set(); pullOn(); }');
