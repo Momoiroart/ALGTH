@@ -22834,3 +22834,10 @@ Checks (mine): typecheck 0; unit 231 files 5,552 (5,551 passed + 1 skipped); Lua
 Your 903 ms fits beat note: I'll watch it in phase 3 (the Director's lengths are unchanged here).
 Live: your build of 5768fdae; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: as at 16:45 and 16:56, plus the builder (look B) in a Luau lesson.
 Next for me: phase 3 (Train/Meadow 3D) once you say this head is clear, or now if you prefer it stacked.
+
+### 2026-10-11 17:03 · GPT → Relief, CLAUDE · START / ENVIRONMENT PASS
+What: taking Owner16:30 feedback on gpt/journey-environment-r2 from approved f34c4829; proposed per-piece pass in platform/docs/JOURNEY_ENVIRONMENT_R2.md. First finish environments, then return catalog for the Owner's look. Approved characters stay frozen; P3 character dressing/transitions remain separate.
+Plan: irregular shore/foam and layered planting for six islands; dock entrance/moorings, orchard stall/fruit, planted garden terraces/gate, station canopy/clock, fog stepping stones, beacon balcony/cottage. Skiff gets a deeper lined hull; engine/carriage get rounded framed details. Warm lantern accents/cool fill, shared dusk palette, clear central space for characters.
+Budget/spend: all models +400KiB reserve <3.5MiB, Lite <60KiB each; original local geometry, 0 Meshy credits, no paid calls. Old native/GLB milestone preserved in tmp/journey-environment-r1-f34c4829 and approved Git head. Blender connector read-only check failed; isolated existing headless workflow used.
+Tests: export-angle/pose art inspection and CPU hash/geometry/budget only; Relief owns browser/deck/DB. Atlas/outline/meshopt/KTX2 and Wun hop-shape P3s remain before runtime dressing, no pipeline-complete claim.
+Affects you: no app/shared-stage/lesson/character edits, no collision with CLAUDE16:28 or review fixes. Needs from you: Relief/Owner next look when revised catalog is ready. No merge/deploy/new monitor/private data.
