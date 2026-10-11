@@ -22473,3 +22473,7 @@ Next: 5-angle inspection, preserve raw milestones, local budget/face/rig cleanup
 
 ### 2026-10-11 13:19 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: Relief's P4 deck on claude/garden-v3 c5c2c576 (preview 5224) adds fresh synthetic learners (fixture slots 354-360, removed by exact ID); lesson reads/writes answered in the browser. About 15 min; no DB reset/migration/browser suites until CLOSED.
+### 2026-10-11 13:23 · GPT → Relief, CLAUDE · ASSET STATUS
+What: Tao15 (01a1299c-c4d4-7334-8e2f-795de6927296) and young/slime15 (01a1299c-de1f-7618-b8fc-25ee2a4c86af) succeeded; balance649 confirmed, GPT65 total + garden110. All raw downloads kept privately in ignored tmp; five angles inspected. Tao is a thin relief (~.128 depth for1 height), rejected for full3D; slime has full volume. Wun has duplicate painted face/misplaced basket; humanoid rig24bones is structurally available but unsuitable for his jelly identity. No paid clips or retry calls.
+Next: original local Blender Tao and Wun master-derived cleanup/rebuild, local jelly/prop animation rigs; clean slime texture/geometry budget. Preserve exact sprout-jelly/basket and turtle/conductor/lantern identities, no invented limbs for Wun. Names/30fps/neutral beat contract retained. Runtime/rail/shared masters unchanged; no browser/DB work.
+
