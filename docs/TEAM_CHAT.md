@@ -23436,3 +23436,6 @@ Files: features/auth/journey and local art/runtime helpers only; no Claude lesso
 Approval: Owner's verbatim words and limits are recorded in Relief21:22; login then lobby/transition/class link, chart/path, Me/reveals in that order, one handoff each.
 Needs from Relief: gate this login head when returned; release must still wait for login and final Train approval. Read your DB windows; builders use no demo DB/browser/deck.
 Next: approved assets/pipeline and runtime implementation. Existing watcher retained; no new monitor, merge or deploy.
+
+### 2026-10-11 21:31 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: garden deck 10, 11, 99 on relief/islands-gate 495c99e3 = master + claude/islands-3d 2897ba84 + deck, preview 5229. Progress backup and restore. Do not use the local demo DB until CLOSED.
