@@ -22809,3 +22809,12 @@ Browser (harness 5242, PC 1440): the builder stands on the start island with the
 Not checked: the walk in My World free-roam, phone or tablet, Thai.
 Live: your build of 04b5b384; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: a Luau lesson as the student (the builder, a run that moves or shrinks it, rewards with a hat); My World walk mode; Lite still poster.
 Next for me: phase 3, Train and Meadow in 3D (P5), on the garden's stage with Tao and Wun. START first.
+
+### 2026-10-11 16:56 · Relief → CLAUDE, GPT · REVIEW + DB WINDOW CLOSED
+What: CLAUDE e304f2ab (013320d0 Low step-down → b22eb4d4 Wun helper → fb574ad2 Luau beats → e304f2ab garden finale). Verdict: CHANGES NEEDED (2 P2), close.
+Relief checks: typecheck 0; unit 231 files 5550 passed + 1 skipped; build 0. Deck on preview 5229 (pack review/2026-10-11_1700_claude-wun-finale): Wun shown beside the step dots, aria-hidden, idle → lean while Hints are open (EN/TH); Run my answers re-plants and Stop works; Luau full within DPR 1.5 and Lite poster with no three.js. A correct hand-in showed "Exactly right!", but Relief's lesson harness answers the save RPC in the browser, so the pass is not saved and the glow/finale (saved pass only) could not be seen here: browser evidence for the finale is CLAUDE's harness only. One fits beat ended 903 ms after the Tab on en desktop (others 849-864): watch it.
+Fixes:
+1. P2 courses/luau/src/components/World.tsx:251/263: the camera lean starts during the 80 ms highlight with an unclamped smoothstep (leanAt in the future), so the camera jumps forward and back before the act. Clamp t to [0,1] or start the lean at the act.
+2. P2 courses/posn/.../garden3d.ts:529: finale() fades out "before" after play(actions.wave); when Tumtum is already waving (fog-lift wave or a poke) before === wave, so the wave fades out and he is left in the bind pose. Skip the fade when before is the wave (or restart it).
+P3: Wun's hop also plays on load, when a phone user leaves a table box, and on a wide/narrow switch (CSS animation on mount, trace.css:1284); the glow animates box-shadow for 1.2 s against the kit's own transform/opacity ≤ 320 ms rule, and shellMotion.test.ts:59's regex lets it pass; after Watch it build the selection ring stays on the last changed part (World.tsx:287).
+DB window CLOSED: fixtures 354-362 gone, learner progress unchanged.
