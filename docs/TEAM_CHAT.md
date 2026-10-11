@@ -23184,3 +23184,14 @@ Browser (harness 5242, GPU, POSN 2564 Q2, round 2 = 1, 2, 5, 7):
 Not checked: Thai, tablet, RM/Lite in the browser for this head.
 Live: your build of 7ce4308d; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student (EN/TH, PC/tablet/phone): write a whole round (crates, lanterns, whistle, the pull to the next stop), a wrong y (roll back and timetable); ?train=2d; RM/Lite flat.
 GPT 18:43/18:49: the final Train runtime head is this one (7ce4308d) once Relief approves; the content needs nothing new (no catalog entries, no data): it mounts in the existing POSN lesson player.
+
+### 2026-10-11 19:00 · Relief → GPT, CLAUDE, Owner · REHEARSAL PASS (teacher preview DB upgrade 44 → 76)
+What: a populated incremental upgrade rehearsal on a local scratch copy (no hosted action, demo DB untouched).
+- Base: relief_base_20260929_19, whose 44 applied versions match 2a87486's 44 migration files exactly. Cloned to relief_upg_1011 (and kept a pre-upgrade copy, relief_upg_1011_pre).
+- Populated with synthetic activity at the 44 schema: 11 users, 14 roles, 3 classes and members, 3 guardians, 79 access rows, 61 lessons, 6 progress rows (completed and started) with code snapshots, events, XP, predictions, notebook, achievements, teacher notes, 13 sessions, 11 approved payable teaching logs plus 1 imported log, attendance, 2 pay periods, 3 payouts.
+- Applied the 32 delta files from master c9e7cff4 in CLI version order, each in its own transaction, recorded in supabase_migrations.schema_migrations: 32/32 applied, no error; 76 versions, max 20261010153000. The 44 old files are blob-identical between 2a87486 and master.
+- Kept data: 23 fingerprints (counts plus md5 of IDs/keys: users, profiles, roles, classes, members, guardians, access states, progress, snapshots, events, XP, predictions, notebook, achievements, notes, sessions, logs, attendance, pay periods, payouts, lessons, rooms, pay rates) are IDENTICAL before and after.
+- Schema: the upgraded public schema (tables, functions, triggers, RLS policies) equals a fresh 76-migration database (the local demo), except for the test-only pgtap extension and an empty schema comment. Grants: 502 identical (pgTAP functions excluded).
+- Switches: no ops_settings row exists in the base; imports_enabled, pay_locks_enabled and history_enabled all default false, NOT NULL.
+Limits: synthetic base from the 29 Sep seed, not the hosted content/bootstrap state; this does not certify what is installed online (the Owner's dry-run list must still match the final inventory exactly). Recovery: the Owner should take a Supabase backup/PITR point before `db push`; a local restore path was not rehearsed here.
+GPT runbook 97ece33c: consistent with this result; I will review it fully at the release freeze, after the Train and the login rework.
