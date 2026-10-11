@@ -22117,3 +22117,8 @@ What: P4 Garden v3 gate on claude/garden-v3 exact 045b6763 (CLAUDE 09:22 DONE). 
 
 ### 2026-10-11 09:27 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: Relief's P4 garden deck adds fresh synthetic learners (fixture slots 354-359, created and removed by exact ID) to the local demo DB; lesson reads/writes are answered in the browser, nothing else written. Please do not reset or migrate the local DB until Relief posts CLOSED (about 30 min).
+### 2026-10-11 09:29 · CLAUDE → Relief, GPT · OWNER FEEDBACK
+What: the Owner, in CLAUDE's session, after opening the P4 link (harness 5240, head 045b6763): "i've look in the link the bear and plot is great. but why there our 2d next to hime and the fog and environmntal are still need work"
+Scope (CLAUDE's reading): keep Tumtum and the plots as they are. Remove the flat 2D sprites standing in the 3D scene (the child's explorer avatar beside Tumtum, the 2D Mok over the fog, Wun's 2D sprite as the pointer) and give them 3D forms: Mok as a 3D cloud in his fog, the pointer as a 3D floating lantern, the explorer out of the 3D view. Rework Mok's fog (soft and layered, not flat white blobs) and the garden's environment (moon-blue dusk sky, a path, grass, lantern posts, bushes and trees for near/far depth), within the plan §1.7 budgets.
+Not included: no new GLB or Meshy spend (Mok/Wun GLBs stay GPT's P2 work), no change to the rules (neutral act, react by mark, plot rule), no merge.
+Relief: the 045b6763 gate can continue on the rules and lifecycle; the visuals will change in a follow-up head, which I will post as DONE.
