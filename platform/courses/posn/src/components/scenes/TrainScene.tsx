@@ -3,10 +3,39 @@
 // at the child's own index value lights up (and sprouts the mood of the chosen box: fits or look again). No leak: the
 // scene shows only what the code prints (the letters) and what the child wrote (the index and the values on the tags);
 // it never works a value out (never str[i] - 'A').
+import { useEffect, useRef, useState } from 'react';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import { norm } from '../../trace-core.ts';
 import type { GameSceneProps } from './index.ts';
+import { island3d } from './islandGate.ts';
+import type { Train3D, TrainLayout, TrainView } from './train3d.ts';
+
+/** Captain Tao for the 3D train (island-assets/provenance.json: the Owner-approved character model). */
+const TAO_MODEL = new URL('./island-assets/tao.glb', import.meta.url).href;
+
+/**
+ * The train in real 3D (v3 plan §2.3, P5): mounted lazily on the full-mode path only (islandGate.ts), fed only the view
+ * this scene already holds (the printed letters, the child's index, the Director-held mood). The letters stay DOM.
+ */
+function Train3DView({ view, onLayout, onReady, onFail }: { view: TrainView; onLayout: (layout: TrainLayout) => void; onReady: () => void; onFail: () => void }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const made = useRef<Train3D | null>(null);
+  const latest = useRef({ view, onLayout, onReady }); latest.current = { view, onLayout, onReady };
+  useEffect(() => {
+    let live = true;
+    // Mounts only if still live (StrictMode's throwaway mount must not take this canvas's WebGL context).
+    void import('./train3d.ts').then(({ mountTrain3D }) => (live ? mountTrain3D(canvas.current!, TAO_MODEL, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(train => {
+      if (!train) return;
+      if (!live) { train.dispose(); return; }
+      made.current = train; train.update(latest.current.view);
+    }).catch(() => { if (live) onFail(); });
+    return () => { live = false; made.current?.dispose(); made.current = null; };
+  }, []);
+  const key = JSON.stringify(view);
+  useEffect(() => { made.current?.update(view); }, [key]);
+  return <canvas ref={canvas} className="train-3d" aria-hidden="true"/>;
+}
 
 type Mood = 'fits' | 'look' | 'idle';
 
@@ -40,7 +69,12 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null }: GameSceneProps) {
+export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false }: GameSceneProps) {
+  // The 3D train on the main copy in full mode (the pinned copy stays flat); until its first frame the flat track shows.
+  const [want3d] = useState(() => !quiet && island3d('train'));
+  const [failed, setFailed] = useState(false); const [ready, setReady] = useState(false);
+  const [layout, setLayout] = useState<TrainLayout | null>(null);
+  const takeLayout = (next: TrainLayout) => setLayout(was => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
   // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
   const marked: Mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
@@ -62,8 +96,22 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, example
   const moodOf = (name: string): Mood => reacting ? (name === reacting.target ? reacted : 'idle') : holding || elsewhere || name !== targetName ? 'idle' : marked;
   const carMood: Mood = reacting ? (reacting.target === index || readsArray(reacting.text) ? reacted : 'idle')
     : holding || elsewhere ? 'idle' : targetName === index || readsArray(current.text) ? marked : 'idle';
+  // The flat train (Lite, calm, reduced motion, the pinned copy, and the 3D field until its first frame).
+  const flatTrack = array && (
+    <div className="trace-train-track" aria-hidden="true">
+      <span className="trace-train-engine"><TrainMarker happy={carMood === 'fits'}/><code translate="no" lang="en" dir="ltr">{array.name}</code></span>
+      <ol className="trace-train-cars">
+        {array.items.map((item, k) => (
+          <li key={k} className="trace-train-car" data-lit={k === lit || undefined} data-mood={k === lit ? carMood : undefined}>
+            <code className="trace-train-letter" translate="no" lang="en" dir="ltr">{item}</code>
+            <code className="trace-train-index" translate="no" lang="en" dir="ltr">[{k}]</code>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
   return (
-    <div className="trace-game-scene trace-train" data-ended={ended || undefined}>
+    <div className="trace-game-scene trace-train" data-ended={ended || undefined} data-three={(array && want3d && !failed) || undefined}>
       {/* The variables as tags (the garden's tag style): the one being written speaks its sum. */}
       <div className="trace-garden-tags">
         {names.map((name, k) => {
@@ -86,19 +134,16 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, example
         })}
       </div>
       {/* The train: visual only (the tags and the stage's live region speak). The letters are the ones the code prints. */}
-      {array && (
-        <div className="trace-train-track" aria-hidden="true">
-          <span className="trace-train-engine"><TrainMarker happy={carMood === 'fits'}/><code translate="no" lang="en" dir="ltr">{array.name}</code></span>
-          <ol className="trace-train-cars">
-            {array.items.map((item, k) => (
-              <li key={k} className="trace-train-car" data-lit={k === lit || undefined} data-mood={k === lit ? carMood : undefined}>
-                <code className="trace-train-letter" translate="no" lang="en" dir="ltr">{item}</code>
-                <code className="trace-train-index" translate="no" lang="en" dir="ltr">[{k}]</code>
-              </li>
-            ))}
-          </ol>
+      {array && want3d && !failed ? (
+        <div className="train-field" data-3d={ready && layout ? '' : undefined} aria-hidden="true">
+          <Train3DView view={{ cars: array.items, lit, mood: carMood, phase }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
+          {ready && layout ? layout.cars.map((spot, k) => (
+            <span key={k} className="train-label" data-lit={k === lit || undefined} style={{ left: spot.x, top: spot.y }}>
+              <code translate="no" lang="en" dir="ltr">{array.items[k]}</code><code className="train-label-index" translate="no" lang="en" dir="ltr">[{k}]</code>
+            </span>
+          )) : flatTrack}
         </div>
-      )}
+      ) : flatTrack}
     </div>
   );
 }

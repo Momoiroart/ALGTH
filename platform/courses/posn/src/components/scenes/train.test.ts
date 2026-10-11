@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -38,5 +40,32 @@ describe('the arrays-and-strings game: the letter train (PLATFORM_STATE_AND_PLAN
     const train = html.slice(html.indexOf('class="trace-train-track"'));
     expect(train).not.toContain(`>${real[1][n]}<`);
     expect(html).toContain('aria-label="n = ?');
+  });
+});
+
+describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
+  const read = (file: string) => readFileSync(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('mounts only on the main copy in full mode, through the shared gate; a server render keeps the flat track', async () => {
+    const scene = read('./TrainScene.tsx');
+    expect(scene).toContain("const [want3d] = useState(() => !quiet && island3d('train'));");
+    expect(scene).toContain("void import('./train3d.ts')");
+    expect(scene).not.toMatch(/^import [^;]*from 'three'/m);
+  });
+  it('reads only the view the scene holds (letters, the child index, the Director-held mood), and places cars by position in the array alone', async () => {
+    const renderer = read('./train3d.ts');
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', 'three/addons/geometries/RoundedBoxGeometry.js', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
+    const { carX } = await import('./train3d.ts');
+    expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
+    // The act is the same for every value: Tao's load and the ticket; the react reads the mood only.
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); flyTicket(target); }");
+    expect(renderer).toContain("if (next.mood === 'fits') jolt(target);\n        else if (next.mood === 'look') tao.play('timetable', { speed: 2 });");
+  });
+  it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
+    const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
+    for (const [file, pin] of Object.entries(provenance.files)) {
+      const bytes = readFileSync(new URL(`./island-assets/${file}`, import.meta.url));
+      expect(bytes.length, file).toBe(pin.bytes);
+      expect(createHash('sha256').update(bytes).digest('hex'), file).toBe(pin.sha256);
+    }
   });
 });

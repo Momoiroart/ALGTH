@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "purpose": "The Train and Meadow islands' cast in 3D (v3 plan §2.3, P5; motion plan §3 island scenes 2).",
+  "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
+  "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved; environment pieces are not used here.",
+  "credits": 0,
+  "note": "Byte-identical copies; re-copy when GPT's open P3s (Wun hop squash order; atlas/outline/meshopt+KTX2) land on the source.",
+  "files": {
+    "tao.glb": { "bytes": 278916, "sha256": "8738ee9ea6ad3c58fc5fbb6a64fe608f2d76295fa91a4677355932699dadd126", "clips": ["idle", "load", "timetable", "wave"] },
+    "wun.glb": { "bytes": 431740, "sha256": "323509f5c31ecfba067b06a92abbd511b22fb611c2b4041a30232133cd2905b5", "clips": ["idle", "count", "hop", "wave"] },
+    "young.glb": { "bytes": 141680, "sha256": "aa9a699209ca0718c3f13910870231b2a9afb68a64f1f077dd28ecfa4bd8e527", "clips": ["idle", "hop", "wave"] }
+  }
+}

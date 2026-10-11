@@ -361,9 +361,11 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     expect(scene).toMatch(/import\('\.\/garden3d\.ts'\)/);
     expect(scene).not.toMatch(/^import [^t][^;]*from '\.\/garden3d\.ts'/m);
     // A page that already measured Lite (the shared ceiling) skips three.js too (Relief 14:37 P1).
-    expect(scene).toMatch(/get\('garden'\) === '2d' \|\| still\(\) \|\| liteCeiling\(\)\) return false;/);
+    expect(scene).toContain("const [on] = useState(() => island3d('garden'));");
+    const gate = readFileSync(new URL('./islandGate.ts', import.meta.url), 'utf8');
+    expect(gate).toMatch(/get\(island\) === '2d' \|\| still\(\) \|\| liteCeiling\(\)\) return false;/);
     // No WebGL2, no download (checked before three.js is fetched).
-    expect(scene).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\); gl\?\.getExtension\('WEBGL_lose_context'\)\?\.loseContext\(\)/);
+    expect(gate).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\); gl\?\.getExtension\('WEBGL_lose_context'\)\?\.loseContext\(\)/);
     // The tiers and the loop are the shared ones (@algorithmics/stage3d, motion plan §4.1).
     const shared = (file: string) => readFileSync(new URL(`../../../../../packages/stage3d/src/${file}`, import.meta.url), 'utf8');
     const stage = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8') + shared('quality.ts') + shared('loop.ts');
@@ -405,7 +407,10 @@ describe('Garden v3 world (the Owner 11 Oct 09:29): fixed scenery, the same gard
     expect(alpha(8, 8)).toBeGreaterThan(200); expect(alpha(0, 0)).toBe(0);
     // Scenery takes only the stage: no import of the scene model, the world, the run or the answer.
     const source = readFileSync(new URL('./gardenWorld.ts', import.meta.url), 'utf8');
-    expect((source.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './stage3d.ts', './gardenLayout.ts']);
+    expect((source.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './stage3d.ts', './gardenLayout.ts', './dusk.ts']);
+    // The shared dusk reads no value either: three.js and the stage type only.
+    const dusk = readFileSync(new URL('./dusk.ts', import.meta.url), 'utf8');
+    expect((dusk.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './stage3d.ts']);
     // The cast in the 3D view is 3D only: no flat explorer, Mok or Wun sprite in the overlay.
     const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
     const overlay = scene.slice(scene.indexOf('const overlay = (at: GardenLayout)'), scene.indexOf('const soilBlock'));
