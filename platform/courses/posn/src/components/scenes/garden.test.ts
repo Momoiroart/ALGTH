@@ -365,6 +365,25 @@ describe('Garden v3 coaching (v3 plan §2.2): the coach line names the box and t
   });
 });
 
+describe('Garden v3 world (the Owner 11 Oct 09:29): fixed scenery, the same garden every visit, never from the table', () => {
+  it('scatters from a seed, its soft sprite fades to the rim, and its module cannot read a value', async () => {
+    const { seeded, softTexture } = await import('./gardenWorld.ts');
+    const a = seeded(7), b = seeded(7);
+    const first = Array.from({ length: 5 }, () => a());
+    expect(Array.from({ length: 5 }, () => b())).toEqual(first);
+    expect(first.every(value => value >= 0 && value < 1)).toBe(true);
+    const tex = softTexture(16, 2); const alpha = (x: number, y: number) => (tex.image.data as Uint8Array)[(y * 16 + x) * 4 + 3]!;
+    expect(alpha(8, 8)).toBeGreaterThan(200); expect(alpha(0, 0)).toBe(0);
+    // Scenery takes only the stage: no import of the scene model, the world, the run or the answer.
+    const source = readFileSync(new URL('./gardenWorld.ts', import.meta.url), 'utf8');
+    expect((source.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './stage3d.ts', './gardenLayout.ts']);
+    // The cast in the 3D view is 3D only: no flat explorer, Mok or Wun sprite in the overlay.
+    const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
+    const overlay = scene.slice(scene.indexOf('const overlay = (at: GardenLayout)'), scene.indexOf('const soilBlock'));
+    expect(overlay).not.toMatch(/garden-explorer|garden-mok|garden-wun/);
+  });
+});
+
 describe('Relief 00:56 P2 54: the fitted laptop garden keeps its soil inside the scene', () => {
   it('the soil fills the space but may shrink (no fixed 62% minimum), so the always-present sum line never pushes it out', () => {
     const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');

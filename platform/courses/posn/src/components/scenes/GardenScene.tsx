@@ -396,8 +396,9 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       onClick={() => onPick(row, col)} onKeyDown={event => arrows.onKeyDown(event, row)}>{art}</button>
   );
   // B over the 3D field (Relief 01:20 P2 58-60): the same plot buttons (keys, labels, tab stop, focus ring), each placed on
-  // its 3D plot, with the child's own tag and the commit's effects; each bed's stake with the child's outer value; the
-  // explorer beside Tumtum and Mok over the fog as the same flat sprites. Nothing here is drawn from a value it computes.
+  // its 3D plot, with the child's own tag and the commit's effects, and each bed's stake with the child's outer value. The
+  // cast is all 3D now (the Owner 09:29: no flat sprites beside Tumtum): Mok in his fog, Wun's lantern as the pointer.
+  // Nothing here is drawn from a value it computes.
   const overlay = (at: GardenLayout) => {
     const own = (bed: number) => (bed < allBeds.length ? allBeds[bed]!.key : grouped && next >= 0 && norm(rows[next]?.[startOf(loop?.outer)]) ? stake(loop!.outer!, norm(rows[next]?.[startOf(loop?.outer)])) : '');
     // One stake per bed value: the next bed repeats none that the bed before it already shows (Relief 01:52 P2 64).
@@ -418,10 +419,6 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
             {plot(row, isNext ? t.sceneNext : `${roundOf(row)}${word(each)}`, <>{art}{(row === fxRow || row === burst) && (!isNext || planted) && <Effects burst={burst === row}/>}</>, isNext ? { 'data-next': '' } : { 'data-state': each }, tabStop3d, keys3d)}
           </span>;
         })}
-        {explorer && <span className="garden-explorer garden-anchor" aria-hidden="true" style={{ left: at.tumtum.x - 44, top: at.tumtum.y - 4 }}><span className="garden-breathe">{explorer}</span></span>}
-        {at.fog && goal !== 'reached' && <span className="garden-mok garden-anchor" aria-hidden="true" style={{ left: at.fog.x + 44, top: at.fog.y + 14 }}><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span>}
-        {/* Exactly one pointer (v3 plan §2.2, G4): Wun's lantern over the plot in focus, or over the next plot. */}
-        {(() => { const spot = at.plots[r >= example && at.plots[r] ? r : next]; return spot && <span className="garden-wun garden-anchor" aria-hidden="true" style={{ left: spot.x, top: spot.y - 52 }}><FriendArt friend="wun" className="garden-bob"/><i className="garden-wun-lantern"/></span>; })()}
         {burst !== null && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
       </div>
     );

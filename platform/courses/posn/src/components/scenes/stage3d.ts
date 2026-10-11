@@ -1,8 +1,7 @@
 // IslandStage3D (v3 plan §2.1, §2.3, §1.7): the shared 3D stage every lesson island builds on. A perspective camera at a
-// low eye height with a ~32° pitch, exponential fog that fades distance (playbook D3), warm key and cool fill light, the
-// island with water round it, far hills and near reeds at real distances so they move at different speeds (D6), soft blob
-// contact shadows under the characters (D10), a camera that eases to a focus point (F3), quality tiers from the device and
-// a 60-frame probe, and rendering only when something changes. Each island adds its own props and its react mapping.
+// low eye height looking a little down, soft blob contact shadows under the characters (D10), a toon material ramp, a
+// camera that eases to a focus point (F3), quality tiers from the device and a 60-frame probe, and rendering only when
+// something changes. Each island brings its own sky, haze, light and scenery (gardenWorld.ts) and its react mapping.
 // Plain three.js (no R3F), loaded lazily on the full-mode path only; Lite and reduced motion never get here.
 import * as THREE from 'three';
 
@@ -61,16 +60,10 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   const applyRatio = () => renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR[tier]));
   applyRatio();
 
-  // The sky, the haze and the light: warm key from the low sun, cool fill from the sky (plan §2.1).
-  const SKY = 0xcfe6f2;
+  // The scene; each island brings its own sky, haze, light and scenery (gardenWorld.ts for the Moon Garden).
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.FogExp2(SKY, 0.055);
-  scene.add(new THREE.HemisphereLight(0xdcefff, 0x8a6440, 1.15));
-  const key = new THREE.DirectionalLight(0xffe2b8, 1.7); key.position.set(-5, 9, 6); scene.add(key);
-  const fill = new THREE.DirectionalLight(0xb9d4ff, 0.55); fill.position.set(6, 4, -4); scene.add(fill);
 
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 120);
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 240);
   const ramp = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat);
   ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
   const materials: THREE.Material[] = [];
@@ -78,19 +71,6 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   const geometries: THREE.BufferGeometry[] = [];
   const keep = <G extends THREE.BufferGeometry>(made: G) => { geometries.push(made); return made; };
 
-  // The world around the island: water, the island's grassy top with a soil rim, far hills in the haze, near reeds.
-  const water = new THREE.Mesh(keep(new THREE.CircleGeometry(80, 48)), toon(0x7fb7c9)); water.rotation.x = -Math.PI / 2; water.position.y = -0.35; scene.add(water);
-  const island = new THREE.Mesh(keep(new THREE.CylinderGeometry(9, 10.5, 0.7, 40)), toon(0x9cc77b)); island.position.set(0, -0.35, -9); island.scale.set(1, 1, 1.9); scene.add(island);
-  const hills = new THREE.Group();
-  for (const [x, z, r, h] of [[-16, -34, 7, 6], [-4, -42, 9, 8], [12, -36, 8, 7], [24, -30, 6, 5]] as const) {
-    const hill = new THREE.Mesh(keep(new THREE.ConeGeometry(r, h, 7)), toon(0x8fa9b8)); hill.position.set(x, h / 2 - 0.4, z); hills.add(hill);
-  }
-  scene.add(hills);
-  const reed = keep(new THREE.ConeGeometry(0.06, 1.1, 5)); const reedMat = toon(0x5f8f4e);
-  const reeds = new THREE.InstancedMesh(reed, reedMat, 24);
-  const dummy = new THREE.Object3D();
-  for (let i = 0; i < 24; i++) { const side = i % 2 ? 1 : -1; dummy.position.set(side * (3.2 + (i % 5) * 0.35), 0.2, 2.2 - (i % 6) * 0.5); dummy.rotation.set(0.12 * side, 0, 0.08 * side); dummy.updateMatrix(); reeds.setMatrixAt(i, dummy.matrix); }
-  scene.add(reeds);
   const root = new THREE.Group(); scene.add(root);
 
   // Blob shadows: one soft disc texture, drawn once.
@@ -196,7 +176,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
       if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer);
       observer.disconnect(); resizer.disconnect(); document.removeEventListener('visibilitychange', onVisibility);
       for (const each of shadows) scene.remove(each.mesh);
-      geometries.forEach(each => each.dispose()); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose(); reeds.dispose();
+      geometries.forEach(each => each.dispose()); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose();
       // Release the WebGL context now (the phone's pinned strip mounts its own garden each time it pins).
       disposed = true; renderer.forceContextLoss(); renderer.dispose();
     },

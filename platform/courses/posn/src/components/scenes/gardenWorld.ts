@@ -1,0 +1,170 @@
+// The Moon Garden's world (v3 plan §2.1 and playbook D3, D4, D6, D7, D10; the Owner 11 Oct 09:29: "the fog and
+// environment still need work"): a moon-blue dusk over a garden island. A gradient sky with a moon and stars, layered
+// hills fading into the haze, water with a foam rim, a sandy path the plots sit on, grass, flowers, bushes and round
+// moon-pear trees (some close to the lens for depth), lantern posts along the path and drifting fireflies. Everything
+// here is fixed scenery: nothing depends on the table, a value or the answer, and the path has one length for every
+// lesson (it runs into Mok's fog), so it never counts rows. Repeated props are instanced (plan §1.7); Low skips the halos.
+import * as THREE from 'three';
+import type { Stage } from './stage3d.ts';
+import { plotSpot } from './gardenLayout.ts';
+
+/** The dusk palette (D7: the garden is moon-blue). The fog colour is the horizon's, so far things melt into the sky. */
+export const SKY_TOP = 0x27386b, SKY_MID = 0x6f7fb8, HORIZON = 0xe9c3b4, FOG = 0xb7b6d6;
+/** How far the path runs (in plot steps): past the last plot any lesson opens in view, then into the fog. */
+const PATH_STEPS = 16;
+
+/** A small seeded random (mulberry32): the same garden every visit, on every device. */
+export function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+
+/** A soft round sprite (white, alpha falling off to the rim) for fog puffs, halos and fireflies. */
+export function softTexture(size = 64, power = 2): THREE.DataTexture {
+  const data = new Uint8Array(size * size * 4);
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const d = Math.hypot(x - size / 2 + 0.5, y - size / 2 + 0.5) / (size / 2);
+    const i = (y * size + x) * 4; data[i] = data[i + 1] = data[i + 2] = 255; data[i + 3] = Math.max(0, 1 - d) ** power * 255;
+  }
+  const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat); tex.needsUpdate = true; return tex;
+}
+
+/** The nearest distance from (x, z) to the path's centre line (sampled), so props keep off it. */
+function pathDistance(x: number, z: number): number {
+  let best = Infinity;
+  for (let k = -3; k <= PATH_STEPS; k += 0.25) { const s = plotSpot(k); best = Math.min(best, Math.hypot(s.x - x, s.z - z)); }
+  return best;
+}
+
+export interface GardenWorld { idle(dt: number): void; dispose(): void }
+
+export function buildGardenWorld(stage: Stage): GardenWorld {
+  const { scene, toon } = stage;
+  const low = stage.tier === 'low';
+  const rand = seeded(20261011);
+  const owned: { dispose(): void }[] = [];
+  const own = <T extends { dispose(): void }>(made: T) => { owned.push(made); return made; };
+  const group = new THREE.Group(); scene.add(group);
+  const dummy = new THREE.Object3D();
+  const soft = own(softTexture());
+
+  // Sky: a gradient dome (deep moon-blue overhead, dusk glow at the horizon), a moon with a halo, and stars.
+  scene.background = new THREE.Color(SKY_MID);
+  scene.fog = new THREE.FogExp2(FOG, 0.042);
+  const sky = new THREE.Mesh(own(new THREE.SphereGeometry(100, 24, 12)), own(new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { top: { value: new THREE.Color(SKY_TOP) }, mid: { value: new THREE.Color(SKY_MID) }, low: { value: new THREE.Color(HORIZON) } },
+    vertexShader: 'varying float h; void main() { h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: 'uniform vec3 top; uniform vec3 mid; uniform vec3 low; varying float h; void main() { vec3 c = h > 0.18 ? mix(mid, top, smoothstep(0.18, 0.75, h)) : mix(low, mid, smoothstep(-0.02, 0.18, h)); gl_FragColor = vec4(c, 1.0); }',
+  })));
+  sky.renderOrder = -10; group.add(sky);
+  const glowMat = (color: number, opacity: number) => own(new THREE.SpriteMaterial({ map: soft, color, transparent: true, opacity, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
+  const moon = new THREE.Mesh(own(new THREE.CircleGeometry(3.2, 32)), own(new THREE.MeshBasicMaterial({ color: 0xfff6dc, fog: false })));
+  moon.position.set(26, 30, -70); moon.lookAt(0, 0, 0); group.add(moon);
+  const moonHalo = new THREE.Sprite(glowMat(0xffe9b8, 0.55)); moonHalo.position.copy(moon.position); moonHalo.scale.setScalar(22); group.add(moonHalo);
+  const starCount = low ? 60 : 140; const stars = new Float32Array(starCount * 3);
+  for (let i = 0; i < starCount; i++) {
+    const yaw = rand() * Math.PI * 2, pitch = 0.32 + rand() * 1.1;
+    stars.set([Math.cos(yaw) * Math.cos(pitch) * 90, Math.sin(pitch) * 90, Math.sin(yaw) * Math.cos(pitch) * 90], i * 3);
+  }
+  const starGeo = own(new THREE.BufferGeometry()); starGeo.setAttribute('position', new THREE.BufferAttribute(stars, 3));
+  group.add(new THREE.Points(starGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xffffff, size: 0.9, transparent: true, depthWrite: false, fog: false }))));
+
+  // Light: a warm low sun behind the hills on the left, the moon's cool light from the right, a blue sky dome.
+  scene.add(new THREE.HemisphereLight(0xd2daff, 0x5d6f45, 1.25));
+  const sun = new THREE.DirectionalLight(0xffcf9e, 1.5); sun.position.set(-8, 6, -6); scene.add(sun);
+  const moonLight = new THREE.DirectionalLight(0xa9bcff, 0.7); moonLight.position.set(7, 9, 5); scene.add(moonLight);
+
+  // Water around the island with a pale foam rim, and far hills in two layers of haze (D3, D6).
+  const water = new THREE.Mesh(own(new THREE.CircleGeometry(90, 48)), toon(0x5a76a8)); water.rotation.x = -Math.PI / 2; water.position.y = -0.32; group.add(water);
+  const island = new THREE.Mesh(own(new THREE.CylinderGeometry(1, 1.06, 0.6, 48)), toon(0x8cc271));
+  island.position.set(0, -0.3, -9); island.scale.set(10, 1, 19); group.add(island);
+  const foam = new THREE.Mesh(own(new THREE.RingGeometry(1.06, 1.13, 48)), own(new THREE.MeshBasicMaterial({ color: 0xdfe8f5 })));
+  foam.rotation.x = -Math.PI / 2; foam.position.set(0, -0.3, -9); foam.scale.set(10, 19, 1); group.add(foam);
+  const hillGeo = own(new THREE.ConeGeometry(1, 1, 7));
+  const hills = (count: number, ring: number, height: number, color: number) => {
+    const mesh = new THREE.InstancedMesh(hillGeo, toon(color), count);
+    for (let i = 0; i < count; i++) {
+      const yaw = -Math.PI * 0.95 + (i / (count - 1)) * Math.PI * 0.9 + (rand() - 0.5) * 0.12;
+      const r = height * (0.7 + rand() * 0.6);
+      dummy.position.set(Math.cos(yaw) * ring, r / 2 - 0.4, Math.sin(yaw) * ring - 10); dummy.scale.set(r * 1.4, r, r * 1.4); dummy.rotation.set(0, rand() * 3, 0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+    }
+    group.add(mesh);
+  };
+  hills(9, 34, 9, 0x6b78a8); hills(11, 52, 14, 0x5d6898);
+
+  // The path: one sandy ribbon along the plots' curve, from just behind the camera into Mok's fog.
+  const left: number[] = []; const index: number[] = [];
+  const steps = (PATH_STEPS + 3) * 4;
+  for (let i = 0; i <= steps; i++) {
+    const k = -3 + i / 4; const s = plotSpot(k); const nx = Math.cos(s.heading), nz = Math.sin(s.heading);
+    const w = 0.95 + 0.12 * Math.sin(k * 2.3);
+    left.push(s.x - nx * w, 0.012, s.z - nz * w, s.x + nx * w, 0.012, s.z + nz * w);
+    if (i > 0) { const a = (i - 1) * 2; index.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); }
+  }
+  const pathGeo = own(new THREE.BufferGeometry()); pathGeo.setAttribute('position', new THREE.Float32BufferAttribute(left, 3)); pathGeo.setIndex(index); pathGeo.computeVertexNormals();
+  group.add(new THREE.Mesh(pathGeo, toon(0xd8c29a)));
+
+  // Scatter: keep off the path, inside the island's oval.
+  const spot = (minPath: number, near = false): [number, number] => {
+    for (let tries = 0; tries < 40; tries++) {
+      const x = (rand() - 0.5) * (near ? 9 : 17), z = near ? 1.2 + rand() * 2.6 : -9 + (rand() - 0.5) * 34;
+      if (((x / 9.4) ** 2 + ((z + 9) / 18) ** 2) > 1) continue;
+      if (pathDistance(x, z) >= minPath) return [x, z];
+    }
+    return [9, -9];
+  };
+  const scatter = (geo: THREE.BufferGeometry, mat: THREE.Material, count: number, place: (i: number) => { x: number; z: number; y?: number; s: number; color?: number }) => {
+    const mesh = new THREE.InstancedMesh(geo, mat, count);
+    for (let i = 0; i < count; i++) {
+      const p = place(i); dummy.position.set(p.x, p.y ?? 0, p.z); dummy.scale.setScalar(p.s); dummy.rotation.set(0, rand() * Math.PI * 2, 0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix);
+      if (p.color !== undefined) mesh.setColorAt(i, new THREE.Color(p.color));
+    }
+    group.add(mesh); return mesh;
+  };
+  // Grass tufts in three greens, flowers in moon colours.
+  const greens = [0x7cbb66, 0x93cc75, 0x6aab5d];
+  scatter(own(new THREE.ConeGeometry(0.06, 0.22, 3)), toon(0xffffff), low ? 260 : 520, () => { const [x, z] = spot(1.05); return { x, z, y: 0.08, s: 0.7 + rand() * 0.6, color: greens[Math.floor(rand() * 3)] }; });
+  const blooms = [0xf6b6c8, 0xfff1a8, 0xffffff, 0xc9b6f6];
+  scatter(own(new THREE.IcosahedronGeometry(0.07, 0)), toon(0xffffff), low ? 50 : 110, () => { const [x, z] = spot(1.1); return { x, z, y: 0.09, s: 0.8 + rand() * 0.6, color: blooms[Math.floor(rand() * 4)] }; });
+  // Bushes along the island, two of them close to the lens on each side (near-miss foreground, D5/D6).
+  const bushGeo = own(new THREE.IcosahedronGeometry(0.6, 1));
+  scatter(bushGeo, toon(0x62a35a), 16, i => { const [x, z] = i < 4 ? [(i % 2 ? 1 : -1) * (3.4 + rand() * 0.8), 1.6 + rand() * 1.4] : spot(1.8); return { x, z, y: 0.15, s: i < 4 ? 1.3 + rand() * 0.4 : 0.6 + rand() * 0.7 }; });
+  // Round moon-pear trees: a trunk and a two-tone crown, framing the path left and right, smaller far away.
+  const trees = [[-5.2, -2.4, 1.1], [5.4, -4, 1.2], [-5.8, -8.5, 1.3], [5.4, -11.5, 1.2], [-4.9, -15.5, 1.3], [4.5, -19, 1.1], [-7.4, 1.4, 1.2]] as const;
+  scatter(own(new THREE.CylinderGeometry(0.1, 0.14, 1.3, 6)), toon(0x6b4a2f), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 0.6 * trees[i]![2], s: trees[i]![2] }));
+  scatter(own(new THREE.IcosahedronGeometry(0.85, 1)), toon(0x6fb06a), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 1.75 * trees[i]![2], s: trees[i]![2] }));
+  scatter(own(new THREE.IcosahedronGeometry(0.5, 1)), toon(0xa3d67f), trees.length, i => ({ x: trees[i]![0] + 0.25, z: trees[i]![1] + 0.2, y: 2.25 * trees[i]![2], s: trees[i]![2] }));
+  // Near reeds at the water's edge.
+  scatter(own(new THREE.ConeGeometry(0.05, 1, 5)), toon(0x5f8f4e), 26, i => { const side = i % 2 ? 1 : -1; return { x: side * (5.2 + rand() * 1.6), z: 2.6 - rand() * 2, y: 0.25, s: 0.8 + rand() * 0.5 }; });
+
+  // Lantern posts along the path (D4: a rhythm as the camera moves), each lantern glowing; a halo on High/Medium.
+  const posts: [number, number][] = [];
+  for (let k = 0.5; k < PATH_STEPS; k += 2) { const s = plotSpot(k); const side = Math.round(k) % 4 === 0 ? 1 : -1; posts.push([s.x + Math.cos(s.heading) * 1.35 * side, s.z + Math.sin(s.heading) * 1.35 * side]); }
+  scatter(own(new THREE.CylinderGeometry(0.035, 0.045, 1.1, 6)), toon(0x5b4026), posts.length, i => ({ x: posts[i]![0], z: posts[i]![1], y: 0.55, s: 1 }));
+  scatter(own(new THREE.SphereGeometry(0.11, 10, 8)), own(new THREE.MeshBasicMaterial({ color: 0xffc66b })), posts.length, i => ({ x: posts[i]![0], z: posts[i]![1], y: 1.16, s: 1 }));
+  if (!low) {
+    const halo = new Float32Array(posts.length * 3); posts.forEach(([x, z], i) => halo.set([x, 1.16, z], i * 3));
+    const haloGeo = own(new THREE.BufferGeometry()); haloGeo.setAttribute('position', new THREE.BufferAttribute(halo, 3));
+    group.add(new THREE.Points(haloGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xffb656, size: 1.1, transparent: true, opacity: 0.7, depthWrite: false, blending: THREE.AdditiveBlending }))));
+  }
+
+  // Fireflies: a few soft lights drifting over the grass (life between beats; they rest with the stage's idle).
+  const flyCount = low ? 14 : 30; const flies = new Float32Array(flyCount * 3); const home: number[] = [];
+  for (let i = 0; i < flyCount; i++) { const [x, z] = spot(0.6); home.push(x, 0.5 + rand() * 1.2, z, rand() * 6); flies.set([x, home[i * 4 + 1]!, z], i * 3); }
+  const flyGeo = own(new THREE.BufferGeometry()); const flyPos = new THREE.BufferAttribute(flies, 3); flyGeo.setAttribute('position', flyPos);
+  group.add(new THREE.Points(flyGeo, own(new THREE.PointsMaterial({ map: soft, color: 0xfff0a0, size: 0.22, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }))));
+  let clock = 0;
+
+  return {
+    idle(dt) {
+      clock += dt;
+      for (let i = 0; i < flyCount; i++) {
+        const t = clock * 0.35 + home[i * 4 + 3]!;
+        flies[i * 3] = home[i * 4]! + Math.sin(t) * 0.5; flies[i * 3 + 1] = home[i * 4 + 1]! + Math.sin(t * 1.7) * 0.18; flies[i * 3 + 2] = home[i * 4 + 2]! + Math.cos(t * 0.8) * 0.5;
+      }
+      flyPos.needsUpdate = true;
+    },
+    dispose() { scene.remove(group); owned.forEach(each => each.dispose()); },
+  };
+}

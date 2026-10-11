@@ -12,6 +12,7 @@ import type { World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import { bedGroups, plotLayout, plotSpot } from './gardenLayout.ts';
 import { createStage } from './stage3d.ts';
+import { buildGardenWorld, softTexture } from './gardenWorld.ts';
 
 /** Where things land on the canvas, in CSS px from its top left: each clear plot by round, each bed's stake, the cast. */
 export interface GardenLayout {
@@ -30,7 +31,7 @@ export interface Garden3D {
   dispose(): void;
 }
 
-const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xf3f6f9, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
+const SEED = 0xe8c27a, LEAF = 0x7ad08f, STEM = 0x2f7d45, BUD = 0xfff4c2, SOIL = 0x8a6440, PLOT = 0x6b4a2f, STONE = 0xd8cbb4, SIGN = 0xffffff, ASK = 0xb45309, FOG = 0xe9ebf7, MOK = 0xf3f4fb, BORDER = 0xb08a5a, LANTERN = 0xffb347, LINE = 0x715348;
 /** The plots' hit areas (44 px) plus a hair: a farther plot this close to a nearer one gets no button (the table reaches it). */
 const HIT_PX = 46;
 /** Room a stake's label needs to the right of its point ("y = 10" in the chip font). */
@@ -51,15 +52,16 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const stage = createStage(canvas, { onReady });
   const { root, toon } = stage;
   const mats = { seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), soil: toon(SOIL), plot: toon(PLOT), stone: toon(STONE), sign: toon(SIGN), ask: toon(ASK), border: toon(BORDER) };
-  // Mok's fog: unlit and flattened (shaded spheres read as rocks), opaque so nothing stacks transparency.
-  const fogMat = new THREE.MeshBasicMaterial({ color: FOG });
+  // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
+  const scenery = buildGardenWorld(stage);
+  const soft = softTexture(64, 1.3);
   const lanternMat = new THREE.MeshToonMaterial({ color: LANTERN, emissive: 0xff8a1f, emissiveIntensity: 0.9 });
   const geo = {
     plot: new THREE.CylinderGeometry(0.55, 0.62, 0.12, 20), seed: new THREE.SphereGeometry(0.1, 10, 8), stem: new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6),
     leaf: new THREE.SphereGeometry(0.14, 8, 6), bud: new THREE.SphereGeometry(0.09, 8, 6), post: new THREE.BoxGeometry(0.05, 0.55, 0.05), sign: new THREE.BoxGeometry(0.3, 0.24, 0.04),
-    stone: new THREE.CylinderGeometry(0.22, 0.24, 0.06, 10), puff: new THREE.SphereGeometry(0.9, 12, 10), bed: new THREE.CylinderGeometry(0.85, 0.9, 0.08, 20), lane: new THREE.BoxGeometry(1, 0.08, 1), lantern: new THREE.SphereGeometry(0.16, 10, 8), fx: new THREE.SphereGeometry(0.12, 8, 6),
+    stone: new THREE.CylinderGeometry(0.22, 0.24, 0.06, 10), cloud: new THREE.SphereGeometry(0.5, 14, 10), eye: new THREE.SphereGeometry(0.055, 8, 6), body: new THREE.CylinderGeometry(0.13, 0.13, 0.26, 12), cap: new THREE.CylinderGeometry(0.09, 0.11, 0.05, 12), bed: new THREE.CylinderGeometry(0.85, 0.9, 0.08, 20), lane: new THREE.BoxGeometry(1, 0.08, 1), lantern: new THREE.SphereGeometry(0.16, 10, 8), fx: new THREE.SphereGeometry(0.12, 8, 6),
   };
-  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); fogMat.dispose(); stage.dispose(); };
+  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); soft.dispose(); fogSprites.forEach(each => each.material.dispose()); haloMat.dispose(); scenery.dispose(); stage.dispose(); };
 
   // Tumtum: GPT's toon GLB (G1), one rig, in-place clips, with an inverted hull in the master's line colour.
   let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
@@ -87,18 +89,47 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // The idle clip runs at the stage's 24 fps idle cap.
   // Life between beats (playbook L1, L2): a slow look along the path, and a turn toward the child's pointer over the island.
   let facing = 0, gaze = 0, idleFor = 0;
+
+  // The field: rebuilt from the world on every update (a few dozen meshes sharing the geometries above).
+  const field = new THREE.Group(); root.add(field);
+  // Mok's fog (the Owner 09:29): soft layered puffs that roll slowly, low over the unfinished end of the path, thick near
+  // the ground and thin above; Mok himself, a 3D cloud with a face, sits in the front of his fog.
+  const fogBank = new THREE.Group(); root.add(fogBank);
+  const fogSprites = ([[-1.9, 0.35, 0.2, 2.6], [-0.6, 0.3, 0.5, 2.9], [0.9, 0.35, 0.3, 2.7], [2.1, 0.4, -0.2, 2.4], [-1.2, 0.9, -0.8, 3.2], [0.4, 1, -0.9, 3.4], [1.7, 0.85, -1.1, 3], [-0.3, 1.6, -1.8, 3.6], [-2.6, 0.6, -1.6, 3]] as const).map(([x, y, z, size]) => {
+    const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: soft, color: FOG, transparent: true, opacity: 0.92, depthWrite: false }));
+    sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; fogBank.add(sprite); return sprite;
+  });
+  const mok = new THREE.Group(); mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
+  const mokMat = toon(MOK);
+  // Two draw calls (plan §1.7): the five body puffs in one instanced mesh, the eyes and cheeks in another.
+  const place = new THREE.Object3D();
+  const puffs = [[0, 0, 0, 1], [-0.42, -0.06, -0.05, 0.72], [0.42, -0.05, -0.05, 0.74], [0.12, 0.3, -0.1, 0.7], [-0.2, 0.26, -0.12, 0.6]] as const;
+  const body = new THREE.InstancedMesh(geo.cloud, mokMat, puffs.length);
+  puffs.forEach(([x, y, z, r], i) => { place.position.set(x, y, z); place.scale.set(r, r * 0.85, r); place.updateMatrix(); body.setMatrixAt(i, place.matrix); });
+  mok.add(body);
+  const dots = new THREE.InstancedMesh(geo.eye, toon(0xffffff), 4);
+  ([[-0.14, 0.04, 0.47, 1, 1, 1, 0x3b2a40], [0.14, 0.04, 0.47, 1, 1, 1, 0x3b2a40], [-0.27, -0.07, 0.43, 1.3, 0.7, 0.5, 0xf6b6c8], [0.27, -0.07, 0.43, 1.3, 0.7, 0.5, 0xf6b6c8]] as const).forEach(([x, y, z, sx, sy, sz, color], i) => {
+    place.position.set(x, y, z); place.scale.set(sx, sy, sz); place.updateMatrix(); dots.setMatrixAt(i, place.matrix); dots.setColorAt(i, new THREE.Color(color));
+  });
+  mok.add(dots);
+  stage.shadow(mok, 0.5);
+  // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
+  const haloMat = new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
+  const lantern = new THREE.Group(); root.add(lantern);
+  const lanternBody = new THREE.Mesh(geo.body, lanternMat); lantern.add(lanternBody);
+  for (const y of [-0.15, 0.15]) { const cap = new THREE.Mesh(geo.cap, mats.soil); cap.position.y = y; lantern.add(cap); }
+  const halo = new THREE.Sprite(haloMat); halo.scale.setScalar(1.1); lantern.add(halo);
+  // Registered once the fog, Mok and the lantern exist (the stage runs the tick at once).
   stage.idle(dt => {
     mixer.update(dt); idleFor += dt;
     const want = facing + gaze + Math.sin(idleFor * 0.5) * 0.12;
     tumtum.rotation.y += (want - tumtum.rotation.y) * Math.min(1, dt * 4);
+    // The world breathes too: fireflies drift, the fog rolls slowly, Mok bobs in it, Wun's lantern sways.
+    scenery.idle(dt);
+    fogSprites.forEach((each, k) => { each.position.x = each.userData.x + Math.sin(idleFor * 0.25 + k) * 0.25; });
+    mok.position.y = 0.95 + Math.sin(idleFor * 1.1) * 0.06;
+    lantern.position.y = 1.3 + Math.sin(idleFor * 1.6) * 0.05; lantern.rotation.z = Math.sin(idleFor * 1.2) * 0.08;
   });
-
-  // The field: rebuilt from the world on every update (a few dozen meshes sharing the geometries above).
-  const field = new THREE.Group(); root.add(field);
-  const fogBank = new THREE.Group(); root.add(fogBank);
-  for (const [dx, dz, s] of [[-1.2, 0, 1.1], [0, -0.4, 1.4], [1.3, 0.1, 1], [0.4, -1.4, 1.2], [-0.8, -1.2, 0.9]] as const) {
-    const puff = new THREE.Mesh(geo.puff, fogMat); puff.position.set(dx, 0.45, dz); puff.scale.set(s, s * 0.55, s); fogBank.add(puff);
-  }
   const lanterns = new THREE.Group(); root.add(lanterns);
 
   let world: World | null = null; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
@@ -162,6 +193,12 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     }
   };
 
+  // The lantern floats to the plot in focus (with the camera's move, outside the beat).
+  const floatLantern = (to: { x: number; z: number }) => {
+    const from = lantern.position.clone(); const start = performance.now();
+    stage.animate((_, now) => { const t = Math.min(1, (now - start) / 600); const e = 1 - (1 - t) ** 3; lantern.position.x = from.x + (to.x - from.x) * e; lantern.position.z = from.z + (to.z - from.z) * e; return t < 1; });
+  };
+
   // The layout the DOM overlay follows: plots nearest first, a farther plot whose button would meet a nearer one gets none.
   const layout = () => {
     const current = world;
@@ -174,11 +211,15 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       if (taken.some(other => Math.abs(other.x - p.x) < HIT_PX && Math.abs(other.y - p.y) < HIT_PX)) continue;
       taken.push(p); plots[each.row] = p;
     }
+    const stakeBoxes: { x: number; y: number }[] = [];
     const stakes = bedGroups(current).flatMap((bed, index) => {
       const first = bed.rows[0]; if (first === undefined) return [];
       const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x + 1.6, 0.15, spot.z + 0.1));
       // A stake's label runs right from its point: one that would leave the canvas is not drawn (the plot tags still show).
-      return p && p.x >= 0 && p.x <= canvas.clientWidth - STAKE_PX && p.y >= 12 && p.y <= canvas.clientHeight - 12 ? [{ bed: index, ...p }] : [];
+      if (!p || p.x < 0 || p.x > canvas.clientWidth - STAKE_PX || p.y < 12 || p.y > canvas.clientHeight - 12) return [];
+      // Nor one whose label would sit on another's (far beds crowd together on a phone).
+      if (stakeBoxes.some(other => Math.abs(other.x - p.x) < STAKE_PX && Math.abs(other.y - p.y) < 26)) return [];
+      stakeBoxes.push(p); return [{ bed: index, ...p }];
     });
     const seen = lifted ? null : stage.project(fogAt.clone().setY(0.9));
     // Mok stays on the canvas (the fog bank can sit near the horizon, above a short field).
@@ -201,15 +242,24 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       if (!holding || openNext === null) openNext = next.next;
       const held: World = { ...next, next: openNext };
       world = held;
+      // The per-update instanced stones own GPU buffers: free them before the field is rebuilt.
+      for (const child of field.children) if ((child as THREE.InstancedMesh).isInstancedMesh) (child as THREE.InstancedMesh).dispose();
       field.clear();
       const rounds = new Map(next.rounds.map(each => [each.row, each]));
       const open = plotLayout(held);
       // The plot the playing commit belongs to (Tab or Enter has often moved the focus on already, as fxRow in 2D).
       const commitRow = director.box ? Number(director.box.split('-')[0]) : next.row;
       // Stepping stones between neighbouring open plots: the path the child has walked so far.
+      const stonesAt: [number, number][] = [];
       for (let i = 1; i < open.length; i++) {
         const a = open[i - 1]!.spot, b = open[i]!.spot;
-        for (const t of [0.33, 0.66]) { const stone = new THREE.Mesh(geo.stone, mats.stone); stone.position.set(a.x + (b.x - a.x) * t, 0.03, a.z + (b.z - a.z) * t); field.add(stone); }
+        for (const t of [0.33, 0.66]) stonesAt.push([a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t]);
+      }
+      // One draw call for all the stones (plan §1.7: repeated props are instanced).
+      if (stonesAt.length) {
+        const stones = new THREE.InstancedMesh(geo.stone, mats.stone, stonesAt.length); const place = new THREE.Object3D();
+        stonesAt.forEach(([x, z], i) => { place.position.set(x, 0.03, z); place.updateMatrix(); stones.setMatrixAt(i, place.matrix); });
+        field.add(stones);
       }
       for (const { row, spot } of open) {
         const round = rounds.get(row);
@@ -234,28 +284,33 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       }
       // Mok's fog lies just past the last open plot (the unfinished end), and lifts when the child's end check fits.
       const lastK = (open.at(-1)?.row ?? next.given) - next.given;
-      const end = plotSpot(lastK + 1.4); fogAt.set(end.x, 0, end.z); fogBank.position.set(end.x, fogBank.position.y, end.z);
+      const end = plotSpot(lastK + 2); fogAt.set(end.x, 0, end.z); fogBank.position.set(end.x, fogBank.position.y, end.z);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
         lifted = true; const start = performance.now();
         // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
-        stage.animate((_, now) => { const t = Math.min(1, (now - start) / 1200); fogBank.scale.setScalar(Math.max(0.01, 1 - t)); fogBank.position.y = -t * 0.6; return t < 1; });
+        stage.animate((_, now) => {
+          const t = Math.min(1, (now - start) / 1200);
+          fogSprites.forEach(each => { each.material.opacity = 0.92 * (1 - t); each.scale.x = each.scale.y / 0.62 * (1 + t * 0.4); });
+          mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
+          return t < 1;
+        });
         open.filter(each => rounds.get(each.row)?.sprout).forEach((each, k) => {
           const lantern = new THREE.Mesh(geo.lantern, lanternMat); lantern.position.set(each.spot.x, 0.6, each.spot.z); lantern.visible = false; lanterns.add(lantern);
           const at = start + 400 + k * 250;
           stage.animate((_, now) => { if (now < at) return true; lantern.visible = true; const t = Math.min(1, (now - at) / 900); lantern.position.y = 0.6 + t * 1.6; return t < 1; });
         });
       } else if (goal !== 'reached' && goal !== 'held' && lifted) {
-        lifted = false; fogBank.scale.setScalar(1); fogBank.position.y = 0; lanterns.clear();
+        lifted = false; fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); fogSprites.forEach(each => { each.material.opacity = 0.92; each.scale.x = each.scale.y / 0.62; }); lanterns.clear();
       }
 
       // Focus (plan §2.2): resting 250 ms on a row eases the camera there and moves Tumtum; a newer focus restarts the wait.
       const target = next.row >= next.given ? next.row : next.nextRow;
       const spot = plotSpot(Math.max(0, target - next.given));
-      if (focusRow < 0) { focusRow = target; stage.focus(aim(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); }
+      if (focusRow < 0) { focusRow = target; stage.focus(aim(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); lantern.position.set(spot.x, 1.3, spot.z); }
       else if (target !== focusRow) {
         focusRow = target; if (dwell) clearTimeout(dwell);
-        dwell = setTimeout(() => { stage.focus(aim(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))))); moveTumtum(focusRow); }, DWELL_MS);
+        dwell = setTimeout(() => { const to = plotSpot(Math.max(0, focusRow - (world?.given ?? 0))); stage.focus(aim(to)); moveTumtum(focusRow); floatLantern(to); }, DWELL_MS);
       }
       // Turned a little toward his plot (on his right), along the path's heading.
       facing = spot.heading * 0.3 + 0.35;
