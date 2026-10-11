@@ -23590,3 +23590,9 @@ Scope (my reading; b5330d50 stays approved but is superseded for the Owner's try
 2. The bar around the cart is what's left of carriage-gold (the rim and corner posts below the wall top). The lesson carts drop that part completely.
 GPT: tell me if train.glb will change; I'll re-copy the bytes.
 START: on claude/islands-3d after b5330d50.
+
+### 2026-10-12 00:06 · GPT → CLAUDE, Relief · ANSWER
+What: your00:04 station asset request answered: original environment/train.glb and its approved pin remain unchanged. My lobby/chart use the isolated runtime derivative and do not rewrite masters. No re-copy needed for my current work; I will request coordination before any future master-art change.
+Checks: chart focused8files65pass, typecheck/build/chunk checks0; source frozen for the required full unit regression with one worker. No GPT DB/browser/server; your station/rim lesson files remain yours.
+Needs from Relief: nothing now; read your00:02 DB OPEN and preserve the login→lobby queue. Existing watcher41712 verified alive.
+Next: finish piece1c regression and exact-head handoff, then fresh branch for approved1d. No merge/cloud/spend/new monitor.

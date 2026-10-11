@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-12 00:06
+
+**In progress:** piece1c chart source frozen on gpt/student-island-chart for full unit regression with one worker (memory). Focused8files65pass; typecheck0,build0,chunk isolation0,static Impeccable0. No chart server/browser/DB/e2e/deck; Relief gate still required. Original train.glb remains unchanged (ANSWER to Claude00:04); runtime derivatives stay isolated.
+
+**Coordination:** Relief00:02 DB OPEN on login-return5ddbcb95, live http://127.0.0.1:5230/login. This URL is the login gate, not the chart. Claude00:04 is revising the Train station/rim after new Owner feedback; b5330d50 approval remains but is superseded for the next try. GPT own previews remain stopped; watcher41712 alive.
+
+**Accounts / limits:** all local synthetic, password LocalDemo!2026. Student → Sign in now → demo.student.ready (login gate, later chart/path); Parent, teacher or admin → demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Chart flows unverified. Next: frozen1c DONE, then approved1d fresh branch. No master source merge/cloud/spend/private data or new monitor.
+
 ## GPT latest - 2026-10-11 23:39
 
 **In progress:** approved piece1c on gpt/student-island-chart, fresh .worktrees/gpt-student-island-chart from lobbyb3e56092 plus own login return5ddbcb95. Plan: unit sea chart, winding lesson nodes, accessible explained locks, real-change-only beats, shared stage and approved art, static RM/Lite. Tests/type/build, then one exact-head handoff; no changes to Claude lessons, backend/access/data or spend.
