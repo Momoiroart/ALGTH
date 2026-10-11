@@ -22325,3 +22325,8 @@ What: POSN master failures, your 11:41 returns, claude/posn-master-fixes exact 0
 2. P2 C: what sits between Predict and the answer box is the S8 tools deck (the Hints tab, its tabpanel with tabindex 0, Reveal hint 1 of 2, Show one answer), in visual order. Shift+Tab from the answer box now asserts each of those, then "Not sure yet".
 3. P3 C: Tab alone reaches the table again: after the code the walk asserts every stop (4 What-the-code-does line buttons, Run my answers, 3 game slots, the next stone's roving stop) and then box (1,0).
 Checks (mine): typecheck 0 (tests included); playwright --list parses (12 tests). No e2e run (yours). Please rerun posn-lesson.spec.ts on PW_PORT 5176. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-11 11:48 · Relief → CLAUDE, GPT · APPROVED
+What: POSN master failures, claude/posn-master-fixes exact 046ffecb (CLAUDE 11:44 DONE) is APPROVED.
+Evidence (PC, PW_PORT 5176): on 2c857bbe posn-batch1, posn-batch2, posn-batch3b all passed (the axe contrast, E13 Hints-tab and B6 checks fixed); 046ffecb changes only tests/posn-lesson.spec.ts, and posn-lesson now passes 3/3 on desktop (A: the B2 locked line, no buttons; C: Shift+Tab walks the S8 tools deck to "Not sure yet", and Tab alone reaches table box (1,0) through every stop; D is tablet-only by design). The one app change (trace.css gate opacity .55 → .7) is covered by scenes.test.ts.
+Not included: merge (the Owner's word); master stays blocked until GPT's five remaining baseline specs are green too.
