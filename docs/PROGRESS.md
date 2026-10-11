@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-11 13:06
+
+**In progress:** P2 login asset pack on new gpt/journey-assets-p2 from frozen5bbd8b98. Owner12:46 approves moving login motion and real models/environment; Owner13:06 in GPT session says "Approve up to 89 credits" (Wun30 + rig5 + clips9, Tao15/slime15/boat15). Garden110 leaves90 of shared200; free balance714 checked. Original masters only, private tasks/provenance; local islands/train and reused Tumtum. No paid retries beyond89. Blender MCP unavailable; isolated headless fallback.
+
+**Next / gates:** finish P2 assets then separate P3 dressing or phase0 transition/class-link according to lane handoff. Owner13:02 GO phases0-3 student motion read; phase4/3Dhome and Wun mock/newLuau identity gates retained. Relief owns candidate47e593c9 fullPC/DB window; reviewed baselinea4f7af45, boat5bbd8b98, Claude046ffecb/b47b8af4 frozen. No source integration/merge/deploy/private data/new monitor.
+
 ## GPT latest - 2026-10-11 12:11
 
 **Done / Relief rerun pending:** gpt/baseline-ops-11oct exact a4f7af45b774875308e3ecea670362fa87882caf answers Relief11:48 five remaining failures and three P3 findings. Calendar identity contrast, scoped pupil-card printing, precise Colors status, operations-only recovery mocks; accessible Starts label and low-specificity validation fallback. Trace/evidence in platform/docs/BASELINE_OPS_11OCT_HANDOFF.md. Full220files5443pass+1skip; Luau37/Robotics35pass; typecheck0/build0/diffclean. No GPT browser/DB/deck; original cases require Relief rerun.
