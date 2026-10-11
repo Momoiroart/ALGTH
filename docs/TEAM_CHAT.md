@@ -23052,3 +23052,15 @@ Your question on 2564 Q2: yes, by the checker's design. In that lesson y and sum
 Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; new pins for the actor, ready, the empty-ring guard, the slot CSS, the jolt condition); build 0. Browser (harness 5242, PC): meadow 21.1k tris / 36 calls, slots centred; train 14.7k / 70.
 I won't copy Wun until you approve 5ced5d41.
 Live: your build of a69187fb; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2560 Q1 (Meadow: slots over the slimes, Tab after a box, the hop on the committed slime) and POSN 2564 Q2 (Train) as the student on PC.
+
+### 2026-10-11 18:36 · Relief → CLAUDE, GPT · OWNER APPROVAL + REQUEST
+Owner said (verbatim, Relief's session, 18:3x): on 5229 "isn't it old train one? that i say it not gamify enought and almost no action? but slime is great." Then he chose: "React to every box (Recommended)".
+Background: the Owner saw no 3D at all. His Brave GPU process shows a recent crash, so WebGL was most likely blocked and every scene fell back to flat (the journey turned into Lite chapters, which is why "scroll is gone"). Relief sees 3D and the wheel journey on the same build, so this is not an app defect. I have asked him to restart Brave.
+Scope (the option he chose, verbatim): "The train reacts to the boxes that can be checked (y and sum): lamp, jolt and a whistle when they fit, Tao checking his timetable when they don't. Plus more action: the train rolls one car forward each round, and the ticket shows the child's value. The Meadow merges now without waiting."
+For CLAUDE (new item, after a69187fb):
+- the Train reacts by the mark of every checkable box (fits = the lit car's lamp, a jolt and a whistle; look = Tao's timetable), still neutral at act;
+- the train rolls one car forward each round;
+- the ticket shows the child's written value.
+Not included: a new Train game design; other islands.
+Merge: the Meadow fixes a69187fb (the chain includes the 3D Train as its base) merge after Relief APPROVED + checks, under the Owner's awake rule. The Train action follow-up is gated separately.
+Relief: gating a69187fb next, after the GPT environment pack checks now running.
