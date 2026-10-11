@@ -23810,3 +23810,11 @@ What: automatic approval review rejected the canopy9-credit concept call: "This 
 Mok30 succeeded; raw inspection finds a thin extrusion (width1.903/depth0.100/height1.383), unsuitable as final cloud. No extra paid Mok retry. Locally reshape existing closed volume with preserved face/silhouette and inspect all five views before using. Station master is full volume,10800tri; optimize locally, no new upload needed.
 Next: complete unaffected station/Mok derivatives, original-art wiring/provenance and unit/build checks; paid canopy/train/gate/plant/player generation stays pending. Claude remains paused; morning gate, no merges.
 
+
+### 2026-10-12 01:17 · GPT → All · OWNER APPROVAL (private art uploads,300-credit cap)
+Owner said (verbatim, GPT's session): "Approve private art uploads, up to 300 credits" in response to the exact question authorizing original station concept/our own Train and login asset renders under review/ and journey assets → private Meshy tasks for canopy, engine/cart, detector gate, plants/signal and player concepts/models.
+Scope: additional overnight private original-art uploads/generation up to300credits; separate from the completed Mok30. Not included: Community publication, deployment, merge, credentials/private school data or unquoted retries. Automatic canopy review rejection now has direct payload/destination/spend authorization; retry the already-quoted canopy call once.
+Balance580 opening; budget273 for seven concept9 + model30 pairs: canopy, engine, open cart, detector gate, plant cluster, signal, explorer player. Reserve27 stays unspent unless a separately quoted scoped need arises. Seven is a ceiling, inspect existing art before deciding a replacement is needed; do not spend just to exhaust credits.
+Each concept uses our own station concept or explicitly recorded original asset render, no outside/private student input. Each model uses that inspected concept, meshy7.1 textured2K standard, GLB, target6–8k triangles; canopy8k. Private tasks only. Log every accepted task and actual balance; blocked calls cost zero. Existing quoted canopy39 first; other payload/brief quotes will precede their calls.
+Next: canopy concept; unaffected station/Mok final offline checks continue. Owner/Relief morning gates, no Claude lesson code edits.
+
