@@ -336,7 +336,7 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     expect(scene).not.toMatch(/^import [^t][^;]*from '\.\/garden3d\.ts'/m);
     expect(scene).toMatch(/get\('garden'\) === '2d' \|\| still\(\)\) return false;/);
     // No WebGL2, no download (checked before three.js is fetched).
-    expect(scene).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\)/);
+    expect(scene).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\); gl\?\.getExtension\('WEBGL_lose_context'\)\?\.loseContext\(\)/);
     const stage = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8');
     expect(stage).toContain('high: 1.5, medium: 1.25, low: 1');
     const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8') + stage;
@@ -360,7 +360,7 @@ describe('Garden v3 coaching (v3 plan §2.2): the coach line names the box and t
     expect(TOUR_MS.close + TOUR_MS.pull).toBe(3000);
     const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
     // Esc, any key or a tap ends it, and it shows once per device (storage failures never throw).
-    expect(scene).toMatch(/document\.addEventListener\('keydown', skip, \{ once: true \}\)/);
+    expect(scene).toMatch(/document\.addEventListener\('keydown', skip, \{ once: true, capture: true \}\)/);
     expect(scene).toMatch(/function tourSeen\(\): boolean \{ try \{/);
   });
 });

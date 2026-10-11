@@ -118,6 +118,8 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   const ticks: ((dt: number, now: number) => boolean)[] = [];
   let idleTick: ((dt: number) => void) | null = null;
   let frame = 0; let timer: ReturnType<typeof setTimeout> | undefined; let last = 0; let visible = true; let ready = false;
+  // A tick or a focus() inside a step must not start a second loop (review: each far puff leaked one); dispose ends all.
+  let stepping = false; let disposed = false;
   // The probe (plan §1.7): the first 60 frames, then a step down when p95 stays over 28 ms for 2 s; never back up.
   const probe: number[] = []; let slowSince = 0;
   const watch = (gap: number, now: number) => {
@@ -138,20 +140,24 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   const moving = (now: number) => now - moveAt < moveMs;
   const step = (now: number) => {
     frame = 0; timer = undefined;
-    if (!visible || (typeof document !== 'undefined' && document.hidden)) return;
-    const gap = last ? now - last : 0; last = now;
-    if (moving(now)) { const t = ease((now - moveAt) / moveMs); look.lerpVectors(lookFrom, lookTo, t); dist = distFrom + (distTo - distFrom) * t; placeCamera(look); }
-    else if (moveAt > -Infinity) { look.copy(lookTo); dist = distTo; placeCamera(look); }
-    for (let i = ticks.length - 1; i >= 0; i--) if (!ticks[i]!(gap / 1000, now)) ticks.splice(i, 1);
-    const busy = moving(now) || ticks.length > 0;
-    if (!busy && idleTick) idleTick(gap / 1000);
-    render();
-    if (busy && gap) { watch(gap, now); canvas.dataset.fps = String(Math.round(1000 / gap)); }
-    if (busy) frame = requestAnimationFrame(step);
-    else if (idleTick) timer = setTimeout(() => step(performance.now()), IDLE_FRAME_MS);
+    if (disposed || !visible || (typeof document !== 'undefined' && document.hidden)) return;
+    stepping = true;
+    try {
+      const gap = last ? now - last : 0; last = now;
+      if (moving(now)) { const t = ease((now - moveAt) / moveMs); look.lerpVectors(lookFrom, lookTo, t); dist = distFrom + (distTo - distFrom) * t; placeCamera(look); }
+      else if (moveAt > -Infinity) { look.copy(lookTo); dist = distTo; placeCamera(look); }
+      for (let i = ticks.length - 1; i >= 0; i--) if (!ticks[i]!(gap / 1000, now)) ticks.splice(i, 1);
+      const busy = moving(now) || ticks.length > 0;
+      if (!busy && idleTick) idleTick(gap / 1000);
+      render();
+      if (busy && gap) { watch(gap, now); canvas.dataset.fps = String(Math.round(1000 / gap)); }
+      if (busy) frame = requestAnimationFrame(step);
+      else if (idleTick) timer = setTimeout(() => step(performance.now()), IDLE_FRAME_MS);
+    } finally { stepping = false; }
   };
   const wake = () => {
-    if (!visible || (typeof document !== 'undefined' && document.hidden)) return;
+    // Inside a step the running loop books the next frame itself (a new tick or move makes it busy).
+    if (stepping || disposed || !visible || (typeof document !== 'undefined' && document.hidden)) return;
     if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer); frame = 0; timer = undefined; last = 0;
     step(performance.now());
   };
@@ -190,7 +196,9 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
       if (frame) cancelAnimationFrame(frame); if (timer) clearTimeout(timer);
       observer.disconnect(); resizer.disconnect(); document.removeEventListener('visibilitychange', onVisibility);
       for (const each of shadows) scene.remove(each.mesh);
-      geometries.forEach(each => each.dispose()); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose(); reeds.dispose(); renderer.dispose();
+      geometries.forEach(each => each.dispose()); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose(); reeds.dispose();
+      // Release the WebGL context now (the phone's pinned strip mounts its own garden each time it pins).
+      disposed = true; renderer.forceContextLoss(); renderer.dispose();
     },
   };
 }

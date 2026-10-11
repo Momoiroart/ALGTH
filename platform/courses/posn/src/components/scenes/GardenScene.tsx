@@ -132,12 +132,20 @@ function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: strin
  * compare it with the sprite garden. three.js loads lazily on this path alone; Lite, calm, reduced motion and a failed
  * WebGL start keep the flat garden. The plots stay the same buttons over it (keyboard and screen readers unchanged).
  */
+/** WebGL2, probed once per page load; the probe's context is released at once (each pinned strip mounts a scene). */
+let can3d: boolean | undefined;
+function probe3d(): boolean {
+  if (can3d === undefined) {
+    try { const gl = document.createElement('canvas').getContext('webgl2'); gl?.getExtension('WEBGL_lose_context')?.loseContext(); can3d = !!gl; } catch { can3d = false; }
+  }
+  return can3d;
+}
 function useGarden3d() {
   const [on] = useState(() => {
     if (typeof window === 'undefined' || new URLSearchParams(window.location.search).get('garden') === '2d' || still()) return false;
     // Garden v3 (plan §2): 3D is the full-mode default; ?garden=2d, Lite, reduced motion and no WebGL2 keep the sprite garden.
     // No WebGL2, no download: three.js and the model are fetched only where they can draw (Relief 01:20 P3).
-    try { return !!document.createElement('canvas').getContext('webgl2'); } catch { return false; }
+    return probe3d();
   });
   return on;
 }
@@ -280,13 +288,14 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const [pokes, setPokes] = useState(0);
   const sceneRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    if (!shown3d || tourSeen()) return;
+    // Not in the pinned copy (it is inert and would mark the tour seen unseen), nor while the page tour is open.
+    if (quiet || !shown3d || tourSeen() || document.querySelector('.page-tour')) return;
     markTourSeen(); setTour('close');
     const at = [setTimeout(() => setTour('pull'), TOUR_MS.close), setTimeout(() => setTour('table'), TOUR_MS.close + TOUR_MS.pull), setTimeout(() => setTour(null), TOUR_MS.close + TOUR_MS.pull + TOUR_MS.table)];
     const skip = () => { at.forEach(clearTimeout); setTour(null); };
-    document.addEventListener('keydown', skip, { once: true }); document.addEventListener('pointerdown', skip, { once: true });
-    return () => { at.forEach(clearTimeout); document.removeEventListener('keydown', skip); document.removeEventListener('pointerdown', skip); };
-  }, [shown3d]);
+    document.addEventListener('keydown', skip, { once: true, capture: true }); document.addEventListener('pointerdown', skip, { once: true, capture: true });
+    return () => { at.forEach(clearTimeout); document.removeEventListener('keydown', skip, { capture: true }); document.removeEventListener('pointerdown', skip, { capture: true }); };
+  }, [shown3d, quiet]);
   // The spotlight on the table lives on the player (the table is outside this scene).
   useEffect(() => {
     const player = sceneRef.current?.closest<HTMLElement>('.trace-player');
@@ -463,7 +472,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
     </div>
   );
   return (
-    <div ref={sceneRef} className="trace-game-scene trace-garden" data-three={shown3d ? '' : undefined} data-tour={tour ?? undefined} data-goal={goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
+    <div ref={sceneRef} className="trace-game-scene trace-garden" data-three={shown3d ? '' : undefined} data-goal={goal} data-beat={phase === 'idle' ? undefined : phase} data-act={act ?? undefined} data-verdict={verdict ?? undefined} style={{ ['--mok' as string]: model.mok }}>
       <SeedFlight run={flight} to={row => soilRef.current?.querySelector(`[data-stop="${row}"]`)}/>
       <Sky lit={goal === 'reached'}/>
       {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
@@ -494,7 +503,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
       {three ? <div className="garden-field" data-3d={(threeReady && layout) ? '' : undefined}>
-        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict }} tour={tour} pokes={pokes} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
+        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
         {threeReady && layout ? overlay(layout) : soilBlock}
       </div> : soilBlock}
       {shown3d && <CoachLine text={tour ? '' : coach}/>}

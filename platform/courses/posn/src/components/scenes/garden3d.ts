@@ -102,8 +102,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const lanterns = new THREE.Group(); root.add(lanterns);
 
   let world: World | null = null; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
-  let focusRow = -1; let tumtumRow = -1; let dwell: ReturnType<typeof setTimeout> | undefined;
-  let lifted = false; let shown = '';
+  let focusRow = -1; let tumtumRow = -1; let moveId = 0; let dwell: ReturnType<typeof setTimeout> | undefined;
+  let lifted = false; let shown = ''; let openNext: boolean | null = null;
   const fogAt = new THREE.Vector3();
 
   const plantAt = (at: THREE.Vector3, state: 'seed' | 'sprout' | 'look' | 'empty', grow: boolean) => {
@@ -140,16 +140,19 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const standAt = (row: number) => { const spot = plotSpot(row - (world?.given ?? 0)); return new THREE.Vector3(spot.x - 1.1, 0.1, spot.z - 0.3); };
   const moveTumtum = (row: number) => {
     if (row === tumtumRow) return;
+    // Only the newest move writes Tumtum (a puff cut off halfway would leave him shrunk).
+    const id = ++moveId; tumtum.scale.setScalar(SIZE);
     const from = tumtum.position.clone(); const to = standAt(row);
     const neighbour = tumtumRow >= 0 && Math.abs(row - tumtumRow) === 1;
     tumtumRow = row;
     const start = performance.now();
     if (neighbour) {
-      stage.animate((_, now) => { const t = Math.min(1, (now - start) / PUFF_MS); tumtum.position.lerpVectors(from, to, t); tumtum.position.y = to.y + Math.sin(t * Math.PI * 3) * 0.05; return t < 1; });
+      stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); tumtum.position.lerpVectors(from, to, t); tumtum.position.y = to.y + Math.sin(t * Math.PI * 3) * 0.05; return t < 1; });
     } else {
       puffAt(from);
       let arrived = false;
       stage.animate((_, now) => {
+        if (id !== moveId) return false;
         const t = Math.min(1, (now - start) / PUFF_MS);
         if (t < 0.5) tumtum.scale.setScalar(SIZE * (1 - t * 2));
         else { if (!arrived) { arrived = true; tumtum.position.copy(to); puffAt(to); } tumtum.scale.setScalar(SIZE * (t - 0.5) * 2); }
@@ -187,23 +190,30 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   return {
     update(next, director) {
       // A re-render with the same world and beat changes nothing (and must not restart a growth already playing).
-      const key = JSON.stringify([next, director.phase, director.act, director.verdict]);
+      const key = JSON.stringify([next, director.phase, director.act, director.verdict, director.box ?? null]);
       if (key === shown) return;
-      shown = key; world = next;
+      shown = key;
+      const changed = director.phase !== phase;
+      if (changed) { phase = director.phase; phaseAt = performance.now(); act = director.act; }
+      const holding = phase === 'highlight' || phase === 'act';
+      // Through the neutral act the open plots stay as they were settled: a fitting end check ends "next" at commit, and
+      // the next plot, its stones and the fog must not move before the react (the 2D garden's settledSigns, review P1).
+      if (!holding || openNext === null) openNext = next.next;
+      const held: World = { ...next, next: openNext };
+      world = held;
       field.clear();
       const rounds = new Map(next.rounds.map(each => [each.row, each]));
-      const open = plotLayout(next);
+      const open = plotLayout(held);
+      // The plot the playing commit belongs to (Tab or Enter has often moved the focus on already, as fxRow in 2D).
+      const commitRow = director.box ? Number(director.box.split('-')[0]) : next.row;
       // Stepping stones between neighbouring open plots: the path the child has walked so far.
       for (let i = 1; i < open.length; i++) {
         const a = open[i - 1]!.spot, b = open[i]!.spot;
         for (const t of [0.33, 0.66]) { const stone = new THREE.Mesh(geo.stone, mats.stone); stone.position.set(a.x + (b.x - a.x) * t, 0.03, a.z + (b.z - a.z) * t); field.add(stone); }
       }
-      const changed = director.phase !== phase;
-      if (changed) { phase = director.phase; phaseAt = performance.now(); act = director.act; }
-      const holding = phase === 'highlight' || phase === 'act';
       for (const { row, spot } of open) {
         const round = rounds.get(row);
-        const chosen = row === next.row;
+        const chosen = row === commitRow;
         // During the neutral act the chosen plot keeps its seed; growth is the verdict, shown from the react on.
         const state = round ? (holding && chosen ? 'seed' : round.state === 'look' ? 'look' : round.sprout ? 'sprout' : 'seed')
           : next.planted.includes(row) ? 'seed' : 'empty';
@@ -272,7 +282,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     gaze(x) { gaze = Math.max(-1, Math.min(1, x)) * 0.45; },
     poke(count) {
       if (phase === 'highlight' || phase === 'act') return;
-      const start = performance.now(); const base = tumtum.position.y; const spin = count % 3 === 0;
+      const start = performance.now(); const base = standAt(tumtumRow).y; const spin = count % 3 === 0;
       const turn = tumtum.rotation.y;
       stage.animate((_, now) => {
         const t = Math.min(1, (now - start) / 420);

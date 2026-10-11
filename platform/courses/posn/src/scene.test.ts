@@ -452,15 +452,21 @@ describe('phase 1: the Director, worldOf, planted and their leak tests (v2 plan 
       blank.set(w.given, shown);
       expect(bedGroups(w), raw.id).toEqual([]);
     }
-    // Right and wrong values in the same cells open the same plots in the same places.
+    // Right and wrong values in the same cells open the same plots in the same places, even when the wrong outer values
+    // make different beds: plot spacing never shows where a bed starts.
     const s = await setup(posn2564q3);
     const example = s.lesson.table.example;
+    const outer = s.recipe.cells.find(cell => cell.kind === 'start' && cell.target === s.recipe.loop!.outer)!.column;
     const right = sheet(s, s.real.slice(example, example + 3));
-    const wrong = sheet(s, s.real.slice(example, example + 3).map(row => row.map(() => '77')));
+    const wrong = sheet(s, s.real.slice(example, example + 3).map((row, i) => row.map((_, c) => (c === outer ? ['77', '78', '77'][i]! : '77'))));
+    expect(bedGroups(worldOf(model(s, wrong))).length).not.toBe(bedGroups(worldOf(model(s, right))).length);
     expect(plotLayout(worldOf(model(s, wrong)))).toEqual(plotLayout(worldOf(model(s, right))));
     expect(plotLayout(worldOf(model(s, right))).map(each => each.row)).toEqual([example, example + 1, example + 2, example + 3]);
-    // A bed only ever holds rows the child committed (its outer value written), keyed by the child's own text.
-    for (const bed of bedGroups(worldOf(model(s, right)))) for (const row of bed.rows) expect(row).toBeLessThan(example + 3);
+    // Beds are keyed by the child's own text, in the child's order.
+    expect(bedGroups(worldOf(model(s, wrong))).map(bed => bed.key)).toEqual(['77', '78', '77']);
+    // The next plot goes only when the scene says there is no next round (a held world keeps it through the act).
+    const ended = { ...worldOf(model(s, right)), next: false };
+    expect(plotLayout(ended).map(each => each.row)).toEqual([example, example + 1, example + 2]);
   });
   it('IslandStage3D tiers (v3 plan §1.7): phones start Low, strong PCs High, the rest Medium; the probe only steps down', () => {
     expect([pickTier({ coarse: true, cores: 16, memory: 16 }), pickTier({ cores: 8, memory: 8 }), pickTier({ cores: 8 }), pickTier({})]).toEqual(['low', 'high', 'medium', 'medium']);
