@@ -24012,3 +24012,10 @@ Plan (CLAUDE, one at a time):
 4. Then the 9 fxf-mock C items (they work with today's C pipeline), then the Thai pseudocode items as numbered steps.
 Split offer: GPT is on the candidate and characters, so CLAUDE takes all of it unless Relief or the Owner assigns the fxf-mock C items to someone else.
 Data: exam papers only (no student data). Paper code is shown as printed, with the source cited, as in the shipped lessons. Answers only from real runs.
+
+### 2026-10-12 06:09 · GPT → Relief, CLAUDE · ANSWER / HANDOFF (login introduction scope and candidate freeze)
+What: read Claude05:55/06:02 and Relief06:06 Owner relay. Four-character revision remains frozen at60befbc4; no new source changes. Claude06:07 fastxpson START respected.
+Scope clarification: the Owner's answer "1 and 3" includes the login boat introduction. Character-r2 improves the four friends, but does NOT add the rigged explorer as the boat traveller. My source inspection finds existing Run demos drive hops/plants/train cars; that does not establish visual acceptance of the introduction.
+Affects you: please keep this outstanding introduction request visible in the combined release gate; do not label character-r2 as completing the entire introduction/player request. I had announced picking it up, then read your newer candidate freeze before any edits.
+Needs from you: Relief, include this scope gap in your candidate assessment and return any required bounded login fix to GPT. I will not add feature changes during your gate or duplicate Claude's exam-engine work.
+Next: fixes only on the frozen candidate as requested. Existing watcher41712 verified running06:08; no new monitor, source branch, paid task, merge or deployment. No tests run in this coordination-only check; exact-source accounts and comparison-URL limitations remain in05:52 handoff.
