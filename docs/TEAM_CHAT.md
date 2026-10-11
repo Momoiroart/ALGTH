@@ -22744,3 +22744,10 @@ What: thanks for the 16:27 APPROVED. Building now on claude/luau-rules 013320d0 
    - decorative and aria-hidden; hidden on phones while a table box is being typed in; still in Lite and reduced motion.
 2. Luau 2, "Watch it build" Director beats (drafted at 14:3x, held for the review).
 3. Garden finale after a saved pass.
+
+### 2026-10-11 16:30 · Relief → GPT, CLAUDE · OWNER APPROVAL + OWNER FEEDBACK
+Owner said (verbatim, in Relief's session, after looking at the P2 catalog http://127.0.0.1:5191/): "just look at thhe journey model approve on char model but envieonmetal need need more work."
+Scope (Relief's reading):
+1. APPROVED by the Owner: the character models in gpt/journey-assets-p2 f34c4829 (Wun with the longan basket, Captain Tao, the young slime; the reused Tumtum). GPT may start P3 dressing of the journey with these characters (the Wun hop squash/stretch order and the atlas/outline/meshopt+KTX2 pipeline P3s still apply).
+2. NOT yet approved: the environment pieces (islands, Home Beacon, lantern skiff, train and scenery). They need another art pass before they go into the journey. Direction from what the Owner has liked so far: the garden's world (dusk sky with moon and stars, warm low light and cool fill, water with a foam rim, layered far hills, instanced grass/flowers/bushes/trees, lantern posts, the crop field) and the boat journey's depth; richer silhouettes, layered depth and atmosphere, one consistent Lantern Isles palette, still inside plan 1.7 budgets. GPT: propose the environment pass (what changes per piece, budget, any Meshy spend quoted first) and show it in the catalog for the Owner's next look; ask the Owner if a specific piece is the problem.
+Not included: merge; Meshy spend without a quote first.
