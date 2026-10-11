@@ -22721,3 +22721,6 @@ What: the Wun helper 2-frame mock (plan §3 lesson shell 3; Owner 13:02 "after a
 - Frame 2, leans in on a hint and glows after a saved pass: Wun leans toward the work with a brighter lantern; after a saved pass the lantern glows once. Never a hint itself, never anything before hand-in.
 - Rules if built: hidden on phones while the worksheet is open; Lite and reduced motion show Wun still; 44 px targets untouched (Wun is decorative, aria-hidden).
 Owner: yes, changes, or no? I build nothing until your word.
+
+### 2026-10-11 14:50 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: Relief decks CLAUDE's fix head 906215dc on preview 5229 (garden incl. Run my answers with a mid-run Stop, Luau full/Lite, journey touch regression; fresh learners 354-361 removed by exact ID). About 20 min; no DB reset/migration/browser suites until CLOSED.
