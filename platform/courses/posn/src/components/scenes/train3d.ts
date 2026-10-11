@@ -110,9 +110,9 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   let shift = 0, backId = 0;
   // The crates of this stop, one per car (the child's own text on each).
   const crates: (THREE.Mesh | null)[] = [];
-  const template = carriageModel.clone(true); const carHeight = fit(template, CAR);
+  const template = carriageModel.clone(true); template.getObjectByName(ROOF)?.removeFromParent(); const carHeight = fit(template, CAR);
   const carParts: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] = [];
-  // The roof slab (carriage-teal) read as a black line edge-on at this camera (the Owner 20:1x): open wagons, crates in view.
+  // The roof slab (carriage-teal, removed above) read as a black line edge-on at this camera (the Owner 20:1x): open wagons.
   template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && mesh.name !== ROOF) carParts.push({ geometry: mesh.geometry, material: painted(mesh.material as THREE.Material), local: mesh.matrixWorld.clone() }); });
   const lampGeo = own(new THREE.SphereGeometry(0.14, 12, 8)); const lampMat = own(new THREE.MeshBasicMaterial({ color: 0xffffff }));
   const lampY = carHeight + 0.08;
@@ -214,9 +214,10 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   };
   // A stop reached: the world slides past (the train pulls on), Tao waves it off, and the cars come in empty.
   // The round whose stop the train has left: its cargo stays behind even while focus stays on it.
-  let pullId = 0; let pulling = false; let departed = -1;
+  // arrived: the new train is in for the departed round (its old marks no longer light anything).
+  let pullId = 0; let pulling = false; let departed = -1; let arrived = false;
   const pullOn = () => {
-    const id = ++pullId, start = performance.now(); playTao('wave', 1.4); hooks.pull = true; pulling = true; backId++;
+    const id = ++pullId, start = performance.now(); playTao('wave', 1.4); hooks.pull = true; pulling = true; backId++; hooks.roll = false;
     const leaving = crates.slice(); let swapped = false;
     stage.animate((_, now) => {
       if (id !== pullId) return false;
@@ -224,7 +225,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       if (t < 0.5) { const e = t / 0.5; shift = -LEAVE * e * e; }
       else {
         // Out of sight: the old cargo and lanterns go with it, and the new train comes in from the far end.
-        if (!swapped) { swapped = true; leaving.forEach(crate => { const k = crate ? crates.indexOf(crate) : -1; if (k >= 0) dropCrate(k); }); lit = new Map(); paint(); }
+        if (!swapped) { swapped = true; arrived = true; leaving.forEach(crate => { const k = crate ? crates.indexOf(crate) : -1; if (k >= 0) dropCrate(k); }); lit = new Map(); paint(); }
         const e = (t - 0.5) / 0.5; shift = LEAVE * (1 - e) * (1 - e);
       }
       placeTrain();
@@ -257,15 +258,16 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     if (hooks.clip !== 'idle' && performance.now() > clipUntil) hooks.clip = 'idle';
     data.stops = String(view?.stops ?? 0);
     data.crates = cars.map((_, k) => (crates[k]?.userData.text as string | undefined) ?? '').join(',');
-    data.lanterns = cars.map((_, k) => k).filter(k => lit.get(k) === 'fits' || (view && k === view.slot && view.mood === 'fits')).join(',');
-    data.looks = cars.map((_, k) => k).filter(k => lit.get(k) === 'look' || (view && k === view.slot && view.mood === 'look')).join(',');
+    const live = view && !(view.round === departed && arrived) ? view : null;
+    data.lanterns = cars.map((_, k) => k).filter(k => lit.get(k) === 'fits' || (live && k === live.slot && live.mood === 'fits')).join(',');
+    data.looks = cars.map((_, k) => k).filter(k => lit.get(k) === 'look' || (live && k === live.slot && live.mood === 'look')).join(',');
     data.pull = hooks.pull ? '1' : '0'; data.roll = hooks.roll ? '1' : '0'; data.clip3d = hooks.clip; data.cue = hooks.cue;
   };
   stage.onFrame(writeHooks);
   const paint = () => {
     if (!view) return;
     cars.forEach((each, k) => {
-      const mark = k === view!.slot && view!.mood !== 'idle' ? view!.mood : lit.get(k);
+      const mark = k === view!.slot && view!.mood !== 'idle' && !(view!.round === departed && arrived) ? view!.mood : lit.get(k);
       const color = mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;
       lampMesh?.setColorAt(k, new THREE.Color(color));
       if (each.halo) { each.halo.material.opacity = mark ? 0.75 : 0; each.halo.material.color.set(mark ? color : LAMP_ON); }
@@ -284,14 +286,14 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       if (!before || before.cars.length !== next.cars.length || before.cars.some((each, k) => each !== next.cars[k])) { clearCrates(); build(next.cars.length); }
       const slot = next.cars.length ? Math.min(next.slot, next.cars.length - 1) : 0;
       // A stop reached pulls the train on; another round (or fewer stops) starts the cars empty at once.
-      if (before && next.stops > before.stops) { departed = before.round; pullOn(); }
+      if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }
       focus(slot);
       // The neutral act (the same for any value): Tao loads the crate with the child's text into the car in play.
       if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); }
       // The react, by the mark only: fits lights and couples the car; look again rolls the train back and Tao checks.
       if (next.phase === 'react' && before?.phase !== 'react') {
-        if (next.mood === 'fits') { jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'whistle'; }
-        else if (next.mood === 'look') { lit.set(slot, 'look'); rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }
+        if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'whistle'; }
+        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }
       }
       sync(next);
       paint();
