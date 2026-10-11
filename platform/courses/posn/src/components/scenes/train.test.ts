@@ -58,7 +58,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
     expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); }");
-    expect(renderer).toContain("if (next.mood === 'fits') { jolt(slot); lit.add(slot); hooks.cue = 'whistle'; }\n        else if (next.mood === 'look') { lit.delete(slot); rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }");
+    expect(renderer).toContain("if (next.mood === 'fits') { jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'whistle'; }\n        else if (next.mood === 'look') { lit.set(slot, 'look'); rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }");
     // The story (the Owner 18:40): box k = car k by layout; a stop reached (a round with no look again) pulls the train on.
     const scene = read('./TrainScene.tsx');
     // Relief 19:06: the beat follows the committed box (row, column, text) after Enter or Tab; stops count settled fitting
@@ -73,7 +73,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('const want3d = want3dHere && !pinnedAway;');
     expect(read('../../trace.css')).toContain('.trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}');
     // A pull clears only the crates that were there when it started.
-    expect(renderer).toContain('const leaving = crates.slice(); let cleared = false;');
+    expect(renderer).toContain('const leaving = crates.slice(); let swapped = false;');
     // Relief 19:33 P2 2: the stop's cargo and lanterns come from the table (both copies, a remount and a revisit agree),
     // held through a beat; the 3D syncs them at idle, outside a pull.
     expect(scene).toContain('if (phase === \'idle\') heldCargo.current = { cargo: cargoNow, lanterns: lanternsNow };');
@@ -83,8 +83,13 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(read('../../TracePlayground.tsx')).toContain('setGameOut(was => seen < (was ? GAME_BACK_PX : GAME_SEEN_PX));');
     // Relief 19:59 P2 2: after a pull the round that left keeps no cargo, even while focus stays on it.
     expect(renderer).toContain('const gone = next.round === departed;');
-    expect(renderer).toContain('world.position.x = STOP * (t * t * (3 - 2 * t));');
-    expect(renderer).toContain('if (before && next.stops > before.stops) { lit = new Set(); departed = before.round; pullOn(); }');
+    expect(renderer).not.toContain('world.position.x = STOP');
+    expect(renderer).toContain('if (before && next.stops > before.stops) { departed = before.round; pullOn(); }');
+    // The Owner 20:1x/20:2x: the roof slab is left off (it read as a black line), the train leaves and a new empty one
+    // rolls in, and the lanterns show the mark: green for fits, coral for look again.
+    expect(renderer).toContain("if (mesh.isMesh && mesh.name !== ROOF) carParts.push(");
+    expect(renderer).toContain('const e = (t - 0.5) / 0.5; shift = LEAVE * (1 - e) * (1 - e);');
+    expect(renderer).toContain("const color = mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;");
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };

@@ -127,7 +127,10 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
     let text = ''; for (let c = k; c < (rows[r]?.length ?? 0); c += carCount) if (settled(c) && norm(rows[r]![c] ?? '')) text = norm(rows[r]![c] ?? '');
     return text;
   });
-  const lanternsNow = Array.from({ length: carCount }, (_, k) => views.some((each, c) => c % carCount === k && each?.mark === 'fits'));
+  const lanternsNow = Array.from({ length: carCount }, (_, k) => {
+    const marks = views.filter((_, c) => c % carCount === k).map(each => each?.mark);
+    return marks.includes('look') ? 'look' as const : marks.includes('fits') ? 'fits' as const : '' as const;
+  });
   const heldCargo = useRef({ cargo: cargoNow, lanterns: lanternsNow });
   if (phase === 'idle') heldCargo.current = { cargo: cargoNow, lanterns: lanternsNow };
   const sprouted = useRef(new Set<number>());
