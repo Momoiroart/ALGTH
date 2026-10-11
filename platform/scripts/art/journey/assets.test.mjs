@@ -88,7 +88,21 @@ describe('P2 asset contract',()=>{
       mixer.setTime(0);asset.scene.updateMatrixWorld(true);const start=body.getWorldPosition(new Vector3());
       mixer.setTime(.4);asset.scene.updateMatrixWorld(true);const change=body.getWorldPosition(new Vector3()).sub(start);
       expect(change.y).toBeGreaterThan(.2);expect(Math.abs(change.x)+Math.abs(change.z)).toBeLessThan(.0001);
-      expect(asset.scene.getObjectByName('left-arm')).toBeUndefined();action.stop();
+      expect(asset.scene.getObjectByName('left-arm')).toBeUndefined();
+      // Inspect the exported rig in world space: ground compression, airborne stretch, rest.
+      const pose=t=>{
+        mixer.setTime(t);asset.scene.updateMatrixWorld(true);
+        const origin=body.getWorldPosition(new Vector3());
+        const rest=body.matrixWorld.clone();
+        // Bone-local Z is Blender's vertical axis (glTF scene transforms it to world Y).
+        const height=new Vector3(0,0,1).applyMatrix4(rest).sub(origin).length();
+        return {y:origin.y,height};
+      };
+      const base=pose(0);
+      for(const t of [.1,.7]) {const p=pose(t);expect(p.y).toBeCloseTo(base.y,4);expect(p.height).toBeLessThan(base.height*.95);}
+      for(const t of [.2,.4,.6]) {const p=pose(t);expect(p.y).toBeGreaterThan(base.y+.05);expect(p.height).toBeGreaterThan(base.height*1.02);}
+      expect(pose(.8).height).toBeCloseTo(base.height,4);
+      action.stop();
     }
   });
   it('ships all six Lite plates within budget and total Medium assets below 3.5MiB',()=>{

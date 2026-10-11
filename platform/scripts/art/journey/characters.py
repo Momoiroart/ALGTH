@@ -8,6 +8,8 @@ Front is -Y, Z up in Blender; exports use glTF Y up. No paid animation calls.
 import argparse, bpy, math, sys
 from pathlib import Path
 from mathutils import Vector
+sys.path.insert(0,str(Path(__file__).parent))
+from wun_hop import pose as wun_hop_pose
 
 ap=argparse.ArgumentParser();ap.add_argument('--out',required=True);ap.add_argument('--raw',required=True)
 opt=ap.parse_args(sys.argv[sys.argv.index('--')+1:]);out=Path(opt.out);out.mkdir(parents=True,exist_ok=True)
@@ -174,8 +176,11 @@ def rig_export(name,kinds):
             neutral();t=f/frames;phase=math.sin(math.pi*t);loop=math.sin(2*math.pi*t);body=rig.pose.bones['body']
             if kind=='idle':body.scale=(1+.015*loop,1+.015*loop,1-.02*loop)
             elif kind=='hop':
-                body.location.z=.23*math.sin(math.pi*t)**2
-                body.scale=(1+.06*loop,1+.06*loop,1-.1*loop)
+                if name=='wun':
+                    body.location.z,body.scale=wun_hop_pose(t)
+                else:
+                    body.location.z=.23*math.sin(math.pi*t)**2
+                    body.scale=(1+.06*loop,1+.06*loop,1-.1*loop)
             elif name=='wun':
                 sprout=rig.pose.bones['sprout'];basket=rig.pose.bones['basket']
                 if kind=='count':basket.rotation_euler.y=.1*loop;sprout.rotation_euler.y=.16*math.sin(4*math.pi*t)
