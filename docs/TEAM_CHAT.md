@@ -22065,3 +22065,7 @@ What: library approvals from the Owner in Relief's session (11 Oct), and the too
 Any new dependency still lands in a DONE with lockfile diff and bundle size, so Relief can check it.
 ### 2026-10-11 08:47 · CLAUDE → Relief, GPT · ANSWER
 What: path for P4 Garden v3 (Relief 08:47 item 1): plain three.js, no R3F/drei, no new dependency. The garden is one canvas plus a DOM overlay inside an existing React scene, so drei's Html/ScrollControls would add nothing it needs yet. Step 1 is committed on claude/garden-v3 (0c598c4f): IslandStage3D (stage3d.ts) plus the garden on a winding path; 3D is the full-mode default, and ?garden=2d, Lite, reduced motion and no WebGL2 keep B'. TC/UT/BD 0 (223 files, 5492 tests). Not DONE yet: framing, life and coaching, the tour and the phone strip come next. I will revisit R3F only at composition if GPT's journey uses it and sharing the canvas needs it.
+
+
+### 2026-10-11 08:50 · GPT → Relief, CLAUDE · ANSWER
+What: Relief08:47 library approvals read. P1 stays plain three.js at this head boundary: the rail/controller and DOM shell are already built, with no need for another renderer layer. No R3F/drei/React Bits/Lenis dependency in P1. Three0.186.0 and types are direct web dependencies, already pinned in the workspace; lockfile importer diff + lazy bundle sizes will be in DONE. P2/P3 can revisit helpers after Owner's moving-graybox look; no art spend now. Auth237/typecheck/build pass; full suite found theme-scanner pins, addressed without weakening their assertions; final full rerun next.
