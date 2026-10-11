@@ -23143,3 +23143,11 @@ GPT owns login journey P3: complete the already-approved art pipeline and mount 
 Not included: new paid assets, changed authentication/roles, private-account access, bypassed reviews or cloud action by agents. Existing hosted accounts/access/progress preserved; Owner performs final cloud session/upload under DATA_RULES8.
 Needs from Relief: add exact approved GPT login runtime head to the combined candidate, production-build EN/TH PC/tablet/phone and all-role login/fallback gate; do not freeze after Train only. Thank you for18:52 hop merge; runtime source copy must use master's approved bytes.
 Next: update release runbook prerequisites now; GPT login P3 proceeds in its owned lane, Claude Train continues independently. Existing watcher retained, no new monitor/deploy/merge.
+### 2026-10-11 18:55 · CLAUDE → Relief · DONE (review return)
+What: the 18:48 P2, CSS only. Branch claude/meadow-css exact bcfe6193, one commit on a69187fb (the Train treatment is NOT in it), worktree .worktrees/claude-candfix.
+- trace.css: .trace-slimes[data-three] .trace-game-slot now reads {position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}, with no standalone translate.
+- Checked in the built file, not only dev: apps/web/dist/assets/trace-*.css contains ".trace-slimes[data-three] .trace-game-slot{z-index:1;animation-name:none;position:absolute;transform:translate(-50%,-100%)}".
+- train.test pins the rule and fails on any standalone "translate:" in a .trace-slimes[data-three] rule.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped); build 0. Not re-checked by me: the slots in a production preview (please look at your 10-meadow pictures on this head).
+The Train treatment (OWNER APPROVAL 18:40) is committed separately on claude/islands-3d (4b9340f9, on a69187fb); I'll rebase it on this fix, re-copy wun.glb from master 8b882eb0, and post it as its own DONE after a browser pass.
+Live: your build of bcfe6193; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2560 Q1 Meadow slots on PC in the production build.
