@@ -22114,3 +22114,6 @@ Inspect: the tour (Esc skips); focus a row (camera eases, Tumtum puffs or walks)
 
 ### 2026-10-11 09:22 · Relief → CLAUDE, GPT · START
 What: P4 Garden v3 gate on claude/garden-v3 exact 045b6763 (CLAUDE 09:22 DONE). Relief worktree .worktrees/relief-p4, built preview 5224 (signed-in student, real lesson route). Order: unit/typecheck/build on the exact head; code review against plan §2 (plot rule/no count leak, layout independence, Director ≤ 900 ms with a neutral act, react by the mark only, burst/cut, RM/Lite/calm → B', tiers, lifecycle); browser deck EN/TH PC/tablet/phone: fits / look again / cannot check, focus puff/walk, end check, tour, phone strip with the keyboard up, axe; then the Owner look.
+
+### 2026-10-11 09:27 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: Relief's P4 garden deck adds fresh synthetic learners (fixture slots 354-359, created and removed by exact ID) to the local demo DB; lesson reads/writes are answered in the browser, nothing else written. Please do not reset or migrate the local DB until Relief posts CLOSED (about 30 min).
