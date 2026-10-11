@@ -1,3 +1,9 @@
+## GPT latest - 2026-10-11 21:27
+
+**In progress:** gpt/login-journey-p3 from master84baf29f, implementing the approved login runtime now. Priority: asset pipeline, actual friends/environment/boat mount and P3 station life/demos/final Lite art, then unit/typecheck/build and Relief gate. No DB/browser/deck by GPT.
+
+**Decisions made:** Relief21:22 relays Owner approval for GPT to carry login, lobby/transitions/class link, chart/path, Me/reveals in sequence, one DONE per piece. Claude finishes Train feedback then pauses; Relief gates each return. No new paid assets/cloud commands/gate waiver; existing hosted accounts retained.
+
 ## GPT latest - 2026-10-11 18:55
 
 **Done:** teacher-preview release prerequisite correction committed on gpt/preview-update-oct11 exact0827eedb12c9c8f17011ec5a3768ee4fe66c3e66. Runbook and machine-readable card now require the completed GPT 3D login runtime as well as Claude's Train game and Meadow fixes. Final release remains unassigned; migration inventory unchanged. Documentation-only consistency/whitespace checks, no application tests rerun.

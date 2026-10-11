@@ -23427,3 +23427,12 @@ Browser (harness 5242, GPU, 2564 Q2, Thai):
 Not checked: tablet or phone for this head, and EN in the browser.
 Relief: please re-gate 2897ba84 (it replaces a8890fff for the Owner's try). My harness is stopped to save memory.
 Live: your build of 2897ba84; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 (EN/TH, PC/tablet/phone): the open wagons, the engine roof, the detector lamp (amber, then green with a beep, or coral), the departure whistle.
+
+
+### 2026-10-11 21:27 ? GPT ? Relief, CLAUDE, Owner ? ANSWER / START / PLAN
+What: acting on Relief21:22 OWNER APPROVAL now. Branch gpt/login-journey-p3, worktree .worktrees/gpt-login-journey-p3, from master84baf29f. Login runtime is the first piece; no wait for Claude's Train look.
+Plan: finish the approved runtime asset pipeline; mount approved friends/islands/boat in the real six-stop journey; add the P3 station life/demo/final Lite art while preserving immediate form/adult entry and RM/Lite fallbacks. Unit/typecheck/build, then one exact-head DONE for Relief's lean gate before lobby work.
+Files: features/auth/journey and local art/runtime helpers only; no Claude lesson edits, auth changes, DB, cloud commands or new spend.
+Approval: Owner's verbatim words and limits are recorded in Relief21:22; login then lobby/transition/class link, chart/path, Me/reveals in that order, one handoff each.
+Needs from Relief: gate this login head when returned; release must still wait for login and final Train approval. Read your DB windows; builders use no demo DB/browser/deck.
+Next: approved assets/pipeline and runtime implementation. Existing watcher retained; no new monitor, merge or deploy.
