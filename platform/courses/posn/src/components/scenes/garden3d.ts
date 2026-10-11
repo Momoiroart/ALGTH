@@ -92,6 +92,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // Filled after the model loads; declared here so a failed load can still dispose everything (review: TDZ in the catch).
   let fogSprites: THREE.Sprite[] = [];
   let mokFace: ReturnType<typeof createMok> | undefined;
+  // Filled once the model is in: freed on dispose (the parsed GLB is shared by later mounts and is not freed here).
+  let mixerRef: THREE.AnimationMixer | undefined; let tumtumRef: THREE.Object3D | undefined; let outlineRef: THREE.Material | undefined;
   // The look-again stake's board: a drawn "?" (the Owner 10:03 saw a blank white plane), wood on the other faces.
   const signFace = signTexture();
   const signMat = new THREE.MeshBasicMaterial({ map: signFace ?? undefined, color: signFace ? 0xffffff : SIGN });
@@ -101,7 +103,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     leaf: new THREE.SphereGeometry(0.14, 8, 6), bud: new THREE.SphereGeometry(0.09, 8, 6), post: new THREE.BoxGeometry(0.05, 0.55, 0.05), sign: new THREE.BoxGeometry(0.3, 0.24, 0.04),
     stone: new THREE.CylinderGeometry(0.22, 0.24, 0.06, 10), cloud: new THREE.SphereGeometry(0.5, 14, 10), eye: new THREE.SphereGeometry(0.055, 8, 6), body: new THREE.CylinderGeometry(0.13, 0.13, 0.26, 12), cap: new THREE.CylinderGeometry(0.09, 0.11, 0.05, 12), cheek: new THREE.SphereGeometry(0.04, 12, 8), lid: new THREE.SphereGeometry(0.05, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), board: new THREE.PlaneGeometry(0.3, 0.24), bed: new THREE.CylinderGeometry(0.85, 0.9, 0.08, 20), lane: new THREE.BoxGeometry(1, 0.08, 1), lantern: new THREE.SphereGeometry(0.16, 10, 8), fx: new THREE.SphereGeometry(0.12, 8, 6),
   };
-  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); soft.dispose(); fogSprites.forEach(each => each.material.dispose()); haloMat.dispose(); mokFace?.dispose(); signFace?.dispose(); cheekMat.dispose(); lidMat.dispose(); signMat.dispose(); scenery.dispose(); stage.dispose(); };
+  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); soft.dispose(); fogSprites.forEach(each => each.material.dispose()); haloMat.dispose(); mixerRef?.stopAllAction(); if (mixerRef && tumtumRef) mixerRef.uncacheRoot(tumtumRef); outlineRef?.dispose(); mokFace?.dispose(); signFace?.dispose(); cheekMat.dispose(); lidMat.dispose(); signMat.dispose(); scenery.dispose(); stage.dispose(); };
 
   // Tumtum and Mok from Meshy (the Owner 10:28: "make it cute and have rich animation"; garden-assets/provenance.json):
   // Tumtum from GPT's approved sheet views, one rigged mesh with five clips; Mok's puffy body (his face is drawn in code).
@@ -148,7 +150,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     [-1, 1].forEach((side, i) => place(lids!, i, side * EYE_X, EYE_UP, 0.02, [1.25, 1, 0.6]));
     lids.visible = false; head.add(lids);
   }
-  const mixer = new THREE.AnimationMixer(tumtum);
+  const mixer = new THREE.AnimationMixer(tumtum); mixerRef = mixer; tumtumRef = tumtum; outlineRef = outline;
   // The clips' key parts (the Meshy clips run 5-11 s): the crouch to plant, the jump, the head scratch, the wave; the sway loops.
   const FPS = 30;
   const cut = (name: string, from: number, to: number, speed: number) => {
@@ -326,6 +328,14 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     });
   };
 
+  // A new beat starts from rest whatever the last react was (Relief 11:36: a fits "whoa" and jump carried into the next act):
+  // Mok calm and upright, no squint, no queued wave, and any one-shot clip back to the sway before the act's crouch.
+  const freshBeat = () => {
+    if (!lifted) moodOf('calm');
+    whoaUntil = 0; tumbleId++; mok.rotation.z = 0; happyUntil = 0; waveNext = false;
+    if (playing && playing !== actions.idle && playing !== actions.plant) play(actions.idle, 0.1);
+  };
+
   // The lantern floats to the plot in focus (with the camera's move, outside the beat).
   const floatLantern = (to: { x: number; z: number }) => {
     // Only the newest float writes the lantern (review: overlapping floats fought, then it jumped).
@@ -423,7 +433,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       // so reading it mid-typing would thicken the fog for no answer.
       // It only ever thins (review: a look-again round that lowered the share thickened the fog, punishing a wrong value).
       const share = next.rounds.length ? next.rounds.filter(each => each.sprout).length / next.rounds.length : 0;
-      if (firstFog) thin = share; else if (changed && (phase === 'react' || phase === 'idle')) thin = Math.max(thin, share);
+      if (firstFog || !next.rounds.length) { thin = share; pushes = 0; } else if (changed && (phase === 'react' || phase === 'idle')) thin = Math.max(thin, share);
       const lastK = (open.at(-1)?.row ?? next.given) - next.given;
       const pushed = changed && phase === 'react' && director.verdict === 'fits';
       // Each fitting react also leaves a lasting step back and a little less fog (capped), so a push never just bounces.
@@ -471,10 +481,11 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       // The Director picks the clip: rest at highlight, dig then plant or one drip in the act, fits / look at react
       // (saved and pattern rest), idle breathing between beats.
       if (!changed) { /* the clip already running for this phase carries on */ }
-      else if (phase === 'highlight') { /* he rests in his sway until the act */ }
+      else if (phase === 'highlight') freshBeat();
       else if (phase === 'act') {
         // The neutral act: the same crouch-and-plant for any value (a quicker dip for any other line's drip).
         const started = phaseAt;
+        freshBeat();
         if (actions.plant) { actions.plant.timeScale = act === 'work' ? 3.4 : 2.5; const before = playing === actions.plant ? null : playing; playing = null; play(actions.plant, 0.12); before?.fadeOut(0.12); }
         stage.animate(() => phase === 'act' && performance.now() - started < (act === 'work' ? 360 : 480));
       } else if (phase === 'react') {

@@ -251,6 +251,16 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     return () => watch.disconnect();
   }, [wide]);
   const pinned = !wide && focusColumn !== null && gameOut;
+  // The pinned game takes the top of the screen after the box was scrolled into view, so bring the typed box back above the
+  // keyboard once the pin is up (Relief 11:36: a phone with the keyboard up kept its last pixels under the keyboard).
+  useEffect(() => {
+    if (!pinned) return;
+    const timer = setTimeout(() => {
+      const box = document.activeElement as HTMLElement | null;
+      if (box?.closest?.('.trace-scratch table')) box.scrollIntoView?.({ block: 'nearest' });
+    }, 60);
+    return () => clearTimeout(timer);
+  }, [pinned]);
   const generation = useRef(0); const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; }; }, []);
 
