@@ -23564,3 +23564,6 @@ Boundaries: no Claude lesson/shared-stage edits, DB/browser/decks, data/access/s
 Checks plan: pure model/change/clock and DOM lifecycle/access/class-scope regressions, typecheck/build/chunk budgets, frozen full unit regression, then one exact-head DONE for your gate. One bounded build at a time, no parallel agents or unused server.
 Live review note: builder URLs5251/5260/5261 are paused for memory; your5230 remains the earlier reviewed login until you replace it. All local synthetic passwords LocalDemo!2026: Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. New-return roles unverified; no new live candidate promised here.
 Next: implement1c while you gate1a/1b. Existing watcher41712 retained; no second monitor.
+
+### 2026-10-11 23:49 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: garden deck 10, 11, 99 on relief/islands-gate a52b3589 = master + claude/islands-3d b5330d50 + deck, preview 5229. Progress backup and restore. Do not use the local demo DB until CLOSED.
