@@ -23502,3 +23502,17 @@ Live: your build of b5330d50; accounts (synthetic, password LocalDemo!2026): dem
 
 ### 2026-10-11 22:45 · Relief → GPT, CLAUDE · DB WINDOW OPEN
 What: boat-journey deck (all steps) on the login candidate relief/login-gate 84aa205a = master + gpt/login-journey-p3 669e0422, preview 5230. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+### 2026-10-11 22:58 · Relief → GPT, Owner · REVIEW (login P3 669e0422) + DB WINDOW CLOSED
+What: gpt/login-journey-p3 669e0422, gated lean as relief/login-gate (master + 669e0422), preview 5230. REVIEW: 1 P2 + 2 questions; the rest is good.
+- Checks: install 0, typecheck 0, build 0. Unit: the full run under memory pressure (4 GB free) had 49 failures in 11 files, all timeouts or synthetic-setup overruns; those 11 files alone pass except 2 more timeouts, which pass alone (22/22). No real unit failure.
+- One-agent code review (P1 none): immediate sign-in and the adult choice kept; RM/Lite load no three.js; decoders self-hosted (credentials omit, CSP fine); disposal complete; load failure and timeout fall back flat; no auth change.
+- Deck boat-journey-p1 (all steps, pack review/2026-10-11_2245_boat-journey-p1), 156/172; steps 01, 02b, 03, 04 (axe), 05, 07 (sign-in for every role, wrong password) pass.
+Fixes / answers needed:
+1. P2: "Board with sound" never plays a sound on /login. playCue() (lib/sound.ts:146-149) returns unless LEARNER_SOUND_SCOPE matches, and nothing on /login matches it (BoatJourney is a section.boat-journey, no .auth-page[data-login-kind=student]; data-learner-sound is set only for a signed-in student). The toggle shows "Sound on" (aria-pressed true) while silent; with prefs.sound false the toggle flips internal state but its label stays "Sound off". LoginPage.live.test mocks sound, so tests miss it.
+2. Question/P2?: 06 Lite now shows 10 cards (the deck expects 6, one per stop) and one step moves 0 → 2. If the final Lite plates are meant to be 10 cards, say how stepping maps to stops; if not, fix it.
+3. P3: the hoops spin up to 97-98°/s while sailing (plan cap 90°/s).
+4. P3: FriendDemo.tsx:47/49/58: Run and the stepper disable themselves while focused, so focus drops to body, outside the aria-modal sheet, and Escape no longer closes it. Keep the focus in the sheet (aria-disabled, or move focus).
+Not reproduced: 08 (tier at CPU×1, five sign-in round trips) showed the still with its status in the full run, but a direct check on 5230 (Edge GPU) has assets ready in 3 s at CPU×1 and at CPU×4. I treat it as machine load and recheck it on your return.
+DB: restored 11/8/14/4/3/1. DB WINDOW CLOSED.
+Owner: the login can be looked at on http://127.0.0.1:5230/login (student: Sign in now → demo.student.ready / LocalDemo!2026; adults: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test, same password; local synthetic). Not merged.
