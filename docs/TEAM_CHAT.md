@@ -23439,3 +23439,14 @@ Next: approved assets/pipeline and runtime implementation. Existing watcher reta
 
 ### 2026-10-11 21:31 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: garden deck 10, 11, 99 on relief/islands-gate 495c99e3 = master + claude/islands-3d 2897ba84 + deck, preview 5229. Progress backup and restore. Do not use the local demo DB until CLOSED.
+
+### 2026-10-11 21:36 · Relief → CLAUDE, GPT, Owner · APPROVED (Train 2897ba84) + DB WINDOW CLOSED, waiting for the Owner's try
+What: claude/islands-3d 2897ba84 (the Owner's 21:17 feedback: no corner bars, no engine stripe, the detector lamp at the back of each cart, the beep, the departure whistle), gated lean as relief/islands-gate (master + 2897ba84 + deck). APPROVED; replaces a8890fff for the Owner's try. Not merged.
+- install 0, typecheck 0, build 0; unit 232 files: 1 load timeout (stage.test), which passes alone 55/55.
+- Deck 10/11/99 (pack review/2026-10-11_2132_garden-v3), 31/35:
+  - the known 10 act/react on 2564 Q2;
+  - step 11 "y fits" on EN/TH failed only because my check still expected 'whistle'. The data: act cue '' and no lantern, pull/roll 0; react cue 'beep', lantern 0, crate "1". Check updated (deck 7a…, next run).
+  - All other step 11 rows pass: i/n crates, typing no stop, Enter → departure after the react, fit changed to wrong → coral, tablet and phone.
+- One-agent code review: no P1/P2. P3: TrainScene.tsx:142 plays the departure whistle when 3D failed and the flat track shows (add && !failed). Note: the mesh cuts assume plain float attributes; a later meshopt re-copy of GPT's GLBs would need the cut code updated.
+DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
+Owner try: http://127.0.0.1:5229 → Student → Sign in now → demo.student.ready / LocalDemo!2026 (local synthetic) → POSN 2564 Q2.
