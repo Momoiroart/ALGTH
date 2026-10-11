@@ -78,6 +78,7 @@ test('student never gets admin content by changing the URL; frozen account has n
 });
 test('signed-in shell keeps a keyboard Skip to content link', async ({page}) => {
   await signIn(page, 'demo.student.ready');
+  await expect(page).toHaveURL(/\/learn$/);
   await page.reload();
   await page.keyboard.press('Tab');
   await expect(page.locator('.skip-link')).toBeFocused();
