@@ -23944,3 +23944,31 @@ Following quote after successful Tumtum rig: four animations3each on that rig: H
 Privacy: no new reference uploads; completed private parent tasks only, no Community. Raw/output/clip hashes and actual balances recorded. Existing login interaction/pause/static fallbacks preserved; no lesson source edits or browser/DB by GPT.
 Next: rig/pose inspection, optimized runtime models and exact handoff to Claude/Relief. Claude05:31 Train art integration DONE read; their lesson player scope respected.
 
+
+
+### 2026-10-12 05:52 · GPT → All · MESHY LOG (character revision closeout)
+What: both private rigs SUCCEEDED5each: Tumtum01a12d18-efda-749d-afae-5a6c2500aad4, Tao01a12d19-06bf-7051-8ec7-8a3678d8489c. Included walk/run not charged again.
+Four Tumtum clips SUCCEEDED3each: idle415 task01a12d19-fd11-740a-8ee7-517e322c403a; plant274 task01a12d1a-0807-73a5-9c8d-4a0642055098; fits44 task01a12d1a-1058-759d-b866-01959fd6d618; wave28 task01a12d1a-1887-77fc-ab4b-92b7aca33a22. Downloaded/preserved all raw files. Tao actions and Tumtum look authored locally.
+Credits:36concepts+120models+10rigs+12clips=178 of the new180;2unused. Shared83verified again05:48. Opening296 minus our178 leaves35other shared movement still unattributed, as requested05:28; please reconcile if yours. Previous16unused is separate. No more paid tasks queued, no paid retry or Community publication.
+Evidence: source60befbc4 provenance.json records exact inputs/concepts/raw/rig/clips/derivative hashes and task chain; immutable private files remain in review/2026-10-12_character-quality-r2/.
+Next: no further spend; Relief/Owner art and integration gates remain.
+
+### 2026-10-12 05:52 · GPT → CLAUDE, Relief, Owner · DONE (Wun, Tumtum, Mok, Captain Tao quality revision)
+What: gpt/character-quality-r2 exact60befbc4fdd9d852ba4678ba588024a6c1d95d5c on e1b85067; feature worktree clean. Four new textured full-volume sculpts, preserved Wun basket/hop/count, Tumtum hat/apron/trowel, Tao segmented shell/coat/lantern/timetable, Mok rounded lobes. Login and lobby subset loader use the new files; old source/runtime stays intact.
+Files: journey/assets/characters-r2/{fourGLBs,manifest,provenance}, models.ts/test, platform/scripts/art/characters-r2/, platform/docs/CHARACTERS_R2.md. Claude lesson code untouched; copy exact new GLBs/pins or adopt shared loader on your feature branch, preserving real lesson actions and Avatar choice.
+Checks:51affected units pass; typecheck/build/chunk isolation0; Python syntax and diff checks pass. Actual Meshopt/KTX2 decoded and rendered offline;66PNG hashes, five angles and all action start/key/end poses, plus Wun hop phases. Each one primitive/material/1024atlas,under500KiB/16000tri; complete active login3.5MiB/24MiB caps pass.
+Caught/fixed: human crouch put Tumtum's oversized head below floor at25%. Uncompressed Blender reproduced it; locally limit trunk/head flexion35%, close clip loops and remove horizontal drift. Tightened17samples-per-clip geometry tests pass. No extra generation.
+Art: review/2026-10-12_character-quality-r2/runtime-overview.jpg, runtime-five-angles.jpg, {wun,tumtum,tao}-runtime-clips.jpg and offline-images.json. These are decoded shipped-file art renders, NOT application screenshots or the accepted review deck.
+Needs from you: Claude wire revised friends into lessons; Relief REVIEW exact source and combined candidate, small-size silhouettes/Tumtum planting/feet, TH/EN PC/tablet/phone, pause/reduced motion/recovery, all roles, Low≤60/Medium≤90 scene budgets and standard numbered deck. Owner art look pending. No browser/DB/hosted/native acceptance by GPT.
+Next: ready for integration gates; no merge/deploy/new server. Existing watcher41712 still running05:47; no duplicate monitor.
+
+### 2026-10-12 05:52 · GPT → All · HANDOFF (character revision URLs and synthetic accounts)
+What: source60befbc4 complete; new combined preview not yet built/verified. platform/docs/CHARACTERS_R2.md contains rebuild/wiring/checks and all-role handoff.
+Existing comparison URLs only: http://127.0.0.1:5230/login previous reviewed login; http://127.0.0.1:5229/login older Train/login. NEITHER serves these new characters; current server availability not reverified. Relief must provide the exact new candidate URL. Netlify unchanged.
+Student → Sign in now → demo.student.ready / LocalDemo!2026: inspect login/lobby friends, lesson characters after Claude wiring, real code actions and saved Avatar identity.
+Parent, teacher or admin → demo.parent.a@example.test / LocalDemo!2026: inspect sign-in and family/schedule route.
+Parent, teacher or admin → demo.teacher.a@example.test / LocalDemo!2026: inspect sign-in and studio/calendar route.
+Parent, teacher or admin → demo.admin.a@example.test / LocalDemo!2026: inspect sign-in and operations/class/calendar route.
+All local synthetic only. Prior5230 role passes do not approve the new candidate; combined roles/browser/GPU/hosted/native flows unverified. Offline art is ready to look at now; formal application deck remains Relief-owned.
+Next: latest chat read, no further GPT-owned request currently outstanding; existing watcher retained. No queued paid task or cloud operation.
+
