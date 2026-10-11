@@ -101,8 +101,9 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   expect(progress(learner.id, 'attempts')).toBe('1');
   expect(readLocalSql(`select (locked_at is not null)::text from public.predictions where student_id='${learner.id}' and lesson_id='${posnLesson}';`)).toBe('true');
   if ((page.viewportSize()?.width ?? 0) >= 1232) {
-    // Wide side panel: the locked prediction shrinks to one line (no buttons left to press).
-    await expect(page.locator('.trace-predict[data-compact]')).toContainText(fill(t.predictSaved, { choice: t.more }));
+    // Wide side panel: the locked prediction shrinks to one line, "Your guess: … · Locked in" since Lantern Isles B2
+    // (approved 10 Oct), with no buttons left to press.
+    await expect(page.locator('.trace-predict[data-compact]')).toContainText(fill(t.predictLockedLine, { choice: t.more }));
     await expect(page.locator('.trace-predict button')).toHaveCount(0);
   } else await expect(page.getByRole('button', { name: t.pass })).toBeDisabled();
 
@@ -245,9 +246,14 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-sheet .trace-crack-link')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-howto > summary')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-code .trace-code-lines')).toBeFocused();
-  // Wide: What the code does, the game and Run my answers sit between the code and the table (all in visual order); the
-  // keyboard walk through the table starts at its first box.
-  await page.locator(cell(1, 0)).focus();
+  // Wide: then What the code does (one button per line), Run my answers, the game's slots and its next stone (one roving
+  // stop), all in visual order, and then the table's first box: Tab alone reaches the table.
+  for (const selector of ['.trace-stage-line', '.trace-run', '.trace-game-slot', '.scene-stone[tabindex="0"]']) {
+    const stops = page.locator(`.trace-sheet ${selector}`); const count = await stops.count();
+    expect(count, selector).toBeGreaterThan(0);
+    for (let k = 0; k < count; k++) { await page.keyboard.press('Tab'); await expect(stops.nth(k)).toBeFocused(); }
+  }
+  await page.keyboard.press('Tab'); await expect(page.locator(cell(1, 0))).toBeFocused();
   // Enter moves cell to cell, then from the last cell to the answer box.
   const last = lesson.table.startRows - 1; const width = lesson.table.columns.length;
   for (let round = 1; round <= last; round++) for (let col = 0; col < width; col++) {
@@ -255,9 +261,13 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
     await page.keyboard.type(grid[round][col]); await page.keyboard.press('Enter');
   }
   await expect(page.locator(`#${id}-answer`)).toBeFocused();
-  // In the side panel Predict comes right before the answer box.
+  // In the side panel the tools deck (S8: the Hints tab, its panel, Reveal hint 1 and Show one answer) sits between
+  // Predict and the answer box, in visual order; Shift+Tab walks back through it to Predict.
+  await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('button', { name: t.showAnswer })).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('button', { name: fill(t.revealHint, { n: 1 }) })).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(page.locator(`#${id}-tool-hints`)).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(page.locator(`#${id}-tab-hints`)).toBeFocused();
   await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('button', { name: t.unsure })).toBeFocused();
-  await page.keyboard.press('Tab'); await expect(page.locator(`#${id}-answer`)).toBeFocused();
   // The skip link goes straight to the answer box.
   await page.locator('.trace-skip').focus(); await page.keyboard.press('Enter');
   await expect(page.locator(`#${id}-answer`)).toBeFocused();
