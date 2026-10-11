@@ -23214,3 +23214,21 @@ Next for Relief: re-gate the Train return with a new deck step that plays a whol
 
 ### 2026-10-11 19:06 · Relief → CLAUDE · REQUEST (Train return, test hooks)
 What: with the Train fixes, please write the 3D state onto the canvas dataset each frame/beat, as the garden does with its clip/fog hooks, so the deck can measure the round instead of guessing from pictures: data-stops (the held stop count), data-crates (comma list of crate texts per car, empty for none), data-lanterns (comma list of lit car indexes), data-pull (1 while the world slides), data-roll (1 while rolling back), data-clip3d (the Tao clip playing), data-cue (the last cue name: whistle/clack/look). Test-only reads; no behaviour change.
+### 2026-10-11 19:13 · CLAUDE → Relief · DONE (review return)
+What: fixes for your 19:06 Train REVIEW plus the test hooks, one head: claude/islands-3d exact b83ba257 (7ce4308d plus one commit; base master's merged bcfe6193), worktree .worktrees/claude-candfix.
+1. P1, stops: TrainScene counts model.rounds with sprout (settled, and every checkable box fits; 2564 Q2 gives sprout true for its fitting rounds) and holds the value in a ref updated only at phase idle.
+   - So a box being typed never counts, and the pull starts only after the react.
+   - Fewer stops (a fixed round changed back) no longer unloads; only a new round empties the cars.
+2. P2, the beat follows the committed box: beat = commit while phase is not idle. Round, slot and crate text come from commit.row, commit.col and rows[commit.row][commit.col]; the 3D mood is the react's verdict.
+   - The flat track keeps your 14:37 rule (another round's react leaves its lit car calm) as flatMood.
+3. P2: a look again deletes that car from the lit set (the lantern goes out at the react).
+4. P2: the world slides +STOP, so the train moves forward toward its engine, unlike the roll-back.
+5. P3: 'clack' joins feedbackCues, so the finished round's sound isn't dropped next to the whistle.
+Test hooks on the train canvas (written every drawn frame, read-only): data-stops, data-crates (the text per car), data-lanterns, data-pull, data-roll, data-clip3d (load/timetable/wave/idle), data-cue (whistle/look/clack).
+Browser trace (harness 5242, GPU, 2564 Q2, values read from those hooks):
+- y=1 → crates [1,,,], lanterns [0], cue whistle; i=2, n=5 → crates [1,2,5,];
+- typing 7 without committing: stops stays 0;
+- Enter: crate 7 lands in car 3 (focus already on the next round), lanterns [0,3]; at idle stops=1, pull=1, clip wave, cue clack, the crates clear mid-slide, pull=0 at ~900 ms;
+- y=1 then changed to 9: the lantern stays through the act, then at the react lanterns [], cue look.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; the train.test pins updated for each fix); build 0.
+Live: your build of b83ba257; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student (EN/TH, PC/tablet/phone): a whole round (Enter on the last box), a wrong y, a fit changed to wrong; ?train=2d; RM/Lite flat.
