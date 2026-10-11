@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
 import AxeBuilder from '@axe-core/playwright';
 import { freshLearner } from '../support/learner';
+import { revealSignIn } from '../support/sign-in';
 
 // Relief gate deck for CLAUDE's P4 Garden v3 (claude/garden-v3 045b6763, v3 plan §2 and the §4 P4 row), REVIEW_DECK_STANDARD.
 // Every capture runs against the exact built candidate (GATE_URL, default Relief's preview 5224), not the harness dev server.
@@ -119,6 +120,8 @@ async function open(browser: Browser, project: Project, mode: Mode, opts: { redu
 async function setLocale(page: Page, locale: Locale) { await page.goto('/login'); await page.locator('.language-switch select').selectOption(locale); }
 async function signIn(page: Page, user: string, locale: Locale, adult = false, password = PASSWORD) {
   await setLocale(page, locale);
+  // The login is the boat journey on the candidate: open its sign-in sheet first (works with the old inline form too).
+  await revealSignIn(page);
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user); await page.locator('#login-password').fill(password);
   await page.locator('form .auth-primary').click();
