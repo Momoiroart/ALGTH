@@ -59,7 +59,15 @@ export function buildGardenWorld(stage: Stage): GardenWorld {
   })));
   sky.renderOrder = -10; group.add(sky);
   const glowMat = (color: number, opacity: number) => own(new THREE.SpriteMaterial({ map: soft, color, transparent: true, opacity, depthWrite: false, fog: false, blending: THREE.AdditiveBlending }));
-  const moon = new THREE.Mesh(own(new THREE.CircleGeometry(3.2, 32)), own(new THREE.MeshBasicMaterial({ color: 0xfff6dc, fog: false })));
+  // A crescent (a plain disc read as an unexplained white plane, the Owner 10:03), drawn once on a small canvas.
+  const crescent = (() => {
+    if (typeof document === 'undefined') return null;
+    const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128; const g = canvas.getContext('2d'); if (!g) return null;
+    g.fillStyle = '#fff3d0'; g.beginPath(); g.arc(64, 64, 56, 0, Math.PI * 2); g.fill();
+    g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(88, 50, 50, 0, Math.PI * 2); g.fill();
+    const tex = new THREE.CanvasTexture(canvas); tex.colorSpace = THREE.SRGBColorSpace; return own(tex);
+  })();
+  const moon = new THREE.Mesh(own(new THREE.PlaneGeometry(6.4, 6.4)), own(new THREE.MeshBasicMaterial({ color: 0xffffff, map: crescent, transparent: true, depthWrite: false, fog: false })));
   moon.position.set(16, 13, -58); moon.lookAt(0, 0, 0); group.add(moon);
   const moonHalo = new THREE.Sprite(glowMat(0xffe9b8, 0.55)); moonHalo.position.copy(moon.position); moonHalo.scale.setScalar(14); group.add(moonHalo);
   const starCount = low ? 60 : 140; const stars = new Float32Array(starCount * 3);

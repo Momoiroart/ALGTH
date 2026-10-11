@@ -14,13 +14,15 @@ import { columnLine, type Ctx } from './shared.ts';
 
 export interface CellFlag { round: number; col: number; invalid: boolean }
 
-export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours, runRow = null }: {
+export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, onEdit, onFocusColumn, onLeaveCell, onFocusCell, stripNote, stripLabel, onWatchExample, onAdd, onRemove, colours, runRow = null }: {
   /** Each column's variable colour, as the game draws that variable (a stripe on its head). */
   colours?: readonly (string | undefined)[];
   /** The round "Run my answers" is showing (examples first): its row lights with a ▸ (never colour alone). */
   runRow?: number | null;
   ctx: Ctx; rows: string[][]; flag: CellFlag | null; focusColumn: number | null; canAdd: boolean; canRemove: boolean;
   onEdit: (row: number, col: number, value: string) => void; onFocusColumn: (col: number | null) => void;
+  /** The focus moves straight to another table cell: settle the cell just left (its own render, so its commit beat plays) without leaving the table. */
+  onLeaveCell?: () => void;
   /** The box the child is on (its row counts the examples), for "What the code does" (CodeStage). */
   onFocusCell?: (round: number, col: number) => void;
   /** What the chosen line does with the child's numbers, after the line in the strip that sticks above the table on phones. */
@@ -164,7 +166,7 @@ export function ScratchTable({ ctx, rows, flag, focusColumn, canAdd, canRemove, 
                         autoCapitalize={kinds[c].capitals ? 'characters' : 'off'} spellCheck={false} aria-labelledby={`${id}-row-${round} ${id}-col-${c}`}
                         placeholder={i === 0 ? table.columns[c].guide : undefined} title={i === 0 ? table.columns[c].guide : undefined}
                         aria-invalid={flagged && flag.invalid ? true : undefined} aria-describedby={flagged ? `${id}-diff` : undefined}
-                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => { onFocusColumn(c); onFocusCell?.(round, c); }} onBlur={event => { if (!(event?.relatedTarget as HTMLElement | null)?.closest?.('.trace-scratch table')) onFocusColumn(null); }}
+                        onChange={event => onEdit(i, c, event.target.value)} onFocus={() => { onFocusColumn(c); onFocusCell?.(round, c); }} onBlur={event => { if ((event?.relatedTarget as HTMLElement | null)?.closest?.('.trace-scratch table')) onLeaveCell?.(); else onFocusColumn(null); }}
                         onKeyDown={event => onKeyDown(event, round, c)}/>
                       {flagged && <span className="trace-flag"><Flag size={14} aria-hidden="true"/>{t.firstDifference}</span>}
                     </td>

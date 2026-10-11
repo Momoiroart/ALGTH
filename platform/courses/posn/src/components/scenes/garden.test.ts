@@ -384,6 +384,28 @@ describe('Garden v3 world (the Owner 11 Oct 09:29): fixed scenery, the same gard
   });
 });
 
+describe('Mok in 3D (the Owner 11 Oct 10:03: faces and expressions)', () => {
+  it('smiles while calm, goes "whoa" with an "o" mouth, and blinks on his own', async () => {
+    const THREE = await import('three');
+    const { createMok } = await import('./mok3d.ts');
+    const mok = createMok(color => new THREE.MeshBasicMaterial({ color }));
+    const [, , , , smile, oh] = mok.group.children;
+    expect([smile!.visible, oh!.visible]).toEqual([true, false]);
+    mok.face('whoa'); expect([smile!.visible, oh!.visible]).toEqual([false, true]);
+    mok.face('happy'); expect([smile!.visible, oh!.visible]).toEqual([true, false]);
+    mok.face('calm');
+    const eyes = mok.group.children[1] as InstanceType<typeof THREE.InstancedMesh>;
+    const height = () => { const m = new THREE.Matrix4(); eyes.getMatrixAt(0, m); return new THREE.Vector3().setFromMatrixScale(m).y; };
+    const open = height();
+    // A blink comes round on its own within one blink period (3.6 s), then the eyes open again.
+    let closed = false; for (let k = 0; k < 400 && !closed; k++) { mok.tick(0.01); closed = height() < open / 2; }
+    expect(closed).toBe(true);
+    for (let k = 0; k < 30; k++) mok.tick(0.01);
+    expect(height()).toBeCloseTo(open);
+    mok.dispose();
+  });
+});
+
 describe('Relief 00:56 P2 54: the fitted laptop garden keeps its soil inside the scene', () => {
   it('the soil fills the space but may shrink (no fixed 62% minimum), so the always-present sum line never pushes it out', () => {
     const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
