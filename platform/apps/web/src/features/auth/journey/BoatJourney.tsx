@@ -33,8 +33,9 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const [panel, setPanel] = useState<'login' | 'friend' | null>(showSignIn ? 'login' : null), [focus, setFocus] = useState<number | null>(null);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const [held, setHeld] = useState(false), [fogClear, setFogClear] = useState(false), [coarse, setCoarse] = useState(false);
-  const target = useRef<HTMLButtonElement>(null), gesture = useRef<{ x: number; y: number; id: number } | null>(null);
+  const target = useRef<HTMLButtonElement>(null), gesture = useRef<{ x: number; y: number; id: number; panel?: HTMLElement | null } | null>(null);
   const captionMeet = useRef<HTMLButtonElement>(null);
+  const still = useRef<HTMLDivElement>(null);
   const returnFromHiddenMeet = useRef(false);
   const adult = kind === 'adult', lite = prefs.lite || failed, calm = prefs.reducedMotion || lite;
   const suppress3d = adult || panel === 'login' || prefs.reducedMotion;
@@ -83,6 +84,16 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   }, [suppress3d, lite, attempt]);
   useEffect(() => { scene.current?.wake(); }, [calm, paused, panel, focus, held, fogClear, boarded, ready, station]);
   useEffect(() => {
+    const panel = still.current; if (!panel?.style) return;
+    // Short stills are swipe surfaces; overflowing panels keep native vertical panning and pinch zoom.
+    const update = () => { panel.style.touchAction = panel.scrollHeight > panel.clientHeight + 1 ? 'pan-y pinch-zoom' : 'pinch-zoom'; };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update); observer.observe(panel);
+    for (const child of Array.from(panel.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [lite, ready, station, suppress3d]);
+  useEffect(() => {
     if (station !== 4 || panel || !boarded || paused) return;
     setFogClear(false); const timer = setTimeout(() => setFogClear(true), 3000); return () => clearTimeout(timer);
   }, [station, panel, boarded, paused]);
@@ -98,11 +109,11 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   }, [panel, kind]);
   const wake = () => { setBoarded(true); scene.current?.wake(); };
   const go = (index: number, touch = false) => {
-    wake(); rail.current.go(index, calm || paused, touch);
+    wake(); rail.current.go(index, calm || paused || !scene.current, touch);
     if (calm || paused || !scene.current) arrive(nearestStop(rail.current.target));
   };
   const step = (direction: -1 | 1, touch = false) => {
-    wake(); rail.current.step(direction, calm || paused, touch); if (calm || paused || !scene.current) arrive(rail.current.destination);
+    wake(); rail.current.step(direction, calm || paused || !scene.current, touch); if (calm || paused || !scene.current) arrive(rail.current.destination);
   };
   const open = (which: 'login' | 'friend', source?: HTMLElement) => {
     opener.current = source ?? (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null); rail.current.cancel(); setHeld(false);
@@ -110,15 +121,16 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   };
   const close = () => { if (adult) onStudent(); setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
   const scrollPanel = (node: EventTarget | null | undefined) => (node as HTMLElement | undefined)?.closest?.<HTMLElement>('.journey-still, .journey-map, .journey-sheet');
-  const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('button, input, textarea, select, a, [contenteditable="true"], .journey-still, .journey-map, .journey-sheet');
+  const canScroll = (panel: HTMLElement | null | undefined, delta: number) => !!panel && (delta > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0);
+  const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('button, input, textarea, select, a, [contenteditable="true"], .journey-map, .journey-sheet');
   useEffect(() => {
     const element = root.current; if (!element || adult) return;
     const wheel = (event: WheelEvent) => {
       if (event.ctrlKey || event.metaKey || view.current.sheet) return;
       const panel = scrollPanel(event.target);
-      if (panel && (event.deltaY > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0)) return;
+      if (canScroll(panel, event.deltaY)) return;
       event.preventDefault(); setBoarded(true);
-      rail.current.wheel(wheelPixels(event.deltaY, event.deltaMode, element.clientHeight), calm || paused);
+      rail.current.wheel(wheelPixels(event.deltaY, event.deltaMode, element.clientHeight), calm || paused || !scene.current);
       if (calm || paused || !scene.current) arrive(rail.current.destination); scene.current?.wake();
     };
     element.addEventListener('wheel', wheel, { passive: false }); return () => element.removeEventListener('wheel', wheel);
@@ -147,8 +159,8 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   };
   const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
   return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-login-kind={kind} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
-    onPointerDown={event => { if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId }; event.currentTarget.setPointerCapture?.(event.pointerId); } }}
-    onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction) step(direction, true); }}
+    onPointerDown={event => { if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; event.currentTarget.setPointerCapture?.(event.pointerId); } }}
+    onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) step(direction, true); }}
     onPointerCancel={() => { gesture.current = null; }}>
     <div className="journey-backdrop" aria-hidden="true">{(adult || panel === 'login') && <StationStill index={station}/>}</div>
     {!adult && <div ref={host} className="journey-canvas" aria-hidden="true"/>}
@@ -165,7 +177,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
           <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{t.stations[i]}</span>
         </button>)}
       </nav>
-      {(lite || prefs.reducedMotion || !ready) && <div className="journey-still" data-lite={lite || undefined}>
+      {(lite || prefs.reducedMotion || !ready) && <div ref={still} className="journey-still" data-lite={lite || undefined}>
         <StationStill key={station} index={station} fade={prefs.reducedMotion && !lite}/>
         <p>{lite ? t.lite : prefs.reducedMotion ? t.calm : t.loading}</p>
         {lite && <div className="journey-lite-cards">{STOPS.map((_, i) => <button type="button" key={i} aria-current={station === i ? 'step' : undefined} onClick={() => go(i)}><StationStill index={i}/><b>{t.stations[i]}</b><small>{t.descriptions[i]}</small></button>)}</div>}

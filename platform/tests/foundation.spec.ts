@@ -76,6 +76,14 @@ test('student never gets admin content by changing the URL; frozen account has n
   await expect(page.getByRole('heading',{level:1})).toHaveText('Your account is not available yet');
   await expect(page.locator('.school-metrics')).toHaveCount(0);
 });
+test('signed-in shell keeps a keyboard Skip to content link', async ({page}) => {
+  await signIn(page, 'demo.student.ready');
+  await page.reload();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.skip-link')).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(page.locator('main')).toBeFocused();
+});
 test('student login has username input, password visibility, useful failure and keyboard skip', async ({page}) => {
   await openSignIn(page); await page.locator('.language-switch select').selectOption('en');
   await expect(page.getByLabel('Username',{exact:true})).toHaveAttribute('type','text');

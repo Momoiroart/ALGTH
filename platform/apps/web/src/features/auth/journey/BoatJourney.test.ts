@@ -99,6 +99,36 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     expect(preventDefault).not.toHaveBeenCalled();
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('0');
   });
+  it('accepts successive touch chapters before the optional renderer mounts', async () => {
+    await show();
+    const shell = find(container, n => n.attributes.class === 'boat-journey')!;
+    for (const chapter of [1, 2, 3]) {
+      await act(async () => {
+        const props = reactProps(shell);
+        (props.onPointerDown as (e: unknown) => void)({ pointerType: 'touch', pointerId: 1, clientX: 10, clientY: 180, target: shell, currentTarget: shell });
+        (props.onPointerUp as (e: unknown) => void)({ pointerId: 1, clientX: 10, clientY: 100, target: shell, currentTarget: shell });
+      });
+      expect(shell.attributes['data-station']).toBe(String(chapter));
+    }
+  });
+  it('lets still-panel swipes travel only when the panel cannot scroll that way', async () => {
+    device.reducedMotion = true; await show();
+    const shell = find(container, n => n.attributes.class === 'boat-journey')!;
+    const panel = find(container, n => n.attributes.class === 'journey-still')!;
+    Object.assign(panel, { scrollTop: 0, scrollHeight: 900, clientHeight: 300,
+      closest: (selector: string) => selector.includes('.journey-still') ? panel : null });
+    const swipe = async (dy: number) => act(async () => {
+      const props = reactProps(shell);
+      (props.onPointerDown as (e: unknown) => void)({ pointerType: 'touch', pointerId: 1, clientX: 10, clientY: 180, target: panel, currentTarget: shell });
+      (props.onPointerUp as (e: unknown) => void)({ pointerId: 1, clientX: 10, clientY: 180 + dy, target: panel, currentTarget: shell });
+    });
+    await swipe(-80); expect(shell.attributes['data-station']).toBe('0'); // Scroll down inside the panel.
+    Object.assign(panel, { scrollTop: 600 });
+    await swipe(-80); expect(shell.attributes['data-station']).toBe('1'); // At bottom, advance.
+    await swipe(80); expect(shell.attributes['data-station']).toBe('1'); // Scroll up inside the panel.
+    Object.assign(panel, { scrollTop: 0 });
+    await swipe(80); expect(shell.attributes['data-station']).toBe('0'); // At top, go back.
+  });
   it('ignores held travel keys rather than skipping through chapters', async () => {
     device.reducedMotion = true; await show();
     const shell = find(container, n => n.attributes.class === 'boat-journey')!;

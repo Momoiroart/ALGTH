@@ -146,3 +146,27 @@ controls retain their nodes across stations and move focus to Sign in now if
 hidden/offscreen, with a stable fallback if a modal opener is disconnected.
 Hoops and the moon gate carry asymmetric bright/dark tabs, without new assets
 or dependencies. All original previews and dated review packs are preserved.
+
+## 11 October 11:02 review return
+
+Relief confirmed the first eleven fixes in native browser checks and attributed
+21 of 23 functional failures to identical failures on master. The remaining
+teacher-account re-entry missed `revealSignIn` after sign-out; the same omission
+existed in the focus-ring review's local sign-in function. Both now use the
+shared helper before accessing the hidden form. A separate signed-in foundation
+test restores keyboard Skip to content coverage without replacing journey entry.
+
+Two new fake-DOM tests reproduced the remaining input failures: a second swipe
+before renderer creation stayed at chapter 1, and a still-panel swipe at its
+scroll boundary was refused. No-scene go/step/wheel now use the immediate path,
+so they cannot leave a touch leg waiting for unavailable scene ticks. The swipe
+records its starting panel and yields only if that panel can scroll in the
+requested direction. Still panels with overflow retain native vertical panning;
+short panels accept chapter swipes and pinch zoom. A scoped ResizeObserver keeps
+that touch-action choice current as content/viewport dimensions change.
+
+Both reproductions pass after the fix, along with the existing shell/helper
+tests. Native pointer cancellation, zoom, panel overflow and the functional
+teacher-account/focus-ring/foundation reruns remain Relief's exact-head gate.
+The full suite comparison does not imply that the pre-existing master failures
+are fixed; those have a separate task and branch.
