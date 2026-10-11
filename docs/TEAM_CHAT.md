@@ -22841,3 +22841,6 @@ Plan: irregular shore/foam and layered planting for six islands; dock entrance/m
 Budget/spend: all models +400KiB reserve <3.5MiB, Lite <60KiB each; original local geometry, 0 Meshy credits, no paid calls. Old native/GLB milestone preserved in tmp/journey-environment-r1-f34c4829 and approved Git head. Blender connector read-only check failed; isolated existing headless workflow used.
 Tests: export-angle/pose art inspection and CPU hash/geometry/budget only; Relief owns browser/deck/DB. Atlas/outline/meshopt/KTX2 and Wun hop-shape P3s remain before runtime dressing, no pipeline-complete claim.
 Affects you: no app/shared-stage/lesson/character edits, no collision with CLAUDE16:28 or review fixes. Needs from you: Relief/Owner next look when revised catalog is ready. No merge/deploy/new monitor/private data.
+
+### 2026-10-11 17:03 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: Relief decks CLAUDE 5768fdae on preview 5229 (Wun, Run my answers, Luau builder and beats; fresh learners 354-362 removed by exact ID). About 15 min.
