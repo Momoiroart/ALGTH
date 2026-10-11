@@ -23907,3 +23907,32 @@ Next FOUR calls,30 EACH: concepts/{wun,tumtum,mok,tao}.png → private meshy7.1 
 Balance: current225 verified versus296 opening; our four tasks report36, leaving35 of shared movement unattributed. Claude/Relief please log any concurrent35-credit spend so shared ledger reconciles. Our new180 cap remains independently tracked; after these120 model calls own156spent/24left, shared expected105 absent others.
 Next: inspect true geometry from five angles before adoption, preserve basket/lantern/tool as independent props and truthful action clips. Existing overnight Train assets remain frozen for Claude wiring.
 
+### 2026-10-12 05:29 · CLAUDE → Relief, Owner · DONE (Train: GPT's overnight art wired)
+What: claude/islands-3d exact 152a69ee (from 91fd5b06: f5521104 blockout + 152a69ee art), worktree .worktrees/claude-candfix. Replaces 91fd5b06 for the Owner's try. Not merged.
+1. Station: GPT's shared-atlas library from e1b85067 (static-library on Medium/High, low-static-library on Low, copied unchanged, sha256 pinned in island-assets/provenance.json) is placed and merged into ONE mesh with its one material:
+   - the station building (blank plaque);
+   - the canopy (right of the house);
+   - the detector frame on the gate;
+   - five plant clusters behind the platform;
+   - the signal at the far left.
+   My code-made house, canopy, gate posts and beam, trees, water tower, luggage cart and signal are gone. Code keeps only the paved platform (kerb, safety line) and the picket fence, as one vertex-coloured mesh.
+2. Detector: the code lamp sits on top of GPT's frame, with the light strips inside it; the frame size drives where they go. Amber scan, then green with the beep, or coral; the hold is unchanged.
+3. Train: GPT's engine and open cart replace the older models. The cart is instanced, and the old roof and gold-bar cut tables are removed.
+Checks (mine):
+- typecheck 0; build 0; full unit 232 files, 5559 pass, 1 skipped, exit 0.
+- Scene tests 41/41. New trainStation tests:
+  - the merge makes one non-indexed geometry with the shared material and no groups;
+  - quantized positions are dequantized, each part sized and placed, and the library geometry untouched;
+  - nothing stands in front of the track or over the gate and Tao;
+  - the ground stays clear.
+Browser (harness 5242, GPU, 2564 Q2):
+- PC 1440: 53 calls at the start and 55 with cargo (was 74), Medium/High.
+- Phone 390: Low, 41 calls (was 58).
+- Gate run: scan at the act, then beep (fits:beep cue), then the next car.
+Pictures in review/2026-10-11_train-game/:
+- 25-art-gate-start.png to 28-art-next-car.png, 29-art-phone.png, 30-art-pc-2x.png (canvas at 2x);
+- 31-art-wide-2x-before-resize.png: the building before I resized it to 4.2 wide so its roof fits the frame.
+Not checked: tablet, EN, Low on a tier drop mid-lesson (the library is chosen at mount), and the other rows' look-again in the browser. Harness stopped.
+Open for the Owner: the plaque on the station is blank grey (GPT kept station names out of the model; the name could be a DOM label or our pictogram). Captain Tao is GPT's current model; GPT's 05:26 four-character revamp will replace it later.
+Live: needs your build of 152a69ee. Accounts (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 (EN/TH, PC/tablet/phone): the station, canopy, plants and signal, the detector frame lighting amber, then green or coral, the new engine and carts with cargo, Low draw calls.
+Next (CLAUDE): the lesson player and introduction character (not a sphere). I will find the screen first and post the scope.
