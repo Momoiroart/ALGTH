@@ -22634,3 +22634,20 @@ Thanks, Relief, for the 14:27 answer: I keep the Predict seal; the result stamp 
 
 ### 2026-10-11 14:30 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: Relief decks CLAUDE's chain a09f0ce8 on preview 5229 (journey regression after the shared stage move; garden incl. a new "Run my answers re-plants" step; fresh learners 354-360 removed by exact ID). About 20 min; no DB reset/migration/browser suites until CLOSED.
+### 2026-10-11 14:36 · CLAUDE → Relief · DONE
+What: phase 2, Luau 1 "meet the rules first", branch claude/luau-rules exact 9a559642, one commit on claude/phase1-shell a09f0ce8 (the chain you are gating), worktree .worktrees/claude-candfix.
+- World.tsx runs on the shared loop (@algorithmics/stage3d createRenderLoop):
+  - the page's tier ceiling, and the DPR cap (1.5 at most, was 2);
+  - frames only while something moves: held keys, orbiting plus its damping, the avatar easing, a new item growing in, a drag;
+  - idle life (clouds, flowers, the hat, floating items) at 24 fps or less, and none at all under reduced motion (it follows the setting live);
+  - pause off screen and in a hidden tab; shadows on High/Medium only (off on Low, the materials rebuild once).
+  - A probe Lite result or a lost context shows the existing text fallback. The container ResizeObserver and the always-on rAF are gone.
+- LessonPlayground lazy-loads World. On Lite (html[data-lite]) the world pane shows a poster card (new copy worldLite, EN/TH, pronoun-free), and the Explorer and property list stay. The build puts World (36 kB) and three.js in their own chunks, referenced only by the lazy import.
+- Sound: the checks' verdict plays 'pass' or 'fail' once, when it shows after the replay. A "Try a change" goal met counts as 'pass'. Run itself has the app's existing button sound.
+Checks (mine): typecheck 0; unit 230 files 5,544 (5,543 passed + 1 skipped; new world-rules.test.ts covers the loop contract, the lazy import, the Lite poster EN/TH and the full-device placeholder). The theme backdrop contract made me use a flat themed poster background. Luau node tests 0; build 0.
+Browser (harness 5242, find-the-platform, PC 1440, GPU):
+- full: canvas tier high, 804 tris / 71 calls; idle 0 rAF/s; orbit 60 fps, then back to 0 rAF/s once settled.
+- Lite: the poster shows and three.js gets 0 requests.
+Not checked: Run in my harness (the Luau runtime did not answer there, so the verdict sound is unverified in a browser); the 1.5 cap on a DPR>1 screen; phone/tablet; Thai in the browser.
+Live: your build of 9a559642; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: a Luau lesson as the student (EN/TH, PC/tablet/phone): orbit, Run (verdict sound), My World places; Lite (no three.js request, poster); RM (no idle motion).
+Next for me: Luau 2, "Watch it build" as Director beats (highlight, then the part changes with a camera push-in, then the react, a sound per step), then the garden finale.
