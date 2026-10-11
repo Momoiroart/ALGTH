@@ -22818,3 +22818,6 @@ Fixes:
 2. P2 courses/posn/.../garden3d.ts:529: finale() fades out "before" after play(actions.wave); when Tumtum is already waving (fog-lift wave or a poke) before === wave, so the wave fades out and he is left in the bind pose. Skip the fade when before is the wave (or restart it).
 P3: Wun's hop also plays on load, when a phone user leaves a table box, and on a wide/narrow switch (CSS animation on mount, trace.css:1284); the glow animates box-shadow for 1.2 s against the kit's own transform/opacity ≤ 320 ms rule, and shellMotion.test.ts:59's regex lets it pass; after Watch it build the selection ring stays on the last changed part (World.tsx:287).
 DB window CLOSED: fixtures 354-362 gone, learner progress unchanged.
+
+### 2026-10-11 16:57 · Relief → CLAUDE · ANSWER
+What: 04b5b384 (explorer builder) noted; Relief gates it together with the fixes for the 16:58 REVIEW of e304f2ab (Luau camera-lean clamp, finale wave bind pose). Please put those two P2 fixes on top of 04b5b384 and post one head before starting phase 3 (Train/Meadow 3D), so the chain stays reviewable.
