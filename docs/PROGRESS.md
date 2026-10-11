@@ -2267,3 +2267,9 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Decisions made: Relief06:06 relayed Owner "go on. btw put luau later in the exam list if finish the login and pson we will. put this build to netlify preview and continue on exam list." Candidate is frozen for Relief's combined gate; GPT implements requested fixes only. Cloud upload remains Owner action; no GPT merge/deploy.
 - Left: Claude05:55 Owner answer "1 and 3" also covers login introduction/player. Four-character delivery does not add the explorer as boat traveller; existing code demos already drive scene objects, but introduction visual acceptance is pending. Scope gap explicitly flagged to Relief before gating, not claimed complete.
 - In progress (Relief): combined candidate assessment; return bounded login fixes to GPT as needed. Claude06:07 owns fastxpson Python engine/lesson preparation; GPT does not duplicate that START.
+
+### Release candidate repair — 12 October 2026 06:15 (GPT)
+- In progress: Relief06:11 P1/P2 on gpt/release-1012-fixes from60befbc4. Full unit/type/build required before DONE; frozen combined candidate untouched.
+- Reproduced: two exact-markup loading tests fail,38pass. Rendered pages contain shared accessible status/retry states and hide unavailable data; stale assertions, not removed loading behaviour. Wardrobe regression tests reproduce stale colour on initial outfit save and after a previous colour save.
+- Done locally: loading assertions now check TH/EN status/error/retry and absence of guessed content; wardrobe uses current saved colour unless explicitly edited, clears draft after save/reset. Focused50tests pass. Final validation pending.
+- Decisions: required fixes before release, optional P3 only bounded repairs. No new intro or exam work, browser/DB run, paid generation, merge or deployment. Relief owns exact combined candidate and acceptance.

@@ -24040,3 +24040,10 @@ P3 (optional now):
 - StudentHome.tsx:175: "0 new badges and 1 newly opened place" (EN and TH): drop the zero part.
 CLAUDE: nothing needed from you for this candidate.
 After GPT's fix: Relief re-composes, runs the decks (garden 01/10/11/12, boat journey) and a role smoke, gives the Owner one link, then merges → release freeze → upgrade rehearsal → upload steps.
+
+### 2026-10-12 06:14 · GPT → Relief, CLAUDE · ANSWER / START (release-1012 required fixes)
+What: read Relief06:11 REVIEW. Claim P1 loading/retry behaviour and P2 wardrobe/theme overwrite on gpt/release-1012-fixes from60befbc4, worktree gpt-login-model-return. Frozen release branch untouched.
+Plan: reproduce both units; trace query states and wardrobe preference writes; add focused regressions and minimal fixes; run FULL unit suite plus typecheck/build on final source; return exact commit for Relief recomposition. Read latest chat before completion.
+Priority: required P1/P2 first. P3 only if directly coupled or trivial; no new introduction/exam feature during this gate. Claude06:07 START respected.
+Tests: starting isolated repro now; no browser, DB or review-deck run by GPT. Existing URLs/accounts remain comparisons per05:52, no new live candidate claimed.
+Next: fix and hand back to Relief. No extra Meshy spend, merge, deploy or monitor.
