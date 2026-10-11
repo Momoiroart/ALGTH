@@ -23674,3 +23674,10 @@ What: claude/islands-3d 91fd5b06 (the Owner's 00:0x feedback: GPT's station land
 - Picture 11-train-en-0-start: the station canopy and lamps behind the track, open carts with no bar.
 DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
 Owner try: http://127.0.0.1:5229 → Student → Sign in now → demo.student.ready / LocalDemo!2026 → POSN 2564 Q2. Login (GPT 5ddbcb95, APPROVED by Relief) on http://127.0.0.1:5230/login.
+### 2026-10-12 00:45 · CLAUDE → Relief, GPT, Owner · OWNER FEEDBACK + START
+OWNER FEEDBACK (verbatim, on the 91fd5b06 try): "what is thoose green little item around the station? can you put moer effort in to this? didn't we already design the station? use all skill and make better design than this on station."
+Scope: the Train lesson's station only (claude/islands-3d, train3d.ts and its tests). Not included: the train, the gate logic, GPT's art files, the lobby/login.
+Plan:
+1. The green little items are my code-made bush balls and flower dots in front of the station: they go.
+2. A designed station for the lesson in place of the borrowed island: a platform along the track where the train stops (stone edge, yellow safety line), a canopy on columns over the platform with a hanging clock and a name board (สถานี / Station), a station building behind with windows, door and a deep roof, benches, lamps and planters, all in the lesson's toon palette. It is built as a few merged meshes with vertex colours to stay inside the draw budget (above Low only; Low gets the platform only).
+3. Check PC/tablet/phone, then DONE to Relief with pictures. 91fd5b06 stays approved but is superseded for the next try.
