@@ -90,7 +90,7 @@ export interface TracePlaygroundProps {
 /** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
 const RUN_STEP_MS = 800;
 /** Less of the game than this in view (CSS px: about its round dots alone) counts as scrolled out, so a focused box pins it. */
-const GAME_SEEN_PX = 140;
+const GAME_SEEN_PX = 140, GAME_BACK_PX = 220;
 
 export function TracePlayground(props: TracePlaygroundProps) {
   return <Loader key={props.lesson.id} {...props}/>;
@@ -250,8 +250,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const game = workRef.current?.querySelector(':scope > .trace-arena > .trace-game');
     if (wide || !game || typeof IntersectionObserver !== 'function') return;
     // Out of view once less than GAME_SEEN_PX of the game shows (a tablet keeps its round dots in view while the scene above
-    // them is gone; Relief 19:33 P2 1).
-    const watch = new IntersectionObserver(([entry]) => setGameOut(!entry.isIntersecting || entry.intersectionRect.height < GAME_SEEN_PX), { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.75, 1] });
+    // them is gone; Relief 19:33 P2 1), and back only past GAME_BACK_PX: the pin swaps the main scene's 3D for its flat
+    // version, whose height differs, so one cut-off could pin and unpin in a loop (Relief 19:59 P2 1). Not only through the
+    // top edge: a phone's focus can scroll the game from below the fold to above it with no frame in between.
+    const watch = new IntersectionObserver(([entry]) => {
+      const seen = entry.isIntersecting ? entry.intersectionRect.height : 0;
+      setGameOut(was => seen < (was ? GAME_BACK_PX : GAME_SEEN_PX));
+    }, { threshold: Array.from({ length: 21 }, (_, k) => k / 20) });
     watch.observe(game);
     return () => watch.disconnect();
   }, [wide]);

@@ -208,7 +208,8 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     stage.animate((_, now) => { if (id !== backId) return false; const t = Math.min(1, (now - start) / BACK_MS); shift = Math.sin(t * Math.PI) * BACK * (1 - t * 0.3); placeTrain(); if (t >= 1) { shift = 0; placeTrain(); hooks.roll = false; } return t < 1; });
   };
   // A stop reached: the world slides past (the train pulls on), Tao waves it off, and the cars come in empty.
-  let pullId = 0; let pulling = false;
+  // The round whose stop the train has left: its cargo stays behind even while focus stays on it.
+  let pullId = 0; let pulling = false; let departed = -1;
   const pullOn = () => {
     const id = ++pullId, start = performance.now(); playTao('wave', 1.4); hooks.pull = true; pulling = true;
     const leaving = crates.slice(); let cleared = false;
@@ -225,14 +226,16 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   // The table's cargo and lanterns, at idle (outside a pull): crates where the table has text, none where it has not.
   const sync = (next: TrainView) => {
     if (next.phase !== 'idle' || pulling) return;
-    next.cargo.forEach((text, k) => {
+    const gone = next.round === departed;
+    next.cargo.forEach((raw, k) => {
+      const text = gone ? '' : raw;
       const crate = crates[k];
       if (!text) { if (crate) dropCrate(k); return; }
       if (crate && crate.userData.text === text) return;
       dropCrate(k);
       const placed = new THREE.Mesh(crateGeo, crateLook(text)); placed.userData.text = text; placed.position.set(cars[k]?.x ?? carX(k), carHeight * 0.62, 0); group.add(placed); crates[k] = placed;
     });
-    lit = new Set(next.lanterns.flatMap((on, k) => (on ? [k] : [])));
+    lit = gone ? new Set() : new Set(next.lanterns.flatMap((on, k) => (on ? [k] : [])));
   };
   // Test hooks (Relief 19:06): the round's state on the canvas for the review deck to read; no behaviour depends on them.
   const hooks = { pull: false, roll: false, clip: 'idle', cue: '' };
@@ -267,7 +270,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       if (!before || before.cars.length !== next.cars.length || before.cars.some((each, k) => each !== next.cars[k])) { clearCrates(); build(next.cars.length); }
       const slot = next.cars.length ? Math.min(next.slot, next.cars.length - 1) : 0;
       // A stop reached pulls the train on; another round (or fewer stops) starts the cars empty at once.
-      if (before && next.stops > before.stops) { lit = new Set(); pullOn(); }
+      if (before && next.stops > before.stops) { lit = new Set(); departed = before.round; pullOn(); }
       focus(slot);
       // The neutral act (the same for any value): Tao loads the crate with the child's text into the car in play.
       if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); }

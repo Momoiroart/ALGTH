@@ -79,9 +79,12 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('if (phase === \'idle\') heldCargo.current = { cargo: cargoNow, lanterns: lanternsNow };');
     expect(renderer).toContain('if (next.phase !== \'idle\' || pulling) return;');
     // Relief 19:33 P2 1: a tablet pins once the game's scene is out of view, even with its round dots still showing.
-    expect(read('../../TracePlayground.tsx')).toContain('setGameOut(!entry.isIntersecting || entry.intersectionRect.height < GAME_SEEN_PX)');
+    // Relief 19:59 P2 1: with hysteresis (pin under 140 px of the game, unpin only past 220), so it cannot pin and unpin in a loop.
+    expect(read('../../TracePlayground.tsx')).toContain('setGameOut(was => seen < (was ? GAME_BACK_PX : GAME_SEEN_PX));');
+    // Relief 19:59 P2 2: after a pull the round that left keeps no cargo, even while focus stays on it.
+    expect(renderer).toContain('const gone = next.round === departed;');
     expect(renderer).toContain('world.position.x = STOP * (t * t * (3 - 2 * t));');
-    expect(renderer).toContain('if (before && next.stops > before.stops) { lit = new Set(); pullOn(); }');
+    expect(renderer).toContain('if (before && next.stops > before.stops) { lit = new Set(); departed = before.round; pullOn(); }');
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
