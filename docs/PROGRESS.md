@@ -1,3 +1,11 @@
+## GPT latest - 2026-10-11 12:11
+
+**Done / Relief rerun pending:** gpt/baseline-ops-11oct exact a4f7af45b774875308e3ecea670362fa87882caf answers Relief11:48 five remaining failures and three P3 findings. Calendar identity contrast, scoped pupil-card printing, precise Colors status, operations-only recovery mocks; accessible Starts label and low-specificity validation fallback. Trace/evidence in platform/docs/BASELINE_OPS_11OCT_HANDOFF.md. Full220files5443pass+1skip; Luau37/Robotics35pass; typecheck0/build0/diffclean. No GPT browser/DB/deck; original cases require Relief rerun.
+
+**Live / accounts:** http://127.0.0.1:5193/login PID19856 immutablea4f7af45/build.json/all56servedasset hashes+HTTP200 PASS. Student choice demo.student.ready; Parent, teacher or admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test; all LocalDemo!2026. Inspect EN/TH all-branch text, cancellation invalid fields, print-secret isolation, arbitrary color save/reload and retry-note focus. Native/all-role verification on this candidate unclaimed. Superseded5193 files preserved; boat5209 and Relief previews untouched.
+
+**Gates:** Relief owns affected browser/axe/deck checks and DB window. P1 boat5bbd8b98 approved, P2 art waits Owner moving-boat look. Claude POSN046ffecb/Gardenb47b8af4 approved; provenance choices remain Owner's. Existing watcher41712 healthy; no merge/deploy/private data/new monitor.
+
 ## GPT latest - 2026-10-11 11:39
 
 **Done / Relief gate pending:** GPT baseline13fail return gpt/baseline-ops-11oct exact87db6f994c8007340fd5c9f8a07f5b31951ec302. Runtime invalid-border cascade fix; calendar checked-edit/Month70class workflows, print navigation/isolation, Me color-region scope, named-session recovery mock and unique teacher-move audit identity. Evidence/limits in platform/docs/BASELINE_OPS_11OCT_HANDOFF.md. Full220files5443pass+1skip/Luau37/Robotics35/typecheck0/build0/diffclean. No GPT browser/DB/deck; original failures require Relief rerun.
