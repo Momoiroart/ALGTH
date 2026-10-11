@@ -69,7 +69,7 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false }: GameSceneProps) {
+export function TrainScene({ t, locale, recipe, code, names, at, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model }: GameSceneProps) {
   // The 3D train on the main copy in full mode (the pinned copy stays flat); until its first frame the flat track shows.
   const [want3d] = useState(() => !quiet && island3d('train'));
   const [failed, setFailed] = useState(false); const [ready, setReady] = useState(false);
@@ -90,12 +90,17 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, example
   // The child's own index value, when it is a whole number inside the train.
   const written = index ? norm(at(index)) : '';
   const lit = /^\d+$/.test(written) && Number(written) < (array?.items.length ?? 0) ? Number(written) : -1;
-  // The carriage takes the chosen box's mood when that box is the index or reads the array.
+  // The train reacts to every box the checker can mark (the Owner 18:3x, "React to every box"), the mood held for react.
   const targetName = names[target] ?? '';
-  const readsArray = (text?: string) => !!array && !!text && text.includes(`${array.name}[`);
   const moodOf = (name: string): Mood => reacting ? (name === reacting.target ? reacted : 'idle') : holding || elsewhere || name !== targetName ? 'idle' : marked;
-  const carMood: Mood = reacting ? (reacting.target === index || readsArray(reacting.text) ? reacted : 'idle')
-    : holding || elsewhere ? 'idle' : targetName === index || readsArray(current.text) ? marked : 'idle';
+  const carMood: Mood = reacting ? reacted : holding || elsewhere ? 'idle' : marked;
+  // The story (the Owner 18:40): each round a stop, each box a car (box k = car k, by layout only), the committed box's car
+  // during a beat; stops reached = written rounds with no look again; the child's own text goes on the crate.
+  const round = Math.max(0, r - example);
+  const carCount = Math.max(1, array?.items.length ?? 1);
+  const slot = (commit && commit.row === r ? commit.col : col) % carCount;
+  const stops = model ? model.rounds.filter(each => each.state === 'walked' || each.state === 'saved').length : 0;
+  const ticket = commit && commit.row === r ? norm(at(recipe.cells[commit.col]?.target ?? '')) : '';
   // The flat train (Lite, calm, reduced motion, the pinned copy, and the 3D field until its first frame).
   const flatTrack = array && (
     <div className="trace-train-track" aria-hidden="true">
@@ -136,9 +141,10 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, example
       {/* The train: visual only (the tags and the stage's live region speak). The letters are the ones the code prints. */}
       {array && want3d && !failed ? (
         <div className="train-field" data-3d={ready && layout ? '' : undefined} aria-hidden="true">
-          <Train3DView view={{ cars: array.items, lit, mood: carMood, phase }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
-          {ready && layout ? layout.cars.map((spot, k) => (
-            <span key={k} className="train-label" data-lit={k === lit || undefined} style={{ left: spot.x, top: spot.y }}>
+          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
+          {/* Fewer chips (the Owner 18:40): only the car in play and the car at the child's index (str[i]). */}
+          {ready && layout ? layout.cars.map((spot, k) => (k === slot || k === lit) && (
+            <span key={k} className="train-label" data-lit={k === lit || undefined} data-play={k === slot || undefined} style={{ left: spot.x, top: spot.y }}>
               <code translate="no" lang="en" dir="ltr">{array.items[k]}</code><code className="train-label-index" translate="no" lang="en" dir="ltr">[{k}]</code>
             </span>
           )) : flatTrack}

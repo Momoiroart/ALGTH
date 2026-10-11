@@ -16,7 +16,7 @@ describe('the arrays-and-strings game: the letter train (PLATFORM_STATE_AND_PLAN
   it('reads the array the code prints and the name that indexes it', () => {
     expect(arrayLiterals(["char str[] = {'A','K','F','C'};", 'int x,y,sum = 0;'])).toEqual([{ name: 'str', items: ['A', 'K', 'F', 'C'] }]);
     expect(indexName(['int i = 3 - x;', "int n = str[i]-'A';"], 'str')).toBe('i');
-    expect(sceneFor('posn-arrays-strings')).toMatchObject({ Scene: TrainScene, fitsCue: 'clack', roundCue: 'whistle' });
+    expect(sceneFor('posn-arrays-strings')).toMatchObject({ Scene: TrainScene, fitsCue: 'whistle', roundCue: 'clack' });
   });
   it('lights the carriage at the child’s own i, and never shows n worked out from the array (2564 Q2)', async () => {
     const { lesson, trace } = boxed(posn2564q2, await posn2564q2.trace());
@@ -56,9 +56,14 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
     const { carX } = await import('./train3d.ts');
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
-    // The act is the same for every value: Tao's load and the ticket; the react reads the mood only.
-    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); flyTicket(target); }");
-    expect(renderer).toContain("if (next.mood === 'fits' && next.lit === target) jolt(target);\n        else if (next.mood === 'look') tao.play('timetable', { speed: 2 });");
+    // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); loadCrate(slot, next.ticket); }");
+    expect(renderer).toContain("if (next.mood === 'fits') { jolt(slot); lit.add(slot); }\n        else if (next.mood === 'look') { rollBack(); tao.play('timetable', { speed: 2 }); }");
+    // The story (the Owner 18:40): box k = car k by layout; a stop reached (a round with no look again) pulls the train on.
+    const scene = read('./TrainScene.tsx');
+    expect(scene).toContain('const slot = (commit && commit.row === r ? commit.col : col) % carCount;');
+    expect(scene).toContain("const stops = model ? model.rounds.filter(each => each.state === 'walked' || each.state === 'saved').length : 0;");
+    expect(renderer).toContain('if (before && next.stops > before.stops) { lit = new Set(); pullOn(); }');
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };

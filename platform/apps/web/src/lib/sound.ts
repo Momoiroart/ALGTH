@@ -173,7 +173,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && document
     const name = typeof signal === 'string' ? signal : signal?.name;
     if (!name || !Object.hasOwn(soundRecipes, name)) return;
     const options = typeof signal === 'object' ? {
-      texture: signal.texture === 'seed' || signal.texture === 'clack' ? signal.texture : undefined,
+      texture: signal.texture === 'seed' || signal.texture === 'clack' || signal.texture === 'whistle' ? signal.texture : undefined,
       box: typeof signal.box === 'string' ? signal.box.slice(0, 160) : undefined,
     } : undefined;
     playCue(name, options);

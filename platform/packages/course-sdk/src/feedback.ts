@@ -13,7 +13,7 @@ export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' |
   // placing an item, arriving at an isle.
   | 'dock' | 'sail' | 'enter' | 'stamp' | 'levelUp' | 'place' | 'isle';
 export const CUE_EVENT = 'algth:cue';
-export type CueOptions = { texture?: 'seed' | 'clack'; box?: string };
+export type CueOptions = { texture?: 'seed' | 'clack' | 'whistle'; box?: string };
 export type CueSignal = Cue | ({ name: Cue } & CueOptions);
 
 export function cue(name: Cue, options?: CueOptions): void {
