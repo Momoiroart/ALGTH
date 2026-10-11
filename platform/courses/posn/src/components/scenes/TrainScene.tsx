@@ -40,10 +40,17 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick, soft }: GameSceneProps) {
+export function TrainScene({ t, locale, recipe, code, names, at, row: r, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null }: GameSceneProps) {
   // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
-  const mood: Mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
+  const marked: Mood = view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle';
+  // The Director (motion plan §3, island scenes 1): the mood waits for react; the carriage lighting up is the neutral act and
+  // the words in the labels never wait. At react the committed box shows its verdict even when Tab or Enter moved focus on.
+  const holding = phase === 'highlight' || phase === 'act';
+  const reacting = phase === 'react' && commit && commit.row === r ? recipe.cells[commit.col] ?? null : null;
+  // A react that belongs to another round (focus moved on to the next one) leaves this round's train calm.
+  const elsewhere = phase === 'react' && !!commit && commit.row !== r;
+  const reacted: Mood = verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle';
   const array = arrayLiterals(code)[0];
   const index = array ? indexName(code, array.name) : null;
   // The child's own index value, when it is a whole number inside the train.
@@ -51,18 +58,20 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, example
   const lit = /^\d+$/.test(written) && Number(written) < (array?.items.length ?? 0) ? Number(written) : -1;
   // The carriage takes the chosen box's mood when that box is the index or reads the array.
   const targetName = names[target] ?? '';
-  const readsArray = !!array && !!current.text && current.text.includes(`${array.name}[`);
-  const carMood: Mood = targetName === index || readsArray ? mood : 'idle';
+  const readsArray = (text?: string) => !!array && !!text && text.includes(`${array.name}[`);
+  const moodOf = (name: string): Mood => reacting ? (name === reacting.target ? reacted : 'idle') : holding || elsewhere || name !== targetName ? 'idle' : marked;
+  const carMood: Mood = reacting ? (reacting.target === index || readsArray(reacting.text) ? reacted : 'idle')
+    : holding || elsewhere ? 'idle' : targetName === index || readsArray(current.text) ? marked : 'idle';
   return (
     <div className="trace-game-scene trace-train" data-ended={ended || undefined}>
       {/* The variables as tags (the garden's tag style): the one being written speaks its sum. */}
       <div className="trace-garden-tags">
         {names.map((name, k) => {
-          const value = at(name); const isTarget = k === target; const own = isTarget ? mood : 'idle';
+          const value = at(name); const isTarget = k === target; const own = moodOf(name);
           const pick = recipe.cells.findIndex(cell => cell.target === name);
           return (
             <button key={name} type="button" className="trace-garden-tag" data-target={isTarget || undefined} data-mood={own} data-source={k === source || undefined}
-              disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(own)}`} onClick={() => onPick(r, pick)}>
+              disabled={r < example} aria-label={`${name} = ${value || '?'}${moodWord(isTarget ? marked : 'idle')}`} onClick={() => onPick(r, pick)}>
               {isTarget && (
                 <span className="trace-game-bubble" aria-hidden="true">
                   {view?.filled ? <code translate="no" lang="en" dir="ltr"><Boxed text={view.filled} locale={locale}/></code>

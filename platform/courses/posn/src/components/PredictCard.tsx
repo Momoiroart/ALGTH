@@ -4,6 +4,7 @@
 // The card moves between the page and the side panel at the wide breakpoint; it reports where focus is (a
 // choice, '' for the card, null when focus left it) so the player can put focus back after the move.
 import { useEffect, useRef, useState, type FocusEvent, type RefObject } from 'react';
+import { Stamp } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { fill } from '../trace-core.ts';
 import { Prose } from './Prose.tsx';
@@ -25,8 +26,11 @@ export function PredictCard({ t, question, prediction, locked, compact, firstRef
   };
   const [changing, setChanging] = useState(false);
   // The guess locks at the first hand-in: its own sound once (S2 hook).
+  // The wax seal stamps down with it, only at that moment (a reload shows the seal still); its motion is CSS (trace.css).
   const wasLocked = useRef(locked);
-  useEffect(() => { const before = wasLocked.current; wasLocked.current = locked; if (locked && !before && prediction) cue('lock'); }, [locked, prediction]);
+  const [stamped, setStamped] = useState(false);
+  useEffect(() => { const before = wasLocked.current; wasLocked.current = locked; if (locked && !before && prediction) { cue('lock'); setStamped(true); } }, [locked, prediction]);
+  const seal = locked && prediction ? <span className="trace-seal" data-stamped={stamped || undefined} aria-hidden="true"><Stamp size={13} strokeWidth={2.4}/></span> : null;
   // Folding or unfolding replaces the focused button: focus moves to what took its place (Change, or the first choice).
   const refocus = () => { if (compact) requestAnimationFrame(() => firstRef.current?.focus()); };
   const choose = (value: Prediction) => { cue('select'); setChanging(false); onPredict(value); refocus(); };
@@ -45,14 +49,14 @@ export function PredictCard({ t, question, prediction, locked, compact, firstRef
     // Folded, so its one line shows (brief B2: the wide panel hides an unfolded card's help line).
     return (
       <fieldset className="trace-predict" data-compact="" data-folded="" data-locked="" {...box}>
-        <legend>{t.predictTitle}</legend>
+        <legend>{t.predictTitle}{seal}</legend>
         <p className="trace-help">{prediction ? fill(t.predictLockedLine, { choice: t[prediction] }) : t.predictNone}</p>
       </fieldset>
     );
   }
   return (
     <fieldset className="trace-predict" data-compact={compact || undefined} {...box}>
-      <legend>{t.predictTitle}</legend>
+      <legend>{t.predictTitle}{seal}</legend>
       <p><Prose text={question}/></p>
       <div className="trace-row">
         {choices.map((choice, i) => (

@@ -31,6 +31,14 @@ export const soundRecipes: Record<Cue, readonly Voice[]> = {
   whistle: sequence([1319, 1568], .05),
   win: [...sequence([523, 659, 784, 1047], .08), tone(1319, 200, .04, { at: 210 }), tone(1568, 200, .04, { at: 210 })],
   point: sequence([988, 1319], .08),
+  // The student side in motion (plan §4.4), made in code like the rest: soft, short, never louder than a right value.
+  dock: [tone(140, 120, .06, { to: 110, wave: 'triangle' }), noise(400, 250, 140, .03)],
+  sail: [noise(300, 1600, 380, .035), tone(392, 240, .03, { at: 60, to: 440, partial: .2 })],
+  enter: [tone(660, 70, .06, { to: 880, partial: .25 }), tone(990, 180, .05, { at: 70, partial: .25 })],
+  stamp: [tone(110, 70, .09, { to: 70, wave: 'triangle', filter: { type: 'lowpass', frequency: 900 } }), tone(2200, 40, .04, { at: 40, noise: true, filter: { type: 'bandpass', frequency: 2200, to: 1200, q: 1.2 } })],
+  levelUp: sequence([523, 659, 784, 1047, 1319], .07),
+  place: [tone(880, 50, .05, { to: 660 }), noise(1500, 900, 50, .02)],
+  isle: [tone(784, 120, .05, { partial: .3 }), tone(1175, 260, .04, { at: 90, partial: .3 }), tone(1568, 320, .025, { at: 180 })],
 };
-export const brightCues: ReadonlySet<Cue> = new Set(['fits', 'right', 'row', 'slimeRound', 'whistle', 'pass', 'point', 'win']);
+export const brightCues: ReadonlySet<Cue> = new Set(['fits', 'right', 'row', 'slimeRound', 'whistle', 'pass', 'point', 'win', 'levelUp']);
 export const feedbackCues: ReadonlySet<Cue> = new Set([...brightCues, 'look', 'fail', 'saved', 'pattern']);

@@ -22,6 +22,8 @@ interface TrayProps { id: string; title: string; open: ToolKey | null; onOpen: (
 export function ToolsBar({ id, title, open, onOpen, tools, labelled = false }: TrayProps & { labelled?: boolean }) {
   const refs = useRef(new Map<ToolKey, HTMLButtonElement | null>());
   const stop = open && tools.some(tool => tool.key === open) ? open : tools[0]?.key;
+  // The sliding pill under the open tab (motion plan §3, shell kit): the tabs share the bar equally, so its place is an index.
+  const at = tools.findIndex(tool => tool.key === open);
   const move = (event: KeyboardEvent, at: number) => {
     const to = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? (at + 1) % tools.length
       : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? (at - 1 + tools.length) % tools.length
@@ -30,7 +32,8 @@ export function ToolsBar({ id, title, open, onOpen, tools, labelled = false }: T
     event.preventDefault(); cue('tab'); onOpen(tools[to].key); refs.current.get(tools[to].key)?.focus();
   };
   return (
-    <div className="trace-tools-bar" role="tablist" aria-label={labelled ? title : undefined} aria-orientation="horizontal">
+    <div className="trace-tools-bar" role="tablist" aria-label={labelled ? title : undefined} aria-orientation="horizontal"
+      data-pill={at >= 0 || undefined} style={{ ['--tabs' as string]: tools.length, ['--at' as string]: Math.max(0, at) }}>
       {tools.map(({ key, label }, at) => {
         const Icon = icons[key];
         return (

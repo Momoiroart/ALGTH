@@ -26,6 +26,7 @@ import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPap
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
+import { WunHelper } from './components/WunHelper.tsx';
 import { colourMap } from './components/scenes/colours.ts';
 import { PHONE, useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
@@ -458,6 +459,10 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const stripCell = focusColumn === null ? null : recipe.cells[focusColumn];
   // While the child's answers run, the code lights the line of the box on show (the static column map, brief R3).
   const runStep = run ? run.steps[run.at] ?? null : null;
+  // The round a 3D island re-plays: the latest one the run has finished (its last box, or the box the run stops at), so
+  // its react never reads a box the run has not reached yet (Relief 14:37 P3); null before the first round ends and after.
+  let runRound: number | null = null;
+  if (run && !run.done) for (let k = run.at; k >= 0; k--) if (run.steps[k + 1]?.row !== run.steps[k]!.row) { runRound = run.steps[k]!.row; break; }
   const lineColumn = runStep ? runStep.col : focusColumn;
   const lineCell = lineColumn === null ? null : recipe.cells[lineColumn];
   const active = !lineCell ? null
@@ -490,7 +495,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const step = run.steps[run.at];
     setStageCell({ row: step.row, col: step.col }); runCue(step.mark);
     const last = run.at >= run.steps.length - 1;
-    const timer = window.setTimeout(() => setRun(now => now && (last ? { ...now, done: true } : { ...now, at: now.at + 1 })), last ? 0 : RUN_STEP_MS);
+    // The last step keeps its full time too, so a 3D island can re-plant and react to the round it ends in (Relief 14:37 P2 2).
+    const timer = window.setTimeout(() => setRun(now => now && (last ? { ...now, done: true } : { ...now, at: now.at + 1 })), RUN_STEP_MS);
     return () => window.clearTimeout(timer);
   }, [run?.at, run?.done, run?.steps]);
   const runWhere = (step: RunStep) => {
@@ -530,8 +536,21 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // Hand-in, pass/fail and Jump sound after their visual state is on the page (S2 hooks for GPT's sound map).
   const [handInFeedback, setHandInFeedback] = useState<{ attempt: number; cue: 'pass' | 'fail' } | null>(null);
   const soundedAttempt = useRef(attempts);
-  useEffect(() => { const before = soundedAttempt.current; soundedAttempt.current = attempts; if (attempts > before) cue('handin'); }, [attempts]);
+  // The worksheet tucks in with the hand-in sound (motion plan §3, shell kit): a 320 ms CSS beat, the same for any answer.
+  const [tucking, setTucking] = useState(false);
+  useEffect(() => {
+    const before = soundedAttempt.current; soundedAttempt.current = attempts;
+    if (attempts <= before) return;
+    cue('handin'); setTucking(true);
+    const timer = setTimeout(() => setTucking(false), 320);
+    return () => clearTimeout(timer);
+  }, [attempts]);
   useEffect(() => { if (handInFeedback) cue(handInFeedback.cue); }, [handInFeedback]);
+  // The island's finale after a saved pass (motion plan §3, results 2): 'pass' feedback comes only once the pass is saved.
+  const finale = handInFeedback?.cue === 'pass' ? handInFeedback.attempt : 0;
+  // Wun's lantern glows once after a saved pass (the 'pass' feedback comes only once the pass is saved).
+  const [wunGlow, setWunGlow] = useState(false);
+  useEffect(() => { if (handInFeedback?.cue !== 'pass') return; setWunGlow(true); const timer = setTimeout(() => setWunGlow(false), 1400); return () => clearTimeout(timer); }, [handInFeedback]);
   useEffect(() => { const name = jumpCue(jump?.result ?? null); if (name) cue(name); }, [jump]);
   // A phone's keyboard (check 4): the focused table box stays inside the visual viewport as the keyboard opens.
   useEffect(() => {
@@ -589,7 +608,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   ];
   // The open tab: the one chosen, else the result once there is one, else the hints.
   const deckOpen: ToolKey = tool && tools.some(each => each.key === tool) ? tool : resultCard ? 'result' : 'hints';
-  const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>;
+  // Wun leans in while the child has Hints open (never on her own: the deck's default tab does not count).
+  const wun = <WunHelper step={done.filter(Boolean).length} mood={wunGlow ? 'glow' : tool === 'hints' && (!phone || sheetOpen) ? 'lean' : 'idle'}/>;
+  const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1} helper={wun}/>;
   const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
     boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
 
@@ -641,17 +662,17 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
-          <div ref={workRef} className="trace-work" data-pinned={pinned || undefined}>
+          <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
-              {pinned && <GameStage id={`${id}-pin`} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
                 col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             <div className="trace-arena" data-tour="game">
-            <GameStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+            <GameStage id={id} replay={runRound} finale={finale} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
               run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}

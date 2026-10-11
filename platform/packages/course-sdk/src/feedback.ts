@@ -8,7 +8,10 @@ export type Cue = 'tap' | 'pick' | 'type' | 'hint' | 'fits' | 'look' | 'right' |
   // A module's own sounds: the garden's seed lands ("plip") and its row fills (a chime).
   | 'seed' | 'row'
   // The letter train's carriage clacks on, and its whistle at a finished round.
-  | 'clack' | 'whistle';
+  | 'clack' | 'whistle'
+  // The student side in motion (plan §4.4): docking and sailing on the journey, entering a lesson, a stamp, a level-up,
+  // placing an item, arriving at an isle.
+  | 'dock' | 'sail' | 'enter' | 'stamp' | 'levelUp' | 'place' | 'isle';
 export const CUE_EVENT = 'algth:cue';
 export type CueOptions = { texture?: 'seed' | 'clack'; box?: string };
 export type CueSignal = Cue | ({ name: Cue } & CueOptions);

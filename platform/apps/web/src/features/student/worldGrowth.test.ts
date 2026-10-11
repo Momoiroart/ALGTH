@@ -115,7 +115,7 @@ describe('the places in the Luau lesson world (by source: the world is three.js 
   });
   it('the lesson playground hands them to the world, with one empty list when there are none', () => {
     expect(playground).toContain('const noUpgrades: readonly string[] = [];');
-    expect(playground).toContain('upgrades={props.upgrades??noUpgrades}/>');
+    expect(playground).toContain('upgrades={props.upgrades??noUpgrades} ');
   });
   it('the thresholds come from the Luau package’s plain-data entry, which imports nothing (no runtime, no three.js)', () => {
     const pkg = JSON.parse(readFileSync(new URL('../../../../../courses/luau/package.json', import.meta.url), 'utf8')) as { exports: Record<string, string> };

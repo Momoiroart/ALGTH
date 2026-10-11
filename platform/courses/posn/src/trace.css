@@ -1243,3 +1243,48 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .garden-overlay .garden-mok{bottom:auto}
 .garden-overlay .garden-mok svg{width:46px;height:46px}
 .garden-overlay .garden-explorer svg{width:36px;height:36px}
+
+/* The lesson shell in motion (student-side motion plan §3, lesson shell 1): the step line fills, a pill slides to the open
+   tab, a panel rises in, the Predict lock stamps its seal with its sound, the worksheet tucks in on hand-in. CSS only,
+   150-320 ms, transform and opacity only, the same for any answer. Lite, calm and reduced motion (the app's calm rule,
+   app.css, ends every animation at once): final states; the pill is a motion-only look, so those keep the tab's own look. */
+.trace-steps ol{position:relative}
+.trace-steps ol::before,.trace-steps ol::after{content:'';position:absolute;inset-inline:0;bottom:-3px;height:2px;border-radius:1px;background:var(--color-border);pointer-events:none}
+.trace-steps ol::after{background:var(--color-primary);transform:scaleX(var(--trace-fill,0));transform-origin:left}
+.trace-seal{display:inline-grid;place-items:center;width:20px;height:20px;margin-inline-start:8px;vertical-align:-4px;border-radius:50%;background:#b8463a;color:#fff6ea;box-shadow:inset 0 0 0 2px #9b382e,0 1px 0 rgb(27 36 64/.25);transform:rotate(-10deg)}
+@media (forced-colors:active){.trace-seal{border:2px solid CanvasText}}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .trace-step-dot{transition:background-color .24s ease-out,border-color .24s ease-out,color .24s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-steps ol::after{transition:transform .32s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]{position:relative;isolation:isolate}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--tabs) - 1) * 4px) / var(--tabs));box-sizing:border-box;border:1px solid #8c8576;border-radius:12px;background:#fff;box-shadow:inset 0 -3px 0 #1b2440;transform:translateX(calc(var(--at) * (100% + 4px)));transition:transform .2s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-player[data-phone] .trace-tools-bar[data-pill]::before{left:8px;bottom:calc(4px + env(safe-area-inset-bottom));width:calc((100% - 16px - (var(--tabs) - 1) * 4px) / var(--tabs))}
+  html:not([data-motion=calm]):not([data-lite]) .trace-player .trace-tools-bar[data-pill] .trace-tool[aria-selected=true]{background:none;border-color:transparent;box-shadow:none}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tool-panel:not([hidden]){animation:trace-rise .22s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-seal[data-stamped]{animation:trace-stamp .24s cubic-bezier(.3,1.4,.5,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-work[data-tuck] .trace-table{animation:trace-tuck .32s ease-in-out}
+  @keyframes trace-rise{from{opacity:0;transform:translateY(8px)}}
+  @keyframes trace-stamp{0%{opacity:0;transform:rotate(-24deg) scale(1.8)}70%{opacity:1;transform:rotate(-8deg) scale(.92)}100%{transform:rotate(-10deg)}}
+  @keyframes trace-tuck{0%,100%{transform:none}45%{opacity:.85;transform:translateY(4px) scale(.99)}}
+}
+
+/* Wun as a helper (motion plan §3, lesson shell 3; the Owner 16:27): decorative, beside the dots in the wide header row,
+   at the start of "Step n of 5" when the steps stand alone; one copy shows. Hidden on phones while a box is typed in. */
+.trace-wun{position:relative;display:inline-block;flex:none;width:36px;height:36px;vertical-align:middle;margin-inline-end:6px;pointer-events:none}
+.trace-wun-body{position:absolute;inset:0;display:block;transform-origin:50% 90%}
+.trace-wun-body>svg{display:block;width:100%;height:100%}
+.trace-wun-lantern{position:absolute;right:-6px;bottom:2px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 6px 2px rgb(255 190 90/.45)}
+.trace-wun[data-mood=lean] .trace-wun-body{transform:rotate(12deg) translateY(2px)}
+.trace-wun[data-mood=lean] .trace-wun-lantern,.trace-wun[data-mood=glow] .trace-wun-lantern{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}
+.trace-steps>.trace-wun,.trace-sheet-label .trace-step-now>.trace-wun{display:none}
+.trace-sheet-label .trace-steps>.trace-wun{display:inline-block}
+.trace-step-now>.trace-wun{width:28px;height:28px}
+.trace-wun-halo{position:absolute;inset:-8px;border-radius:50%;background:rgb(255 214 140/.7);box-shadow:0 0 10px 6px rgb(255 214 140/.55);opacity:0}
+.trace-player[data-phone][data-entry] .trace-wun{display:none}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body{transition:transform .2s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body[data-hop]{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun[data-mood=glow] .trace-wun-halo{animation:trace-wun-glow .32s ease-out}
+  @keyframes trace-wun-hop{0%,100%{translate:0 0}45%{translate:0 -6px}}
+  @keyframes trace-wun-glow{0%{opacity:0;transform:scale(.6)}50%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
+}

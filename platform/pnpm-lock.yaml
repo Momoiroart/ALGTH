@@ -53,6 +53,9 @@ importers:
       '@algorithmics/robotics':
         specifier: workspace:*
         version: link:../../courses/robotics
+      '@algorithmics/stage3d':
+        specifier: workspace:*
+        version: link:../../packages/stage3d
       '@algorithmics/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -102,6 +105,9 @@ importers:
       '@algorithmics/course-sdk':
         specifier: workspace:*
         version: link:../../packages/course-sdk
+      '@algorithmics/stage3d':
+        specifier: workspace:*
+        version: link:../../packages/stage3d
       '@codemirror/autocomplete':
         specifier: 6.20.3
         version: 6.20.3
@@ -148,6 +154,9 @@ importers:
       '@algorithmics/lantern-art':
         specifier: workspace:*
         version: link:../../packages/lantern-art
+      '@algorithmics/stage3d':
+        specifier: workspace:*
+        version: link:../../packages/stage3d
       lucide-react:
         specifier: 1.48.0
         version: 1.48.0(react@19.3.0)
@@ -221,6 +230,15 @@ importers:
         version: 19.3.0(react@19.3.0)
 
   packages/pay: {}
+
+  packages/stage3d:
+    devDependencies:
+      '@types/three':
+        specifier: 0.186.0
+        version: 0.186.0
+      three:
+        specifier: 0.186.0
+        version: 0.186.0
 
   packages/ui:
     dependencies:

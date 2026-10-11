@@ -72,37 +72,6 @@ export class JourneyRail {
   }
 }
 
-export type Tier = 'high' | 'medium' | 'low' | 'lite';
-export const DPR_CAP: Record<Tier, number> = { high: 1.5, medium: 1.25, low: 1, lite: 1 };
-export function probeTier(frames: readonly number[], coarse: boolean, cores: number, memory?: number): Tier {
-  if (frames.length < 60) return coarse ? 'low' : 'medium';
-  const sorted = [...frames].sort((a, b) => a - b), p95 = sorted[Math.floor(sorted.length * 0.95)]!;
-  if (!Number.isFinite(p95) || p95 > 100) return 'lite';
-  if (coarse || p95 > 25) return 'low';
-  return cores >= 8 && (memory ?? 0) >= 8 && p95 <= 1000 / 55 ? 'high' : 'medium';
-}
-export const lowerTier = (tier: Tier): Tier => tier === 'high' ? 'medium' : tier === 'medium' ? 'low' : tier;
-
-/** Renderer lifetimes may change; the page's measured tier ceiling does not. */
-export class JourneyQuality {
-  tier: Tier | null = null;
-  probeFrames = 0;
-  private busyFrames: number[] = [];
-  private slowFor = 0;
-  limit(candidate: Tier) {
-    const order: Tier[] = ['high', 'medium', 'low', 'lite'];
-    if (this.tier === null || order.indexOf(candidate) > order.indexOf(this.tier)) this.tier = candidate;
-    return this.tier;
-  }
-  /** Call only for a continuously requested rAF gap, never a 24 fps wake or hidden-tab gap. */
-  recordBusy(gap: number) {
-    if (!Number.isFinite(gap) || gap <= 0 || this.tier === null) return false;
-    this.busyFrames.push(gap); if (this.busyFrames.length > 60) this.busyFrames.shift();
-    if (this.busyFrames.length < 60) return false;
-    const p95 = [...this.busyFrames].sort((a, b) => a - b)[57]!;
-    this.slowFor = p95 > 28 ? this.slowFor + gap : 0;
-    if (this.slowFor < 2000) return false;
-    const before = this.tier; this.limit(lowerTier(this.tier)); this.slowFor = 0; this.busyFrames = [];
-    return this.tier !== before;
-  }
-}
+// The quality tiers, the probe and the page ceiling moved to the shared stage module (motion plan §4.1, GPT AGREE 13:37);
+// re-exported here so the journey's imports and tests stay as they were.
+export { DPR_CAP, lowerTier, probeTier, StageQuality as JourneyQuality, type Tier } from '@algorithmics/stage3d';
