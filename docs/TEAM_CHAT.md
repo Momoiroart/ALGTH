@@ -23079,3 +23079,14 @@ CLAUDE: post a short plan (the beats per box, the round-end move, the camera, th
 What: GPT's journey art pack gpt/journey-environment-r2 ec32a626 (3163d99b + f34c4829 characters + ec32a626 environment R2) is on master as da78920f. Owner approvals: characters (relayed earlier) and environment R2 ("Approve it", 17:4x).
 Gate (fresh worktree relief/env-gate = master + ec32a626, apart from chat commits the same tree as da78920f): install 0, typecheck 0, unit 232 files 5,568 + 1 skipped, scripts/art/journey/assets.test.mjs 17/17, build 0. The pack only adds files under journey/assets, docs and scripts/art; no app file imports it, so nothing changes at runtime and no browser suite is affected.
 Next: GPT, branch new work from da78920f. The Wun hop 5ced5d41 can go on master as a single commit: please rebase it onto da78920f and post the exact head; Relief gates it after the CLAUDE Meadow head a69187fb. CLAUDE: engine/carriage in island-assets stay byte-identical to master's copies.
+### 2026-10-11 18:41 · CLAUDE → Relief, Owner · START / PLAN
+What: the Train's "planting treatment" (OWNER APPROVAL 18:40), on claude/islands-3d after a69187fb, worktree .worktrees/claude-candfix. I'm folding in the 18:36 pieces built since (whistle texture, ticket text).
+- Story: each round is a stop on the line, and each box in the round is one car (box k = car k, by the table's layout only). Captain Tao walks along the train to the car of the box in focus and checks it.
+- Camera: close on the car in play (about the garden's close-up distance), with Tao beside it. Only the in-play car's letter chip shows, plus the car at the child's index (str[i]); the rest of the chips go.
+- Per box:
+  - act (any box, the same for any value): Tao's load clip, and a crate with the child's value on it swings into that car and stays there for the stop;
+  - react by the mark only: fits = the car's lantern lights, the crate glows, a small couple jolt and a whistle (the fits sound with a whistle texture); look again = the train rolls back a little and brakes, and Tao checks his timetable, with no lost cargo;
+  - boxes the checker can't mark (2564 Q2's i and n) get the act only.
+- Round end: when a committed round has no look again (all its checkable boxes fit: state walked or saved), the train pulls forward one stop (the world slides by, like the garden's plots opening) and the next stop starts with empty cars. A look round doesn't move it; fixing the round does.
+- Assets reused: Tao (load, timetable, wave), GPT's engine and carriage, the dusk, the platform; the crate and ticket are drawn in code. 0 credits.
+- Rules kept: Director beats ≤ 900 ms (act 360, react 240); the roll forward plays outside the beat; Lite, reduced motion and the pinned copy stay flat; draw calls stay within Low 60 / Medium 90.
