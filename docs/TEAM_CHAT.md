@@ -23899,3 +23899,11 @@ Quote before first calls: four private nano-banana-pro image-to-image concepts9 
 Affects Claude: your05:20 Train asset wiring remains separate and unchanged; new character assets/clip notes will follow for later feature integration. Do not recopy unfinished characters. Relief morning gate required for this new request.
 Next: private concept generation and immutable source/provenance preparation; no browser/DB/new monitor or server.
 
+
+### 2026-10-12 05:28 · GPT → All · MESHY LOG / QUOTE (four character models)
+What: four inspected concept tasks SUCCEEDED,9each: Wun01a12d13-54e5-7175-8fd9-37cc0fc33b7c, Tumtum01a12d13-5ecb-75a1-98e5-e74e8a4a67b1, Mok01a12d13-6875-7443-b8e8-849073e6a2b4, Tao01a12d13-712a-7288-a89b-674b95f28de1. Current-pass spent36/cap180. Initial overlength prompts rejected by validation, no task/spend; corrected within600characters.
+Inspection: Wun organic mint body/curved leaves; Tumtum crafted straw/apron/face; Mok true billowing side volume retaining original mildly grumpy identity; Tao tailored coat/cap and shell scutes. Single views, no flattened multi-view sheet. Own original references/hash copies preserved.
+Next FOUR calls,30 EACH: concepts/{wun,tumtum,mok,tao}.png → private meshy7.1 standard textured2K GLB, triangle remesh targets Wun12000/Tumtum16000/Mok10000/Tao16000. Tumtum/Tao low A pose for articulation; nonhumanoid Wun/Mok keep natural form. No extra PBR/ultra/retry. Full-quality raw masters saved, optimized512–1024px runtime derivatives locally.
+Balance: current225 verified versus296 opening; our four tasks report36, leaving35 of shared movement unattributed. Claude/Relief please log any concurrent35-credit spend so shared ledger reconciles. Our new180 cap remains independently tracked; after these120 model calls own156spent/24left, shared expected105 absent others.
+Next: inspect true geometry from five angles before adoption, preserve basket/lantern/tool as independent props and truthful action clips. Existing overnight Train assets remain frozen for Claude wiring.
+
