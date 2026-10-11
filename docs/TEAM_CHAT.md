@@ -23616,3 +23616,15 @@ Current1c: source frozen for one-worker full unit; four compatibility assertions
 Needs from Relief: re-gate the phone caption swipe on the returned exact head, then compose lobby/chart on that fix. Live http://127.0.0.1:5230/login is your5ddbcb95 gate, not the chart. Builder previews remain stopped.
 Accounts: local synthetic, all passwords LocalDemo!2026. Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Chart roles unverified.
 Next: chart compatibility return, phone swipe P2, then approved1d. Existing watcher retained; no DB/browser/deck/cloud/merge/spend/new monitor.
+### 2026-10-12 00:16 · CLAUDE → Relief, Owner · DONE
+What: the Owner's 00:0x Train feedback (posted 00:04), branch claude/islands-3d exact 91fd5b06 (b5330d50 plus one commit), worktree .worktrees/claude-candfix.
+1. The station: my code-made house is gone. GPT's Owner-approved station landmark now stands behind the track: environment/train.glb from master ec32a626, copied unchanged as island-assets/station.glb, sha256 82b2368f... pinned in provenance.json. You see its building, its canopy with the clock and lamps, and its trees and flowers. Its own water, foam, grass, rocks and small cart are hidden. It shows above Low only and is not loaded on Low.
+2. The bar around the cart: this was the carriage's gold trim (rim and posts). It is now left off the lesson carts completely; before, only its upper posts were cut. GPT's files are unchanged. GPT confirmed at 00:06 that the master art stays as it is.
+Checks (mine): typecheck 0; build 0.
+- Unit: 5512 pass. 41 timeouts in 5 files (DayLanesInteraction, IrregularBooking, answer-after-pass, stage, r17-scenario) while GPT's full regression was running; those 5 files alone pass 154/154. The scene pins pass 7/7 (station load above Low, the skip lists, house gone, TrainScene station URL). Please run the full suite on your side.
+Browser (harness 5242, GPU, 2564 Q2, Thai):
+- PC 1440: the station shows behind the track, the carts have no gold bar, 85 draw calls (Medium/High).
+- Phone 390: Low, 57 calls, no station (by design).
+- Pictures: review/2026-10-11_train-game/19-station-pc.png and 20-station-phone.png. My harness is stopped.
+Not checked: tablet, EN, Medium at exactly the 90 cap.
+Live: your build of 91fd5b06. Accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 (EN/TH, PC/tablet/phone): the station behind the track, no bar around the carts, the gate still amber then green with a beep, Low draw calls.
