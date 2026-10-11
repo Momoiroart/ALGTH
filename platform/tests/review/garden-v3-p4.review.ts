@@ -428,6 +428,93 @@ test.describe.serial('garden v3 P4 gate', () => {
       record(`06-${mode}-${locale}`, locale, { title, where: `${where} → student → posn-2564-q3 → row 1 written.`, inspect: 'The garden.', expected: 'The flat B\' garden (sky band, plots, Tumtum master); no 3D canvas and no three.js download.', scope: SCOPE.lesson }, `${(results.checks as any[]).filter(c => c.name.startsWith(`06 ${mode}`) && c.name.includes(` ${locale} `)).every(c => c.pass) ? 'flat, no three.js' : 'FAIL (see verification.json)'}.`);
   });
 
+  test('07 Run my answers re-plants each round; Stop ends it', async ({ browser }) => {
+    // The Owner, 13:35: "when use run my code can we make them re do the action ... re plant".
+    const learner = freshLearner(360); const out: Record<string, any> = {};
+    try {
+      for (const locale of LOCALES) {
+        const { context, page, errors } = await open(browser, 'desktop', 'lesson');
+        await signIn(page, learner.username, locale); await page.waitForURL(landing.student); await openLesson(page, G3); await ready3d(page);
+        await fillRows(page, SLUG, 1, 3, k => k === 2 ? ['0', '9', 'K'] : q3(k)); await page.locator(MAIN).first().scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
+        await page.evaluate(() => { const w = window as any; w.__run = []; const t0 = performance.now(); const tick = () => { const c = document.querySelector<HTMLCanvasElement>(".trace-game:not([aria-labelledby*='-pin-']) canvas.garden-3d"); const g = document.querySelector<HTMLElement>(".trace-game:not([aria-labelledby*='-pin-']) .trace-garden"); w.__run.push([Math.round(performance.now() - t0), c?.dataset.clip ?? null, c?.dataset.mok ?? null, g?.dataset.beat ?? 'idle']); if (performance.now() - t0 < 9000) requestAnimationFrame(tick); }; requestAnimationFrame(tick); });
+        await page.locator(`${MAIN} .trace-run`).first().click().catch(async () => { await page.locator('.trace-run').first().click(); });
+        await page.waitForTimeout(1600); await snap(page, `07-run-${locale}`, 'desktop', '1-running');
+        await page.waitForTimeout(3400); await snap(page, `07-run-${locale}`, 'desktop', '2-later');
+        const samples: [number, string | null, string | null, string][] = await page.evaluate(() => (window as any).__run);
+        // Count plant clips as separate runs of the 'plant' clip.
+        let plants = 0, prev: string | null = null; for (const s of samples) { if (s[1] === 'plant' && prev !== 'plant') plants++; prev = s[1]; }
+        const clips = [...new Set(samples.map(s => s[1]))], moks = [...new Set(samples.map(s => s[2]))];
+        // Stop mid-run: start a fresh run, press Stop after 700 ms; the button must show "Run my answers" again within 400 ms.
+        const stopLabel = locale === 'en' ? 'Stop' : 'หยุด';
+        await page.waitForTimeout(4000);
+        if (await page.evaluate(l => document.querySelector('.trace-run [data-on]')?.textContent?.trim() === l, stopLabel)) { await page.locator('.trace-run').first().click(); await page.waitForTimeout(400); }
+        await page.locator('.trace-run').first().click(); await page.waitForTimeout(700);
+        const midRun = await page.evaluate(l => document.querySelector('.trace-run [data-on]')?.textContent?.trim() === l, stopLabel);
+        await page.locator('.trace-run').first().click(); await page.waitForTimeout(400);
+        const stopped = midRun && await page.evaluate(l => document.querySelector('.trace-run [data-on]')?.textContent?.trim() !== l, stopLabel);
+        out[locale] = { plants, clips, moks, stopped, errors };
+        check(`07 run re-plants at least two rounds (plant clip each), reacts by the marks ${locale}`, plants >= 2 && clips.includes('fits') && clips.includes('look'), out[locale]);
+        check(`07 Stop ends the run at once ${locale}`, stopped, { stopped });
+        check(`07 no page errors ${locale}`, errors.length === 0, errors);
+        await context.close();
+      }
+    } finally { learner.remove(); }
+    results.run = out; saveResults();
+    for (const locale of LOCALES) record(`07-run-${locale}`, locale, { title: '7 Run my answers re-plants', where: 'Student → posn-2564-q3 → three rows written (row 2 with a wrong value) → Run my answers.', inspect: 'Picture 1 about 1.6 s in, picture 2 about 5 s in.', expected: 'Tumtum goes round by round and plants again; a fitting round grows (Mok unhappy, fog pushed), the wrong round gets the "?" board (Mok happy); Stop ends it at once.', scope: SCOPE.lesson }, `plant acts ${out[locale].plants}, clips ${JSON.stringify(out[locale].clips)}, Mok ${JSON.stringify(out[locale].moks)}, stopped ${out[locale].stopped}.`);
+  });
+
+  test('08 Luau world: full 3D within the rules; Lite poster without three.js', async ({ browser }) => {
+    const LUAU = 'f1100000-0000-4000-8000-000000000001'; const learner = freshLearner(361); const out: Record<string, any> = {};
+    try {
+      for (const mode of ['full', 'lite'] as const) for (const locale of LOCALES) {
+        const k = `${mode} ${locale}`;
+        const { context, page, errors, requests } = await open(browser, 'desktop', 'none', { lite: mode === 'lite' });
+        await signIn(page, learner.username, locale); await page.waitForURL(landing.student); requests.length = 0;
+        await page.goto(`/learn/lesson/${LUAU}`); await page.waitForTimeout(6000);
+        const w = await page.evaluate(() => { const c = document.querySelector<HTMLCanvasElement>('canvas'); return { canvases: document.querySelectorAll('canvas').length, tier: c?.dataset.tier ?? null, dpr: c ? +(c.width / Math.max(1, c.clientWidth)).toFixed(2) : null, poster: !!document.querySelector('[data-world-lite], .world-lite, .luau-world-lite') || /world|โลก/i.test(document.querySelector('[class*=lite]')?.textContent ?? '') }; });
+        const three = requests.filter(u => /three\.module|World-[\w-]+\.js/.test(u)).map(u => u.replace(/^.*\//, ''));
+        await snap(page, `08-luau-${mode}-${locale}`, 'desktop');
+        out[k] = { ...w, three, errors };
+        if (mode === 'full') check(`08 Luau full: 3D world, DPR at most 1.5 ${locale}`, w.canvases >= 1 && (w.dpr ?? 0) <= 1.51 && errors.length === 0, out[k]);
+        else check(`08 Luau Lite: no canvas, no three.js request ${locale}`, w.canvases === 0 && three.length === 0 && errors.length === 0, out[k]);
+        await context.close();
+      }
+    } finally { learner.remove(); }
+    results.luau = out; saveResults();
+    for (const mode of ['full', 'lite'] as const) for (const locale of LOCALES) record(`08-luau-${mode}-${locale}`, locale, { title: `8 Luau world (${mode})`, where: `Student (fresh learner)${mode === 'lite' ? ' with Lite on' : ''} → Luau lesson "find the platform".`, inspect: 'The world pane.', expected: mode === 'full' ? 'The 3D world draws (sharpness at most 1.5), idle without constant redraws.' : 'A poster card instead of the 3D world; no three.js download; Explorer and properties still there.', scope: 'Exact built candidate; fresh synthetic learner; Luau module 1 open for that learner.' }, JSON.stringify(out[`${mode} ${locale}`]));
+  });
+
+  test('09 Wun helper and the garden finale after a saved pass', async ({ browser }) => {
+    const stdout = (JSON.parse(readFileSync(join(process.cwd(), 'courses/posn/src/traces/posn-2564-q3.trace.json'), 'utf8')) as { stdout: string }).stdout.replace(/\r/g, '').replace(/\n+$/, '');
+    const learner = freshLearner(362); const out: Record<string, any> = {};
+    try {
+      for (const locale of LOCALES) {
+        const { context, page, errors } = await open(browser, 'desktop', 'lesson');
+        await signIn(page, learner.username, locale); await page.waitForURL(landing.student); await openLesson(page, G3); await ready3d(page);
+        const wun = () => page.evaluate(() => { const w = document.querySelectorAll<HTMLElement>('.trace-wun'); const v = [...w].filter(e => e.offsetParent); return { count: v.length, hidden: v.every(e => e.getAttribute('aria-hidden') === 'true'), mood: v[0]?.dataset.mood ?? null }; });
+        const idle = await wun(); await snap(page, `09-wun-${locale}`, 'desktop', '1-idle');
+        await page.getByRole('tab', { name: locale === 'en' ? 'Hints' : /คำใบ้/ }).first().click().catch(() => undefined); await page.waitForTimeout(500);
+        const hints = await wun(); await snap(page, `09-wun-${locale}`, 'desktop', '2-hints');
+        // A saved pass: hand in the compiled program's exact output.
+        await page.locator(`#${SLUG}-answer`).fill(stdout).catch(async () => { await page.locator('.trace-answer textarea').first().fill(stdout); });
+        await page.locator('.trace-answer .trace-btn[data-primary]').first().click();
+        // The Predict-first nudge: hand in anyway (the pass is what this step checks).
+        const anyway = page.getByRole('button', { name: locale === 'en' ? 'Hand in anyway' : 'ส่งเลย' });
+        if (await anyway.first().isVisible().catch(() => false)) await anyway.first().click();
+        const moods: string[] = []; for (let i = 0; i < 10; i++) { await page.waitForTimeout(200); moods.push((await wun()).mood ?? '-'); }
+        await page.locator(MAIN).first().scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(800);
+        await snap(page, `09-wun-${locale}`, 'desktop', '3-after-pass');
+        out[locale] = { idle, hints, moods: [...new Set(moods)], errors };
+        check(`09 Wun shown beside the steps, aria-hidden ${locale}`, idle.count >= 1 && idle.hidden, idle);
+        check(`09 Wun leans while Hints are open ${locale}`, hints.mood !== null && hints.mood !== idle.mood, { idle: idle.mood, hints: hints.mood });
+        check(`09 no page errors ${locale}`, errors.length === 0, errors);
+        await context.close();
+      }
+    } finally { learner.remove(); }
+    results.wun = out; saveResults();
+    for (const locale of LOCALES) record(`09-wun-${locale}`, locale, { title: '9 Wun helper and the garden finale', where: 'Student → posn-2564-q3: 1 at rest, 2 Hints opened, 3 after handing in the exact output (a saved pass).', inspect: 'Wun beside the step dots; the garden after the pass.', expected: 'Wun sits beside the steps (decorative); leans with a brighter lantern while Hints are open; after the saved pass his lantern glows once, the garden lantern posts light along the path and Tumtum waves.', scope: SCOPE.lesson }, JSON.stringify(out[locale]));
+  });
+
   test('99 pack: accounts and verification', async () => {
     const dist = join(process.cwd(), 'apps/web/dist');
     const html = await (await fetch(`${BASE}/login`)).text();
