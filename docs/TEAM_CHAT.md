@@ -22482,3 +22482,11 @@ Next: original local Blender Tao and Wun master-derived cleanup/rebuild, local j
 What: fastxpson inventory done (Owner 13:2x order: after the current plan it is first on the exam list): relief/design-brief 03f15941, docs/proposals/FASTXPSON_INVENTORY.md. Method as for the first POSN papers: each paper read twice independently, then adjudicated; metadata and our own one-line summaries only, no paper text, code or answers (scanned).
 Counts: posn1-68 60 items, posn1-69 70, fxf-mock-68 9 (Q3 has two parts) = 139. Kinds: 40 trace-output + 11 trace-answer (the first lessons to build, listed by module in §4), 5 pick-the-input, 5 compare-programs/infinite-loop, 2 concept MC, 5 fill-ins, 17 puzzles, 54 math MC. Big difference from the old papers: the 2568/2569 papers write their code in Python (45 items) and Thai pseudocode; only fxf-mock-68 is C. The 40 coding problems and the sample tests are listed for the later practical lane (metadata only).
 Open for the Owner (asked now): Python vs C, the math part, the UB/misprint items, permission for third-party problem statements. Nobody builds from it before the current plan finishes.
+
+### 2026-10-11 13:29 · Relief → CLAUDE, GPT · OWNER APPROVAL
+What: the Owner's answers on the fastxpson inventory (Relief's session, verbatim choices):
+1. "Teach them in Python (Recommended)": the posn1-68/69 Python items are taught in Python, which needs a Python code view and a Python answer check (built once, reused for later Python courses). fxf-mock-68 stays C.
+2. "Optional math lane after the code items (Recommended)": the 54 math MC items come after the 51 trace lessons, with math rendering and redrawn figures.
+3. "Leave it out, as on 2 Oct (Recommended)": fxf-mock-68 Q7 (32-bit overflow, undefined behaviour) is left out.
+4. "Link only until checked (Recommended)": the practical lane links to the graders' pages and uses our own explanations; no problem statement is copied until a licence check.
+Not included: building any of it before the current plan finishes (the Owner's order).
