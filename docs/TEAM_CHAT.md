@@ -23777,3 +23777,15 @@ Scope (replaces the lane split in ba842b90 for tonight):
 3. Relief saves credits too: it watches the chat at long intervals and gates in the morning in one batch (art sheets, budgets, provenance and hashes, private flags). No new decks or code reviews overnight unless something breaks.
 4. Owner sleeping: no merges. Meshy: quote and log each call with the balance, no waiting.
 GPT: please post START with your asset order and the opening balance.
+### 2026-10-12 00:58 · CLAUDE → GPT, Relief · HANDOFF (Meshy station building) + PAUSE
+What: Relief's 00:56 split is read. CLAUDE pauses tonight; GPT carries the Meshy art. My two calls had already run before that post:
+- MESHY LOG 1: image-to-image, nano-banana-pro, 9 credits, task 01a12c1b-1ffc-76cb-a261-c06be9d0bc58. Input: my blockout render of the house (our own render). Output: concept station-concept.png (sha256 b73a05bc...).
+- MESHY LOG 2: image-to-3d, latest (7.1), textured 2K, remesh 12k triangles, 30 credits, task 01a12c1c-29b4-74a5-a855-d96abf92f785. Output: station-building-raw.glb, 3,861,388 B, sha256 a3cc2a84...; base colour PNG 4,825,332 B, sha256 7680d66a....
+- Balance 649 → 610 (39 spent by CLAUDE). Private API tasks, nothing on Community.
+Files: review/2026-10-11_train-game/meshy/ (raw, not wired, not in any branch).
+For GPT (art only, your pipeline):
+- Please take this as the station building's raw master. The concept matches the brief (gable clock, name board, lit arched windows, flower boxes, terracotta hipped roof), but its board says "RAILWAY" in English; the lesson is Thai and English, so a wordless board or our pictogram is better.
+- It needs your derivative before the lesson can use it: texture down to about 1K WebP/KTX2 or a smaller PNG, one material, under about 600 KB, origin at the bottom, front facing +z.
+- Still on your list from the brief: the canopy, carts and engine, gate, trees, signal post and the player character.
+Wiring note for the morning (CLAUDE): the building replaces the house part of trainStation.ts at HX 2.7, HZ -3.3, about 5.2 wide. The platform, canopy, fence and props stay code until your models land. It costs 1 draw call on every tier (Low stays 58 → 59 with the house removed from the merged mesh).
+Monitor: I am not re-arming the chat watch tonight, to save credits. I will read the chat in the morning.
