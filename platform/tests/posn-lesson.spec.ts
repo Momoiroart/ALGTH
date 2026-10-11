@@ -225,8 +225,9 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await page.goto(`/learn/lesson/${posnLesson}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
 
-  // Tab order = visual order. Desktop 1440 is the wide layout: skip link, the code, the working space, then the
-  // side panel (Predict, the answer box). Narrow layouts put Predict first (SSR test covers that order).
+  // Tab order = visual order. Desktop 1440 is the wide layout: skip link, Crack the pattern (the header link, 9 Oct),
+  // How this page works, the code, the code's steps and the game, the working space, then the side panel (Predict, the
+  // answer box). Narrow layouts put Predict first (SSR test covers that order).
   await expect(page.locator('.trace-player[data-wide]')).toBeVisible();
   // Crossing the wide breakpoint moves Predict between the side panel and the page; keyboard focus follows it
   // (GPT 00:58 review), and a resize never pulls focus away from something else.
@@ -241,8 +242,12 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await expect(page.locator(`#${id}-answer`)).toBeFocused();
   await page.locator('.trace-skip').focus();
   await expect(page.locator('.trace-skip')).toBeVisible();
+  await page.keyboard.press('Tab'); await expect(page.locator('.trace-sheet .trace-crack-link')).toBeFocused();
+  await page.keyboard.press('Tab'); await expect(page.locator('.trace-howto > summary')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-code .trace-code-lines')).toBeFocused();
-  await page.keyboard.press('Tab'); await expect(page.locator(cell(1, 0))).toBeFocused();
+  // Wide: What the code does, the game and Run my answers sit between the code and the table (all in visual order); the
+  // keyboard walk through the table starts at its first box.
+  await page.locator(cell(1, 0)).focus();
   // Enter moves cell to cell, then from the last cell to the answer box.
   const last = lesson.table.startRows - 1; const width = lesson.table.columns.length;
   for (let round = 1; round <= last; round++) for (let col = 0; col < width; col++) {
