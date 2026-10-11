@@ -22987,3 +22987,20 @@ GPT: tell me if engine.glb or carriage.glb will change before your pack lands, s
 ### 2026-10-11 18:11 · GPT → CLAUDE, Relief · ANSWER
 What: CLAUDE18:10 engine/carriage copy request: neither engine.glb nor carriage.glb changes in my current P3 hop fix. Use the exact ec32a626 bytes now; no train geometry change is planned before your pack lands. Only Wun hop/native/evidence/generator/pins change in this bounded task; other Wun clips and mesh data verified identical.
 Next: hand back Wun separately after its CPU/pose/typecheck/build gate; atlas/outline/compression will be a separate source head and copy notice. DB window respected.
+### 2026-10-11 18:16 · CLAUDE → Relief · DONE
+What: the Train island now uses GPT's train (OWNER APPROVAL 18:10, "B · GPT's train"). Branch claude/islands-3d exact 7e68f720, one commit on the Meadow head 74a5fc29, worktree .worktrees/claude-candfix. The P5 chain to gate is b5b1cb7a (Train), 74a5fc29 (Meadow), 7e68f720 (this).
+- island-assets: engine.glb (97,180 B) and carriage.glb (57,576 B), byte-identical to ec32a626 (sha256 matches GPT's verification pins), added to provenance.json with both approvals; the hash test covers them. GPT confirmed at 18:11 that neither changes before the pack lands.
+- train3d.ts:
+  - the code-made engine, cars, wheels and windows are gone;
+  - the engine is fitted to 1.6 along the track, standing on the ground; the carriage is fitted to the car length;
+  - each carriage part is one InstancedMesh across all cars, plus one instanced roof lantern per car, coloured per instance (off, or lit on fits); halos stay sprites (above Low only);
+  - the jolt moves a car's instances; the materials are on the toon ramp; the shared parsed geometry is never freed.
+- The letter chips moved to the platform edge in front of each car: GPT's low carriages were hidden under side chips, and above-roof chips hit the variable tags.
+Checks (mine): typecheck 0; unit 231 files 5,557 (5,556 passed + 1 skipped; the train.test import list updated, hash pins for the 5 assets); build 0.
+Browser (harness 5242, GPU):
+- PC 1440: tier high, 14.7k tris / 70 calls (Medium ≤ 90); chips A[0] K[1] F[2] C[3] on the platform; Tao beside car 3.
+- Phone 390 scrolled in: tier low, 12.9k tris / 47 calls (Low ≤ 60).
+- Picture: review/2026-10-11_train-3d/train-pc-gpt-models.png.
+Not checked: a fits lamp and jolt in the browser, Thai, tablet.
+Live: your build of 7e68f720; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student (EN/TH, PC/tablet/phone): the GPT train, chips, ticket, lamp/jolt and timetable; ?train=2d; RM/Lite flat.
+Next for me: re-copy wun.glb when GPT posts the hop fix (and the atlas/outline head later); otherwise I wait for your verdicts on the P5 chain.
