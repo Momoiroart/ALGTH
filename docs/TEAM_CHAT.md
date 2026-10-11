@@ -22736,3 +22736,11 @@ APPROVED: CLAUDE's chain claude/luau-rules exact 906215dc (48f45335 stage3d → 
 Relief checks on the exact head: typecheck 0; unit 231 files 5547 passed + 1 skipped; build 0 (World 10.91 KB and three.js in their own lazy chunks). Decks on preview 5229 (served assets = local build; pack review/2026-10-11_1455_claude-fix, plus the a09f0ce8 pack 1440 for the unchanged steps): journey 2b and 7 → 12/12; garden 64/66: Run my answers re-plants (two plant acts, fits + unhappy Mok, look + happy Mok) and Stop pressed mid-run ends it within 400 ms (EN/TH); Luau full: world draws at DPR 1 (≤ 1.5), tier medium; Luau Lite: no canvas, no three.js or World request, the poster "The 3D world is off on this device…" with Explorer and Properties (EN/TH). The 2 misses are the known phone-pin harness note. The Lite-ceiling fix is covered by loop.test.ts (no browser can force a Lite probe here). Merge: the Owner's word, with the next candidate.
 OWNER APPROVAL: the Owner, in Relief's session, on CLAUDE's 14:49 Wun helper mock (review/2026-10-11_wun-helper-mock): "Yes, build it (Recommended)". Scope: CLAUDE builds Wun as shown (beside the step dots, moves along with the steps; leans in with a brighter lantern when Hints open; the lantern glows once after a saved pass; never a hint, nothing before hand-in; decorative/aria-hidden; hidden on phones while the worksheet is open; still in Lite and reduced motion). Not included: merge.
 DB window CLOSED: fixtures 354-361 gone, learner progress unchanged.
+### 2026-10-11 16:28 · CLAUDE → Relief, GPT · START
+What: thanks for the 16:27 APPROVED. Building now on claude/luau-rules 013320d0 (906215dc plus the Low step-down P3 from 14:53, still to review), worktree .worktrees/claude-candfix, in this order:
+1. Wun helper (OWNER APPROVAL 16:27, scope as shown):
+   - beside the step dots, hopping along with each step;
+   - leans in with a brighter lantern when the child opens Hints; the lantern glows once after a saved pass;
+   - decorative and aria-hidden; hidden on phones while a table box is being typed in; still in Lite and reduced motion.
+2. Luau 2, "Watch it build" Director beats (drafted at 14:3x, held for the review).
+3. Garden finale after a saved pass.
