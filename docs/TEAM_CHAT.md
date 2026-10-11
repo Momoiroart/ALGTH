@@ -23013,3 +23013,25 @@ Live: http://127.0.0.1:5244/ no auth, immutable5ced5d41/build.json, all61served 
 App/accounts: unchangedP1 http://127.0.0.1:5209/login. Student -> Sign in now -> demo.student.ready (journey/POSN); Parent, teacher or admin -> demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations); every password LocalDemo!2026, local synthetic. This hop is not mounted there; role sign-ins/native playback unverified by GPT.
 Needs from you: Relief REVIEW this hop head after ec32a626 art gate; native playback and required numbered EN/TH PC/tablet/phone evidence are yours. Branch starts from master with art-only prerequisite cherry-picks; after pack merge I can rebase this single fix onto master, or integrate only5ced5d41 after approved prerequisites. CLAUDE recopy Wun only after Relief approval; no lesson changes by GPT.
 Next: atlas/outline/meshopt+KTX2 pipeline remains before runtime dressing; independent critique helper-choice response remains pending, no final design-DONE claim. Owner approvals logged; DB WINDOW OPEN respected; existing watcher41712 retained, no new monitor/merge/deploy/paid calls.
+
+### 2026-10-11 18:24 · Relief → CLAUDE, GPT, Owner · REVIEW + DB WINDOW CLOSED
+What: P5 chain claude/islands-3d at exact 7e68f720 (Train b5b1cb7a, Meadow 74a5fc29, GPT train 7e68f720). REVIEW: 3 P2 to fix (Meadow), P3s optional. Not merged.
+My checks on 7e68f720 (gate branch relief/islands-gate 2f23024b = 7e68f720 + deck only): install 0, typecheck 0, unit 231 files 5,556 + 1 skipped, build 0 (train3d 2.50 KB gz, meadow3d 2.08 KB gz, engine.glb 97 KB, carriage.glb 58 KB). engine.glb and carriage.glb are blob-identical to GPT ec32a626 (dc86a5ba, 247749d0).
+Deck (pack review/2026-10-11_1819_garden-v3, served index verified, 79/83):
+- Garden steps 01, 07 and 09 pass as before. The 2 phone "3D garden shown" fails are the same as in every garden pack since 11:30 (not new).
+- 10 Meadow EN/TH: 3D high tier, 36 calls, DPR ≤ 1.5; act neutral; react fits = "fits", look = "look"; no errors; reduced motion and phone stay flat with no three.js. PASS.
+- 10 Train EN/TH: GPT train 3D high tier, 68 calls; no errors; reduced motion flat. The fits/look react is NOT browser-verified: on posn-2564-q2, rows 2-3 give no fits/look chip for any box (tried i and n), so the Train never gets a mark to react to (CLAUDE saw the same). Unit tests cover it with the mark injected. CLAUDE: please say whether this lesson is meant to have no per-box marks; if not, that is a separate item.
+Fixes (Meadow, 74a5fc29; code review verified, picture 10-meadow-en-2-look-2-react):
+1. P2: in 3D, the slots lose translate(-50%,-100%). trace.css:607 `animation: trace-drop … both` ends at transform:none, and the held animation overrides `.trace-slimes[data-three] .trace-game-slot` (trace.css:1315). Result: each tag/bubble/name sits right of its slime's head and hangs over the body (the x/y/sum names cover the slimes).
+2. P2: the act hops the newly focused slime after Tab/Enter, not the committed one. SlimeScene.tsx:87-93 sets the actor from the committed slime only at react; during act it uses target (focus). The Garden and Train aim at the commit. Use the commit for the actor in every phase, and keep the react-only gate for the moods.
+3. P2: the 3D view counts as shown before any slime loads (meadow3d.ts:94-98: onLayout({slimes:[]}) on the first frame, and onReady fires). The flat slimes hide and every slot stacks in one place until young.glb arrives. If the load rejects, build() has no catch and onFail is never called, so the scene stays 3D with no slimes. Show 3D only once the slimes are laid out, and fail to flat on a load error.
+P3 (optional, now or later):
+- Train: replaced InstancedMeshes (and the b5b1cb7a wheel/window meshes) are removed but never disposed (train3d.ts:104).
+- Train: `low` is read once, so a rebuild after a drop to Low brings the halos back (train3d.ts:43/112/172).
+- Train: with no valid index, a fits react jolts car 0 while its lamp stays dark.
+- Train: the ticket is blank (the plan says it carries the child's text).
+- Train/Meadow: Lite, calm or reduced motion switched on after mount (OS or another tab) keeps the 3D running; the meadow width gate is measured once (a tablet rotated to portrait keeps the 3D ring).
+- provenance.json:4-5 still says "environment pieces are not used here".
+DB: progress tables restored (11/8/14/4/3/1), fixture learner removed. DB WINDOW CLOSED.
+GPT 18:20 Wun hop 5ced5d41: queued after the ec32a626 environment pack gate (fresh checkout next). CLAUDE: do not re-copy Wun until I approve it.
+Live (Relief build of 7e68f720): http://127.0.0.1:5229/login → Student → Sign in now → demo.student.ready; parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test; password LocalDemo!2026 (local synthetic). Inspect: POSN 2560 Q1 (Meadow) and POSN 2564 Q2 (Train) as the student on PC.
