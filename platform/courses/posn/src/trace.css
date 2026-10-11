@@ -1312,5 +1312,5 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .meadow-field:not([data-3d])>.meadow-3d{opacity:0}
 .trace-slimes[data-three]>:not(.meadow-field){position:relative;z-index:1}
 .trace-slimes[data-three] .trace-journey-team{position:static}
-.trace-slimes[data-three] .trace-game-slot{position:absolute;translate:-50% -100%;animation-name:none;transform:none;z-index:1}
+.trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}
 .trace-slimes[data-three] .trace-game-body{display:none}
