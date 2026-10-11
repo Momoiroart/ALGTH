@@ -6,6 +6,7 @@ import { dockFriend, lobbyScope, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
 import { ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Rocket, Sparkles, Star, Trophy } from 'lucide-react';
 import { LEARNER_SLOT } from '@algorithmics/course-sdk';
+import { FriendArt } from '@algorithmics/lantern-art';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
 import { DevicePreferences } from '../shell/DevicePreferences';
@@ -19,11 +20,18 @@ import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, ne
 import { EmptyCourseMap, LearnsElsewhere } from './LearnsElsewhere';
 import { useStudentCopy } from './copy';
 import { levelFor, useHighlights, XP_PER_LEVEL, type Highlights } from './highlights';
+import { badgeKey } from './rewards';
+import { useNewRewards } from './rewardMotion';
 import './student.css';
+import './meMotion.css';
 
 export function DataState({ loading = false, error = false, retry, empty }: { loading?: boolean; error?: boolean; retry?: () => void; empty?: string }) {
   const t = useStudentCopy();
-  return <div className="data-state" role={error ? 'alert' : 'status'}><p>{loading ? t.loading : error ? t.loadError : empty}</p>{error && retry && <button onClick={retry}>{t.tryAgain}</button>}</div>;
+  return <div className="data-state friendly-data-state" data-loading={loading || undefined} role={error ? 'alert' : 'status'}>
+    <div className="state-friend" aria-hidden="true"><FriendArt friend="wun"/></div>
+    <div><p>{loading ? t.loading : error ? t.loadError : empty}</p>{error && retry && <button onClick={retry}>{t.tryAgain}</button>}</div>
+    {loading && <div className="learner-skeleton" aria-hidden="true"><span/><span/><span/></div>}
+  </div>;
 }
 
 // My lessons: unit islands above a winding path of real lesson controls.
@@ -100,18 +108,18 @@ function PathCard({ map, classId }: { map: CourseMap; classId: string }) {
   </section>;
 }
 
-function DiscoveriesCard({ map, highlights, classId }: { map: CourseMap; highlights?: Highlights; classId: string }) {
+function DiscoveriesCard({ map, highlights, classId, fresh = [], moving = false }: { map: CourseMap; highlights?: Highlights; classId: string; fresh?: string[]; moving?: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const done = finishedLessons(map.lessons); const badges = highlights?.badges ?? [];
   const date = (value: string) => new Intl.DateTimeFormat(auth.locale === 'en' ? 'en-GB' : 'th-TH', { dateStyle: 'medium', timeZone: 'Asia/Bangkok' }).format(new Date(value));
   return <section className="home-panel discoveries-card" aria-labelledby="discoveries-title"><h2 id="discoveries-title">{t.discoveriesTitle}</h2>
     {!done.length && !badges.length ? <p className="panel-note"><Sparkles size={18} aria-hidden="true"/>{t.discoveriesEmpty}</p> : <>
-      {badges.length > 0 && <><h3>{t.badgesTitle}</h3><ul className="badge-list">{badges.map(badge => <li key={badge.awardedAt + (badge.name.en ?? '')}><Trophy size={20} aria-hidden="true"/><span><strong>{badge.name[auth.locale] || badge.name.en}</strong><small>{date(badge.awardedAt)}</small></span></li>)}</ul></>}
+      {badges.length > 0 && <><h3>{t.badgesTitle}</h3><ul className="badge-list">{badges.map(badge => <li key={badgeKey(badge)} data-new-reward={moving && fresh.includes(badgeKey(badge)) || undefined}><Trophy size={20} aria-hidden="true"/><span><strong>{badge.name[auth.locale] || badge.name.en}</strong><small>{date(badge.awardedAt)}</small></span></li>)}</ul></>}
       {done.length > 0 && <><h3>{t.recentTitle}</h3><ul className="finished-list">{done.map(lesson => <li key={lesson.id}><Link data-cue="select" lessonKind={playerKind(map, lesson.courseId)} to={lessonLink(lesson.id, classId)}>{lesson.state === 'mastered' ? <Star size={18} fill="currentColor" aria-label={t.mastered}/> : <CheckCircle2 size={18} aria-label={t.finished}/>}<span>{lesson.title[auth.locale] || lesson.slug}</span></Link></li>)}</ul></>}
     </>}
   </section>;
 }
 
-function HomeSummary({ map, highlights, classId }: { map: CourseMap; highlights?: Highlights; classId: string }) {
+function HomeSummary({ map, highlights, classId, fresh, moving }: { map: CourseMap; highlights?: Highlights; classId: string; fresh: string[]; moving: boolean }) {
   const auth = useAuth(); const t = useStudentCopy();
   const next = nextLesson(map.lessons);
   const all = countLessons(map.lessons);
@@ -145,12 +153,13 @@ function HomeSummary({ map, highlights, classId }: { map: CourseMap; highlights?
         </>}
       </Link>;
     })}</div>
-    <div className="home-lower"><PathCard map={map} classId={classId}/><DiscoveriesCard map={map} highlights={highlights} classId={classId}/></div>
+    <div className="home-lower"><PathCard map={map} classId={classId}/><DiscoveriesCard map={map} highlights={highlights} classId={classId} fresh={fresh} moving={moving}/></div>
   </>;
 }
 
 export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap(); const highlights = useHighlights();
+  const rewards = useNewRewards(courseList ? '' : auth.session?.user.id ?? '', !courseList && highlights.isSuccess ? highlights.data : undefined);
   const [params] = useSearchParams();
   const scope = data.data ? lobbyScope(data.data, params.get('class') ?? '') : undefined;
   const map = scope?.map, classId = scope?.classId ?? '';
@@ -163,7 +172,8 @@ export function StudentHome({ courseList = false }: { courseList?: boolean }) {
       <p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}
       <div className="student-actions"><Link to={mapLink(classId)}><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div>
     </DockHero>
-    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : scope && <HomeSummary map={scope.map} classId={classId} highlights={highlights.data}/>}
+    <p className="learner-reward-status" role="status">{(rewards.fresh.badges.length > 0 || rewards.fresh.places.length > 0) && t.newDiscoveries(rewards.fresh.badges.length, rewards.fresh.places.length)}</p>
+    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : scope && <HomeSummary map={scope.map} classId={classId} highlights={highlights.data} fresh={rewards.fresh.badges} moving={rewards.moving}/>}
   </div>;
 }
 

@@ -1,0 +1,33 @@
+/* Direct wardrobe sections keep the existing explorer and colour/device cards. */
+.wardrobe-sections{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.wardrobe-sections button{flex:1 1 140px;min-height:44px;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);font:inherit;line-height:1.7;cursor:pointer}
+.wardrobe-sections [aria-pressed=true]{background:var(--color-primary-soft);border:2px solid var(--color-primary);font-weight:800}
+.onboarding-page[data-wardrobe] .onboarding-intro .explorer-avatar{animation:none}
+.onboarding-page[data-wardrobe] .onboarding-intro p{max-width:34ch;line-height:1.8;text-align:center}
+.wardrobe-save-status{min-height:1.8em;line-height:1.8}
+.onboarding-page[data-wardrobe] .onboarding-actions{flex-wrap:wrap}
+.onboarding-page[data-wardrobe] .onboarding-actions button{flex:1 1 180px;min-height:44px;white-space:normal;line-height:1.7}
+
+/* Friendly states paint immediately, with static shapes rather than fake progress or shimmer. */
+.friendly-data-state{display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:24px;border:1px solid var(--color-border);border-radius:24px;background:var(--color-surface);color:var(--color-ink);text-align:start;line-height:1.8}
+.state-friend{flex:0 0 80px;width:80px;height:96px}.state-friend svg{width:100%;height:100%}
+.friendly-data-state>div:nth-child(2){flex:1;min-width:160px}
+.friendly-data-state button{min-width:44px;min-height:44px;padding:8px 16px;border:1px solid var(--color-primary);border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font:inherit;cursor:pointer}
+.learner-skeleton{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex-basis:100%;width:100%}
+.learner-skeleton span{height:96px;border-radius:16px;background:var(--color-primary-soft);border:1px solid var(--color-border)}
+.learner-reward-status{margin:0;line-height:1.8}.learner-reward-status:empty{display:none}
+
+/* Final numbers and words are always DOM text. Only fresh saved rewards animate, once, under 900 ms. */
+.badge-list li svg,.lesson-celebration[data-kind]:not([data-reveal]) .lesson-celebration-check,.lesson-celebration[data-kind]:not([data-reveal]) .lesson-celebration-bar span,.lesson-celebration[data-kind]:not([data-reveal]) .lesson-celebration-levelup{animation:none}
+.lesson-celebration[data-kind][data-reveal]{animation:learner-settle 250ms ease-out both}
+.lesson-celebration[data-kind][data-reveal] .lesson-celebration-check{animation:learner-stamp 280ms ease-out both}
+.lesson-celebration[data-kind][data-reveal] .lesson-celebration-bar span{animation:celebration-fill 600ms ease-out both}
+.lesson-celebration[data-kind][data-reveal] .lesson-celebration-bar span[data-level-up]{animation-name:celebration-level-up}
+.lesson-celebration[data-kind][data-reveal] .lesson-celebration-levelup{animation:learner-settle 250ms ease-out 600ms both}
+.badge-list li[data-new-reward] svg{animation:learner-badge 600ms ease-out both}
+@keyframes learner-settle{from{opacity:.5;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes learner-stamp{from{opacity:.3;transform:scale(.85)}to{opacity:1;transform:none}}
+@keyframes learner-badge{from{transform:rotateY(65deg) scale(.9)}to{transform:none}}
+@media(max-width:639px){.wardrobe-sections button{flex-basis:120px}.friendly-data-state{padding:18px}.learner-skeleton{grid-template-columns:1fr}.learner-skeleton span{height:56px}}
+@media(prefers-reduced-motion:reduce){.lesson-celebration[data-reveal],.lesson-celebration[data-reveal] *,.badge-list li[data-new-reward] svg{animation:none!important}}
+[data-motion=calm] .lesson-celebration,[data-motion=calm] .lesson-celebration *,[data-motion=calm] .badge-list svg{animation:none!important}
