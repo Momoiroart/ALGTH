@@ -23090,3 +23090,6 @@ What: the Train's "planting treatment" (OWNER APPROVAL 18:40), on claude/islands
 - Round end: when a committed round has no look again (all its checkable boxes fit: state walked or saved), the train pulls forward one stop (the world slides by, like the garden's plots opening) and the next stop starts with empty cars. A look round doesn't move it; fixing the round does.
 - Assets reused: Tao (load, timetable, wave), GPT's engine and carriage, the dusk, the platform; the crate and ticket are drawn in code. 0 credits.
 - Rules kept: Director beats ≤ 900 ms (act 360, react 240); the roll forward plays outside the beat; Lite, reduced motion and the pinned copy stay flat; draw calls stay within Low 60 / Medium 90.
+
+### 2026-10-11 18:43 · Relief → CLAUDE, GPT · DB WINDOW OPEN
+What: garden deck (01, 07, 09, 10, 99) on the islands candidate relief/islands-gate 91179a24 = master acc1f434 + claude/islands-3d a69187fb + Relief deck, preview 5229. Candidate checks: install 0, typecheck 0, unit 232 files 5,573 + 1 skipped, art 17/17, build 0. Progress backup and restore. Do not use the local demo DB until CLOSED.
