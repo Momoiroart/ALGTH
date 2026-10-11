@@ -3,7 +3,8 @@
   "ownerApprovals": [
     "TEAM_CHAT 2026-10-11 08:28: up to200",
     "Owner in GPT session 2026-10-11 13:06: Approve up to 89 credits",
-    "TEAM_CHAT 2026-10-11 13:07: remaining balance for quality 3D assets, private, quote before call"
+    "TEAM_CHAT 2026-10-11 13:07: remaining balance for quality 3D assets, private, quote before call",
+    "TEAM_CHAT 2026-10-11 16:30: characters approved; revise environments for next Owner look"
   ],
   "balanceBefore": 714,
   "plannedCap": 89,
@@ -67,13 +68,14 @@
     "young-master.svg": "4b580a8bb0cf4b68ea150311d35779a724b8e32ee4c6f86f1cb1796a29704913"
   },
   "master": "platform/packages/lantern-art/src/approved-masters.json at5bbd8b98, unchanged FriendArt; offline ReactSSR + resvg-py0.5.0 white PNG, no browser",
-  "scenery": "Original Blender interpretations of IslandArt palette/props, no study/third-party art; scripts/art/journey/environment.py",
+  "scenery": "Environment R2: original isolated Blender geometry; irregular shoreline, layered planting, warm lanterns and distinct landmarks. scripts/art/journey/environment.py; 0 additional credits, no downloads.",
   "notVerified": [
-    "Owner identity look",
-    "Relief art gate",
+    "Owner revised environment look",
+    "Relief environment revision gate",
     "runtime integration",
     "browser performance",
-    "authentication"
+    "authentication",
+    "P3 atlas/outline/meshopt+KTX2 pipeline"
   ],
   "balanceAfter": 649,
   "reusedPriorSpend": 110,
@@ -100,5 +102,14 @@
     "raster": "ReactSSR unchanged masters, isolated resvg-py0.5.0",
     "packing": "Pillow WebP88 background plates/turntables;512pxJPEG character texture",
     "geometryCompression": "New GLBs use core glTF/no decoder; reuse Tumtum already hasMeshopt+WebP/quantization."
+  },
+  "environmentRevision": {
+    "id": "r2",
+    "base": "f34c48292f7a77ce1b9a5b22a9fe379b4446df6d",
+    "plan": "platform/docs/JOURNEY_ENVIRONMENT_R2.md",
+    "credits": 0,
+    "characterBytes": "unchanged",
+    "ownerLook": "pending",
+    "runtimeIntegration": "not included"
   }
 }

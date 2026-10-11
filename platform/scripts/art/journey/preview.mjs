@@ -33,12 +33,13 @@ async function open(button) {
   token++;const ticket=token;trigger=button;release();document.querySelector('#title').textContent=button.dataset.name;
   dialog.showModal();status.textContent='Loading model…';select.replaceChildren();play.disabled=true;
   try {
-    renderer=new T.WebGLRenderer({alpha:false,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor('#e5f3f1');
+    const dusk=button.dataset.file.startsWith('environment/');
+    renderer=new T.WebGLRenderer({alpha:false,antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));renderer.setClearColor(dusk?'#c1d1e0':'#e5f3f1');
     const canvas=renderer.domElement;
     canvas.addEventListener('webglcontextlost',()=>{if(!dialog.open||canvas!==renderer?.domElement)return;active=false;cancelAnimationFrame(frame);play.disabled=true;status.textContent='3D preview stopped. Close and reopen the model to try again; its angle sheet is also available.';});
     host.append(renderer.domElement);renderer.domElement.setAttribute('role','img');renderer.domElement.setAttribute('aria-label',button.dataset.name+' 3D model');
-    scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.01,1000);scene.add(new T.HemisphereLight('#fff8e7','#789c93',2.7));
-    const sun=new T.DirectionalLight('#fff3db',3);sun.position.set(-3,5,4);scene.add(sun);
+    scene=new T.Scene();camera=new T.PerspectiveCamera(35,1,.01,1000);scene.add(new T.HemisphereLight(dusk?'#aac5ee':'#fff8e7',dusk?'#586980':'#789c93',dusk?2:2.7));
+    const sun=new T.DirectionalLight(dusk?'#ffce91':'#fff3db',3);sun.position.set(-3,5,4);scene.add(sun);
     const asset=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(button.dataset.file);
     if(ticket!==token||!dialog.open){disposeModel(asset.scene);return;}
     object=asset.scene;object.userData.clips=asset.animations;scene.add(object);mixer=new T.AnimationMixer(object);

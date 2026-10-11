@@ -84,9 +84,9 @@
     },
     "beacon": {
       "path": "environment/beacon.glb",
-      "bytes": 136212,
-      "triangles": 3118,
-      "primitives": 8,
+      "bytes": 200400,
+      "triangles": 4478,
+      "primitives": 14,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -94,9 +94,9 @@
     },
     "boat": {
       "path": "environment/boat.glb",
-      "bytes": 90264,
-      "triangles": 1310,
-      "primitives": 6,
+      "bytes": 94060,
+      "triangles": 1804,
+      "primitives": 7,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -104,9 +104,9 @@
     },
     "carriage": {
       "path": "environment/carriage.glb",
-      "bytes": 34864,
-      "triangles": 460,
-      "primitives": 7,
+      "bytes": 57576,
+      "triangles": 1004,
+      "primitives": 10,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -114,9 +114,9 @@
     },
     "dock": {
       "path": "environment/dock.glb",
-      "bytes": 131720,
-      "triangles": 2992,
-      "primitives": 8,
+      "bytes": 216416,
+      "triangles": 4652,
+      "primitives": 13,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -124,9 +124,9 @@
     },
     "engine": {
       "path": "environment/engine.glb",
-      "bytes": 73616,
-      "triangles": 1016,
-      "primitives": 9,
+      "bytes": 97180,
+      "triangles": 1776,
+      "primitives": 10,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -134,9 +134,9 @@
     },
     "fog": {
       "path": "environment/fog.glb",
-      "bytes": 109432,
-      "triangles": 3000,
-      "primitives": 7,
+      "bytes": 143156,
+      "triangles": 3628,
+      "primitives": 12,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -144,9 +144,9 @@
     },
     "garden": {
       "path": "environment/garden.glb",
-      "bytes": 258488,
-      "triangles": 5024,
-      "primitives": 9,
+      "bytes": 248784,
+      "triangles": 6580,
+      "primitives": 15,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -154,9 +154,9 @@
     },
     "meadow": {
       "path": "environment/meadow.glb",
-      "bytes": 122272,
-      "triangles": 3168,
-      "primitives": 8,
+      "bytes": 180088,
+      "triangles": 4456,
+      "primitives": 15,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -164,9 +164,9 @@
     },
     "train": {
       "path": "environment/train.glb",
-      "bytes": 174616,
-      "triangles": 3272,
-      "primitives": 8,
+      "bytes": 200760,
+      "triangles": 4280,
+      "primitives": 15,
       "bones": 0,
       "clips": [],
       "textures": [],
@@ -175,45 +175,45 @@
   },
   "lite": {
     "beacon": {
-      "bytes": 3910,
+      "bytes": 5710,
       "size": [
         384,
-        384
+        320
       ]
     },
     "dock": {
-      "bytes": 4678,
+      "bytes": 6338,
       "size": [
         384,
-        384
+        320
       ]
     },
     "fog": {
-      "bytes": 3802,
+      "bytes": 5552,
       "size": [
         384,
-        384
+        320
       ]
     },
     "garden": {
-      "bytes": 5802,
+      "bytes": 6838,
       "size": [
         384,
-        384
+        320
       ]
     },
     "meadow": {
-      "bytes": 3720,
+      "bytes": 5678,
       "size": [
         384,
-        384
+        320
       ]
     },
     "train": {
-      "bytes": 5840,
+      "bytes": 5082,
       "size": [
         384,
-        384
+        320
       ]
     }
   },
@@ -227,50 +227,59 @@
     "characters/wun.glb": "323509f5c31ecfba067b06a92abbd511b22fb611c2b4041a30232133cd2905b5",
     "characters/young.blend": "97be63aec58e182369aa2fd74d3ecc2dacc886398966d83bd6bdbc8c74392349",
     "characters/young.glb": "aa9a699209ca0718c3f13910870231b2a9afb68a64f1f077dd28ecfa4bd8e527",
-    "environment/beacon.blend": "61e16379242fb26374eeb8ac4e2acd978b71b6c8e986c25264db1b5e53bc3fe7",
-    "environment/beacon.glb": "8627607d6446d3eaa5c66db25efb9fcf7466f57d26c3c4f7c931dbb928fed39d",
-    "environment/boat.blend": "a602207d13e26180b52d8b5b3f92fa7c521161fd674986c7760f3643cdcfa85e",
-    "environment/boat.glb": "98960bd2dae1bdd1492da250e4ea6bec5f54b73418c578f26d22fed4419548ca",
-    "environment/carriage.blend": "f44a65029da02dfd7b05aaccbdeae35b762a35717709eff4bd2dc14e431a80c2",
-    "environment/carriage.glb": "4b48d87577f7481f2a64d5a1f11c165190346676e0e2ac31f2dda8742f7459d7",
-    "environment/dock.blend": "80d6e74174beead4995e6ac2ee83d74ebb679803f04fb507f3549390baaf4b99",
-    "environment/dock.glb": "3b6e9e7ad29438a66ac5ad216ddd6f06a0298b22864947eea23a25b537a291f0",
-    "environment/engine.blend": "458a67773ef2f65b6fd737470d7ec4c21167e2677a655a9e8a3c92d0985371aa",
-    "environment/engine.glb": "0c49f0034a71cd0a59a1af2e231437207d6a31847f2b211ac01cf18505752dcf",
-    "environment/fog.blend": "e34ac2a32b1c9b319b634fc8f1aefa216e544458ef057d3712ed8e15ce456dd5",
-    "environment/fog.glb": "f679f338b4d032603372d39f6413465baa0b192465e836cb0da20d05344f29f9",
-    "environment/garden.blend": "fa2b87ed62e85583359f125775bdd84e88fe07605774a8ffc5632ac8a742b92b",
-    "environment/garden.glb": "a8d5479423fafcb6d916b364e05be7dfac53d3a013f72dbd9b231f2cd1014c8c",
-    "environment/meadow.blend": "0e5789d4a20e49eb387b4fc8928865b63c9771bc66af30bb1acacd3094e9a068",
-    "environment/meadow.glb": "5d6abfe48e991e6493e4ad786e5963a85888414f991c3a8f53e3c707f1cca733",
-    "environment/train.blend": "98960fd429e1a12d6cc5fcd1a632962c7e1810f49a8683e873188a393553f2b9",
-    "environment/train.glb": "a9b2ceed87e77ceffd813704cf0313fbc54a0d65b59895ce4703bde51de0ec48",
-    "lite/beacon.webp": "befd0c13f45a76766b1aa5d290e651d57ea9d528d4b4b79d118ed22863f46bda",
-    "lite/dock.webp": "fffcc876539935083a9dee7163b42142bf14e6d734d64615b785650d5eeecf8e",
-    "lite/fog.webp": "ddb8dbc582ee6793ef1d2a740291168c4ebae0a08e7ce7ead6819ab3a54f4d54",
-    "lite/garden.webp": "39283332d441044d781bd65cd17545fc5affdc871009a097510b19149755f692",
-    "lite/meadow.webp": "081a9894c74dcca6f0aa6130b98e4cc5b054406ab73bf76def17196943ecb95d",
-    "lite/train.webp": "c1245d725416eb24a5480161d97a83591a5366a889217629334a57764fc5d39f",
+    "environment/beacon.blend": "16768ffd6101ff30ebf0cbda8cebe6915518bbad6cd2313d410e16e839e5c0d1",
+    "environment/beacon.glb": "eb3c8696640e9446cc7951586aa2c2f8c55a43ecb9630227f70fb79e7da50afb",
+    "environment/boat.blend": "37b7d4784df06b08d2bfa6c25ecc7b2bd0f12b4db51bf37c2c8d26cecb8a378d",
+    "environment/boat.glb": "71b42a8802a497686c4bf331e1180c5a6a79fcb617b53a19adccbc308e7a69bf",
+    "environment/carriage.blend": "06d0cc16f858588f2a7c02ba232557eb34e3a9e32a6e0fb5fa45b923be367473",
+    "environment/carriage.glb": "98f202d035de5589d9d1434a45b42c1bfd095845b5039743b46a66c51a496232",
+    "environment/dock.blend": "4a738439112c0bc9bcdf10ec86ff8e9f2233f2f49b5bf6cfbe41dcc4e1c69a5e",
+    "environment/dock.glb": "c403eb56f13083553bc6180a9d8f9ee8c60e761d0f15d319d1bc0f1704ef112e",
+    "environment/engine.blend": "b8873f600b7a6a9a4d28a825fdb2b902fe14cbe9a94074e77018aedbc12e7869",
+    "environment/engine.glb": "fc0b70e7ae7f5588a3c4d4d8428f2ba9b824cc2045fe5fd4c51710ea67c58db1",
+    "environment/fog.blend": "845dfad831531d875f92182d28155df7fe46a2f8d0c51247912d48292a9ed3a4",
+    "environment/fog.glb": "f6b2a05d7204a395374bceb096d49a2e193d24a4b071476f62ab5909fb7d983b",
+    "environment/garden.blend": "1c8faaff61a274555df4cbdc5239224785a06bf21225dcc062356494f8ae49da",
+    "environment/garden.glb": "26c3435e20814994261c90061d74575054099911f7e61f02701f79e55381ce89",
+    "environment/meadow.blend": "38d992d0539a130caddc27a88030c84895424a9bc75788902bac362cc8c19b0f",
+    "environment/meadow.glb": "2e614004d72ea0bdf569a2dd94c81d87f6b144341157eea59da2f39e90edd594",
+    "environment/train.blend": "d81fd48c0be71621171704d95012bc649b09046477ab8a00fe395e197973bc67",
+    "environment/train.glb": "82b2368f4b9d1b6fdc4a2c123338b11b860e761c362cb29edf2df3af592a320f",
+    "lite/beacon.webp": "14559b45c328c249ccc1630c0211b7950ada666445c746b9479518bb14f55bcd",
+    "lite/dock.webp": "d543dbda517ea5a0030312c1e0a550d4b1d8762a3d85df9aef9251d0aaeb0c35",
+    "lite/fog.webp": "64efc415c31d8d427f0763572730cfff520a99273c106c24f9c83234f83afa5e",
+    "lite/garden.webp": "7b3c9354b3cc257422966310cd15bc410a21f115dbf3bdfcd15e04986a00430d",
+    "lite/meadow.webp": "f5c6ccdc6dfba60358843b74ca10f294b404418889ddc28cc559b1b01a8f8c9c",
+    "lite/train.webp": "74d924b09a7beac77e1623acf80f404e16ced455a6234de66903f89c8f159b6a",
     "sources/tao-master.png": "3c560d7cbb8bbe414acf0c380b4c1deb2b8d3ac0517f2171e2ef36402a2d5ff6",
     "sources/tao-master.svg": "6bec663ed6413e0f1f0005a412e0d7b31f5fec8b24a9d3a4b904459fbb287a89",
     "sources/wun-master.png": "90abdf5de387500b21a644c115987137ad6dfd035adf6cc42cfcf8c36d8558e3",
     "sources/wun-master.svg": "8dd452577192c50815723e54f375da5394d2996765be03a7da163b387537715b",
     "sources/young-master.png": "ddd305f17b35337eca60af16a21abe1f373bcdf354e38a7bc69dcdf7f9f753d7",
     "sources/young-master.svg": "4b580a8bb0cf4b68ea150311d35779a724b8e32ee4c6f86f1cb1796a29704913",
-    "turntables/beacon.webp": "47da744a489b1bcb54f47ee24b87f808441db1daea41778af855c9cc846bb745",
-    "turntables/boat.webp": "93cf3d15481f0947f5d9a2c47fabfd7943693370a350d160def56c525eb33742",
-    "turntables/carriage.webp": "e08ac2968244bf22096426e2ef1c38381f65f389280dca15eee08f9f52815be2",
-    "turntables/dock.webp": "32c1462d568d855121179ce82d819cfc431858bbed38c8225d298898ab53461f",
-    "turntables/engine.webp": "705ff767bdf314cd49fbf85e8ab51d6523160636a691d4fe62da03c4fed02aae",
-    "turntables/fog.webp": "56449d9be36a069731cd1d289193942caf7bfdd66a4b0979238c98db23900b46",
-    "turntables/garden.webp": "338cd6c54252debf9e6e9d38a5df17669c071189976dd7e50689dd0bc5e7578c",
-    "turntables/meadow.webp": "0145d48ce5d3c692499c8c8edcddde73600be284d57be0970d12a77dc6608973",
+    "turntables/beacon-scene.webp": "1631d0b789ef195d53577dbf6bac2c3d21ef4b7ecf466147f0bf14e86edd5daa",
+    "turntables/beacon.webp": "65d114a6aa0694ee87f02666da83340118842ad238770b4e1ffd993d352f2244",
+    "turntables/boat-scene.webp": "ab1dc5ab13c341ed60a321fc0a4a0c48fa04a6bc6e9ad454fe50530b41eb4605",
+    "turntables/boat.webp": "f978afeec8e00028fbc9018b6fb6280077947ef105e559feb8e30713ec34f3f9",
+    "turntables/carriage-scene.webp": "46b3047e368009878213c69bdd1b8de8f556ce2adc390b969089d624c5f271be",
+    "turntables/carriage.webp": "599070e9089083f67070382774dec4ef11038467af9f7acda288ebb21888b6cf",
+    "turntables/dock-scene.webp": "ce0fbae3dc36af55a76244ceb50372da8a678c28dcfc3e4e357bf212313cfab4",
+    "turntables/dock.webp": "66c0c988d2a257e87d6c896197be8ecc4b3679dc44898c88b5b21ab8edb9409b",
+    "turntables/engine-scene.webp": "d2f56c789cf5e371fead18fcd182a3d394832c3d6959afd44161cf420762745f",
+    "turntables/engine.webp": "956fb1c0bc025e09cd973a460dcbf29d4b2e6bc96d0a73e7d4b345a0db9c20b6",
+    "turntables/fog-scene.webp": "f6976c72ef4216b43d25ecf37fa13300364b7cb6cfe9cfe85394ea34346462b0",
+    "turntables/fog.webp": "db653cc0ea0297f5f4041a379a6910b4b315a259b81970b2a053b6fcb20585a1",
+    "turntables/garden-scene.webp": "a86e303df5ebc8b8cc347015434979b7588f9ae884233f7a9e9958392162ab1d",
+    "turntables/garden.webp": "76994044e6d8592f53e088e329910419ae474574fa7ecfb6805434c38eb7fd74",
+    "turntables/meadow-scene.webp": "435231159bbf2fdb154417f017285f7de7b35cc8e13c449705f12d15051fcda6",
+    "turntables/meadow.webp": "a6b19e66a6c662cdf3d05ac8bb5601f2e8ac4a3ecfa7144cc3e6b680789f822f",
     "turntables/tao-idle.webp": "bc12889a49e15eb2fde008a3218dc4fbe840f7008e956a95053fa8e54486dcef",
     "turntables/tao-load.webp": "73b8f08136cb3215514b34805418026cdf30cfdaa139d16768c755da3dd2ee07",
     "turntables/tao-timetable.webp": "bf7d2974df527ab28aa2d38cb2124269f2bd21f0d62f7df7284ed19c79dc80a2",
     "turntables/tao-wave.webp": "dd343fdabfe5ab962ccd457cc2ba10e1b4a418bfb78231a6f549240ddc768497",
     "turntables/tao.webp": "980eb75b6ae0bf9c7db347ceef120f2db432ae20491c0d9b8307513a53a03d5e",
-    "turntables/train.webp": "293435a8da9f47ca28c0a60b964815b38d040fd1c4e9fd14593d365b3b683190",
+    "turntables/train-scene.webp": "c22fca038518241295fca3887f0b3a4bfa747b93a3e867c4e58a4aec6d9edb7f",
+    "turntables/train.webp": "ed874781c737b91bf25a80ca935a9b2cb89232cd17565dc371f007b30476d11c",
     "turntables/wun-count.webp": "cad3444eec3d74a9c15a1249f287580aaf8154657817dcd61ad5618a5aaca93a",
     "turntables/wun-hop.webp": "410184bf9981b420ca4699a21b5efed672ebe219a0080e137321ca85e08f6eab",
     "turntables/wun-idle.webp": "f25c17ec7e7b9a7efeff2df7a054410095bcb5b69faca1b87e553b9b69af03c8",
@@ -281,7 +290,7 @@
     "turntables/young-wave.webp": "76e795de3d610f1eb81bd905a6219e1a50ac5c929579bbd75771f2627d46d01a",
     "turntables/young.webp": "5565db50b526ce2dce9fab8fd97cbe7c542c98acab21cc5845080e2c75c7ab25"
   },
-  "mediumModelBytes": 2641512,
-  "liteBytes": 27752,
+  "mediumModelBytes": 2948448,
+  "liteBytes": 35198,
   "reusedException": "Tumtum: unchanged Relief-approved garden GLB, 657692B/9688triangles/24bones. New friends <=600KiB/8000triangles; whole pack remains below Medium budget."
 }

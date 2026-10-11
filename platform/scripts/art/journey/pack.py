@@ -13,6 +13,10 @@ for p in renders.iterdir():
         im=Image.open(p/(a+'.png')).convert('RGBA');im.thumbnail((256,256))
         sheet.paste(im,(i*256,24),im);draw.text((i*256+10,8),p.name+' / '+a,fill='#293442')
     sheet.save(assets/'turntables'/(p.name+'.webp'),quality=88,method=6)
+    if (p/'scene.png').exists():
+        image=Image.open(p/'scene.png').convert('RGBA')
+        plate=Image.new('RGB',image.size,'#c1d1e0');plate.paste(image,(0,0),image)
+        plate.save(assets/'turntables'/(p.name+'-scene.webp'),quality=88,method=6)
     clips=json.loads((p/'inspection.json').read_text()).get('actions',[])
     for clip in clips:
         sheet=Image.new('RGB',(768,280),'#eef5f4');draw=ImageDraw.Draw(sheet)
@@ -22,7 +26,8 @@ for p in renders.iterdir():
             sheet.paste(im,(i*256,24),im);draw.text((i*256+8,8),p.name+' / '+clip+' / '+pose,fill='#293442')
         sheet.save(assets/'turntables'/(p.name+'-'+clip+'.webp'),quality=88,method=6)
 for name in ['dock','meadow','garden','train','fog','beacon']:
-    image=Image.open(renders/name/'reference.png').convert('RGBA')
-    plate=Image.new('RGB',image.size,'#e5f3f1');plate.paste(image,(0,0),image)
+    path=renders/name/('scene.png' if (renders/name/'scene.png').exists() else 'reference.png')
+    image=Image.open(path).convert('RGBA');image.thumbnail((384,384))
+    plate=Image.new('RGB',image.size,'#c1d1e0');plate.paste(image,(0,0),image)
     plate.save(assets/'lite'/(name+'.webp'),quality=88,method=6)
 print('ASSET_PLATES_COMPLETE')

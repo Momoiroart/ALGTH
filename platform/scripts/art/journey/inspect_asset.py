@@ -30,9 +30,14 @@ scene.render.image_settings.file_format='PNG';scene.render.film_transparent=True
 scene.view_settings.view_transform='Standard';scene.view_settings.look='None'
 scene.world.use_nodes=True;scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(.8,.85,.9,1)
 scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.6
+dusk=Path(opt.file).parent.name=='environment'
+if dusk:
+    scene.world.node_tree.nodes['Background'].inputs['Color'].default_value=(.24,.34,.55,1)
+    scene.world.node_tree.nodes['Background'].inputs['Strength'].default_value=.35
 for name,xyz,power in [('key',(-3,-4,6),300),('fill',(3,-4,2),130),('rim',(0,3,5),180)]:
     bpy.ops.object.light_add(type='AREA', location=center+Vector(xyz)*size)
     o=bpy.context.object;o.name=name;o.data.energy=power*size*size;o.data.size=4*size
+    if dusk:o.data.color=(1,.72,.45) if name=='key' else (.55,.7,1)
     o.rotation_euler=(center-o.location).to_track_quat('-Z','Y').to_euler()
 bpy.ops.object.camera_add();cam=bpy.context.object;scene.camera=cam;cam.data.type='ORTHO';cam.data.ortho_scale=size*1.6
 angles=[('front',-90,8),('reference',-45,55),('side',0,12),('back',90,15),('top',-90,88)]
@@ -40,6 +45,13 @@ for name,az,el in ([angles[3]] if opt.back_only else angles):
     a,e=math.radians(az),math.radians(el);cam.location=center+Vector((math.cos(e)*math.cos(a),math.cos(e)*math.sin(a),math.sin(e)))*size*4
     cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
     scene.render.filepath=str(out/(name+'.png'));bpy.ops.render.render(write_still=True)
+if dusk and not opt.back_only:
+    a,e=math.radians(-55),math.radians(38)
+    cam.location=center+Vector((math.cos(e)*math.cos(a),math.cos(e)*math.sin(a),math.sin(e)))*size*4
+    cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.ortho_scale=size*1.35
+    scene.render.resolution_x=768;scene.render.resolution_y=640
+    scene.render.filepath=str(out/'scene.png');bpy.ops.render.render(write_still=True)
 if opt.clips:
     # Offline pose/deformation sheet, not a browser check or task correctness test.
     cam.location=center+Vector((.25,-1,.25)).normalized()*size*4

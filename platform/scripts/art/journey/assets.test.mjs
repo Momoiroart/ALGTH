@@ -29,6 +29,22 @@ function withoutTextures({doc,bin}) {
 }
 const clips={wun:['idle','count','hop','wave'],tao:['idle','load','timetable','wave'],young:['idle','hop','wave'],tumtum:['idle','plant','fits','look','wave']};
 describe('P2 asset contract',()=>{
+  it.each(['dock','meadow','garden','train','fog','beacon','engine','carriage','boat'])('%s scenery loads with finite geometry and usable depth',async name=>{
+    const packed=glb(`environment/${name}.glb`);
+    const asset=await new GLTFLoader().parseAsync(withoutTextures(packed),'');
+    asset.scene.updateMatrixWorld(true);
+    const bounds=new Box3().setFromObject(asset.scene).getSize(new Vector3());
+    expect(bounds.toArray().every(n=>Number.isFinite(n)&&n>.1)).toBe(true);
+    let meshes=0,wheels=0;
+    asset.scene.traverse(o=>{
+      expect(o.matrixWorld.elements.every(Number.isFinite)).toBe(true);
+      if(!o.isMesh)return;
+      meshes++;if(o.name.startsWith('wheel-'))wheels++;
+      for(const a of Object.values(o.geometry.attributes))expect(Array.from(a.array).every(Number.isFinite)).toBe(true);
+    });
+    expect(meshes).toBeGreaterThan(0);
+    if(name==='engine'||name==='carriage')expect(wheels).toBe(4);
+  });
   it('keeps new friends within geometry, skin and transfer budgets; reused Tumtum stays byte exact',()=>{
     for(const name of Object.keys(clips)) {
       const {bytes,doc}=glb(`characters/${name}.glb`);
