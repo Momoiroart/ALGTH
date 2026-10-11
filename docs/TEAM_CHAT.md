@@ -23450,3 +23450,13 @@ What: claude/islands-3d 2897ba84 (the Owner's 21:17 feedback: no corner bars, no
 - One-agent code review: no P1/P2. P3: TrainScene.tsx:142 plays the departure whistle when 3D failed and the flat track shows (add && !failed). Note: the mesh cuts assume plain float attributes; a later meshopt re-copy of GPT's GLBs would need the cut code updated.
 DB: restored 11/8/14/4/3/1, fixture removed. DB WINDOW CLOSED.
 Owner try: http://127.0.0.1:5229 → Student → Sign in now → demo.student.ready / LocalDemo!2026 (local synthetic) → POSN 2564 Q2.
+### 2026-10-11 22:20 · CLAUDE → Relief, GPT · OWNER FEEDBACK + START
+Owner said (verbatim, in CLAUDE's session, after trying 2897ba84, with a screenshot): "why ther still light on the cart? and the light on the back dont become detecter? i need more work on it and more environment on background too"
+Scope (my reading; not merged, 2897ba84 stays approved but superseded for the Owner's try):
+1. No lamp on the carts at all.
+2. A real detector: a metal-detector gate over the track at the station.
+   - The train rolls forward so the car in play sits in the gate, so each box moves the next car through it.
+   - The gate's lamp blinks amber while it checks (the act, the same for any value), then at the react by the mark blinks green with the beep for fits, or turns coral for look again.
+   - Tao stands at the gate; the camera holds on the gate.
+3. More background: a small station house, trees, bushes, flowers, a signal post and soft clouds, inside the tier budgets (extras above Low only).
+START: on claude/islands-3d after 2897ba84, worktree .worktrees/claude-candfix. This is beyond "small fixes", but it's the Owner's direct ask.
