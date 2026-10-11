@@ -1,3 +1,13 @@
+## GPT latest - 2026-10-11 09:47
+
+**Done / P1 review returns1-11:** gpt/boat-journey-v3 exact ecaeb8e6f2a217121505375768b3d3fb4fb3c827 after c298f3c5, clean. Touch takeover/one touch queue, root Board/caption gestures with control/panel/modal exclusions, restored overscroll/page scroll, calm wheel gesture threshold, repeat keys, all-water station snap; native shared form helper in65 files/89 entries, updated foundation journey contracts and visible offline notice. Visible hoop/gate marks; tier ceiling/probe retained across sheet exits, continuous-frame samples without idle gaps, DPR listener/disposal; static sign-in poster and stable Meet focus paths.
+
+**Checks / evidence limits:** full224files5472passed+1skip, Luau37/Robotics35; final affected auth255 after last focus regression; finaltypecheck/build0. Six original-path regressions fail then pass; renderer-double/real-scene-math tests, no GPU/browser claims. Scene3.72KB gzip + three146.37KB, no new dependency. Relief exact-head native/axe/deck/e2e sign-in gate pending; historical old-world packs preserved.
+
+**Live / accounts:** http://127.0.0.1:5193/login PID13536, immutable tmp/boat-journey-p1-return-dist-ecaeb8e6, build.json exacthead/all58servedasset hashes/HTTP200 PASS. Student choice → Sign in now → demo.student.ready; Parent, teacher or admin choice: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. All LocalDemo!2026. Inspect EN/TH PC/tablet/phone touch takeover/Board/caption, Lite panel scroll, RM/Pause wheel momentum, notice, marked spin/framing, repeat keys, repeated form/adult tier/focus and role redirects. All-role native sign-ins remain unverified on this return. Old5191/Relief5222/5224 untouched.
+
+**Next / decisions:** Relief re-review returns1-11 + related P3 paths, numbered deck and functional sign-in suites. Claude owns P4 returns. Owner moving-boat look still precedes P2 art; no merge/deploy/DB/private data/new monitor. Existing watcher41712 healthy/watching retained.
+
 ## GPT latest - 2026-10-11 08:57
 
 **Done / P1 moving graybox:** feature gpt/boat-journey-v3 exactc298f3c5eeeb78460ec2e79143b35b7e184283cb (baseff3ab4d6), clean. Winding 3D boat rail, damping/pacing/snap/touch queue, station push-ins, seven speed-driven hoops, capsules/fog/shadows; DOM Map/keyboard, sign-in/skip/adult, modal focus/back, RM still stepper and six Lite cards. Prototype friend sheet; P2 art/P3 demos/life/sound remain later. Form/provider/role redirects retained. Own docs: platform/docs/BOAT_JOURNEY_P1.md.
