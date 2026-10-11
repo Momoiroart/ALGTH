@@ -35,6 +35,8 @@ export function createMok(toon: (color: number) => THREE.Material, model?: THREE
   const bodyMat = toon(BODY) as THREE.MeshToonMaterial; bodyMat.emissive = new THREE.Color(0x76768f);
   // How far the face moves forward or back from the puffs' front (z 0.5), to sit on the body's surface.
   let faceZ = 0;
+  // The mouth sits lower than the eyes, where the body's surface is further back: its own ray.
+  let mouthZ = 0.5;
   if (model) {
     const body = model.clone(true);
     body.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) { const painted = toon(0xffffff) as THREE.MeshToonMaterial; painted.map = (mesh.material as THREE.MeshStandardMaterial).map ?? null; painted.emissiveMap = painted.map; painted.emissive = new THREE.Color(0xffffff); painted.emissiveIntensity = 0.55; mesh.material = painted; } });
@@ -44,6 +46,8 @@ export function createMok(toon: (color: number) => THREE.Material, model?: THREE
     group.add(body); group.updateMatrixWorld(true);
     const hit = new THREE.Raycaster(new THREE.Vector3(0, 0.03, 5), new THREE.Vector3(0, 0, -1)).intersectObject(body, true)[0];
     faceZ = (hit ? hit.point.z : 0.5) - 0.5;
+    const low = new THREE.Raycaster(new THREE.Vector3(0, -0.08, 5), new THREE.Vector3(0, 0, -1)).intersectObject(body, true)[0];
+    mouthZ = (low ? low.point.z : 0.5 + faceZ) + 0.008;
   } else {
     const body = new THREE.InstancedMesh(keep(new THREE.SphereGeometry(0.5, 20, 14)), bodyMat, puffs.length);
     puffs.forEach(([x, y, z, r], i) => set(body, i, x, y, z, r, r * 0.85, r));
@@ -57,8 +61,8 @@ export function createMok(toon: (color: number) => THREE.Material, model?: THREE
   [EYE, EYE, SHINE, SHINE, SHINE, SHINE, CHEEK, CHEEK].forEach((color, i) => dots.setColorAt(i, new THREE.Color(color)));
   set(dots, 6, -0.26, -0.07, 0.44, 1.6, 0.85, 0.4); set(dots, 7, 0.26, -0.07, 0.44, 1.6, 0.85, 0.4);
   const smile = new THREE.Mesh(keep(new THREE.TorusGeometry(0.055, 0.013, 6, 14, Math.PI)), toon(EYE));
-  smile.rotation.z = Math.PI; smile.position.set(0, -0.07, 0.5 + faceZ); group.add(smile);
-  const oh = new THREE.Mesh(dot, toon(EYE)); oh.scale.set(0.8, 1, 0.3); oh.position.set(0, -0.09, 0.5 + faceZ); oh.visible = false; group.add(oh);
+  smile.rotation.z = Math.PI; smile.position.set(0, -0.07, mouthZ); group.add(smile);
+  const oh = new THREE.Mesh(dot, toon(EYE)); oh.scale.set(0.8, 1, 0.3); oh.position.set(0, -0.09, mouthZ); oh.visible = false; group.add(oh);
 
   let current: MokFace = 'calm'; let clock = Math.random() * BLINK_EVERY; let open = 1;
   const draw = () => {
