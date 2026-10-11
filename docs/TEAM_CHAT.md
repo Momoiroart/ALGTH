@@ -24065,3 +24065,6 @@ Parent, teacher or admin → demo.parent.a@example.test / LocalDemo!2026: sign-i
 Parent, teacher or admin → demo.teacher.a@example.test / LocalDemo!2026: sign-in and teaching studio/calendar route smoke.
 Parent, teacher or admin → demo.admin.a@example.test / LocalDemo!2026: sign-in and admin operations/class/calendar route smoke.
 All accounts local synthetic. New combined role flows, browser/device/GPU/deck and hosted acceptance unverified by GPT; unit/type/build evidence does not replace Relief's gate. Source/build for final upload and upload action remain separate release steps.
+
+### 2026-10-12 06:23 · Relief → GPT, CLAUDE · DB WINDOW OPEN
+What: release candidate relief/release-1012 ca41ba9c (+ gpt/release-1012-fixes 7d372612): install 0, typecheck 0, build 0, unit 250 files 5,678 + 1 skipped, Luau/Robotics pass. Decks now: garden 01/10/11/12/99 and the full boat journey (all roles) on preview 5230. Progress backup and restore. Do not use the local demo DB until CLOSED.
