@@ -60,7 +60,15 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); blinkLamp(slot, LAMP_SCAN, TICKET_MS); }");
     // The Owner 20:5x: the corner posts and the engine's thin cab roof are cut (copies, by height), the detector lamp sits on
     // the back of each cart, and the train whistles once as it leaves a stop.
-    expect(renderer).toContain("const CUTS: Record<string, number> = { 'carriage-gold': 1.22, 'engine-ink': 1.55 };");
+    expect(renderer).toContain("const CUTS: Record<string, number> = { 'engine-ink': 1.55 };");
+    // The Owner 00:0x: no gold bar around the carts (the trim is left off), and GPT's station stands behind the track above
+    // Low (its own water, foam, grass, rocks and small cart hidden), in place of the code-made house.
+    expect(renderer).toContain("const CART_SKIP = new Set(['carriage-teal', 'carriage-gold']);");
+    expect(renderer).toContain("const STATION_SKIP = new Set(['train-water', 'train-foam', 'train-grass', 'train-rock', 'train-car']);");
+    expect(renderer).toContain("low ? Promise.resolve(null) : loadModel(urls.station)");
+    expect(renderer).toContain('group.add(station); rich.push(station);');
+    expect(renderer).not.toMatch(/station house|houseWall|chimney/);
+    expect(read('./TrainScene.tsx')).toContain("station: new URL('./island-assets/station.glb', import.meta.url).href");
     // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and
     // strips blinking amber while it checks and green with the beep (coral for look again), the result held before the
     // next car rolls in; more scenery above Low.
@@ -102,7 +110,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain("return marks.includes('look') ? 'look' as const : marks.includes('fits') ? 'fits' as const : '' as const;");
     // The Owner 20:1x/20:2x: the roof slab is left off (it read as a black line), the train leaves and a new empty one
     // rolls in, and the lanterns show the mark: green for fits, coral for look again.
-    expect(renderer).toContain("if (mesh.isMesh && mesh.name !== ROOF) carParts.push(");
+    expect(renderer).toContain("if (mesh.isMesh && !CART_SKIP.has(mesh.name)) carParts.push(");
     expect(renderer).toContain('const e = (t - 0.5) / 0.5; shift = LEAVE * (1 - e) * (1 - e);');
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {

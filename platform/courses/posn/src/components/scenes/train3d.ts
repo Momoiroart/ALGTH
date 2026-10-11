@@ -55,16 +55,22 @@ const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
 const GATE_X = 0, ALIGN_MS = 450;
 /** How long the gate keeps showing a checked car's result before the next car rolls in (outside the beat). */
 const HOLD_MS = 700;
+/** GPT's station island at the lesson's scale (its building about 4.5 units wide behind the track). */
+const STATION_SCALE = 0.75;
 /**
  * Parts of GPT's models the lesson camera reads as stray marks (the Owner 20:5x: the orange bars at the cart's corners, the
- * black stripe): the carriage's roof posts above its wall, and the engine's thin cab roof. Cut from copies by height in the
+ * black stripe): the engine's thin cab roof (the carriage's gold trim is now left off whole, CART_SKIP). Cut from copies by height in the
  * model's own units (measured from the GLBs); GPT's files are unchanged.
  */
-const CUTS: Record<string, number> = { 'carriage-gold': 1.22, 'engine-ink': 1.55 };
+const CUTS: Record<string, number> = { 'engine-ink': 1.55 };
+/** Carriage parts left off the lesson carts: the roof slab and the gold trim (rim and posts; the Owner 00:0x: "still a bar around the cart"). */
+const CART_SKIP = new Set(['carriage-teal', 'carriage-gold']);
+/** Parts of GPT's station island hidden behind the track: its own water, foam, grass, rocks and small cart. */
+const STATION_SKIP = new Set(['train-water', 'train-foam', 'train-grass', 'train-rock', 'train-car']);
 /** GPT's carriage roof part, left off the lesson train. */
 const ROOF = 'carriage-teal';
 
-export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: string; engine: string; carriage: string }, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
+export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: string; engine: string; carriage: string; station: string }, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
   // The device probe waits for the finished scene (the model loads first).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
   const { scene, toon } = stage;
@@ -100,8 +106,9 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   // The train: GPT's Owner-approved engine and carriage (island-assets/provenance.json; the Owner chose them for the lesson,
   // 18:09). Each carriage part is one instanced mesh across all cars, and so are the roof lanterns (plan §1.7: Low ≤ 60
   // draw calls); a car's jolt moves its instances. The parsed models are shared, so their geometry is never freed here.
-  let taoCast: Awaited<ReturnType<typeof loadCast>>; let engineModel: THREE.Object3D; let carriageModel: THREE.Object3D;
-  try { [taoCast, engineModel, carriageModel] = await Promise.all([loadCast(stage, urls.tao), loadModel(urls.engine).then(each => each.scene), loadModel(urls.carriage).then(each => each.scene)]); }
+  let taoCast: Awaited<ReturnType<typeof loadCast>>; let engineModel: THREE.Object3D; let carriageModel: THREE.Object3D; let stationModel: THREE.Object3D | null;
+  // The station backdrop loads above Low only (plan §1.7: Low stays inside its draw budget).
+  try { [taoCast, engineModel, carriageModel, stationModel] = await Promise.all([loadCast(stage, urls.tao), loadModel(urls.engine).then(each => each.scene), loadModel(urls.carriage).then(each => each.scene), low ? Promise.resolve(null) : loadModel(urls.station).then(each => each.scene)]); }
   catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   // Scales a model so its long side runs along the track at `length`, standing on the ground; returns its height.
   const fit = (model: THREE.Object3D, length: number) => {
@@ -146,7 +153,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   const template = carriageModel.clone(true); template.getObjectByName(ROOF)?.removeFromParent(); trimmed(template); const carHeight = fit(template, CAR);
   const carParts: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] = [];
   // The roof slab (carriage-teal, removed above) read as a black line edge-on at this camera (the Owner 20:1x): open wagons.
-  template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && mesh.name !== ROOF) carParts.push({ geometry: mesh.geometry, material: painted(mesh.material as THREE.Material), local: mesh.matrixWorld.clone() }); });
+  template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && !CART_SKIP.has(mesh.name)) carParts.push({ geometry: mesh.geometry, material: painted(mesh.material as THREE.Material), local: mesh.matrixWorld.clone() }); });
   let partMeshes: THREE.InstancedMesh[] = [];
   const cars: { x: number }[] = [];
   const along = new THREE.Matrix4(); const placed = new THREE.Matrix4();
@@ -182,8 +189,15 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   group.add(gatePosts, gateBeam, gateLamp);
   if (!low) { group.add(gateStrips, gateHalo); rich.push(gateStrips, gateHalo); }
 
-  // 3. More of the world behind the station (the Owner 22:1x): a little station house with a lit window, trees, bushes,
-  // flowers, a signal post and soft clouds. Fixed scenery, never from the table; all of it above Low only.
+  // The station (the Owner 00:0x: "this is train station"): GPT's Owner-approved station landmark behind the track (its
+  // building, canopy with lamps, trees and flowers; island-assets/provenance.json), on our ground; above Low only.
+  if (stationModel) {
+    const station = stationModel.clone(true);
+    station.traverse(node => { const mesh = node as THREE.Mesh; if (!mesh.isMesh) return; if (STATION_SKIP.has(mesh.name)) mesh.visible = false; else mesh.material = painted(mesh.material as THREE.Material); });
+    station.scale.setScalar(STATION_SCALE); station.position.set(GATE_X + 2.6, -0.22 * STATION_SCALE, -3.6);
+    group.add(station); rich.push(station);
+  }
+  // 3. More of the world behind the station (the Owner 22:1x): trees, bushes, flowers, a signal post and soft clouds. Fixed scenery, never from the table; all of it above Low only.
   if (!low) {
     const sceneryRand = seeded(20261014);
     const scatter = (geo: THREE.BufferGeometry, mat: THREE.Material, spots: readonly (readonly [number, number, number, number])[]) => {
@@ -197,13 +211,6 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     scatter(own(new THREE.IcosahedronGeometry(0.42, 1)), toon(0x62a35a), Array.from({ length: 12 }, (_, i) => [-7 + i * 1.6 + sceneryRand() * 0.6, 0.12, -1.75 - sceneryRand() * 0.5, 0.7 + sceneryRand() * 0.5] as const));
     const blooms = scatter(own(new THREE.IcosahedronGeometry(0.06, 0)), toon(0xffffff), Array.from({ length: 40 }, () => [-7 + sceneryRand() * 18, 0.06, -1.4 - sceneryRand() * 0.6, 0.8 + sceneryRand() * 0.6] as const));
     const bloomColors = [0xf6b6c8, 0xfff1a8, 0xffffff, 0xc9b6f6]; for (let i = 0; i < 40; i++) blooms.setColorAt(i, new THREE.Color(bloomColors[i % 4]));
-    // The station house, set back behind the gate.
-    const house = new THREE.Group(); house.position.set(GATE_X + 3.4, 0, -2.7); house.rotation.y = -0.25;
-    const body = new THREE.Mesh(own(new THREE.BoxGeometry(1.7, 1.1, 1.1)), toon(0xf3e6c8)); body.position.y = 0.55;
-    const roof = new THREE.Mesh(own(new THREE.ConeGeometry(1.35, 0.62, 4)), toon(0xb4553a)); roof.position.y = 1.41; roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.72);
-    const door = new THREE.Mesh(own(new THREE.BoxGeometry(0.3, 0.56, 0.04)), toon(0x6b4a2f)); door.position.set(-0.4, 0.28, 0.56);
-    const window1 = new THREE.Mesh(own(new THREE.BoxGeometry(0.42, 0.3, 0.04)), own(new THREE.MeshBasicMaterial({ color: 0xffd98a }))); window1.position.set(0.35, 0.62, 0.56);
-    house.add(body, roof, door, window1); group.add(house); rich.push(house);
     // A signal post on the far side of the track, its lamp a warm green.
     const signal = new THREE.Group(); signal.position.set(GATE_X - 2.6, 0, -0.95);
     const pole = new THREE.Mesh(own(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 8)), toon(0x3a4768)); pole.position.y = 0.8;
