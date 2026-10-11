@@ -1,0 +1,17 @@
+{
+  "approval": "Owner 2026-10-11 10:28 in CLAUDE's session (relayed as OWNER APPROVAL 10:29): Meshy models, cute, with rich animation",
+  "tool": "Meshy (MCP), meshy-7.1, textured, remeshed; merged and compressed with glTF-Transform 4.2.1 (meshopt, 1024 px WebP)",
+  "tumtum.glb": {
+    "inputs": "approved Tumtum sheet views front, three-quarter, side, back (packages/lantern-art/assets/tumtum, GPT G1)",
+    "tasks": { "multi-image-to-3d": "01a12903-4280-7176-a7bc-8f79bfaaa1b8", "rig": "01a1290d-5c37-706d-bdd4-bf1c657c8b76" },
+    "clips": { "idle": "Happy_Sway_Standing (415)", "plant": "Female_Crouch_Pick_Up_Place_Side (274)", "fits": "Happy_jump_f (44)", "look": "Confused_Scratch (36)", "wave": "Big_Wave_Hello (28)" },
+    "animationTasks": ["01a1290e-915b-7747-8bb0-52c6199aa361", "01a1290e-92f0-7083-bf0b-397b3ca2aaa0", "01a1290e-943e-70cf-87d9-c3beb4f3c951", "01a1290e-957b-74e8-8c06-62f3c5ca5dc5", "01a1290e-96a8-7361-8acf-3eacfdb77424"],
+    "triangles": 9688
+  },
+  "mok.glb": {
+    "inputs": "a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",
+    "tasks": { "image-to-3d": "01a1290d-b1b9-766f-a64a-b2d5d8caedce", "rejected first try (flat disc from the SVG)": "01a12903-3a4e-7231-9ff9-bbbf4e16feb2" },
+    "triangles": 5232
+  },
+  "credits": { "tumtum model": 30, "rig": 5, "five animations": 15, "mok model": 30, "mok first try": 30, "total": 110, "balanceBefore": 824 }
+}

@@ -406,6 +406,19 @@ describe('Mok in 3D (the Owner 11 Oct 10:03: faces and expressions)', () => {
   });
 });
 
+describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within the download budget', () => {
+  it('records the tasks, inputs and credits, and both models stay small', async () => {
+    const { statSync } = await import('node:fs');
+    const provenance = JSON.parse(readFileSync(new URL('./garden-assets/provenance.json', import.meta.url), 'utf8'));
+    expect(provenance.credits.total).toBe(110);
+    expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave']);
+    expect(provenance['tumtum.glb'].inputs).toMatch(/approved Tumtum sheet/);
+    // Plan §1.7: the whole Medium download stays under 3.5 MB; the two models together are under 1 MB.
+    const bytes = ['tumtum.glb', 'mok.glb'].map(name => statSync(new URL(`./garden-assets/${name}`, import.meta.url)).size);
+    expect(bytes[0]! + bytes[1]!).toBeLessThan(1_000_000);
+  });
+});
+
 describe('Relief 00:56 P2 54: the fitted laptop garden keeps its soil inside the scene', () => {
   it('the soil fills the space but may shrink (no fixed 62% minimum), so the always-present sum line never pushes it out', () => {
     const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');

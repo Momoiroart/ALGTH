@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import { bedGroups, plotLayout, plotSpot } from './gardenLayout.ts';
@@ -46,7 +47,9 @@ export const DWELL_MS = 250;
 export const PUFF_MS = 400;
 
 /** Tumtum's size on the island: beside the plot, never covering it. */
-const SIZE = 0.85;
+const SIZE = 1;
+/** Mok's Meshy body (Tumtum's model URL comes from the scene). */
+const MOK_URL = new URL('./garden-assets/mok.glb', import.meta.url).href;
 /** Mok's fog: thin enough to read as haze over the path's end, not a white patch (review: glare). */
 const FOG_OPACITY = 0.6;
 /** Wun's lantern floats this high over its plot, a little toward the camera, so it marks that plot, not the one behind. */
@@ -55,7 +58,7 @@ const LANTERN_Y = 1.05, LANTERN_DZ = 0.25;
 const models = new Map<string, Promise<Awaited<ReturnType<GLTFLoader['loadAsync']>>>>();
 function loadOnce(url: string) {
   let made = models.get(url);
-  if (!made) { made = new GLTFLoader().loadAsync(url); made.catch(() => models.delete(url)); models.set(url, made); }
+  if (!made) { made = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url); made.catch(() => models.delete(url)); models.set(url, made); }
   return made;
 }
 
@@ -98,9 +101,10 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   };
   const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); soft.dispose(); fogSprites.forEach(each => each.material.dispose()); haloMat.dispose(); mokFace?.dispose(); signFace?.dispose(); cheekMat.dispose(); signMat.dispose(); scenery.dispose(); stage.dispose(); };
 
-  // Tumtum: GPT's toon GLB (G1), one rig, in-place clips, with an inverted hull in the master's line colour.
-  let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
-  try { gltf = await loadOnce(glbUrl); } catch (error) { dispose(); throw error; }
+  // Tumtum and Mok from Meshy (the Owner 10:28: "make it cute and have rich animation"; garden-assets/provenance.json):
+  // Tumtum from GPT's approved sheet views, one rigged mesh with five clips; Mok's puffy body (his face is drawn in code).
+  let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>; let mokModel: Awaited<ReturnType<GLTFLoader['loadAsync']>> | null;
+  try { [gltf, mokModel] = await Promise.all([loadOnce(glbUrl), loadOnce(MOK_URL).catch(() => null)]); } catch (error) { dispose(); throw error; }
   // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
   const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
@@ -108,8 +112,11 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const meshes: THREE.Mesh[] = [];
   tumtum.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh); });
   for (const mesh of meshes) {
-    mesh.material = toon(((mesh.material as THREE.MeshStandardMaterial).color ?? new THREE.Color(0xffffff)).getHex());
-    // Low skips the outline copies: his 14 parts drawn twice are the biggest share of Low's 60 draw calls (plan §1.7).
+    // The model's own painted texture on the stage's toon ramp (flat bands like the 2D cast).
+    const painted = toon(0xffffff) as THREE.MeshToonMaterial; painted.map = (mesh.material as THREE.MeshStandardMaterial).map ?? null; mesh.material = painted;
+    // Its own colours glow a little, so the toon bands and the dusk light never turn him muddy.
+    painted.emissiveMap = painted.map; painted.emissive = new THREE.Color(0xffffff); painted.emissiveIntensity = 0.35;
+    // Low skips the outline copy (plan §1.7: Low ≤ 60 draw calls).
     if (stage.tier === 'low') continue;
     let hull: THREE.Mesh;
     const skinned = mesh as THREE.SkinnedMesh;
@@ -118,27 +125,40 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     mesh.parent?.add(hull); hull.position.copy(mesh.position); hull.quaternion.copy(mesh.quaternion); hull.scale.copy(mesh.scale);
   }
   stage.shadow(tumtum, 0.55);
-  // Tumtum's face (the Owner 10:03): blush on his cheeks (on the head bone, so they follow every clip), a blink every few
-  // seconds and happy squinted eyes after a fitting answer, applied on top of the clip's own eye pose.
-  const head = tumtum.getObjectByName('Head'); const eyeL = tumtum.getObjectByName('EyeL'); const eyeR = tumtum.getObjectByName('EyeR');
-  if (head) {
+  // Blush on his cheeks, on the head bone so it follows every clip: placed from the face's front point in the rest pose.
+  const head = tumtum.getObjectByName('Head'); const front = tumtum.getObjectByName('headfront');
+  if (head && front) {
+    tumtum.updateMatrixWorld(true);
+    const face = front.getWorldPosition(new THREE.Vector3()); const headScale = head.getWorldScale(new THREE.Vector3()).x;
     const cheeks = new THREE.InstancedMesh(geo.cheek, cheekMat, 2); const spot = new THREE.Object3D();
-    [-1, 1].forEach((side, i) => { spot.position.set(side * 0.155, 0.07, 0.185); spot.scale.set(1, 0.62, 0.3); spot.updateMatrix(); cheeks.setMatrixAt(i, spot.matrix); });
+    [-1, 1].forEach((side, i) => {
+      const world = face.clone().add(new THREE.Vector3(side * 0.13 * SIZE, -0.045 * SIZE, -0.02 * SIZE));
+      spot.position.copy(head.worldToLocal(world)); spot.scale.set(1, 0.62, 0.3).multiplyScalar(SIZE / headScale); spot.updateMatrix(); cheeks.setMatrixAt(i, spot.matrix);
+    });
     head.add(cheeks);
   }
-  let happyUntil = 0; let blinkClock = 0;
-  const faceAfterMix = (dt: number, now: number) => {
-    blinkClock += dt;
-    const squint = now < happyUntil ? 0.4 : blinkClock % 4.2 < 0.12 ? 0.1 : 1;
-    // Only while a clip writes the eye pose each frame (with no clip the squash would compound frame after frame).
-    if (squint !== 1 && playing) for (const eye of [eyeL, eyeR]) if (eye) eye.scale.y *= squint;
-  };
   const mixer = new THREE.AnimationMixer(tumtum);
-  const clip = (name: string) => { const found = THREE.AnimationClip.findByName(gltf.animations, name); return found ? mixer.clipAction(found) : null; };
-  const actions = { idle: clip('idle'), dig: clip('dig'), plant: clip('plant'), drip: clip('drip'), fits: clip('fits'), look: clip('look') };
-  for (const [name, action] of Object.entries(actions)) if (action && name !== 'idle') { action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; }
+  // The clips' key parts (the Meshy clips run 5-11 s): the crouch to plant, the jump, the head scratch, the wave; the sway loops.
+  const FPS = 30;
+  const cut = (name: string, from: number, to: number, speed: number) => {
+    const whole = THREE.AnimationClip.findByName(gltf.animations, name); if (!whole) return null;
+    const action = mixer.clipAction(THREE.AnimationUtils.subclip(whole, `${name}-cut`, Math.round(from * FPS), Math.round(to * FPS), FPS));
+    action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; action.timeScale = speed; return action;
+  };
+  const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'idle');
+  const actions = { idle: idleClip ? mixer.clipAction(idleClip) : null, plant: cut('plant', 0.3, 1.5, 2.5), fits: cut('fits', 0.6, 1.9, 1.4), look: cut('look', 0.3, 2.2, 1.5), wave: cut('wave', 0.6, 2.4, 1.2) };
   let playing: THREE.AnimationAction | null = null;
-  const play = (action: THREE.AnimationAction | null) => { if (!action || action === playing) return; playing?.stop(); action.reset().play(); playing = action; };
+  // When the one-shot clip playing now has run its length (then he settles back into the sway); 0 while the sway plays.
+  let oneShotUntil = 0;
+  const play = (action: THREE.AnimationAction | null, fade = 0.18) => {
+    if (!action || action === playing) return;
+    action.reset().setEffectiveWeight(1).play(); if (playing) playing.crossFadeTo(action, fade, false); playing = action;
+    oneShotUntil = action === actions.idle ? 0 : performance.now() + (action.getClip().duration / Math.abs(action.timeScale || 1)) * 1000;
+    canvas.dataset.clip = action.getClip().name.replace('-cut', '');
+  };
+  // Advances the clips; a finished one-shot hands back to the sway (by time, not the mixer's event).
+  const advance = (dt: number) => { mixer.update(dt); if (oneShotUntil && performance.now() >= oneShotUntil && phase !== 'act') play(actions.idle, 0.3); };
+  play(actions.idle, 0);
   // The idle clip runs at the stage's 24 fps idle cap.
   // Life between beats (playbook L1, L2): a slow look along the path, and a turn toward the child's pointer over the island.
   let facing = 0, gaze = 0, idleFor = 0;
@@ -156,7 +176,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; sprite.userData.size = size; fogBank.add(sprite); return sprite;
   });
   // Mok (mok3d.ts): a cloud with a face that blinks, smiles, goes "whoa" when a fitting answer blows his fog back.
-  mokFace = createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
+  mokFace = createMok(toon, mokModel?.scene); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
   stage.shadow(mok, 0.5);
   // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
   const lantern = new THREE.Group(); root.add(lantern);
@@ -165,7 +185,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   const halo = new THREE.Sprite(haloMat); halo.scale.setScalar(1.1); lantern.add(halo);
   // Registered once the fog, Mok and the lantern exist (the stage runs the tick at once).
   stage.idle(dt => {
-    mixer.update(dt); faceAfterMix(dt, performance.now()); idleFor += dt;
+    advance(dt); idleFor += dt;
     mokFace?.tick(dt);
     if (whoaUntil && performance.now() > whoaUntil && !lifted) { whoaUntil = 0; moodOf('calm'); }
     const want = facing + gaze + Math.sin(idleFor * 0.5) * 0.12;
@@ -391,7 +411,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
-        lifted = true; fogGen++; moodOf('happy'); const gen = ++liftGen; const start = performance.now();
+        lifted = true; fogGen++; moodOf('happy'); play(actions.wave); const gen = ++liftGen; const start = performance.now();
         // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
         stage.animate((_, now) => {
           if (gen !== liftGen) return false;
@@ -430,25 +450,24 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       // The Director picks the clip: rest at highlight, dig then plant or one drip in the act, fits / look at react
       // (saved and pattern rest), idle breathing between beats.
       if (!changed) { /* the clip already running for this phase carries on */ }
-      else if (phase === 'highlight') { playing?.stop(); playing = null; }
+      else if (phase === 'highlight') { /* he rests in his sway until the act */ }
       else if (phase === 'act') {
+        // The neutral act: the same crouch-and-plant for any value (a quicker dip for any other line's drip).
         const started = phaseAt;
-        play(act === 'work' ? actions.drip : actions.dig);
-        stage.animate((dt, now) => {
-          mixer.update(dt); faceAfterMix(dt, now);
-          if (act !== 'work' && now - started >= 260 && phase === 'act') play(actions.plant);
-          return phase === 'act' && now - started < (act === 'work' ? 360 : 480);
-        });
+        if (actions.plant) { actions.plant.timeScale = act === 'work' ? 3.4 : 2.5; playing = null; play(actions.plant, 0.12); }
+        stage.animate(dt => { advance(dt); return phase === 'act' && performance.now() - started < (act === 'work' ? 360 : 480); });
       } else if (phase === 'react') {
-        if (director.verdict === 'fits') { play(actions.fits); happyUntil = phaseAt + 900; } else if (director.verdict === 'look') play(actions.look); else { playing?.stop(); playing = null; }
+        // The react, by the mark only: a happy jump for fits, a head scratch for look again; otherwise he stands back up.
+        if (director.verdict === 'fits') play(actions.fits); else if (director.verdict === 'look') play(actions.look); else play(actions.idle, 0.3);
         const started = phaseAt;
-        stage.animate((dt, now) => { mixer.update(dt); faceAfterMix(dt, now); return phase === 'react' && now - started < 240; });
-      } else play(actions.idle);
+        stage.animate(dt => { advance(dt); return phase === 'react' && performance.now() - started < 240; });
+      }
       stage.render();
     },
     gaze(x) { gaze = Math.max(-1, Math.min(1, x)) * 0.45; },
     poke(count) {
       if (phase === 'highlight' || phase === 'act') return;
+      play(actions.wave);
       const start = performance.now(); const base = standAt(tumtumRow).y; const spin = count % 3 === 0;
       const turn = tumtum.rotation.y;
       stage.animate((_, now) => {
