@@ -23,6 +23,18 @@ describe('the Luau world on the shared stage rules', () => {
     expect(world).toContain("const shadows = loop.tier === 'high' || loop.tier === 'medium';");
     expect(world).toContain('loop.idle(motion.matches ? null :');
   });
+  it('"Watch it build" plays a Director beat per step inside the 400 ms step, the same for every change (Luau 2)', async () => {
+    const world = source('./components/World.tsx');
+    const beat = world.match(/const BEAT = \{ highlight: (\d+), act: (\d+), react: (\d+) \};/);
+    expect(beat, 'beat lengths found').toBeTruthy();
+    const { REPLAY_STEP_MS } = await import('./lib/replay');
+    expect(Number(beat![1]) + Number(beat![2]) + Number(beat![3])).toBeLessThanOrEqual(REPLAY_STEP_MS);
+    // Before the state effect, so the step's new colour tweens in; null (the replay over) eases the camera home.
+    expect(world).toMatch(/useEffect\(\(\) => \{ api\.current\?\.beat\(focus\?\.object \?\? null\); \}, \[focus\?\.step, focus\?\.object\]\);\s*useEffect\(\(\) => \{ api\.current\?\.update\(state, selected\); \}/);
+    const playground = source('./LessonPlayground.tsx');
+    expect(playground).toContain(' focus={replay&&replayChange?{object:replayChange.object,step:replay.step}:null}/>');
+    expect(playground).toContain("useEffect(()=>{if(replay)cue('place');},[replay?.step,replay?.total]);");
+  });
   it('three.js loads only with the world: the player imports it lazily', () => {
     const playground = source('./LessonPlayground.tsx');
     expect(playground).not.toMatch(/^import \{ World \}/m);

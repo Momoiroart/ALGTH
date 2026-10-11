@@ -8,8 +8,10 @@ import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
 
 type TravelMode = 'build' | 'walk' | 'camera';
-type WorldApi = { travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
-export function World({ state, selected, onSelect, resetKey, lang, cosmetics, placing, onPlace, metrics, freeRoam = false, upgrades = [] }: { state: SceneState; selected: PartId; onSelect: (id: PartId) => void; resetKey: number; lang: Language; cosmetics: Cosmetics; freeRoam?:boolean; upgrades?: readonly string[]; metrics?: Record<string,number>; placing?: string | null; onPlace?: (id: string, x: number, z: number, rotation?: number) => void }) {
+type WorldApi = { beat: (object: PartId | null) => void; travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
+export function World({ state, selected, onSelect, resetKey, lang, cosmetics, placing, onPlace, metrics, freeRoam = false, upgrades = [], focus = null }: { state: SceneState; selected: PartId;
+  /** "Watch it build": the part the replay's step changes (a new step each time), null when no replay runs. */
+  focus?: { object: PartId; step: number } | null; onSelect: (id: PartId) => void; resetKey: number; lang: Language; cosmetics: Cosmetics; freeRoam?:boolean; upgrades?: readonly string[]; metrics?: Record<string,number>; placing?: string | null; onPlace?: (id: string, x: number, z: number, rotation?: number) => void }) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<WorldApi | null>(null);
   const select = useRef(onSelect);
@@ -227,7 +229,44 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     const release=()=>held.clear();
     renderer.domElement.tabIndex=0;
     renderer.domElement.addEventListener('keydown',onKeyDown);renderer.domElement.addEventListener('keyup',onKeyUp);renderer.domElement.addEventListener('blur',release);window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
+    // "Watch it build" as Director beats (motion plan §3, Luau 2), inside the replay's 400 ms step: highlight (the ring moves
+    // to the part and pulses, 80 ms), act (the part takes its new colour and transparency and the camera leans in, 240 ms),
+    // react (the builder hops, 80 ms). The same beat for every change: it shows what the code did, never a verdict.
+    const BEAT = { highlight: 80, act: 240, react: 80 };
+    let beatObject: PartId | null = null; let beatAt = -Infinity;
+    const tweens = new Map<PartId, { from: THREE.Color; to: THREE.Color; fromOpacity: number; toOpacity: number }>();
+    const leanFrom = new THREE.Vector3(), leanTo = new THREE.Vector3(); let leanAt = -Infinity; let leanMs = BEAT.act; let leaning = false;
+    const lean = (to: THREE.Vector3, at: number, ms: number) => { leanFrom.copy(controls.target); leanTo.copy(to); leanAt = at; leanMs = ms; leaning = true; };
+    const beatTick = (now: number) => {
+      const t = (now - beatAt - BEAT.highlight) / BEAT.act; const e = Math.max(0, Math.min(1, t)); const smooth = e * e * (3 - 2 * e);
+      for (const [id, tween] of tweens) {
+        const material = pieces[id].material;
+        material.color.copy(tween.from).lerp(tween.to, smooth); material.opacity = tween.fromOpacity + (tween.toOpacity - tween.fromOpacity) * smooth;
+        if (e >= 1) tweens.delete(id);
+      }
+      const since = now - beatAt;
+      ring.scale.multiplyScalar(1 / (ring.userData.pulse ?? 1)); ring.userData.pulse = since < BEAT.highlight ? 1 + .08 * Math.sin(since / BEAT.highlight * Math.PI) : 1; ring.scale.multiplyScalar(ring.userData.pulse);
+      const hop = since - BEAT.highlight - BEAT.act; avatar.position.y = hop > 0 && hop < BEAT.react ? Math.sin(hop / BEAT.react * Math.PI) * .35 : 0;
+      if (leaning) {
+        const l = Math.min(1, (now - leanAt) / leanMs); const k = l * l * (3 - 2 * l);
+        const next = leanFrom.clone().lerp(leanTo, k); camera.position.add(next.clone().sub(controls.target)); controls.target.copy(next);
+        if (l >= 1) leaning = false;
+      }
+      return tweens.size > 0 || since < BEAT.highlight + BEAT.act + BEAT.react || leaning;
+    };
     api.current = {
+      beat: object => {
+        const now = performance.now();
+        if (object) {
+          beatObject = object; beatAt = now;
+          // The camera leans a third of the way toward the part, keeping its angle and distance.
+          if (!freeRoam) lean(new THREE.Vector3().lerp(pieces[object].position, .35).setY(0), now + BEAT.highlight, BEAT.act);
+        } else if (beatObject) {
+          beatObject = null; beatAt = -Infinity; tweens.clear();
+          if (!freeRoam) lean(new THREE.Vector3(0, 0, 0), now, 400);
+        }
+        busy();
+      },
       travel: mode=>{travelMode=mode;held.clear();controls.enabled=true;controls.enablePan=mode==='camera';controls.minDistance=mode==='build'?18:8;if(mode==='walk'){camera.position.add(walkPosition.clone().sub(controls.target));controls.target.copy(walkPosition);controls.update();}loop.wake();},
       move:(direction,active)=>{if(active){held.add(direction);busy();}else held.delete(direction);},
       home:()=>{held.clear();walkPosition.set(-9,0,0);avatarTargetX=0;avatar.position.set(0,0,0);camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.target.set(0,0,0);controls.update();setPosition({x:-9,z:0});loop.wake();},
@@ -236,15 +275,18 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       update: (values, selection) => {
         for (const id of Object.keys(pieces) as PartId[]) {
           const mesh = pieces[id], part = values[id];
-          mesh.material.color.set(part.Color);
-          mesh.material.transparent = part.Transparency > 0;
-          mesh.material.opacity = 1 - part.Transparency;
+          const beating = beatObject === id && performance.now() - beatAt < BEAT.highlight + BEAT.act;
+          const to = new THREE.Color(part.Color), toOpacity = 1 - part.Transparency;
+          if (beating && (!mesh.material.color.equals(to) || mesh.material.opacity !== toOpacity)) tweens.set(id, { from: mesh.material.color.clone(), to, fromOpacity: mesh.material.opacity, toOpacity });
+          else { tweens.delete(id); mesh.material.color.copy(to); mesh.material.opacity = toOpacity; }
+          mesh.material.transparent = part.Transparency > 0 || (tweens.get(id)?.fromOpacity ?? 1) < 1;
           mesh.material.depthWrite = part.Transparency < .5;
           mesh.castShadow = part.Transparency < .5;
           mesh.material.needsUpdate = true;
         }
-        ring.position.copy(pieces[selection].position);
-        ring.scale.set(selection === 'Gate' ? .14 : 1, selection === 'Gate' ? 4 : 1, selection === 'Gate' ? 1.4 : 1);
+        const ringed = beatObject ?? selection;
+        ring.position.copy(pieces[ringed].position); ring.userData.pulse = 1;
+        ring.scale.set(ringed === 'Gate' ? .14 : 1, ringed === 'Gate' ? 4 : 1, ringed === 'Gate' ? 1.4 : 1);
         loop.wake();
       },
       reset: () => { camera.position.copy(home); controls.target.set(0, 0, 0); controls.update(); loop.wake(); },
@@ -328,8 +370,8 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       ticking = true;
       loop.animate((gap, now) => {
         const dt = Math.min(.05, gap);
-        const moving = travel(dt, now); const easing = settle(); const growing = ambient(now); const orbit = controls.update();
-        ticking = moving || easing || growing || orbit || orbiting;
+        const moving = travel(dt, now); const easing = settle(); const growing = ambient(now); const beating = beatTick(now); const orbit = controls.update();
+        ticking = moving || easing || growing || beating || orbit || orbiting;
         return ticking;
       });
     }
@@ -355,6 +397,8 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       loop.dispose(); renderer.domElement.remove(); api.current = null;
     };
   }, []);
+  // The beat first, so the state it brings tweens in (effects run in order).
+  useEffect(() => { api.current?.beat(focus?.object ?? null); }, [focus?.step, focus?.object]);
   useEffect(() => { api.current?.update(state, selected); }, [state, selected]);
   useEffect(() => { api.current?.cosmetics(cosmetics); }, [cosmetics]);
   useEffect(() => { api.current?.reset(); }, [resetKey]);

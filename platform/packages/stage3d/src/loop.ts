@@ -68,7 +68,8 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     if (disposed || !visible || hidden()) return;
     stepping = true;
     try {
-      const gap = last ? now - last : 0; last = now;
+      // A wake stamps performance.now() and the next rAF its frame's start, which can be earlier: never a negative gap.
+      const gap = last ? Math.max(0, now - last) : 0; last = Math.max(last, now);
       for (let i = ticks.length - 1; i >= 0; i--) if (!ticks[i]!(gap / 1000, now)) ticks.splice(i, 1);
       const busy = ticks.length > 0 || probe !== null;
       if (!busy && idleTick) idleTick(gap / 1000);
