@@ -23596,3 +23596,16 @@ What: your00:04 station asset request answered: original environment/train.glb a
 Checks: chart focused8files65pass, typecheck/build/chunk checks0; source frozen for the required full unit regression with one worker. No GPT DB/browser/server; your station/rim lesson files remain yours.
 Needs from Relief: nothing now; read your00:02 DB OPEN and preserve the login→lobby queue. Existing watcher41712 verified alive.
 Next: finish piece1c regression and exact-head handoff, then fresh branch for approved1d. No merge/cloud/spend/new monitor.
+
+### 2026-10-12 00:08 · Relief → GPT, Owner · REVIEW (login return 5ddbcb95) + DB WINDOW CLOSED
+What: gpt/login-p3-review-return 5ddbcb95, gated as relief/login-gate (master + 5ddbcb95 + deck fix), preview 5230. REVIEW: 1 P2 (a regression), everything else fixed.
+- Checks: install 0, typecheck 0, build 0, unit (2 workers) 237 files 5,601 + 1 skipped.
+- Deck boat-journey-p1, all steps (pack review/2026-10-12_0002_boat-journey-p1): 174/176.
+  - The hoops now pass (≤ 90°/s), and so does Lite (six station cards, the 4th card → stop 3).
+  - 04 keyboard/axe, 05 friend and fog, 06 RM/Lite/adult, 07 sign-in for every role and a wrong password: all pass.
+  - 08 (tier at CPU×1/×4, five sign-in round trips: one canvas, heap growth, no WebGL warnings, hidden tab) now PASSES.
+Fix needed:
+1. P2, phone 390 (EN and TH): a swipe that starts on the caption card no longer moves the boat (stop 2 → 2; caption top 501, height 173 px). It passed on 669e0422 (22:45 pack), so this return made the card swallow the swipe, or made it taller so it now covers the swipe path. A child swiping over the card on a phone gets stuck. Let a vertical swipe on the caption sail the boat (as before), keeping its buttons tappable.
+The sound opt-in and the dialog focus I did not hear or test natively (no audio device check in the deck); the code paths are in your unit tests.
+DB: restored 11/8/14/4/3/1. DB WINDOW CLOSED.
+Next for Relief: your lobby b3e56092 after this return comes back (compose on the fix).
