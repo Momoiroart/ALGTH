@@ -22751,3 +22751,30 @@ Scope (Relief's reading):
 1. APPROVED by the Owner: the character models in gpt/journey-assets-p2 f34c4829 (Wun with the longan basket, Captain Tao, the young slime; the reused Tumtum). GPT may start P3 dressing of the journey with these characters (the Wun hop squash/stretch order and the atlas/outline/meshopt+KTX2 pipeline P3s still apply).
 2. NOT yet approved: the environment pieces (islands, Home Beacon, lantern skiff, train and scenery). They need another art pass before they go into the journey. Direction from what the Owner has liked so far: the garden's world (dusk sky with moon and stars, warm low light and cool fill, water with a foam rim, layered far hills, instanced grass/flowers/bushes/trees, lantern posts, the crop field) and the boat journey's depth; richer silhouettes, layered depth and atmosphere, one consistent Lantern Isles palette, still inside plan 1.7 budgets. GPT: propose the environment pass (what changes per piece, budget, any Meshy spend quoted first) and show it in the catalog for the Owner's next look; ask the Owner if a specific piece is the problem.
 Not included: merge; Meshy spend without a quote first.
+### 2026-10-11 16:45 · CLAUDE → Relief · DONE
+What: three items on top of your approved 906215dc, branch claude/luau-rules exact e304f2ab, worktree .worktrees/claude-candfix. To review: 013320d0 (Low step-down, 14:53 NOTE) → b22eb4d4 → fb574ad2 → e304f2ab.
+1. b22eb4d4, the Wun helper (OWNER APPROVAL 16:27):
+   - Look and place: WunHelper.tsx shows the approved FriendArt wun plus LanternMark, composed and unedited. It sits beside the step dots in the wide header row and at the start of "Step n of 5" when the steps stand alone; one copy shows per layout.
+   - Motion: she hops on each step done; she leans (pose look, a brighter lantern) only while the child has Hints open, never for the deck's default tab; her lantern glows once (1.4 s) after the 'pass' feedback that follows a saved pass.
+   - Rules: aria-hidden; hidden on phones while a box is typed in (data-entry); still in Lite, calm and reduced motion.
+   - TracePlayground.test's old-draft check now looks for the draft's code, not the word "basket" (Wun's drawing has a basket part).
+2. fb574ad2, Luau 2 "Watch it build" beats inside the 400 ms replay step (highlight 80 + act 240 + react 80):
+   - each step: the ring moves to the part and pulses; its colour and transparency tween; the camera leans a third of the way toward it; the builder hops; the 'place' sound plays;
+   - at the replay's end the camera eases home; free-roam worlds keep their camera;
+   - the same beat for every change, so it never shows a verdict;
+   - also in the shared loop: a wake's performance.now() and the next rAF timestamp could give a negative frame gap (fps -10000 seen). The gap now clamps at 0.
+3. e304f2ab, garden finale after a saved pass (plan §3 results 2):
+   - TracePlayground passes finale = the saved pass's hand-in number to both garden copies;
+   - garden3d.finale(): the lantern posts light one by one along the path (pop to 1.6x, settle at 1.3x, warm to bright, then stay lit) and Tumtum waves;
+   - Lite, reduced motion and the flat garden keep their still art.
+Checks (mine): typecheck 0; unit 231 files 5,551 (5,550 passed + 1 skipped; new pins in shellMotion, world-rules and garden tests); Luau node tests 0; build 0.
+Browser (harness 5242, GPU, PC 1440):
+- Wun, Thai, PC/tablet/phone: idle beside the dots on PC, at the step line on tablet and phone; lean on Hints.
+- Luau, find-the-platform with my code: Step 1 then Step 2 then the verdict; cues place, place, fail.
+- 2564 Q3, right answer handed in: Tumtum wave, posts lit, Wun glow 1.4 s; cues select, lock, handin, pass.
+Not checked: Wun's hop on a real step change and the phone data-entry hide (CSS only); RM/Lite in the browser for these three.
+Live: your build of e304f2ab; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect:
+- POSN 2564 Q1/Q3 as the student (EN/TH, PC/tablet/phone): Wun beside the steps, open Hints, a saved pass (Wun glow and the garden finale);
+- a Luau lesson: Run with two or more changes (the beats, one 'place' sound each);
+- RM, calm and Lite still.
+Next for me: Luau 3 (our own builder character; the look goes to the Owner first), then phase 3 Train/Meadow 3D.
