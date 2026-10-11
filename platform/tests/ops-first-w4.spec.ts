@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { randomUUID } from 'node:crypto';
 import { demoOrg, fixtureId, readLocalSql, removeFixtureSql, runLocalSql, runner, seedPassword, studentAccountSql } from './support/local-db';
 
 // W4/W7 gate (Relief; MIGRATION_PLAN 7.4 and 7.6): the interaction wiring the SSR tests cannot reach. Claude's 04:25
@@ -125,7 +126,9 @@ test("R10: a teacher's comment on a pupil reaches the admin's review card, and n
 test('R-M: a teacher moves their own meeting to the time it really took place', async ({ page }, info) => {
   test.skip(!installed(`select to_regprocedure('public.move_my_session(uuid,timestamptz)') is not null;`), 'move_my_session (100000) is not installed yet');
   const slot = slotOf(info.project.name);
-  const c = fixtureId('ca200000', 930 + slot), s = fixtureId('5f200000', 930 + slot), title = `W4 move ${info.project.name}`;
+  // Move history is append-only and keyed by session ID. A reused fixture ID
+  // would inherit a previous run's original planned time and fail the 7-day rule.
+  const c = fixtureId('ca200000', 930 + slot), s = randomUUID(), title = `W4 move ${info.project.name}`;
   const cleanup = () => runLocalSql(`delete from public.sessions where id='${s}'; delete from public.classes where id='${c}';`);
   cleanup();
   try {
@@ -160,8 +163,7 @@ test("calendar: Starts takes the cutover minimum only once changed (05:07 web P3
       insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('${s}','${demoOrg}','${c}','${teacherA}',date_trunc('hour',now())+interval '1 day',date_trunc('hour',now())+interval '1 day 1 hour');`);
     await login(page, 'demo.admin.a@example.test');
     const dialog = await openMeeting(page, '/admin', c, s, title);
-    await dialog.locator('summary').filter({ hasText: 'Change this session' }).click();
-    const starts = dialog.getByLabel('Starts (Bangkok)');
+    const starts = dialog.locator('.session-edit input[name="start"]');
     await expect(starts).not.toHaveAttribute('min', /.+/);
     await starts.fill(cutover.replace(/T\d\d:\d\d$/, 'T00:00'));
     await expect(starts).toHaveAttribute('min', cutover);
@@ -191,7 +193,6 @@ test("calendar: a paused teacher's meeting shows Paused on its Teacher row, and 
     const teacherRow = dialog.locator('dt', { hasText: /^Teacher$/ }).locator('xpath=following-sibling::dd[1]');
     await expect(teacherRow).toContainText(name);
     await expect(teacherRow.locator('.ops-badge[data-status="paused"]')).toHaveText('Paused');
-    await dialog.locator('summary').filter({ hasText: 'Change this session' }).click();
     await expect(dialog.locator('select[name="teacher"] option:checked')).toHaveText(`Paused · ${name}`);
   } finally {
     cleanup();
@@ -228,7 +229,7 @@ test('New card: Print prints only its own card, never the other card or the page
     // The password itself prints, not only the card around it (Claude 09:59 P3 #5).
     await expect(second.locator('code')).toBeVisible();
     await expect(first).toBeHidden();
-    await expect(page.locator('.ops-tabs')).toBeHidden();
+    await expect(page.locator('.ops-tabs:visible')).toHaveCount(0);
     // When printing ends the mark goes, and the page prints as before: no teacher card in it.
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await expect(second).toBeHidden();
@@ -259,7 +260,7 @@ test("Create a teacher account: Print prints that card alone, with its password 
     await page.emulateMedia({ media: 'print' });
     await expect(card).toBeVisible();
     await expect(card.locator('code')).toBeVisible();
-    await expect(page.locator('.ops-tabs')).toBeHidden();
+    await expect(page.locator('.ops-tabs:visible')).toHaveCount(0);
     // When printing ends the mark goes, and the page prints as before: no teacher card in it.
     await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
     await expect(card).toBeHidden();
@@ -281,7 +282,7 @@ test("Print cards prints the pupils' cards with their passwords, never a teacher
     // A class that learns here (the pupils' cards panel is not shown for learn.algonova.id).
     runLocalSql(`insert into public.classes(id,org_id,name,teacher_id) values('${c}','${demoOrg}','${title}','${teacherA}');`);
     await login(page, 'demo.admin.a@example.test');
-    await page.goto(`/admin/classes?class=${c}`);
+    await page.goto('/admin/classes');
     // A teacher's card is on screen first, from 'Create a teacher account'.
     const accounts = page.locator('details.teacher-accounts');
     await accounts.locator('summary').click();
@@ -290,6 +291,11 @@ test("Print cards prints the pupils' cards with their passwords, never a teacher
     await accounts.getByRole('button', { name: 'Create teacher' }).click();
     const teacherCard = accounts.locator('.staff-card');
     await expect(teacherCard).toBeVisible();
+    // Open class setup through the current class browser. The existing card
+    // stays mounted in its hidden account area; navigation must not discard it.
+    await page.getByRole('searchbox', { name: 'Find a class by code, name, course, teacher or branch' }).fill(title);
+    await page.getByRole('button', { name: `Open ${title}`, exact: true }).click();
+    await expect(teacherCard).toHaveCount(1);
     // Then one pupil's card, from 'Create students and print login cards'.
     const create = page.locator('details.ops-panel').filter({ has: page.locator('summary', { hasText: 'Create students and print login cards' }) });
     await create.locator('summary').click();
@@ -303,7 +309,7 @@ test("Print cards prints the pupils' cards with their passwords, never a teacher
     await expect(pupilCards).toBeVisible();
     await expect(pupilCards.locator('code')).toBeVisible();
     await expect(teacherCard).toBeHidden();
-    await expect(page.locator('.ops-tabs')).toBeHidden();
+    await expect(page.locator('.ops-tabs:visible')).toHaveCount(0);
     await page.emulateMedia({ media: 'screen' });
   } finally {
     cleanup();

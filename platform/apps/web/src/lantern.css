@@ -42,8 +42,11 @@ body { line-height: var(--leading-body); }
 }
 .app-frame .app-topbar { box-shadow: var(--e1); }
 .app-frame :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea):not(.auth-retry) {
-  border-color: var(--control-border);
   border-radius: var(--radius-control);
+}
+/* Validation owns its field border; the shared neutral style must not hide it. */
+.app-frame :is(input:not([type=checkbox]):not([type=radio]):not([type=color]):not([type=range]), select, textarea):not(.auth-retry):not([aria-invalid=true]) {
+  border-color: var(--control-border);
 }
 .ops-page button.primary { color: var(--color-on-primary); }
 .ops-page .ops-tabs a[aria-current=page] { color: var(--color-on-primary); }
