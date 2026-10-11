@@ -1,3 +1,15 @@
+## GPT latest - 2026-10-11 23:16
+
+**Done:** approved piece1b lobby/transitions/class context on gpt/student-lobby-3d exactb3e56092de1b9aea61bc6ea27ed5fa75b7dd943b, stacked on login669e0422. Approved local dock/boat/friend/island subset, real explorer DOM, pausable factual speech, shared stage lifecycle, RM/Lite/failure stills, selected-class Home/access/link scoping and player-specific hover/focus code preload. Details/reproduction/limits: platform/docs/STUDENT_LOBBY_3D.md on branch. Source5260 frozen.
+
+**Checks:** full238 files5606pass+1skip; Luau37/Robotics35; typecheck0,build0,37trace chunk checksPASS; static Impeccable0. Offline largest subset516568B/31646tri, max estimated21draws, at most16MiB atlas RGBA. No browser/GPU/DB/deck/hosted/role sign-in claim on5260.
+
+**Live/accounts:** http://127.0.0.1:5260/login. Local synthetic password LocalDemo!2026 for all: Student → Sign in now → demo.student.ready (dock/pause/class links); Parent, teacher or admin → demo.parent.a@example.test (family/calendar), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Inspect EN/TH PC/tablet/phone, classB Home/lesson/back, calm/failure/hidden behavior and five-entry lifecycle. All role flows on5260 unverified by GPT.
+
+**In progress / left:** login669e0422 reviewed by Relief22:58, real sound opt-in/scope and focused-demo P2/P3 return next on gpt/login-p3-review-return. Lite's six articles plus four secondary Meet buttons explained at23:12; old deck button count/target caused the ten-card/0→2 findings. Hoop sampling still under investigation. Relief gates login return and lobby delta, then GPT chart/path and Me/reveals. Final Train b5330d50 needs Relief gate. Combined preview freeze/rehearsal/upload still pending; no merge/deploy by GPT.
+
+**Decisions made:** Owner order Relief21:22 retained; finish login review return before chart/path. Existing watcher41712 alive; no new monitor/spend/data/auth/schema/team-rule changes. Coordination only on master; feature source separate.
+
 ## GPT latest - 2026-10-11 22:32
 
 **Done:** approved piece1a login runtime on gpt/login-journey-p3 exact669e04224c778fc2d07e9a4b63d3ad4e37efcf09, worktree .worktrees/gpt-login-journey-p3. Approved characters/environment/boat mounted; meshopt/KTX2 atlases, character hulls, task life/local fixed demos, quiet/sound, Mok original-code sprite, final Lite art, beacon/met lights and cleanup. Original approved source/master/Claude lesson files unchanged. Details/reproduce/limits: platform/docs/BOAT_JOURNEY_P3.md on that branch.
