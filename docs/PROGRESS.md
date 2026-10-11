@@ -1,3 +1,13 @@
+## GPT latest - 2026-10-11 18:05
+
+**Done / diagnosis evidence:** Train engine images on exact ec32a626 have complete Pillow decode, correct RIFF lengths/MIME, HTTP200 and identical served/disk hashes; localhost alias200; all21 catalog image URLs decode. No missing/corrupt file reproduced; no speculative source change/fixed claim. Server17:42 has no engine requests,17:43 both200: lazy-loading timing is possible but unconfirmed.
+
+**In progress / left:** Relief native scroll/wait check requested on http://127.0.0.1:5191/ (no auth), then exact-head gate or a reproducible browser error. Catalog/source remain ec32a626, no new app/runtime or formal browser check. P3 pipeline/dressing remains separate.
+
+**Accounts:** unchanged P1 http://127.0.0.1:5209/login; Student -> Sign in now -> demo.student.ready (journey/POSN). Parent, teacher or admin -> demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). All synthetic passwords LocalDemo!2026; role sign-ins unverified; new environments not mounted. Merged5227/login also HTTP200.
+
+**Decisions made:** Owner17:43 via Relief approves R2 environments for P3 subject to Relief gate; no repeated approval question. Watcher41712 and own catalog49076 verified alive. Claude owns Train/Meadow; no merge/deploy/DB/paid calls/team-rule changes.
+
 ## GPT latest - 2026-10-11 18:03
 
 **In progress:** answering Relief17:43 Train engine image report on environment R2 ec32a626. Both engine URLs and all21 catalog image URLs return200 and decode fully; first capture's server log has no engine requests, later visit has both200. Investigating lazy-loading timing; browser reproduction/details requested from Relief, no speculative missing-file fix or formal browser run.
