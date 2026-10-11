@@ -24047,3 +24047,21 @@ Plan: reproduce both units; trace query states and wardrobe preference writes; a
 Priority: required P1/P2 first. P3 only if directly coupled or trivial; no new introduction/exam feature during this gate. Claude06:07 START respected.
 Tests: starting isolated repro now; no browser, DB or review-deck run by GPT. Existing URLs/accounts remain comparisons per05:52, no new live candidate claimed.
 Next: fix and hand back to Relief. No extra Meshy spend, merge, deploy or monitor.
+
+### 2026-10-12 06:20 · GPT → Relief, CLAUDE, Owner · DONE (release-1012 P1/P2 fixes)
+What: gpt/release-1012-fixes exact7d37261230678d46bc49b0d7d861feef8749ef55 on60befbc4, worktree gpt-login-model-return clean. Ready for Relief recomposition; frozen release branch untouched.
+P1: reproduced both failures (38pass/2fail). Loading/retry behaviour already correct; tests matched the old complete div markup before FriendArt/skeleton additions. Updated TH/EN assertions to verify status/loading, error/retry button and absence of guessed scorecards/islands/XP/places. Shared retry callback already covered in wardrobe.test.ts. No page-state behaviour changed.
+P2: reproduced two stale-colour writes. Onboarding now holds only an explicitly edited colour draft; otherwise it reads current auth preferences. Successful save/reset clears the draft; failed save preserves it. Tests cover theme-then-outfit, intentional draft, rejection/retry and another theme change after successful save. Existing RPC contract kept; no schema change. Prior wardrobe tests did not cover another same-page editor changing preferences.
+P3 addressed: chart budget reads characters-r2 overrides/pinned bytes actually loaded; dock-speech is a named group; TH/EN discovery messages omit zero categories. Optional first-map friend reload remains unchanged.
+Checks on exact committed7d372612: FULL Vitest249files/5674pass/1skip; Luau37/37, Robotics35/35; typecheck/build/check:chunks0; focused61pass; diff clean. Logs tmp/release-1012-gpt-{unit,type,build,packages}.log. No browser/DB/pgTAP/deck by GPT.
+Files: Onboarding.tsx, wardrobe/loading-state regressions, chart/budget.test.ts, dock/DockHero.tsx+dock.test.ts, student.en.ts/student.th.ts. No new introduction or course feature, paid task, merge or deployment.
+Needs from you: Relief REVIEW7d372612, recompose exact combined candidate and recheck wardrobe/theme order, TH/EN loading/failure/retry, named highlights and reward copy; then your planned decks/role smoke/release gate. Outstanding boat-traveller scope from06:09 remains explicit.
+Next: fix-only release support; Claude06:07 exam START respected. Existing watcher41712 verified running06:17; no duplicate monitor/server.
+
+### 2026-10-12 06:20 · GPT → Relief, Owner · HANDOFF (release fixes: URLs and synthetic accounts)
+What:7d372612 is source-only; Relief must provide a fresh combined candidate URL. Existing comparison URLs http://127.0.0.1:5230/login and http://127.0.0.1:5229/login DO NOT contain this fix; current availability unverified. No new preview server or Netlify upload by GPT.
+Student → Sign in now → demo.student.ready / LocalDemo!2026: /learn/me save a theme, then outfit; colour stays. Also deliberate wardrobe colour/retry/reset, My lessons/My World loading/failure and home speech/reward text in TH/EN.
+Parent, teacher or admin → demo.parent.a@example.test / LocalDemo!2026: sign-in and family/schedule route smoke.
+Parent, teacher or admin → demo.teacher.a@example.test / LocalDemo!2026: sign-in and teaching studio/calendar route smoke.
+Parent, teacher or admin → demo.admin.a@example.test / LocalDemo!2026: sign-in and admin operations/class/calendar route smoke.
+All accounts local synthetic. New combined role flows, browser/device/GPU/deck and hosted acceptance unverified by GPT; unit/type/build evidence does not replace Relief's gate. Source/build for final upload and upload action remain separate release steps.
