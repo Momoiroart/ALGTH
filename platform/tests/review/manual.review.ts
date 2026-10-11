@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
@@ -393,7 +394,7 @@ insert into public.student_achievements(org_id,student_id,achievement_id) values
 }
 
 async function signIn(page: Page, locale: Locale, user: string, adult = true) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);
@@ -461,7 +462,7 @@ for (const locale of locales) {
 
   test(`${locale} · sign-in and a pupil's first sign-in (01, 02, student-first-password, 04)`, async ({ page }, info) => {
     const n = slotOf(info, locale);
-    await page.goto('/login');
+    await openSignIn(page);
     await page.locator('.language-switch select').selectOption(locale);
     await expect(page.locator('#login-identifier')).toBeVisible();
     await page.waitForTimeout(600); // the story world settles, as in the showcase pack

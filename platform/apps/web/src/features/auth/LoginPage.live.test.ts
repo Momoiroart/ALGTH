@@ -16,7 +16,7 @@ vi.mock('./LoginScene', () => ({ LoginScene: () => null }));
 vi.mock('../../lib/sound', () => ({ playCue: vi.fn(), stopCues: vi.fn() }));
 
 describe('the sign-in form’s error line, live', () => {
-  let now: { session: unknown; status: 'ready' | 'error'; signIn: ReturnType<typeof vi.fn> };
+  let now: { session: unknown; status: 'ready' | 'error'; signIn: ReturnType<typeof vi.fn>; signOutNotice?: 'offline' | null };
   let root: Root | undefined; let container: FakeNode;
   beforeEach(() => {
     vi.mocked(playCue).mockReset();
@@ -25,7 +25,7 @@ describe('the sign-in form’s error line, live', () => {
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
     now = { session: null, status: 'ready', signIn: vi.fn() };
     vi.spyOn(auth, 'useAuth').mockImplementation(() =>
-      ({ session: now.session, status: now.status, signIn: now.signIn, profile: null, student: null, roles: [], locale: 'en' }) as unknown as ReturnType<typeof auth.useAuth>);
+      ({ session: now.session, status: now.status, signIn: now.signIn, signOutNotice: now.signOutNotice, profile: null, student: null, roles: [], locale: 'en' }) as unknown as ReturnType<typeof auth.useAuth>);
     vi.spyOn(auth, 'useAuthCopy').mockReturnValue(authEn as unknown as ReturnType<typeof auth.useAuthCopy>);
     container = new FakeDocument().createElement('div');
     root = createRoot(container as unknown as HTMLElement);
@@ -72,5 +72,11 @@ describe('the sign-in form’s error line, live', () => {
     await submit();
     expect(errorLine()).toBe(authEn.invalid);
     expect(playCue).not.toHaveBeenCalled();
+  });
+  it('after offline sign-out opens the form sheet so the notice is visible instead of hidden', async () => {
+    now.signOutNotice = 'offline'; await show();
+    expect(find(container, node => node.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
+    expect(find(container, node => node.attributes.class === 'auth-notice')!.textContent).toBe(authEn.signedOutOffline);
+    expect(find(container, node => node.attributes.class === 'journey-sheet')!.attributes.hidden).toBeUndefined();
   });
 });

@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { demoOrg, fixtureId, runLocalSql } from './support/local-db';
@@ -5,7 +6,7 @@ import { reportsEn } from '../apps/web/src/i18n/reports.en';
 
 // Synthetic seed accounts only (supabase/seed.sql). Nothing here touches a hosted project.
 async function signIn(page: Page, user: string, locale: 'th' | 'en' = 'en') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);

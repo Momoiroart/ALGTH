@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
@@ -44,7 +45,7 @@ async function openReadFixture(page: Page, role: 'teacher' | 'admin', assigned =
     state.blockedWrites.push(path);
     await route.abort();
   });
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(`demo.${role}.a@example.test`);

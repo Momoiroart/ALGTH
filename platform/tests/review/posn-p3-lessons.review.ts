@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page, type TestInfo } from '@playwright/test';
 import { posn2564q7 } from '../../courses/posn/src/lessons/theory2564';
@@ -41,7 +42,7 @@ async function serve(page: Page) {
   }
 }
 async function signIn(page: Page, user: string, locale: Locale) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);

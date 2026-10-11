@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test, type Page, type Route, type TestInfo } from '@playwright/test';
@@ -83,7 +84,7 @@ async function openFixture(page: Page, locale: Locale, assigned: boolean, actor:
     return route.abort();
   });
   await page.route('**/functions/v1/**', route => { state.blockedWrites.push(new URL(route.request().url()).pathname); return route.abort(); });
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(actor === 'admin' ? 'demo.admin.a@example.test' : 'demo.teacher.a@example.test');

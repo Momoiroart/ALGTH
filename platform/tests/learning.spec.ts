@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { lessons } from '../courses/luau/src/lessons';
 import { clearLearningSql, runLocalSql, seedPassword } from './support/local-db';
@@ -17,7 +18,7 @@ const copy = {
 };
 
 async function signIn(page: Page, user: string, locale: 'th' | 'en') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);

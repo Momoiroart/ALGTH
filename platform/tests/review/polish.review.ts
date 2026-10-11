@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { freshLearner } from '../support/learner';
 import { demoOrg, runLocalSql, seedPassword } from '../support/local-db';
@@ -9,7 +10,7 @@ const cleanups: (() => void)[] = [];
 test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
 async function signIn(page: Page, user: string, password: string, adult = false) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);
@@ -18,7 +19,7 @@ async function signIn(page: Page, user: string, password: string, adult = false)
 }
 
 test('sun orbit', async ({ page }, info) => {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await capture(page, info, { id: '01-orbit-a', title: 'Sign-in: the planet orbits the sun button', fullPage: false,
     check: 'The dashed oval now sits around the SUN itself (the round button in the sky), with the sun exactly in its middle. The small pink planet is on the oval.' });

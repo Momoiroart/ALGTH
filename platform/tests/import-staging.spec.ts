@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { createHash } from 'node:crypto';
 import { mkdir, utimes, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -115,7 +116,7 @@ async function fixture(page: Page, locale: Locale, options: { actor?: 'admin' | 
     return ok(row);
   });
   await page.route('**/functions/v1/**', route => { state.blocked.push('Edge ' + new URL(route.request().url()).pathname); return route.abort(); });
-  await page.goto('/login'); await page.locator('.language-switch select').selectOption(locale);
+  await openSignIn(page); await page.locator('.language-switch select').selectOption(locale);
   if (actor !== 'student') await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(actor === 'student' ? 'demo.student.ready' : `demo.${actor}.a@example.test`);
   await page.locator('#login-password').fill(password); await page.locator('form .auth-primary').click();

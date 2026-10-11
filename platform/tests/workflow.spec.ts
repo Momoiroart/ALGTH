@@ -1,4 +1,5 @@
-﻿import { test, expect, type Page } from '@playwright/test';
+import { openSignIn } from './support/sign-in';
+import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 import { fixtureId, demoOrg, runLocalSql, seedPassword } from './support/local-db';
 
@@ -6,7 +7,7 @@ const teacher='00000000-0000-4000-8000-000000000002';
 const other='00000000-0000-4000-8000-000000000003';
 const student='00000000-0000-4000-8000-000000000004';
 async function login(page:Page,email:string,locale:'en'|'th'='en') {
-  await page.goto('/login'); await page.locator('.language-switch select').selectOption(locale);
+  await openSignIn(page); await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);await page.locator('#login-password').fill(seedPassword);
   await page.locator('form .auth-primary').click();await page.waitForURL(/\/(teach|admin|family)$/);

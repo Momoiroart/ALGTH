@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from '../support/local-db';
 import { capture } from './support';
@@ -40,7 +41,7 @@ const settle = async (page: Page) => {
 };
 
 async function signIn(page: Page, locale: Locale, user: string) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(user.includes('@') ? 1 : 0).click();
   await page.locator('#login-identifier').fill(user);

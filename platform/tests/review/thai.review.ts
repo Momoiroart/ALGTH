@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { lessons } from '../../courses/luau/src/lessons';
 import { freshFirstLoginStudent } from '../support/first-login-student';
@@ -13,7 +14,7 @@ test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
 async function signIn(page: Page, user: string, password: string) {
   // Start signed out (the previous learner's session lives in local storage).
-  await page.goto('/login'); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await page.goto('/login');
+  await openSignIn(page); await page.evaluate(() => { localStorage.clear(); sessionStorage.clear(); }); await openSignIn(page);
   await page.locator('.language-switch select').selectOption('th');
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(password);

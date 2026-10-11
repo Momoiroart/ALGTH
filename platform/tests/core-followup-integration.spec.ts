@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
@@ -47,7 +48,7 @@ async function readOnlyFixture(page: Page, locale: Locale, actor: Actor) {
     state.blocked.push(request.method() + ' ' + path);
     return route.abort();
   });
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(`demo.${actor}.a@example.test`);
@@ -71,7 +72,7 @@ test('student demo still signs in to its own home without a data mutation', asyn
   await page.route('**/functions/v1/**', route => {
     blocked.push(route.request().method() + ' ' + new URL(route.request().url()).pathname); return route.abort();
   });
-  await page.goto('/login'); await page.locator('.language-switch select').selectOption('en');
+  await openSignIn(page); await page.locator('.language-switch select').selectOption('en');
   await page.locator('#login-identifier').fill('demo.student.ready');
   await page.locator('#login-password').fill(password); await page.locator('form .auth-primary').click();
   await expect(page).toHaveURL(/\/learn$/);

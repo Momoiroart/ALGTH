@@ -1,3 +1,4 @@
+import { openSignIn } from './sign-in';
 import { readFile } from 'node:fs/promises';
 import { expect, type Download, type Page, type Route } from '@playwright/test';
 import { keysetPage } from './keyset-mock';
@@ -149,7 +150,7 @@ export async function installPayrollReadMocks(page: Page, fixture: PayrollFixtur
 }
 
 export async function loginPayroll(page: Page, locale: PayrollLocale = 'en', role: 'admin' | 'teacher' = 'admin') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(`demo.${role}.a@example.test`);

@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from './support/local-db';
 import { customReportButton } from './support/report-buttons';
@@ -47,7 +48,7 @@ function fixture(info: TestInfo) {
 }
 
 async function login(page: Page, email: string) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);
