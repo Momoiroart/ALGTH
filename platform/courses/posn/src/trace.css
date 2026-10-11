@@ -1267,3 +1267,22 @@ html[data-lite] .garden-firefly{box-shadow:none}
   @keyframes trace-stamp{0%{opacity:0;transform:rotate(-24deg) scale(1.8)}70%{opacity:1;transform:rotate(-8deg) scale(.92)}100%{transform:rotate(-10deg)}}
   @keyframes trace-tuck{0%,100%{transform:none}45%{opacity:.85;transform:translateY(4px) scale(.99)}}
 }
+
+/* Wun as a helper (motion plan §3, lesson shell 3; the Owner 16:27): decorative, beside the dots in the wide header row,
+   at the start of "Step n of 5" when the steps stand alone; one copy shows. Hidden on phones while a box is typed in. */
+.trace-wun{position:relative;display:inline-block;flex:none;width:36px;height:36px;vertical-align:middle;margin-inline-end:6px;pointer-events:none}
+.trace-wun-body{position:absolute;inset:0;display:block;transform-origin:50% 90%}
+.trace-wun-body>svg{display:block;width:100%;height:100%}
+.trace-wun-lantern{position:absolute;right:-6px;bottom:2px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 6px 2px rgb(255 190 90/.45)}
+.trace-wun[data-mood=lean] .trace-wun-body{transform:rotate(12deg) translateY(2px)}
+.trace-wun[data-mood=lean] .trace-wun-lantern,.trace-wun[data-mood=glow] .trace-wun-lantern{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}
+.trace-steps>.trace-wun,.trace-sheet-label .trace-step-now>.trace-wun{display:none}
+.trace-sheet-label .trace-steps>.trace-wun{display:inline-block}
+.trace-step-now>.trace-wun{width:28px;height:28px}
+.trace-player[data-phone][data-entry] .trace-wun{display:none}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun-body{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1);transition:transform .2s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .trace-wun[data-mood=glow] .trace-wun-lantern{animation:trace-wun-glow 1.2s ease-out}
+  @keyframes trace-wun-hop{0%,100%{translate:0 0}45%{translate:0 -6px}}
+  @keyframes trace-wun-glow{0%{box-shadow:0 0 6px 2px rgb(255 190 90/.45)}35%{box-shadow:0 0 18px 9px rgb(255 200 110/.95)}100%{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}}
+}

@@ -26,6 +26,7 @@ import { canAddCalc, canRemoveCalc, ScratchPaper } from './components/ScratchPap
 import { ScratchTable } from './components/ScratchTable.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { ToolsTray, type Tool, type ToolKey } from './components/ToolsTray.tsx';
+import { WunHelper } from './components/WunHelper.tsx';
 import { colourMap } from './components/scenes/colours.ts';
 import { PHONE, useMedia, WIDE } from './components/useMedia.ts';
 import { columnLine, copyFor, longCode, pointsText, type Ctx } from './components/shared.ts';
@@ -545,6 +546,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     return () => clearTimeout(timer);
   }, [attempts]);
   useEffect(() => { if (handInFeedback) cue(handInFeedback.cue); }, [handInFeedback]);
+  // Wun's lantern glows once after a saved pass (the 'pass' feedback comes only once the pass is saved).
+  const [wunGlow, setWunGlow] = useState(false);
+  useEffect(() => { if (handInFeedback?.cue !== 'pass') return; setWunGlow(true); const timer = setTimeout(() => setWunGlow(false), 1400); return () => clearTimeout(timer); }, [handInFeedback]);
   useEffect(() => { const name = jumpCue(jump?.result ?? null); if (name) cue(name); }, [jump]);
   // A phone's keyboard (check 4): the focused table box stays inside the visual viewport as the keyboard opens.
   useEffect(() => {
@@ -602,7 +606,9 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   ];
   // The open tab: the one chosen, else the result once there is one, else the hints.
   const deckOpen: ToolKey = tool && tools.some(each => each.key === tool) ? tool : resultCard ? 'result' : 'hints';
-  const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1}/>;
+  // Wun leans in while the child has Hints open (never on her own: the deck's default tab does not count).
+  const wun = <WunHelper step={done.filter(Boolean).length} mood={wunGlow ? 'glow' : tool === 'hints' && (!phone || sheetOpen) ? 'lean' : 'idle'}/>;
+  const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1} helper={wun}/>;
   const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
     boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
 

@@ -8,6 +8,7 @@ import { copyFor } from './shared.ts';
 import { PredictCard } from './PredictCard.tsx';
 import { StepBar } from './StepBar.tsx';
 import { ToolsBar } from './ToolsTray.tsx';
+import { WunHelper } from './WunHelper.tsx';
 
 const t = copyFor('en', posn2564q1);
 
@@ -34,6 +35,16 @@ describe('the lesson shell motion kit', () => {
     }
     expect(card(false, 'pass')).not.toContain('trace-seal');
     expect(card(true, null)).not.toContain('trace-seal');
+  });
+  it('Wun helps from the header: decorative, one copy per layout, leaning only for Hints the child opened, glowing only after a saved pass', () => {
+    const html = renderToStaticMarkup(createElement(StepBar, { t, done: [true, false, false, false, false], fixNotNeeded: false, helper: createElement(WunHelper, { step: 1, mood: 'lean' }) }));
+    expect(html.match(/<span class="trace-wun" data-mood="lean" aria-hidden="true">/g)).toHaveLength(2);
+    expect(html).toContain('data-friend="wun" data-pose="look"');
+    const page = readFileSync(new URL('../TracePlayground.tsx', import.meta.url), 'utf8');
+    expect(page).toContain("mood={wunGlow ? 'glow' : tool === 'hints' && (!phone || sheetOpen) ? 'lean' : 'idle'}");
+    expect(page).toContain("if (handInFeedback?.cue !== 'pass') return; setWunGlow(true);");
+    const css = readFileSync(new URL('../trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-player[data-phone][data-entry] .trace-wun{display:none}');
   });
   it('the CSS moves only with motion allowed, transform and opacity only, 320 ms at most; Lite gets end states', () => {
     const css = readFileSync(new URL('../trace.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
