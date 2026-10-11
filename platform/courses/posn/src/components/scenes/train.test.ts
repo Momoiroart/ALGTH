@@ -53,7 +53,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
   });
   it('reads only the view the scene holds (letters, the child index, the Director-held mood), and places cars by position in the array alone', async () => {
     const renderer = read('./train3d.ts');
-    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', 'three/addons/geometries/RoundedBoxGeometry.js', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
     const { carX } = await import('./train3d.ts');
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the ticket; the react reads the mood only.

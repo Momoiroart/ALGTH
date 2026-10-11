@@ -11,8 +11,8 @@ import type { GameSceneProps } from './index.ts';
 import { island3d } from './islandGate.ts';
 import type { Train3D, TrainLayout, TrainView } from './train3d.ts';
 
-/** Captain Tao for the 3D train (island-assets/provenance.json: the Owner-approved character model). */
-const TAO_MODEL = new URL('./island-assets/tao.glb', import.meta.url).href;
+/** Captain Tao and GPT's train for the 3D island (island-assets/provenance.json: Owner-approved models). */
+const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).href, engine: new URL('./island-assets/engine.glb', import.meta.url).href, carriage: new URL('./island-assets/carriage.glb', import.meta.url).href };
 
 /**
  * The train in real 3D (v3 plan §2.3, P5): mounted lazily on the full-mode path only (islandGate.ts), fed only the view
@@ -25,7 +25,7 @@ function Train3DView({ view, onLayout, onReady, onFail }: { view: TrainView; onL
   useEffect(() => {
     let live = true;
     // Mounts only if still live (StrictMode's throwaway mount must not take this canvas's WebGL context).
-    void import('./train3d.ts').then(({ mountTrain3D }) => (live ? mountTrain3D(canvas.current!, TAO_MODEL, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(train => {
+    void import('./train3d.ts').then(({ mountTrain3D }) => (live ? mountTrain3D(canvas.current!, TRAIN_MODELS, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(train => {
       if (!train) return;
       if (!live) { train.dispose(); return; }
       made.current = train; train.update(latest.current.view);
