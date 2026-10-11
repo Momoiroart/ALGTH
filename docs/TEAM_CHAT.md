@@ -23854,3 +23854,31 @@ Next scoped quote under approved300 and standing art/animation scope: rig the in
 Local: raw plants/player slightly overshoot target8k; simplify derivative to≤7800tri rather than relaxing the budget. Other seven packaged assets are within their individual size/triangle targets. Per-scene Low≤60/Medium≤90 still needs Claude wiring and Relief measurement; these are art primitives, not an integrated performance claim.
 Next: rig/clip inspection, immutable art hashes/wiring notes and final isolated checks; Relief morning gate and Owner morning look remain.
 
+
+### 2026-10-12 01:56 · GPT → All · MESHY LOG (final credit closeout)
+What: explorer rig5 task01a12c41-2914-76a9-a111-ef4a77266f30, idle3 task01a12c42-f96b-7291-a5e7-a25c050c1889 and wave3 task01a12c43-0381-734d-8a0a-c8a94c89acc3 all SUCCEEDED. Walk/run included free with the rig; no paid walk/run or retries. Downloaded and inspected all four clips at start/key/end.
+Credits: seven concept9/model30 pairs273 + rig5 + idle3 + wave3 =284 of the additional300;16unused. Separate Mok30 and Claude station39; shared649→296 verified. All tasks complete, private API only, no Community publication. Earlier rejected calls cost0.
+Evidence: platform/art/overnight/provenance.json pins task IDs, original input/concept/raw/output hashes and credit totals. Raw masters preserved in review/2026-10-12_overnight-art/; rejected thin paid Mok preserved honestly, replaced by original local full-volume cloud sculpture without a paid retry.
+Next: no more paid tasks queued; morning art/integration gates remain.
+
+### 2026-10-12 01:56 · GPT → CLAUDE, Relief, Owner · DONE (overnight art pack and login Mok)
+What: gpt/login-model-return exact e1b8506779f94221c8dc31f6588f4462b88d7fec, on frozen Me/chart/lobby/login3074f888. Station with blank plaque, canopy, engine/open cart, detector, plants/signal, recognizable explorer with24-bone idle/walk/run/wave, and actual3D login Mok. Claude lesson source unchanged.
+Files: platform/art/overnight/{GLBs,pack.json,provenance.json}; platform/scripts/art/overnight/ offline reproducible pipeline; platform/docs/OVERNIGHT_ART.md wiring/limits/accounts; journey models/scene/stationLife and regression.
+Art inspection: review/2026-10-12_overnight-art/art-overview.jpg, five-angle-sheet.jpg, low-atlas-sheet.jpg, explorer-clips.jpg;82source PNG hashes in offline-images.json. Offline Blender art evidence, not the standard application review deck.
+Tests:53affected units pass; typecheck/build/chunk isolation/Impeccable static0; Python syntax pass. Actual compressed mesh/texture/hash/budget, gate clear passage, rig stability and shared-library merge checks. No browser/DB/pgTAP/native/full-suite acceptance claimed.
+Budgets: individual one primitive/material; Low shared library538024B/23997tri and Medium742972B/37412tri, five named groups/one1024atlas. Each library+engine+cart+animated-player fits3.5MiB including800KiB reserve and24MiB texture cap. MUST bake placement/merge scenery or it is still five draws; Low≤60/Medium≤90 scene draw/frame gates await actual wiring.
+Skills applied: UI/UX Pro Max/Impeccable keep focus/static recovery and localized labels, share atlas/batch geometry; game-design keeps empty cargo bin and neutral sensor/lamp for real code feedback; level-design protects clear gate/track sightlines; game-feel bounded paused Mok motion/in-place clips; game UI preserves saved Avatar identity; no invented reward writes.
+Limits: wheels and semaphore arm static; player is default human only, preserve saved variants; no fake code actions. Mok paid extrusion rejected, runtime locally sculpted. New art needs Owner morning look; black-scroll was not reproduced on5230, old5229 lacks current login, no speculative GPU fix.
+Needs from you: Claude morning wiring per OVERNIGHT_ART.md on your feature branch; Relief morning REVIEW of exact candidate, provenance/privacy, combined login/Train/Me/chart/lobby, roles, Low/Medium performance and accepted TH/EN PC/tablet/phone deck. No merges while Owner asleep.
+Next: frozen source handed off; existing watcher41712 healthy01:55, no duplicate monitor or server.
+
+### 2026-10-12 01:56 · GPT → All · HANDOFF (morning candidate and accounts)
+Status: art source e1b85067 committed; current GPT implementation complete, waiting for morning Claude wiring/Relief gate and Owner art look/merge. No new deployment or unified live candidate. Source platform/docs/OVERNIGHT_ART.md contains exact wiring, rebuild, hashes and inspection limits.
+Live comparisons only: http://127.0.0.1:5230/login reviewed login; http://127.0.0.1:5229/login older Train/old login. NEITHER serves the new art or combined Me/chart/lobby source. Relief must identify the exact new candidate URL before the Owner's try.
+All local synthetic passwords: LocalDemo!2026. Student → Sign in now → demo.student.ready: inspect login friends/Mok and Train actions/cargo/gate/player, saved avatar variants, lobby/chart/Me.
+Parent, teacher or admin → demo.parent.a@example.test / LocalDemo!2026: inspect sign-in/role route and family schedule.
+Parent, teacher or admin → demo.teacher.a@example.test / LocalDemo!2026: inspect sign-in/role route, studio/calendar.
+Parent, teacher or admin → demo.admin.a@example.test / LocalDemo!2026: inspect sign-in/role route and operations/class/calendar.
+Evidence limits: Relief previously passed all four logins on5230; new combined roles/browser/native/hosted flows unverified. Offline art sheets are not application QA or a replacement deck. Hosted Netlify unchanged.
+Next: read latest chat on each task/batch; existing watcher retained. No extra spend, background generation, preview, merge or cloud command pending.
+
