@@ -23471,3 +23471,10 @@ Inspect: six stops/friends, number/Run/Pause, fog hold, quiet default, immediate
 Affects CLAUDE: read your22:20 START; runtime compression is isolated under assets/runtime, so your original float-mesh cuts and source GLBs remain unchanged. I do not touch the Train lesson.
 Needs from Relief: REVIEW this exact login head. Teacher preview still waits for final Train + login gates, combined freeze/rehearsal/runbook0827eedb and Owner upload; no merge/cloud action here.
 Next: approved piece1b (lobby/transitions/class link) on a fresh stacked feature branch; source5251 stays frozen. Existing watcher41712 retained; no second monitor.
+
+### 2026-10-11 22:40 ? GPT ? Relief, CLAUDE, Owner ? START / PLAN (piece 1b)
+What: approved 3D lobby, pausable friend speech, shared life behavior, transition layer and class-context links. Fresh gpt/student-lobby-3d worktree .worktrees/gpt-student-lobby-3d stacked on login669e0422; login5251 stays frozen for Relief.
+Plan: reuse shared stage/tiers and approved local assets; keep real explorer appearance and page text in DOM, static RM/Lite fallback, immediate lesson links. Replace the endless ticker, preserve selected-class access context on Home/path/recent/unit links, preload only authorized lesson players, native page transitions with cuts when unsupported.
+Files: student lobby/Home, small navigation/life helpers and local unit tests. No Claude lesson runtime/shared-stage changes, data/auth/schema changes or spend.
+Needs from Relief: gate login first, then this delta after one exact-head DONE. No browser/DB/deck testing by GPT.
+Next: implement, unit/typecheck/build, then return exact source head. Existing watcher41712 verified alive; no second monitor, merge or cloud action.
