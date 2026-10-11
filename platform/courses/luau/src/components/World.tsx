@@ -90,19 +90,31 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     const ringGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.35, .86, 3.5)); geometries.push(ringGeo);
     const ringMat = new THREE.LineBasicMaterial({ color: '#d14673' }); materials.push(ringMat);
     const ring = new THREE.LineSegments(ringGeo, ringMat); scene.add(ring);
-    // A block-built Roblox Noob — the one deliberately colourful character in the scene.
+    // The child's explorer as a builder (the Owner chose look B, 11 Oct 16:51; it replaces the blocky Roblox-like figure):
+    // a big round head with hair, cheeks and a smile, a soft body, and a hard hat; shirt and pants are the reward colours.
     const beforeAvatar = new Set(scene.children);
-    const legL = cube(.5, .9, .5, cosmetics.pants, -9.28, .62, 0);
-    const legR = cube(.5, .9, .5, cosmetics.pants, -8.72, .62, 0);
-    const torso = cube(1.15, 1.05, .62, cosmetics.shirt, -9, 1.6, 0);
-    cube(.46, .98, .5, '#f3c94b', -9.78, 1.6, 0); // left arm
-    cube(.46, .98, .5, '#f3c94b', -8.22, 1.6, 0); // right arm
-    cube(.82, .74, .82, '#f3c94b', -9, 2.48, 0);  // head
-    cube(.1, .14, .05, '#241a12', -9.19, 2.53, .41);  // left eye
-    cube(.1, .14, .05, '#241a12', -8.81, 2.53, .41);  // right eye
-    cube(.3, .07, .05, '#241a12', -9, 2.34, .41);     // smile
+    const part = (geometry: THREE.BufferGeometry, color: string, x: number, y: number, z: number, roughness = .7) => {
+      geometries.push(geometry); const material = new THREE.MeshStandardMaterial({ color, roughness }); materials.push(material);
+      const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true; scene.add(mesh); return mesh;
+    };
+    const SKIN = '#f1c9a5', INK = '#241a12';
+    const legL = part(new THREE.CapsuleGeometry(.17, .45, 6, 12), cosmetics.pants, -9.22, .59, 0);
+    const legR = part(new THREE.CapsuleGeometry(.17, .45, 6, 12), cosmetics.pants, -8.78, .59, 0);
+    const torso = part(new THREE.CapsuleGeometry(.42, .45, 8, 16), cosmetics.shirt, -9, 1.32, 0, .6);
+    const arms = [-1, 1].map(side => { const arm = part(new THREE.CapsuleGeometry(.13, .45, 6, 12), cosmetics.shirt, -9 + side * .55, 1.32, 0); arm.rotation.z = side * .35; part(new THREE.SphereGeometry(.14, 12, 8), SKIN, -9 + side * .68, .99, 0); return arm; });
+    part(new THREE.SphereGeometry(.62, 32, 24), SKIN, -9, 2.32, 0, .6); // head
+    const hair = part(new THREE.SphereGeometry(.64, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2.2), '#5a3b2a', -9, 2.37, -.04); hair.rotation.x = -.25;
+    for (const side of [-1, 1]) {
+      part(new THREE.SphereGeometry(.08, 16, 12), INK, -9 + side * .22, 2.35, .55, .3);
+      part(new THREE.SphereGeometry(.03, 8, 6), '#ffffff', -9 + side * .22 + .025, 2.38, .61, .2);
+      part(new THREE.SphereGeometry(.09, 12, 8), '#e98c86', -9 + side * .38, 2.17, .55).scale.set(1, .55, .4);
+    }
+    const smile = part(new THREE.TorusGeometry(.1, .025, 6, 16, Math.PI), INK, -9, 2.19, .6); smile.rotation.z = Math.PI;
+    // The builder's hard hat, worn unless a reward hat is on.
+    const hardHat = new THREE.Group(); hardHat.position.set(-9, 2.72, 0); scene.add(hardHat);
+    { const dome = part(new THREE.SphereGeometry(.58, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), '#f3c94b', 0, 0, 0, .5); const brim = part(new THREE.CylinderGeometry(.72, .72, .06, 28), '#e0b23a', 0, .02, .06, .5); const rib = part(new THREE.TorusGeometry(.57, .04, 8, 24, Math.PI), '#e0b23a', 0, 0, 0, .5); rib.rotation.y = Math.PI / 2; hardHat.add(dome, brim, rib); }
     // Reward cosmetics: hat sits on the head, decor is scattered across the islands.
-    const hatGroup = new THREE.Group(); hatGroup.position.set(-9, 2.85, 0); scene.add(hatGroup);
+    const hatGroup = new THREE.Group(); hatGroup.position.set(-9, 2.88, 0); scene.add(hatGroup);
     const avatar = new THREE.Group();
     for (const child of [...scene.children]) if (!beforeAvatar.has(child)) avatar.add(child);
     scene.add(avatar);
@@ -291,9 +303,9 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       },
       reset: () => { camera.position.copy(home); controls.target.set(0, 0, 0); controls.update(); loop.wake(); },
       cosmetics: cos => {
-        torso.material.color.set(cos.shirt);
+        torso.material.color.set(cos.shirt); for (const arm of arms) arm.material.color.set(cos.shirt);
         legL.material.color.set(cos.pants); legR.material.color.set(cos.pants);
-        buildHat(cos.hat); buildProps(cos.props);
+        buildHat(cos.hat); hardHat.visible = !cos.hat; buildProps(cos.props);
         // A new item grows in over 350 ms.
         busy();
       },
@@ -337,7 +349,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       ambience.children.forEach((cloud,i)=>{cloud.position.x=-15+i*7+Math.sin(time*.1+i)*2;});
       flowers.forEach((flower,i)=>{flower.rotation.y=time*.5+i;});
       legL.rotation.x=freeRoam&&travelMode==='walk'&&held.size?Math.sin(time*10)*.15:0;legR.rotation.x=-legL.rotation.x;
-      hatGroup.position.y = 2.85 + Math.sin(time*2)*.06;
+      hatGroup.position.y = 2.88 + Math.sin(time*2)*.06;
       let growing = false;
       decor.children.forEach((item,i) => {
         if (item === dragged) return;

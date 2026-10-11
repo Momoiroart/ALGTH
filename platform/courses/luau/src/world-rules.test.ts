@@ -35,6 +35,14 @@ describe('the Luau world on the shared stage rules', () => {
     expect(playground).toContain(' focus={replay&&replayChange?{object:replayChange.object,step:replay.step}:null}/>');
     expect(playground).toContain("useEffect(()=>{if(replay)cue('place');},[replay?.step,replay?.total]);");
   });
+  it('the builder is our own explorer (the Owner chose look B, 16:51), not the blocky Roblox-like figure', () => {
+    const world = source('./components/World.tsx');
+    expect(world).not.toMatch(/Noob|'#f3c94b', -9\.78/);
+    expect(world).toContain("part(new THREE.SphereGeometry(.62, 32, 24), SKIN, -9, 2.32, 0, .6); // head");
+    // Shirt and pants keep the reward colours; a reward hat replaces the hard hat.
+    expect(world).toContain('torso.material.color.set(cos.shirt); for (const arm of arms) arm.material.color.set(cos.shirt);');
+    expect(world).toContain('buildHat(cos.hat); hardHat.visible = !cos.hat;');
+  });
   it('three.js loads only with the world: the player imports it lazily', () => {
     const playground = source('./LessonPlayground.tsx');
     expect(playground).not.toMatch(/^import \{ World \}/m);
