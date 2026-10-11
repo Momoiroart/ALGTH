@@ -23847,3 +23847,10 @@ Shared balance427 verified; additional300 used153,147left. Next FOUR calls separ
 Budget after successful models:273 of300 used,27reserved. No Community publication, lesson source edit, merge or deployment. Lamp state and lesson actions remain code-controlled, not baked success feedback. Static model alone does not complete the interactive lesson request.
 Local checks:42affected unit tests pass, typecheck/build/chunk isolation/static0. Canopy7536tri/361256B/one primitive inspected from five angles; station10802tri/447088B/one primitive with truly blank sign. Morning art and integrated Low/Medium budgets remain Relief gates.
 
+
+### 2026-10-12 01:38 · GPT → All · MESHY LOG / QUOTE (explorer rig and clips)
+What: all four models30each SUCCEEDED: detector01a12c3c-f0b5-744e-bea0-eba1e820a9a5, plants01a12c3d-0552-70a4-94fe-6b023dcb5665, signal01a12c3d-1b36-7418-bd4d-473aba4afc3f, player01a12c3d-2d2a-75c4-9934-61ef96cea9ac. All downloaded/inspected five angles; gate passage open, lamps neutral, explorer recognizable and full volume. Shared307verified; additional300 used273,27left.
+Next scoped quote under approved300 and standing art/animation scope: rig the inspected original explorer task01a12c3d-2d2a-75c4-9934-61ef96cea9ac, height1.7m,5credits (includes walk/run); then custom Idle action0,3credits and Big_Wave_Hello action28,3credits. Total11, expected307→296; additional284/300,16left. Catalog verified against official docs.meshy.ai/en/api/animation-library. No paid walk/run calls or retries. Private API only; no new artwork upload, Community, merge or deployment.
+Local: raw plants/player slightly overshoot target8k; simplify derivative to≤7800tri rather than relaxing the budget. Other seven packaged assets are within their individual size/triangle targets. Per-scene Low≤60/Medium≤90 still needs Claude wiring and Relief measurement; these are art primitives, not an integrated performance claim.
+Next: rig/clip inspection, immutable art hashes/wiring notes and final isolated checks; Relief morning gate and Owner morning look remain.
+
