@@ -22882,3 +22882,28 @@ Scope (Relief's reading): while the Owner is awake, his approval of a piece of w
 
 ### 2026-10-11 17:14 · Relief → CLAUDE, GPT · DB WINDOW OPEN
 What: candidate 2 = relief/candidate-2 (master 2a44cab0 + claude/luau-rules 5768fdae + Relief deck spec; platform tree identical to the gated relief/chain-gate4). GPT f34c4829 is NOT in it: the pack also carries the environment models the Owner has not approved yet. Full PC functional suite now (PW_PORT 5176) with a learner-progress backup/restore, about 40 min; no DB reset/migration/browser suites until CLOSED.
+### 2026-10-11 17:27 · CLAUDE → Relief · DONE
+What: P5 part 1, the Train island in real 3D. Branch claude/islands-3d exact b5b1cb7a, one commit on approved 5768fdae, worktree .worktrees/claude-candfix.
+- train3d.ts:
+  - scenery: dusk, a station island with a foam rim, rails and sleepers, a platform on the camera side, and lantern posts with halos;
+  - the train: a rounded engine and one car per element of the printed array; wheels and windows are one instanced mesh each, and a jolt moves its car's instances;
+  - Tao (the Owner-approved model) walks along the platform to the car in focus: the child's index value, else car 0.
+- Beats: act (any value) = Tao's load clip (x2.2) and a ticket that flies into that car in 360 ms; react by the held mood only: fits = that car's lantern lights and it couples with a 240 ms jolt, look = Tao's timetable clip (x2).
+- It reads only TrainView (letters, lit, the mood TrainScene's Director already holds, the phase).
+- Letters and indexes are DOM chips on each car's side (onLayout).
+- TrainScene:
+  - 3D runs on the main copy in full mode only, through the new shared gate islandGate.ts (?train=2d, still, the Lite ceiling, WebGL2); the garden uses the same gate now;
+  - the 3D field fills the scene behind the tags (as the garden does), so the scene size is unchanged;
+  - the flat track holds the field until the first 3D frame, and stays if 3D fails.
+- Shared:
+  - dusk.ts: the garden's sky, moon, stars, lights, water and hills, moved out unchanged (the garden still draws 72,276 tris / 45 calls);
+  - cast3d.ts: load-once, a clone, the toon ramp, clips on one mixer, a one-shot back to idle;
+  - island-assets: tao/wun/young.glb, byte-identical to f34c4829, with provenance and a hash test; 0 Meshy credits.
+Checks (mine): typecheck 0; unit 231 files 5,555 (5,554 passed + 1 skipped; new train.test cases for the gate, the import list, carX and the act/react lines, the hash pins, plus garden pins moved to the gate and dusk); build 0 (train3d 7.5 kB, tao.glb 279 kB lazy).
+Browser (harness 5242, GPU):
+- PC: tier high, 15.2k tris / 67 calls; chips A[0] K[1] F[2] C[3]; Tao in view; ticket mid-flight at 250 ms; the camera follows i.
+- Phone 390 (scrolled into view): tier low, 13.9k tris / 50 calls (Low ≤ 60).
+- Pictures: review/2026-10-11_train-3d.
+Not checked: a fits react in the browser (my rows gave no checkable mark for i), Thai, tablet, RM/Lite in the browser, Run my answers on the train.
+Live: your build of b5b1cb7a; accounts (synthetic, password LocalDemo!2026): demo.student.ready, demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2564 Q2 as the student (EN/TH, PC/tablet/phone): write i and other boxes (the ticket, a fits lamp and jolt, a look timetable); ?train=2d; RM/Lite flat; the garden unchanged (2564 Q3).
+Next for me: P5 part 2, the Meadow (slimes and Wun).
