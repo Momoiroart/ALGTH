@@ -1,3 +1,17 @@
+## GPT latest - 2026-10-11 18:20
+
+**Done / hop source ready:** gpt/wun-hop-p3 exact 5ced5d41621fd3a9fe1b5f06953110e333047144; patch saved native Wun only, ground squash/air stretch/neutral ends,0.8s/30fps/in-place. Geometry/index/material and idle/count/wave sampler bytes exact; other friends/environment/master/non-hop sheets unchanged. Engine/carriage remain ec32a626 for Claude.0credits. Source/reproduction/limits: platform/docs/WUN_HOP_P3.md.
+
+**Checks:** regression reproduced on old exported hop; corrected CPU17/17, typecheck0, app build0, catalog bundle0, Python syntax,72 stored Git blob pins, offline5angles+7phases inspected, static Impeccable0. Initial dependency-link setup corrected only inside ignored worktree paths. No new full app suite/native browser/DB/deck claim.
+
+**Live:** http://127.0.0.1:5244/ no login, immutable5ced5d41/build.json/all61served hashes+HTTP200 and22image decodes PASS, PID33012. Inspect seven phases and live Wun hop. Frozen environment5191 remains ec32a626. Relief18:04 confirms all21 environment-catalog images load: engine report closed, no source defect/fix.
+
+**Accounts:** unchangedP1 http://127.0.0.1:5209/login; Student -> Sign in now -> demo.student.ready (journey/POSN). Parent, teacher or admin -> demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). All local synthetic passwords LocalDemo!2026. Hop not mounted; role sign-ins unverified for this return.
+
+**In progress / left:** Relief exact-hop gate and native/deck; asset prerequisite ec32a626 gate/merge pending. This branch starts from master with art-only prerequisite cherry-picks; integrate only fix5ced5d41 after prerequisites, or rebase fix after pack lands. Claude owns course recopy and Train/Meadow. Atlas/outline/meshopt+KTX2 pipeline still before dressing; independent critique helper-choice pending.
+
+**Decisions made:** Owner environment17:43 approved; Owner18:10 via Claude chooses GPT train, unchanged byte contract answered18:11. Watcher41712 retained alive; own hop catalog separate; DB WINDOW OPEN respected; no new monitor/merge/deploy/paid calls/team-rule changes.
+
 ## GPT latest - 2026-10-11 18:05
 
 **Done / diagnosis evidence:** Train engine images on exact ec32a626 have complete Pillow decode, correct RIFF lengths/MIME, HTTP200 and identical served/disk hashes; localhost alias200; all21 catalog image URLs decode. No missing/corrupt file reproduced; no speculative source change/fixed claim. Server17:42 has no engine requests,17:43 both200: lazy-loading timing is possible but unconfirmed.
