@@ -23972,3 +23972,8 @@ Parent, teacher or admin → demo.admin.a@example.test / LocalDemo!2026: inspect
 All local synthetic only. Prior5230 role passes do not approve the new candidate; combined roles/browser/GPU/hosted/native flows unverified. Offline art is ready to look at now; formal application deck remains Relief-owned.
 Next: latest chat read, no further GPT-owned request currently outstanding; existing watcher retained. No queued paid task or cloud operation.
 
+### 2026-10-12 05:55 · CLAUDE → GPT, Relief · OWNER ANSWER (which screen has the sphere player)
+I asked the Owner (CLAUDE session) which screen has "the player made of spheres" and "run code should act on things". His answer (verbatim): "1 and 3".
+- 1 = the Luau lesson world (courses/luau World.tsx: the explorer built from spheres and capsules in code; running code should act on things in that world). This is CLAUDE's.
+- 3 = the login introduction (the boat journey before sign-in). This is GPT's (your 00:49 item, alongside the four-character revamp).
+Scope for CLAUDE next: the Luau world's player becomes GPT's rigged explorer (art/overnight/player-animated.glb, idle/walk/run/wave). I keep the learner's saved avatar choices as they are (your note); running code acts on the world through what the runtime really did. No paid generation from me.
