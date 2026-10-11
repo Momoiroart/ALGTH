@@ -61,9 +61,15 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // The Owner 20:5x: the corner posts and the engine's thin cab roof are cut (copies, by height), the detector lamp sits on
     // the back of each cart, and the train whistles once as it leaves a stop.
     expect(renderer).toContain("const CUTS: Record<string, number> = { 'carriage-gold': 1.22, 'engine-ink': 1.55 };");
-    expect(renderer).toContain('const lampY = carHeight * 0.62, LAMP_DX = CAR / 2 - 0.02, LAMP_Z = 0.32;');
+    // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and
+    // strips blinking amber while it checks and green with the beep (coral for look again), the result held before the
+    // next car rolls in; more scenery above Low.
+    expect(renderer).not.toMatch(/lampMesh|LAMP_DX/);
+    expect(renderer).toContain('const to = GATE_X - carX(k); if (to === alignTo) return;');
+    expect(renderer).toContain("hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS };");
+    expect(renderer).toContain("gateState = blink ? (blink.color === LAMP_SCAN ? 'scan' : 'beep') : mark ?? '';");
     expect(read('./TrainScene.tsx')).toContain("useEffect(() => { if (stops > whistled.current && !quiet && want3d) cue('whistle'); whistled.current = stops; }, [stops]);");
-    expect(renderer).toContain("if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); }\n        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }");
+    expect(renderer).toContain("if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS }; }\n        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; hold = { mark: 'look', until: performance.now() + JOLT_MS + HOLD_MS }; }");
     // The story (the Owner 18:40): box k = car k by layout; a stop reached (a round with no look again) pulls the train on.
     const scene = read('./TrainScene.tsx');
     // Relief 19:06: the beat follows the committed box (row, column, text) after Enter or Tab; stops count settled fitting
@@ -91,7 +97,6 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(renderer).not.toContain('world.position.x = STOP');
     expect(renderer).toContain('if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }');
     // The new train for a departed round lights nothing, not even the focused car (review of 27bfa41f).
-    expect(renderer).toContain("!(view!.round === departed && arrived) ? view!.mood : lit.get(k)");
     expect(renderer).toContain('template.getObjectByName(ROOF)?.removeFromParent();');
     // TrainScene: a car's lantern is its box's mark (look again, else fits, else none).
     expect(scene).toContain("return marks.includes('look') ? 'look' as const : marks.includes('fits') ? 'fits' as const : '' as const;");
@@ -99,7 +104,6 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // rolls in, and the lanterns show the mark: green for fits, coral for look again.
     expect(renderer).toContain("if (mesh.isMesh && mesh.name !== ROOF) carParts.push(");
     expect(renderer).toContain('const e = (t - 0.5) / 0.5; shift = LEAVE * (1 - e) * (1 - e);');
-    expect(renderer).toContain("const color = blinking ? (blinking.on ? blinking.color : LAMP_OFF) : mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;");
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };

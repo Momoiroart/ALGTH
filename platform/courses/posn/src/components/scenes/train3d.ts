@@ -2,9 +2,9 @@
 // story"), on the shared island stage. Each round is a stop on the line and each box of the round is one car (box k = car
 // k, by the table's layout only). The camera comes close on the car in play and Captain Tao (the Owner-approved model)
 // walks to it. A commit plays the neutral act, the same for any value: Tao's load, and a crate with the child's own text
-// swings into that car and stays for the stop. The react follows the mark only: fits = the car's lantern lights, a small
-// couple jolt (and the fits sound's whistle); look again = the train rolls back a little and brakes while Tao checks his
-// timetable (no cargo lost). A box the checker cannot mark gets the act only. When a written round has no look again, the
+// swings into that car and stays for the stop. The car in play rolls into a detector gate at the station, whose lamp
+// blinks amber while it checks; the react follows the mark only: fits = green blinks with a beep and a small couple jolt;
+// look again = coral, the train rolls back a little and brakes while Tao checks his timetable (no cargo lost). A box the checker cannot mark gets the act only. When a written round has no look again, the
 // train pulls on to the next stop (the world slides by). It reads only the train view TrainScene hands it; GPT's engine
 // and carriage are Owner-approved models; the letters stay DOM (onLayout).
 import * as THREE from 'three';
@@ -51,6 +51,10 @@ const LAMP_OFF = 0x6b5a3a, LAMP_ON = 0xffc66b;
 const LAMP_FITS = 0x7ee2a0, LAMP_LOOK = 0xff8a7a;
 /** The detector's scan while Tao checks a box (amber blinks), and its blink rate. */
 const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
+/** The detector gate stands over the track here; the train rolls so the car in play is inside it (the Owner 22:1x). */
+const GATE_X = 0, ALIGN_MS = 450;
+/** How long the gate keeps showing a checked car's result before the next car rolls in (outside the beat). */
+const HOLD_MS = 700;
 /**
  * Parts of GPT's models the lesson camera reads as stray marks (the Owner 20:5x: the orange bars at the cart's corners, the
  * black stripe): the carriage's roof posts above its wall, and the engine's thin cab roof. Cut from copies by height in the
@@ -59,8 +63,6 @@ const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
 const CUTS: Record<string, number> = { 'carriage-gold': 1.22, 'engine-ink': 1.55 };
 /** GPT's carriage roof part, left off the lesson train. */
 const ROOF = 'carriage-teal';
-/** Tao stands on the platform a little right of the car in focus, turned toward it. */
-const TAO_DX = 0.55;
 
 export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: string; engine: string; carriage: string }, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
   // The device probe waits for the finished scene (the model loads first).
@@ -136,49 +138,89 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   engine.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) mesh.material = painted(mesh.material as THREE.Material); });
   const ENGINE_X = carX(0) - CAR / 2 - 0.95;
   const engineSpot = new THREE.Group(); engineSpot.position.x = ENGINE_X; engineSpot.add(engine); group.add(engineSpot);
-  // The train's small moves on the spot (the look again roll-back): every car and the engine together.
-  let shift = 0, backId = 0;
+  // The train's place: `align` puts the car in play inside the gate; `shift` adds the small moves (the look again roll-back,
+  // the departure). Every car and the engine move together.
+  let shift = 0, backId = 0, align = GATE_X - carX(0), alignTo = align, alignId = 0, waitId = 0;
   // The crates of this stop, one per car (the child's own text on each).
   const crates: (THREE.Mesh | null)[] = [];
   const template = carriageModel.clone(true); template.getObjectByName(ROOF)?.removeFromParent(); trimmed(template); const carHeight = fit(template, CAR);
   const carParts: { geometry: THREE.BufferGeometry; material: THREE.Material; local: THREE.Matrix4 }[] = [];
   // The roof slab (carriage-teal, removed above) read as a black line edge-on at this camera (the Owner 20:1x): open wagons.
   template.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && mesh.name !== ROOF) carParts.push({ geometry: mesh.geometry, material: painted(mesh.material as THREE.Material), local: mesh.matrixWorld.clone() }); });
-  const lampGeo = own(new THREE.SphereGeometry(0.1, 14, 10)); const lampMat = own(new THREE.MeshBasicMaterial({ color: 0xffffff }));
-  // The detector lamp sits on the back of the cart (the end away from the engine), on the side the camera sees.
-  const lampY = carHeight * 0.62, LAMP_DX = CAR / 2 - 0.02, LAMP_Z = 0.32;
-  let partMeshes: THREE.InstancedMesh[] = []; let lampMesh: THREE.InstancedMesh | null = null;
-  const cars: { x: number; halo: THREE.Sprite | null }[] = [];
+  let partMeshes: THREE.InstancedMesh[] = [];
+  const cars: { x: number }[] = [];
   const along = new THREE.Matrix4(); const placed = new THREE.Matrix4();
   const placeCar = (k: number, x: number) => {
     const car = cars[k]; if (!car) return; car.x = x;
     along.makeTranslation(x, 0, 0);
     partMeshes.forEach((mesh, part) => { mesh.setMatrixAt(k, placed.multiplyMatrices(along, carParts[part]!.local)); mesh.instanceMatrix.needsUpdate = true; });
-    if (lampMesh) { dummy.position.set(x + LAMP_DX, lampY, LAMP_Z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); lampMesh.setMatrixAt(k, dummy.matrix); lampMesh.instanceMatrix.needsUpdate = true; }
-    if (car.halo) car.halo.position.set(x + LAMP_DX, lampY, LAMP_Z);
     const crate = crates[k]; if (crate && !crate.userData.flying) crate.position.x = x;
   };
   const build = (count: number) => {
-    for (const mesh of [...partMeshes, ...(lampMesh ? [lampMesh] : [])]) { group.remove(mesh); mesh.dispose(); }
-    for (const car of cars) if (car.halo) group.remove(car.halo);
+    for (const mesh of partMeshes) { group.remove(mesh); mesh.dispose(); }
     cars.length = 0;
     partMeshes = carParts.map(part => new THREE.InstancedMesh(part.geometry, part.material, Math.max(1, count)));
-    lampMesh = new THREE.InstancedMesh(lampGeo, lampMat, Math.max(1, count));
-    for (const mesh of [...partMeshes, lampMesh]) { mesh.count = count; group.add(mesh); }
-    for (let k = 0; k < count; k++) {
-      let halo: THREE.Sprite | null = null;
-      if (stage.tier !== 'low') { halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xffc66b, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.scale.setScalar(1.3); group.add(halo); }
-      cars.push({ x: carX(k), halo });
-      lampMesh.setColorAt(k, new THREE.Color(LAMP_OFF));
-      placeCar(k, carX(k) + shift);
-    }
-    if (lampMesh.instanceColor) lampMesh.instanceColor.needsUpdate = true;
+    for (const mesh of partMeshes) { mesh.count = count; group.add(mesh); }
+    for (let k = 0; k < count; k++) { cars.push({ x: carX(k) }); placeCar(k, carX(k) + align + shift); }
   };
+
+  // 2. The detector gate over the track (the Owner 22:1x: "make it like iron detector"): two posts, a beam, a lamp on top
+  // and light strips down the inside, all lit together: amber blinks while it checks, green blinks with the beep when the
+  // box fits, coral for a look again. Plain shapes in code; the strips and the halo are left out on Low (plan §1.7).
+  const GATE_Z = -0.62, GATE_W = 0.8;
+  const gatePosts = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.14, 1.62, 0.14)), toon(0x8a9bb0), 2);
+  [-GATE_W, GATE_W].forEach((dx, i) => { dummy.position.set(GATE_X + dx, 0.81, GATE_Z); dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1); dummy.updateMatrix(); gatePosts.setMatrixAt(i, dummy.matrix); });
+  const gateBeam = new THREE.Mesh(own(new THREE.BoxGeometry(GATE_W * 2 + 0.3, 0.22, 0.2)), toon(0x3a4768)); gateBeam.position.set(GATE_X, 1.68, GATE_Z);
+  const gateLampMat = own(new THREE.MeshBasicMaterial({ color: LAMP_OFF }));
+  const gateLamp = new THREE.Mesh(own(new THREE.SphereGeometry(0.15, 16, 12)), gateLampMat); gateLamp.position.set(GATE_X, 1.92, GATE_Z);
+  // Light strips down the inner edges of the posts and under the beam (the detector's glow), facing the camera.
+  const gateStrips = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.04, 1.32, 0.04)), gateLampMat, 3);
+  [-GATE_W + 0.1, GATE_W - 0.1].forEach((dx, i) => { dummy.position.set(GATE_X + dx, 0.86, GATE_Z + 0.08); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); gateStrips.setMatrixAt(i, dummy.matrix); });
+  dummy.position.set(GATE_X, 1.55, GATE_Z + 0.08); dummy.rotation.set(0, 0, Math.PI / 2); dummy.scale.set(1, (GATE_W * 2 - 0.2) / 1.32, 1); dummy.updateMatrix(); gateStrips.setMatrixAt(2, dummy.matrix); dummy.scale.setScalar(1); dummy.rotation.set(0, 0, 0);
+  const gateHalo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: LAMP_SCAN, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending })));
+  gateHalo.position.copy(gateLamp.position); gateHalo.scale.setScalar(1.4);
+  group.add(gatePosts, gateBeam, gateLamp);
+  if (!low) { group.add(gateStrips, gateHalo); rich.push(gateStrips, gateHalo); }
+
+  // 3. More of the world behind the station (the Owner 22:1x): a little station house with a lit window, trees, bushes,
+  // flowers, a signal post and soft clouds. Fixed scenery, never from the table; all of it above Low only.
+  if (!low) {
+    const sceneryRand = seeded(20261014);
+    const scatter = (geo: THREE.BufferGeometry, mat: THREE.Material, spots: readonly (readonly [number, number, number, number])[]) => {
+      const mesh = new THREE.InstancedMesh(geo, mat, spots.length);
+      spots.forEach(([x, y, z, sc], i) => { dummy.position.set(x, y, z); dummy.scale.setScalar(sc); dummy.rotation.set(0, sceneryRand() * Math.PI * 2, 0); dummy.updateMatrix(); mesh.setMatrixAt(i, dummy.matrix); });
+      group.add(mesh); rich.push(mesh); return mesh;
+    };
+    const trees = [[-5.5, -3.2, 1.1], [-3.2, -4.6, 1.3], [-1.2, -5.4, 1.0], [5.6, -3.6, 1.2], [7.8, -4.8, 1.3], [9.6, -3.0, 1.0], [-7.6, -2.6, 1.0], [11.5, -4.2, 1.2]] as const;
+    scatter(own(new THREE.CylinderGeometry(0.1, 0.14, 1.3, 6)), toon(0x6b4a2f), trees.map(([x, z, sc]) => [x, 0.6 * sc, z, sc] as const));
+    scatter(own(new THREE.IcosahedronGeometry(0.85, 1)), toon(0x5f9f5a), trees.map(([x, z, sc]) => [x, 1.75 * sc, z, sc] as const));
+    scatter(own(new THREE.IcosahedronGeometry(0.42, 1)), toon(0x62a35a), Array.from({ length: 12 }, (_, i) => [-7 + i * 1.6 + sceneryRand() * 0.6, 0.12, -1.75 - sceneryRand() * 0.5, 0.7 + sceneryRand() * 0.5] as const));
+    const blooms = scatter(own(new THREE.IcosahedronGeometry(0.06, 0)), toon(0xffffff), Array.from({ length: 40 }, () => [-7 + sceneryRand() * 18, 0.06, -1.4 - sceneryRand() * 0.6, 0.8 + sceneryRand() * 0.6] as const));
+    const bloomColors = [0xf6b6c8, 0xfff1a8, 0xffffff, 0xc9b6f6]; for (let i = 0; i < 40; i++) blooms.setColorAt(i, new THREE.Color(bloomColors[i % 4]));
+    // The station house, set back behind the gate.
+    const house = new THREE.Group(); house.position.set(GATE_X + 3.4, 0, -2.7); house.rotation.y = -0.25;
+    const body = new THREE.Mesh(own(new THREE.BoxGeometry(1.7, 1.1, 1.1)), toon(0xf3e6c8)); body.position.y = 0.55;
+    const roof = new THREE.Mesh(own(new THREE.ConeGeometry(1.35, 0.62, 4)), toon(0xb4553a)); roof.position.y = 1.41; roof.rotation.y = Math.PI / 4; roof.scale.set(1, 1, 0.72);
+    const door = new THREE.Mesh(own(new THREE.BoxGeometry(0.3, 0.56, 0.04)), toon(0x6b4a2f)); door.position.set(-0.4, 0.28, 0.56);
+    const window1 = new THREE.Mesh(own(new THREE.BoxGeometry(0.42, 0.3, 0.04)), own(new THREE.MeshBasicMaterial({ color: 0xffd98a }))); window1.position.set(0.35, 0.62, 0.56);
+    house.add(body, roof, door, window1); group.add(house); rich.push(house);
+    // A signal post on the far side of the track, its lamp a warm green.
+    const signal = new THREE.Group(); signal.position.set(GATE_X - 2.6, 0, -0.95);
+    const pole = new THREE.Mesh(own(new THREE.CylinderGeometry(0.04, 0.05, 1.6, 8)), toon(0x3a4768)); pole.position.y = 0.8;
+    const head = new THREE.Mesh(own(new THREE.SphereGeometry(0.09, 12, 8)), own(new THREE.MeshBasicMaterial({ color: 0x9be7b4 }))); head.position.y = 1.62;
+    signal.add(pole, head); group.add(signal); rich.push(signal);
+    // Soft clouds drifting low over the far hills.
+    for (const [x, y, z, sc] of [[-6, 4.2, -14, 6], [3, 5.2, -18, 8], [12, 4.6, -15, 6]] as const) {
+      const cloud = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xf4f1ff, transparent: true, opacity: 0.55, depthWrite: false })));
+      cloud.position.set(x, y, z); cloud.scale.set(sc, sc * 0.4, 1); group.add(cloud); rich.push(cloud);
+    }
+  }
 
   // Captain Tao on the far side of the low cars, facing the camera and turned toward the car in play: he shows over the
   // train without covering it.
   const tao = taoCast;
-  tao.root.position.set(carX(0) + TAO_DX, 0, -0.9); tao.root.rotation.y = -0.35;
+  tao.root.position.set(GATE_X + GATE_W + 0.55, 0, -0.95); tao.root.rotation.y = -0.55;
+  stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, 0.72);
   stage.shadow(tao.root, 0.45);
 
   // A crate carries the child's own text (a short printable value; anything else leaves it plain: no script drawn in 3D).
@@ -209,15 +251,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     const key = JSON.stringify(layout); if (key !== laid) { laid = key; onLayout(layout); }
   });
 
-  let view: TrainView | null = null; let focusAt = NaN; let taoMove = 0;
-  // The close-up on the car in play (the garden's planting distance), Tao walking there (400 ms, outside the beat).
-  const focus = (k: number) => {
-    const x = carX(k); if (x === focusAt) return;
-    focusAt = x;
-    stage.focus(new THREE.Vector3(x + 0.3, 0.7, 0.3), false, 0.55);
-    const from = tao.root.position.x, to = x + TAO_DX, id = ++taoMove, start = performance.now();
-    stage.animate((_, now) => { if (id !== taoMove) return false; const t = Math.min(1, (now - start) / 400); tao.root.position.x = from + (to - from) * (t * t * (3 - 2 * t)); return t < 1; });
-  };
+  let view: TrainView | null = null;
   // The act: the crate swings from Tao's hands into the car (360 ms) and stays there for the stop.
   const loadCrate = (k: number, text: string) => {
     if (!cars[k]) return;
@@ -233,10 +267,16 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       return t < 1;
     });
   };
-  const placeTrain = () => { engineSpot.position.x = ENGINE_X + shift; cars.forEach((_, k) => placeCar(k, carX(k) + shift)); };
+  const placeTrain = () => { engineSpot.position.x = ENGINE_X + align + shift; cars.forEach((_, k) => placeCar(k, carX(k) + align + shift)); };
+  // Each box rolls its car into the gate (450 ms, eased, outside the beat): line by line the train moves on.
+  const rollTo = (k: number) => {
+    const to = GATE_X - carX(k); if (to === alignTo) return;
+    alignTo = to; const from = align, id = ++alignId, start = performance.now();
+    stage.animate((_, now) => { if (id !== alignId) return false; const t = Math.min(1, (now - start) / ALIGN_MS); align = from + (to - from) * (t * t * (3 - 2 * t)); placeTrain(); return t < 1; });
+  };
   const jolt = (k: number) => {
     if (!cars[k]) return; const start = performance.now();
-    stage.animate((_, now) => { const t = Math.min(1, (now - start) / JOLT_MS); placeCar(k, carX(k) + shift - Math.sin(t * Math.PI) * 0.1); return t < 1; });
+    stage.animate((_, now) => { const t = Math.min(1, (now - start) / JOLT_MS); placeCar(k, carX(k) + align + shift - Math.sin(t * Math.PI) * 0.1); return t < 1; });
   };
   // Look again: the whole train rolls back a little and brakes (eased out and back), nothing unloaded.
   const rollBack = () => {
@@ -260,7 +300,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
         const e = (t - 0.5) / 0.5; shift = LEAVE * (1 - e) * (1 - e);
       }
       placeTrain();
-      if (t >= 1) { shift = 0; placeTrain(); hooks.pull = false; pulling = false; if (view) { sync(view); paint(); } }
+      if (t >= 1) { shift = 0; if (view) { alignId++; align = alignTo = GATE_X - carX(Math.min(view.slot, Math.max(0, cars.length - 1))); } placeTrain(); hooks.pull = false; pulling = false; if (view) { sync(view); paint(); } }
       return t < 1;
     });
   };
@@ -292,6 +332,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     const live = view && !(view.round === departed && arrived) ? view : null;
     data.lanterns = cars.map((_, k) => k).filter(k => lit.get(k) === 'fits' || (live && k === live.slot && live.mood === 'fits')).join(',');
     data.looks = cars.map((_, k) => k).filter(k => lit.get(k) === 'look' || (live && k === live.slot && live.mood === 'look')).join(',');
+    data.detector = gateState;
     data.pull = hooks.pull ? '1' : '0'; data.roll = hooks.roll ? '1' : '0'; data.clip3d = hooks.clip; data.cue = hooks.cue;
   };
   stage.onFrame(writeHooks);
@@ -306,22 +347,24 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       blink = { car, color, on: Math.floor(t / BLINK_MS) % 2 === 0 }; paint(); return true;
     });
   };
+  // The gate shows the car inside it: a blink while it checks or beeps, else that car's mark (none for a departed round).
+  let gateState = '';
+  // The last result, held on the gate a moment after the react so the child sees it before the train moves on.
+  let hold: { mark: 'fits' | 'look'; until: number } | null = null;
   const paint = () => {
     if (!view) return;
-    cars.forEach((each, k) => {
-      const mark = k === view!.slot && view!.mood !== 'idle' && !(view!.round === departed && arrived) ? view!.mood : lit.get(k);
-      const blinking = blink && blink.car === k ? blink : null;
-      const color = blinking ? (blinking.on ? blinking.color : LAMP_OFF) : mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;
-      lampMesh?.setColorAt(k, new THREE.Color(color));
-      const glow = blinking ? blinking.on : !!mark;
-      if (each.halo) { each.halo.material.opacity = glow ? 0.75 : 0; each.halo.material.color.set(glow ? color : LAMP_ON); }
-    });
-    if (lampMesh?.instanceColor) lampMesh.instanceColor.needsUpdate = true;
+    const k = view.slot; const gone = view.round === departed && arrived;
+    const held = hold && performance.now() < hold.until ? hold.mark : undefined;
+    const mark = gone ? undefined : view.mood !== 'idle' ? view.mood : held ?? lit.get(k);
+    const color = blink ? (blink.on ? blink.color : LAMP_OFF) : mark === 'fits' ? LAMP_FITS : mark === 'look' ? LAMP_LOOK : LAMP_OFF;
+    const glow = blink ? blink.on : !!mark;
+    gateLampMat.color.set(color); gateHalo.material.opacity = glow ? 0.8 : 0; gateHalo.material.color.set(glow ? color : LAMP_SCAN);
+    gateState = blink ? (blink.color === LAMP_SCAN ? 'scan' : 'beep') : mark ?? '';
     stage.render();
   };
 
   // Low after the build (a probe or a step down) drops the halos, as a Low build leaves them out.
-  stage.onTier(tier => { if (tier !== 'low') return; for (const each of rich) each.visible = false; for (const each of cars) if (each.halo) each.halo.visible = false; stage.render(); });
+  stage.onTier(tier => { if (tier !== 'low') return; for (const each of rich) each.visible = false; stage.render(); });
   stage.probe();
 
   return {
@@ -331,13 +374,16 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       const slot = next.cars.length ? Math.min(next.slot, next.cars.length - 1) : 0;
       // A stop reached pulls the train on; another round (or fewer stops) starts the cars empty at once.
       if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }
-      focus(slot);
+      // Line by line: the next car rolls into the gate once the last result has shown (HOLD_MS after its react).
+      const wait = hold ? hold.until - performance.now() : 0;
+      if (wait > 0) { const id = ++waitId; stage.animate((_, now) => { if (id !== waitId) return false; if (hold && now < hold.until) return true; hold = null; paint(); if (view) rollTo(Math.min(view.slot, Math.max(0, view.cars.length - 1))); return false; }); }
+      else rollTo(slot);
       // The neutral act (the same for any value): Tao loads the crate with the child's text into the car in play.
       if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); blinkLamp(slot, LAMP_SCAN, TICKET_MS); }
       // The react, by the mark only: fits lights and couples the car; look again rolls the train back and Tao checks.
       if (next.phase === 'react' && before?.phase !== 'react') {
-        if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); }
-        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }
+        if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS }; }
+        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; hold = { mark: 'look', until: performance.now() + JOLT_MS + HOLD_MS }; }
       }
       sync(next);
       paint();
