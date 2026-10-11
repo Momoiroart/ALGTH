@@ -57,12 +57,18 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     const { carX } = await import('./train3d.ts');
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
-    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); loadCrate(slot, next.ticket); }");
-    expect(renderer).toContain("if (next.mood === 'fits') { jolt(slot); lit.add(slot); }\n        else if (next.mood === 'look') { rollBack(); tao.play('timetable', { speed: 2 }); }");
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); }");
+    expect(renderer).toContain("if (next.mood === 'fits') { jolt(slot); lit.add(slot); hooks.cue = 'whistle'; }\n        else if (next.mood === 'look') { lit.delete(slot); rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }");
     // The story (the Owner 18:40): box k = car k by layout; a stop reached (a round with no look again) pulls the train on.
     const scene = read('./TrainScene.tsx');
-    expect(scene).toContain('const slot = (commit && commit.row === r ? commit.col : col) % carCount;');
-    expect(scene).toContain("const stops = model ? model.rounds.filter(each => each.state === 'walked' || each.state === 'saved').length : 0;");
+    // Relief 19:06: the beat follows the committed box (row, column, text) after Enter or Tab; stops count settled fitting
+    // rounds (sprout) and are held until the beat is over; a fixed round changed back never unloads; the world slides +x.
+    expect(scene).toContain('const slot = (beat ? beat.col : col) % carCount;');
+    expect(scene).toContain("const ticket = beat ? norm(rows[beat.row]?.[beat.col] ?? '') : '';");
+    expect(scene).toContain('const stopsNow = model ? model.rounds.filter(each => each.sprout).length : 0;');
+    expect(scene).toContain("if (phase === 'idle') heldStops.current = stopsNow;");
+    expect(renderer).toContain('else if (before && next.round !== before.round) { lit = new Set(); clearCrates(); }');
+    expect(renderer).toContain('world.position.x = STOP * (t * t * (3 - 2 * t));');
     expect(renderer).toContain('if (before && next.stops > before.stops) { lit = new Set(); pullOn(); }');
   });
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {

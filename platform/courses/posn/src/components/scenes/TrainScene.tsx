@@ -69,7 +69,7 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model }: GameSceneProps) {
+export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model }: GameSceneProps) {
   // The 3D train on the main copy in full mode (the pinned copy stays flat); until its first frame the flat track shows.
   const [want3d] = useState(() => !quiet && island3d('train'));
   const [failed, setFailed] = useState(false); const [ready, setReady] = useState(false);
@@ -93,21 +93,31 @@ export function TrainScene({ t, locale, recipe, code, names, at, row: r, col, ex
   // The train reacts to every box the checker can mark (the Owner 18:3x, "React to every box"), the mood held for react.
   const targetName = names[target] ?? '';
   const moodOf = (name: string): Mood => reacting ? (name === reacting.target ? reacted : 'idle') : holding || elsewhere || name !== targetName ? 'idle' : marked;
-  const carMood: Mood = reacting ? reacted : holding || elsewhere ? 'idle' : marked;
+  // The train follows the committed box through its whole beat, even after Enter or Tab moved focus to the next round
+  // (Relief 19:06 P2 2): its round, its car, its text, its react.
+  const beat = commit && phase !== 'idle' ? commit : null;
+  const carMood: Mood = phase === 'react' && beat ? reacted : holding ? 'idle' : beat ? 'idle' : marked;
+  // The flat track's lit car belongs to this round: another round's react leaves it calm (Relief 14:37 P3).
+  const flatMood: Mood = reacting ? reacted : holding || elsewhere ? 'idle' : marked;
   // The story (the Owner 18:40): each round a stop, each box a car (box k = car k, by layout only), the committed box's car
   // during a beat; stops reached = written rounds with no look again; the child's own text goes on the crate.
-  const round = Math.max(0, r - example);
+  const round = Math.max(0, (beat ? beat.row : r) - example);
   const carCount = Math.max(1, array?.items.length ?? 1);
-  const slot = (commit && commit.row === r ? commit.col : col) % carCount;
-  const stops = model ? model.rounds.filter(each => each.state === 'walked' || each.state === 'saved').length : 0;
-  const ticket = commit && commit.row === r ? norm(at(recipe.cells[commit.col]?.target ?? '')) : '';
+  const slot = (beat ? beat.col : col) % carCount;
+  const ticket = beat ? norm(rows[beat.row]?.[beat.col] ?? '') : '';
+  // Stops reached: settled rounds whose checkable boxes all fit (the model's sprout: a box still being typed never counts),
+  // held until the beat is over, so the train pulls on only after the react (Relief 19:06 P1).
+  const stopsNow = model ? model.rounds.filter(each => each.sprout).length : 0;
+  const heldStops = useRef(stopsNow);
+  if (phase === 'idle') heldStops.current = stopsNow;
+  const stops = heldStops.current;
   // The flat train (Lite, calm, reduced motion, the pinned copy, and the 3D field until its first frame).
   const flatTrack = array && (
     <div className="trace-train-track" aria-hidden="true">
-      <span className="trace-train-engine"><TrainMarker happy={carMood === 'fits'}/><code translate="no" lang="en" dir="ltr">{array.name}</code></span>
+      <span className="trace-train-engine"><TrainMarker happy={flatMood === 'fits'}/><code translate="no" lang="en" dir="ltr">{array.name}</code></span>
       <ol className="trace-train-cars">
         {array.items.map((item, k) => (
-          <li key={k} className="trace-train-car" data-lit={k === lit || undefined} data-mood={k === lit ? carMood : undefined}>
+          <li key={k} className="trace-train-car" data-lit={k === lit || undefined} data-mood={k === lit ? flatMood : undefined}>
             <code className="trace-train-letter" translate="no" lang="en" dir="ltr">{item}</code>
             <code className="trace-train-index" translate="no" lang="en" dir="ltr">[{k}]</code>
           </li>

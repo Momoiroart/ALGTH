@@ -182,7 +182,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   const loadCrate = (k: number, text: string) => {
     if (!cars[k]) return;
     dropCrate(k);
-    const crate = new THREE.Mesh(crateGeo, crateLook(text)); crate.userData.flying = true; group.add(crate); crates[k] = crate;
+    const crate = new THREE.Mesh(crateGeo, crateLook(text)); crate.userData.flying = true; crate.userData.text = text; group.add(crate); crates[k] = crate;
     const from = new THREE.Vector3(tao.root.position.x - 0.25, 0.95, -0.6), seat = new THREE.Vector3(cars[k]!.x, carHeight * 0.62, 0);
     const start = performance.now();
     stage.animate((_, now) => {
@@ -200,23 +200,36 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   };
   // Look again: the whole train rolls back a little and brakes (eased out and back), nothing unloaded.
   const rollBack = () => {
-    const id = ++backId, start = performance.now();
-    stage.animate((_, now) => { if (id !== backId) return false; const t = Math.min(1, (now - start) / BACK_MS); shift = Math.sin(t * Math.PI) * BACK * (1 - t * 0.3); placeTrain(); if (t >= 1) { shift = 0; placeTrain(); } return t < 1; });
+    const id = ++backId, start = performance.now(); hooks.roll = true;
+    stage.animate((_, now) => { if (id !== backId) return false; const t = Math.min(1, (now - start) / BACK_MS); shift = Math.sin(t * Math.PI) * BACK * (1 - t * 0.3); placeTrain(); if (t >= 1) { shift = 0; placeTrain(); hooks.roll = false; } return t < 1; });
   };
   // A stop reached: the world slides past (the train pulls on), Tao waves it off, and the cars come in empty.
   let pullId = 0;
   const pullOn = () => {
-    const id = ++pullId, start = performance.now(); tao.play('wave', { speed: 1.4 });
+    const id = ++pullId, start = performance.now(); playTao('wave', 1.4); hooks.pull = true; hooks.cue = 'clack';
     stage.animate((_, now) => {
       if (id !== pullId) return false;
-      const t = Math.min(1, (now - start) / PULL_MS); world.position.x = -STOP * (t * t * (3 - 2 * t));
+      const t = Math.min(1, (now - start) / PULL_MS); world.position.x = STOP * (t * t * (3 - 2 * t));
       if (t > 0.5 && crates.length) clearCrates();
-      if (t >= 1) world.position.x = 0;
+      if (t >= 1) { world.position.x = 0; hooks.pull = false; }
       return t < 1;
     });
   };
-  // Lanterns lit this stop: each fitting box's car, until the stop changes.
+  // Lanterns lit this stop: each fitting box's car, until the stop changes (a look again puts its car's lantern out).
   let lit = new Set<number>();
+  // Test hooks (Relief 19:06): the round's state on the canvas for the review deck to read; no behaviour depends on them.
+  const hooks = { pull: false, roll: false, clip: 'idle', cue: '' };
+  let clipUntil = 0;
+  const playTao = (name: string, speed: number) => { const ms = tao.play(name, { speed }); hooks.clip = name; clipUntil = performance.now() + ms; };
+  const writeHooks = () => {
+    const data = canvas.dataset;
+    if (hooks.clip !== 'idle' && performance.now() > clipUntil) hooks.clip = 'idle';
+    data.stops = String(view?.stops ?? 0);
+    data.crates = cars.map((_, k) => (crates[k]?.userData.text as string | undefined) ?? '').join(',');
+    data.lanterns = cars.map((_, k) => k).filter(k => lit.has(k) || (view && k === view.slot && view.mood === 'fits')).join(',');
+    data.pull = hooks.pull ? '1' : '0'; data.roll = hooks.roll ? '1' : '0'; data.clip3d = hooks.clip; data.cue = hooks.cue;
+  };
+  stage.onFrame(writeHooks);
   const paint = () => {
     if (!view) return;
     cars.forEach((each, k) => {
@@ -238,14 +251,14 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       const slot = next.cars.length ? Math.min(next.slot, next.cars.length - 1) : 0;
       // A stop reached pulls the train on; another round (or fewer stops) starts the cars empty at once.
       if (before && next.stops > before.stops) { lit = new Set(); pullOn(); }
-      else if (before && (next.round !== before.round || next.stops < before.stops)) { lit = new Set(); clearCrates(); }
+      else if (before && next.round !== before.round) { lit = new Set(); clearCrates(); }
       focus(slot);
       // The neutral act (the same for any value): Tao loads the crate with the child's text into the car in play.
-      if (next.phase === 'act' && before?.phase !== 'act') { tao.play('load', { speed: 2.2 }); loadCrate(slot, next.ticket); }
+      if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); }
       // The react, by the mark only: fits lights and couples the car; look again rolls the train back and Tao checks.
       if (next.phase === 'react' && before?.phase !== 'react') {
-        if (next.mood === 'fits') { jolt(slot); lit.add(slot); }
-        else if (next.mood === 'look') { rollBack(); tao.play('timetable', { speed: 2 }); }
+        if (next.mood === 'fits') { jolt(slot); lit.add(slot); hooks.cue = 'whistle'; }
+        else if (next.mood === 'look') { lit.delete(slot); rollBack(); playTao('timetable', 2); hooks.cue = 'look'; }
       }
       paint();
     },

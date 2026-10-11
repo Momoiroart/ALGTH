@@ -41,4 +41,5 @@ export const soundRecipes: Record<Cue, readonly Voice[]> = {
   isle: [tone(784, 120, .05, { partial: .3 }), tone(1175, 260, .04, { at: 90, partial: .3 }), tone(1568, 320, .025, { at: 180 })],
 };
 export const brightCues: ReadonlySet<Cue> = new Set(['fits', 'right', 'row', 'slimeRound', 'whistle', 'pass', 'point', 'win', 'levelUp']);
-export const feedbackCues: ReadonlySet<Cue> = new Set([...brightCues, 'look', 'fail', 'saved', 'pattern']);
+// clack: the train's finished round (a feedback sound of its own, never dropped next to the fits whistle; Relief 19:06 P3).
+export const feedbackCues: ReadonlySet<Cue> = new Set([...brightCues, 'look', 'fail', 'saved', 'pattern', 'clack']);
