@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -29,7 +30,7 @@ const projects = ['desktop', 'tablet', 'phone'];
 const unit = posnSeeded('posn-2560-q1').unit; // its seeded unit (POSN · Loops since P2)
 
 async function signIn(page: Page, user: string, locale: 'en' | 'th') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(seedPassword);
@@ -63,6 +64,9 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   const errors: string[] = []; page.on('pageerror', error => errors.push(error.message));
   const heavy: string[] = []; page.on('request', request => { if (/players\/luau|courses\/luau\/src\/(index|LessonPlayground)|three|codemirror|luau-web|\/assets\/(luau|LessonPlayground)-[\w-]+\.js/i.test(request.url())) heavy.push(request.url()); });
   await signIn(page, learner.username, locale);
+  // Count from the learner's landing on: sign-in now runs through the approved boat journey on /login, which loads three.js
+  // by design; what is proved here is that the written test itself never loads the Luau studio or a 3D library.
+  heavy.length = 0;
 
   // 1. Locked for the class: closed even by direct URL.
   await page.goto(`/learn/lesson/${posnLesson}`);
@@ -101,8 +105,9 @@ test('A: locked by URL, hand in with a slip, first difference for hint 1, fix, X
   expect(progress(learner.id, 'attempts')).toBe('1');
   expect(readLocalSql(`select (locked_at is not null)::text from public.predictions where student_id='${learner.id}' and lesson_id='${posnLesson}';`)).toBe('true');
   if ((page.viewportSize()?.width ?? 0) >= 1232) {
-    // Wide side panel: the locked prediction shrinks to one line (no buttons left to press).
-    await expect(page.locator('.trace-predict[data-compact]')).toContainText(fill(t.predictSaved, { choice: t.more }));
+    // Wide side panel: the locked prediction shrinks to one line, "Your guess: … · Locked in" since Lantern Isles B2
+    // (approved 10 Oct), with no buttons left to press.
+    await expect(page.locator('.trace-predict[data-compact]')).toContainText(fill(t.predictLockedLine, { choice: t.more }));
     await expect(page.locator('.trace-predict button')).toHaveCount(0);
   } else await expect(page.getByRole('button', { name: t.pass })).toBeDisabled();
 
@@ -225,8 +230,9 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await page.goto(`/learn/lesson/${posnLesson}`);
   await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30_000 });
 
-  // Tab order = visual order. Desktop 1440 is the wide layout: skip link, the code, the working space, then the
-  // side panel (Predict, the answer box). Narrow layouts put Predict first (SSR test covers that order).
+  // Tab order = visual order. Desktop 1440 is the wide layout: skip link, Crack the pattern (the header link, 9 Oct),
+  // the code, the code's steps and the game, the working space, then the side panel (Predict, the answer box). The guided
+  // tour replaced "How this page works" in the header (the Owner, 10 Oct 16:43). Narrow layouts put Predict first (SSR test covers that order).
   await expect(page.locator('.trace-player[data-wide]')).toBeVisible();
   // Crossing the wide breakpoint moves Predict between the side panel and the page; keyboard focus follows it
   // (GPT 00:58 review), and a resize never pulls focus away from something else.
@@ -241,7 +247,15 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
   await expect(page.locator(`#${id}-answer`)).toBeFocused();
   await page.locator('.trace-skip').focus();
   await expect(page.locator('.trace-skip')).toBeVisible();
+  await page.keyboard.press('Tab'); await expect(page.locator('.trace-sheet .trace-crack-link')).toBeFocused();
   await page.keyboard.press('Tab'); await expect(page.locator('.trace-code .trace-code-lines')).toBeFocused();
+  // Wide: then What the code does (one button per line), Run my answers, the game's slots and its next stone (one roving
+  // stop), all in visual order, and then the table's first box: Tab alone reaches the table.
+  for (const selector of ['.trace-stage-line', '.trace-run', '.trace-game-slot', '.scene-stone[tabindex="0"]']) {
+    const stops = page.locator(`.trace-sheet ${selector}`); const count = await stops.count();
+    expect(count, selector).toBeGreaterThan(0);
+    for (let k = 0; k < count; k++) { await page.keyboard.press('Tab'); await expect(stops.nth(k)).toBeFocused(); }
+  }
   await page.keyboard.press('Tab'); await expect(page.locator(cell(1, 0))).toBeFocused();
   // Enter moves cell to cell, then from the last cell to the answer box.
   const last = lesson.table.startRows - 1; const width = lesson.table.columns.length;
@@ -250,9 +264,13 @@ test('C: keyboard only, reduced motion', async ({ page }, info) => {
     await page.keyboard.type(grid[round][col]); await page.keyboard.press('Enter');
   }
   await expect(page.locator(`#${id}-answer`)).toBeFocused();
-  // In the side panel Predict comes right before the answer box.
+  // In the side panel the tools deck (S8: the Hints tab, its panel, Reveal hint 1 and Show one answer) sits between
+  // Predict and the answer box, in visual order; Shift+Tab walks back through it to Predict.
+  await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('button', { name: t.showAnswer })).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('button', { name: fill(t.revealHint, { n: 1 }) })).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(page.locator(`#${id}-tool-hints`)).toBeFocused();
+  await page.keyboard.press('Shift+Tab'); await expect(page.locator(`#${id}-tab-hints`)).toBeFocused();
   await page.keyboard.press('Shift+Tab'); await expect(page.getByRole('button', { name: t.unsure })).toBeFocused();
-  await page.keyboard.press('Tab'); await expect(page.locator(`#${id}-answer`)).toBeFocused();
   // The skip link goes straight to the answer box.
   await page.locator('.trace-skip').focus(); await page.keyboard.press('Enter');
   await expect(page.locator(`#${id}-answer`)).toBeFocused();

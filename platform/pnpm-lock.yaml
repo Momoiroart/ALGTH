@@ -83,7 +83,13 @@ importers:
       react-router:
         specifier: 8.4.0
         version: 8.4.0(react-dom@19.3.0(react@19.3.0))(react@19.3.0)
+      three:
+        specifier: 0.186.0
+        version: 0.186.0
     devDependencies:
+      '@types/three':
+        specifier: 0.186.0
+        version: 0.186.0
       '@vitejs/plugin-react':
         specifier: 6.1.1
         version: 6.1.1(vite@8.3.1(@types/node@24.13.6))
@@ -139,6 +145,9 @@ importers:
       '@algorithmics/course-sdk':
         specifier: workspace:*
         version: link:../../packages/course-sdk
+      '@algorithmics/lantern-art':
+        specifier: workspace:*
+        version: link:../../packages/lantern-art
       lucide-react:
         specifier: 1.48.0
         version: 1.48.0(react@19.3.0)
@@ -148,6 +157,13 @@ importers:
       react-dom:
         specifier: 19.3.0
         version: 19.3.0(react@19.3.0)
+      three:
+        specifier: 0.186.0
+        version: 0.186.0
+    devDependencies:
+      '@types/three':
+        specifier: 0.186.0
+        version: 0.186.0
 
   courses/robotics:
     dependencies:

@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { expect, test } from '@playwright/test';
 import { routeKeyset } from './support/keyset-mock';
 import { customReportButton } from './support/report-buttons';
@@ -53,7 +54,7 @@ for (const { simulateReadFailure, newClass } of [
     blockedWrites.push(path);
     return route.abort();
   });
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.teacher.a@example.test');
@@ -148,7 +149,7 @@ test('a failed background refresh releases the urgent dialog and keeps its draft
     writes++;
     return route.abort();
   });
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.teacher.a@example.test');

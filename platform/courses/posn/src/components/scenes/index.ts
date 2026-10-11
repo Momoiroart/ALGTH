@@ -4,7 +4,7 @@
 // frame's scene with its own characters and moves, from these props only, and gives the marker that walks the path.
 // Loops: the slimes (SlimeScene). Nested loops: the garden rows (GardenScene). Arrays and strings: the letter train
 // (TrainScene). The next modules add theirs here, one at a time.
-import type { ComponentType } from 'react';
+import type { ComponentType, ReactNode } from 'react';
 import type { Cue } from '@algorithmics/course-sdk';
 import type { PlayerCopy } from '../../copy.ts';
 import type { Locale } from '../../types.ts';
@@ -48,8 +48,21 @@ export interface GameSceneProps {
    * scene reads this and the primitives (primitives.tsx), never the run; the props above stay for today's three scenes.
    */
   model: SceneModel;
-  /** The chosen box's beat (beat.ts): highlight, act, react, idle; a scene animates it with CSS on data-beat. */
+  /**
+   * The chosen box's beat (beat.ts Director): highlight, act (the neutral act: the same for any value), react (the
+   * verdict), idle. A scene animates it with CSS on data-beat; a fits/look act belongs on react, never on act.
+   */
   phase: BeatPhase;
+  /** The neutral act playing (world.ts actOf: step, outer, work), null when idle. */
+  act?: string | null;
+  /** The verdict shown from react on: fits, look, soft-saved or soft-pattern; null before react. */
+  verdict?: string | null;
+  /** The phone's pinned copy: plays the beat without sound and without effects that start outside the scene. */
+  quiet?: boolean;
+  /** The box whose commit is playing (the focus may have moved on) and its table cell's element id, null when idle. */
+  commit?: { row: number; col: number; cellId: string } | null;
+  /** The learner's own explorer (decorative); undefined draws no stand-in. */
+  explorer?: ReactNode;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;
@@ -59,10 +72,12 @@ export interface GameScene {
   fitsCue?: Cue; roundCue?: Cue;
   /** The scene draws the rounds itself (the slimes' stones): the frame shows no second path (brief B5), only the far goal. */
   ownTrack?: boolean;
+  /** Drawn afresh for each chosen round (the slimes drop in again); a scene that animates only what changes leaves it off. */
+  freshPerRound?: boolean;
 }
 
 const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, roundCue: 'slimeRound' };
-const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, fitsCue: 'seed', roundCue: 'row' };
+const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, ownTrack: true, fitsCue: 'seed', roundCue: 'row' };
 const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'clack', roundCue: 'whistle' };
 const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };
 

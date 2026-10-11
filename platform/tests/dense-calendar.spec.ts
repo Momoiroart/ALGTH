@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { capture } from './review/support';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
@@ -60,7 +61,7 @@ function denseFixture(info: TestInfo, locale: Locale) {
 }
 
 async function loginAdmin(page: Page, locale: Locale) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.admin.a@example.test');
@@ -100,12 +101,17 @@ for (const locale of ['en', 'th'] as const) {
       });
       await page.goto('/admin/calendar');
       const calendar = page.locator('.session-calendar');
-      await expect(calendar).toHaveAttribute('data-summary-only', 'true');
+      await expect(calendar).toHaveAttribute('data-summary-only', 'false');
+      await expect(calendar).toHaveAttribute('data-month-board', 'true');
       await calendar.locator('input[type=month]').fill('2099-05');
       const day = calendar.locator('.calendar-date').filter({ has: page.locator(`time[datetime="${f.day}"]`) });
       await expect(day.locator('.calendar-date-count')).toHaveText('70');
-      await expect(calendar.locator('.calendar-day-sessions, .calendar-session')).toHaveCount(0);
-      await day.click();
+      // The approved Month board shows three class blocks, with all 70 still
+      // available through its overflow action and the complete Day agenda.
+      const cell = calendar.locator(`.calendar-day:has(time[datetime="${f.day}"])`);
+      await expect(cell.locator('.calendar-session')).toHaveCount(3);
+      await expect(cell.locator('.calendar-more')).toContainText('70');
+      await cell.locator('.calendar-more').click();
       const agenda = page.locator('.dense-day-agenda');
       await expect(agenda.locator('.dense-day-session')).toHaveCount(70);
       await expect(agenda.locator('.dense-day-total strong')).toHaveText('70');
@@ -117,7 +123,7 @@ for (const locale of ['en', 'th'] as const) {
       }
       await fitsAndAccessible(page);
       await page.screenshot({ path: info.outputPath(`${locale}-70-class-overview.png`), fullPage: true });
-      if (process.env.REVIEW_DIR) await capture(page, info, { id: `11-dense-overview-${locale}`, title: `70 simultaneous classes in three branches (${locale})`, check: "One day contains 70 sessions: Samyan24, Pinklao23, Eakamai23. The month shows a count; the agenda shows class identities and branch groups. Phone uses a stacked layout.", fullPage: true });
+      if (process.env.REVIEW_DIR) await capture(page, info, { id: `11-dense-overview-${locale}`, title: `70 simultaneous classes in three branches (${locale})`, check: "One day contains 70 sessions: Samyan24, Pinklao23, Eakamai23. Month shows three class blocks and View all 70; the complete Day agenda shows identities and branch groups. Phone uses a stacked layout.", fullPage: true });
 
       const branch = agenda.getByRole('combobox', { name: copy.branch, exact: true });
       for (let i = 0; i < branches.length; i++) {

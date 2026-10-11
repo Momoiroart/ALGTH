@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { lessons } from '../../courses/luau/src/lessons';
 import { freshFirstLoginStudent } from '../support/first-login-student';
@@ -11,7 +12,7 @@ const cleanups: (() => void)[] = [];
 test.afterEach(() => { while (cleanups.length) cleanups.pop()!(); });
 
 async function signIn(page: Page, user: string, password: string, locale: 'en' | 'th' = 'en') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('#login-identifier').fill(user);
   await page.locator('#login-password').fill(password);
@@ -24,7 +25,7 @@ test('student UI redesign', async ({ page }, info) => {
   const first = freshFirstLoginStudent(42 + index); cleanups.push(first.remove);
   const learner = freshLearner(92 + index); cleanups.push(learner.remove);
 
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await capture(page, info, { id: '01-login-scene', title: 'Login with the new scene (daytime)',
     check: 'The scene now fills the whole page BEHIND the sign-in card: sky, sun, hills, two islands with a faint pink bridge, three explorers (human, robot, alien) and a dark code window "Try some code — watch the world change" with three lines, each with its own ▶ Run button. Desktop: card on the right, scene on the left. Phone: a short strip of the scene on top (sun, explorers, islands), the sign-in card with the Username box on the FIRST screen, and the code window below the card (scroll down to it).' });

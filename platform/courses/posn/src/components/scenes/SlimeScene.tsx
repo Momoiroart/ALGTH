@@ -1,7 +1,5 @@
 // The loops module's scene: a slime per variable with its value on its head; the one being written speaks its sum,
 // hops when the value fits, wobbles to look again, and catches a copied value thrown from its source.
-import { useEffect, useRef } from 'react';
-import { loadMotion } from '@algorithmics/course-sdk';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import type { GameSceneProps } from './index.ts';
@@ -13,7 +11,8 @@ import { VAR_COLOURS as COLOURS } from './colours.ts';
 /** A slime of our own: a soft body, two eyes and a mouth that follows its mood. */
 function Slime({ colour, mood, size }: { colour: string; mood: 'fits' | 'look' | 'idle'; size: number }) {
   return (
-    <svg className="trace-slime" data-mood={mood} viewBox="0 0 64 52" width={Math.round(52 * size)} height={Math.round(42 * size)} aria-hidden="true" focusable="false">
+    // A fixed box; the size is a transform only (stage contract, plan 5.6), so a value never moves the layout.
+    <svg className="trace-slime" data-mood={mood} viewBox="0 0 64 52" width={52} height={42} style={size === 1 ? undefined : { transform: `scale(${size})`, transformOrigin: '50% 100%' }} aria-hidden="true" focusable="false">
       <path d="M6 46 C2 30 12 6 32 6 C52 6 62 30 58 46 Z" fill={colour} stroke="#141a2b" strokeWidth="2.5"/>
       <ellipse cx="22" cy="18" rx="5" ry="3" fill="#ffffff" opacity=".55"/>
       <circle cx="24" cy="28" r="3.6" fill="#141a2b"/><circle cx="40" cy="28" r="3.6" fill="#141a2b"/>
@@ -30,36 +29,29 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
   return <Slime colour={COLOURS[0]} mood={happy ? 'fits' : 'idle'} size={0.55}/>;
 }
 
-export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, change, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model }: GameSceneProps) {
-  // Sizes follow the values (bigger values, bigger slimes), between 0.8 and 1.3 of the base.
+export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase, verdict = null, commit = null }: GameSceneProps) {
+  // The verdict (the target's mood) waits for the Director's react; the words in its label never wait (v2 plan 3.0).
+  const holding = phase === 'highlight' || phase === 'act';
+  // Sizes follow the values (bigger values, bigger slimes), between 0.85 and 1.15 of the base: a transform inside a fixed box.
   const numbers = names.map(name => Number(at(name))).filter(Number.isFinite);
   const low = Math.min(...numbers, 0), high = Math.max(...numbers, 1);
-  const sizeOf = (value: string) => (/^-?\d+$/.test(value) ? 0.8 + 0.5 * (Number(value) - low) / Math.max(1, high - low) : 0.9);
-  // An unchecked box cheers with the 'fits' mood, but its words stay saved / fits your pattern, never right (Relief 08:25 P1).
-  const moodWord = (mood: string) => (mood === 'fits' ? `, ${soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : '');
-  // GameStage keys the scene by the round: a new round drops the slimes in one after another (the recon's Y2K desktop entrance).
-  // The camera (Relief 07:06, the reference videos): a value that fits zooms in on its slime for a moment, then back out;
-  // a calm or lite device never moves it (loadMotion gives null).
-  const sceneRef = useRef<HTMLDivElement>(null);
-  const fits = target >= 0 && view?.mark === 'fits';
-  useEffect(() => {
-    const el = sceneRef.current;
-    if (!fits || !el) return;
-    let tween: { progress: (value: number) => { kill: () => void } } | null = null; let live = true;
-    const x = ((target + 0.5) / Math.max(1, names.length)) * 100;
-    void loadMotion().then(gsap => { if (gsap && live) tween = gsap.fromTo(el, { scale: 1 }, { scale: 1.12, transformOrigin: `${x}% 85%`, duration: 0.3, ease: 'power2.out', yoyo: true, repeat: 1, clearProps: 'transform' }); });
-    return () => { live = false; tween?.progress(1).kill(); };
-  }, [fits, target, names.length, r, col, now]);
+  const sizeOf = (value: string) => (/^-?\d+$/.test(value) ? 0.85 + 0.3 * (Number(value) - low) / Math.max(1, high - low) : 1);
+  // Only a checked fits cheers (the Owner 10 Oct 21:32: saved and own-pattern boxes stay neutral, with their own words).
+  const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : soft ? `, ${soft === 'pattern' ? t.softPattern : t.softSaved}` : '');
+  // No camera zoom on fits (plan 1.1 cause 1: it scaled the whole stage over the line below): only the slime itself hops.
   return (
-    <div ref={sceneRef} className="trace-game-scene trace-slimes" data-spot={target >= 0 || undefined} data-ended={ended || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
+    <div className="trace-game-scene trace-slimes" data-spot={target >= 0 || undefined} data-ended={ended || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
       <div className="trace-journey-team">
       {names.map((name, k) => {
         const value = at(name); const isTarget = k === target;
-        const mood = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
+        const marked = isTarget ? (view?.mark === 'fits' ? 'fits' : view?.mark === 'look' ? 'look' : 'idle') : 'idle';
+        // At the react the committed variable's slime shows the verdict, even when Tab or Enter has moved the focus on.
+        const committed = phase === 'react' && commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
+        const mood = committed >= 0 ? (k === committed ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : 'idle') : 'idle') : holding ? 'idle' : marked;
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
           <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
-            aria-label={`${name} = ${value || '?'}${moodWord(mood)}`} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
+            aria-label={`${name} = ${value || '?'}${moodWord(marked)}`} style={{ ['--i' as string]: k }} onClick={() => onPick(r, pick)}>
             {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
             {isTarget && (
               <span className="trace-game-bubble" aria-hidden="true">
@@ -68,8 +60,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
                   : current.text ? <code translate="no" lang="en" dir="ltr"><Boxed text={current.text} locale={locale}/></code> : '?'}
               </span>
             )}
-            {isTarget && change !== null && <span className="trace-game-float" key={`${r}-${col}-${now}`} aria-hidden="true">{change > 0 ? `+${change}` : change < 0 ? `−${-change}` : '='}</span>}
-            {isTarget && source >= 0 && source !== target && view?.mark === 'fits' && (
+            {isTarget && source >= 0 && source !== target && mood === 'fits' && (
               <span className="trace-game-throw" key={`t-${r}-${col}-${now}`} style={{ ['--trace-from' as string]: source - target }} aria-hidden="true"><code translate="no" lang="en" dir="ltr">{now}</code></span>
             )}
             {mood === 'look' && <span className="trace-game-huh" aria-hidden="true">?</span>}

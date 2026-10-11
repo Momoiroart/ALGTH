@@ -287,17 +287,22 @@ describe('the game view and the jump to a far round (the Owner 11:31 and 11:53)'
   });
 });
 
-describe('the game view’s loop check (recon: the check with its values and a True/False word)', () => {
-  it('says True while the loop runs and False when it ends, when the slimes cheer', async () => {
+describe('the game view’s loop check: the check with the child’s values, never a computed verdict (brief 13 and 20a)', () => {
+  it('shows the filled check with no True/False word or verdict colour, running or ended; the end still comes from the child’s values', async () => {
     const s = await setup(posn2560q1);
     const running = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]), { row: 1, col: 0 });
-    expect(running).toMatch(/class="trace-game-check" data-holds="true"><code[^>]*>1&lt;=10<\/code><b>True<\/b>/);
+    expect(running).toMatch(/class="trace-game-check"><code[^>]*>1&lt;=10<\/code><\/span>/);
+    expect(running).not.toMatch(/class="trace-game-check"[^>]*data-holds|<b>(?:True|False)<\/b>/);
+    // Run my answers beside it keeps a 44 px target (Relief 20:17).
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:44px;');
     // The real end: a round after the child's x = 10, starting with x = 11 (Relief 14:19 P2 5 and 7).
     const end = s.real.length;
     const over = stage(s, paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]), { row: end, col: 0 });
-    expect(over).toMatch(/class="trace-game-check" data-holds="false"><code[^>]*>11&lt;=10<\/code><b>False<\/b>/);
+    expect(over).toMatch(/class="trace-game-check"><code[^>]*>11&lt;=10<\/code><\/span>/);
+    expect(over).not.toMatch(/class="trace-game-check"[^>]*data-holds|<b>(?:True|False)<\/b>/);
     expect(over).toContain('data-ended="true"');
-    expect(text(over)).toContain('The check is false: the loop is over!');
+    expect(text(over)).toContain('The loop is over!');
+    expect(text(over.slice(over.indexOf('<section class="trace-game"')))).not.toMatch(/\b(?:true|false)\b/i);
   });
 });
 
@@ -545,10 +550,8 @@ describe('Relief 14:19 review fixes', () => {
     const q3html = stage(q3, paperRows(q3.rounds, posn2560q3.table, junk), { row: 1, col: 0 });
     for (let r = 2; r <= 4; r++) expect(q3html).not.toMatch(new RegExp(`data-state="walked"[^>]*aria-label="Round ${r}`));
   });
-  it('P2 10 and 11: the float is the change since the same variable’s last value; the game says what the clear view says', async () => {
-    const s = await setup(posn2560q1);
-    const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]);
-    expect(stage(s, rows, { row: 1, col: 3 })).toMatch(/class="trace-game-float"[^>]*>\+1</);
+  // The old P2 10 float (+1) went with brief R5/1.1 (no derived numeral, GPT S10 19:25); S10 carries its own no-float check.
+  it('P2 11: the game says what the clear view says', async () => {
     // A cell with no check: the child's value, never a mark or "Write the value".
     let seen = 0;
     for (const raw of traceLessons) {
@@ -635,5 +638,102 @@ describe('an unchecked box cheers but never says right to a screen reader (Relie
       expect(label, value).toContain('Saved, keep going!');
       expect(label, value).not.toContain('Fits the code');
     }
+  });
+});
+
+describe('the wide sheet keeps still while the stage steps (the Owner, 10 Oct 21:14: "page are enlarge and twitching")', () => {
+  it('only the code listing sizes the code column: the What the code does panel is contained, so a run never resizes the sheet', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-player[data-wide] .trace-sheet{grid-template-columns:fit-content(34%) minmax(0,1fr) clamp(320px,23vw,440px)}');
+    expect(css).toContain('.trace-player[data-wide] .trace-code>.trace-stage{contain:inline-size}');
+  });
+});
+
+describe('stage contract, phase 0 (plan 5.6; the Owner 10 Oct 21:32)', () => {
+  it('saved and own-pattern boxes stay neutral: no happy mood, their own words', async () => {
+    const s = await setup(posn2560q3);
+    const rows = paperRows(s.rounds, posn2560q3.table, s.real.slice(posn2560q3.table.example, posn2560q3.table.example + 2));
+    const html = stage(s, rows, { row: posn2560q3.table.example + 1, col: 1 });
+    const slot = html.match(/<button[^>]*class="trace-game-slot"[^>]*data-target="true"[^>]*>/)![0];
+    expect(slot).not.toContain('data-mood="fits"');
+    expect(slot).toMatch(/aria-label="[^"]*(?:Saved, keep going!|Fits your own pattern)/);
+  });
+  it('the slimes keep one box whatever their value; no whole-scene zoom; no remount per round', async () => {
+    const s = await setup(posn2560q1);
+    const html = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['2', '500', '9', '1']]), { row: 2, col: 1 });
+    const boxes = [...html.matchAll(/<svg class="trace-slime"[^>]*width="(\d+)" height="(\d+)"/g)].map(m => `${m[1]}x${m[2]}`);
+    expect(new Set(boxes)).toEqual(new Set(['52x42']));
+    expect(html).toMatch(/class="trace-slime"[^>]*style="transform:scale\(1\.15\)/);
+    const scene = readFileSync(new URL('./components/scenes/SlimeScene.tsx', import.meta.url), 'utf8');
+    expect(scene).not.toMatch(/loadMotion|scale: 1\.12|trace-game-float/);
+    const registry = readFileSync(new URL('./components/scenes/index.ts', import.meta.url), 'utf8');
+    expect(registry).not.toMatch(/freshPerRound: true/);
+  });
+  it('fixed rows: the top bar, the two-line stage line, the run log and the run marker never resize the frame', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-game-top{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;grid-template-areas:"title round check run";align-items:center;gap:8px;min-height:44px}');
+    expect(css).toContain('.trace-game-says{margin:0;font-weight:800;color:#e8ecf7;line-height:1.5;height:3em;');
+    expect(css).toContain('height:min(40vh,320px);');
+    expect(css).toContain('.trace-table tr[data-running]>th{position:relative}.trace-table tr[data-running]>th::before{content:"▸";position:absolute;');
+    expect(css).toContain('.trace-run-label{display:inline-grid}.trace-run-label>span{grid-area:1/1}.trace-run-label>span:not([data-on]){visibility:hidden}');
+  });
+});
+
+describe('no computed end (Relief 21:57, plan 1.3)', () => {
+  it('a loop cell the code cannot check never ends the loop or cheers, even when its value fails the printed check', async () => {
+    const s = await setup(posn2560q1);
+    const loopColumn = s.recipe.loop!.column;
+    const unchecked = { ...s, recipe: { ...s.recipe, cells: s.recipe.cells.map(cell => (cell.column === loopColumn ? { ...cell, recipe: undefined } : cell)) } };
+    const end = s.real.length;
+    const rows = paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['99', '', '', '']]);
+    const html = stage(unchecked, rows, { row: end, col: 0 });
+    expect(html).not.toContain('data-ended="true"');
+    expect(text(html)).not.toContain('The loop is over!');
+    expect(html).not.toMatch(/class="trace-game-slot"[^>]*data-target="true"[^>]*data-mood="fits"/);
+    // The checked lesson still ends honestly on the child's fitting x = 11.
+    const honest = stage(s, paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]), { row: end, col: 0 });
+    expect(honest).toContain('data-ended="true"');
+  });
+});
+
+describe('the What the code does panel glides to the chosen line (Relief 23:37 P2 48)', () => {
+  it('scrolls only when the line leaves the view, smoothly, and at once on still devices (Lite, calm, reduced motion)', () => {
+    const source = readFileSync(new URL('./components/CodeStage.tsx', import.meta.url), 'utf8');
+    expect(source).toContain("if (shift) box.scrollTo({ top: box.scrollTop + shift, behavior: still() ? 'auto' : 'smooth' });");
+    expect(source).not.toMatch(/box\.scrollTop\s*[-+]?=/);
+    const beat = readFileSync(new URL('./components/scenes/beat.ts', import.meta.url), 'utf8');
+    expect(beat).toMatch(/export function still\(\): boolean \{[\s\S]*?data-lite[\s\S]*?calm[\s\S]*?prefers-reduced-motion: reduce/);
+  });
+});
+
+describe('C2 lesson chrome (v2 plan 10.4): state in words, the verb legend, two-speed timing', () => {
+  it('A19: the game title says the state and counts only the child’s own written rounds; the section keeps its name', async () => {
+    const s = await setup(posn2560q1);
+    const rows = paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3'], ['2', '4', '6', '5']]);
+    const html = stage(s, rows, { row: 2, col: 0 });
+    const title = html.match(/<h4 id="[^"]*-game" class="trace-game-title">([\s\S]*?)<\/h4>/)![1];
+    expect(title).toContain('<span class="trace-sr">Game view</span>');
+    expect(title).toContain('<span aria-hidden="true">Writing<span class="trace-game-count"> · 2 written</span></span>');
+    // The count is the child's committed rounds, never the loop's bound or a value from the code.
+    expect(text(title)).not.toMatch(/\b(?:10|11)\b/);
+    const example = stage(s, rows, { row: 0, col: 0 });
+    expect(example).toContain('<span aria-hidden="true">Example<span class="trace-game-count"> · 2 written</span></span>');
+    const th = await setup(posn2560q1, 'th');
+    expect(stage(th, rows, { row: 2, col: 0 })).toContain('<span aria-hidden="true">กำลังเขียน<span class="trace-game-count"> · เขียนแล้ว 2 รอบ</span></span>');
+  });
+  it('A20: before the child writes anything, the game line teaches the verbs; after the first value it does not', async () => {
+    const s = await setup(posn2560q1);
+    const blank = stage(s, paperRows(s.rounds, posn2560q1.table, [['', '', '', '']]), { row: 1, col: 0 });
+    expect(blank).toContain('Tap any box · Type your value · Run my answers to check.');
+    const started = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '', '', '']]), { row: 1, col: 1 });
+    expect(started).not.toContain('Type your value · Run my answers to check.');
+  });
+  it('two-speed timing tokens are defined once and the garden takes its timing from them', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-player{--t-ui-fast:120ms;--t-ui:180ms;--t-ui-slow:250ms;--t-move:1.8s;--ease-settle:cubic-bezier(.16,1,.3,1);--ease-move:cubic-bezier(.65,0,.35,1)}');
+    expect(css).toContain('.garden-tumtum{transition:transform var(--t-ui) var(--ease-settle)}');
+    expect(css).toContain('.garden-fog{transition:opacity var(--t-move) var(--ease-move)}');
+    // The HUD keeps one line on a narrow page (the round count shows on wide pages only), so the frame keeps one height.
+    expect(css).toContain('.trace-player:not([data-wide]) .trace-game-count{display:none}');
   });
 });

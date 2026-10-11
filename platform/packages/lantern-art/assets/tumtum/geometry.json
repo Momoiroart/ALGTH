@@ -1,0 +1,56 @@
+{
+  "blender": "5.2.2 LTS",
+  "triangles": 7094,
+  "vertices": 3630,
+  "materials": 14,
+  "textures": 0,
+  "textureSize": null,
+  "armatures": 1,
+  "attachment": "ToolAttachment",
+  "units": "metres",
+  "up": "Y",
+  "forward": "+Z",
+  "feetOrigin": [
+    0,
+    0,
+    0
+  ],
+  "spriteStyle": "Freestyle #715348 outline; straw crown strokes; darker brim edge",
+  "camera": {
+    "azimuth": -80,
+    "elevation": 10,
+    "orthographicScale": 1.32
+  },
+  "clips": {
+    "idle": {
+      "durationMs": 4000,
+      "frameCount": 24,
+      "loop": true
+    },
+    "dig": {
+      "durationMs": 260,
+      "frameCount": 8,
+      "loop": false
+    },
+    "plant": {
+      "durationMs": 220,
+      "frameCount": 7,
+      "loop": false
+    },
+    "drip": {
+      "durationMs": 360,
+      "frameCount": 10,
+      "loop": false
+    },
+    "fits": {
+      "durationMs": 240,
+      "frameCount": 8,
+      "loop": false
+    },
+    "look": {
+      "durationMs": 240,
+      "frameCount": 8,
+      "loop": false
+    }
+  }
+}

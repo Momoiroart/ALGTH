@@ -1,3 +1,4 @@
+import { openSignIn } from '../support/sign-in';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type Locator, type Page } from '@playwright/test';
@@ -160,7 +161,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in every theme: th
       runLocalSql(`update public.student_profiles set theme_mode='${variant.theme.mode}', theme_color='${variant.theme.color}' where user_id='${learner.id}';`);
       if (signedIn) await page.goto('/learn');
       else {
-        await page.goto('/login');
+        await openSignIn(page);
         await page.locator('.language-switch select').selectOption(locale);
         const choice = page.getByRole('button', { name: copy.student, exact: true });
         await choice.click();

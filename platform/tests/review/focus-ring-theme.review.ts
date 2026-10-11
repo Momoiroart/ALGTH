@@ -1,3 +1,4 @@
+import { openSignIn, revealSignIn } from '../support/sign-in';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { test, expect, type BrowserContext, type Locator, type Page, type TestInfo } from '@playwright/test';
@@ -95,6 +96,7 @@ async function mockTheme(page: Page, theme: () => Theme) {
 }
 const shownTheme = (page: Page) => page.evaluate(() => ({ mode: document.documentElement.dataset.theme ?? null, primary: document.documentElement.style.getPropertyValue('--color-primary').trim() || null }));
 async function signIn(page: Page, copy: typeof authEn | typeof authTh, kind: 'student' | 'adult', identifier: string) {
+  await revealSignIn(page);
   const choice = page.getByRole('button', { name: kind === 'student' ? copy.student : copy.adult, exact: true });
   await choice.click();
   await expect(choice).toHaveAttribute('aria-pressed', 'true');
@@ -137,7 +139,7 @@ for (const locale of ['th', 'en'] as const) test(`focus rings in the student's t
   const blocked = await guardWrites(context, origin(info));
   let theme: Theme = THEMES[0].theme;
   await mockTheme(page, () => theme);
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await signIn(page, copy, 'student', student);
   await page.waitForURL(url => url.pathname === '/learn', { timeout: 30_000 });

@@ -30,5 +30,7 @@ export function LessonSoundToggle() {
   return <button type="button" className="lesson-sound-toggle" role="switch" aria-checked={sound} data-cue="select"
     onClick={() => { setDevicePref('sound', !sound); if (!sound) playCue('select'); }}>
     <Icon size={20} aria-hidden="true"/>{t.deviceSound}: {sound ? t.deviceOn : t.deviceOff}
+    {/* A3 (v2 plan 10.4): tiny level bars that move while sound is on; flat and still when off, in Lite and with reduced motion. */}
+    <span className="lesson-sound-bars" data-on={sound || undefined} aria-hidden="true"><i/><i/><i/></span>
   </button>;
 }

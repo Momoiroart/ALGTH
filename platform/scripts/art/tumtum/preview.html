@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tumtum — technical asset preview / ดูโมเดลทัมทัม</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f2eb;color:#283545;font:16px/1.65 system-ui,sans-serif}main{max-width:1140px;margin:auto;padding:28px 20px}h1{font-size:32px;line-height:1.25;margin:.4em 0}h2{font-size:22px}p{max-width:72ch}a{color:#493288}a:focus-visible,button:focus-visible{outline:3px solid #493288;outline-offset:4px}button{min-height:46px;padding:8px 16px;border:1px solid #6d6c78;border-radius:12px;background:white;color:#283545;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#493288;color:white}button:disabled{opacity:.6;cursor:default}.controls{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}.workbench{display:grid;grid-template-columns:minmax(260px,1fr) minmax(260px,1fr);gap:24px}.stage{display:grid;place-items:center;min-height:340px;background:#e9e6f0;border:1px solid #c2bbd4;border-radius:24px;position:relative;overflow:hidden}.shadow{position:absolute;width:160px;height:24px;border-radius:50%;background:radial-gradient(ellipse,#53426140,transparent 70%);top:calc(50% + 105px)}.sprite{width:192px;height:192px;position:relative;transform:scale(1.3);background-repeat:no-repeat}.note{padding:14px 18px;background:#fff5da;border:1px solid #c5a869;border-radius:12px}.views{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.views figure{margin:0;background:white;border-radius:16px;border:1px solid #d5d0c5;padding:12px}.views img{width:100%;height:auto}figcaption{font-weight:600;text-align:center}.sheet{width:100%;height:auto}.links{display:flex;flex-wrap:wrap;gap:20px}small{font-size:14px}@media(max-width:700px){.workbench{grid-template-columns:1fr}.views{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:27px}}
+</style>
+<main>
+<small>TECHNICAL ASSET PREVIEW / ดูไฟล์งานศิลป์</small>
+<h1>Tumtum at Moon Garden<br>ทัมทัมในสวนจันทร์</h1>
+<p>Original Blender model based on our approved SVG master. The GLB and sprites use the same model and rig. This page is an asset inspection tool, not Relief’s Owner review deck.</p>
+<p lang="th">โมเดล Blender สร้างใหม่จากตัวละคร SVG ที่อนุมัติแล้ว โมเดล GLB และภาพเคลื่อนไหวมาจากโมเดลและโครงกระดูกเดียวกัน หน้านี้ใช้ดูไฟล์งาน ไม่ใช่ชุดตรวจรับของ Relief</p>
+<div class="workbench"><section>
+<div class="stage" id="stage"><div class="shadow"></div><div id="sprite" class="sprite" role="img" aria-label="Tumtum character / ตัวละครทัมทัม"></div></div>
+<div class="controls" id="clips" aria-label="Animation clips / ท่าทาง"></div>
+<button id="pause" type="button">Pause / หยุด</button>
+<p id="state" role="status" aria-live="polite"></p>
+</section><section>
+<h2>Action first, verdict later<br>ทำก่อน แล้วจึงแสดงผลตรวจ</h2>
+<p>Dig → plant is the neutral 480 ms act. Drip is the neutral 360 ms act. Only a checked fit selects the 240 ms pleased nod. Saved and pattern keep the resting pose.</p>
+<p lang="th">ขุดแล้วปลูกเป็นท่ากลาง 480 มิลลิวินาที ดูแลเป็นท่ากลาง 360 มิลลิวินาที พยักหน้าดีใจ 240 มิลลิวินาทีใช้หลังตรวจแล้วว่าถูกต้องเท่านั้น การบันทึกและแพตเทิร์นคงท่าพัก</p>
+<p class="note">Reduced motion shows the static poster. Lite keeps the approved flat SVG. Hidden or offscreen playback stops and resumes at rest.<br><span lang="th">เมื่อลดการเคลื่อนไหวจะแสดงภาพนิ่ง โหมด Lite ยังคงใช้ SVG เดิม เมื่อซ่อนหน้าหรือเลื่อนพ้นจอจะหยุด และกลับมาที่ท่าพัก</span></p>
+<p id="budget"></p><div class="links"><a id="glb">Download GLB / ดาวน์โหลด GLB</a><a id="manifest">Manifest / รายละเอียดไฟล์</a><a id="blend">Editable Blender / ไฟล์ Blender</a></div>
+</section></div>
+<h2>Views / มุมมอง</h2><div class="views" id="views"></div>
+<h2>Art sheet / แผ่นรวมงาน</h2><img id="sheet" class="sheet" alt="Tumtum front, side, back and three-quarter views, palette and small size samples / มุมมอง สี และตัวอย่างขนาดเล็กของทัมทัม">
+<p><strong>Pending / รอตรวจ:</strong> Owner identity acceptance; Relief’s Garden integration, performance, fallback and bilingual device review. No authentication or role flow runs on this page.</p>
+</main>
+<script type="module">
+const base='../../../packages/lantern-art/assets/tumtum/';
+const manifest=await fetch(base+'manifest.json').then(r=>{if(!r.ok)throw Error('Manifest unavailable');return r.json()});
+const sprite=document.querySelector('#sprite'),state=document.querySelector('#state'),pause=document.querySelector('#pause');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');let selected='idle',paused=false,visible=true,raf=0,start=null,frame=-1;
+const labels={idle:'Rest / พัก',dig:'Dig / ขุด',plant:'Plant / ปลูก',drip:'Care / ดูแล',fits:'Checked fits / ตรวจแล้วว่าถูก',look:'Look / มอง'};
+function poster(){sprite.style.backgroundImage=`url('${base}poster.webp')`;sprite.style.backgroundSize='192px 192px';sprite.style.backgroundPosition='0 0'}
+function stop(){cancelAnimationFrame(raf);raf=0;start=null;frame=-1}
+function show(now){
+ if(paused||!visible||document.hidden||reduced.matches){stop();poster();return}
+ if(start===null)start=now;
+ const clip=manifest.clips[selected];const elapsed=now-start;const t=clip.loop?elapsed%clip.durationMs:Math.min(elapsed,clip.durationMs);
+ let i=0;for(let j=0;j<clip.frames.length;j++)if(clip.frames[j].timeMs<=t)i=j;
+ if(frame!==i){const r=clip.frames[i];sprite.style.backgroundImage=`url('${base+clip.image}')`;sprite.style.backgroundSize=clip.atlasSize.map(n=>n+'px').join(' ');sprite.style.backgroundPosition=`-${r.x}px -${r.y}px`;frame=i}
+ if(clip.loop||elapsed<clip.durationMs)raf=requestAnimationFrame(show);else raf=0;
+}
+function play(name){stop();selected=name;paused=false;state.textContent=labels[name]+(reduced.matches?' — static / ภาพนิ่ง':'');document.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.clip===name)));pause.textContent='Pause / หยุด';pause.disabled=reduced.matches;if(reduced.matches)poster();else raf=requestAnimationFrame(show)}
+for(const name of Object.keys(labels)){const b=document.createElement('button');b.type='button';b.textContent=labels[name];b.dataset.clip=name;b.setAttribute('aria-pressed','false');b.addEventListener('click',()=>play(name));document.querySelector('#clips').append(b)}
+pause.addEventListener('click',()=>{paused=!paused;if(paused){stop();poster();pause.textContent='Play / เล่น'}else play(selected)});
+function resumeAtRest(){stop();poster();if(!paused&&!document.hidden&&visible)play('idle')}
+document.addEventListener('visibilitychange',resumeAtRest);
+const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;resumeAtRest()});observer.observe(document.querySelector('#stage'));
+reduced.addEventListener('change',()=>play('idle'));
+for(const [name,label] of [['front','Front / ด้านหน้า'],['three-quarter','Three-quarter / มุมเฉียง'],['side','Side / ด้านข้าง'],['back','Back / ด้านหลัง']]){const fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption');img.src=base+name+'.webp';img.width=512;img.height=512;img.alt=label;cap.textContent=label;fig.append(img,cap);document.querySelector('#views').append(fig)}
+document.querySelector('#sheet').src=base+'artsheet.webp';
+for(const [id,file] of [['glb','tumtum.glb'],['manifest','manifest.json'],['blend','tumtum.blend']])document.querySelector('#'+id).href=base+file;
+document.querySelector('#budget').textContent=`GLB ${Math.round(manifest.glbBytes/1000)} KB · character + sprites ${Math.round(manifest.runtimeBytes/1000)} KB. Meshy attempt: 15 credits; final model built locally. / โมเดลสุดท้ายสร้างในเครื่อง`;
+play('idle');
+</script></html>

@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { mkdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
@@ -22,7 +23,7 @@ type Actor = 'teacher' | 'admin';
 type Failure = { code: string; message: string };
 
 async function fixture(page: Page, locale: Locale, actor: Actor) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill('demo.' + actor + '.a@example.test');

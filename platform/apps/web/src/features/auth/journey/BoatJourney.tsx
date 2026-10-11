@@ -1,0 +1,213 @@
+import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { Anchor, ArrowDown, ChevronLeft, ChevronRight, Map, Pause, Play, X } from 'lucide-react';
+import { useDevicePrefs } from '../../../lib/devicePrefs';
+import { journeyEn, journeyTh } from './copy';
+import { JourneyQuality, JourneyRail, STOPS, nearestStop, swipeDirection, wheelPixels } from './rail';
+import type { JourneyScene, JourneyView } from './scene';
+import './journey.css';
+
+/** Procedural still poses for P1; P2 replaces these stand-ins with rendered artwork. */
+function StationStill({ index, fade = false }: { index: number; fade?: boolean }) {
+  return <svg className="journey-still-picture" data-fade={fade || undefined} viewBox="0 0 600 360" aria-hidden="true">
+    <path d="M0 260Q180 210 320 270T600 245V360H0Z" fill="#70989c"/>
+    <ellipse cx="340" cy="210" rx="140" ry="46" fill="#c0c7b5"/>
+    <path d="M200 210v35q140 100 280 0v-35q-140 80-280 0" fill="#9daaa3"/>
+    {index === 0 || index === 5 ? <><path d="M340 210V130" stroke="#53666a" strokeWidth="10"/><circle cx="340" cy="130" r="22" fill="#ffdda0"/></> : <rect x="310" y="118" width="42" height="86" rx="21" fill="#e2d6c5"/>}
+    {index === 1 && <>{[[275, 195], [365, 215], [395, 170]].map(([cx, cy], i) => <ellipse key={i} cx={cx} cy={cy} rx="20" ry="14" fill="#83a8bc"/>)}</>}
+    {index === 2 && <>{[0, 1, 2].map(i => <rect key={i} x={250 + i * 45} y={220 - i * 9} width="32" height="12" rx="3" fill="#9d8b78"/>)}</>}
+    {index === 3 && <><path d="M220 155H450" stroke="#9d8b78" strokeWidth="12"/>{[0, 1, 2, 3].map(i => <rect key={i} x={230 + i * 44} y="124" width="35" height="25" rx="3" fill="#53666a"/>)}</>}
+    {index === 4 && <>{[0, 1, 2].map(i => <ellipse key={i} cx={290 + i * 44} cy={195 - i * 12} rx="35" ry="22" fill="#83a8bc"/>)}</>}
+    <ellipse cx="142" cy="281" rx="65" ry="17" fill="#9d8b78"/>
+    <path d="M79 280l22 22h84l22-22" fill="#53666a"/><circle cx="166" cy="258" r="9" fill="#ffdda0"/>
+  </svg>;
+}
+
+/** Plain DOM shell paints before the optional renderer is even imported. Form remains mounted on failure. */
+export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = false, children }: { locale: string; kind: 'student' | 'adult'; onAdult: () => void; onStudent: () => void; showSignIn?: boolean; children: ReactNode }) {
+  const t = locale === 'th' ? journeyTh : journeyEn, prefs = useDevicePrefs();
+  const rail = useRef(new JourneyRail()), scene = useRef<JourneyScene | null>(null);
+  const quality = useRef(new JourneyQuality());
+  const root = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), sheet = useRef<HTMLElement>(null), signIn = useRef<HTMLButtonElement>(null);
+  const mapButtons = useRef<(HTMLButtonElement | null)[]>([]), opener = useRef<HTMLElement | null>(null);
+  const [station, setStation] = useState(0), [boarded, setBoarded] = useState(false), [paused, setPaused] = useState(false);
+  const [panel, setPanel] = useState<'login' | 'friend' | null>(showSignIn ? 'login' : null), [focus, setFocus] = useState<number | null>(null);
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
+  const [held, setHeld] = useState(false), [fogClear, setFogClear] = useState(false), [coarse, setCoarse] = useState(false);
+  const target = useRef<HTMLButtonElement>(null), gesture = useRef<{ x: number; y: number; id: number; panel?: HTMLElement | null } | null>(null);
+  const captionMeet = useRef<HTMLButtonElement>(null);
+  const still = useRef<HTMLDivElement>(null);
+  const returnFromHiddenMeet = useRef(false);
+  const adult = kind === 'adult', lite = prefs.lite || failed, calm = prefs.reducedMotion || lite;
+  const suppress3d = adult || panel === 'login' || prefs.reducedMotion;
+  const view = useRef<JourneyView>({ calm, paused, sheet: !!panel, focus, held: held || fogClear });
+  view.current = { calm, paused: paused || !boarded, sheet: !!panel || adult, focus, held: held || fogClear };
+  const arrive = (index: number) => {
+    if (!t.friends[index] && typeof document !== 'undefined' && document.activeElement && (document.activeElement === target.current || document.activeElement === captionMeet.current)) returnFromHiddenMeet.current = true;
+    setStation(index);
+  };
+  // Returning from the adult form starts at the dock, without a replay preference or other storage.
+  useEffect(() => { if (adult) { rail.current.cancel(); setPanel('login'); setHeld(false); } }, [adult]);
+  useEffect(() => { if (showSignIn) { rail.current.cancel(); setPanel('login'); setHeld(false); } }, [showSignIn]);
+  useEffect(() => {
+    // Place the entry point before its first control, so one Tab reaches Sign in now.
+    if (typeof document !== 'undefined' && document.activeElement === document.body) root.current?.focus({ preventScroll: true });
+  }, []);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const media = window.matchMedia('(pointer: coarse)'), update = () => setCoarse(media.matches);
+    update(); media.addEventListener?.('change', update); return () => media.removeEventListener?.('change', update);
+  }, []);
+  useEffect(() => {
+    if (typeof document === 'undefined') return;
+    const body = document.body, root = document.documentElement;
+    if (!body?.style || !root?.style) return;
+    const before = [body.style.overflow, root.style.overflow, body.style.overscrollBehaviorY, root.style.overscrollBehaviorY];
+    body.style.overflow = 'hidden'; root.style.overflow = 'hidden';
+    body.style.overscrollBehaviorY = 'none'; root.style.overscrollBehaviorY = 'none';
+    return () => { body.style.overflow = before[0]!; root.style.overflow = before[1]!; body.style.overscrollBehaviorY = before[2]!; root.style.overscrollBehaviorY = before[3]!; };
+  }, []);
+  useEffect(() => {
+    if (suppress3d || lite || !host.current || typeof window.requestAnimationFrame !== 'function') return;
+    let canceled = false, first = 0, second = 0; setReady(quality.current.tier !== null);
+    // Two rAF boundaries guarantee a painted, usable DOM shell; skip/adult can cancel before any import.
+    first = window.requestAnimationFrame(() => { second = window.requestAnimationFrame(() => {
+      if (canceled) return;
+      void import('./scene').then(({ mountJourney }) => {
+        if (canceled || !host.current) return;
+        scene.current = mountJourney(host.current, rail.current, {
+          read: () => view.current, station: arrive, ready: () => setReady(true), failed: () => { if (!canceled) setFailed(true); },
+          layout: point => { const button = target.current; if (button) { const lostFocus = !point.visible && document.activeElement === button; button.style.left = `${point.x}px`; button.style.top = `${point.y}px`; button.dataset.onscreen = String(point.visible); if (lostFocus) signIn.current?.focus(); } },
+        }, quality.current);
+      }).catch(() => { if (!canceled) setFailed(true); });
+    }); });
+    return () => { canceled = true; window.cancelAnimationFrame(first); window.cancelAnimationFrame(second); scene.current?.dispose(); scene.current = null; };
+  }, [suppress3d, lite, attempt]);
+  useEffect(() => { scene.current?.wake(); }, [calm, paused, panel, focus, held, fogClear, boarded, ready, station]);
+  useEffect(() => {
+    const panel = still.current; if (!panel?.style) return;
+    // Short stills are swipe surfaces; overflowing panels keep native vertical panning and pinch zoom.
+    const update = () => { panel.style.touchAction = panel.scrollHeight > panel.clientHeight + 1 ? 'pan-y pinch-zoom' : 'pinch-zoom'; };
+    update();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(update); observer.observe(panel);
+    for (const child of Array.from(panel.children)) observer.observe(child);
+    return () => observer.disconnect();
+  }, [lite, ready, station, suppress3d]);
+  useEffect(() => {
+    if (station !== 4 || panel || !boarded || paused) return;
+    setFogClear(false); const timer = setTimeout(() => setFogClear(true), 3000); return () => clearTimeout(timer);
+  }, [station, panel, boarded, paused]);
+  useEffect(() => {
+    if (returnFromHiddenMeet.current) { returnFromHiddenMeet.current = false; signIn.current?.focus(); }
+  }, [station, t]);
+  // A genuine modal: focus enters it, is contained, and returns to the control that opened it.
+  useEffect(() => {
+    if (!panel) { const previous = opener.current; opener.current = null; if (previous && previous.isConnected !== false) previous.focus(); else if (previous || showSignIn || returnFromHiddenMeet.current) signIn.current?.focus(); return; }
+    const element = sheet.current;
+    const field = element?.querySelector?.<HTMLElement>(panel === 'login' ? '#login-identifier' : 'button');
+    field?.focus();
+  }, [panel, kind]);
+  const wake = () => { setBoarded(true); scene.current?.wake(); };
+  const go = (index: number, touch = false) => {
+    wake(); rail.current.go(index, calm || paused || !scene.current, touch);
+    if (calm || paused || !scene.current) arrive(nearestStop(rail.current.target));
+  };
+  const step = (direction: -1 | 1, touch = false) => {
+    wake(); rail.current.step(direction, calm || paused || !scene.current, touch); if (calm || paused || !scene.current) arrive(rail.current.destination);
+  };
+  const open = (which: 'login' | 'friend', source?: HTMLElement) => {
+    opener.current = source ?? (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null); rail.current.cancel(); setHeld(false);
+    if (which === 'friend') setFocus(station); setPanel(which);
+  };
+  const close = () => { if (adult) onStudent(); setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
+  const scrollPanel = (node: EventTarget | null | undefined) => (node as HTMLElement | undefined)?.closest?.<HTMLElement>('.journey-still, .journey-map, .journey-sheet');
+  const canScroll = (panel: HTMLElement | null | undefined, delta: number) => !!panel && (delta > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0);
+  const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('button, input, textarea, select, a, [contenteditable="true"], .journey-map, .journey-sheet');
+  useEffect(() => {
+    const element = root.current; if (!element || adult) return;
+    const wheel = (event: WheelEvent) => {
+      if (event.ctrlKey || event.metaKey || view.current.sheet) return;
+      const panel = scrollPanel(event.target);
+      if (canScroll(panel, event.deltaY)) return;
+      event.preventDefault(); setBoarded(true);
+      rail.current.wheel(wheelPixels(event.deltaY, event.deltaMode, element.clientHeight), calm || paused || !scene.current);
+      if (calm || paused || !scene.current) arrive(rail.current.destination); scene.current?.wake();
+    };
+    element.addEventListener('wheel', wheel, { passive: false }); return () => element.removeEventListener('wheel', wheel);
+  }, [adult, calm, paused]);
+  const keys = (event: KeyboardEvent<HTMLElement>) => {
+    if (panel) {
+      if (event.key === 'Escape') { event.preventDefault(); close(); }
+      if (event.key === 'Tab') {
+        const nodes = Array.from(sheet.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input, a[href], [tabindex="0"]') ?? []);
+        const first = nodes[0], last = nodes.at(-1), active = document.activeElement;
+        if (event.shiftKey && active === first) { event.preventDefault(); last?.focus(); }
+        else if (!event.shiftKey && active === last) { event.preventDefault(); first?.focus(); }
+      }
+      return;
+    }
+    const node = event.target as HTMLElement;
+    if (node.closest?.('input, textarea, select, [contenteditable="true"]')) return;
+    if (event.key === 'Escape') { setHeld(false); rail.current.cancel(); scene.current?.wake(); return; }
+    if (event.key === ' ' && station === 4 && node === target.current) return; // Native hold control below.
+    if (['ArrowDown', 'PageDown', 'ArrowUp', 'PageUp', 'Home', 'End'].includes(event.key) || event.key === ' ' && node.tagName !== 'BUTTON') {
+      event.preventDefault();
+      if (event.repeat) return;
+      if (event.key === 'Home') go(0); else if (event.key === 'End') { go(5); open('login', signIn.current ?? undefined); }
+      else step(event.key === 'ArrowUp' || event.key === 'PageUp' ? -1 : 1);
+    }
+  };
+  const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
+  return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-login-kind={kind} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
+    onPointerDown={event => { if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; event.currentTarget.setPointerCapture?.(event.pointerId); } }}
+    onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) step(direction, true); }}
+    onPointerCancel={() => { gesture.current = null; }}>
+    <div className="journey-backdrop" aria-hidden="true">{(adult || panel === 'login') && <StationStill index={station}/>}</div>
+    {!adult && <div ref={host} className="journey-canvas" aria-hidden="true"/>}
+    <header className="journey-top" inert={panel ? true : undefined}>
+      <div><Anchor aria-hidden="true" size={22}/><strong>{t.name}</strong><small>{t.graybox}</small></div>
+      <button ref={signIn} data-journey-sign-in type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>
+      <button type="button" onClick={() => { onAdult(); open('login'); }}>{t.adult}</button>
+    </header>
+    <div className="journey-world-ui" inert={panel ? true : undefined} hidden={adult || panel === 'login'}>
+      <nav className="journey-map" aria-label={t.map}>
+        <span><Map size={18} aria-hidden="true"/>{t.map}</span>
+        {STOPS.map((_, i) => <button ref={el => { mapButtons.current[i] = el; }} type="button" key={i} aria-current={station === i ? 'step' : undefined}
+          onFocus={() => { setFocus(i); if (rail.current.destination !== i) go(i); }} onBlur={() => setFocus(null)} onClick={() => go(i)}>
+          <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{t.stations[i]}</span>
+        </button>)}
+      </nav>
+      {(lite || prefs.reducedMotion || !ready) && <div ref={still} className="journey-still" data-lite={lite || undefined}>
+        <StationStill key={station} index={station} fade={prefs.reducedMotion && !lite}/>
+        <p>{lite ? t.lite : prefs.reducedMotion ? t.calm : t.loading}</p>
+        {lite && <div className="journey-lite-cards">{STOPS.map((_, i) => <button type="button" key={i} aria-current={station === i ? 'step' : undefined} onClick={() => go(i)}><StationStill index={i}/><b>{t.stations[i]}</b><small>{t.descriptions[i]}</small></button>)}</div>}
+        {lite && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
+        {failed && <><p role="status">{t.unavailable}</p><button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t.retry}</button></>}
+      </div>}
+      {!boarded && !lite && <div className="journey-board"><h1>{t.name}</h1><p>{coarse ? t.touchHint : t.hint}</p><button type="button" className="journey-primary" onClick={() => { go(0); }}>{t.board}<ArrowDown size={18} aria-hidden="true"/></button></div>}
+      {boarded && <section className="journey-caption" aria-labelledby="journey-chapter"><small>{String(station + 1).padStart(2, '0')} / 06 · {t.concepts[station]}</small><h1 id="journey-chapter">{t.stations[station]}</h1><p>{calm ? t.calm : t.descriptions[station]}</p>
+        <button ref={captionMeet} type="button" hidden={!character} onClick={event => open('friend', event.currentTarget)}>{t.meet} {character}</button>
+        {station === 5 && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
+      </section>}
+      {ready && !lite && !prefs.reducedMotion && <button ref={target} hidden={!character} type="button" className="journey-character" data-onscreen="false" aria-label={station === 4 ? t.hold : `${t.meet} ${character}`}
+        onFocus={() => setFocus(station)} onBlur={() => { setFocus(null); setHeld(false); }}
+        onClick={event => { if (station !== 4) { if (coarse && focus !== station) setFocus(station); else open('friend', event.currentTarget); } }}
+        onPointerDown={event => { if (station === 4) { event.currentTarget.setPointerCapture?.(event.pointerId); setHeld(true); } }} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)}
+        onKeyDown={event => { if (station === 4 && event.key === ' ') { event.preventDefault(); setHeld(true); } }} onKeyUp={event => { if (event.key === ' ') setHeld(false); }}>
+        {station === 4 ? t.hold : `${t.meet} ${character}`}
+      </button>}
+      {station === 4 && (held || fogClear) && <p className="journey-fog-message" role="status">{t.fogClear}</p>}
+      <footer className="journey-bottom"><button type="button" disabled={station === 0} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true"/>{t.previous}</button>
+        <p role="status" aria-live="polite" className="auth-sr-only">{stageText}</p>
+        <button type="button" onClick={() => { rail.current.cancel(); setPaused(v => !v); }}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.resume : t.pause}</button>
+        <button type="button" disabled={station === 5} onClick={() => step(1)}>{t.next}<ChevronRight size={18} aria-hidden="true"/></button>
+        <button type="button" className="journey-skip" onClick={event => open('login', event.currentTarget)}>{t.skip}</button>
+      </footer>
+    </div>
+    {/* Keep credentials and native form available from first paint, independent of the lazy scene. */}
+    <aside ref={sheet} className="journey-sheet" role="dialog" aria-modal="true" aria-label={panel === 'friend' ? character : t.signIn} hidden={!panel}>
+      <button type="button" className="journey-close" onClick={close}><X size={18} aria-hidden="true"/>{t.back}</button>
+      {panel === 'friend' ? <section className="journey-friend-sheet"><small>{t.concepts[station]}</small><h2>{character}</h2><p>{t.standIn}</p><button type="button" onClick={close}>{t.back}</button></section> : children}
+    </aside>
+  </section>;
+}

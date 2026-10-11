@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { test, expect, type Page } from '@playwright/test';
 import { opsEn } from '../apps/web/src/i18n/ops.en';
 import { operationalCoursesEn } from '../apps/web/src/i18n/operational-courses.en';
@@ -9,7 +10,7 @@ import { seedPassword } from './support/local-db';
 test.describe.configure({ mode: 'serial' });
 
 async function login(page: Page, email = 'demo.admin.a@example.test') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);

@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { capture } from './review/support';
 import { test, expect } from '@playwright/test';
 import { demoOrg, fixtureId, runLocalSql, seedPassword } from './support/local-db';
@@ -32,7 +33,7 @@ test('report day counts, overnight choices and repeated picks preserve typed rep
         ('${demoOrg}','${classId}','${teacher}','${singleDay}T09:00:00+07:00','${singleDay}T10:00:00+07:00'),
         ('${demoOrg}','${historicalId}','${teacher}','${month}-03T09:00:00+07:00','${month}-03T10:00:00+07:00');
     `);
-    await page.goto('/login');
+    await openSignIn(page);
     await page.locator('.language-switch select').selectOption('en');
     await page.locator('.auth-kind button').nth(1).click();
     await page.locator('#login-identifier').fill('demo.teacher.a@example.test');

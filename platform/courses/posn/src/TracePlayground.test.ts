@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -320,5 +321,22 @@ describe('the guided tour’s anchors (GPT S7 contract)', () => {
     for (const tab of ['result', 'jump', 'crack', 'scratch', 'hints']) expect(page).toContain(`data-tour-tab="${tab}"`);
     expect(page.match(/data-tour-first-empty="true"/g)).toHaveLength(1);
     expect(page).toMatch(/<input id="posn-2560-q1-r1-c0" data-tour-first-empty="true"/);
+  });
+});
+
+describe('a focused box clears the sticky headers on a phone (Relief, via GPT 15:38)', () => {
+  it('while the game is pinned, the scroll margin uses the measured strip and headers, not a guessed height', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-work[data-pinned] .trace-scratch .trace-table input{scroll-margin-top:calc(var(--trace-game-strip) + var(--trace-sticky,132px) + 8px)}');
+    expect(css).not.toContain('var(--trace-strip,44px) + 56px');
+  });
+});
+
+describe('the guided tour is the page’s only introduction (the Owner, 10 Oct 16:43)', () => {
+  it('has no "How this page works" disclosure; the question’s instruction stays', () => {
+    const page = render();
+    expect(page).not.toContain('trace-howto');
+    expect(page).not.toContain('How this page works');
+    expect(page).toContain('<p class="trace-instruction">');
   });
 });

@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { execFileSync } from 'node:child_process';
 import { expect, test, type Page, type TestInfo } from '@playwright/test';
 import { assertDemoTarget } from '../scripts/demo-target.mjs';
@@ -72,7 +73,7 @@ function fixture(info: TestInfo) {
 }
 
 async function signIn(page: Page, email: string, locale: 'en' | 'th') {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);

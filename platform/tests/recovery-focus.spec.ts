@@ -1,3 +1,4 @@
+import { openSignIn } from './support/sign-in';
 import { expect, test, type Page } from '@playwright/test';
 import { routeKeyset } from './support/keyset-mock';
 
@@ -10,7 +11,7 @@ const syntheticSession = { id: sessionId, org_id: org, class_id: classId, teache
   starts_at: '2018-05-04T03:00:00Z', ends_at: '2018-05-04T04:00:00Z', status: 'scheduled', unscheduled: false, room_id: null };
 
 async function login(page: Page, email: string) {
-  await page.goto('/login');
+  await openSignIn(page);
   await page.locator('.language-switch select').selectOption('en');
   await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(email);
@@ -35,7 +36,10 @@ test('recovering a selected report focuses its note instead of the unrelated cla
     const url = new URL(req.url());
     const table = url.pathname.split('/').pop() ?? '';
     if (table === 'get_teaching_context') return route.fulfill({ json: { classes: [syntheticClass], profiles: [], class_members: [] } });
-    if (req.method() === 'GET' && url.searchParams.get('select') === '*') {
+    // Only paged operations reads: Auth also selects profiles/roles, and empty
+    // fixture tables must not replace its single-row account reads on navigation.
+    // Sessions use named columns to exclude private cancellation reasons.
+    if (req.method() === 'GET' && url.searchParams.has('select') && url.searchParams.has('order') && url.searchParams.has('limit')) {
       if (table === 'classes' && failMetadata) {
         failures++;
         return route.fulfill({ status: 503, json: { code: 'synthetic_failure', message: 'Synthetic metadata failure' } });

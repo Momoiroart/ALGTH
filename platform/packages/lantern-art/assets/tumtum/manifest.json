@@ -1,0 +1,640 @@
+{
+  "schemaVersion": 1,
+  "frameSize": [
+    192,
+    192
+  ],
+  "displaySizes": [
+    64,
+    96,
+    200
+  ],
+  "poster": "poster.webp",
+  "coordinateConvention": "fixed orthographic camera, feet grounded; root travel belongs to Director",
+  "clips": {
+    "idle": {
+      "durationMs": 4000,
+      "frameCount": 24,
+      "loop": true,
+      "image": "idle.webp",
+      "atlasSize": [
+        1536,
+        576
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0.0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 166.667
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 333.333
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 500.0
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 666.667
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 833.333
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1000.0
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1166.667
+        },
+        {
+          "x": 0,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1333.333
+        },
+        {
+          "x": 192,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1500.0
+        },
+        {
+          "x": 384,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1666.667
+        },
+        {
+          "x": 576,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 1833.333
+        },
+        {
+          "x": 768,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2000.0
+        },
+        {
+          "x": 960,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2166.667
+        },
+        {
+          "x": 1152,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2333.333
+        },
+        {
+          "x": 1344,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2500.0
+        },
+        {
+          "x": 0,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2666.667
+        },
+        {
+          "x": 192,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 2833.333
+        },
+        {
+          "x": 384,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3000.0
+        },
+        {
+          "x": 576,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3166.667
+        },
+        {
+          "x": 768,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3333.333
+        },
+        {
+          "x": 960,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3500.0
+        },
+        {
+          "x": 1152,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3666.667
+        },
+        {
+          "x": 1344,
+          "y": 384,
+          "w": 192,
+          "h": 192,
+          "timeMs": 3833.333
+        }
+      ]
+    },
+    "dig": {
+      "durationMs": 260,
+      "frameCount": 8,
+      "loop": false,
+      "image": "dig.webp",
+      "atlasSize": [
+        1536,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0.0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 37.143
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 74.286
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 111.429
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 148.571
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 185.714
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 222.857
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 260.0
+        }
+      ]
+    },
+    "plant": {
+      "durationMs": 220,
+      "frameCount": 7,
+      "loop": false,
+      "image": "plant.webp",
+      "atlasSize": [
+        1344,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0.0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 36.667
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 73.333
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 110.0
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 146.667
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 183.333
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 220.0
+        }
+      ]
+    },
+    "drip": {
+      "durationMs": 360,
+      "frameCount": 10,
+      "loop": false,
+      "image": "drip.webp",
+      "atlasSize": [
+        1536,
+        384
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0.0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 40.0
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 80.0
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 120.0
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 160.0
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 200.0
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 240.0
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 280.0
+        },
+        {
+          "x": 0,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 320.0
+        },
+        {
+          "x": 192,
+          "y": 192,
+          "w": 192,
+          "h": 192,
+          "timeMs": 360.0
+        }
+      ]
+    },
+    "fits": {
+      "durationMs": 240,
+      "frameCount": 8,
+      "loop": false,
+      "image": "fits.webp",
+      "atlasSize": [
+        1536,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0.0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 34.286
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 68.571
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 102.857
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 137.143
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 171.429
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 205.714
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 240.0
+        }
+      ]
+    },
+    "look": {
+      "durationMs": 240,
+      "frameCount": 8,
+      "loop": false,
+      "image": "look.webp",
+      "atlasSize": [
+        1536,
+        192
+      ],
+      "frames": [
+        {
+          "x": 0,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 0.0
+        },
+        {
+          "x": 192,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 34.286
+        },
+        {
+          "x": 384,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 68.571
+        },
+        {
+          "x": 576,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 102.857
+        },
+        {
+          "x": 768,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 137.143
+        },
+        {
+          "x": 960,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 171.429
+        },
+        {
+          "x": 1152,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 205.714
+        },
+        {
+          "x": 1344,
+          "y": 0,
+          "w": 192,
+          "h": 192,
+          "timeMs": 240.0
+        }
+      ]
+    }
+  },
+  "director": {
+    "highlightMs": 120,
+    "step": [
+      "dig",
+      "plant"
+    ],
+    "outer": [
+      "dig",
+      "plant"
+    ],
+    "work": [
+      "drip"
+    ],
+    "react": {
+      "fits": "fits",
+      "look": "look",
+      "saved": "poster",
+      "pattern": "poster"
+    },
+    "idle": "idle",
+    "stepActMs": 480,
+    "workActMs": 360,
+    "reactMs": 240
+  },
+  "fallback": "Lite/reduced motion use the unchanged approved flat FriendArt; no animated assets requested",
+  "files": {
+    "artsheet.webp": {
+      "bytes": 89072,
+      "sha256": "d8083360a496f6d13a1e62a1b01ab6608d014861ee848551db89ebb7529aa540"
+    },
+    "back.webp": {
+      "bytes": 13706,
+      "sha256": "539f75aa96c5496dba264abc84ea21c87ae3410619349dc165dd4cf104151094"
+    },
+    "dig.webp": {
+      "bytes": 41520,
+      "sha256": "391329a5d94b7b07e80306a7785d7277540c549d245ac558142b12bc5f9f2aa5"
+    },
+    "drip.webp": {
+      "bytes": 49132,
+      "sha256": "eafcd6eaa1ee3aaaa9ba2e8280eb04f58dfdd936ffac61c56b9e50cb0a140633"
+    },
+    "fits.webp": {
+      "bytes": 41508,
+      "sha256": "108e74f18205caa7bf49d4271e0804aea0747e3d8c04f8e4d9f6dc4893f534a8"
+    },
+    "front-left.webp": {
+      "bytes": 19928,
+      "sha256": "fd6c1acba73426b6e2b0d0b6db2e7f93f06917a91ad74d72a48e8b1186f226fb"
+    },
+    "front.webp": {
+      "bytes": 18916,
+      "sha256": "5980a8fb46d3bec472745e73de2601c6e0bf6ec3913824742ab45557fe59726a"
+    },
+    "idle.webp": {
+      "bytes": 124370,
+      "sha256": "66dac454bf518f313f5203ec5123bbd084663f78d47a28f6af75c1d93243212d"
+    },
+    "look.webp": {
+      "bytes": 39076,
+      "sha256": "0a4dd64737f1dc1a722a3e59801231541d473bacdec961290e9b148bd0f7987d"
+    },
+    "plant.webp": {
+      "bytes": 35486,
+      "sha256": "0ba12ed905e686387e85b93d46f95de0f26ef89a45641b727cba8203e8d8fd33"
+    },
+    "poster.webp": {
+      "bytes": 7024,
+      "sha256": "c5d65a2bb41880ae8eb71c555411afdefb3a0441e586b3b98323b94977b20cdf"
+    },
+    "reference-high.webp": {
+      "bytes": 16792,
+      "sha256": "cfa8e7100ef28b15a4416d4d87e0819a258004e9cab4a743dbf679e4b00f001d"
+    },
+    "side.webp": {
+      "bytes": 14008,
+      "sha256": "5f7fac98175143a1a40c6917e82e7fb0b3a31b657925a462066538a7ed37d145"
+    },
+    "three-quarter.webp": {
+      "bytes": 20474,
+      "sha256": "e23b041902f626cd3bc7aac54b6eb528f10532d53054f09ee7862615be1e0991"
+    },
+    "top.webp": {
+      "bytes": 11970,
+      "sha256": "3d2580d4f4c67c11a52fe399603b34308002a438ac307283661fbe761ffa68ad"
+    },
+    "tumtum.blend": {
+      "bytes": 233322,
+      "sha256": "6f99962178c23f54a5d6539e1991c8d4df69617cfac65f065255953e4cf4e967"
+    },
+    "tumtum.glb": {
+      "bytes": 282900,
+      "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
+    }
+  },
+  "runtimeBytes": 621016,
+  "glbBytes": 282900
+}

@@ -37,7 +37,9 @@ export interface SceneModel {
   /** How many example rounds the table gives. */
   given: number;
   /** The child's committed rounds (every cell written), oldest first, with their state; at most the last six (R10). */
-  slots: readonly { row: number; state: SlotState }[];
+  slots: readonly { row: number; state: SlotState; sprout: boolean }[];
+  /** Every committed round with its state (a scene that draws more than the six slots, the garden's beds, reads this). */
+  rounds: readonly { row: number; state: SlotState; sprout: boolean }[];
   /** Committed rounds before the six: the "earlier rounds" strip (written rounds only). */
   earlier: readonly number[];
   /** One plain next slot, no number (R2), until the goal is reached. */
@@ -62,6 +64,11 @@ export interface SceneModel {
   roundComplete: boolean;
   /** Numerals a scene may draw (R5): the child's own texts and the code's literals. Anything else is derived: never drawn. */
   allowed: ReadonlySet<string>;
+  /**
+   * The rounds whose loop-variable cell the child has written and settled (v2 plan 3.0: "plant on action"), examples
+   * excluded. Only whether the child wrote it counts, never whether it fits.
+   */
+  planted: readonly number[];
 }
 
 export interface SceneInput {
@@ -114,7 +121,16 @@ export function sceneModel(input: SceneInput): SceneModel {
   const { recipe, family, rows, row: r, col, example, chars, charTargets, settled = () => true, code = [] } = input;
   const viewsOf = (row: number) => rowViews(recipe, family, rows, row, chars, charTargets, row === r ? settled : undefined);
   const states = roundStates(input);
-  const committed = states.flatMap((state, k) => (k >= example && state ? [{ row: k, state }] : []));
+  // A seed sprouts (brief 1.2) when every box the code can check fits (and there is one); a look again never sprouts. The
+  // boxes it cannot check are the printed answer and values only an inner loop decides (2564 Q1's x): R7's walked waits for
+  // them, the plant does not. A line that reads them is checked with the child's own values (stage/c.ts sameRowSource: 2564
+  // Q1's sum = sum + x), so a wrong sum is a look again, never a sprout (Relief 16:39 P2 17 and 21).
+  const checkable = recipe.cells.filter(cell => cell.recipe).map(cell => cell.column);
+  // The chosen round sprouts only once every one of its boxes has settled: a box still being typed (even one the code cannot
+  // check, such as a printed letter) never grows the plant at the keystroke (Relief 00:28 P2 52: grow, vanish, regrow).
+  const sproutOf = (k: number, state: SlotState) => (k !== r || recipe.cells.every(cell => settled(cell.column))) && (state === 'walked'
+    || (state === 'saved' && checkable.length > 0 && checkable.every(c => viewsOf(k)[c]?.mark === 'fits')));
+  const committed = states.flatMap((state, k) => (k >= example && state ? [{ row: k, state, sprout: sproutOf(k, state) }] : []));
 
   // The goal (R2): the first round whose loop cell the child wrote and whose check, with the child's values, is false.
   const loop = recipe.loop;
@@ -131,6 +147,15 @@ export function sceneModel(input: SceneInput): SceneModel {
       const mark = viewsOf(k)[loop.column]?.mark;
       goal = !recipe.cells[loop.column]?.recipe ? 'saved' : mark === 'fits' ? 'reached' : mark === 'look' ? 'look' : 'fog';
       break;
+    }
+  } else if (recipe.ends) {
+    // An event-row table (2560 Q3): the first row whose own counter fails the printed check. The counter there is never
+    // checked, so the goal stays fogged with the saved chip and the hand-in decides (Relief 20:29).
+    const { check, name, column } = recipe.ends;
+    for (let k = example; k < rows.length; k++) {
+      const value = norm(rows[k]?.[column]);
+      if (!value || isDash(value) || (k === r && !settled(column))) continue;
+      if (family.holds(check, { [name]: value }, chars) === false) { goal = 'saved'; break; }
     }
   }
 
@@ -175,17 +200,20 @@ export function sceneModel(input: SceneInput): SceneModel {
     name: indexName, text: valueAt(recipe, rows, indexName, r, col).value,
     values: [...new Set(committed.flatMap(slot => indexColumns.map(c => norm(rows[slot.row][c]))).filter(Boolean))],
   } : null;
+  // Planted: the loop's own variable (or an event table's counter, else the first row-start cell) written and settled.
+  const plantAt = recipe.loop?.column ?? recipe.ends?.column ?? Math.max(0, recipe.cells.findIndex(cell => cell.kind === 'start'));
+  const planted = rows.flatMap((each, k) => (k >= example && written(each[plantAt]) && (k !== r || settled(plantAt)) ? [k] : []));
   const allowed = codeLiterals(code);
   for (const each of rows) for (const cell of each) for (const match of norm(cell).matchAll(/\d+/g)) allowed.add(match[0]);
 
   return {
     shape: shapeOf(recipe), row: r, col, given: example,
-    slots: committed.slice(-SCENE_SLOTS), earlier: committed.slice(0, -SCENE_SLOTS).map(slot => slot.row),
+    slots: committed.slice(-SCENE_SLOTS), rounds: committed, earlier: committed.slice(0, -SCENE_SLOTS).map(slot => slot.row),
     next: goal !== 'reached', nextRow, beds, index, mok: committed.length, goal, holders,
     tray: written(mine) ? { name: current?.target ?? '', text: mine, mark: markOf(col) } : null,
     unit: current?.unit ?? null, plate: current?.text ?? '',
     roundComplete: views.length > 0 && views.every(view => view.mark === 'fits'),
-    allowed,
+    allowed, planted,
   };
 }
 
