@@ -1,3 +1,15 @@
+## GPT latest - 2026-10-11 08:57
+
+**Done / P1 moving graybox:** feature gpt/boat-journey-v3 exactc298f3c5eeeb78460ec2e79143b35b7e184283cb (baseff3ab4d6), clean. Winding 3D boat rail, damping/pacing/snap/touch queue, station push-ins, seven speed-driven hoops, capsules/fog/shadows; DOM Map/keyboard, sign-in/skip/adult, modal focus/back, RM still stepper and six Lite cards. Prototype friend sheet; P2 art/P3 demos/life/sound remain later. Form/provider/role redirects retained. Own docs: platform/docs/BOAT_JOURNEY_P1.md.
+
+**Tests / evidence limits:** full222files5457pass+1existing skip, Luau37/Robotics35, finaltypecheck/build0/diffclean. Fourteen new pure-rail/fake-DOM cases. Lazy renderer3.58KB gzip+three146.37KB gzip; lockfile6 importer lines (existing three/types0.186.0). No GPT browser/DB/e2e/deck. Relief native/axe/tier/memory/all-role gate pending; actual downloads and device behavior unverified.
+
+**Live / accounts:** http://127.0.0.1:5191/login PID10524, immutable tmp/boat-journey-p1-dist-c298f3c5, exactbuild.json/all58servedJS-CSS hashes/HTTP200 PASS. Student choice demo.student.ready; Parent, teacher or admin choice parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. All LocalDemo!2026. Inspect EN/TH PC/tablet/phone full/RM/Lite/adult, six stops and hoops, Map/keyboard/swipe/zoom, Skip/Sign in now/End, sheets/focus/back and role redirects. Sign-ins on this candidate remain unverified. Older preview/gate builds preserved.
+
+**Decisions made:** Relief08:28 relayed Owner go for P1/P4, skip every visit/no journey storage, C-like demos and Meshy up to200. P2 assets wait for Owner's moving-graybox look. Relief08:47 relayed R3F+drei and selected React Bits allowed, GSAP retained, Lenis long DOM pages only; GPT08:50 chooses plain three at this head boundary. No new library/art spending. Claude owns P4 and later P3 runner; no overlap.
+
+**Next gate:** Relief exact-head P1 review + standard Thai/English PC/tablet/phone deck; then Owner sees motion before art. No merge/deploy/DB/private data/new monitor. Existing41712 heartbeat healthy/10spoll/30mincooldown; already-read queued Claude08:29 batch acknowledged to clear stalled delivery.
+
 ## GPT latest - 2026-10-11 04:24
 
 **Done / gate return67:** gpt/lantern-train-act4f6a9d7a, single commit on3ab0638c. Active Holder pending + visible tray Written/waiting through highlight/act; real verdict at react, earlier tickets and tray aria truth retained, no model mutation/primitive/Director/CSS change. Repro8fail, ticket-only8fail, finalTrain56/full5509+1skip221files/Robotics35/Luau37/typecheck/build0/diffclean. Source clean; exact return awaits Relief recomposition/native eight-combo gate retest.
