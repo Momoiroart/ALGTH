@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { cue } from '@algorithmics/course-sdk';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
 
@@ -20,10 +21,11 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
   useEffect(() => {
     const container = host.current!;
     let renderer: THREE.WebGLRenderer;
-    try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); }
+    // The shared rules (student-side motion plan §3, Luau 1): the page's tier ceiling and its sharpness cap (set by the
+    // loop below), drawing only when something moves, shadows on High and Medium only.
+    try { renderer = new THREE.WebGLRenderer({ antialias: pageQuality.tier !== 'low', alpha: true }); }
     catch { setFailed(true); return; }
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.enabled = pageQuality.tier !== 'low';
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setClearColor('#dceef4', 1);
     renderer.domElement.setAttribute('aria-label', lang === 'en' ? 'Bridge scene. Select objects using Explorer below.' : 'ฉากสะพาน เลือกวัตถุได้จาก Explorer ด้านล่าง');
@@ -41,6 +43,9 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     controls.maxDistance = freeRoam ? 65 : 45;
     controls.maxPolarAngle = Math.PI / 2.3;
     controls.update();
+    let orbiting = false;
+    controls.addEventListener('start', () => { orbiting = true; busy(); });
+    controls.addEventListener('end', () => { orbiting = false; });
     const skyLight=new THREE.HemisphereLight('#f4fbff', '#87aa76', 2.3);scene.add(skyLight);
     const sun = new THREE.DirectionalLight('#ffffff', 3);
     sun.position.set(-6, 18, 12); sun.castShadow = true;
@@ -198,7 +203,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       else if (placement.current.placing) { controls.enabled = false; event.stopImmediatePropagation(); }
     };
     const pointerMove = (event: PointerEvent) => {
-      if (!dragged) return; const point = locationOnIsland(event); if (point) { dragged.position.x = point.x; dragged.position.z = point.z; }
+      if (!dragged) return; const point = locationOnIsland(event); if (point) { dragged.position.x = point.x; dragged.position.z = point.z; loop.wake(); }
     };
     const pointerUp = (event: PointerEvent) => {
       if(travelMode!=='build')return;
@@ -211,23 +216,23 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       controls.enabled = true;
       if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId);
     };
-    const pointerCancel = () => { if (dragged) dragged.position.copy(original); dragged = null; controls.enabled = true; };
+    const pointerCancel = () => { if (dragged) dragged.position.copy(original); dragged = null; controls.enabled = true; loop.wake(); };
     renderer.domElement.addEventListener('pointerdown',pointerDown,true);
     renderer.domElement.addEventListener('pointermove',pointerMove);
     renderer.domElement.addEventListener('pointerup',pointerUp);
     renderer.domElement.addEventListener('pointercancel',pointerCancel);
     const directionFor=(key:string)=>({w:'up',ArrowUp:'up',s:'down',ArrowDown:'down',a:'left',ArrowLeft:'left',d:'right',ArrowRight:'right',q:'rise',e:'sink'} as Record<string,string>)[key];
-    const onKeyDown=(event:KeyboardEvent)=>{const direction=directionFor(event.key.length===1?event.key.toLowerCase():event.key);if(direction&&travelMode!=='build'){event.preventDefault();held.add(direction);}};
+    const onKeyDown=(event:KeyboardEvent)=>{const direction=directionFor(event.key.length===1?event.key.toLowerCase():event.key);if(direction&&travelMode!=='build'){event.preventDefault();held.add(direction);busy();}};
     const onKeyUp=(event:KeyboardEvent)=>{const direction=directionFor(event.key.length===1?event.key.toLowerCase():event.key);if(direction)held.delete(direction);};
     const release=()=>held.clear();
     renderer.domElement.tabIndex=0;
     renderer.domElement.addEventListener('keydown',onKeyDown);renderer.domElement.addEventListener('keyup',onKeyUp);renderer.domElement.addEventListener('blur',release);window.addEventListener('blur',release);document.addEventListener('visibilitychange',release);
     api.current = {
-      travel: mode=>{travelMode=mode;held.clear();controls.enabled=true;controls.enablePan=mode==='camera';controls.minDistance=mode==='build'?18:8;if(mode==='walk'){camera.position.add(walkPosition.clone().sub(controls.target));controls.target.copy(walkPosition);controls.update();}},
-      move:(direction,active)=>{if(active)held.add(direction);else held.delete(direction);},
-      home:()=>{held.clear();walkPosition.set(-9,0,0);avatarTargetX=0;avatar.position.set(0,0,0);camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.target.set(0,0,0);controls.update();setPosition({x:-9,z:0});},
-      upgrades:buildExpansion,
-      simulate: data => { avatarTargetX = (data?.x ?? -9)+9; avatarTargetScale = (data?.health ?? 100)<=0 ? .15 : 1; },
+      travel: mode=>{travelMode=mode;held.clear();controls.enabled=true;controls.enablePan=mode==='camera';controls.minDistance=mode==='build'?18:8;if(mode==='walk'){camera.position.add(walkPosition.clone().sub(controls.target));controls.target.copy(walkPosition);controls.update();}loop.wake();},
+      move:(direction,active)=>{if(active){held.add(direction);busy();}else held.delete(direction);},
+      home:()=>{held.clear();walkPosition.set(-9,0,0);avatarTargetX=0;avatar.position.set(0,0,0);camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.target.set(0,0,0);controls.update();setPosition({x:-9,z:0});loop.wake();},
+      upgrades:ids=>{buildExpansion(ids);loop.wake();},
+      simulate: data => { avatarTargetX = (data?.x ?? -9)+9; avatarTargetScale = (data?.health ?? 100)<=0 ? .15 : 1; busy(); },
       update: (values, selection) => {
         for (const id of Object.keys(pieces) as PartId[]) {
           const mesh = pieces[id], part = values[id];
@@ -240,32 +245,22 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
         }
         ring.position.copy(pieces[selection].position);
         ring.scale.set(selection === 'Gate' ? .14 : 1, selection === 'Gate' ? 4 : 1, selection === 'Gate' ? 1.4 : 1);
+        loop.wake();
       },
-      reset: () => { camera.position.copy(home); controls.target.set(0, 0, 0); controls.update(); },
+      reset: () => { camera.position.copy(home); controls.target.set(0, 0, 0); controls.update(); loop.wake(); },
       cosmetics: cos => {
         torso.material.color.set(cos.shirt);
         legL.material.color.set(cos.pants); legR.material.color.set(cos.pants);
         buildHat(cos.hat); buildProps(cos.props);
+        // A new item grows in over 350 ms.
+        busy();
       },
     };
-    api.current.upgrades(upgrades);
-    api.current.simulate(metrics);
-    api.current.update(state, selected);
-    api.current.cosmetics(cosmetics);
     let firstSize=true;
-    const resize = new ResizeObserver(() => {
-      const { width, height } = container.getBoundingClientRect();
-      renderer.setSize(width, height);
-      camera.aspect = width / Math.max(height, 1); camera.updateProjectionMatrix();
-      if(firstSize&&freeRoam&&width>0&&height>0){camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.update();firstSize=false;}
-    });
-    resize.observe(container);
-    let frame = 0;
     const motion = matchMedia('(prefers-reduced-motion: reduce)');
-    let previousTime=performance.now(), lastPositionUpdate=0;
-    const draw = () => {
-      const now=performance.now(),dt=Math.min(.05,(now-previousTime)/1000);previousTime=now;
-      if (!document.hidden && container.clientHeight>0) {
+    let lastPositionUpdate=0;
+    // Walking or flying the camera with held keys; true while a key is held.
+    const travel = (dt: number, now: number) => {
         if(freeRoam&&travelMode!=='build'&&held.size){
           const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
           const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0));
@@ -281,29 +276,73 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
             const nextTarget=controls.target.clone().add(direction);nextTarget.x=THREE.MathUtils.clamp(nextTarget.x,-20,20);nextTarget.y=THREE.MathUtils.clamp(nextTarget.y,0,12);nextTarget.z=THREE.MathUtils.clamp(nextTarget.z,-15,10);
             camera.position.add(nextTarget.clone().sub(controls.target));controls.target.copy(nextTarget);
           }
+          return true;
         }
-        avatar.position.x += (avatarTargetX-avatar.position.x)*(motion.matches?1:.08);
-        avatar.scale.y += (avatarTargetScale-avatar.scale.y)*(motion.matches?1:.08);
-        if (!motion.matches) {
-          const time = performance.now()/1000;
-          ambience.children.forEach((cloud,i)=>{cloud.position.x=-15+i*7+Math.sin(time*.1+i)*2;});
-          flowers.forEach((flower,i)=>{flower.rotation.y=time*.5+i;});
-          legL.rotation.x=freeRoam&&travelMode==='walk'&&held.size?Math.sin(time*10)*.15:0;legR.rotation.x=-legL.rotation.x;
-          hatGroup.position.y = 2.85 + Math.sin(time*2)*.06;
-          decor.children.forEach((item,i) => {
-            if (item === dragged) return;
-            item.position.y = Math.sin(time*1.6+i)*.09;
-            const age = Math.min(1,(performance.now()-item.userData.born)/350);
-            item.scale.setScalar(.75+.25*Math.sin(age*Math.PI/2));
-          });
-        }
-        controls.update(); renderer.render(scene,camera);
-      }
-      frame = requestAnimationFrame(draw);
+        return false;
     };
-    draw();
+    // The avatar eases to the run's place and size (at once with reduced motion); true while it still moves.
+    const settle = () => {
+      avatar.position.x += (avatarTargetX-avatar.position.x)*(motion.matches?1:.08);
+      avatar.scale.y += (avatarTargetScale-avatar.scale.y)*(motion.matches?1:.08);
+      if (Math.abs(avatarTargetX-avatar.position.x) < .002) avatar.position.x = avatarTargetX;
+      if (Math.abs(avatarTargetScale-avatar.scale.y) < .002) avatar.scale.y = avatarTargetScale;
+      return avatar.position.x !== avatarTargetX || avatar.scale.y !== avatarTargetScale;
+    };
+    // The world's quiet life (clouds, flowers, the hat, floating items, a new item growing in): none with reduced motion.
+    const ambient = (now: number) => {
+      if (motion.matches) return false;
+      const time = now/1000;
+      ambience.children.forEach((cloud,i)=>{cloud.position.x=-15+i*7+Math.sin(time*.1+i)*2;});
+      flowers.forEach((flower,i)=>{flower.rotation.y=time*.5+i;});
+      legL.rotation.x=freeRoam&&travelMode==='walk'&&held.size?Math.sin(time*10)*.15:0;legR.rotation.x=-legL.rotation.x;
+      hatGroup.position.y = 2.85 + Math.sin(time*2)*.06;
+      let growing = false;
+      decor.children.forEach((item,i) => {
+        if (item === dragged) return;
+        item.position.y = Math.sin(time*1.6+i)*.09;
+        const age = Math.min(1,(now-item.userData.born)/350); if (age < 1) growing = true;
+        item.scale.setScalar(.75+.25*Math.sin(age*Math.PI/2));
+      });
+      return growing;
+    };
+    const loop = createRenderLoop({
+      canvas: renderer.domElement, renderer,
+      draw: () => {
+        // A step down to Low (or a Low ceiling) turns the shadows off; the materials rebuild once.
+        const shadows = loop.tier === 'high' || loop.tier === 'medium';
+        if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; materials.forEach(each => { each.needsUpdate = true; }); scene.traverse(child => { const mat = (child as THREE.Mesh).material; if (mat && !Array.isArray(mat)) mat.needsUpdate = true; }); }
+        renderer.render(scene, camera);
+      },
+      resize: (width, height) => {
+        camera.aspect = width / Math.max(height, 1); camera.updateProjectionMatrix();
+        if(firstSize&&freeRoam&&width>0&&height>0){camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.update();firstSize=false;}
+      },
+      // The probe found the device too slow, or the context was lost: the page's text fallback.
+      onLost: () => { renderer.domElement.hidden = true; setFailed(true); },
+    });
+    // One busy tick at a time: it runs every frame while keys are held, the pointer orbits, the damping settles, the avatar
+    // eases or an item grows in, then the loop drops to the idle life (24 fps at most) or to nothing at all.
+    let ticking = false;
+    function busy() {
+      if (ticking) return;
+      ticking = true;
+      loop.animate((gap, now) => {
+        const dt = Math.min(.05, gap);
+        const moving = travel(dt, now); const easing = settle(); const growing = ambient(now); const orbit = controls.update();
+        ticking = moving || easing || growing || orbit || orbiting;
+        return ticking;
+      });
+    }
+    const idleLife = () => loop.idle(motion.matches ? null : () => ambient(performance.now()));
+    // The first state, once the loop exists (its changes draw through it).
+    api.current.upgrades(upgrades);
+    api.current.simulate(metrics);
+    api.current.update(state, selected);
+    api.current.cosmetics(cosmetics);
+    idleLife(); motion.addEventListener('change', idleLife);
+    busy();
     return () => {
-      cancelAnimationFrame(frame); resize.disconnect(); controls.dispose();
+      motion.removeEventListener('change', idleLife); controls.dispose();
       renderer.domElement.removeEventListener('pointerdown', pointerDown, true);
       renderer.domElement.removeEventListener('pointerup', pointerUp);
       renderer.domElement.removeEventListener('pointermove', pointerMove);
@@ -313,7 +352,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       clearGroup(hatGroup); clearGroup(decor);
       geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose());
       grid.geometry.dispose(); (grid.material as THREE.Material).dispose();
-      renderer.dispose(); renderer.domElement.remove(); api.current = null;
+      loop.dispose(); renderer.domElement.remove(); api.current = null;
     };
   }, []);
   useEffect(() => { api.current?.update(state, selected); }, [state, selected]);

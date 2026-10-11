@@ -105,6 +105,9 @@ importers:
       '@algorithmics/course-sdk':
         specifier: workspace:*
         version: link:../../packages/course-sdk
+      '@algorithmics/stage3d':
+        specifier: workspace:*
+        version: link:../../packages/stage3d
       '@codemirror/autocomplete':
         specifier: 6.20.3
         version: 6.20.3
