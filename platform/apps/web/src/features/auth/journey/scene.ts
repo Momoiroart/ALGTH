@@ -99,7 +99,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const beaconRing = mesh(islands[5]!, geometry(new THREE.RingGeometry(.95, 1, 32)), shadowMat, 0, .32, 0);
   beaconRing.rotation.x = -Math.PI / 2;
   const metLights = Array.from({ length: 4 }, (_, i) => mesh(islands[5]!, ball, light, -1.2 + i * .8, .7, 2.3, .11));
-  const hoops = new THREE.Group(); scene.add(hoops);
+  const hoops = new THREE.Group(); hoops.name = 'navigation-hoops'; scene.add(hoops);
   const markedHoop = new THREE.Group(); mesh(markedHoop, hoopGeo, light, 0, 0, 0); markRing(markedHoop, 4.6); markedHoop.updateMatrixWorld(true);
   const hoopParts = markedHoop.children.map(child => (child as THREE.Mesh).geometry.clone().applyMatrix4(child.matrixWorld));
   const markedGeometry = geometry(mergeGeometries(hoopParts)); hoopParts.forEach(g => g.dispose());
@@ -155,7 +155,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       beaconRing.visible = index === 5; beaconRing.scale.setScalar(calm ? 2.5 : 1 + Math.min(1.5, beaconAge * .8));
       metLights.forEach((lamp, i) => { lamp.visible = index === 5 && !!view.met?.includes(i + 1) && (calm || beaconAge >= i * .2); });
       for (const ripple of ripples) { if (!calm) ripple.age += dt / 1000; ripple.mesh.visible = ripple.age < .8; ripple.mesh.scale.setScalar(.15 + ripple.age * 1.3); }
-      hoops.visible = p > 0.45 && p < 0.76;
+      hoops.visible = !view.sheet && p > 0.45 && p < 0.76;
       const point = path.getPoint(p), ahead = path.getPoint(Math.min(1, p + 0.015)), tangent = ahead.clone().sub(point).normalize();
       boat.position.copy(point); boat.position.y = 0.12 + (calm ? 0 : Math.sin(elapsed * 1.7) * 0.055); boat.rotation.y = Math.atan2(-tangent.x, -tangent.z);
       lantern.scale.setScalar(.09 * (view.held ? 1.8 : 1));

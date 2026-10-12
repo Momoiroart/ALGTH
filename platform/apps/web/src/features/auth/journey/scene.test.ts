@@ -115,6 +115,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     const p = await mount(quality, width, height, { calm: false, paused: false, sheet: true, focus: 3, held: false });
     p.rail.go(3, true); p.scene.wake(); frame(100);
     const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
+    expect(scene.getObjectByName('navigation-hoops')!.visible).toBe(false);
     const island = scene.getObjectByName('tao-friend')!.parent!;
     for (const x of [-4.7, 4.7]) for (const y of [.4, 1.8]) {
       const point = island.localToWorld(new THREE.Vector3(x, y, .45)).project(camera);
