@@ -6,6 +6,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { mountTrainEnvironment } from './trainWorld.ts';
 import type { Stage } from './stage3d.ts';
+import { carX, TRAIN_ENVIRONMENT_DISTANCE } from './train3d.ts';
 
 const live = new URL('./island-assets/', import.meta.url);
 const art = new URL('../../../../../art/island-world-r12/', import.meta.url);
@@ -50,18 +51,72 @@ function textureBytes(asset: ReturnType<typeof read>) {
     return sum + width * height * 4 * 4 / 3;
   }, 0);
 }
-let asset: GLTF;
+async function geometryOnly(name: string) {
+  const { doc, binary } = read(name);
+  delete doc.images; delete doc.textures; delete doc.samplers; doc.materials = [];
+  for (const mesh of doc.meshes) for (const primitive of mesh.primitives) delete primitive.material;
+  doc.extensionsRequired = (doc.extensionsRequired ?? []).filter((extension: string) => !['KHR_texture_basisu', 'EXT_texture_webp'].includes(extension));
+  const json = Buffer.from(JSON.stringify(doc)), padded = Buffer.alloc(Math.ceil(json.length / 4) * 4, 32); padded.set(json);
+  const packed = Buffer.alloc(28 + padded.length + binary.length);
+  packed.write('glTF'); packed.writeUInt32LE(2, 4); packed.writeUInt32LE(packed.length, 8);
+  packed.writeUInt32LE(padded.length, 12); packed.write('JSON', 16); padded.copy(packed, 20);
+  packed.writeUInt32LE(binary.length, 20 + padded.length); packed.write('BIN\0', 24 + padded.length); binary.copy(packed, 28 + padded.length);
+  return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(packed.buffer.slice(packed.byteOffset, packed.byteOffset + packed.byteLength), '');
+}
+let asset: GLTF, taoAsset: GLTF, cartAsset: GLTF;
 beforeAll(async () => {
   const { bytes } = read('train-environment-r12.glb');
   asset = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  [taoAsset, cartAsset] = await Promise.all([geometryOnly('tao.glb'), geometryOnly('train-cart.glb')]);
 });
 afterAll(() => {
   const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();
-  asset?.scene.traverse(node => {
+  for (const model of [asset, taoAsset, cartAsset]) model?.scene.traverse(node => {
     if (!(node instanceof THREE.Mesh)) return;
     geometries.add(node.geometry); (Array.isArray(node.material) ? node.material : [node.material]).forEach(material => materials.add(material));
   });
   geometries.forEach(geometry => geometry.dispose()); materials.forEach(material => material.dispose());
+});
+
+it.each([[627, 190], [360, 168]])('frames the packed roof, Tao and four car labels at %ix%i without changing the inspection target', (width, height) => {
+  const stageSource = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8');
+  expect(stageSource).toContain('new THREE.PerspectiveCamera(38, 1, 0.1, 240)');
+  expect(stageSource).toContain('new THREE.Vector3(0, 2.9, 6.3)');
+  expect(stageSource).toContain('camera.lookAt(look.x, look.y + 0.4, look.z)');
+  const trainSource = readFileSync(new URL('./train3d.ts', import.meta.url), 'utf8');
+  expect(trainSource).toContain('stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72)');
+  const camera = new THREE.PerspectiveCamera(38, width / height, .1, 240), distance = TRAIN_ENVIRONMENT_DISTANCE;
+  camera.position.set(.4, .95 + 2.9 * distance, .2 + 6.3 * distance); camera.lookAt(.4, 1.35, .2); camera.updateMatrixWorld(true);
+  const project = (world: THREE.Vector3) => { const p = world.clone().project(camera); return { x: (p.x + 1) * width / 2, y: (1 - p.y) * height / 2 }; };
+  asset.scene.updateMatrixWorld(true);
+  const roof: number[] = [];
+  asset.scene.getObjectByName('train-environment')!.traverse(node => {
+    if (!(node instanceof THREE.Mesh)) return;
+    const positions = node.geometry.getAttribute('position');
+    for (let i = 0; i < positions.count; i++) {
+      const world = new THREE.Vector3().fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld);
+      const p = project(world);
+      if (world.y > 2.2 && p.x >= 0 && p.x <= width) roof.push(p.y);
+    }
+  });
+  expect(roof.length).toBeGreaterThan(100);
+  expect(Math.min(...roof), 'actual visible roof silhouette clears the canvas top').toBeGreaterThanOrEqual(4);
+  const tao = taoAsset.scene.clone(true); tao.position.set(1.6, 0, -.95); tao.rotation.y = -.55; tao.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(tao), points: { x: number; y: number }[] = [];
+  for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) points.push(project(new THREE.Vector3(x, y, z)));
+  const top = Math.min(...points.map(p => p.y)), bottom = Math.max(...points.map(p => p.y));
+  expect(top).toBeGreaterThan(8); expect(bottom).toBeLessThan(height - 8);
+  expect(bottom - top, 'Tao remains a readable guide').toBeGreaterThanOrEqual(32);
+  const size = new THREE.Box3().setFromObject(cartAsset.scene).getSize(new THREE.Vector3());
+  const carHeight = size.y * 1.2 / Math.max(size.x, size.z);
+  const labels = Array.from({ length: 4 }, (_, k) => project(new THREE.Vector3(carX(k), carHeight * .3, .46)));
+  for (let k = 0; k < labels.length; k++) {
+    const label = labels[k]!;
+    expect(label.x).toBeGreaterThanOrEqual(24); expect(label.x).toBeLessThanOrEqual(width - 24);
+    // Labels translate upward from their low carriage anchor; retain the complete44px target.
+    expect(label.y - 44).toBeGreaterThan(0); expect(label.y).toBeLessThan(height - 4);
+    if (k) expect(label.x - labels[k - 1]!.x).toBeGreaterThanOrEqual(44);
+  }
 });
 
 it('ships the qualified native pin and accounts for each downloaded model and atlas once', () => {

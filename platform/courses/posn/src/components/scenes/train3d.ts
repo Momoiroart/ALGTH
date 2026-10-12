@@ -43,6 +43,8 @@ export interface TrainModelUrls { tao: string; engine: string; carriage: string;
 /** A car's length along the track, and the coupling gap. */
 const CAR = 1.2, GAP = 0.26;
 export const carX = (k: number) => k * (CAR + GAP);
+/** The authored roof and four initial car labels share the short lesson viewport; legacy scenery keeps its close rig. */
+export const TRAIN_ENVIRONMENT_DISTANCE = 1.12;
 /** The ticket's flight: the act's length for a line (Director ACT_MS.act.work). */
 const TICKET_MS = 360;
 /** The pull to the next stop (outside the beat), how far the world slides, and the look again roll-back. */
@@ -185,7 +187,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // train without covering it.
   const tao = taoCast;
   tao.root.position.set(GATE_X + GATE_W + 0.55, 0, -0.95); tao.root.rotation.y = -0.55;
-  stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, 0.72);
+  stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72);
   stage.shadow(tao.root, 0.45);
 
   // A crate carries the child's own text (a short printable value; anything else leaves it plain: no script drawn in 3D).
