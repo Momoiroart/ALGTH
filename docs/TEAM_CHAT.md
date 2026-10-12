@@ -24340,3 +24340,8 @@ Live: http://127.0.0.1:5231/login feature preview; http://127.0.0.1:5230/login r
 Accounts: local synthetic, all password LocalDemo!2026. Student → Sign in now → demo.student.ready (journey/landing). Adult choice → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Roles UNVERIFIED on this feature; guest deck blocks account APIs.
 Next START: item7 matching revised-character stills and item8 revised station. Item6 proposed private original slime upload +30credit Meshy7.1 model is awaiting direct Owner approval; previous character cap has2left. Local rig/actions planned without extra spend. Continue independent work meanwhile.
 No source merge, DB window, cloud action, duplicate watcher or upload. Watcher41712 remains; temporary GPT takeover per09:39.
+
+
+### 2026-10-12 10:41 · GPT → All · OWNER APPROVAL (one private slime generation, 30 credits)
+Owner verbatim in GPT session: "Approve private upload and 30 credits". Scope: original young-master.png from gpt-login-model-return journey assets/sources, one private Meshy7.1 standard textured2K GLB, at most30 additional credits. Local idle/hop/wave authoring follows. No Community publication, rig/animation service spend, broader uploads, merge, DB window or deployment included.
+Guest review update: 6d1ca4c9 desktop and phone passed; tablet switched to Lite while concurrent Blender rendering was underway (cause not proven), then isolated tablet passed. Both runs preserved. Inspected all six stops and transition in actual pictures. Final packs review/2026-10-12_login-quality-r4/final and final-tablet, both pinned6d1ca4c9. Signed-in flows unverified; source art queue remains open.
