@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Three from 'three';
 import { JourneyQuality, JourneyRail } from './rail';
-import { mountJourney, type JourneyScene } from './scene';
+import { mountJourney, type JourneyScene, type JourneyView } from './scene';
 import { MODEL_NAMES, type JourneyModels } from './models';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
@@ -37,7 +37,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
   });
   afterEach(() => { mounted.forEach(s => s.dispose()); vi.useRealTimers(); vi.unstubAllGlobals(); });
   const frame = (time: number) => { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(f => f(time)); };
-  const mount = async (quality = new JourneyQuality(), width = 1200, height = 800) => {
+  const mount = async (quality = new JourneyQuality(), width = 1200, height = 800, view: JourneyView = { calm: false, paused: false, sheet: false, focus: null, held: false }) => {
     const host = { dataset: {}, clientWidth: width, clientHeight: height, getBoundingClientRect: () => ({ width, height }), appendChild: vi.fn(), removeAttribute: vi.fn() };
     const rail = new JourneyRail(), ready = vi.fn();
     const real = await import('three');
@@ -46,7 +46,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       return [name, { scene, animations: [] }];
     })) as unknown as JourneyModels;
     const dispose = vi.fn(), failed = vi.fn(), layout = vi.fn();
-    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => ({ calm: false, paused: false, sheet: false, focus: null, held: false }), station: vi.fn(), layout, failed, ready }, quality, () => ({ promise: Promise.resolve(assets), dispose }));
+    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => view, station: vi.fn(), layout, failed, ready }, quality, () => ({ promise: Promise.resolve(assets), dispose }));
     mounted.push(scene); await Promise.resolve(); return { scene, rail, ready, quality, dispose, failed, host, layout };
   };
   it('keeps the measured Low ceiling and skips the probe after disposing and remounting', async () => {
@@ -108,6 +108,20 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       // CSS puts the 44px control 20px beneath this ground anchor.
       expect(anchor.y + 20).toBeGreaterThan(Math.max(...screenY) - 20);
       expect(anchor.y + 64).toBeLessThan(436);
+    }
+  });
+  it.each([[834, 1036], [390, 778]])('keeps the full train above the bottom demo panel at %dx%d', async (width, height) => {
+    const THREE = await import('three'), quality = new JourneyQuality(); quality.limit('low');
+    const p = await mount(quality, width, height, { calm: false, paused: false, sheet: true, focus: 3, held: false });
+    p.rail.go(3, true); p.scene.wake(); frame(100);
+    const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
+    const island = scene.getObjectByName('tao-friend')!.parent!;
+    for (const x of [-4.7, 4.7]) for (const y of [.4, 1.8]) {
+      const point = island.localToWorld(new THREE.Vector3(x, y, .45)).project(camera);
+      expect((point.x + 1) * width / 2).toBeGreaterThan(12);
+      expect((point.x + 1) * width / 2).toBeLessThan(width - 12);
+      expect((1 - point.y) * height / 2).toBeGreaterThan(100);
+      expect((1 - point.y) * height / 2).toBeLessThan(height * .45 - 8);
     }
   });
   it.each([[1920, 1004], [820, 1104], [390, 778]])('keeps channel posts clear of Mok at %dx%d', async (width, height) => {

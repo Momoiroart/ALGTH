@@ -128,7 +128,8 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const coarse = matchMedia('(pointer: coarse)').matches;
   const nav = navigator as Navigator & { deviceMemory?: number };
   tier = quality.tier ?? (coarse ? 'low' : 'medium');
-  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (camera.aspect < .8) camera.setViewOffset(width, height, 0, height * .18, width, height);
+  let viewportWidth = 1;
+  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); viewportWidth = width; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (cb.read().sheet && width <= 900 || camera.aspect < .8) camera.setViewOffset(width, height, 0, height * (cb.read().sheet && width <= 900 ? .26 : .18), width, height);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
@@ -139,6 +140,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     raf = 0; if (disposed || !visible || document.hidden) return;
     try {
       const view = cb.read(), firstFrame = !last, gap = last ? now - last : 16.67, dt = Math.min(100, gap); last = now;
+      if (view.sheet !== previousSheet) resize();
       const calm = view.calm || view.paused, active = rail.moving || camera.position.distanceTo(desired) > 0.005;
       if (calm && rail.moving) rail.go(rail.destination, true);
       if (!view.sheet && !view.paused) rail.tick(dt);
@@ -163,10 +165,13 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       // Portrait reserves the upper scene for the friend, above the fixed caption.
       // Off-axis projection preserves a level view rather than tilting down at a hat.
       const planting = index === 2 && !!view.demo?.running;
-      const trainDemo = view.focus === 3 && view.sheet;
-      const land = trainDemo ? islands[3]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = camera.aspect < 0.8;
+      const trainDemo = view.focus === 3 && view.sheet, bottomSheet = view.sheet && viewportWidth <= 900;
+      const land = trainDemo ? islands[3]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = bottomSheet || camera.aspect < 0.8;
       const focus = view.focus !== null && view.sheet;
-      const landCamera = land.clone().add(portrait
+      // Bottom panels cover 55% of the scene. Fit the complete train across the remaining upper stage.
+      const landCamera = land.clone().add(trainDemo && bottomSheet
+        ? new THREE.Vector3(.5, 2.4, Math.max(13, 11 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect)))
+        : portrait
         ? new THREE.Vector3(3.2, .8, 10.5)
         : new THREE.Vector3(focus && !planting && !trainDemo ? 2.4 : 4.5, trainDemo ? 3.2 : planting ? 3 : focus ? .6 : 1.8, trainDemo ? 12.5 : focus && !planting ? 4.8 : 7.5));
       desired.lerp(landCamera, focus ? 1 : proximity);
