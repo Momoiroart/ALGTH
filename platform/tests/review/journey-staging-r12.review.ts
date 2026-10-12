@@ -16,7 +16,7 @@ async function shot(page: Page, info: TestInfo, locale: string, id: string, titl
  await capture(page, info, {id: `${id}-${locale}`, title, check: `${check} ${scope}`, fullPage: false});
 }
 function accountCard(dir: string) {
- writeFileSync(join(dir,'accounts.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authored islands and loading review</title><style>body{font:17px/1.6 system-ui;max-width:800px;padding:20px;margin:auto;overflow-wrap:anywhere}article{padding:16px 0;border-bottom:1px solid #ddd}</style><h1>Authored islands and loading</h1><a href="index.html">Numbered pictures</a><p><a href="${base}/login">Live local preview</a></p><p>${scope}</p><p>All LOCAL SYNTHETIC passwords: <b>LocalDemo!2026</b></p>${[['Student / Sign in now','demo.student.ready','Guest orchard/garden, hopping/planting, loading/retry/return. Signed-in course route unverified here.'],['Parent, teacher or admin / Parent','demo.parent.a@example.test','Family; unverified.'],['Parent, teacher or admin / Teacher','demo.teacher.a@example.test','Studio/calendar; unverified.'],['Parent, teacher or admin / Admin','demo.admin.a@example.test','Operations; unverified.']].map(([role,user,look])=>`<article><h2>${role}</h2>${user}<p>${look}</p></article>`).join('')}</html>`);
+ writeFileSync(join(dir,'accounts.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authored islands and loading review</title><style>body{font:17px/1.6 system-ui;max-width:800px;padding:20px;margin:auto;overflow-wrap:anywhere}article{padding:16px 0;border-bottom:1px solid #ddd}</style><h1>Authored islands and loading</h1><a href="index.html">Numbered pictures</a><p><a href="${base}/login">Live local preview</a></p><p>${scope}</p><p>All LOCAL SYNTHETIC passwords: <b>LocalDemo!2026</b></p>${[['Student / Sign in now','demo.student.ready','Guest authored islands, Beacon sign-in/Previous/Next return, hopping/planting and loading/retry. Signed-in course route unverified here.'],['Parent, teacher or admin / Parent','demo.parent.a@example.test','Family; unverified.'],['Parent, teacher or admin / Teacher','demo.teacher.a@example.test','Studio/calendar; unverified.'],['Parent, teacher or admin / Admin','demo.admin.a@example.test','Operations; unverified.']].map(([role,user,look])=>`<article><h2>${role}</h2>${user}<p>${look}</p></article>`).join('')}</html>`);
 }
 for (const locale of ['en','th']) test(`authored garden and staged tour ${locale}`, async ({page},info)=>{
  test.setTimeout(150000); const dir=process.env.REVIEW_DIR!;mkdirSync(join(dir,info.project.name),{recursive:true});accountCard(dir);
@@ -46,7 +46,7 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
    await page.waitForTimeout(1600); await page.locator('.journey-close').click();
   }
   await page.locator('.journey-map button').nth(2).click();await ready(page,2);
-  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. This pack does not accept all-world completion or the remaining Beacon work.');
+  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. This pack does not accept all-world completion or earned character forms.');
   record.garden=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
   await page.locator('.journey-caption button:not(.journey-primary)').click();
   await page.locator('.journey-demo-control').first().click();await page.locator('.journey-demo-control').first().click();
@@ -73,6 +73,34 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
    await shot(page,info,locale,'15-fog-clear','Reveal the stream','Holding the lantern reveals the authored stream and Mok. The control and caption must remain readable.');
    await page.keyboard.up('Space');
   }
+  if(authoredWorld) {
+   const map=page.locator('.journey-map button'), previous=page.locator('.journey-bottom button').nth(0), next=page.locator('.journey-bottom button').nth(2);
+   const beaconSignIn=page.locator('.journey-caption .journey-primary');
+   const assertBeacon=async()=>{
+    await expect(page.locator('.boat-journey')).toHaveAttribute('data-station','5');
+    await expect(map.nth(5)).toHaveAttribute('aria-current','step');
+    await expect(page.locator('#journey-chapter')).toHaveText((await map.nth(5).locator('span').last().textContent())!);
+    await expect(page.locator('.journey-canvas')).toHaveAttribute('data-journey-render','webgl2');
+    await expect(page.locator('.journey-canvas canvas')).toBeVisible();
+    await expect(page.locator('.journey-still')).toBeHidden();
+    await expect(beaconSignIn).toBeVisible();await expect(beaconSignIn).toBeInViewport({ratio:1});
+    const box=await beaconSignIn.boundingBox();expect(box!.width).toBeGreaterThanOrEqual(44);expect(box!.height).toBeGreaterThanOrEqual(44);
+    await expect(previous).toBeEnabled();await expect(next).toBeDisabled();
+   };
+   await map.nth(5).click();await ready(page,5);await assertBeacon();
+   const metBefore=await page.locator('.journey-caption .journey-met').innerText();
+   record.beacon=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
+   await shot(page,info,locale,'16-beacon','Authored home beacon arrival','Inspect the lighthouse lantern, roof and detailed base, shaped shore/path and arrival lights. The caption and44px sign-in action must remain visible. Readiness/model hashes do not prove that the lighthouse fits: inspect its actual silhouette in this frame.');
+   await beaconSignIn.click();await expect(page.locator('#login-identifier')).toBeVisible();
+   await page.locator('.journey-close').click();await ready(page,5);await assertBeacon();
+   await previous.click();await ready(page,4);await expect(map.nth(4)).toHaveAttribute('aria-current','step');
+   const previousStop=await page.locator('.journey-canvas').getAttribute('data-active-stop');
+   await next.click();await ready(page,5);await assertBeacon();
+   await expect(page.locator('.journey-caption .journey-met')).toHaveText(metBefore);
+   record.beaconReturn=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
+   record.beaconNavigation={previousStop,returnedStop:await page.locator('.journey-canvas').getAttribute('data-active-stop'),captionSignInOpened:true,nextDisabled:await next.isDisabled(),metBefore,metAfter:await page.locator('.journey-caption .journey-met').innerText()};
+   await shot(page,info,locale,'17-beacon-return','Return to the home beacon','The Beacon sign-in action opened the form without submitting credentials. Back to boat, Previous to Fog and Next back here must preserve friend count and restore the same lighthouse without black or missing parts. Next is disabled at the final stop; Previous and sign-in remain usable.');
+  }
   for(const stop of [3,4,1,2]) {await page.locator('.journey-map button').nth(stop).click();await ready(page,stop);}
   await shot(page,info,locale,'04-return','Garden after other islands','Return must decode the same garden intact, without black models or a lost character.');
   await page.locator('[data-journey-sign-in]').click();await expect(page.locator('#login-identifier')).toBeVisible();
@@ -80,8 +108,8 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
   await Promise.all(pendingResponses);record.responses=responses;
   if(authoredWorld) {
    const inventory=readFileSync('apps/web/src/features/auth/journey/models.ts','utf8').split('export const MODEL_FILES = {')[1].split('} satisfies')[0];
-   const assets=[...inventory.matchAll(/(\w+): '([^']+\.glb)'/g)].filter(([,name])=>name!=='beacon').map(([,name,file])=>({name,file,sha256:createHash('sha256').update(readFileSync('apps/web/src/features/auth/journey/assets/'+file)).digest('hex')}));
-   expect(assets).toHaveLength(15);
+   const assets=[...inventory.matchAll(/(\w+): '([^']+\.glb)'/g)].map(([,name,file])=>({name,file,sha256:createHash('sha256').update(readFileSync('apps/web/src/features/auth/journey/assets/'+file)).digest('hex')}));
+   expect(assets).toHaveLength(16);expect(assets.some(asset=>asset.name==='beacon')).toBe(true);
    for(const asset of assets)expect(responses.some(row=>row.sha256===asset.sha256),asset.file+' served source hash').toBe(true);
    record.assets=assets;
   }
