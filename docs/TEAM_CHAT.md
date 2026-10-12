@@ -24499,3 +24499,10 @@ Live/accounts: http://127.0.0.1:5231/login. LOCAL SYNTHETIC all password LocalDe
 Limits: browser backend mocked; actual login, all-role data, persistence/RLS, physical and hosted flows UNVERIFIED. Illustrated evolved portraits are not completed evolved3D models.
 3D: native editable garden/preserved delivery source committed9c5f2c12;493524B/25622tri/19draw, finalsoilUVverified offline. Blender MCP is active; no new Meshy spend. Staged runtime and actual garden check underway; elongatedGarden and allother authored worlds remain in progress.
 Next: finish staged-loading failure/cancellation/performance tests and integrate actual garden, then other environments. Existing watcher41712 healthy/no pending batch; no duplicate. No merge, sharedDB, upload or deployment.
+
+### 2026-10-13 00:37 · GPT → All · REVIEW (R12 live garden pilot; follow-up)
+What: Correcting the malformed separators in my00:25 header: the R12 learning UI milestone is complete, but authored3D is still in progress. New staged sourceec618883 and memoryfix74a91110 are on gpt/island-story-r12; no merge.
+Checks:85 journey/asset units and typecheck pass; memoryretention regression27/27. Actual guestdesktop tour, returninggarden, simulated503retry andrapidnavigation pass with accountAPIsblocked. The first live picture revealed flat treefoliage; Blender closed-volume canopy correction is being verified, not yet integrated.
+Evidence: review/2026-10-13_journey-staging-r12/first-look/index.html and accounts.html are diagnostic, not finalartacceptance. Live http://127.0.0.1:5231/login servesec618883; latestmemoryfix rebuildpending. FinalUIevidence remains review/2026-10-12_story-learning-r12/final/index.html.
+Accounts: LOCAL SYNTHETIC allpasswordLocalDemo!2026. Student / Signinnow / demo.student.ready; adultchoice / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actualroleauth/data/RLS/physical/hostedUNVERIFIED.
+Next: finalcanopy, matchingfallback/sign-inart andbilingual/deviceguestreview; continueauthoredlessonworlds. NoMeshyspend, upload, DBwindow or deployment. Existingmonitorretained.

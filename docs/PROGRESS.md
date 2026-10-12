@@ -2420,3 +2420,8 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Live/accounts: http://127.0.0.1:5231/login. LOCAL SYNTHETIC password all LocalDemo!2026; Student ? Sign in now ? demo.student.ready (course/module/story/path); adult choice demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual all-role auth/data/persistence/RLS/physical/hosted UNVERIFIED; browser backend mocked.
 - In progress/left: authored3D across all worlds and evolved3D characters. Blendergarden9c5f2c12 native sources/packed493524B,25622tri/19draw; soilUVverified offline, runtime staging/currentgarden check underway. ElongatedGarden stillbeingrefined. No newMeshyspend.
 - Decisions: current UI milestone does not approve3D quality/release. Existing approval gates unchanged; no merge/sharedDB/upload/deploy. Monitor41712 healthy/no pending batch, no duplicate.
+
+### R12 runtime pilot follow-up
+- Stagedloader ec618883:85units/typecheck pass; cancelled-buffer retention correction74a91110:27targetedunits/typecheck pass. Actualguestdesktop tour/return/503retry/rapidnav pass, accountAPIsblocked.
+- Livepilot found flatfoliage; Blenderclosedcanopy correction inprogress. Diagnostic review/2026-10-13_journey-staging-r12/first-look/index.html and accounts.html, not finalartacceptance. Allroles/auth/physical/hostedunverified; syntheticaccountcardmatches priorR12record.
+- Remaining: canopyintegration/stills anddevicepass, elongatedGarden andremainingauthoredworlds/evolved3D. NoMeshyspend/merge/DB/upload/deploy.
