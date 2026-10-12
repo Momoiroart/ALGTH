@@ -11,16 +11,22 @@ const seed = readFileSync(new URL('../../../supabase/seed/20_learning.sql', impo
 const COURSE = 'd1000000-0000-4000-8000-000000000003';
 const THAI = /[฀-๿]/;
 
+const cLessons = traceLessons.filter(lesson => !lesson.language);
+
 describe('POSN topic modules', () => {
   it('follow the scheme: id e1310000-…-00000000000N and sort_order 100 + 10 × N for topic N, named after the topic in both languages', () => {
-    expect(posnModules.map(module => module.topic)).toEqual([...posnModules.map(module => module.topic)].sort((a, b) => a - b));
+    // The C modules, then the fastxpson Python section (the Owner 12 Oct): e1320000-…-N, sort_order 200 + 10 × N, "POSN Python · …".
+    const c = posnModules.filter(module => !module.language); const python = posnModules.filter(module => module.language === 'python');
+    expect(posnModules).toEqual([...c, ...python]);
+    for (const group of [c, python]) expect(group.map(module => module.topic)).toEqual([...group.map(module => module.topic)].sort((a, b) => a - b));
     expect(new Set(posnModules.map(module => module.slug)).size).toBe(posnModules.length);
     for (const module of posnModules) {
-      expect(module.id).toBe(`e1310000-0000-4000-8000-00000000000${module.topic}`);
-      expect(module.sortOrder).toBe(100 + 10 * module.topic);
-      expect(module.slug).toMatch(/^posn-[a-z-]+$/);
-      expect(module.title.en).toBe(`POSN · ${topics[module.topic - 1]}`);
-      expect(module.title.th).toMatch(/^สอวน\. · /);
+      const py = module.language === 'python';
+      expect(module.id).toBe(`${py ? 'e1320000' : 'e1310000'}-0000-4000-8000-00000000000${module.topic}`);
+      expect(module.sortOrder).toBe((py ? 200 : 100) + 10 * module.topic);
+      expect(module.slug).toMatch(py ? /^posn-py-[a-z-]+$/ : /^posn-[a-z-]+$/);
+      expect(module.title.en).toBe(`POSN${py ? ' Python' : ''} · ${topics[module.topic - 1]}`);
+      expect(module.title.th).toMatch(py ? /^สอวน\. Python · / : /^สอวน\. · /);
       expect(module.title.th).toMatch(THAI);
     }
   });
@@ -30,18 +36,22 @@ describe('POSN topic modules', () => {
     expect(Math.max(...luau)).toBeLessThan(Math.min(...posnModules.map(module => module.sortOrder)));
   });
   it('every lesson sits in the module of its ledger topic, and every module has a lesson', () => {
-    for (const lesson of traceLessons) {
+    // The ledger covers the C camp papers; a Python lesson sits in a Python module of its own (the fastxpson inventory).
+    for (const lesson of traceLessons.filter(each => !each.language)) {
       const item = items.find(entry => entry.lesson === lesson.id)!;
       expect(item, lesson.id).toBeDefined();
       expect(posnModules.find(module => module.slug === lesson.module)?.topic, lesson.id).toBe(item.topic);
     }
     for (const module of posnModules) expect(traceLessons.some(lesson => lesson.module === module.slug), module.slug).toBe(true);
+    for (const lesson of traceLessons.filter(each => each.language === 'python')) expect(posnModules.find(module => module.slug === lesson.module)?.language, lesson.id).toBe('python');
   });
   it('the teaching order is the ledger’s lineup: module by module, each easy to hard', () => {
     // A question's parts are one lesson (2566m Q4: 4.1-4.3), listed once, where its parts stand.
     const lineup = [...new Set(topics.flatMap((_, i) => [...moduleItems((i + 1) as Topic, 'read'), ...moduleItems((i + 1) as Topic, 'write')])
       .filter(item => item.review === 'shipped').map(item => item.lesson))];
-    expect(traceLessons.map(lesson => lesson.id)).toEqual(lineup);
+    // The C lessons follow the ledger; the Python section comes after every C lesson.
+    expect(traceLessons.filter(lesson => !lesson.language).map(lesson => lesson.id)).toEqual(lineup);
+    expect(traceLessons.map(lesson => lesson.language ?? 'c')).toEqual([...traceLessons.filter(lesson => !lesson.language), ...traceLessons.filter(lesson => lesson.language)].map(lesson => lesson.language ?? 'c'));
     expect(traceLessons.map(lesson => lesson.order)).toEqual(traceLessons.map((_, i) => i + 1));
   });
   it('the paper units are retired for good: no lesson or module uses their ids or slugs again', () => {
@@ -61,6 +71,8 @@ describe('the seed (supabase/seed/20_learning.sql)', () => {
       `insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('${module.id}','11111111-1111-4111-8111-111111111111','${COURSE}','${module.slug}','${JSON.stringify(module.title)}',${module.sortOrder}) on conflict do nothing;`));
   });
   it('its P2 move lists every lesson once, in teaching order, with its module and number; then the empty paper units go', () => {
+    // The C lessons; the fastxpson Python section has its own move block after this one (posnPythonMoves below).
+    const traceLessons = cLessons;
     const at = seed.indexOf('update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values');
     const moves = seed.slice(at + 1, at + 1 + traceLessons.length).map(line => /^ {2}\('(f1300000-[^']+)'::uuid,'([^']+)','([^']+)'::uuid,(\d+)\),?$/.exec(line));
     expect(moves.every(Boolean)).toBe(true);

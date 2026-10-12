@@ -119,6 +119,11 @@ export type Condition =
 export interface CheckRef { line: number; hl: string }
 export interface TraceTable {
   /**
+   * A loop with so few rounds that the child writes three or fewer: Jump ahead has no far round to offer, so it says so
+   * instead of asking for more rows (stage.test check 7.4). Python fastxpson Q33 has three rounds.
+   */
+  short?: boolean;
+  /**
    * A round starts at each TRUE check of this loop condition, and its FALSE check ends the table ({exit}).
    * With `rowsWhen`, this is the loop that encloses the row checks: its FALSE check is still the exit.
    * (posn-2566m-q7 predates rowsWhen: its `round` is the if itself, so each TRUE check starts a row and the last

@@ -7,6 +7,7 @@ import { posn2565q1, posn2565q2, posn2565q3, posn2565q9 } from './lessons/theory
 import { posn2566eq6 } from './lessons/theory2566e.ts';
 import { posn2566mq1, posn2566mq2, posn2566mq3, posn2566mq4, posn2566mq5, posn2566mq6, posn2566mq7 } from './lessons/theory2566m.ts';
 import { posn2567mq1, posn2567mq3, posn2567mq4, posn2567mq5, posn2567mq6, posn2567mq7, posn2567mq8, posn2567mq9 } from './lessons/theory2567m.ts';
+import { posn168q33 } from './lessons/fastx2568.ts';
 import type { TraceLesson } from './types.ts';
 /**
  * Every shipped POSN lesson, in teaching order (= lessons.sort_order in the seed). Each module's lessons are contiguous,
@@ -21,4 +22,6 @@ export const traceLessons: readonly TraceLesson[] = [
   posn2565q9, posn2561q5, posn2562q3, posn2562q8, posn2563q2, posn2564q4, posn2565q1, posn2566mq2, posn2566mq5,
   posn2567mq5, posn2567mq7, posn2567mq9, posn2560q4, posn2563q3, posn2565q2, posn2565q3, posn2566mq1, posn2567mq8,
   posn2564q2,
+  // The fastxpson Python section (the Owner 12 Oct), after the C modules.
+  posn168q33,
 ];

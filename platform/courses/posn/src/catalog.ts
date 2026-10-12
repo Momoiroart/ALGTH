@@ -9,6 +9,8 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-2562-q3', 'posn-2562-q8', 'posn-2563-q2', 'posn-2564-q4', 'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5',
   'posn-2567m-q5', 'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4', 'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3',
   'posn-2566m-q1', 'posn-2567m-q8', 'posn-2564-q2',
+  // fastxpson · Python (the Owner 12 Oct).
+  'posn-py2568-q33',
 ]);
 
 /**
@@ -36,6 +38,8 @@ export const practicePapers: readonly PracticePaper[] = [
     ['POSN 2566 midterm (unofficial translation)', 'สอวน. 2566 สอบกลางค่าย (ฉบับแปลไม่เป็นทางการ)']),
   p('theory2567m', 2567, ['unofficial POSN camp 1 practice theory paper, 2567', 'ข้อสอบฝึกภาคทฤษฎี ค่าย 1 สอวน. ปี 2567 ฉบับไม่เป็นทางการ'],
     ['POSN 2567 practice paper (unofficial)', 'สอวน. 2567 ข้อสอบฝึก (ไม่เป็นทางการ)']),
+  p('posn1-68', 2568, ['POSN computer camp 1 selection test, 31 August 2568', 'ข้อสอบวิชาคอมพิวเตอร์ คัดเลือกเข้าค่าย 1 สอวน. (31 สิงหาคม 2568)'],
+    ['POSN camp 1 test 2568', 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568']),
 ];
 const q = (paper: string, number: number, points: number): PracticeQuestion => ({ paper, number, points });
 export const practiceQuestions: Readonly<Record<string, PracticeQuestion>> = {
@@ -55,6 +59,7 @@ export const practiceQuestions: Readonly<Record<string, PracticeQuestion>> = {
   'posn-2567m-q1': q('theory2567m', 1, 1), 'posn-2567m-q3': q('theory2567m', 3, 2), 'posn-2567m-q4': q('theory2567m', 4, 2),
   'posn-2567m-q5': q('theory2567m', 5, 2), 'posn-2567m-q6': q('theory2567m', 6, 3), 'posn-2567m-q7': q('theory2567m', 7, 2),
   'posn-2567m-q8': q('theory2567m', 8, 2), 'posn-2567m-q9': q('theory2567m', 9, 3),
+  'posn-py2568-q33': q('posn1-68', 33, 1),
 };
 
 /**
@@ -67,5 +72,5 @@ export const trapCardSlugs: ReadonlySet<string> = new Set([
   'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q6', 'posn-2567m-q4', 'posn-2567m-q6', 'posn-2564-q7',
   'posn-2567m-q3', 'posn-2564-q1', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8', 'posn-2563-q2', 'posn-2564-q4',
   'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4',
-  'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2567m-q8', 'posn-2564-q2',
+  'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2567m-q8', 'posn-2564-q2', 'posn-py2568-q33',
 ]);

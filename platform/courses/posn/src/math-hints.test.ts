@@ -177,8 +177,8 @@ export function equations(step: string): [string, string][] {
 
 describe('the math under each hint (the Owner, 3 Oct)', () => {
   it('every lesson has steps under both hints, in both languages, with every {slot} filled', () => {
-    expect(done.length).toBe(37);
-    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops']);
+    expect(done.length).toBe(38);
+    expect([...new Set(done.map(({ raw }) => raw.module))].sort()).toEqual(['posn-arrays-strings', 'posn-loops', 'posn-nested-loops', 'posn-py-loops']);
     for (const { raw, steps, facts } of done) {
       expect([raw.hints[0].math?.length ?? 0, raw.hints[1].math?.length ?? 0].map(n => n >= 1), raw.id).toEqual([true, true]);
       expect(raw.hints[1].math!.length, raw.id).toBeGreaterThanOrEqual(2);

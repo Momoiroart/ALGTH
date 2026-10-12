@@ -68,13 +68,14 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 -- POSN code tracing: its own course and content version; kind 'trace'. Pinned to Demo Other Class only.
 -- P2 (2 Oct 2026): the units are topic modules (courses/posn/src/modules.ts: id e1310000-…-00000000000N, sort_order
 -- 100 + 10 × N for topic N), and lessons.sort_order follows the P1 ledger's module lineup, easy to hard: Loops 1-16,
--- Nested loops and patterns 17-36, Arrays and strings 37 (P3.1). The batch notes below are history: they describe the paper
+-- Nested loops and patterns 17-36, Arrays and strings 37 (P3.1); then the fastxpson Python section (38 on). The batch notes below are history: they describe the paper
 -- units (e13…-0000000YYYY[1]) that P2 retired; the inserts carry the P2 module and number.
 insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','posn','{"en":"POSN code tracing","th":"ฝึกไล่โค้ด สอวน."}',true) on conflict do nothing;
 insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000103','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','posn-2026-09-v1',true) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1310000-0000-4000-8000-000000000004','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','posn-loops','{"en":"POSN · Loops","th":"สอวน. · ลูป"}',140) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1310000-0000-4000-8000-000000000005','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','posn-nested-loops','{"en":"POSN · Nested loops and patterns","th":"สอวน. · ลูปซ้อนและรูปแบบ"}',150) on conflict do nothing;
 insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1310000-0000-4000-8000-000000000006','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','posn-arrays-strings','{"en":"POSN · Arrays and strings","th":"สอวน. · อาร์เรย์และสตริง"}',160) on conflict do nothing;
+insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1320000-0000-4000-8000-000000000004','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','posn-py-loops','{"en":"POSN Python · Loops","th":"สอวน. Python · ลูป"}',240) on conflict do nothing;
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025600001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','e1310000-0000-4000-8000-000000000004','posn-2560-q1','{"en":"POSN 2560 · Question 1: find the output","th":"สอวน. 2560 ข้อ 1: หาผลลัพธ์ของโปรแกรม"}',1,'trace',50,'posn-2026-09-v1','["posn-2560-q1:0","posn-2560-q1:1"]') on conflict do nothing;
 insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000003','d1000000-0000-4000-8000-000000000103') on conflict do nothing;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000003','f1300000-0000-4000-8000-000025600001','locked') on conflict do nothing;
@@ -230,6 +231,15 @@ delete from public.modules m where m.course_id='d1000000-0000-4000-8000-00000000
   'e1300000-0000-4000-8000-000000025661',
   'e1300000-0000-4000-8000-000000002563'
 ) and not exists (select 1 from public.lessons l where l.module_id=m.id);
+-- fastxpson · Python (the Owner, 12 Oct 2026): its own section after the C modules (modules.ts pythonModule: id
+-- e1320000-…-00000000000N, sort_order 200 + 10 × N), lessons from the POSN camp 1 selection tests in Python, numbered
+-- after the C lessons (38 on). Lesson ids f1300000-…-0000YYYY50QQ.
+-- It is not in the P2/P3 add-ons (frozen once run on the preview): supabase/bootstrap/posn-python-lessons.sql adds it.
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids) values('f1300000-0000-4000-8000-000025685033','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','e1320000-0000-4000-8000-000000000004','posn-py2568-q33','{"en":"POSN camp 1 test 2568 · Question 33: what does it print?","th":"ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 33: โปรแกรมพิมพ์อะไร"}',38,'trace',50,'posn-2026-09-v1','["posn-py2568-q33:0","posn-py2568-q33:1"]') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000003','f1300000-0000-4000-8000-000025685033','locked') on conflict do nothing;
+update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values
+  ('f1300000-0000-4000-8000-000025685033'::uuid,'posn-py2568-q33','e1320000-0000-4000-8000-000000000004'::uuid,38)
+) as v(id,slug,module_id,sort_order) where lessons.id=v.id and lessons.slug=v.slug and (lessons.module_id<>v.module_id or lessons.sort_order<>v.sort_order);
 
 -- Initial cosmetic catalog: data-only simple shapes rendered by the platform.
 insert into public.items(id,name,kind,rarity,price,asset)

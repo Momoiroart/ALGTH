@@ -9,7 +9,7 @@ import type { TraceTable } from './types.ts';
 const root = new URL('../', import.meta.url);
 
 describe('Python traces (fastxpson): recorded from a real CPython run', () => {
-  const evidence = readPyEvidence(root, 'posn1-68-q33');
+  const evidence = readPyEvidence(root, 'posn-py2568-q33');
   const trace = buildPyTrace(evidence);
 
   it('builds posn1-68 Q33 from its recorded run: the program as printed, its real output and every step', () => {

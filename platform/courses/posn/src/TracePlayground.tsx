@@ -152,6 +152,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const python = lesson.language === 'python';
   const family = python ? pyFamily : cFamily;
   const recipe = useMemo(() => (python ? pyRecipe : cRecipe)(lesson, code), [lesson, code, python]);
+  // A short loop (TraceTable.short) has no far round: Jump ahead gets no columns, so it says there is none.
+  const jumpRecipe = useMemo(() => (lesson.table.short ? { ...recipe, cells: recipe.cells.map(cell => ({ ...cell, target: '' })) } : recipe), [recipe, lesson.table.short]);
   // Each column in its variable's colour, as the game draws it (the same value, the same colour in both views).
   const columnColours = useMemo(() => { const map = colourMap(recipe); return recipe.cells.map(cell => (cell.target ? map.get(cell.target) : undefined)); }, [recipe]);
   const charNames = useMemo(() => new Set(trace.vars.filter(name => isCharVar(trace, name))), [trace]);
@@ -593,7 +595,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     { key: 'run', label: t.runLogTab, content: <RunLog id={id} t={ctx.t} recipe={recipe} lines={runLines} lineOf={lineOf} onRun={startRun}/> },
     { key: 'jump', label: t.toolJump, content: (
       // The math for a far round (the Owner 12:40): the rule from the child's rows, its sum, and the far check.
-      <JumpMath id={id} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} chars={charNames} charTargets={charColumns}
+      <JumpMath id={id} t={ctx.t} example={table.example} recipe={jumpRecipe} family={family} rows={mine} chars={charNames} charTargets={charColumns}
         answerInCode={!!lesson.blank || !!lesson.boxes?.length || lesson.answer?.kind === 'blank' || lesson.answer?.kind === 'boxes'}
         onScratch={scratchLine} onTable={focusTable} onResult={setJump}/>
     ) },

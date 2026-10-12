@@ -360,7 +360,8 @@ describe('the math for a far round (the Owner 12:40: "must be telling")', () => 
     for (const raw of traceLessons) {
       const s = await setup(raw);
       const targets = s.recipe.cells.filter(cell => cell.target).length;
-      expect(targets === 0 || s.rounds.rows.length - s.lesson.table.example > 3, s.lesson.id).toBe(true);
+      // A short table (TraceTable.short: fastxpson Q33's three rounds) gives Jump ahead no columns, so it says there is no far round.
+      expect(targets === 0 || !!s.lesson.table.short || s.rounds.rows.length - s.lesson.table.example > 3, s.lesson.id).toBe(true);
     }
   });
 });

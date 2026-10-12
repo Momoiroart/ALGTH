@@ -55,13 +55,13 @@ describe('the practice points of a paper', () => {
   it('papers in year order, then by English name (end-of-camp 2566 before the 2566 midterm), whatever the map order', () => {
     const every = Object.keys(practiceQuestions).reverse().map(slug => lesson(slug, 'ready'));
     expect(practiceScorecard(every).map(score => score.paper.id))
-      .toEqual(['theory2560', 'theory2561', 'theory2562', 'theory2563', 'theory2564', 'theory2565', 'endcamp2566', 'theory2566m', 'theory2567m']);
+      .toEqual(['theory2560', 'theory2561', 'theory2562', 'theory2563', 'theory2564', 'theory2565', 'endcamp2566', 'theory2566m', 'theory2567m', 'posn1-68']);
     expect(practiceScorecard(every).map(score => score.paper.id)).toEqual(practicePapers.map(paper => paper.id));
   });
   it('every shipped question passed on one’s own: each paper complete at its full total of our points', () => {
     const all = practiceScorecard(Object.keys(practiceQuestions).map(slug => lesson(slug, 'mastered')));
     expect(all.every(score => score.complete && score.earned === score.possible)).toBe(true);
-    expect(all.reduce((sum, score) => sum + score.questions, 0)).toBe(37);
+    expect(all.reduce((sum, score) => sum + score.questions, 0)).toBe(38);
   });
   it('points are written as they are: whole numbers plain, halves and quarters as decimals, never rounded away', () => {
     expect([0, 4, 4.5, 1.75, 0.5, 12].map(practicePoints)).toEqual(['0', '4', '4.5', '1.75', '0.5', '12']);

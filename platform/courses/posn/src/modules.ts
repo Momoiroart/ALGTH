@@ -7,17 +7,24 @@
 import type { Topic } from './coverage.ts';
 import type { Copy } from './types.ts';
 
-export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy }
+export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy;
+  /** The fastxpson Python section (the Owner 12 Oct: its own section): ids e1320000-…-N and sort_order 200 + 10 × N. */
+  language?: 'python' }
 
 const topicModule = (topic: Topic, slug: string, en: string, th: string): PosnModule => ({
   topic, id: `e1310000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 100 + 10 * topic, title: { en, th },
 });
 
-/** The topic modules that have lessons, in course order. */
+const pythonModule = (topic: Topic, slug: string, en: string, th: string): PosnModule => ({
+  topic, id: `e1320000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 200 + 10 * topic, title: { en, th }, language: 'python',
+});
+
+/** The topic modules that have lessons, in course order: the C modules, then the fastxpson Python section. */
 export const posnModules: readonly PosnModule[] = [
   topicModule(4, 'posn-loops', 'POSN · Loops', 'สอวน. · ลูป'),
   topicModule(5, 'posn-nested-loops', 'POSN · Nested loops and patterns', 'สอวน. · ลูปซ้อนและรูปแบบ'),
   topicModule(6, 'posn-arrays-strings', 'POSN · Arrays and strings', 'สอวน. · อาร์เรย์และสตริง'),
+  pythonModule(4, 'posn-py-loops', 'POSN Python · Loops', 'สอวน. Python · ลูป'),
 ];
 
 /**

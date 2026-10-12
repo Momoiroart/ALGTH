@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { buildPyTrace, readPyEvidence } from '../scripts/py-trace-build.ts';
 import { buildTrace, lf, readEvidence, traceBytes } from '../scripts/trace-build.ts';
 import { boxProblems, numberAnswer } from './box.ts';
 import { lessonSlugs } from './catalog.ts';
@@ -31,9 +32,11 @@ for (const lesson of traceLessons) {
   const rounds = deriveRounds(trace, lesson.table, code);
   const facts = { ...traceFacts(trace, rounds, lesson.table), ...answerFacts(lesson, trace) };
   const answer = lines(trace.stdout, lesson.spacing).join('\n');
-  describe(`${lesson.id}: truth comes from the compiled C`, () => {
-    it('the committed trace JSON is exactly what trace-build derives from the committed MSVC evidence', () =>
-      expect(buildTrace(readEvidence(root, lesson.id))).toEqual(trace));
+  // A Python lesson (fastxpson) is recorded by CPython (scripts/py-trace.py) and built by py-trace-build.ts.
+  const python = lesson.language === 'python';
+  describe(`${lesson.id}: truth comes from the ${python ? 'recorded CPython run' : 'compiled C'}`, () => {
+    it('the committed trace JSON is exactly what its builder derives from the committed evidence', () =>
+      expect(python ? buildPyTrace(readPyEvidence(root, lesson.id)) : buildTrace(readEvidence(root, lesson.id))).toEqual(trace));
     it('the code shown is the paper’s code, and stdout is the clean program’s output', () => {
       expect(lesson.code).toBe(read(`exams/${lesson.id}.display.txt`).replace(/\n$/, ''));
       expect(trace.stdout).toBe(read(`exams/${lesson.id}.out`));

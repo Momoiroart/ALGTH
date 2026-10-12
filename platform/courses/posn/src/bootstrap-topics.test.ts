@@ -1,7 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
-import { paperUnits, posnModules } from './modules.ts';
+import { paperUnits, posnModules as allModules } from './modules.ts';
+
+// The P2 snapshot (run on the preview, frozen) holds the three C topic modules; the fastxpson Python section has its
+// own add-on (posn-python-lessons.sql).
+const posnModules = allModules.filter(module => !module.language);
 
 // The hosted add-on for P2 (supabase/bootstrap/posn-topic-modules.sql). It must give a database loaded by content.sql
 // exactly P2's modules and teaching order, refuse anything but the synthetic preview, and touch nothing but the POSN
@@ -24,7 +28,7 @@ const ORG = "'11111111-1111-4111-8111-111111111111'";
 const COURSE = 'd1000000-0000-4000-8000-000000000003';
 const lines = script.split('\n');
 
-const seedModules = seed.filter(line => line.startsWith('insert into public.modules') && line.includes(`'${COURSE}','posn-`));
+const seedModules = seed.filter(line => line.startsWith('insert into public.modules') && line.includes(`'${COURSE}','posn-`) && !line.includes(`'${COURSE}','posn-py-`));
 /** A lesson's id, from its insert row in the seed (the one source of lesson ids). */
 const lessonId = (slug: string) => {
   const row = seed.find(line => line.startsWith('insert into public.lessons(') && line.includes(`,'${slug}','{`));
