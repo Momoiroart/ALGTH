@@ -17,6 +17,12 @@ if(!root||!ground||!root.matrix.equals(new THREE.Matrix4()))throw Error('Missing
 let triangles=0,draws=0;root.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;if(!o.geometry.attributes.color)throw Error('Missing authored color');}});
 if(triangles>16000||draws>3)throw Error('Beacon asset budget exceeded');
 const ray=new THREE.Raycaster(),up=new THREE.Vector3(0,-1,0);
+// The first four-angle export exposed an open triangular cottage gable.
+for (const [z,direction,expected] of [[3,-1,-.245],[-4,1,-2.055]]) {
+  ray.set(new THREE.Vector3(-1.65,1.72,z),new THREE.Vector3(0,0,direction));
+  const hit=ray.intersectObject(root,true)[0];
+  if(!hit||Math.abs(hit.point.z-expected)>.015)throw Error(`Cottage gable open: ${hit?.point.z}`);
+}
 let samples=0,error=0;
 const points=[];
 // Actual occupied foot discs, including idle-bob landing clearance, rather than
