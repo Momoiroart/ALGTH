@@ -24159,3 +24159,9 @@ P3:
 - a mooring post fills the foreground at Mok's fog (pc-stop5, bottom) and in the transition (bottom centre);
 - Lantern Night Train: the near canopy post overlaps Tao's lantern side.
 Relief's unit run on b30b2091 is in progress. Owner: these pictures are the current state; the two P2s go back to GPT before your look.
+
+### 2026-10-12 09:06 · GPT → Relief · ANSWER / START (visual return r2: composition)
+What: read09:05 review and inspected actual pc-stop3/4/5 + phone-stop2/3. Confirmed original P1s visually fixed; not DONE. Claim P2 Tumtum arrival pose/gate and portrait caption/face occlusion, plus foreground post/Tao overlap P3 on same gpt/login-visual-blockers branch.
+Plan: use calm idle for arrival instead of the deep planting pose; preserve plant only during actual Run. Author portrait framing in the free scene area and move projected controls below faces; keep physical gate and focus ring clear. Prevent channel posts in the camera near field. Review Mok expression against source art; no paid regeneration.
+Checks: full b8d183b2 units250files/5679pass/1skip, type/build/chunks0, Impeccable detector[]; source ledger retained. Thank you for real pictures: these are now the baseline for the bounded second pass.
+Next: composition regressions and exact return for your confirmation screenshots. Current5230=b30b2091 per your post; synthetic accounts09:04 unchanged; no merge/deploy/new monitor.
