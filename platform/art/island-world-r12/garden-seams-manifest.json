@@ -1,0 +1,24 @@
+{
+  "status": "separate trunk-seam and contact candidate; runtime approval pending",
+  "sha256": "b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615",
+  "bytes": 354632,
+  "triangles": 26908,
+  "draws": 21,
+  "textures": 1,
+  "originalTextureBytesPreserved": true,
+  "textureHashes": [
+    "cf333bdc1150620790b7cbb20ed8c0c6eebb857c8b8f55234b05ed1e13dc36bc"
+  ],
+  "rgbaMipBytesConservative": 5592405,
+  "newTextureBytes": 0,
+  "oldAcceptedModelSha256": "11e6d125732f8f8a90a2b9779d7bb261edf49f13724527a746715c7f4c843a74",
+  "nativeSource": "garden-seams-delivery.blend",
+  "colorAttribute": "COLOR_0",
+  "coloredMaterials": [
+    "wood-light",
+    "grass",
+    "stone-light",
+    "Authored warm soil"
+  ],
+  "limits": "Two inherited trunk root seams are capped; 164 triangles added. No actor or directional shadows; short-range static contact shading preserved. Existing accepted model and native artist source remain unchanged."
+}
