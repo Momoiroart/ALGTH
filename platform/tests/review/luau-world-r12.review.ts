@@ -25,9 +25,11 @@ async function properties(page: Page, part: string, key: string, value: string) 
 async function run(page: Page, code: string) {
   await tab(page, 0); const editor = page.locator('.cm-content'); await editor.click();
   await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.insertText(code);
+  const recorded = page.waitForResponse(response => new URL(response.url()).pathname === '/rest/v1/rpc/record_lesson_run' && response.request().method() === 'POST');
   await page.locator('.luau-editor-actions > button').first().click();
+  await recorded;
   await tab(page, 1);
-  await expect(page.locator('.luau-replay')).toBeVisible();
+  // Replay can finish while the responsive World tab becomes visible; stable properties below verify its result.
   await expect(page.locator('.luau-replay')).toBeHidden({ timeout: 20000 });
   await page.waitForTimeout(700); // actual tween completion, no paused clock or synthetic scene mutation
 }
@@ -47,8 +49,9 @@ for (const locale of ['en', 'th'] as const) test(`authored Luau ${locale}`, asyn
     headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,apikey,content-type,x-client-info,prefer', 'access-control-allow-methods': 'GET,OPTIONS' }, contentType: 'application/json', body: JSON.stringify([{ amount: xp }]) }));
   const errors: string[] = [], assets: {url:string;sha256:string;bytes:number}[] = [], pending: Promise<void>[] = [];
   page.on('pageerror', error => errors.push(String(error)));
-  page.on('response', response => { if (/\.glb(?:\?|$)/.test(response.url()) && response.ok()) pending.push(response.body().then(b => { assets.push({url:response.url(),sha256:sha(b),bytes:b.length}); })); });
-  const record: Record<string, unknown> = { scope:SCOPE,head:process.env.GATE_HEAD,project:info.project.name,locale,errors,mock,assets,
+  const assetReadFailures: string[] = [];
+  page.on('response', response => { if (/\/(?:world-r12|hardhat-r12|explorer)(?:[-.][^/]*)?\.glb(?:\?|$)/.test(response.url()) && response.ok()) pending.push(response.body().then(b => { assets.push({url:response.url(),sha256:sha(b),bytes:b.length}); }).catch(error => { assetReadFailures.push(`${response.url()}: ${String(error)}`); })); });
+  const record: Record<string, unknown> = { scope:SCOPE,head:process.env.GATE_HEAD,project:info.project.name,locale,errors,mock,assets,assetReadFailures,
     hardhat:'Default builder hardhat: null reward hat leaves it visible; inspect actual head attachment.', upgrades:'0 XP base, then browser-only 400 XP fixture; no earned progression claim.' };
   try {
     const response = await page.goto(BASE+'/login'); record.servedIndexSha256=sha(await response!.body());
@@ -75,7 +78,12 @@ for (const locale of ['en', 'th'] as const) test(`authored Luau ${locale}`, asyn
     xp=400; await page.reload(); await expect(page.locator('.cm-content')).toBeAttached({timeout:30000}); await page.keyboard.press('Escape'); await tab(page,1);
     await expect(canvas).toBeVisible(); await page.waitForTimeout(1800); await canvas.scrollIntoViewIfNeeded();
     await shot(page,info,locale,'07-upgrades','Garden, pond and lookout','Browser-only 400 XP unlocks all three existing upgrades. Inspect authored garden/path, pond and lookout; compare against base. No server state was changed.');
-    await Promise.all(pending); expect(errors).toEqual([]); expect(mock.unexpected).toEqual([]);
+    await Promise.all(pending);
+    for (const name of ['world-r12', 'hardhat-r12', 'explorer']) {
+      const expected = sha(readFileSync(`courses/luau/src/components/assets/${name}.glb`));
+      expect(assets.some(asset => asset.sha256 === expected), `required served ${name}; ${assetReadFailures.join('; ')}`).toBe(true);
+    }
+    expect(errors).toEqual([]); expect(mock.unexpected).toEqual([]);
     await page.setContent(readFileSync(join(dir,'accounts.html'),'utf8')); expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     record.passed=true;
   } finally { await Promise.allSettled(pending); record.builtIndexSha256=sha(readFileSync('apps/web/dist/index.html')); record.passed??=false;
