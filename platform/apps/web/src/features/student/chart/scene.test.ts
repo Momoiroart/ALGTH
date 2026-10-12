@@ -178,3 +178,11 @@ it('ships the real authored lore clips and disposes shadow render targets once',
   const light=world.children.find(node=>node instanceof THREE.DirectionalLight && node.castShadow) as THREE.DirectionalLight;
   const disposed=vi.spyOn(light.shadow,'dispose');scene.dispose();scene.dispose();expect(disposed).toHaveBeenCalledTimes(1);
 });
+
+it('keeps the sea equal to the background independently of scene exposure',async()=>{
+  const scene=mountChart(host,'wun',posn,mocks.ready,mocks.fail);await load();mocks.options!.draw();
+  const world=mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
+  const sea=world.getObjectByName('chart-sea') as THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>;
+  expect(sea.material.isMeshBasicMaterial).toBe(true);expect(sea.material.toneMapped).toBe(false);
+  expect(sea.material.color.equals(world.background as THREE.Color)).toBe(true);scene.dispose();
+});

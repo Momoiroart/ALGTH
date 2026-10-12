@@ -12,7 +12,7 @@ export type ChartScene = { update(view: ChartView): void; setPaused(paused: bool
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void): ChartScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power' });
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor('#92bfcb');
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
@@ -21,10 +21,10 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const light = new THREE.DirectionalLight('#fff0d1', 2.7); light.position.set(-8, 15, 10);
   light.castShadow = true; light.shadow.mapSize.set(2048,2048); light.shadow.bias = -.0002; light.shadow.normalBias = .025;
   Object.assign(light.shadow.camera,{left:-16,right:16,top:12,bottom:-12,near:.5,far:60});
-  const fill = new THREE.DirectionalLight('#c9e2ff', .7); fill.position.set(9,5,-6);
-  scene.add(light,light.target,fill,new THREE.HemisphereLight('#e3f0ff', '#68776a', 1.35));
-  const waterGeo = new THREE.PlaneGeometry(600, 600), waterMat = new THREE.MeshStandardMaterial({ color: '#92bfcb', roughness: .7 });
-  const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; water.receiveShadow = true; scene.add(water);
+  const fill = new THREE.DirectionalLight('#c9e2ff', .4); fill.position.set(9,5,-6);
+  scene.add(light,light.target,fill,new THREE.HemisphereLight('#e3f0ff', '#68776a', .8));
+  const waterGeo = new THREE.PlaneGeometry(600, 600), waterMat = new THREE.MeshBasicMaterial({ color: '#92bfcb', toneMapped: false });
+  const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; water.name = 'chart-sea'; scene.add(water);
   const markerGeo = new THREE.SphereGeometry(.1, 8, 6), stoneGeo = new THREE.CylinderGeometry(.12, .16, .08, 8);
   const lit = new THREE.MeshBasicMaterial({ color: '#ffe8a6' }), dark = new THREE.MeshStandardMaterial({ color: '#667f85' }), open = new THREE.MeshStandardMaterial({ color: '#fff2d4' });
   const routeMat = new THREE.LineDashedMaterial({ color: '#e6f2e9', dashSize: .22, gapSize: .28 });
