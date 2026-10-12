@@ -163,13 +163,14 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       // Portrait reserves the upper scene for the friend, above the fixed caption.
       // Off-axis projection preserves a level view rather than tilting down at a hat.
       const planting = index === 2 && !!view.demo?.running;
-      const land = planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = camera.aspect < 0.8;
+      const trainDemo = view.focus === 3 && view.sheet;
+      const land = trainDemo ? islands[3]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = camera.aspect < 0.8;
       const focus = view.focus !== null && view.sheet;
       const landCamera = land.clone().add(portrait
         ? new THREE.Vector3(3.2, .8, 10.5)
-        : new THREE.Vector3(focus && !planting ? 2.4 : 4.5, planting ? 3 : focus ? .6 : 1.8, focus && !planting ? 4.8 : 7.5));
+        : new THREE.Vector3(focus && !planting && !trainDemo ? 2.4 : 4.5, trainDemo ? 3.2 : planting ? 3 : focus ? .6 : 1.8, trainDemo ? 12.5 : focus && !planting ? 4.8 : 7.5));
       desired.lerp(landCamera, focus ? 1 : proximity);
-      facing.lerp(land.clone().add(new THREE.Vector3(focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
+      facing.lerp(land.clone().add(new THREE.Vector3(trainDemo && !portrait ? 3.8 : focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }

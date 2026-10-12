@@ -4,8 +4,8 @@ No redraw or alternate character design; preserves the same silhouette and paint
 import argparse,bpy,math,sys
 from pathlib import Path
 from mathutils import Vector
-ap=argparse.ArgumentParser();ap.add_argument('--decoded',type=Path,required=True);ap.add_argument('--out',type=Path,required=True);o=ap.parse_args(sys.argv[sys.argv.index('--')+1:]);o.out=o.out.resolve();o.decoded=o.decoded.resolve();o.out.mkdir(parents=True,exist_ok=True)
-for name in ['wun','tumtum','tao','mok']:
+ap=argparse.ArgumentParser();ap.add_argument('--decoded',type=Path,required=True);ap.add_argument('--out',type=Path,required=True);ap.add_argument('--only',choices=['wun','tumtum','tao','mok','young']);o=ap.parse_args(sys.argv[sys.argv.index('--')+1:]);o.out=o.out.resolve();o.decoded=o.decoded.resolve();o.out.mkdir(parents=True,exist_ok=True)
+for name in ([o.only] if o.only else ['wun','tumtum','tao','mok','young']):
  bpy.ops.wm.read_factory_settings(use_empty=True)
  bpy.ops.import_scene.gltf(filepath=str(o.decoded/(name+'.glb')))
  scene=bpy.context.scene
@@ -27,12 +27,14 @@ for name in ['wun','tumtum','tao','mok']:
  bpy.ops.object.camera_add();camera=bpy.context.object;scene.camera=camera;camera.data.type='ORTHO';camera.data.ortho_scale=size*1.16
  camera.location=center+Vector((.15,-1,.12)).normalized()*size*4;camera.rotation_euler=(center-camera.location).to_track_quat('-Z','Y').to_euler()
  scene.render.filepath=str(o.out/(name+'.png'));bpy.ops.render.render(write_still=True)
+ # Fit the evaluated rendered pose, including rig-deformed extremities. Reframe
+ # the camera and render again; never crop or stretch the character bitmap.
+ result=bpy.data.images.load(scene.render.filepath,check_existing=False)
+ pixels=list(result.pixels);visible=[(i%384,i//384) for i in range(384*384) if pixels[i*4+3]>.08]
+ xs=[p[0] for p in visible];ys=[p[1] for p in visible]
+ width=max(xs)-min(xs)+1;height=max(ys)-min(ys)+1
+ offset=Vector((((min(xs)+max(xs))/2-191.5)*camera.data.ortho_scale/384,((min(ys)+max(ys))/2-191.5)*camera.data.ortho_scale/384,0))
+ camera.location+=camera.matrix_world.to_quaternion()@offset
+ camera.data.ortho_scale*=max(width,height)/(384*.88)
+ bpy.data.images.remove(result);bpy.ops.render.render(write_still=True)
  print('REVISED_STILL',name)
-# Pin the still to the exact runtime model; future model changes must rebake it.
-import hashlib,json
-assets=Path(__file__).resolve().parents[3]/'apps/web/src/features/auth/journey/assets'
-rows=[]
-for name in ['wun','tumtum','tao','mok']:
- source=assets/'characters-r2'/(name+'.glb');picture=o.out/(name+'.png')
- rows.append({'file':picture.name,'sha256':hashlib.sha256(picture.read_bytes()).hexdigest(),'source':'characters-r2/'+source.name,'sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest()})
-(o.out/'manifest.json').write_text(json.dumps({'renderer':'Blender Cycles 24 samples, evaluated idle pose, transparent 384px','assets':rows},indent=2)+'\n',encoding='utf-8')

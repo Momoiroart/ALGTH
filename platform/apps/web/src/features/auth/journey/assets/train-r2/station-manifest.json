@@ -1,0 +1,27 @@
+{
+  "file": "station.glb",
+  "sources": [
+    {
+      "file": "art/overnight/station-building.glb",
+      "sha256": "16da03a76dd97c18027caca88eb2a29f53e8d8d5e0d905aa8f667ca3b849a985",
+      "blob": "a66aea6e7afb7d496fd654fd63c9aa00f0b280ad"
+    },
+    {
+      "file": "art/overnight/canopy.glb",
+      "sha256": "dc713776b6d1cb97ef7800305048e4a4cfd16c1ea31fe474f65a588c5636adb6",
+      "blob": "90854f17f67eda6e6e76a8b14548ac94a9d308bc"
+    }
+  ],
+  "composition": "station.py: shore/rails, revised building and canopy, 18% local LOD with paint rebaked from original onto 512px delivery atlas; old canopy excluded",
+  "sha256": "fb0401c59310ff8110794fae4e6beeed3ff4579a918d56f3e9c840e38eef436f",
+  "bytes": 158332,
+  "triangles": 5668,
+  "flags": [
+    "-cc",
+    "-tc",
+    "-tl",
+    "512",
+    "-tq",
+    "8"
+  ]
+}

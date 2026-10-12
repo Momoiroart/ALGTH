@@ -68,7 +68,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     const slime = addActor(models.young, 1, .78, -.8 + Math.cos(angle) * 1.6, 1.2 + Math.sin(angle) * 1.25);
     slimes.push(slime);
   }
-  const train = new THREE.Group(); islands[3]!.add(train); train.position.set(-2.7, .49, -1.03); train.scale.setScalar(.65);
+  const train = new THREE.Group(); islands[3]!.add(train); train.position.set(-2.7, .48, .45); train.scale.setScalar(.65);
   // Revised Meshy vehicles have different authoring axes and units. Fit the
   // long side to the existing track instead of assuming the old blockout size.
   const fitVehicle = (object: THREE.Object3D, length: number) => {

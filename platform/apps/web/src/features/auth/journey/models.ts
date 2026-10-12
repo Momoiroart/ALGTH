@@ -8,6 +8,8 @@ import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 import travellerUrl from './assets/traveller/traveller.glb?url';
 import engineUrl from './assets/train-r2/engine.glb?url';
 import cartUrl from './assets/train-r2/cart.glb?url';
+import stationUrl from './assets/train-r2/station.glb?url';
+import youngUrl from './assets/slime-r2/young.glb?url';
 
 export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
@@ -64,7 +66,7 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
   let disposed = false;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
   const promise = Promise.all(names.map(async name => {
-    const url = name === 'traveller' ? travellerUrl : name === 'engine' ? engineUrl : name === 'carriage' ? cartUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
+    const url = name === 'young' ? youngUrl : name === 'train' ? stationUrl : name === 'traveller' ? travellerUrl : name === 'engine' ? engineUrl : name === 'carriage' ? cartUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
     if (!url) throw new Error('journey-model-missing');
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');

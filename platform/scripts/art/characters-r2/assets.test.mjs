@@ -33,7 +33,7 @@ it('keeps shipped friends on their islands after cloning, outlining and animatin
  await MeshoptDecoder.ready;
  const assets=Object.fromEntries(await Promise.all(MODEL_NAMES.map(async name=>{
   const folder=name==='traveller'?'traveller':Object.hasOwn(expected,name)?'characters-r2':'runtime';
-  const asset=name==='engine'||name==='carriage' ? glb((name==='engine'?'engine':'cart')+'.glb',new URL('train-r2/',root)) : glb(folder+'/'+name+'.glb');
+  const asset=name==='young' ? glb('slime-r2/young.glb') : name==='train' ? glb('train-r2/station.glb') : name==='engine'||name==='carriage' ? glb((name==='engine'?'engine':'cart')+'.glb',new URL('train-r2/',root)) : glb(folder+'/'+name+'.glb');
   return [name,await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'')];
  })));
  const islands=Array.from({length:6},(_,i)=>{const g=new Group();g.position.set(i%2?7.5:-7.5,0,-20*i);return g;});
@@ -106,11 +106,13 @@ it.each(manifest.assets)('$file retains identity clips, compact textures, volume
 });
 it('keeps the complete active login download within the transfer cap',()=>{
  const old=JSON.parse(readFileSync(new URL('runtime/manifest.json',root),'utf8'));
- const replaced=new Set([...manifest.assets.map(a=>a.file),'engine.glb','carriage.glb']);
- const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file),'traveller/traveller.glb'];
+ const replaced=new Set([...manifest.assets.map(a=>a.file),'engine.glb','carriage.glb','train.glb','young.glb']);
+ const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file),'traveller/traveller.glb','slime-r2/young.glb'];
  let bytes=0,textureBytes=0;
- const assets=[...files.map(path=>glb(path)),...['engine.glb','cart.glb'].map(path=>glb(path,new URL('train-r2/',root)))];
+ const assets=[...files.map(path=>glb(path)),...['engine.glb','cart.glb','station.glb'].map(path=>glb(path,new URL('train-r2/',root)))];
  for(const a of assets){bytes+=a.bytes.length;for(const image of a.doc.images){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
+ const stills=JSON.parse(readFileSync(new URL('revised-stills/manifest.json',root),'utf8'));
+ bytes+=stills.assets.reduce((sum,a)=>sum+readFileSync(new URL('revised-stills/'+a.file,root)).length,0);
  expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);// GPU residency is checked per visible stop below; hidden textures are evicted.
 });
 it('ships a pinned, animated traveller with a small atlas and stable feet',async()=>{
@@ -148,9 +150,9 @@ it('ships a pinned, animated traveller with a small atlas and stable feet',async
 it('keeps each visible stop below the conservative 24MiB GPU texture cap', () => {
  const common=['traveller/traveller.glb','runtime/boat.glb'];
  const environment=['dock','meadow','garden','train','fog','beacon'];
- const cast=[[],['characters-r2/wun.glb','runtime/young.glb'],['characters-r2/tumtum.glb'],['characters-r2/tao.glb','train-r2/engine.glb','train-r2/cart.glb'],['characters-r2/mok.glb'],[]];
+ const cast=[[],['characters-r2/wun.glb','slime-r2/young.glb'],['characters-r2/tumtum.glb'],['characters-r2/tao.glb','train-r2/engine.glb','train-r2/cart.glb'],['characters-r2/mok.glb'],[]];
  for(let stop=0;stop<6;stop++) {
-  const files=[...common,...cast[stop],...environment.filter((_,i)=>Math.abs(i-stop)<=1).map(n=>'runtime/'+n+'.glb')];
+  const files=[...common,...cast[stop],...environment.filter((_,i)=>Math.abs(i-stop)<=1).map(n=>n==='train'?'train-r2/station.glb':'runtime/'+n+'.glb')];
   let bytes=0;
   for(const path of files) { const a=glb(path); for(const image of a.doc.images) { const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset); bytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3; } }
   expect(bytes,`stop ${stop} resident textures, including mipmaps`).toBeLessThan(24*1024*1024);
@@ -159,12 +161,38 @@ it('keeps each visible stop below the conservative 24MiB GPU texture cap', () =>
 
 it('pins revised friend pictures to the exact 3D identities used at runtime',()=>{
  const stills=JSON.parse(readFileSync(new URL('revised-stills/manifest.json',root),'utf8'));
- expect(stills.assets.map(a=>a.file).sort()).toEqual(['mok.png','tao.png','tumtum.png','wun.png']);
+ expect(stills.assets.map(a=>a.file).sort()).toEqual(['mok.webp','tao.webp','tumtum.webp','wun.webp','young.webp']);
  for(const row of stills.assets){
   const png=readFileSync(new URL('revised-stills/'+row.file,root));
   expect(createHash('sha256').update(png).digest('hex')).toBe(row.sha256);
   expect(createHash('sha256').update(readFileSync(new URL(row.source,root))).digest('hex')).toBe(row.sourceSha256);
-  expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([384,384]);
-  expect(png[25]).toBe(6);
+  expect(png.toString('ascii',0,4)).toBe('RIFF');
+  expect(png.toString('ascii',8,12)).toBe('WEBP');
+  expect(png.length).toBeLessThan(25*1024);
  }
+});
+
+it('uses the latest station building and canopy in its pinned login composition',()=>{
+ const pin=JSON.parse(readFileSync(new URL('train-r2/station-manifest.json',root),'utf8'));
+ expect(createHash('sha256').update(glb('train-r2/station.glb').bytes).digest('hex')).toBe(pin.sha256);
+ expect(pin.triangles).toBeLessThan(7000);
+ const still=JSON.parse(readFileSync(new URL('train-r2/station-still.json',root),'utf8'));
+ expect(still.sourceSha256).toBe(pin.sha256);
+ expect(createHash('sha256').update(readFileSync(new URL('train-r2/'+still.file,root))).digest('hex')).toBe(still.sha256);
+ for(const source of pin.sources)expect(createHash('sha256').update(readFileSync(new URL('../../../'+source.file,import.meta.url))).digest('hex')).toBe(source.sha256);
+});
+
+it('preserves the revised slime volume, local clips and grounded hop',async()=>{
+ const asset=glb('slime-r2/young.glb'),pin=JSON.parse(readFileSync(new URL('slime-r2/manifest.json',root),'utf8'));
+ expect(createHash('sha256').update(asset.bytes).digest('hex')).toBe(pin.sha256);
+ expect(pin.credits.consumed).toBe(30);expect(pin.triangles).toBeLessThanOrEqual(3600);
+ await MeshoptDecoder.ready;
+ const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
+ expect(model.animations.map(a=>a.name).sort()).toEqual(['hop','idle','wave']);
+ const rest=bounds(model.scene),size=rest.getSize(new Vector3());
+ expect(size.y).toBeCloseTo(1.15,1);expect(size.z/size.x).toBeGreaterThan(.45);
+ const mixer=new AnimationMixer(model.scene);mixer.clipAction(model.animations.find(a=>a.name==='hop')).play();
+ mixer.setTime(.4);expect(bounds(model.scene).min.y-rest.min.y).toBeGreaterThan(.15);
+ mixer.setTime(.799);expect(Math.abs(bounds(model.scene).min.y-rest.min.y)).toBeLessThan(.03);
+ mixer.stopAllAction();mixer.uncacheRoot(model.scene);
 });

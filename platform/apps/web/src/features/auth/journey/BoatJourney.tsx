@@ -11,6 +11,7 @@ import type { DemoFrame } from './demo';
 import { JourneyQuality, JourneyRail, STOPS, nearestStop, swipeDirection, wheelPixels } from './rail';
 import type { JourneyScene, JourneyView } from './scene';
 import './journey.css';
+import revisedStationPlate from './assets/train-r2/station.webp?url';
 
 const plates = import.meta.glob('./assets/lite/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const stationNames = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'];
@@ -18,7 +19,7 @@ const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok
 /** Approved plates and stills of the revised runtime friends need no renderer or decoder. */
 function StationStill({ index, fade = false, showFriend = true }: { index: number; fade?: boolean; showFriend?: boolean }) {
   return <div className="journey-still-picture" data-fade={fade || undefined} aria-hidden="true">
-    <img src={plates[`./assets/lite/${stationNames[index]}.webp`]} width="640" height="400" alt=""/>
+    <img src={index === 3 ? revisedStationPlate : plates[`./assets/lite/${stationNames[index]}.webp`]} width="640" height="400" alt=""/>
     {showFriend && friends[index] && <FriendArt friend={friends[index]!} className="journey-still-friend"/>}
   </div>;
 }
@@ -79,7 +80,10 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         if (canceled || !host.current) return;
         scene.current = mountJourney(host.current, rail.current, {
           read: () => view.current, station: arrive, ready: () => setReady(true), failed: () => { if (!canceled) setFailed(true); },
-          layout: point => { const button = target.current; if (button) { const lostFocus = !point.visible && document.activeElement === button; button.style.left = `${point.x}px`; button.style.top = `${point.y}px`; button.dataset.onscreen = String(point.visible); if (lostFocus) signIn.current?.focus(); } },
+          layout: point => { const button = target.current; if (button) { const lostFocus = !point.visible && document.activeElement === button; button.style.left = `${point.x}px`; button.style.top = `${point.y}px`; const caption = captionMeet.current?.closest('.journey-caption')?.getBoundingClientRect(); const bounds = host.current?.getBoundingClientRect();
+            const x = point.x + (bounds?.left ?? 0), y = point.y + (bounds?.top ?? 0);
+            const overlapsCaption = caption && x + 90 > caption.left && x - 90 < caption.right && y + 28 > caption.top && y - 28 < caption.bottom;
+            button.dataset.onscreen = String(point.visible && !overlapsCaption); if (lostFocus) signIn.current?.focus(); } },
         }, quality.current);
       }).catch(() => { if (!canceled) setFailed(true); });
     }); });

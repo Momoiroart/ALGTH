@@ -4,12 +4,12 @@ from pathlib import Path
 from PIL import Image
 sys.path.insert(0,str(Path(__file__).parent.parent/'journey'))
 from runtime import read_glb,write_glb,append_view
-ap=argparse.ArgumentParser();ap.add_argument('--derived',type=Path,required=True);ap.add_argument('--out',type=Path,required=True);ap.add_argument('--gltfpack',type=Path,required=True);ap.add_argument('--only',choices=['wun','tumtum','mok','tao']);o=ap.parse_args()
+ap=argparse.ArgumentParser();ap.add_argument('--derived',type=Path,required=True);ap.add_argument('--out',type=Path,required=True);ap.add_argument('--gltfpack',type=Path,required=True);ap.add_argument('--only',choices=['wun','tumtum','mok','tao','young']);ap.add_argument('--texture-size',type=int,choices=[512,1024],default=1024);o=ap.parse_args()
 o.out.mkdir(parents=True,exist_ok=True)
-flags=['-cc','-tc','-tl','1024','-tq','10','-af','30','-kn','-si','0.88']
+flags=['-cc','-tc','-tl',str(o.texture_size),'-tq','10','-af','30','-kn','-si','0.88']
 report={'tool':'gltfpack 0.25','toolSha256':hashlib.sha256(o.gltfpack.read_bytes()).hexdigest(),'flags':flags,'assets':[]}
 def srgb(v):return round(255*(12.92*v if v<=.0031308 else 1.055*v**(1/2.4)-.055))
-prior=json.loads((o.out/'manifest.json').read_text()) if o.only else None
+prior=json.loads((o.out/'manifest.json').read_text()) if o.only and (o.out/'manifest.json').exists() else None
 for name in ([o.only] if o.only else ['wun','tumtum','mok','tao']):
  source=o.derived/(name+'-source.glb');doc,binary=read_glb(source)
  materials=doc['materials'];painted=[i for i,m in enumerate(materials) if 'baseColorTexture' in m.get('pbrMetallicRoughness',{})]

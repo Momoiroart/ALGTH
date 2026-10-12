@@ -35,7 +35,7 @@ test('login quality r4: actual guest scenes and actions', async ({ page }, info)
       await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', String(stop));
       await page.waitForTimeout(1700);
       await capture(page, info, { id: `${locale}-0${stop + 1}-stop`, title: `Login stop ${stop + 1} · ${locale}`, fullPage: false,
-        check: 'Actual feature build, signed out. Inspect full character, clear face and captions, revised train/cart, visible mist at Mok. Remaining old slime/station/still art is not accepted by this pack.' });
+        check: 'Actual feature build, signed out. Inspect full character, clear face and captions, revised train/cart, visible mist at Mok. Inspect the solid purple slimes, revised red-roof station and matching friend pictures. This pack verifies guest visuals only, not lesson or signed-in flows.' });
       if (stop === 2) {
         await page.locator('.journey-caption button:not(.journey-primary)').click();
         await page.locator('.journey-primary.journey-demo-control').click();

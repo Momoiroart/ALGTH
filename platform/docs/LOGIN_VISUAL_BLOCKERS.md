@@ -23,7 +23,7 @@ Relief's actual Edge/GPU screenshot `review/2026-10-12_login-blockers/longan-fhd
 
 Relief owns real-browser captures and the accepted numbered deck: each of six stops in TH/EN on PC, tablet and phone, plus a mid-transition image. Inspect actual pictures for character faces/silhouettes, three slimes, traveller/lantern separation, sky coverage, scene composition, readable overlays and Run-driven actions. Include pause, reduced motion, Lite, load/context recovery, all-role sign-in, console/network failures and measured Low/Medium budgets. Do not treat a loaded asset, source assertion, offline Blender render or successful login as visual acceptance.
 
-The current comparison URL `http://127.0.0.1:5230/login` still serves the rejected candidate until Relief explicitly rebuilds it. This branch has no live verified URL yet. All local synthetic passwords: `LocalDemo!2026`.
+The current comparison URL `http://127.0.0.1:5230/login` still serves the rejected candidate until Relief explicitly rebuilds it. The current feature preview is http://127.0.0.1:5231/login; the later dated evidence below supersedes this initial handoff. All local synthetic passwords: `LocalDemo!2026`.
 
 | Role | Login choice | Username/email | Inspect |
 |---|---|---|---|
@@ -65,7 +65,7 @@ Full suite before the final post-only repair: 250 files, 5681 passed, one skippe
 - Wun: local correction of the preserved Meshy sculpt removes the lower-front protrusion; UVs, face/sprout, basket, rig and identity actions retained. Rebuild `simple.py --name wun`, then `pack.py --only wun`.
 - Tumtum: sheet-open movement no longer bypassed. Local walk clip, eased movement between actual soil coordinates, 220ms clip blends, 2.6s seed cycle (850ms travel then planting), second-row travel and eased return. Seeds land at soil terrace heights. Pause freezes the action. Captions/meet buttons hide while the friend sheet is open so they cannot cover the field.
 - Mok: fourteen soft instanced mist cards surround the island. Holding the lantern expands and clears them; releasing restores them. Reduced motion changes the state immediately; pause freezes it. One draw, no extra textures.
-- Train: latest overnight engine and open cart, engine geometry unchanged and a locally simplified cart LOD so five copies fit Low, repacked from preserved original atlases to 768px KTX2 for the smaller login objects. `scripts/art/characters-r2/train_pack.py` and `assets/train-r2/manifest.json` pin the original pack blobs and each derivative. Not the old blockout.
+- Train: latest overnight engine and open cart, engine geometry unchanged and a locally simplified cart LOD so five copies fit Low, repacked from preserved original atlases to 512px KTX2 for the smaller login objects. `scripts/art/characters-r2/train_pack.py` and `assets/train-r2/manifest.json` pin the original pack blobs and each derivative. Not the old blockout.
 - Resource bounds: full download remains under3.5MiB with Basis and800KiB JS reserve. Stop changes now evict hidden GPU textures (retain their CPU source for return visits) rather than accumulating all six stops. Conservative RGBA+mipmap residency is tested under24MiB per visible stop. Character1024 textures retained.
 
 Actual browser pack: `review/2026-10-12_login-quality-r4/browser-r3/`, 54 guest viewport pictures, Thai/English PC/tablet/phone. Account APIs aborted, no DB window. It predates GPU-eviction addition; final return-trip capture required. Offline Wun inspection is separate and not application acceptance.
@@ -78,17 +78,47 @@ Current runtime blobs (not release/merge approval):
 |Garden|`characters-r2/tumtum.glb`|`171e6b56d2d1ee56cf06257195fe7817b144acfd`|
 |Train friend|`characters-r2/tao.glb`|`b02fdb951f726ad07f14f10d16fe5aac85afa462`|
 |Fog|`characters-r2/mok.glb`|`c3cdcfe095b82ec7d5abe81cb1eecba0d0ca06dd`|
-|Train engine|`train-r2/engine.glb`|`05086e2ede67986026e36552db4d1102a806bb49`|
-|Train cart|`train-r2/cart.glb`|`b84a0f718a9f06bbeb60b32ccdb36d10ca493b8d`|
+|Train engine|`train-r2/engine.glb`|`ef836a442d1832a1b2415afdce663bdb18fbcf06`|
+|Train cart|`train-r2/cart.glb`|`538995ab4010c7580737f5b782dafbe8a0558e49`|
 
-Still open: revised slime; revised-character stills for lobby/chart/demo; revised station environment; propagate latest derivatives into Claude lesson return; combined candidate/deck/role and DB gates. This milestone does not claim those complete. No paid generation, source merge, DB changes or deployment.
+At this earlier milestone, slime, matching stills, revised station, lesson propagation and combined candidate gates were still open; see the later art return below. This milestone does not claim those complete. No paid generation, source merge, DB changes or deployment.
 
 Milestone checks: full251files/5687pass/1skip before final cart LOD and focused-island culling; final64affected tests including five-cart Low/Medium bounds, typecheck and build pass. Guest final capture also exercises return-trip texture re-upload. No role verification claimed.
 
 ### Matching runtime friend pictures (item 7)
 
-StudentHome, DockHero, IslandChart, login Lite plates and FriendDemo now use transparent stills rendered from the exact Wun, Tumtum, Tao and Mok runtime GLBs. The component keeps decorative images silent and descriptive labels as image alternatives. CSS preserves aspect ratio in the existing slots. The historical art sheet retains the original drawings. Slime remains explicitly pending its approved new generation.
+StudentHome, DockHero, IslandChart, login Lite plates and FriendDemo use transparent WebP stills rendered from the exact Wun, Tumtum, Tao, Mok and young runtime GLBs. Decorative images remain silent; descriptive labels are image alternatives. Aspect ratio is preserved. The historical art sheet retains original drawings.
 
-Reproduction: decode each actual characters-r2 GLB with `scripts/art/characters-r2/decode_for_inspection.mjs`, then run Blender `scripts/art/characters-r2/stills.py -- --decoded <folder> --out <absolute assets/revised-stills path>`. The manifest pins both PNG and model hashes; the unit check prevents stale pictures after a model swap. Four output pictures inspected. 42 affected tests, plus nine final asset/provenance tests and typecheck pass. Signed-in layout and new guest build pictures remain for the next combined visual pass.
+Reproduction: decode each actual characters-r2 GLB (young uses slime-r2) with `scripts/art/characters-r2/decode_for_inspection.mjs`, render via Blender `stills.py -- --decoded <folder> --out <absolute ignored render folder>`, then run `stills_pack.py --renders <folder>`. The camera fits each idle-pose silhouette; the manifest pins both WebP and model SHA256. Five pictures total 45,816 bytes. Updated model/picture mismatch checks prevent a stale derivative.
 
-First-four guest review on 6d1ca4c9: desktop and phone passed in `review/2026-10-12_login-quality-r4/final`; initial tablet switched to Lite and failed the 3D-only harness, preserved. Isolated tablet passed in `final-tablet` with the same index SHA. Inspected six stops and transitions on all three. No DB/account access and no release acceptance.
+### Slime and station art return (items 6 and 8)
+
+The Owner approved one private original young-master.png upload and 30 credits. Meshy task `01a12e32-8074-70dd-9854-c3ffd89a42b3` consumed exactly 30. Its generated body was a flat outline (depth 0.03 vs width 1.59); it was rejected and preserved in the ignored review folder. No second generation or paid rig was requested. `slime.py` retains the painted sprout and authors a solid scalloped body, raised face and rooted stem locally, with idle/hop/wave clips. `slime_pack.py` pins the raw input, local derivative and delivered GLB. Tests decode the delivered mesh, verify full volume, and check the hop leaves and returns to the ground.
+
+The login station uses the latest overnight building and canopy, not the earlier flat-roof station. Directly collapsing the original UVs produced jagged painted triangles in real-browser pictures; those intermediate outputs are rejected. `station.py` now bakes the original painted surface onto a simplified mesh with fresh UVs. `station_pack.py` records both overnight source blobs and the exact delivery result. The Lite station image is rendered from that same result. The train sheet uses a wider camera; a projected greeting hides when it would cover the caption.
+
+Historical guest review on 6d1ca4c9: desktop and phone passed in `review/2026-10-12_login-quality-r4/final`; initial tablet switched to Lite and failed the 3D-only harness, preserved. Isolated tablet passed in `final-tablet` with the same index SHA. These earlier pictures do not verify the newer art. The current committed-head pack is recorded in the final handoff. Guest checks block all account APIs: signed-in roles, hosted behavior and DB integration remain unverified.
+
+The temporary Owner handover at TEAM_CHAT 09:39 authorizes GPT to carry QA until 15 October 22:00. It still requires the Owner's word before each merge, DB window and upload. No source merge, shared DB action or deployment has occurred in this return.
+
+### Final active asset inventory
+
+| Scene / use | Active file | Git blob |
+|---|---|---|
+|Meadow Wun|`characters-r2/wun.glb`|`75184ccb3257984727b85450a4893b2a34b89b66`|
+|Meadow slimes|`slime-r2/young.glb`|`6ced370ff1f6e4142589694f8a78e0af13d975bd`|
+|Garden Tumtum|`characters-r2/tumtum.glb`|`171e6b56d2d1ee56cf06257195fe7817b144acfd`|
+|Train Tao|`characters-r2/tao.glb`|`b02fdb951f726ad07f14f10d16fe5aac85afa462`|
+|Fog Mok|`characters-r2/mok.glb`|`c3cdcfe095b82ec7d5abe81cb1eecba0d0ca06dd`|
+|Train engine|`train-r2/engine.glb`|`ef836a442d1832a1b2415afdce663bdb18fbcf06`|
+|Train open cart|`train-r2/cart.glb`|`538995ab4010c7580737f5b782dafbe8a0558e49`|
+|Train station|`train-r2/station.glb`|`61321fb2558f22e8e8825532e7538c314e633494`|
+|dock island (latest available R2)|`runtime/dock.glb`|`2324db5711e237ef5c00affe20d07e973d3528c9`|
+|meadow island (latest available R2)|`runtime/meadow.glb`|`8503811a806b9dbf151ace9d57f9b0a8d13a9502`|
+|garden island (latest available R2)|`runtime/garden.glb`|`a06aa62a189d09c018f331accce1485c09041288`|
+|fog island (latest available R2)|`runtime/fog.glb`|`e2e3d2cf71158aa4730eacdabd5a4b94ae11fb99`|
+|beacon island (latest available R2)|`runtime/beacon.glb`|`27f348c6b55e75774b5c0be6c45c3fad07a8e0d0`|
+
+The five other island environments have no newer replacement in the overnight pack; their R2 delivery assets remain active. All five friend stills pin the corresponding GLB SHA256. The lesson uses the full overnight station library and vehicles; this login uses locally packed delivery derivatives of the same art. Geometry and texture delivery sizes can differ; identity/source provenance must agree.
+
+Final builder validation: 96 of 97 affected checks passed before the last station-size correction; the one failed mobile geometry bound was then corrected and all 11 asset checks passed. Typecheck and final production build pass. Limits remain 60k/120k triangles, 24MiB conservative visible textures and 3.5MiB delivery including loader/JS reserve. Final station: 5,668 triangles and 158,332 bytes. Final slime: 3,308 triangles and 77,900 bytes.
