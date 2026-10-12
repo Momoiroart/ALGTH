@@ -53,7 +53,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
   });
   it('reads only the view the scene holds (letters, the child index, the Director-held mood), and places cars by position in the array alone', async () => {
     const renderer = read('./train3d.ts');
-    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts', './trainStation.ts']);
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts', './trainStation.ts', './trainWorld.ts']);
     const { carX } = await import('./train3d.ts');
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
@@ -61,8 +61,8 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // The Owner 00:53/00:55: GPT's Meshy engine, open cart and station art (no roof slab, gold bar or code-made buildings);
     // the station library (the Low one on Low) is placed and merged into one mesh on our paved platform.
     expect(renderer).not.toMatch(/CUTS|CART_SKIP|ROOF|trimmed|station\.glb|IcosahedronGeometry\(0\.85|gatePosts|gateBeam/);
-    expect(renderer).toContain('loadModel(low ? urls.stationLow : urls.station)');
-    expect(renderer).toContain('const art = mergeStationArt(library); owned.push(art.geometry);');
+    expect(renderer).toContain('loadModel(low ? urls.stationLow : urls.station, stage.renderer)');
+    expect(renderer).toContain('const art = mergeStationArt(library!); owned.push(art.geometry);');
     expect(renderer).toContain('group.add(ground, new THREE.Mesh(art.geometry, painted(art.material)));');
     expect(read('./TrainScene.tsx')).toContain("carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href");
     // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and

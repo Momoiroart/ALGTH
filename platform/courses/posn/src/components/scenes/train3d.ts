@@ -14,6 +14,7 @@ import { buildDusk } from './dusk.ts';
 import { seeded, softTexture } from './gardenWorld.ts';
 import { createStage } from './stage3d.ts';
 import { DETECTOR_AT, buildGround, mergeStationArt } from './trainStation.ts';
+import { mountTrainEnvironment } from './trainWorld.ts';
 
 export interface TrainView {
   /** The array the code prints, one car per element (TrainScene's arrayLiterals). */
@@ -37,6 +38,7 @@ export interface TrainView {
 /** Where each car's label goes (low on its side, facing the camera), in CSS px from the canvas's top left. */
 export interface TrainLayout { cars: { x: number; y: number }[] }
 export interface Train3D { update(view: TrainView): void; dispose(): void }
+export interface TrainModelUrls { tao: string; engine: string; carriage: string; station: string; stationLow: string; environment?: string }
 
 /** A car's length along the track, and the coupling gap. */
 const CAR = 1.2, GAP = 0.26;
@@ -56,7 +58,7 @@ const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
 const GATE_X = 0, ALIGN_MS = 450;
 /** How long the gate keeps showing a checked car's result before the next car rolls in (outside the beat). */
 const HOLD_MS = 700;
-export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: string; engine: string; carriage: string; station: string; stationLow: string }, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
+export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUrls, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
   // The device probe waits for the finished scene (the model loads first).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
   const { scene, toon } = stage;
@@ -66,6 +68,12 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   const group = new THREE.Group(); scene.add(group);
   const dummy = new THREE.Object3D(); const rich: THREE.Object3D[] = [];
   const soft = own(softTexture());
+  let environment: ReturnType<typeof mountTrainEnvironment> | undefined;
+  if (urls.environment) {
+    try { environment = mountTrainEnvironment(stage, await loadModel(urls.environment, stage.renderer)); }
+    catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  }
+  if (!environment) {
   buildDusk({ stage, group, own, rand: seeded(20261012), low, rich, soft, dummy });
 
   // The station island: grass with a foam rim, the platform behind the rails, lantern posts along its back edge.
@@ -88,14 +96,18 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   }
   world.add(posts, lights);
   if (!low) for (let i = 0; i < postCount; i++) { const halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.6, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.position.set(-6 + i * STOP, 1.22, -1.1); halo.scale.setScalar(0.8); world.add(halo); rich.push(halo); }
+  }
 
   // The train: GPT's overnight engine and open cart (Meshy, island-assets/provenance.json; the Owner 00:55: "make prob that
   // have problem revision ... using meshy"). The cart is one instanced mesh across all cars (plan §1.7: Low ≤ 60 draw calls);
   // a car's jolt moves its instance. The station's buildings come from GPT's shared-atlas library (the Low one on Low).
   // The parsed models are shared, so their geometry is never freed here.
-  let taoCast: Awaited<ReturnType<typeof loadCast>>; let engineModel: THREE.Object3D; let carriageModel: THREE.Object3D; let library: THREE.Object3D;
-  try { [taoCast, engineModel, carriageModel, library] = await Promise.all([loadCast(stage, urls.tao), loadModel(urls.engine).then(each => each.scene), loadModel(urls.carriage).then(each => each.scene), loadModel(low ? urls.stationLow : urls.station).then(each => each.scene)]); }
-  catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  let taoCast: Awaited<ReturnType<typeof loadCast>>; let engineModel: THREE.Object3D; let carriageModel: THREE.Object3D; let library: THREE.Object3D | undefined;
+  try {
+    const [engine, carriage, station] = await Promise.all([loadModel(urls.engine, stage.renderer), loadModel(urls.carriage, stage.renderer), environment ? Promise.resolve(undefined) : loadModel(low ? urls.stationLow : urls.station, stage.renderer), loadModel(urls.tao, stage.renderer)]);
+    engineModel = engine.scene; carriageModel = carriage.scene; library = station?.scene;
+    taoCast = await loadCast(stage, urls.tao);
+  } catch (error) { environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   // Scales a model so its long side runs along the track at `length`, standing on the ground; returns its height.
   const fit = (model: THREE.Object3D, length: number) => {
     const size = new THREE.Box3().setFromObject(model).getSize(new THREE.Vector3());
@@ -139,13 +151,17 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   // paved platform. The detector's lamp on top and the light strips down the inside of its frame stay code, all lit
   // together: amber blinks while it checks, green blinks with the beep when the box fits, coral for a look again. The
   // strips and the halo are left out on Low (plan §1.7).
-  const art = mergeStationArt(library); owned.push(art.geometry);
-  const ground = buildGround(toon); owned.push(ground.geometry);
-  group.add(ground, new THREE.Mesh(art.geometry, painted(art.material)));
-  const frame = art.boxes.detector!; const frameW = frame.max.x - frame.min.x, frameH = frame.max.y;
+  let frame: THREE.Box3;
+  if (environment) frame = environment.frame;
+  else {
+    const art = mergeStationArt(library!); owned.push(art.geometry);
+    const ground = buildGround(toon); owned.push(ground.geometry);
+    group.add(ground, new THREE.Mesh(art.geometry, painted(art.material))); frame = art.boxes.detector!;
+  }
+  const frameW = frame.max.x - frame.min.x, frameH = frame.max.y;
   const GATE_Z = DETECTOR_AT.z, GATE_W = frameW / 2, FACE = frame.max.z + 0.01;
   const gateLampMat = own(new THREE.MeshBasicMaterial({ color: LAMP_OFF }));
-  const gateLamp = new THREE.Mesh(own(new THREE.SphereGeometry(0.13, 16, 12)), gateLampMat); gateLamp.position.set(GATE_X, frameH + 0.06, GATE_Z);
+  const gateLamp = new THREE.Mesh(environment?.lampGeometry ?? own(new THREE.SphereGeometry(0.13, 16, 12)), gateLampMat); gateLamp.position.set(GATE_X, frameH + 0.06, GATE_Z);
   // Light strips down the inner edges of the frame's posts and under its beam (the detector's glow), facing the camera.
   const STRIP_X = GATE_W * 0.68, STRIP_H = frameH * 0.62;
   const gateStrips = new THREE.InstancedMesh(own(new THREE.BoxGeometry(0.035, STRIP_H, 0.03)), gateLampMat, 3);
@@ -173,24 +189,24 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   stage.shadow(tao.root, 0.45);
 
   // A crate carries the child's own text (a short printable value; anything else leaves it plain: no script drawn in 3D).
-  const crateGeo = own(new THREE.BoxGeometry(0.36, 0.26, 0.3));
+  const crateGeo = environment?.crateGeometry ?? own(new THREE.BoxGeometry(0.36, 0.26, 0.3));
   const crateLook = (text: string): THREE.MeshBasicMaterial => {
     const canvas = typeof document === 'undefined' ? null : document.createElement('canvas');
     const g = canvas?.getContext('2d');
-    if (!canvas || !g) return new THREE.MeshBasicMaterial({ color: 0xe8c27a });
+    if (!canvas || !g) return new THREE.MeshBasicMaterial({ color: 0xe8c27a, vertexColors: crateGeo.hasAttribute('color') });
     canvas.width = 128; canvas.height = 96;
     g.fillStyle = '#e8c27a'; g.fillRect(0, 0, 128, 96); g.strokeStyle = '#8a6440'; g.lineWidth = 8; g.strokeRect(4, 4, 120, 88);
     const shown = /^[\x20-\x7e]{1,8}$/.test(text) ? text : '';
     g.fillStyle = '#1b2440'; g.font = `bold ${shown.length > 4 ? 30 : 46}px ui-monospace, Consolas, monospace`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(shown, 64, 50);
     const map = new THREE.CanvasTexture(canvas); map.colorSpace = THREE.SRGBColorSpace;
-    return new THREE.MeshBasicMaterial({ map });
+    return new THREE.MeshBasicMaterial({ map, vertexColors: crateGeo.hasAttribute('color') });
   };
   const dropCrate = (k: number) => { const crate = crates[k]; if (!crate) return; group.remove(crate); const mat = crate.material as THREE.MeshBasicMaterial; mat.map?.dispose(); mat.dispose(); crates[k] = null; };
   const clearCrates = () => { crates.forEach((_, k) => dropCrate(k)); crates.length = 0; };
 
   // The clips advance once per drawn frame; idle life (24 fps at most) keeps Tao breathing.
   let last = performance.now();
-  stage.onFrame(() => { const now = performance.now(); tao.advance(Math.min(0.05, (now - last) / 1000)); last = now; });
+  stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); environment?.idle(dt); tao.advance(dt); last = now; });
   stage.idle(() => undefined);
 
   // Labels follow the cars on every frame (DOM letters over the canvas; TrainScene shows only the ones in play).
@@ -313,11 +329,13 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
   };
 
   // Low after the build (a probe or a step down) drops the halos, as a Low build leaves them out.
-  stage.onTier(tier => { if (tier !== 'low') return; for (const each of rich) each.visible = false; stage.render(); });
+  stage.onTier(tier => { if (tier !== 'low') return; environment?.lower(); for (const each of rich) each.visible = false; stage.render(); });
   stage.probe();
 
+  let disposed = false;
   return {
     update(next) {
+      if (disposed) return;
       const before = view; view = next;
       if (!before || before.cars.length !== next.cars.length || before.cars.some((each, k) => each !== next.cars[k])) { clearCrates(); build(next.cars.length); }
       const slot = next.cars.length ? Math.min(next.slot, next.cars.length - 1) : 0;
@@ -337,6 +355,6 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
       sync(next);
       paint();
     },
-    dispose() { clearCrates(); tao.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
+    dispose() { if (disposed) return; disposed = true; clearCrates(); tao.dispose(); for (const mesh of partMeshes) mesh.dispose(); gateStrips.dispose(); environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
   };
 }
