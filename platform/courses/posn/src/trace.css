@@ -1291,10 +1291,19 @@ html[data-lite] .garden-firefly{box-shadow:none}
 
 /* The 3D train (v3 plan §2.3, P5): the canvas fills a fixed field (the table under it never moves); the letters and
    indexes are DOM chips over each car's roof. The flat track shows until the first 3D frame is drawn. */
-/* As the garden: the 3D field fills the whole scene behind the variable tags (a fixed scene size, so nothing moves). */
-.trace-train[data-three]{position:relative;min-height:150px;align-content:start}
-.trace-train[data-three]>.train-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;background:#27386b}
-.trace-train[data-three]>.trace-garden-tags{position:relative;z-index:1;justify-content:flex-start;align-items:flex-start;padding:0 2px}
+/* Give the controls their own row: projected scenery and Tao must never sit behind value tags.
+   The expression takes natural height inside its tag, including wrapped learner text. */
+.trace-player .trace-game>.trace-train[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-train[data-three]{position:relative;container-type:normal;min-height:0;padding:0;gap:8px;grid-template-rows:auto minmax(150px,1fr);align-content:stretch}
+.trace-train[data-three]>.train-field{position:relative;min-height:150px;z-index:0;border-radius:14px;overflow:hidden;background:#27386b}
+.trace-train[data-three]>.trace-garden-tags{position:relative;justify-content:flex-start;align-items:flex-end;padding:0 2px}
+.trace-train[data-three] .trace-garden-tag{display:grid;grid-template-columns:auto auto;justify-content:center;max-width:100%}
+.trace-player .trace-train[data-three] .trace-game-bubble{position:static;grid-column:1/-1;transform:none;width:auto;max-width:240px;font-size:14px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-train[data-three]){height:auto;min-height:64%}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-train[data-three])>.trace-game{height:auto}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-train[data-three]>.train-field{min-height:190px}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-train[data-three]){overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-train[data-three])>.trace-scratch{min-height:160px}
 .train-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .train-field:not([data-3d])>.train-3d{opacity:0}
 .train-field>.trace-train-track{position:absolute;left:6px;right:6px;bottom:6px}
@@ -1329,6 +1338,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] .trace-game-tag{font-size:15px}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] :is(.trace-game-name,.trace-game-bubble){font-size:14px}
 
-/* The 3D train in the phone/tablet pin (Relief 19:23 P2, as the garden): a taller strip, the scene filling it. */
-.trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}
+/* Retain the pinned 168 px canvas beneath a separate 44 px control row and 8 px gap.
+   Existing measured table scroll offsets consume this same strip variable. */
+.trace-player:has(.trace-train[data-three]){--trace-game-strip:228px}
 .trace-game-pin .trace-train[data-three]{height:100%;min-height:0;padding:0}

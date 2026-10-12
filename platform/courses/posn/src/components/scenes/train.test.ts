@@ -86,7 +86,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // Relief 19:23 P2: one live 3D train; the phone/tablet pin draws it while the main copy lets go.
     expect(scene).toContain("const [want3dHere] = useState(() => island3d('train'));");
     expect(scene).toContain('const want3d = want3dHere && !pinnedAway;');
-    expect(read('../../trace.css')).toContain('.trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}');
+    expect(read('../../trace.css')).toContain('.trace-player:has(.trace-train[data-three]){--trace-game-strip:228px}');
     // A pull clears only the crates that were there when it started.
     expect(renderer).toContain('const leaving = crates.slice();');
     // Relief 19:33 P2 2: the stop's cargo and lanterns come from the table (both copies, a remount and a revisit agree),

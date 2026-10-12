@@ -11,6 +11,24 @@ if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname)) throw new Erro
 const MAIN = '.trace-game:not([aria-labelledby*="-pin-"])';
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 test.use({ serviceWorkers: 'block' });
+async function trainClearance(page: Page) {
+  const geometry = await page.locator('canvas.train-3d').evaluate(canvas => {
+    const rect = (node: Element) => { const r = node.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, width: r.width, height: r.height }; };
+    const scene = canvas.closest('.trace-train')!;
+    return { canvas: rect(canvas), tags: [...scene.querySelectorAll('.trace-garden-tag')].map(rect),
+      bubbles: [...scene.querySelectorAll('.trace-game-bubble')].filter(node => node.getBoundingClientRect().height > 0).map(rect),
+      labels: [...scene.querySelectorAll('.train-label')].map(rect), pinned: !!scene.closest('.trace-game-pin') };
+  });
+  expect(geometry.canvas.height).toBeGreaterThanOrEqual(geometry.pinned ? 167 : 149);
+  for (const tag of geometry.tags) {
+    expect(tag.height).toBeGreaterThanOrEqual(44); expect(tag.width).toBeGreaterThanOrEqual(44);
+    expect(tag.bottom).toBeLessThanOrEqual(geometry.canvas.top - 7);
+  }
+  for (const bubble of geometry.bubbles) expect(bubble.bottom).toBeLessThanOrEqual(geometry.canvas.top - 7);
+  // Car labels may move out of view during departure, but cannot rise into the control row.
+  for (const label of geometry.labels) expect(label.top).toBeGreaterThanOrEqual(geometry.canvas.top);
+  return geometry;
+}
 async function shot(page: Page, info: TestInfo, locale: string, id: string, title: string, check: string, keepPosition = false) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   if (!keepPosition) await page.locator(MAIN).scrollIntoViewIfNeeded();
@@ -44,12 +62,14 @@ for (const locale of ['en', 'th'] as const) test(`authored train ${locale}`, asy
     await expect(canvas).toHaveAttribute('data-tier', /low|medium|high/, { timeout: 30000 });
     await page.waitForTimeout(1400);
     record.initialMetrics = await canvas.evaluate(node => ({ ...node.dataset }));
+    record.stationClearance = await trainClearance(page);
     await shot(page, info, locale, '01-station', 'Tao and the authored station', 'Inspect supported tracks, clear inspector opening and repaired roof. Train remains separate from the static shore and platform.');
     await page.clock.install({ time: new Date('2026-10-13T00:00:00Z') }); await page.clock.pauseAt(new Date('2026-10-13T00:00:01Z'));
     const cell = (col: number) => page.locator(`#posn-2564-q2-r1-c${col}`);
     await cell(0).fill('1'); await cell(0).press('Tab'); await page.clock.runFor(140);
     await expect(canvas).toHaveAttribute('data-detector', 'scan');
     await shot(page, info, locale, '02-scan', 'A neutral inspection', 'Tao loads the learner’s y=1 while the detector scans amber. Real Director state with clock paused for reproducibility; not motion timing evidence.');
+    record.scanClearance = await trainClearance(page);
     await page.clock.runFor(1100);
     // The y column is checkable from the prior row; i references x outside this
     // worksheet and can truthfully be saved without a correctness verdict.
@@ -69,10 +89,24 @@ for (const locale of ['en', 'th'] as const) test(`authored train ${locale}`, asy
     await expect(canvas).toHaveCount(1);
     await expect(canvas).toHaveAttribute('data-pull', '1', { timeout: 10000 });
     record.departureObserved = true;
+    record.departureClearance = await trainClearance(page);
     record.departurePresentation = await canvas.evaluate(node => ({ pinned: !!node.closest('.trace-game')?.getAttribute('aria-labelledby')?.includes('-pin-'), rendererCount: document.querySelectorAll('canvas.train-3d').length }));
     await shot(page, info, locale, '05-departure', 'The checked train departs', 'Normal browser time: after the four values are complete, the train moves forward through the fixed station. Exact screenshot position varies; inspect the accompanying video.', true);
     await expect(canvas).toHaveAttribute('data-pull', '0'); await page.waitForTimeout(500);
     await expect(canvas).toHaveAttribute('data-crates', ',,,');
+    record.arrivalClearance = await trainClearance(page);
+    const focused = page.locator('.trace-table input:focus');
+    await expect(focused).toHaveCount(1);
+    record.typingClearance = await focused.evaluate(input => {
+      const box = input.getBoundingClientRect(), work = input.closest('.trace-work')!, viewport = work.getBoundingClientRect();
+      const pin = work.hasAttribute('data-pinned') ? work.querySelector('.trace-game-pin>.trace-game')?.getBoundingClientRect() : null;
+      const headings = [...work.querySelectorAll('.trace-table thead')].map(node => node.getBoundingClientRect().bottom);
+      return { top: box.top, bottom: box.bottom, height: box.height, safeTop: Math.max(0, viewport.top, pin?.bottom ?? 0, ...headings), safeBottom: Math.min(innerHeight, viewport.bottom) };
+    });
+    const typing = record.typingClearance as { top: number; bottom: number; height: number; safeTop: number; safeBottom: number };
+    expect(typing.height).toBeGreaterThanOrEqual(44);
+    expect(typing.top).toBeGreaterThanOrEqual(typing.safeTop - 1);
+    expect(typing.bottom).toBeLessThanOrEqual(typing.safeBottom + 1);
     await shot(page, info, locale, '06-arrival', 'A fresh train is ready', 'The departed cargo and result lamps clear; the next train enters with four empty cars. Normal browser time.', true);
     record.finalMetrics = await canvas.evaluate(node => ({ ...node.dataset }));
     await Promise.all(pending);
