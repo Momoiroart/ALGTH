@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { antialiasFor } from '@algorithmics/stage3d';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createJourneyAssets, AssetCancelled, type JourneyAssets, type StopIndex } from './assetManager';
-import { dressStop, dressVoyage, type StopLife, type VoyageLife } from './stationLife';
+import { dressStop, dressVoyage, MEADOW_SLIME_SPOTS, type StopLife, type VoyageLife } from './stationLife';
 import { createJourneySky } from './sky';
 import { createMokMist } from './fog';
 import type { DemoFrame } from './demo';
@@ -83,7 +83,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     const friendZ = i === 3 ? 2.7 : i === 2 ? 1.7 : 1.2;
     targets.push(root.position.clone().add(new THREE.Vector3(friendX, 1.35, friendZ)));
     if (i > 0 && i < 5) blob(root, friendX, friendZ);
-    if (i === 1) for (let j = 0; j < 3; j++) { const a = j * Math.PI * 2 / 3; blob(root, -.8 + Math.cos(a) * 1.6, 1.2 + Math.sin(a) * 1.25, .4); }
+    if (i === 1) for (const [x, z] of MEADOW_SLIME_SPOTS) blob(root, x, z, .4);
   });
   const mist = createMokMist(); islands[4]!.add(mist.mesh); geometries.add(mist.geometry); materials.add(mist.material);
   // Repeated posts/reeds in one draw call; aligned beside, not across, the navigation channel.

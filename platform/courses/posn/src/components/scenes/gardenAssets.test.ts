@@ -38,7 +38,7 @@ function textureBytes(asset: ReturnType<typeof read>) {
 }
 
 it('uses exact authored delivery bytes in the live lesson without hidden extra texture memory', () => {
-  for (const [runtime, source] of [['environment-r12.glb', 'posn-garden-packed.glb'], ['activity-r12.glb', 'garden-activity-packed.glb']]) {
+  for (const [runtime, source] of [['environment-r12.glb', 'posn-garden-seams-packed.glb'], ['activity-r12.glb', 'garden-activity-packed.glb']]) {
     expect(hash(read(runtime).bytes)).toBe(hash(read(source, art).bytes));
   }
   const assets = ['environment-r12.glb', 'activity-r12.glb', 'tumtum.glb', 'mok.glb'].map(name => read(name));

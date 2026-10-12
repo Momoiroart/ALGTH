@@ -4,6 +4,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 const base = process.env.GATE_URL || 'http://127.0.0.1:5231';
+const authoredMeadow = process.env.REVIEW_TOPIC === 'journey-meadow-r12';
 const scope = 'Actual guest preview, all account APIs blocked. Auth, role data, physical devices and hosted behavior UNVERIFIED.';
 async function ready(page: Page, index: number) {
   await expect(page.locator('.journey-canvas')).toHaveAttribute('data-active-stop', String(index), { timeout: 30000 });
@@ -14,7 +15,7 @@ async function shot(page: Page, info: TestInfo, locale: string, id: string, titl
  await capture(page, info, {id: `${id}-${locale}`, title, check: `${check} ${scope}`, fullPage: false});
 }
 function accountCard(dir: string) {
- writeFileSync(join(dir,'accounts.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authored garden and loading review</title><style>body{font:17px/1.6 system-ui;max-width:800px;padding:20px;margin:auto;overflow-wrap:anywhere}article{padding:16px 0;border-bottom:1px solid #ddd}</style><h1>Authored garden and loading</h1><a href="index.html">Numbered pictures</a><p><a href="${base}/login">Live local preview</a></p><p>${scope}</p><p>All LOCAL SYNTHETIC passwords: <b>LocalDemo!2026</b></p>${[['Student / Sign in now','demo.student.ready','Guest garden, planting, loading/retry/return. Signed-in course route unverified here.'],['Parent, teacher or admin / Parent','demo.parent.a@example.test','Family; unverified.'],['Parent, teacher or admin / Teacher','demo.teacher.a@example.test','Studio/calendar; unverified.'],['Parent, teacher or admin / Admin','demo.admin.a@example.test','Operations; unverified.']].map(([role,user,look])=>`<article><h2>${role}</h2>${user}<p>${look}</p></article>`).join('')}</html>`);
+ writeFileSync(join(dir,'accounts.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authored islands and loading review</title><style>body{font:17px/1.6 system-ui;max-width:800px;padding:20px;margin:auto;overflow-wrap:anywhere}article{padding:16px 0;border-bottom:1px solid #ddd}</style><h1>Authored islands and loading</h1><a href="index.html">Numbered pictures</a><p><a href="${base}/login">Live local preview</a></p><p>${scope}</p><p>All LOCAL SYNTHETIC passwords: <b>LocalDemo!2026</b></p>${[['Student / Sign in now','demo.student.ready','Guest orchard/garden, hopping/planting, loading/retry/return. Signed-in course route unverified here.'],['Parent, teacher or admin / Parent','demo.parent.a@example.test','Family; unverified.'],['Parent, teacher or admin / Teacher','demo.teacher.a@example.test','Studio/calendar; unverified.'],['Parent, teacher or admin / Admin','demo.admin.a@example.test','Operations; unverified.']].map(([role,user,look])=>`<article><h2>${role}</h2>${user}<p>${look}</p></article>`).join('')}</html>`);
 }
 for (const locale of ['en','th']) test(`authored garden and staged tour ${locale}`, async ({page},info)=>{
  test.setTimeout(150000); const dir=process.env.REVIEW_DIR!;mkdirSync(join(dir,info.project.name),{recursive:true});accountCard(dir);
@@ -27,8 +28,20 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
   record.servedIndexSha256=createHash('sha256').update(await entry!.body()).digest('hex');record.builtIndexSha256=createHash('sha256').update(readFileSync('apps/web/dist/index.html')).digest('hex');expect(record.servedIndexSha256).toBe(record.builtIndexSha256);
   await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!url.includes('dock'));expect(initial).toEqual([]);
   const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();
+  if (authoredMeadow) {
+   await page.locator('.journey-map button').nth(1).click(); await ready(page,1);
+   await shot(page,info,locale,'08-meadow','Authored longan orchard','Check rounded fruit-bearing trees, picking crate and clear shore contacts. Wun and all three slimes must remain separate and visible.');
+   record.meadow=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
+   await page.locator('.journey-caption button:not(.journey-primary)').click();
+   const friendTitle=await page.locator('#journey-friend-title').getAttribute('aria-label');
+   await expect(page.locator('#journey-friend-title span')).toHaveText(friendTitle!);
+   await shot(page,info,locale,'09-meadow-story','Wun introduces the orchard','Story controls must leave the relevant character and the learner activity visible.');
+   await page.locator('.journey-primary.journey-demo-control').click(); await page.waitForTimeout(800);
+   await shot(page,info,locale,'10-meadow-hop','Orchard action','Watch the normal-time video for hops, clear lane contacts and recovery. Trees and crate must not block faces or action.');
+   await page.waitForTimeout(1600); await page.locator('.journey-close').click();
+  }
   await page.locator('.journey-map button').nth(2).click();await ready(page,2);
-  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. Other islands remain older assets.');
+  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. Other islands except the separately verified Meadow remain older assets.');
   record.garden=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
   await page.locator('.journey-caption button:not(.journey-primary)').click();
   await page.locator('.journey-demo-control').first().click();await page.locator('.journey-demo-control').first().click();

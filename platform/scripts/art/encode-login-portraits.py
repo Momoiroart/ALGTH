@@ -20,7 +20,7 @@ for name in names:
     picture = Image.open(source)
     target = out / (name + '.webp')
     picture.save(target, quality=92, method=6)
-    environment = 'island-world-r12/garden.glb' if name == 'tumtum' else 'props-r3/' + {'wun': 'meadow', 'tao': 'train', 'mok': 'fog'}[name] + '.glb'
+    environment = {'wun': 'island-world-r12/meadow.glb', 'tumtum': 'island-world-r12/garden.glb', 'tao': 'props-r3/train.glb', 'mok': 'props-r3/fog.glb'}[name]
     records.append(dict(friend=name, width=picture.width, height=picture.height,
                         bytes=target.stat().st_size, sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
                         renderSha256=hashlib.sha256(source.read_bytes()).hexdigest(),

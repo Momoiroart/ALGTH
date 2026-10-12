@@ -3,7 +3,7 @@ import { readFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { it, expect } from 'vitest';
 import { Box3, Vector3, AnimationMixer, LoopOnce, Raycaster, DoubleSide, Group } from '../../../apps/web/node_modules/three/build/three.module.js';
-import { dressStations } from '../../../apps/web/src/features/auth/journey/stationLife.ts';
+import { dressStations, MEADOW_SLIME_SPOTS } from '../../../apps/web/src/features/auth/journey/stationLife.ts';
 import { STOP_MODELS } from '../../../apps/web/src/features/auth/journey/assetManager.ts';
 import { ROUTE_TRIANGLE_RESERVE } from '../../../apps/web/src/features/auth/journey/scene.ts';
 import { MODEL_NAMES, MODEL_FILES } from '../../../apps/web/src/features/auth/journey/models.ts';
@@ -89,6 +89,24 @@ it('keeps shipped friends on their islands after cloning, outlining and animatin
    const s=bounds(child);expect(s.getSize(new Vector3()).y).toBeGreaterThan(.6);expect(s.getSize(new Vector3()).y).toBeLessThan(1.1);
   }
   expect(bounds(life.traveller).getSize(new Vector3()).y).toBeLessThan(1.5);
+  if(index===1) {
+   // Actual skinned Wun must not occlude any small face from the three delivered camera angles.
+   const actor=life.actors[index];actor.traverse(o=>{if(o.isMesh)o.material.side=DoubleSide;});
+   for(const offset of [[4.5,1.8,7.5],[3.2,.8,10.5],[2.4,.6,4.8]]) {
+    const eye=islands[index].position.clone().add(new Vector3(-.8+offset[0],1.35+offset[1],1.2+offset[2]));
+    for(const slime of life.slimes){
+     const face=slime.getWorldPosition(new Vector3()).add(new Vector3(0,.58,.12));
+     const distance=eye.distanceTo(face),ray=new Raycaster(eye,face.clone().sub(eye).normalize(),0,distance-.05);
+     expect(ray.intersectObject(actor,true),`Wun covers slime face from ${offset}`).toHaveLength(0);
+    }
+   }
+   // Feet, not just actor centers, must remain on the authored grass after restaging.
+   const ground=assets.meadow.scene;ground.updateMatrixWorld(true);
+   for(const [x,z] of MEADOW_SLIME_SPOTS)for(let k=0;k<12;k++){
+    const angle=k*Math.PI/6,ray=new Raycaster(new Vector3(x+Math.cos(angle)*.3,5,z+Math.sin(angle)*.3),new Vector3(0,-1,0));
+    const hit=ray.intersectObject(ground,true)[0];expect(hit).toBeDefined();expect(Math.abs(hit.point.y-.27)).toBeLessThan(.015);
+   }
+  }
   for(const outlined of [false,true]){
    islands.forEach((island,i)=>{island.visible=i===index;});
    life.setOutlines(outlined);let triangles=0;

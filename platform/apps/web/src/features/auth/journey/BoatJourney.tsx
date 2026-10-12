@@ -12,6 +12,7 @@ import { JourneyQuality, JourneyRail, STOPS, nearestStop, swipeDirection, wheelP
 import type { JourneyScene, JourneyView, StopLoading } from './scene';
 import './journey.css';
 import gardenStill from './assets/island-world-r12/garden.webp?url';
+import meadowStill from './assets/island-world-r12/meadow.webp?url';
 
 const plates = import.meta.glob('./assets/props-r3/maps/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const signInPlates = import.meta.glob('./assets/signin-islands/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -21,7 +22,7 @@ const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok
 /** Approved plates and stills of the revised runtime friends need no renderer or decoder. */
 function StationStill({ index, fade = false, showFriend = true }: { index: number; fade?: boolean; showFriend?: boolean }) {
   return <div className="journey-still-picture" data-fade={fade || undefined} aria-hidden="true">
-    <img src={index === 2 ? gardenStill : plates[`./assets/props-r3/maps/${stationNames[index]}.webp`]} width="768" height="768" alt=""/>
+    <img src={index === 1 ? meadowStill : index === 2 ? gardenStill : plates[`./assets/props-r3/maps/${stationNames[index]}.webp`]} width="768" height="768" alt=""/>
     {showFriend && friends[index] && <FriendArt friend={friends[index]!} className="journey-still-friend"/>}
   </div>;
 }

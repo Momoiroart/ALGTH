@@ -44,3 +44,21 @@ Local preview for the later review: `http://127.0.0.1:5231/login` (must be rebui
 The closed-volume canopy and matching still/sign-in pictures are delivered in source `7e5099ef`. The built/served index SHA256 is `020ee781b787376ab88953aa476b066009d4a67973fbcacf799f1bd79d7be6c5`. The accepted numbered harness recorded six EN/TH desktop/tablet/phone guest tours plus one desktop simulated-503/retry/rapid-navigation case: **7 passed**, 32 viewport pictures and six real-time videos. Account APIs were blocked. This verifies the guest pilot, not all-role authentication, persistence, RLS, physical-device performance or the remaining authored environments.
 
 Evidence: `review/2026-10-13_journey-staging-r12/candidate/index.html`, `motion.html`, `accounts.html`, and `verification.json` in the canonical checkout. The earlier `first-look` pack is superseded for the garden canopy; preserve it as diagnostic history. Reproduce using `playwright.journey-r12.config.ts`, then `node scripts/review/verify-journey-r12.mjs <pack-folder>` against the same built candidate.
+
+## Meadow and surface follow-up, 13 October
+
+The current source replaces the guest Meadow with editable authored orchard scenery and a front fan of three slimes. Actual geometry tests check each face from desktop, phone and focused cameras, and sample each foot disc on the land. The Garden source closes inherited trunk gaps and uses quiet matte bark; original soil texture bytes remain intact. Wun now uses the original 1024px atlas encoded as WebP: its 101,572 nontexture bytes, shape, normals, skin and four clips are unchanged. A four-image desktop/phone A/B accepts reduced surface blotching, not completion of character surface remodeling.
+
+| Current asset | SHA256 | Bytes |
+|---|---|---:|
+| Guest Meadow | `395abc76f366cd8881f5f8b2cf46f12eea1f113452c4a9f9bffcae760e0f2cca` | 98,976 |
+| Guest Garden | `b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615` | 354,632 |
+| Wun, guest and lesson | `4b2554ee3f9ddaaa94e4669b39a490d9877f9354120bbe3edc6b8b22b5079f20` | 155,988 |
+| Separate lesson Meadow | `9558c03a1efa3f1e94ac370a54584d6a92f200472b778e1febe50ce170b49b23` | 96,340 |
+| Lesson Garden seam repair | `e3fcd83df9ee9233ab75c6a93ff5cffeca6d1318da4e98fce0423f3ba73c9dba` | 349,852 |
+
+Updated full guest-tour accounting is **4,740,764 bytes**: models 2,481,372; revised stills 45,242; all legacy/authored map plates 373,436; sign-in plates 436,652; unchanged decoder/application reserve 1,404,062. Initial remains 1,804,632 bytes. These supersede the historical pilot measurements above without raising the 5 MiB or 24 MiB caps. The new sign-in Wun/Tumtum pictures are baked from verified built model responses, not merely labeled with source hashes after capture.
+
+Isolated checks: guest/lobby assets and lifecycle 51 tests; lesson Garden 51 tests; lesson Meadow adapter, actual geometry and story 18 tests. Final bilingual/device browser review is pending at this source checkpoint. Reproducible captures are `journey-staging-r12.review.ts` with `REVIEW_TOPIC=journey-meadow-r12`, and `meadow-world-r12.review.ts` with `REVIEW_TOPIC=posn-meadow-r12`. The latter preserves the existing phone flat fallback below 480px, and explicitly labels clock-paused act/react evidence.
+
+Remaining: authored Train, dock/fog/beacon and route horizon/water, Luau environment activation, remaining character surface repairs and evolved 3D forms. The old distant cones and bare channel posts are still visible. No claim of whole-world completion, real-role authentication or deployment is made here.

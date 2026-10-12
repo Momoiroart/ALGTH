@@ -9,6 +9,8 @@ import { STOP_MODELS, type StopAssets, type CoreModels, type StopIndex } from '.
 type Tick = (seconds: number, delta: number, frozen: boolean, focus: number | null, demo: DemoFrame | null, taps: number[], pointer?: THREE.Vector2) => void;
 export type StopLife = { actor?: THREE.Group; slimes: THREE.Group[]; tick: Tick; readonly gardenActive: boolean; setOutlines: (visible: boolean) => void; dispose: () => void };
 export type VoyageLife = ReturnType<typeof dressVoyage>;
+/** Fixed foreground staging: every small face remains separate from Wun. Shared with contact shadows. */
+export const MEADOW_SLIME_SPOTS = [[-2, 1.9], [-.35, 2.7], [1.25, 1.85]] as const;
 /** Fit in metres without editing a GLB, its skeleton or its animation tracks. */
 export function fitHeight(object: THREE.Object3D, height: number) {
   // SkeletonUtils clones retain cached bounds before their new bones are posed.
@@ -88,7 +90,7 @@ export function dressVoyage(models: CoreModels, boat: THREE.Group) {
 }
 function meadowLife(models: Extract<StopAssets, {index: 1}>['models'], scope: ReturnType<typeof lifeScope>): StopLife {
   const actor = scope.addActor(models.wun, 2.05, -.8, 1.2); actor.name = 'wun-friend';
-  const slimes = Array.from({length: 3}, (_, i) => { const angle = i * Math.PI * 2 / 3; return scope.addActor(models.young, .78, -.8 + Math.cos(angle) * 1.6, 1.2 + Math.sin(angle) * 1.25); });
+  const slimes = MEADOW_SLIME_SPOTS.map(([x, z]) => scope.addActor(models.young, .78, x, z));
   const main = motion(models.wun, actor), young = slimes.map(slime => motion(models.young, slime));
   let previousRun = -1, previousStep = -1;
   return { actor, slimes, gardenActive: false, setOutlines: scope.setOutlines,

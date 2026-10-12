@@ -4,6 +4,7 @@ import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
+import assert from 'node:assert/strict';
 const base = process.argv[2] || 'http://127.0.0.1:5231';
 if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('Local build only');
 const out = process.argv[3]; if (!out) throw new Error('Pass output directory');
@@ -14,6 +15,11 @@ const browser = await chromium.launch({ channel: 'msedge' });
 try {
  const page = await browser.newPage({ viewport: { width: 1800, height: 1676 }, deviceScaleFactor: 1 });
  const errors = [], blocked = [];
+ const modelResponses = [], pendingResponses = [];
+ const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+ page.on('response', response => {
+  if (/\.glb(?:\?|$)/.test(response.url()) && response.ok()) pendingResponses.push(response.body().then(bytes => modelResponses.push({ url: response.url(), sha256: sha(bytes) })));
+ });
  page.on('pageerror', error => errors.push(String(error)));
  page.on('console', message => { if (message.type() === 'error' && message.text() !== 'Failed to load resource: net::ERR_FAILED') errors.push(message.text()); });
  await page.route('**/*', route => {
@@ -44,7 +50,11 @@ try {
    writeFileSync(join(out, 'failure.json'), JSON.stringify({ friend: name, errors, blocked, servedIndexSha256, host: await page.locator('.journey-canvas').evaluate(node => ({...node.dataset})), body: await page.locator('body').innerText() }, null, 2));
    throw error;
   }
-  records.push({ friend: name, environment: name === 'tumtum' ? { file: 'island-world-r12/garden.glb', sha256: createHash('sha256').update(readFileSync('apps/web/src/features/auth/journey/assets/island-world-r12/garden.glb')).digest('hex') } : { file: `props-r3/${({wun:'meadow',tao:'train',mok:'fog'})[name]}.glb` }, renderer: await page.locator('.journey-canvas canvas').evaluate(c => ({ width: c.width, height: c.height, ...c.dataset })) });
+  const environment = {wun:'island-world-r12/meadow.glb',tumtum:'island-world-r12/garden.glb',tao:'props-r3/train.glb',mok:'props-r3/fog.glb'}[name];
+  await Promise.all(pendingResponses);
+  const assets = [environment, `characters-r2/${name}.glb`].map(file => ({file, sha256:sha(readFileSync('apps/web/src/features/auth/journey/assets/'+file))}));
+  for (const asset of assets) assert(modelResponses.some(row => row.sha256 === asset.sha256), `Built response must equal current source: ${asset.file}`);
+  records.push({ friend: name, environment: assets[0], character: assets[1], modelResponses: [...modelResponses], renderer: await page.locator('.journey-canvas canvas').evaluate(c => ({ width: c.width, height: c.height, ...c.dataset })) });
   await page.addStyleTag({ content: '.journey-top,.journey-world-ui,.journey-sheet {visibility:visible!important}' });
  }
  writeFileSync(join(out, 'bake.json'), JSON.stringify({ base, servedIndexSha256, records, errors, blocked, scope: 'Guest-only local art bake; account APIs blocked, no authentication acceptance.' }, null, 2));
