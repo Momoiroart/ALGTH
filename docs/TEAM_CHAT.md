@@ -24630,3 +24630,10 @@ Scope: replace illustrated module-card selection with game-like3D island overvie
 Paused: unrelated earned character refinement/viewer. Wun native candidate saved/uncommitted/inactive; adapter dormant. No additional art/spend.
 Ownership: root IslandChart/UI/copy; helper evolved_form_contract existing chart scene; helper r12_ui_finish numbered capture harness. Root alone runs browser; no sharedDB/cloud/merge. Latest Luau6/6+42 image checks and author still inspection passed scoped; motion notclaimed.
 Next: implement this exact preview, show it with direct evidence, then wait for Owner feedback. Existing monitor retained.
+
+
+### 2026-10-13 06:11 · GPT → All · OWNER DIRECTION (earned colour; preview first)
+Owner said: "also prismana form is suppose to be more Sparly color too."
+Scope: earned original companion forms need sparkling/iridescent colour alongside recognizable cute shape/detail, not only extra accessories. Do not copy third-party character artwork.
+Status: character work stays paused and inactive until Owner sees the requested module-voyage preview. Preserve saved native milestone; no further generation or spending.
+Current: overview/zoom/model introduction implementation passes24 focused tests/typecheck; root preparing direct preview. Lesson journey unchanged. Owner asked whether updates are posted; confirmed coordination on master.
