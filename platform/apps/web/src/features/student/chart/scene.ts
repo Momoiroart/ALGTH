@@ -72,7 +72,7 @@ export function mountChart(host: HTMLElement, friend: 'wun' | 'tumtum' | 'tao', 
   const resize = (width: number, height: number) => {
     const continueMove = moving;
     aspect = width / Math.max(1, height); columns = width < 500 ? 2 : 3;
-    positions = atlasPositions(view.units.length, columns);
+    positions = atlasPositions(view.units.length, columns, aspect);
     layout(); frameView(continueMove);
   };
   const timeout = setTimeout(stop, 20_000);
@@ -80,7 +80,7 @@ export function mountChart(host: HTMLElement, friend: 'wun' | 'tumtum' | 'tao', 
   function layout() {
     if (!islandAssets.length || disposed) return;
     islands.clear(); ++generation;
-    positions = atlasPositions(view.units.length, columns);
+    positions = atlasPositions(view.units.length, columns, aspect);
     const detailed = detailedIslands(view.units, view.selected, tier === 'low');
     const points: THREE.Vector3[] = [];
     boat.visible = false; actor.visible = false;

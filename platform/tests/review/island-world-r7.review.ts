@@ -35,7 +35,7 @@ function accounts(dir: string) {
 }
 
 for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} · all backend traffic mocked`, async ({ page, context }, info) => {
-  test.skip(process.env.REVIEW_TOPIC !== 'island-world-r7');
+  test.skip(!['island-world-r7', 'learner-balance-r8'].includes(process.env.REVIEW_TOPIC || ''));
   test.setTimeout(150000);
   const dir = process.env.REVIEW_DIR!; mkdirSync(dir, { recursive: true }); accounts(dir);
   const mock = await mockIslandWorld(context, locale);
@@ -53,21 +53,22 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
     await expect(page.locator('.dock-hero')).toBeVisible();
     await expect(page.locator('.dock-hero')).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
     await page.keyboard.press('Escape');
-    await shot(page, info, locale, '01-lobby', 'Learner island lobby', 'Location: synthetic Student → Home. Inspect the island framing, current friend and next lesson. Expected: readable foreground controls and a substantial island backdrop; no invented progress.');
+    const dockBox = await page.locator('.dock-art').boundingBox();
+    expect(dockBox!.height, 'scenery supports the compact greeting').toBeLessThanOrEqual(220);
+    if (info.project.name === 'desktop') expect(dockBox!.width).toBeLessThan(340);
+    await shot(page, info, locale, '01-lobby', 'Compact learner lobby', 'Location: synthetic Student → Home. Inspect greeting and learning links first, with smaller island art and the familiar lesson cards below. Expected: island art no taller than 220px (160px on phone), and no invented progress.');
 
     await page.goto(`${BASE}/learn/courses`);
     const chart = page.locator('.island-chart');
     await expect(chart).toBeVisible();
     await expect(chart.locator('.island-stop')).toHaveCount(reads.modules.length);
     await expect(chart).not.toHaveAttribute('data-focused', 'true');
+    await expect(page.locator('.course-map-unit')).toHaveCount(0);
+    await expect(page.locator('.lesson-path')).toHaveCount(0);
     await expect(chart.locator('.island-flat-art').first()).toHaveJSProperty('naturalWidth', 768);
     await expect(chart).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
     await chart.evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
     await shot(page, info, locale, '02-world', 'All-module island overview', 'Location: Student → Courses, no unit selected. Inspect all eight named island links and the unit selector. Expected: an overview of every fixture module, including modules beyond the first four; labels remain native links.');
-    if (info.project.name === 'phone') {
-      await page.evaluate(() => scrollBy({ top: innerHeight - 180, behavior: 'instant' }));
-      await shot(page, info, locale, '02-world-lower', 'Lower islands in the overview', 'Location: same phone overview, scrolled down. Inspect later modules and their separated names and lock badges. This is another real viewport, not a stitched page.');
-    }
     await chart.locator(`.island-stop[href*="unit=${MODULE5}"]`).click();
     await expect(page).toHaveURL(new RegExp(`unit=${MODULE5}`));
     await expect(chart).toHaveAttribute('data-focused', 'true');
@@ -93,6 +94,7 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
     await chart.locator('.island-all').click();
     await expect(page).not.toHaveURL(/unit=/);
     await expect(chart).not.toHaveAttribute('data-focused', 'true');
+    await expect(page.locator('.lesson-path')).toHaveCount(0);
     await chart.locator('.atlas-toolbar select').selectOption('e1000000-0000-4000-8000-000000000001');
     await chart.locator('.atlas-lessons').click();
     const open = page.locator('.lesson-path a.lesson-tile').first(); await open.scrollIntoViewIfNeeded();

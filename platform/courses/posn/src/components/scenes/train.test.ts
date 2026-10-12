@@ -124,6 +124,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     const scene = read('./SlimeScene.tsx');
     expect(scene).toContain("const [want3d] = useState(() => !quiet && island3d('meadow'));");
     expect(scene).toContain('setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX)');
+    expect(scene).toContain('const on3d = want3d && roomy && names.length <= 4 && !failed;');
     expect(scene).toContain("void import('./meadow3d.ts')");
     // Relief 18:24/18:48: the act aims at the committed slime in every phase; 3D shows only once every slime is laid out.
     expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase };');
@@ -140,7 +141,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     const { ringSpot } = await import('./meadow3d.ts');
     const spots = [0, 1, 2].map(k => ringSpot(k, 3, false));
     expect(spots).toEqual([0, 1, 2].map(k => ringSpot(k, 3, false)));
-    expect(spots[1]!.x).toBeCloseTo(0, 6);
+    expect(spots.every(spot => Math.abs(spot.x) >= 1.6)).toBe(true);
     // Fits steps into the ring: nearer Wun than the outer spot.
     expect(Math.hypot(ringSpot(0, 3, true).x, ringSpot(0, 3, true).z + 1.6)).toBeLessThan(Math.hypot(spots[0]!.x, spots[0]!.z + 1.6));
     const renderer = read('./meadow3d.ts');

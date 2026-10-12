@@ -27,13 +27,12 @@ export interface MeadowView {
 export interface MeadowLayout { slimes: { x: number; y: number }[] }
 export interface Meadow3D { update(view: MeadowView): void; dispose(): void }
 
-/** A slime's place in the ring: spread on an arc in front of Wun, every other one a step deeper (depth, not a row). */
+/** Separate viewing lanes leave Wun's face and each slime's tag clear, including during a verdict step. */
 export function ringSpot(k: number, count: number, inside: boolean): { x: number; z: number } {
-  const spread = Math.min(Math.PI * 0.9, 0.55 * Math.max(1, count - 1));
-  const angle = count <= 1 ? 0 : -spread / 2 + (spread * k) / (count - 1);
-  const radius = inside ? 1.25 : 1.75;
-  // Every other slime a step farther from the camera (depth, not a row); the ring sits around Wun, behind the track.
-  return { x: Math.sin(angle) * radius, z: WUN_Z + Math.cos(angle) * radius - (k % 2) * 0.45 };
+  const left = Math.ceil(count / 2);
+  const lane = k < left ? k - left : k - left + 1;
+  // Reserve the middle for Wun. A fit moves towards her in depth, never into another character's lane.
+  return { x: lane * 1.6, z: WUN_Z + (inside ? 0.85 : 1.45) };
 }
 const HOP_MS = 420, WOBBLE_MS = 360, STEP_MS = 240;
 /** Wun stands here, toward the back of the meadow. */

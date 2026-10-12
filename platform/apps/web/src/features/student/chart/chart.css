@@ -4,7 +4,7 @@
 .island-chart button{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);color:var(--color-ink);font:inherit;cursor:pointer}
 .atlas-toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 24px 18px;flex-wrap:wrap}.atlas-toolbar label{display:flex;align-items:center;gap:10px;min-width:0;font-weight:700}.atlas-toolbar select{max-width:320px;min-height:44px;border:1px solid var(--color-border);border-radius:12px;padding:8px 36px 8px 12px;background:var(--color-surface);color:var(--color-ink);font:inherit}
 .island-all{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;text-decoration:none;font-weight:750;color:var(--color-primary)}
-.island-atlas{position:relative;isolation:isolate;min-height:480px;height:max(480px,calc(var(--atlas-rows)*270px));background:#92bfcb;overflow:hidden;color:#203f49}
+.island-atlas{position:relative;isolation:isolate;min-height:480px;height:520px;background:#92bfcb;overflow:hidden;color:#203f49}
 .island-chart-art,.island-chart-art>div{position:absolute;inset:0}.island-chart-art>div{visibility:hidden}.island-chart[data-ready] .island-chart-art>div{visibility:visible}.island-chart-art canvas{display:block;width:100%;height:100%}
 .island-route,.island-route ol{position:absolute;inset:0;margin:0;padding:0;list-style:none}
 .island-route li{position:absolute;left:calc((var(--atlas-column) + .5)*100%/3);top:calc((var(--atlas-row) + .5)*100%/max(1,var(--atlas-rows)));width:clamp(150px,19vw,210px);transform:translate(-50%,-50%);z-index:1}
@@ -45,7 +45,24 @@
 
 .island-chart[data-focused] .island-atlas{height:clamp(480px,48vw,620px)}
 @container(max-width:500px){
-  .island-atlas{height:max(520px,calc(var(--atlas-phone-rows)*270px))}
   .island-route li{left:calc((var(--atlas-phone-column) + .5)*50%);top:calc((var(--atlas-phone-row) + .5)*100%/max(1,var(--atlas-phone-rows)));width:46%}
 }
 @media(max-width:650px){.island-chart[data-focused] .island-atlas{height:500px}}
+
+.island-chart:not([data-focused]) .island-route li{width:min(28%,180px)}
+.island-chart:not([data-focused]) .island-stop{min-height:94px;padding:2px}
+.island-chart:not([data-focused]) .island-number{width:30px;height:30px;margin-bottom:26px;font-size:.8rem}
+.island-chart:not([data-focused]) .island-caption{max-width:100%;padding:4px 8px}
+.island-chart:not([data-focused]) .island-caption strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.8rem;max-width:100%}
+/* Full titles remain in the native picker, link name and tooltip; overview pins keep the world compact. */
+.island-chart:not([data-focused]) :is(.island-caption>span,.island-current>span),.island-chart[data-dense]:not([data-focused]) .island-caption{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.island-chart:not([data-focused]) .island-flat-art{width:100px;left:50%;transform:translateX(-50%)}
+.island-chart:not([data-focused]) .island-current{position:absolute;top:0;left:calc(50% + 14px);padding:3px;margin:0}
+.island-chart:not([data-focused]) li:has(.island-current) .island-number{outline:3px solid #fff2bb;outline-offset:3px}
+.island-chart[data-dense]:not([data-focused]) .island-stop{min-height:60px;justify-content:center}
+.island-chart[data-dense]:not([data-focused]) .island-number{margin:0}
+.island-chart[data-dense]:not([data-focused]) .island-flat-art{width:68px}
+.course-map-practice{margin:24px 0;border-top:1px solid var(--color-border);padding-top:16px}
+.course-map-practice>summary{min-height:44px;padding:10px 0;box-sizing:border-box;color:var(--color-primary);font-weight:750;cursor:pointer}
+.course-map-practice>summary:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
+@container(max-width:500px){.island-chart:not([data-focused]) .island-route li{width:42%}}

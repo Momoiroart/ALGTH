@@ -63,14 +63,15 @@ it('zooms geographically to a selected unit and restores the same overview on Ba
   expect(anchors.mock.calls.at(-1)![0]).toEqual(overview);
   scene.dispose();
 });
-it.each([{ width: 610, height: 810, columns: 3 }, { width: 358, height: 1080, columns: 2 }])('separates overview labels at $width px map width and keeps zoom alive across resize', async ({ width, height, columns }) => {
+it.each([{ width: 610, height: 520, columns: 3, count: 8 }, { width: 358, height: 520, columns: 2, count: 8 }, { width: 358, height: 520, columns: 2, count: 16 }])('separates $count compact overview controls at $width px map width and keeps zoom alive across resize', async ({ width, height, columns, count }) => {
   const anchors = vi.fn();
-  const units = Array.from({ length: 8 }, (_, index) => ({ ...initial.units[0]!, id: `unit-${index}` }));
+  const units = Array.from({ length: count }, (_, index) => ({ ...initial.units[0]!, id: `unit-${index}` }));
   const view = { ...initial, units, selected: '' };
   const scene = mountChart(host, 'wun', view, mocks.ready, mocks.fail, anchors); await load();
   mocks.options!.resize!(width, height);
-  const positions = anchors.mock.calls.at(-1)![0] as { y: number }[];
-  expect((positions[columns]!.y - positions[0]!.y) * height / 100).toBeGreaterThan(235);
+  const positions = anchors.mock.calls.at(-1)![0] as { x: number; y: number }[];
+  expect((positions[columns]!.y - positions[0]!.y) * height / 100).toBeGreaterThan(count > 10 ? 60 : 110);
+  expect((positions[1]!.x - positions[0]!.x) * width / 100).toBeGreaterThan(width * (columns === 2 ? .42 : .28));
   scene.update({ ...view, selected: 'unit-4' });
   const tick = mocks.animate.mock.calls.at(-1)![0] as (dt: number) => boolean;
   tick(.1); mocks.options!.draw();

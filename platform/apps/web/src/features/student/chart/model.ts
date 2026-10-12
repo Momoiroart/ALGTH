@@ -2,12 +2,14 @@ import { countLessons, nextLesson, type MapLesson, type MapModule } from '../cou
 
 export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean };
 /** Stable geography, in reading order. Selecting an island never rearranges its neighbours. */
-export function atlasPositions(count: number, columns = 3) {
+export function atlasPositions(count: number, columns = 3, aspect?: number) {
   const cols = Math.max(1, Math.min(columns, count));
   const rows = Math.ceil(count / cols);
+  // Fill the bounded overview horizontally as well as vertically, leaving room for native module labels.
+  const spacing = aspect ? Math.max(7, ((rows - 1) * 14 * .8 + 8) * aspect / cols) : 7;
   return Array.from({ length: count }, (_, index) => {
     const row = Math.floor(index / cols), column = index % cols;
-    return { x: (column - (cols - 1) / 2) * 7 + (row % 2 ? .8 : -.8), z: (row - (rows - 1) / 2) * 14 };
+    return { x: (column - (cols - 1) / 2) * spacing + (row % 2 ? .8 : -.8), z: (row - (rows - 1) / 2) * 14 };
   });
 }
 

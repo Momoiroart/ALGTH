@@ -71,7 +71,8 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   // Only a scene with room for the ring (a phone keeps the flat slimes), measured before any 3D download.
   const sceneRef = useRef<HTMLDivElement>(null); const [roomy, setRoomy] = useState(false);
   useEffect(() => { if (want3d) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d]);
-  const on3d = want3d && roomy && !failed;
+  // The clear lanes fit four young slimes at the minimum width; longer variable lists keep the flowing flat layout.
+  const on3d = want3d && roomy && names.length <= 4 && !failed;
   const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;
   // The verdict (the target's mood) waits for the Director's react; the words in its label never wait (v2 plan 3.0).
   const holding = phase === 'highlight' || phase === 'act';

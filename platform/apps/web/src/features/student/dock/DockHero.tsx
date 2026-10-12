@@ -53,6 +53,7 @@ export function DockHero({ friend, avatar, lines, t, children }: {
   return <section ref={root} className="dock-hero" data-paused={!lifeMoving || undefined} data-ready={!calm && ready && !failed || undefined}
     onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}
     onFocusCapture={() => setFocused(true)} onBlurCapture={event => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setFocused(false); }}>
+    <div className="dock-content">{children}</div>
     <div className="dock-art" aria-hidden="true" onPointerMove={event => {
       if (!lifeMoving) return;
       const box = event.currentTarget.getBoundingClientRect();
@@ -62,7 +63,7 @@ export function DockHero({ friend, avatar, lines, t, children }: {
       <div className="dock-canvas" ref={host}/>
       <span className="dock-explorer"><Avatar value={avatar} decorative bare size={140}/></span>
     </div>
-    <div className="dock-content">{children}
+    <div className="dock-highlights">
       <div className="dock-speech" role="group" aria-label={t.tickerLabel}>
         <FriendArt friend={friend} className="dock-speaker"/>
         <ul>{lines.map((text, index) => <li key={index} hidden={!calm && index !== active}>{text}</li>)}</ul>
