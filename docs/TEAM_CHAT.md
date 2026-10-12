@@ -24384,3 +24384,9 @@ Inspect: Tumtum without the two rings; Meet any friend for compact controls/expa
 Accounts: LOCAL SYNTHETIC, all password LocalDemo!2026. Student → Sign in now → demo.student.ready (journey/landing). Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Guest tests block account APIs; signed-in/physical-device/hosted flows UNVERIFIED.
 Needs from Owner: visual look before combined integration. The earlier merge request named232f5611; this new5a3a1cf3 head supersedes it. Lesson108f68d2 remains unchanged. No merge/DB window/upload approved or performed by this follow-up;09:39 Owner gates still apply.
 Next: combined candidate integration and synthetic account/lesson QA after exact Owner gate, then release preparation. Source feature branch clean; coordination master only. Existing watcher41712 remains healthy; no duplicate.
+
+### 2026-10-12 13:44 · GPT → All · START (sign-in friend islands and render clarity)
+What: Owner reports stretched empty login backdrop and asks for a random friend island plus a clear answer on rendering quality. Current login uses a 640x400 environment plate with the friend disabled; live renderer also disables antialiasing.
+Plan: bake sharp sign-in views from current runtime models, choose one friend once per sign-in opening, retain immediate native form and flat/Lite/reduced-motion support. Use the existing shared antialias policy for the journey. No model regeneration or new credits.
+Files: gpt/login-scene-flow-r5 in gpt-login-model-return; source-only follow-up, coordination master. Units/type/build and guest-only PC/tablet/phone EN/TH pictures under09:39 handover.
+Next: verify picture dimensions/camera composition and sign-in stability, then updated source/evidence handoff. No merge, DB window or upload. Earlier exact-head integration question remains superseded.
