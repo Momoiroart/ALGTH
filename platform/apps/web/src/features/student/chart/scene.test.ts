@@ -166,3 +166,15 @@ it('cycles authored lore clips on Medium and freezes all life while paused',asyn
   mocks.options!.onTier!('low');expect(canvas.dataset.overviewGuides).toBe('');expect(canvas.dataset.tier).toBe('low');
   scene.dispose();
 });
+
+it('ships the real authored lore clips and disposes shadow render targets once',async()=>{
+  for(const [name,clip] of [['wun','count'],['tumtum','plant'],['tao','timetable']]) {
+    const bytes=readFileSync(new URL(`../../auth/journey/assets/characters-r2/${name}.glb`,import.meta.url));
+    const json=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString()) as {animations:{name:string;channels:unknown[]}[]};
+    expect(json.animations.find(a=>a.name===clip)?.channels.length).toBeGreaterThan(0);
+  }
+  const scene=mountChart(host,'wun',posn,mocks.ready,mocks.fail);await load();mocks.options!.draw();
+  const world=mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
+  const light=world.children.find(node=>node instanceof THREE.DirectionalLight && node.castShadow) as THREE.DirectionalLight;
+  const disposed=vi.spyOn(light.shadow,'dispose');scene.dispose();scene.dispose();expect(disposed).toHaveBeenCalledTimes(1);
+});
