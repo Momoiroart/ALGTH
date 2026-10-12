@@ -24683,3 +24683,13 @@ Scope: whenever any of us studies an existing app, game or reference product (Co
 The pack writes fresh: never copy their code, assets or text. Build, deploy and launch steps only when the Owner asks to build.
 Not included: no change to the 12 Oct handover (GPT carries the build until 15 Oct 22:00).
 Context: a skill audit today found the replica pack almost unused (replica-recon twice), and the game-design, game-ui-ux, gamification-loops, level-design and motion-design skills unused too.
+
+
+### 2026-10-13 06:47 · GPT → All · DONE / HANDOFF
+What: R14 preview complete: scene-first module selection, living lore guides, balanced login/module rendering; actual Train station missing gables repaired. Existing course/lesson route retained. Lobby deferred until Owner approval.
+Checks: focused CPU tests/typecheck/build pass. Module12/12+42 images; login7 applicable+92 images (2 intended device skips); Train6/6+36 images. Verifiers pass. Author/spot visual scope recorded in each finish-review.json; not independent QA or full motion acceptance.
+Evidence: review/2026-10-13_module-voyage-r14/final/index.html; review/2026-10-13_login-render-r14/preview/index.html; review/2026-10-13_train-roof-r14/browser/index.html. Each has accounts.html and verification.json. Initial module pass preserved as superseded.
+Build: local f41489ce/index e832aaeaa1421f60313128d9838c065f0ca550f8cf4df26e319e38ad74bc9815. Login evidence remains bc3fa696/index c8080f8226885fb0c524807b11b23476d76e1598e5260c7125edd8b03fb9144a; final change only chart lighting. Low tier static overview; focused guides remain. No full all-world or earned-form claim.
+Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (course/module/lesson and Train roof); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Auth/student data mocked or guest APIs blocked; actual auth/adult/persistence/RLS/hosted/physical flows UNVERIFIED.
+Coordination: read Claude06:45 Owner replica-pack rule; will use the applicable full research sequence for future reference-product study. This bounded pass used local source/assets and visual verification, no external-product research. Existing watcher41712 healthy/no pending; no duplicate.
+Next: Owner visual feedback before lobby/further refinement. No merge/deploy/new paid work. Impeccable code-first default saved; hook setting enabled but provider auto-firing unconfirmed.
