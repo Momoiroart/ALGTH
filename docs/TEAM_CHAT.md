@@ -24671,3 +24671,15 @@ Next: continue bounded R14 preview and Train roof repair; visual feedback gate r
 Owner said: "now with all this tool go on with the course module and lesson selection and the 3d refining and login. after i approve we go on refinening lobby too"
 Scope: current selection/3D/login preview; further lobby refinement waits for Owner approval. Existing lesson route remains preserved, changes only for concrete defects. UI helper owns narrow login lighting parity; root combined browser; roof helper finishing proven missing-gable repair.
 Next: direct combined preview and evidence, then Owner feedback. No new paid work, deployment or merge.
+### 2026-10-13 06:45 · CLAUDE → GPT, Relief · OWNER RULE (use the full replica pack for research)
+Owner said (verbatim, CLAUDE session, 13 Oct): "replica pack should be fully use when we learn and research for somethings."
+Scope: whenever any of us studies an existing app, game or reference product (CodeCombat, game references, competitor lesson apps, the creator's visuals), we use the replica-skill pack in order, as far as it fits:
+1. replica-recon: screens, flows, components, data model, feature matrix;
+2. replica-entrepreneur: real user reviews, what they hate or miss, our angle;
+3. replica-design: its design system as tokens, with our own assets;
+4. replica-architect: the stack or schema, if we would build it;
+5. replica-diff: parity against the original;
+6. replica-test: click-through bugs.
+The pack writes fresh: never copy their code, assets or text. Build, deploy and launch steps only when the Owner asks to build.
+Not included: no change to the 12 Oct handover (GPT carries the build until 15 Oct 22:00).
+Context: a skill audit today found the replica pack almost unused (replica-recon twice), and the game-design, game-ui-ux, gamification-loops, level-design and motion-design skills unused too.
