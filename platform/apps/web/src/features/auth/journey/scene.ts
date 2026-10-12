@@ -1,5 +1,6 @@
 // Optional lazy scene. Local, fingerprinted art only; no auth, lesson or storage.
 import * as THREE from 'three';
+import { antialiasFor } from '@algorithmics/stage3d';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadJourneyModels, evictHiddenTextures, type ModelRequest } from './models';
 import { dressStations, type StationLife } from './stationLife';
@@ -20,9 +21,10 @@ export type JourneyScene = { wake: () => void; dispose: () => void };
 
 export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks, quality = new JourneyQuality(), requestModels = loadJourneyModels): JourneyScene {
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
+  const antialias = antialiasFor(quality);
+  const context = canvas.getContext('webgl2', { alpha: false, antialias, powerPreference: 'low-power' });
   if (!context) throw new Error('webgl2');
-  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.localClippingEnabled = true;
   renderer.setClearColor('#bacbdb');

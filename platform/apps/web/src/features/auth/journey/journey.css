@@ -91,3 +91,26 @@
 .journey-demo-actions .journey-stepper{margin:6px 0;gap:6px}
 .journey-demo-actions>button{padding:8px 12px}
 @media(max-width:900px){.journey-friend-sheet>small{float:none}.journey-friend-sheet{padding-top:0}}
+
+/* Sign-in is a quiet, high-resolution stop; the form never waits for WebGL. */
+.boat-journey[data-panel=login] .journey-top{visibility:hidden}
+.journey-signin-island{position:absolute;inset:0 auto 0 0;width:57%;margin:0;overflow:hidden;background:#698fa7}
+.journey-signin-island>img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;display:block}
+.journey-signin-island figcaption{position:absolute;top:32px;left:32px;right:32px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;color:#17363d}
+.journey-signin-island figcaption small{font-size:14px;letter-spacing:.03em}
+.journey-signin-island figcaption strong{font-size:clamp(28px,3vw,44px);line-height:1.4}
+.journey-signin-island figcaption span{font-size:15px}
+.journey-signin-island-compact{display:none}
+.boat-journey[data-panel=login] .journey-sheet{box-shadow:none;border-left:1px solid #526d7022;padding:24px clamp(20px,3vw,64px)}
+.boat-journey[data-panel=login] .journey-sheet .auth-card{margin:clamp(20px,6vh,64px) auto 0}
+@media(max-width:900px){
+ .journey-backdrop>.journey-signin-island{display:none}
+ .journey-signin-island-compact{display:flex;position:relative;inset:auto;width:100%;height:128px;border-radius:18px;margin:16px auto 4px;max-width:460px;background:#c4d1d6}
+ .journey-signin-island-compact>img{width:42%;height:100%;object-fit:cover;object-position:50% 65%}
+ .journey-signin-island-compact figcaption{position:static;justify-content:center;gap:2px;padding:12px;flex:1}
+ .journey-signin-island-compact figcaption strong{font-size:24px}
+ .journey-signin-island-compact figcaption small,.journey-signin-island-compact figcaption span{font-size:12px}
+ .boat-journey[data-panel=login] .journey-sheet{padding:16px 20px;border:0}
+ .boat-journey[data-panel=login] .journey-sheet .auth-card{margin:0 auto;padding-top:12px}
+ .boat-journey[data-panel=login] .auth-card .auth-mark{display:none}
+}

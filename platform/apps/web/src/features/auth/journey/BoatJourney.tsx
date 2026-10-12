@@ -14,6 +14,8 @@ import './journey.css';
 import revisedStationPlate from './assets/train-r2/station.webp?url';
 
 const plates = import.meta.glob('./assets/lite/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const signInPlates = import.meta.glob('./assets/signin-islands/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const pickSignInFriend = () => 1 + Math.floor(Math.random() * 4);
 const stationNames = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'];
 const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok'];
 /** Approved plates and stills of the revised runtime friends need no renderer or decoder. */
@@ -32,7 +34,8 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const root = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), sheet = useRef<HTMLElement>(null), signIn = useRef<HTMLButtonElement>(null);
   const mapButtons = useRef<(HTMLButtonElement | null)[]>([]), opener = useRef<HTMLElement | null>(null);
   const [station, setStation] = useState(0), [boarded, setBoarded] = useState(false), [paused, setPaused] = useState(false);
-  const [panel, setPanel] = useState<'login' | 'friend' | null>(showSignIn ? 'login' : null), [focus, setFocus] = useState<number | null>(null);
+  const [panel, setPanel] = useState<'login' | 'friend' | null>(showSignIn || kind === 'adult' ? 'login' : null), [focus, setFocus] = useState<number | null>(null);
+  const [signInFriend, setSignInFriend] = useState(pickSignInFriend);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const [held, setHeld] = useState(false), [fogClear, setFogClear] = useState(false), [coarse, setCoarse] = useState(false);
   const [sound, setSound] = useState(false), [met, setMet] = useState<number[]>([]);
@@ -50,8 +53,8 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     setStation(index);
   };
   // Returning from the adult form starts at the dock, without a replay preference or other storage.
-  useEffect(() => { if (adult) { rail.current.cancel(); setPanel('login'); setHeld(false); } }, [adult]);
-  useEffect(() => { if (showSignIn) { rail.current.cancel(); setPanel('login'); setHeld(false); } }, [showSignIn]);
+  useEffect(() => { if (adult) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.cancel(); setPanel('login'); setHeld(false); } }, [adult]);
+  useEffect(() => { if (showSignIn) { if (panel !== 'login') setSignInFriend(pickSignInFriend()); rail.current.cancel(); setPanel('login'); setHeld(false); } }, [showSignIn]);
   useEffect(() => {
     // Place the entry point before its first control, so one Tab reaches Sign in now.
     if (typeof document !== 'undefined' && document.activeElement === document.body) root.current?.focus({ preventScroll: true });
@@ -134,6 +137,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const open = (which: 'login' | 'friend', source?: HTMLElement, at = station) => {
     opener.current = source ?? (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null); rail.current.cancel(); setHeld(false);
     if (which === 'friend') { taps.current[at] = (taps.current[at] ?? 0) + 1; setFocus(at); setMet(previous => previous.includes(at) ? previous : [...previous, at]); }
+    if (which === 'login' && panel !== 'login') setSignInFriend(pickSignInFriend());
     setPanel(which);
   };
   const close = () => { if (adult) onStudent(); setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
@@ -174,13 +178,17 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
       else step(event.key === 'ArrowUp' || event.key === 'PageUp' ? -1 : 1);
     }
   };
+  const signInArt = (compact = false) => <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={signInFriend}>
+    <img src={signInPlates[`./assets/signin-islands/${friends[signInFriend]}.webp`]} width={1800} height={1600} alt=""/>
+    <figcaption><small>{t.signInVisit}</small><strong>{t.friends[signInFriend]}</strong><span>{t.stations[signInFriend]}</span></figcaption>
+  </figure>;
   const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
   return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-learner-sound={boarded && sound && prefs.sound && !adult && panel !== 'login' && !paused ? '' : undefined} data-login-kind={kind} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
     onClick={event => { event.stopPropagation(); if (sound && prefs.sound && !adult && panel !== 'login') playCue('tap'); }}
     onPointerDown={event => { if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; event.currentTarget.setPointerCapture?.(event.pointerId); } }}
     onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) step(direction, true); }}
     onPointerCancel={() => { gesture.current = null; }}>
-    <div className="journey-backdrop" aria-hidden="true">{(adult || panel === 'login') && <StationStill index={station} showFriend={false}/>}</div>
+    <div className="journey-backdrop" aria-hidden="true">{(adult || panel === 'login') && signInArt()}</div>
     {!adult && <div ref={host} className="journey-canvas" aria-hidden="true"/>}
     <header className="journey-top" inert={panel ? true : undefined}>
       <div><Anchor aria-hidden="true" size={22}/><strong>{t.name}</strong><small>{t.graybox}</small></div>
@@ -227,6 +235,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     {/* Keep credentials and native form available from first paint, independent of the lazy scene. */}
     <aside ref={sheet} className="journey-sheet" role="dialog" aria-modal="true" aria-label={panel === 'friend' ? character : t.signIn} hidden={!panel}>
       <button type="button" className="journey-close" onClick={close}><X size={18} aria-hidden="true"/>{t.back}</button>
+      {panel === 'login' && signInArt(true)}
       {panel === 'friend' ? <FriendDemo key={station} station={station} t={t} locale={locale} calm={prefs.reducedMotion} paused={paused} onPause={() => setPaused(v => !v)} onFrame={frame => { demo.current = frame; view.current.demo = frame; scene.current?.wake(); if (frame?.running && frame.completed && sound && prefs.sound && !paused) playCue(station === 2 ? 'seed' : station === 3 ? 'clack' : 'step'); }}/> : children}
     </aside>
   </section>;

@@ -36,6 +36,20 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     await act(async () => (reactProps(shell()).onKeyDown as (e: unknown) => void)({ key: 'Escape', preventDefault: () => {} }));
     expect(shell().attributes['data-panel']).toBe('none'); expect(container.ownerDocument?.activeElement).toBe(opener); expect(shell().attributes['data-station']).toBe('0');
   });
+  it('chooses a friend per sign-in opening and keeps it through language and role changes', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    await show();
+    random.mockReturnValue(.6); await click(button(journeyEn.signIn));
+    const art = () => find(container, n => n.attributes.class === 'journey-signin-island')!;
+    expect(art().attributes['data-friend']).toBe('3');
+    random.mockReturnValue(.95);
+    await act(async () => root.render(createElement(BoatJourney, { kind: 'adult', locale: 'th', onAdult: vi.fn(), onStudent: vi.fn(), children: createElement('input', { id: 'login-identifier' }) })));
+    expect(art().attributes['data-friend']).toBe('3');
+    expect(art().textContent).toContain(journeyTh.friends[3]);
+    await click(button(journeyTh.back)); await show();
+    await click(button(journeyEn.signIn));
+    expect(art().attributes['data-friend']).toBe('4');
+  });
   it('steps in calm mode without movement and keeps every Lite stop and sign-in usable', async () => {
     device.lite = true; await show(); await click(button(journeyEn.next));
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('1');

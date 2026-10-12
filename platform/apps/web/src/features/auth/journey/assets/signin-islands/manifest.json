@@ -1,0 +1,34 @@
+{
+  "source": "5a3a1cf3 plus shared antialiasFor change; actual current runtime models, paused at each stop",
+  "reproduce": "node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output>; python scripts/art/encode-login-portraits.py <output>",
+  "assets": [
+    {
+      "friend": "wun",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 107964,
+      "sha256": "14b070e2df92a5d91066cd1c2165d0129853d88ddffa4a9c3133d46ee3130ad7"
+    },
+    {
+      "friend": "tumtum",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 87436,
+      "sha256": "c2714ac5fd18d7165c8c802d8acf509638e292e8fe0f6287208d076695408562"
+    },
+    {
+      "friend": "tao",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 146942,
+      "sha256": "8662c0fa1711d85d6eb3be0c7fb06fc52d100f5da3a9a6e7c3d3031778d23806"
+    },
+    {
+      "friend": "mok",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 64448,
+      "sha256": "879d24b26865a122c0eb6de1f32f189a8aa3fd62c4baeab164c54f1f8fb4ec51"
+    }
+  ]
+}

@@ -1,5 +1,5 @@
 export const journeyEn = {
-  name: 'Lantern Isles', graybox: 'Six little islands. A world to explore.', signIn: 'Sign in now', skip: 'Sail straight to sign-in',
+  signInVisit: 'A little stop with', name: 'Lantern Isles', graybox: 'Six little islands. A world to explore.', signIn: 'Sign in now', skip: 'Sail straight to sign-in',
   adult: 'Parent or teacher?', back: 'Back to the boat', restart: 'Back to the dock', map: 'Map', previous: 'Previous', next: 'Next',
   board: 'Board quietly', hint: 'Scroll to set sail · Arrow keys also work', touchHint: 'Swipe up to sail · or use Next',
   loading: 'Preparing the boat… You can sign in now.', lite: 'Still journey', calm: 'Step through the islands without travel.',
@@ -18,7 +18,7 @@ export const journeyEn = {
 };
 export type JourneyCopy = typeof journeyEn;
 export const journeyTh: JourneyCopy = {
-  name: 'เกาะโคมไฟ', graybox: 'เกาะเล็ก ๆ หกแห่ง รอให้ออกสำรวจ', signIn: 'เข้าสู่ระบบเลย', skip: 'แล่นตรงไปเข้าสู่ระบบ',
+  signInVisit: 'แวะพักกับเพื่อน', name: 'เกาะโคมไฟ', graybox: 'เกาะเล็ก ๆ หกแห่ง รอให้ออกสำรวจ', signIn: 'เข้าสู่ระบบเลย', skip: 'แล่นตรงไปเข้าสู่ระบบ',
   adult: 'ผู้ปกครองหรือครู?', back: 'กลับไปที่เรือ', restart: 'กลับไปที่ท่าเรือ', map: 'แผนที่', previous: 'ก่อนหน้า', next: 'ถัดไป',
   board: 'ขึ้นเรือแบบเงียบ', hint: 'เลื่อนเพื่อออกเรือ · ใช้ปุ่มลูกศรได้ด้วย', touchHint: 'ปัดขึ้นเพื่อแล่นเรือ · หรือกดถัดไป',
   loading: 'กำลังเตรียมเรือ… เข้าสู่ระบบได้เลย', lite: 'เที่ยวเกาะด้วยภาพนิ่ง', calm: 'เลือกชมแต่ละเกาะโดยไม่เคลื่อนกล้อง',

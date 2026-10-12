@@ -131,3 +131,14 @@ Final picture review found the bottom-sheet train framing on tablet was wrong de
 ## Owner scene-flow follow-up, 12 October
 
 Removed redundant world focus rings and garden moon gate. Friend introductions use a compact translucent control card with native expandable code; controls keep keyboard focus and pause/reduced-motion behavior. Tao checks connected carriages in 2.8-second arrival/check/depart steps, then releases the train off-stage. Camera frames the inspection point rather than shrinking the full queue. Thai introduction uses the Owner-corrected name. Models and resource caps unchanged. Repro: login-scene-flow-r5.review.ts, guest-only/API-blocked, plus stationLife pause/alignment/replay regression. Older login-quality-r4 pictures do not prove this follow-up.
+
+
+## Sign-in island clarity — 12 October 2026 R6
+
+The sign-in panel previously enlarged a 640×400 environment plate and set `showFriend=false`. It now chooses one of four current-model island plates when sign-in opens, retaining that choice through typing, locale changes and role switches. Desktop shows the island beside the form; tablet/phone show a compact greeting. Back returns to the prior journey stop. The form still mounts immediately and sign-in itself does not run WebGL; Lite and reduced motion use the same images.
+
+The plates are actual runtime views at 1800×1600, WebP quality92, 64,448–146,942 bytes each; only the chosen URL is requested. `scripts/art/bake-login-portraits.mjs` captures the locally built guest scene with account APIs blocked; `encode-login-portraits.py` encodes it. `assets/signin-islands/manifest.json` pins the generated files. Runtime model blobs remain Wun75184ccb, Tumtum171e6b56, Tao b02fdb95, Mok c3cdcfe0, slime6ced370f, station61321fb2, cart538995ab and engineef836a44. No model regeneration/spend.
+
+Rendering explanation: the login scene had hard-disabled antialiasing; it now uses stage3d's existing `antialiasFor` policy (first/high on, a known lower tier off on mount). Live DPR caps remain Low1, Medium1.25, High1.5. Character textures are1024px; packed station/train textures512px. These limits and the simplified mesh topology constrain close-up detail. Sharper plates/edge smoothing do not repair the station's rough structural geometry, and this return is not a claim that all environment art has reached final quality.
+
+Reproducible guest review: `login-signin-r6.review.ts`, all four choices (randomness pinned only in the harness), Thai/English PC/tablet/phone, typed-form stability, role switch, focus return and Lite/reduced motion. API-blocked; signed-in roles, shared DB, physical devices and hosted deployment are not verified by it. Prior R5 scene/action evidence stays separately dated.

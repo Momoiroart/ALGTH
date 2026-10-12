@@ -5,10 +5,11 @@ import { mountJourney, type JourneyScene, type JourneyView } from './scene';
 import { MODEL_NAMES, type JourneyModels } from './models';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
-const rendered = vi.hoisted(() => ({ ratios: [] as number[], disposals: 0, contexts: 0, scene: null as unknown, camera: null as unknown }));
+const rendered = vi.hoisted(() => ({ antialias: false, ratios: [] as number[], disposals: 0, contexts: 0, scene: null as unknown, camera: null as unknown }));
 vi.mock('three', async importOriginal => {
   const real = await importOriginal<typeof Three>();
   return { ...real, TextureLoader: class { load() { return new real.Texture(); } }, WebGLRenderer: class {
+    constructor(options: { antialias: boolean }) { rendered.antialias = options.antialias; }
     outputColorSpace = ''; info = { render: { triangles: 0, calls: 0 } };
     setClearColor() {} setSize() {}
     setPixelRatio(n: number) { rendered.ratios.push(n); }
@@ -49,6 +50,11 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => view, station: vi.fn(), layout, failed, ready }, quality, () => ({ promise: Promise.resolve(assets), dispose }));
     mounted.push(scene); await Promise.resolve(); return { scene, rail, ready, quality, dispose, failed, host, layout };
   };
+  it('smooths edges on first/high quality, respecting an existing low ceiling', async () => {
+    await mount(); expect(rendered.antialias).toBe(true);
+    const low = new JourneyQuality(); low.limit('low');
+    await mount(low); expect(rendered.antialias).toBe(false);
+  });
   it('keeps the measured Low ceiling and skips the probe after disposing and remounting', async () => {
     const first = await mount(); for (let f = 1; f <= 60; f++) frame(f * 16.67);
     expect(first.ready).toHaveBeenCalledOnce(); expect(first.quality.tier).toBe('high');
