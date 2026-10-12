@@ -37,3 +37,8 @@ posn-train-stage-decoded.glb
 posn-train-restored.glb
 posn-train-tight-candidate.glb
 posn-train-tight-report.json
+route-pilot-authoring.blend
+route-ridge-base.blend
+route-before-buoy-refine.blend
+route-raw.glb
+route-inspect.glb
