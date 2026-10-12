@@ -1,11 +1,16 @@
 import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
+  courseDestinationModules: (count: number) => `${count} โมดูล`,
+  courseDestinationLessons: (count: number) => `${count} บทเรียน`,
+  courseDestinationOpen: 'สำรวจโมดูล',
+  journeyGuide: 'ตามเส้นทางจุดไข่ปลา แล้วเลือกจุดหมายเพื่อเปิดบทเรียน',
+  journeyEnd: 'ปลายทางของโมดูลนี้',
   courseName: 'คอร์ส', chooseCourse: 'เลือกคอร์ส', chooseCourseGuide: 'เลือกคอร์ส แล้วเลือกหน่วยการเรียนเพื่อดูบทเรียน',
   wardrobeSections: 'ตั้งค่านักสำรวจ', wardrobeNote: 'เลือกปรับได้ทุกส่วน ภาพตัวอย่างจะเปลี่ยนทันที กดบันทึกเพื่อเก็บตัวเลือกทั้งหมดพร้อมกัน', wardrobeSave: 'บันทึกการเปลี่ยนแปลง', wardrobeReset: 'ยกเลิกสิ่งที่ยังไม่บันทึก',
   newDiscoveries: (badges: number, places: number) => [badges > 0 ? `ได้รับตราใหม่ ${badges} ตรา` : '', places > 0 ? `เปิดสถานที่ใหม่ ${places} แห่ง` : ''].filter(Boolean).join(' และ'),
   chartOverview: 'แผนที่หมู่เกาะ', chartExplore: 'สำรวจบทเรียนบนเกาะนี้',
-  chartTitle: 'เส้นทางหมู่เกาะของฉัน', chartGuide: 'เลือกเกาะเพื่อขยายดู เรืออยู่ที่เกาะของบทเรียนถัดไปที่เปิดแล้ว',
+  chartTitle: 'เส้นทางหมู่เกาะของฉัน', chartGuide: 'เลือกเกาะเพื่อดูเส้นทางบทเรียน เรืออยู่ที่เกาะของบทเรียนถัดไปที่เปิดแล้ว',
   chartBoat: 'บทเรียนถัดไปที่เปิดแล้ว', chartFriend: 'เพื่อนรออยู่ที่บทเรียนถัดไปที่เปิดแล้ว', chartPause: 'หยุดภาพเคลื่อนไหวของเกาะ', chartPlay: 'เล่นภาพเคลื่อนไหวของเกาะ',
   chartWhyLocked: 'ทำไมบทนี้ยังล็อกอยู่?', chartCompleted: (count: number) => `เรียนจบแล้ว ${count} บท อัปเดตเส้นทางแล้ว`,
   chartOpened: (count: number) => `เปิดบทเรียนให้ชั้นเรียนแล้ว ${count} บท`,

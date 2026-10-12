@@ -1,0 +1,97 @@
+.lesson-journey {
+  --trail-ink: #214b50;
+  --trail-muted: #486365;
+  --trail-paper: #f7f0df;
+  --trail-route: #738f88;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  margin-block: 24px;
+  padding: 28px clamp(12px, 3vw, 40px) 24px;
+  border-radius: 16px;
+  color: var(--trail-ink);
+  background: var(--trail-paper);
+  box-shadow: inset 0 0 0 1px #c7bea8;
+}
+.lesson-journey::before { content: ''; position: absolute; inset: 8px; border: 1px solid #d8cfbc; border-radius: 10px; pointer-events: none; z-index: -1; }
+.trail-caption { display: flex; align-items: center; gap: 14px; padding-inline: 12px; }
+.trail-caption > svg { flex: 0 0 auto; color: #756347; }
+.trail-caption h3 { font-size: 1.35rem; line-height: 1.4; margin: 0; font-weight: 800; }
+.trail-caption p { margin: 4px 0 0; color: var(--trail-muted); font-size: .93rem; line-height: 1.6; max-width: 65ch; }
+.lesson-journey .lesson-grid.trail-route {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 46px 24px;
+  list-style: none; margin: 22px 0 0; padding: 0; max-width: none;
+}
+.trail-route > li {
+  position: relative; min-width: 0; grid-column: var(--trail-column); grid-row: var(--trail-row);
+}
+.lesson-journey .trail-stop {
+  position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center;
+  box-sizing: border-box; width: 100%; height: auto; padding: 0 4px 8px; border: 0; border-radius: 12px;
+  background: none; color: var(--trail-ink); text-decoration: none; text-align: center; font: inherit; line-height: 1.5;
+  cursor: pointer; overflow: visible; box-shadow: none;
+}
+.lesson-journey .trail-stop[data-state=current] { border: 0; }
+.trail-island { display: block; position: relative; width: 100%; height: 210px; }
+.trail-island > img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 8px 9px #384d4b20); transition: transform 180ms ease-out; }
+.trail-number {
+  display: grid; place-items: center; position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+  width: 38px; height: 38px; border-radius: 50%; background: #214b50; color: #fffaf0;
+  border: 3px solid var(--trail-paper); font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums;
+  box-shadow: 0 4px 8px #203e4529;
+}
+.trail-route [data-state=locked] .trail-number { background: #69726b; }
+.trail-route [data-state=completed] .trail-number,.trail-route [data-state=mastered] .trail-number { background: #356b50; }
+.trail-route [data-current] .trail-number { background: #6642b4; }
+.trail-companion { position: absolute; width: 92px; height: 92px; right: 6%; bottom: 10px; filter: drop-shadow(0 6px 6px #23484c26); }
+.trail-companion .revised-friend-art { width: 100%; height: 100%; object-fit: contain; }
+.trail-finish-flag { position: absolute; right: 14%; top: 35px; color: #8b5630; transform: rotate(9deg); }
+.trail-stop-copy { display: flex; align-items: center; flex-direction: column; gap: 5px; padding: 6px 8px 10px; max-width: 100%; box-sizing: border-box; background: var(--trail-paper); border-radius: 8px; }
+.trail-step-count { font-size: .77rem; color: var(--trail-muted); font-variant-numeric: tabular-nums; }
+.lesson-journey .lesson-title { font-size: 1.04rem; line-height: 1.5; font-weight: 800; margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.trail-stop-state { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; font-size: .79rem; color: var(--trail-muted); }
+.trail-route [data-current] .trail-stop-state { color: #563296; font-weight: 750; }
+.lesson-journey .trail-stop .lesson-action {
+  display: inline-flex; align-items: center; justify-content: center; align-self: center; gap: 8px; min-height: 34px;
+  margin: 5px 0 0; padding: 5px 13px; box-sizing: border-box; color: #245d62;
+  background: #e0ebe3; border: 0; border-radius: 8px; font-size: .85rem; font-weight: 800;
+}
+.lesson-journey .trail-stop[data-state=current] .lesson-action,.trail-route [data-current] .trail-stop .lesson-action { color: #fff; background: #6341b0; }
+.lesson-journey .trail-stop[data-state=locked] .lesson-action { color: #526259; background: #e9e5d8; }
+.lesson-journey .trail-stop:hover .lesson-title { text-decoration: underline; text-underline-offset: 4px; }
+.lesson-journey .trail-stop:hover .trail-island > img { transform: translateY(-3px); }
+.lesson-journey .trail-stop:focus-visible { outline: 3px solid #6341b0; outline-offset: 5px; scroll-margin-block: 110px; }
+.lesson-journey .trail-lock-note { position: relative; z-index: 2; margin: 2px 0 0; padding: 12px; border-radius: 10px; color: #344e4b; background: #fffdf5; font-size: .86rem; line-height: 1.6; text-align: center; }
+.trail-connector { position: absolute; top: 52px; left: 50%; width: calc(100% + 24px); height: 110px; overflow: visible; pointer-events: none; z-index: 0; }
+.trail-connector path { fill: none; stroke: var(--trail-route); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 10; }
+.trail-connector[data-completed] path { stroke: #527761; }
+.trail-connector[data-reverse]:not([data-turn]) { left: auto; right: 50%; transform: scaleX(-1); }
+.trail-connector[data-turn] { left: 0; top: 106px; width: 100%; height: calc(100% + 46px); }
+.trail-connector-2,.trail-connector-1 { display: none; }
+.trail-end { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 30px; padding-top: 20px; color: #6b604d; font-size: .85rem; }
+.lesson-journey ::selection { background: #284f54; color: #fff8e9; }
+
+@container (max-width: 760px) {
+  .lesson-journey .lesson-grid.trail-route { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 38px 22px; }
+  .trail-route > li { grid-column: var(--trail-tablet-column); grid-row: var(--trail-tablet-row); }
+  .trail-connector-3 { display: none; }.trail-connector-2 { display: block; }
+  .trail-connector { width: calc(100% + 22px); }
+  .trail-connector[data-turn] { width: 100%; height: calc(100% + 38px); }
+  .trail-island { height: 190px; }
+}
+@container (max-width: 430px) {
+  .trail-caption { align-items: flex-start; gap: 10px; padding-inline: 6px; }
+  .trail-caption > svg { width: 26px; height: 26px; margin-top: 3px; }
+  .trail-caption h3 { font-size: 1.2rem; }.trail-caption p { font-size: .86rem; }
+  .lesson-journey .lesson-grid.trail-route { grid-template-columns: minmax(0,1fr); gap: 26px; margin-top: 12px; }
+  .trail-route > li { grid-column: 1; grid-row: auto; }
+  .lesson-journey .trail-stop { width: 82%; padding-inline: 0; }
+  .trail-route > li[data-side=right] .trail-stop { margin-left: auto; }
+  .trail-island { height: 185px; }.trail-companion { width: 76px; height: 76px; }
+  .trail-stop-copy { padding-inline: 3px; }.lesson-journey .lesson-title { font-size: 1rem; }
+  .trail-connector-2 { display: none; }.trail-connector-1 { display: block; }
+  .trail-connector.trail-connector-1 { top: 96px; left: 0; right: auto; width: 100%; height: calc(100% + 26px); transform: none; }
+  .lesson-journey .trail-lock-note { width: 82%; box-sizing: border-box; }
+  .trail-route > li[data-side=right] .trail-lock-note { margin-left: auto; }
+}
+@media(prefers-reduced-motion:reduce) { .trail-island > img { transition: none; }.lesson-journey .trail-stop:hover .trail-island > img { transform: none; } }

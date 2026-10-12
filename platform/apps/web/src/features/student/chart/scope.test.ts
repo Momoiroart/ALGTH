@@ -21,9 +21,9 @@ function page(query: string, data = map) {
 }
 it('a class with locked access never inherits another class’s lesson action or current marker', () => {
   const html = page('?class=B&unit=unit');
-  expect(html).toContain('/learn/courses?course=course&amp;unit=unit&amp;class=B');
+  expect(html).toContain('/learn/courses?course=course&amp;class=B');
   expect(html).not.toContain('href="/learn/lesson/same-lesson');
-  expect(html).toContain('aria-describedby="lesson-lock-same-lesson"'); expect(html).not.toContain('class="island-current"');
+  expect(html).toContain('aria-expanded="false"'); expect(html).not.toContain('class="island-current"');
 });
 it('a known open class keeps context on unit/lesson links; unknown class/unit query values are dropped', () => {
   expect(page('?class=A&unit=unit')).toContain('href="/learn/lesson/same-lesson?class=A"');
@@ -35,6 +35,8 @@ it('shows courses, then module choices, then only the selected module lessons', 
     lessons: [open, { ...open, id: 'next-lesson', moduleId: 'next-unit' }] };
   const courses = page('', data);
   expect(courses).toContain('href="/learn/courses?course=course"');
+  expect(courses).toContain('class="course-destination-scene"');
+  expect(courses).toContain('2 modules');
   expect(courses).not.toContain('class="island-chart"');
   expect(courses).not.toContain('class="course-map-unit"');
   expect(courses).not.toContain('class="course-map-practice"');
@@ -48,6 +50,8 @@ it('shows courses, then module choices, then only the selected module lessons', 
   expect(selected).toContain('href="/learn/lesson/next-lesson"');
   expect(selected).not.toContain('href="/learn/lesson/same-lesson"');
   expect(selected).toContain('id="unit-heading">Next unit');
+  expect(selected).not.toContain('class="island-chart"');
+  expect(selected).toContain('class="lesson-journey"');
   expect(selected).toContain('class="island-all" href="/learn/courses?course=course"');
   expect(selected).toContain('class="course-all" href="/learn/courses"');
 });

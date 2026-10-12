@@ -5,14 +5,12 @@ import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendA
 import { liteCeiling } from '@algorithmics/stage3d';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { StudentCopy } from '../../../i18n/student.en';
-import { LearnerLink as Link } from '../LearnerLink';
-import { lessonLink, mapLink, type MapLesson, type MapModule } from '../courseMapModel';
+import { mapLink, type MapLesson, type MapModule } from '../courseMapModel';
 import { CHANGE_MS, ChartChanges, chartPath, chartUnits, type MapChange } from './model';
 import type { ChartScene } from './scene';
 import wunPlate from '../../auth/journey/assets/props-r3/maps/meadow.webp?url';
 import gardenPlate from '../../auth/journey/assets/props-r3/maps/garden.webp?url';
 import trainPlate from '../../auth/journey/assets/props-r3/maps/train.webp?url';
-import fogPlate from '../../auth/journey/assets/props-r3/maps/fog.webp?url';
 import beaconPlate from '../../auth/journey/assets/props-r3/maps/beacon.webp?url';
 import dockPlate from '../../auth/journey/assets/props-r3/maps/dock.webp?url';
 import './chart.css';
@@ -20,7 +18,6 @@ import './chart.css';
 type Friend = 'wun' | 'tumtum' | 'tao';
 const changes = new ChartChanges();
 const islandPlates = [wunPlate, gardenPlate, beaconPlate, dockPlate, trainPlate];
-export const lessonPlate = (slug: string, index: number, friend: Friend) => /train|carriage|station/.test(slug) ? trainPlate : /garden|plant/.test(slug) ? gardenPlate : /fog|lantern/.test(slug) ? fogPlate : /meadow|wun|count/.test(slug) ? wunPlate : islandPlates[(index + (friend === 'tao' ? 4 : friend === 'tumtum' ? 1 : 0)) % islandPlates.length]!;
 export function IslandChart({ modules, lessons, active, classId, courseId = '', learner, locale, friend, t }: {
   modules: MapModule[]; lessons: MapLesson[]; active: string; classId: string; courseId?: string; learner: string; locale: string; friend: Friend; t: StudentCopy;
 }) {
@@ -125,23 +122,4 @@ export function IslandChart({ modules, lessons, active, classId, courseId = '', 
   </section>;
 }
 
-export function LessonPath({ lessons, classId, locale, friend, t, kind, currentId }: {
-  lessons: MapLesson[]; classId: string; locale: string; friend: Friend; t: StudentCopy; kind: (courseId: string) => string | undefined; currentId?: string;
-}) {
-  const prefs = useDevicePrefs();
-  const [explained, setExplained] = useState('');
-  const labels = { mastered: t.stateMastered, completed: t.stateCompleted, current: t.stateCurrent, ready: t.stateReady, locked: t.stateLocked };
-  const actions = { mastered: t.actionReview, completed: t.actionReview, current: t.actionContinue, ready: t.actionStart, locked: t.chartWhyLocked };
-  return <ol className="lesson-grid lesson-path" aria-label={t.pathTitle}>{lessons.map((lesson, index) => {
-    const locked = lesson.state === 'locked';
-    const hintId = `lesson-lock-${lesson.id}`;
-    const body = <><span className="lesson-illustration" aria-hidden="true"><img src={lessonPlate(lesson.slug, index, friend)} width="768" height="768" alt="" loading="lazy"/><span className="lesson-illustration-friend"><FriendArt friend={friend}/></span></span><span className="lesson-number" aria-hidden="true">{locked ? <Lock size={22}/> : String(index + 1).padStart(2, '0')}</span>
-      {currentId === lesson.id && <span className="lesson-friend">{t.pathNow}</span>}
-      <span className="lesson-copy"><strong className="lesson-title">{lesson.title[locale] || lesson.slug}</strong><span className="lesson-state">{lesson.state === 'completed' || lesson.state === 'mastered' ? <CheckCircle2 size={16} aria-hidden="true"/> : null}{labels[lesson.state]}</span><span className="lesson-action">{actions[lesson.state]}{!locked && <ArrowRight size={17} aria-hidden="true"/>}</span></span></>;
-    return <li key={lesson.id} data-state={lesson.state}>
-      {locked ? <><button type="button" className="lesson-tile lesson-lock" aria-describedby={hintId} data-state="locked" data-nudge={explained === lesson.id && !prefs.lite && !prefs.reducedMotion || undefined} onClick={() => setExplained(lesson.id)}>{body}</button>
-        <p id={hintId} className="lesson-lock-hint" role={explained === lesson.id ? 'status' : undefined}>{explained === lesson.id ? t.notOpen : t.lockedNote}</p></>
-        : <Link className="lesson-tile" data-state={lesson.state} lessonKind={kind(lesson.courseId)} data-cue="select" to={lessonLink(lesson.id, classId)}>{body}</Link>}
-    </li>;
-  })}</ol>;
-}
+export { LessonJourney as LessonPath, lessonPlate } from './LessonJourney';

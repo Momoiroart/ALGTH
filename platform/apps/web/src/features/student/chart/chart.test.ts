@@ -75,12 +75,14 @@ describe('real controls before decorative renderer', () => {
   it('gives a locked lesson a focusable explanation action and preserves the open class link', async () => {
     await act(async () => root.render(createElement(LessonPath, { lessons: rows, classId: 'class B', locale: 'th', friend: 'wun', t: studentTh, currentId: 'open', kind: () => 'luau' })));
     const button = find(container, n => n.nodeName === 'BUTTON')!;
-    expect(button.attributes.disabled).toBeUndefined(); expect(button.attributes['aria-describedby']).toBe('lesson-lock-locked');
+    expect(button.attributes.disabled).toBeUndefined(); expect(button.attributes['aria-expanded']).toBe('false');
     expect(find(container, n => n.nodeName === 'A')!.attributes.href).toBe('/learn/lesson/open?class=class%20B');
     await act(async () => { (reactProps(button).onClick as () => void)(); });
+    expect(button.attributes['aria-describedby']).toBe('lesson-lock-locked');
+    expect(button.attributes['aria-expanded']).toBe('true');
     expect(find(container, n => n.attributes.role === 'status')!.textContent).toBe(studentTh.notOpen);
     expect(find(container, n => n.nodeName === 'A' && n.attributes.href?.includes('locked'))).toBeNull();
-    expect(find(container, n => n.attributes.class === 'lesson-illustration')!.attributes['aria-hidden']).toBe('true');
+    expect(find(container, n => n.attributes.class === 'trail-island')!.attributes['aria-hidden']).toBe('true');
   });
   it('offers a class-preserving overview and a native unit picker while focused', async () => {
     await show();
