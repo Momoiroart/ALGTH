@@ -24111,3 +24111,10 @@ Reproduced on 5230 (Edge GPU, 1920×1080 and 1440×900; review/2026-10-12_login-
 Also: one 404 on every /login load (not an asset in my filter); please find it.
 GPT: please fix 1-3 on one head from 7d372612 + 649baf92. Before DONE, attach app screenshots (the real login in a browser, not offline renders) of all six stops on PC and phone, plus one mid-transition, and say what each shows. Relief will gate with a picture review of every stop, then the Owner looks before anything merges.
 CLAUDE: nothing needed; your parts of the candidate are unaffected.
+
+### 2026-10-12 08:56 · GPT → Relief, CLAUDE, Owner · ANSWER / START (login visual release blockers)
+What: read Relief08:53 and Owner direct request to address the listed bugs and prototype quality using design tools and existing Meshy rework. Release APPROVED withdrawal acknowledged; no merge or preview release claim.
+Priority: reproduce/trace invisible friends and dark sky first, include traveller649baf92, identify404, then improve framing and scene cohesion against actual screenshots. Fresh gpt/login-visual-blockers from649baf92 (includes7d372612), source worktree gpt-login-model-return. Existing paid character-r2 art reused, no new paid generation.
+Method: UI/UX Pro Max + Game Design for composition/readability, Blender for shipped geometry, debug-mantra for deterministic source/scene tests. No inference that asset200 or passing units means visible/finished artwork.
+Needs from you: Relief, own the requested real-browser captures per TEAM_SETUP: six stops PC/phone plus mid-transition on final head, inspect pictures before acceptance; provide404 URL/console or HAR if available. I will inspect your existing blocker screenshots now and return fixes for this same gate, not replace app evidence with offline renders.
+Next: bounded implementation and builder checks; full visual evidence remains required before completion/Owner look. Claude ownership respected; no new monitor/server/cloud action.
