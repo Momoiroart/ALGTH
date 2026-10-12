@@ -227,7 +227,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         {failed && <><p role="status">{t.unavailable}</p><button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t.retry}</button></>}
       </div>}
       {!boarded && !lite && <div className="journey-board"><h1>{t.name}</h1><p>{coarse ? t.touchHint : t.hint}</p><div className="journey-board-actions"><button type="button" className="journey-primary" onClick={() => { setSound(false); go(0); }}>{t.board}<ArrowDown size={18} aria-hidden="true"/></button><button type="button" onClick={event => { go(0); chooseSound(true, event); }}><Volume2 size={18} aria-hidden="true"/>{t.boardSound}</button></div></div>}
-      {boarded && <section className="journey-caption" aria-labelledby="journey-chapter"><small>{String(station + 1).padStart(2, '0')} / 06 · {t.concepts[station]}</small><h1 id="journey-chapter">{t.stations[station]}</h1><p>{calm ? t.calm : t.descriptions[station]}</p>
+      {boarded && <section className="journey-caption" aria-labelledby="journey-chapter"><small>{String(station + 1).padStart(2, '0')} / 06 · {t.concepts[station]}</small><h1 id="journey-chapter">{t.stations[station]}</h1><p role={station === 4 ? 'status' : undefined} data-fog-clear={station === 4 && (held || fogClear) || undefined}>{station === 4 && (held || fogClear) ? t.fogClear : calm ? t.calm : t.descriptions[station]}</p>
         <button ref={captionMeet} type="button" hidden={!character} onClick={event => open('friend', event.currentTarget)}>{t.meet} {character}</button>
         {station === 5 && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
         {station === 5 && <p className="journey-met">{t.met}: {met.length} / 4</p>}
@@ -239,7 +239,6 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         onKeyDown={event => { if (station === 4 && event.key === ' ') { event.preventDefault(); setHeld(true); } }} onKeyUp={event => { if (event.key === ' ') setHeld(false); }}>
         {station === 4 ? t.hold : `${t.meet} ${character}`}
       </button>}
-      {station === 4 && (held || fogClear) && <p className="journey-fog-message" role="status">{t.fogClear}</p>}
       <footer className="journey-bottom"><button type="button" disabled={station === 0} onClick={() => step(-1)}><ChevronLeft size={18} aria-hidden="true"/>{t.previous}</button>
         <p role="status" aria-live="polite" className="auth-sr-only">{stageText}</p>
         <button type="button" onClick={() => { rail.current.cancel(); setPaused(v => !v); }}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.resume : t.pause}</button>

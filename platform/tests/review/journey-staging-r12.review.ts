@@ -68,7 +68,8 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
    await shot(page,info,locale,'14-fog','Mok at the authored stream','Check visible water between stepping stones, rounded canopy and Mok hovering clearly above the ground. The bank must not cover the water.');
    record.fog=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
    const hold=page.locator('.journey-character');await hold.focus();await page.keyboard.down('Space');await page.waitForTimeout(1000);
-   await expect(page.locator('.journey-fog-message')).toBeVisible();
+   await expect(page.locator('.journey-caption [data-fog-clear]')).toBeVisible();
+   await expect(page.locator('.journey-fog-message')).toHaveCount(0);
    await shot(page,info,locale,'15-fog-clear','Reveal the stream','Holding the lantern reveals the authored stream and Mok. The control and caption must remain readable.');
    await page.keyboard.up('Space');
   }
