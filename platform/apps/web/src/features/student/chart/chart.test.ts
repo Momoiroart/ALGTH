@@ -8,7 +8,8 @@ import { studentTh } from '../../../i18n/student.th';
 import { IslandChart, LessonPath } from './IslandChart';
 import type { MapLesson, LessonState } from '../courseMapModel';
 
-const mocks = vi.hoisted(() => ({ prefs: { lite: false, reducedMotion: false }, dispose: vi.fn(), setPaused: vi.fn(), update: vi.fn(), mount: vi.fn(), fail: false }));
+const mocks = vi.hoisted(() => ({ prefs: { lite: false, reducedMotion: false }, dispose: vi.fn(), setPaused: vi.fn(), update: vi.fn(), mount: vi.fn(), fail: false,
+  bounds: { top: 100, height: 500 }, scroll: vi.fn() }));
 vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => mocks.prefs }));
 vi.mock('../LearnerLink', () => ({ LearnerLink: ({ to, lessonKind: _kind, ...props }: { to: string; lessonKind?: string }) => createElement('a', { ...props, href: to }) }));
 vi.mock('./scene', () => ({ mountChart: (...args: unknown[]) => { mocks.mount(...args); (args[mocks.fail ? 4 : 3] as () => void)(); return { dispose: mocks.dispose, setPaused: mocks.setPaused, update: mocks.update }; } }));
@@ -17,7 +18,7 @@ const find = (node: FakeNode, check: (n: FakeNode) => boolean): FakeNode | null 
 class ChartDocument extends FakeDocument {
   createElement(tag: string) {
     const node = super.createElement(tag);
-    Object.assign(node, { style: { setProperty() {}, removeProperty() {} }, dataset: {} });
+    Object.assign(node, { style: { setProperty() {}, removeProperty() {} }, dataset: {}, getBoundingClientRect: () => mocks.bounds, scrollIntoView: mocks.scroll });
     // React's native select implementation reads options before attaching event handlers.
     if (tag === 'select') Object.defineProperty(node, 'options', { get: () => node.childNodes.filter(child => child.nodeName === 'OPTION') });
     if (tag === 'option') Object.defineProperty(node, 'value', { get: () => node.attributes.value ?? node.textContent });
@@ -28,18 +29,19 @@ let root: Root, container: FakeNode, frames: Map<number, FrameRequestCallback>, 
 let rows: MapLesson[];
 beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks(); mocks.prefs.lite = false; mocks.prefs.reducedMotion = false; mocks.fail = false; learner++;
+  mocks.bounds = { top: 100, height: 500 };
   rows = [lesson('open', 'current'), lesson('locked', 'locked')];
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
-  vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {} }); vi.stubGlobal('document', { hidden: false });
+  vi.stubGlobal('window', { event: undefined, innerHeight: 844, HTMLIFrameElement: class {} }); vi.stubGlobal('document', { hidden: false });
   frames = new Map(); let id = 0;
   vi.stubGlobal('requestAnimationFrame', (fn: FrameRequestCallback) => { frames.set(++id, fn); return id; });
   vi.stubGlobal('cancelAnimationFrame', (key: number) => frames.delete(key));
   container = new ChartDocument().createElement('div'); root = createRoot(container as unknown as HTMLElement);
 });
 afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); vi.unstubAllGlobals(); });
-const show = (locale: 'en' | 'th' = 'en', friend: 'wun' | 'tao' = 'wun') => act(async () => root.render(createElement(MemoryRouter, {}, createElement(IslandChart, {
+const show = (locale: 'en' | 'th' = 'en', friend: 'wun' | 'tao' = 'wun', active = 'u1') => act(async () => root.render(createElement(MemoryRouter, {}, createElement(IslandChart, {
   modules: [{ id: 'u1', courseId: 'c1', sortOrder: 1, title: { en: 'Unit one', th: 'หน่วยหนึ่ง' } }], lessons: rows,
-  learner: `synthetic-${learner}`, classId: 'class B', active: 'u1', locale, friend, t: locale === 'en' ? studentEn : studentTh,
+  learner: `synthetic-${learner}`, classId: 'class B', active, locale, friend, t: locale === 'en' ? studentEn : studentTh,
 }))));
 const frame = () => act(async () => { const current = [...frames.values()]; frames.clear(); current.forEach(fn => fn(0)); });
 describe('real controls before decorative renderer', () => {
@@ -96,5 +98,27 @@ describe('real controls before decorative renderer', () => {
     await show('en', 'tao');
     expect(mocks.mount).toHaveBeenCalledTimes(1); expect(mocks.dispose).not.toHaveBeenCalled();
     expect(find(key, n => n.nodeName === 'IMG')!.attributes.src).toBe(portrait);
+  });
+  it.each(['lite', 'reducedMotion'] as const)('reveals an offscreen selected island once in %s, without refetch scrolling or changing focus', async preference => {
+    mocks.prefs[preference] = true;
+    await show('en', 'wun', '');
+    const link = find(container, n => n.nodeName === 'A' && n.attributes.class === 'island-stop')!;
+    link.focus();
+    mocks.bounds = { top: -378, height: 500 };
+    await show('en', 'wun', 'u1'); await frame();
+    expect(mocks.scroll).toHaveBeenCalledExactlyOnceWith({ block: 'center', behavior: 'instant' });
+    expect(container.ownerDocument!.activeElement).toBe(link);
+    rows = [...rows]; await show('en', 'wun', 'u1'); await frame();
+    expect(mocks.scroll).toHaveBeenCalledTimes(1);
+    mocks.bounds = { top: 100, height: 1080 };
+    await show('en', 'wun', ''); await frame();
+    expect(mocks.scroll).toHaveBeenCalledTimes(1);
+    mocks.bounds = { top: 100, height: 500 };
+    await show('en', 'wun', 'u1'); await frame();
+    expect(mocks.scroll).toHaveBeenCalledTimes(1);
+    mocks.bounds = { top: -300, height: 1080 };
+    await show('en', 'wun', ''); await frame();
+    expect(mocks.scroll).toHaveBeenLastCalledWith({ block: 'start', behavior: 'instant' });
+    expect(mocks.scroll).toHaveBeenCalledTimes(2);
   });
 });

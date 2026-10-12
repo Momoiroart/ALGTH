@@ -27,6 +27,7 @@ export function IslandChart({ modules, lessons, active, classId, learner, locale
   const navigate = useNavigate();
   const mapFriend = useRef(friend).current;
   const pins = useRef(new Map<string, HTMLLIElement>());
+  const atlas = useRef<HTMLDivElement>(null), previousUnit = useRef(active);
   const prefs = useDevicePrefs(), calm = prefs.lite || prefs.reducedMotion;
   const host = useRef<HTMLDivElement>(null), scene = useRef<ChartScene | null>(null);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
@@ -74,6 +75,22 @@ export function IslandChart({ modules, lessons, active, classId, learner, locale
   }, [calm, failed, mapFriend, modules.length > 0]);
   useEffect(() => { scene.current?.update(latest.current); }, [modules, lessons, selected, ready, change, motion, paused]);
   useEffect(() => { scene.current?.setPaused(paused); }, [paused, ready]);
+  useEffect(() => {
+    if (previousUnit.current === active) return;
+    previousUnit.current = active;
+    const frame = requestAnimationFrame(() => {
+      const element = atlas.current;
+      if (!element) return;
+      const bounds = element.getBoundingClientRect();
+      // Check the selected island or first overview row, allowing space for the fixed learner navigation.
+      const regionHeight = Math.min(bounds.height, active ? 300 : 270);
+      const top = bounds.top + (active ? (bounds.height - regionHeight) / 2 : 0);
+      if (top < 16 || top + regionHeight > window.innerHeight - 80) {
+        element.scrollIntoView({ block: active ? 'center' : 'start', behavior: 'instant' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
   return <section className="island-chart" aria-labelledby="island-chart-title" data-ready={!calm && ready && !failed || undefined} data-calm={calm || paused || undefined} data-focused={!!active || undefined}>
     <header><div><h2 id="island-chart-title">{t.chartTitle}</h2><p>{t.chartGuide}</p></div>
       {!calm && <button type="button" className="chart-motion-control" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.chartPlay : t.chartPause}</button>}
@@ -82,7 +99,7 @@ export function IslandChart({ modules, lessons, active, classId, learner, locale
       <MapLink className="island-all" to={mapLink(classId)} aria-current={!active ? 'page' : undefined}>{active ? <ArrowLeft size={18} aria-hidden="true"/> : <Compass size={18} aria-hidden="true"/>}{t.chartOverview}</MapLink>
       <label>{t.unit}<select value={active} onChange={event => navigate(mapLink(classId, event.target.value))}><option value="">{t.allUnits}</option>{modules.map(module => <option key={module.id} value={module.id}>{module.title[locale] || module.title.en}</option>)}</select></label>
     </div>
-    <div className="island-atlas" style={{ '--atlas-rows': Math.ceil(units.length / 3), '--atlas-phone-rows': Math.ceil(units.length / 2) } as CSSProperties}>
+    <div ref={atlas} className="island-atlas" style={{ '--atlas-rows': Math.ceil(units.length / 3), '--atlas-phone-rows': Math.ceil(units.length / 2) } as CSSProperties}>
       <div className="island-chart-art" aria-hidden="true"><div ref={host}/></div>
       <nav aria-label={t.unitsNav} className="island-route">
         <ol>{units.map((unit, index) => {

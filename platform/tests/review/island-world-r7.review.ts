@@ -74,6 +74,9 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 Â· ${locale} Â
     await expect(chart.locator('.atlas-toolbar select')).toHaveValue(MODULE5);
     await expect(chart.locator('.island-stop[aria-current="page"]')).toHaveAttribute('href', new RegExp(MODULE5));
     await page.waitForTimeout(1000);
+    const selectedBox = await chart.locator('.island-stop[aria-current="page"]').boundingBox();
+    expect(selectedBox!.y, 'selected island stays visible after the overview contracts').toBeGreaterThanOrEqual(0);
+    expect(selectedBox!.y + selectedBox!.height).toBeLessThanOrEqual(info.project.use.viewport!.height - (info.project.name === 'phone' ? 72 : 0));
     const canvas = chart.locator('canvas');
     if (await canvas.count()) {
       await expect(canvas).toHaveAttribute('data-view', 'island');
