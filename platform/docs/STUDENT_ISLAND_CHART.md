@@ -1,5 +1,7 @@
 # Student island atlas and illustrated lessons
 
+> Current implementation, 13 October 2026: R12 replaces the earlier rendered-island course/module pictures and active 3D module atlas with original illustrated course destinations, an illustrated module gallery, character-led module stories and task-specific lesson checkpoints. Captions stay outside artwork. The selected module highlights its own next open lesson. See [the current design record](story-r12/DESIGN.md). The older description below is historical; the old chart scene is no longer mounted by the course page. The compact lobby and actual 3D lessons are separate consumers.
+
 ## Current scope: 12 October 2026
 
 The Owner requested a geographic overview of every module, zoom into a selected module, clearer illustrated lesson selection and the same original art family as the login/lobby. This refinement is on `gpt/login-scene-flow-r5` in the local integrated candidate. It supersedes the old three-island decorative window and text zigzag from the 11 October chart. Course content, access rules, class scope, counts and lesson links remain unchanged.

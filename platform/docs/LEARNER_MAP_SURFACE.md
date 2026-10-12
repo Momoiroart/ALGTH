@@ -1,5 +1,7 @@
 # Learner course and lesson navigation
 
+> Current implementation, 13 October 2026: R12 replaces the earlier rendered-island course/module pictures and active 3D module atlas with original illustrated course destinations, an illustrated module gallery, character-led module stories and task-specific lesson checkpoints. Captions stay outside artwork. The selected module highlights its own next open lesson. See [the current design record](story-r12/DESIGN.md). The older description below is historical; the old chart scene is no longer mounted by the course page. The compact lobby and actual 3D lessons are separate consumers.
+
 Scope: `/learn/courses`, using the existing Lantern Isles identity. Mode: Operate with illustrated destinations. Children choose a course, one module, then a lesson; Thai and English, keyboard, tablet and phone all remain first-class. This extends the existing app, not its global design system.
 
 ## Direction contract
