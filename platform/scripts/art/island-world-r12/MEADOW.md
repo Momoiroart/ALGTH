@@ -4,7 +4,7 @@ This is an authored scene, not a replacement scenery generator. Preserve the acc
 
 ## Fixed layout
 
-Guest ground surface Y0.27. Wun foot(-0.8,0.27,1.2), height2.05. Slime feet(0.8,0.27,1.2),(-1.6,0.27,2.2825),(-1.6,0.27,0.1175), height0.78, idle bob≤0.18. Protect X[-2.3,1.5], Z[-0.4,3.1] and all face/tag sightlines. The opening camera aims at(-0.8,1.35,1.2) with offset(4.5,1.8,7.5); phone uses(3.2,0.8,10.5), focused desktop uses(2.4,0.6,4.8).
+Guest ground surface Y0.27. Wun foot(-0.8,0.27,1.2), height2.05. Slime feet(-2,0.27,1.9),(-0.35,0.27,2.7),(1.25,0.27,1.85) after the parent fixed the phone occlusion, height0.78, idle bob≤0.18. Protect X[-2.3,1.5], Z[-0.4,3.1] and all face/tag sightlines. The opening camera aims at(-0.8,1.35,1.2) with offset(4.5,1.8,7.5); phone uses(3.2,0.8,10.5), focused desktop uses(2.4,0.6,4.8).
 
 The separate lesson layout uses groundY0, Wun(0,0,-1.6), slime lanes X[-3.2,-1.6,1.6,3.2] and Z-0.15 idle/-0.75 fits. Keep X[-4,4],Z[-2.4,0.8] clear, including labels atY1.0 and pose travel. Current land spans X±9,Z[-8,6]. Camera38° FOV uses initial look(0,0,-2), offset(0,2.9,6.3). Never stretch guest geometry to relocate actor coordinates.
 

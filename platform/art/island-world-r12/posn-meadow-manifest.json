@@ -1,0 +1,41 @@
+{
+  "sha256": "9558c03a1efa3f1e94ac370a54584d6a92f200472b778e1febe50ce170b49b23",
+  "bytes": 96340,
+  "environment": {
+    "triangles": 19768,
+    "draws": 2
+  },
+  "tag": {
+    "triangles": 71,
+    "draws": 1
+  },
+  "textureCount": 0,
+  "lessonLowWithFourSlimesAnd3000Fx": 50755,
+  "groundBounds": {
+    "min": [
+      -9.97199059,
+      -0.675000072,
+      -8.032197
+    ],
+    "max": [
+      9.155412406069999,
+      -0.00017623438000002878,
+      6.692505837479999
+    ]
+  },
+  "tagBounds": {
+    "min": [
+      -0.14968445523000184,
+      -0.10992267164000002,
+      -0.0230421106000005
+    ],
+    "max": [
+      0.1503669742999989,
+      0.19946888020999998,
+      0.029496077450000158
+    ]
+  },
+  "clearanceSamples": 153,
+  "maxSurfaceError": 0.000176234380001139,
+  "limits": "Separate lesson layout, unchanged Wun/slime coordinates; independent nonsemantic message tag. Offline geometry proof only."
+}
