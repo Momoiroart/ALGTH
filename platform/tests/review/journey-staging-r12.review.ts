@@ -27,7 +27,8 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
  await page.route('**/*',route=>/\/(auth|rest|functions|storage)\/v1\//.test(route.request().url())?route.abort():route.continue());
  const record:Record<string,unknown>={scope,head:process.env.GATE_HEAD,locale,project:info.project.name,errors,models};
  try {
-  await page.goto(base+'/login');await page.locator('.language-switch select').selectOption(locale);const entry=await page.reload();
+  await page.addInitScript(language=>localStorage.setItem('algorithmics.language',language),locale);
+  const entry=await page.goto(base+'/login');await expect(page.locator('.language-switch select')).toHaveValue(locale);
   record.servedIndexSha256=createHash('sha256').update(await entry!.body()).digest('hex');record.builtIndexSha256=createHash('sha256').update(readFileSync('apps/web/dist/index.html')).digest('hex');expect(record.servedIndexSha256).toBe(record.builtIndexSha256);
   await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!url.includes('dock')&&!url.includes('route'));expect(initial).toEqual([]);
   const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();

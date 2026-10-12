@@ -26,10 +26,10 @@ try {
   if (/\/(auth|rest|functions|storage)\/v1\//.test(route.request().url())) { blocked.push(route.request().url()); return route.abort(); }
   return route.continue();
  });
+ await page.addInitScript(() => localStorage.setItem('algorithmics.language','en'));
  const response = await page.goto(base + '/login');
  const servedIndexSha256 = createHash('sha256').update(await response.body()).digest('hex');
  await page.locator('.language-switch select').selectOption('en');
- await page.reload();
  await page.locator('.journey-canvas[data-assets="ready"]').waitFor({ timeout: 30000 });
  // Asset decoding completes before the quality probe. Let its real frames finish
  // before pausing, so the art capture cannot skew the application's verdict.

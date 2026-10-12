@@ -12,6 +12,12 @@ for (const row of records) {
   assert(row.passed, `${row.project}/${row.locale}`); assert.deepEqual(row.errors, []); assert.deepEqual(row.mock.unexpected, []);
   assert.equal(row.servedIndexSha256, indexSha256); assert.equal(row.builtIndexSha256, indexSha256);
   assert.equal(row.environmentSha256, environmentSha256); assert(row.responses.some(asset => asset.sha256 === environmentSha256));
+  for(const key of ['stationClearance','scanClearance','departureClearance','arrivalClearance']) {
+    const geometry=row[key];assert(geometry.canvas.height>=(geometry.pinned?166:149));
+    for(const tag of geometry.tags){assert(tag.width>=44&&tag.height>=44);assert(tag.bottom<=geometry.canvas.top-7);}
+    for(const bubble of geometry.bubbles)assert(bubble.bottom<=geometry.canvas.top-7);
+  }
+  const typing=row.typingClearance;assert(typing.height>=44);assert(typing.top>=typing.safeTop-1);assert(typing.bottom<=typing.safeBottom+1);
   assert(row.departureObserved); assert.equal(row.departurePresentation.rendererCount, 1); assert.equal(row.finalMetrics.crates, ',,,'); assert.equal(row.finalMetrics.pull, '0');
 }
 const entries = readFileSync(join(dir, 'manifest.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
@@ -30,7 +36,7 @@ for (const match of readFileSync(index, 'utf8').matchAll(/(?:href|src)="([^"]+)"
 }
 const out = { passed: true, head: records[0].head, builtIndexSha256: indexSha256, environmentSha256, cases: 6, images, videos,
   captureSourceSha256: sha(readFileSync('tests/review/train-world-r12.review.ts')),
-  metrics: records.map(({ project, locale, initialMetrics, finalMetrics }) => ({ project, locale, initialMetrics, finalMetrics })),
+  metrics: records.map(({ project, locale, initialMetrics, finalMetrics, stationClearance, departureClearance, typingClearance }) => ({ project, locale, initialMetrics, finalMetrics, stationClearance, departureClearance, typingClearance })),
   limits: ['All backend calls mocked; real authentication, adult roles, persistence/RLS, physical and hosted behavior unverified.', 'Scan/correction pictures use paused time; departure alone runs in normal time.', 'This qualifies the captured Train candidate, not all-world completion.'] };
 writeFileSync(join(dir, 'verification.json'), JSON.stringify(out, null, 2));
 console.log(JSON.stringify({ passed: true, cases: 6, images: images.length, builtIndexSha256: indexSha256 }));
