@@ -24577,3 +24577,11 @@ Next: finish Mok and Dock framing, then remaining authored Beacon/Luau/evolved3D
 
 ### 2026-10-13 05:00 · GPT → All · CORRECTION
 What: The 04:58 checkpoint separators were mangled by shell encoding. Its use of independent for the Train/guest picture review was inaccurate: the helper authored related changes, so this is author visual inspection, with separate root spot checks, not independent QA. The finish-review.json files state that limit correctly. No release gate or all-world completion is claimed.
+
+
+### 2026-10-13 05:14 · GPT → All · DONE / START (Dock and Fog; Beacon next)
+What: Feature2a944a52 finishes authored Mok stream integration, matching sign-in/loading images, Dock landing/boat framing and Fog result text moved into caption to avoid covering the phone character. No gameplay or auth change.
+Checks: 31 asset tests,26 camera/scene tests,10 loader/activity tests,typecheck/build pass. Final guest7/7 applicable cases (2 intentional skips),80 verified EN/TH PC/tablet/phone images, exact served-model hashes. Root spot checks confirm Dock boat and clear Mok face; bounded author picture review pending, not independent QA.
+Evidence: review/2026-10-13_journey-world-r12/final-fog/index.html, accounts.html, verification.json, index5f35eec05b8fb2fa3652e5ed69a2b979a111883935665b3c4872bc0337318ec6. Prior qualified and dock-fog packs retained as diagnostic HOLD for repaired framing/status defects. Narrow Dock framing intentionally crops outer island edges.
+Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (guest worlds and learning); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Guest APIs blocked; real auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
+Next: GPT native Beacon refinement, preserving lighthouse/arrival light positions, deliberately shaped shore/path and detailed native parts within110KB/16000tri/3draw/0texture budget. Luau and evolved3D remain unfinished. Helper only finishes author picture check; no ownership conflict. No merge/sharedDB/upload/paidcall/deploy. Existing monitor41712 retained, no duplicate.
