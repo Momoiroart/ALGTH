@@ -1,5 +1,5 @@
 {
-  "source": "Current props-r3 islands and characters-r2; actual runtime paused at each stop",
+  "source": "Original project environments and characters; actual runtime paused at each stop. Per-row environment provenance takes precedence; unchanged legacy rows use props-r3.",
   "propsManifestSha256": "33880a61d4b91cba874fd8552a0c31a6ea1700a91b313a9ee19ef65cd7c0295f",
   "reproduce": "node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output> [friend]; python scripts/art/encode-login-portraits.py <output> [friend]",
   "assets": [
@@ -17,9 +17,11 @@
       "friend": "tumtum",
       "width": 1800,
       "height": 1600,
-      "bytes": 97824,
-      "sha256": "edcb92617b33d03e7e418b99885c62cbff77cbc7ab7444acc198fe93bfac4917",
-      "renderSha256": "53a57c7da398392fcd46612b2e5383b04a62b7d6c965dbbfd6a51f6a6b7286f8",
+      "bytes": 130330,
+      "sha256": "b024b0b8883a2e53591624a1b026765b3b68ab659fbc1e88bd600e0e26fe3ae0",
+      "renderSha256": "98cca2f72e97900aea49a56a6da5cedb5a931b7bad0cb357c15ff56e35c67acc",
+      "environmentSource": "island-world-r12/garden.glb",
+      "environmentSha256": "11e6d125732f8f8a90a2b9779d7bb261edf49f13724527a746715c7f4c843a74",
       "characterSource": "characters-r2/tumtum.glb",
       "characterSha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0"
     },

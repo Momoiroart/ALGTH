@@ -135,7 +135,7 @@ it('accounts separately for the initial stop and the complete optional tour incl
  const models=Object.fromEntries(MODEL_NAMES.map(name=>[name,glb(MODEL_FILES[name]).bytes.length]));
  const imageBytes=(folder)=>readdirSync(new URL(folder+'/',root)).filter(name=>name.endsWith('.webp')).reduce((sum,name)=>sum+readFileSync(new URL(folder+'/'+name,root)).length,0);
  const reserve=527333+57529+800*1024;
- const stills=imageBytes('revised-stills'), maps=imageBytes('props-r3/maps'), signin=imageBytes('signin-islands');
+ const stills=imageBytes('revised-stills'), maps=imageBytes('props-r3/maps')+imageBytes('island-world-r12'), signin=imageBytes('signin-islands');
  const full=Object.values(models).reduce((sum,n)=>sum+n,0)+stills+maps+signin+reserve;
  const initial=models.boat+models.traveller+models.dock+stills+readFileSync(new URL('props-r3/maps/dock.webp',root)).length+reserve;
  expect(initial,'initial boat/dock, decoder+JS reserve and immediate picture').toBeLessThan(2.5*1024*1024);

@@ -1,0 +1,15 @@
+{
+  "source": "D:\\prototype1\\review\\2026-10-12_island-world-r12\\volume-final\\garden-packed-reference.png",
+  "sourceSha256": "11860c75fb45298f776aa0050f29d373383b0cc2b61d3a01da1f9637e8effdd8",
+  "model": "garden.glb",
+  "modelSha256": "11e6d125732f8f8a90a2b9779d7bb261edf49f13724527a746715c7f4c843a74",
+  "file": "garden.webp",
+  "sha256": "73a1732e4343cb68eb88db00fecc203714391eff1aa792668d51c869e13c7ce4",
+  "bytes": 74982,
+  "size": [
+    1024,
+    1024
+  ],
+  "alpha": true,
+  "scope": "Offline render of the actual packed authored environment, without character or UI. Runtime still adds its existing Tumtum portrait."
+}
