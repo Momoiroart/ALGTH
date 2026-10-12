@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { SceneState } from '../types';
-import { createWorldEnvironment, disposeWorldAsset } from './worldEnvironment';
+import { adoptWorldHardHat, createWorldEnvironment, disposeWorldAsset, pickWorldPart, tweenWorldPart, worldPartCentre } from './worldEnvironment';
 
 function fixture() {
   const root = new THREE.Group();
@@ -17,7 +17,7 @@ function fixture() {
   nodes.Platform!.position.set(-2.7, -.15, 0); nodes.Platform2!.position.set(2.7, -.15, 0);
   nodes.Gate!.position.set(6.8, 1.15, 0);
   // Nested rail, plus an array-material mesh, expose partial application/sharing mistakes.
-  const rail = new THREE.Group(); rail.add(new THREE.Mesh(geometry, [material, material])); nodes.Platform!.add(rail);
+  const rail = new THREE.Group(); rail.add(new THREE.Mesh(geometry, Array.from({ length: 6 }, () => material))); nodes.Platform!.add(rail);
   return { root, nodes, material, texture, geometry };
 }
 const state = (): SceneState => ({
@@ -137,5 +137,68 @@ describe('optional authored Luau world', () => {
     disposeWorldAsset(asset.root); disposeWorldAsset(asset.root);
     expect(geometry).toHaveBeenCalledTimes(1); expect(material).toHaveBeenCalledTimes(1); expect(texture).toHaveBeenCalledTimes(1);
     expect(asset.root.children).toEqual([]);
+  });
+  it('centres baked programmable pivots without moving any authored surface', () => {
+    const asset = fixture();
+    const original = asset.nodes.Platform!;
+    original.position.set(0, 0, 0); original.rotation.y = .2;
+    const mesh = original.children[0]!; mesh.position.set(-2.7, -.15, 0);
+    asset.root.updateMatrixWorld(true); const before = mesh.matrixWorld.clone();
+    const environment = createWorldEnvironment(asset.root);
+    asset.root.updateMatrixWorld(true);
+    expect(worldPartCentre(environment.parts.Platform).toArray()).toEqual([-2.7, -.15, 0]);
+    expect(environment.parts.Platform.parent).toBe(asset.nodes.Bridge);
+    expect(mesh.matrixWorld.elements).toEqual(before.elements);
+    expect(mesh.userData.partId).toBe('Platform');
+    environment.dispose();
+  });
+  it('tweens every distinct nested material, including an interrupted transition', () => {
+    const asset = fixture(), environment = createWorldEnvironment(asset.root);
+    const second = new THREE.MeshStandardMaterial({ color: '#ffffff', opacity: .5, transparent: true });
+    const extra = new THREE.Mesh(asset.geometry, second); environment.parts.Platform.add(extra);
+    const first = partMaterials(environment.parts.Platform)[0]!;
+    const from = first.color.clone(), tween = tweenWorldPart(environment.parts.Platform, '#000000', 0);
+    tween(.5);
+    expect(first.color.equals(from.multiplyScalar(.5))).toBe(true);
+    expect(first.opacity).toBe(.5); expect(second.opacity).toBe(.25);
+    const resume = tweenWorldPart(environment.parts.Platform, '#ff0000', 1);
+    resume(.5); expect(first.opacity).toBe(.75); expect(second.opacity).toBe(.625);
+    resume(1);
+    for (const material of [first, second]) {
+      expect(material.color.getHexString()).toBe('ff0000'); expect(material.opacity).toBe(1);
+      expect(material.transparent).toBe(false); expect(material.depthWrite).toBe(true);
+    }
+    expect(extra.castShadow).toBe(true);
+    extra.removeFromParent(); second.dispose(); environment.dispose();
+  });
+  it('picks nested authored surfaces by semantic ID even when their opacity is zero', () => {
+    const asset = fixture(), environment = createWorldEnvironment(asset.root);
+    tweenWorldPart(environment.parts.Platform, '#ffffff', 0)(1);
+    asset.root.updateMatrixWorld(true);
+    const ray = new THREE.Raycaster(new THREE.Vector3(-2.7, 5, 0), new THREE.Vector3(0, -1, 0));
+    expect(pickWorldPart(ray, environment.parts)).toBe('Platform');
+    ray.ray.origin.x = 100; expect(pickWorldPart(ray, environment.parts)).toBeNull();
+    environment.dispose();
+  });
+  it('adopts the authored default hardhat at its anchor and retains reward-hat visibility', () => {
+    const parent = new THREE.Group(), fallback = new THREE.Group(); parent.add(fallback);
+    parent.position.set(-9, 2.81, 0); parent.visible = false; // reward hat currently selected
+    const root = new THREE.Group(), hat = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+    hat.name = 'HardHat'; root.add(hat);
+    const release = vi.spyOn(hat.geometry, 'dispose');
+    const adopted = adoptWorldHardHat(root, parent);
+    expect(parent.visible).toBe(false); expect(fallback.visible).toBe(false);
+    expect(root.position.toArray()).toEqual([0, 0, 0]); expect(root.parent).toBe(parent);
+    adopted.dispose(); adopted.dispose(); expect(release).toHaveBeenCalledTimes(1);
+    expect(fallback.visible).toBe(true); expect(parent.visible).toBe(false);
+  });
+  it('rejects a missing, duplicate or empty hardhat before hiding the fallback', () => {
+    const parent = new THREE.Group(), fallback = new THREE.Group(); parent.add(fallback);
+    const root = new THREE.Group();
+    expect(() => adoptWorldHardHat(root, parent)).toThrow('Expected one');
+    const empty = new THREE.Group(); empty.name = 'HardHat'; root.add(empty);
+    expect(() => adoptWorldHardHat(root, parent)).toThrow('Empty');
+    root.add(empty.clone()); expect(() => adoptWorldHardHat(root, parent)).toThrow('Expected one');
+    expect(fallback.visible).toBe(true); expect(root.parent).toBeNull();
   });
 });

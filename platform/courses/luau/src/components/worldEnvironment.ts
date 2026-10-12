@@ -5,21 +5,73 @@ import type { UpgradeId } from '../lib/world';
 const partIds = ['Platform', 'Platform2', 'Gate'] as const satisfies readonly PartId[];
 const upgradeNodes = { garden: 'Garden', pond: 'Pond', lookout: 'Lookout' } as const satisfies Record<UpgradeId, string>;
 const names = ['LeftIsland', 'RightIsland', 'Bridge', ...partIds, ...Object.values(upgradeNodes)] as const;
+const centres: Record<PartId, [number, number, number]> = { Platform: [-2.7, -.15, 0], Platform2: [2.7, -.15, 0], Gate: [6.8, 1.15, 0] };
+
+/** Both legacy meshes and authored groups use the same property/replay path. */
+export function worldPartMaterials(part: THREE.Object3D) {
+  const result = new Set<THREE.MeshStandardMaterial>();
+  part.traverse(node => {
+    const mesh = node as THREE.Mesh;
+    if (mesh.isMesh) for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+      if (material instanceof THREE.MeshStandardMaterial) result.add(material);
+    }
+  });
+  return [...result];
+}
+
+export function worldPartCentre(part: THREE.Object3D) {
+  return part.getWorldPosition(new THREE.Vector3());
+}
+
+/** Preserve each authored surface's current colour when a replay starts mid-transition. */
+export function tweenWorldPart(part: THREE.Object3D, color: string, opacity: number) {
+  const to = new THREE.Color(color);
+  const surfaces = worldPartMaterials(part).map(material => ({ material, color: material.color.clone(), opacity: material.opacity }));
+  return (progress: number) => {
+    const t = THREE.MathUtils.clamp(progress, 0, 1);
+    for (const from of surfaces) {
+      const material = from.material;
+      material.color.copy(from.color).lerp(to, t);
+      material.opacity = THREE.MathUtils.lerp(from.opacity, opacity, t);
+      material.transparent = material.opacity < 1;
+      material.depthWrite = material.opacity > .5;
+      material.needsUpdate = true;
+    }
+    part.traverse(node => {
+      const mesh = node as THREE.Mesh;
+      if (mesh.isMesh) mesh.castShadow = (Array.isArray(mesh.material) ? mesh.material : [mesh.material]).some(material => material.opacity > .5);
+    });
+  };
+}
+
+export function pickWorldPart(ray: THREE.Raycaster, parts: Record<PartId, THREE.Object3D>): PartId | null {
+  const hit = ray.intersectObjects(Object.values(parts), true)[0];
+  if (!hit) return null;
+  let node: THREE.Object3D | null = hit.object;
+  while (node) {
+    const id = node.userData.partId as PartId;
+    if (partIds.includes(id)) return id;
+    node = node.parent;
+  }
+  return null;
+}
 
 function resources(root: THREE.Object3D) {
   const geometries = new Set<THREE.BufferGeometry>();
   const materials = new Set<THREE.Material>();
   const textures = new Set<THREE.Texture>();
+  const skeletons = new Set<THREE.Skeleton>();
   root.traverse(node => {
     const mesh = node as THREE.Mesh;
     if (!mesh.isMesh) return;
+    if ((mesh as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((mesh as THREE.SkinnedMesh).skeleton);
     geometries.add(mesh.geometry);
     for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
       materials.add(material);
       for (const value of Object.values(material)) if ((value as THREE.Texture | null)?.isTexture) textures.add(value as THREE.Texture);
     }
   });
-  return { geometries, materials, textures };
+  return { geometries, materials, textures, skeletons };
 }
 
 function release(root: THREE.Object3D, owned: ReturnType<typeof resources>) {
@@ -27,11 +79,12 @@ function release(root: THREE.Object3D, owned: ReturnType<typeof resources>) {
   owned.geometries.forEach(item => item.dispose());
   owned.materials.forEach(item => item.dispose());
   owned.textures.forEach(item => item.dispose());
+  owned.skeletons.forEach(item => item.dispose());
   root.clear();
 }
 
 /** Free an unadopted GLTF scene/group, including a load that arrives after its host unmounts. */
-export function disposeWorldAsset(root: THREE.Group) {
+export function disposeWorldAsset(root: THREE.Object3D) {
   release(root, resources(root));
 }
 
@@ -83,7 +136,17 @@ export function createWorldEnvironment(root: THREE.Group) {
   })) as Record<PartId, THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[]>[]>;
 
   const owned = resources(root);
+  root.updateMatrixWorld(true);
   for (const id of partIds) {
+    // Exports may bake vertices in world coordinates. Give each programmable object
+    // the lesson's centre without moving its surfaces or the selection/camera cue.
+    const source = parts[id], parent = source.parent!;
+    const centre = parent.worldToLocal(root.localToWorld(new THREE.Vector3(...centres[id])));
+    if (!source.position.equals(centre)) {
+      const pivot = new THREE.Group(); pivot.name = id; pivot.position.copy(centre);
+      parent.add(pivot); pivot.updateMatrixWorld(true); pivot.attach(source);
+      source.name = `${id}Geometry`; parts[id] = pivot;
+    }
     // Exporters may share a material across land, bridge and gate. Each programmable
     // object needs its own colour/opacity without changing the others or the land.
     const copies = new Map<THREE.MeshStandardMaterial, THREE.MeshStandardMaterial>();
@@ -127,4 +190,21 @@ export function createWorldEnvironment(root: THREE.Group) {
       disposed = true; release(root, owned);
     },
   };
+}
+
+/** A separately qualified hardhat uses its authored local origin at the head anchor.
+ * No guessed rescaling: its packed dimensions must already fit the explorer. */
+export function adoptWorldHardHat(root: THREE.Group, parent: THREE.Group) {
+  const hats: THREE.Object3D[] = [];
+  root.traverse(node => { if (node.name === 'HardHat') hats.push(node); });
+  if (hats.length !== 1) throw new Error('Expected one authored HardHat node');
+  let meshes = 0; hats[0]!.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes++; });
+  if (!meshes) throw new Error('Empty authored HardHat');
+  const fallback = [...parent.children];
+  fallback.forEach(node => { node.visible = false; }); parent.add(root);
+  let disposed = false;
+  return { dispose() {
+    if (disposed) return; disposed = true;
+    disposeWorldAsset(root); fallback.forEach(node => { node.visible = true; });
+  } };
 }

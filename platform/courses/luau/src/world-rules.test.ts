@@ -46,7 +46,7 @@ describe('the Luau world on the shared stage rules', () => {
   it('the explorer is GPT\'s rigged model (the Owner 12 Oct: "use more effort than just sphere"), the figure only its fallback', async () => {
     const world = source('./components/World.tsx');
     expect(world).toContain("const EXPLORER_URL = new URL('./assets/explorer.glb', import.meta.url).href;");
-    expect(world).toContain('new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(EXPLORER_URL)');
+    expect(world).toContain('loadWorldAsset(EXPLORER_URL, abort.signal)');
     // The figure hides only once the model has loaded; a failed load keeps it.
     expect(world).toContain('for (const child of figure) child.visible = false;');
     expect(world).toContain('.catch(() => { /* the figure stays */ });');
@@ -54,8 +54,9 @@ describe('the Luau world on the shared stage rules', () => {
     expect(world).toContain("const want: Clip = walking ? 'walk' : running ? 'run' : 'idle';");
     expect(world).toMatch(/const ambient = \(now: number\) => \{\s*if \(motion\.matches\) return false;/);
     // A late load after unmount is freed, and the model is freed with the world.
-    expect(world).toContain('if (disposed) { disposeTree(gltf.scene); return; }');
-    expect(world).toContain('disposed = true; if (explorer) { explorer.mixer.stopAllAction(); disposeTree(explorer.root); explorer = null; }');
+    expect(world).toContain('if (disposed) { disposeWorldAsset(gltf.scene); return; }');
+    expect(world).toContain('disposed = true; abort.abort();');
+    expect(world).toContain('explorer.mixer.uncacheRoot(explorer.root); disposeWorldAsset(explorer.root);');
     const { createHash } = await import('node:crypto');
     const provenance = JSON.parse(source('./components/assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
     for (const [name, pin] of Object.entries(provenance.files)) {
