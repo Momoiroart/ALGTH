@@ -3,16 +3,39 @@
 // idle when it ends; a newer clip cuts the older one with a short crossfade. Plain three.js on the full-mode path only.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
+import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 import type { Stage } from './stage3d.ts';
 
 type Gltf = Awaited<ReturnType<GLTFLoader['loadAsync']>>;
 const models = new Map<string, Promise<Gltf>>();
-/** One fetch and parse per page (a failed load is forgotten, so a later mount can try again). */
-export function loadModel(url: string): Promise<Gltf> {
+/**
+ * GPT's reworked characters (characters-r2) carry KTX2 textures: one transcoder per page, its files bundled by Vite (as
+ * the login journey's models.ts does), set up with the first stage's renderer and kept for the page's life.
+ */
+let ktx: KTX2Loader | null = null;
+const ktxFor = (renderer: THREE.WebGLRenderer) => {
+  if (!ktx) {
+    const manager = new THREE.LoadingManager();
+    manager.setURLModifier(url => (url.endsWith('basis_transcoder.js') ? basisJS : url.endsWith('basis_transcoder.wasm') ? basisWasm : url));
+    ktx = new KTX2Loader(manager).setTranscoderPath('lesson-basis/').setWorkerLimit(1).detectSupport(renderer);
+  }
+  return ktx;
+};
+/**
+ * One fetch and parse per page (a failed load is forgotten, so a later mount can try again). With a renderer the loader
+ * also reads KTX2 textures; a model that needs them must be loaded with one.
+ */
+export function loadModel(url: string, renderer?: THREE.WebGLRenderer): Promise<Gltf> {
   let made = models.get(url);
-  if (!made) { made = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url); made.catch(() => models.delete(url)); models.set(url, made); }
+  if (!made) {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    if (renderer) loader.setKTX2Loader(ktxFor(renderer));
+    made = loader.loadAsync(url); made.catch(() => models.delete(url)); models.set(url, made);
+  }
   return made;
 }
 
@@ -26,7 +49,7 @@ export interface CastMember {
 }
 
 export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
-  const gltf = await loadModel(url);
+  const gltf = await loadModel(url, stage.renderer);
   const root = cloneSkinned(gltf.scene);
   // The model's own colours on the toon ramp (flat bands like the 2D cast), its painted texture kept when it has one.
   root.traverse(node => {
