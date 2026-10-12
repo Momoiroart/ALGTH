@@ -9,6 +9,7 @@ import { createJourneySky } from './sky';
 import { createMokMist } from './fog';
 import type { DemoFrame } from './demo';
 import { DPR_CAP, STOPS, JourneyQuality, clamp, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
+import { dockArrivalCamera } from './dockCamera';
 
 export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
 export type SceneCallbacks = {
@@ -205,8 +206,9 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         : portrait
         ? new THREE.Vector3(3.2, .8, 10.5)
         : new THREE.Vector3(focus && !planting && !trainDemo ? 2.4 : 4.5, trainDemo ? 3.2 : planting ? 3 : focus ? .6 : 1.8, trainDemo ? 10 : focus && !planting ? 4.8 : 7.5));
-      desired.lerp(landCamera, focus ? 1 : proximity);
-      facing.lerp(land.clone().add(new THREE.Vector3(trainDemo && !portrait ? 1.8 : focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
+      const dockFrame = index === 0 ? dockArrivalCamera(islands[0]!.position, camera.aspect, camera.fov) : null;
+      desired.lerp(dockFrame?.position ?? landCamera, focus ? 1 : proximity);
+      facing.lerp(dockFrame?.target ?? land.clone().add(new THREE.Vector3(trainDemo && !portrait ? 1.8 : focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
