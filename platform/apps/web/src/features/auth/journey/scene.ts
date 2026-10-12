@@ -4,6 +4,7 @@ import { antialiasFor } from '@algorithmics/stage3d';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { createJourneyAssets, AssetCancelled, type JourneyAssets, type StopIndex } from './assetManager';
 import { dressStop, dressVoyage, MEADOW_SLIME_SPOTS, type StopLife, type VoyageLife } from './stationLife';
+import { createRouteEnvironment } from './routeWorld';
 import { createJourneySky } from './sky';
 import { createMokMist } from './fog';
 import type { DemoFrame } from './demo';
@@ -46,8 +47,8 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const material = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra }); materials.add(m); return m;
   };
-  const stone = material('#7786a1'), dark = material('#394b69');
-  const wood = material('#725f67'), light = material('#fff0b8', { emissive: '#ffbc5c', emissiveIntensity: 0.55 });
+  const dark = material('#394b69');
+  const light = material('#fff0b8', { emissive: '#ffbc5c', emissiveIntensity: 0.55 });
   const blue = material('#558e97'), water = material('#6a91b5', { metalness: 0.2, roughness: 0.5 });
   const cube = geometry(new THREE.BoxGeometry(1, 1, 1));
   const ball = geometry(new THREE.SphereGeometry(1, 12, 8));
@@ -73,8 +74,6 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     new THREE.Vector3(-5, 0, -103), new THREE.Vector3(4, 0, -123), new THREE.Vector3(0, 0, -143),
   ], false, 'catmullrom', 0.5);
   const sea = mesh(scene, geometry(new THREE.PlaneGeometry(400, 500)), water, 0, -0.12, -80); sea.rotation.x = -Math.PI / 2;
-  const distant = new THREE.InstancedMesh(geometry(new THREE.ConeGeometry(1, 1, 5)), stone, 10), farPose = new THREE.Object3D();
-  for (let i = 0; i < 10; i++) { farPose.position.set((i % 2 ? -1 : 1) * (38 + i % 3 * 5), 5, -i * 19); farPose.scale.set(12 + i % 3 * 4, 13 + i % 4 * 4, 12); farPose.updateMatrix(); distant.setMatrixAt(i, farPose.matrix); } scene.add(distant);
   const islands: THREE.Group[] = [], targets: THREE.Vector3[] = [];
   STOPS.forEach((p, i) => {
     const root = new THREE.Group(), point = path.getPoint(p);
@@ -86,15 +85,6 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     if (i === 1) for (const [x, z] of MEADOW_SLIME_SPOTS) blob(root, x, z, .4);
   });
   const mist = createMokMist(); islands[4]!.add(mist.mesh); geometries.add(mist.geometry); materials.add(mist.material);
-  // Repeated posts/reeds in one draw call; aligned beside, not across, the navigation channel.
-  const posts = new THREE.InstancedMesh(cube, wood, 64), dummy = new THREE.Object3D();
-  const postPositions: THREE.Vector3[] = [];
-  const postClearances: number[] = [];
-  posts.name = 'channel-posts';
-  for (let i = 0; i < 64; i++) { const p = path.getPoint(i / 63); dummy.position.copy(p).add(new THREE.Vector3(i % 2 ? 3.4 : -3.4, 0.45, 0)); postPositions.push(dummy.position.clone());
-    // Leave an authored clear apron around every island, including portrait sightlines.
-    const islandDistance = Math.min(...targets.map(target => Math.hypot(target.x - dummy.position.x, target.z - dummy.position.z)));
-    postClearances.push(smooth((islandDistance - 7) / 2)); dummy.scale.set(0.13, 1.2 + i % 3 * 0.2, 0.13); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); } scene.add(posts);
   const boat = new THREE.Group(); scene.add(boat);
   const lantern = mesh(boat, ball, light, 0, 1.35, -1.1, 0.09);
   lantern.name = 'boat-lantern-glow';
@@ -121,7 +111,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     if (hit) { const ring = ripples[rippleIndex++ % ripples.length]!; ring.mesh.position.copy(hit); ring.mesh.position.y += .015; ring.age = 0; ring.mesh.visible = true; wake(); }
   };
   let disposed = false, visible = true, raf = 0, timer: ReturnType<typeof setTimeout> | undefined;
-  let models: JourneyAssets | undefined, life: StopLife | undefined, voyage: VoyageLife | undefined, assetsReady = false;
+  let models: JourneyAssets | undefined, life: StopLife | undefined, voyage: VoyageLife | undefined, route: ReturnType<typeof createRouteEnvironment> | undefined, assetsReady = false;
   let activeStop: StopIndex | undefined, requestedStop: StopIndex | undefined, activation = false, generation = 0;
   let loadStatus: StopLoading['status'] = 'loading', pendingPaint = false, lastLoading = '';
   let loadTimer: ReturnType<typeof setTimeout> | undefined;
@@ -139,7 +129,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
   function wake() { if (!disposed && visible && !document.hidden && !raf) { clearTimeout(timer); timer = undefined; raf = requestAnimationFrame(frame); } }
-  const dispose = () => { if (disposed) return; disposed = true; generation++; cancel(); clearTimeout(loadTimer); clearTimeout(stopTimer); life?.dispose(); voyage?.dispose(); models?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); host.removeAttribute('data-active-stop'); host.removeAttribute('data-stop-status'); };
+  const dispose = () => { if (disposed) return; disposed = true; generation++; cancel(); clearTimeout(loadTimer); clearTimeout(stopTimer); life?.dispose(); voyage?.dispose(); route?.dispose(); models?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); host.removeAttribute('data-active-stop'); host.removeAttribute('data-stop-status'); };
   const fail = () => { dispose(); cb.failed(); };
   const reportLoading = () => {
     if (requestedStop === undefined) return;
@@ -223,15 +213,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
       sky.position.copy(camera.position);
       mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm);
-      // Posts remain on the rail but sink out of the camera's near foreground.
-      // Smooth distance falloff avoids a hard pop or an extra transparent pass.
-      postPositions.forEach((position, i) => {
-        const amount = postClearances[i]! * smooth((position.distanceTo(camera.position) - 2.5) / 3);
-        const height = (1.2 + i % 3 * .2) * amount;
-        dummy.position.copy(position); dummy.position.y = -.15 + height / 2;
-        dummy.scale.set(.13 * amount, height, .13 * amount); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix);
-      });
-      posts.instanceMatrix.needsUpdate = true; posts.visible = !view.sheet;
+      route?.update(camera.position, view.sheet);
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
@@ -284,6 +266,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   try { models = requestAssets(renderer); } catch { fail(); return { wake: () => {}, retryStop: () => {}, dispose }; }
   void models.core.then(loaded => {
     if (disposed) return;
+    route = createRouteEnvironment(loaded.route, path, targets); scene.add(route.root);
     voyage = dressVoyage(loaded, boat); clearTimeout(loadTimer); requestStop(rail.destination as StopIndex); stageStop(); dirty = true; wake();
   }).catch(() => { if (!disposed) fail(); });
   return { wake: () => { dirty = true; wake(); }, retryStop: () => { requestStop(rail.destination as StopIndex, true); stageStop(); dirty = true; wake(); }, dispose };

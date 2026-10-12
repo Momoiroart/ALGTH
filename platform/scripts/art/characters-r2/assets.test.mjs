@@ -165,8 +165,8 @@ it('accounts separately for the initial stop and the complete optional tour incl
  const reserve=527333+57529+800*1024;
  const stills=imageBytes('revised-stills'), maps=imageBytes('props-r3/maps')+imageBytes('island-world-r12'), signin=imageBytes('signin-islands');
  const full=Object.values(models).reduce((sum,n)=>sum+n,0)+stills+maps+signin+reserve;
- const initial=models.boat+models.traveller+models.dock+stills+readFileSync(new URL('props-r3/maps/dock.webp',root)).length+reserve;
- expect(initial,'initial boat/dock, decoder+JS reserve and immediate picture').toBeLessThan(2.5*1024*1024);
+ const initial=models.boat+models.traveller+models.route+models.dock+stills+readFileSync(new URL('props-r3/maps/dock.webp',root)).length+reserve;
+ expect(initial,'initial boat/traveller/route/dock, decoder+JS reserve and immediate picture').toBeLessThan(2.5*1024*1024);
  expect(full,'complete tour includes every optional GLB, fallback/map/sign-in image and decoder+JS reserve').toBeLessThan(5*1024*1024);
  for(const names of STOP_MODELS)expect(names.reduce((sum,name)=>sum+models[name],0)).toBeLessThan(2*1024*1024);
 });
@@ -245,7 +245,7 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
 
 it('keeps each visible stop below the conservative 24MiB GPU texture cap', () => {
  for(let stop=0;stop<6;stop++) {
-  const files=['boat','traveller',...STOP_MODELS[stop]].map(name=>MODEL_FILES[name]);
+  const files=['boat','traveller','route',...STOP_MODELS[stop]].map(name=>MODEL_FILES[name]);
   let bytes=0;
   for(const path of files) { const a=glb(path); for(const image of a.doc.images??[]) { const [width,height]=textureSize(a,image);bytes+=width*height*4*4/3; } }
   expect(bytes+256*1024,`stop ${stop} resident textures, mipmaps and FX/bone reserve`).toBeLessThan(24*1024*1024);

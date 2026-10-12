@@ -4,7 +4,7 @@ import { createModelDecoder, disposeModels, modelUrl, type JourneyModels, type M
 
 export const STOP_MODELS = [['dock'], ['meadow', 'wun', 'young'], ['garden', 'tumtum'], ['train', 'tao', 'engine', 'carriage'], ['fog', 'mok'], ['beacon']] as const;
 export type StopIndex = 0 | 1 | 2 | 3 | 4 | 5;
-export type CoreModels = Pick<JourneyModels, 'boat' | 'traveller'>;
+export type CoreModels = Pick<JourneyModels, 'boat' | 'traveller' | 'route'>;
 export type StopAssets = { [I in StopIndex]: { index: I; models: Pick<JourneyModels, typeof STOP_MODELS[I][number]> } }[StopIndex];
 const MIB = 1024 * 1024;
 export const PREFETCH_LIMIT = 2 * MIB, TEXTURE_LIMIT = 24 * MIB, DECODED_LIMIT = 32 * MIB;
@@ -107,7 +107,7 @@ export function createJourneyAssets(renderer: THREE.WebGLRenderer, transport = t
     const bytes = residentBytes(models);
     if (bytes.textureBytes + FX_TEXTURE_RESERVE > TEXTURE_LIMIT || bytes.decodedBytes > DECODED_LIMIT) throw new Error('journey-residency-budget');
   };
-  const core = read(['boat', 'traveller'], coreAbort).then(bytes => serial(() => decode(bytes, alive))).then(models => {
+  const core = read(['boat', 'traveller', 'route'], coreAbort).then(bytes => serial(() => decode(bytes, alive))).then(models => {
     const loaded = models as CoreModels;
     try { if (disposed) throw new AssetCancelled(); checkBudget(Object.values(loaded)); } catch (error) { disposeModels(Object.values(loaded).map(asset => asset.scene)); throw error; }
     common = loaded; return loaded;

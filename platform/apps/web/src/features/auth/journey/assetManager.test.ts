@@ -34,9 +34,9 @@ function observePayloadContainers(h: ReturnType<typeof harness>) {
 }
 it('starts with only the core, prefetches compressed stop bytes, then decodes a complete stop', async () => {
   const h = harness(); await h.manager.core;
-  expect(h.read.mock.calls.map(c => c[0])).toEqual(['boat', 'traveller']);
+  expect(h.read.mock.calls.map(c => c[0])).toEqual(['boat', 'traveller', 'route']);
   h.manager.prepare(2); await settle();
-  expect(h.parsed.map(row => row.name)).toEqual(['boat', 'traveller']);
+  expect(h.parsed.map(row => row.name)).toEqual(['boat', 'traveller', 'route']);
   const garden = await h.manager.activate(2);
   expect(Object.keys(garden.models)).toEqual([...STOP_MODELS[2]]);
   h.manager.prepare(3); await settle();
@@ -45,7 +45,7 @@ it('starts with only the core, prefetches compressed stop bytes, then decodes a 
   expect(h.parsed.find(row => row.name === 'garden')!.dispose).not.toHaveBeenCalled();
   h.manager.release(); h.manager.retry(3); await h.manager.activate(3);
   expect(h.parsed.find(row => row.name === 'garden')!.dispose).toHaveBeenCalledOnce();
-  expect(h.parsed.find(row => row.name === 'boat')!.dispose).not.toHaveBeenCalled();
+  for (const name of ['boat', 'traveller', 'route']) expect(h.parsed.find(row => row.name === name)!.dispose).not.toHaveBeenCalled();
 });
 it('serializes parsing and rejects a stale stop even when its parser cannot abort', async () => {
   const h = harness(); await h.manager.core;
@@ -81,6 +81,31 @@ it('disposes late decoded roots and common assets once after unmount', async () 
   for (const row of h.parsed) expect(row.dispose).toHaveBeenCalledOnce();
   expect(h.transport.dispose).toHaveBeenCalledOnce();
 });
+it('disposes a route parser completing after core cancellation without mounting or leaking the earlier core models', async () => {
+  const h = harness(), gate = pending<GLTF>(), original = h.parse.getMockImplementation()!;
+  let route!: GLTF;
+  h.parse.mockImplementation(async bytes => {
+    const model = await original(bytes);
+    if (MODEL_NAMES[new Uint8Array(bytes)[0]!] === 'route') { route = model; await gate.promise; }
+    return model;
+  });
+  const rejected = expect(h.manager.core).rejects.toThrow('superseded');
+  await settle(); expect(route).toBeDefined(); h.manager.dispose(); gate.resolve(route); await rejected;
+  expect(h.parsed.map(row => row.name)).toEqual(['boat', 'traveller', 'route']);
+  for (const row of h.parsed) expect(row.dispose).toHaveBeenCalledOnce();
+});
+it('includes the persistent route in core residency and cleans all core resources on rejection', async () => {
+  const h = harness(), original = h.parse.getMockImplementation()!;
+  h.parse.mockImplementation(async bytes => {
+    const model = await original(bytes);
+    if (MODEL_NAMES[new Uint8Array(bytes)[0]!] === 'route') {
+      (model.scene.children[0] as THREE.Mesh).geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9 * 1024 * 1024), 3));
+    }
+    return model;
+  });
+  await expect(h.manager.core).rejects.toThrow('residency-budget');
+  for (const row of h.parsed) expect(row.dispose).toHaveBeenCalledOnce();
+});
 it('counts shared texture/buffer payloads once and refuses oversized stop residency', async () => {
   const h = harness(); await h.manager.core;
   const texture = new THREE.Texture({width: 4096, height: 4096} as TexImageSource), original = h.parse.getMockImplementation()!;
@@ -114,7 +139,7 @@ it('releases canceled compressed arrays immediately while a non-abortable parser
       expect([...containers].every(container => container.length === 0)).toBe(true);
     }
     expect(inFlight.byteLength).toBe(1); // The parser may still need this one buffer.
-    expect(h.parse).toHaveBeenCalledTimes(3); // Core pair and held garden only.
+    expect(h.parse).toHaveBeenCalledTimes(4); // Three core models and held garden only.
     gate.resolve(parsed);
     for (const result of await Promise.all([abandoned, ...canceled])) expect(result.message).toBe('journey-request-superseded');
   } finally { restore(); gate.resolve(parsed); }
@@ -133,7 +158,7 @@ it('clears partial downloads on cancel and discards a late response from a trans
     gate.resolve(new Uint8Array([MODEL_NAMES.indexOf('tumtum')]).buffer);
     expect((await loading).message).toBe('journey-request-superseded');
     expect([...containers].map(container => container.length)).toEqual([0]);
-    expect(h.parse).toHaveBeenCalledTimes(2);
+    expect(h.parse).toHaveBeenCalledTimes(3);
   } finally { restore(); gate.resolve(new ArrayBuffer(0)); }
 });
 
@@ -147,6 +172,6 @@ it('releases prefetched bytes at the local timeout even before activation', asyn
     vi.advanceTimersByTime(20_000);
     expect([...containers].map(container => container.length)).toEqual([0]);
     await expect(h.manager.activate(2)).rejects.toThrow('superseded');
-    expect(h.parse).toHaveBeenCalledTimes(2);
+    expect(h.parse).toHaveBeenCalledTimes(3);
   } finally { restore(); vi.useRealTimers(); }
 });

@@ -1,9 +1,12 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type * as Three from 'three';
 import { JourneyQuality, JourneyRail } from './rail';
 import { mountJourney, ROUTE_TRIANGLE_RESERVE, type JourneyScene, type JourneyView } from './scene';
 import { STOP_MODELS, type StopAssets, type StopIndex } from './assetManager';
-import { MODEL_NAMES, type JourneyModels } from './models';
+import { disposeModels, MODEL_NAMES, type JourneyModels } from './models';
 import { MEADOW_SLIME_SPOTS } from './stationLife';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
@@ -21,6 +24,13 @@ vi.mock('three', async importOriginal => {
 });
 
 describe('journey scene scheduling and disposal with a renderer double', () => {
+  let routeAsset: GLTF;
+  beforeAll(async () => {
+    await MeshoptDecoder.ready;
+    const bytes = readFileSync(new URL('./assets/island-world-r12/route.glb', import.meta.url));
+    routeAsset = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  });
+  afterAll(() => disposeModels([routeAsset.scene]));
   let callbacks: Map<number, FrameRequestCallback>, sequence: number, canvas: { dataset: Record<string, string>; remove: ReturnType<typeof vi.fn> };
   let media: { matches: boolean; addEventListener: ReturnType<typeof vi.fn>; removeEventListener: ReturnType<typeof vi.fn> }[];
   let mounted: JourneyScene[];
@@ -46,11 +56,12 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     const rail = new JourneyRail(), ready = vi.fn();
     const real = await import('three');
     const assets = Object.fromEntries(MODEL_NAMES.map(name => {
+      if (name === 'route') return [name, routeAsset];
       const scene = new real.Group(), geometry = new real.BoxGeometry(1, 2, 1); geometry.name = 'test-model-geometry'; scene.add(new real.Mesh(geometry, new real.MeshStandardMaterial()));
       return [name, { scene, animations: [] }];
     })) as unknown as JourneyModels;
     const dispose = vi.fn(), failed = vi.fn(), layout = vi.fn(), loading = vi.fn();
-    const manager = { core: Promise.resolve({boat: assets.boat, traveller: assets.traveller}), prepare: vi.fn(), release: vi.fn(), retry: vi.fn(), cancelPending: vi.fn(), activate: vi.fn(async (index: StopIndex) => ({index, models: Object.fromEntries(STOP_MODELS[index].map(name => [name, assets[name]]))}) as StopAssets), dispose };
+    const manager = { core: Promise.resolve({boat: assets.boat, traveller: assets.traveller, route: assets.route}), prepare: vi.fn(), release: vi.fn(), retry: vi.fn(), cancelPending: vi.fn(), activate: vi.fn(async (index: StopIndex) => ({index, models: Object.fromEntries(STOP_MODELS[index].map(name => [name, assets[name]]))}) as StopAssets), dispose };
     const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => view, station: vi.fn(), layout, failed, ready, loading }, quality, () => manager);
     mounted.push(scene); await settle(); return { scene, rail, ready, quality, dispose, failed, host, layout, loading, manager };
   };
@@ -108,7 +119,21 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       });
       totals.push(triangles); expect(triangles, `stop ${index} route/effects`).toBeLessThanOrEqual(ROUTE_TRIANGLE_RESERVE);
     }
-    expect(totals[3]).toBe(4106);
+    expect(totals[3]).toBe(4482);
+  });
+  it('retains the authored coast during sheets and releases only its instance buffer before the core owner', async () => {
+    const view: JourneyView = {calm: true, paused: true, sheet: false, focus: null, held: false};
+    const p = await mount(new JourneyQuality(), 1200, 800, view); await frame(100);
+    const world = rendered.scene as Three.Scene, route = world.getObjectByName('authored-route')!;
+    const buoys = route.getObjectByName('channel-buoys') as Three.InstancedMesh;
+    const instances = vi.spyOn(buoys, 'dispose'), geometry = vi.spyOn(buoys.geometry, 'dispose');
+    expect(world.getObjectByName('channel-posts')).toBeUndefined(); expect(buoys.count).toBe(32);
+    view.sheet = true; view.focus = 0; p.scene.wake(); await frame(116);
+    expect(buoys.visible).toBe(false); expect(route.getObjectByName('route-coast')!.visible).toBe(true);
+    p.scene.dispose(); p.scene.dispose();
+    expect(route.parent).toBeNull(); expect(instances).toHaveBeenCalledOnce(); expect(geometry).not.toHaveBeenCalled();
+    expect(instances.mock.invocationCallOrder[0]).toBeLessThan(p.dispose.mock.invocationCallOrder[0]!);
+    geometry.mockRestore();
   });
   it('keeps the measured Low ceiling and skips the probe after disposing and remounting', async () => {
     const first = await mount(); for (let f = 1; f <= 60; f++) await frame(f * 16.67);
@@ -203,21 +228,24 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       expect((1 - point.y) * height / 2).toBeLessThan(height * .58 - 8);
     }
   });
-  it.each([[1920, 1004], [820, 1104], [390, 778]])('keeps channel posts clear of Mok at %dx%d', async (width, height) => {
+  it.each([[1920, 1004], [820, 1104], [390, 778]])('keeps full authored buoy bounds clear of Mok at %dx%d', async (width, height) => {
     const THREE = await import('three');
     const p = await mount(new JourneyQuality(), width, height); p.rail.go(4, true); await frame(84); p.scene.wake(); await frame(100);
     const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.Camera;
     const mok = scene.getObjectByName('mok-friend')!, center = mok.getWorldPosition(new THREE.Vector3()).project(camera);
-    const posts = scene.getObjectByName('channel-posts') as Three.InstancedMesh, transform = new THREE.Matrix4();
+    const posts = scene.getObjectByName('channel-buoys') as Three.InstancedMesh, transform = new THREE.Matrix4();
     let visible = 0;
     for (let i = 0; i < posts.count; i++) {
       posts.getMatrixAt(i, transform);
-      const position = new THREE.Vector3().setFromMatrixPosition(transform), scale = new THREE.Vector3().setFromMatrixScale(transform);
+      const scale = new THREE.Vector3().setFromMatrixScale(transform);
       if (scale.y < .1) continue;
       visible++;
-      // A tall post in the central friend's projected column must be behind them.
-      const top = position.clone().add(new THREE.Vector3(0, scale.y / 2, 0)).project(camera);
-      if (top.z > -1 && top.z < center.z && Math.abs(top.x - center.x) < .35) expect(top.y).toBeLessThan(center.y - .4);
+      // Check every packed vertex, including the wider base, rather than a post centre.
+      const vertices = posts.geometry.getAttribute('position');
+      for (let vertex = 0; vertex < vertices.count; vertex++) {
+        const point = new THREE.Vector3().fromBufferAttribute(vertices, vertex).applyMatrix4(transform).applyMatrix4(posts.matrixWorld).project(camera);
+        if (point.z > -1 && point.z < center.z && Math.abs(point.x - center.x) < .35) expect(point.y).toBeLessThan(center.y - .4);
+      }
     }
     expect(visible).toBeGreaterThan(0); // Preserve distant route detail.
   });

@@ -3,7 +3,7 @@ import { smooth } from './rail';
 
 export const ROUTE_BUOY_COUNT = 32;
 
-/** Optional, inactive authored coast/buoy adapter. The asset manager retains ownership
+/** Authored coast/buoy adapter. The asset manager retains ownership
  * of source buffers/materials. The caller attaches root and calls update from its
  * existing scene frame; no loader, clock, rail mutation or resource cache lives here. */
 export function createRouteEnvironment(asset: { scene: THREE.Object3D; animations: readonly THREE.AnimationClip[] }, path: THREE.Curve<THREE.Vector3>, targets: readonly THREE.Vector3[]) {
@@ -29,7 +29,7 @@ export function createRouteEnvironment(asset: { scene: THREE.Object3D; animation
     for (let index = 0; index < position.count; index++) if (![position.getX(index), position.getY(index), position.getZ(index)].every(Number.isFinite)) throw new Error(`route-asset-geometry:${name}`);
     return mesh;
   };
-  const sourceCoast = part('route-coast', 300), sourceBuoy = part('route-buoy', 24);
+  const sourceCoast = part('route-coast', 540), sourceBuoy = part('route-buoy', 22);
   sourceBuoy.geometry.computeBoundingBox();
   const bounds = sourceBuoy.geometry.boundingBox!;
   if (bounds.min.x < -.181 || bounds.max.x > .181 || bounds.min.z < -.181 || bounds.max.z > .181
@@ -57,7 +57,7 @@ export function createRouteEnvironment(asset: { scene: THREE.Object3D; animation
       buoys.visible = !sheet;
       positions.forEach((point, index) => {
         const amount = clearances[index]! * smooth((point.distanceTo(cameraPosition) - 2.5) / 3);
-        // Authored local top is at most .8m; deterministic scale keeps the marker .55–.8m.
+        // Scale the authored marker uniformly; the qualified .6m buoy stays low in sightlines.
         pose.position.set(point.x, -.12, point.z);
         pose.rotation.y = index * 2.399963229728653;
         pose.scale.setScalar(amount * (.6875 + (index % 3) * .15625));

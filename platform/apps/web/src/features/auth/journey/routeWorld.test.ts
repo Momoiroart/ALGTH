@@ -1,6 +1,11 @@
 import * as THREE from 'three';
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { afterEach, expect, it, vi } from 'vitest';
 import { createRouteEnvironment, ROUTE_BUOY_COUNT } from './routeWorld';
+import { disposeModels } from './models';
 
 const owned: { dispose(): void }[] = [];
 afterEach(() => { owned.splice(0).forEach(resource => resource.dispose()); });
@@ -16,6 +21,27 @@ function asset() {
 const path = new THREE.LineCurve3(new THREE.Vector3(0, 0, 8), new THREE.Vector3(0, 0, -143));
 const farTargets = () => Array.from({ length: 6 }, (_, index) => new THREE.Vector3(100, 0, -index * 20));
 const matrix = (mesh: THREE.InstancedMesh, index: number) => { const result = new THREE.Matrix4(); mesh.getMatrixAt(index, result); return result; };
+
+it('loads the qualified byte-exact route with fixed coast clearance, zero textures and the existing FX reserve', async () => {
+  const bytes = readFileSync(new URL('./assets/island-world-r12/route.glb', import.meta.url));
+  const source = readFileSync(new URL('../../../../../../art/island-world-r12/route-packed.glb', import.meta.url));
+  expect(bytes.equals(source)).toBe(true); expect(bytes.length).toBe(10468);
+  expect(createHash('sha256').update(bytes).digest('hex')).toBe('cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7');
+  const doc = JSON.parse(bytes.toString('utf8', 20, 20 + bytes.readUInt32LE(12)));
+  expect(doc.textures ?? []).toHaveLength(0); expect(doc.images ?? []).toHaveLength(0);
+  expect(doc.materials).toHaveLength(2);
+  await MeshoptDecoder.ready;
+  const model = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength), '');
+  owned.push({dispose: () => disposeModels([model.scene])});
+  const route = createRouteEnvironment(model, path, farTargets()); owned.push(route);
+  const coast = route.root.getObjectByName('route-coast') as THREE.Mesh;
+  expect(coast.geometry.index!.count / 3).toBe(540);
+  expect(route.buoys.geometry.index!.count / 3).toBe(22);
+  expect(3238 + coast.geometry.index!.count / 3 + route.buoys.count * 22).toBe(4482);
+  const position = coast.geometry.getAttribute('position');
+  for (let i = 0; i < position.count; i++) expect(Math.abs(position.getX(i))).toBeGreaterThanOrEqual(20);
+  expect(route.buoys.geometry.boundingBox!.max.y).toBeCloseTo(.6, 3);
+});
 
 it('preserves the source coast and places bounded authored buoys alongside the same rail', () => {
   const source = asset(), targets = farTargets(), route = createRouteEnvironment(source, path, targets); owned.push(route);
