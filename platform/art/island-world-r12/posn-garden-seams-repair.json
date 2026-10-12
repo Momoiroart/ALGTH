@@ -1,0 +1,43 @@
+{
+  "method": "Six inherited branch boundary repairs, matte bark, preserved exact accepted terrain geometry and original grass image bytes. Native cap polygons remain editable. Optional-rich ancestry preserved in delivery.",
+  "repairs": [
+    {
+      "object": "arrival-tree-authored-coastal-tree-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    },
+    {
+      "object": "workyard-tree-authored-coastal-tree-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    },
+    {
+      "object": "turn-tree-authored-coastal-tree-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    },
+    {
+      "object": "quiet-tree-authored-coastal-tree-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    },
+    {
+      "object": "flower-tree-authored-coastal-tree-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    },
+    {
+      "object": "finish-tree-authored-coastal-tree-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    }
+  ],
+  "packedSha256": "e3fcd83df9ee9233ab75c6a93ff5cffeca6d1318da4e98fce0423f3ba73c9dba",
+  "sourceHashes": {
+    "posn-garden-seams-authored.blend": "74e4a7f2cb158da1aa0e16ea6faa48ac4fd0afc14be1a46608f0eed560506273",
+    "posn-garden-seams-delivery.blend": "7eba9ae15637db73ab17b6571c258fd76f6fd14d1c7c85c478014d3f66bf53a8"
+  },
+  "inspection": "review/2026-10-12_island-world-r12/posn-seams/posn-garden-{overview,side,opposite,top,corridor}.png",
+  "contract": "165 ground raycasts, eight original emissive node origins; no actor, plots or answers added. Low16493/Medium32372.",
+  "limits": "Offline art repair verified; parent owns actual lesson integration and camera proof."
+}

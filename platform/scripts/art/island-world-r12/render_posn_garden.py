@@ -8,13 +8,14 @@ from mathutils import Vector
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--out', type=Path, required=True)
+parser.add_argument('--asset', default='posn-garden-packed-inspect.glb')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
 args.out.mkdir(parents=True, exist_ok=True)
 platform = Path(__file__).resolve().parents[3]
 source = bpy.data.scenes['POSN Garden Authored']
 scene = bpy.data.scenes.new('Packed-POSN-Garden-Review')
 bpy.context.window.scene = scene
-bpy.ops.import_scene.gltf(filepath=str(platform / 'art/island-world-r12/posn-garden-packed-inspect.glb'))
+bpy.ops.import_scene.gltf(filepath=str(platform / 'art/island-world-r12' / args.asset))
 scene.world = source.world
 for name in ['POSN-review-camera', 'POSN-warm-key', 'POSN-soft-fill']:
     original = source.objects[name]

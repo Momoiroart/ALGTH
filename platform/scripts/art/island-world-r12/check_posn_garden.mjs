@@ -6,7 +6,8 @@ import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/lo
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 
 const folder = new URL('../../../art/island-world-r12/', import.meta.url);
-const source = readFileSync(new URL('posn-garden-packed.glb', folder));
+const sourceName = process.argv[2] ?? 'posn-garden-packed.glb';
+const source = readFileSync(new URL(sourceName, folder));
 const length = source.readUInt32LE(12), doc = JSON.parse(source.subarray(20, 20 + length));
 const binary = source.subarray(28 + length);
 // Geometry loading cannot invoke image APIs; retain named material emissive values.
@@ -59,5 +60,5 @@ const result = {
   surfaceSamples: samples, maximumAbsoluteSurfaceError: heightError, lanterns,
   limits: 'Geometry-only local asset contract; no browser render, lesson logic, auth or database claims.',
 };
-writeFileSync(new URL('posn-garden-contract.json', folder), JSON.stringify(result, null, 2) + '\n');
+writeFileSync(new URL(sourceName.replace('-packed.glb','-contract.json'), folder), JSON.stringify(result, null, 2) + '\n');
 console.log(JSON.stringify(result, null, 2));
