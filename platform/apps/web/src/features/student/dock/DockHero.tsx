@@ -7,7 +7,7 @@ import { Avatar, type ExplorerAvatar } from '../Avatar';
 import { pointerDrift } from './life';
 import type { DockScene } from './scene';
 import type { StudentCopy } from '../../../i18n/student.en';
-import dockPlate from '../../auth/journey/assets/props-r3/maps/dock.webp?url';
+import dockPlate from '../../auth/journey/assets/island-world-r12/dock.webp?url';
 import './dock.css';
 
 export function DockHero({ friend, avatar, lines, t, children }: {

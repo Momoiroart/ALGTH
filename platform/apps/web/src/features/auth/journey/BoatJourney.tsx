@@ -16,15 +16,16 @@ import meadowStill from './assets/island-world-r12/meadow.webp?url';
 import beaconStill from './assets/island-world-r12/beacon.webp?url';
 import fogStill from './assets/island-world-r12/fog.webp?url';
 
-const plates = import.meta.glob('./assets/props-r3/maps/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+import dockStill from './assets/island-world-r12/dock.webp?url';
+import trainStill from './assets/island-world-r12/train.webp?url';
+const stationStills = [dockStill, meadowStill, gardenStill, trainStill, fogStill, beaconStill];
 const signInPlates = import.meta.glob('./assets/signin-islands/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const pickSignInFriend = () => 1 + Math.floor(Math.random() * 4);
-const stationNames = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'];
 const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok'];
 /** Approved plates and stills of the revised runtime friends need no renderer or decoder. */
 function StationStill({ index, fade = false, showFriend = true }: { index: number; fade?: boolean; showFriend?: boolean }) {
   return <div className="journey-still-picture" data-fade={fade || undefined} aria-hidden="true">
-    <img src={index === 1 ? meadowStill : index === 2 ? gardenStill : index === 4 ? fogStill : index === 5 ? beaconStill : plates[`./assets/props-r3/maps/${stationNames[index]}.webp`]} width="768" height="768" alt=""/>
+    <img src={stationStills[index]} width="768" height="768" alt=""/>
     {showFriend && friends[index] && <FriendArt friend={friends[index]!} className="journey-still-friend"/>}
   </div>;
 }
