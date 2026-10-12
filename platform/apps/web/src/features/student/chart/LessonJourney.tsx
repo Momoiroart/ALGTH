@@ -1,15 +1,28 @@
 import { useState, type CSSProperties } from 'react';
-import { ArrowRight, Check, CheckCircle2, Compass, Flag, Lock, Sailboat } from 'lucide-react';
+import { ArrowRight, Box, Braces, Check, CheckCircle2, Coins, Compass, DoorOpen, Flag, Grid2X2, Lock, Navigation, Package, Palette, Repeat2, Sailboat, Save, TrainFront } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
-import { RevisedFriendArt } from '../../auth/journey/RevisedFriendArt';
 import { LearnerLink } from '../LearnerLink';
 import { lessonLink, type MapLesson } from '../courseMapModel';
-import { learningScene, learningGuide } from './learningScenes';
-import { lessonPlate } from './learningArt';
+import { learningScene } from './learningScenes';
+import { ModuleStory } from './ModuleStory';
+import { lessonWaypointArt } from './storyArt';
 import './lesson-journey.css';
 
 type Friend = 'wun' | 'tumtum' | 'tao';
 export { lessonPlate } from './learningArt';
+
+// Waypoints describe the lesson's actual activity; a whole island and host need not repeat at every stop.
+function waypoint(slug: string) {
+  if (['leaderstats-coins', 'reward-module'].includes(slug)) return Coins;
+  if (['load-score', 'save-score'].includes(slug)) return Save;
+  if (['module-tools', 'return-value'].includes(slug)) return Package;
+  if (slug === 'color-table') return Palette;
+  if (slug === 'teleport-pad') return Navigation;
+  if (slug === 'touch-gate' || slug === 'kill-brick') return DoorOpen;
+  if (['call-a-function', 'use-a-variable', 'if-solid'].includes(slug)) return Braces;
+  const scene = learningScene(slug);
+  return scene === 'garden' ? Grid2X2 : scene === 'train' ? TrainFront : scene === 'meadow' || slug === 'loop-bridge' ? Repeat2 : scene === 'bridge' ? Box : Compass;
+}
 
 /** Grid placement and connectors share the same snake order at each breakpoint. */
 function place(index: number, columns: number) {
@@ -39,6 +52,7 @@ export function LessonJourney({ lessons, classId, locale, t, kind, currentId }: 
   const finished = (lesson: MapLesson) => lesson.state === 'completed' || lesson.state === 'mastered';
 
   return <section className="lesson-journey" aria-label={t.pathTitle}>
+    <ModuleStory lessons={lessons} classId={classId} locale={locale} t={t} kind={kind}/>
     <header className="trail-caption"><Compass size={32} strokeWidth={1.5} aria-hidden="true"/><div><h3>{t.pathTitle}</h3><p>{t.journeyGuide}</p></div></header>
     <ol className="lesson-grid lesson-path trail-route" aria-label={t.pathTitle}>
       {lessons.map((lesson, index) => {
@@ -47,18 +61,16 @@ export function LessonJourney({ lessons, classId, locale, t, kind, currentId }: 
         const last = index === lessons.length - 1;
         const desktop = place(index, 3), tablet = place(index, 2);
         const hintId = `lesson-lock-${lesson.id}`;
-        const scene = learningScene(lesson.slug), guide = learningGuide(scene), art = lessonPlate(lesson.slug);
+        const scene = learningScene(lesson.slug), Waypoint = waypoint(lesson.slug), art = lessonWaypointArt(lesson.slug);
         const step = <>
           <span className="trail-island" data-scene={scene} aria-hidden="true">
-            {art ? <img src={art} width="768" height="768" alt="" loading={index < 3 ? 'eager' : 'lazy'} draggable={false}/> : <Compass className="trail-neutral-art" size={100} strokeWidth={1}/>}
-            {guide && <span className="trail-companion"><RevisedFriendArt friend={guide}/></span>}
+            {art ? <img className="trail-waypoint-art" src={art} width={160} height={160} alt="" loading={index < 3 ? 'eager' : 'lazy'} draggable={false}/> : <span className="trail-waypoint"><Waypoint size={46} strokeWidth={1.5}/></span>}
             <span className="trail-number">{finished(lesson) ? <Check size={22} strokeWidth={3}/> : locked ? <Lock size={19}/> : index + 1}</span>
             {last && <span className="trail-finish-flag"><Flag size={24} strokeWidth={1.8}/></span>}
           </span>
           <span className="trail-stop-copy">
             <span className="trail-step-count">{t.pathStep(index + 1, lessons.length)}</span>
             <strong className="lesson-title">{lesson.title[locale] || lesson.title.en || lesson.slug}</strong>
-            <span className="trail-scene-intro">{t.lessonSceneIntro[scene]}</span>
             <span className="trail-stop-state">{finished(lesson) ? <CheckCircle2 size={15} aria-hidden="true"/> : locked ? <Lock size={14} aria-hidden="true"/> : current ? <Sailboat size={16} aria-hidden="true"/> : null}{current ? t.chartBoat : labels[lesson.state]}</span>
             <span className="lesson-action">{actions[lesson.state]}{!locked && <ArrowRight size={17} aria-hidden="true"/>}</span>
           </span>

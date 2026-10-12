@@ -5,11 +5,11 @@
   "toolSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
   "flags": [
     "-cc",
-    "-tc",
+    "-tw",
     "-tl",
-    "384",
+    "1024",
     "-tq",
-    "10",
+    "8",
     "-si",
     "0.94",
     "-af",
@@ -17,8 +17,14 @@
     "-kn"
   ],
   "file": "traveller.glb",
-  "bytes": 158268,
-  "sha256": "5fa01f76e099c4a54582146334aadeb8f54268e8a0ca373bc88f0754d0757480",
+  "bytes": 228132,
+  "sha256": "14c26fbab4c2e687a81d8b69409050825767383cc2fba169490c5b471e75cf4a",
+  "texture": {
+    "mimeType": "image/webp",
+    "width": 1024,
+    "height": 1024
+  },
+  "geometryAnimationSha256": "7bb4b2c0f1880d47667fb51b92d9827e6ace69e784911219120b289cbbdb8a0e",
   "clips": [
     "idle",
     "wave"

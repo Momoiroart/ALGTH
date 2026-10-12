@@ -2,9 +2,8 @@ import type { CSSProperties } from 'react';
 import { ArrowRight, Compass } from 'lucide-react';
 import { Link as MapLink } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
-import { RevisedFriendArt } from '../../auth/journey/RevisedFriendArt';
 import { countLessons, mapLink, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
-import { learningArt } from './learningArt';
+import { courseStoryArt } from './storyArt';
 import './course-destinations.css';
 
 /** These are routes through the already-authorized course map, never course enrolment controls. */
@@ -27,17 +26,8 @@ export function CourseDestinations({ courses, modules, lessons, classId, locale,
         return <li key={course.id}>
           <MapLink className="course-destination" data-tone={theme === 'posn' ? 'harbour' : 'garden'} to={mapLink(classId, '', course.id)}>
             <span className="course-destination-scene" data-course-scene={theme} aria-hidden="true">
-              <svg className="course-destination-water" viewBox="0 0 560 310" preserveAspectRatio="xMidYMid slice" fill="none">
-                <path d="M-30 234C48 182 96 252 165 212S260 166 346 202S471 257 601 178"/>
-                <path d="M-24 265C61 221 114 286 191 245S289 203 377 238S513 271 584 239"/>
-                <path className="course-destination-voyage" d="M65 220C22 145 117 45 255 98S443 178 477 67"/>
-              </svg>
-              {theme === 'luau' ? <img className="course-bridge-preview" src={learningArt.bridge} alt="" width={1600} height={920} draggable={false}/> : theme === 'posn' ?
-                <span className="course-trace-worlds">{(['meadow','garden','train'] as const).map((scene, index) => <span className="course-trace-world" data-world={scene} key={scene}>
-                  <img src={learningArt[scene]} width={768} height={768} alt="" draggable={false}/>
-                  <RevisedFriendArt friend={(['wun','tumtum','tao'] as const)[index]!}/>
-                </span>)}</span> : <Compass className="course-neutral-art" size={120} strokeWidth={1}/>}
-              <span className="course-destination-marker"><Compass size={22} strokeWidth={1.75}/></span>
+              {courseStoryArt(theme) ? <img className="course-story-illustration" src={courseStoryArt(theme)} alt="" width={1600} height={1000} draggable={false}/> : <Compass className="course-neutral-art" size={120} strokeWidth={1}/>}
+
             </span>
             <span className="course-destination-content">
               <span className="course-destination-title">{title}</span>

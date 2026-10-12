@@ -141,14 +141,22 @@ it('keeps the complete active login download within the transfer cap',()=>{
  bytes+=stills.assets.reduce((sum,a)=>sum+readFileSync(new URL('revised-stills/'+a.file,root)).length,0);
  expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);// GPU residency is checked per visible stop below; hidden textures are evicted.
 });
-it('ships a pinned, animated traveller with a small atlas and stable feet',async()=>{
+it('ships a pinned traveller with clear atlas boundaries, unchanged animation data and stable feet',async()=>{
  const pin=JSON.parse(readFileSync(new URL('traveller/manifest.json',root),'utf8'));
  const asset=glb('traveller/traveller.glb');
  expect(createHash('sha256').update(asset.bytes).digest('hex')).toBe(pin.sha256);
- expect(asset.bytes.length).toBe(pin.bytes);expect(asset.bytes.length).toBeLessThan(170*1024);
+ expect(asset.bytes.length).toBe(pin.bytes);expect(asset.bytes.length).toBeLessThan(350*1024);
  expect(asset.doc.images).toHaveLength(1);
- const v=asset.doc.bufferViews[asset.doc.images[0].bufferView],b=asset.bin.subarray(v.byteOffset);
- expect(b.readUInt32LE(20)).toBeLessThanOrEqual(384);expect(b.readUInt32LE(24)).toBeLessThanOrEqual(384);
+ expect(asset.doc.images[0].mimeType).toBe('image/webp');
+ expect(textureSize(asset,asset.doc.images[0])).toEqual([1024,1024]);
+ // The former 384px ETC1S atlas visibly contaminated face/shirt UV borders.
+ // Encoding the texture must not change a byte of the compressed skin or clips.
+ const v=asset.doc.bufferViews[asset.doc.images[0].bufferView];
+ expect(v.byteOffset??0).toBe(0);
+ const imageEnd=Math.ceil(((v.byteOffset??0)+v.byteLength)/4)*4;
+ const originalSkinAndClips='7bb4b2c0f1880d47667fb51b92d9827e6ace69e784911219120b289cbbdb8a0e';
+ expect(createHash('sha256').update(asset.bin.subarray(imageEnd)).digest('hex')).toBe(originalSkinAndClips);
+ expect(pin.geometryAnimationSha256).toBe(originalSkinAndClips);
  await MeshoptDecoder.ready;
  const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
  expect(model.animations.map(a=>a.name).sort()).toEqual(['idle','wave']);
