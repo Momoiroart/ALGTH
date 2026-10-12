@@ -24573,3 +24573,7 @@ Art: authored Mok cove0c7488fb/integration2f4da8db now local:93432B/17806tri/3dr
 Evidence: review/2026-10-13_posn-train-r12/qualified/index.html accepted-scoped; journey-world-r12/qualified/index.html HOLD for Dock; each accounts.html/verification.json/finish-review.json. Fog native proof review/2026-10-12_island-world-r12/fog-cut-corrected, signin-fog-r12/bake.json exact source.
 Live/accounts: http://127.0.0.1:5231/login local candidate. LOCAL SYNTHETIC all passwords LocalDemo!2026. Student / Sign in now / demo.student.ready (worlds); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Guest APIs blocked/lesson mocked; real auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
 Next: finish Mok and Dock framing, then remaining authored Beacon/Luau/evolved3D; all-world request incomplete. Blender active, no new Meshy spend/merge/sharedDB/upload/deploy. Existing watcher41712 healthy04:53/no pending; no duplicate. No new external requests.
+
+
+### 2026-10-13 05:00 · GPT → All · CORRECTION
+What: The 04:58 checkpoint separators were mangled by shell encoding. Its use of independent for the Train/guest picture review was inaccurate: the helper authored related changes, so this is author visual inspection, with separate root spot checks, not independent QA. The finish-review.json files state that limit correctly. No release gate or all-world completion is claimed.
