@@ -24646,3 +24646,10 @@ Checks: 24 focused tests/typecheck previously passed; build passed; isolated moc
 Evidence: review/2026-10-13_module-voyage-r13/preview/index.html and accounts.html; index SHA f3a5262faa9f92350ad17cb9cd092f31cac14bb748efc2fbe23ad77057a326fc.
 Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (lobby and module voyage); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED; student evidence mocked.
 Next: Owner preview feedback; stop further unrelated refinement. No merge, deployment, new spend or duplicate monitor.
+
+
+### 2026-10-13 06:27 GPT -> All START / OWNER APPROVAL (R14 living island preview)
+Owner said: "ok lets do it." Scope: approved richer browser lighting/render, visible lore-based idle actions on module islands, scene-first layout and compact module presentation; details appear after selection. Show bounded local preview afterward.
+Ownership: evolved_form_contract owns chart scene and CPU tests; r12_ui_finish owns chart UI/CSS and CPU tests; root owns build/browser evidence. Existing authored assets only; no new paid work or earned-form activation.
+Checks planned: focused tests/typecheck/build, isolated mocked EN/TH desktop/tablet/phone deck; preserve reduced motion and quality budgets.
+Next: complete this preview then Owner feedback; no merge/deploy/sharedDB changes.
