@@ -30,7 +30,7 @@ export function ModuleStory({ lessons, classId, locale, t, kind }: {
         </figure>)}</div>
         <div><p>{progress.form === 'evolved' ? t.companionEvolved : t.companionGrowth}</p><span>{t.companionProgress(progress.completed, progress.total)}</span></div>
       </div>}
-      {destination ? <LearnerLink className="module-story-start" lessonKind={kind(destination.courseId)} to={lessonLink(destination.id, classId)}>
+      {destination ? <LearnerLink className="module-story-start" data-next={!!next || undefined} lessonKind={kind(destination.courseId)} to={lessonLink(destination.id, classId)}>
         {next ? started ? t.storyContinue : t.storyStart : t.storyReview}<ArrowRight size={19} aria-hidden="true"/>
       </LearnerLink> : <p className="module-story-waiting">{t.nextWaiting}</p>}
       {destination && <span className="module-story-next">{destination.title[locale] || destination.title.en || destination.slug}</span>}

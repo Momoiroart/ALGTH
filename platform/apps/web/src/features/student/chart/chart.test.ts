@@ -78,6 +78,13 @@ describe('illustrated destinations and the story journey', () => {
     expect(byClass(container, 'module-story-start')).toBeNull();
     expect(byClass(container, 'module-story-waiting')!.textContent).toBe(studentEn.nextWaiting);
   });
+  it('highlights the selected module next lesson even when the global current lesson is elsewhere', async () => {
+    rows = [lesson('garden-next', 'ready'), lesson('garden-later', 'ready')]; await path();
+    const next = find(container, n => n.attributes['aria-current'] === 'step')!;
+    expect(next.attributes.href).toBe('/learn/lesson/garden-next?class=class%20B');
+    expect(byClass(container, 'module-story-start')!.attributes.href).toBe(next.attributes.href);
+    expect(byClass(container, 'module-story-start')!.attributes['data-next']).toBe('true');
+  });
   it('introduces both garden companions and does not evolve when hidden curriculum is missing', async () => {
     rows = [{ ...lesson('garden', 'completed'), moduleId: 'e1310000-0000-4000-8000-000000000005', slug: 'posn-2564-q1' }];
     await path();

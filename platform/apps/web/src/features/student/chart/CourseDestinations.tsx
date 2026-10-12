@@ -30,7 +30,7 @@ export function CourseDestinations({ courses, modules, lessons, classId, locale,
 
             </span>
             <span className="course-destination-content">
-              <span className="course-destination-title">{title}</span>
+              <span className="course-destination-heading"><span className="course-destination-title">{title}</span><span className="course-destination-action">{t.courseDestinationOpen}<ArrowRight size={21} aria-hidden="true"/></span></span>
               <span className="course-destination-summary">{t.courseSceneSummary[theme]}</span>
               <span className="course-destination-details">
                 <span>{t.courseDestinationModules(moduleCount)}</span>
@@ -40,7 +40,6 @@ export function CourseDestinations({ courses, modules, lessons, classId, locale,
                 <span className="course-destination-track" style={{ '--course-completion': `${counts.total ? counts.completed / counts.total * 100 : 0}%` } as CSSProperties} aria-hidden="true"><span/></span>
                 <span>{t.doneOf(counts.completed, counts.total)}</span>
               </span>
-              <span className="course-destination-action">{t.courseDestinationOpen}<ArrowRight size={21} aria-hidden="true"/></span>
             </span>
           </MapLink>
         </li>;

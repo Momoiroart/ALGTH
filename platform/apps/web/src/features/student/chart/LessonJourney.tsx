@@ -2,7 +2,7 @@ import { useState, type CSSProperties } from 'react';
 import { ArrowRight, Box, Braces, Check, CheckCircle2, Coins, Compass, DoorOpen, Flag, Grid2X2, Lock, Navigation, Package, Palette, Repeat2, Sailboat, Save, TrainFront } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { LearnerLink } from '../LearnerLink';
-import { lessonLink, type MapLesson } from '../courseMapModel';
+import { lessonLink, nextLesson, type MapLesson } from '../courseMapModel';
 import { learningScene } from './learningScenes';
 import { ModuleStory } from './ModuleStory';
 import { lessonWaypointArt } from './storyArt';
@@ -42,7 +42,7 @@ function RouteSegment({ columns, index, completed }: { columns: number; index: n
   </svg>;
 }
 
-export function LessonJourney({ lessons, classId, locale, t, kind, currentId }: {
+export function LessonJourney({ lessons, classId, locale, t, kind }: {
   lessons: MapLesson[]; classId: string; locale: string; friend: Friend; t: StudentCopy;
   kind: (courseId: string) => string | undefined; currentId?: string;
 }) {
@@ -50,6 +50,8 @@ export function LessonJourney({ lessons, classId, locale, t, kind, currentId }: 
   const labels = { mastered: t.stateMastered, completed: t.stateCompleted, current: t.stateCurrent, ready: t.stateReady, locked: t.stateLocked };
   const actions = { mastered: t.actionReview, completed: t.actionReview, current: t.actionContinue, ready: t.actionStart, locked: t.chartWhyLocked };
   const finished = (lesson: MapLesson) => lesson.state === 'completed' || lesson.state === 'mastered';
+  // A global next lesson can belong to another module. Keep this route aligned with its story CTA.
+  const routeCurrentId = nextLesson(lessons)?.id;
 
   return <section className="lesson-journey" aria-label={t.pathTitle}>
     <ModuleStory lessons={lessons} classId={classId} locale={locale} t={t} kind={kind}/>
@@ -57,7 +59,7 @@ export function LessonJourney({ lessons, classId, locale, t, kind, currentId }: 
     <ol className="lesson-grid lesson-path trail-route" aria-label={t.pathTitle}>
       {lessons.map((lesson, index) => {
         const locked = lesson.state === 'locked';
-        const current = currentId === lesson.id && !locked;
+        const current = routeCurrentId === lesson.id && !locked;
         const last = index === lessons.length - 1;
         const desktop = place(index, 3), tablet = place(index, 2);
         const hintId = `lesson-lock-${lesson.id}`;

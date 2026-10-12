@@ -104,6 +104,8 @@ for (const locale of ['en', 'th'] as const) test(`story learning r12 - ${locale}
       await expect(link.locator('.course-bridge-preview,.course-trace-world,.revised-friend-art')).toHaveCount(0);
     }
     await page.locator('.course-destinations-heading').scrollIntoViewIfNeeded();
+    const courseAction = await page.locator('.course-destination-action').first().boundingBox();
+    expect(courseAction!.y + courseAction!.height, 'first course selection action is visible before scrolling').toBeLessThanOrEqual(info.project.use.viewport!.height - (info.project.name === 'phone' ? 74 : 0));
     await shot(page, info, locale, '02-course-choice', 'Original course illustrations', 'Location: Courses, before choosing a course. Expected: distinct purpose-made Luau coding-world and POSN tracing-story illustrations, not live-world screenshots or repeated generic islands. Course names, summaries and progress sit below the pictures.');
     await page.locator('[data-course-scene="posn"]').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await shot(page, info, locale, '02b-posn-course', 'POSN story picture', 'Location: second course destination. Inspect the whole illustration and its caption. Expected: the course picture tells its own visual story without labels covering any character or island.');
@@ -182,6 +184,9 @@ for (const locale of ['en', 'th'] as const) test(`story learning r12 - ${locale}
       const story = page.locator('.module-story');
       await expect(story).toHaveAttribute('data-scene', topic.scene);
       await expect(story).toHaveAttribute('data-form', 'base');
+      await expect(story.locator('.module-story-start')).toHaveAttribute('data-next', 'true');
+      await expect(page.locator('.lesson-path [aria-current="step"]')).toHaveCount(1);
+      expect(await page.locator('.lesson-path [aria-current="step"]').getAttribute('href')).toBe(await story.locator('.module-story-start').getAttribute('href'));
       await loadedArt(story.locator('.module-story-illustration img'), `module-posn-${topic.art}`);
       await expect(story.locator('.companion-growth figure')).toHaveCount(topic.guides.length);
       for (const guide of topic.guides) await loadedArt(story.locator(`.companion-growth figure img[src*="companion-${guide}-"]`), `companion-${guide}-base`);
@@ -246,6 +251,6 @@ for (const locale of ['en', 'th'] as const) test(`story learning r12 - ${locale}
     record.passed ??= false;
     if (existsSync('apps/web/dist/index.html')) record.builtIndexSha256 = hash(readFileSync('apps/web/dist/index.html'));
     writeFileSync(join(dir, `verification-${info.project.name}-${locale}.json`), JSON.stringify(record, null, 2));
-    writeFileSync(join(dir, 'verification.json'), JSON.stringify({ base: BASE, head: process.env.GATE_HEAD || 'UNSPECIFIED working tree', scope: SCOPE, records: ['desktop', 'tablet', 'phone'].flatMap(device => ['en', 'th'].map(language => `verification-${device}-${language}.json`)), limits: 'Per-device files report actual pass/failure. Parent must inspect images and build hashes; all real roles, persistence, access rules and physical devices remain UNVERIFIED. Evolution captures use explicit synthetic completed/hidden fixture variants.' }, null, 2));
+    writeFileSync(join(dir, 'verification.json'), JSON.stringify({ base: BASE, head: process.env.GATE_HEAD || 'UNSPECIFIED working tree', scope: SCOPE, records: [...['desktop', 'tablet', 'phone'].flatMap(device => ['en', 'th'].map(language => `verification-${device}-${language}.json`)), 'verification-user-2048-en.json'], limits: 'Per-device files report actual pass/failure. Parent must inspect images and build hashes; all real roles, persistence, access rules and physical devices remain UNVERIFIED. Evolution captures use explicit synthetic completed/hidden fixture variants.' }, null, 2));
   }
 });
