@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 
 test.use({ video: 'on' });
+const trainOnly = process.env.REVIEW_SCOPE === 'train';
 const base = process.env.GATE_URL || 'http://127.0.0.1:5231';
 test('login scene flow r5: actual guest scenes and actions', async ({ page }, info) => {
   test.skip(process.env.REVIEW_TOPIC !== 'login-scene-flow-r5');
@@ -26,7 +27,7 @@ test('login scene flow r5: actual guest scenes and actions', async ({ page }, in
     await expect(page.locator('.journey-canvas')).toHaveAttribute('data-assets', 'ready', { timeout: 30_000 });
     const board = page.locator('.journey-board .journey-primary');
     if (await board.isVisible()) await board.click();
-    for (let stop = 0; stop < 6; stop++) {
+    for (const stop of trainOnly ? [3] : [0, 1, 2, 3, 4, 5]) {
       await page.locator('.journey-map button').nth(stop).click();
       if (stop === 3) {
         await page.waitForTimeout(150);
@@ -88,16 +89,18 @@ test('login scene flow r5: actual guest scenes and actions', async ({ page }, in
         await page.locator('.journey-close').click();
       }
     }
+    if (!trainOnly) {
     await page.locator('.journey-map button').nth(1).click();
     await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '1');
     await page.waitForTimeout(1700);
     await capture(page, info, { id: `${locale}-10-return-trip`, title: 'Return to Wun after all six stops', fullPage: false,
       check: 'Character texture returns intact after hidden-stop GPU texture eviction; no black or missing model. Compare to stop 2.' });
+    }
   }
   expect(errors).toEqual([]);
   const dir = process.env.REVIEW_DIR!; mkdirSync(dir, { recursive: true });
   const index = readFileSync('apps/web/dist/index.html', 'utf8');
-  writeFileSync(join(dir, `verification-${info.project.name}.json`), JSON.stringify({ base, head: process.env.GATE_HEAD || 'working tree', indexSha256: createHash('sha256').update(index).digest('hex'), errors, scope: 'Guest only; no DB access; emulator, not physical device. No role or hosted acceptance.' }, null, 2));
+  writeFileSync(join(dir, `verification-${info.project.name}.json`), JSON.stringify({ base, trainOnly, head: process.env.GATE_HEAD || 'working tree', indexSha256: createHash('sha256').update(index).digest('hex'), errors, scope: 'Guest only; no DB access; emulator, not physical device. No role or hosted acceptance.' }, null, 2));
   writeFileSync(join(dir, 'accounts.html'), `<!doctype html><meta charset="utf-8"><title>Local review accounts</title><style>body{font:18px/1.6 system-ui;max-width:900px;margin:32px auto;padding:20px}td,th{padding:12px;border:1px solid #bbb}table{border-collapse:collapse;max-width:100%;overflow-wrap:anywhere}</style><h1>Login scene flow r5</h1><p><a href="${base}/login">Live feature preview</a>. Guest pictures verified; all signed-in flows UNVERIFIED on this feature build. Do not treat this as a release gate.</p><p>Public synthetic password for every role: <strong>LocalDemo!2026</strong></p><table><tr><th>Role / choice</th><th>Username or email</th><th>Inspect later</th></tr><tr><td>Student → Sign in now</td><td>demo.student.ready</td><td>Login journey, learner landing</td></tr><tr><td>Parent, teacher or admin → parent</td><td>demo.parent.a@example.test</td><td>Family</td></tr><tr><td>Parent, teacher or admin → teacher</td><td>demo.teacher.a@example.test</td><td>Studio/calendar</td></tr><tr><td>Parent, teacher or admin → admin</td><td>demo.admin.a@example.test</td><td>Operations/calendar</td></tr></table>`);
   const video = page.video(); await page.close();
   if (video) await video.saveAs(join(dir, info.project.name, 'walkthrough.webm'));
