@@ -26,8 +26,9 @@ async function run(page: Page, code: string) {
   await tab(page, 0); const editor = page.locator('.cm-content'); await editor.click();
   await page.keyboard.press('ControlOrMeta+A'); await page.keyboard.insertText(code);
   const recorded = page.waitForResponse(response => new URL(response.url()).pathname === '/rest/v1/rpc/record_lesson_run' && response.request().method() === 'POST');
-  await page.locator('.luau-editor-actions > button').first().click();
-  await recorded;
+  const mobileRun = page.locator('.luau-mobile-run');
+  const runButton = await mobileRun.isVisible() ? mobileRun : page.locator('.luau-editor-actions > button').first();
+  await Promise.all([recorded, runButton.click({ timeout: 10000 })]);
   await tab(page, 1);
   // Replay can finish while the responsive World tab becomes visible; stable properties below verify its result.
   await expect(page.locator('.luau-replay')).toBeHidden({ timeout: 20000 });
@@ -41,7 +42,8 @@ function accounts(dir: string) {
   writeFileSync(join(dir, 'accounts.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Luau authored world accounts</title><style>body{font:16px/1.6 system-ui;max-width:760px;margin:auto;padding:20px;overflow-wrap:anywhere}article{padding:12px 0;border-bottom:1px solid #ccc}</style><h1>Luau authored world</h1><p><a href="index.html">Numbered review</a> / <a href="${BASE}/login">${BASE}/login</a></p><p>${SCOPE} Real authentication, adult flows, persistence/RLS, physical and hosted UNVERIFIED.</p>${rows.map(([role,user,inspect])=>`<article><h2>${role}</h2><p>${user}<br>Password: LocalDemo!2026</p><p>${inspect}</p></article>`).join('')}`);
 }
 for (const locale of ['en', 'th'] as const) test(`authored Luau ${locale}`, async ({ page, context }, info) => {
-  test.skip(process.env.REVIEW_TOPIC !== 'luau-world-r12'); test.setTimeout(150000);
+  test.skip(process.env.REVIEW_TOPIC !== 'luau-world-r12'); test.setTimeout(120000);
+  page.setDefaultTimeout(10000);
   const dir = process.env.REVIEW_DIR!; mkdirSync(join(dir, info.project.name), { recursive: true }); accounts(dir);
   const mock = await mockIslandWorld(context, locale); let xp = 0;
   // Installed after the generic mock: only synthetic XP reads are overridden; all writes stay blocked/mocked.
@@ -72,7 +74,7 @@ for (const locale of ['en', 'th'] as const) test(`authored Luau ${locale}`, asyn
     await run(page,'workspace.Bridge.Platform.Transparency = 0.6\nworkspace.Gate.Transparency = 1\nworkspace.Gate.CanCollide = false');
     await properties(page,'Gate','Transparency','1'); await properties(page,'Gate','CanCollide','false');
     await canvas.scrollIntoViewIfNeeded(); await shot(page,info,locale,'05-gate-open','Code opens the gate','Authored gate disappears completely while other world geometry remains. Inspector asserts pass-through state; this does not establish walking collision acceptance.');
-    await tab(page,0); page.once('dialog',dialog=>dialog.accept()); await page.locator('.luau-reset').click(); await tab(page,1);
+    await tab(page,0); page.once('dialog',dialog=>dialog.accept()); await expect(page.locator('.luau-reset')).toBeVisible(); await page.locator('.luau-reset').click({ timeout: 10000 }); await tab(page,1);
     await properties(page,'Platform','Transparency','0.68'); await canvas.scrollIntoViewIfNeeded();
     await shot(page,info,locale,'06-reset','Reset restores the lesson scene','Initial Platform opacity and home view return without duplicate explorer or authored geometry.');
     xp=400; await page.reload(); await expect(page.locator('.cm-content')).toBeAttached({timeout:30000}); await page.keyboard.press('Escape'); await tab(page,1);
