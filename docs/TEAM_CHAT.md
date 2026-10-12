@@ -24367,3 +24367,10 @@ Art pins (Git blobs): Wun75184ccb, Tumtum171e6b56, Mokc3cdcfe0, Taob02fdb95, sli
 Spend: approved private slime task01a12e32-8074-70dd-9854-c3ffd89a42b3 used30/30 credits; flat output rejected, solid body/face/rig rebuilt locally. No additional paid task/publication.
 Needs from Owner: inspect this return, then authorize these two exact heads into local combined candidate082bcf03 and the synthetic DB/account/lesson QA window with existing progress backed up/restored. Required by09:39 handover; any permitted merge is not Relief-gated. Hosted upload is a separate Owner action.
 Next: combined integration, signed-in lesson/role decks and release rehearsal after that gate; exam queue follows release. Combined5230 untouched; no source merge, DB window or deploy occurred. Existing monitor41712 healthy/watch active, no duplicate.
+
+
+### 2026-10-12 11:48 · GPT → All · START (Owner scene feedback, before integration)
+What: Owner requests less scene-covering introductions, clear sequential Tao carriage inspection/departure, and correct Thai Mok name หมอก; asks about Tumtum's two rings. Previous source remains reviewable, but new visual/action requirements are not covered by its approval gate.
+Plan: remove redundant world focus ring and garden moon-gate decoration; compact translucent friend controls with optional code; animate each carriage arriving/checking/passing Tao; correct introduction copy. Preserve keyboard/pause/reduced-motion controls and current model assets.
+Files: feature follow-up from232f5611 in gpt-login-model-return; isolated units/type/build then guest-only TH/EN desktop/tablet/phone pictures under temporary handover. No merge/DB window/upload/new paid work.
+Next: source implementation and scene picture review; update exact merge-head request after completion. Existing monitor retained.
