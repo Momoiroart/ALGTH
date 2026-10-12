@@ -127,15 +127,16 @@
   ],
   "tumtum.glb": {
     "inputs": "characters-r2 from the approved Tumtum sheet reference (references/tumtum.webp in GPT's pack); the earlier G1 Meshy model is replaced",
-    "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere",
-    "bytes": 489320,
-    "sha256": "e6fe266dda51be5c522dc7f21b3315136c31e7c794e59ce54706fbd63652810d",
+    "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
+    "bytes": 496224,
+    "sha256": "59faea81ec6e52bbc597fe3ee6c1dce65154c95dfb70a0e3bea7c2c65ea105a6",
     "clips": {
       "idle": "Meshy action 415",
       "plant": "Meshy action 274 (trunk/head flexion limited 35%)",
       "fits": "Meshy action 44",
       "look": "local look action",
-      "wave": "kept from the earlier rig"
+      "wave": "kept from the earlier rig",
+      "walk": "locally authored smooth travel cycle; existing lesson clips retained"
     },
     "replaces": {
       "inputs": "approved Tumtum sheet views front, three-quarter, side, back (packages/lantern-art/assets/tumtum, GPT G1)",
@@ -155,9 +156,9 @@
   },
   "mok.glb": {
     "inputs": "characters-r2: a full-volume cloud from our Mok (face painted in the texture)",
-    "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere",
-    "bytes": 162788,
-    "sha256": "9e9999591007bb4f21d99ecd286303c7da1c47a033a929fb5bf7929db917509b",
+    "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/characters-r2/mok.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
+    "bytes": 162812,
+    "sha256": "5e7e3fb9e221ef0071780d207241d5f469980424e89ebe787ec63ccade1aa849",
     "status": "in use 2026-10-12 (the Owner 09:34); his reactions are body language (mok3d.ts createMokModel), the drawn Mok is the fallback",
     "replaces": {
       "inputs": "sources/mok-ref3d.png, a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",
@@ -178,5 +179,5 @@
     "total": 110,
     "balanceBefore": 824
   },
-  "status": "characters-r2 in use (the Owner 12 Oct 09:34: one reworked version everywhere); earlier entries kept under replaces"
+  "status": "Updated Wun/slime/Tumtum/Mok from5b215c55 under GPT takeover; prior generation history retained. Current garden uses full-volume Mok, drawn fallback retained."
 }

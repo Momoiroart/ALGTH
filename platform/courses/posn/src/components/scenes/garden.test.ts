@@ -450,9 +450,15 @@ describe('Mok in 3D, close to his 2D master (the Owner 11 Oct 12:45)', () => {
 describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within the download budget', () => {
   it('records the tasks, inputs and credits, and both models stay small', async () => {
     const { statSync } = await import('node:fs');
+    const { createHash } = await import('node:crypto');
     const provenance = JSON.parse(readFileSync(new URL('./garden-assets/provenance.json', import.meta.url), 'utf8'));
     expect(provenance.credits.total).toBe(110);
-    expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave']);
+    for (const file of ['tumtum.glb', 'mok.glb']) {
+      const bytes = readFileSync(new URL('./garden-assets/' + file, import.meta.url));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(provenance[file].sha256);
+      expect(bytes.length).toBe(provenance[file].bytes);
+    }
+    expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave', 'walk']);
     expect(provenance['tumtum.glb'].inputs).toMatch(/approved Tumtum sheet/);
     // Plan §1.7: the whole Medium download stays under 3.5 MB; Tumtum's model is under 1 MB (Mok is drawn in code since 12:45).
     expect(statSync(new URL('./garden-assets/tumtum.glb', import.meta.url)).size).toBeLessThan(1_000_000);

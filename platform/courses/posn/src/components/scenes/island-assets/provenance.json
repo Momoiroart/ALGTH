@@ -4,7 +4,7 @@
   "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
   "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved (the environment's engine and carriage: see \"environment\").",
   "credits": 0,
-  "note": "Byte-identical copies of the approved files; wun.glb re-copied from master 8b882eb0 after GPT's hop fix. Re-copy again when GPT's atlas/outline/meshopt+KTX2 head lands.",
+  "note": "Characters use the latest reworked delivery assets; exact per-file source/sha256 below. Tao remains unchanged from60befbc4; Wun and young copied from5b215c55. Train environment remains the full overnight art. No new generation for copies.",
   "files": {
     "tao.glb": {
       "bytes": 361208,
@@ -18,24 +18,26 @@
       "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere"
     },
     "wun.glb": {
-      "bytes": 196040,
-      "sha256": "ce34c87dd4758863dafebc2cb292305da5b6975f2962f7ac039555632cac3489",
+      "bytes": 195724,
+      "sha256": "63ce1a5a015f53d871102d101e4c672e7e1b7393750afe76785d0f4733064ac4",
       "clips": [
         "idle",
         "count",
         "hop",
         "wave"
       ],
-      "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere"
+      "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39"
     },
     "young.glb": {
-      "bytes": 141680,
-      "sha256": "aa9a699209ca0718c3f13910870231b2a9afb68a64f1f077dd28ecfa4bd8e527",
+      "bytes": 77900,
+      "sha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864",
       "clips": [
         "idle",
         "hop",
         "wave"
-      ]
+      ],
+      "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/slime-r2/young.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
+      "derivation": "Approved private Meshy task 01a12e32-8074-70dd-9854-c3ffd89a42b3 consumed30; flat body rejected. Local full-volume jelly/face/rooted stem/idle-hop-wave, recovered painted sprout; exact provenance in login slime-r2/manifest.json. No spend for this copy."
     },
     "station-library.glb": {
       "bytes": 742972,
