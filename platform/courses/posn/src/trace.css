@@ -1316,6 +1316,10 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-slimes[data-three] .trace-game-body{display:none}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three]){height:auto;min-height:64%}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three])>.trace-game{height:auto}
+/* If the story needs more room, scroll the middle column instead of reducing the table to its sticky header.
+   The table retains its own scroll area, with room for the tallest supplied heading and a full 44 px input. */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-slimes[data-three]){overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-slimes[data-three])>.trace-scratch{min-height:160px}
 .trace-player .trace-game>.trace-slimes[data-three],
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-slimes[data-three]{min-height:263px;padding:0;gap:0}
 .trace-slimes[data-three]>.meadow-field{bottom:76px}
