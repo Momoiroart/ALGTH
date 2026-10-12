@@ -50,6 +50,21 @@ for (const locale of ['en', 'th'] as const) test(`authored meadow ${locale}`, as
     await shot(page, info, locale, '02-meadow-idle', 'Wun and the authored lesson orchard', 'Inspect detailed orchard framing behind Wun, clear slime lanes and readable native value slots. Phone intentionally uses the existing flat accessible scene below 480px.');
     const story = page.locator('.meadow-story'); await story.locator('summary').click(); await story.scrollIntoViewIfNeeded();
     await shot(page, info, locale, '03-meadow-story', 'Wun explains this task', 'Inspect the relevant bilingual Wun mission and variable/value explanation.');
+    const firstInput = page.locator('#posn-2560-q1-r1-c0');
+    await firstInput.click();
+    const inputClearance = await firstInput.evaluate(node => {
+      const rect = node.getBoundingClientRect(), scratch = node.closest('.trace-scratch')!.getBoundingClientRect();
+      const work = node.closest('.trace-work')!.getBoundingClientRect();
+      const headers = [...node.closest('table')!.querySelectorAll('thead th')].map(cell => cell.getBoundingClientRect().bottom);
+      return { height: rect.height, top: rect.top, bottom: rect.bottom,
+        visibleTop: Math.max(0, scratch.top, work.top, ...headers), visibleBottom: Math.min(innerHeight, scratch.bottom, work.bottom) };
+    });
+    expect(inputClearance.height).toBeGreaterThanOrEqual(44);
+    expect(inputClearance.top).toBeGreaterThanOrEqual(inputClearance.visibleTop - 1);
+    expect(inputClearance.bottom).toBeLessThanOrEqual(inputClearance.visibleBottom + 1);
+    record.openStoryInputClearance = inputClearance;
+    await capture(page, info, { id: `03b-story-input-${locale}`, title: `Typing with the story open / ${locale}`, fullPage: false,
+      check: `A complete 44px input remains reachable below the sticky table headings while the story stays open. The center column may scroll; no canvas or navigation covers the input. ${SCOPE}` });
     await story.locator('summary').click();
     // Actual Director states, with explicitly paused browser time for reproducible pictures.
     await page.clock.install({ time: new Date('2026-10-13T00:00:00Z') }); await page.clock.pauseAt(new Date('2026-10-13T00:00:01Z'));

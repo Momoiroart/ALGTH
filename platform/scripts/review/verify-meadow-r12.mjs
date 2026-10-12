@@ -10,11 +10,14 @@ const records = Object.keys(sizes).flatMap(project => ['en', 'th'].map(locale =>
 for (const row of records) {
   assert(row.passed, `${row.project}/${row.locale}`); assert.deepEqual(row.errors, []); assert.deepEqual(row.mock.unexpected, []);
   assert.equal(row.servedIndexSha256, indexSha256); assert.equal(row.builtIndexSha256, indexSha256);
+  assert(row.openStoryInputClearance.height >= 44);
+  assert(row.openStoryInputClearance.top >= row.openStoryInputClearance.visibleTop - 1);
+  assert(row.openStoryInputClearance.bottom <= row.openStoryInputClearance.visibleBottom + 1);
   assert(['intentional narrow-screen flat fallback', 'authored 3D'].includes(row.meadowPresentation));
   if (row.project !== 'tablet') assert.equal(row.meadowPresentation, row.project === 'phone' ? 'intentional narrow-screen flat fallback' : 'authored 3D');
 }
 const entries = readFileSync(join(dir, 'manifest.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
-assert.equal(entries.length, 36); assert.equal(new Set(entries.map(row => row.file)).size, 36);
+assert.equal(entries.length, 42); assert.equal(new Set(entries.map(row => row.file)).size, 42);
 const images = entries.map(row => {
   const b = readFileSync(join(dir, row.file)); assert.deepEqual([b.readUInt32BE(16), b.readUInt32BE(20)], sizes[row.project]);
   return { file: row.file, sha256: sha(b) };

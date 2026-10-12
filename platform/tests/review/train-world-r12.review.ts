@@ -11,9 +11,9 @@ if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname)) throw new Erro
 const MAIN = '.trace-game:not([aria-labelledby*="-pin-"])';
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 test.use({ serviceWorkers: 'block' });
-async function shot(page: Page, info: TestInfo, locale: string, id: string, title: string, check: string) {
+async function shot(page: Page, info: TestInfo, locale: string, id: string, title: string, check: string, keepPosition = false) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
-  await page.locator(MAIN).scrollIntoViewIfNeeded();
+  if (!keepPosition) await page.locator(MAIN).scrollIntoViewIfNeeded();
   await capture(page, info, { id: `${id}-${locale}`, title: `${title} / ${locale}`, fullPage: false, check: `${check} ${SCOPE}` });
 }
 function accounts(dir: string) {
@@ -37,7 +37,10 @@ for (const locale of ['en', 'th'] as const) test(`authored train ${locale}`, asy
     await revealSignIn(page); await page.locator('#login-identifier').fill('demo.student.ready'); await page.locator('#login-password').fill('LocalDemo!2026');
     await page.locator('form .auth-primary').click(); await expect(page).toHaveURL(/\/learn$/);
     await page.goto(`${BASE}/learn/lesson/${TRAIN}`); await expect(page.locator('.trace-player')).toBeVisible({ timeout: 30000 }); await page.keyboard.press('Escape');
-    const canvas = page.locator(`${MAIN} canvas.train-3d`);
+    // Typing below the scene transfers ownership to the responsive pinned copy.
+    // Follow the single active renderer without scrolling and remounting it mid-departure.
+    const canvas = page.locator('canvas.train-3d');
+    await page.locator(MAIN).scrollIntoViewIfNeeded();
     await expect(canvas).toHaveAttribute('data-tier', /low|medium|high/, { timeout: 30000 });
     await page.waitForTimeout(1400);
     record.initialMetrics = await canvas.evaluate(node => ({ ...node.dataset }));
@@ -64,10 +67,11 @@ for (const locale of ['en', 'th'] as const) test(`authored train ${locale}`, asy
     await cell(3).fill('7'); await cell(3).press('Tab');
     await expect(canvas).toHaveAttribute('data-pull', '1', { timeout: 10000 });
     record.departureObserved = true;
-    await shot(page, info, locale, '05-departure', 'The checked train departs', 'Normal browser time: after the four values are complete, the train moves forward through the fixed station. Exact screenshot position varies; inspect the accompanying video.');
+    record.departurePresentation = await canvas.evaluate(node => ({ pinned: !!node.closest('.trace-game')?.getAttribute('aria-labelledby')?.includes('-pin-'), rendererCount: document.querySelectorAll('canvas.train-3d').length }));
+    await shot(page, info, locale, '05-departure', 'The checked train departs', 'Normal browser time: after the four values are complete, the train moves forward through the fixed station. Exact screenshot position varies; inspect the accompanying video.', true);
     await expect(canvas).toHaveAttribute('data-pull', '0'); await page.waitForTimeout(500);
     await expect(canvas).toHaveAttribute('data-crates', ',,,');
-    await shot(page, info, locale, '06-arrival', 'A fresh train is ready', 'The departed cargo and result lamps clear; the next train enters with four empty cars. Normal browser time.');
+    await shot(page, info, locale, '06-arrival', 'A fresh train is ready', 'The departed cargo and result lamps clear; the next train enters with four empty cars. Normal browser time.', true);
     record.finalMetrics = await canvas.evaluate(node => ({ ...node.dataset }));
     await Promise.all(pending);
     const asset = 'courses/posn/src/components/scenes/island-assets/train-environment-r12.glb';

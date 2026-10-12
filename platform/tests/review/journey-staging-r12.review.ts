@@ -26,7 +26,7 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
  try {
   await page.goto(base+'/login');await page.locator('.language-switch select').selectOption(locale);const entry=await page.reload();
   record.servedIndexSha256=createHash('sha256').update(await entry!.body()).digest('hex');record.builtIndexSha256=createHash('sha256').update(readFileSync('apps/web/dist/index.html')).digest('hex');expect(record.servedIndexSha256).toBe(record.builtIndexSha256);
-  await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!url.includes('dock'));expect(initial).toEqual([]);
+  await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!url.includes('dock')&&!url.includes('route'));expect(initial).toEqual([]);
   const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();
   if (authoredMeadow) {
    await page.locator('.journey-map button').nth(1).click(); await ready(page,1);

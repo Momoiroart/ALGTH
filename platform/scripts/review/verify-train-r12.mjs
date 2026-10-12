@@ -12,7 +12,7 @@ for (const row of records) {
   assert(row.passed, `${row.project}/${row.locale}`); assert.deepEqual(row.errors, []); assert.deepEqual(row.mock.unexpected, []);
   assert.equal(row.servedIndexSha256, indexSha256); assert.equal(row.builtIndexSha256, indexSha256);
   assert.equal(row.environmentSha256, environmentSha256); assert(row.responses.some(asset => asset.sha256 === environmentSha256));
-  assert(row.departureObserved); assert.equal(row.finalMetrics.crates, ',,,'); assert.equal(row.finalMetrics.pull, '0');
+  assert(row.departureObserved); assert.equal(row.departurePresentation.rendererCount, 1); assert.equal(row.finalMetrics.crates, ',,,'); assert.equal(row.finalMetrics.pull, '0');
 }
 const entries = readFileSync(join(dir, 'manifest.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
 assert.equal(entries.length, 36); assert.equal(new Set(entries.map(row => row.file)).size, 36);
