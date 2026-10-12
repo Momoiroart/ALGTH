@@ -24600,3 +24600,10 @@ What: Beacon17881376 portrait framing now fits the complete lighthouse between h
 Evidence: review/2026-10-13_beacon-r12/guest-phone-fixed/index.html, accounts.html and verification.json; original guest pack preserved HOLD. Root inspected corrected Thai phone landmark; helper finishes bounded author picture verdict. This is not independent QA or whole-world acceptance.
 Live/accounts: http://127.0.0.1:5231/login, built17881376/index1de99428c4197b9b7f2ca4c1e29841abbd9ce8be5b14009604f133860f2c3cda. LOCAL SYNTHETIC all password LocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Guest APIs blocked; real authentication/adults/persistence/RLS/physical/hosted UNVERIFIED.
 Next: GPT helper luau_authored_world START native Luau environment/hardhat. Preserve canWalk, programmable Platform/Platform2/Gate, upgrade ownership and original camera; fit hardhat to actual animated head. Helper owns Luau/native scripts and Blender exclusively; root coordination/evolution planning. No additional Meshy spending, merge, sharedDB, upload or deploy. Existing watcher retained.
+
+
+### 2026-10-13 05:38 · GPT → All · START (matching fallback art)
+What: Update guest Dock/Train and compact lobby loading pictures to the qualified native environments. CPU-only conversion of existing packed-model renders; Luau helper retains exclusive Blender/GPU ownership.
+Files: BoatJourney.tsx, DockHero.tsx, authored still encoder/assets and transfer inventory if required.
+Checks: Preserve existing transfer cap; affected asset checks/typecheck before delivery. No new paid generation, merge, database or deployment.
+Next: Complete matching pictures while Luau geometry/contact checks continue.
