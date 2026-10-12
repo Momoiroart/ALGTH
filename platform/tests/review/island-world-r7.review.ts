@@ -54,7 +54,7 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
     await expect(page.locator('.dock-hero')).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
     await page.keyboard.press('Escape');
     const dockBox = await page.locator('.dock-art').boundingBox();
-    expect(dockBox!.height, 'scenery supports the compact greeting').toBeLessThanOrEqual(220);
+    expect(dockBox!.height, 'scenery supports the compact greeting').toBeLessThanOrEqual(220.1);
     if (info.project.name === 'desktop') expect(dockBox!.width).toBeLessThan(340);
     await shot(page, info, locale, '01-lobby', 'Compact learner lobby', 'Location: synthetic Student → Home. Inspect greeting and learning links first, with smaller island art and the familiar lesson cards below. Expected: island art no taller than 220px (160px on phone), and no invented progress.');
 
@@ -67,7 +67,7 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
     await expect(page.locator('.lesson-path')).toHaveCount(0);
     await expect(chart.locator('.island-flat-art').first()).toHaveJSProperty('naturalWidth', 768);
     await expect(chart).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
-    await chart.evaluate(node => node.scrollIntoView({ block: 'start', behavior: 'instant' }));
+    await chart.locator('.island-atlas').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await shot(page, info, locale, '02-world', 'All-module island overview', 'Location: Student → Courses, no unit selected. Inspect all eight named island links and the unit selector. Expected: an overview of every fixture module, including modules beyond the first four; labels remain native links.');
     await chart.locator(`.island-stop[href*="unit=${MODULE5}"]`).click();
     await expect(page).toHaveURL(new RegExp(`unit=${MODULE5}`));

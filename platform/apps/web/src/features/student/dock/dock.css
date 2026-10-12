@@ -14,7 +14,7 @@
 @media(prefers-reduced-motion:no-preference){html:not([data-motion=calm]) .dock-hero:not([data-paused]) .dock-explorer [data-life=eyes]{animation:dock-blink 5.6s ease-in-out infinite}}
 @keyframes dock-blink{0%,91%,97%,100%{transform:scaleY(1)}94%{transform:scaleY(.12)}}
 @media(max-width:950px){.dock-hero{gap:16px;padding:20px;grid-template-columns:minmax(0,1fr) 220px}.dock-highlights{flex-wrap:wrap}.dock-speech{flex-basis:100%}}
-@media(max-width:700px){.dock-hero{grid-template-columns:minmax(0,1fr);padding:16px}.dock-art{height:160px}.dock-explorer{right:8%;bottom:6%}.dock-explorer .explorer-avatar{width:72px;height:72px}.dock-content h1{font-size:26px}.dock-controls{width:100%}.dock-controls button{flex:1}}
+@media(max-width:700px){.dock-hero{grid-template-columns:minmax(0,1fr);padding:16px}.dock-art{height:160px}.dock-explorer{right:8%;bottom:6%}.dock-explorer .explorer-avatar{width:72px;height:72px}.dock-content h1{font-size:26px}.dock-controls{width:100%}.dock-controls button{flex:0 1 auto}}
 @media(prefers-reduced-motion:reduce){.dock-explorer,.dock-explorer [data-life=eyes]{animation:none!important}}
 /* A single native transition surface; controls remain real DOM, unsupported browsers keep their usual cut. */
 main[data-learner]{view-transition-name:learner-page}

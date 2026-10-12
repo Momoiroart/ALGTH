@@ -7,6 +7,7 @@ export const studentEn = {
   chartWhyLocked: 'Why is this locked?', chartCompleted: (count: number) => `${count} ${count === 1 ? 'lesson finished' : 'lessons finished'}. Your route is updated.`,
   chartOpened: (count: number) => `${count} ${count === 1 ? 'lesson is' : 'lessons are'} now open for your class.`,
   dockPause: 'Pause motion and highlights', dockPlay: 'Play motion and highlights', dockNext: 'Next highlight',
+  dockPauseShort: 'Pause', dockPlayShort: 'Play',
 
   loading: 'Opening your space…', loadError: 'We could not load this yet.', tryAgain: 'Try again',
   explorer: 'Your explorer', nextDiscovery: 'Your next discovery', hello: (name: string) => `Hello, ${name}`,

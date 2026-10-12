@@ -27,7 +27,7 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); vi.unstubAllGlobals(); });
 const show = () => act(async () => root.render(createElement(DockHero, { friend: 'tumtum', t: studentEn, lines: ['One', 'Two'], children: createElement('a', { href: '/learn/courses' }, 'Learn') })));
 const frame = () => act(async () => { const current = [...frames.values()]; frames.clear(); current.forEach(fn => fn(0)); });
-const click = (text: string) => act(async () => { const button = find(container, node => node.nodeName === 'BUTTON' && node.textContent === text)!; (reactProps(button).onClick as () => void)(); });
+const click = (text: string) => act(async () => { const button = find(container, node => node.nodeName === 'BUTTON' && (node.attributes['aria-label'] === text || node.textContent === text))!; (reactProps(button).onClick as () => void)(); });
 
 describe('the dock lifecycle, without a GPU or database', () => {
   it('paints links first; loads after two frames, pauses and frees the scene on calm mode', async () => {

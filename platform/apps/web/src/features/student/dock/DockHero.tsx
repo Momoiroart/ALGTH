@@ -69,7 +69,7 @@ export function DockHero({ friend, avatar, lines, t, children }: {
         <ul>{lines.map((text, index) => <li key={index} hidden={!calm && index !== active}>{text}</li>)}</ul>
       </div>
       {!calm && <div className="dock-controls">
-        <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.dockPlay : t.dockPause}</button>
+        <button type="button" aria-label={paused ? t.dockPlay : t.dockPause} aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.dockPlayShort : t.dockPauseShort}</button>
         {lines.length > 1 && <button type="button" onClick={() => setLine(current => (current + 1) % lines.length)}>{t.dockNext}<ChevronRight size={18} aria-hidden="true"/><small aria-hidden="true">{active + 1}/{lines.length}</small></button>}
       </div>}
     </div>
