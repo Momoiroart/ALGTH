@@ -247,7 +247,12 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         const renderStart = performance.now(); renderer.render(scene, camera);
         canvas.dataset.renderMs = (performance.now() - renderStart).toFixed(2); canvas.dataset.fps = (1000 / gap).toFixed(1);
         canvas.dataset.tier = tier; canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.calls = String(renderer.info.render.calls);
-        const pos = targets[index]!; projected.copy(pos); projected.y = islands[index]!.position.y + .25; projected.project(camera);
+        const pos = targets[index]!; projected.copy(pos);
+        // The front fan occupies Wun's former feet anchor. Put its Meet control
+        // ahead of the whole group so the DOM button cannot cover a slime face.
+        if (index === 1 && viewportWidth > 900) projected.copy(islands[1]!.position).add(new THREE.Vector3(.2, .25, 3.8));
+        else projected.y = islands[index]!.position.y + .25;
+        projected.project(camera);
         cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: activeStop === index && loadStatus === 'ready' && projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
         host.dataset.journeyRender = 'webgl2'; host.dataset.tier = tier; host.dataset.progress = p.toFixed(5);
         host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);

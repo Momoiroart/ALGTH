@@ -4,6 +4,7 @@ import { JourneyQuality, JourneyRail } from './rail';
 import { mountJourney, ROUTE_TRIANGLE_RESERVE, type JourneyScene, type JourneyView } from './scene';
 import { STOP_MODELS, type StopAssets, type StopIndex } from './assetManager';
 import { MODEL_NAMES, type JourneyModels } from './models';
+import { MEADOW_SLIME_SPOTS } from './stationLife';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
 const rendered = vi.hoisted(() => ({ antialias: false, ratios: [] as number[], disposals: 0, contexts: 0, scene: null as unknown, camera: null as unknown }));
@@ -165,6 +166,26 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       // CSS puts the 44px control 20px beneath this ground anchor.
       expect(anchor.y + 20).toBeGreaterThan(Math.max(...screenY) - 20);
       expect(anchor.y + 64).toBeLessThan(436);
+    }
+  });
+  it('keeps the desktop Meet Wun control clear of every front-fan slime face', async () => {
+    const THREE = await import('three'), quality = new JourneyQuality(); quality.limit('low');
+    const width = 1440, height = 824, p = await mount(quality, width, height); await frame(100);
+    p.rail.go(1, true); p.scene.wake();
+    for (let f = 1; f < 120; f++) { p.scene.wake(); await frame(100 + f * 16.67); }
+    const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
+    const island = scene.getObjectByName('wun-friend')!.parent!;
+    const anchor = p.layout.mock.calls.at(-1)![0];
+    for (const [x, z] of MEADOW_SLIME_SPOTS) {
+      const corners: Three.Vector3[] = [];
+      for (const dx of [-.25, .25]) for (const y of [.52, .93]) for (const dz of [.1, .4]) {
+        corners.push(island.localToWorld(new THREE.Vector3(x + dx, y, z + dz)).project(camera));
+      }
+      const xs = corners.map(v => (1 + v.x) * width / 2), ys = corners.map(v => (1 - v.y) * height / 2);
+      // Actual control has a 20px downward CSS offset; allow a 140x44 box.
+      const overlaps = anchor.x + 70 > Math.min(...xs) && anchor.x - 70 < Math.max(...xs)
+        && anchor.y + 64 > Math.min(...ys) && anchor.y + 20 < Math.max(...ys);
+      expect(overlaps, `button must not cover slime ${x},${z}`).toBe(false);
     }
   });
   it.each([[834, 1036], [390, 778]])('keeps Tao and the carriage inspection point above the compact panel at %dx%d', async (width, height) => {
