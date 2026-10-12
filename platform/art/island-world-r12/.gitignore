@@ -28,3 +28,12 @@ posn-garden-seams-inspect.glb
 posn-meadow-layout-*.blend
 posn-meadow-raw.glb
 posn-meadow-inspect.glb
+posn-train-authored.blend
+posn-train-r12-authored.blend
+posn-train-raw.glb
+posn-train-inspect.glb
+posn-train-stage.glb
+posn-train-stage-decoded.glb
+posn-train-restored.glb
+posn-train-tight-candidate.glb
+posn-train-tight-report.json

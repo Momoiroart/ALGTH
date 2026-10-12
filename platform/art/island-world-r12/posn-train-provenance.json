@@ -1,0 +1,35 @@
+{
+  "author": "Project-original authored Lantern Station level; native Blender components and deliberate fixed composition",
+  "originalComponents": {
+    "source": "D:\\prototype1\\review\\2026-10-12_props-r11\\authored\\station-library\\station-library-authored.blend",
+    "sha256": "ce7b00592e796514e91db43d50646f1deee07f70d65b80ff7225f12422e9f6bb"
+  },
+  "files": {
+    "posn-train-final-authored.blend": {
+      "sha256": "1712b2ae3075b064f0222909afc800213fdcddc783d019193e97e08fbf45c33b",
+      "bytes": 255313
+    },
+    "posn-train-delivery.blend": {
+      "sha256": "547dcfd621b5043f745e5615eab39d8d521a2f9f0acbbddf71068c65bf27d116",
+      "bytes": 325919
+    },
+    "posn-train-packed.glb": {
+      "sha256": "575d7d37028f70ed9e80f25e526a1a997037a833bd96620a642360feb3e15366",
+      "bytes": 209484
+    },
+    "posn-train-manifest.json": {
+      "sha256": "de5a0ab49be67d346cc42a3b9601517b18eb3e04f65a7d758c7a1444ae473ed0",
+      "bytes": 939
+    },
+    "posn-train-pack-report.json": {
+      "sha256": "f107903c572f9e9c5426338f0619b16dd1d48b80e9f7b586059ace57f1fd1923",
+      "bytes": 396
+    }
+  },
+  "reproduction": "platform/scripts/art/island-world-r12/POSN_TRAIN.md",
+  "paidCalls": 0,
+  "textures": 0,
+  "sourceScene": "POSN Train R12 Corrected Authoring",
+  "delivery": "Static environment and independent neutral cargo/lamp templates; no actors, answers or progression baked",
+  "limits": "Offline actual packed-art inspection only; runtime integration/device/auth/hosted checks are separate"
+}
