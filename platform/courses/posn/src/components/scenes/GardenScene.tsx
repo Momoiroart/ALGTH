@@ -305,7 +305,19 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // The 3D field shows only once its first frame is drawn; until then the sprite garden stays (no blank, Relief 01:20 P2 61).
   const [threeReady, setThreeReady] = useState(false);
   const [layout, setLayout] = useState<GardenLayout | null>(null);
-  const takeLayout = (next: GardenLayout) => setLayout(was => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  const takeLayout = (next: GardenLayout) => {
+    const scene = sceneRef.current, field = scene?.querySelector('.garden-field');
+    // Distant labels must not show through the translucent code chip or between variable cards.
+    // Measure the actual wrapped HUD, including Thai/phone layouts, in the canvas coordinate space.
+    const top = field?.getBoundingClientRect().top ?? 0;
+    const hudBottom = Math.max(0, ...Array.from(scene?.querySelectorAll(':scope > .garden-packets, :scope > .garden-sum') ?? [])
+      .map(element => element.getBoundingClientRect().bottom - top));
+    const clear = { ...next,
+      plots: Object.fromEntries(Object.entries(next.plots).filter(([, point]) => point.y - 24 >= hudBottom)),
+      stakes: next.stakes.filter(point => point.y - 14 >= hudBottom),
+    };
+    setLayout(was => (JSON.stringify(was) === JSON.stringify(clear) ? was : clear));
+  };
   const shown3d = three && threeReady && !!layout;
   // The first-visit tour (once per device; Esc, any key or a tap skips it, and typing is never blocked).
   const [tour, setTour] = useState<Tour>(null);

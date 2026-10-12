@@ -51,6 +51,13 @@ for (const locale of ['en', 'th'] as const) test(`authored garden late worksheet
       const currentPlot = page.locator(`${MAIN} .garden-plot[data-stop="${row}"]`);
       await expect(currentPlot).toHaveAttribute('aria-current', 'step');
       await expect(currentPlot).toHaveAttribute('tabindex', '0');
+      const hudClear = await page.locator(`${MAIN} .trace-garden`).evaluate(scene => {
+        const bottom = Math.max(...Array.from(scene.querySelectorAll(':scope > .garden-packets, :scope > .garden-sum'))
+          .map(element => element.getBoundingClientRect().bottom));
+        return Array.from(scene.querySelectorAll('.garden-overlay .garden-plot, .garden-overlay .garden-tag, .garden-overlay .garden-stake'))
+          .every(element => element.getBoundingClientRect().top >= bottom - 1);
+      });
+      expect(hudClear, 'Distant plot text must not alter the visible code or variable HUD').toBe(true);
       expect(Number(state.tris)).toBeLessThanOrEqual(state.tier === 'low' ? 60000 : 120000);
       expect(Number(state.calls)).toBeLessThanOrEqual(state.tier === 'low' ? 60 : 90);
       (record.rows as unknown[]).push({ row, start, stops, ...state });
