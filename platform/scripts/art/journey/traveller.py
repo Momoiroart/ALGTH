@@ -38,12 +38,15 @@ report = {'source': o.source.name, 'sourceSha256': sha(o.source), 'tool': 'gltfp
 baseline = o.scratch / 'traveller-before-seams.glb'
 decoded = o.scratch / 'traveller-before-seams-decoded.glb'
 repaired = o.scratch / 'traveller-seams.glb'
+filtered = o.scratch / 'traveller-filtered.glb'
 shutil.copyfile(target, baseline)
 here = Path(__file__).resolve().parent
 subprocess.run(['node', str(here / 'unpack.mjs'), str(baseline), str(decoded)], check=True)
 subprocess.run([sys.executable, str(here / 'traveller_normals_candidate.py'), '--source', str(baseline), '--decoded', str(decoded), '--out', str(repaired)], check=True)
 report['normalRepair'] = json.loads(repaired.with_suffix('.json').read_text())
-shutil.copyfile(repaired, target)
+subprocess.run([sys.executable, str(here / 'traveller_sampler.py'), '--source', str(repaired), '--out', str(filtered)], check=True)
+report['samplerRepair'] = json.loads(filtered.with_suffix('.json').read_text())
+shutil.copyfile(filtered, target)
 report.update(bytes=target.stat().st_size, sha256=sha(target))
 assert report['bytes'] < 350 * 1024
 (o.out / 'manifest.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')

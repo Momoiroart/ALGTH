@@ -190,11 +190,16 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
  expect(createHash('sha256').update(asset.bin.subarray(0,210844)).digest('hex')).toBe('e4080b5ddfa587177a20a6092fe9d7d5c795fad96cb8613176bdda6051b93c0c');
  expect(createHash('sha256').update(asset.bin.subarray(imageEnd,210844)).digest('hex')).toBe(originalSkinAndClips);
  expect(pin.geometryAnimationSha256).toBe(originalSkinAndClips);
- // Removing only the appended normal descriptor reconstructs every old position,
+ // Traveller-only filtering changes metadata, never texture/model/normal bytes.
+ expect(asset.doc.samplers).toEqual([{magFilter:9729,minFilter:9729}]);
+ expect(createHash('sha256').update(asset.bin).digest('hex')).toBe('517dd49ef90010d23e9447b8fa6b6dedf8372ae27785a2b6f3114f053fdb6b3a');
+ expect(pin.samplerRepair.wholeBinaryByteIdentical).toBe(true);
+ // Restore the explicit normal/sampler changes to reconstruct every old position,
  // UV, joint, skin, animation, material and node binding; no hidden rebinding.
  const original=structuredClone(asset.doc);
  expect(original.accessors).toHaveLength(57);expect(original.bufferViews).toHaveLength(12);
  original.meshes[0].primitives[0].attributes.NORMAL=1;
+ original.samplers[0].minFilter=9987; // Restore the one separately qualified sampler change.
  original.accessors.length=56;original.bufferViews.length=11;original.buffers[0].byteLength=210844;
  expect(createHash('sha256').update(JSON.stringify(original)).digest('hex')).toBe('474994f55c76bfca15b56b94b02645d7b64d2f174ab6ec930d1483c28f21df6e');
  await MeshoptDecoder.ready;

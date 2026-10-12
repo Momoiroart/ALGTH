@@ -101,6 +101,6 @@ report = {'source': str(args.source), 'sourceSha256': hashlib.sha256(args.source
           'originalPayloadByteIdenticalPrefix': True, 'changes': records,
           'originalBinaryBytes': len(original), 'originalBinarySha256': hashlib.sha256(original).hexdigest(),
           'originalDocumentSha256': original_document_sha, 'originalAccessorCount': original_accessors, 'originalViewCount': original_views,
-          'protected': 'Positions, UVs, indices, textures, skins and animation data unchanged. Original normals remain across >30degree or >12RGB channel seams. Approved only for shading seams; residual painted streaks remain.'}
+          'protected': 'Positions, UVs, indices, textures, skins and animation data unchanged. Original normals remain across >30degree or >12RGB channel seams. Shading-only repair; separate sampler qualification addresses atlas filter bleed.'}
 args.out.with_suffix('.json').write_text(json.dumps(report, indent=2) + '\n')
 print(json.dumps(report))
