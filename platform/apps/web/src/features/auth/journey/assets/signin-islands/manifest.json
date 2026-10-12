@@ -46,10 +46,10 @@
       "friend": "tumtum",
       "width": 1800,
       "height": 1600,
-      "bytes": 137468,
-      "sha256": "0dc03e48c33d5b66f61cda589119dc9a4a7652d82dce3ee0e21da7c14d1c1757",
-      "renderSha256": "f57b36bbc6f89f4a4f9efb64258e979799c874dc362bd37fcd2b7820199771f7",
-      "servedIndexSha256": "4c25fcb91777668caa79b5113c83692e70211d2f4317c270eece5a315f08d545",
+      "bytes": 137304,
+      "sha256": "5f3d3d02468dcedb19daf5688c2ce1895c77b845e6a5626e7f3107ab404268e3",
+      "renderSha256": "caf318d905dfcb09df35807b23b6cdaa9cd40f2949b12c8162df2814bc07d580",
+      "servedIndexSha256": "27cce88f56f9be7e1b43d60cf53471637d9854ea65cb7be8f7eba66ebe0125e0",
       "capturedAssets": [
         {
           "file": "island-world-r12/garden.glb",
@@ -57,7 +57,7 @@
         },
         {
           "file": "characters-r2/tumtum.glb",
-          "sha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0"
+          "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998"
         },
         {
           "file": "runtime/boat.glb",
@@ -75,7 +75,7 @@
       "environmentSource": "island-world-r12/garden.glb",
       "environmentSha256": "b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615",
       "characterSource": "characters-r2/tumtum.glb",
-      "characterSha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0"
+      "characterSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998"
     },
     {
       "friend": "tao",
