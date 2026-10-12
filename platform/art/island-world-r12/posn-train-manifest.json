@@ -1,8 +1,8 @@
 {
-  "sha256": "575d7d37028f70ed9e80f25e526a1a997037a833bd96620a642360feb3e15366",
-  "bytes": 209484,
+  "sha256": "c45aa7fa8e15ac7d3e33618b4207b2760364fa7d7e2abaa73f946dd41cac99a8",
+  "bytes": 209568,
   "environment": {
-    "triangles": 12872,
+    "triangles": 12894,
     "draws": 3
   },
   "cargo": {
@@ -14,7 +14,7 @@
     "draws": 1
   },
   "textureCount": 0,
-  "lessonLowWithFourCarsAnd1000Fx": 58187,
+  "lessonLowWithFourCarsAnd1000Fx": 58209,
   "groundBounds": {
     "min": [
       -12.372581356400001,

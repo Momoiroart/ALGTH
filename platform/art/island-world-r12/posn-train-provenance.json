@@ -6,23 +6,23 @@
   },
   "files": {
     "posn-train-final-authored.blend": {
-      "sha256": "1712b2ae3075b064f0222909afc800213fdcddc783d019193e97e08fbf45c33b",
-      "bytes": 255313
+      "sha256": "a597da6f2c63ccb82d251ee8783cdb3b2a297da01a0c3d17caa2e9edff29e832",
+      "bytes": 238146
     },
     "posn-train-delivery.blend": {
-      "sha256": "547dcfd621b5043f745e5615eab39d8d521a2f9f0acbbddf71068c65bf27d116",
-      "bytes": 325919
+      "sha256": "8ad85e63fb1ef41dff56d5fbe5e716fbadef971a48ebb8ed0f491107c4e930e9",
+      "bytes": 309527
     },
     "posn-train-packed.glb": {
-      "sha256": "575d7d37028f70ed9e80f25e526a1a997037a833bd96620a642360feb3e15366",
-      "bytes": 209484
+      "sha256": "c45aa7fa8e15ac7d3e33618b4207b2760364fa7d7e2abaa73f946dd41cac99a8",
+      "bytes": 209568
     },
     "posn-train-manifest.json": {
-      "sha256": "de5a0ab49be67d346cc42a3b9601517b18eb3e04f65a7d758c7a1444ae473ed0",
+      "sha256": "26020f5b59b8f92e9601ae1da837e4ef7e14f5d877a88bb0d8ed27fddf97d9f9",
       "bytes": 939
     },
     "posn-train-pack-report.json": {
-      "sha256": "f107903c572f9e9c5426338f0619b16dd1d48b80e9f7b586059ace57f1fd1923",
+      "sha256": "6d397a2bbb32ce511236e539e0c480603cbbdd22199cf84a9a7d71be2a3ca927",
       "bytes": 396
     }
   },

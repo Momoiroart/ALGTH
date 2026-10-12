@@ -22,3 +22,13 @@ node platform/scripts/art/island-world-r12/check_posn_train.mjs
 The exact lesson inspection camera is Three.js eye`(.4,3.038,4.736)`, target`(.4,1.35,.2)`, verticalFOV38. The renderer checks360×168,744×168 and600×300 in addition to four whole-asset views. Blender maps this to eye`(.4,-4.736,3.038)`, target`(.4,-.2,1.35)`.
 
 This is offline model proof. Runtime activation, rendered actor/cargo interaction, bilingual device pictures, persistence and hosted acceptance are separate. Parent GPT owns runtime wiring and the existing numbered review deck; no database, merge, deployment or paid generation is performed by these scripts.
+
+## R14 station gable repair
+
+The lesson station's two tiled slopes had no front/rear gable wall. The guest station had already gained separate closures, but these were absent from the lesson native source. Geometry rays through the upper front wall returned no hit even with both material sides enabled: this was missing geometry, not renderer transparency or lighting. Existing camera, budget and contact tests did not test roof enclosure.
+
+`repair_posn_train_gables.py` reuses the original guest panel material and closes both lesson ends with solid panels fitted to the measured shallow eave/ridge profile. Run it once on `posn-train-final-authored.blend` before the export/pack commands above. The finished native file already contains the repair. It does not change actors, camera, roof tile placement, cargo or lesson behavior.
+
+Reproduction ledger: original packed closure test failed at x2.65/height2.5/front; a first triangular insert closed the center but left shoulder openings; fitted panels and expanded 30-ray coverage close both ends. The 27 affected Train unit tests, workspace typecheck, 49 Tao contact samples and packed budgets pass. Seven exact-packed native views were generated; front lesson and rear views were author-inspected. Root owns the subsequent browser confirmation.
+
+Final packed asset: 209,568 bytes; environment 12,894 triangles/3 draws, four-car Low total 58,209/60,000; no textures. SHA256 `c45aa7fa8e15ac7d3e33618b4207b2760364fa7d7e2abaa73f946dd41cac99a8`. Native evidence: `review/2026-10-13_train-roof-r14/native-final/`. The new test `closes both station roof gables with solid authored panels` exercises actual delivered geometry at both ends across five horizontal positions and three heights.

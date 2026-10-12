@@ -119,16 +119,31 @@ it.each([[627, 190], [360, 168]])('frames the packed roof, Tao and four car labe
   }
 });
 
+it('closes both station roof gables with solid authored panels', () => {
+  const decoration = asset.scene.getObjectByName('train-decoration')!;
+  decoration.updateMatrixWorld(true);
+  decoration.traverse(node => { if (node instanceof THREE.Mesh) {
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materials) material.side = THREE.DoubleSide;
+  }});
+  for (const height of [2.5, 2.7, 2.9]) for (const x of [2, 2.4, 2.9, 3.4, 3.8]) {
+    for (const [start, direction, near, far] of [[-1, -1, -3.1, -2.7], [-6, 1, -4.95, -4.6]]) {
+      const hits = new THREE.Raycaster(new THREE.Vector3(x, height, start), new THREE.Vector3(0, 0, direction)).intersectObject(decoration, true);
+      expect(hits.some(hit => hit.point.z >= near && hit.point.z <= far), `gable closure at ${x}/${height}/${start}`).toBe(true);
+    }
+  }
+});
+
 it('ships the qualified native pin and accounts for each downloaded model and atlas once', () => {
   const environment = read('train-environment-r12.glb');
-  expect(sha(environment.bytes)).toBe('575d7d37028f70ed9e80f25e526a1a997037a833bd96620a642360feb3e15366');
+  expect(sha(environment.bytes)).toBe('c45aa7fa8e15ac7d3e33618b4207b2760364fa7d7e2abaa73f946dd41cac99a8');
   expect(sha(environment.bytes)).toBe(sha(read('posn-train-packed.glb', art).bytes));
-  expect(environment.bytes.length).toBe(209484);
+  expect(environment.bytes.length).toBe(209568);
   expect(environment.doc.images ?? []).toEqual([]);
   const models = ['tao.glb', 'train-engine.glb', 'train-cart.glb'].map(name => read(name));
   // Four instanced carts share one download/atlas; authored scenery bypasses both legacy station URLs.
   const transfer = models.reduce((sum, model) => sum + model.bytes.length, environment.bytes.length);
-  expect(transfer).toBe(1355148); // GLBs only; not a whole-route JS/decoder/network claim.
+  expect(transfer).toBe(1355232); // GLBs only; not a whole-route JS/decoder/network claim.
   expect(transfer).toBeLessThan(2.5 * 1024 * 1024);
   // Four128x96 learner text maps plus a conservative256KiB for soft/blob/ramp textures.
   const textures = models.reduce((sum, model) => sum + textureBytes(model), 4 * 128 * 96 * 4 * 4 / 3 + 256 * 1024);
@@ -139,7 +154,7 @@ it('ships the qualified native pin and accounts for each downloaded model and at
 it('mounts the actual packed templates and keeps the complete four-car cast within Low', () => {
   const scene = new THREE.Scene(), environment = mountTrainEnvironment({ scene, tier: 'low' } as Stage, asset);
   const fixed = cost(environment.root);
-  expect(fixed).toEqual({ triangles: 12872, calls: 3 });
+  expect(fixed).toEqual({ triangles: 12894, calls: 3 });
   expect(environment.root.getObjectByName('train-cargo')).toBeUndefined();
   expect(environment.root.getObjectByName('train-detector-lamp')).toBeUndefined();
   const crate = environment.crateGeometry, lamp = environment.lampGeometry;
@@ -150,7 +165,7 @@ it('mounts the actual packed templates and keeps the complete four-car cast with
   expect(lamp.boundingBox!.getCenter(new THREE.Vector3()).length()).toBeLessThan(.02);
   const tao = modelCost(read('tao.glb').doc), engine = modelCost(read('train-engine.glb').doc), cart = modelCost(read('train-cart.glb').doc);
   const total = fixed.triangles + tao.triangles + engine.triangles + 4 * cart.triangles + 4 * 44 + 44 + 1000;
-  expect(total).toBe(58187); expect(total).toBeLessThanOrEqual(60000);
+  expect(total).toBe(58209); expect(total).toBeLessThanOrEqual(60000);
   // Count four carts separately as a conservative upper bound; runtime instances their parts in one draw each.
   const calls = fixed.calls + tao.calls + engine.calls + 4 * cart.calls + 4 + 1 + 10;
   expect(calls).toBe(24); expect(calls).toBeLessThanOrEqual(60);
