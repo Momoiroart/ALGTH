@@ -12,15 +12,19 @@ export type ChartScene = { update(view: ChartView): void; setPaused(paused: bool
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void): ChartScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power' });
-  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#92bfcb');
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor('#92bfcb');
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
   const target = new THREE.Vector3(), destination = new THREE.Vector3();
   let zoomTo = 1, aspect = 1.6, columns = 3;
-  const light = new THREE.DirectionalLight('#fff0d1', 2.4); light.position.set(-5, 12, 9);
-  scene.add(light, new THREE.HemisphereLight('#d5e5f3', '#5c6c67', 2.2));
+  const light = new THREE.DirectionalLight('#fff0d1', 2.7); light.position.set(-8, 15, 10);
+  light.castShadow = true; light.shadow.mapSize.set(2048,2048); light.shadow.bias = -.0002; light.shadow.normalBias = .025;
+  Object.assign(light.shadow.camera,{left:-16,right:16,top:12,bottom:-12,near:.5,far:60});
+  const fill = new THREE.DirectionalLight('#c9e2ff', .7); fill.position.set(9,5,-6);
+  scene.add(light,light.target,fill,new THREE.HemisphereLight('#e3f0ff', '#68776a', 1.35));
   const waterGeo = new THREE.PlaneGeometry(600, 600), waterMat = new THREE.MeshStandardMaterial({ color: '#92bfcb', roughness: .7 });
-  const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; scene.add(water);
+  const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; water.receiveShadow = true; scene.add(water);
   const markerGeo = new THREE.SphereGeometry(.1, 8, 6), stoneGeo = new THREE.CylinderGeometry(.12, .16, .08, 8);
   const lit = new THREE.MeshBasicMaterial({ color: '#ffe8a6' }), dark = new THREE.MeshStandardMaterial({ color: '#667f85' }), open = new THREE.MeshStandardMaterial({ color: '#fff2d4' });
   const routeMat = new THREE.LineDashedMaterial({ color: '#e6f2e9', dashSize: .22, gapSize: .28 });
@@ -39,17 +43,18 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   })();
   let loop: RenderLoop | undefined, disposed = false, paused = false, time = 0, view = initial;
   let islandAssets: THREE.Object3D[] = [];
-  const guides = new Map<string, { root: THREE.Object3D; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; wave?: THREE.AnimationAction }>();
+  const guides = new Map<string, { root: THREE.Object3D; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; wave?: THREE.AnimationAction; activity?: THREE.AnimationAction; stage: THREE.Group; nextAction: number; phase: string }>();
   const islandGroups = new Map<string, THREE.Object3D>();
   let settledSelection: string | null = null, lastSettled: string | undefined;
-  let boatY = 0, actorY = 0, tier: Tier = 'medium', generation = 0, cameraGeneration = 0, lastBeat = -1;
+  let lifeTick = 0;
+  let boatY = 0, tier: Tier = 'medium', generation = 0, cameraGeneration = 0, lastBeat = -1;
   let positions = atlasPositions(view.units.length), moving = false;
   const detailedNow = () => !view.selected && view.units.length <= 3 ? new Set(view.units.map(unit => unit.id)) : detailedIslands(view.units, view.selected, tier === 'low');
   const finishArrival = () => {
     settledSelection = view.selected; layout();
     if (lastSettled !== view.selected) {
       lastSettled = view.selected;
-      if (!paused) guides.forEach(({root,wave,idle}) => { if (root.visible && wave) { wave.reset().play(); if (idle) wave.crossFadeFrom(idle,.25,false); } });
+      if (!paused && view.selected) guides.forEach(guide => { if (guide.root.visible && guide.wave) { guide.activity?.stop(); guide.phase='greeting'; guide.wave.reset().play(); if (guide.idle) guide.wave.crossFadeFrom(guide.idle,.4,false); } });
       settled?.(view.selected);
     }
   };
@@ -103,11 +108,16 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   function layout() {
     if (!islandAssets.length || disposed) return;
     islands.clear(); islandGroups.clear(); ++generation;
+    // Overview keeps the 120k geometry budget; shadow passes are reserved for the focused island.
+    renderer.shadowMap.enabled = tier !== 'low' && !!view.selected && settledSelection === view.selected;
+    light.position.set(destination.x-8,15,destination.z+10); light.target.position.copy(destination);
     positions = atlasPositions(view.units.length, columns, aspect);
     const detailed = detailedNow();
     const points: THREE.Vector3[] = [];
-    boat.visible = false; actor.visible = !!view.selected && settledSelection === view.selected;
+    boat.visible = false; actor.visible = !view.selected ? tier !== 'low' : settledSelection === view.selected;
+    actor.position.set(0,0,0);
     guides.forEach(({root}) => { root.visible = false; });
+    const placed = new Set<string>();
     const lamps: THREE.Mesh[] = [];
     view.units.forEach((unit, index) => {
       const { x, z } = positions[index]!;
@@ -129,15 +139,25 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
           stone.position.set(point.x * .45, .12, (point.z - 2.5) * .22); group.add(stone);
 
         });
+      }
+      if (unit.id === view.selected || (!view.selected && detailed.has(unit.id))) {
         const selectedGuides = unit.scene === 'garden' ? ['tumtum','mok'] : [learningGuide(unit.scene ?? 'unknown')];
-        actor.position.set(x, .15, z + 1.35); actorY = .15;
-        selectedGuides.forEach((name,i) => { const guide = name && guides.get(name); if (guide) { guide.root.visible = true; guide.root.position.x = selectedGuides.length > 1 ? (i===0 ? -.65 : .9) : 0; } });
+        selectedGuides.forEach((name,i) => {
+          const guide = name && guides.get(name);
+          if (guide && name && !placed.has(name)) {
+            placed.add(name); guide.root.visible = true;
+            guide.stage.position.set(x + (selectedGuides.length > 1 ? (i===0 ? -.65 : .9) : 0), .15, z + 1.35);
+            guide.stage.scale.setScalar(view.selected ? 1 : .78);
+          }
+        });
       }
     });
     route.geometry.dispose(); route.geometry = new THREE.BufferGeometry().setFromPoints(points); route.computeLineDistances();
     canvas.dataset.units = view.units.map(unit => unit.id).join(' '); canvas.dataset.currentUnit = view.units.find(unit => unit.current)?.id || '';
     canvas.dataset.view = view.selected ? 'island' : 'world';
-    canvas.dataset.guide = [...guides].filter(([,guide])=>actor.visible && guide.root.visible).map(([name])=>name).join(' ');
+    canvas.dataset.guide = [...guides].filter(([,guide])=>!!view.selected && actor.visible && guide.root.visible).map(([name])=>name).join(' ');
+    canvas.dataset.tier = tier;
+    canvas.dataset.overviewGuides = !view.selected && actor.visible ? [...guides].filter(([,g])=>g.root.visible).map(([name])=>name).join(' ') : '';
     canvas.dataset.settled = String(settledSelection === view.selected);
     if (loop && !paused && lamps.length && view.changed?.key !== lastBeat) {
       lastBeat = view.changed?.key ?? -1;
@@ -153,10 +173,19 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     loop?.wake();
   }
   function life(delta: number) {
+    if (paused || disposed) return;
+    canvas.dataset.lifeTick = String(++lifeTick);
     time += Math.min(.1, delta); const pose = lifePose(time);
     boat.position.y = boatY + pose.bob; boat.rotation.z = pose.bob * .2;
-    actor.position.y = actorY + pose.bob * .2; actor.rotation.y = pose.glance; actor.scale.y = 1 + pose.breath;
-    guides.forEach(({root,mixer})=> { if (actor.visible && root.visible) mixer.update(Math.min(.1,delta)); });
+    guides.forEach((guide,name)=> {
+      if (!actor.visible || !guide.root.visible) return;
+      if (name==='mok') { guide.stage.position.y = .15 + pose.bob * .5; guide.stage.rotation.y = pose.glance; }
+      if (guide.activity && time >= guide.nextAction && guide.phase === 'idle') {
+        guide.phase = 'working'; guide.activity.reset().play(); if (guide.idle) guide.activity.crossFadeFrom(guide.idle,.5,false);
+      }
+      guide.mixer.update(Math.min(.1,delta));
+    });
+    canvas.dataset.activities = [...guides].filter(([,g])=>actor.visible && g.root.visible).map(([name,g])=>`${name}:${g.phase}`).join(' ');
   }
   function dispose() {
     if (disposed) return; disposed = true; clearTimeout(timeout);
@@ -169,20 +198,28 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   request.promise.then(models => {
     if (disposed) return; clearTimeout(timeout);
     islandAssets = islandNames.map(name => {
-      const island = models[name].scene, size = new THREE.Box3().setFromObject(island).getSize(new THREE.Vector3());
+      const island = models[name].scene; island.traverse(object=>{if(object instanceof THREE.Mesh) {object.castShadow=true;object.receiveShadow=true;}});
+      const size = new THREE.Box3().setFromObject(island).getSize(new THREE.Vector3());
       island.scale.multiplyScalar(4.7 / Math.max(.01, size.x, size.z)); island.position.y = 0; island.rotation.y = -Math.PI / 4; return island;
     });
     const ship = models.boat.scene; fitHeight(ship, .8); boat.add(ship);
     for (const name of guideNames) {
-      const asset=models[name], root=asset.scene; fitHeight(root,name==='mok'?1.25:1.75); root.name=`chart-guide-${name}`; actor.add(root);
+      const asset=models[name], root=asset.scene; fitHeight(root,name==='mok'?1.25:1.75); root.name=`chart-guide-${name}`; const stage=new THREE.Group(); stage.add(root); actor.add(stage);
+      root.traverse(object=>{if(object instanceof THREE.Mesh) {object.castShadow=true;object.receiveShadow=true;}});
       const mixer=new THREE.AnimationMixer(root), clip=asset.animations.find(c=>c.name==='idle')??asset.animations[0], waveClip=asset.animations.find(c=>c.name==='wave');
       const idle=clip?mixer.clipAction(clip).play():undefined, wave=waveClip?mixer.clipAction(waveClip).setLoop(THREE.LoopOnce,1):undefined;
-      if(wave) {wave.clampWhenFinished=true; mixer.addEventListener('finished',event=>{if(event.action===wave) idle?.reset().play().crossFadeFrom(wave,.25,false);});}
-      guides.set(name,{root,mixer,idle,wave});
+      if(wave) wave.clampWhenFinished=true;
+      const activityName = name==='wun' ? 'count' : name==='tumtum' ? 'plant' : name==='tao' ? 'timetable' : '';
+      const activityClip=asset.animations.find(c=>c.name===activityName);
+      const activity=activityClip ? mixer.clipAction(activityClip).setLoop(THREE.LoopOnce,1) : undefined;
+      const guide={root,mixer,idle,wave,activity,stage,nextAction:1+guideNames.indexOf(name)*1.4,phase:'idle'};
+      mixer.addEventListener('finished',event=>{if(event.action===wave && wave) {idle?.reset().play().crossFadeFrom(wave,.5,false);guide.phase='idle';guide.nextAction=time+2;}});
+      if(activity) {activity.clampWhenFinished=true; mixer.addEventListener('finished',event=>{if(event.action===activity) {idle?.reset().play().crossFadeFrom(activity,.55,false);guide.phase='idle';guide.nextAction=time+3.5;}});}
+      guides.set(name,guide);
     }
     loop = createRenderLoop({ canvas, renderer, draw: () => renderer.render(scene, camera), deferProbe: true, onReady: ready, onLost: stop,
-      resize, onTier(next) { tier = next; layout(); applyCamera(); } });
-    tier = loop.tier; layout(); frameView(); loop.idle(paused ? null : life); loop.probe();
+      resize, onTier(next) { tier = next; renderer.shadowMap.enabled = tier !== 'low'; layout(); applyCamera(); } });
+    tier = loop.tier; renderer.shadowMap.enabled = tier !== 'low'; layout(); frameView(); loop.idle(paused ? null : life); loop.probe();
   }).catch(stop);
   return {
     update(next) {

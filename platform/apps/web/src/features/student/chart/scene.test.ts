@@ -9,6 +9,7 @@ const mocks = vi.hoisted(() => ({ options: null as RenderLoopOptions | null, tie
   dispose: vi.fn(), modelsDispose: vi.fn(), rendererDispose: vi.fn(), contextDispose: vi.fn(), render: vi.fn(), idle: vi.fn(), animate: vi.fn(), wake: vi.fn(), probe: vi.fn(), load: vi.fn(), ready: vi.fn(), fail: vi.fn(),
   assets: {} as Record<string, { scene: THREE.Object3D; animations: THREE.AnimationClip[] }> }));
 vi.mock('three', async original => ({ ...await original<typeof THREE>(), WebGLRenderer: class {
+  shadowMap = {enabled:false,type:0};
   setClearColor() {} render(...args: unknown[]) { mocks.render(...args); } dispose() { mocks.rendererDispose(); } forceContextLoss() { mocks.contextDispose(); }
 } }));
 vi.mock('@algorithmics/stage3d', () => ({ antialiasFor: () => false, createRenderLoop: (options: RenderLoopOptions) => { mocks.options = options; return { tier: mocks.tier, dispose: mocks.dispose, idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe }; } }));
@@ -149,4 +150,19 @@ it('keeps current packed overview and Garden pair below the 60k Low geometry cei
   const overview=['meadow','garden','train'].reduce((sum,name)=>sum+triangles(`island-world-r12/${name}.glb`),0)+triangles('runtime/boat.glb')+1000;
   const garden=triangles('island-world-r12/garden.glb')+triangles('characters-r2/tumtum.glb')+triangles('characters-r2/mok.glb')+1000;
   expect(overview).toBeLessThanOrEqual(60000);expect(garden).toBeLessThanOrEqual(60000);
+});
+
+it('cycles authored lore clips on Medium and freezes all life while paused',async()=>{
+  for(const [name,activity] of [['wun','count'],['tumtum','plant'],['tao','timetable']]) {
+    mocks.assets[name!]!.animations=[new THREE.AnimationClip('idle',2,[]),new THREE.AnimationClip(activity!,.6,[])];
+  }
+  const scene=mountChart(host,'wun',posn,mocks.ready,mocks.fail);await load();
+  expect(canvas.dataset.overviewGuides).toBe('wun tumtum mok tao');expect(canvas.dataset.guide).toBe('');
+  const tick=mocks.idle.mock.calls.at(-1)![0] as (dt:number)=>void;
+  for(let i=0;i<12;i++)tick(.1);
+  expect(canvas.dataset.activities).toContain('wun:working');
+  const before=canvas.dataset.lifeTick;scene.setPaused(true);tick(.1);expect(canvas.dataset.lifeTick).toBe(before);
+  scene.setPaused(false);tick(.1);expect(canvas.dataset.lifeTick).not.toBe(before);
+  mocks.options!.onTier!('low');expect(canvas.dataset.overviewGuides).toBe('');expect(canvas.dataset.tier).toBe('low');
+  scene.dispose();
 });
