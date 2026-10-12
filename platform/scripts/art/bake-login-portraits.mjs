@@ -50,7 +50,7 @@ try {
    writeFileSync(join(out, 'failure.json'), JSON.stringify({ friend: name, errors, blocked, servedIndexSha256, host: await page.locator('.journey-canvas').evaluate(node => ({...node.dataset})), body: await page.locator('body').innerText() }, null, 2));
    throw error;
   }
-  const environment = {wun:'island-world-r12/meadow.glb',tumtum:'island-world-r12/garden.glb',tao:'island-world-r12/train.glb',mok:'props-r3/fog.glb'}[name];
+  const environment = {wun:'island-world-r12/meadow.glb',tumtum:'island-world-r12/garden.glb',tao:'island-world-r12/train.glb',mok:'island-world-r12/fog.glb'}[name];
   await Promise.all(pendingResponses);
   const extras = name === 'wun' ? ['slime-r2/young.glb'] : name === 'tao' ? ['train-r2/engine.glb', 'train-r2/cart.glb'] : [];
   const assets = [environment, `characters-r2/${name}.glb`, 'runtime/boat.glb', 'traveller/traveller.glb', 'island-world-r12/route.glb', ...extras].map(file => ({file, sha256:sha(readFileSync('apps/web/src/features/auth/journey/assets/'+file))}));
