@@ -265,6 +265,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     return () => watch.disconnect();
   }, [wide]);
   const pinned = !wide && focusColumn !== null && gameOut;
+  const trainOwnership = useMemo(() => ({ snapshot: trainPlayback, pinned }), [trainPlayback, pinned]);
   // The pinned game takes the top of the screen after the box was scrolled into view, so bring the typed box back above the
   // keyboard once the pin is up (Relief 11:36: a phone with the keyboard up kept its last pixels under the keyboard).
   useEffect(() => {
@@ -676,7 +677,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
-          <TrainPlaybackContext.Provider value={trainPlayback}>
+          <TrainPlaybackContext.Provider value={trainOwnership}>
           <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}

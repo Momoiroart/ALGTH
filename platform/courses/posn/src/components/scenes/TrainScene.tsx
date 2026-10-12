@@ -12,7 +12,7 @@ import type { GameSceneProps } from './index.ts';
 import { island3d } from './islandGate.ts';
 import type { Train3D, TrainLayout, TrainSnapshot, TrainView } from './train3d.ts';
 
-export const TrainPlaybackContext = createContext<RefObject<TrainSnapshot | null> | null>(null);
+export const TrainPlaybackContext = createContext<{ snapshot: RefObject<TrainSnapshot | null>; pinned: boolean } | null>(null);
 
 /** Captain Tao and GPT's train for the 3D island (island-assets/provenance.json: Owner-approved models). */
 const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).href, engine: new URL('./island-assets/train-engine.glb', import.meta.url).href, carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href, station: new URL('./island-assets/station-library.glb', import.meta.url).href, stationLow: new URL('./island-assets/station-library-low.glb', import.meta.url).href, environment: new URL('./island-assets/train-environment-r12.glb', import.meta.url).href };
@@ -22,7 +22,7 @@ const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).
  * this scene already holds (the printed letters, the child's index, the Director-held mood). The letters stay DOM.
  */
 function Train3DView({ view, onLayout, onReady, onFail }: { view: TrainView; onLayout: (layout: TrainLayout) => void; onReady: () => void; onFail: () => void }) {
-  const local = useRef<TrainSnapshot | null>(null), shared = useContext(TrainPlaybackContext), playback = shared ?? local;
+  const local = useRef<TrainSnapshot | null>(null), shared = useContext(TrainPlaybackContext), playback = shared?.snapshot ?? local;
   const canvas = useRef<HTMLCanvasElement>(null);
   const made = useRef<Train3D | null>(null);
   const latest = useRef({ view, onLayout, onReady }); latest.current = { view, onLayout, onReady };
@@ -78,15 +78,20 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
   // shows the island, the main copy lets its scene go and the pinned copy draws it; until a first frame the flat track shows.
   const [want3dHere] = useState(() => island3d('train'));
   const sceneRef = useRef<HTMLDivElement>(null);
-  const [pinnedAway, setPinnedAway] = useState(false);
+  const ownership = useContext(TrainPlaybackContext), coordinated = ownership !== null;
+  const [observedPinnedAway, setObservedPinnedAway] = useState(false);
   useEffect(() => {
+    if (coordinated) return;
     const work = quiet ? null : sceneRef.current?.closest('.trace-work');
     if (!work) return;
-    const read = () => setPinnedAway(work.hasAttribute('data-pinned'));
+    const read = () => setObservedPinnedAway(work.hasAttribute('data-pinned'));
     read();
     const watch = new MutationObserver(read); watch.observe(work, { attributes: true, attributeFilter: ['data-pinned'] });
     return () => watch.disconnect();
-  }, [quiet]);
+  }, [quiet, coordinated]);
+  // Both copies choose their owner in the parent's commit. The old passive cleanup
+  // publishes its snapshot before the replacement effect can start a cached model load.
+  const pinnedAway = ownership ? (quiet ? !ownership.pinned : ownership.pinned) : observedPinnedAway;
   const want3d = want3dHere && !pinnedAway;
   // A scene that let its 3D go shows the flat track until a new one has drawn.
   useEffect(() => { if (!want3d) { setReady(false); setLayout(null); } }, [want3d]);
