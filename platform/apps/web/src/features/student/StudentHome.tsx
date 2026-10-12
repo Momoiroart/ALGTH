@@ -6,7 +6,7 @@ import { dockFriend, lobbyScope, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
 import { ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Rocket, Sparkles, Star, Trophy } from 'lucide-react';
 import { LEARNER_SLOT } from '@algorithmics/course-sdk';
-import { FriendArt } from '@algorithmics/lantern-art';
+import { RevisedFriendArt as FriendArt } from '../auth/journey/RevisedFriendArt';
 import { useAuth } from '../auth/AuthProvider';
 import { ThemePreferences } from '../shell/ThemePreferences';
 import { DevicePreferences } from '../shell/DevicePreferences';

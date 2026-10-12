@@ -10,7 +10,7 @@
 
 /* Friendly states paint immediately, with static shapes rather than fake progress or shimmer. */
 .friendly-data-state{display:flex;align-items:center;flex-wrap:wrap;gap:16px;padding:24px;border:1px solid var(--color-border);border-radius:24px;background:var(--color-surface);color:var(--color-ink);text-align:start;line-height:1.8}
-.state-friend{flex:0 0 80px;width:80px;height:96px}.state-friend svg{width:100%;height:100%}
+.state-friend{flex:0 0 80px;width:80px;height:96px}.state-friend svg,.state-friend .revised-friend-art{width:100%;height:100%}
 .friendly-data-state>div:nth-child(2){flex:1;min-width:160px}
 .friendly-data-state button{min-width:44px;min-height:44px;padding:8px 16px;border:1px solid var(--color-primary);border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font:inherit;cursor:pointer}
 .learner-skeleton{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;flex-basis:100%;width:100%}

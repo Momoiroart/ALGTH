@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, Lock, Pause, Play, Sailboat } from 'lucide-react';
-import { FriendArt } from '@algorithmics/lantern-art';
+import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendArt';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { StudentCopy } from '../../../i18n/student.en';

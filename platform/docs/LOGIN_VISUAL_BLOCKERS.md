@@ -84,3 +84,11 @@ Current runtime blobs (not release/merge approval):
 Still open: revised slime; revised-character stills for lobby/chart/demo; revised station environment; propagate latest derivatives into Claude lesson return; combined candidate/deck/role and DB gates. This milestone does not claim those complete. No paid generation, source merge, DB changes or deployment.
 
 Milestone checks: full251files/5687pass/1skip before final cart LOD and focused-island culling; final64affected tests including five-cart Low/Medium bounds, typecheck and build pass. Guest final capture also exercises return-trip texture re-upload. No role verification claimed.
+
+### Matching runtime friend pictures (item 7)
+
+StudentHome, DockHero, IslandChart, login Lite plates and FriendDemo now use transparent stills rendered from the exact Wun, Tumtum, Tao and Mok runtime GLBs. The component keeps decorative images silent and descriptive labels as image alternatives. CSS preserves aspect ratio in the existing slots. The historical art sheet retains the original drawings. Slime remains explicitly pending its approved new generation.
+
+Reproduction: decode each actual characters-r2 GLB with `scripts/art/characters-r2/decode_for_inspection.mjs`, then run Blender `scripts/art/characters-r2/stills.py -- --decoded <folder> --out <absolute assets/revised-stills path>`. The manifest pins both PNG and model hashes; the unit check prevents stale pictures after a model swap. Four output pictures inspected. 42 affected tests, plus nine final asset/provenance tests and typecheck pass. Signed-in layout and new guest build pictures remain for the next combined visual pass.
+
+First-four guest review on 6d1ca4c9: desktop and phone passed in `review/2026-10-12_login-quality-r4/final`; initial tablet switched to Lite and failed the 3D-only harness, preserved. Isolated tablet passed in `final-tablet` with the same index SHA. Inspected six stops and transitions on all three. No DB/account access and no release acceptance.

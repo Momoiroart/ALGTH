@@ -14,7 +14,7 @@
 .island-stop[aria-current],.island-all[aria-current]{border-color:var(--color-primary);box-shadow:inset 0 0 0 1px var(--color-primary)}
 .island-route [data-state=locked] .island-stop{border-style:dashed}.island-route [data-state=done] .island-number{background:var(--color-primary);color:var(--color-on-primary)}
 .island-number{display:grid;place-items:center;width:44px;height:44px;border:2px solid currentColor;border-radius:50%;font-weight:800;color:var(--color-primary)}
-.island-current{display:flex;align-items:center;gap:8px}.chart-key{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:0 20px 20px;font-size:.9rem}.chart-key>span{display:inline-flex;align-items:center;gap:6px}.chart-key>svg{width:40px;height:40px}
+.island-current{display:flex;align-items:center;gap:8px}.chart-key{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:0 20px 20px;font-size:.9rem}.chart-key>span{display:inline-flex;align-items:center;gap:6px}.chart-key>svg,.chart-key>.revised-friend-art{width:40px;height:40px}
 .island-route [data-change]{animation:chart-rise .85s ease-out both}
 .island-stop:focus-visible,.island-all:focus-visible,.lesson-path .lesson-tile:focus-visible,.chart-motion-control:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
 .lesson-grid.lesson-path{position:relative;list-style:none;display:flex;flex-direction:column;gap:24px;max-width:720px;margin:24px auto;padding:0 8px}
@@ -26,7 +26,7 @@
 .lesson-path .lesson-lock{border-style:dashed;opacity:1}.lesson-lock-hint{font-size:.9rem;line-height:1.6;margin:8px 16px}.lesson-lock-hint[role=status]{font-weight:700}
 .lesson-lock[data-nudge]{animation:lock-nudge .18s ease-out}.lesson-lock:focus-visible{scroll-margin-block:100px}
 @keyframes lock-nudge{30%{transform:translateX(2px)}70%{transform:translateX(-2px)}}
-.lesson-friend{display:inline-flex;align-items:center;gap:4px;font-weight:800}.lesson-friend>svg{width:44px;height:44px}
+.lesson-friend{display:inline-flex;align-items:center;gap:4px;font-weight:800}.lesson-friend>svg,.lesson-friend>.revised-friend-art{width:44px;height:44px}
 @keyframes chart-rise{from{transform:translateY(8px);opacity:.6}to{transform:translateY(0);opacity:1}}
 @media(max-width:600px){.island-chart>header,.island-route{padding:16px}.island-route ol{grid-template-columns:1fr}.island-stop{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:12px}.island-number{grid-row:span 3}.lesson-path>li{width:94%}.lesson-path .lesson-tile{padding:12px}.lesson-path .lesson-title{flex-basis:65%}}
 @media(prefers-reduced-motion:reduce){.island-route [data-change],.lesson-lock[data-nudge]{animation:none}}

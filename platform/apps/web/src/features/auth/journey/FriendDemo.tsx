@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { FriendArt, type Friend } from '@algorithmics/lantern-art';
+import type { Friend } from '@algorithmics/lantern-art';
+import { RevisedFriendArt as FriendArt } from './RevisedFriendArt';
 import { Minus, Plus, Play } from 'lucide-react';
 import { demoCount, demoLines, demoTotal, demoStepMs, type DemoFrame } from './demo';
 import type { JourneyCopy } from './copy';

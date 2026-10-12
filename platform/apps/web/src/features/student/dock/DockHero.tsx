@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronRight, Pause, Play } from 'lucide-react';
-import { FriendArt } from '@algorithmics/lantern-art';
+import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendArt';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { Avatar, type ExplorerAvatar } from '../Avatar';

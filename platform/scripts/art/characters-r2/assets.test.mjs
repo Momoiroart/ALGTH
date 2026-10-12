@@ -156,3 +156,15 @@ it('keeps each visible stop below the conservative 24MiB GPU texture cap', () =>
   expect(bytes,`stop ${stop} resident textures, including mipmaps`).toBeLessThan(24*1024*1024);
  }
 });
+
+it('pins revised friend pictures to the exact 3D identities used at runtime',()=>{
+ const stills=JSON.parse(readFileSync(new URL('revised-stills/manifest.json',root),'utf8'));
+ expect(stills.assets.map(a=>a.file).sort()).toEqual(['mok.png','tao.png','tumtum.png','wun.png']);
+ for(const row of stills.assets){
+  const png=readFileSync(new URL('revised-stills/'+row.file,root));
+  expect(createHash('sha256').update(png).digest('hex')).toBe(row.sha256);
+  expect(createHash('sha256').update(readFileSync(new URL(row.source,root))).digest('hex')).toBe(row.sourceSha256);
+  expect([png.readUInt32BE(16),png.readUInt32BE(20)]).toEqual([384,384]);
+  expect(png[25]).toBe(6);
+ }
+});

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode, type KeyboardEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Anchor, ArrowDown, ChevronLeft, ChevronRight, Map, Pause, Play, Volume2, VolumeX, X } from 'lucide-react';
-import { FriendArt, type Friend } from '@algorithmics/lantern-art';
+import type { Friend } from '@algorithmics/lantern-art';
+import { RevisedFriendArt as FriendArt } from './RevisedFriendArt';
 import { setDevicePref, useDevicePrefs } from '../../../lib/devicePrefs';
 import { playCue, stopCues, unlockCues } from '../../../lib/sound';
 import { journeyEn, journeyTh } from './copy';
@@ -14,7 +15,7 @@ import './journey.css';
 const plates = import.meta.glob('./assets/lite/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const stationNames = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'];
 const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok'];
-/** Approved plates and original flat friend art need no renderer or decoder. */
+/** Approved plates and stills of the revised runtime friends need no renderer or decoder. */
 function StationStill({ index, fade = false, showFriend = true }: { index: number; fade?: boolean; showFriend?: boolean }) {
   return <div className="journey-still-picture" data-fade={fade || undefined} aria-hidden="true">
     <img src={plates[`./assets/lite/${stationNames[index]}.webp`]} width="640" height="400" alt=""/>

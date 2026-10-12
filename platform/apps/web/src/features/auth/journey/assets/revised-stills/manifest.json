@@ -1,0 +1,29 @@
+{
+  "renderer": "Blender Cycles 24 samples, evaluated idle pose, transparent 384px",
+  "assets": [
+    {
+      "file": "wun.png",
+      "sha256": "4f605a8fc89c904d86a678bec7d0c6b151455f209e9de8169e1944ac8d131f27",
+      "source": "characters-r2/wun.glb",
+      "sourceSha256": "63ce1a5a015f53d871102d101e4c672e7e1b7393750afe76785d0f4733064ac4"
+    },
+    {
+      "file": "tumtum.png",
+      "sha256": "027491839db03db6f7158125b79f92f5975076e5fbebeb4696113a9b761898c4",
+      "source": "characters-r2/tumtum.glb",
+      "sourceSha256": "59faea81ec6e52bbc597fe3ee6c1dce65154c95dfb70a0e3bea7c2c65ea105a6"
+    },
+    {
+      "file": "tao.png",
+      "sha256": "1cfa8d6eceb77e8076e0fdb20eb305dc7d584e66353f1f8e23a93ed645cb6e61",
+      "source": "characters-r2/tao.glb",
+      "sourceSha256": "349d87b825ff8875be9335cbda2839290b798a17908e6d1c2ca1b31734022f4a"
+    },
+    {
+      "file": "mok.png",
+      "sha256": "6a4072f235d19bbdd7818eef03bf653187b8ba0bd081e7dec44968db092facc4",
+      "source": "characters-r2/mok.glb",
+      "sourceSha256": "5e7e3fb9e221ef0071780d207241d5f469980424e89ebe787ec63ccade1aa849"
+    }
+  ]
+}
