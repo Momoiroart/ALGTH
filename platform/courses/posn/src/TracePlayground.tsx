@@ -11,6 +11,8 @@ import { EmptyState } from './components/EmptyState.tsx';
 import { jumpCue } from './components/feedback.ts';
 import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
+import { TrainPlaybackContext } from './components/scenes/TrainScene.tsx';
+import type { TrainSnapshot } from './components/scenes/train3d.ts';
 import { JumpMath, type JumpState } from './components/JumpMath.tsx';
 import { CodeView } from './components/CodeView.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
@@ -162,6 +164,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
+  // This player is keyed by lesson; only the main/pinned presentation shares this plain snapshot.
+  const [trainPlayback, setTrainPlayback] = useState<{ current: TrainSnapshot | null }>(() => ({ current: null }));
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
   // A retry carried on from the server (initialRetry), only for a saved pass still at half its practice points.
@@ -444,6 +448,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // A server with no retry to open (onRetry false: a backend without it) leaves the retry, as a Practise again with
   // nothing at stake: no retry line, and the answer opens at once again, open if it was (the 16:10 fix 1 review's P3).
   const practiseAgain = () => {
+    setTrainPlayback({ current: null });
     update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); const lap = ++round.current;
     if (savedPass && shownBeforePass && !cleanBack && props.onRetry) {
       const wasRevealed = revealed;
@@ -671,6 +676,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
+          <TrainPlaybackContext.Provider value={trainPlayback}>
           <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
@@ -694,6 +700,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
           </div>
+          </TrainPlaybackContext.Provider>
           <div className="trace-panel">
             {wide && predictCard}
             {/* The deck: the result, the hints and the tools as tabs, one open at a time, beside the game and the table

@@ -88,7 +88,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('const want3d = want3dHere && !pinnedAway;');
     expect(read('../../trace.css')).toContain('.trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}');
     // A pull clears only the crates that were there when it started.
-    expect(renderer).toContain('const leaving = crates.slice(); let swapped = false;');
+    expect(renderer).toContain('const leaving = crates.slice();');
     // Relief 19:33 P2 2: the stop's cargo and lanterns come from the table (both copies, a remount and a revisit agree),
     // held through a beat; the 3D syncs them at idle, outside a pull.
     expect(scene).toContain('if (phase === \'idle\') heldCargo.current = { cargo: cargoNow, lanterns: lanternsNow };');

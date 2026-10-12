@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { afterEach, beforeAll, expect, it, vi } from 'vitest';
-import { mountTrain3D, type TrainView } from './train3d.ts';
+import { mountTrain3D, type TrainSnapshot, type TrainView } from './train3d.ts';
 import { mountTrainEnvironment } from './trainWorld.ts';
 import { loadCast, loadModel } from './cast3d.ts';
 import { createStage, type Stage } from './stage3d.ts';
@@ -168,4 +168,58 @@ it('keeps the measured four-car cast plus the authored allocations within Low wi
   // Authoring contract, not acceptance of a future GLB: 14k environment, four150tri crates + one150tri lamp,
   // two shadow triangles and 1k spare visual FX. Actual final GLB must be checked before URL activation.
   expect(fixed + 14_000 + 5 * 150 + 2 + 1_000).toBeLessThanOrEqual(60_000);
+});
+
+it('hands a pending departure main-to-pin, resumes pin-to-main after loading, and never replays a completed departure', async () => {
+  let saved: TrainSnapshot | null = null;
+  const mount = async () => {
+    const { stage, tick } = fakeStage(); loaders(stage);
+    const canvas = { dataset: {} } as HTMLCanvasElement, layout = vi.fn();
+    const api = await mountTrain3D(canvas, { ...urls, environment: 'authored' }, layout, vi.fn(), vi.fn(), () => saved);
+    return { api, tick, canvas, layout };
+  };
+  const main = await mount(); main.api.update(initial); main.tick(500);
+  saved = main.api.snapshot(); main.api.dispose();
+  // Tab completes the round while the main canvas is giving ownership to the pin.
+  const completed = { ...initial, stops: 1, cargo: ['A', '8', '2', '0'] };
+  const pin = await mount(); pin.tick(5000); // Cold loading must not consume the presentation.
+  pin.api.update(completed); pin.tick(300);
+  expect(pin.canvas.dataset.pull).toBe('1'); expect(pin.canvas.dataset.crates).toBe('A,,,');
+  const left = pin.layout.mock.lastCall![0].cars[0].x;
+  saved = pin.api.snapshot(); pin.api.dispose();
+  expect(saved?.pullElapsed).toBe(300);
+  expect(JSON.parse(JSON.stringify(saved))).toEqual(saved); // Plain logical state, no GPU resources.
+  const back = await mount(); back.tick(5000); back.api.update(completed); back.tick();
+  expect(back.canvas.dataset.pull).toBe('1');
+  expect(back.layout.mock.lastCall![0].cars[0].x).toBeCloseTo(left);
+  back.tick(600); expect(back.canvas.dataset.crates).toBe(',,,');
+  saved = back.api.snapshot(); back.api.dispose();
+  const arriving = await mount(); arriving.api.update(completed); arriving.tick(700);
+  expect(arriving.canvas.dataset.pull).toBe('0'); expect(arriving.canvas.dataset.crates).toBe(',,,');
+  saved = arriving.api.snapshot(); arriving.api.dispose();
+  const revisit = await mount(); revisit.api.update(completed); revisit.tick(100);
+  expect(revisit.canvas.dataset.pull).toBe('0'); expect(revisit.canvas.dataset.crates).toBe(',,,'); revisit.api.dispose();
+  // A new lesson/practice owns a fresh context, even if the previous stop had cargo.
+  saved = null;
+  const fresh = await mount(); fresh.api.update({ ...initial, cargo: ['', '', '', ''] }); fresh.tick();
+  expect(fresh.canvas.dataset.pull).toBe('0'); expect(fresh.canvas.dataset.crates).toBe(',,,'); fresh.api.dispose();
+});
+
+it('reads the handoff after asynchronous model loading, including a StrictMode-style abandoned mount', async () => {
+  let saved: TrainSnapshot | null = null;
+  const first = fakeStage(); loaders(first.stage);
+  const original = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, { ...urls, environment: 'authored' }, vi.fn(), vi.fn());
+  original.update(initial);
+  const next = fakeStage(); loaders(next.stage);
+  const canvas = { dataset: {} } as HTMLCanvasElement;
+  const replacement = await mountTrain3D(canvas, { ...urls, environment: 'authored' }, vi.fn(), vi.fn(), vi.fn(), () => saved);
+  // The old React effect cleans up after replacement loading began but before its first update.
+  saved = original.snapshot(); original.dispose();
+  replacement.update({ ...initial, stops: 1 }); next.tick(100);
+  expect(canvas.dataset.pull).toBe('1');
+  saved = replacement.snapshot(); replacement.dispose();
+  const abandoned = fakeStage(); loaders(abandoned.stage);
+  const unused = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, { ...urls, environment: 'authored' }, vi.fn(), vi.fn(), vi.fn(), () => saved);
+  expect(unused.snapshot()).toBeNull(); unused.dispose();
+  expect(saved?.pullElapsed).toBe(100);
 });

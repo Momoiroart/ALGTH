@@ -37,7 +37,12 @@ export interface TrainView {
 }
 /** Where each car's label goes (low on its side, facing the camera), in CSS px from the canvas's top left. */
 export interface TrainLayout { cars: { x: number; y: number }[] }
-export interface Train3D { update(view: TrainView): void; dispose(): void }
+/** Plain presentation state handed between the main and pinned canvas; no Three resources. */
+export interface TrainSnapshot {
+  view: TrainView; cargo: string[]; lanterns: ('fits' | 'look' | '')[];
+  align: number; departed: number; arrived: boolean; pullElapsed: number | null;
+}
+export interface Train3D { update(view: TrainView): void; snapshot(): TrainSnapshot | null; dispose(): void }
 export interface TrainModelUrls { tao: string; engine: string; carriage: string; station: string; stationLow: string; environment?: string }
 
 /** A car's length along the track, and the coupling gap. */
@@ -60,7 +65,7 @@ const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
 const GATE_X = 0, ALIGN_MS = 450;
 /** How long the gate keeps showing a checked car's result before the next car rolls in (outside the beat). */
 const HOLD_MS = 700;
-export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUrls, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Train3D> {
+export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUrls, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}, resume: () => TrainSnapshot | null = () => null): Promise<Train3D> {
   // The device probe waits for the finished scene (the model loads first).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
   const { scene, toon } = stage;
@@ -253,10 +258,10 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // A stop reached: the world slides past (the train pulls on), Tao waves it off, and the cars come in empty.
   // The round whose stop the train has left: its cargo stays behind even while focus stays on it.
   // arrived: the new train is in for the departed round (its old marks no longer light anything).
-  let pullId = 0; let pulling = false; let departed = -1; let arrived = false;
-  const pullOn = () => {
-    const id = ++pullId, start = performance.now(); playTao('wave', 1.4); hooks.pull = true; pulling = true; backId++; hooks.roll = false;
-    const leaving = crates.slice(); let swapped = false;
+  let pullId = 0; let pulling = false; let departed = -1; let arrived = false; let pullStarted = 0;
+  const pullOn = (elapsed = 0) => {
+    const id = ++pullId, start = performance.now() - elapsed; pullStarted = start; playTao('wave', 1.4); hooks.pull = true; pulling = true; backId++; hooks.roll = false;
+    const leaving = crates.slice(); let swapped = elapsed >= PULL_MS / 2;
     stage.animate((_, now) => {
       if (id !== pullId) return false;
       const t = Math.min(1, (now - start) / PULL_MS);
@@ -338,8 +343,16 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   return {
     update(next) {
       if (disposed) return;
-      const before = view; view = next;
-      if (!before || before.cars.length !== next.cars.length || before.cars.some((each, k) => each !== next.cars[k])) { clearCrates(); build(next.cars.length); }
+      const first = !view, saved = first ? resume() : null, before = view ?? saved?.view; view = next;
+      if (first || !before || before.cars.length !== next.cars.length || before.cars.some((each, k) => each !== next.cars[k])) { clearCrates(); build(next.cars.length); }
+      if (saved) {
+        align = alignTo = saved.align;
+        // Restore visible cargo before reinstating the departed-round suppression.
+        sync({ ...saved.view, phase: 'idle', cargo: saved.cargo, lanterns: saved.lanterns });
+        departed = saved.departed; arrived = saved.arrived; placeTrain();
+        // Loading the replacement canvas does not consume the remaining visible departure.
+        if (saved.pullElapsed !== null) pullOn(saved.pullElapsed);
+      }
       const slot = next.cars.length ? Math.min(next.slot, next.cars.length - 1) : 0;
       // A stop reached pulls the train on; another round (or fewer stops) starts the cars empty at once.
       if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }
@@ -356,6 +369,11 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
       }
       sync(next);
       paint();
+    },
+    snapshot() {
+      return view ? { view: { ...view, cars: [...view.cars], cargo: [...view.cargo], lanterns: [...view.lanterns] },
+        cargo: cars.map((_, k) => String(crates[k]?.userData.text ?? '')), lanterns: cars.map((_, k) => lit.get(k) ?? ''),
+        align, departed, arrived, pullElapsed: pulling ? Math.min(PULL_MS, performance.now() - pullStarted) : null } : null;
     },
     dispose() { if (disposed) return; disposed = true; clearCrates(); tao.dispose(); for (const mesh of partMeshes) mesh.dispose(); gateStrips.dispose(); environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
   };

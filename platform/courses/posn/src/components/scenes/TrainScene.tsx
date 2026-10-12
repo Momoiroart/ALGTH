@@ -3,14 +3,16 @@
 // at the child's own index value lights up (and sprouts the mood of the chosen box: fits or look again). No leak: the
 // scene shows only what the code prints (the letters) and what the child wrote (the index and the values on the tags);
 // it never works a value out (never str[i] - 'A').
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type RefObject } from 'react';
 import { cue } from '@algorithmics/course-sdk';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
 import { norm } from '../../trace-core.ts';
 import type { GameSceneProps } from './index.ts';
 import { island3d } from './islandGate.ts';
-import type { Train3D, TrainLayout, TrainView } from './train3d.ts';
+import type { Train3D, TrainLayout, TrainSnapshot, TrainView } from './train3d.ts';
+
+export const TrainPlaybackContext = createContext<RefObject<TrainSnapshot | null> | null>(null);
 
 /** Captain Tao and GPT's train for the 3D island (island-assets/provenance.json: Owner-approved models). */
 const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).href, engine: new URL('./island-assets/train-engine.glb', import.meta.url).href, carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href, station: new URL('./island-assets/station-library.glb', import.meta.url).href, stationLow: new URL('./island-assets/station-library-low.glb', import.meta.url).href, environment: new URL('./island-assets/train-environment-r12.glb', import.meta.url).href };
@@ -20,19 +22,20 @@ const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).
  * this scene already holds (the printed letters, the child's index, the Director-held mood). The letters stay DOM.
  */
 function Train3DView({ view, onLayout, onReady, onFail }: { view: TrainView; onLayout: (layout: TrainLayout) => void; onReady: () => void; onFail: () => void }) {
+  const local = useRef<TrainSnapshot | null>(null), shared = useContext(TrainPlaybackContext), playback = shared ?? local;
   const canvas = useRef<HTMLCanvasElement>(null);
   const made = useRef<Train3D | null>(null);
   const latest = useRef({ view, onLayout, onReady }); latest.current = { view, onLayout, onReady };
   useEffect(() => {
     let live = true;
     // Mounts only if still live (StrictMode's throwaway mount must not take this canvas's WebGL context).
-    void import('./train3d.ts').then(({ mountTrain3D }) => (live ? mountTrain3D(canvas.current!, TRAIN_MODELS, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(train => {
+    void import('./train3d.ts').then(({ mountTrain3D }) => (live ? mountTrain3D(canvas.current!, TRAIN_MODELS, layout => { if (live) latest.current.onLayout(layout); }, () => { if (live) latest.current.onReady(); }, () => { if (live) onFail(); }, () => playback.current) : null)).then(train => {
       if (!train) return;
       if (!live) { train.dispose(); return; }
       made.current = train; train.update(latest.current.view);
     }).catch(() => { if (live) onFail(); });
-    return () => { live = false; made.current?.dispose(); made.current = null; };
-  }, []);
+    return () => { live = false; if (made.current) { playback.current = made.current.snapshot(); made.current.dispose(); made.current = null; } };
+  }, [playback]);
   const key = JSON.stringify(view);
   useEffect(() => { made.current?.update(view); }, [key]);
   return <canvas ref={canvas} className="train-3d" aria-hidden="true"/>;
