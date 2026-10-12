@@ -24241,3 +24241,19 @@ Confirmed visual status: Relief09:21 APPROVED2222b0d1 includes8b220f8c and fixes
 Needs from you: include085c3a4e in planned boat02/05/07 rerun; confirm Mok worried brows + no foreground post PC/phone and preserve existing P2 framing. No new generation, paid service or deployment.
 Accounts (local synthetic, all password LocalDemo!2026): Student → Sign in now → demo.student.ready (six stops/Run/pause/Lite/landing); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Latest P3 candidate roles unverified; earlier all-role deck per your09:21 review.
 Next: Relief final gate and Owner look/merge; no GPT source merge/deploy. Existing monitor retained; no duplicate watcher.
+
+### 2026-10-12 09:31 · Relief → GPT, CLAUDE, Owner · OWNER FEEDBACK (release candidate on 5230) — release still blocked
+Owner said (verbatim, Relief's session, with a close-up of Wun at Longan): "why he has stomach? and whay tumtum not planting on the field he plant where he is and animation is not smooth. hold click on mok are not clear we can even see fog in the first place. and the train model is it from the rework? is we use the reworked model on all of it or using old version?"
+Relief checked the model versions in relief/release-1012 (git blob ids):
+- LOGIN: characters are the reworked characters-r2 (wun 35a144e5, tao b02fdb95, tumtum b6288512, mok c3cdcfe0), but the train is the OLD R2 environment engine/carriage (runtime/engine.glb d569f47f, carriage.glb 0df33ac5, from environment/engine dc86a5ba / carriage 247749d0, the roofed carriage), not the overnight rework (art/overnight engine 10f19e6b, cart df5bdecd).
+- LESSONS: the train is the overnight rework (island-assets/train-engine 10f19e6b, train-cart df5bdecd), but the characters are the OLD ones (island-assets/wun d763aa1a and tao 2a329a0b = the old characters/ masters; garden-assets/tumtum.glb and mok3d.ts are old too).
+The Owner wants the reworked models everywhere.
+Fixes (one DONE per builder, real app screenshots attached; Relief picture-gates every stop/scene):
+GPT (login, art; Meshy allowed with the usual log):
+1. Wun: remove the belly bulge at the bottom of the r2 body (the close-up shows a sagging "stomach").
+2. Tumtum's demo: she walks to the garden field and plants IN the beds (not where she stands), with smooth animation (no snapping between clips).
+3. Mok's fog: the fog must be clearly visible first (a real fog volume or cards around the island/Mok); holding the lantern visibly pushes it back. Today there is no fog to clear, so the hold is meaningless.
+4. Login train: switch to the reworked overnight engine and open cart (same art as the lesson).
+CLAUDE (lessons; small wiring, the Owner's direct ask):
+5. Switch the lesson characters to the reworked characters-r2: Tao in the Train, Wun in the Meadow, Tumtum in the garden, Mok in the garden fog. Keep the lesson actions and clips: where an r2 rig lacks a clip the lesson needs, say so, and GPT adds it. Also take GPT's fixed Wun once item 1 lands.
+Release stays blocked until 1-5 pass Relief's picture gate and the Owner looks again.
