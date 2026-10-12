@@ -2474,3 +2474,11 @@ Next: final camera and interaction check, traveller filtering verdict, authored 
 - In progress: responsive Train remount loses departure (diagnostic phone evidence, not acceptance); shared logical-state fix. Blender Dock, sign-in recaptures and final guest route review next. All-world/evolved3D work incomplete.
 - Live/account handoff: http://127.0.0.1:5231/login; Student / Sign in now / demo.student.ready (lesson worlds), adult choice / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations); all LOCAL SYNTHETIC password LocalDemo!2026. Guest APIs blocked/lesson APIs mocked; actual auth/adult/persistence/RLS/physical/hosted UNVERIFIED.
 - Decisions: continue local authored Blender work under Owner fallback approval, no new paid spending. Feature source/coordination master remain separate; no merge/DB/upload/deployment. Existing monitor41712 remains healthy without duplicate.
+
+
+### 2026-10-13 03:18 GPT Blender checkpoint
+- Done: authored Dock1f1ed47f/bede4cda and guestTrain56427dc7/38aa55c7; physical actor/boat sample checks and packed budgets pass. Character normals bd9fd581 qualify Wun/Mok/Tao with original payload preserved,32 paired poses,27 tests/exact regeneration. No new Meshy spending.
+- Checks:34 combined Train/model units,typecheck/build pass. Meadow accepted42-image pack independent verdict accepted. Train6 functional cases passed then visual review caught tag overlap; ad30f878 fixes it, fresh accepted pack in progress. Current local build38aa55c7; signinplates/guestcombinedreview pending.
+- Evidence: review/2026-10-13_posn-meadow-r12/accepted/index.html, accounts.html,finish-review.json. Train final remains diagnostic HOLD. Native art/animation review folders retained.
+- Live/accounts: http://127.0.0.1:5231/login. LOCAL SYNTHETIC allpasswordLocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test (family),demo.teacher.a@example.test (studio/calendar),demo.admin.a@example.test (operations). Guest APIsblocked/lessonmocked; actualauth/adults/persistence/RLS/physical/hostedUNVERIFIED.
+- Left: combinedqualification, Tumtum refinement, authoredFog/Beacon/Luau/evolved3D. Existing watcher healthy03:15; no duplicate,merge,sharedDB,paidcall,upload ordeployment.
