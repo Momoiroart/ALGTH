@@ -103,6 +103,7 @@
     "int16ComponentErrorMaximum": 1.5252588522363109e-05,
     "normalPayloadSha256": "1eae14776accc9a071b90da0ff3a9cf16474423c49caa66afd971ae650deee8d",
     "normalFilter": "OCTAHEDRAL",
-    "maximumComponentEncodingError": 0.004882961516159551
+    "maximumComponentEncodingError": 0.004882961516159551,
+    "maximumAngleDegrees": 0.11063123327270415
   }
 }
