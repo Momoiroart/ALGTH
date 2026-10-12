@@ -44,7 +44,16 @@ let wun: Box3, young: Box3;
 beforeAll(async () => { [wun, young] = await Promise.all([castBounds('wun.glb', ['idle', 'count']), castBounds('young.glb', ['idle', 'hop'])]); });
 
 it.each([480, 702])('keeps the real animated cast and label lanes separate at %i CSS px, before and throughout a verdict step', width => {
-  const height = 187;
+  // Use the actual CSS viewport after reserving round navigation, including when story details is open.
+  // The old full-height canvas put the same projected feet/faces beneath the Track fog.
+  const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
+  const sceneHeight = Number(css.match(/>\.trace-slimes\[data-three\]\{min-height:(\d+)px;padding:0;gap:0\}/)?.[1]);
+  const trackHeight = Number(css.match(/\.trace-slimes\[data-three\]>\.scene-track\{box-sizing:border-box;height:(\d+)px\}/)?.[1]);
+  const reserved = Number(css.match(/\.trace-slimes\[data-three\]>\.meadow-field\{bottom:(\d+)px\}/)?.[1]);
+  expect(reserved).toBe(trackHeight);
+  expect(trackHeight).toBeGreaterThanOrEqual(76); // 44 px targets plus the explorer above the stone.
+  const height = sceneHeight - reserved;
+  expect(height).toBeGreaterThanOrEqual(187);
   // These are the real stage rig and meadow focus; fail explicitly if that camera contract changes.
   const stageSource = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8');
   const meadowSource = readFileSync(new URL('./meadow3d.ts', import.meta.url), 'utf8');
@@ -59,7 +68,11 @@ it.each([480, 702])('keeps the real animated cast and label lanes separate at %i
     root.updateMatrixWorld(true);
     const xs = [];
     for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
-      xs.push(screenX(new Vector3(x, y, z).applyMatrix4(root.matrixWorld)));
+      const world = new Vector3(x, y, z).applyMatrix4(root.matrixWorld);
+      const screenY = (1 - world.clone().project(camera).y) * height / 2;
+      expect(screenY, 'animated silhouette stays above the separate Track band').toBeLessThan(height - 8);
+      expect(screenY, 'animated silhouette stays inside the canvas top').toBeGreaterThan(0);
+      xs.push(screenX(world));
     }
     return { min: Math.min(...xs), max: Math.max(...xs) };
   };

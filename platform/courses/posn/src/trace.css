@@ -1304,8 +1304,8 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .train-label[data-lit]{border-color:#4fd1c5;background:#123a3a}
 @media (forced-colors:active){.train-label[data-lit]{border:3px solid Highlight}}
 
-/* The 3D meadow (v3 plan §2.3, P5): the canvas fills the scene behind everything; once its first frame is drawn each slot
-   (tag, bubble, name, the button) floats over its 3D slime and the flat slime art hides. The track stays at the bottom. */
+/* The 3D meadow: slots follow the canvas projection. Keep the round navigation below that canvas, rather than
+   painting its fog over the small slimes. The expanded story must not squeeze the qualified 187 px viewing height. */
 .trace-slimes{position:relative}
 .meadow-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;pointer-events:none}
 .meadow-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1314,6 +1314,16 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-slimes[data-three] .trace-journey-team{position:static}
 .trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}
 .trace-slimes[data-three] .trace-game-body{display:none}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three]){height:auto;min-height:64%}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three])>.trace-game{height:auto}
+.trace-player .trace-game>.trace-slimes[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-slimes[data-three]{min-height:263px;padding:0;gap:0}
+.trace-slimes[data-three]>.meadow-field{bottom:76px}
+.trace-slimes[data-three]>.trace-journey-team{min-height:187px}
+.trace-slimes[data-three]>.scene-track{box-sizing:border-box;height:76px}
+/* The container now includes navigation; value labels must size to the cast, not that extra band. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] .trace-game-tag{font-size:15px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] :is(.trace-game-name,.trace-game-bubble){font-size:14px}
 
 /* The 3D train in the phone/tablet pin (Relief 19:23 P2, as the garden): a taller strip, the scene filling it. */
 .trace-player:has(.trace-train[data-three]){--trace-game-strip:176px}
