@@ -1338,7 +1338,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] .trace-game-tag{font-size:15px}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] :is(.trace-game-name,.trace-game-bubble){font-size:14px}
 
-/* Retain the pinned 168 px canvas beneath a separate 44 px control row and 8 px gap.
+/* Retain the pinned 166 px content canvas beneath a separate 44 px control row and 8 px gap.
    Existing measured table scroll offsets consume this same strip variable. */
 .trace-player:has(.trace-train[data-three]){--trace-game-strip:228px}
 .trace-game-pin .trace-train[data-three]{height:100%;min-height:0;padding:0}

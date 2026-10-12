@@ -19,7 +19,8 @@ async function trainClearance(page: Page) {
       bubbles: [...scene.querySelectorAll('.trace-game-bubble')].filter(node => node.getBoundingClientRect().height > 0).map(rect),
       labels: [...scene.querySelectorAll('.train-label')].map(rect), pinned: !!scene.closest('.trace-game-pin') };
   });
-  expect(geometry.canvas.height).toBeGreaterThanOrEqual(geometry.pinned ? 167 : 149);
+  // 228px strip minus 2px frame border, 8px padding, 44px tags and 8px gap = 166px canvas.
+  expect(geometry.canvas.height).toBeGreaterThanOrEqual(geometry.pinned ? 166 : 149);
   for (const tag of geometry.tags) {
     expect(tag.height).toBeGreaterThanOrEqual(44); expect(tag.width).toBeGreaterThanOrEqual(44);
     expect(tag.bottom).toBeLessThanOrEqual(geometry.canvas.top - 7);
