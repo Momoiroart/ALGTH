@@ -37,17 +37,17 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
   });
   afterEach(() => { mounted.forEach(s => s.dispose()); vi.useRealTimers(); vi.unstubAllGlobals(); });
   const frame = (time: number) => { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(f => f(time)); };
-  const mount = async (quality = new JourneyQuality()) => {
-    const host = { dataset: {}, clientWidth: 1200, clientHeight: 800, getBoundingClientRect: () => ({ width: 1200, height: 800 }), appendChild: vi.fn(), removeAttribute: vi.fn() };
+  const mount = async (quality = new JourneyQuality(), width = 1200, height = 800) => {
+    const host = { dataset: {}, clientWidth: width, clientHeight: height, getBoundingClientRect: () => ({ width, height }), appendChild: vi.fn(), removeAttribute: vi.fn() };
     const rail = new JourneyRail(), ready = vi.fn();
     const real = await import('three');
     const assets = Object.fromEntries(MODEL_NAMES.map(name => {
       const scene = new real.Group(); scene.add(new real.Mesh(new real.BoxGeometry(1, 2, 1), new real.MeshStandardMaterial()));
       return [name, { scene, animations: [] }];
     })) as unknown as JourneyModels;
-    const dispose = vi.fn(), failed = vi.fn();
-    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => ({ calm: false, paused: false, sheet: false, focus: null, held: false }), station: vi.fn(), layout: vi.fn(), failed, ready }, quality, () => ({ promise: Promise.resolve(assets), dispose }));
-    mounted.push(scene); await Promise.resolve(); return { scene, rail, ready, quality, dispose, failed, host };
+    const dispose = vi.fn(), failed = vi.fn(), layout = vi.fn();
+    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => ({ calm: false, paused: false, sheet: false, focus: null, held: false }), station: vi.fn(), layout, failed, ready }, quality, () => ({ promise: Promise.resolve(assets), dispose }));
+    mounted.push(scene); await Promise.resolve(); return { scene, rail, ready, quality, dispose, failed, host, layout };
   };
   it('keeps the measured Low ceiling and skips the probe after disposing and remounting', async () => {
     const first = await mount(); for (let f = 1; f <= 60; f++) frame(f * 16.67);
@@ -87,6 +87,27 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       const sky = scene.getObjectByName('journey-dusk-sky') as Three.Mesh;
       expect(sky.position.distanceTo(camera.position)).toBeLessThan(.001);
       expect(sky.material).toMatchObject({ depthWrite: false, fog: false });
+    }
+  });
+  it('frames phone friends and their greeting below the HUD and above the caption', async () => {
+    const THREE = await import('three');
+    const quality = new JourneyQuality(); quality.limit('low');
+    const p = await mount(quality, 390, 778); frame(100);
+    for (const [index, name] of [[1, 'wun'], [2, 'tumtum'], [3, 'tao'], [4, 'mok']] as const) {
+      p.rail.go(index, true); p.scene.wake();
+      for (let f = 1; f < 120; f++) { p.scene.wake(); frame((index * 120 + f) * 16.67); }
+      const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
+      const body = scene.getObjectByName(`${name}-friend`)!;
+      const box = new THREE.Box3().setFromObject(body), points: Three.Vector3[] = [];
+      for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) points.push(new THREE.Vector3(x, y, z).project(camera));
+      const screenY = points.map(v => (1 - v.y) * 778 / 2);
+      expect(Math.min(...screenY), `${name} below HUD`).toBeGreaterThan(110);
+      expect(Math.max(...screenY), `${name} above caption`).toBeLessThan(420);
+      const anchor = p.layout.mock.calls.at(-1)![0];
+      expect(anchor.visible).toBe(true);
+      // CSS puts the 44px control 20px beneath this ground anchor.
+      expect(anchor.y + 20).toBeGreaterThan(Math.max(...screenY) - 20);
+      expect(anchor.y + 64).toBeLessThan(436);
     }
   });
   it('places a real Mok mesh at the fog stop and hides it at other stops', async () => {

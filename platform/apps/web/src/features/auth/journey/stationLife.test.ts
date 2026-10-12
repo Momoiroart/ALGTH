@@ -30,3 +30,30 @@ it('keeps the traveller aboard, freezes motion, greets once on arrival and retur
   expect(models.traveller.scene.getObjectByName('body')!.rotation.y).toBe(0);
   life.dispose(); materials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose());
 });
+
+it('introduces Tumtum standing still and reserves planting for Run, including pause and return to idle', () => {
+  const models = Object.fromEntries(MODEL_NAMES.map(name => {
+    const scene = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial());
+    body.name = 'body'; scene.add(body); return [name, { scene, animations: [] }];
+  })) as unknown as JourneyModels;
+  models.tumtum.animations = [
+    new THREE.AnimationClip('plant', 1, [new THREE.NumberKeyframeTrack('body.rotation[x]', [0, 1], [0, 1])]),
+    new THREE.AnimationClip('idle', 1, [new THREE.NumberKeyframeTrack('body.rotation[x]', [0, 1], [0, 0])]),
+  ];
+  const life = dressStations(models, Array.from({ length: 6 }, () => new THREE.Group()), new THREE.Group(), g => g, () => {});
+  const body = life.actors[2]!.getObjectByName('body')!;
+  life.tick(4, .25, 2, false, null, null, []);
+  expect(body.rotation.x).toBeCloseTo(0);
+  const arrival = life.actors[2]!.position.clone();
+  life.tick(20, .25, 2, false, null, null, []);
+  expect(life.actors[2]!.position.equals(arrival)).toBe(true);
+  const demo = { station: 2, count: 3, completed: 0, running: true, run: 1 };
+  life.tick(20.1, .1, 2, false, 2, demo, []);
+  expect(body.rotation.x).toBeCloseTo(.2);
+  life.tick(20.2, .1, 2, true, 2, demo, []);
+  expect(body.rotation.x).toBeCloseTo(.2);
+  life.tick(20.3, .1, 2, false, null, { ...demo, running: false }, []);
+  expect(body.rotation.x).toBeCloseTo(0);
+  expect(life.actors[2]!.position.equals(arrival)).toBe(true);
+  life.dispose();
+});

@@ -72,16 +72,20 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   STOPS.forEach((p, i) => {
     const root = new THREE.Group(), point = path.getPoint(p);
     root.position.copy(point).add(new THREE.Vector3(i % 2 ? 7.5 : -7.5, 0, -1)); scene.add(root); islands.push(root);
-    const ring = mesh(root, geometry(new THREE.TorusGeometry(1.05, 0.045, 4, 28)), light, -.8, 0.3, i === 2 || i === 3 ? 1.65 : 1.2); ring.rotation.x = -Math.PI / 2; rings.push(ring);
-    targets.push(root.position.clone().add(new THREE.Vector3(i > 0 && i < 4 ? -.8 : 0, 1.35, i === 2 || i === 3 ? 1.65 : 1.2)));
-    if (i > 0 && i < 5) blob(root, i < 4 ? -.8 : 0, i === 2 || i === 3 ? 1.65 : 1.2);
+    const friendX = i === 3 ? -.45 : i === 2 ? -.7 : i === 1 ? -.8 : 0;
+    const friendZ = i === 3 ? 2.7 : i === 2 ? 1.7 : 1.2;
+    const ring = mesh(root, geometry(new THREE.TorusGeometry(1.25, 0.025, 4, 28)), light, friendX, 0.28, friendZ); ring.rotation.x = -Math.PI / 2; rings.push(ring);
+    targets.push(root.position.clone().add(new THREE.Vector3(friendX, 1.35, friendZ)));
+    if (i > 0 && i < 5) blob(root, friendX, friendZ);
     if (i === 1) for (let j = 0; j < 3; j++) { const a = j * Math.PI * 2 / 3; blob(root, -.8 + Math.cos(a) * 1.6, 1.2 + Math.sin(a) * 1.25, .4); }
     // Keep the P1's clearly marked turning ring, now in the actual moon gate.
     if (i === 2) { const gate = mesh(root, geometry(new THREE.TorusGeometry(4.6, .276, 4, 20)), light, 0, 1.8, -2.3, 1.25 / 4.6); gate.name = 'moon-gate'; markRing(gate, 4.6); }
   });
   // Repeated posts/reeds in one draw call; aligned beside, not across, the navigation channel.
   const posts = new THREE.InstancedMesh(cube, wood, 64), dummy = new THREE.Object3D();
-  for (let i = 0; i < 64; i++) { const p = path.getPoint(i / 63); dummy.position.copy(p).add(new THREE.Vector3(i % 2 ? 3.4 : -3.4, 0.45, 0)); dummy.scale.set(0.13, 1.2 + i % 3 * 0.2, 0.13); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); } scene.add(posts);
+  const postPositions: THREE.Vector3[] = [];
+  posts.name = 'channel-posts';
+  for (let i = 0; i < 64; i++) { const p = path.getPoint(i / 63); dummy.position.copy(p).add(new THREE.Vector3(i % 2 ? 3.4 : -3.4, 0.45, 0)); postPositions.push(dummy.position.clone()); dummy.scale.set(0.13, 1.2 + i % 3 * 0.2, 0.13); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); } scene.add(posts);
   const boat = new THREE.Group(); scene.add(boat);
   const lantern = mesh(boat, ball, light, 0, 1.35, -1.1, 0.09);
   lantern.name = 'boat-lantern-glow';
@@ -117,7 +121,9 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const coarse = matchMedia('(pointer: coarse)').matches;
   const nav = navigator as Navigator & { deviceMemory?: number };
   tier = quality.tier ?? (coarse ? 'low' : 'medium');
-  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); camera.updateProjectionMatrix(); dirty = true; wake(); };
+  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (camera.aspect < .8) camera.setViewOffset(width, height, 0, height * .18, width, height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
   function wake() { if (!disposed && visible && !document.hidden && !raf) { clearTimeout(timer); timer = undefined; raf = requestAnimationFrame(frame); } }
   const dispose = () => { if (disposed) return; disposed = true; cancel(); clearTimeout(loadTimer); life?.dispose(); models?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); };
@@ -146,17 +152,29 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       desired.copy(point).addScaledVector(tangent, -6.5); desired.y = 2.0;
       facing.copy(ahead).addScaledVector(tangent, 4); facing.y = 1.1;
       const proximity = 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038);
-      // An arrival pushes to eye level on land. Portrait has its own close framing.
+      // Portrait reserves the upper scene for the friend, above the fixed caption.
+      // Off-axis projection preserves a level view rather than tilting down at a hat.
       const land = targets[index]!, portrait = camera.aspect < 0.8;
       const focus = view.focus !== null && view.sheet;
-      const landCamera = land.clone().add(new THREE.Vector3(focus ? portrait ? 1.1 : 2.4 : 4.5, focus ? .6 : 1.8, focus ? portrait ? 5 : 4.8 : 7.5));
+      const landCamera = land.clone().add(portrait
+        ? new THREE.Vector3(3.2, .8, 10.5)
+        : new THREE.Vector3(focus ? 2.4 : 4.5, focus ? .6 : 1.8, focus ? 4.8 : 7.5));
       desired.lerp(landCamera, focus ? 1 : proximity);
-      facing.lerp(land.clone().add(new THREE.Vector3(focus && !portrait ? 1.45 : 0, focus && portrait ? -1.35 : 0, 0)), focus ? 1 : proximity);
+      facing.lerp(land.clone().add(new THREE.Vector3(focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
       sky.position.copy(camera.position);
+      // Posts remain on the rail but sink out of the camera's near foreground.
+      // Smooth distance falloff avoids a hard pop or an extra transparent pass.
+      postPositions.forEach((position, i) => {
+        const amount = smooth((position.distanceTo(camera.position) - 2.5) / 3);
+        const height = (1.2 + i % 3 * .2) * amount;
+        dummy.position.copy(position); dummy.position.y = -.15 + height / 2;
+        dummy.scale.set(.13 * amount, height, .13 * amount); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix);
+      });
+      posts.instanceMatrix.needsUpdate = true;
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
@@ -173,7 +191,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         const renderStart = performance.now(); renderer.render(scene, camera);
         canvas.dataset.renderMs = (performance.now() - renderStart).toFixed(2); canvas.dataset.fps = (1000 / gap).toFixed(1);
         canvas.dataset.tier = tier; canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.calls = String(renderer.info.render.calls);
-        const pos = targets[index]!; projected.copy(pos).project(camera);
+        const pos = targets[index]!; projected.copy(pos); projected.y = islands[index]!.position.y + .25; projected.project(camera);
         cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
         host.dataset.journeyRender = 'webgl2'; host.dataset.tier = tier; host.dataset.progress = p.toFixed(5);
         host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);

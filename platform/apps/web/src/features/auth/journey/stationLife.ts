@@ -54,7 +54,8 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   };
   actors[1] = addActor(models.wun, 1, 2.05, -.8, 1.2);
   actors[2] = addActor(models.tumtum, 2, 2.1, -.7, 1.7);
-  actors[3] = addActor(models.tao, 3, 2, -.9, 1.65);
+  actors[3] = addActor(models.tao, 3, 2, -.45, 2.7);
+  for (const [index, name] of [[1, 'wun'], [2, 'tumtum'], [3, 'tao']] as const) actors[index]!.name = `${name}-friend`;
   // Full-volume cloud, sharing the same abort/disposal path as every friend.
   // The revised sculpt has a painted face; no billboard or separate image request.
   const mok = clone(models.mok.scene); fitHeight(mok, 1.75);
@@ -98,7 +99,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     }
     actors.forEach((actor, i) => { actor.visible = i === station; }); slimes.forEach(slime => { slime.visible = station === 1; });
     const step = demo?.completed ?? 0, newStep = demo?.run !== previousRun || step !== previousStep;
-    const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', 'plant', demo?.station === 3 && demo.running ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
+    const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', demo?.station === 2 && demo.running ? 'plant' : 'idle', demo?.station === 3 && demo.running ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
     if (focus === 2 && taps[2] === 1 && !demo?.running) actions[1] = 'look';
     else if (focus !== null && !demo?.running && (taps[focus] ?? 0) > 1) actions[Math.max(0, focus - 1)] = 'wave';
     clips.forEach((entry, i) => {
@@ -117,7 +118,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       actors[4]!.position.y = .75 + Math.sin(seconds * .7) * .09;
       actors[4]!.rotation.y = Math.sin(seconds * .35) * .08 + pointer.x * .12;
       // The pre-login garden has three authored task spots, no lesson layout.
-      const plot = Math.floor(seconds / 4) % 3;
+      const plot = demo?.station === 2 && demo.running ? Math.floor(step / demo.count) % 3 : 0;
       actors[2]!.position.set(-.7 + plot * .65, .27, 1.7 + plot % 2 * .35);
     }
     const garden = demo?.station === 2;
@@ -127,8 +128,8 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       dummy.rotation.set(0, 0, -.45); dummy.scale.set(.8, 1.7, .6); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix);
     }
     leaf.instanceMatrix.needsUpdate = true;
-    // A small lantern puff accompanies Tumtum's fixed, pre-login planting task.
-    const phase = seconds % 4, puffing = !frozen && !demo?.running && phase < .5 && station === 2;
+    // Planting feedback belongs to Run, not to the idle introduction.
+    const phase = seconds % 4, puffing = !frozen && demo?.station === 2 && demo.running && phase < .5 && station === 2;
     puff.visible = puffing;
     if (puffing) for (let i = 0; i < 6; i++) {
       const angle = i * Math.PI / 3; dummy.position.set(actors[2]!.position.x + Math.cos(angle) * phase, .6 + phase * .8, actors[2]!.position.z + Math.sin(angle) * phase);

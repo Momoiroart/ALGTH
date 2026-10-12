@@ -33,3 +33,15 @@ The current comparison URL `http://127.0.0.1:5230/login` still serves the reject
 | Admin | Parent, teacher or admin | demo.admin.a@example.test | Login and operations/classes/calendar |
 
 Owner visual approval, merge and Netlify upload remain pending. Builder source fixes are not a release declaration.
+
+
+## Second picture return: 12 October, 09:05
+
+Relief's actual Edge GPU pictures on combined b30b2091, `review/2026-10-12_login-blockers/r2`, confirm the P1 repairs: no dark band at any stop or mid-transition, all four Meshy friends and the traveller present, no oversized lantern, no 4xx/page errors. This is application evidence, unlike the offline asset checks. PC High calls/triangles were 15/12k, 28/69k, 38/45k, 38/63k, 22/31k, 13/24k; phone Low calls 6,15,20,31,18,7.
+
+Returned P2 fixes:
+- Tumtum was continually playing the deep `plant` animation, hiding her face under the hat. Arrival now uses `idle`, at a fixed greeting spot; planting and its puff follow the actual Run demo. Pause still freezes the pose. The thin ground focus ring surrounds her feet rather than crossing the body.
+- Portrait now uses a wider, lower arrival camera and an off-axis projection that places friends above the caption. The projected greeting/hold control anchors below the friend, rather than across their face. A production-scene math regression checks the available phone viewport and control clearance; Relief must confirm real rendered silhouettes and TH/EN captions.
+- Tao moves forward out of the near canopy post. Channel posts smoothly sink out of the camera near field, removing the intrusive foreground poles without adding a transparent pass.
+
+Mok's expression remains an optional P3 from the same review: the newly paid model has painted/sculpted grumpy brows. No new generation or credit spend has been made. Visual acceptance remains pending the second confirmation return, including mobile sheet interactions and the Run actions. No deployment or master merge.
