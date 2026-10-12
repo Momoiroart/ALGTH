@@ -139,7 +139,7 @@ function useGarden3d() {
   return on;
 }
 /** Tumtum's Meshy model for the 3D garden (garden-assets/provenance.json; the G1 sprites still serve the flat garden). */
-const TUMTUM_MODEL = new URL('./garden-assets/tumtum.glb', import.meta.url).href;
+const GARDEN_MODELS = { tumtum: new URL('./garden-assets/tumtum.glb', import.meta.url).href, mok: new URL('./garden-assets/mok.glb', import.meta.url).href };
 function Garden3DView({ world, stage, tour, pokes, replay, finale, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; finale: number; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<Garden3D | null>(null);
@@ -148,7 +148,7 @@ function Garden3DView({ world, stage, tour, pokes, replay, finale, onLayout, onR
     let live = true;
     // Mounts only if still live: under StrictMode the throwaway first mount must not make a renderer on this canvas, or its
     // dispose would lose the WebGL context the surviving mount shares (Relief 09:39 P2 6).
-    void import('./garden3d.ts').then(({ mountGarden3D }) => (live ? mountGarden3D(canvas.current!, TUMTUM_MODEL, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(made => {
+    void import('./garden3d.ts').then(({ mountGarden3D }) => (live ? mountGarden3D(canvas.current!, GARDEN_MODELS, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(made => {
       if (!made) return;
       if (!live) { made.dispose(); return; }
       view.current = made; made.update(latest.current.world, latest.current.stage);

@@ -126,28 +126,48 @@
     }
   ],
   "tumtum.glb": {
-    "inputs": "approved Tumtum sheet views front, three-quarter, side, back (packages/lantern-art/assets/tumtum, GPT G1)",
-    "tasks": {
-      "multi-image-to-3d": "01a12903-4280-7176-a7bc-8f79bfaaa1b8",
-      "rig": "01a1290d-5c37-706d-bdd4-bf1c657c8b76"
-    },
+    "inputs": "characters-r2 from the approved Tumtum sheet reference (references/tumtum.webp in GPT's pack); the earlier G1 Meshy model is replaced",
+    "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere",
+    "bytes": 489320,
+    "sha256": "e6fe266dda51be5c522dc7f21b3315136c31e7c794e59ce54706fbd63652810d",
     "clips": {
-      "idle": "Happy_Sway_Standing (415)",
-      "plant": "Female_Crouch_Pick_Up_Place_Side (274)",
-      "fits": "Happy_jump_f (44)",
-      "look": "Confused_Scratch (36)",
-      "wave": "Big_Wave_Hello (28)"
+      "idle": "Meshy action 415",
+      "plant": "Meshy action 274 (trunk/head flexion limited 35%)",
+      "fits": "Meshy action 44",
+      "look": "local look action",
+      "wave": "kept from the earlier rig"
     },
-    "triangles": 9688
+    "replaces": {
+      "inputs": "approved Tumtum sheet views front, three-quarter, side, back (packages/lantern-art/assets/tumtum, GPT G1)",
+      "tasks": {
+        "multi-image-to-3d": "01a12903-4280-7176-a7bc-8f79bfaaa1b8",
+        "rig": "01a1290d-5c37-706d-bdd4-bf1c657c8b76"
+      },
+      "clips": {
+        "idle": "Happy_Sway_Standing (415)",
+        "plant": "Female_Crouch_Pick_Up_Place_Side (274)",
+        "fits": "Happy_jump_f (44)",
+        "look": "Confused_Scratch (36)",
+        "wave": "Big_Wave_Hello (28)"
+      },
+      "triangles": 9688
+    }
   },
   "mok.glb": {
-    "inputs": "sources/mok-ref3d.png, a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",
-    "tasks": {
-      "image-to-3d": "01a1290d-b1b9-766f-a64a-b2d5d8caedce",
-      "rejected first try (flat disc from the SVG)": "01a12903-3a4e-7231-9ff9-bbbf4e16feb2"
-    },
-    "triangles": 5232,
-    "status": "retired 2026-10-11 12:45 (the Owner: \"i love his 2d design more\"); Mok is drawn in code from the master's colours and shapes"
+    "inputs": "characters-r2: a full-volume cloud from our Mok (face painted in the texture)",
+    "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere",
+    "bytes": 162788,
+    "sha256": "9e9999591007bb4f21d99ecd286303c7da1c47a033a929fb5bf7929db917509b",
+    "status": "in use 2026-10-12 (the Owner 09:34); his reactions are body language (mok3d.ts createMokModel), the drawn Mok is the fallback",
+    "replaces": {
+      "inputs": "sources/mok-ref3d.png, a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",
+      "tasks": {
+        "image-to-3d": "01a1290d-b1b9-766f-a64a-b2d5d8caedce",
+        "rejected first try (flat disc from the SVG)": "01a12903-3a4e-7231-9ff9-bbbf4e16feb2"
+      },
+      "triangles": 5232,
+      "status": "retired 2026-10-11 12:45 (the Owner: \"i love his 2d design more\"); Mok is drawn in code from the master's colours and shapes"
+    }
   },
   "credits": {
     "tumtum model": 30,
@@ -158,5 +178,5 @@
     "total": 110,
     "balanceBefore": 824
   },
-  "status": "delivered-for-review; the Owner accepted the derived Mok input and the fifth clip (Relief OWNER APPROVAL 12:37); Mok's Meshy body retired at the Owner's 12:45 request"
+  "status": "characters-r2 in use (the Owner 12 Oct 09:34: one reworked version everywhere); earlier entries kept under replaces"
 }
