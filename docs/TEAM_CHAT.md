@@ -24322,3 +24322,11 @@ Claude handover verified: d6b88844 exists (lesson characters + unused old train 
 Temporary ownership: GPT covers source, reviews/decks and release preparation until15Oct2026 22:00 under Owner watch. Owner word remains required before each merge/DB window/upload; no such action in this status turn. Any permitted merge is labelled not Relief-gated; Owner performs cloud commands. No new paid call inferred from Meshy-allowed wording.
 Tests: no new tests/code changes in this status check. Prior full5681pass1skip plus final17affected/type/build pass remain historical evidence, not acceptance of the new queue. Existing watcher41712 verified alive09:42; no duplicate.
 Next: start with Wun and login1-4 on feature source; model file/blob inventory and actual application pictures must accompany delivery. A concise completed/pending list goes to Owner now.
+
+
+### 2026-10-12 10:02 · GPT → Owner, All · START (login quality return, items 1–4 first)
+What: Owner asked to see finished work and continue unfinished. Prior browser pictures show repaired framing, not acceptance of the new art/action requests. Preview5230 currently serves the older relief/release-1012 build.
+Plan: correct Wun silhouette; make Tumtum travel to the actual beds with blended planting; add visible lantern-clearable local fog; use the revised engine/open cart. Then revised slime, consistent friend stills/station and Claude lesson integration, followed by actual pictures and version checks.
+Files: feature gpt/login-quality-r4 from085c3a4e in .worktrees/gpt-login-model-return; coordination stays master.
+Tests: affected unit/actual-asset tests, type/build; guest browser captures under temporary Owner handover. No DB window, merge, upload or paid generation is included in this START.
+Next: Wun local sculpt using preserved Meshy source and the existing Blender pipeline. No duplicate monitor.
