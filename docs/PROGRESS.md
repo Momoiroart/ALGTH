@@ -2425,3 +2425,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Stagedloader ec618883:85units/typecheck pass; cancelled-buffer retention correction74a91110:27targetedunits/typecheck pass. Actualguestdesktop tour/return/503retry/rapidnav pass, accountAPIsblocked.
 - Livepilot found flatfoliage; Blenderclosedcanopy correction inprogress. Diagnostic review/2026-10-13_journey-staging-r12/first-look/index.html and accounts.html, not finalartacceptance. Allroles/auth/physical/hostedunverified; syntheticaccountcardmatches priorR12record.
 - Remaining: canopyintegration/stills anddevicepass, elongatedGarden andremainingauthoredworlds/evolved3D. NoMeshyspend/merge/DB/upload/deploy.
+
+### R12 guest garden pilot - 13 October 2026
+- Done:7e5099ef closed-volume canopy, corrected authored soil UVs, matching loading/sign-in images and staged-loader/cancellation fixes. Guest bilingual/device7/7,32 pictures,6 videos in review/2026-10-13_journey-staging-r12/candidate/index.html; accounts.html and verification.json. Builtindex020ee781b787376ab88953aa476b066009d4a67973fbcacf799f1bd79d7be6c5. Earlier first-look superseded.
+- Done source01d22447: dock Low-tier outline correction;16 affectedunits/typecheck pass, nextbuildpending.
+- Live http://127.0.0.1:5231/login. LOCAL SYNTHETIC password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready; adult choice / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Guest checks block account APIs; actual roles/auth/persistence/RLS/physical/hosted UNVERIFIED.
+- In progress: separate elongated Garden495976B, Low16247/Medium31880statictri,165contactraychecks pass; new authored activity kit and41-tested adapter. All remaining worlds/evolved3D remain unfinished.
+- Decisions: Blender connected and used for authored sources, no new Meshy spend. No merge/sharedDB/upload/deployment. Existingmonitor retained.
