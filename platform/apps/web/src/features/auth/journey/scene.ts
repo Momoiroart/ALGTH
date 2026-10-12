@@ -1,9 +1,10 @@
 // Optional lazy scene. Local, fingerprinted art only; no auth, lesson or storage.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loadJourneyModels, type ModelRequest } from './models';
+import { loadJourneyModels, evictHiddenTextures, type ModelRequest } from './models';
 import { dressStations, type StationLife } from './stationLife';
 import { createJourneySky } from './sky';
+import { createMokMist } from './fog';
 import type { DemoFrame } from './demo';
 import { DPR_CAP, STOPS, JourneyQuality, clamp, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
 
@@ -81,6 +82,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     // Keep the P1's clearly marked turning ring, now in the actual moon gate.
     if (i === 2) { const gate = mesh(root, geometry(new THREE.TorusGeometry(4.6, .276, 4, 20)), light, 0, 1.8, -2.3, 1.25 / 4.6); gate.name = 'moon-gate'; markRing(gate, 4.6); }
   });
+  const mist = createMokMist(); islands[4]!.add(mist.mesh); geometries.add(mist.geometry); materials.add(mist.material);
   // Repeated posts/reeds in one draw call; aligned beside, not across, the navigation channel.
   const posts = new THREE.InstancedMesh(cube, wood, 64), dummy = new THREE.Object3D();
   const postPositions: THREE.Vector3[] = [];
@@ -117,6 +119,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   };
   let disposed = false, visible = true, raf = 0, timer: ReturnType<typeof setTimeout> | undefined;
   let models: ModelRequest | undefined, life: StationLife | undefined, assetsReady = false;
+  let modelRoots: THREE.Object3D[] = [], textureStation = -1;
   let loadTimer: ReturnType<typeof setTimeout> | undefined;
   let notified = false;
   const ready = () => { if (!disposed && assetsReady && !probing && !notified) { notified = true; cb.ready(); } };
@@ -142,9 +145,10 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (!calm) elapsed += dt / 1000;
       const p = rail.progress, index = nearestStop(p);
       if (index !== station) { station = index; cb.station(index); dirty = true; if (index === 5) beaconArrival = elapsed; }
-      islands.forEach((isle, i) => { isle.visible = Math.abs(i - index) <= 1; rings[i]!.visible = view.focus === i; });
+      islands.forEach((isle, i) => { isle.visible = i === index || !view.sheet && Math.abs(i - index) <= 1; rings[i]!.visible = view.focus === i; });
       life?.setOutlines(tier !== 'low');
       life?.tick(elapsed, dt / 1000, index, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer, !rail.moving && Math.abs(STOPS[index]! - p) < .002);
+      if (assetsReady && textureStation !== index) { evictHiddenTextures(modelRoots, scene); textureStation = index; }
       const beaconAge = elapsed - beaconArrival;
       beaconRing.visible = index === 5; beaconRing.scale.setScalar(calm ? 2.5 : 1 + Math.min(1.5, beaconAge * .8));
       metLights.forEach((lamp, i) => { lamp.visible = index === 5 && !!view.met?.includes(i + 1) && (calm || beaconAge >= i * .2); });
@@ -158,11 +162,12 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       const proximity = 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038);
       // Portrait reserves the upper scene for the friend, above the fixed caption.
       // Off-axis projection preserves a level view rather than tilting down at a hat.
-      const land = targets[index]!, portrait = camera.aspect < 0.8;
+      const planting = index === 2 && !!view.demo?.running;
+      const land = planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = camera.aspect < 0.8;
       const focus = view.focus !== null && view.sheet;
       const landCamera = land.clone().add(portrait
         ? new THREE.Vector3(3.2, .8, 10.5)
-        : new THREE.Vector3(focus ? 2.4 : 4.5, focus ? .6 : 1.8, focus ? 4.8 : 7.5));
+        : new THREE.Vector3(focus && !planting ? 2.4 : 4.5, planting ? 3 : focus ? .6 : 1.8, focus && !planting ? 4.8 : 7.5));
       desired.lerp(landCamera, focus ? 1 : proximity);
       facing.lerp(land.clone().add(new THREE.Vector3(focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
@@ -170,6 +175,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
       sky.position.copy(camera.position);
+      mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm);
       // Posts remain on the rail but sink out of the camera's near foreground.
       // Smooth distance falloff avoids a hard pop or an extra transparent pass.
       postPositions.forEach((position, i) => {
@@ -183,7 +189,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
       const gate = islands[2]!.getObjectByName('moon-gate'); if (gate) { gate.visible = index === 2; gate.rotation.z = calm ? 0 : clamp((p - 0.38) / 0.12) * Math.PI / 2; }
-      (scene.fog as THREE.FogExp2).density = index === 4 && !view.held ? 0.038 : 0.012;
+      (scene.fog as THREE.FogExp2).density = .012;
       if (assetsReady && probing && frames.length < 60) {
         frames.push(gap); probeFrames = frames.length;
         if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); ready(); }
@@ -226,6 +232,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   try { models = requestModels(renderer); } catch { fail(); return { wake: () => {}, dispose }; }
   void models.promise.then(loaded => {
     if (disposed) return;
+    modelRoots = Object.values(loaded).map(asset => asset.scene);
     life = dressStations(loaded, islands, boat, geometry, m => materials.add(m));
     assetsReady = true; clearTimeout(loadTimer); host.dataset.assets = 'ready'; dirty = true; last = 0; ready(); wake();
   }).catch(() => { if (!disposed) fail(); });

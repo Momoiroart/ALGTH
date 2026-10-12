@@ -31,6 +31,17 @@ scale=(1.55 if o.name=='wun' else 1.75)/(high.z-low.z);center=(low+high)/2
 for p in meshes:
  p.name=o.name+'-sculpt'
  for v in p.data.vertices:v.co=(v.co-Vector((center.x,center.y,low.z)))*scale
+ if o.name=='wun':
+  # Remove the generated lower-front stomach. Rebuild that surface as one
+  # continuous jelly contour; preserve face, sprout, back and separate basket.
+  for v in p.data.vertices:
+   x,y,z=v.co
+   t=max(0,min(1,(.87-z)/.52));blend=t*t*(3-2*t)
+   front=max(0,min(1,(-y-.10)/.20));front=front*front*(3-2*front)
+   radius=.55-.035*max(0,(.18-z)/.18)
+   contour=-radius*math.sqrt(max(.04,1-(x/.68)**2))
+   v.co.y+=(contour-y)*blend*front
+  p.data.normals_split_custom_set([(0,0,0)]*len(p.data.loops))
  if o.name=='mok':
   # The generated brow ridge sloped inward (angry). Raise the inner ends and
   # lower the outer ends with a smooth local warp. UVs move with the sculpt,

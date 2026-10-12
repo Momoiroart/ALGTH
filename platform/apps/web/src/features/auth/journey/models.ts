@@ -6,6 +6,8 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 import travellerUrl from './assets/traveller/traveller.glb?url';
+import engineUrl from './assets/train-r2/engine.glb?url';
+import cartUrl from './assets/train-r2/cart.glb?url';
 
 export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
@@ -13,6 +15,22 @@ export type ModelName = typeof MODEL_NAMES[number];
 const urls = import.meta.glob('./assets/runtime/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const revisedCharacters = import.meta.glob('./assets/characters-r2/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export type JourneyModels = Record<ModelName, GLTF>;
+
+/** Keep only visible-stop textures resident on the GPU. dispose() releases the
+ * GPU allocation but retains the decoded source for re-upload on a return trip.
+ * Final disposeModels still closes image sources when the journey unmounts. */
+export function evictHiddenTextures(roots: THREE.Object3D[], world: THREE.Object3D) {
+  const active = new Set<THREE.Texture>(), all = new Set<THREE.Texture>();
+  const collect = (node: THREE.Object3D, into: Set<THREE.Texture>) => {
+    const mesh = node as THREE.Mesh;
+    for (const material of mesh.material ? Array.isArray(mesh.material) ? mesh.material : [mesh.material] : []) {
+      for (const value of Object.values(material)) if (value instanceof THREE.Texture) into.add(value);
+    }
+  };
+  world.traverseVisible(node => collect(node, active));
+  roots.forEach(root => root.traverse(node => collect(node, all)));
+  all.forEach(texture => { if (!active.has(texture)) texture.dispose(); });
+}
 
 /** Shared clones have shared buffers/textures. Release each resource once. */
 export function disposeModels(roots: THREE.Object3D[]) {
@@ -46,7 +64,7 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
   let disposed = false;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
   const promise = Promise.all(names.map(async name => {
-    const url = name === 'traveller' ? travellerUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
+    const url = name === 'traveller' ? travellerUrl : name === 'engine' ? engineUrl : name === 'carriage' ? cartUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
     if (!url) throw new Error('journey-model-missing');
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');

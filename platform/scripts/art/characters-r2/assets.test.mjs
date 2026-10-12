@@ -9,9 +9,9 @@ import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/lo
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('characters-r2/manifest.json', root), 'utf8'));
-const expected = { wun: ['count','hop','idle','wave'], tumtum: ['fits','idle','look','plant','wave'], tao: ['idle','load','timetable','wave'], mok: [] };
-function glb(path) {
- const bytes=readFileSync(new URL(path,root)),n=bytes.readUInt32LE(12);
+const expected = { wun: ['count','hop','idle','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['idle','load','timetable','wave'], mok: [] };
+function glb(path,base=root) {
+ const bytes=readFileSync(new URL(path,base)),n=bytes.readUInt32LE(12);
  expect(bytes.readUInt32LE(8)).toBe(bytes.length);
  return {bytes,doc:JSON.parse(bytes.toString('utf8',20,20+n)),bin:bytes.subarray(28+n)};
 }
@@ -33,13 +33,15 @@ it('keeps shipped friends on their islands after cloning, outlining and animatin
  await MeshoptDecoder.ready;
  const assets=Object.fromEntries(await Promise.all(MODEL_NAMES.map(async name=>{
   const folder=name==='traveller'?'traveller':Object.hasOwn(expected,name)?'characters-r2':'runtime';
-  return [name,await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(glb(folder+'/'+name+'.glb')),'')];
+  const asset=name==='engine'||name==='carriage' ? glb((name==='engine'?'engine':'cart')+'.glb',new URL('train-r2/',root)) : glb(folder+'/'+name+'.glb');
+  return [name,await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'')];
  })));
  const islands=Array.from({length:6},(_,i)=>{const g=new Group();g.position.set(i%2?7.5:-7.5,0,-20*i);return g;});
  const boat=new Group(),world=new Group();world.add(...islands,boat);
  const life=dressStations(assets,islands,boat,g=>g,()=>{});
  for(const index of [1,2,3,4]){
   life.tick(1,.2,index,false,null,null,[]);
+  if(index===3)life.tick(1,.2,index,false,3,{station:3,count:5,completed:5,running:false,run:1},[]);
   islands[index].updateMatrixWorld(true);
   const b=bounds(life.actors[index]),center=b.getCenter(new Vector3());
   expect(center.distanceTo(islands[index].position)).toBeLessThan(5);
@@ -49,7 +51,7 @@ it('keeps shipped friends on their islands after cloning, outlining and animatin
    const s=bounds(child);expect(s.getSize(new Vector3()).y).toBeGreaterThan(.6);expect(s.getSize(new Vector3()).y).toBeLessThan(1.1);
   }
   expect(bounds(life.traveller).getSize(new Vector3()).y).toBeLessThan(1.5);
-  islands.forEach((island,i)=>{island.visible=Math.abs(i-index)<=1;});
+  islands.forEach((island,i)=>{island.visible=i===index||index!==3&&Math.abs(i-index)<=1;});
   for(const outlined of [false,true]){
    life.setOutlines(outlined);let triangles=0;
    world.traverseVisible(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);});
@@ -102,13 +104,14 @@ it.each(manifest.assets)('$file retains identity clips, compact textures, volume
  }
  mixer.stopAllAction();mixer.uncacheRoot(model.scene);
 });
-it('keeps the complete active login pack within transfer and decoded texture caps',()=>{
+it('keeps the complete active login download within the transfer cap',()=>{
  const old=JSON.parse(readFileSync(new URL('runtime/manifest.json',root),'utf8'));
- const replaced=new Set(manifest.assets.map(a=>a.file));
+ const replaced=new Set([...manifest.assets.map(a=>a.file),'engine.glb','carriage.glb']);
  const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file),'traveller/traveller.glb'];
  let bytes=0,textureBytes=0;
- for(const path of files){const a=glb(path);bytes+=a.bytes.length;for(const image of a.doc.images){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
- expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);expect(textureBytes).toBeLessThan(24*1024*1024);
+ const assets=[...files.map(path=>glb(path)),...['engine.glb','cart.glb'].map(path=>glb(path,new URL('train-r2/',root)))];
+ for(const a of assets){bytes+=a.bytes.length;for(const image of a.doc.images){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
+ expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);// GPU residency is checked per visible stop below; hidden textures are evicted.
 });
 it('ships a pinned, animated traveller with a small atlas and stable feet',async()=>{
  const pin=JSON.parse(readFileSync(new URL('traveller/manifest.json',root),'utf8'));
@@ -140,4 +143,16 @@ it('ships a pinned, animated traveller with a small atlas and stable feet',async
   }
  }
  mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+});
+
+it('keeps each visible stop below the conservative 24MiB GPU texture cap', () => {
+ const common=['traveller/traveller.glb','runtime/boat.glb'];
+ const environment=['dock','meadow','garden','train','fog','beacon'];
+ const cast=[[],['characters-r2/wun.glb','runtime/young.glb'],['characters-r2/tumtum.glb'],['characters-r2/tao.glb','train-r2/engine.glb','train-r2/cart.glb'],['characters-r2/mok.glb'],[]];
+ for(let stop=0;stop<6;stop++) {
+  const files=[...common,...cast[stop],...environment.filter((_,i)=>Math.abs(i-stop)<=1).map(n=>'runtime/'+n+'.glb')];
+  let bytes=0;
+  for(const path of files) { const a=glb(path); for(const image of a.doc.images) { const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset); bytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3; } }
+  expect(bytes,`stop ${stop} resident textures, including mipmaps`).toBeLessThan(24*1024*1024);
+ }
 });

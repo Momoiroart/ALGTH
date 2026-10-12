@@ -1,0 +1,81 @@
+import { test, expect } from '@playwright/test';
+import { capture } from './support';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+
+const base = process.env.GATE_URL || 'http://127.0.0.1:5231';
+test('login quality r4: actual guest scenes and actions', async ({ page }, info) => {
+  test.skip(process.env.REVIEW_TOPIC !== 'login-quality-r4');
+  test.setTimeout(180_000);
+  const errors: string[] = [];
+  const blocked: string[] = [];
+  page.on('pageerror', error => errors.push(String(error)));
+  page.on('console', message => { if (message.type() === 'error' && message.text() !== 'Failed to load resource: net::ERR_FAILED') errors.push(message.text()); });
+  page.on('requestfailed', request => { if (!blocked.includes(request.url())) errors.push(`request: ${request.url()} ${request.failure()?.errorText}`); });
+  // Guest pictures must never reach account APIs or touch shared progress.
+  await page.route('**/*', route => {
+    if (/\/(auth|rest|functions|storage)\/v1\//.test(route.request().url())) { blocked.push(route.request().url()); return route.abort(); }
+    return route.continue();
+  });
+  for (const locale of ['en', 'th']) {
+    await page.goto(`${base}/login`);
+    await page.locator('.language-switch select').selectOption(locale);
+    await page.reload();
+    await expect(page.locator('.journey-canvas')).toHaveAttribute('data-assets', 'ready', { timeout: 30_000 });
+    const board = page.locator('.journey-board .journey-primary');
+    if (await board.isVisible()) await board.click();
+    for (let stop = 0; stop < 6; stop++) {
+      await page.locator('.journey-map button').nth(stop).click();
+      if (stop === 3) {
+        await page.waitForTimeout(150);
+        await capture(page, info, { id: `${locale}-11-transition`, title: 'Garden to Train transition', fullPage: false,
+          check: 'Mid-travel frame: no dark band, giant model or missing sky.' });
+      }
+      await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', String(stop));
+      await page.waitForTimeout(1700);
+      await capture(page, info, { id: `${locale}-0${stop + 1}-stop`, title: `Login stop ${stop + 1} · ${locale}`, fullPage: false,
+        check: 'Actual feature build, signed out. Inspect full character, clear face and captions, revised train/cart, visible mist at Mok. Remaining old slime/station/still art is not accepted by this pack.' });
+      if (stop === 2) {
+        await page.locator('.journey-caption button:not(.journey-primary)').click();
+        await page.locator('.journey-primary.journey-demo-control').click();
+        await page.waitForTimeout(1800);
+        await capture(page, info, { id: `${locale}-07-plant-first-bed`, title: 'Tumtum plants in the first bed', fullPage: false,
+          check: 'Tumtum has walked from her arrival spot into the field. Inspect feet, pose and bed alignment. This still does not prove smooth motion; inspect the live Run as well.' });
+        await page.waitForTimeout(7800);
+        await capture(page, info, { id: `${locale}-08-plant-second-bed`, title: 'Tumtum moves to the second row', fullPage: false,
+          check: 'Seeds remain in the soil; Tumtum changes row. Buttons and code remain readable.' });
+        await page.locator('.journey-close').click();
+      }
+      if (stop === 4) {
+        const lantern = page.locator('.journey-character');
+        if (await lantern.count()) {
+          await lantern.focus(); await page.keyboard.down('Space'); await page.waitForTimeout(1500);
+          await capture(page, info, { id: `${locale}-09-fog-cleared`, title: 'Lantern clears local fog', fullPage: false,
+            check: 'Compare with stop 5: the mist expands outward and Mok becomes clearer. Release restores mist. Keyboard hold, no account data.' });
+          await page.keyboard.up('Space');
+        }
+      }
+      if (stop === 3) {
+        await page.locator('.journey-caption button:not(.journey-primary)').click();
+        await page.locator('.journey-demo-control').nth(1).click();
+        await page.locator('.journey-demo-control').nth(1).click();
+        await page.locator('.journey-primary.journey-demo-control').click();
+        await page.waitForTimeout(3000);
+        await capture(page, info, { id: `${locale}-12-five-carts`, title: 'Revised open cart, five instances', fullPage: false,
+          check: 'Revised engine and open carts, with preserved wooden/brass details. Inspect model silhouette and visibility at the maximum count. No old roofed carriage.' });
+        await page.locator('.journey-close').click();
+      }
+    }
+    await page.locator('.journey-map button').nth(1).click();
+    await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '1');
+    await page.waitForTimeout(1700);
+    await capture(page, info, { id: `${locale}-10-return-trip`, title: 'Return to Wun after all six stops', fullPage: false,
+      check: 'Character texture returns intact after hidden-stop GPU texture eviction; no black or missing model. Compare to stop 2.' });
+  }
+  expect(errors).toEqual([]);
+  const dir = process.env.REVIEW_DIR!; mkdirSync(dir, { recursive: true });
+  const index = readFileSync('apps/web/dist/index.html', 'utf8');
+  writeFileSync(join(dir, `verification-${info.project.name}.json`), JSON.stringify({ base, head: process.env.GATE_HEAD || 'working tree', indexSha256: createHash('sha256').update(index).digest('hex'), errors, scope: 'Guest only; no DB access; emulator, not physical device. No role or hosted acceptance.' }, null, 2));
+  writeFileSync(join(dir, 'accounts.html'), `<!doctype html><meta charset="utf-8"><title>Local review accounts</title><style>body{font:18px/1.6 system-ui;max-width:900px;margin:32px auto;padding:20px}td,th{padding:12px;border:1px solid #bbb}table{border-collapse:collapse;max-width:100%;overflow-wrap:anywhere}</style><h1>Login quality r4</h1><p><a href="${base}/login">Live feature preview</a>. Guest pictures verified; all signed-in flows UNVERIFIED on this feature build. Do not treat this as a release gate.</p><p>Public synthetic password for every role: <strong>LocalDemo!2026</strong></p><table><tr><th>Role / choice</th><th>Username or email</th><th>Inspect later</th></tr><tr><td>Student → Sign in now</td><td>demo.student.ready</td><td>Login journey, learner landing</td></tr><tr><td>Parent, teacher or admin → parent</td><td>demo.parent.a@example.test</td><td>Family</td></tr><tr><td>Parent, teacher or admin → teacher</td><td>demo.teacher.a@example.test</td><td>Studio/calendar</td></tr><tr><td>Parent, teacher or admin → admin</td><td>demo.admin.a@example.test</td><td>Operations/calendar</td></tr></table>`);
+});

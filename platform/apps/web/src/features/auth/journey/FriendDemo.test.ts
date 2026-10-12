@@ -19,12 +19,12 @@ const click = (text: string) => act(async () => {
   const node = find(container, n => n.nodeName === 'BUTTON' && n.textContent === text)!;
   (reactProps(node).onClick as () => void)();
 });
-it('runs the fixed nested loop in bounded half-second steps, freezes on Pause, and clears on exit', async () => {
+it('runs the fixed nested loop in bounded walk-and-plant steps, freezes on Pause, and clears on exit', async () => {
   const onFrame = vi.fn(); await show(onFrame); await click(journeyEn.run);
-  await act(async () => vi.advanceTimersByTime(500)); expect(onFrame.mock.lastCall![0].completed).toBe(1);
+  await act(async () => vi.advanceTimersByTime(2600)); expect(onFrame.mock.lastCall![0].completed).toBe(1);
   await show(onFrame, false, true); await act(async () => vi.advanceTimersByTime(2000)); expect(onFrame.mock.lastCall![0].completed).toBe(1);
   await show(onFrame);
-  for (let i = 0; i < 5; i++) await act(async () => vi.advanceTimersByTime(500));
+  for (let i = 0; i < 5; i++) await act(async () => vi.advanceTimersByTime(2600));
   expect(onFrame.mock.lastCall![0]).toMatchObject({ completed: 6, running: false, count: 3 });
   await act(async () => root.unmount()); expect(onFrame.mock.lastCall![0]).toBeNull(); expect(vi.getTimerCount()).toBe(0);
 });
@@ -53,6 +53,6 @@ it('freezes demo steps while the document is hidden, then resumes without a burs
   await act(async () => { doc.hidden = true; events.get('visibilitychange')!(); });
   await act(async () => vi.advanceTimersByTime(2000)); expect(onFrame.mock.lastCall![0].completed).toBe(0);
   await act(async () => { doc.hidden = false; events.get('visibilitychange')!(); });
-  await act(async () => vi.advanceTimersByTime(500)); expect(onFrame.mock.lastCall![0].completed).toBe(1);
+  await act(async () => vi.advanceTimersByTime(2600)); expect(onFrame.mock.lastCall![0].completed).toBe(1);
   await act(async () => root.unmount()); expect(events.size).toBe(0); expect(vi.getTimerCount()).toBe(0);
 });

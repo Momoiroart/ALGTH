@@ -31,29 +31,41 @@ it('keeps the traveller aboard, freezes motion, greets once on arrival and retur
   life.dispose(); materials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose());
 });
 
-it('introduces Tumtum standing still and reserves planting for Run, including pause and return to idle', () => {
+it('walks to both soil beds with the sheet open, freezes on pause, and walks home', () => {
   const models = Object.fromEntries(MODEL_NAMES.map(name => {
     const scene = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial());
     body.name = 'body'; scene.add(body); return [name, { scene, animations: [] }];
   })) as unknown as JourneyModels;
-  models.tumtum.animations = [
-    new THREE.AnimationClip('plant', 1, [new THREE.NumberKeyframeTrack('body.rotation[x]', [0, 1], [0, 1])]),
-    new THREE.AnimationClip('idle', 1, [new THREE.NumberKeyframeTrack('body.rotation[x]', [0, 1], [0, 0])]),
-  ];
-  const life = dressStations(models, Array.from({ length: 6 }, () => new THREE.Group()), new THREE.Group(), g => g, () => {});
-  const body = life.actors[2]!.getObjectByName('body')!;
-  life.tick(4, .25, 2, false, null, null, []);
-  expect(body.rotation.x).toBeCloseTo(0);
-  const arrival = life.actors[2]!.position.clone();
-  life.tick(20, .25, 2, false, null, null, []);
-  expect(life.actors[2]!.position.equals(arrival)).toBe(true);
-  const demo = { station: 2, count: 3, completed: 0, running: true, run: 1 };
-  life.tick(20.1, .1, 2, false, 2, demo, []);
-  expect(body.rotation.x).toBeCloseTo(.2);
-  life.tick(20.2, .1, 2, true, 2, demo, []);
-  expect(body.rotation.x).toBeCloseTo(.2);
-  life.tick(20.3, .1, 2, false, null, { ...demo, running: false }, []);
-  expect(body.rotation.x).toBeCloseTo(0);
-  expect(life.actors[2]!.position.equals(arrival)).toBe(true);
+  const islands = Array.from({ length: 6 }, () => new THREE.Group());
+  const life = dressStations(models, islands, new THREE.Group(), g => g, () => {});
+  const actor = life.actors[2]!;
+  life.tick(0, .1, 2, false, null, null, []);
+  const home = actor.position.clone();
+  let demo = { station: 2, count: 3, completed: 0, running: true, run: 1 };
+  life.tick(.1, .1, 2, false, 2, demo, []);
+  expect(actor.position.distanceTo(home)).toBeGreaterThan(0);
+  expect(actor.position.distanceTo(home)).toBeLessThan(.15);
+  const during = actor.position.clone();
+  life.tick(.2, 1, 2, true, 2, demo, []);
+  expect(actor.position.equals(during)).toBe(true);
+  for (let step = 0; step < 6; step++) {
+    demo = { ...demo, completed: step };
+    for (let frame = 0; frame < 26; frame++) life.tick(frame / 10, .1, 2, false, 2, demo, []);
+    expect(actor.position.x).toBeCloseTo(-.95 + step % 3 * 1.2);
+    expect(actor.position.z).toBeCloseTo(.3 - Math.floor(step / 3) * 1.2);
+  }
+  demo = { ...demo, completed: 6, running: false };
+  life.tick(3, .1, 2, false, 2, demo, []);
+  expect(actor.position.equals(home)).toBe(false);
+  for (let n = 0; n < 10; n++) life.tick(3 + n / 10, .1, 2, false, 2, demo, []);
+  expect(actor.position.distanceTo(home)).toBeLessThan(.001);
+  const seeds = islands[2]!.getObjectByName('planted-seeds') as THREE.InstancedMesh;
+  expect(seeds.count).toBe(6);
+  for (let i = 0; i < 6; i++) {
+    const matrix = new THREE.Matrix4(); seeds.getMatrixAt(i, matrix); const seed = new THREE.Vector3().setFromMatrixPosition(matrix);
+    expect(Math.abs(seed.x)).toBeLessThan(1.95);
+    expect(seed.z).toBeCloseTo(i < 3 ? .95 : -.25);
+    expect(seed.y).toBeCloseTo(i < 3 ? .45 : .54);
+  }
   life.dispose();
 });

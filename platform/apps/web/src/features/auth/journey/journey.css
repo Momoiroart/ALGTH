@@ -28,6 +28,7 @@
 /* Journey-wide swipes exclude native controls and scrollable panels in the handler. */
 .boat-journey{touch-action:pan-y pinch-zoom}
 .journey-canvas,.journey-board,.journey-caption{touch-action:pinch-zoom}
+.boat-journey[data-panel=friend] .journey-caption,.boat-journey[data-panel=friend] .journey-character{visibility:hidden;pointer-events:none}
 .boat-journey button[hidden]{display:none}
 .journey-still,.journey-map,.journey-sheet{touch-action:pan-y pinch-zoom}
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { outlineCharacter, type JourneyModels } from './models';
-import type { DemoFrame } from './demo';
+import { demoStepMs, type DemoFrame } from './demo';
 
 export type StationLife = ReturnType<typeof dressStations>;
 /** Fit in metres without editing a GLB, its skeleton or its animation tracks. */
@@ -69,6 +69,18 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     slimes.push(slime);
   }
   const train = new THREE.Group(); islands[3]!.add(train); train.position.set(-2.7, .49, -1.03); train.scale.setScalar(.65);
+  // Revised Meshy vehicles have different authoring axes and units. Fit the
+  // long side to the existing track instead of assuming the old blockout size.
+  const fitVehicle = (object: THREE.Object3D, length: number) => {
+    const size = new THREE.Box3().setFromObject(object).getSize(new THREE.Vector3());
+    object.scale.setScalar(length / Math.max(size.x, size.z));
+    if (size.z > size.x) object.rotation.y = Math.PI / 2;
+    object.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(object);
+    object.position.set(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
+    object.updateMatrixWorld(true);
+  };
+  fitVehicle(models.engine.scene, 2.6); fitVehicle(models.carriage.scene, 1.85);
   models.engine.scene.position.x = -1.6; train.add(models.engine.scene);
   // Repeated cars are instanced by primitive (including independently pivoted
   // wheels), so changing the toy array does not multiply draw calls by car count.
@@ -86,7 +98,11 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   const puffMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c1', transparent: true, opacity: .45, depthWrite: false }); ownMaterial(puffMaterial);
   const puff = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.12, 7, 5)), puffMaterial, 6); puff.frustumCulled = false; islands[2]!.add(puff);
   const dummy = new THREE.Object3D(), offset = new THREE.Matrix4(), wheelTurn = new THREE.Matrix4();
-  let previousRun = -1, previousStep = -1;
+  let previousRun = -1, previousStep = -1, gardenAge = 0, wasGardening = false;
+  const gardenHome = actors[2]!.position.clone(), gardenFrom = gardenHome.clone(), gardenTo = gardenHome.clone();
+  // environment.py soil terraces, converted from Blender Z-up to glTF Y-up.
+  const seedAt = (index: number, count: number) => new THREE.Vector3(count === 1 ? 0 : -1.2 + index % count * 2.4 / (count - 1), .45 + Math.floor(index / count) * .09, .95 - Math.floor(index / count) * 1.2);
+  leaf.name = 'planted-seeds';
   function tick(seconds: number, delta: number, station: number, frozen: boolean, focus: number | null, demo: DemoFrame | null, taps: number[], pointer = new THREE.Vector2(), arrived = false) {
     if (!arrived) lastArrival = -1;
     if (arrived && lastArrival !== station) {
@@ -99,15 +115,33 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     }
     actors.forEach((actor, i) => { actor.visible = i === station; }); slimes.forEach(slime => { slime.visible = station === 1; });
     const step = demo?.completed ?? 0, newStep = demo?.run !== previousRun || step !== previousStep;
-    const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', demo?.station === 2 && demo.running ? 'plant' : 'idle', demo?.station === 3 && demo.running ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
-    if (focus === 2 && taps[2] === 1 && !demo?.running) actions[1] = 'look';
-    else if (focus !== null && !demo?.running && (taps[focus] ?? 0) > 1) actions[Math.max(0, focus - 1)] = 'wave';
+    const gardening = demo?.station === 2 && demo.running;
+    if (gardening && (newStep || !wasGardening) || !gardening && wasGardening) {
+      gardenFrom.copy(actors[2]!.position); gardenAge = 0;
+      if (gardening) { gardenTo.copy(seedAt(step, demo.count)); gardenTo.y = .27; gardenTo.x += .25; gardenTo.z -= .65; }
+      else gardenTo.copy(gardenHome);
+    }
+    if (!frozen) gardenAge += delta;
+    const travel = Math.min(1, gardenAge / .85), ease = travel * travel * (3 - 2 * travel);
+    const movingGarden = travel < 1 && gardenFrom.distanceToSquared(gardenTo) > .001;
+    if (!frozen) {
+      actors[2]!.position.lerpVectors(gardenFrom, gardenTo, ease);
+      const angle = movingGarden ? Math.atan2(gardenTo.x - gardenFrom.x, gardenTo.z - gardenFrom.z) : gardening ? -.35 : 0;
+      actors[2]!.rotation.y += Math.atan2(Math.sin(angle - actors[2]!.rotation.y), Math.cos(angle - actors[2]!.rotation.y)) * (1 - Math.exp(-delta * 9));
+    }
+    const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', movingGarden ? 'walk' : gardening ? 'plant' : 'idle', demo?.station === 3 && demo.running ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
+    if (focus === 2 && taps[2] === 1 && !demo?.running && !movingGarden) actions[1] = 'look';
+    else if (focus !== null && !demo?.running && !movingGarden && (taps[focus] ?? 0) > 1) actions[Math.max(0, focus - 1)] = 'wave';
     clips.forEach((entry, i) => {
-      const name = actions[i]!, cut = name !== entry.last || newStep && demo?.running && i === demo.station - 1;
-      if (cut) {
+      const name = actions[i]!, cut = name !== entry.last || i !== 1 && newStep && demo?.running && i === demo.station - 1;
+      if (cut && !frozen) {
         const clip = entry.clips.find(c => c.name === name) ?? entry.clips[0];
-        entry.action?.stop(); entry.last = name;
-        if (clip) { entry.action = entry.mixer.clipAction(clip).reset().play(); entry.action.setEffectiveTimeScale(demo?.running ? clip.duration / .5 : 1); }
+        const previous = entry.action; entry.last = name;
+        if (clip) {
+          entry.action = entry.mixer.clipAction(clip).reset().setEffectiveWeight(1).play();
+          entry.action.setEffectiveTimeScale(name === 'plant' ? clip.duration / (demoStepMs(2) / 1000 - .85) : i !== 1 && demo?.running ? clip.duration / .5 : 1);
+          if (previous && previous !== entry.action) { previous.fadeOut(.22); entry.action.fadeIn(.22); }
+        }
       }
       if (!frozen && (i < 3 ? station === i + 1 : station === 1)) entry.mixer.update(delta);
     });
@@ -117,22 +151,19 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       actors[3]!.rotation.y = Math.sin(seconds * .35) * .08 + pointer.x * .12;
       actors[4]!.position.y = .75 + Math.sin(seconds * .7) * .09;
       actors[4]!.rotation.y = Math.sin(seconds * .35) * .08 + pointer.x * .12;
-      // The pre-login garden has three authored task spots, no lesson layout.
-      const plot = demo?.station === 2 && demo.running ? Math.floor(step / demo.count) % 3 : 0;
-      actors[2]!.position.set(-.7 + plot * .65, .27, 1.7 + plot % 2 * .35);
     }
     const garden = demo?.station === 2;
     leaf.count = garden ? step : 0;
     for (let i = 0; i < leaf.count; i++) {
-      dummy.position.set(-1 + (i % demo!.count) * .42, .52, 2 + Math.floor(i / demo!.count) * .42);
+      dummy.position.copy(seedAt(i, demo!.count));
       dummy.rotation.set(0, 0, -.45); dummy.scale.set(.8, 1.7, .6); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix);
     }
     leaf.instanceMatrix.needsUpdate = true;
     // Planting feedback belongs to Run, not to the idle introduction.
-    const phase = seconds % 4, puffing = !frozen && demo?.station === 2 && demo.running && phase < .5 && station === 2;
+    const phase = gardenAge - 2.1, puffing = !frozen && gardening && phase >= 0 && phase < .5 && station === 2;
     puff.visible = puffing;
     if (puffing) for (let i = 0; i < 6; i++) {
-      const angle = i * Math.PI / 3; dummy.position.set(actors[2]!.position.x + Math.cos(angle) * phase, .6 + phase * .8, actors[2]!.position.z + Math.sin(angle) * phase);
+      const angle = i * Math.PI / 3; dummy.position.copy(seedAt(step, demo!.count)).add(new THREE.Vector3(Math.cos(angle) * phase, .1 + phase * .8, Math.sin(angle) * phase));
       dummy.scale.setScalar(1 - phase); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); puff.setMatrixAt(i, dummy.matrix);
     }
     if (puffing) puff.instanceMatrix.needsUpdate = true;
@@ -148,7 +179,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       car.mesh.instanceMatrix.needsUpdate = true;
     }
     if (!frozen) train.position.x = -2.7 + Math.sin(seconds * .35) * .2;
-    previousRun = demo?.run ?? -1; previousStep = step;
+    previousRun = demo?.run ?? -1; previousStep = step; wasGardening = !!gardening;
   }
   return { actors, slimes, traveller, tick, setOutlines: (visible: boolean) => { outlines.forEach(hull => { hull.visible = visible; }); }, dispose: () => {
     travellerMixer.stopAllAction(); travellerMixer.uncacheRoot(explorer);

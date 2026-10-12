@@ -45,8 +45,8 @@
         "bytes": 2017916
       },
       "derivative": {
-        "file": "derived/wun-source.glb",
-        "sha256": "b190fb74a6ce73d11b012dd8bf1269406a9901fb0d5d9ec5df1d9a63be211513",
+        "file": "../2026-10-12_login-quality-r4/wun/wun-source.glb",
+        "sha256": "e50088c7a795cc77b3f9bb9d017d09cd4c8c1d2f818931e1f6cc072f3f2d4491",
         "bytes": 2407364
       }
     },
@@ -82,9 +82,9 @@
         "bytes": 3735052
       },
       "derivative": {
-        "file": "derived/tumtum-source.glb",
-        "sha256": "6573af1b676ad453d1af75084d928f689a93bd786c8454c811eeb258a9e1ad50",
-        "bytes": 4390568
+        "file": "../2026-10-12_login-quality-r4/tumtum/tumtum-source.glb",
+        "sha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
+        "bytes": 4402552
       }
     },
     {
@@ -217,8 +217,8 @@
     }
   ],
   "localChanges": {
-    "wun": "New full-volume sculpt bound to existing body/sprout rig; original separate basket and idle/count/hop/wave retained.",
-    "tumtum": "New rig; separate rigid hand trowel; local look action. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground.",
+    "wun": "New full-volume sculpt bound to existing body/sprout rig; original separate basket and idle/count/hop/wave retained. Lower front reshaped into a continuous jelly contour, removing generated stomach; face, sprout and back preserved.",
+    "tumtum": "New rig; separate rigid hand trowel; local look and walk actions. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground. Walk locally authored for movement between real soil beds; no paid task.",
     "tao": "New rig with separate lantern/timetable. Locally authored idle/load/timetable/wave. Included walk/run not used or charged again.",
     "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original cloud volume and painted atlas retained. Local smooth brow warp raises inner tips for worried expression; imported normals recomputed. No new service task or spend.",
     "all": "Smooth shading; one painted1024 atlas including props; meshopt/KTX2,30fps,one primitive each; old models and manifests preserved."

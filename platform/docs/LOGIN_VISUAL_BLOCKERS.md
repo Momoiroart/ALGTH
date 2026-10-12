@@ -59,3 +59,28 @@ Record provenance with `provenance.py --review <original-review-folder> --mok-de
 Relief approved combined `2222b0d1` (through `8b220f8c`) at 09:21 after PC1920 EN / phone390 TH / tablet820 EN pictures of six stops and transitions, with no page errors/4xx. GPT inspected `r3/pc-stop3.png`, `phone-stop2.png` and `phone-stop5.png`: Tumtum's face and the phone friend/caption clearance are now confirmed. The picture still showed a channel post in front of Mok: distance from the camera alone did not protect the wider portrait sightline. Decorative posts now also leave a seven-metre clear apron around island friend targets, with a two-metre smooth falloff. Distant channel posts remain. PC/tablet/phone camera projections test the formerly obstructed column. This final optional post change and Mok expression await Relief's confirmation on the newest head; the r3 approval is not evidence for those later changes.
 
 Full suite before the final post-only repair: 250 files, 5681 passed, one skipped. After that repair: 17 affected scene/actual-asset tests pass, typecheck and production build pass. Earlier full-suite and latest focused evidence are distinguished deliberately.
+
+## 12 October quality return (items 1?4)
+
+- Wun: local correction of the preserved Meshy sculpt removes the lower-front protrusion; UVs, face/sprout, basket, rig and identity actions retained. Rebuild `simple.py --name wun`, then `pack.py --only wun`.
+- Tumtum: sheet-open movement no longer bypassed. Local walk clip, eased movement between actual soil coordinates, 220ms clip blends, 2.6s seed cycle (850ms travel then planting), second-row travel and eased return. Seeds land at soil terrace heights. Pause freezes the action. Captions/meet buttons hide while the friend sheet is open so they cannot cover the field.
+- Mok: fourteen soft instanced mist cards surround the island. Holding the lantern expands and clears them; releasing restores them. Reduced motion changes the state immediately; pause freezes it. One draw, no extra textures.
+- Train: latest overnight engine and open cart, engine geometry unchanged and a locally simplified cart LOD so five copies fit Low, repacked from preserved original atlases to 768px KTX2 for the smaller login objects. `scripts/art/characters-r2/train_pack.py` and `assets/train-r2/manifest.json` pin the original pack blobs and each derivative. Not the old blockout.
+- Resource bounds: full download remains under3.5MiB with Basis and800KiB JS reserve. Stop changes now evict hidden GPU textures (retain their CPU source for return visits) rather than accumulating all six stops. Conservative RGBA+mipmap residency is tested under24MiB per visible stop. Character1024 textures retained.
+
+Actual browser pack: `review/2026-10-12_login-quality-r4/browser-r3/`, 54 guest viewport pictures, Thai/English PC/tablet/phone. Account APIs aborted, no DB window. It predates GPU-eviction addition; final return-trip capture required. Offline Wun inspection is separate and not application acceptance.
+
+Current runtime blobs (not release/merge approval):
+
+| Login scene | GLB | Git blob |
+|---|---|---|
+|Meadow|`characters-r2/wun.glb`|`75184ccb3257984727b85450a4893b2a34b89b66`|
+|Garden|`characters-r2/tumtum.glb`|`171e6b56d2d1ee56cf06257195fe7817b144acfd`|
+|Train friend|`characters-r2/tao.glb`|`b02fdb951f726ad07f14f10d16fe5aac85afa462`|
+|Fog|`characters-r2/mok.glb`|`c3cdcfe095b82ec7d5abe81cb1eecba0d0ca06dd`|
+|Train engine|`train-r2/engine.glb`|`05086e2ede67986026e36552db4d1102a806bb49`|
+|Train cart|`train-r2/cart.glb`|`b84a0f718a9f06bbeb60b32ccdb36d10ca493b8d`|
+
+Still open: revised slime; revised-character stills for lobby/chart/demo; revised station environment; propagate latest derivatives into Claude lesson return; combined candidate/deck/role and DB gates. This milestone does not claim those complete. No paid generation, source merge, DB changes or deployment.
+
+Milestone checks: full251files/5687pass/1skip before final cart LOD and focused-island culling; final64affected tests including five-cart Low/Medium bounds, typecheck and build pass. Guest final capture also exercises return-trip texture re-upload. No role verification claimed.

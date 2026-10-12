@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
-import { disposeModels, outlineCharacter, loadJourneyModels, loadModels, MODEL_NAMES } from './models';
+import { disposeModels, evictHiddenTextures, outlineCharacter, loadJourneyModels, loadModels, MODEL_NAMES } from './models';
 
 const parsing = vi.hoisted(() => ({ parse: vi.fn(), dispose: vi.fn() }));
 vi.mock('three/addons/loaders/GLTFLoader.js', () => ({ GLTFLoader: class {
@@ -12,6 +12,20 @@ vi.mock('three/addons/loaders/KTX2Loader.js', () => ({ KTX2Loader: class {
   dispose() { parsing.dispose(); }
 } }));
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); parsing.parse.mockReset(); parsing.dispose.mockReset(); });
+
+it('evicts only hidden GPU textures and retains their sources for a return trip', () => {
+  const a = new THREE.Texture({ width: 1024 } as TexImageSource), b = new THREE.Texture({ width: 768 } as TexImageSource);
+  const first = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: a }));
+  const second = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: b }));
+  const world = new THREE.Group(); world.add(first, second); second.visible = false;
+  const da = vi.spyOn(a, 'dispose'), db = vi.spyOn(b, 'dispose');
+  evictHiddenTextures([first, second], world);
+  expect(da).not.toHaveBeenCalled(); expect(db).toHaveBeenCalledOnce(); expect(b.source.data).toMatchObject({ width: 768 });
+  first.visible = false; second.visible = true;
+  evictHiddenTextures([first, second], world);
+  expect(da).toHaveBeenCalledOnce(); expect(db).toHaveBeenCalledOnce(); expect(a.source.data).toMatchObject({ width: 1024 });
+  disposeModels([first, second]);
+});
 
 it('loads the revised four friends through the same local abortable loader, including lobby subsets', async () => {
   parsing.parse.mockImplementation(async () => ({ scene: new THREE.Group(), animations: [] }));

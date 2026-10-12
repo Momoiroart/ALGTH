@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { FriendArt, type Friend } from '@algorithmics/lantern-art';
 import { Minus, Plus, Play } from 'lucide-react';
-import { demoCount, demoLines, demoTotal, type DemoFrame } from './demo';
+import { demoCount, demoLines, demoTotal, demoStepMs, type DemoFrame } from './demo';
 import type { JourneyCopy } from './copy';
 
 const friendAt: Record<number, Friend> = { 1: 'wun', 2: 'tumtum', 3: 'tao', 4: 'mok' };
@@ -32,9 +32,9 @@ export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame 
   useEffect(() => {
     if (!running || paused || hidden) return;
     if (calm) { setCompleted(total); setRunning(false); return; }
-    const timer = setTimeout(() => { const next = completed + 1; setCompleted(next); if (next >= total) setRunning(false); }, 500);
+    const timer = setTimeout(() => { const next = completed + 1; setCompleted(next); if (next >= total) setRunning(false); }, demoStepMs(station));
     return () => clearTimeout(timer);
-  }, [running, completed, total, calm, paused, hidden]);
+  }, [station, running, completed, total, calm, paused, hidden]);
   const change = (delta: number) => { setRunning(false); setCompleted(0); setCount(n => demoCount(n + delta)); };
   return <section className="journey-friend-sheet" aria-labelledby="journey-friend-title">
     <small>{t.concepts[station]}</small><h2 id="journey-friend-title" aria-label={t.friends[station]}><span aria-hidden="true">{title || '\u00a0'}</span></h2>

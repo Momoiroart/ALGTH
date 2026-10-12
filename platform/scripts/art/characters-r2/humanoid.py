@@ -85,6 +85,13 @@ def author(name,duration):
   t=frame/n;pulse=math.sin(math.pi*t)**2
   for b in rig.pose.bones:b.matrix_basis=Matrix.Identity(4)
   if name=='look':rotate('Head',(0,0,1),math.sin(math.tau*t)*.18);rotate('Head',(0,1,0),math.sin(math.tau*t)*.09)
+  elif name=='walk':
+   stride=math.sin(math.tau*t)
+   for side,sign in [('Left',1),('Right',-1)]:
+    rotate(side+'UpLeg',(1,0,0),stride*.32*sign)
+    rotate(side+'Leg',(1,0,0),max(0,-stride*sign)*.42)
+    rotate(side+'Arm',(1,0,0),-stride*.16*sign)
+   rotate('Spine',(0,0,1),stride*.025)
   elif name=='idle':rotate('Head',(0,0,1),math.sin(math.tau*t)*.035)
   elif name=='load':
    rotate('LeftArm',(1,0,0),-.5*pulse);rotate('RightArm',(1,0,0),-.5*pulse);rotate('Head',(1,0,0),.10*pulse)
@@ -95,7 +102,7 @@ def author(name,duration):
   for b in rig.pose.bones:b.keyframe_insert(data_path='rotation_quaternion',frame=frame,group=b.name)
  track=rig.animation_data.nla_tracks.new();track.name=name;track.strips.new(name,0,action);track.mute=True
  rig.animation_data.action=None
-for name,duration in ([('look',2.4)] if o.name=='tumtum' else [('idle',3),('load',1.2),('timetable',2.5),('wave',2)]):author(name,duration)
+for name,duration in ([('look',2.4),('walk',.9)] if o.name=='tumtum' else [('idle',3),('load',1.2),('timetable',2.5),('wave',2)]):author(name,duration)
 for b in rig.pose.bones:b.matrix_basis=Matrix.Identity(4)
 for track in rig.animation_data.nla_tracks:track.mute=False
 bpy.context.scene.render.fps=30;bpy.context.scene.frame_set(0)
