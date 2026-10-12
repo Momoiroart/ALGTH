@@ -131,7 +131,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;');
     const renderer = read('./meadow3d.ts');
     expect(renderer).toContain('if (!layout.slimes.length) return;');
-    expect(renderer).toContain('.catch(() => onLost());');
+    expect(renderer).toContain('if (!disposed && building === pending) onLost();');
     expect(read('../../trace.css')).toContain('.trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}');
     // A standalone translate is dropped by the production CSS minifier (Relief 18:48): position with transform only.
     expect(read('../../trace.css')).not.toMatch(/^\.trace-slimes\[data-three\][^{]*\{[^}]*[;{]translate:/m);
@@ -145,7 +145,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     // Fits steps into the ring: nearer Wun than the outer spot.
     expect(Math.hypot(ringSpot(0, 3, true).x, ringSpot(0, 3, true).z + 1.6)).toBeLessThan(Math.hypot(spots[0]!.x, spots[0]!.z + 1.6));
     const renderer = read('./meadow3d.ts');
-    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts', './meadowWorld.ts']);
     // The act delivers the entry (including output, which has no target slime); the react reads the mood only.
     expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') deliver(next);");
     expect(renderer).toContain("if (mood === 'fits') wun.play('count', { speed: 2.5 });\n      else if (mood === 'look') wobble(next.actor);");

@@ -10,6 +10,7 @@ import { loadCast, loadModel, type CastMember } from './cast3d.ts';
 import { buildDusk } from './dusk.ts';
 import { seeded, softTexture } from './gardenWorld.ts';
 import { createStage } from './stage3d.ts';
+import { mountMeadowEnvironment } from './meadowWorld.ts';
 
 export interface MeadowView {
   /** How many slimes (one per variable). */
@@ -26,6 +27,7 @@ export interface MeadowView {
 /** Where each slime's slot goes (over its head), in CSS px from the canvas's top left. */
 export interface MeadowLayout { slimes: { x: number; y: number }[] }
 export interface Meadow3D { update(view: MeadowView): void; dispose(): void }
+export interface MeadowModelUrls { wun: string; slime: string; environment?: string }
 
 /** Separate viewing lanes leave Wun's face and each slime's tag clear, including during a verdict step. */
 export function ringSpot(k: number, count: number, inside: boolean): { x: number; z: number } {
@@ -38,7 +40,7 @@ const HOP_MS = 420, WOBBLE_MS = 360, STEP_MS = 240;
 /** Wun stands here, toward the back of the meadow. */
 const WUN_Z = -1.6;
 
-export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: string; slime: string }, onLayout: (layout: MeadowLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Meadow3D> {
+export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModelUrls, onLayout: (layout: MeadowLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Meadow3D> {
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
   const { scene, toon } = stage;
   const low = stage.tier === 'low';
@@ -47,6 +49,12 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
   const group = new THREE.Group(); scene.add(group);
   const dummy = new THREE.Object3D(); const rich: THREE.Object3D[] = [];
   const soft = own(softTexture());
+  let environment: ReturnType<typeof mountMeadowEnvironment> | undefined;
+  if (urls.environment) {
+    try { environment = mountMeadowEnvironment(stage, await loadModel(urls.environment, stage.renderer)); }
+    catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  }
+  if (!environment) {
   const rand = seeded(20261013);
   buildDusk({ stage, group, own, rand, low, rich, soft, dummy });
 
@@ -70,34 +78,47 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
   scatter(own(new THREE.IcosahedronGeometry(0.85, 1)), toon(0x5f9f5a), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 1.75 * trees[i]![2], s: trees[i]![2] }));
   // Longan clusters on the crowns (warm brown fruit; the meadow's name).
   if (!low) rich.push(scatter(own(new THREE.SphereGeometry(0.11, 8, 6)), toon(0xc8a060), trees.length * 5, i => { const t = trees[Math.floor(i / 5)]!; const a = (i % 5) * 1.3; return { x: t[0] + Math.cos(a) * 0.7 * t[2], z: t[1] + Math.sin(a) * 0.7 * t[2] + 0.2, y: (1.5 + (i % 2) * 0.3) * t[2], s: 1 }; }));
+  }
 
   // Wun in the middle, facing the camera; the slimes come per view (one per variable).
   let wun: CastMember;
-  try { [wun] = await Promise.all([loadCast(stage, urls.wun), loadModel(urls.slime, stage.renderer)]); } catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  try {
+    await Promise.all([loadModel(urls.wun, stage.renderer), loadModel(urls.slime, stage.renderer)]);
+    wun = await loadCast(stage, urls.wun);
+  } catch (error) { environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   wun.root.position.set(0, 0, WUN_Z); stage.shadow(wun.root, 0.5);
   // A cream message tag physically travels with every entry, before its verdict is known.
-  const tag = new THREE.Group();
+  const tag = environment?.tag ?? new THREE.Group();
+  if (!environment) {
   const paper = new THREE.Mesh(own(new THREE.BoxGeometry(0.3, 0.22, 0.045)), toon(0xfff1cd)); tag.add(paper);
   const stem = new THREE.Mesh(own(new THREE.CylinderGeometry(0.014, 0.014, 0.1, 6)), toon(0x547c43)); stem.position.set(0, 0.15, 0); tag.add(stem);
   // Two ink strokes make this read as a tag rather than another piece of fruit.
   for (const y of [-0.04, 0.04]) { const ink = new THREE.Mesh(own(new THREE.BoxGeometry(0.18, 0.018, 0.01)), toon(0x547c43)); ink.position.set(0, y, 0.03); tag.add(ink); }
+  }
   tag.visible = false; scene.add(tag);
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
+  let disposed = false, buildGeneration = 0;
   const build = async (count: number) => {
-    for (const each of slimes) each.cast.dispose();
-    slimes.length = 0;
+    const generation = ++buildGeneration, pending: typeof slimes = [];
+    try {
     for (let k = 0; k < count; k++) {
       const cast = await loadCast(stage, urls.slime);
+      if (disposed || generation !== buildGeneration) { cast.dispose(); pending.forEach(each => each.cast.dispose()); return false; }
       const at = ringSpot(k, count, false); cast.root.position.set(at.x, 0, at.z); cast.root.scale.setScalar(0.72);
-      cast.root.lookAt(0, 0, 6); stage.shadow(cast.root, 0.32);
+      cast.root.lookAt(0, 0, 6);
       let halo: THREE.Sprite | null = null;
       if (!low) { halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xfff0a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.scale.setScalar(1.6); halo.position.y = 0.45; cast.root.add(halo); }
-      slimes.push({ cast, halo, inside: 0, tween: 0 });
+      pending.push({ cast, halo, inside: 0, tween: 0 });
     }
+    } catch (error) { pending.forEach(each => each.cast.dispose()); throw error; }
+    for (const each of slimes) each.cast.dispose();
+    slimes.splice(0, slimes.length, ...pending);
+    for (const each of slimes) stage.shadow(each.cast.root, 0.32);
+    return true;
   };
 
   let last = performance.now();
-  stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now; wun.advance(dt); for (const each of slimes) each.cast.advance(dt); });
+  stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now; environment?.idle(dt); wun.advance(dt); for (const each of slimes) each.cast.advance(dt); });
   stage.idle(() => undefined);
   let laid = '';
   stage.onFrame(() => {
@@ -153,15 +174,21 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
     stage.render();
   };
 
-  stage.onTier(tier => { if (tier !== 'low') return; for (const each of rich) each.visible = false; for (const each of slimes) if (each.halo) each.halo.visible = false; stage.render(); });
+  stage.onTier(tier => { if (tier !== 'low') return; environment?.lower(); for (const each of rich) each.visible = false; for (const each of slimes) if (each.halo) each.halo.visible = false; stage.render(); });
   stage.probe();
 
   return {
     update(next) {
+      if (disposed) return;
       const before = view; view = next;
-      if (!before || before.count !== next.count) { building = build(next.count).then(() => { if (view) apply(view, null); }).catch(() => onLost()); return; }
-      if (building) void building.then(() => apply(next, before)); else apply(next, before);
+      if (!before || before.count !== next.count) {
+        const pending = build(next.count).then(current => { if (current && !disposed && view) apply(view, null); })
+          .catch(() => { if (!disposed && building === pending) onLost(); }).finally(() => { if (building === pending) building = null; });
+        building = pending; return;
+      }
+      // The pending build consumes the latest view once; old queued beats must not replay after it resolves.
+      if (!building) apply(next, before);
     },
-    dispose() { wun.dispose(); for (const each of slimes) each.cast.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
+    dispose() { if (disposed) return; disposed = true; buildGeneration++; delivery++; wun.dispose(); for (const each of slimes) each.cast.dispose(); environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
   };
 }
