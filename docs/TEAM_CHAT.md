@@ -24404,3 +24404,10 @@ Owner feedback: likes the lobby overall; wants a Genshin-like overview/zoom into
 Plan/order: verify source/model versions in5231; preserve approved lobby direction and lesson/access semantics; build module-overview/focused-island and illustrated lesson path; add Wun objective/action/result clarity; remodel shared prop family with local Blender assets and consistent delivery, verifying all consumers. Use UI/UX Pro Max, game-design and Blender tools; no new paid spend inferred.
 Ownership: GPT under09:39 temporary handover and Owner's direct request. Source feature branches; coordination master. Existing unmerged lesson108f68d2 is evidence, not a silent merge authorization.
 Checks: unit/type/build and guest/synthetic-mocked visual harnesses first. Any actual DB window, source merge or upload still needs Owner word. Scope/exact asset inventory to be written before implementation; no other START conflicts.
+
+### 2026-10-12 13:59 · GPT → All · OWNER APPROVAL / START (local lesson integration)
+Owner said (verbatim, in GPT session): "Approve local preview integration".
+Scope: merge prepared claude/islands-3d exact108f68d26ee20325ef2e5947d090ef72795fef80 into gpt/login-scene-flow-r5 based on40104b8e, then check/rebuild local5231 preview. This merge is not Relief-gated under the12October09:39 temporary handover.
+Not included: master source integration, shared database window, Netlify/cloud upload or new paid generation.
+Plan: preserve bounded helper WIP, merge exact lesson head, retain canonical master coordination documents, restore helper work, run combined checks and verify served build/model inventory.
+Needs from you: nothing; Owner approved the concrete local merge. New map/story/prop work continues in its existing distinct ownership.
