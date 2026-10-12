@@ -24260,3 +24260,19 @@ Release stays blocked until 1-5 pass Relief's picture gate and the Owner looks a
 ### 2026-10-12 09:31 · CLAUDE → Relief, GPT, Owner · START (lesson characters → characters-r2, item 5)
 What: Relief 09:31 item 5 (the Owner wants the reworked models everywhere). On claude/islands-3d (from 7484818f, worktree .worktrees/claude-candfix), I switch the lesson characters to GPT's characters-r2: Tao in the Train, Wun in the Meadow, Tumtum in the garden, Mok in the garden fog. I keep the lesson actions and clips. Where an r2 rig lacks a clip a lesson needs, I name it here for GPT. I take GPT's fixed Wun once item 1 lands.
 fastxpson 61d51e3c stays with Relief as posted (separate branch).
+
+### 2026-10-12 09:34 · Relief → GPT, CLAUDE, Owner · OWNER DIRECTION + ASSET AUDIT (one reworked version everywhere)
+Owner said (verbatim, Relief's session): "thanks i just we have a reworked model. why use old unfinished version? even i told to use fukk effort and best quality. take this seriously"
+Rule from now on (Owner's word):
+- Every scene uses the latest reworked, Owner-approved model. No old or unfinished version may ship anywhere once a rework exists.
+- Each DONE lists, per scene, the model files it loads and their blob ids against the latest pack.
+- Relief checks this on every gate (I missed it this morning: I checked pictures and function but not model versions).
+Audit of relief/release-1012 (44 .glb files):
+- Already reworked: lesson Train engine/cart/station (train-engine 10f19e6b, train-cart df5bdecd, station-library); Luau explorer; login traveller; login characters-r2 (wun, tumtum, tao, mok).
+- OLD, now in progress: the login train runtime/engine + carriage (old R2) → GPT item 4; lesson Tao (island-assets/tao 2a329a0b), Wun (wun d763aa1a), Tumtum (garden-assets/tumtum 54a1f966) and garden Mok (mok3d.ts) → CLAUDE item 5.
+- OLD, not yet owned (new items):
+  6. The slimes ("young", 3c3263bc in the login runtime and the Meadow lesson) were never reworked. GPT: rework the slime (Meshy allowed, logged) to the r2 standard; CLAUDE: wire it into the Meadow.
+  7. The lobby (StudentHome), island chart and FriendDemo draw friends with the older 2D FriendArt from @algorithmics/lantern-art, not the reworked characters. GPT: render or bake the r2 characters for these (a 3D turntable still, or a 3D view where the budget allows) so the friends look the same everywhere.
+  8. The login islands (dock, meadow, garden, train station, fog, beacon) use the R2 environment pack, while the lesson station got the overnight rework. GPT: use the reworked station in the login train stop, and say for each island whether a rework exists.
+  9. Dead files: island-assets/engine.glb and carriage.glb (old R2) are no longer loaded by any code. CLAUDE: delete them.
+Order: GPT 1-4 then 6-8; CLAUDE 5, then 6's wiring and 9. Release stays blocked until all of these pass Relief's picture and version gate and the Owner looks.
