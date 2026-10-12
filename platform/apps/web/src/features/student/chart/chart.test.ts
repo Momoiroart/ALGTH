@@ -9,6 +9,7 @@ import { IslandChart, LessonPath } from './IslandChart';
 import { lessonWaypointKey, moduleNarrativeKey, moduleStoryKey } from './storyArt';
 import type { MapLesson, LessonState } from '../courseMapModel';
 
+vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => ({ lite: false, reducedMotion: true }) }));
 vi.mock('../LearnerLink', () => ({ LearnerLink: ({ to, lessonKind: _kind, ...props }: { to: string; lessonKind?: string }) => createElement('a', { ...props, href: to }) }));
 const lesson = (id: string, state: LessonState): MapLesson => ({ id, state, moduleId: 'u1', slug: id, title: { en: id, th: id }, courseId: 'c1', sortOrder: 1 });
 const find = (node: FakeNode, check: (n: FakeNode) => boolean): FakeNode | null => check(node) ? node : node.childNodes.reduce<FakeNode | null>((hit, child) => hit ?? find(child, check), null);
@@ -48,15 +49,17 @@ describe('illustrated destinations and the story journey', () => {
     expect(lessonWaypointKey('save-score')).toBe('save');
     expect(lessonWaypointKey('future-course-lesson')).toBeUndefined();
   });
-  it.each(['en', 'th'] as const)('keeps module details outside artwork and available without hover in %s', async locale => {
+  it.each(['en', 'th'] as const)('selects an island before entering its unchanged lesson journey in %s', async locale => {
     await show(locale);
-    const link = byClass(container, 'island-stop')!;
-    expect(link.attributes.href).toBe('/learn/courses?course=c1&unit=u1&class=class+B');
-    expect(byClass(link, 'module-illustration')!.textContent).toBe('');
-    expect(byClass(link, 'island-caption')!.textContent).toContain(locale === 'en' ? 'Unit one' : 'หน่วยหนึ่ง');
-    expect(byClass(link, 'module-first-stops')!.textContent).toContain('open');
-    expect(byClass(link, 'module-first-stops')!.textContent).toContain('locked');
-    expect(byClass(link, 'island-lesson-summary')!.textContent).toContain((locale === 'en' ? studentEn : studentTh).courseDestinationLessons(2));
+    const button = byClass(container, 'module-island-choice')!;
+    expect(button.attributes['aria-pressed']).toBe('false');
+    expect(byClass(container, 'module-enter')).toBeNull();
+    await act(async () => { (reactProps(button).onClick as () => void)(); });
+    expect(byClass(container, 'module-introduction')!.attributes['data-arrived']).toBe('true');
+    expect(byClass(container, 'module-enter')!.attributes.href).toBe('/learn/courses?course=c1&unit=u1&class=class+B');
+    const back = byClass(container, 'module-voyage-back')!;
+    await act(async () => { (reactProps(back).onClick as () => void)(); });
+    expect(byClass(container, 'module-introduction')).toBeNull();
   });
   it('announces observed progress changes without inventing an initial completion', async () => {
     await show(); expect(find(container, n => n.attributes.role === 'status')!.textContent).toBe('');

@@ -43,3 +43,29 @@
 .course-map-unit>.island-all{padding-left:0;margin-bottom:12px}
 .course-map-unit #unit-heading:focus{outline:none}
 .course-map-unit #unit-heading:focus-visible{outline:3px solid var(--color-primary);outline-offset:6px}
+
+.module-voyage{display:grid;grid-template-columns:minmax(0,1fr);background:#e0efef;border-radius:16px;overflow:hidden;color:#244b50}
+.module-voyage[data-selected=true]{grid-template-columns:minmax(0,1.65fr) minmax(280px,1fr)}
+.module-voyage-world{position:relative;min-width:0;min-height:500px}
+.module-voyage-canvas{height:500px;width:100%}.module-voyage-canvas canvas{display:block;width:100%;height:100%}
+.module-voyage-toolbar{position:absolute;inset:12px 16px auto;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+.module-voyage-toolbar>span{font-weight:800;padding:12px;background:#fffaf0;border-radius:10px}
+.module-voyage-toolbar button{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #668481;border-radius:10px;background:#fffaf0;color:#244b50;font:inherit;font-size:.8rem;font-weight:750;cursor:pointer}
+.module-voyage-markers{position:absolute;inset:0;pointer-events:none}
+.module-voyage-markers button{position:absolute;transform:translate(-50%,0);pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-width:64px;min-height:44px;border:1px solid #315e60;border-radius:12px;background:#fffaf0;color:#244b50;font-weight:800;cursor:pointer}
+.module-voyage-fallback{position:absolute;inset:68px 20px 20px;display:flex;align-items:center;justify-content:center;gap:16px}
+.module-voyage-fallback img{width:0;flex:1;min-width:0;max-height:100%;object-fit:contain;border-radius:12px}
+.module-introduction{padding:28px;background:#fffaf0;align-self:stretch;min-width:0}
+.module-introduction h3{font-size:1.35rem;line-height:1.45;margin:0 0 20px}.module-introduction h4{font-size:1.05rem;line-height:1.5;margin:0 0 10px}
+.module-introduction p{font-size:.9rem;line-height:1.75;margin:10px 0;color:#365953;max-width:52ch}
+.module-introduction-art{display:block;width:100%;height:120px;object-fit:cover;border-radius:10px;margin:18px 0}
+.module-introduction-purpose strong{display:block;color:#244b50}
+.module-enter{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;min-height:46px;padding:10px 18px;background:#245d62;color:#fffaf0;border-radius:10px;text-decoration:none;font-weight:800;margin-top:12px}
+.module-island-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.module-island-choice{display:flex;align-items:center;gap:12px;min-width:0;min-height:80px;padding:14px;text-align:left;background:#fffaf0;border:1px solid #c4d4cd;border-radius:12px;color:#244b50;font:inherit;cursor:pointer}
+.module-island-choice>span:nth-child(2){flex:1;min-width:0}.module-island-choice strong{display:block;font-size:.93rem;line-height:1.5}.module-island-choice small{display:block;font-size:.78rem;margin-top:4px;font-variant-numeric:tabular-nums}
+.module-island-choice[aria-pressed=true]{background:#d8e8df;border-color:#245d62}.module-island-choice:hover{background:#e7f0e9}
+.module-voyage button:focus-visible,.module-island-choice:focus-visible,.module-enter:focus-visible{outline:3px solid #6341b0;outline-offset:3px}
+@container(max-width:850px){.module-voyage[data-selected=true]{grid-template-columns:minmax(0,1fr)}.module-introduction{padding:22px}.module-introduction-art{height:150px;max-width:380px}.module-island-choices{grid-template-columns:minmax(0,1fr)}.module-island-choice{min-height:66px}}
+@container(max-width:500px){.module-voyage-world{min-height:420px}.module-voyage-canvas{height:420px}.module-voyage-toolbar{inset:10px 10px auto}.module-voyage-toolbar button{font-size:.72rem}.module-voyage-fallback{flex-wrap:wrap;gap:8px}.module-voyage-fallback img{flex:1 1 40%;max-height:44%}.module-voyage[data-selected=true] .module-voyage-fallback img{max-height:100%}}
+@media(forced-colors:active){.module-enter,.module-island-choice,.module-voyage-toolbar button,.module-voyage-markers button{border:1px solid CanvasText}}

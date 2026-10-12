@@ -1,48 +1,78 @@
-import { useEffect, useState, type CSSProperties } from 'react';
-import { ArrowRight, CheckCircle2, Compass, Lock, Sailboat } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Compass, Pause, Play } from 'lucide-react';
 import { Link as MapLink } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
-import { mapLink, nextLesson, type MapLesson, type MapModule } from '../courseMapModel';
-import { moduleScene } from './learningScenes';
+import { useDevicePrefs } from '../../../lib/devicePrefs';
+import { mapLink, type MapLesson, type MapModule } from '../courseMapModel';
 import { moduleStoryArt, moduleNarrativeKey } from './storyArt';
-import { ChartChanges, chartUnits, type MapChange } from './model';
+import { ChartChanges, chartUnits, type MapChange, type ChartView } from './model';
+import type { ChartAnchor, ChartScene } from './scene';
 import './chart.css';
 
 const changes = new ChartChanges();
-/** The artwork and its caption occupy separate layout rows; neither can obscure the other. */
-export function IslandChart({ modules, lessons, active, classId, courseId = '', learner, locale, t }: {
+export function IslandChart({ modules, lessons, classId, courseId = '', learner, locale, friend, t }: {
   modules: MapModule[]; lessons: MapLesson[]; active: string; classId: string; courseId?: string; learner: string; locale: string; friend: 'wun' | 'tumtum' | 'tao'; t: StudentCopy;
 }) {
+  const prefs = useDevicePrefs();
+  const [selected, setSelected] = useState(''), [arrived, setArrived] = useState('');
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
+  const [anchors, setAnchors] = useState<ChartAnchor[]>([]);
   const [change, setChange] = useState<MapChange>({ completed: [], opened: [] });
-  const units = chartUnits(modules, lessons);
+  const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
+  const units = useMemo(() => chartUnits(modules, lessons), [modules, lessons]);
+  const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
+  const currentView = useRef(view); currentView.current = view;
+  const fallback = prefs.lite || prefs.reducedMotion || failed;
   useEffect(() => { setChange(changes.observe(learner, classId, lessons)); }, [learner, classId, lessons]);
+  useEffect(() => {
+    if (fallback || !host.current || typeof window.requestAnimationFrame !== 'function') return;
+    let cancelled = false; setReady(false);
+    void import('./scene').then(({ mountChart }) => {
+      if (cancelled || !host.current) return;
+      runtime.current = mountChart(host.current, friend, currentView.current, () => { if (!cancelled) setReady(true); },
+        () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) setAnchors(points); },
+        id => { if (!cancelled) setArrived(id); });
+    }).catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
+  }, [fallback, friend]);
+  useEffect(() => { runtime.current?.update(view); if (fallback) setArrived(selected); }, [view, fallback, selected]);
+  useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
+  const choose = (id: string) => { setArrived(fallback ? id : ''); setSelected(id); };
+  const chosen = modules.find(module => module.id === selected);
+  const source = lessons.filter(lesson => lesson.moduleId === selected);
+  const copy = chosen ? t.moduleStories[moduleNarrativeKey(selected, source.map(lesson => lesson.slug))] : null;
+  const art = chosen ? moduleStoryArt(selected, source.map(lesson => lesson.slug)) : undefined;
   return <section className="island-chart" aria-labelledby="island-chart-title">
-    <header><div><h2 id="island-chart-title">{t.chartTitle}</h2><p>{t.chartGuide}</p></div><Compass size={36} strokeWidth={1.25} aria-hidden="true"/></header>
-    <nav aria-label={t.unitsNav} className="island-route">
-      <ol>{units.map((unit, index) => {
-        const module = modules.find(module => module.id === unit.id)!;
-        const source = lessons.filter(lesson => lesson.moduleId === unit.id);
-        const scene = moduleScene(source.map(lesson => lesson.slug));
-        const art = moduleStoryArt(unit.id, source.map(lesson => lesson.slug));
-        const next = nextLesson(source);
-        return <li key={unit.id} data-state={unit.state}>
-          <MapLink className="island-stop" to={mapLink(classId, unit.id, courseId)} aria-current={active === unit.id ? 'page' : undefined}>
-            <span className="module-illustration" data-scene={scene} aria-hidden="true">{art ? <img className="island-flat-art" src={art} width={1200} height={900} alt="" loading={index < 3 ? 'eager' : 'lazy'} draggable={false}/> : <Compass size={90} strokeWidth={1}/>}</span>
-            <span className="island-caption">
-              <span className="module-caption-heading"><span className="island-number" aria-hidden="true">{unit.state === 'done' ? <CheckCircle2 size={20}/> : index + 1}</span><strong>{module.title[locale] || module.title.en}</strong></span>
-              <span className="module-caption-purpose">{t.moduleStories[moduleNarrativeKey(unit.id, source.map(lesson => lesson.slug))].purpose}</span>
-              <span className="island-lesson-summary"><span>{t.courseDestinationLessons(unit.total)}</span><span>{t.doneOf(unit.done, unit.total)}</span></span>
-              <span className="module-progress-track" style={{ '--module-completion': `${unit.total ? unit.done / unit.total * 100 : 0}%` } as CSSProperties} aria-hidden="true"><span/></span>
-              <span className="module-first-stops"><b>{t.moduleTopics}</b>{source.slice(0,2).map(lesson => <span key={lesson.id}>{lesson.title[locale] || lesson.title.en || lesson.slug}</span>)}</span>
-              <span className="module-caption-action">{unit.current ? <><Sailboat size={18} aria-hidden="true"/>{t.actionContinue}</> : unit.state === 'locked' ? <><Lock size={17} aria-hidden="true"/>{t.unitLocked}</> : <>{t.chartExplore}<ArrowRight size={18} aria-hidden="true"/></>}</span>
-              {next && <span className="module-next-title">{t.moduleNextOpen}: {next.title[locale] || next.title.en}</span>}
-            </span>
-          </MapLink>
-        </li>;
-      })}</ol>
-    </nav>
+    <header><div><h2 id="island-chart-title">{t.chartTitle}</h2><p>{t.voyageGuide}</p></div><Compass size={32} aria-hidden="true"/></header>
+    <div className="module-voyage" data-mode={fallback ? 'fallback' : '3d'} data-selected={!!chosen}>
+      <div className="module-voyage-world">
+        <div className="module-voyage-toolbar">
+          {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
+          {!fallback && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>}
+        </div>
+        {!fallback && <div ref={host} className="module-voyage-canvas" data-ready={ready} aria-hidden="true"/>}
+        {(!ready || fallback) && <div className="module-voyage-fallback" aria-hidden="true">
+          {(chosen ? [chosen] : modules).map(module => <img key={module.id} src={moduleStoryArt(module.id, lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))} alt=""/>)}
+        </div>}
+        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => choose(point.id)} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}>{index + 1}<ArrowRight size={15}/></button>)}</div>}
+      </div>
+      {chosen && <section className="module-introduction" data-module-id={selected} data-arrived={arrived === selected} aria-live="polite">
+        <h3>{chosen.title[locale] || chosen.title.en}</h3>
+        {arrived !== selected && !fallback ? <p>{t.voyageArriving}</p> : <>
+          <h4>{copy?.title}</h4><p>{copy?.story}</p>
+          {art && <img className="module-introduction-art" src={art} alt="" width={1200} height={900}/>}
+          <p className="module-introduction-purpose"><strong>{t.storyMission}</strong> {copy?.purpose}</p>
+          <MapLink className="module-enter" to={mapLink(classId, selected, courseId)}>{t.chartExplore}<ArrowRight size={18}/></MapLink>
+        </>}
+      </section>}
+    </div>
+    <nav aria-label={t.unitsNav} className="module-island-choices">{units.map((unit, index) => {
+      const module = modules.find(module => module.id === unit.id)!;
+      return <button className="module-island-choice" type="button" data-module-id={unit.id} key={unit.id} aria-pressed={selected === unit.id} onClick={() => choose(unit.id)}>
+        <span className="island-number">{index + 1}</span><span><strong>{module.title[locale] || module.title.en}</strong><small>{t.doneOf(unit.done, unit.total)}</small></span><ArrowRight size={18}/>
+      </button>;
+    })}</nav>
     <p className="chart-change" role="status">{change.completed.length ? t.chartCompleted(change.completed.length) : change.opened.length ? t.chartOpened(change.opened.length) : ''}</p>
   </section>;
 }
-
 export { LessonJourney as LessonPath, lessonPlate } from './LessonJourney';
