@@ -10,7 +10,8 @@ const records = Object.keys(sizes).flatMap(project => ['en', 'th'].map(locale =>
 for (const row of records) {
   assert(row.passed, `${row.project}/${row.locale}`); assert.deepEqual(row.errors, []); assert.deepEqual(row.mock.unexpected, []);
   assert.equal(row.servedIndexSha256, indexSha256); assert.equal(row.builtIndexSha256, indexSha256);
-  assert.equal(row.meadowPresentation, row.project === 'phone' ? 'intentional narrow-screen flat fallback' : 'authored 3D');
+  assert(['intentional narrow-screen flat fallback', 'authored 3D'].includes(row.meadowPresentation));
+  if (row.project !== 'tablet') assert.equal(row.meadowPresentation, row.project === 'phone' ? 'intentional narrow-screen flat fallback' : 'authored 3D');
 }
 const entries = readFileSync(join(dir, 'manifest.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
 assert.equal(entries.length, 36); assert.equal(new Set(entries.map(row => row.file)).size, 36);

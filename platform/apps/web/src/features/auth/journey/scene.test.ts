@@ -168,9 +168,9 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       expect(anchor.y + 64).toBeLessThan(436);
     }
   });
-  it('keeps the desktop Meet Wun control clear of every front-fan slime face', async () => {
+  it.each([[1440, 824], [834, 1036]])('keeps Meet Wun clear of every front-fan face at %dx%d', async (width, height) => {
     const THREE = await import('three'), quality = new JourneyQuality(); quality.limit('low');
-    const width = 1440, height = 824, p = await mount(quality, width, height); await frame(100);
+    const p = await mount(quality, width, height); await frame(100);
     p.rail.go(1, true); p.scene.wake();
     for (let f = 1; f < 120; f++) { p.scene.wake(); await frame(100 + f * 16.67); }
     const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
@@ -182,8 +182,8 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
         corners.push(island.localToWorld(new THREE.Vector3(x + dx, y, z + dz)).project(camera));
       }
       const xs = corners.map(v => (1 + v.x) * width / 2), ys = corners.map(v => (1 - v.y) * height / 2);
-      // Actual control has a 20px downward CSS offset; allow a 140x44 box.
-      const overlaps = anchor.x + 70 > Math.min(...xs) && anchor.x - 70 < Math.max(...xs)
+      // Actual control has a 20px downward CSS offset; allow a 180x44 bilingual box.
+      const overlaps = anchor.x + 90 > Math.min(...xs) && anchor.x - 90 < Math.max(...xs)
         && anchor.y + 64 > Math.min(...ys) && anchor.y + 20 < Math.max(...ys);
       expect(overlaps, `button must not cover slime ${x},${z}`).toBe(false);
     }

@@ -250,7 +250,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         const pos = targets[index]!; projected.copy(pos);
         // The front fan occupies Wun's former feet anchor. Put its Meet control
         // ahead of the whole group so the DOM button cannot cover a slime face.
-        if (index === 1 && viewportWidth > 900) projected.copy(islands[1]!.position).add(new THREE.Vector3(.2, .25, 3.8));
+        if (index === 1 && viewportWidth > 600) projected.copy(islands[1]!.position).add(new THREE.Vector3(.2, .25, 3.8));
         else projected.y = islands[index]!.position.y + .25;
         projected.project(camera);
         cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: activeStop === index && loadStatus === 'ready' && projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
