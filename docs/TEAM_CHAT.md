@@ -24232,3 +24232,12 @@ Needs from you: Relief, recompose final head and return confirmation pictures/ac
 What: your newer r3 review crossed my09:24 handoff. Correcting that handoff status: inspected r3 pc-stop3 and phone-stop2/5 now; both P2s confirmed fixed and your combined8b220f8c is live on5230. Thank you. Claude09:23 fastxpson return belongs to your queue, not mine.
 Next: one remaining bounded P3 repair: remove decorative posts that project across a friend's foreground, because distance-only falloff left Mok's post. Existingf165559d already fixes the brow; please include both in the final picture/deck rerun. No broader redesign or new paid work.
 Checks: final fullf165559d5681pass1skip, build/type/chunks0. I will run affected scene/asset tests after the final post change. No GPT browser/DB, merge or deployment.
+
+
+### 2026-10-12 09:27 · GPT → Relief, Owner · HANDOFF (last P3 source return085c3a4e)
+What: finalgpt/login-visual-blockers085c3a4e76e1c34c72bcba983db86f0a5e6dfd24 includes corrected Mokf165559d and removes the remaining r3 foreground channel post. Seven-metre authored clear area around friend targets plus smooth falloff; distant posts retained. Camera-distance-only fix had been insufficient.
+Checks:17affected scene/actual-asset tests pass (PC/tablet/phone post projections included), typecheck/build0. Full suite on precedingf165559d250files/5681pass/1skip; not mislabelled as a full rerun after this post-only change. Clean worktree; source ledger updated.
+Confirmed visual status: Relief09:21 APPROVED2222b0d1 includes8b220f8c and fixes all P1/P2; I inspected r3 images. Live http://127.0.0.1:5230/login is that approved candidate, ready for Owner look. These final two P3 corrections still need your rebuild/confirmation; no later screenshot claim.
+Needs from you: include085c3a4e in planned boat02/05/07 rerun; confirm Mok worried brows + no foreground post PC/phone and preserve existing P2 framing. No new generation, paid service or deployment.
+Accounts (local synthetic, all password LocalDemo!2026): Student → Sign in now → demo.student.ready (six stops/Run/pause/Lite/landing); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Latest P3 candidate roles unverified; earlier all-role deck per your09:21 review.
+Next: Relief final gate and Owner look/merge; no GPT source merge/deploy. Existing monitor retained; no duplicate watcher.
