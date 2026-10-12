@@ -4,11 +4,11 @@
   "assets": [
     {
       "file": "wun.webp",
-      "sha256": "acf5326f5c10d12f5fad949cb22712c699c31507dce9165b1b1d03b4e697cb27",
-      "bytes": 10342,
+      "sha256": "23cf57d615ffc634ede1f3906944ef308d3403c516d1ffa7e4ab1c2baf687613",
+      "bytes": 10330,
       "source": "characters-r2/wun.glb",
-      "sourceSha256": "4b2554ee3f9ddaaa94e4669b39a490d9877f9354120bbe3edc6b8b22b5079f20",
-      "renderSha256": "cbbca48946a35be317cbbb03656fd01aaecf34afd40a098e9dae53483fde3513",
+      "sourceSha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59",
+      "renderSha256": "b6025b01237aab329114890b0ed8109e74ed135f60e6a89156746e35d086e8d5",
       "width": 384,
       "height": 384
     },
@@ -24,21 +24,21 @@
     },
     {
       "file": "tao.webp",
-      "sha256": "7c4f91670466ee1b6eab2377f75e101968ed0c3df30a56c0c0498327f702788a",
-      "bytes": 9948,
+      "sha256": "db5cf8b35339a2513d82c5a879c81b2d72257dab9b287781c7e42d48e7686d4b",
+      "bytes": 9854,
       "source": "characters-r2/tao.glb",
-      "sourceSha256": "8d0dca235c1743fa21c3d78857b48be62ef7965430ece773c62d06374f7358b3",
-      "renderSha256": "6ebc43e295e5f1ea13cfadcadda67502b0426950c8352931ada9348da8c2462a",
+      "sourceSha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00",
+      "renderSha256": "a1a4df6e285f1f3aa3880a9dc8738d4f7596cdd37616eb1d3140b146f7d47ced",
       "width": 384,
       "height": 384
     },
     {
       "file": "mok.webp",
-      "sha256": "c95499eac6b5192e5a05653b7e744dde337139096b859e278387183b013c5193",
-      "bytes": 7158,
+      "sha256": "03e144f5308b271327500f42a86a1014a803bf8e0b3b97b32d6b246ab7643baa",
+      "bytes": 7038,
       "source": "characters-r2/mok.glb",
-      "sourceSha256": "ed916ab9105b9d59ebcfc28bd3e49ebaadba3d9edc21ec93e1984acfd6e6e63e",
-      "renderSha256": "efb83b5cfd319fefe47a1116e1d41faec43b187829b32c12e95d54c23a254b66",
+      "sourceSha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe",
+      "renderSha256": "88688436ed0595c70c27b02f320cb9ecb6d556751d420e607fe34e3b3c2e6c73",
       "width": 384,
       "height": 384
     },

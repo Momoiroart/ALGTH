@@ -128,7 +128,7 @@ it('ships the qualified native pin and accounts for each downloaded model and at
   const models = ['tao.glb', 'train-engine.glb', 'train-cart.glb'].map(name => read(name));
   // Four instanced carts share one download/atlas; authored scenery bypasses both legacy station URLs.
   const transfer = models.reduce((sum, model) => sum + model.bytes.length, environment.bytes.length);
-  expect(transfer).toBe(1270848); // GLBs only; not a whole-route JS/decoder/network claim.
+  expect(transfer).toBe(1355148); // GLBs only; not a whole-route JS/decoder/network claim.
   expect(transfer).toBeLessThan(2.5 * 1024 * 1024);
   // Four128x96 learner text maps plus a conservative256KiB for soft/blob/ramp textures.
   const textures = models.reduce((sum, model) => sum + textureBytes(model), 4 * 128 * 96 * 4 * 4 / 3 + 256 * 1024);

@@ -156,9 +156,9 @@
   },
   "mok.glb": {
     "inputs": "characters-r2: a full-volume cloud from our Mok (face painted in the texture)",
-    "source": "apps/web/src/features/auth/journey/assets/characters-r2/mok.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend.",
-    "bytes": 137092,
-    "sha256": "ed916ab9105b9d59ebcfc28bd3e49ebaadba3d9edc21ec93e1984acfd6e6e63e",
+    "source": "apps/web/src/features/auth/journey/assets/characters-r2/mok.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json.",
+    "bytes": 178920,
+    "sha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe",
     "status": "in use 2026-10-12 (the Owner 09:34); his reactions are body language (mok3d.ts createMokModel), the drawn Mok is the fallback",
     "replaces": {
       "inputs": "sources/mok-ref3d.png, a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",

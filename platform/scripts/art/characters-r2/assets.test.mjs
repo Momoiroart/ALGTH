@@ -17,7 +17,8 @@ it('changes Wun texture encoding without changing its R9 geometry, normals, skin
  expect(asset.doc.images[0].mimeType).toBe('image/webp');
  expect(textureSize(asset,asset.doc.images[0])).toEqual([1024,1024]);
  const view=asset.doc.bufferViews[asset.doc.images[0].bufferView];expect(view.byteOffset??0).toBe(0);
- const nonTexture=asset.bin.subarray(Math.ceil(view.byteLength/4)*4);
+ const repair=JSON.parse(readFileSync(new URL('characters-r2/normals-r12.json',root),'utf8')).wun;
+ const nonTexture=asset.bin.subarray(Math.ceil(view.byteLength/4)*4,repair.baselineBinaryBytes);
  expect(nonTexture.length).toBe(101572);
  expect(createHash('sha256').update(nonTexture).digest('hex')).toBe('64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34');
  expect(pin.geometryAnimationSha256).toBe('64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34');
@@ -293,4 +294,30 @@ it('preserves the revised slime volume, local clips and grounded hop',async()=>{
  mixer.setTime(.4);expect(bounds(model.scene).min.y-rest.min.y).toBeGreaterThan(.15);
  mixer.setTime(.799);expect(Math.abs(bounds(model.scene).min.y-rest.min.y)).toBeLessThan(.03);
  mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+});
+
+it('repairs only qualified normal regions while preserving every original payload and descriptor', async () => {
+ await MeshoptDecoder.ready;
+ const pins=JSON.parse(readFileSync(new URL('characters-r2/normals-r12.json',root),'utf8'));
+ const hash=b=>createHash('sha256').update(b).digest('hex');
+ for(const name of ['wun','mok','tao']) {
+  const a=glb(`characters-r2/${name}.glb`),p=pins[name],d=structuredClone(a.doc);
+  expect(hash(a.bytes)).toBe(p.sha256);
+  expect(hash(a.bin.subarray(0,p.baselineBinaryBytes))).toBe(p.baselineBinarySha256);
+  const n=d.accessors.at(-1),v=d.bufferViews[n.bufferView],e=v.extensions.EXT_meshopt_compression;
+  expect(n.componentType).toBe(5122);expect(n.normalized).toBe(true);expect(v.byteStride).toBe(8);
+  expect(e.byteOffset).toBe(p.baselineBinaryBytes);
+  const bytes=new Uint8Array(n.count*8);
+  MeshoptDecoder.decodeGltfBuffer(bytes,n.count,8,a.bin.subarray(e.byteOffset,e.byteOffset+e.byteLength),'ATTRIBUTES');
+  expect(hash(bytes)).toBe(p.normalPayloadSha256);
+  const data=new DataView(bytes.buffer);let mean=0;
+  for(let i=0;i<n.count;i++) {const length=Math.hypot(...[0,2,4].map(o=>data.getInt16(i*8+o,true)/32767));expect(Number.isFinite(length)).toBe(true);expect(length).toBeGreaterThan(.99);expect(length).toBeLessThan(1.01);mean+=length;}
+  expect(mean/n.count).toBeCloseTo(1,2);
+  d.meshes[0].primitives[0].attributes.NORMAL=p.baselineNormalAccessor;
+  d.accessors.length=p.baselineAccessorCount;d.bufferViews.length=p.baselineViewCount;d.buffers.length=p.baselineBufferCount;d.buffers[0].byteLength=p.baselineBuffer0Bytes;
+  expect(hash(JSON.stringify(d))).toBe(p.baselineDocumentSha256);
+  // This covers POSITION/UV/indices/morphs/skin/clip/sampler/texture bytes and descriptors,
+  // not merely matching a triangle count or an animation name.
+  expect(p.int16ComponentErrorMaximum).toBeLessThanOrEqual(1/32767/2+1e-12);
+ }
 });

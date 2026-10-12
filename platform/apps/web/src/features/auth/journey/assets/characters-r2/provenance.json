@@ -236,5 +236,12 @@
     "reproduce": "scripts/art/characters-r2/refine_wun_codec.py",
     "review": "review/2026-10-13_wun-texture-r12/ab/finish-review.json",
     "limits": "Codec artifact reduction accepted in desktop/phone A/B. Original painted patches and source faceting remain; no shape/normal/paint changes."
+  },
+  "normalRepairR12": {
+    "scope": "Wun mint body, Mok lavender lobes, Tao green face/feet only. Tumtum deferred; samplers unchanged. Lit/clay isolation found real normal-field faceting, not a universal texture defect.",
+    "reproduce": "scripts/art/characters-r2/NORMALS_R12.md",
+    "record": "normals-r12.json",
+    "evidence": "review/2026-10-13_character-surfaces-r12/masked-comparison and animation-comparison",
+    "limitations": "Retains sculpted creases, face/clothing boundaries and source paint. Sampled animation frames qualify deformation only, not full-world acceptance."
   }
 }
