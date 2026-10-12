@@ -11,7 +11,7 @@ for(const row of records){assert(row.passed);assert.deepEqual(row.errors,[]);ass
 assert(read(join(dir,'failure-check.json')).passed);
 const sizes={desktop:[1440,900],tablet:[834,1112],phone:[390,844]};
 const entries=readFileSync(join(dir,'manifest.jsonl'),'utf8').trim().split('\n').map(JSON.parse);
-const hasMeadow=records.every(row=>row.meadow),hasTrain=records.every(row=>row.train);assert.equal(entries.length,hasTrain?68:hasMeadow?50:32);
+const hasMeadow=records.every(row=>row.meadow),hasTrain=records.every(row=>row.train),hasFog=records.every(row=>row.fog);assert.equal(entries.length,hasFog?80:hasTrain?68:hasMeadow?50:32);
 if(hasTrain)for(const row of records){assert.equal(row.assets.length,15);for(const asset of row.assets){assert.equal(asset.sha256,sha(readFileSync('apps/web/src/features/auth/journey/assets/'+asset.file)));assert(row.responses.some(response=>response.sha256===asset.sha256));}}const images=entries.map(row=>{const b=readFileSync(join(dir,row.file));assert.deepEqual([b.readUInt32BE(16),b.readUInt32BE(20)],sizes[row.project]);return {file:row.file,sha256:sha(b)};});
 const videos=records.map(row=>{const file=`${row.project}/walkthrough-${row.locale}.webm`;const b=readFileSync(join(dir,file));assert(b.length>1000);return {file,bytes:b.length};});
 const card=readFileSync(join(dir,'accounts.html'),'utf8');for(const word of ['demo.student.ready','demo.parent.a@example.test','demo.teacher.a@example.test','demo.admin.a@example.test','LocalDemo!2026','UNVERIFIED'])assert(card.includes(word));

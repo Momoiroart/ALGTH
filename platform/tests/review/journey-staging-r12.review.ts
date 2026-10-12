@@ -46,7 +46,7 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
    await page.waitForTimeout(1600); await page.locator('.journey-close').click();
   }
   await page.locator('.journey-map button').nth(2).click();await ready(page,2);
-  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. Fog and Beacon remain older assets; this pack does not accept all-world completion.');
+  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. This pack does not accept all-world completion or the remaining Beacon work.');
   record.garden=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
   await page.locator('.journey-caption button:not(.journey-primary)').click();
   await page.locator('.journey-demo-control').first().click();await page.locator('.journey-demo-control').first().click();
@@ -62,6 +62,15 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
    await page.locator('.journey-primary.journey-demo-control').click();await page.waitForTimeout(1100);
    await shot(page,info,locale,'13-train-action','Captain Tao inspects the train','Watch real-time video: moving vehicles pass the inspector. Controls and story leave the character readable.');
    await page.waitForTimeout(3000);await page.locator('.journey-close').click();
+  }
+  if(authoredWorld) {
+   await page.locator('.journey-map button').nth(4).click();await ready(page,4);
+   await shot(page,info,locale,'14-fog','Mok at the authored stream','Check visible water between stepping stones, rounded canopy and Mok hovering clearly above the ground. The bank must not cover the water.');
+   record.fog=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
+   const hold=page.locator('.journey-character');await hold.focus();await page.keyboard.down('Space');await page.waitForTimeout(1000);
+   await expect(page.locator('.journey-fog-message')).toBeVisible();
+   await shot(page,info,locale,'15-fog-clear','Reveal the stream','Holding the lantern reveals the authored stream and Mok. The control and caption must remain readable.');
+   await page.keyboard.up('Space');
   }
   for(const stop of [3,4,1,2]) {await page.locator('.journey-map button').nth(stop).click();await ready(page,stop);}
   await shot(page,info,locale,'04-return','Garden after other islands','Return must decode the same garden intact, without black models or a lost character.');
