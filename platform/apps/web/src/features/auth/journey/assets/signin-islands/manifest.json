@@ -124,14 +124,14 @@
       "friend": "mok",
       "width": 1800,
       "height": 1600,
-      "bytes": 73634,
-      "sha256": "b7908f88edecf919139acbd3df2c6840b1020155cde0ad2da3932c2dfba270b5",
-      "renderSha256": "391fd307c14178906b674cf11436e2d4143e31e76faca68eb6dad4179f9d826a",
-      "servedIndexSha256": "4c25fcb91777668caa79b5113c83692e70211d2f4317c270eece5a315f08d545",
+      "bytes": 77926,
+      "sha256": "bfc4890da1f03ad7bb888eca63743ea78a999020b0f45ac6fa6cf6b7438a811b",
+      "renderSha256": "e154428a14bfd1b48e208e521d0c8ba6c3ae3115e549b5df299d7230d9145f79",
+      "servedIndexSha256": "cc486e7d058c37f46589c3dc6ebccfc664ec627085e9a32e5c4ea0c7502b4f5d",
       "capturedAssets": [
         {
-          "file": "props-r3/fog.glb",
-          "sha256": "9d22d908390550b43b659ce629abd5b0c56197e57d3d96a40abf06ca9d58ea43"
+          "file": "island-world-r12/fog.glb",
+          "sha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64"
         },
         {
           "file": "characters-r2/mok.glb",
@@ -150,8 +150,8 @@
           "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7"
         }
       ],
-      "environmentSource": "props-r3/fog.glb",
-      "environmentSha256": "9d22d908390550b43b659ce629abd5b0c56197e57d3d96a40abf06ca9d58ea43",
+      "environmentSource": "island-world-r12/fog.glb",
+      "environmentSha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64",
       "characterSource": "characters-r2/mok.glb",
       "characterSha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe"
     }
