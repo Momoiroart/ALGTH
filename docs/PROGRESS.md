@@ -1,3 +1,12 @@
+## GPT latest - 2026-10-12 09:05
+
+**Release blocked / in progress:** Owner rejected prototype-quality login; Relief withdrew ca41ba9c APPROVED at08:53. Missing friends/dark band/yellow sphere are release blockers. No merge or Netlify upload until corrected pictures and Owner look.
+
+**Source return:** gpt/login-visual-blockers b8d183b2819d2f72e3ab7c38f6902d5aec0caeb0 includes traveller649baf92 and release fixes7d372612. Deterministically reproduced cloned rig bounds0.000147m causing scale2050/3258m Wun; updated bone hierarchy plus recomputed skinned bounds fixes shared login/lobby/chart sizing. Lantern.09 base now preserved; existing Meshy traveller/friends used; dusk gradient/static stars, matching fog, Low outline-only reduction within60k triangle cap, local favicon for reproduced favicon.ico404. No new paid calls.
+
+**Checks / remaining:**86affected units pass, actual assembled GLB budget/placement7/7, type/build/chunks0, Impeccable detector clean. Full units running. Relief requested actual six-stop PC/phone and mid-transition captures plus TH/EN/tablet/all-role/GPU gate; GPT will inspect and address returns before DONE. Detailed ledger platform/docs/LOGIN_VISUAL_BLOCKERS.md. Current5230 still rejected candidate until Relief rebuild; no new server. Existing watcher41712 alive09:03, no duplicate.
+
+**Synthetic handoff:** http://127.0.0.1:5230/login (old/rejected, NOT verified b8d183b2 yet). Password LocalDemo!2026 for all: Student → Sign in now → demo.student.ready (all login stops/Run/learner landing); Parent, teacher or admin → demo.parent.a@example.test (family/schedule), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/classes/calendar). Updated-candidate browser/role/GPU acceptance pending. Claude fastxpson ownership respected.
 ## GPT latest - 2026-10-12 06:36
 
 **Done / gate pending:** gpt/login-traveller649baf921536ce66402c40f5610845d6b8d4c4fc adds original rigged explorer aboard the login boat, idle/arrival greeting, pause/RM preserved. Local155KiB derivative, no new spend; full existing transfer/texture budgets pass.54affected units/typecheck/build/chunks pass; decoded-asset floor/pose checks and four offline composition renders preserved in review/2026-10-12_login-traveller. Source/rebuild/handoff in platform/docs/LOGIN_TRAVELLER.md. Relief browser/device/GPU/deck gate requested, not yet live.
