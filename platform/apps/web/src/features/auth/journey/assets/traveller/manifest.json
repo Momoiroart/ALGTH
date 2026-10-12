@@ -17,8 +17,8 @@
     "-kn"
   ],
   "file": "traveller.glb",
-  "bytes": 228132,
-  "sha256": "14c26fbab4c2e687a81d8b69409050825767383cc2fba169490c5b471e75cf4a",
+  "bytes": 307944,
+  "sha256": "7b53048a3e41c017fe7c04955ef07b526b66903584fbe927bcfd389bdfb1b8e7",
   "texture": {
     "mimeType": "image/webp",
     "width": 1024,
@@ -29,5 +29,30 @@
     "idle",
     "wave"
   ],
-  "triangles": 7786
+  "triangles": 7786,
+  "normalRepair": {
+    "source": "D:\\prototype1\\review\\2026-10-13_traveller-surface-r12\\original.glb",
+    "sourceSha256": "14c26fbab4c2e687a81d8b69409050825767383cc2fba169490c5b471e75cf4a",
+    "candidate": "D:\\prototype1\\review\\2026-10-13_traveller-surface-r12\\approved.glb",
+    "candidateSha256": "7b53048a3e41c017fe7c04955ef07b526b66903584fbe927bcfd389bdfb1b8e7",
+    "bytes": 307944,
+    "originalPayloadByteIdenticalPrefix": true,
+    "changes": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "originalNormalAccessor": 1,
+        "vertices": 6640,
+        "changedNormals": 1820,
+        "compatibleSeamGroups": 864,
+        "protectedSeamGroups": 1051
+      }
+    ],
+    "originalBinaryBytes": 210844,
+    "originalBinarySha256": "e4080b5ddfa587177a20a6092fe9d7d5c795fad96cb8613176bdda6051b93c0c",
+    "originalDocumentSha256": "dd85ab1eccdb7e7b027c3340e546e746490e5a359e984359a7512a855d891a00",
+    "originalAccessorCount": 56,
+    "originalViewCount": 11,
+    "protected": "Positions, UVs, indices, textures, skins and animation data unchanged. Original normals remain across >30degree or >12RGB channel seams. Approved only for shading seams; residual painted streaks remain."
+  }
 }

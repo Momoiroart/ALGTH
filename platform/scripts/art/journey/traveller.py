@@ -1,5 +1,5 @@
 """Small login derivative of the existing original explorer; no generation/API calls."""
-import argparse, hashlib, json, subprocess
+import argparse, hashlib, json, subprocess, sys, shutil
 from pathlib import Path
 from runtime import read_glb, write_glb
 
@@ -34,5 +34,17 @@ report = {'source': o.source.name, 'sourceSha256': sha(o.source), 'tool': 'gltfp
           'geometryAnimationSha256': hashlib.sha256(packed_binary[image_end:]).hexdigest(),
           'clips': [a['name'] for a in packed['animations']],
           'triangles': sum(packed['accessors'][p['indices']]['count'] // 3 for m in packed['meshes'] for p in m['primitives'])}
+# Keep original compressed geometry/skin/clip payload; append only approved seam normals.
+baseline = o.scratch / 'traveller-before-seams.glb'
+decoded = o.scratch / 'traveller-before-seams-decoded.glb'
+repaired = o.scratch / 'traveller-seams.glb'
+shutil.copyfile(target, baseline)
+here = Path(__file__).resolve().parent
+subprocess.run(['node', str(here / 'unpack.mjs'), str(baseline), str(decoded)], check=True)
+subprocess.run([sys.executable, str(here / 'traveller_normals_candidate.py'), '--source', str(baseline), '--decoded', str(decoded), '--out', str(repaired)], check=True)
+report['normalRepair'] = json.loads(repaired.with_suffix('.json').read_text())
+shutil.copyfile(repaired, target)
+report.update(bytes=target.stat().st_size, sha256=sha(target))
+assert report['bytes'] < 350 * 1024
 (o.out / 'manifest.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
 print(json.dumps(report))

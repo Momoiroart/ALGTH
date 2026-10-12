@@ -184,10 +184,43 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
  expect(v.byteOffset??0).toBe(0);
  const imageEnd=Math.ceil(((v.byteOffset??0)+v.byteLength)/4)*4;
  const originalSkinAndClips='7bb4b2c0f1880d47667fb51b92d9827e6ace69e784911219120b289cbbdb8a0e';
- expect(createHash('sha256').update(asset.bin.subarray(imageEnd)).digest('hex')).toBe(originalSkinAndClips);
+ const repair=pin.normalRepair;
+ expect(repair.sourceSha256).toBe('14c26fbab4c2e687a81d8b69409050825767383cc2fba169490c5b471e75cf4a');
+ expect(repair.originalBinaryBytes).toBe(210844);
+ expect(createHash('sha256').update(asset.bin.subarray(0,210844)).digest('hex')).toBe('e4080b5ddfa587177a20a6092fe9d7d5c795fad96cb8613176bdda6051b93c0c');
+ expect(createHash('sha256').update(asset.bin.subarray(imageEnd,210844)).digest('hex')).toBe(originalSkinAndClips);
  expect(pin.geometryAnimationSha256).toBe(originalSkinAndClips);
+ // Removing only the appended normal descriptor reconstructs every old position,
+ // UV, joint, skin, animation, material and node binding; no hidden rebinding.
+ const original=structuredClone(asset.doc);
+ expect(original.accessors).toHaveLength(57);expect(original.bufferViews).toHaveLength(12);
+ original.meshes[0].primitives[0].attributes.NORMAL=1;
+ original.accessors.length=56;original.bufferViews.length=11;original.buffers[0].byteLength=210844;
+ expect(createHash('sha256').update(JSON.stringify(original)).digest('hex')).toBe('474994f55c76bfca15b56b94b02645d7b64d2f174ab6ec930d1483c28f21df6e');
  await MeshoptDecoder.ready;
  const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
+ const baseline=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly({doc:original,bin:asset.bin.subarray(0,210844)}),'');
+ const meshes=[];model.scene.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ const prior=[];baseline.scene.traverse(o=>{if(o.isMesh)prior.push(o);});
+ expect(meshes).toHaveLength(1);let changed=0;const changedIds=new Set(),groups=new Map();
+ const normal=meshes[0].geometry.attributes.normal,old=prior[0].geometry.attributes.normal;
+ const attrs=meshes[0].geometry.attributes;
+ for(let i=0;i<normal.count;i++){
+  const key=['position','skinIndex','skinWeight'].flatMap(name=>Array.from({length:attrs[name].itemSize},(_,c)=>attrs[name].getComponent(i,c))).join(',');
+  if(!groups.has(key))groups.set(key,[]);groups.get(key).push(i);
+ }
+ expect(normal.array).toBeInstanceOf(Float32Array);
+ for(let i=0;i<normal.count;i++){
+  const n=new Vector3().fromBufferAttribute(normal,i),before=new Vector3().fromBufferAttribute(old,i).normalize();
+  expect([n.x,n.y,n.z].every(Number.isFinite)).toBe(true);expect(Math.abs(n.length()-1)).toBeLessThan(.015);
+  if(n.clone().normalize().distanceTo(before)>1e-4){changed++;changedIds.add(i);expect(Math.abs(n.length()-1)).toBeLessThan(1e-6);expect(n.dot(before)).toBeGreaterThan(Math.cos(Math.PI/6));}
+ }
+ expect(changed).toBe(1820);
+ for(const ids of groups.values())if(ids.some(i=>changedIds.has(i))){
+  const mean=ids.reduce((sum,i)=>sum.add(new Vector3().fromBufferAttribute(old,i).normalize()),new Vector3()).normalize();
+  for(const i of ids)expect(new Vector3().fromBufferAttribute(normal,i).normalize().distanceTo(mean)).toBeLessThan(1e-4);
+ }
+ baseline.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
  expect(model.animations.map(a=>a.name).sort()).toEqual(['idle','wave']);
  const box=new Box3().setFromObject(model.scene),scale=1.15/box.getSize(new Vector3()).y;
  model.scene.scale.multiplyScalar(scale);model.scene.position.y-=box.min.y*scale;
