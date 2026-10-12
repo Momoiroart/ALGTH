@@ -34,7 +34,7 @@ it('loads the revised four friends through the same local abortable loader, incl
   const request = loadModels({} as THREE.WebGLRenderer, ['wun', 'tumtum', 'mok', 'tao', 'dock']);
   expect(Object.keys(await request.promise)).toEqual(['wun', 'tumtum', 'mok', 'tao', 'dock']);
   for (const [i, name] of ['wun', 'tumtum', 'mok', 'tao'].entries()) expect(fetch.mock.calls[i]?.[0]).toContain(`/characters-r2/${name}.glb`);
-  expect(fetch.mock.calls[4]?.[0]).toContain('/props-r3/dock.glb');
+  expect(fetch.mock.calls[4]?.[0]).toContain('/island-world-r12/dock.glb');
   request.dispose(); expect(parsing.dispose).toHaveBeenCalledOnce();
 });
 
