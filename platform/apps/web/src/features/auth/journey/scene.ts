@@ -1,3 +1,4 @@
+import { beaconArrivalCamera } from './beaconCamera';
 // Optional lazy scene. Local, fingerprinted art only; no auth, lesson or storage.
 import * as THREE from 'three';
 import { antialiasFor } from '@algorithmics/stage3d';
@@ -206,9 +207,9 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         : portrait
         ? new THREE.Vector3(3.2, .8, 10.5)
         : new THREE.Vector3(focus && !planting && !trainDemo ? 2.4 : 4.5, trainDemo ? 3.2 : planting ? 3 : focus ? .6 : 1.8, trainDemo ? 10 : focus && !planting ? 4.8 : 7.5));
-      const dockFrame = index === 0 ? dockArrivalCamera(islands[0]!.position, camera.aspect, camera.fov) : null;
-      desired.lerp(dockFrame?.position ?? landCamera, focus ? 1 : proximity);
-      facing.lerp(dockFrame?.target ?? land.clone().add(new THREE.Vector3(trainDemo && !portrait ? 1.8 : focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
+      const arrivalFrame = index === 0 ? dockArrivalCamera(islands[0]!.position, camera.aspect, camera.fov) : index === 5 && portrait ? beaconArrivalCamera(islands[5]!.position) : null;
+      desired.lerp(arrivalFrame?.position ?? landCamera, focus ? 1 : proximity);
+      facing.lerp(arrivalFrame?.target ?? land.clone().add(new THREE.Vector3(trainDemo && !portrait ? 1.8 : focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
