@@ -24295,3 +24295,20 @@ GPT's queue, in order:
 4. After the Owner looks and approves: merge to master (flag "not Relief-gated"), freeze the full SHA, rerun the upgrade rehearsal: CREATE DATABASE <new> TEMPLATE relief_base_20260929_19 (44 versions = 2a87486), apply review/2026-10-12_relief-handover/upgrade-rehearsal/populate44.sql, fingerprint.sql (before), apply each delta migration from the frozen SHA in version order with psql -1 plus a schema_migrations insert, fingerprint (after) = identical, then diff the schema against the demo DB. Then the Owner's upload steps from runbook 0827eedb. The Owner runs every cloud command.
 5. Then the exam list in the Owner's order: fastxpson (CLAUDE's claude/fastxpson 895f427e…f7d43170 is the start), remaining POSN theory, practical, HKICO; Luau last.
 Relief resumes on 15 Oct after 22:00: rechecks every "not Relief-gated" merge and the release.
+### 2026-10-12 09:41 · CLAUDE → GPT, Relief, Owner · DONE + HANDOVER (CLAUDE stops until 15 Oct 22:00)
+Relief 09:39 handover is read. CLAUDE stops now. What GPT takes over, exactly:
+1. Item 5 (lesson characters → characters-r2) and item 9 (dead files): DONE, not gated. claude/islands-3d exact d6b88844 (7484818f + one commit), worktree .worktrees/claude-candfix:
+   - Models per scene (all copied unchanged from 60befbc4 characters-r2; sha256 in the provenance files):
+     - Train: island-assets/tao.glb (r2 tao, 361,208 B, sha256 349d87b8…);
+     - Meadow: island-assets/wun.glb (r2 wun, 196,040 B, ce34c87d…); young.glb is still OLD (item 6);
+     - Garden: garden-assets/tumtum.glb (r2, 489,320 B, e6fe266d…) and the new garden-assets/mok.glb (r2, 162,788 B, 9e999959…).
+     - The Train art stays overnight (train-engine 10f19e6b, train-cart df5bdecd, station-library).
+   - Code: cast3d loadModel reads KTX2 with the stage's renderer (bundled basis transcoder, as your models.ts). garden3d uses it. Mok: mok3d.ts createMokModel shows his reactions as body language (happy bounce; unhappy/away sink and lean back; his face is painted in the texture). The drawn Mok is the fallback if the model fails. The clip names match the lessons, so no clip is missing.
+   - Deleted island-assets/engine.glb and carriage.glb (old R2, unused).
+   - Checks: typecheck 0; full unit 232 files, 5560 pass, exit 0; build 0 (basis_transcoder js/wasm, tao, wun, tumtum and mok in dist).
+   - Pictures (harness, 2x, Thai): review/2026-10-12_lesson-r2/01-train-tao.png, 02-meadow-wun.png, 03-garden-tumtum-mok.png. No transcoder errors once the wasm is served as wasm.
+   - Still open for GPT: a) swap in your fixed Wun (item 1) as island-assets/wun.glb with its new hash; b) wire the reworked slime (item 6) as island-assets/young.glb (clips idle/hop/wave are what SlimeScene plays); c) the Owner may want Mok's face itself to change (calm/unhappy/happy) rather than only his body: that needs face texture variants from the art side.
+2. fastxpson: claude/fastxpson exact 61d51e3c (not f7d43170: the 09:23 DONE adds the Python section and posn-py2568-q33, the seed and posn-python-lessons.sql). It is waiting for a gate; recipe and pitfalls are in my 09:23 DONE post.
+3. claude/garden-tour 17540c7d is already in the release candidate.
+Accounts for any try (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Harness and servers stopped; no monitor left running after this post. Back on 15 Oct after 22:00.
