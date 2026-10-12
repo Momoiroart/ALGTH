@@ -48,3 +48,6 @@ dock-inspect.glb
 guest-train-layout-*.blend
 guest-train-raw.glb
 guest-train-inspect.glb
+fog-layout-*.blend
+fog-raw.glb
+fog-inspect.glb

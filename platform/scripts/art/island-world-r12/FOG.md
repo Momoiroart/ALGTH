@@ -1,0 +1,9 @@
+# Mok's authored stream cove
+
+The editable `art/island-world-r12/fog-authored.blend` contains scene `Mok Mist Cove Authoring`: an explicitly shaped shore, two banks with rounded longan canopies, moss stones, warm lanterns and a winding stepping-stone stream. Existing native project parts are individually composed; there is no runtime scenery generator or random scatter. The character and interactive fog remain separate.
+
+The first export exposed a reversed cutter surface: grass covered the water despite passing actor clearance. Outward cutter normals correct the bank subtraction. The preserved `fog-qualified` pictures are diagnostic; `review/2026-10-12_island-world-r12/fog-cut-corrected` contains the corrected exact-packed four-angle and five camera renders. The stream's deliberately simple spill edges and phone crop remain visible; this is not whole-world art acceptance.
+
+From `platform`, export with Blender 5.2 and `scripts/art/island-world-r12/export_fog.py`, then run `python scripts/art/island-world-r12/pack_fog.py --gltfpack D:/prototype1/tmp/journey-p3-tools/gltfpack-v0.25/gltfpack.exe` and `node scripts/art/island-world-r12/check_fog.mjs`. Render with Blender and `scripts/art/island-world-r12/render_fog.py -- --out <review-folder>`. Export reads the named saved scene even when Blender opens the library with an empty active scene.
+
+Final packed SHA256 `a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64`: 93,432 bytes, 17,806 triangles, three draws, zero textures. Low guest including Mok/route is 41,038 triangles. Forty-nine sampled actor-disc rays preserve the fixed floating character transform; three water-height samples prevent covered-stream regression. These are sampled geometry checks, not continuous collision or browser proof. Runtime integration and matching sign-in art remain separate steps.
