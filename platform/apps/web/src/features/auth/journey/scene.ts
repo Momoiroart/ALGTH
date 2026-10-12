@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { loadJourneyModels, type ModelRequest } from './models';
 import { dressStations, type StationLife } from './stationLife';
+import { createJourneySky } from './sky';
 import type { DemoFrame } from './demo';
 import { DPR_CAP, STOPS, JourneyQuality, clamp, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
 
@@ -27,11 +28,12 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   canvas.setAttribute('aria-hidden', 'true');
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#bacbdb');
-  scene.fog = new THREE.FogExp2('#bacbdb', 0.012);
+  scene.fog = new THREE.FogExp2('#b7c3c9', 0.012);
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 240);
   const key = new THREE.DirectionalLight('#fff0d1', 2.4); key.position.set(-8, 20, 12);
   scene.add(key, new THREE.HemisphereLight('#d5e5f3', '#5c6c67', 2.2));
   const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();
+  const sky = createJourneySky(); scene.add(sky); geometries.add(sky.geometry); materials.add(sky.material);
   const geometry = <T extends THREE.BufferGeometry>(g: T) => { geometries.add(g); return g; };
   const material = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra }); materials.add(m); return m;
@@ -82,6 +84,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   for (let i = 0; i < 64; i++) { const p = path.getPoint(i / 63); dummy.position.copy(p).add(new THREE.Vector3(i % 2 ? 3.4 : -3.4, 0.45, 0)); dummy.scale.set(0.13, 1.2 + i % 3 * 0.2, 0.13); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); } scene.add(posts);
   const boat = new THREE.Group(); scene.add(boat);
   const lantern = mesh(boat, ball, light, 0, 1.35, -1.1, 0.09);
+  lantern.name = 'boat-lantern-glow';
   const moon = mesh(scene, ball, light, -21, 29, -145, 5);
   const beaconRing = mesh(islands[5]!, geometry(new THREE.RingGeometry(.95, 1, 32)), shadowMat, 0, .32, 0);
   beaconRing.rotation.x = -Math.PI / 2;
@@ -130,6 +133,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       const p = rail.progress, index = nearestStop(p);
       if (index !== station) { station = index; cb.station(index); dirty = true; if (index === 5) beaconArrival = elapsed; }
       islands.forEach((isle, i) => { isle.visible = Math.abs(i - index) <= 1; rings[i]!.visible = view.focus === i; });
+      life?.setOutlines(tier !== 'low');
       life?.tick(elapsed, dt / 1000, index, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer, !rail.moving && Math.abs(STOPS[index]! - p) < .002);
       const beaconAge = elapsed - beaconArrival;
       beaconRing.visible = index === 5; beaconRing.scale.setScalar(calm ? 2.5 : 1 + Math.min(1.5, beaconAge * .8));
@@ -138,7 +142,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       hoops.visible = p > 0.45 && p < 0.76;
       const point = path.getPoint(p), ahead = path.getPoint(Math.min(1, p + 0.015)), tangent = ahead.clone().sub(point).normalize();
       boat.position.copy(point); boat.position.y = 0.12 + (calm ? 0 : Math.sin(elapsed * 1.7) * 0.055); boat.rotation.y = Math.atan2(-tangent.x, -tangent.z);
-      lantern.scale.setScalar(view.held ? 1.8 : 1);
+      lantern.scale.setScalar(.09 * (view.held ? 1.8 : 1));
       desired.copy(point).addScaledVector(tangent, -6.5); desired.y = 2.0;
       facing.copy(ahead).addScaledVector(tangent, 4); facing.y = 1.1;
       const proximity = 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038);
@@ -152,6 +156,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
+      sky.position.copy(camera.position);
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }

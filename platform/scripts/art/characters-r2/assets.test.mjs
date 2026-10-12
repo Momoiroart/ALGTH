@@ -2,7 +2,9 @@
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { it, expect } from 'vitest';
-import { Box3, Vector3, AnimationMixer, LoopOnce, Raycaster, DoubleSide } from '../../../apps/web/node_modules/three/build/three.module.js';
+import { Box3, Vector3, AnimationMixer, LoopOnce, Raycaster, DoubleSide, Group } from '../../../apps/web/node_modules/three/build/three.module.js';
+import { dressStations } from '../../../apps/web/src/features/auth/journey/stationLife.ts';
+import { MODEL_NAMES } from '../../../apps/web/src/features/auth/journey/models.ts';
 import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
@@ -27,6 +29,36 @@ function bounds(root) {
  root.traverse(o=>{if(o.isMesh){o.skeleton?.update();for(let i=0;i<o.geometry.attributes.position.count;i++)b.expandByPoint(o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld));}});
  return b;
 }
+it('keeps shipped friends on their islands after cloning, outlining and animating',async()=>{
+ await MeshoptDecoder.ready;
+ const assets=Object.fromEntries(await Promise.all(MODEL_NAMES.map(async name=>{
+  const folder=name==='traveller'?'traveller':Object.hasOwn(expected,name)?'characters-r2':'runtime';
+  return [name,await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(glb(folder+'/'+name+'.glb')),'')];
+ })));
+ const islands=Array.from({length:6},(_,i)=>{const g=new Group();g.position.set(i%2?7.5:-7.5,0,-20*i);return g;});
+ const boat=new Group(),world=new Group();world.add(...islands,boat);
+ const life=dressStations(assets,islands,boat,g=>g,()=>{});
+ for(const index of [1,2,3,4]){
+  life.tick(1,.2,index,false,null,null,[]);
+  islands[index].updateMatrixWorld(true);
+  const b=bounds(life.actors[index]),center=b.getCenter(new Vector3());
+  expect(center.distanceTo(islands[index].position)).toBeLessThan(5);
+  expect(b.getSize(new Vector3()).y).toBeGreaterThan(1);
+  expect(b.getSize(new Vector3()).y).toBeLessThan(3);
+  for(const child of index===1?life.slimes:[]){
+   const s=bounds(child);expect(s.getSize(new Vector3()).y).toBeGreaterThan(.6);expect(s.getSize(new Vector3()).y).toBeLessThan(1.1);
+  }
+  expect(bounds(life.traveller).getSize(new Vector3()).y).toBeLessThan(1.5);
+  islands.forEach((island,i)=>{island.visible=Math.abs(i-index)<=1;});
+  for(const outlined of [false,true]){
+   life.setOutlines(outlined);let triangles=0;
+   world.traverseVisible(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);});
+   // Reserve 5k for the sea, sky, hills, hoops, lantern and contact shadows.
+   expect(triangles+5000).toBeLessThan(outlined?120000:60000);
+  }
+ }
+ life.dispose();
+});
 it.each(manifest.assets)('$file retains identity clips, compact textures, volume and bounded skin deformation',async row=>{
  const asset=glb('characters-r2/'+row.file),{bytes,doc,bin}=asset,name=row.file.slice(0,-4);
  expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);

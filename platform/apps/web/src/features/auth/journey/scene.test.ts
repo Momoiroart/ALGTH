@@ -76,6 +76,19 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(new Set(gate.children.map(child => child.position.x)).size).toBe(3);
     expect(gate.children[0]!.scale.y).toBeGreaterThan(gate.children[1]!.scale.y);
   });
+  it('keeps the lantern small and the seamless sky around the camera throughout travel', async () => {
+    const p = await mount(); frame(100);
+    p.rail.go(5); p.scene.wake();
+    for (let f = 1; f < 150; f++) {
+      frame(100 + f * 16.67);
+      const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.Camera;
+      const lantern = scene.getObjectByName('boat-lantern-glow')!;
+      expect(lantern.scale.x).toBeCloseTo(.09);
+      const sky = scene.getObjectByName('journey-dusk-sky') as Three.Mesh;
+      expect(sky.position.distanceTo(camera.position)).toBeLessThan(.001);
+      expect(sky.material).toMatchObject({ depthWrite: false, fog: false });
+    }
+  });
   it('places a real Mok mesh at the fog stop and hides it at other stops', async () => {
     const p = await mount(); frame(100);
     const mok = (rendered.scene as Three.Scene).getObjectByName('mok-friend')!;

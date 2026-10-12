@@ -7,6 +7,13 @@ import type { DemoFrame } from './demo';
 export type StationLife = ReturnType<typeof dressStations>;
 /** Fit in metres without editing a GLB, its skeleton or its animation tracks. */
 export function fitHeight(object: THREE.Object3D, height: number) {
+  // SkeletonUtils clones retain cached bounds before their new bones are posed.
+  // Refresh the whole hierarchy first, then both bounds (size and frustum culling).
+  object.updateMatrixWorld(true);
+  object.traverse(node => {
+    const skin = node as THREE.SkinnedMesh;
+    if (skin.isSkinnedMesh) { skin.computeBoundingBox(); skin.computeBoundingSphere(); }
+  });
   const box = new THREE.Box3().setFromObject(object), size = box.getSize(new THREE.Vector3());
   object.scale.multiplyScalar(height / Math.max(.001, size.y));
   object.position.y -= box.min.y * height / Math.max(.001, size.y);
@@ -18,6 +25,10 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   const clips: { mixer: THREE.AnimationMixer; clips: THREE.AnimationClip[]; action?: THREE.AnimationAction; last: string }[] = [];
   const slimes: THREE.Group[] = [];
   const skeletons = new Set<THREE.Skeleton>();
+  const outlines: THREE.Mesh[] = [];
+  const outline = (object: THREE.Object3D) => {
+    for (const hull of outlineCharacter(object)) { outlines.push(hull); ownMaterial(hull.material as THREE.Material); }
+  };
   ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'].forEach((name, i) => islands[i]!.add(models[name as keyof JourneyModels].scene));
   boat.add(models.boat.scene); models.boat.scene.rotation.y = Math.PI;
   // The pre-login traveller is our default explorer, not an authenticated learner's saved avatar.
@@ -26,7 +37,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   explorer.traverse(node => { if ((node as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((node as THREE.SkinnedMesh).skeleton); });
   traveller.position.set(0, .265, -.12); traveller.rotation.y = Math.PI;
   traveller.add(explorer); boat.add(traveller);
-  for (const hull of outlineCharacter(explorer)) ownMaterial(hull.material as THREE.Material);
+  outline(explorer);
   const travellerMixer = new THREE.AnimationMixer(explorer);
   const idleClip = models.traveller.animations.find(clip => clip.name === 'idle');
   const waveClip = models.traveller.animations.find(clip => clip.name === 'wave');
@@ -37,7 +48,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     const object = clone(asset.scene); fitHeight(object, height);
     object.traverse(node => { if ((node as THREE.SkinnedMesh).isSkinnedMesh) skeletons.add((node as THREE.SkinnedMesh).skeleton); });
     const root = new THREE.Group(); root.position.set(x, .27, z); root.add(object); islands[index]!.add(root);
-    for (const hull of outlineCharacter(object)) ownMaterial(hull.material as THREE.Material);
+    outline(object);
     clips.push({ mixer: new THREE.AnimationMixer(object), clips: asset.animations, last: '' });
     return root;
   };
@@ -49,7 +60,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   const mok = clone(models.mok.scene); fitHeight(mok, 1.75);
   actors[4]!.name = 'mok-friend'; actors[4]!.position.set(0, .75, 1.2);
   actors[4]!.add(mok); islands[4]!.add(actors[4]!);
-  for (const hull of outlineCharacter(mok)) ownMaterial(hull.material as THREE.Material);
+  outline(mok);
   // Three individuals form a depth ring around Wun, never a horizontal row.
   for (let i = 0; i < 3; i++) {
     const angle = i * Math.PI * 2 / 3;
@@ -138,7 +149,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     if (!frozen) train.position.x = -2.7 + Math.sin(seconds * .35) * .2;
     previousRun = demo?.run ?? -1; previousStep = step;
   }
-  return { actors, slimes, traveller, tick, dispose: () => {
+  return { actors, slimes, traveller, tick, setOutlines: (visible: boolean) => { outlines.forEach(hull => { hull.visible = visible; }); }, dispose: () => {
     travellerMixer.stopAllAction(); travellerMixer.uncacheRoot(explorer);
     clips.forEach(c => { c.mixer.stopAllAction(); c.mixer.uncacheRoot(c.mixer.getRoot()); });
     skeletons.forEach(s => s.dispose()); skeletons.clear();
