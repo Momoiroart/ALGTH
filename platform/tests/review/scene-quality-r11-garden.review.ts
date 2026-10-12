@@ -8,6 +8,7 @@ import { SCOPE, mockIslandWorld } from './island-world-r7-mocks';
 
 // PW_PORT=5188 REVIEW_TOPIC=scene-quality-r11-garden GATE_URL=http://127.0.0.1:5231
 // Actual wall-clock animation: no fake clock, scene overrides, shared DB or genuine accounts.
+const ON = ['scene-quality-r11-garden', 'posn-garden-r12'].includes(process.env.REVIEW_TOPIC || '');
 const BASE = process.env.GATE_URL || 'http://127.0.0.1:5231';
 if (!['127.0.0.1', 'localhost'].includes(new URL(BASE).hostname)) throw new Error('Loopback only');
 const MAIN = '.trace-game:not([aria-labelledby*="-pin-"])';
@@ -36,12 +37,12 @@ const frames = (page: Page) => page.evaluate(() => (window as typeof window & { 
 const waitClip = (page: Page, clip: string) => page.waitForFunction(value => document.querySelector<HTMLCanvasElement>('.trace-game:not([aria-labelledby*="-pin-"]) canvas.garden-3d')?.dataset.clip === value, clip, { timeout: 12000 });
 function accounts(dir: string) {
   const roles = [['Student → Sign in now','demo.student.ready','POSN 2564 Q3 garden: plant, recover, celebrate, return to rest, Run my answers/Stop/Run again. Mocked UI only.'],['Parent, teacher or admin → Parent','demo.parent.a@example.test','Family view; unverified.'],['Parent, teacher or admin → Teacher','demo.teacher.a@example.test','Teaching studio; unverified.'],['Parent, teacher or admin → Admin','demo.admin.a@example.test','Operations; unverified.']];
-  writeFileSync(join(dir,'accounts.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden R11 · accounts</title><style>body{font:16px/1.6 system-ui;max-width:780px;margin:auto;padding:20px;overflow-wrap:anywhere}article{border-bottom:1px solid #ccc;padding:12px 0}</style><h1>Garden motion R11</h1><p><a href="index.html">Numbered review</a> · <a href="motion.html">Real-time videos</a></p><p><a href="${BASE}/login">Live candidate ${BASE}</a></p><p>${SCOPE} Real sign-in and all roles remain UNVERIFIED.</p>${roles.map(([role,user,inspect])=>`<article><h2>${role}</h2><p>${user}<br>Password: LocalDemo!2026</p><p>${inspect}</p></article>`).join('')}</html>`);
-  writeFileSync(join(dir,'motion.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden real-time motion R11</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:20px}video{max-width:100%;max-height:80vh}article{margin:25px 0}</style><h1>Actual garden motion</h1><p><a href="index.html">Numbered pictures</a> · <a href="accounts.html">Accounts and limits</a></p><p>Normal browser time, no frozen clock. Inspect idle → planting → recovery → response → idle, followed by Run my answers/Stop/Run again. Capture setup and scrolling remain visible. ${SCOPE}</p>${['desktop','tablet','phone'].flatMap(device=>['en','th'].map(locale=>`<article><h2>${device} · ${locale}</h2><video controls preload="metadata" src="${device}/motion-${locale}.webm"></video><p><a href="${device}/motion-${locale}.json">Phase timestamps and checks</a></p></article>`)).join('')}</html>`);
+  writeFileSync(join(dir,'accounts.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden R11 · accounts</title><style>body{font:16px/1.6 system-ui;max-width:780px;margin:auto;padding:20px;overflow-wrap:anywhere}article{border-bottom:1px solid #ccc;padding:12px 0}</style><h1>Garden motion review</h1><p><a href="index.html">Numbered review</a> · <a href="motion.html">Real-time videos</a></p><p><a href="${BASE}/login">Live candidate ${BASE}</a></p><p>${SCOPE} Real sign-in and all roles remain UNVERIFIED.</p>${roles.map(([role,user,inspect])=>`<article><h2>${role}</h2><p>${user}<br>Password: LocalDemo!2026</p><p>${inspect}</p></article>`).join('')}</html>`);
+  writeFileSync(join(dir,'motion.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Garden real-time motion review</title><style>body{font:16px/1.6 system-ui;max-width:1000px;margin:auto;padding:20px}video{max-width:100%;max-height:80vh}article{margin:25px 0}</style><h1>Actual garden motion</h1><p><a href="index.html">Numbered pictures</a> · <a href="accounts.html">Accounts and limits</a></p><p>Normal browser time, no frozen clock. Inspect idle → planting → recovery → response → idle, followed by Run my answers/Stop/Run again. Capture setup and scrolling remain visible. ${SCOPE}</p>${['desktop','tablet','phone'].flatMap(device=>['en','th'].map(locale=>`<article><h2>${device} · ${locale}</h2><video controls preload="metadata" src="${device}/motion-${locale}.webm"></video><p><a href="${device}/motion-${locale}.json">Phase timestamps and checks</a></p></article>`)).join('')}</html>`);
 }
 
 for (const locale of ['en','th'] as const) test(`garden R11 real-time · ${locale}`, async ({ browser }, info) => {
-  test.skip(process.env.REVIEW_TOPIC !== 'scene-quality-r11-garden'); test.setTimeout(150000);
+  test.skip(!ON); test.setTimeout(150000);
   const dir=process.env.REVIEW_DIR!, project=info.project.name;
   const viewport=project==='desktop'?{width:1440,height:900}:project==='tablet'?{width:834,height:1112}:{width:390,height:844};
   mkdirSync(join(dir,project),{recursive:true});accounts(dir);
@@ -79,7 +80,7 @@ for (const locale of ['en','th'] as const) test(`garden R11 real-time · ${local
 });
 
 test.afterAll(() => {
-  if(process.env.REVIEW_TOPIC!=='scene-quality-r11-garden')return;
+  if(!ON)return;
   const dir=process.env.REVIEW_DIR!;
   const cases=['desktop','tablet','phone'].flatMap(project=>['en','th'].flatMap(locale=>{
     const path=join(dir,project,`motion-${locale}.json`);return existsSync(path)?[JSON.parse(readFileSync(path,'utf8'))]:[];

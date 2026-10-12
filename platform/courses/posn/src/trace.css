@@ -1234,7 +1234,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 }
 .garden-anchor{position:absolute;transform:translate(-50%,-50%)}
 /* Square 44 px hit areas centred on their 3D plots (spaced so neighbours never meet); the child's tag sits beside, not under. */
-.trace-player .garden-overlay .garden-plot{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;border-color:transparent}
+.trace-player .garden-overlay .garden-plot{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;border-color:transparent;border-radius:50%}
 .trace-player .trace-game .garden-overlay .garden-plot>.garden-tag{position:absolute;left:calc(100% - 4px);top:50%;transform:translateY(-50%)}
 /* A stake stands at its bed's left end: its right edge on the anchor, so stakes never stack over the plots. */
 .garden-overlay .garden-stake[data-edge]{transform:translate(4px,-50%)}

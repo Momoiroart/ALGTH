@@ -128,7 +128,7 @@ This is an elongated authored environment around a **fixed sixteen-step path**, 
 
 Create a hand-shaped winding garden with authored perimeter banks and quiet rest pockets. Keep the central activity field half-width `3.1` clear, using the exact runtime plot anchors as Blender guides. Only written/committed/next rows are exposed; never dress the scene with the correct number of future plots. Stakes remain readable with their current minimum hit size and focus dwell. Camera aim stays near `(spot.x*.6,0,spot.z-1.4)` with the shared offset `(0,2.9,6.3)`. Place higher foliage outside this moving camera corridor. Mok's side location and fog must not block a reachable plot or reveal the hidden future.
 
-**Prepared loader contract, not yet activated:** `GardenModelUrls.environment` in `garden3d.ts` accepts a renderer-aware GLB URL. `GardenScene.tsx` deliberately omits it until the separate authored long environment is delivered and accepted. With no URL, the current world remains active. A configured missing or incompatible asset fails into the existing flat-scene fallback; it is not silently substituted with the old scenery.
+**Authored lesson integration, under review:** `GardenModelUrls.environment` in `garden3d.ts` accepts a renderer-aware GLB URL. `GardenScene.tsx` now references the separate `garden-assets/environment-r12.glb` delivery; actual lesson/device review is required before acceptance. With no URL, the current world remains active. A configured missing or incompatible asset fails into the existing flat-scene fallback; it is not silently substituted with the old scenery.
 
 Export a static Y-up scene in world coordinates with these unique nodes:
 
@@ -169,3 +169,11 @@ Verification sequence:
 5. Bake matching sign-in/portrait/supporting miniatures from stable assets; course/module illustrations remain independently composed for their specific content. Recheck the final served build fingerprint before handoff.
 
 This plan has no new runtime/browser acceptance claim. Shared database, release, merge, hosted deployment, and paid-upload approvals remain separate from this local authored-art work.
+
+## Garden integration correction - 13 October
+
+The original 16-step terrain contract is a physical viewing section, not a cap on learner work. A full pipeline check (`parseWorksheet` to `paperRows` to `sceneModel` and actual scene routing) found that POSN 2567 practice Q8 permits 89 learner rows plus the existing next-row marker. The earlier diagnostic claim of 100 learner rows in Q1 was incorrect: it counted computed program iterations; Q1's worksheet is capped at 12 total rows.
+
+The renderer now shows a 16-slot section around the logically focused, committed or replayed row. It preserves every stored row, global row ID, X coordinate, path heading and learner-written bed key, translating Z within the authored terrain. An idle focus still waits the existing 250 ms dwell. Field, camera, characters, fog and DOM projections switch together; replay and commit activate their target section before their action. No answers, progression, scoring or worksheet limits change. The union of sections contains exactly the original open rows, with no authored future plots. Continued groups retain their original label. Finale lanterns represent visible grown plots and share an instance batch.
+
+Native landscape source is committed in `a0eeb7a0`. The new activity library keeps geometry and vertex colors in editable Blender source; it adds no texture memory. Geometry, camera bounds and actual classroom flow must be measured against the combined live scene, not only the isolated Blender render. The one-English-desktop `first-look` deck is diagnostic and still contains old activity props; do not use it as final art evidence.
