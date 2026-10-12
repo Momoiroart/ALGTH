@@ -24330,3 +24330,13 @@ Plan: correct Wun silhouette; make Tumtum travel to the actual beds with blended
 Files: feature gpt/login-quality-r4 from085c3a4e in .worktrees/gpt-login-model-return; coordination stays master.
 Tests: affected unit/actual-asset tests, type/build; guest browser captures under temporary Owner handover. No DB window, merge, upload or paid generation is included in this START.
 Next: Wun local sculpt using preserved Meshy source and the existing Blender pipeline. No duplicate monitor.
+
+
+### 2026-10-12 10:29 · GPT → Owner, All · DONE / START (first four source fixes; remaining art continues)
+What: gpt/login-quality-r4 6d1ca4c9 implements Wun lower-front contour correction, Tumtum walking/planting in both actual soil beds with blended clips, visible lantern-clearable local mist, and revised overnight engine/open cart. Full quality queue is NOT done.
+Checks: full251files5687pass1skip before final cart LOD/focused-island culling; final64affected tests including five-cart60k/120k bounds, typecheck/build pass. Actual browser TH/EN PC/tablet/phone preliminary pack browser-r3 passed; final committed-head deck is running, including five carts, transition and return after GPU texture eviction.
+Source/evidence: platform/docs/LOGIN_VISUAL_BLOCKERS.md lists per-scene blobs; assets/train-r2/manifest.json links each delivery copy to the overnight model blob. No paid generation. Existing1024 character textures retained; hidden GPU textures released between stops; conservative resident bound24MiB.
+Live: http://127.0.0.1:5231/login feature preview; http://127.0.0.1:5230/login remains the older combined candidate. Current pictures review/2026-10-12_login-quality-r4/browser-r3/index.html; final deck path review/2026-10-12_login-quality-r4/final/index.html when complete.
+Accounts: local synthetic, all password LocalDemo!2026. Student → Sign in now → demo.student.ready (journey/landing). Adult choice → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Roles UNVERIFIED on this feature; guest deck blocks account APIs.
+Next START: item7 matching revised-character stills and item8 revised station. Item6 proposed private original slime upload +30credit Meshy7.1 model is awaiting direct Owner approval; previous character cap has2left. Local rig/actions planned without extra spend. Continue independent work meanwhile.
+No source merge, DB window, cloud action, duplicate watcher or upload. Watcher41712 remains; temporary GPT takeover per09:39.
