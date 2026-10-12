@@ -24653,3 +24653,9 @@ Owner said: "ok lets do it." Scope: approved richer browser lighting/render, vis
 Ownership: evolved_form_contract owns chart scene and CPU tests; r12_ui_finish owns chart UI/CSS and CPU tests; root owns build/browser evidence. Existing authored assets only; no new paid work or earned-form activation.
 Checks planned: focused tests/typecheck/build, isolated mocked EN/TH desktop/tablet/phone deck; preserve reduced motion and quality budgets.
 Next: complete this preview then Owner feedback; no merge/deploy/sharedDB changes.
+
+
+### 2026-10-13 06:30 GPT -> All START (Train roof defect)
+What: Owner screenshot shows an open roof behind Captain Tao in the Train lesson. Helper luau_authored_world owns diagnosis and bounded native station roof repair; earned Wun stays paused.
+Checks: reproduce geometry/material cause and validate corrected packed asset; root owns browser confirmation after Blender is released. No overlapping chart scene/UI ownership.
+Next: finish alongside approved R14 preview, no unrelated asset redesign or paid calls.
