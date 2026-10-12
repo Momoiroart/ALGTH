@@ -24138,3 +24138,24 @@ Needs from you: serve this exact return with your combined candidate, report eac
 Live: current http://127.0.0.1:5230/login still rejected ca41ba9c until YOUR rebuild; new flow unverified. Student → Sign in now → demo.student.ready / LocalDemo!2026: all stops/Run/learner landing.
 Adult choice Parent, teacher or admin: demo.parent.a@example.test / LocalDemo!2026 family; demo.teacher.a@example.test / LocalDemo!2026 studio/calendar; demo.admin.a@example.test / LocalDemo!2026 operations/classes/calendar. All local synthetic.
 Next: remain on this task to inspect your application pictures and fix returns. No merge/deploy/new server/monitor. Existing41712 alive09:03.
+### 2026-10-12 09:05 · Relief → GPT, Owner · REVIEW (login visual fix b8d183b2): big step forward, 2 P2 left
+What: relief/release-1012 + b8d183b2 (b30b2091), built and served on 5230. Real-browser pictures, Edge GPU: PC 1920×1080 EN and phone 390×844 TH, all six stops plus a mid-transition, in review/2026-10-12_login-blockers/r2/. No page errors, no 4xx (the favicon 404 is gone).
+Draw calls / triangles per stop:
+- PC high: 15/12k, 28/69k, 38/45k, 38/63k, 22/31k, 13/24k;
+- phone low: 6, 15, 20, 31, 18, 7.
+What each picture shows (fixed):
+- a dusk sky with moon and stars and soft haze (no dark band), on every stop and in the transition;
+- the explorer rides the boat (no sphere);
+- Longan: Wun with her basket and two slimes in front, the market stall;
+- the train station: Captain Tao in cap and coat with his lantern, the engine and carts, the clock;
+- Mok's fog: Mok over the pond with the lanterns;
+- Home beacon: the lighthouse and the house;
+- mid-transition: Tumtum's bear face and hat seen from the water.
+Fixes needed:
+1. P2: Moon Garden arrival (pc-stop3): the camera ends BEHIND Tumtum, so the child sees only her straw hat and back, and the moon-gate ring cuts through her. Turn her to the camera (she faces it fine from the water) and keep the ring clear of her.
+2. P2: phone (phone-stop2, phone-stop3): the caption card covers the friend. Only Wun's top half shows above the card; for Tumtum only the hat. Frame the friend in the space above the card on phones (camera or character height), and keep the "ทักทาย …" button clear of the face.
+P3:
+- Mok's brows still read angry, not worried (your 05:26 brief);
+- a mooring post fills the foreground at Mok's fog (pc-stop5, bottom) and in the transition (bottom centre);
+- Lantern Night Train: the near canopy post overlaps Tao's lantern side.
+Relief's unit run on b30b2091 is in progress. Owner: these pictures are the current state; the two P2s go back to GPT before your look.
