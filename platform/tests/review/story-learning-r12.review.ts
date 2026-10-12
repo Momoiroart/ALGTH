@@ -103,7 +103,8 @@ for (const locale of ['en', 'th'] as const) test(`story learning r12 - ${locale}
       await labelsBelowArt(link, '.course-destination-scene', '.course-destination-content');
       await expect(link.locator('.course-bridge-preview,.course-trace-world,.revised-friend-art')).toHaveCount(0);
     }
-    await page.locator('.course-destinations-heading').scrollIntoViewIfNeeded();
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     const courseAction = await page.locator('.course-destination-action').first().boundingBox();
     expect(courseAction!.y + courseAction!.height, 'first course selection action is visible before scrolling').toBeLessThanOrEqual(info.project.use.viewport!.height - (info.project.name === 'phone' ? 74 : 0));
     await shot(page, info, locale, '02-course-choice', 'Original course illustrations', 'Location: Courses, before choosing a course. Expected: distinct purpose-made Luau coding-world and POSN tracing-story illustrations, not live-world screenshots or repeated generic islands. Course names, summaries and progress sit below the pictures.');
