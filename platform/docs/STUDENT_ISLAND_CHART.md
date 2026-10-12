@@ -49,3 +49,59 @@ The course page now starts with available courses, then shows only the chosen co
 Existing `?unit=` links infer their course from visible map rows. An explicit course takes precedence: a mismatched unit produces that course's overview; an invalid course returns to course choices. Class filters continue to determine which courses, modules and lesson states are available. This changes navigation, not access permissions or saved progress.
 
 Affected helper units: 113 across nine files; final chart controls/scope 15 rerun after the course remount boundary. Parent typecheck passes. Browser evidence and exact source/build identity are recorded in the R9 handoff; older R8 pictures remain historical evidence.
+
+## Illustrated destinations and lesson trail — 12 October R10
+
+This section is authoritative for the R10 course and selected-module surfaces. It supersedes the earlier description of a text course list, a selected module sharing a mounted overview renderer, and illustrated lesson cards. It is a source-grounded extension of Lantern Isles, not a replacement global design system. The incumbent root `design.md` and `designlearningplatform.md` remain untouched. No product facts or new global tokens are inferred from the absence of `PRODUCT.md`.
+
+### Overview
+
+The flow is illustrated course destination → that course's module overview → one module's dotted lesson trail. Course selection contains an original island scene, character, localized title, actual module/lesson totals, completion count and one entry link. Luau uses garden/beacon art with Tumtum; POSN uses train/meadow art with Tao; the fallback uses dock/meadow art with Wun. These are navigation choices through already available lessons, not enrolment or unlock controls.
+
+Selecting a module removes the overview and presents its Back link, focusable heading, Total/Learning/Completed/Locked counts and lesson trail. The heading receives focus and scrolls into view when the requested unit changes. Only that module's lessons appear. The course Back link, module-overview Back link and browser history retain the existing URL model. Class scope and legacy unit-link course inference still come from `courseSelection`; a selected unit does not grant lesson access. Practice Papers and Trap Deck remain in the closed disclosure after the selected course content.
+
+### Colors
+
+The scoped palette pairs warm chart paper with deep teal text, muted green or blue water, green completed stops, subdued locked stops and purple current-step emphasis. Destination paper is `#fffaf0`; trail paper is `#f7f0df`, with ink `#214b50`, secondary text `#486365` and dotted routes `#738f88`. Current actions use `#6341b0` with white text. These are observed local values, not additions to the shared theme token contract. Text and icon state labels accompany color.
+
+### Typography
+
+Both components inherit the existing Nunito / Noto Sans Thai body family; heading preferences remain owned by the shell. The course chooser heading scales from 1.6rem to 2.2rem; destination titles from 1.25rem to 1.65rem, with a 1.35rem small-screen override. Trail heading is 1.35rem, then 1.2rem in the narrow container; lesson titles are 1.04rem, then 1rem. Titles use weight 800 and wrap; descriptive copy uses 1.6–1.65 line height. This records the scoped hierarchy rather than introducing a new font family or global type scale.
+
+### Layout
+
+Course destinations use two equal columns with a 28px gap and stack at viewport widths of 700px or less. Their scene stays above the readable title, counts and action. The module trail uses a three-column snake with native DOM order preserved: left-to-right, then right-to-left on the next row. Container queries switch to two columns at 760px or less and one staggered column at 430px or less. Narrow stops alternate left/right at 82% width; corresponding decorative connectors change with the same breakpoint. The first three lesson images load eagerly; later images use native lazy loading.
+
+### Elevation & Depth
+
+Destination containers use soft ambient shadows; original island and character images use diffuse drop shadows. The trail is a paper field with inset framing, with open lesson stops rather than separately filled cards. Hover lifts island art by 3px and moves the destination arrow by 4px without changing layout bounds. Reduced-motion styles remove those transitions and transforms. No new canvas, continuous animation or renderer is introduced by either component.
+
+### Shapes
+
+Destinations and the chart field have gently rounded 16px corners. Circular numbered markers identify lesson order; completed markers display a check and locked markers a lock, with the step number also available in readable text. Dotted SVG curves join consecutive stops. A flag marks the final stop and the trail footer; it does not promise an additional reward.
+
+### Components
+
+**The One Surface Rule.** Course choices mount neither the module chart nor the lesson trail. The module overview mounts the existing `IslandChart`; selecting a module unmounts that overview and renders `LessonJourney`, exported through the existing `LessonPath` interface. Earlier overview GPU budgets apply only when that renderer is mounted, not to this static trail.
+
+**The Native Action Rule.** Each destination is one native route link. Each available lesson is a `LearnerLink` to its real lesson and class context. Locked lessons are focusable buttons that toggle the existing availability explanation with `aria-expanded`, an associated description and a status message; they create no player link or preload. Current links use `aria-current="step"`. Decorative imagery, connectors and companion art are hidden from assistive technology; localized title, step, state and action text remain readable.
+
+**The Existing Art Rule.** Both components reuse the delivered 768px island WebPs from the `props-r3/maps/manifest.json` provenance chain and current `RevisedFriendArt` portraits. Lesson image choice uses its slug where recognized and a deterministic existing-art fallback otherwise. A companion appears only at the real next open lesson, when it belongs to the selected module. This extension adds no raster, GLB, paid generation, texture set or upload. Course/trail imagery requires no Three renderer.
+
+The trail-specific presentation uses the `trail-*` namespace, including its caption, to avoid the global authentication journey caption styles. Focus rings remain explicit; the smaller visual action label sits inside the full-stop link or button rather than being an independent small target.
+
+### Do's and Don'ts
+
+- Do preserve actual course/class scope, progress totals, localized labels and native navigation when changing the map's appearance.
+- Do keep the visual snake and keyboard/DOM lesson sequence aligned at every container width.
+- Do keep illustrations decorative and preserve an explanatory action for locked lessons.
+- Don't keep a second large overview above the selected module's trail or infer access from a map marker.
+- Don't promote the local paper palette, scene composition or pirate-map form to requirements for unrelated platform surfaces.
+
+### Evidence and remaining verification
+
+Source inspected for this record: `StudentHome.tsx`, `CourseDestinations.tsx`, `course-destinations.css`, `LessonJourney.tsx`, `lesson-journey.css`, the `IslandChart` export, shared font tokens and `LEARNER_MAP_SURFACE.md`. The final browser pass after the caption namespace correction was pending when this addendum was written. No tests, browser review, database operation or commit were run by the documenter. Prior R7–R9 passes above are historical and do not establish R10 acceptance.
+
+The reproducible R10 review source is `tests/review/visual-learning-r10.review.ts`; the parent handoff must identify the actual source/build and final numbered EN/TH PC/tablet/phone pack before claiming visual acceptance. Preview target is `http://127.0.0.1:5231/learn/courses`, with login at `http://127.0.0.1:5231/login`. Inspect illustrated destinations, module selection replacing the overview, dotted reading order, heading focus/Back, lock explanation and phone text clearance. The all-role local synthetic account table above applies, all with password `LocalDemo!2026`; Student uses `demo.student.ready`, adult roles use `demo.parent.a@example.test`, `demo.teacher.a@example.test` and `demo.admin.a@example.test`. Actual authentication, role permissions, persistence, physical devices and hosted behavior remain unverified by this source documentation and by mocked visual evidence.
+
+Not canonized or repaired: existing home-page eyebrow styling, historic Walnut-oriented root reference documents, and local hard-coded chart colors are not made global rules by this record. Final rendered legibility and theme behavior require the parent's current-build evidence; this addendum does not turn a pending check into acceptance.

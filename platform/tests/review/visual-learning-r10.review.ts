@@ -120,6 +120,15 @@ for (const locale of ['en', 'th'] as const) test(`visual learning r10 · ${local
       expect(box!.width).toBeGreaterThanOrEqual(44); expect(box!.height).toBeGreaterThanOrEqual(44);
       expect(await stop.evaluate(node => { const b = node.getBoundingClientRect(); return node.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2)); })).toBe(true);
     }
+    await stops.last().click();
+    await expect(page.locator('.lesson-lock-hint[role="status"]')).toBeVisible();
+    await page.locator('.trail-end').scrollIntoViewIfNeeded();
+    const safeBottom = info.project.use.viewport!.height - (info.project.name === 'phone' ? 74 : 0);
+    for (const node of [stops.last().locator('.lesson-action'), page.locator('.trail-end')]) {
+      const box = await node.boundingBox();
+      expect(box!.y).toBeGreaterThanOrEqual(0);
+      expect(box!.y + box!.height).toBeLessThanOrEqual(safeBottom);
+    }
     await shot(page, info, locale, '07-route-end', 'End of the selected module', 'Location: last stop on the lesson trail. Expected: lesson labels and final marker fit, the route ends here rather than promising more unavailable lessons.');
     expect(mock.unexpected, 'every backend request must be explicitly mocked').toEqual([]);
     expect(errors).toEqual([]);
