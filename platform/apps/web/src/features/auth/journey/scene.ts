@@ -84,8 +84,12 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   // Repeated posts/reeds in one draw call; aligned beside, not across, the navigation channel.
   const posts = new THREE.InstancedMesh(cube, wood, 64), dummy = new THREE.Object3D();
   const postPositions: THREE.Vector3[] = [];
+  const postClearances: number[] = [];
   posts.name = 'channel-posts';
-  for (let i = 0; i < 64; i++) { const p = path.getPoint(i / 63); dummy.position.copy(p).add(new THREE.Vector3(i % 2 ? 3.4 : -3.4, 0.45, 0)); postPositions.push(dummy.position.clone()); dummy.scale.set(0.13, 1.2 + i % 3 * 0.2, 0.13); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); } scene.add(posts);
+  for (let i = 0; i < 64; i++) { const p = path.getPoint(i / 63); dummy.position.copy(p).add(new THREE.Vector3(i % 2 ? 3.4 : -3.4, 0.45, 0)); postPositions.push(dummy.position.clone());
+    // Leave an authored clear apron around every island, including portrait sightlines.
+    const islandDistance = Math.min(...targets.map(target => Math.hypot(target.x - dummy.position.x, target.z - dummy.position.z)));
+    postClearances.push(smooth((islandDistance - 7) / 2)); dummy.scale.set(0.13, 1.2 + i % 3 * 0.2, 0.13); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); } scene.add(posts);
   const boat = new THREE.Group(); scene.add(boat);
   const lantern = mesh(boat, ball, light, 0, 1.35, -1.1, 0.09);
   lantern.name = 'boat-lantern-glow';
@@ -169,7 +173,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       // Posts remain on the rail but sink out of the camera's near foreground.
       // Smooth distance falloff avoids a hard pop or an extra transparent pass.
       postPositions.forEach((position, i) => {
-        const amount = smooth((position.distanceTo(camera.position) - 2.5) / 3);
+        const amount = postClearances[i]! * smooth((position.distanceTo(camera.position) - 2.5) / 3);
         const height = (1.2 + i % 3 * .2) * amount;
         dummy.position.copy(position); dummy.position.y = -.15 + height / 2;
         dummy.scale.set(.13 * amount, height, .13 * amount); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix);

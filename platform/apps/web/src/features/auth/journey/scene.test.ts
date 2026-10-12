@@ -110,6 +110,24 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       expect(anchor.y + 64).toBeLessThan(436);
     }
   });
+  it.each([[1920, 1004], [820, 1104], [390, 778]])('keeps channel posts clear of Mok at %dx%d', async (width, height) => {
+    const THREE = await import('three');
+    const p = await mount(new JourneyQuality(), width, height); p.rail.go(4, true); frame(100);
+    const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.Camera;
+    const mok = scene.getObjectByName('mok-friend')!, center = mok.getWorldPosition(new THREE.Vector3()).project(camera);
+    const posts = scene.getObjectByName('channel-posts') as Three.InstancedMesh, transform = new THREE.Matrix4();
+    let visible = 0;
+    for (let i = 0; i < posts.count; i++) {
+      posts.getMatrixAt(i, transform);
+      const position = new THREE.Vector3().setFromMatrixPosition(transform), scale = new THREE.Vector3().setFromMatrixScale(transform);
+      if (scale.y < .1) continue;
+      visible++;
+      // A tall post in the central friend's projected column must be behind them.
+      const top = position.clone().add(new THREE.Vector3(0, scale.y / 2, 0)).project(camera);
+      if (top.z > -1 && top.z < center.z && Math.abs(top.x - center.x) < .35) expect(top.y).toBeLessThan(center.y - .4);
+    }
+    expect(visible).toBeGreaterThan(0); // Preserve distant route detail.
+  });
   it('places a real Mok mesh at the fog stop and hides it at other stops', async () => {
     const p = await mount(); frame(100);
     const mok = (rendered.scene as Three.Scene).getObjectByName('mok-friend')!;
