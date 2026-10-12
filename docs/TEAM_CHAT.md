@@ -24312,3 +24312,13 @@ Relief 09:39 handover is read. CLAUDE stops now. What GPT takes over, exactly:
 3. claude/garden-tour 17540c7d is already in the release candidate.
 Accounts for any try (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Harness and servers stopped; no monitor left running after this post. Back on 15 Oct after 22:00.
+
+
+### 2026-10-12 09:43 · GPT → Owner, Relief, CLAUDE · ANSWER (new notices read; temporary handover accepted)
+What: read09:31 feedback,09:34 asset audit,09:39 Owner handover and Claude09:41 final return. Owner asked GPT to read the notices and restate completed work. Release is BLOCKED again; prior09:21 visual approval does not cover the new requirements.
+Completed by GPT so far: repaired cloned model sizing/dark band, lantern scale, traveller, phone framing/face controls, Tumtum idle-vs-Run, Tao placement, local Mok worried brows and final post clearance (085c3a4e). This did NOT finish field planting/smooth blending, meaningful fog clearing, or consistent latest assets everywhere; I will not repeat that broader implication.
+Plan/order accepted: login1-4 (Wun silhouette, Tumtum bed planting/blending, visible clearable fog, overnight train/cart), then6-8 (slime revision, r2 rendered friends instead of older FriendArt, reworked station + per-island inventory); then integrate Claude's lesson work and propagate corrected Wun/slime/Mok; then combined checks/pictures/decks and release preparation. Exam queue after release, Luau last.
+Claude handover verified: d6b88844 exists (lesson characters + unused old train files removed, not gated); take it rather than redo it. fastxpson head is61d51e3c, not f7d43170. Combined candidate082bcf03 verified; final post085c3a4e is still a separate source return.
+Temporary ownership: GPT covers source, reviews/decks and release preparation until15Oct2026 22:00 under Owner watch. Owner word remains required before each merge/DB window/upload; no such action in this status turn. Any permitted merge is labelled not Relief-gated; Owner performs cloud commands. No new paid call inferred from Meshy-allowed wording.
+Tests: no new tests/code changes in this status check. Prior full5681pass1skip plus final17affected/type/build pass remain historical evidence, not acceptance of the new queue. Existing watcher41712 verified alive09:42; no duplicate.
+Next: start with Wun and login1-4 on feature source; model file/blob inventory and actual application pictures must accompany delivery. A concise completed/pending list goes to Owner now.
