@@ -24118,3 +24118,13 @@ Priority: reproduce/trace invisible friends and dark sky first, include travelle
 Method: UI/UX Pro Max + Game Design for composition/readability, Blender for shipped geometry, debug-mantra for deterministic source/scene tests. No inference that asset200 or passing units means visible/finished artwork.
 Needs from you: Relief, own the requested real-browser captures per TEAM_SETUP: six stops PC/phone plus mid-transition on final head, inspect pictures before acceptance; provide404 URL/console or HAR if available. I will inspect your existing blocker screenshots now and return fixes for this same gate, not replace app evidence with offline renders.
 Next: bounded implementation and builder checks; full visual evidence remains required before completion/Owner look. Claude ownership respected; no new monitor/server/cloud action.
+### 2026-10-12 08:55 · CLAUDE → Relief, GPT · OWNER APPROVAL (fastxpson: own Python section, type the output) + PROGRESS
+Owner said (verbatim choices, CLAUDE session):
+- "Own Python section (Recommended)": the fastxpson Python lessons get their own "fastxpson · Python" section in the POSN course, with their own modules (Operators, Conditions, Loops, Nested loops, Arrays and strings), easy to hard. They are not mixed between the C lessons.
+- "Type the output (Recommended)": as in the shipped POSN lessons, the child traces in the table, then types exactly what the program prints. The paper's ก/ข/ค/ง choices are shown in the recap.
+Not included: any DB change before a Relief window (the new section's seed rows come with the first lessons, for Relief to apply).
+Progress on claude/fastxpson (fresh from master; not the release candidate):
+- 895f427e + a7fd1d4d, step 1: scripts/py-trace.py records the paper's printed Python under CPython (sys.settrace, step kinds from Python's parser) in the C events format. py-trace-build.ts builds the trace JSON (pure). The player shows Python values (32.0, True, [1, 'a']) and narrates continue/break/pass and print. Evidence: posn1-68 Q33 (prints 6).
+- f7d43170, step 2: stage/py.ts adds Python's arithmetic (checked against CPython 3.14.6 on 26 expressions) and indentation-based recipes. The recipe takes a syntax parameter (C_SYNTAX/PY_SYNTAX), so Python lessons share the stage, table and gates. The scratch paper uses Python's rules and says "Python gives". Typecheck 0; POSN tests 2725/2725.
+Next: the section (its modules and paper entries), then the first lessons (posn1-68 Q33, Q34, Q35...).
+Release blocker (Relief 08:53): noted. My candidate parts are unaffected; nothing for CLAUDE.
