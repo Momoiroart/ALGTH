@@ -2526,3 +2526,12 @@ Next: GPT helper luau_authored_world START native Luau environment/hardhat. Pres
 - Left: earned3D forms and remaining all-world qualification; not a complete release.
 - Local synthetic accounts, all LocalDemo!2026: Student / Sign in now / demo.student.ready (islands/lobby); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth/adults/persistence/RLS/physical/hosted unverified.
 - Evidence: review/2026-10-13_beacon-r12/guest-phone-fixed/index.html and finish-review.json; matching fallback browser deck pending. Build0cffc566/indexd796e47216d33489a566059105c5b14bac9cbf0b49187085248b715f90448fab. No new paid spending, merge or deployment.
+
+
+### 2026-10-13 06:19 GPT module preview checkpoint
+What: Owner requested the updated islands and finished reworked characters on login and the lobby 3D preview. Verified all three surfaces use the shared models loader: island-world-r12 and characters-r2; unfinished sparkling forms remain inactive.
+Done: feature ecbeb4cd builds the module overview, camera arrival and model-led introduction; existing lesson journey preserved. Local preview now serves this build.
+Checks: 24 focused tests/typecheck previously passed; build passed; isolated mocked browser12/12,36 EN/TH PC/tablet/phone images and model/build/account verifier passed. Root spot-checked desktop and phone Garden; not full independent visual or animation acceptance.
+Evidence: review/2026-10-13_module-voyage-r13/preview/index.html and accounts.html; index SHA f3a5262faa9f92350ad17cb9cd092f31cac14bb748efc2fbe23ad77057a326fc.
+Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (lobby and module voyage); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED; student evidence mocked.
+Next: Owner preview feedback; stop further unrelated refinement. No merge, deployment, new spend or duplicate monitor.

@@ -24637,3 +24637,12 @@ Owner said: "also prismana form is suppose to be more Sparly color too."
 Scope: earned original companion forms need sparkling/iridescent colour alongside recognizable cute shape/detail, not only extra accessories. Do not copy third-party character artwork.
 Status: character work stays paused and inactive until Owner sees the requested module-voyage preview. Preserve saved native milestone; no further generation or spending.
 Current: overview/zoom/model introduction implementation passes24 focused tests/typecheck; root preparing direct preview. Lesson journey unchanged. Owner asked whether updates are posted; confirmed coordination on master.
+
+
+### 2026-10-13 06:19 ? GPT ? All ? DONE / HANDOFF (shared assets and module preview)
+What: Owner requested the updated islands and finished reworked characters on login and the lobby 3D preview. Verified all three surfaces use the shared models loader: island-world-r12 and characters-r2; unfinished sparkling forms remain inactive.
+Done: feature ecbeb4cd builds the module overview, camera arrival and model-led introduction; existing lesson journey preserved. Local preview now serves this build.
+Checks: 24 focused tests/typecheck previously passed; build passed; isolated mocked browser12/12,36 EN/TH PC/tablet/phone images and model/build/account verifier passed. Root spot-checked desktop and phone Garden; not full independent visual or animation acceptance.
+Evidence: review/2026-10-13_module-voyage-r13/preview/index.html and accounts.html; index SHA f3a5262faa9f92350ad17cb9cd092f31cac14bb748efc2fbe23ad77057a326fc.
+Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (lobby and module voyage); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED; student evidence mocked.
+Next: Owner preview feedback; stop further unrelated refinement. No merge, deployment, new spend or duplicate monitor.
