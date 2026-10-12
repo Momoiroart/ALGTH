@@ -222,7 +222,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
       </nav>
       {(lite || prefs.reducedMotion || !ready || showStopStill) && <div ref={still} className="journey-still" data-lite={lite || undefined} data-loading={!lite && !prefs.reducedMotion || undefined} aria-busy={stopUnavailable && stopLoading.status === 'loading'}>
         <StationStill key={station} index={station} fade={prefs.reducedMotion && !lite}/>
-        <p role="status">{lite ? t.lite : prefs.reducedMotion ? t.calm : loadingText}</p>
+        {(lite || !prefs.reducedMotion || !boarded) && <p role="status">{lite ? t.lite : prefs.reducedMotion ? t.calm : loadingText}</p>}
         {stopUnavailable && stopLoading.status === 'failed' && <button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button>}
         {lite && <div className="journey-lite-cards">{STOPS.map((_, i) => <article key={i}><button type="button" aria-current={station === i ? 'step' : undefined} onClick={() => go(i)}><StationStill index={i}/><b>{t.stations[i]}</b><small>{t.descriptions[i]}</small></button>{t.friends[i] && <button type="button" onClick={event => { go(i); open('friend', event.currentTarget, i); }}>{t.meet} {t.friends[i]}</button>}</article>)}</div>}
         {lite && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
