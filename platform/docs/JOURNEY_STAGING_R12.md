@@ -1,6 +1,6 @@
 # Login journey: staged authored environments
 
-13 October 2026 Â· R12 implementation; browser and physical-device acceptance pending.
+13 October 2026 Â· R12 implementation; guest device-emulation review passed. Physical-device acceptance remains pending.
 
 The persistent boat and traveller load once. The initial island is the dock. Each destination fetches its own complete environment and cast from `models.ts` / `STOP_MODELS`; the lobby keeps its existing `loadModels` subset API. The all-model loader remains for offline inspection only, not the live login route.
 
@@ -38,3 +38,9 @@ An **8 MiB future complete-tour allocation** was discussed for six environments 
 Tests cover old traveller/planting/train timings, per-stop disposal, delayed non-abortable parser completion, superseded fetches, retries, timeouts, release-before-activation, budget rejection and form/navigation shell behavior. No browser, database, real-account or physical-device verification is implied by these unit tests.
 
 Local preview for the later review: `http://127.0.0.1:5231/login` (must be rebuilt to contain this source). LOCAL SYNTHETIC accounts, all password `LocalDemo!2026`: Student â†’ Sign in now â†’ `demo.student.ready`; Parent, teacher or admin â†’ `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. Inspect slow/failing island requests, fast map changes, return trips, planting/Tao pause/replay and sign-in while loading. Actual authentication and the three adult flows remain unverified by this unit-only task.
+
+## Guest pilot review, 13 October
+
+The closed-volume canopy and matching still/sign-in pictures are delivered in source `7e5099ef`. The built/served index SHA256 is `020ee781b787376ab88953aa476b066009d4a67973fbcacf799f1bd79d7be6c5`. The accepted numbered harness recorded six EN/TH desktop/tablet/phone guest tours plus one desktop simulated-503/retry/rapid-navigation case: **7 passed**, 32 viewport pictures and six real-time videos. Account APIs were blocked. This verifies the guest pilot, not all-role authentication, persistence, RLS, physical-device performance or the remaining authored environments.
+
+Evidence: `review/2026-10-13_journey-staging-r12/candidate/index.html`, `motion.html`, `accounts.html`, and `verification.json` in the canonical checkout. The earlier `first-look` pack is superseded for the garden canopy; preserve it as diagnostic history. Reproduce using `playwright.journey-r12.config.ts`, then `node scripts/review/verify-journey-r12.mjs <pack-folder>` against the same built candidate.

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { antialiasFor, createRenderLoop, type RenderLoop } from '@algorithmics/stage3d';
+import { antialiasFor, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
 import { loadModels, outlineCharacter, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from './life';
@@ -56,7 +56,8 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     models.boat!.scene.scale.setScalar(.8); boat.add(models.boat!.scene); world.add(boat);
     actor = new THREE.Group(); actor.position.set(-1.2, .27, .9);
     const asset = models[friend]!; character = asset.scene;
-    fitHeight(character, 2.1); outlineCharacter(character); actor.add(character); world.add(actor);
+    fitHeight(character, 2.1); const outlines = outlineCharacter(character); actor.add(character); world.add(actor);
+    const applyTier = (tier: Tier) => { outlines.forEach(hull => { hull.visible = tier === 'high' || tier === 'medium'; }); };
     mixer = new THREE.AnimationMixer(character);
     const clip = asset.animations.find(clip => clip.name === 'idle') ?? asset.animations[0];
     if (clip) mixer.clipAction(clip).play();
@@ -66,7 +67,8 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     };
     resize(canvas.clientWidth || 640, canvas.clientHeight || 350);
     loop = createRenderLoop({ canvas, renderer, draw: () => renderer.render(scene, camera), resize, deferProbe: true,
-      onReady: ready, onLost: stop });
+      onReady: ready, onLost: stop, onTier: applyTier });
+    applyTier(loop.tier);
     loop.idle(paused ? null : drawLife); loop.probe();
   }).catch(() => { if (!disposed) stop(); });
   return { setPaused(value) { paused = value; loop?.idle(value ? null : drawLife); }, point(x, y) { aim.set(x, y); }, dispose };
