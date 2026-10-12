@@ -2392,3 +2392,10 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 
 ## 2026-10-12 visual course and lesson map R10
 - In progress (GPT): Owner-requested illustrated course choices and selected-module pirate-style lesson trail; existing scope/access/URL semantics retained. Bounded helpers own distinct components and reference study. Source on gpt/login-scene-flow-r5; no merge/DB/deploy.
+
+### Visual learning R10 completed — 12 October 2026
+- Done: GPT feature gpt/login-scene-flow-r5 56453026625c3cc18128703812d820ae7d03eecc (UI a87d34e9) implements illustrated course destinations and selected-module dotted lesson journey. Preserves class/access/URL states and compact lobby. Caption namespace collision repaired; original model and image assets unchanged.
+- Checks:62 unit tests/typecheck/build pass; final mocked EN/TH PC/tablet/phone6/6,54 images, zero unknown API requests/page errors. Independent finish verdict ship for caption/copy/route-end fixes; every final lesson action, expanded lock explanation and footer clears phone navigation. Served index hash56dd3e90b4884aa51d43cd58403d88ec3708fe25c099cbcb6142e8306a493b34.
+- Evidence: review/2026-10-12_visual-learning-r10/verified/index.html, accounts.html, verification.json, finish-review.json. Prior first-look/final packs preserved/superseded. Reproducible source tests/review/visual-learning-r10.review.ts; design/reference notes on feature.
+- Live: http://127.0.0.1:5231/login. Student → Sign in now → demo.student.ready: course destination/module trail/Back/locks. Adult choice → demo.parent.a@example.test: family; demo.teacher.a@example.test: studio/calendar; demo.admin.a@example.test: operations. LOCAL SYNTHETIC password all LocalDemo!2026. Real auth, permissions, persistence, physical/hosted flows UNVERIFIED; browser APIs fully mocked.
+- Left/decision: Owner visual look; release integration/shared DB/upload gates unchanged. No source merge, DB window, paid call or Netlify action. Watcher41712 healthy/no pending batch, no duplicate. Temporary GPT ownership continues per12Oct09:39 through15Oct22:00.
