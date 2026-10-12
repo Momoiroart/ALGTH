@@ -53,9 +53,12 @@ describe('illustrated destinations and the story journey', () => {
     await show(locale);
     const button = byClass(container, 'module-island-choice')!;
     expect(button.attributes['aria-pressed']).toBe('false');
+    expect(button.textContent).toContain((locale === 'en' ? studentEn : studentTh).doneOf(0, 2));
+    expect(byClass(container, 'module-introduction')).toBeNull();
     expect(byClass(container, 'module-enter')).toBeNull();
     await act(async () => { (reactProps(button).onClick as () => void)(); });
     expect(byClass(container, 'module-introduction')!.attributes['data-arrived']).toBe('true');
+    expect(button.attributes['aria-pressed']).toBe('true');
     expect(byClass(container, 'module-enter')!.attributes.href).toBe('/learn/courses?course=c1&unit=u1&class=class+B');
     const back = byClass(container, 'module-voyage-back')!;
     await act(async () => { (reactProps(back).onClick as () => void)(); });
