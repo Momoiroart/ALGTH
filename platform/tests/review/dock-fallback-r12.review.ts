@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { capture } from './support';
 import { mockIslandWorld, SCOPE as LOBBY_SCOPE } from './island-world-r7-mocks';
 import { revealSignIn } from '../support/sign-in';
+import { journeyEn, journeyTh } from '../../apps/web/src/features/auth/journey/copy';
 
 const BASE = process.env.GATE_URL || 'http://127.0.0.1:5231';
 const GUEST_SCOPE = 'Production guest UI with every account API blocked; no login submitted. Reduced-motion OS preference, no GLB requests.';
@@ -72,11 +73,20 @@ for (const locale of ['en', 'th'] as const) {
       await expect(page.locator('.language-switch select')).toHaveValue(locale);
       const board = page.locator('.journey-board .journey-primary'); if (await board.isVisible()) await board.click();
       await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '0');
+      const calmText = locale === 'th' ? journeyTh.calm : journeyEn.calm;
+      await expect(page.locator('.journey-caption')).toBeVisible();
+      await expect(page.locator('.journey-caption > p').first()).toHaveText(calmText);
+      await expect(page.locator('.journey-still > p[role="status"]')).toHaveCount(0);
+      record.dockCaption = { text: calmText, standaloneStatusCount: 0 };
       record.dock = await exactStill(page.locator('.journey-still .journey-still-picture > img').first(), 'dock', observed);
       await expect(page.locator('.journey-canvas canvas')).toHaveCount(0);
       await shot(page, info, locale, '01-guest-dock-still', 'Guest Dock without motion', `Inspect the authored shaped shore, pier and supported lanterns in the static Dock; captions and navigation remain readable. ${GUEST_SCOPE}`);
       await page.locator('.journey-map button').nth(3).click();
       await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '3');
+      await expect(page.locator('.journey-caption')).toBeVisible();
+      await expect(page.locator('.journey-caption > p').first()).toHaveText(calmText);
+      await expect(page.locator('.journey-still > p[role="status"]')).toHaveCount(0);
+      record.trainCaption = { text: calmText, standaloneStatusCount: 0 };
       record.train = await exactStill(page.locator('.journey-still .journey-still-picture > img').first(), 'train', observed);
       await expect(page.locator('.journey-canvas canvas')).toHaveCount(0);
       await shot(page, info, locale, '02-guest-train-still', 'Guest Train without motion', `Inspect the authored station/gable/roof plate and overlaid Tao. Labels stay outside the art. ${GUEST_SCOPE}`);
