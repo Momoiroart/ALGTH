@@ -1,0 +1,10 @@
+# Native experiments remain preserved locally; only final editable sources ship.
+*.blend1
+garden-layout-*.blend
+posn-garden-layout-*.blend
+garden-authored-high.blend
+garden-authored-delivery.blend
+garden-pilot.glb
+# Reproducible export/inspection intermediates are generated from final sources.
+garden-authored-raw.glb
+garden-packed-inspect.glb

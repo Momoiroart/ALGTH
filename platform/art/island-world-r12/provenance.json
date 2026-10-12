@@ -1,0 +1,28 @@
+{
+  "source": "Original local project artwork; no new Meshy paid generation",
+  "reusedTree": {
+    "path": "platform\\art\\overnight\\plants.glb",
+    "sha256": "65e42517dd5f943431205a6014daeb6b920ed7378183498358a359b989d745f5",
+    "originalReference": "D:/prototype1/review/2026-10-12_overnight-art/raw/plants.glb"
+  },
+  "soil": {
+    "file": "soil-original.png",
+    "sha256": "852bad5a535f468fe2d38d522870af51876bcb8f26255e8bdc8d157c342a0a1e",
+    "tool": "built-in image_gen",
+    "originalOutput": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-34e41956-5cde-4b0f-b9cb-2469c675f76a.png",
+    "prompt": "Use case: stylized-concept. Create a single seamless square BASE-COLOR TEXTURE for rich warm brown freshly cultivated garden soil, for an original cute polished 3D storybook game. Flat orthographic overhead material swatch, edge-to-edge soil only. Soft small rounded earthy crumbs and subtly irregular fine granules, warm cocoa and chestnut palette, restrained variation, no strong shadows or highlights baked in. This is moist fertile garden soil, NOT wood planks, rock cracks, rough sand, scratches, gravel or mud puddles. No plants, seeds, roots, tools, text, border, vignette, background or perspective. Seamless tile appearance, calm readable color at small scale, premium hand-painted material."
+  },
+  "sources": [
+    {
+      "file": "garden-authored-refined.blend",
+      "sha256": "a396942e8a30e80c45982ce47d4a5af0c6167c9da862e2a71989a76451ff4da6"
+    },
+    {
+      "file": "garden-delivery-refined.blend",
+      "sha256": "ee6abb6013b32ac04cd6833a11ee8071d08481c929ac029718fe0568e216ddd8"
+    }
+  ],
+  "runtimeIntegrated": false,
+  "otherWorldsComplete": false,
+  "nativeLeafRefinement": "81 manually composed broad folded leaf surfaces replace original paper-like tree/arbor/bank leaves. Preserved original bark faces; closed small native mesh openings. Earlier native source milestones remain preserved."
+}
