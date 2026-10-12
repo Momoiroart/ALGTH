@@ -11,7 +11,7 @@ export type ModelName = typeof MODEL_NAMES[number];
 // One inventory drives both actual requests and the complete-transfer budget test.
 export const MODEL_FILES = {
   dock: 'island-world-r12/dock.glb', meadow: 'island-world-r12/meadow.glb', garden: 'island-world-r12/garden.glb',
-  train: 'props-r3/train.glb', fog: 'props-r3/fog.glb', beacon: 'props-r3/beacon.glb',
+  train: 'island-world-r12/train.glb', fog: 'props-r3/fog.glb', beacon: 'props-r3/beacon.glb',
   boat: 'runtime/boat.glb', engine: 'train-r2/engine.glb', carriage: 'train-r2/cart.glb',
   wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok.glb',
   young: 'slime-r2/young.glb', traveller: 'traveller/traveller.glb', route: 'island-world-r12/route.glb',

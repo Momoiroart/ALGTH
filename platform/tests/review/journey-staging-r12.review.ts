@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createHash } from 'node:crypto';
 const base = process.env.GATE_URL || 'http://127.0.0.1:5231';
-const authoredMeadow = process.env.REVIEW_TOPIC === 'journey-meadow-r12';
+const authoredMeadow = ['journey-meadow-r12', 'journey-world-r12'].includes(process.env.REVIEW_TOPIC || '');
+const authoredWorld = process.env.REVIEW_TOPIC === 'journey-world-r12';
 const scope = 'Actual guest preview, all account APIs blocked. Auth, role data, physical devices and hosted behavior UNVERIFIED.';
 async function ready(page: Page, index: number) {
   await expect(page.locator('.journey-canvas')).toHaveAttribute('data-active-stop', String(index), { timeout: 30000 });
@@ -19,6 +20,8 @@ function accountCard(dir: string) {
 }
 for (const locale of ['en','th']) test(`authored garden and staged tour ${locale}`, async ({page},info)=>{
  test.setTimeout(150000); const dir=process.env.REVIEW_DIR!;mkdirSync(join(dir,info.project.name),{recursive:true});accountCard(dir);
+ const responses:{url:string;sha256:string}[]=[];const pendingResponses:Promise<void>[]=[];
+ page.on('response',response=>{if(/\.glb(?:\?|$)/.test(response.url())&&response.ok())pendingResponses.push(response.body().then(bytes=>{responses.push({url:response.url(),sha256:createHash('sha256').update(bytes).digest('hex')});}));});
  const errors:string[]=[];const models:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
  page.on('request',r=>{if(/\.glb(?:\?|$)/.test(r.url()))models.push(r.url());});
  await page.route('**/*',route=>/\/(auth|rest|functions|storage)\/v1\//.test(route.request().url())?route.abort():route.continue());
@@ -28,6 +31,7 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
   record.servedIndexSha256=createHash('sha256').update(await entry!.body()).digest('hex');record.builtIndexSha256=createHash('sha256').update(readFileSync('apps/web/dist/index.html')).digest('hex');expect(record.servedIndexSha256).toBe(record.builtIndexSha256);
   await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!url.includes('dock')&&!url.includes('route'));expect(initial).toEqual([]);
   const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();
+  if (authoredWorld) await shot(page,info,locale,'11-dock','Authored harbor landing','Inspect the shaped shore, pier, supported lifebuoy, rounded tree crowns and clear boat berth. The later island environments are qualified separately.');
   if (authoredMeadow) {
    await page.locator('.journey-map button').nth(1).click(); await ready(page,1);
    await shot(page,info,locale,'08-meadow','Authored longan orchard','Check rounded fruit-bearing trees, picking crate and clear shore contacts. Wun and all three slimes must remain separate and visible.');
@@ -41,7 +45,7 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
    await page.waitForTimeout(1600); await page.locator('.journey-close').click();
   }
   await page.locator('.journey-map button').nth(2).click();await ready(page,2);
-  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. Other islands except the separately verified Meadow remain older assets.');
+  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. Fog and Beacon remain older assets; this pack does not accept all-world completion.');
   record.garden=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
   await page.locator('.journey-caption button:not(.journey-primary)').click();
   await page.locator('.journey-demo-control').first().click();await page.locator('.journey-demo-control').first().click();
@@ -49,10 +53,27 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
   await shot(page,info,locale,'02-plant','Planting in the authored bed','Check feet and hand/soil contact, unobstructed compact story panel. View walkthrough video for continuous timing; a still does not prove smoothness.');
   await page.waitForTimeout(5200);await shot(page,info,locale,'03-response','Plant and response','Inspect seed positions and recovery into the response. No looped celebration or geometry clipping.');
   await page.waitForTimeout(2800);await page.locator('.journey-close').click();
+  if(authoredWorld) {
+   await page.locator('.journey-map button').nth(3).click();await ready(page,3);
+   await shot(page,info,locale,'12-train','Authored guest station','Inspect the closed house gable, clean canopy roof, Tao and the clear train lane. No floating roof fragments or missing character.');
+   record.train=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
+   await page.locator('.journey-caption button:not(.journey-primary)').click();
+   await page.locator('.journey-primary.journey-demo-control').click();await page.waitForTimeout(1100);
+   await shot(page,info,locale,'13-train-action','Captain Tao inspects the train','Watch real-time video: moving vehicles pass the inspector. Controls and story leave the character readable.');
+   await page.waitForTimeout(3000);await page.locator('.journey-close').click();
+  }
   for(const stop of [3,4,1,2]) {await page.locator('.journey-map button').nth(stop).click();await ready(page,stop);}
   await shot(page,info,locale,'04-return','Garden after other islands','Return must decode the same garden intact, without black models or a lost character.');
   await page.locator('[data-journey-sign-in]').click();await expect(page.locator('#login-identifier')).toBeVisible();
   await shot(page,info,locale,'05-form','Sign-in remains available','Form is reachable after switching several independently loaded islands. No credentials submitted.');
+  await Promise.all(pendingResponses);record.responses=responses;
+  if(authoredWorld) {
+   const inventory=readFileSync('apps/web/src/features/auth/journey/models.ts','utf8').split('export const MODEL_FILES = {')[1].split('} satisfies')[0];
+   const assets=[...inventory.matchAll(/(\w+): '([^']+\.glb)'/g)].filter(([,name])=>name!=='beacon').map(([,name,file])=>({name,file,sha256:createHash('sha256').update(readFileSync('apps/web/src/features/auth/journey/assets/'+file)).digest('hex')}));
+   expect(assets).toHaveLength(15);
+   for(const asset of assets)expect(responses.some(row=>row.sha256===asset.sha256),asset.file+' served source hash').toBe(true);
+   record.assets=assets;
+  }
   expect(errors).toEqual([]);record.passed=true;
  } finally {writeFileSync(join(dir,info.project.name,`verification-${locale}.json`),JSON.stringify(record,null,2));const video=page.video();await page.close();if(video)await video.saveAs(join(dir,info.project.name,`walkthrough-${locale}.webm`));}
 });
