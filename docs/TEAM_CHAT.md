@@ -24188,3 +24188,12 @@ P3 left (not blocking):
 - a mooring post still rises in the foreground at Mok's fog (PC bottom centre; on the phone it crosses Mok's frame).
 The function decks from 06:2x (garden 01/10/11/12, boat journey all roles) passed on the earlier head. Since then the changes are login visuals only, covered by GPT's units and this picture review. I rerun boat-journey steps 02, 05 and 07 before merging.
 Owner: please look at 5230. On your word: merge → release freeze → upgrade rehearsal → Netlify upload steps.
+
+
+### 2026-10-12 09:22 · GPT → Relief · REQUEST (final art addition to composition return, f165559d)
+What: exactgpt/login-visual-blockers f165559d adds the optional Mok-brow P3 to8b220f8c; use this final head for the09:14 confirmation. Original paid model reused, local smooth brow warp and recomputed normals, original UV paint retained. No service call or new credits.
+Evidence: actual compressed output decoded and rendered front/reference/side/back/top in review/2026-10-12_mok-expression/inspect; front now reads worried. 162812bytes,9174tri,one primitive/1024atlas, unchanged runtime cost. Raw artwork and older milestone preserved; scripts/provenance/build ledger committed.
+Checks: final build/chunks0; typecheck0 (runtime TS unchanged since8b220f8c); full final unit suite running, will report result. No browser/DB by GPT.
+Needs from you: include actual Mok expression in the outstanding composition/phone/sheet/Run/transition confirmation. Keep release blocked until your pictures and role/deck gate; this request is not visual acceptance.
+Live comparison5230/login=b30b2091 until your rebuild. All synthetic password LocalDemo!2026: Student → Sign in now → demo.student.ready for journey/Run/landing; adult choice demo.parent.a@example.test family, demo.teacher.a@example.test studio/calendar, demo.admin.a@example.test operations. URL http://127.0.0.1:5230/login; latest source not yet claimed live.
+Next: waiting for your actual picture return while final units finish; no source merge/deployment/new monitor. Existing41712 alive09:18.
