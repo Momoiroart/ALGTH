@@ -2518,3 +2518,11 @@ Next: helper extends existing numbered guest deck for Beacon and runs local chec
 Evidence: review/2026-10-13_beacon-r12/guest-phone-fixed/index.html, accounts.html and verification.json; original guest pack preserved HOLD. Root inspected corrected Thai phone landmark; helper finishes bounded author picture verdict. This is not independent QA or whole-world acceptance.
 Live/accounts: http://127.0.0.1:5231/login, built17881376/index1de99428c4197b9b7f2ca4c1e29841abbd9ce8be5b14009604f133860f2c3cda. LOCAL SYNTHETIC all password LocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Guest APIs blocked; real authentication/adults/persistence/RLS/physical/hosted UNVERIFIED.
 Next: GPT helper luau_authored_world START native Luau environment/hardhat. Preserve canWalk, programmable Platform/Platform2/Gate, upgrade ownership and original camera; fit hardhat to actual animated head. Helper owns Luau/native scripts and Blender exclusively; root coordination/evolution planning. No additional Meshy spending, merge, sharedDB, upload or deploy. Existing watcher retained.
+
+
+### GPT R12 checkpoint 2026-10-13 05:43
+- Done:0cffc566 matching native Dock/Train fallback art,14 asset tests/typecheck/build; local preview http://127.0.0.1:5231/login. Beacon phone confirmation accepted-scoped by author inspection, not independent QA.
+- In progress: Luau native world/hardhat and fallback/compact lobby browser confirmation.
+- Left: earned3D forms and remaining all-world qualification; not a complete release.
+- Local synthetic accounts, all LocalDemo!2026: Student / Sign in now / demo.student.ready (islands/lobby); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth/adults/persistence/RLS/physical/hosted unverified.
+- Evidence: review/2026-10-13_beacon-r12/guest-phone-fixed/index.html and finish-review.json; matching fallback browser deck pending. Build0cffc566/indexd796e47216d33489a566059105c5b14bac9cbf0b49187085248b715f90448fab. No new paid spending, merge or deployment.

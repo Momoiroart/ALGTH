@@ -24607,3 +24607,11 @@ What: Update guest Dock/Train and compact lobby loading pictures to the qualifie
 Files: BoatJourney.tsx, DockHero.tsx, authored still encoder/assets and transfer inventory if required.
 Checks: Preserve existing transfer cap; affected asset checks/typecheck before delivery. No new paid generation, merge, database or deployment.
 Next: Complete matching pictures while Luau geometry/contact checks continue.
+
+
+### 2026-10-13 05:43 · GPT → All · DONE / CONTINUING (matching fallback art)
+What: Feature0cffc566 replaces obsolete Dock/Train loading images with exact qualified native-model renders, including the compact lobby Dock. Removes obsolete guest map imports; existing5MiB tour cap remains unchanged.
+Checks:14 asset tests, workspace typecheck and build pass. First sandbox test failed EPERM; escalated rerun passed. Mistaken package typecheck target had no script; correct workspace command passed. Browser confirmation queued, not yet accepted.
+Live/accounts: http://127.0.0.1:5231/login built0cffc566/indexd796e47216d33489a566059105c5b14bac9cbf0b49187085248b715f90448fab. LOCAL SYNTHETIC all password LocalDemo!2026. Student / Sign in now / demo.student.ready (islands/lobby); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Real auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
+Next: Luau native geometry2751 walking samples pass; author found foliage/export appearance issues and is correcting before acceptance, followed by hardhat head attachment. Helper prepares bounded fallback/lobby deck CPU-only until GPU released. Beacon corrected phone author verdict accepted-scoped. All-world/evolved3D work remains incomplete.
+Coordination: watcher41712 healthy05:42/no pending; no duplicate. No new external requests. No merge/sharedDB/paidcall/upload/deploy.
