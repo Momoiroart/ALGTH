@@ -12,11 +12,17 @@ assert only is None or only in names, 'Unknown friend'
 manifest_path = out / 'manifest.json'
 prior = json.loads(manifest_path.read_text(encoding='utf8')) if only else None
 records = []
+bake = json.loads((Path(sys.argv[1]) / 'bake.json').read_text(encoding='utf8'))
+assert not bake['errors'], 'Bake has browser errors'
 for name in names:
     if only and name != only:
         records.append(next(row for row in prior['assets'] if row['friend'] == name))
         continue
     source = Path(sys.argv[1]) / (name + '.png')
+    captured = next(row for row in bake['records'] if row['friend'] == name)
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == captured['renderSha256'], 'Capture changed after bake'
+    for asset in captured['assets']:
+        assert hashlib.sha256((out.parent / asset['file']).read_bytes()).hexdigest() == asset['sha256'], 'Runtime source changed after bake: ' + asset['file']
     picture = Image.open(source)
     target = out / (name + '.webp')
     picture.save(target, quality=92, method=6)
@@ -24,6 +30,7 @@ for name in names:
     records.append(dict(friend=name, width=picture.width, height=picture.height,
                         bytes=target.stat().st_size, sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
                         renderSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                        servedIndexSha256=bake['servedIndexSha256'], capturedAssets=captured['assets'],
                         environmentSource=environment, environmentSha256=hashlib.sha256((out.parent / environment).read_bytes()).hexdigest(),
                         characterSource='characters-r2/' + name + '.glb',
                         characterSha256=hashlib.sha256((out.parent / 'characters-r2' / (name + '.glb')).read_bytes()).hexdigest()))
