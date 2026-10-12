@@ -68,7 +68,7 @@
 .trail-connector[data-reverse]:not([data-turn]) { left: auto; right: 50%; transform: scaleX(-1); }
 .trail-connector[data-turn] { left: 0; top: 66px; width: 100%; height: calc(100% + 46px); }
 .trail-connector-2,.trail-connector-1 { display: none; }
-.trail-end { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 30px; padding-top: 20px; color: #6b604d; font-size: .85rem; }
+.trail-end { display: flex; justify-content: center; align-items: center; gap: 8px; margin-top: 30px; padding-top: 20px; color: #6b604d; font-size: .85rem; scroll-margin-block: 110px; }
 .lesson-journey ::selection { background: #284f54; color: #fff8e9; }
 
 @container (max-width: 760px) {

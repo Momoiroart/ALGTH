@@ -77,14 +77,20 @@ const toV = (spot: { x: number; z: number }, y = 0) => new THREE.Vector3(spot.x,
 const AHEAD = 1.4;
 const aim = (spot: { x: number; z: number }) => new THREE.Vector3(spot.x * 0.6, 0, spot.z - AHEAD);
 
-export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: string; mok: string }, onLayout: (layout: GardenLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Garden3D> {
+export interface GardenModelUrls { tumtum: string; mok: string; /** Set only after the elongated authored environment passes its asset contract. */ environment?: string }
+
+export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModelUrls, onLayout: (layout: GardenLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Garden3D> {
   // A lost WebGL context, or a probe that finds the device too slow (Lite, plan §1.7), hands back to the flat garden.
   // The device probe waits for the finished scene (the model loads first; Relief 14:37 P2 4).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
+  // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
+  let scenery: ReturnType<typeof buildGardenWorld>;
+  try {
+    const environment = urls.environment ? await loadModel(urls.environment, stage.renderer) : undefined;
+    scenery = buildGardenWorld(stage, environment);
+  } catch (error) { stage.dispose(); throw error; }
   const { root, toon } = stage;
   const mats = { seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), soil: toon(SOIL), plot: toon(PLOT), stone: toon(STONE), sign: toon(SIGN), ask: toon(ASK), border: toon(BORDER) };
-  // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
-  const scenery = buildGardenWorld(stage);
   const soft = softTexture(64, 1.3);
   const lanternMat = new THREE.MeshToonMaterial({ color: LANTERN, emissive: 0xff8a1f, emissiveIntensity: 0.9 });
   const haloMat = new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });

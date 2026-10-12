@@ -53,6 +53,16 @@ for (const locale of ['en', 'th'] as const) test(`story learning r12 - ${locale}
   test.setTimeout(240000);
   const dir = process.env.REVIEW_DIR!; mkdirSync(dir, { recursive: true }); accounts(dir);
   const mock = await mockIslandWorld(context, locale);
+  // A single-class map intentionally omits redundant class query parameters. Add a
+  // second empty synthetic class so the route actually exercises explicit scoping.
+  await context.route(/\/rest\/v1\/classes(?:\?|$)/, async route => {
+    const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,apikey,content-type,x-client-info,prefer' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    await route.fulfill({ status: 200, headers, json: [
+      ...(reads.classes as { id: string; name: string; learning_platform: string }[]),
+      { id: 'b7770000-0000-4000-8000-000000000099', name: 'Demo empty class', learning_platform: 'ours' },
+    ] });
+  });
   // These local fixture variants change only the browser response. Missing safe-map rows simulate hidden lessons.
   let hiddenLessonId = '';
   let progressRows: { lesson_id: string; status: 'completed'; answer_revealed: boolean }[] = [];

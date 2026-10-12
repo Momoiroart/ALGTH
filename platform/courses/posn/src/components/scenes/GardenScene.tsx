@@ -20,7 +20,7 @@ import type { GameSceneProps } from './index.ts';
 import { useStops } from './primitives.tsx';
 import { worldOf, type World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
-import type { Garden3D, GardenLayout } from './garden3d.ts';
+import type { Garden3D, GardenLayout, GardenModelUrls } from './garden3d.ts';
 import { island3d } from './islandGate.ts';
 import { still, useLiveLine } from './beat.ts';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
@@ -139,7 +139,8 @@ function useGarden3d() {
   return on;
 }
 /** Tumtum's Meshy model for the 3D garden (garden-assets/provenance.json; the G1 sprites still serve the flat garden). */
-const GARDEN_MODELS = { tumtum: new URL('./garden-assets/tumtum.glb', import.meta.url).href, mok: new URL('./garden-assets/mok.glb', import.meta.url).href };
+// No environment URL until the separate elongated authored world is delivered; do not substitute the guest garden.
+const GARDEN_MODELS: GardenModelUrls = { tumtum: new URL('./garden-assets/tumtum.glb', import.meta.url).href, mok: new URL('./garden-assets/mok.glb', import.meta.url).href };
 function Garden3DView({ world, stage, tour, pokes, replay, finale, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; finale: number; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<Garden3D | null>(null);

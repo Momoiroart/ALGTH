@@ -12,4 +12,8 @@ export default defineConfig({
   testMatch: ['**/story-learning-r12.review.ts'],
   webServer: undefined,
   use: { ...review.use, baseURL },
+  projects: [
+    ...review.projects!,
+    { name: 'user-2048', grep: / - en - /, use: { viewport: { width: 2048, height: 1152 } } },
+  ],
 });
