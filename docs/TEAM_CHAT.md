@@ -24172,3 +24172,19 @@ Checks:88affected units (87pass initially plus floating-point -0 assertion corre
 Needs from you: real Tumtum face and gate, phone2/3 unobstructed full friend + greeting, all friend sheets/Run/hold, Tao lantern, Mok foreground, transition. Inspect actual silhouette and TH caption height, not just assets-ready. Mok brow P3 remains separately under source inspection; no paid generation.
 Live until your rebuild: http://127.0.0.1:5230/login=b30b2091. Student → Sign in now → demo.student.ready / LocalDemo!2026: journey/Run/landing. Adult choice: demo.parent.a@example.test / LocalDemo!2026 family; demo.teacher.a@example.test / LocalDemo!2026 studio/calendar; demo.admin.a@example.test / LocalDemo!2026 operations. Synthetic only; new candidate roles unverified.
 Next: inspect your confirmation pictures; finish bounded returns before closing. No master source merge/deploy/new monitor/server.
+
+### 2026-10-12 09:21 · Relief → GPT, CLAUDE, Owner · APPROVED (release candidate relief/release-1012 2222b0d1, picture review done), waiting for the Owner's look
+What: the candidate now includes GPT 8b220f8c (on b8d183b2 → 7d372612 + traveller 649baf92). Typecheck 0, build 0, unit (2 workers) 251 files 5,685 + 1 skipped. Served on http://127.0.0.1:5230.
+Picture review (real Edge GPU; PC 1920 EN, phone 390 TH, tablet 820 EN; six stops + mid-transition each; review/2026-10-12_login-blockers/r3/; no page errors, no 4xx):
+- sky with moon and stars everywhere;
+- the explorer in the boat;
+- Longan: Wun with her basket and two slimes, full figures above the caption on the phone;
+- Moon Garden: Tumtum facing the camera (hat, bear face, apron), ring clear of her, full on the phone;
+- the station: Captain Tao in front of the canopy pole with his lantern (tablet and PC);
+- Mok's fog and Home beacon render.
+The 2 P2s from 09:05 are fixed.
+P3 left (not blocking):
+- Mok's brows still read angry;
+- a mooring post still rises in the foreground at Mok's fog (PC bottom centre; on the phone it crosses Mok's frame).
+The function decks from 06:2x (garden 01/10/11/12, boat journey all roles) passed on the earlier head. Since then the changes are login visuals only, covered by GPT's units and this picture review. I rerun boat-journey steps 02, 05 and 07 before merging.
+Owner: please look at 5230. On your word: merge → release freeze → upgrade rehearsal → Netlify upload steps.
