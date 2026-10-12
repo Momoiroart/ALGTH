@@ -1,0 +1,56 @@
+import { test, expect, type Page, type TestInfo } from '@playwright/test';
+import { capture } from './support';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+const base = process.env.GATE_URL || 'http://127.0.0.1:5231';
+const scope = 'Actual guest preview, all account APIs blocked. Auth, role data, physical devices and hosted behavior UNVERIFIED.';
+async function ready(page: Page, index: number) {
+  await expect(page.locator('.journey-canvas')).toHaveAttribute('data-active-stop', String(index), { timeout: 30000 });
+  await expect(page.locator('.journey-canvas')).toHaveAttribute('data-stop-status', 'ready', { timeout: 30000 });
+  await page.waitForTimeout(1800);
+}
+async function shot(page: Page, info: TestInfo, locale: string, id: string, title: string, check: string) {
+ await capture(page, info, {id: `${id}-${locale}`, title, check: `${check} ${scope}`, fullPage: false});
+}
+function accountCard(dir: string) {
+ writeFileSync(join(dir,'accounts.html'),`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Authored garden and loading review</title><style>body{font:17px/1.6 system-ui;max-width:800px;padding:20px;margin:auto;overflow-wrap:anywhere}article{padding:16px 0;border-bottom:1px solid #ddd}</style><h1>Authored garden and loading</h1><a href="index.html">Numbered pictures</a><p><a href="${base}/login">Live local preview</a></p><p>${scope}</p><p>All LOCAL SYNTHETIC passwords: <b>LocalDemo!2026</b></p>${[['Student / Sign in now','demo.student.ready','Guest garden, planting, loading/retry/return. Signed-in course route unverified here.'],['Parent, teacher or admin / Parent','demo.parent.a@example.test','Family; unverified.'],['Parent, teacher or admin / Teacher','demo.teacher.a@example.test','Studio/calendar; unverified.'],['Parent, teacher or admin / Admin','demo.admin.a@example.test','Operations; unverified.']].map(([role,user,look])=>`<article><h2>${role}</h2>${user}<p>${look}</p></article>`).join('')}</html>`);
+}
+for (const locale of ['en','th']) test(`authored garden and staged tour ${locale}`, async ({page},info)=>{
+ test.setTimeout(150000); const dir=process.env.REVIEW_DIR!;mkdirSync(join(dir,info.project.name),{recursive:true});accountCard(dir);
+ const errors:string[]=[];const models:string[]=[];page.on('pageerror',e=>errors.push(String(e)));
+ page.on('request',r=>{if(/\.glb(?:\?|$)/.test(r.url()))models.push(r.url());});
+ await page.route('**/*',route=>/\/(auth|rest|functions|storage)\/v1\//.test(route.request().url())?route.abort():route.continue());
+ const record:Record<string,unknown>={scope,head:process.env.GATE_HEAD,locale,project:info.project.name,errors,models};
+ try {
+  await page.goto(base+'/login');await page.locator('.language-switch select').selectOption(locale);const entry=await page.reload();
+  record.servedIndexSha256=createHash('sha256').update(await entry!.body()).digest('hex');record.builtIndexSha256=createHash('sha256').update(readFileSync('apps/web/dist/index.html')).digest('hex');expect(record.servedIndexSha256).toBe(record.builtIndexSha256);
+  await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!url.includes('dock'));expect(initial).toEqual([]);
+  const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();
+  await page.locator('.journey-map button').nth(2).click();await ready(page,2);
+  await shot(page,info,locale,'01-garden','Authored garden arrival','Inspect shaped shore, curved arbor, rounded leaves, textured soil, readable full Tumtum and clear foreground. Other islands remain older assets.');
+  record.garden=await page.locator('.journey-canvas').evaluate(el=>({...((el as HTMLElement).dataset)}));
+  await page.locator('.journey-caption button:not(.journey-primary)').click();
+  await page.locator('.journey-demo-control').first().click();await page.locator('.journey-demo-control').first().click();
+  await page.locator('.journey-primary.journey-demo-control').click();await page.waitForTimeout(1800);
+  await shot(page,info,locale,'02-plant','Planting in the authored bed','Check feet and hand/soil contact, unobstructed compact story panel. View walkthrough video for continuous timing; a still does not prove smoothness.');
+  await page.waitForTimeout(5200);await shot(page,info,locale,'03-response','Plant and response','Inspect seed positions and recovery into the response. No looped celebration or geometry clipping.');
+  await page.waitForTimeout(2800);await page.locator('.journey-close').click();
+  for(const stop of [3,4,1,2]) {await page.locator('.journey-map button').nth(stop).click();await ready(page,stop);}
+  await shot(page,info,locale,'04-return','Garden after other islands','Return must decode the same garden intact, without black models or a lost character.');
+  await page.locator('[data-journey-sign-in]').click();await expect(page.locator('#login-identifier')).toBeVisible();
+  await shot(page,info,locale,'05-form','Sign-in remains available','Form is reachable after switching several independently loaded islands. No credentials submitted.');
+  expect(errors).toEqual([]);record.passed=true;
+ } finally {writeFileSync(join(dir,info.project.name,`verification-${locale}.json`),JSON.stringify(record,null,2));const video=page.video();await page.close();if(video)await video.saveAs(join(dir,info.project.name,`walkthrough-${locale}.webm`));}
+});
+test('failed island retries locally and navigation survives',async({page},info)=>{
+ test.skip(info.project.name!=='desktop');test.setTimeout(90000);const dir=process.env.REVIEW_DIR!;let fail=true;
+ await page.route('**/*',route=>{const url=route.request().url();if(/\/(auth|rest|functions|storage)\/v1\//.test(url))return route.abort();if(fail&&/garden-[^/]+\.glb/.test(url))return route.fulfill({status:503,body:'Synthetic unavailable asset'});return route.continue();});
+ await page.goto(base+'/login');await page.locator('.language-switch select').selectOption('en');await ready(page,0);
+ const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();
+ await page.locator('.journey-map button').nth(2).click();await expect(page.locator('.journey-canvas')).toHaveAttribute('data-stop-status','failed',{timeout:30000});
+ await expect(page.getByRole('button',{name:'Try this island again'})).toBeVisible();await shot(page,info,'en','06-failure','Local garden failure','Intentionally returned503 for the garden only. Its picture and retry remain, navigation and sign-in remain usable.');
+ fail=false;await page.getByRole('button',{name:'Try this island again'}).click();await ready(page,2);await shot(page,info,'en','07-retry','Retry restores the same island','Garden appears after a successful local retry; this is simulated network-failure evidence.');
+ await page.locator('.journey-map button').nth(3).click();await page.waitForTimeout(60);await page.locator('.journey-map button').nth(1).click();await ready(page,1);
+ await expect(page.locator('.boat-journey')).toHaveAttribute('data-station','1');writeFileSync(join(dir,'failure-check.json'),JSON.stringify({passed:true,scope,syntheticFailure:503,rapidSwitch:true},null,2));
+});

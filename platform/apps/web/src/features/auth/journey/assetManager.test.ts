@@ -21,6 +21,17 @@ function harness() {
   const manager = createJourneyAssets({} as THREE.WebGLRenderer, transport); managers.push(manager);
   return {manager, read, parse, transport, parsed};
 }
+function observePayloadContainers(h: ReturnType<typeof harness>) {
+  // Observe owned containers, not nondeterministic garbage-collection timing.
+  const buffers = new Set<ArrayBuffer>(), containers = new Set<unknown[]>();
+  const originalRead = h.read.getMockImplementation()!, push = Array.prototype.push;
+  h.read.mockImplementation(async (name, signal) => { const bytes = await originalRead(name, signal); buffers.add(bytes); return bytes; });
+  Array.prototype.push = function (this: unknown[], ...items: unknown[]) {
+    if (items.some(item => Array.isArray(item) && buffers.has(item[1]))) containers.add(this);
+    return push.apply(this, items);
+  };
+  return { containers, restore: () => { Array.prototype.push = push; } };
+}
 it('starts with only the core, prefetches compressed stop bytes, then decodes a complete stop', async () => {
   const h = harness(); await h.manager.core;
   expect(h.read.mock.calls.map(c => c[0])).toEqual(['boat', 'traveller']);
@@ -86,4 +97,56 @@ it('bounds compressed look-ahead and lets another island load after an oversize 
   h.read.mockResolvedValueOnce(new ArrayBuffer(PREFETCH_LIMIT + 1));
   await expect(h.manager.activate(2)).rejects.toThrow('prefetch-budget');
   expect((await h.manager.activate(0)).index).toBe(0);
+});
+
+it('releases canceled compressed arrays immediately while a non-abortable parser holds the queue', async () => {
+  const h = harness(); await h.manager.core;
+  const gate = pending<GLTF>(), originalParse = h.parse.getMockImplementation()!;
+  let inFlight!: ArrayBuffer, parsed!: GLTF;
+  h.parse.mockImplementationOnce(async bytes => { inFlight = bytes; parsed = await originalParse(bytes); await gate.promise; return parsed; });
+  const { containers, restore } = observePayloadContainers(h);
+  try {
+    const abandoned = h.manager.activate(2).catch(error => error); await settle();
+    const canceled = [];
+    for (const index of [1, 3, 4] as const) {
+      canceled.push(h.manager.activate(index).catch(error => error)); await settle();
+      h.manager.cancelPending();
+      expect([...containers].every(container => container.length === 0)).toBe(true);
+    }
+    expect(inFlight.byteLength).toBe(1); // The parser may still need this one buffer.
+    expect(h.parse).toHaveBeenCalledTimes(3); // Core pair and held garden only.
+    gate.resolve(parsed);
+    for (const result of await Promise.all([abandoned, ...canceled])) expect(result.message).toBe('journey-request-superseded');
+  } finally { restore(); gate.resolve(parsed); }
+});
+
+it('clears partial downloads on cancel and discards a late response from a transport ignoring abort', async () => {
+  const h = harness(); await h.manager.core;
+  const gate = pending<ArrayBuffer>(), originalRead = h.read.getMockImplementation()!;
+  h.read.mockImplementation((name, signal) => name === 'tumtum' ? gate.promise : originalRead(name, signal));
+  const { containers, restore } = observePayloadContainers(h);
+  try {
+    const loading = h.manager.activate(2).catch(error => error); await settle();
+    expect([...containers].map(container => container.length)).toEqual([1]);
+    h.manager.cancelPending();
+    expect([...containers].map(container => container.length)).toEqual([0]);
+    gate.resolve(new Uint8Array([MODEL_NAMES.indexOf('tumtum')]).buffer);
+    expect((await loading).message).toBe('journey-request-superseded');
+    expect([...containers].map(container => container.length)).toEqual([0]);
+    expect(h.parse).toHaveBeenCalledTimes(2);
+  } finally { restore(); gate.resolve(new ArrayBuffer(0)); }
+});
+
+it('releases prefetched bytes at the local timeout even before activation', async () => {
+  const h = harness(); await h.manager.core;
+  const { containers, restore } = observePayloadContainers(h);
+  vi.useFakeTimers();
+  try {
+    h.manager.prepare(2); await settle();
+    expect([...containers].map(container => container.length)).toEqual([2]);
+    vi.advanceTimersByTime(20_000);
+    expect([...containers].map(container => container.length)).toEqual([0]);
+    await expect(h.manager.activate(2)).rejects.toThrow('superseded');
+    expect(h.parse).toHaveBeenCalledTimes(2);
+  } finally { restore(); vi.useRealTimers(); }
 });

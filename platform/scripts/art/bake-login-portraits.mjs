@@ -1,7 +1,7 @@
 // Reproduce sign-in plates from the actual built journey, with current runtime models.
 // Run from platform: node scripts/art/bake-login-portraits.mjs <loopback-url> <output-dir> [wun|tumtum|tao|mok]
 import { chromium } from '@playwright/test';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync, readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 const base = process.argv[2] || 'http://127.0.0.1:5231';
@@ -34,6 +34,7 @@ try {
  for (const [i, name] of ['wun', 'tumtum', 'tao', 'mok'].entries()) {
   if (only && only !== name) continue;
   await page.locator('.journey-map button').nth(i + 1).click();
+  await page.locator(`.journey-canvas[data-active-stop="${i + 1}"][data-stop-status="ready"]`).waitFor({ timeout: 30000 });
   await page.waitForTimeout(1000);
   await page.addStyleTag({ content: '.journey-top,.journey-world-ui,.journey-sheet {visibility:hidden!important}' });
   try {
@@ -43,7 +44,7 @@ try {
    writeFileSync(join(out, 'failure.json'), JSON.stringify({ friend: name, errors, blocked, servedIndexSha256, host: await page.locator('.journey-canvas').evaluate(node => ({...node.dataset})), body: await page.locator('body').innerText() }, null, 2));
    throw error;
   }
-  records.push({ friend: name, renderer: await page.locator('.journey-canvas canvas').evaluate(c => ({ width: c.width, height: c.height, ...c.dataset })) });
+  records.push({ friend: name, environment: name === 'tumtum' ? { file: 'island-world-r12/garden.glb', sha256: createHash('sha256').update(readFileSync('apps/web/src/features/auth/journey/assets/island-world-r12/garden.glb')).digest('hex') } : { file: `props-r3/${({wun:'meadow',tao:'train',mok:'fog'})[name]}.glb` }, renderer: await page.locator('.journey-canvas canvas').evaluate(c => ({ width: c.width, height: c.height, ...c.dataset })) });
   await page.addStyleTag({ content: '.journey-top,.journey-world-ui,.journey-sheet {visibility:visible!important}' });
  }
  writeFileSync(join(out, 'bake.json'), JSON.stringify({ base, servedIndexSha256, records, errors, blocked, scope: 'Guest-only local art bake; account APIs blocked, no authentication acceptance.' }, null, 2));

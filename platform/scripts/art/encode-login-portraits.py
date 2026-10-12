@@ -20,14 +20,16 @@ for name in names:
     picture = Image.open(source)
     target = out / (name + '.webp')
     picture.save(target, quality=92, method=6)
+    environment = 'island-world-r12/garden.glb' if name == 'tumtum' else 'props-r3/' + {'wun': 'meadow', 'tao': 'train', 'mok': 'fog'}[name] + '.glb'
     records.append(dict(friend=name, width=picture.width, height=picture.height,
                         bytes=target.stat().st_size, sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
                         renderSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                        environmentSource=environment, environmentSha256=hashlib.sha256((out.parent / environment).read_bytes()).hexdigest(),
                         characterSource='characters-r2/' + name + '.glb',
                         characterSha256=hashlib.sha256((out.parent / 'characters-r2' / (name + '.glb')).read_bytes()).hexdigest()))
 models = Path('apps/web/src/features/auth/journey/assets/props-r3/manifest.json')
 (out / 'manifest.json').write_text(json.dumps(dict(
-    source='Current props-r3 islands and characters-r2; actual runtime paused at each stop',
+    source='Original project environments and characters; actual runtime paused at each stop. Per-row environment provenance takes precedence; unchanged legacy rows use props-r3.',
     propsManifestSha256=hashlib.sha256(models.read_bytes()).hexdigest(),
     reproduce='node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output> [friend]; python scripts/art/encode-login-portraits.py <output> [friend]',
     assets=records), indent=2) + '\n', encoding='utf8')

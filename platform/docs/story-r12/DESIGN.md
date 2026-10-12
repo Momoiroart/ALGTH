@@ -1,6 +1,6 @@
-# R12 learning presentation ? delivered scope
+# R12 learning presentation - delivered scope
 
-The course ? module ? lesson journey now uses 25 original story illustrations. Course actions sit beside the visible title; module labels sit below their artwork. A selected module introduces its relevant guide, purpose and tasks before the numbered trail. Purple marks that module?s next open lesson, including when the globally current lesson is elsewhere. Completed modules offer a quieter Explore again action.
+The course -> module -> lesson journey now uses 25 original story illustrations. Course actions sit beside the visible title; module labels sit below their artwork. A selected module introduces its relevant guide, purpose and tasks before the numbered trail. Purple marks that module's next open lesson, including when the globally current lesson is elsewhere. Completed modules offer a quieter Explore again action.
 
 The existing Lantern Isles typography, warm paper, teal ink and purple action emphasis remain. Course art is bounded inside a 1320px content grid. Module and trail layouts adapt across three, two and one columns. Controls retain real HTML labels, keyboard access and 44px targets; route endings clear fixed phone navigation.
 

@@ -69,7 +69,8 @@ export function createJourneyAssets(renderer: THREE.WebGLRenderer, transport = t
   let queue = Promise.resolve();
   const coreAbort = new AbortController();
   let common: CoreModels | undefined, active: StopAssets | undefined;
-  type Pending = { index: StopIndex; generation: number; abort: AbortController; bytes: Promise<[ModelName, ArrayBuffer][]>; activation?: Promise<StopAssets>; timer: ReturnType<typeof setTimeout> };
+  type Payloads = [ModelName, ArrayBuffer][];
+  type Pending = { index: StopIndex; generation: number; abort: AbortController; payloads: Payloads; bytes: Promise<Payloads>; activation?: Promise<StopAssets>; timer: ReturnType<typeof setTimeout> };
   let pending: Pending | undefined;
   const alive = () => !disposed;
   const serial = <T,>(work: () => Promise<T>): Promise<T> => {
@@ -87,16 +88,20 @@ export function createJourneyAssets(renderer: THREE.WebGLRenderer, transport = t
     } catch (error) { disposeModels(loaded.map(([, asset]) => asset.scene)); throw error; }
     finally { bytes.length = 0; }
   };
-  const read = async (names: readonly ModelName[], abort: AbortController) => {
+  const read = async (names: readonly ModelName[], abort: AbortController, bytes: Payloads = []) => {
     // Sequential responses bound the compressed buffer even if a future asset exceeds its manifest allowance.
-    const bytes: [ModelName, ArrayBuffer][] = []; let total = 0;
-    for (const name of names) {
-      if (abort.signal.aborted || disposed) throw new AssetCancelled();
-      const buffer = await transport.read(name, abort.signal); total += buffer.byteLength;
-      if (total > PREFETCH_LIMIT) throw new Error('journey-prefetch-budget');
-      bytes.push([name, buffer]);
-    }
-    return bytes;
+    let total = 0;
+    try {
+      for (const name of names) {
+        if (abort.signal.aborted || disposed) throw new AssetCancelled();
+        const buffer = await transport.read(name, abort.signal);
+        if (abort.signal.aborted || disposed) throw new AssetCancelled();
+        total += buffer.byteLength;
+        if (total > PREFETCH_LIMIT) throw new Error('journey-prefetch-budget');
+        bytes.push([name, buffer]);
+      }
+      return bytes;
+    } catch (error) { bytes.length = 0; throw error; }
   };
   const checkBudget = (models: GLTF[]) => {
     const bytes = residentBytes(models);
@@ -108,11 +113,12 @@ export function createJourneyAssets(renderer: THREE.WebGLRenderer, transport = t
     common = loaded; return loaded;
   });
   void core.catch(() => {});
-  const cancel = () => { generation++; if (pending) { pending.abort.abort(); clearTimeout(pending.timer); pending = undefined; } };
+  const cancel = () => { generation++; if (pending) { pending.abort.abort(); pending.payloads.length = 0; clearTimeout(pending.timer); pending = undefined; } };
   const prepare = (index: StopIndex) => {
     if (disposed || pending?.index === index || active?.index === index) return;
     cancel();
-    const abort = new AbortController(), item: Pending = { index, generation, abort, bytes: read(STOP_MODELS[index], abort), timer: setTimeout(() => abort.abort(), 20_000) };
+    const abort = new AbortController(), payloads: Payloads = [];
+    const item: Pending = { index, generation, abort, payloads, bytes: read(STOP_MODELS[index], abort, payloads), timer: setTimeout(() => { abort.abort(); payloads.length = 0; }, 20_000) };
     pending = item; void item.bytes.catch(() => {});
   };
   const release = () => { if (active) { disposeModels(Object.values(active.models).map(asset => asset.scene)); active = undefined; } };
@@ -126,13 +132,14 @@ export function createJourneyAssets(renderer: THREE.WebGLRenderer, transport = t
       if (item.activation) return item.activation;
       const current = () => !disposed && item.generation === generation && !item.abort.signal.aborted;
       item.activation = Promise.all([core, item.bytes]).then(([, bytes]) => serial(async () => {
+        if (!current()) throw new AssetCancelled();
         if (active) throw new Error('journey-release-before-activate');
         const models = await decode(bytes, current);
         try { if (!current()) throw new AssetCancelled(); checkBudget([...Object.values(common!), ...Object.values(models)]); }
         catch (error) { disposeModels(Object.values(models).map(asset => asset.scene)); throw error; }
         active = { index, models } as StopAssets;
         clearTimeout(item.timer); if (pending === item) pending = undefined; return active;
-      })).catch(error => { clearTimeout(item.timer); throw error; });
+      })).catch(error => { item.abort.abort(); item.payloads.length = 0; clearTimeout(item.timer); throw error; });
       return item.activation;
     },
     dispose() {
