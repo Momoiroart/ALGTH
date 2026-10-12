@@ -83,7 +83,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
           layout: point => { const button = target.current; if (button) { const lostFocus = !point.visible && document.activeElement === button; button.style.left = `${point.x}px`; button.style.top = `${point.y}px`; const caption = captionMeet.current?.closest('.journey-caption')?.getBoundingClientRect(); const bounds = host.current?.getBoundingClientRect();
             const x = point.x + (bounds?.left ?? 0), y = point.y + (bounds?.top ?? 0);
             const overlapsCaption = caption && x + 90 > caption.left && x - 90 < caption.right && y + 28 > caption.top && y - 28 < caption.bottom;
-            button.dataset.onscreen = String(point.visible && !overlapsCaption); if (lostFocus) signIn.current?.focus(); } },
+            button.dataset.onscreen = String(point.visible && !overlapsCaption); if (lostFocus) signIn.current?.focus({ preventScroll: true }); } },
         }, quality.current);
       }).catch(() => { if (!canceled) setFailed(true); });
     }); });
@@ -108,11 +108,11 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     setFogClear(false); const timer = setTimeout(() => setFogClear(true), 3000); return () => clearTimeout(timer);
   }, [station, panel, boarded, paused]);
   useEffect(() => {
-    if (returnFromHiddenMeet.current) { returnFromHiddenMeet.current = false; signIn.current?.focus(); }
+    if (returnFromHiddenMeet.current) { returnFromHiddenMeet.current = false; signIn.current?.focus({ preventScroll: true }); }
   }, [station, t]);
   // A genuine modal: focus enters it, is contained, and returns to the control that opened it.
   useEffect(() => {
-    if (!panel) { const previous = opener.current; opener.current = null; if (previous && previous.isConnected !== false) previous.focus(); else if (previous || showSignIn || returnFromHiddenMeet.current) signIn.current?.focus(); return; }
+    if (!panel) { const previous = opener.current; opener.current = null; if (previous && previous.isConnected !== false) previous.focus({ preventScroll: true }); else if (previous || showSignIn || returnFromHiddenMeet.current) signIn.current?.focus({ preventScroll: true }); return; }
     const element = sheet.current;
     const field = element?.querySelector?.<HTMLElement>(panel === 'login' ? '#login-identifier' : 'button');
     field?.focus();
