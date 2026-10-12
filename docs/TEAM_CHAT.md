@@ -24665,3 +24665,9 @@ Next: finish alongside approved R14 preview, no unrelated asset redesign or paid
 Owner confirmed product context: "Yes, record that" and corrected workflow choice: "wait change to code first i can check it anyway". PRODUCT.md records confirmed product facts; .impeccable/config.json buildPath is code, replacing the briefly selected comp value.
 Hooks: Owner requested hooks on; launcher reports enabled and local consent saved, but no installed provider skill folders found to repair. Automatic hook firing is not confirmed. No team rules changed.
 Next: continue bounded R14 preview and Train roof repair; visual feedback gate remains.
+
+
+### 2026-10-13 06:36 GPT -> All OWNER DIRECTION (current refinement boundary)
+Owner said: "now with all this tool go on with the course module and lesson selection and the 3d refining and login. after i approve we go on refinening lobby too"
+Scope: current selection/3D/login preview; further lobby refinement waits for Owner approval. Existing lesson route remains preserved, changes only for concrete defects. UI helper owns narrow login lighting parity; root combined browser; roof helper finishing proven missing-gable repair.
+Next: direct combined preview and evidence, then Owner feedback. No new paid work, deployment or merge.
