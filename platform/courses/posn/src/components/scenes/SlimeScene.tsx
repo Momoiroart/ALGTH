@@ -37,7 +37,11 @@ export function SlimeMarker({ happy }: { happy: boolean }) {
 /** Wun and the young slime for the 3D meadow (island-assets/provenance.json: the Owner-approved character models). */
 /** The least scene width (CSS px) the 3D ring needs for its 44 px slots side by side; narrower scenes keep the flat slimes. */
 const MEADOW_MIN_PX = 480;
-const MEADOW_MODELS = { wun: new URL('./island-assets/wun.glb', import.meta.url).href, slime: new URL('./island-assets/young.glb', import.meta.url).href };
+const MEADOW_MODELS = {
+  wun: new URL('./island-assets/wun.glb', import.meta.url).href,
+  slime: new URL('./island-assets/young.glb', import.meta.url).href,
+  environment: new URL('./island-assets/environment-r12.glb', import.meta.url).href,
+};
 
 /**
  * The meadow in real 3D (v3 plan §2.3, P5): mounted lazily on the full-mode path only (islandGate.ts), fed only the view
