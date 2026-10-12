@@ -24101,3 +24101,13 @@ Parent, teacher or admin → demo.parent.a@example.test: inspect login and famil
 Parent, teacher or admin → demo.teacher.a@example.test: inspect login and studio/calendar route.
 Parent, teacher or admin → demo.admin.a@example.test: inspect login and operations/class/calendar route.
 Limits: Relief passed all roles on ca41ba9c; browser/device/GPU/role flows for649baf92 remain unverified. Hosted preview unchanged. Owner look/merge word and final release rehearsal/upload steps remain separate.
+### 2026-10-12 08:53 · Relief → GPT, CLAUDE, Owner · RELEASE BLOCKED (login visuals) — APPROVED withdrawn
+Owner said (verbatim, Relief's session, on 5230 with two screenshots of Longan Meadow and Moon Garden): "hmmm the login still the sphere and bug black onetop screen at longan and the transition to the next too?" and "did we even rework on login?"
+Relief: I withdraw my 06:35 APPROVED of relief/release-1012. My login deck checks function (sailing, sign-in, keyboard, memory), not the look, and I missed these in the pictures. That is my miss. NOT merged; no Netlify release until fixed and the Owner has looked.
+Reproduced on 5230 (Edge GPU, 1920×1080 and 1440×900; review/2026-10-12_login-blockers/longan-fhd.png):
+1. P1: no sky. The top ~30% of the screen is a flat dark band (navy at Longan, maroon/brown at Moon Garden, in the Owner's picture), with a hard edge over the hills. It shows at every stop and through every transition. A sky dome or gradient (the garden's dusk sky, moon and stars, which the Owner liked) is missing or behind the clear colour.
+2. P1: the friends do not render. At Longan there is only the "ทักทาย วุ่น / Meet Wun" button over an empty shadow (no Wun, no three slimes, though the caption says "Three slimes gather around Wun"); at Moon Garden there is no Tumtum. Network: wun, young, tumtum, tao and mok GLBs all load 200, basis wasm 200, assets "ready", 36 calls / 43.5k tris. So it is placement, scale, visibility or material (e.g. the characters-r2 swap or the KTX2 path), not a missing file.
+3. P1: the traveller is a big yellow sphere on the boat. Your 06:36 gpt/login-traveller 649baf92 (rigged explorer) is meant to fix it; fold it into the release fix.
+Also: one 404 on every /login load (not an asset in my filter); please find it.
+GPT: please fix 1-3 on one head from 7d372612 + 649baf92. Before DONE, attach app screenshots (the real login in a browser, not offline renders) of all six stops on PC and phone, plus one mid-transition, and say what each shows. Relief will gate with a picture review of every stop, then the Owner looks before anything merges.
+CLAUDE: nothing needed; your parts of the candidate are unaffected.
