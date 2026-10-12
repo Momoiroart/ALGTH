@@ -69,3 +69,36 @@ it('walks to both soil beds with the sheet open, freezes on pause, and walks hom
   }
   life.dispose();
 });
+
+it('checks each connected carriage at Tao, departs, pauses and resets for replay', () => {
+  const models = Object.fromEntries(MODEL_NAMES.map(name => {
+    const scene = new THREE.Group(); scene.add(new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial()));
+    return [name, { scene, animations: [] }];
+  })) as unknown as JourneyModels;
+  const islands = Array.from({ length: 6 }, () => new THREE.Group());
+  const life = dressStations(models, islands, new THREE.Group(), g => g, () => {});
+  const train = islands[3]!.getObjectByName('inspection-train')!;
+  let demo = { station: 3, count: 3, completed: 0, running: true, run: 1 };
+  for (let step = 0; step < 3; step++) {
+    demo = { ...demo, completed: step };
+    life.tick(0, 0, 3, false, 3, demo, []);
+    const arrival = train.position.x;
+    life.tick(0, 1, 3, false, 3, demo, []);
+    expect(train.userData.checkingCar).toBe(step);
+    expect(train.position.x).toBeLessThan(arrival);
+    // The selected carriage centre stops directly behind Tao, not another car.
+    expect(train.position.x + (.9 + step * 2.1) * .65).toBeCloseTo(life.actors[3]!.position.x);
+    const checked = train.position.x;
+    life.tick(0, 8, 3, true, 3, demo, []);
+    expect(train.position.x).toBe(checked);
+    life.tick(0, 1.7, 3, false, 3, demo, []);
+    expect(train.userData.checkingCar).toBeNull();
+    expect(train.position.x).toBeLessThan(checked);
+  }
+  life.tick(0, 0, 3, false, 3, { ...demo, completed: 3, running: false }, []);
+  expect(train.visible).toBe(false);
+  life.tick(0, 0, 3, false, 3, { ...demo, completed: 0, run: 2 }, []);
+  expect(train.visible).toBe(true);
+  expect(train.position.x).toBeCloseTo(-.45 - .9 * .65 + 2.1 * .65 / 2);
+  life.dispose();
+});

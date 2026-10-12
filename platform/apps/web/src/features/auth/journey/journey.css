@@ -64,3 +64,30 @@
 @media(max-width:900px){.journey-still[data-lite]>.journey-still-picture{display:none}.journey-code{font-size:13px}.journey-friend-sheet{padding-top:12px}.journey-friend-still{width:96px;height:96px}.journey-backdrop>.journey-still-picture{width:100%;height:45%;inset:0 0 auto;opacity:.7}.journey-friend-sheet h2{font-size:28px!important}.journey-friend-sheet>p{font-size:16px;line-height:1.8}}
 @media(max-width:639px){.journey-sound>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.journey-bottom .journey-sound{padding:7px}.journey-board-actions{gap:8px}.journey-board-actions button{font-size:13px}.journey-caption .journey-met{font-size:13px}}
 @media(max-height:520px){.journey-top>div{display:none}.journey-board{top:42%;padding:12px}.journey-board h1{font-size:24px!important}.journey-board p{margin:0 0 8px}.journey-caption{bottom:140px;padding:8px 12px}.journey-caption p{display:none}.journey-map{max-height:60px}.journey-sheet{height:100%;border-radius:0}}
+
+/* Friend controls float over a small part of the stage; code is opt-in. */
+.boat-journey[data-panel=friend] .journey-sheet{inset:auto 20px 20px auto;width:360px;min-width:0;height:auto;max-height:calc(100% - 100px);padding:14px 18px;border:1px solid #526d7066;border-radius:24px;background:rgba(246,241,231,.94);color:var(--journey-ink);box-shadow:0 12px 36px #17363d22;backdrop-filter:blur(8px)}
+.boat-journey[data-panel=friend] .journey-close{position:static;padding:6px 12px}
+.journey-friend-sheet{padding:10px 0 0}
+.boat-journey .journey-friend-sheet h2{font-size:24px!important;line-height:1.5;min-height:1.5em;margin:2px 0}
+.journey-friend-sheet>p{font-size:14px;line-height:1.6;margin:8px 0}
+.journey-stepper{display:inline-flex;gap:10px;margin:8px 10px 8px 0}
+.journey-stepper output{font-size:20px}
+.journey-code-details{margin-top:8px;font-size:14px}
+.journey-code-details summary{cursor:pointer;min-height:44px;display:list-item;padding:10px 4px;font-weight:700}
+.journey-code-details .journey-code{margin:4px 0;padding:8px 4px;font-size:12px}
+.journey-code-details .journey-demo-note{margin:6px 0;padding:0;background:transparent;font-size:12px}
+.journey-board{top:auto;bottom:110px;transform:translateX(-50%);padding:16px 20px;background:rgba(246,241,231,.94);backdrop-filter:blur(8px)}
+.boat-journey .journey-board h1{font-size:28px}
+.journey-caption{padding:12px 18px;background:rgba(246,241,231,.94);backdrop-filter:blur(8px);max-width:340px}
+.boat-journey .journey-caption h1{font-size:24px;line-height:1.5}
+@media(max-width:900px){.boat-journey[data-panel=friend] .journey-sheet{inset:auto 12px 12px;width:calc(100% - 24px);max-height:42%;padding:10px 16px;border-radius:22px}.journey-friend-sheet{max-width:none}.journey-friend-sheet>small{float:right}.journey-friend-sheet>p{font-size:14px;margin:5px 0}.journey-board{bottom:160px}.journey-caption{max-width:320px}}
+@media(max-height:520px){.boat-journey[data-panel=friend] .journey-sheet{left:auto;width:42%;max-height:calc(100% - 20px)}.journey-board{bottom:80px}}
+
+.boat-journey[data-panel=friend] .journey-close{position:absolute;top:12px;right:12px;width:44px;padding:10px;font-size:0;gap:0}
+.boat-journey[data-panel=friend] .journey-close svg{width:18px;height:18px}
+.journey-friend-sheet>small,.journey-friend-sheet>h2{padding-right:48px}
+.journey-demo-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.journey-demo-actions .journey-stepper{margin:6px 0;gap:6px}
+.journey-demo-actions>button{padding:8px 12px}
+@media(max-width:900px){.journey-friend-sheet>small{float:none}.journey-friend-sheet{padding-top:0}}

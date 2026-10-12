@@ -69,12 +69,9 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(rendered.ratios.at(-1)).toBe(0.8); expect(resolution.removeEventListener).toHaveBeenCalledOnce();
     p.scene.dispose(); expect(callbacks.size).toBe(0); expect(vi.getTimerCount()).toBe(0); expect(canvas.remove).toHaveBeenCalledOnce(); expect(p.dispose).toHaveBeenCalledOnce();
   });
-  it('gives the turning moon gate asymmetric marks instead of an indistinguishable torus', async () => {
+  it('leaves the garden free of the redundant moon gate', async () => {
     await mount(); frame(100);
-    const gate = (rendered.scene as Three.Scene).getObjectByName('moon-gate')!;
-    expect(gate.children).toHaveLength(3);
-    expect(new Set(gate.children.map(child => child.position.x)).size).toBe(3);
-    expect(gate.children[0]!.scale.y).toBeGreaterThan(gate.children[1]!.scale.y);
+    expect((rendered.scene as Three.Scene).getObjectByName('moon-gate')).toBeUndefined();
   });
   it('keeps the lantern small and the seamless sky around the camera throughout travel', async () => {
     const p = await mount(); frame(100);
@@ -110,19 +107,19 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       expect(anchor.y + 64).toBeLessThan(436);
     }
   });
-  it.each([[834, 1036], [390, 778]])('keeps the full train above the bottom demo panel at %dx%d', async (width, height) => {
+  it.each([[834, 1036], [390, 778]])('keeps Tao and the carriage inspection point above the compact panel at %dx%d', async (width, height) => {
     const THREE = await import('three'), quality = new JourneyQuality(); quality.limit('low');
     const p = await mount(quality, width, height, { calm: false, paused: false, sheet: true, focus: 3, held: false });
     p.rail.go(3, true); p.scene.wake(); frame(100);
     const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
     expect(scene.getObjectByName('navigation-hoops')!.visible).toBe(false);
     const island = scene.getObjectByName('tao-friend')!.parent!;
-    for (const x of [-4.7, 4.7]) for (const y of [.4, 1.8]) {
-      const point = island.localToWorld(new THREE.Vector3(x, y, .45)).project(camera);
+    for (const x of [-1.5, 1]) for (const y of [.4, 2.5]) {
+      const point = island.localToWorld(new THREE.Vector3(x, y, 2.7)).project(camera);
       expect((point.x + 1) * width / 2).toBeGreaterThan(12);
       expect((point.x + 1) * width / 2).toBeLessThan(width - 12);
       expect((1 - point.y) * height / 2).toBeGreaterThan(100);
-      expect((1 - point.y) * height / 2).toBeLessThan(height * .45 - 8);
+      expect((1 - point.y) * height / 2).toBeLessThan(height * .58 - 8);
     }
   });
   it.each([[1920, 1004], [820, 1104], [390, 778]])('keeps channel posts clear of Mok at %dx%d', async (width, height) => {

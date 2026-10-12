@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Friend } from '@algorithmics/lantern-art';
-import { RevisedFriendArt as FriendArt } from './RevisedFriendArt';
-import { Minus, Plus, Play } from 'lucide-react';
+import { Minus, Plus, Play, Pause } from 'lucide-react';
 import { demoCount, demoLines, demoTotal, demoStepMs, type DemoFrame } from './demo';
 import type { JourneyCopy } from './copy';
 
-const friendAt: Record<number, Friend> = { 1: 'wun', 2: 'tumtum', 3: 'tao', 4: 'mok' };
 export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame }: { station: number; t: JourneyCopy; locale: string; calm: boolean; paused: boolean; onPause: () => void; onFrame: (frame: DemoFrame | null) => void }) {
   const [count, setCount] = useState(3), [completed, setCompleted] = useState(0), [running, setRunning] = useState(false), [run, setRun] = useState(0);
   const [title, setTitle] = useState(calm ? t.friends[station]! : '');
@@ -40,15 +37,17 @@ export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame 
   return <section className="journey-friend-sheet" aria-labelledby="journey-friend-title">
     <small>{t.concepts[station]}</small><h2 id="journey-friend-title" aria-label={t.friends[station]}><span aria-hidden="true">{title || '\u00a0'}</span></h2>
     <span className="auth-sr-only" role="status">{t.friends[station]}</span>
-    <FriendArt friend={friendAt[station] ?? 'wun'} pose={completed ? 'fits' : 'idle'} className="journey-friend-still"/>
     <p>{t.friendStories[station]}</p>
     {station === 4 ? <p>{t.fogClear}</p> : <>
-      <p className="journey-demo-note">{t.demoNote}</p>
-      <div className="journey-stepper" role="group" aria-label={t.number}>
+      <div className="journey-demo-actions"><div className="journey-stepper" role="group" aria-label={t.number}>
         <button type="button" className="journey-demo-control" aria-label={t.less} aria-disabled={count === 1} onClick={() => { if (count > 1) change(-1); }}><Minus size={18} aria-hidden="true"/></button>
         <output aria-label={t.number}>{count}</output>
         <button type="button" className="journey-demo-control" aria-label={t.more} aria-disabled={count === 5} onClick={() => { if (count < 5) change(1); }}><Plus size={18} aria-hidden="true"/></button>
       </div>
+      <button type="button" className="journey-primary journey-demo-control" aria-disabled={running} onClick={() => { if (running) return; setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} aria-hidden="true"/>{running ? t.running : completed ? t.runAgain : t.run}</button>
+      {!calm && <button type="button" aria-label={paused ? t.resume : t.pause} onClick={onPause}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}</button>}
+      </div><p role="status" aria-live="polite" aria-atomic="true">{completed === total ? t.done : running ? station === 3 ? `${t.checking} ${completed + 1} / ${total}` : `${t.running} · ${completed} / ${total}` : t.tryNumber}</p>
+      <details className="journey-code-details"><summary>{t.code}</summary>
       <ol className="journey-code" aria-label={t.code}>
         {locale === 'th' && <li className="journey-code-comment">// {t.demoComment}</li>}
         {demoLines(station, count).map((line, i) => <li key={i} data-running={running && i === (station === 2 ? 2 : 1) || undefined}>
@@ -56,10 +55,8 @@ export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame 
           <span className="auth-sr-only">{running && i === (station === 2 ? 2 : 1) ? t.running : completed === total ? t.done : ''}</span>
         </li>)}
       </ol>
-      <button type="button" className="journey-primary journey-demo-control" aria-disabled={running} onClick={() => { if (running) return; setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} aria-hidden="true"/>{running ? t.running : completed ? t.runAgain : t.run}</button>
-      {!calm && <button type="button" onClick={onPause}>{paused ? t.resume : t.pause}</button>}
-      <p role="status" aria-live="polite" aria-atomic="true">{completed === total ? t.done : running ? `${t.running} · ${completed} / ${total}` : t.tryNumber}</p>
-      <div className="journey-demo-still" aria-hidden="true">{Array.from({ length: total }, (_, i) => <span key={i} data-shown={i < completed || undefined}>{station === 2 ? '✦' : station === 3 ? `[${i}]` : '○'}</span>)}</div>
+        <p className="journey-demo-note">{t.demoNote}</p>
+      </details>
     </>}
   </section>;
 }

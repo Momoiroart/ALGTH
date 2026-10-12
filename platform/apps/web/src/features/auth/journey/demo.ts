@@ -5,9 +5,9 @@ export const demoCount = (count: number) => Math.max(1, Math.min(5, Math.round(c
 export function demoLines(station: number, count: number) {
   const n = demoCount(count);
   if (station === 2) return ['for (row = 1; row <= 2; row++)', `  for (seed = 1; seed <= ${n}; seed++)`, '    plant();'];
-  if (station === 3) return [`cars = [${Array.from({ length: n }, (_, i) => i).join(', ')}];`, 'for (car of cars)', '  ride(car);'];
+  if (station === 3) return [`cars = [${Array.from({ length: n }, (_, i) => i).join(', ')}];`, 'for (car of cars)', '  checkAndPass(car);'];
   return [`for (i = 1; i <= ${n}; i++) {`, '  hop();', '}'];
 }
 
 /** Travel, then one unhurried planting stroke; other toys retain their rhythm. */
-export const demoStepMs = (station: number) => station === 2 ? 2600 : 500;
+export const demoStepMs = (station: number) => station === 2 ? 2600 : station === 3 ? 2800 : 500;

@@ -68,7 +68,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     const slime = addActor(models.young, 1, .78, -.8 + Math.cos(angle) * 1.6, 1.2 + Math.sin(angle) * 1.25);
     slimes.push(slime);
   }
-  const train = new THREE.Group(); islands[3]!.add(train); train.position.set(-2.7, .48, .45); train.scale.setScalar(.65);
+  const train = new THREE.Group(); train.name = 'inspection-train'; islands[3]!.add(train); train.position.set(-2.7, .48, .45); train.scale.setScalar(.65);
   // Revised Meshy vehicles have different authoring axes and units. Fit the
   // long side to the existing track instead of assuming the old blockout size.
   const fitVehicle = (object: THREE.Object3D, length: number) => {
@@ -98,7 +98,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   const puffMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c1', transparent: true, opacity: .45, depthWrite: false }); ownMaterial(puffMaterial);
   const puff = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.12, 7, 5)), puffMaterial, 6); puff.frustumCulled = false; islands[2]!.add(puff);
   const dummy = new THREE.Object3D(), offset = new THREE.Matrix4(), wheelTurn = new THREE.Matrix4();
-  let previousRun = -1, previousStep = -1, gardenAge = 0, wasGardening = false;
+  let previousRun = -1, previousStep = -1, gardenAge = 0, trainAge = 0, wasGardening = false;
   const gardenHome = actors[2]!.position.clone(), gardenFrom = gardenHome.clone(), gardenTo = gardenHome.clone();
   // environment.py soil terraces, converted from Blender Z-up to glTF Y-up.
   const seedAt = (index: number, count: number) => new THREE.Vector3(count === 1 ? 0 : -1.2 + index % count * 2.4 / (count - 1), .45 + Math.floor(index / count) * .09, .95 - Math.floor(index / count) * 1.2);
@@ -115,6 +115,11 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     }
     actors.forEach((actor, i) => { actor.visible = i === station; }); slimes.forEach(slime => { slime.visible = station === 1; });
     const step = demo?.completed ?? 0, newStep = demo?.run !== previousRun || step !== previousStep;
+    const inspecting = demo?.station === 3 && demo.running;
+    if (newStep) trainAge = 0;
+    if (inspecting && !frozen) trainAge += delta;
+    const trainPhase = Math.min(1, trainAge / (demoStepMs(3) / 1000));
+    const checkingCar = inspecting && trainPhase >= .3 && trainPhase < .65;
     const gardening = demo?.station === 2 && demo.running;
     if (gardening && (newStep || !wasGardening) || !gardening && wasGardening) {
       gardenFrom.copy(actors[2]!.position); gardenAge = 0;
@@ -129,7 +134,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       const angle = movingGarden ? Math.atan2(gardenTo.x - gardenFrom.x, gardenTo.z - gardenFrom.z) : gardening ? -.35 : 0;
       actors[2]!.rotation.y += Math.atan2(Math.sin(angle - actors[2]!.rotation.y), Math.cos(angle - actors[2]!.rotation.y)) * (1 - Math.exp(-delta * 9));
     }
-    const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', movingGarden ? 'walk' : gardening ? 'plant' : 'idle', demo?.station === 3 && demo.running ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
+    const actions = [demo?.station === 1 && demo.running ? 'hop' : 'count', movingGarden ? 'walk' : gardening ? 'plant' : 'idle', checkingCar ? 'load' : 'timetable', 'idle', 'idle', 'idle'];
     if (focus === 2 && taps[2] === 1 && !demo?.running && !movingGarden) actions[1] = 'look';
     else if (focus !== null && !demo?.running && !movingGarden && (taps[focus] ?? 0) > 1) actions[Math.max(0, focus - 1)] = 'wave';
     clips.forEach((entry, i) => {
@@ -139,7 +144,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
         const previous = entry.action; entry.last = name;
         if (clip) {
           entry.action = entry.mixer.clipAction(clip).reset().setEffectiveWeight(1).play();
-          entry.action.setEffectiveTimeScale(name === 'plant' ? clip.duration / (demoStepMs(2) / 1000 - .85) : i !== 1 && demo?.running ? clip.duration / .5 : 1);
+          entry.action.setEffectiveTimeScale(name === 'plant' ? clip.duration / (demoStepMs(2) / 1000 - .85) : i === 2 && checkingCar ? clip.duration / .98 : i === 0 && demo?.running ? clip.duration / .5 : 1);
           if (previous && previous !== entry.action) { previous.fadeOut(.22); entry.action.fadeIn(.22); }
         }
       }
@@ -167,18 +172,30 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       dummy.scale.setScalar(1 - phase); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); puff.setMatrixAt(i, dummy.matrix);
     }
     if (puffing) puff.instanceMatrix.needsUpdate = true;
-    const carCount = demo?.station === 3 ? demo.running ? Math.min(demo.count, step + 1) : step ? demo.count : 1 : 1 + Math.floor(seconds / 2) % 3;
+    const carCount = demo?.station === 3 ? demo.count : 3;
     for (const car of cars) {
       car.mesh.count = carCount;
       for (let i = 0; i < carCount; i++) {
         offset.makeTranslation(i * 2.1 + .9, 0, 0);
-        wheelTurn.makeRotationZ(car.wheel ? seconds * -.4 : 0);
+        wheelTurn.makeRotationZ(car.wheel && inspecting && !checkingCar ? -trainAge * 2 : 0);
         const local = car.local.clone(); if (car.wheel) local.multiply(wheelTurn);
         car.mesh.setMatrixAt(i, offset.multiply(local));
       }
       car.mesh.instanceMatrix.needsUpdate = true;
     }
-    if (!frozen) train.position.x = -2.7 + Math.sin(seconds * .35) * .2;
+    // The connected train advances half a carriage, stops beside Tao to check,
+    // then advances the other half. The last check releases the whole train.
+    const pitch = 2.1 * .65, checkpoint = -.45 - (.9 + step * 2.1) * .65;
+    const easeTrain = (n: number) => { const t = Math.max(0, Math.min(1, n)); return t * t * (3 - 2 * t); };
+    train.visible = !(demo?.station === 3 && step >= demo.count);
+    if (!frozen || newStep) {
+      train.position.x = demo?.station !== 3 ? -2.7 : !inspecting ? -.45 - .9 * .65 + pitch / 2
+        : trainPhase < .3 ? checkpoint + pitch / 2 * (1 - easeTrain(trainPhase / .3))
+        : trainPhase < .65 ? checkpoint
+        : checkpoint - (step === demo.count - 1 ? 9 : pitch / 2) * easeTrain((trainPhase - .65) / .35);
+    }
+    train.userData.checkingCar = checkingCar ? step : null;
+    train.userData.completed = step;
     previousRun = demo?.run ?? -1; previousStep = step; wasGardening = !!gardening;
   }
   return { actors, slimes, traveller, tick, setOutlines: (visible: boolean) => { outlines.forEach(hull => { hull.visible = visible; }); }, dispose: () => {

@@ -156,7 +156,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     if (panel) {
       if (event.key === 'Escape') { event.preventDefault(); close(); }
       if (event.key === 'Tab') {
-        const nodes = Array.from(sheet.current?.querySelectorAll<HTMLElement>('button:not([disabled]), input, a[href], [tabindex="0"]') ?? []);
+        const nodes = Array.from(sheet.current?.querySelectorAll<HTMLElement>('button:not([disabled]), summary, input, a[href], [tabindex="0"]') ?? []);
         const first = nodes[0], last = nodes.at(-1), active = document.activeElement;
         if (event.shiftKey && active === first) { event.preventDefault(); last?.focus(); }
         else if (!event.shiftKey && active === last) { event.preventDefault(); first?.focus(); }

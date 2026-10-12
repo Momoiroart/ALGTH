@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { demoCount, demoLines, demoTotal } from './demo';
+import { demoCount, demoLines, demoTotal, demoStepMs } from './demo';
 
 describe('isolated pre-login toy programs', () => {
-  it('bounds the only editable value and completes the longest program within six seconds', () => {
+  it('bounds the only editable value and keeps each teaching sequence bounded', () => {
     for (const station of [1, 2, 3]) for (const input of [-100, 0, 1, 2.4, 3, 5, 100, NaN]) {
       const count = demoCount(input), steps = demoTotal(station, count);
       expect(count).toBeGreaterThanOrEqual(1); expect(count).toBeLessThanOrEqual(5);
-      expect(steps * 500).toBeLessThanOrEqual(6000); expect(demoLines(station, count)).toHaveLength(3);
+      expect(steps * demoStepMs(station)).toBeLessThanOrEqual(26000); expect(demoLines(station, count)).toHaveLength(3);
     }
   });
   it('counts nested rows separately and makes array indices start at zero', () => {
