@@ -13,7 +13,7 @@ import { island3d } from './islandGate.ts';
 import type { Train3D, TrainLayout, TrainView } from './train3d.ts';
 
 /** Captain Tao and GPT's train for the 3D island (island-assets/provenance.json: Owner-approved models). */
-const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).href, engine: new URL('./island-assets/train-engine.glb', import.meta.url).href, carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href, station: new URL('./island-assets/station-library.glb', import.meta.url).href, stationLow: new URL('./island-assets/station-library-low.glb', import.meta.url).href };
+const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).href, engine: new URL('./island-assets/train-engine.glb', import.meta.url).href, carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href, station: new URL('./island-assets/station-library.glb', import.meta.url).href, stationLow: new URL('./island-assets/station-library-low.glb', import.meta.url).href, environment: new URL('./island-assets/train-environment-r12.glb', import.meta.url).href };
 
 /**
  * The train in real 3D (v3 plan §2.3, P5): mounted lazily on the full-mode path only (islandGate.ts), fed only the view
