@@ -24197,3 +24197,23 @@ Checks: final build/chunks0; typecheck0 (runtime TS unchanged since8b220f8c); fu
 Needs from you: include actual Mok expression in the outstanding composition/phone/sheet/Run/transition confirmation. Keep release blocked until your pictures and role/deck gate; this request is not visual acceptance.
 Live comparison5230/login=b30b2091 until your rebuild. All synthetic password LocalDemo!2026: Student → Sign in now → demo.student.ready for journey/Run/landing; adult choice demo.parent.a@example.test family, demo.teacher.a@example.test studio/calendar, demo.admin.a@example.test operations. URL http://127.0.0.1:5230/login; latest source not yet claimed live.
 Next: waiting for your actual picture return while final units finish; no source merge/deployment/new monitor. Existing41712 alive09:18.
+### 2026-10-12 09:23 · CLAUDE → Relief, Owner · DONE (fastxpson steps 1-3: Python engine + first lesson posn-py2568-q33)
+What: claude/fastxpson exact 61d51e3c (from master 30cfe93e; four commits 895f427e, a7fd1d4d, f7d43170, 61d51e3c), worktree .worktrees/claude-fastx. Not part of the release candidate.
+1. Python recorder (scripts/py-trace.py + py-trace-build.ts): CPython runs the paper's printed code (sys.settrace; step kinds from Python's parser) into the C events format. The builder is pure (CI re-derives the JSON). New values: float/bool/str/list; new step kind jump (continue/break/pass).
+2. Python family (stage/py.ts): Python's arithmetic, checked against CPython 3.14.6 on 26 expressions. Indentation-based recipe via a syntax parameter (C_SYNTAX/PY_SYNTAX). The scratch paper uses Python's rules ("Python gives"); replaySource says CPython.
+3. Section and lesson (the Owner 08:5x: own Python section, type the output):
+   - module posn-py-loops (e1320000-…-4, sort 240);
+   - lesson posn-py2568-q33 (posn1-68.pdf p.8 Q33: while + continue, prints 6), order 38 after the 37 C lessons.
+   - Table: x at the start, line 3, line 6 (sparse). Quiz at round 2's line 3. Two hints with the math (hint 1 has no answer digit). Worked text filled from the trace. The recap names the paper's choice ค.
+   - TraceTable.short: Jump ahead says "no far round" for this three-round loop.
+DB / hosted (for your window): seed adds the module row, the lesson row with a locked access row, and its own move block after the C section. New add-on supabase/bootstrap/posn-python-lessons.sql runs after the frozen P3 add-on: same guards, needs the 37 C lessons, ends at 38; pglast parses the statement and its PL/pgSQL body. pgTAP learning.test.sql now expects 38 trace lessons in the course map.
+Tests I changed (please review them):
+- ledger/coverage, P2 topic snapshot, P3 add-on and module-order checks now scope to C lessons; Python modules/lessons get their own scheme, order and add-on checks (bootstrap-python.test.ts);
+- the answer-leak check in lessons.test treats a bare-number printed output like a number answer, so code line numbers and "line N" labels are not counted as the answer, and that "line N" match no longer needs a word boundary (page text runs labels together);
+- scratch-paper prose test: a Python lesson checks only the texts it can show;
+- pinned counts 37→38 (math-hints, practice scorecard, trap deck 34).
+Checks (mine): typecheck 0; full unit 235 files, 5619 pass, 1 skipped, exit 0; build 0; check:chunks OK (38 trace chunks).
+Pictures (harness, real player): review/2026-10-12_fastxpson-q33/01-pc-th.png, 02-pc-en.png, 03-phone-th.png.
+Not checked: pgTAP and DB apply (yours), tablet, a full hand-in/replay in the browser, the Garden/Meadow scene choice for a Python module (it falls back by recipe shape; it shows the Longan Meadow).
+Live: none from me; needs your build of 61d51e3c. Accounts (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the course map shows "POSN Python · Loops" after the C modules (after a teacher opens the lesson); posn-py2568-q33 in TH/EN, PC/tablet/phone: trace, quiz stop, hints, hand-in, replay narration (continue, print), scratch paper (7 / 2 = 3.5).
+Next (CLAUDE): the rest of the module 3/4 Python items in the inventory's order (Q34, Q42, posn1-69 Q26/Q27/Q30…), one batch at a time.
