@@ -55,6 +55,20 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 Â· ${locale} Â
       await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '1');
       await page.waitForTimeout(1800);
       await page.locator('.journey-bottom > button').nth(1).click();
+      if (info.project.name === 'phone') {
+        for (const width of [360, 390]) {
+          await page.setViewportSize({ width, height: 844 });
+          const strip = await page.locator('.journey-map').boundingBox();
+          const controls = await page.locator('.journey-bottom').boundingBox();
+          expect(strip!.y + strip!.height, 'numbered stops stay above paused controls').toBeLessThanOrEqual(controls!.y - 4);
+          for (const button of await page.locator('.journey-map button, .journey-bottom button').all()) {
+            expect(await button.evaluate(node => {
+              const b = node.getBoundingClientRect();
+              return node.contains(document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2));
+            }), 'every navigation control owns its centre hit target').toBe(true);
+          }
+        }
+      }
       await shot(page, info, locale, '00-wun-login', 'Wun in the login meadow', 'Location: signed-out journey > Wun. Inspect the lower body beneath the mouth from the actual runtime model. Motion paused for inspection; no backend requests pass through.');
       // Pin only the random friend for a reproducible current-Wun sign-in plate.
       await page.evaluate(() => { Object.defineProperty(Math, '__reviewRandom', { value: Math.random, configurable: true }); Math.random = () => .01; });

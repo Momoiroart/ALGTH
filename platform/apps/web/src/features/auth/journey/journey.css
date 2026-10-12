@@ -114,3 +114,13 @@
  .boat-journey[data-panel=login] .journey-sheet .auth-card{margin:0 auto;padding-top:12px}
  .boat-journey[data-panel=login] .auth-card .auth-mark{display:none}
 }
+
+/* Keep paused Thai controls on two predictable rows below the destination strip. */
+@media(max-width:639px){
+ .journey-bottom{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+ .journey-bottom button{padding-inline:6px}
+ .journey-bottom .journey-sound{grid-column:1;justify-self:start}
+ .journey-bottom .journey-skip{grid-column:2 / -1}
+ .journey-map{bottom:calc(112px + env(safe-area-inset-bottom))}
+ .journey-caption{bottom:calc(174px + env(safe-area-inset-bottom))}
+}
