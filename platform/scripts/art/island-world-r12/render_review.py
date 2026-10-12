@@ -14,13 +14,14 @@ from mathutils import Vector
 parser = argparse.ArgumentParser()
 parser.add_argument('--out', type=Path, required=True)
 parser.add_argument('--view', choices=['reference', 'side', 'opposite', 'top'])
+parser.add_argument('--asset', default='garden-packed-inspect.glb')
 args = parser.parse_args(sys.argv[sys.argv.index('--') + 1:])
 args.out.mkdir(parents=True, exist_ok=True)
 platform = Path(__file__).resolve().parents[3]
 source = bpy.context.scene
 scene = bpy.data.scenes.new('Packed-Garden-Review')
 bpy.context.window.scene = scene
-bpy.ops.import_scene.gltf(filepath=str(platform / 'art/island-world-r12/garden-packed-inspect.glb'))
+bpy.ops.import_scene.gltf(filepath=str(platform / 'art/island-world-r12' / args.asset))
 scene.world = source.world
 for name in ['R12-review-camera', 'R12-warm-key', 'R12-soft-fill']:
     original = bpy.data.objects[name]

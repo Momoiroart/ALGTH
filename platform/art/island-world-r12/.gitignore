@@ -8,3 +8,14 @@ garden-pilot.glb
 # Reproducible export/inspection intermediates are generated from final sources.
 garden-authored-raw.glb
 garden-packed-inspect.glb
+posn-garden-raw.glb
+posn-garden-packed-inspect.glb
+activity-layout-*.blend
+garden-activity-raw.glb
+garden-activity-inspect.glb
+garden-contact-raw.glb
+garden-contact-prepared.glb
+garden-contact-inspect.glb
+meadow-layout-*.blend
+meadow-raw.glb
+meadow-inspect.glb
