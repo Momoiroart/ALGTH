@@ -10,11 +10,12 @@ import { disposeModels, MODEL_NAMES, type JourneyModels } from './models';
 import { MEADOW_SLIME_SPOTS } from './stationLife';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
-const rendered = vi.hoisted(() => ({ antialias: false, ratios: [] as number[], disposals: 0, contexts: 0, scene: null as unknown, camera: null as unknown }));
+const rendered = vi.hoisted(() => ({ antialias: false, ratios: [] as number[], disposals: 0, contexts: 0, scene: null as unknown, camera: null as unknown, renderer: null as Three.WebGLRenderer | null }));
 vi.mock('three', async importOriginal => {
   const real = await importOriginal<typeof Three>();
   return { ...real, TextureLoader: class { load() { return new real.Texture(); } }, WebGLRenderer: class {
-    constructor(options: { antialias: boolean }) { rendered.antialias = options.antialias; }
+    constructor(options: { antialias: boolean }) { rendered.antialias = options.antialias; rendered.renderer = this as unknown as Three.WebGLRenderer; }
+    shadowMap = { enabled: false };
     outputColorSpace = ''; info = { render: { triangles: 0, calls: 0 } };
     setClearColor() {} setSize() {}
     setPixelRatio(n: number) { rendered.ratios.push(n); }
@@ -65,6 +66,20 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => view, station: vi.fn(), layout, failed, ready, loading }, quality, () => manager);
     mounted.push(scene); await settle(); return { scene, rail, ready, quality, dispose, failed, host, layout, loading, manager };
   };
+  it('keeps the shared colour response and directional fill without shadow passes across the tour', async () => {
+    const THREE = await import('three');
+    const p = await mount(); await frame(100);
+    expect(rendered.renderer).toMatchObject({ outputColorSpace: THREE.SRGBColorSpace, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 });
+    const scene = rendered.scene as Three.Scene;
+    const lights = scene.children.filter(node => node instanceof THREE.Light) as Three.Light[];
+    expect(lights.filter(light => light instanceof THREE.DirectionalLight).map(light => light.intensity)).toEqual([2.7, .7]);
+    expect(lights.find(light => light instanceof THREE.HemisphereLight)?.intensity).toBe(1.35);
+    for (const stop of [1, 2, 3, 4, 5]) {
+      p.rail.go(stop, true); p.scene.wake(); await frame(100 + stop * 100);
+      expect(rendered.renderer!.shadowMap.enabled).toBe(false);
+      expect(lights.every(light => !light.castShadow)).toBe(true);
+    }
+  });
   it('keeps the voyage alive on one failed stop and retries only that stop', async () => {
     const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
     p.manager.activate.mockRejectedValueOnce(new Error('offline'));

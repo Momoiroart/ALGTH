@@ -33,6 +33,10 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   if (!context) throw new Error('webgl2');
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  // Match the module preview's colour response without an extra tour-wide shadow pass.
+  renderer.shadowMap.enabled = false;
   renderer.localClippingEnabled = true;
   renderer.setClearColor('#bacbdb');
   host.appendChild(canvas);
@@ -41,8 +45,9 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   scene.background = new THREE.Color('#bacbdb');
   scene.fog = new THREE.FogExp2('#b7c3c9', 0.012);
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 240);
-  const key = new THREE.DirectionalLight('#fff0d1', 2.4); key.position.set(-8, 20, 12);
-  scene.add(key, new THREE.HemisphereLight('#d5e5f3', '#5c6c67', 2.2));
+  const key = new THREE.DirectionalLight('#fff0d1', 2.7); key.position.set(-8, 20, 12);
+  const fill = new THREE.DirectionalLight('#c9e2ff', .7); fill.position.set(9, 5, -6);
+  scene.add(key, fill, new THREE.HemisphereLight('#e3f0ff', '#68776a', 1.35));
   const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();
   const sky = createJourneySky(); scene.add(sky); geometries.add(sky.geometry); materials.add(sky.material);
   const geometry = <T extends THREE.BufferGeometry>(g: T) => { geometries.add(g); return g; };
