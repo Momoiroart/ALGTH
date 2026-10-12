@@ -46,9 +46,9 @@
     },
     {
       "file": "mok.glb",
-      "sha256": "9e9999591007bb4f21d99ecd286303c7da1c47a033a929fb5bf7929db917509b",
-      "bytes": 162788,
-      "sourceSha256": "378b0ba343557dfc3b02acefe647b7b58df388e0dfff65a22cce40dd34283fbf",
+      "sha256": "5e7e3fb9e221ef0071780d207241d5f469980424e89ebe787ec63ccade1aa849",
+      "bytes": 162812,
+      "sourceSha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
       "triangles": 9174,
       "primitives": 1,
       "clips": []

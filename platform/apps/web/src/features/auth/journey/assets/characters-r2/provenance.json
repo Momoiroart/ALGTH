@@ -114,8 +114,8 @@
         "bytes": 1872548
       },
       "derivative": {
-        "file": "derived/mok-source.glb",
-        "sha256": "378b0ba343557dfc3b02acefe647b7b58df388e0dfff65a22cce40dd34283fbf",
+        "file": "../2026-10-12_mok-expression/derived/mok-source.glb",
+        "sha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
         "bytes": 1809524
       }
     },
@@ -220,7 +220,7 @@
     "wun": "New full-volume sculpt bound to existing body/sprout rig; original separate basket and idle/count/hop/wave retained.",
     "tumtum": "New rig; separate rigid hand trowel; local look action. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground.",
     "tao": "New rig with separate lantern/timetable. Locally authored idle/load/timetable/wave. Included walk/run not used or charged again.",
-    "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original mildly grumpy identity retained.",
+    "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original cloud volume and painted atlas retained. Local smooth brow warp raises inner tips for worried expression; imported normals recomputed. No new service task or spend.",
     "all": "Smooth shading; one painted1024 atlas including props; meshopt/KTX2,30fps,one primitive each; old models and manifests preserved."
   },
   "tools": {

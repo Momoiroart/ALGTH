@@ -31,6 +31,18 @@ scale=(1.55 if o.name=='wun' else 1.75)/(high.z-low.z);center=(low+high)/2
 for p in meshes:
  p.name=o.name+'-sculpt'
  for v in p.data.vertices:v.co=(v.co-Vector((center.x,center.y,low.z)))*scale
+ if o.name=='mok':
+  # The generated brow ridge sloped inward (angry). Raise the inner ends and
+  # lower the outer ends with a smooth local warp. UVs move with the sculpt,
+  # so its original painted brows stay registered; eyes/mouth/back stay intact.
+  def ease(a,b,v):
+   t=max(0,min(1,(v-a)/(b-a)));return t*t*(3-2*t)
+  for v in p.data.vertices:
+   x,y,z=v.co;u=abs(x-.045)
+   weight=ease(.91,.99,z)*(1-ease(1.15,1.3,z))*ease(.43,.55,-y)*(1-ease(.34,.50,u))
+   v.co.z+=(.24-u)*.8*weight
+  # Recompute imported custom normals after moving the sculpt, avoiding seams.
+  p.data.normals_split_custom_set([(0,0,0)]*len(p.data.loops))
  for f in p.data.polygons:f.use_smooth=True
  for m in p.data.materials:
   if m and m.use_nodes:

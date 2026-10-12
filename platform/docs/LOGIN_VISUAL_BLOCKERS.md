@@ -44,4 +44,11 @@ Returned P2 fixes:
 - Portrait now uses a wider, lower arrival camera and an off-axis projection that places friends above the caption. The projected greeting/hold control anchors below the friend, rather than across their face. A production-scene math regression checks the available phone viewport and control clearance; Relief must confirm real rendered silhouettes and TH/EN captions.
 - Tao moves forward out of the near canopy post. Channel posts smoothly sink out of the camera near field, removing the intrusive foreground poles without adding a transparent pass.
 
-Mok's expression remains an optional P3 from the same review: the newly paid model has painted/sculpted grumpy brows. No new generation or credit spend has been made. Visual acceptance remains pending the second confirmation return, including mobile sheet interactions and the Run actions. No deployment or master merge.
+Mok's optional P3 expression is corrected in the existing Meshy sculpt: a smooth local brow warp raises the inner tips and lowers the outer tips. Painted UVs follow the sculpt, and imported normals are recomputed. The original raw download and earlier derivative are preserved. No new generation or credit spend has been made. Visual acceptance remains pending the second confirmation return, including mobile sheet interactions and the Run actions. No deployment or master merge.
+
+
+### Reproduce the local Mok expression correction
+
+Use the pinned `review/2026-10-12_character-quality-r2/raw/mok.glb` as the immutable input. Run Blender with `scripts/art/characters-r2/simple.py -- --name mok --raw <raw> --out <derived>`, then `pack.py --derived <derived> --out apps/web/src/features/auth/journey/assets/characters-r2 --gltfpack <gltfpack-0.25.exe> --only mok`. The normal full `build.py` also includes this correction. `--only` retains the other three pinned asset rows and binaries.
+
+Record provenance with `provenance.py --review <original-review-folder> --mok-derived <derived>`. Decode the shipped result using `decode_for_inspection.mjs`, then render it with `journey/inspect_asset.py`. This return's actual compressed output is 162812 bytes, 9174 triangles, one primitive, one 1024 atlas; no new draw call or runtime shader. Five offline angles are in `review/2026-10-12_mok-expression/inspect/`. They prove the local asset expression, not application QA. Relief must confirm the expression in the real fog scene.
