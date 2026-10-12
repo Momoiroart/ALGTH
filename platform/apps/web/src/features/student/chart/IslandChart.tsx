@@ -5,19 +5,16 @@ import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendA
 import { liteCeiling } from '@algorithmics/stage3d';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { StudentCopy } from '../../../i18n/student.en';
-import { mapLink, type MapLesson, type MapModule } from '../courseMapModel';
+import { mapLink, nextLesson, type MapLesson, type MapModule } from '../courseMapModel';
+import { learningGuide, moduleScene } from './learningScenes';
+import { learningArt } from './learningArt';
 import { CHANGE_MS, ChartChanges, chartPath, chartUnits, type MapChange } from './model';
 import type { ChartScene } from './scene';
-import wunPlate from '../../auth/journey/assets/props-r3/maps/meadow.webp?url';
-import gardenPlate from '../../auth/journey/assets/props-r3/maps/garden.webp?url';
-import trainPlate from '../../auth/journey/assets/props-r3/maps/train.webp?url';
-import beaconPlate from '../../auth/journey/assets/props-r3/maps/beacon.webp?url';
 import dockPlate from '../../auth/journey/assets/props-r3/maps/dock.webp?url';
 import './chart.css';
 
 type Friend = 'wun' | 'tumtum' | 'tao';
 const changes = new ChartChanges();
-const islandPlates = [wunPlate, gardenPlate, beaconPlate, dockPlate, trainPlate];
 export function IslandChart({ modules, lessons, active, classId, courseId = '', learner, locale, friend, t }: {
   modules: MapModule[]; lessons: MapLesson[]; active: string; classId: string; courseId?: string; learner: string; locale: string; friend: Friend; t: StudentCopy;
 }) {
@@ -30,8 +27,16 @@ export function IslandChart({ modules, lessons, active, classId, courseId = '', 
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
   const [change, setChange] = useState<MapChange>({ completed: [], opened: [] });
   const [motion, setMotion] = useState(false);
+  const [previewId, setPreviewId] = useState('');
   const beat = useRef(0);
   const units = chartUnits(modules, lessons);
+  const currentGuide = learningGuide(units.find(unit => unit.current)?.scene ?? 'unknown');
+  const previewModule = modules.find(module => module.id === previewId) ?? modules.find(module => module.id === nextLesson(lessons)?.moduleId) ?? modules[0];
+  const previewLessons = lessons.filter(lesson => lesson.moduleId === previewModule?.id);
+  const previewScene = moduleScene(previewLessons.map(lesson => lesson.slug));
+  const previewGuide = learningGuide(previewScene);
+  const previewUnit = units.find(unit => unit.id === previewModule?.id);
+  const nextPreview = nextLesson(previewLessons);
   // Keep the active unit separate from the boat's real current unit.
   const selected = active;
   const view = { units, selected, path: chartPath(lessons, selected), changed: !motion || calm || paused || (typeof document !== 'undefined' && document.hidden) ? undefined : {
@@ -101,14 +106,17 @@ export function IslandChart({ modules, lessons, active, classId, courseId = '', 
       <nav aria-label={t.unitsNav} className="island-route">
         <ol>{units.map((unit, index) => {
           const module = modules.find(module => module.id === unit.id)!;
+          const firstLesson = lessons.find(lesson => lesson.moduleId === unit.id);
           const updated = lessons.some(lesson => lesson.moduleId === unit.id && (change.completed.includes(lesson.id) || change.opened.includes(lesson.id)));
           const selected = active === unit.id;
           return <li key={unit.id} ref={node => { if (node) pins.current.set(unit.id, node); else pins.current.delete(unit.id); }} data-state={unit.state} data-selected={selected || undefined} data-change={motion && !calm && !paused && updated && (typeof document === 'undefined' || !document.hidden) || undefined}
             style={{ '--atlas-column': index % 3, '--atlas-row': Math.floor(index / 3), '--atlas-phone-column': index % 2, '--atlas-phone-row': Math.floor(index / 2) } as CSSProperties}>
-            <MapLink to={mapLink(classId, unit.id, courseId)} title={module.title[locale] || module.title.en} aria-current={selected ? 'page' : undefined} className="island-stop" tabIndex={active && !selected ? -1 : undefined}>
-              <img className="island-flat-art" src={islandPlates[index % islandPlates.length]} width="768" height="768" alt="" draggable={false}/>
+            <MapLink to={mapLink(classId, unit.id, courseId)} title={module.title[locale] || module.title.en} aria-current={selected ? 'page' : undefined} className="island-stop" tabIndex={active && !selected ? -1 : undefined} onFocus={() => setPreviewId(unit.id)} onPointerEnter={() => setPreviewId(unit.id)}>
+              <img className="island-flat-art" src={learningArt[moduleScene(lessons.filter(lesson => lesson.moduleId === unit.id).map(lesson => lesson.slug))] ?? dockPlate} width="768" height="768" alt="" draggable={false}/>
               <span className="island-number" aria-hidden="true">{unit.state === 'locked' ? <Lock size={18}/> : unit.state === 'done' ? <CheckCircle2 size={18}/> : index + 1}</span>
-              <span className="island-caption"><strong>{module.title[locale] || module.title.en}</strong><span>{unit.state === 'locked' ? t.unitLocked : t.doneOf(unit.done, unit.total)}</span></span>
+              <span className="island-caption"><strong>{module.title[locale] || module.title.en}</strong><span>{unit.state === 'locked' ? t.unitLocked : t.doneOf(unit.done, unit.total)}</span>
+                <small className="island-lesson-summary"><b>{t.courseDestinationLessons(unit.total)}</b>{firstLesson && <span>{firstLesson.title[locale] || firstLesson.title.en}</span>}</small>
+              </span>
               {unit.current && <b className="island-current"><Sailboat size={16} aria-hidden="true"/><span>{t.chartBoat}</span></b>}
             </MapLink>
           </li>;
@@ -117,8 +125,24 @@ export function IslandChart({ modules, lessons, active, classId, courseId = '', 
       <span className="atlas-compass" aria-hidden="true"><Compass size={34}/></span>
       {active && <a className="atlas-lessons" href="#unit-heading">{t.chartExplore}<ArrowRight size={18} aria-hidden="true"/></a>}
     </div>
+    {previewModule && <section className="module-preview" aria-labelledby="module-preview-title">
+      <div className="module-preview-art" data-scene={previewScene} aria-hidden="true">
+        {learningArt[previewScene] ? <img src={learningArt[previewScene]} alt="" width={768} height={768}/> : <Compass size={84} strokeWidth={1}/>}
+        {previewGuide && <FriendArt friend={previewGuide}/>}
+      </div>
+      <div className="module-preview-copy">
+        <h3 id="module-preview-title">{previewModule.title[locale] || previewModule.title.en}</h3>
+        <p>{t.lessonSceneIntro[previewScene]}</p>
+        <p className="module-preview-progress">{t.courseDestinationLessons(previewLessons.length)} · {t.doneOf(previewUnit?.done ?? 0, previewLessons.length)}</p>
+        <h4>{t.moduleTopics}</h4>
+        <ol>{previewLessons.slice(0,3).map(lesson => <li key={lesson.id}>{lesson.title[locale] || lesson.title.en || lesson.slug}</li>)}</ol>
+        {nextPreview && <p className="module-preview-next"><strong>{t.moduleNextOpen}:</strong> {nextPreview.title[locale] || nextPreview.title.en}</p>}
+        {!nextPreview && previewLessons.length > 0 && previewUnit?.done === previewLessons.length && <p className="module-preview-next">{t.moduleAllDone}</p>}
+        <MapLink className="module-preview-open" to={mapLink(classId, previewModule.id, courseId)}>{t.chartExplore}<ArrowRight size={18} aria-hidden="true"/></MapLink>
+      </div>
+    </section>}
     <p className="chart-change" role="status">{change.completed.length ? t.chartCompleted(change.completed.length) : change.opened.length ? t.chartOpened(change.opened.length) : ''}</p>
-    <div className="chart-key"><span><CheckCircle2 size={16} aria-hidden="true"/>{t.unitDone}</span><span><Lock size={16} aria-hidden="true"/>{t.unitLocked}</span>{units.some(unit => unit.current) && <><FriendArt friend={mapFriend}/><span>{t.chartFriend}</span></>}</div>
+    <div className="chart-key"><span><CheckCircle2 size={16} aria-hidden="true"/>{t.unitDone}</span><span><Lock size={16} aria-hidden="true"/>{t.unitLocked}</span>{currentGuide && <><FriendArt friend={currentGuide}/><span>{t.chartFriend}</span></>}</div>
   </section>;
 }
 

@@ -10,4 +10,7 @@ export function demoLines(station: number, count: number) {
 }
 
 /** Travel, then one unhurried planting stroke; other toys retain their rhythm. */
-export const demoStepMs = (station: number) => station === 2 ? 2600 : station === 3 ? 2800 : 500;
+export const GARDEN_TRAVEL_SECONDS = .8;
+export const GARDEN_PLANT_SECONDS = 2.4;
+export const GARDEN_CELEBRATE_SECONDS = 1.7;
+export const demoStepMs = (station: number) => station === 2 ? (GARDEN_TRAVEL_SECONDS + GARDEN_PLANT_SECONDS) * 1000 : station === 3 ? 2800 : 500;

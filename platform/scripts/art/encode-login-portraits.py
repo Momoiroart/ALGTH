@@ -22,10 +22,12 @@ for name in names:
     picture.save(target, quality=92, method=6)
     records.append(dict(friend=name, width=picture.width, height=picture.height,
                         bytes=target.stat().st_size, sha256=hashlib.sha256(target.read_bytes()).hexdigest(),
-                        renderSha256=hashlib.sha256(source.read_bytes()).hexdigest()))
+                        renderSha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                        characterSource='characters-r2/' + name + '.glb',
+                        characterSha256=hashlib.sha256((out.parent / 'characters-r2' / (name + '.glb')).read_bytes()).hexdigest()))
 models = Path('apps/web/src/features/auth/journey/assets/props-r3/manifest.json')
 (out / 'manifest.json').write_text(json.dumps(dict(
-    source='R7 props-r3 islands and current characters-r2; actual runtime paused at each stop',
+    source='Current props-r3 islands and characters-r2; actual runtime paused at each stop',
     propsManifestSha256=hashlib.sha256(models.read_bytes()).hexdigest(),
     reproduce='node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output> [friend]; python scripts/art/encode-login-portraits.py <output> [friend]',
     assets=records), indent=2) + '\n', encoding='utf8')

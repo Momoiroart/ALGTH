@@ -13,7 +13,8 @@ if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(BASE).hostname)) throw
 test.use({ serviceWorkers: 'block' });
 const PASSWORD = 'LocalDemo!2026';
 const LUAU_COURSE = 'd1000000-0000-4000-8000-000000000001';
-const PACK_TITLE = 'Visual course destinations and lesson journey R10';
+const R11 = process.env.REVIEW_TOPIC === 'visual-learning-r11';
+const PACK_TITLE = R11 ? 'Course-specific worlds and lesson guides R11' : 'Visual course destinations and lesson journey R10';
 const POSN_COURSE = 'd1000000-0000-4000-8000-000000000003';
 const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 
@@ -30,13 +31,13 @@ function accounts(dir: string) {
   ].map(([role, user, inspect]) => `<article><h2>${role}</h2><p>${user}<br>Password: ${PASSWORD}</p><p>${inspect}</p></article>`).join('')}<p>No shared progress is reset or saved. Browser emulation does not verify physical devices or hosted access rules.</p></main></html>`);
 }
 
-for (const locale of ['en', 'th'] as const) test(`visual learning r10 · ${locale} · all backend traffic mocked`, async ({ page, context }, info) => {
-  test.skip(!['visual-learning-r10'].includes(process.env.REVIEW_TOPIC || ''));
-  test.setTimeout(150000);
+for (const locale of ['en', 'th'] as const) test(`visual learning ${R11 ? 'r11' : 'r10'} · ${locale} · all backend traffic mocked`, async ({ page, context }, info) => {
+  test.skip(!['visual-learning-r10', 'visual-learning-r11'].includes(process.env.REVIEW_TOPIC || ''));
+  test.setTimeout(R11 ? 240000 : 150000);
   const dir = process.env.REVIEW_DIR!; mkdirSync(dir, { recursive: true }); accounts(dir);
   const mock = await mockIslandWorld(context, locale);
   const errors: string[] = []; page.on('pageerror', error => errors.push(String(error)));
-  const loadedAssets: string[] = []; page.on('response', response => { if (/\.(glb|js|css)(?:\?|$)/.test(response.url()) && response.ok()) loadedAssets.push(response.url()); });
+  const loadedAssets: string[] = []; page.on('response', response => { if (/\.(glb|webp|js|css)(?:\?|$)/.test(response.url()) && response.ok()) loadedAssets.push(response.url()); });
   const record: Record<string, unknown> = { base: BASE, head: process.env.GATE_HEAD || 'UNSPECIFIED working tree', locale, project: info.project.name, scope: SCOPE, checks: [], errors, mock, loadedAssets };
   try {
     const entry = await page.goto(`${BASE}/login`);
@@ -59,17 +60,54 @@ for (const locale of ['en', 'th'] as const) test(`visual learning r10 · ${local
     await expect(page.locator('.course-destination')).toHaveCount(2);
     await expect(chart).toHaveCount(0);
     await expect(page.locator('.lesson-path')).toHaveCount(0);
+    if (R11) {
+      await expect(page.locator('[data-course-scene="luau"] .course-bridge-preview')).toHaveAttribute('src', /luau-bridge/);
+      await expect(page.locator('[data-course-scene="luau"] .course-bridge-preview')).toHaveJSProperty('naturalWidth', 1600);
+      await expect(page.locator('[data-course-scene="luau"] .revised-friend-art')).toHaveCount(0);
+      await expect(page.locator('[data-course-scene="posn"] .course-trace-world')).toHaveCount(3);
+      for (const [scene, guide] of [['meadow','wun'], ['garden','tumtum'], ['train','tao']]) {
+        await expect(page.locator(`[data-course-scene="posn"] [data-world="${scene}"] .revised-friend-art`)).toHaveAttribute('src', new RegExp(guide!));
+      }
+      const portraits = await page.locator('[data-course-scene="posn"] .revised-friend-art').evaluateAll(nodes => nodes.map(node => { const box = node.getBoundingClientRect(); return { left: box.left, right: box.right }; }).sort((a,b) => a.left - b.left));
+      for (let index = 1; index < portraits.length; index++) expect(portraits[index - 1]!.right, 'course guides have separate silhouettes').toBeLessThanOrEqual(portraits[index]!.left);
+    }
     await shot(page, info, locale, '02-course-choice', 'Choose a course first', 'Location: Student > Courses. Inspect the two course choices. Expected: no module map or lesson list appears before a course is selected.');
+    if (R11) {
+      await page.locator('[data-course-scene="posn"]').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await shot(page, info, locale, '02b-posn-preview', 'POSN preview uses its real three worlds', 'Location: course choice > POSN. Expected: Wun with the meadow, Tumtum with the garden, Captain Tao with the train; Luau separately depicts the actual bridge-world renderer. Art describes the course, never its unlock state.');
+    }
     await page.locator('.course-destination[href*="course=' + LUAU_COURSE + '"]').click();
     await expect(chart).toBeVisible();
     await expect(chart.locator('.island-stop')).toHaveCount(5);
+    if (R11) {
+      await expect(chart.locator('.chart-key .revised-friend-art')).toHaveCount(0);
+      await expect(chart.locator('.island-lesson-summary')).toHaveCount(5);
+      for (const summary of await chart.locator('.island-lesson-summary').all()) {
+        await expect(summary).toBeVisible();
+        await expect(summary.locator('b')).not.toBeEmpty();
+        await expect(summary.locator('span')).not.toBeEmpty();
+      }
+    }
     await expect(chart).not.toHaveAttribute('data-focused', 'true');
     await expect(page.locator('.course-map-unit')).toHaveCount(0);
     await expect(page.locator('.lesson-path')).toHaveCount(0);
-    await expect(chart.locator('.island-flat-art').first()).toHaveJSProperty('naturalWidth', 768);
+    await expect(chart.locator('.island-flat-art').first()).toHaveJSProperty('naturalWidth', R11 ? 1600 : 768);
     await expect(chart).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
     await chart.locator('.island-atlas').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
     await shot(page, info, locale, '02-world', 'Modules for the selected course', 'Location: Student > Courses > Luau. Inspect five named island links and the module selector. Expected: only Luau modules appear; POSN modules are not mixed into this map.');
+    if (R11) {
+      const target = chart.locator(`.island-stop[href*="unit=${MODULE5}"]`);
+      const title = await target.locator('.island-caption strong').innerText();
+      await page.mouse.move(0, 0);
+      await target.focus();
+      await expect(chart.locator('.module-preview h3')).toHaveText(title);
+      await expect(chart.locator('.module-preview-copy ol > li')).toHaveCount(3);
+      await expect(chart.locator('.module-preview-open')).toHaveAttribute('href', new RegExp(`unit=${MODULE5}`));
+      await expect(chart.locator('.module-preview-art')).toHaveAttribute('data-scene', 'bridge');
+      await expect(chart.locator('.module-preview-art .revised-friend-art')).toHaveCount(0);
+      await chart.locator('.module-preview').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await shot(page, info, locale, '02c-module-details', 'Focused module shows actual lesson detail', 'Location: Luau overview > focus Module 5 island, then inspect its detail panel. Expected: matching module title, first three actual lesson titles, progress and direct Explore link; the preview uses the Luau bridge, with no unrelated island host.');
+    }
     await chart.locator(`.island-stop[href*="unit=${MODULE5}"]`).click();
     await expect(page).toHaveURL(new RegExp(`unit=${MODULE5}`));
     await expect(chart).toHaveCount(0);
@@ -81,7 +119,12 @@ for (const locale of ['en', 'th'] as const) test(`visual learning r10 · ${local
     await expect(locked).toBeVisible();
     await locked.scrollIntoViewIfNeeded(); await locked.click();
     await expect(page.locator('.lesson-lock-hint[role="status"]')).toBeVisible();
-    await expect(locked.locator('.trail-island > img')).toHaveJSProperty('naturalWidth', 768);
+    await expect(locked.locator('.trail-island > img')).toHaveJSProperty('naturalWidth', R11 ? 1600 : 768);
+    if (R11) {
+      await expect(locked.locator('.trail-island')).toHaveAttribute('data-scene', 'bridge');
+      await expect(locked.locator('.trail-companion')).toHaveCount(0);
+      await expect(locked.locator('.trail-scene-intro')).toBeVisible();
+    }
     await shot(page, info, locale, '04-locked-lessons', 'Illustrated locked lessons', 'Location: Module 5 → Explore this island → first locked lesson. Inspect illustration, lesson name and explanation. Expected: pressing a locked lesson explains its state without navigating or attempting to open it. This is a mocked access state, not an access-control test.');
     await page.locator('.course-map-unit > .island-all').click();
     await expect(page).not.toHaveURL(/unit=/);
@@ -90,7 +133,7 @@ for (const locale of ['en', 'th'] as const) test(`visual learning r10 · ${local
     await chart.locator('.atlas-toolbar select').selectOption('e1000000-0000-4000-8000-000000000001');
     const open = page.locator('.lesson-path a.lesson-tile').first(); await open.scrollIntoViewIfNeeded();
     await expect(open).toHaveAttribute('href', /\/learn\/lesson\//);
-    await expect(open.locator('.trail-island > img')).toHaveJSProperty('naturalWidth', 768);
+    await expect(open.locator('.trail-island > img')).toHaveJSProperty('naturalWidth', R11 ? 1600 : 768);
     await shot(page, info, locale, '05-open-lessons', 'Illustrated open lesson path', 'Location: World overview → select Module 1 → Explore. Inspect open lesson artwork, title, state and action. Expected: genuine lesson links retain the selected class context; returning to overview clears only the unit selection.');
 
     await page.locator('a.course-all').click();
@@ -130,6 +173,21 @@ for (const locale of ['en', 'th'] as const) test(`visual learning r10 · ${local
       expect(box!.y + box!.height).toBeLessThanOrEqual(safeBottom);
     }
     await shot(page, info, locale, '07-route-end', 'End of the selected module', 'Location: last stop on the lesson trail. Expected: lesson labels and final marker fit, the route ends here rather than promising more unavailable lessons.');
+    if (R11) {
+      // The opaque exam slugs cannot safely be assigned art by keyword or array index.
+      // Check all lesson stops in each actual topic module, not only its first picture.
+      for (const [suffix, scene, guide, total] of [['4','meadow','wun',16], ['5','garden','tumtum',20], ['6','train','tao',1]] as const) {
+        const module = `e1310000-0000-4000-8000-00000000000${suffix}`;
+        await page.goto(`${BASE}/learn/courses?course=${POSN_COURSE}&unit=${module}`);
+        await expect(page.locator('.lesson-path .trail-island')).toHaveCount(total);
+        await expect(page.locator(`.lesson-path .trail-island[data-scene="${scene}"]`)).toHaveCount(total);
+        await expect(page.locator('.lesson-path .trail-companion .revised-friend-art')).toHaveCount(total);
+        for (const art of await page.locator('.lesson-path .trail-companion .revised-friend-art').all()) await expect(art).toHaveAttribute('src', new RegExp(guide));
+        await expect(page.locator('.lesson-path .trail-scene-intro').first()).toBeVisible();
+        await page.locator('.lesson-path .trail-stop').first().evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await shot(page, info, locale, `08${suffix}-${scene}-guide`, `${guide} introduces the matching lesson world`, `Location: POSN topic module ${module}. Expected: all ${total} lesson stops use ${scene} imagery with ${guide}, and the introduction describes that scene’s real learning action. No random character or rotating island fallback; native locked/open controls remain intact.`);
+      }
+    }
     expect(mock.unexpected, 'every backend request must be explicitly mocked').toEqual([]);
     expect(errors).toEqual([]);
     // The separate account card must remain readable on the same actual review viewport.
@@ -137,6 +195,7 @@ for (const locale of ['en', 'th'] as const) test(`visual learning r10 · ${local
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'account card fits viewport').toBe(true);
     await expect(page.getByText('demo.admin.a@example.test', { exact: false })).toBeVisible();
     record.checks = ['mock form sign-in', 'illustrated course choices', 'five Luau / three POSN module scopes', 'course switching and browser Back', 'Module 5 direct journey/focus', 'overview return', 'locked explanation', 'open lesson links', '44px touch targets and hit ownership', 'reduced-motion legacy deep link', 'no unknown API requests', 'no page errors'];
+    if (R11) (record.checks as string[]).push('actual Luau bridge preview / three-world POSN preview', 'always-visible module lesson count and first lesson', 'focused module real lesson detail', 'all 37 POSN guide/image assignments', 'no unrelated host on Luau lessons');
     record.passed = true;
   } finally {
     record.passed ??= false;

@@ -1,39 +1,47 @@
 {
-  "source": "R7 props-r3 islands and current characters-r2; actual runtime paused at each stop",
-  "propsManifestSha256": "c9ebb4146c060545d76d1cc4a20dde647155e3585924d83ee86c706498ad03e7",
+  "source": "Current props-r3 islands and characters-r2; actual runtime paused at each stop",
+  "propsManifestSha256": "33880a61d4b91cba874fd8552a0c31a6ea1700a91b313a9ee19ef65cd7c0295f",
   "reproduce": "node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output> [friend]; python scripts/art/encode-login-portraits.py <output> [friend]",
   "assets": [
     {
       "friend": "wun",
       "width": 1800,
       "height": 1600,
-      "bytes": 134028,
-      "sha256": "e54e93b29fffa29a34c7f886c2a8ca2e6a96a3328c79d35437e305a9ab2da2cd",
-      "renderSha256": "4c54ee629176ae6045923bf08f7afa30bbad32dee1acb773980bdb4ef7aa57ea"
+      "bytes": 130138,
+      "sha256": "4406babc5fd206621cf46f55f38a0c287b7e4400d5a8cc226bf5ad668e4fc191",
+      "renderSha256": "c9b03bba891f430611853ba416147f6df0a36fbf3d3e4442710936cc0edd63e1",
+      "characterSource": "characters-r2/wun.glb",
+      "characterSha256": "d67fe2d0b8f17494aff112db38535fa26a6afe5a2ba8649d32114f6a647b6a77"
     },
     {
       "friend": "tumtum",
       "width": 1800,
       "height": 1600,
-      "bytes": 97152,
-      "sha256": "55c79f5188170057853840c767e189e0fa80c9ebfbea379d68d9fa9df6de11ee",
-      "renderSha256": "00fb5a3f8089ee01542561c5ce13ca5bc0073b335035d52ad93baf8c8af9778e"
+      "bytes": 97824,
+      "sha256": "edcb92617b33d03e7e418b99885c62cbff77cbc7ab7444acc198fe93bfac4917",
+      "renderSha256": "53a57c7da398392fcd46612b2e5383b04a62b7d6c965dbbfd6a51f6a6b7286f8",
+      "characterSource": "characters-r2/tumtum.glb",
+      "characterSha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0"
     },
     {
       "friend": "tao",
       "width": 1800,
       "height": 1600,
-      "bytes": 139582,
-      "sha256": "99d7eba64eb8d1d231b30784353cb997291951ee4d51e3794d5792932cf0282b",
-      "renderSha256": "957771dd90e810b0beeda6c2096ae283c51403bd58f0e98e9067ee980039397d"
+      "bytes": 136664,
+      "sha256": "ea2b157398bf82c745d6bfa96d15242d392bd4d68d60be307e91154f5f7ea915",
+      "renderSha256": "1e134e1bfa6afe6da3ef4dd77649bb2759edf191b16076dc65debf6c2c933b97",
+      "characterSource": "characters-r2/tao.glb",
+      "characterSha256": "8d0dca235c1743fa21c3d78857b48be62ef7965430ece773c62d06374f7358b3"
     },
     {
       "friend": "mok",
       "width": 1800,
       "height": 1600,
-      "bytes": 72210,
-      "sha256": "3997341b21840e42230cf4a11e90e28b565355203cac2eeed517ab0c00bd6b6f",
-      "renderSha256": "329cc6bbb75086c028acb2f434f9ec99f02a557f3e4db6782be206de220b0f2e"
+      "bytes": 71238,
+      "sha256": "ad7084e3a13cdf9dedd134d2e9836104b5a48c170b0b409a9753fe43838248c5",
+      "renderSha256": "e69db2a8ca5985c73e6b2b0258f982ff4cd373981e0854cf50fcef2899fd47c6",
+      "characterSource": "characters-r2/mok.glb",
+      "characterSha256": "ed916ab9105b9d59ebcfc28bd3e49ebaadba3d9edc21ec93e1984acfd6e6e63e"
     }
   ]
 }

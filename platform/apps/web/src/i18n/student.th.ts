@@ -1,6 +1,10 @@
 import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
+  courseSceneSummary: { luau: 'เขียน Luau เพื่อซ่อมสะพาน สร้างเหตุการณ์ และบันทึกคะแนนของผู้เล่น', posn: 'ตามโค้ดทีละขั้น ผ่านค่าของวุ้น แถวปลูกของตุ้มตุ้ม และขบวนรถของกัปตันเต่า', other: 'สำรวจบทเรียนที่ครูเตรียมไว้ให้ในหลักสูตรนี้' },
+  lessonSceneIntro: { bridge: 'สร้าง รัน แล้วสำรวจผลของโค้ดในโลกสะพานของเรา', meadow: 'ช่วยวุ้นติดตามค่าที่เปลี่ยนไปทีละขั้น', garden: 'ปลูกกับตุ้มตุ้ม ตามแถวรอบนอกและแต่ละขั้นของรอบใน', train: 'ตรวจแต่ละตำแหน่งในอาร์เรย์กับกัปตันเต่าและขบวนรถไฟ', unknown: 'อ่านภารกิจ แล้วลองทำโจทย์ของบทเรียนนี้' },
+  lessonSceneName: { bridge: 'โลกโค้ดของเรา', meadow: 'ทุ่งของวุ้น', garden: 'สวนของตุ้มตุ้ม', train: 'สถานีของกัปตันเต่า', unknown: 'บทเรียนของเรา' },
+  modulePreview: 'ในโมดูลนี้', moduleTopics: 'จุดหมายแรกของเรา', moduleNextOpen: 'บทเรียนถัดไปที่เปิดแล้ว', moduleAllDone: 'เรียนครบแล้ว เลือกจุดหมายเพื่อฝึกอีกครั้งได้เลย',
   courseDestinationModules: (count: number) => `${count} โมดูล`,
   courseDestinationLessons: (count: number) => `${count} บทเรียน`,
   courseDestinationOpen: 'สำรวจโมดูล',

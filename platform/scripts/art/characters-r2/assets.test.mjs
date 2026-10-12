@@ -18,7 +18,7 @@ function glb(path,base=root) {
 function geometryOnly({doc,bin}) {
  doc=structuredClone(doc);delete doc.images;delete doc.textures;delete doc.samplers;doc.materials=[];
  for(const m of doc.meshes)for(const p of m.primitives)delete p.material;
- doc.extensionsRequired=(doc.extensionsRequired??[]).filter(e=>e!=='KHR_texture_basisu');
+ doc.extensionsRequired=(doc.extensionsRequired??[]).filter(e=>!['KHR_texture_basisu','EXT_texture_webp'].includes(e));
  const raw=Buffer.from(JSON.stringify(doc)),json=Buffer.alloc(Math.ceil(raw.length/4)*4,32);json.set(raw);
  const b=Buffer.alloc(28+json.length+bin.length);b.write('glTF');b.writeUInt32LE(2,4);b.writeUInt32LE(b.length,8);
  b.writeUInt32LE(json.length,12);b.write('JSON',16);json.copy(b,20);b.writeUInt32LE(bin.length,20+json.length);b.write('BIN\0',24+json.length);bin.copy(b,28+json.length);
@@ -28,6 +28,17 @@ function bounds(root) {
  root.updateMatrixWorld(true);const b=new Box3(),v=new Vector3();
  root.traverse(o=>{if(o.isMesh){o.skeleton?.update();for(let i=0;i<o.geometry.attributes.position.count;i++)b.expandByPoint(o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld));}});
  return b;
+}
+function textureSize(a, image) {
+ const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset??0,(v.byteOffset??0)+v.byteLength);
+ if(image.mimeType==='image/ktx2') {
+  expect(b.subarray(0,12).toString('hex')).toBe('ab4b5458203230bb0d0a1a0a');return [b.readUInt32LE(20),b.readUInt32LE(24)];
+ }
+ expect(image.mimeType).toBe('image/webp');expect(b.toString('ascii',0,4)).toBe('RIFF');expect(b.toString('ascii',8,12)).toBe('WEBP');
+ const type=b.toString('ascii',12,16);
+ if(type==='VP8X')return [1+b.readUIntLE(24,3),1+b.readUIntLE(27,3)];
+ if(type==='VP8L'){const bits=b.readUInt32LE(21);return [1+(bits&0x3fff),1+((bits>>>14)&0x3fff)];}
+ expect(type).toBe('VP8 ');return [b.readUInt16LE(26)&0x3fff,b.readUInt16LE(28)&0x3fff];
 }
 it('gives Wun a continuously receding lower chest without the former belly shelf',async()=>{
  await MeshoptDecoder.ready;
@@ -85,9 +96,8 @@ it.each(manifest.assets)('$file retains identity clips, compact textures, volume
  expect(doc.meshes.flatMap(m=>m.primitives)).toHaveLength(1);
  const triangles=doc.meshes.flatMap(m=>m.primitives).reduce((sum,p)=>sum+doc.accessors[p.indices].count/3,0);
  expect(triangles).toBe(row.triangles);expect(triangles).toBeLessThanOrEqual(16000);
- expect(doc.extensionsRequired).toContain('EXT_meshopt_compression');expect(doc.extensionsRequired).toContain('KHR_texture_basisu');
- const view=doc.bufferViews[doc.images[0].bufferView],image=bin.subarray(view.byteOffset,view.byteOffset+view.byteLength);
- expect(image.subarray(0,12).toString('hex')).toBe('ab4b5458203230bb0d0a1a0a');expect([image.readUInt32LE(20),image.readUInt32LE(24)]).toEqual([1024,1024]);
+ expect(doc.extensionsRequired).toContain('EXT_meshopt_compression');expect(doc.extensionsRequired).toContain(doc.images[0].mimeType==='image/webp'?'EXT_texture_webp':'KHR_texture_basisu');
+ expect(textureSize(asset,doc.images[0])).toEqual([1024,1024]);
  await MeshoptDecoder.ready;
  const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
  expect(model.animations.map(a=>a.name).sort()).toEqual(expected[name]);
@@ -124,9 +134,9 @@ it('keeps the complete active login download within the transfer cap',()=>{
  const old=JSON.parse(readFileSync(new URL('runtime/manifest.json',root),'utf8'));
  const replaced=new Set([...manifest.assets.map(a=>a.file),'engine.glb','carriage.glb','dock.glb','meadow.glb','garden.glb','train.glb','fog.glb','beacon.glb','young.glb']);
  const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file),'traveller/traveller.glb','slime-r2/young.glb',...['dock','meadow','garden','train','fog','beacon'].map(n=>'props-r3/'+n+'.glb')];
- let bytes=0,textureBytes=0;
+ let bytes=0;
  const assets=[...files.map(path=>glb(path)),...['engine.glb','cart.glb'].map(path=>glb(path,new URL('train-r2/',root)))];
- for(const a of assets){bytes+=a.bytes.length;for(const image of a.doc.images??[]){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
+ for(const a of assets)bytes+=a.bytes.length;
  const stills=JSON.parse(readFileSync(new URL('revised-stills/manifest.json',root),'utf8'));
  bytes+=stills.assets.reduce((sum,a)=>sum+readFileSync(new URL('revised-stills/'+a.file,root)).length,0);
  expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);// GPU residency is checked per visible stop below; hidden textures are evicted.
@@ -170,7 +180,7 @@ it('keeps each visible stop below the conservative 24MiB GPU texture cap', () =>
  for(let stop=0;stop<6;stop++) {
   const files=[...common,...cast[stop],...environment.filter((_,i)=>Math.abs(i-stop)<=1).map(n=>'props-r3/'+n+'.glb')];
   let bytes=0;
-  for(const path of files) { const a=glb(path); for(const image of a.doc.images??[]) { const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset); bytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3; } }
+  for(const path of files) { const a=glb(path); for(const image of a.doc.images??[]) { const [width,height]=textureSize(a,image);bytes+=width*height*4*4/3; } }
   expect(bytes,`stop ${stop} resident textures, including mipmaps`).toBeLessThan(24*1024*1024);
  }
 });

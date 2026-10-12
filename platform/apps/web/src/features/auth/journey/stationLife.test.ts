@@ -31,7 +31,7 @@ it('keeps the traveller aboard, freezes motion, greets once on arrival and retur
   life.dispose(); materials.forEach(m => m.dispose()); geometries.forEach(g => g.dispose());
 });
 
-it('walks to both soil beds with the sheet open, freezes on pause, and walks home', () => {
+it('walks to both soil beds, finishes planting, celebrates once, freezes on pause, and walks home', () => {
   const models = Object.fromEntries(MODEL_NAMES.map(name => {
     const scene = new THREE.Group(), body = new THREE.Mesh(new THREE.BoxGeometry(1, 2, 1), new THREE.MeshStandardMaterial());
     body.name = 'body'; scene.add(body); return [name, { scene, animations: [] }];
@@ -55,10 +55,18 @@ it('walks to both soil beds with the sheet open, freezes on pause, and walks hom
     expect(actor.position.z).toBeCloseTo(.3 - Math.floor(step / 3) * 1.2);
   }
   demo = { ...demo, completed: 6, running: false };
+  const lastPlant = actor.position.clone();
   life.tick(3, .1, 2, false, 2, demo, []);
+  expect(actor.userData.motion).toBe('fits');
+  expect(life.gardenActive).toBe(true);
+  expect(actor.position.equals(lastPlant)).toBe(true);
+  life.tick(3, 8, 2, true, 2, demo, []);
+  expect(actor.userData.motion).toBe('fits');
   expect(actor.position.equals(home)).toBe(false);
-  for (let n = 0; n < 10; n++) life.tick(3 + n / 10, .1, 2, false, 2, demo, []);
+  for (let n = 0; n < 26; n++) life.tick(3 + n / 10, .1, 2, false, 2, demo, []);
   expect(actor.position.distanceTo(home)).toBeLessThan(.001);
+  expect(actor.userData.motion).toBe('idle');
+  expect(life.gardenActive).toBe(false);
   const seeds = islands[2]!.getObjectByName('planted-seeds') as THREE.InstancedMesh;
   expect(seeds.count).toBe(6);
   for (let i = 0; i < 6; i++) {

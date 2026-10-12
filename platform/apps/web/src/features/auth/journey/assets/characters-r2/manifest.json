@@ -31,8 +31,8 @@
     },
     {
       "file": "tumtum.glb",
-      "sha256": "59faea81ec6e52bbc597fe3ee6c1dce65154c95dfb70a0e3bea7c2c65ea105a6",
-      "bytes": 496224,
+      "sha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0",
+      "bytes": 464144,
       "sourceSha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
       "triangles": 14775,
       "primitives": 1,
@@ -43,21 +43,59 @@
         "idle",
         "look",
         "walk"
-      ]
+      ],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "8",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 8,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "file": "mok.glb",
-      "sha256": "5e7e3fb9e221ef0071780d207241d5f469980424e89ebe787ec63ccade1aa849",
-      "bytes": 162812,
+      "sha256": "ed916ab9105b9d59ebcfc28bd3e49ebaadba3d9edc21ec93e1984acfd6e6e63e",
+      "bytes": 137092,
       "sourceSha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
       "triangles": 9174,
       "primitives": 1,
-      "clips": []
+      "clips": [],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 9,
+        "width": 1024,
+        "height": 1024
+      }
     },
     {
       "file": "tao.glb",
-      "sha256": "349d87b825ff8875be9335cbda2839290b798a17908e6d1c2ca1b31734022f4a",
-      "bytes": 361208,
+      "sha256": "8d0dca235c1743fa21c3d78857b48be62ef7965430ece773c62d06374f7358b3",
+      "bytes": 361160,
       "sourceSha256": "aec4e1c9bca1b118e88500714144a5cbc4aa02dec1c8fe5ea388091329c0663b",
       "triangles": 15854,
       "primitives": 1,
@@ -66,7 +104,26 @@
         "load",
         "timetable",
         "wave"
-      ]
+      ],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 9,
+        "width": 1024,
+        "height": 1024
+      }
     }
   ]
 }

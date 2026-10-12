@@ -15,6 +15,7 @@ import { bedGroups, plotLayout, plotSpot } from './gardenLayout.ts';
 import { createStage } from './stage3d.ts';
 import { buildGardenWorld, softTexture } from './gardenWorld.ts';
 import { createMok, createMokModel, type MokFace } from './mok3d.ts';
+import { CharacterMotion, tumtumMotionClips } from '@algorithmics/stage3d/character-motion';
 
 /** Where things land on the canvas, in CSS px from its top left: each clear plot by round, each bed's stake, the cast. */
 export interface GardenLayout {
@@ -112,7 +113,13 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
   // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
   const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
-  outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.012;\n#include <project_vertex>'); };
+  outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `
+    vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+    vec3 viewNormal = normalize(normalMatrix * objectNormal);
+    mvPosition.xy += viewNormal.xy * 0.008;
+    mvPosition.z -= 0.012;
+    gl_Position = projectionMatrix * mvPosition;
+  `); };
   const meshes: THREE.Mesh[] = [];
   const hulls: THREE.Mesh[] = [];
   tumtum.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh); });
@@ -151,17 +158,10 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
     [-1, 1].forEach((side, i) => place(lids!, i, side * EYE_X, EYE_UP, 0.02, [1.25, 1, 0.6]));
     lids.visible = false; head.add(lids);
   }
-  const mixer = new THREE.AnimationMixer(tumtum); mixerRef = mixer; tumtumRef = tumtum; outlineRef = outline;
-  // The clips' key parts (the Meshy clips run 5-11 s): the crouch to plant, the jump, the head scratch, the wave; the sway loops.
-  const FPS = 30;
-  const cut = (name: string, from: number, to: number, speed: number) => {
-    const whole = THREE.AnimationClip.findByName(gltf.animations, name); if (!whole) return null;
-    const action = mixer.clipAction(THREE.AnimationUtils.subclip(whole, `${name}-cut`, Math.round(from * FPS), Math.round(to * FPS), FPS));
-    action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; action.timeScale = speed; return action;
-  };
-  const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'idle');
-  const actions = { idle: idleClip ? mixer.clipAction(idleClip) : null, plant: cut('plant', 0.3, 1.5, 2.5), fits: cut('fits', 0.6, 1.9, 1.4), look: cut('look', 0.3, 2.2, 1.5), wave: cut('wave', 0.6, 2.4, 1.2) };
-  let playing: THREE.AnimationAction | null = null;
+  const motion = new CharacterMotion(tumtum, tumtumMotionClips(gltf.animations));
+  mixerRef = motion.mixer; tumtumRef = tumtum; outlineRef = outline;
+  const actions = { idle: 'idle', plant: 'plant', fits: 'fits', look: 'look', wave: 'wave' } as const;
+  let playing: string | null = null;
   // His blink every few seconds, and the happy squint for a moment after a fitting answer (set at the react).
   let blinkClock = 0; let happyUntil = 0;
   const blink = (dt: number, now: number) => {
@@ -170,16 +170,21 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
     const happy = now < happyUntil; const closed = blinkClock % 4.2 < 0.12;
     lids.visible = happy || closed; lids.scale.y = happy ? 0.55 : 1;
   };
-  // When the one-shot clip playing now has run its length (then he settles back into the sway); 0 while the sway plays.
-  let oneShotUntil = 0; let waveNext = false;
-  const play = (action: THREE.AnimationAction | null, fade = 0.18) => {
-    if (!action || action === playing) return;
-    action.reset().setEffectiveWeight(1).play(); if (playing) playing.crossFadeTo(action, fade, false); playing = action;
-    oneShotUntil = action === actions.idle ? 0 : performance.now() + (action.getClip().duration / Math.abs(action.timeScale || 1)) * 1000;
-    canvas.dataset.clip = action.getClip().name.replace('-cut', '');
+  // The mark updates immediately. Its gesture waits for the hand to leave the soil, so a checked value
+  // never cuts the gardener from the bottom of his crouch straight into the middle of a jump.
+  let pendingReaction: string | null = null; let waveNext = false; let gestureRun = 0;
+  const play = (action: string, fade = .28, restart = false) => {
+    if (playing === actions.plant && !motion.finished && action !== actions.plant) { pendingReaction = action; return; }
+    if (action === playing && !restart) return;
+    motion.play(action, { fade, restart, once: action !== actions.idle }); playing = action;
+    canvas.dataset.clip = action;
+    const run = ++gestureRun;
+    if (action !== actions.idle) stage.animate(() => run === gestureRun && !motion.finished);
   };
-  // Advances the clips; a finished one-shot hands back to the sway (by time, not the mixer's event).
-  const advance = (dt: number) => { mixer.update(dt); if (oneShotUntil && performance.now() >= oneShotUntil && phase !== 'act') { const next = waveNext ? actions.wave : actions.idle; waveNext = false; play(next, 0.3); } };
+  const advance = (dt: number) => {
+    motion.advance(dt);
+    if (motion.finished) { const next = pendingReaction ?? (waveNext ? actions.wave : actions.idle); pendingReaction = null; waveNext = false; play(next, .3); }
+  };
   play(actions.idle, 0);
   // The idle clip runs at the stage's 24 fps idle cap.
   // Life between beats (playbook L1, L2): a slow look along the path, and a turn toward the child's pointer over the island.
@@ -291,7 +296,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
     tumtumRow = row;
     const start = performance.now();
     if (neighbour) {
-      stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); tumtum.position.lerpVectors(from, to, t); tumtum.position.y = to.y + Math.sin(t * Math.PI * 3) * 0.05; return t < 1; });
+      stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); const eased = t * t * (3 - 2 * t); tumtum.position.lerpVectors(from, to, eased); tumtum.position.y = to.y + Math.sin(t * Math.PI) ** 2 * .035; return t < 1; });
     } else {
       puffAt(from);
       let arrived = false;
@@ -335,7 +340,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
   // Mok calm and upright, no squint, no queued wave, and any one-shot clip back to the sway before the act's crouch.
   const freshBeat = () => {
     if (!lifted) moodOf('calm');
-    whoaUntil = 0; tumbleId++; mok.rotation.z = 0; happyUntil = 0; waveNext = false;
+    whoaUntil = 0; tumbleId++; mok.rotation.z = 0; happyUntil = 0; waveNext = false; pendingReaction = null;
     if (playing && playing !== actions.idle && playing !== actions.plant) play(actions.idle, 0.1);
   };
 
@@ -494,7 +499,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
         // The neutral act: the same crouch-and-plant for any value (a quicker dip for any other line's drip).
         const started = phaseAt;
         freshBeat();
-        if (actions.plant) { actions.plant.timeScale = act === 'work' ? 3.4 : 2.5; const before = playing === actions.plant ? null : playing; playing = null; play(actions.plant, 0.12); before?.fadeOut(0.12); }
+        // The pose phrase keeps its full reach/contact/recovery duration; scoring
+        // can complete sooner and its reaction waits for the neutral pose.
+        play(actions.plant, .2, true);
         stage.animate(() => phase === 'act' && performance.now() - started < (act === 'work' ? 360 : 480));
       } else if (phase === 'react') {
         // The react, by the mark only: a happy jump for fits, a head scratch for look again; otherwise he stands back up.
@@ -520,12 +527,12 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
     },
     finale() {
       scenery.celebrate();
-      if (actions.wave) { const before = playing; playing = null; play(actions.wave, 0.2); if (before !== actions.wave) before?.fadeOut(0.2); }
+      play(actions.wave, .3, true);
     },
     replay(row) {
       const redraw = () => { if (lastWorld && lastDirector) api.update(lastWorld, lastDirector); };
       // Stop: the garden is back to the child's own state at once (a pending react never fires).
-      if (row === null) { replayGen++; if (replayRow >= 0) { replayRow = -1; replayPhase = 'act'; redraw(); } return; }
+      if (row === null) { replayGen++; pendingReaction = null; if (replayRow >= 0) { motion.play(actions.idle); playing = actions.idle; canvas.dataset.clip = actions.idle; gestureRun++; replayRow = -1; replayPhase = 'act'; redraw(); } return; }
       // A later box of the same round plays nothing new.
       if (row === replayRow || !lastWorld) return;
       const gen = ++replayGen;
@@ -534,7 +541,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: { tumtum: s
       freshBeat();
       const to = plotSpot(Math.max(0, row - lastWorld.given)); stage.focus(aim(to)); moveTumtum(row); floatLantern(to);
       replayRow = row; replayPhase = 'act'; redraw();
-      if (actions.plant) { actions.plant.timeScale = 2.5; const before = playing === actions.plant ? null : playing; playing = null; play(actions.plant, 0.12); before?.fadeOut(0.12); }
+      play(actions.plant, .2, true);
       // The stage runs a new tick at once, so the start time is set before it.
       const replayAtStart = performance.now();
       stage.animate((_, now) => gen === replayGen && now - replayAtStart < REPLAY_ACT_MS);

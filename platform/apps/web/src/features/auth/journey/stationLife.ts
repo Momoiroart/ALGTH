@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { outlineCharacter, type JourneyModels } from './models';
-import { demoStepMs, type DemoFrame } from './demo';
+import { demoStepMs, demoTotal, GARDEN_TRAVEL_SECONDS, GARDEN_PLANT_SECONDS, GARDEN_CELEBRATE_SECONDS, type DemoFrame } from './demo';
+import { CharacterMotion, tumtumMotionClips } from '@algorithmics/stage3d/character-motion';
 
 export type StationLife = ReturnType<typeof dressStations>;
 /** Fit in metres without editing a GLB, its skeleton or its animation tracks. */
@@ -54,6 +55,8 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   };
   actors[1] = addActor(models.wun, 1, 2.05, -.8, 1.2);
   actors[2] = addActor(models.tumtum, 2, 2.1, -.7, 1.7);
+  const gardener = new CharacterMotion(actors[2]!.children[0]!, tumtumMotionClips(models.tumtum.animations));
+  gardener.play('idle', { fade: 0 });
   actors[3] = addActor(models.tao, 3, 2, -.45, 2.7);
   for (const [index, name] of [[1, 'wun'], [2, 'tumtum'], [3, 'tao']] as const) actors[index]!.name = `${name}-friend`;
   // Full-volume cloud, sharing the same abort/disposal path as every friend.
@@ -111,6 +114,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
   const puff = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.12, 7, 5)), puffMaterial, 6); puff.frustumCulled = false; islands[2]!.add(puff);
   const dummy = new THREE.Object3D(), offset = new THREE.Matrix4(), wheelTurn = new THREE.Matrix4();
   let previousRun = -1, previousStep = -1, gardenAge = 0, trainAge = 0, wasGardening = false;
+  let celebrationAge = 0, celebrating = false, gardenReturning = false;
   const gardenHome = actors[2]!.position.clone(), gardenFrom = gardenHome.clone(), gardenTo = gardenHome.clone();
   // environment.py soil terraces, converted from Blender Z-up to glTF Y-up.
   const seedAt = (index: number, count: number) => new THREE.Vector3(count === 1 ? 0 : -1.2 + index % count * 2.4 / (count - 1), .45 + Math.floor(index / count) * .09, .95 - Math.floor(index / count) * 1.2);
@@ -137,14 +141,21 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       actors[3]!.rotation.y += (angle - actors[3]!.rotation.y) * (1 - Math.exp(-delta * 7));
     }
     const gardening = demo?.station === 2 && demo.running;
-    if (gardening && (newStep || !wasGardening) || !gardening && wasGardening) {
+    const gardenDone = demo?.station === 2 && !demo.running && step === demoTotal(2, demo.count);
+    if (gardening && (newStep || !wasGardening)) {
+      celebrating = false; gardenReturning = false;
       gardenFrom.copy(actors[2]!.position); gardenAge = 0;
-      if (gardening) { gardenTo.copy(seedAt(step, demo.count)); gardenTo.y = .27; gardenTo.x += .25; gardenTo.z -= .65; }
-      else gardenTo.copy(gardenHome);
+      gardenTo.copy(seedAt(step, demo.count)); gardenTo.y = .27; gardenTo.x += .25; gardenTo.z -= .65;
+    }
+    if (!frozen && gardenDone && wasGardening) { celebrating = true; celebrationAge = 0; }
+    if (celebrating && !frozen) celebrationAge += delta;
+    const goHome = !gardening && (!gardenDone || celebrating && celebrationAge >= GARDEN_CELEBRATE_SECONDS);
+    if (goHome && !gardenReturning) {
+      celebrating = false; gardenReturning = true; gardenFrom.copy(actors[2]!.position); gardenTo.copy(gardenHome); gardenAge = 0;
     }
     if (!frozen) gardenAge += delta;
-    const travel = Math.min(1, gardenAge / .85), ease = travel * travel * (3 - 2 * travel);
-    const movingGarden = travel < 1 && gardenFrom.distanceToSquared(gardenTo) > .001;
+    const travel = Math.min(1, gardenAge / GARDEN_TRAVEL_SECONDS), ease = travel * travel * (3 - 2 * travel);
+    const movingGarden = !celebrating && travel < 1 && gardenFrom.distanceToSquared(gardenTo) > .001;
     if (!frozen) {
       actors[2]!.position.lerpVectors(gardenFrom, gardenTo, ease);
       const angle = movingGarden ? Math.atan2(gardenTo.x - gardenFrom.x, gardenTo.z - gardenFrom.z) : gardening ? -.35 : 0;
@@ -154,6 +165,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     if (focus === 2 && taps[2] === 1 && !demo?.running && !movingGarden) actions[1] = 'look';
     else if (focus !== null && !demo?.running && !movingGarden && (taps[focus] ?? 0) > 1) actions[Math.max(0, focus - 1)] = 'wave';
     clips.forEach((entry, i) => {
+      if (i === 1) return; // Tumtum's complete planting/celebration phrases share one interruption-safe controller.
       const name = actions[i]!, cut = name !== entry.last || i !== 1 && newStep && demo?.running && i === demo.station - 1;
       if (cut && !frozen) {
         const clip = entry.clips.find(c => c.name === name) ?? entry.clips[0];
@@ -166,6 +178,12 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
       }
       if (!frozen && (i < 3 ? station === i + 1 : station === 1)) entry.mixer.update(delta);
     });
+    if (!frozen && station === 2) {
+      const name = celebrating ? 'fits' : movingGarden ? 'walk' : gardening ? 'plant' : actions[1]!;
+      gardener.play(name, { once: name === 'plant' || name === 'fits', duration: name === 'plant' ? GARDEN_PLANT_SECONDS : undefined });
+      gardener.advance(delta);
+      actors[2]!.userData.motion = name;
+    }
     if (!frozen && focus === null) {
       slimes.forEach((slime, i) => { const hop = Math.max(0, Math.sin(seconds * 2.2 - i * .7)); slime.position.y = .27 + hop * .18; });
       actors[1]!.rotation.y = Math.sin(seconds * .5) * .08 + pointer.x * .12;
@@ -181,7 +199,7 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     }
     leaf.instanceMatrix.needsUpdate = true;
     // Planting feedback belongs to Run, not to the idle introduction.
-    const phase = gardenAge - 2.1, puffing = !frozen && gardening && phase >= 0 && phase < .5 && station === 2;
+    const phase = gardenAge - (GARDEN_TRAVEL_SECONDS + 1.1), puffing = !frozen && gardening && phase >= 0 && phase < .5 && station === 2;
     puff.visible = puffing;
     if (puffing) for (let i = 0; i < 6; i++) {
       const angle = i * Math.PI / 3; dummy.position.copy(seedAt(step, demo!.count)).add(new THREE.Vector3(Math.cos(angle) * phase, .1 + phase * .8, Math.sin(angle) * phase));
@@ -214,7 +232,10 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     train.userData.completed = step;
     previousRun = demo?.run ?? -1; previousStep = step; wasGardening = !!gardening;
   }
-  return { actors, slimes, traveller, tick, setOutlines: (visible: boolean) => { outlines.forEach(hull => { hull.visible = visible; }); }, dispose: () => {
+  return { actors, slimes, traveller, tick,
+    get gardenActive() { return wasGardening || celebrating || gardenReturning && gardenAge < GARDEN_TRAVEL_SECONDS && gardenFrom.distanceToSquared(gardenTo) > .001; },
+    setOutlines: (visible: boolean) => { outlines.forEach(hull => { hull.visible = visible; }); }, dispose: () => {
+    gardener.dispose();
     travellerMixer.stopAllAction(); travellerMixer.uncacheRoot(explorer);
     clips.forEach(c => { c.mixer.stopAllAction(); c.mixer.uncacheRoot(c.mixer.getRoot()); });
     skeletons.forEach(s => s.dispose()); skeletons.clear();

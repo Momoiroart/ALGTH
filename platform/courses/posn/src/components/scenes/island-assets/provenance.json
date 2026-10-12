@@ -7,15 +7,15 @@
   "note": "Characters retain corrected reworked assets. Train vehicles retain approved overnight generation; scenery replaced with the detailed local props-r3 family on 12 October. Low and higher tiers use the same compact 9848-triangle library.",
   "files": {
     "tao.glb": {
-      "bytes": 361208,
-      "sha256": "349d87b825ff8875be9335cbda2839290b798a17908e6d1c2ca1b31734022f4a",
+      "bytes": 361160,
+      "sha256": "8d0dca235c1743fa21c3d78857b48be62ef7965430ece773c62d06374f7358b3",
       "clips": [
         "idle",
         "load",
         "timetable",
         "wave"
       ],
-      "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere"
+      "source": "apps/web/src/features/auth/journey/assets/characters-r2/tao.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend."
     },
     "wun.glb": {
       "bytes": 196228,
@@ -40,16 +40,16 @@
       "derivation": "Approved private Meshy task 01a12e32-8074-70dd-9854-c3ffd89a42b3 consumed30; flat body rejected. Local full-volume jelly/face/rooted stem/idle-hop-wave, recovered painted sprout; exact provenance in login slime-r2/manifest.json. No spend for this copy."
     },
     "station-library.glb": {
-      "bytes": 99416,
-      "sha256": "08fcddd715a3966d63539305a1e4cdbdb5a5ded9b8563c14a7eaa01a44c26db7",
+      "bytes": 99364,
+      "sha256": "455b451b689ad7015f8ebfd050d64f33b8851cd78e217a6bb20e63ce89fcd818",
       "clips": [],
-      "source": "Local props-r3/station-library.glb, byte-identical. Original authored station, canopy, detector, foliage and signal; shared vertex-colour material, no texture/downsampling artifacts. See journey/assets/props-r3/manifest.json and scripts/art/props-r3. No new paid generation."
+      "source": "Local props-r3/station-library.glb, byte-identical. R11 separated roof tiles remove coplanar scratching. Original station, canopy, detector, foliage and signal; same 9848 triangles, named parts, transforms and vertex-colour material; no textures or paid generation. See journey/assets/props-r3/manifest.json and scripts/art/props-r3."
     },
     "station-library-low.glb": {
-      "bytes": 99416,
-      "sha256": "08fcddd715a3966d63539305a1e4cdbdb5a5ded9b8563c14a7eaa01a44c26db7",
+      "bytes": 99364,
+      "sha256": "455b451b689ad7015f8ebfd050d64f33b8851cd78e217a6bb20e63ce89fcd818",
       "clips": [],
-      "source": "Local props-r3/station-library.glb, byte-identical. Original authored station, canopy, detector, foliage and signal; shared vertex-colour material, no texture/downsampling artifacts. See journey/assets/props-r3/manifest.json and scripts/art/props-r3. No new paid generation."
+      "source": "Local props-r3/station-library.glb, byte-identical. R11 separated roof tiles remove coplanar scratching. Original station, canopy, detector, foliage and signal; same 9848 triangles, named parts, transforms and vertex-colour material; no textures or paid generation. See journey/assets/props-r3/manifest.json and scripts/art/props-r3."
     },
     "train-engine.glb": {
       "bytes": 380044,

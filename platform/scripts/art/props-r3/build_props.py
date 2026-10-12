@@ -128,15 +128,20 @@ def basket(x,y,z,s=.3,fruit=True):
    sphere('longan',(x+dx,y+dy,z+.26+dz),(.11,.11,.115),'gold',2)
    leaf('longan-leaf',(x+dx+.07,y+dy,z+.36+dz),(.10,.036,.018),.4,'leaf')
 def tiled_roof(x,y,z,w,d,h):
- # Individual rounded terracotta-style teal tiles; watertight slopes underneath.
+ # Rounded teal tiles sit above a continuous weatherproof slope. Adjacent
+ # courses must not overlap on the same plane: the old +.06 length produced
+ # coplanar faces and scratched/triangular seams in both renders and WebGL.
+ length=math.hypot(w,h);rows=max(3,math.ceil(length/.7));count=max(4,round(d*2/.34))
+ pitch=length/rows;tile_length=pitch-.024;tile_width=d*2/count-.018
+ assert pitch-tile_length>=.023 and d*2/count-tile_width>=.017
  for sign in [-1,1]:
   slope=box('roof-slope',(x+sign*w/2,y,z+h/2),(math.sqrt(w*w+h*h),d*2,.10),'teal')
   slope.rotation_euler.y=sign*math.atan2(h,w)
-  for row in range(3):
-   t=(row+.5)/3;xx=x+sign*w*t;zz=z+h*(1-t)+.065
-   for col in range(max(4,round(d*2/.34))):
-    count=max(4,round(d*2/.34));yy=y-d+(col+.5)*d*2/count
-    o=box('overlapping-roof-tile',(xx,yy,zz),(math.sqrt(w*w+h*h)/3+.06,d*2/count-.014,.09),'teal-light' if (row+col)%4==0 else 'teal',.035)
+  for row in range(rows):
+   t=(row+.5)/rows;xx=x+sign*w*t;zz=z+h*(1-t)+.065
+   for col in range(count):
+    yy=y-d+(col+.5)*d*2/count
+    o=box('separated-roof-tile',(xx,yy,zz),(tile_length,tile_width,.09),'teal-light' if (row+col)%4==0 else 'teal',.025)
     o.rotation_euler.y=sign*math.atan2(h,w)
   rod('eave-fascia',(x+sign*w,y-d-.06,z),(x+sign*w,y+d+.06,z),.07,'wood-light')
   for yy in [y-d,y+d]:rod('gable-trim',(x+sign*w,yy,z),(x,yy,z+h),.065,'cream')

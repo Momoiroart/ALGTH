@@ -34,6 +34,7 @@ it('ships every atlas still with the current original model and encoded-image fi
     const image = readFileSync(new URL(`props-r3/maps/${row.file}`, base));
     expect(createHash('sha256').update(model).digest('hex')).toBe(row.modelSha256);
     expect(createHash('sha256').update(image).digest('hex')).toBe(row.sha256);
-    expect(image.length).toBe(row.bytes); expect(row.width).toBe(768); expect(row.height).toBe(768);
+    const resolution = ['meadow', 'train', 'beacon'].includes(name) ? 1024 : 768;
+    expect(image.length).toBe(row.bytes); expect(row.width).toBe(resolution); expect(row.height).toBe(resolution);
   }
 });

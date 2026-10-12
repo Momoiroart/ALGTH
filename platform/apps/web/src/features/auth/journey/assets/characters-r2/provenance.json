@@ -221,11 +221,11 @@
     "tumtum": "New rig; separate rigid hand trowel; local look and walk actions. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground. Walk locally authored for movement between real soil beds; no paid task.",
     "tao": "New rig with separate lantern/timetable. Locally authored idle/load/timetable/wave. Included walk/run not used or charged again.",
     "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original cloud volume and painted atlas retained. Local smooth brow warp raises inner tips for worried expression; imported normals recomputed. No new service task or spend.",
-    "all": "Smooth shading; one painted1024 atlas including props; meshopt/KTX2,30fps,one primitive each; old models and manifests preserved."
+    "all": "One painted 1024 atlas including props, meshopt, 30fps and one primitive each. Wun retains corrected R9 contour and KTX2. R11 Tao/Tumtum/Mok use WebP to avoid ETC1S colour scratches; geometry, imported normals, corrected sources, rigs and clip names unchanged. Per-asset flags/codec are pinned in manifest.json. Source facets and sculpted straw remain intentional."
   },
   "tools": {
     "blender": "5.2.2 LTS",
     "packing": "manifest.json",
-    "inspection": "Decode actual shipped Meshopt and KTX2 with application decoders, offline Blender five angles and clip poses. Not browser/application QA."
+    "inspection": "Actual GLB A/B at fixed camera/light, identical mesh/atlas UVs: double-sided material did not help; UASTC was too large; bounded 1024 WebP preserves cleaner source paint. See review/2026-10-12_quality-r11/atlas-webp8-pictures and mok-before/mok-after. No new service call or spend."
   }
 }

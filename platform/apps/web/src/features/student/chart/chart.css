@@ -69,3 +69,23 @@
 .course-map-unit>.island-all{padding-left:0;margin-bottom:12px}
 .course-map-unit #unit-heading:focus{outline:none}
 .course-map-unit #unit-heading:focus-visible{outline:3px solid var(--color-primary);outline-offset:6px}
+.module-preview{display:grid;grid-template-columns:minmax(160px,30%) minmax(0,1fr);align-items:center;gap:24px;padding:28px 32px;background:#f6f2e7;color:#24434c}
+.module-preview-art{position:relative;display:flex;justify-content:center;align-items:center;min-height:190px}
+.module-preview-art>img:first-child{width:100%;height:240px;object-fit:contain}
+.module-preview-art[data-scene=bridge]>img:first-child{height:auto;border-radius:12px}
+.module-preview-art>.revised-friend-art{position:absolute;width:36%;height:47%;right:0;bottom:3%;object-fit:contain}
+.module-preview-copy h3{font-size:1.25rem;line-height:1.5;margin:0;text-wrap:balance}
+.module-preview-copy p{margin:7px 0;line-height:1.65;max-width:63ch;font-size:.93rem}
+.module-preview-copy .module-preview-progress{font-size:.83rem;color:#486365;font-variant-numeric:tabular-nums}
+.module-preview-copy h4{font-size:.87rem;margin:16px 0 6px}
+.module-preview-copy ol{padding-left:22px;margin:0;font-size:.88rem;line-height:1.75;max-width:64ch}
+.module-preview-next{padding-top:10px}
+.module-preview-open{display:inline-flex;align-items:center;gap:16px;min-height:44px;color:#245d62;font-weight:800;text-decoration:none;margin-top:8px}
+.module-preview-open:is(:hover,:focus-visible){text-decoration:underline;text-underline-offset:4px}
+.module-preview-open:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
+.island-lesson-summary{display:flex;flex-direction:column;gap:2px;font-size:.72rem;line-height:1.45;color:#365963;max-width:100%}
+.island-lesson-summary b{font-weight:600}.island-lesson-summary>span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.island-chart:not([data-focused]):not([data-dense]) .island-stop{min-height:142px}
+.island-chart:not([data-focused]):not([data-dense]) .island-number{margin-bottom:16px}
+.island-chart[data-dense] .island-lesson-summary{display:none}
+@media(max-width:650px){.module-preview{grid-template-columns:minmax(0,1fr);gap:8px;padding:20px}.module-preview-art{min-height:0;max-width:280px;margin:auto}.module-preview-art>img:first-child{height:160px}.module-preview-art[data-scene=bridge]>img:first-child{max-height:160px}.module-preview-copy h3{font-size:1.15rem}}

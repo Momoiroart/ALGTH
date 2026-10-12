@@ -164,7 +164,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       const proximity = 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038);
       // Portrait reserves the upper scene for the friend, above the fixed caption.
       // Off-axis projection preserves a level view rather than tilting down at a hat.
-      const planting = index === 2 && !!view.demo?.running;
+      const planting = index === 2 && !!life?.gardenActive;
       const trainDemo = view.focus === 3 && view.sheet, bottomSheet = view.sheet && viewportWidth <= 900;
       const land = trainDemo ? islands[3]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = bottomSheet || camera.aspect < 0.8;
       const focus = view.focus !== null && view.sheet;
@@ -212,7 +212,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);
         host.dataset.hoopSpin = spin.toFixed(6); host.dataset.cameraRoll = '0'; host.dataset.probeFrames = String(probeFrames);
       }
-      const continuous = probing && assetsReady || rail.moving || (!calm && (camera.position.distanceTo(desired) > 0.005 || !!view.demo?.running));
+      const continuous = probing && assetsReady || rail.moving || (!calm && (camera.position.distanceTo(desired) > 0.005 || !!view.demo?.running || !!life?.gardenActive));
       previousActive = continuous && !calm && !view.sheet; previousFocus = view.focus; previousSheet = view.sheet; previousCalm = calm; dirty = false;
       if (continuous) wake();
       else if (!calm) timer = setTimeout(wake, 1000 / 24); // Timer only wakes rAF; rendering happens exclusively in frame().

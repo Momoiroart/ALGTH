@@ -21,12 +21,12 @@
     "meadow": {
       "file": "meadow.webp",
       "source": "meadow/reference.png",
-      "width": 768,
-      "height": 768,
-      "sourceSha256": "4b8019d071c65f26709ab8b001d7f113f4dd3fc40929cd9fae8beea92a4de794",
-      "modelSha256": "54df9927f448372b5f2b9a27be0d416c5da0a9d9a4b6ec46a6306c6bfd9de95c",
-      "sha256": "993e318f3d0d810ce1393266c491213adea06521854996eb9208f92a6271a92f",
-      "bytes": 31908
+      "width": 1024,
+      "height": 1024,
+      "sourceSha256": "21c4175d66f1730466cc587328e4df0da7630f0dfef356ac38ace4e4ccc43508",
+      "modelSha256": "e097ff5a85079d01f9d8def9806ebb12df9df800e9d781ad88374f76769d0144",
+      "sha256": "778430ab412fcfcc98e3fde56f1e1f4f74d610c51a40e0520719313f4eaa894e",
+      "bytes": 48406
     },
     "garden": {
       "file": "garden.webp",
@@ -41,22 +41,22 @@
     "train": {
       "file": "train.webp",
       "source": "train/reference.png",
-      "width": 768,
-      "height": 768,
-      "sourceSha256": "a84383da082cd659432f2fda31b07818cda30ed22c90e47565aa45501a1a89c0",
-      "modelSha256": "e10d598c989ac30535ac46dd66f09c4c6f01ec95d80bbfc72fa7aa1e791ef69d",
-      "sha256": "33a2922a0d7e36e3164723eb315fb245c2b5669f343164e4338ff774caf1fe41",
-      "bytes": 40294
+      "width": 1024,
+      "height": 1024,
+      "sourceSha256": "b24eec8f6ba9521b8b763c93783bdb5710ce36197d262d203cc50cdc3b0ca7c7",
+      "modelSha256": "c8b37e3df6098b11b1a51a6cedfa7582fced19fbe9a3cd533fccd18e8ca9998c",
+      "sha256": "b21f55fb9f2467d4ef49debb009d03f3ca9455ba4ff7c364757a7f081ae87953",
+      "bytes": 60584
     },
     "beacon": {
       "file": "beacon.webp",
       "source": "beacon/reference.png",
-      "width": 768,
-      "height": 768,
-      "sourceSha256": "f4db2ff6f31b6e85cb8e85c4dcbf11ea1d9549b532df03b18f8efe170b0f2448",
-      "modelSha256": "eaf31dba457d58f2c0dc76ca0a4215deadefc4acfdf3c1746c2a5946c012acdd",
-      "sha256": "dec171839d99fe18089772f6ce90ee6cca46cbf602f245f52b8054822b954b65",
-      "bytes": 32732
+      "width": 1024,
+      "height": 1024,
+      "sourceSha256": "0a9bf6b8df68d95b8ea7379c921ef60d476d53b1c5a682e67552bc8ac929eca8",
+      "modelSha256": "b7fba99f67db40b95be8a85c6ec6f416335d97d2085bb190a955572675253adc",
+      "sha256": "b6bd8f27397546558e629b0023e3129fe7321e737881e8dc321df0346ee1c54c",
+      "bytes": 49262
     },
     "fog": {
       "file": "fog.webp",

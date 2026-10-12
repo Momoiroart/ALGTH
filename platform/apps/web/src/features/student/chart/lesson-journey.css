@@ -48,6 +48,10 @@
 .trail-finish-flag { position: absolute; right: 14%; top: 35px; color: #8b5630; transform: rotate(9deg); }
 .trail-stop-copy { display: flex; align-items: center; flex-direction: column; gap: 5px; padding: 6px 8px 10px; max-width: 100%; box-sizing: border-box; background: var(--trail-paper); border-radius: 8px; }
 .trail-step-count { font-size: .77rem; color: var(--trail-muted); font-variant-numeric: tabular-nums; }
+.trail-scene-intro{max-width:32ch;font-size:.84rem;line-height:1.65;color:var(--trail-muted);margin-block:3px 5px}
+.trail-island[data-scene=bridge]{display:flex;align-items:center;padding:24px 0 8px;box-sizing:border-box}
+.trail-island[data-scene=bridge]>img{height:auto;aspect-ratio:1.74;border-radius:14px;object-fit:cover}
+.trail-neutral-art{position:absolute;top:65px;left:calc(50% - 50px);color:var(--trail-muted)}
 .lesson-journey .lesson-title { font-size: 1.04rem; line-height: 1.5; font-weight: 800; margin: 0; overflow-wrap: anywhere; text-wrap: balance; }
 .trail-stop-state { display: inline-flex; align-items: center; justify-content: center; gap: 5px; flex-wrap: wrap; font-size: .79rem; color: var(--trail-muted); }
 .trail-route [data-current] .trail-stop-state { color: #563296; font-weight: 750; }

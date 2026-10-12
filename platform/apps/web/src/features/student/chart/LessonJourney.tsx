@@ -4,20 +4,12 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { RevisedFriendArt } from '../../auth/journey/RevisedFriendArt';
 import { LearnerLink } from '../LearnerLink';
 import { lessonLink, type MapLesson } from '../courseMapModel';
-import meadow from '../../auth/journey/assets/props-r3/maps/meadow.webp?url';
-import garden from '../../auth/journey/assets/props-r3/maps/garden.webp?url';
-import train from '../../auth/journey/assets/props-r3/maps/train.webp?url';
-import fog from '../../auth/journey/assets/props-r3/maps/fog.webp?url';
-import beacon from '../../auth/journey/assets/props-r3/maps/beacon.webp?url';
-import dock from '../../auth/journey/assets/props-r3/maps/dock.webp?url';
+import { learningScene, learningGuide } from './learningScenes';
+import { lessonPlate } from './learningArt';
 import './lesson-journey.css';
 
 type Friend = 'wun' | 'tumtum' | 'tao';
-const plates = [meadow, garden, beacon, dock, train];
-export const lessonPlate = (slug: string, index: number, friend: Friend) =>
-  /train|carriage|station/.test(slug) ? train : /garden|plant/.test(slug) ? garden :
-    /fog|lantern/.test(slug) ? fog : /meadow|wun|count/.test(slug) ? meadow :
-      plates[(index + (friend === 'tao' ? 4 : friend === 'tumtum' ? 1 : 0)) % plates.length]!;
+export { lessonPlate } from './learningArt';
 
 /** Grid placement and connectors share the same snake order at each breakpoint. */
 function place(index: number, columns: number) {
@@ -37,7 +29,7 @@ function RouteSegment({ columns, index, completed }: { columns: number; index: n
   </svg>;
 }
 
-export function LessonJourney({ lessons, classId, locale, friend, t, kind, currentId }: {
+export function LessonJourney({ lessons, classId, locale, t, kind, currentId }: {
   lessons: MapLesson[]; classId: string; locale: string; friend: Friend; t: StudentCopy;
   kind: (courseId: string) => string | undefined; currentId?: string;
 }) {
@@ -55,16 +47,18 @@ export function LessonJourney({ lessons, classId, locale, friend, t, kind, curre
         const last = index === lessons.length - 1;
         const desktop = place(index, 3), tablet = place(index, 2);
         const hintId = `lesson-lock-${lesson.id}`;
+        const scene = learningScene(lesson.slug), guide = learningGuide(scene), art = lessonPlate(lesson.slug);
         const step = <>
-          <span className="trail-island" aria-hidden="true">
-            <img src={lessonPlate(lesson.slug, index, friend)} width="768" height="768" alt="" loading={index < 3 ? 'eager' : 'lazy'} draggable={false}/>
-            {current && <span className="trail-companion"><RevisedFriendArt friend={friend}/></span>}
+          <span className="trail-island" data-scene={scene} aria-hidden="true">
+            {art ? <img src={art} width="768" height="768" alt="" loading={index < 3 ? 'eager' : 'lazy'} draggable={false}/> : <Compass className="trail-neutral-art" size={100} strokeWidth={1}/>}
+            {guide && <span className="trail-companion"><RevisedFriendArt friend={guide}/></span>}
             <span className="trail-number">{finished(lesson) ? <Check size={22} strokeWidth={3}/> : locked ? <Lock size={19}/> : index + 1}</span>
             {last && <span className="trail-finish-flag"><Flag size={24} strokeWidth={1.8}/></span>}
           </span>
           <span className="trail-stop-copy">
             <span className="trail-step-count">{t.pathStep(index + 1, lessons.length)}</span>
             <strong className="lesson-title">{lesson.title[locale] || lesson.title.en || lesson.slug}</strong>
+            <span className="trail-scene-intro">{t.lessonSceneIntro[scene]}</span>
             <span className="trail-stop-state">{finished(lesson) ? <CheckCircle2 size={15} aria-hidden="true"/> : locked ? <Lock size={14} aria-hidden="true"/> : current ? <Sailboat size={16} aria-hidden="true"/> : null}{current ? t.chartBoat : labels[lesson.state]}</span>
             <span className="lesson-action">{actions[lesson.state]}{!locked && <ArrowRight size={17} aria-hidden="true"/>}</span>
           </span>

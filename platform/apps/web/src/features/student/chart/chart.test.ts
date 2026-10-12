@@ -94,12 +94,25 @@ describe('real controls before decorative renderer', () => {
     expect(find(container, n => n.nodeName === 'A' && n.attributes.class === 'island-stop')!.attributes['aria-current']).toBe('page');
   });
   it('keeps the map actor and its visible key stable when another module suggests a different friend', async () => {
+    rows = [{ ...lesson('open', 'ready'), slug: 'posn-2560-q1' }];
     await show('en', 'wun'); await frame(); await frame();
     const key = find(container, n => n.attributes.class === 'chart-key')!;
     const portrait = find(key, n => n.nodeName === 'IMG')!.attributes.src;
     await show('en', 'tao');
     expect(mocks.mount).toHaveBeenCalledTimes(1); expect(mocks.dispose).not.toHaveBeenCalled();
     expect(find(key, n => n.nodeName === 'IMG')!.attributes.src).toBe(portrait);
+  });
+  it('does not invent an island host for the Luau world or unknown content', async () => {
+    for (const slug of ['find-the-platform', 'future-course-lesson']) {
+      rows = [{ ...lesson('open', 'ready'), slug }];
+      await show('en', 'wun');
+      const key = find(container, n => n.attributes.class === 'chart-key')!;
+      expect(find(key, n => n.nodeName === 'IMG')).toBeNull();
+      expect(key.textContent).not.toContain(studentEn.chartFriend);
+      const summary = find(container, n => n.attributes.class === 'island-lesson-summary')!;
+      expect(summary.textContent).toContain(studentEn.courseDestinationLessons(1));
+      expect(summary.textContent).toContain('open');
+    }
   });
   it.each(['lite', 'reducedMotion'] as const)('reveals an offscreen selected island once in %s, without refetch scrolling or changing focus', async preference => {
     mocks.prefs[preference] = true;

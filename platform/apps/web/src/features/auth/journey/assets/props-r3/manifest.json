@@ -40,8 +40,8 @@
     },
     "meadow": {
       "file": "meadow.glb",
-      "sha256": "54df9927f448372b5f2b9a27be0d416c5da0a9d9a4b6ec46a6306c6bfd9de95c",
-      "bytes": 75392,
+      "sha256": "e097ff5a85079d01f9d8def9806ebb12df9df800e9d781ad88374f76769d0144",
+      "bytes": 74200,
       "triangles": 9832,
       "blender_bounds": [
         [
@@ -61,7 +61,7 @@
       ],
       "textures": 0,
       "primitives": 2,
-      "rawSha256": "6ca31441ef9a8e242a10d485c91d7438b5a51e06b3a22db3d1a8a3b8a852eb5d",
+      "rawSha256": "a59975f1ebdcbfd8b703d563406fd8e00b9e125c85a4172481d2c0f09c56fc82",
       "rawTriangles": 16454,
       "flags": [
         "-cc",
@@ -113,9 +113,9 @@
     },
     "train": {
       "file": "train.glb",
-      "sha256": "e10d598c989ac30535ac46dd66f09c4c6f01ec95d80bbfc72fa7aa1e791ef69d",
-      "bytes": 56812,
-      "triangles": 5954,
+      "sha256": "c8b37e3df6098b11b1a51a6cedfa7582fced19fbe9a3cd533fccd18e8ca9998c",
+      "bytes": 67048,
+      "triangles": 6458,
       "blender_bounds": [
         [
           -5.1252,
@@ -134,8 +134,8 @@
       ],
       "textures": 0,
       "primitives": 2,
-      "rawSha256": "96219114407c70dd1b670ec79ebd23a39fee2f91d070e0f3767c33e8750c210a",
-      "rawTriangles": 12474,
+      "rawSha256": "5af0dfe6fa8fc977d107f521e54a09b5e0d6805b0d07a34e38207ef75d3a92ac",
+      "rawTriangles": 13530,
       "flags": [
         "-cc",
         "-kn",
@@ -186,8 +186,8 @@
     },
     "beacon": {
       "file": "beacon.glb",
-      "sha256": "eaf31dba457d58f2c0dc76ca0a4215deadefc4acfdf3c1746c2a5946c012acdd",
-      "bytes": 76324,
+      "sha256": "b7fba99f67db40b95be8a85c6ec6f416335d97d2085bb190a955572675253adc",
+      "bytes": 76332,
       "triangles": 10407,
       "blender_bounds": [
         [
@@ -207,7 +207,7 @@
       ],
       "textures": 0,
       "primitives": 2,
-      "rawSha256": "cb1849cafbad23bdcae9851f997d55755d0613c3e4c2b2cbea67fe51a7c63f49",
+      "rawSha256": "aa4c212d8fa1ebf2c3239c91d912596a22f2b70996cd8d0785546e0620ac9c11",
       "rawTriangles": 10467,
       "flags": [
         "-cc",
@@ -220,8 +220,8 @@
     },
     "station-library": {
       "file": "station-library.glb",
-      "sha256": "08fcddd715a3966d63539305a1e4cdbdb5a5ded9b8563c14a7eaa01a44c26db7",
-      "bytes": 99416,
+      "sha256": "455b451b689ad7015f8ebfd050d64f33b8851cd78e217a6bb20e63ce89fcd818",
+      "bytes": 99364,
       "triangles": 9848,
       "blender_bounds": [
         [
@@ -244,7 +244,7 @@
       ],
       "textures": 0,
       "primitives": 5,
-      "rawSha256": "890f16b99274d70b13a550d0dd932dd1eff46d5e099b00be9ffe2c51b9695685",
+      "rawSha256": "d9df8a8bd62fa4c5ac7948daec01b780123414da1d696ba2c6156e528bdb5f24",
       "rawTriangles": 9848,
       "flags": [
         "-cc",
@@ -260,5 +260,5 @@
     "name": "gltfpack0.25",
     "sha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20"
   },
-  "generatorSha256": "815398a5f229505ffe48bc798314aa34df7742e053a2d885ba32c07e84fee7c8"
+  "generatorSha256": "adb37d7aa61e221f0b23a3d1a352a6770446a09311adb015708a583370650bd4"
 }

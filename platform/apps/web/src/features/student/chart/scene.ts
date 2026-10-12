@@ -4,6 +4,7 @@ import { loadModels, outlineCharacter } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from '../dock/life';
 import { atlasPositions, detailedIslands, pathPoint, type ChartView } from './model';
+import { learningGuide } from './learningScenes';
 
 export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean };
 export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; dispose(): void };
@@ -89,7 +90,10 @@ export function mountChart(host: HTMLElement, friend: 'wun' | 'tumtum' | 'tao', 
       const { x, z } = positions[index]!;
       const group = new THREE.Group(); group.position.set(x, 0, z); islands.add(group);
       if (detailed.has(unit.id)) {
-        group.add(islandAssets[index % islandAssets.length]!.clone(true));
+        // POSN scenes follow the same module topic as the player. Luau/unknown modules
+        // use the neutral dock rather than claiming they contain a garden or train.
+        const name = unit.scene === 'meadow' || unit.scene === 'garden' || unit.scene === 'train' ? unit.scene : 'dock';
+        group.add(islandAssets[islandNames.indexOf(name)]!.clone(true));
         const lamp = new THREE.Mesh(markerGeo, unit.done > 0 ? lit : dark); lamp.position.set(1.1, 1.05, 0); group.add(lamp);
         if (view.changed?.completed.includes(unit.id) || view.changed?.opened.includes(unit.id)) lamps.push(lamp);
       }
@@ -99,7 +103,7 @@ export function mountChart(host: HTMLElement, friend: 'wun' | 'tumtum' | 'tao', 
         view.path.forEach((node, i) => {
           const point = pathPoint(i), stone = new THREE.Mesh(stoneGeo, node.done ? lit : node.locked ? dark : open);
           stone.position.set(point.x * .45, .12, (point.z - 2.5) * .22); group.add(stone);
-          if (node.current) { actor.visible = true; actor.position.set(x - 1.15, .12, z + .85); actorY = .12; }
+          if (node.current && learningGuide(unit.scene ?? 'unknown') === friend) { actor.visible = true; actor.position.set(x - 1.15, .12, z + .85); actorY = .12; }
         });
       }
     });

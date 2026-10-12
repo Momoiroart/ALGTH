@@ -6,9 +6,10 @@ import { createHash } from 'node:crypto';
 
 test.use({ video: 'on' });
 const trainOnly = process.env.REVIEW_SCOPE === 'train';
+const qualityR11 = process.env.REVIEW_TOPIC === 'scene-quality-r11-login';
 const base = process.env.GATE_URL || 'http://127.0.0.1:5231';
 test('login scene flow r5: actual guest scenes and actions', async ({ page }, info) => {
-  test.skip(!['login-scene-flow-r5', 'island-world-r7-login'].includes(process.env.REVIEW_TOPIC || ''));
+  test.skip(!['login-scene-flow-r5', 'island-world-r7-login', 'scene-quality-r11-login'].includes(process.env.REVIEW_TOPIC || ''));
   test.setTimeout(240_000);
   const errors: string[] = [];
   const blocked: string[] = [];
@@ -42,13 +43,32 @@ test('login scene flow r5: actual guest scenes and actions', async ({ page }, in
         check: 'Actual feature build, signed out. Inspect full character, clear face and captions, revised train/cart, visible mist at Mok. Inspect the solid purple slimes, current remodeled station and island props and matching friend pictures. This pack verifies guest visuals only, not lesson or signed-in flows.' });
       if (stop === 2) {
         await page.locator('.journey-caption button:not(.journey-primary)').click();
+        if (qualityR11) {
+          await page.locator('.journey-demo-control').first().click();
+          await page.locator('.journey-demo-control').first().click();
+        }
         await page.locator('.journey-primary.journey-demo-control').click();
         await page.waitForTimeout(1800);
         await capture(page, info, { id: `${locale}-07-plant-first-bed`, title: 'Tumtum plants in the first bed', fullPage: false,
           check: 'Tumtum has walked from her arrival spot into the field. Inspect feet, pose and bed alignment. This still does not prove smooth motion; inspect the live Run as well.' });
-        await page.waitForTimeout(7800);
+        await page.waitForTimeout(qualityR11 ? 3400 : 7800);
         await capture(page, info, { id: `${locale}-08-plant-second-bed`, title: 'Tumtum moves to the second row', fullPage: false,
           check: 'Seeds remain in the soil; Tumtum changes row. Buttons and code remain readable.' });
+        if (qualityR11) {
+          await page.waitForTimeout(1600);
+          await capture(page, info, { id: `${locale}-17-garden-celebrate`, title: 'Planting completes before celebration', fullPage: false,
+            check: 'Two seeds completed. Tumtum recovers from contact, celebrates once, then walks home. Inspect walkthrough.webm for continuous easing, not only this still.' });
+          await page.waitForTimeout(2800);
+          await capture(page, info, { id: `${locale}-18-garden-rest`, title: 'Return to a quiet resting pose', fullPage: false,
+            check: 'Tumtum is back at the introduction position, no repeated celebration or teleport. Run again remains available.' });
+          await page.locator('.journey-primary.journey-demo-control').click();
+          await page.waitForTimeout(700);
+          await page.locator('.journey-demo-actions > button:last-child').click();
+          const status = await page.locator('.journey-friend-sheet > p[role="status"]').textContent();
+          await page.waitForTimeout(700);
+          await expect(page.locator('.journey-friend-sheet > p[role="status"]')).toHaveText(status!);
+          await page.locator('.journey-demo-actions > button:last-child').click();
+        }
         await page.locator('.journey-close').click();
       }
       if (stop === 4) {

@@ -9,14 +9,14 @@ Original local Blender art, authored for the 12 October 2026 Owner request for m
 | File | Purpose and authored details | Triangles | Bytes |
 | --- | --- | ---: | ---: |
 | dock.glb | Pier boards, crossbeams, piles, rope wraps/sags/coil, cleat, supported life ring, stepping path, lantern posts and slatted delivery crate | 10,786 | 69,628 |
-| meadow.glb | Layered fruit trees, tiled market roof, scalloped valance, fruit sign, woven baskets, stacked longan, shelf and crate | 9,832 | 75,392 |
+| meadow.glb | Layered fruit trees, tiled market roof, scalloped valance, fruit sign, woven baskets, stacked longan, shelf and crate | 9,832 | 74,200 |
 | garden.glb | Three edged soil beds, corner caps, furrows, peripheral seedlings, potted herbs, potting bench, watering can and garden fork | 9,402 | 68,332 |
-| train.glb | Open tiled pavilion, column sockets/braces, double clock, benches and luggage, paved platform, sleepers, rails and rail chairs | 5,954 | 56,812 |
+| train.glb | Open tiled pavilion, column sockets/braces, double clock, benches and luggage, paved platform, sleepers, rails and rail chairs | 6,458 | 67,048 |
 | fog.glb | Quiet stream, moss stepping stones/boulders, mushrooms, ferns and lantern wayfinding stones; visible mist remains runtime controlled | 6,986 | 41,544 |
-| beacon.glb | Striped tapered lighthouse, framed windows, balcony rail, lamp cage, seamed copper roof, weather vane and clapboard keeper cottage | 10,407 | 76,324 |
-| station-library.glb | Five named reusable meshes: station-building, canopy, detector, plants, signal; one shared vertex-colour material | 9,848 | 99,416 |
+| beacon.glb | Striped tapered lighthouse, framed windows, balcony rail, lamp cage, seamed copper roof, weather vane and clapboard keeper cottage | 10,407 | 76,332 |
+| station-library.glb | Five named reusable meshes: station-building, canopy, detector, plants, signal; one shared vertex-colour material | 9,848 | 99,364 |
 
-Six-island download: **388,032 bytes**. Library: 99,416 bytes. Counts and SHA-256 pins are generated in `assets/props-r3/manifest.json`; treat that as the authoritative binary ledger.
+Six-island download: **397,084 bytes**. Library: 99,364 bytes. Counts and SHA-256 pins are generated in `assets/props-r3/manifest.json`; treat that as the authoritative binary ledger.
 
 Island footprint is approximately x −5.13…5.18, z −4.25…4.41. Grass is y .237; stone shelf bottom is y −.43 (dock piles reach −.50). Highest points: dock 3.074, meadow 2.956, garden 2.365, train 3.310, fog 2.956, beacon 4.850 metres. The footprint fits inside the old water disk. The centre remains free for friends.
 
@@ -52,3 +52,14 @@ python scripts/art/props-r3/contact_sheet.py "$artReview/final"
 Earlier overlit and intermediate material/geometry renders, raw GLBs and milestones are preserved under the same dated review root. `authored-final/` contains editable milestones; `buoy-revision/dock/` supersedes the initial dock milestone by adding its life-ring support; `moss-revision/fog/` conforms the moss to the boulder surface. `dock-before-support/` and `fog-before-moss/` preserve the earlier pictures. Final transparent references are also suitable for map/Lite illustrations.
 
 These are offline art checks only. Parent GPT owns runtime wiring, full assembled budgets, current build/version checks and the accepted Thai/English PC/tablet/phone review deck. No signed-in, hosted, physical-device, access-control or lesson behavior acceptance is claimed by this pack.
+
+
+## R11 roof repair (12 October 2026)
+
+The original roof tiles were 60 mm longer than their row spacing, with every row on the same slope plane. Their bevels left overlapping coplanar top faces. This produced triangular seams and scratch-like edges in the delivered compressed mesh as well as the course preview. Increasing renderer resolution alone could not repair it.
+
+The roof generator now leaves a 24 mm gap between courses and an 18 mm gap between columns, backed by the continuous teal weatherproof slope. The wide Train pavilion uses five shorter courses instead of three long strips. Palette, building outline, island footprints, library names, origin and actor clearances are unchanged. Train rises by 504 triangles; all existing 7k Train / 11k other-prop and 450kB six-island delivery contracts still pass. Dock, garden and fog binaries remain byte-identical.
+
+`D:/prototype1/review/2026-10-12_props-r11/baseline/` preserves the former generator, delivered binaries, preview images and editable authored milestones. `authored/` holds the new editable milestones. `final/` inspects the actual packed GLBs after meshopt decoding: Train, meadow, beacon and the five-part station library, each from reference, side, opposite, top and map views. These are supplemental offline art evidence, not browser or role acceptance.
+
+Reference renders now use 1024 pixels and 64 Cycles samples to keep small roof seams clean in large destination previews. Other inspection views use 768 pixels /16 samples; the map angle uses 1024 pixels /16 samples. The three affected WebP map images are encoded from the 1024 reference, with current image/model hashes in `maps/manifest.json`. `inspect_props.py --resume` can retain completed views within a new evidence run; use a fresh review directory after every geometry change. `contact_sheet.py --names train meadow beacon station-library` verifies this bounded repair pack.

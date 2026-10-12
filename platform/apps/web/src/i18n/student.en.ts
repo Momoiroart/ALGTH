@@ -1,4 +1,8 @@
 export const studentEn = {
+  courseSceneSummary: { luau: 'Write Luau to repair bridges, trigger events and save a player’s score.', posn: 'Follow code one step at a time: Wun’s values, Tumtum’s rows and Captain Tao’s train.', other: 'Explore the lessons your teacher has prepared for this course.' },
+  lessonSceneIntro: { bridge: 'Build, run and explore your code in the bridge world.', meadow: 'Help Wun follow each changing value, one step at a time.', garden: 'Plant with Tumtum: follow the outer row and each inner step.', train: 'Check each array position with Captain Tao and his train.', unknown: 'Read the mission, then try the lesson’s challenge.' },
+  lessonSceneName: { bridge: 'Your coding world', meadow: 'Wun’s meadow', garden: 'Tumtum’s garden', train: 'Captain Tao’s station', unknown: 'Your lesson' },
+  modulePreview: 'Inside this module', moduleTopics: 'Your first stops', moduleNextOpen: 'Next open lesson', moduleAllDone: 'All lessons completed — choose a stop to practise again.',
   courseDestinationModules: (count: number) => `${count} ${count === 1 ? 'module' : 'modules'}`,
   courseDestinationLessons: (count: number) => `${count} ${count === 1 ? 'lesson' : 'lessons'}`,
   courseDestinationOpen: 'Explore modules',

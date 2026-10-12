@@ -1,6 +1,7 @@
 import { countLessons, nextLesson, type MapLesson, type MapModule } from '../courseMapModel';
+import { moduleScene, type LearningScene } from './learningScenes';
 
-export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean };
+export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene };
 /** Stable geography, in reading order. Selecting an island never rearranges its neighbours. */
 export function atlasPositions(count: number, columns = 3, aspect?: number) {
   const cols = Math.max(1, Math.min(columns, count));
@@ -23,7 +24,7 @@ export function chartUnits(modules: MapModule[], lessons: MapLesson[]): ChartUni
   const current = nextLesson(lessons)?.moduleId;
   return modules.map(unit => {
     const count = countLessons(lessons.filter(lesson => lesson.moduleId === unit.id));
-    return { id: unit.id, total: count.total, done: count.completed, current: unit.id === current,
+    return { id: unit.id, total: count.total, done: count.completed, current: unit.id === current, scene: moduleScene(lessons.filter(lesson => lesson.moduleId === unit.id).map(lesson => lesson.slug)),
       state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
   });
 }

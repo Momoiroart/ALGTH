@@ -18,6 +18,14 @@ describe('island chart from safe map state only', () => {
     expect(units.map(unit => [unit.state, unit.current])).toEqual([['done', false], ['locked', false], ['open', true], ['open', false], ['open', false]]);
     expect(units[0]!.done).toBe(2); expect(units[4]!.total).toBe(0);
   });
+  it('keeps topic art attached to lesson content when module order changes, without changing access', () => {
+    const source = [{ ...lesson('garden', 'locked', 'u1'), slug: 'posn-2564-q1' }, { ...lesson('train', 'ready', 'u2'), slug: 'posn-2564-q2' }];
+    const before = chartUnits(modules.slice(0,2), source), after = chartUnits(modules.slice(0,2).reverse(), source);
+    expect(before.map(unit => [unit.id, unit.scene, unit.state])).toEqual([['u1','garden','locked'], ['u2','train','open']]);
+    expect(after.find(unit => unit.id === 'u1')).toEqual(before[0]);
+    expect(after.find(unit => unit.id === 'u2')).toEqual(before[1]);
+    expect(before[1]?.current).toBe(true);
+  });
   it('keeps the current path node within eight decorations and never moves it to a selected locked unit', () => {
     const lessons = Array.from({ length: 30 }, (_, n) => lesson(String(n), n === 18 ? 'current' : n < 18 ? 'completed' : 'locked'));
     expect(chartPath(lessons, 'u1')).toHaveLength(8); expect(chartPath(lessons, 'u1').find(node => node.current)?.id).toBe('18');

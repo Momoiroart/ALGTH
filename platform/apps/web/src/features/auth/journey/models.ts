@@ -96,7 +96,11 @@ export function outlineCharacter(root: THREE.Object3D) {
           #include <begin_vertex>
           #include <skinning_vertex>
           vec4 viewPosition = modelViewMatrix * vec4(transformed, 1.0);
-          viewPosition.xyz += normalize(normalMatrix * objectNormal) * 0.012;
+          // Expand only the silhouette and keep the hull behind the painted skin.
+          // A full XYZ extrusion pushed backfaces through thin hats and apron seams.
+          vec3 viewNormal = normalize(normalMatrix * objectNormal);
+          viewPosition.xy += viewNormal.xy * 0.008;
+          viewPosition.z -= 0.012;
           gl_Position = projectionMatrix * viewPosition;
         }`,
       fragmentShader: 'uniform vec3 ink; void main() { gl_FragColor = vec4(ink, 1.0);\n#include <colorspace_fragment>\n}',

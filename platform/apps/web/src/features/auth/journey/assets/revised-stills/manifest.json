@@ -1,5 +1,6 @@
 {
   "renderer": "Blender Cycles 24 samples, evaluated idle pose; camera fits the silhouette to 88% of transparent 384px; WebP quality88",
+  "reproduce": "Decode runtime GLB with scripts/art/characters-r2/decode_for_inspection.mjs (or scripts/art/journey/unpack.mjs for WebP), render scripts/art/characters-r2/stills.py --decoded <decoded> --out <renders> --only <friend>; python scripts/art/characters-r2/stills_pack.py --renders <renders> --only <friend>",
   "assets": [
     {
       "file": "wun.webp",
@@ -10,24 +11,33 @@
     },
     {
       "file": "tumtum.webp",
-      "sha256": "d28d9a37d1a87d5f78309d7c3aedc77566f8fd66f1fa942df429dfea7623725c",
-      "bytes": 10340,
+      "sha256": "00720958f6b62000bc21d1c1af8fe0c2986b3bc5e5a968a333e75def98fa0527",
+      "bytes": 10192,
       "source": "characters-r2/tumtum.glb",
-      "sourceSha256": "59faea81ec6e52bbc597fe3ee6c1dce65154c95dfb70a0e3bea7c2c65ea105a6"
+      "sourceSha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0",
+      "renderSha256": "922ed1bdb8e29c71007728db39c8606361607c5978590a7670dc247b6fd45879",
+      "width": 384,
+      "height": 384
     },
     {
       "file": "tao.webp",
-      "sha256": "06ee049a5929b32adb9b3a2490c0ed889f5ab7e570a53105e466b2a62d3b9420",
-      "bytes": 10070,
+      "sha256": "7c4f91670466ee1b6eab2377f75e101968ed0c3df30a56c0c0498327f702788a",
+      "bytes": 9948,
       "source": "characters-r2/tao.glb",
-      "sourceSha256": "349d87b825ff8875be9335cbda2839290b798a17908e6d1c2ca1b31734022f4a"
+      "sourceSha256": "8d0dca235c1743fa21c3d78857b48be62ef7965430ece773c62d06374f7358b3",
+      "renderSha256": "6ebc43e295e5f1ea13cfadcadda67502b0426950c8352931ada9348da8c2462a",
+      "width": 384,
+      "height": 384
     },
     {
       "file": "mok.webp",
-      "sha256": "a8362de22c8d47ebdf6aca1a3c31d9d725b1f4fda030a046a67dc01b9b3c3c55",
-      "bytes": 7284,
+      "sha256": "c95499eac6b5192e5a05653b7e744dde337139096b859e278387183b013c5193",
+      "bytes": 7158,
       "source": "characters-r2/mok.glb",
-      "sourceSha256": "5e7e3fb9e221ef0071780d207241d5f469980424e89ebe787ec63ccade1aa849"
+      "sourceSha256": "ed916ab9105b9d59ebcfc28bd3e49ebaadba3d9edc21ec93e1984acfd6e6e63e",
+      "renderSha256": "efb83b5cfd319fefe47a1116e1d41faec43b187829b32c12e95d54c23a254b66",
+      "width": 384,
+      "height": 384
     },
     {
       "file": "young.webp",

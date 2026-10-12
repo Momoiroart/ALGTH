@@ -2,6 +2,7 @@
 // Run from platform: node scripts/art/bake-login-portraits.mjs <loopback-url> <output-dir> [wun|tumtum|tao|mok]
 import { chromium } from '@playwright/test';
 import { mkdirSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 const base = process.argv[2] || 'http://127.0.0.1:5231';
 if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('Local build only');
@@ -12,11 +13,21 @@ mkdirSync(out, { recursive: true });
 const browser = await chromium.launch({ channel: 'msedge' });
 try {
  const page = await browser.newPage({ viewport: { width: 1800, height: 1676 }, deviceScaleFactor: 1 });
- await page.route('**/*', route => /\/(auth|rest|functions|storage)\/v1\//.test(route.request().url()) ? route.abort() : route.continue());
- await page.goto(base + '/login');
+ const errors = [], blocked = [];
+ page.on('pageerror', error => errors.push(String(error)));
+ page.on('console', message => { if (message.type() === 'error' && message.text() !== 'Failed to load resource: net::ERR_FAILED') errors.push(message.text()); });
+ await page.route('**/*', route => {
+  if (/\/(auth|rest|functions|storage)\/v1\//.test(route.request().url())) { blocked.push(route.request().url()); return route.abort(); }
+  return route.continue();
+ });
+ const response = await page.goto(base + '/login');
+ const servedIndexSha256 = createHash('sha256').update(await response.body()).digest('hex');
  await page.locator('.language-switch select').selectOption('en');
  await page.reload();
  await page.locator('.journey-canvas[data-assets="ready"]').waitFor({ timeout: 30000 });
+ // Asset decoding completes before the quality probe. Let its real frames finish
+ // before pausing, so the art capture cannot skew the application's verdict.
+ await page.waitForFunction(() => document.querySelector('.journey-canvas')?.getAttribute('data-probe-frames') === '60', undefined, { timeout: 30000 });
  await page.locator('.journey-board .journey-primary').click();
  await page.getByRole('button', { name: 'Pause motion', exact: true }).click();
  const records = [];
@@ -25,9 +36,15 @@ try {
   await page.locator('.journey-map button').nth(i + 1).click();
   await page.waitForTimeout(1000);
   await page.addStyleTag({ content: '.journey-top,.journey-world-ui,.journey-sheet {visibility:hidden!important}' });
-  await page.locator('.journey-canvas canvas').screenshot({ path: join(out, name + '.png') });
+  try {
+   await page.locator('.journey-canvas canvas').screenshot({ path: join(out, name + '.png') });
+  } catch (error) {
+   await page.screenshot({ path: join(out, name + '-failed.png') });
+   writeFileSync(join(out, 'failure.json'), JSON.stringify({ friend: name, errors, blocked, servedIndexSha256, host: await page.locator('.journey-canvas').evaluate(node => ({...node.dataset})), body: await page.locator('body').innerText() }, null, 2));
+   throw error;
+  }
   records.push({ friend: name, renderer: await page.locator('.journey-canvas canvas').evaluate(c => ({ width: c.width, height: c.height, ...c.dataset })) });
   await page.addStyleTag({ content: '.journey-top,.journey-world-ui,.journey-sheet {visibility:visible!important}' });
  }
- writeFileSync(join(out, 'bake.json'), JSON.stringify({ base, records }, null, 2));
+ writeFileSync(join(out, 'bake.json'), JSON.stringify({ base, servedIndexSha256, records, errors, blocked, scope: 'Guest-only local art bake; account APIs blocked, no authentication acceptance.' }, null, 2));
 } finally { await browser.close(); }

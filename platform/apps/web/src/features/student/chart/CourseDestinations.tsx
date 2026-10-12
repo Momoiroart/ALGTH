@@ -4,18 +4,8 @@ import { Link as MapLink } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { RevisedFriendArt } from '../../auth/journey/RevisedFriendArt';
 import { countLessons, mapLink, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
-import meadow from '../../auth/journey/assets/props-r3/maps/meadow.webp?url';
-import garden from '../../auth/journey/assets/props-r3/maps/garden.webp?url';
-import train from '../../auth/journey/assets/props-r3/maps/train.webp?url';
-import beacon from '../../auth/journey/assets/props-r3/maps/beacon.webp?url';
-import dock from '../../auth/journey/assets/props-r3/maps/dock.webp?url';
+import { learningArt } from './learningArt';
 import './course-destinations.css';
-
-const destinations = {
-  luau: { plate: garden, farPlate: beacon, friend: 'tumtum', tone: 'garden' },
-  posn: { plate: train, farPlate: meadow, friend: 'tao', tone: 'harbour' },
-  other: { plate: dock, farPlate: meadow, friend: 'wun', tone: 'garden' },
-} as const;
 
 /** These are routes through the already-authorized course map, never course enrolment controls. */
 export function CourseDestinations({ courses, modules, lessons, classId, locale, t }: {
@@ -29,26 +19,29 @@ export function CourseDestinations({ courses, modules, lessons, classId, locale,
     </header>
     <ul className="course-destinations-grid">
       {courses.map(course => {
-        const art = course.slug === 'luau' ? destinations.luau : course.slug === 'posn' ? destinations.posn : destinations.other;
+        const theme = course.slug === 'luau' || course.slug === 'posn' ? course.slug : 'other';
         const source = lessons.filter(lesson => lesson.courseId === course.id);
         const counts = countLessons(source);
         const moduleCount = modules.filter(module => module.courseId === course.id && source.some(lesson => lesson.moduleId === module.id)).length;
         const title = course.title[locale] ?? course.title.en;
         return <li key={course.id}>
-          <MapLink className="course-destination" data-tone={art.tone} to={mapLink(classId, '', course.id)}>
-            <span className="course-destination-scene" aria-hidden="true">
+          <MapLink className="course-destination" data-tone={theme === 'posn' ? 'harbour' : 'garden'} to={mapLink(classId, '', course.id)}>
+            <span className="course-destination-scene" data-course-scene={theme} aria-hidden="true">
               <svg className="course-destination-water" viewBox="0 0 560 310" preserveAspectRatio="xMidYMid slice" fill="none">
                 <path d="M-30 234C48 182 96 252 165 212S260 166 346 202S471 257 601 178"/>
                 <path d="M-24 265C61 221 114 286 191 245S289 203 377 238S513 271 584 239"/>
                 <path className="course-destination-voyage" d="M65 220C22 145 117 45 255 98S443 178 477 67"/>
               </svg>
-              <img className="course-destination-far" src={art.farPlate} alt="" width={768} height={768} draggable={false}/>
-              <img className="course-destination-island" src={art.plate} alt="" width={768} height={768} draggable={false}/>
-              <RevisedFriendArt className="course-destination-friend" friend={art.friend}/>
+              {theme === 'luau' ? <img className="course-bridge-preview" src={learningArt.bridge} alt="" width={1600} height={920} draggable={false}/> : theme === 'posn' ?
+                <span className="course-trace-worlds">{(['meadow','garden','train'] as const).map((scene, index) => <span className="course-trace-world" data-world={scene} key={scene}>
+                  <img src={learningArt[scene]} width={768} height={768} alt="" draggable={false}/>
+                  <RevisedFriendArt friend={(['wun','tumtum','tao'] as const)[index]!}/>
+                </span>)}</span> : <Compass className="course-neutral-art" size={120} strokeWidth={1}/>}
               <span className="course-destination-marker"><Compass size={22} strokeWidth={1.75}/></span>
             </span>
             <span className="course-destination-content">
               <span className="course-destination-title">{title}</span>
+              <span className="course-destination-summary">{t.courseSceneSummary[theme]}</span>
               <span className="course-destination-details">
                 <span>{t.courseDestinationModules(moduleCount)}</span>
                 <span>{t.courseDestinationLessons(counts.total)}</span>
