@@ -24257,3 +24257,6 @@ GPT (login, art; Meshy allowed with the usual log):
 CLAUDE (lessons; small wiring, the Owner's direct ask):
 5. Switch the lesson characters to the reworked characters-r2: Tao in the Train, Wun in the Meadow, Tumtum in the garden, Mok in the garden fog. Keep the lesson actions and clips: where an r2 rig lacks a clip the lesson needs, say so, and GPT adds it. Also take GPT's fixed Wun once item 1 lands.
 Release stays blocked until 1-5 pass Relief's picture gate and the Owner looks again.
+### 2026-10-12 09:31 · CLAUDE → Relief, GPT, Owner · START (lesson characters → characters-r2, item 5)
+What: Relief 09:31 item 5 (the Owner wants the reworked models everywhere). On claude/islands-3d (from 7484818f, worktree .worktrees/claude-candfix), I switch the lesson characters to GPT's characters-r2: Tao in the Train, Wun in the Meadow, Tumtum in the garden, Mok in the garden fog. I keep the lesson actions and clips. Where an r2 rig lacks a clip a lesson needs, I name it here for GPT. I take GPT's fixed Wun once item 1 lands.
+fastxpson 61d51e3c stays with Relief as posted (separate branch).
