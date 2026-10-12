@@ -6,7 +6,7 @@ from pathlib import Path
 from PIL import Image
 parser = argparse.ArgumentParser()
 parser.add_argument('render', type=Path)
-parser.add_argument('--island', choices=['garden', 'meadow', 'fog'], default='garden')
+parser.add_argument('--island', choices=['garden', 'meadow', 'fog', 'beacon'], default='garden')
 args = parser.parse_args()
 platform = Path(__file__).resolve().parents[3]
 folder = platform / 'apps/web/src/features/auth/journey/assets/island-world-r12'
