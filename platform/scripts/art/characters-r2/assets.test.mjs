@@ -12,6 +12,16 @@ import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/js
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('characters-r2/manifest.json', root), 'utf8'));
 const expected = { wun: ['count','hop','idle','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['idle','load','timetable','wave'], mok: [] };
+it('changes Wun texture encoding without changing its R9 geometry, normals, skin or clips',()=>{
+ const asset=glb('characters-r2/wun.glb'),pin=manifest.assets.find(row=>row.file==='wun.glb');
+ expect(asset.doc.images[0].mimeType).toBe('image/webp');
+ expect(textureSize(asset,asset.doc.images[0])).toEqual([1024,1024]);
+ const view=asset.doc.bufferViews[asset.doc.images[0].bufferView];expect(view.byteOffset??0).toBe(0);
+ const nonTexture=asset.bin.subarray(Math.ceil(view.byteLength/4)*4);
+ expect(nonTexture.length).toBe(101572);
+ expect(createHash('sha256').update(nonTexture).digest('hex')).toBe('64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34');
+ expect(pin.geometryAnimationSha256).toBe('64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34');
+});
 function glb(path,base=root) {
  const bytes=readFileSync(new URL(path,base)),n=bytes.readUInt32LE(12);
  expect(bytes.readUInt32LE(8)).toBe(bytes.length);

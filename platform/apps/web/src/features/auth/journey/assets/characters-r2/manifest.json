@@ -17,8 +17,8 @@
   "assets": [
     {
       "file": "wun.glb",
-      "sha256": "d67fe2d0b8f17494aff112db38535fa26a6afe5a2ba8649d32114f6a647b6a77",
-      "bytes": 196228,
+      "sha256": "4b2554ee3f9ddaaa94e4669b39a490d9877f9354120bbe3edc6b8b22b5079f20",
+      "bytes": 155988,
       "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
       "triangles": 14684,
       "primitives": 1,
@@ -27,7 +27,27 @@
         "hop",
         "count",
         "idle"
-      ]
+      ],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "8",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 8,
+        "width": 1024,
+        "height": 1024
+      },
+      "geometryAnimationSha256": "64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34"
     },
     {
       "file": "tumtum.glb",

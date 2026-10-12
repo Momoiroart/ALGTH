@@ -18,15 +18,15 @@
       "source": "apps/web/src/features/auth/journey/assets/characters-r2/tao.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend."
     },
     "wun.glb": {
-      "bytes": 196228,
-      "sha256": "d67fe2d0b8f17494aff112db38535fa26a6afe5a2ba8649d32114f6a647b6a77",
+      "bytes": 155988,
+      "sha256": "4b2554ee3f9ddaaa94e4669b39a490d9877f9354120bbe3edc6b8b22b5079f20",
       "clips": [
         "idle",
         "count",
         "hop",
         "wave"
       ],
-      "source": "apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical; local 12 October contour correction from preserved raw sculpt. Lower front follows undamaged back curvature; face, sprout, basket, rig, UVs and idle/count/hop/wave retained. No new spend. See characters-r2/provenance.json."
+      "source": "apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical. R12 WebP1024/q8 replaces ETC1S; R9 sculpt, paint/UVs, normals, basket, skin and four clips unchanged. Compressed nontexture bytes pinned in character manifest. No new spend."
     },
     "young.glb": {
       "bytes": 77900,

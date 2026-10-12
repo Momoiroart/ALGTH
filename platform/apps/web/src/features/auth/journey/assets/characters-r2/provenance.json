@@ -221,11 +221,20 @@
     "tumtum": "New rig; separate rigid hand trowel; local look and walk actions. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground. Walk locally authored for movement between real soil beds; no paid task.",
     "tao": "New rig with separate lantern/timetable. Locally authored idle/load/timetable/wave. Included walk/run not used or charged again.",
     "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original cloud volume and painted atlas retained. Local smooth brow warp raises inner tips for worried expression; imported normals recomputed. No new service task or spend.",
-    "all": "One painted 1024 atlas including props, meshopt, 30fps and one primitive each. Wun retains corrected R9 contour and KTX2. R11 Tao/Tumtum/Mok use WebP to avoid ETC1S colour scratches; geometry, imported normals, corrected sources, rigs and clip names unchanged. Per-asset flags/codec are pinned in manifest.json. Source facets and sculpted straw remain intentional."
+    "all": "One painted 1024 atlas including props, meshopt, 30fps and one primitive each. Wun retains corrected R9 contour; R12 WebP1024/q8 replaces its ETC1S encoding with byte-identical geometry, normals, skin and clips. R11 Tao/Tumtum/Mok use WebP to avoid ETC1S colour scratches; geometry, imported normals, corrected sources, rigs and clip names unchanged. Per-asset flags/codec are pinned in manifest.json. Source facets and sculpted straw remain intentional."
   },
   "tools": {
     "blender": "5.2.2 LTS",
     "packing": "manifest.json",
     "inspection": "Actual GLB A/B at fixed camera/light, identical mesh/atlas UVs: double-sided material did not help; UASTC was too large; bounded 1024 WebP preserves cleaner source paint. See review/2026-10-12_quality-r11/atlas-webp8-pictures and mok-before/mok-after. No new service call or spend."
+  },
+  "wunCodecR12": {
+    "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
+    "sha256": "4b2554ee3f9ddaaa94e4669b39a490d9877f9354120bbe3edc6b8b22b5079f20",
+    "geometryAnimationSha256": "64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34",
+    "nonTextureBytes": 101572,
+    "reproduce": "scripts/art/characters-r2/refine_wun_codec.py",
+    "review": "review/2026-10-13_wun-texture-r12/ab/finish-review.json",
+    "limits": "Codec artifact reduction accepted in desktop/phone A/B. Original painted patches and source faceting remain; no shape/normal/paint changes."
   }
 }
