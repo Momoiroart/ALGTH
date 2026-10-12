@@ -3,7 +3,7 @@ import { Minus, Plus, Play, Pause } from 'lucide-react';
 import { demoCount, demoLines, demoTotal, demoStepMs, type DemoFrame } from './demo';
 import type { JourneyCopy } from './copy';
 
-export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame }: { station: number; t: JourneyCopy; locale: string; calm: boolean; paused: boolean; onPause: () => void; onFrame: (frame: DemoFrame | null) => void }) {
+export function FriendDemo({ station, t, locale, calm, paused, unavailable = false, onPause, onFrame }: { station: number; t: JourneyCopy; locale: string; calm: boolean; paused: boolean; unavailable?: boolean; onPause: () => void; onFrame: (frame: DemoFrame | null) => void }) {
   const [count, setCount] = useState(3), [completed, setCompleted] = useState(0), [running, setRunning] = useState(false), [run, setRun] = useState(0);
   const [title, setTitle] = useState(calm ? t.friends[station]! : '');
   const [hidden, setHidden] = useState(false), frozen = useRef(paused);
@@ -28,11 +28,11 @@ export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame 
   useEffect(() => { frame.current({ station, count, completed, running, run }); }, [station, count, completed, running, run]);
   useEffect(() => () => frame.current(null), []);
   useEffect(() => {
-    if (!running || paused || hidden) return;
+    if (!running || paused || hidden || unavailable) return;
     if (calm) { setCompleted(total); setRunning(false); return; }
     const timer = setTimeout(() => { const next = completed + 1; setCompleted(next); if (next >= total) setRunning(false); }, demoStepMs(station));
     return () => clearTimeout(timer);
-  }, [station, running, completed, total, calm, paused, hidden]);
+  }, [station, running, completed, total, calm, paused, hidden, unavailable]);
   const change = (delta: number) => { setRunning(false); setCompleted(0); setCount(n => demoCount(n + delta)); };
   return <section className="journey-friend-sheet" aria-labelledby="journey-friend-title">
     <small>{t.concepts[station]}</small><h2 id="journey-friend-title" aria-label={t.friends[station]}><span aria-hidden="true">{title || '\u00a0'}</span></h2>
@@ -44,7 +44,7 @@ export function FriendDemo({ station, t, locale, calm, paused, onPause, onFrame 
         <output aria-label={t.number}>{count}</output>
         <button type="button" className="journey-demo-control" aria-label={t.more} aria-disabled={count === 5} onClick={() => { if (count < 5) change(1); }}><Plus size={18} aria-hidden="true"/></button>
       </div>
-      <button type="button" className="journey-primary journey-demo-control" aria-disabled={running} onClick={() => { if (running) return; setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} aria-hidden="true"/>{running ? t.running : completed ? t.runAgain : t.run}</button>
+      <button type="button" className="journey-primary journey-demo-control" disabled={unavailable} aria-disabled={running || unavailable} onClick={() => { if (running || unavailable) return; setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} aria-hidden="true"/>{running ? t.running : completed ? t.runAgain : t.run}</button>
       {!calm && <button type="button" aria-label={paused ? t.resume : t.pause} onClick={onPause}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}</button>}
       </div><p role="status" aria-live="polite" aria-atomic="true">{completed === total ? t.done : running ? station === 3 ? `${t.checking} ${completed + 1} / ${total}` : `${t.running} · ${completed} / ${total}` : t.tryNumber}</p>
       <details className="journey-code-details"><summary>{t.code}</summary>

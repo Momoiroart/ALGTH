@@ -1,5 +1,7 @@
 # Login visual blockers: reproduction and review ledger
 
+R12 loading/budget update: [JOURNEY_STAGING_R12.md](JOURNEY_STAGING_R12.md) supersedes the historical all-model loading, retained decoded-cache and 3.5 MiB transfer claims below. The authored garden pilot uses staged per-stop loading with explicit 2.5 MiB initial / 5 MiB complete-tour checks; GPU and triangle caps remain unchanged. Browser acceptance is pending.
+
 Owner rejected the release candidate's login on 12 October. Relief withdrew approval at 08:53. This branch starts at traveller `649baf92`, which includes release fixes `7d372612`. No release or visual acceptance is claimed by builder checks.
 
 ## Reproduction and mechanism

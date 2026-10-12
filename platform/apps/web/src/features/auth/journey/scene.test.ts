@@ -1,7 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type * as Three from 'three';
 import { JourneyQuality, JourneyRail } from './rail';
-import { mountJourney, type JourneyScene, type JourneyView } from './scene';
+import { mountJourney, ROUTE_TRIANGLE_RESERVE, type JourneyScene, type JourneyView } from './scene';
+import { STOP_MODELS, type StopAssets, type StopIndex } from './assetManager';
 import { MODEL_NAMES, type JourneyModels } from './models';
 
 // Use real scene graph/math/geometry with a renderer double: no browser or GPU claims.
@@ -37,38 +38,91 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} });
   });
   afterEach(() => { mounted.forEach(s => s.dispose()); vi.useRealTimers(); vi.unstubAllGlobals(); });
-  const frame = (time: number) => { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(f => f(time)); };
+  const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+  const frame = async (time: number) => { const pending = [...callbacks.values()]; callbacks.clear(); pending.forEach(f => f(time)); await settle(); };
   const mount = async (quality = new JourneyQuality(), width = 1200, height = 800, view: JourneyView = { calm: false, paused: false, sheet: false, focus: null, held: false }) => {
     const host = { dataset: {}, clientWidth: width, clientHeight: height, getBoundingClientRect: () => ({ width, height }), appendChild: vi.fn(), removeAttribute: vi.fn() };
     const rail = new JourneyRail(), ready = vi.fn();
     const real = await import('three');
     const assets = Object.fromEntries(MODEL_NAMES.map(name => {
-      const scene = new real.Group(); scene.add(new real.Mesh(new real.BoxGeometry(1, 2, 1), new real.MeshStandardMaterial()));
+      const scene = new real.Group(), geometry = new real.BoxGeometry(1, 2, 1); geometry.name = 'test-model-geometry'; scene.add(new real.Mesh(geometry, new real.MeshStandardMaterial()));
       return [name, { scene, animations: [] }];
     })) as unknown as JourneyModels;
-    const dispose = vi.fn(), failed = vi.fn(), layout = vi.fn();
-    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => view, station: vi.fn(), layout, failed, ready }, quality, () => ({ promise: Promise.resolve(assets), dispose }));
-    mounted.push(scene); await Promise.resolve(); return { scene, rail, ready, quality, dispose, failed, host, layout };
+    const dispose = vi.fn(), failed = vi.fn(), layout = vi.fn(), loading = vi.fn();
+    const manager = { core: Promise.resolve({boat: assets.boat, traveller: assets.traveller}), prepare: vi.fn(), release: vi.fn(), retry: vi.fn(), cancelPending: vi.fn(), activate: vi.fn(async (index: StopIndex) => ({index, models: Object.fromEntries(STOP_MODELS[index].map(name => [name, assets[name]]))}) as StopAssets), dispose };
+    const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => view, station: vi.fn(), layout, failed, ready, loading }, quality, () => manager);
+    mounted.push(scene); await settle(); return { scene, rail, ready, quality, dispose, failed, host, layout, loading, manager };
   };
+  it('keeps the voyage alive on one failed stop and retries only that stop', async () => {
+    const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
+    p.manager.activate.mockRejectedValueOnce(new Error('offline'));
+    p.rail.go(2, true); p.scene.wake(); await frame(200);
+    expect(p.loading).toHaveBeenLastCalledWith({index: 2, status: 'failed', arrived: true});
+    expect(p.failed).not.toHaveBeenCalled(); expect(p.dispose).not.toHaveBeenCalled();
+    expect((rendered.scene as Three.Scene).getObjectByName('boat-traveller')).toBeDefined();
+    p.scene.retryStop(); await settle(); await frame(300);
+    expect(p.loading).toHaveBeenLastCalledWith({index: 2, status: 'ready', arrived: true});
+    expect(p.manager.retry).toHaveBeenCalledWith(2); expect(p.ready).toHaveBeenCalledOnce();
+  });
+  it('fetches during departure but releases the outgoing world before destination activation', async () => {
+    const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
+    p.manager.activate.mockClear(); p.manager.release.mockClear();
+    p.rail.go(2); p.scene.wake(); await frame(116);
+    expect(p.manager.prepare).toHaveBeenCalledWith(2); expect(p.manager.activate).not.toHaveBeenCalled();
+    expect(p.loading).toHaveBeenLastCalledWith({index: 2, status: 'loading', arrived: false});
+    for (let f = 2; f < 100; f++) await frame(100 + f * 16.67);
+    expect(p.manager.release.mock.invocationCallOrder[0]).toBeLessThan(p.manager.activate.mock.invocationCallOrder[0]!);
+    expect(p.loading).toHaveBeenLastCalledWith({index: 2, status: 'ready', arrived: true});
+  });
+  it('times out a local stop without failing the sign-in scene or accepting a late mount', async () => {
+    const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
+    let complete!: (value: StopAssets) => void;
+    p.manager.activate.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+    p.rail.go(4, true); p.scene.wake(); await frame(200);
+    vi.advanceTimersByTime(20_000); await settle();
+    expect(p.loading).toHaveBeenLastCalledWith({index: 4, status: 'failed', arrived: true});
+    expect(p.manager.cancelPending).toHaveBeenCalled(); expect(p.failed).not.toHaveBeenCalled();
+    complete({index: 4, models: {}} as StopAssets); await settle(); await frame(20_300);
+    expect((rendered.scene as Three.Scene).getObjectByName('mok-friend')).toBeUndefined();
+    expect(p.loading).toHaveBeenLastCalledWith({index: 4, status: 'failed', arrived: true});
+  });
   it('smooths edges on first/high quality, respecting an existing low ceiling', async () => {
     await mount(); expect(rendered.antialias).toBe(true);
     const low = new JourneyQuality(); low.limit('low');
     await mount(low); expect(rendered.antialias).toBe(false);
   });
+  it('bounds the actual route scaffolding without reserving mutually exclusive islands together', async () => {
+    const quality = new JourneyQuality(); quality.limit('low');
+    const view: JourneyView = {calm: false, paused: false, sheet: false, focus: null, held: false, met: [1, 2, 3, 4]};
+    const p = await mount(quality, 1200, 800, view); await frame(100);
+    const totals: number[] = [];
+    for (let index = 0; index < 6; index++) {
+      p.rail.go(index, true); p.scene.wake(); await frame(200 + index * 100); p.scene.wake(); await frame(216 + index * 100);
+      const world = rendered.scene as Three.Scene;
+      // Three ripples can coexist; count their maximum even when no pointer event occurred.
+      let triangles = 3 * 48;
+      world.traverseVisible(node => {
+        const mesh = node as Three.Mesh;
+        if (mesh.isMesh && mesh.geometry.name !== 'test-model-geometry') triangles += (mesh.geometry.index?.count ?? mesh.geometry.attributes.position!.count) / 3 * ((mesh as Three.InstancedMesh).isInstancedMesh ? (mesh as Three.InstancedMesh).count : 1);
+      });
+      totals.push(triangles); expect(triangles, `stop ${index} route/effects`).toBeLessThanOrEqual(ROUTE_TRIANGLE_RESERVE);
+    }
+    expect(totals[3]).toBe(4106);
+  });
   it('keeps the measured Low ceiling and skips the probe after disposing and remounting', async () => {
-    const first = await mount(); for (let f = 1; f <= 60; f++) frame(f * 16.67);
+    const first = await mount(); for (let f = 1; f <= 60; f++) await frame(f * 16.67);
     expect(first.ready).toHaveBeenCalledOnce(); expect(first.quality.tier).toBe('high');
     first.quality.limit('low'); first.scene.dispose();
-    const second = await mount(first.quality); frame(1100);
+    const second = await mount(first.quality); await frame(1100);
     expect(second.ready).toHaveBeenCalledOnce(); expect(canvas.dataset.tier).toBe('low');
     expect(rendered.ratios.at(-1)).toBe(1); expect(first.quality.probeFrames).toBe(60);
     expect(rendered.disposals).toBe(1); expect(rendered.contexts).toBe(1);
   });
   it('ignores idle wake gaps, samples continuous camera travel, and updates DPR without a host resize', async () => {
     const quality = new JourneyQuality(); quality.limit('high'); quality.probeFrames = 60;
-    const record = vi.spyOn(quality, 'recordBusy'), p = await mount(quality); frame(100);
-    vi.advanceTimersByTime(50); frame(150); expect(record).not.toHaveBeenCalled();
-    p.rail.go(5); p.scene.wake(); frame(200); frame(216.67); expect(record).toHaveBeenCalledOnce();
+    const record = vi.spyOn(quality, 'recordBusy'), p = await mount(quality); await frame(100);
+    vi.advanceTimersByTime(50); await frame(150); expect(record).not.toHaveBeenCalled();
+    p.rail.go(5); p.scene.wake(); await frame(200); await frame(216.67); expect(record).toHaveBeenCalledOnce();
     expect(record.mock.calls[0]![0]).toBeCloseTo(16.67);
     vi.stubGlobal('devicePixelRatio', 0.8);
     const resolution = media[1]!; (resolution.addEventListener.mock.calls[0]![1] as () => void)();
@@ -76,14 +130,14 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     p.scene.dispose(); expect(callbacks.size).toBe(0); expect(vi.getTimerCount()).toBe(0); expect(canvas.remove).toHaveBeenCalledOnce(); expect(p.dispose).toHaveBeenCalledOnce();
   });
   it('leaves the garden free of the redundant moon gate', async () => {
-    await mount(); frame(100);
+    await mount(); await frame(100);
     expect((rendered.scene as Three.Scene).getObjectByName('moon-gate')).toBeUndefined();
   });
   it('keeps the lantern small and the seamless sky around the camera throughout travel', async () => {
-    const p = await mount(); frame(100);
+    const p = await mount(); await frame(100);
     p.rail.go(5); p.scene.wake();
     for (let f = 1; f < 150; f++) {
-      frame(100 + f * 16.67);
+      await frame(100 + f * 16.67);
       const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.Camera;
       const lantern = scene.getObjectByName('boat-lantern-glow')!;
       expect(lantern.scale.x).toBeCloseTo(.09);
@@ -95,10 +149,10 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
   it('frames phone friends and their greeting below the HUD and above the caption', async () => {
     const THREE = await import('three');
     const quality = new JourneyQuality(); quality.limit('low');
-    const p = await mount(quality, 390, 778); frame(100);
+    const p = await mount(quality, 390, 778); await frame(100);
     for (const [index, name] of [[1, 'wun'], [2, 'tumtum'], [3, 'tao'], [4, 'mok']] as const) {
       p.rail.go(index, true); p.scene.wake();
-      for (let f = 1; f < 120; f++) { p.scene.wake(); frame((index * 120 + f) * 16.67); }
+      for (let f = 1; f < 120; f++) { p.scene.wake(); await frame((index * 120 + f) * 16.67); }
       const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
       const body = scene.getObjectByName(`${name}-friend`)!;
       const box = new THREE.Box3().setFromObject(body), points: Three.Vector3[] = [];
@@ -116,7 +170,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
   it.each([[834, 1036], [390, 778]])('keeps Tao and the carriage inspection point above the compact panel at %dx%d', async (width, height) => {
     const THREE = await import('three'), quality = new JourneyQuality(); quality.limit('low');
     const p = await mount(quality, width, height, { calm: false, paused: false, sheet: true, focus: 3, held: false });
-    p.rail.go(3, true); p.scene.wake(); frame(100);
+    p.rail.go(3, true); p.scene.wake(); await frame(84); p.scene.wake(); await frame(100);
     const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.PerspectiveCamera;
     expect(scene.getObjectByName('navigation-hoops')!.visible).toBe(false);
     const island = scene.getObjectByName('tao-friend')!.parent!;
@@ -130,7 +184,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
   });
   it.each([[1920, 1004], [820, 1104], [390, 778]])('keeps channel posts clear of Mok at %dx%d', async (width, height) => {
     const THREE = await import('three');
-    const p = await mount(new JourneyQuality(), width, height); p.rail.go(4, true); frame(100);
+    const p = await mount(new JourneyQuality(), width, height); p.rail.go(4, true); await frame(84); p.scene.wake(); await frame(100);
     const scene = rendered.scene as Three.Scene, camera = rendered.camera as Three.Camera;
     const mok = scene.getObjectByName('mok-friend')!, center = mok.getWorldPosition(new THREE.Vector3()).project(camera);
     const posts = scene.getObjectByName('channel-posts') as Three.InstancedMesh, transform = new THREE.Matrix4();
@@ -147,26 +201,28 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(visible).toBeGreaterThan(0); // Preserve distant route detail.
   });
   it('places a real Mok mesh at the fog stop and hides it at other stops', async () => {
-    const p = await mount(); frame(100);
+    const p = await mount(); await frame(100);
+    expect((rendered.scene as Three.Scene).getObjectByName('mok-friend')).toBeUndefined();
+    p.rail.go(4, true); p.scene.wake(); await frame(110); p.scene.wake(); await frame(126);
     const mok = (rendered.scene as Three.Scene).getObjectByName('mok-friend')!;
-    expect(mok).toBeDefined(); expect(mok.visible).toBe(false);
+    expect(mok).toBeDefined();
     let meshes = 0, sprites = 0;
     mok.traverse(node => { if ((node as Three.Mesh).isMesh) meshes++; if ((node as Three.Sprite).isSprite) sprites++; });
     expect(meshes).toBeGreaterThan(0); expect(sprites).toBe(0);
     p.rail.go(4); p.scene.wake();
-    for (let f = 1; f < 150; f++) frame(100 + f * 16.67);
+    for (let f = 1; f < 150; f++) await frame(100 + f * 16.67);
     expect(mok.visible).toBe(true);
     expect(mok.position.y).toBeGreaterThan(.6); expect(mok.position.y).toBeLessThan(.9);
     p.rail.go(5); p.scene.wake();
-    for (let f = 1; f < 150; f++) frame(2600 + f * 16.67);
-    expect(mok.visible).toBe(false);
+    for (let f = 1; f < 150; f++) await frame(2600 + f * 16.67);
+    expect(mok.parent).toBeNull();
   });
   it('keeps hoop motion below the 90 degree ceiling with independently sampled frame clocks', async () => {
-    const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); frame(100);
+    const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
     p.rail.go(5); p.scene.wake();
     const samples: [number, number][] = [];
     for (let f = 1; f <= 150; f++) {
-      const at = 100 + f * 16.67; frame(at);
+      const at = 100 + f * 16.67; await frame(at);
       // Another rAF reader can run before or after the scene in adjacent frames.
       samples.push([at + (f % 13 === 0 ? -8 : 8), Number((p.host.dataset as Record<string, string>).hoopSpin)]);
     }

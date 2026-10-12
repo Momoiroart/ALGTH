@@ -4,6 +4,8 @@
 .journey-backdrop{position:absolute;inset:0;z-index:-1;background:var(--color-background)}
 .journey-backdrop>svg{position:absolute;inset:5% auto 0 0;width:57%;height:95%}
 .journey-canvas{position:absolute;inset:0;touch-action:none;overscroll-behavior:none}.journey-canvas canvas{width:100%;height:100%;display:block}
+.journey-stop-notice{padding:12px 16px;margin:12px 0;border:1px solid var(--journey-edge);border-radius:16px;background:var(--journey-panel);line-height:1.7}.journey-stop-notice p{margin:0 0 8px}
+.journey-still[data-loading]{bottom:310px;pointer-events:auto}.journey-still[data-loading]>.journey-still-picture{min-height:100px;max-height:25vh}.journey-still[data-loading]>p{font-size:14px}
 .boat-journey button{min-width:44px;min-height:44px;padding:10px 16px;border:1px solid var(--journey-edge);border-radius:24px;background:var(--journey-panel);color:var(--journey-ink);font:inherit;font-weight:700;font-size:14px;line-height:1.65;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .boat-journey button:hover{background:#fff}.boat-journey button:active{background:#d8e4dc}.boat-journey button:disabled{opacity:.45;cursor:default}
 .boat-journey .journey-primary{background:var(--journey-accent);color:#fff}.boat-journey .journey-primary:hover{background:#163c45}

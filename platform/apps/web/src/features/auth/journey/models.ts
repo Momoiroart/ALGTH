@@ -5,19 +5,34 @@ import { KTX2Loader } from 'three/addons/loaders/KTX2Loader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
-import travellerUrl from './assets/traveller/traveller.glb?url';
-import boatUrl from './assets/runtime/boat.glb?url';
-import engineUrl from './assets/train-r2/engine.glb?url';
-import cartUrl from './assets/train-r2/cart.glb?url';
-import youngUrl from './assets/slime-r2/young.glb?url';
 
 export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
-const ISLAND_NAMES: readonly ModelName[] = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'];
-// Explicit local URLs let Vite fingerprint every file, including the decoder.
-const revisedCharacters = import.meta.glob('./assets/characters-r2/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-const revisedIslands = import.meta.glob('./assets/props-r3/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+// One inventory drives both actual requests and the complete-transfer budget test.
+export const MODEL_FILES = {
+  dock: 'props-r3/dock.glb', meadow: 'props-r3/meadow.glb', garden: 'island-world-r12/garden.glb',
+  train: 'props-r3/train.glb', fog: 'props-r3/fog.glb', beacon: 'props-r3/beacon.glb',
+  boat: 'runtime/boat.glb', engine: 'train-r2/engine.glb', carriage: 'train-r2/cart.glb',
+  wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok.glb',
+  young: 'slime-r2/young.glb', traveller: 'traveller/traveller.glb',
+} satisfies Record<ModelName, string>;
+const localModels = import.meta.glob('./assets/{characters-r2,props-r3,island-world-r12,runtime,train-r2,slime-r2,traveller}/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export type JourneyModels = Record<ModelName, GLTF>;
+
+export function modelUrl(name: ModelName): string {
+  const url = localModels[`./assets/${MODEL_FILES[name]}`];
+  if (!url) throw new Error('journey-model-missing');
+  return url;
+}
+
+/** One transcoder for a mounted journey; stop requests own their fetches and parsed assets. */
+export function createModelDecoder(renderer: THREE.WebGLRenderer) {
+  const manager = new THREE.LoadingManager();
+  manager.setURLModifier(url => url.endsWith('basis_transcoder.js') ? basisJS : url.endsWith('basis_transcoder.wasm') ? basisWasm : url);
+  const ktx = new KTX2Loader(manager).setTranscoderPath('journey-basis/').setWorkerLimit(1).detectSupport(renderer);
+  const loader = new GLTFLoader(manager).setMeshoptDecoder(MeshoptDecoder).setKTX2Loader(ktx);
+  return { parse: (bytes: ArrayBuffer) => loader.parseAsync(bytes, ''), dispose: () => ktx.dispose() };
+}
 
 /** Keep only visible-stop textures resident on the GPU. dispose() releases the
  * GPU allocation but retains the decoded source for re-upload on a return trip.
@@ -67,8 +82,7 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
   let disposed = false;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
   const promise = Promise.all(names.map(async name => {
-    const url = ISLAND_NAMES.includes(name) ? revisedIslands[`./assets/props-r3/${name}.glb`] : name === 'boat' ? boatUrl : name === 'young' ? youngUrl : name === 'traveller' ? travellerUrl : name === 'engine' ? engineUrl : name === 'carriage' ? cartUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`];
-    if (!url) throw new Error('journey-model-missing');
+    const url = modelUrl(name);
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');
     const data = await loader.parseAsync(await response.arrayBuffer(), '');

@@ -118,5 +118,7 @@ it('checks each connected carriage at Tao, departs, pauses and resets for replay
   life.tick(0, 0, 3, false, 3, { ...demo, completed: 0, run: 2 }, []);
   expect(train.visible).toBe(true);
   expect(train.position.x).toBeCloseTo(-.45 - .9 * .65 + 2.1 * .65 / 2);
+  expect((models.engine.scene.children[0] as THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>).material.clippingPlanes).toBeNull();
+  expect(models.engine.scene.position.x).toBe(0); // borrowed GLB stays reusable on return trips
   life.dispose();
 });

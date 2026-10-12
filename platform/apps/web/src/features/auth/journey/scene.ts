@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { antialiasFor } from '@algorithmics/stage3d';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { loadJourneyModels, evictHiddenTextures, type ModelRequest } from './models';
-import { dressStations, type StationLife } from './stationLife';
+import { createJourneyAssets, AssetCancelled, type JourneyAssets, type StopIndex } from './assetManager';
+import { dressStop, dressVoyage, type StopLife, type VoyageLife } from './stationLife';
 import { createJourneySky } from './sky';
 import { createMokMist } from './fog';
 import type { DemoFrame } from './demo';
@@ -16,10 +16,14 @@ export type SceneCallbacks = {
   layout: (point: { x: number; y: number; visible: boolean }) => void;
   failed: () => void;
   ready: () => void;
+  loading?: (state: StopLoading) => void;
 };
-export type JourneyScene = { wake: () => void; dispose: () => void };
+export type StopLoading = { index: number; status: 'loading' | 'ready' | 'failed'; arrived: boolean };
+export type JourneyScene = { wake: () => void; retryStop: () => void; dispose: () => void };
+// Verified against the real scene graph, including three simultaneous pointer ripples.
+export const ROUTE_TRIANGLE_RESERVE = 4_500;
 
-export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks, quality = new JourneyQuality(), requestModels = loadJourneyModels): JourneyScene {
+export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks, quality = new JourneyQuality(), requestAssets = createJourneyAssets): JourneyScene {
   const canvas = document.createElement('canvas');
   const antialias = antialiasFor(quality);
   const context = canvas.getContext('webgl2', { alpha: false, antialias, powerPreference: 'low-power' });
@@ -117,9 +121,11 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     if (hit) { const ring = ripples[rippleIndex++ % ripples.length]!; ring.mesh.position.copy(hit); ring.mesh.position.y += .015; ring.age = 0; ring.mesh.visible = true; wake(); }
   };
   let disposed = false, visible = true, raf = 0, timer: ReturnType<typeof setTimeout> | undefined;
-  let models: ModelRequest | undefined, life: StationLife | undefined, assetsReady = false;
-  let modelRoots: THREE.Object3D[] = [], textureStation = -1;
+  let models: JourneyAssets | undefined, life: StopLife | undefined, voyage: VoyageLife | undefined, assetsReady = false;
+  let activeStop: StopIndex | undefined, requestedStop: StopIndex | undefined, activation = false, generation = 0;
+  let loadStatus: StopLoading['status'] = 'loading', pendingPaint = false, lastLoading = '';
   let loadTimer: ReturnType<typeof setTimeout> | undefined;
+  let stopTimer: ReturnType<typeof setTimeout> | undefined;
   let notified = false;
   const ready = () => { if (!disposed && assetsReady && !probing && !notified) { notified = true; cb.ready(); } };
   let last = 0, station = -1, frames: number[] = [], tier: Tier = 'medium', probing = quality.tier === null, spin = 0, elapsed = 0, beaconArrival = 0, previousActive = false, probeFrames = quality.probeFrames;
@@ -133,8 +139,41 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
   function wake() { if (!disposed && visible && !document.hidden && !raf) { clearTimeout(timer); timer = undefined; raf = requestAnimationFrame(frame); } }
-  const dispose = () => { if (disposed) return; disposed = true; cancel(); clearTimeout(loadTimer); life?.dispose(); models?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); };
+  const dispose = () => { if (disposed) return; disposed = true; generation++; cancel(); clearTimeout(loadTimer); clearTimeout(stopTimer); life?.dispose(); voyage?.dispose(); models?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); host.removeAttribute('data-active-stop'); host.removeAttribute('data-stop-status'); };
   const fail = () => { dispose(); cb.failed(); };
+  const reportLoading = () => {
+    if (requestedStop === undefined) return;
+    const arrived = !rail.moving && Math.abs(STOPS[requestedStop] - rail.progress) < .002;
+    const key = `${requestedStop}:${loadStatus}:${arrived}`;
+    if (key !== lastLoading) { lastLoading = key; host.dataset.stopStatus = loadStatus; cb.loading?.({index: requestedStop, status: loadStatus, arrived}); }
+  };
+  const requestStop = (index: StopIndex, retry = false) => {
+    if (!models || disposed || !retry && requestedStop === index) return;
+    generation++; requestedStop = index; activation = false; pendingPaint = false; clearTimeout(stopTimer);
+    if (activeStop === index) { models.cancelPending(); loadStatus = 'ready'; reportLoading(); return; }
+    loadStatus = 'loading'; if (retry) models.retry(index); else models.prepare(index);
+    const token = generation;
+    stopTimer = setTimeout(() => { if (disposed || token !== generation) return; generation++; models?.cancelPending(); loadStatus = 'failed'; activation = false; reportLoading(); dirty = true; wake(); }, 20_000);
+    reportLoading();
+  };
+  const stageStop = () => {
+    if (!models || !voyage) return;
+    requestStop(rail.destination as StopIndex);
+    if (requestedStop === undefined || activeStop === requestedStop || loadStatus !== 'loading' || activation) return;
+    // Fetch ahead while departing; free the old decoded world before decoding its replacement.
+    if (activeStop !== undefined && rail.moving && Math.abs(STOPS[activeStop] - rail.progress) <= .045) return;
+    life?.dispose(); life = undefined; models.release(); activeStop = undefined; delete host.dataset.activeStop;
+    activation = true; const token = generation, index = requestedStop;
+    void models.activate(index).then(loaded => {
+      if (disposed || token !== generation) return;
+      life = dressStop(loaded, islands[index]!); activeStop = index; host.dataset.activeStop = String(index);
+      assetsReady = true; pendingPaint = true; clearTimeout(stopTimer); host.dataset.assets = 'ready'; dirty = true; last = 0; wake();
+    }).catch(error => {
+      if (disposed || token !== generation) return;
+      activation = false; clearTimeout(stopTimer);
+      if (!(error instanceof AssetCancelled)) { loadStatus = 'failed'; reportLoading(); dirty = true; wake(); }
+    });
+  };
   function frame(now: number) {
     raf = 0; if (disposed || !visible || document.hidden) return;
     try {
@@ -144,13 +183,15 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (calm && rail.moving) rail.go(rail.destination, true);
       if (!view.sheet && !view.paused) rail.tick(dt);
       if (!calm) elapsed += dt / 1000;
-      const p = rail.progress, index = nearestStop(p);
+      stageStop(); reportLoading();
+      const p = rail.progress, index = rail.moving ? rail.destination : nearestStop(p);
       if (index !== station) { station = index; cb.station(index); dirty = true; if (index === 5) beaconArrival = elapsed; }
       // Low spends its geometry budget on the island being visited, not distant scenery.
-      islands.forEach((isle, i) => { isle.visible = i === index || tier !== 'low' && !view.sheet && Math.abs(i - index) <= 1; });
+      islands.forEach((isle, i) => { isle.visible = i === activeStop; });
       life?.setOutlines(tier !== 'low');
-      life?.tick(elapsed, dt / 1000, index, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer, !rail.moving && Math.abs(STOPS[index]! - p) < .002);
-      if (assetsReady && textureStation !== index) { evictHiddenTextures(modelRoots, scene); textureStation = index; }
+      voyage?.setOutlines(tier !== 'low');
+      voyage?.tick(dt / 1000, index, calm, activeStop === index && !rail.moving && Math.abs(STOPS[index]! - p) < .002);
+      life?.tick(elapsed, dt / 1000, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer);
       const beaconAge = elapsed - beaconArrival;
       beaconRing.visible = index === 5; beaconRing.scale.setScalar(calm ? 2.5 : 1 + Math.min(1.5, beaconAge * .8));
       metLights.forEach((lamp, i) => { lamp.visible = index === 5 && !!view.met?.includes(i + 1) && (calm || beaconAge >= i * .2); });
@@ -161,13 +202,13 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       lantern.scale.setScalar(.09 * (view.held ? 1.8 : 1));
       desired.copy(point).addScaledVector(tangent, -6.5); desired.y = 2.0;
       facing.copy(ahead).addScaledVector(tangent, 4); facing.y = 1.1;
-      const proximity = 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038);
+      const proximity = activeStop === index ? 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038) : 0;
       // Portrait reserves the upper scene for the friend, above the fixed caption.
       // Off-axis projection preserves a level view rather than tilting down at a hat.
       const planting = index === 2 && !!life?.gardenActive;
       const trainDemo = view.focus === 3 && view.sheet, bottomSheet = view.sheet && viewportWidth <= 900;
       const land = trainDemo ? islands[3]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = bottomSheet || camera.aspect < 0.8;
-      const focus = view.focus !== null && view.sheet;
+      const focus = activeStop === index && view.focus !== null && view.sheet;
       // Frame the inspection point: queued cars enter from the side, checked cars leave.
       const landCamera = land.clone().add(trainDemo && bottomSheet
         ? new THREE.Vector3(.5, 1.8, Math.max(9, 6 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect)))
@@ -207,10 +248,11 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         canvas.dataset.renderMs = (performance.now() - renderStart).toFixed(2); canvas.dataset.fps = (1000 / gap).toFixed(1);
         canvas.dataset.tier = tier; canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.calls = String(renderer.info.render.calls);
         const pos = targets[index]!; projected.copy(pos); projected.y = islands[index]!.position.y + .25; projected.project(camera);
-        cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
+        cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: activeStop === index && loadStatus === 'ready' && projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
         host.dataset.journeyRender = 'webgl2'; host.dataset.tier = tier; host.dataset.progress = p.toFixed(5);
         host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);
         host.dataset.hoopSpin = spin.toFixed(6); host.dataset.cameraRoll = '0'; host.dataset.probeFrames = String(probeFrames);
+        if (pendingPaint) { pendingPaint = false; loadStatus = 'ready'; activation = false; reportLoading(); ready(); }
       }
       const continuous = probing && assetsReady || rail.moving || (!calm && (camera.position.distanceTo(desired) > 0.005 || !!view.demo?.running || !!life?.gardenActive));
       previousActive = continuous && !calm && !view.sheet; previousFocus = view.focus; previousSheet = view.sheet; previousCalm = calm; dirty = false;
@@ -234,12 +276,10 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   camera.position.set(0, 8, 14); look.copy(path.getPoint(STOPS[0]));
   resize(); wake();
   loadTimer = setTimeout(fail, 20_000);
-  try { models = requestModels(renderer); } catch { fail(); return { wake: () => {}, dispose }; }
-  void models.promise.then(loaded => {
+  try { models = requestAssets(renderer); } catch { fail(); return { wake: () => {}, retryStop: () => {}, dispose }; }
+  void models.core.then(loaded => {
     if (disposed) return;
-    modelRoots = Object.values(loaded).map(asset => asset.scene);
-    life = dressStations(loaded, islands, boat, geometry, m => materials.add(m));
-    assetsReady = true; clearTimeout(loadTimer); host.dataset.assets = 'ready'; dirty = true; last = 0; ready(); wake();
+    voyage = dressVoyage(loaded, boat); clearTimeout(loadTimer); requestStop(rail.destination as StopIndex); stageStop(); dirty = true; wake();
   }).catch(() => { if (!disposed) fail(); });
-  return { wake: () => { dirty = true; wake(); }, dispose };
+  return { wake: () => { dirty = true; wake(); }, retryStop: () => { requestStop(rail.destination as StopIndex, true); stageStop(); dirty = true; wake(); }, dispose };
 }

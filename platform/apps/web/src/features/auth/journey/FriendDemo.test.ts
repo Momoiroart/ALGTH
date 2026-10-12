@@ -14,10 +14,19 @@ beforeEach(() => {
   container = new FakeDocument().createElement('div'); root = createRoot(container as unknown as HTMLElement);
 });
 afterEach(async () => { await act(async () => root.unmount()); vi.useRealTimers(); vi.unstubAllGlobals(); });
-const show = (onFrame: (frame: DemoFrame | null) => void, calm = false, paused = false) => act(async () => root.render(createElement(FriendDemo, { station: 2, t: journeyEn, locale: 'en', calm, paused, onPause: vi.fn(), onFrame })));
+const show = (onFrame: (frame: DemoFrame | null) => void, calm = false, paused = false, unavailable = false) => act(async () => root.render(createElement(FriendDemo, { station: 2, t: journeyEn, locale: 'en', calm, paused, unavailable, onPause: vi.fn(), onFrame })));
 const click = (text: string) => act(async () => {
   const node = find(container, n => n.nodeName === 'BUTTON' && n.textContent === text)!;
   (reactProps(node).onClick as () => void)();
+});
+it('keeps a toy from running against an unloaded island, then enables it after arrival', async () => {
+  const onFrame = vi.fn(); await show(onFrame, false, false, true); await click(journeyEn.run);
+  expect(onFrame.mock.lastCall![0]).toMatchObject({running: false, run: 0});
+  expect(find(container, n => n.nodeName === 'BUTTON' && n.textContent === journeyEn.run)!.attributes).toHaveProperty('disabled');
+  await show(onFrame); await click(journeyEn.run);
+  expect(onFrame.mock.lastCall![0]).toMatchObject({running: true, run: 1});
+  await show(onFrame, false, false, true); await act(async () => vi.advanceTimersByTime(demoStepMs(2) * 3));
+  expect(onFrame.mock.lastCall![0].completed).toBe(0);
 });
 it('runs the fixed nested loop in bounded walk-and-plant steps, freezes on Pause, and clears on exit', async () => {
   const onFrame = vi.fn(); await show(onFrame); await click(journeyEn.run);

@@ -9,7 +9,7 @@ import { journeyEn, journeyTh } from './copy';
 import { FriendDemo } from './FriendDemo';
 import type { DemoFrame } from './demo';
 import { JourneyQuality, JourneyRail, STOPS, nearestStop, swipeDirection, wheelPixels } from './rail';
-import type { JourneyScene, JourneyView } from './scene';
+import type { JourneyScene, JourneyView, StopLoading } from './scene';
 import './journey.css';
 
 const plates = import.meta.glob('./assets/props-r3/maps/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
@@ -36,8 +36,10 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const [panel, setPanel] = useState<'login' | 'friend' | null>(showSignIn || kind === 'adult' ? 'login' : null), [focus, setFocus] = useState<number | null>(null);
   const [signInFriend, setSignInFriend] = useState(pickSignInFriend);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
+  const [stopLoading, setStopLoading] = useState<StopLoading>({index: 0, status: 'loading', arrived: true});
   const [held, setHeld] = useState(false), [fogClear, setFogClear] = useState(false), [coarse, setCoarse] = useState(false);
   const [sound, setSound] = useState(false), [met, setMet] = useState<number[]>([]);
+  const lastArrivalCue = useRef(-1);
   const demo = useRef<DemoFrame | null>(null), taps = useRef([0, 0, 0, 0, 0, 0]);
   const target = useRef<HTMLButtonElement>(null), gesture = useRef<{ x: number; y: number; id: number; panel?: HTMLElement | null } | null>(null);
   const captionMeet = useRef<HTMLButtonElement>(null);
@@ -74,14 +76,15 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   }, []);
   useEffect(() => {
     if (suppress3d || lite || !host.current || typeof window.requestAnimationFrame !== 'function') return;
-    let canceled = false, first = 0, second = 0; setReady(false);
+    let canceled = false, first = 0, second = 0; setReady(false); setStopLoading({index: rail.current.destination, status: 'loading', arrived: !rail.current.moving});
     // Two rAF boundaries guarantee a painted, usable DOM shell; skip/adult can cancel before any import.
     first = window.requestAnimationFrame(() => { second = window.requestAnimationFrame(() => {
       if (canceled) return;
       void import('./scene').then(({ mountJourney }) => {
         if (canceled || !host.current) return;
         scene.current = mountJourney(host.current, rail.current, {
-          read: () => view.current, station: arrive, ready: () => setReady(true), failed: () => { if (!canceled) setFailed(true); },
+          read: () => view.current, station: arrive, ready: () => { if (!canceled) setReady(true); }, failed: () => { if (!canceled) setFailed(true); },
+          loading: state => { if (!canceled) setStopLoading(state); },
           layout: point => { const button = target.current; if (button) { const lostFocus = !point.visible && document.activeElement === button; button.style.left = `${point.x}px`; button.style.top = `${point.y}px`; const caption = captionMeet.current?.closest('.journey-caption')?.getBoundingClientRect(); const bounds = host.current?.getBoundingClientRect();
             const x = point.x + (bounds?.left ?? 0), y = point.y + (bounds?.top ?? 0);
             const overlapsCaption = caption && x + 90 > caption.left && x - 90 < caption.right && y + 28 > caption.top && y - 28 < caption.bottom;
@@ -93,7 +96,13 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   }, [suppress3d, lite, attempt]);
   useEffect(() => { if (adult || panel === 'login' || !sound || !prefs.sound || paused) stopCues(); }, [adult, panel, sound, prefs.sound, paused]);
   useEffect(() => () => stopCues(), []);
-  useEffect(() => { if (boarded && sound && prefs.sound && !adult && !panel && !paused) playCue(station === 3 ? 'clack' : 'step'); }, [station]);
+  useEffect(() => {
+    const arrived = lite || prefs.reducedMotion || stopLoading.index === station && stopLoading.status === 'ready' && stopLoading.arrived;
+    if (!arrived) { lastArrivalCue.current = -1; return; }
+    if (lastArrivalCue.current === station) return;
+    lastArrivalCue.current = station;
+    if (boarded && sound && prefs.sound && !adult && !panel && !paused) playCue(station === 3 ? 'clack' : 'step');
+  }, [station, stopLoading, lite, prefs.reducedMotion, boarded, sound, prefs.sound, adult, panel, paused]);
   useEffect(() => { scene.current?.wake(); }, [calm, paused, panel, focus, held, fogClear, boarded, ready, station]);
   useEffect(() => {
     const panel = still.current; if (!panel?.style) return;
@@ -134,7 +143,8 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     wake(); rail.current.step(direction, calm || paused || !scene.current, touch); if (calm || paused || !scene.current) arrive(rail.current.destination);
   };
   const open = (which: 'login' | 'friend', source?: HTMLElement, at = station) => {
-    opener.current = source ?? (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null); rail.current.cancel(); setHeld(false);
+    opener.current = source ?? (typeof document === 'undefined' ? null : document.activeElement as HTMLElement | null);
+    if (which === 'friend') rail.current.go(at, true); else rail.current.cancel(); setHeld(false);
     if (which === 'friend') { taps.current[at] = (taps.current[at] ?? 0) + 1; setFocus(at); setMet(previous => previous.includes(at) ? previous : [...previous, at]); }
     if (which === 'login' && panel !== 'login') setSignInFriend(pickSignInFriend());
     setPanel(which);
@@ -182,6 +192,9 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     <figcaption><small>{t.signInVisit}</small><strong>{t.friends[signInFriend]}</strong><span>{t.stations[signInFriend]}</span></figcaption>
   </figure>;
   const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
+  const stopUnavailable = !lite && !prefs.reducedMotion && (stopLoading.index !== station || stopLoading.status !== 'ready');
+  const showStopStill = stopUnavailable && (stopLoading.arrived || !ready);
+  const loadingText = stopLoading.status === 'failed' ? t.islandUnavailable : t.islandLoading.replace('{island}', t.stations[stopLoading.index]!);
   return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-learner-sound={boarded && sound && prefs.sound && !adult && panel !== 'login' && !paused ? '' : undefined} data-login-kind={kind} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
     onClick={event => { event.stopPropagation(); if (sound && prefs.sound && !adult && panel !== 'login') playCue('tap'); }}
     onPointerDown={event => { if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; event.currentTarget.setPointerCapture?.(event.pointerId); } }}
@@ -202,9 +215,10 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
           <span aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><span>{t.stations[i]}</span>
         </button>)}
       </nav>
-      {(lite || prefs.reducedMotion || !ready) && <div ref={still} className="journey-still" data-lite={lite || undefined}>
+      {(lite || prefs.reducedMotion || !ready || showStopStill) && <div ref={still} className="journey-still" data-lite={lite || undefined} data-loading={!lite && !prefs.reducedMotion || undefined} aria-busy={stopUnavailable && stopLoading.status === 'loading'}>
         <StationStill key={station} index={station} fade={prefs.reducedMotion && !lite}/>
-        <p>{lite ? t.lite : prefs.reducedMotion ? t.calm : t.loading}</p>
+        <p role="status">{lite ? t.lite : prefs.reducedMotion ? t.calm : loadingText}</p>
+        {stopUnavailable && stopLoading.status === 'failed' && <button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button>}
         {lite && <div className="journey-lite-cards">{STOPS.map((_, i) => <article key={i}><button type="button" aria-current={station === i ? 'step' : undefined} onClick={() => go(i)}><StationStill index={i}/><b>{t.stations[i]}</b><small>{t.descriptions[i]}</small></button>{t.friends[i] && <button type="button" onClick={event => { go(i); open('friend', event.currentTarget, i); }}>{t.meet} {t.friends[i]}</button>}</article>)}</div>}
         {lite && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
         {failed && <><p role="status">{t.unavailable}</p><button type="button" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>{t.retry}</button></>}
@@ -215,7 +229,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         {station === 5 && <button type="button" className="journey-primary" onClick={event => open('login', event.currentTarget)}>{t.signIn}</button>}
         {station === 5 && <p className="journey-met">{t.met}: {met.length} / 4</p>}
       </section>}
-      {ready && !lite && !prefs.reducedMotion && <button ref={target} hidden={!character} type="button" className="journey-character" data-onscreen="false" aria-label={station === 4 ? t.hold : `${t.meet} ${character}`}
+      {ready && !stopUnavailable && !lite && !prefs.reducedMotion && <button ref={target} hidden={!character} type="button" className="journey-character" data-onscreen="false" aria-label={station === 4 ? t.hold : `${t.meet} ${character}`}
         onFocus={() => setFocus(station)} onBlur={() => { setFocus(null); setHeld(false); }}
         onClick={event => { if (station !== 4) { if (coarse && focus !== station) setFocus(station); else open('friend', event.currentTarget); } }}
         onPointerDown={event => { if (station === 4) { event.currentTarget.setPointerCapture?.(event.pointerId); setHeld(true); } }} onPointerUp={() => setHeld(false)} onPointerCancel={() => setHeld(false)}
@@ -235,7 +249,10 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     <aside ref={sheet} className="journey-sheet" role="dialog" aria-modal="true" aria-label={panel === 'friend' ? character : t.signIn} hidden={!panel}>
       <button type="button" className="journey-close" onClick={close}><X size={18} aria-hidden="true"/>{t.back}</button>
       {panel === 'login' && signInArt(true)}
-      {panel === 'friend' ? <FriendDemo key={station} station={station} t={t} locale={locale} calm={prefs.reducedMotion} paused={paused} onPause={() => setPaused(v => !v)} onFrame={frame => { demo.current = frame; view.current.demo = frame; scene.current?.wake(); if (frame?.running && frame.completed && sound && prefs.sound && !paused) playCue(station === 2 ? 'seed' : station === 3 ? 'clack' : 'step'); }}/> : children}
+      {panel === 'friend' ? <>
+        {stopUnavailable && <div className="journey-stop-notice"><p role="status">{loadingText}</p>{stopLoading.status === 'failed' && <button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button>}</div>}
+        <FriendDemo key={station} station={station} t={t} locale={locale} calm={prefs.reducedMotion} unavailable={stopUnavailable} paused={paused} onPause={() => setPaused(v => !v)} onFrame={frame => { demo.current = frame; view.current.demo = frame; scene.current?.wake(); if (frame?.running && frame.completed && sound && prefs.sound && !paused) playCue(station === 2 ? 'seed' : station === 3 ? 'clack' : 'step'); }}/>
+      </> : children}
     </aside>
   </section>;
 }
