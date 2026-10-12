@@ -65,6 +65,8 @@ for (const locale of ['en', 'th'] as const) test(`authored train ${locale}`, asy
     await cell(1).fill('2'); await cell(1).press('Tab'); await page.waitForTimeout(1600);
     await cell(2).fill('5'); await cell(2).press('Tab'); await page.waitForTimeout(1600);
     await cell(3).fill('7'); await cell(3).press('Tab');
+    // React briefly holds the entering canvas before the old effect releases it.
+    await expect(canvas).toHaveCount(1);
     await expect(canvas).toHaveAttribute('data-pull', '1', { timeout: 10000 });
     record.departureObserved = true;
     record.departurePresentation = await canvas.evaluate(node => ({ pinned: !!node.closest('.trace-game')?.getAttribute('aria-labelledby')?.includes('-pin-'), rendererCount: document.querySelectorAll('canvas.train-3d').length }));
