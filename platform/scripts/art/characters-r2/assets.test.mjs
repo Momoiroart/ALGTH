@@ -300,7 +300,7 @@ it('repairs only qualified normal regions while preserving every original payloa
  await MeshoptDecoder.ready;
  const pins=JSON.parse(readFileSync(new URL('characters-r2/normals-r12.json',root),'utf8'));
  const hash=b=>createHash('sha256').update(b).digest('hex');
- for(const name of ['wun','mok','tao']) {
+ for(const name of ['wun','mok','tao','tumtum']) {
   const a=glb(`characters-r2/${name}.glb`),p=pins[name],d=structuredClone(a.doc);
   expect(hash(a.bytes)).toBe(p.sha256);
   expect(hash(a.bin.subarray(0,p.baselineBinaryBytes))).toBe(p.baselineBinarySha256);
@@ -308,7 +308,7 @@ it('repairs only qualified normal regions while preserving every original payloa
   expect(n.componentType).toBe(5122);expect(n.normalized).toBe(true);expect(v.byteStride).toBe(8);
   expect(e.byteOffset).toBe(p.baselineBinaryBytes);
   const bytes=new Uint8Array(n.count*8);
-  MeshoptDecoder.decodeGltfBuffer(bytes,n.count,8,a.bin.subarray(e.byteOffset,e.byteOffset+e.byteLength),'ATTRIBUTES');
+  MeshoptDecoder.decodeGltfBuffer(bytes,n.count,8,a.bin.subarray(e.byteOffset,e.byteOffset+e.byteLength),'ATTRIBUTES',e.filter);
   expect(hash(bytes)).toBe(p.normalPayloadSha256);
   const data=new DataView(bytes.buffer);let mean=0;
   for(let i=0;i<n.count;i++) {const length=Math.hypot(...[0,2,4].map(o=>data.getInt16(i*8+o,true)/32767));expect(Number.isFinite(length)).toBe(true);expect(length).toBeGreaterThan(.99);expect(length).toBeLessThan(1.01);mean+=length;}

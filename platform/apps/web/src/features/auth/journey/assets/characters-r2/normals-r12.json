@@ -22,7 +22,7 @@
     "baselineNormalAccessor": 1,
     "maskVertices": 5544,
     "changedNormalVertices": 5250,
-    "int16ComponentErrorMaximum": 0.000015257513233002395,
+    "int16ComponentErrorMaximum": 1.5257513233002395e-05,
     "normalPayloadSha256": "66f09b5c035819a419cf6ef8dba835896993e7684d3460f1fbd2c6d78ab8eb9b"
   },
   "mok": {
@@ -48,7 +48,7 @@
     "baselineNormalAccessor": 1,
     "maskVertices": 6484,
     "changedNormalVertices": 6346,
-    "int16ComponentErrorMaximum": 0.00001525921197154112,
+    "int16ComponentErrorMaximum": 1.525921197154112e-05,
     "normalPayloadSha256": "584809ff34057ea62c2c69328d9154e51c215de804d398b811881e4cd65bed3f"
   },
   "tao": {
@@ -74,7 +74,35 @@
     "baselineNormalAccessor": 1,
     "maskVertices": 2729,
     "changedNormalVertices": 2154,
-    "int16ComponentErrorMaximum": 0.000015244754326348975,
+    "int16ComponentErrorMaximum": 1.5244754326348975e-05,
     "normalPayloadSha256": "a31594273bd06e92ae55b9a107cf2999e6f9685ec5a7d099eeedf68056168fd3"
+  },
+  "tumtum": {
+    "name": "tumtum",
+    "bytes": 510044,
+    "addedBytes": 45900,
+    "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+    "originalPayloadIdenticalPrefix": true,
+    "decodedNormalsByteIdentical": false,
+    "compressedNormalBytes": 45474,
+    "rawNormalBytes": 131208,
+    "encoder": "meshoptimizer1.1.1,ATTRIBUTESversion0",
+    "decoder": "actualThreeMeshoptDecoder",
+    "baselineFileSha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0",
+    "baselineBytes": 464144,
+    "baselineBinaryBytes": 427908,
+    "baselineBinarySha256": "d7e94e90077a374c9028704632b8903f326ccca6e5751346784b146b6bfd39cd",
+    "baselineDocumentSha256": "ecf979c0b11ff17295b57de56b59d3a2eb9667665878015a7daa62df07d60d53",
+    "baselineAccessorCount": 157,
+    "baselineViewCount": 11,
+    "baselineBufferCount": 2,
+    "baselineBuffer0Bytes": 427908,
+    "baselineNormalAccessor": 1,
+    "maskVertices": 2073,
+    "changedNormalVertices": 1809,
+    "int16ComponentErrorMaximum": 1.5252588522363109e-05,
+    "normalPayloadSha256": "1eae14776accc9a071b90da0ff3a9cf16474423c49caa66afd971ae650deee8d",
+    "normalFilter": "OCTAHEDRAL",
+    "maximumComponentEncodingError": 0.004882961516159551
   }
 }

@@ -238,10 +238,11 @@
     "limits": "Codec artifact reduction accepted in desktop/phone A/B. Original painted patches and source faceting remain; no shape/normal/paint changes."
   },
   "normalRepairR12": {
-    "scope": "Wun mint body, Mok lavender lobes, Tao green face/feet only. Tumtum deferred; samplers unchanged. Lit/clay isolation found real normal-field faceting, not a universal texture defect.",
+    "scope": "Wun mint body, Mok lavender lobes, Tao green face/feet and qualified Tumtum brown cheeks/ears/arms. Original samplers unchanged. Lit/clay isolation identifies normal-field faceting separately from atlas issues.",
     "reproduce": "scripts/art/characters-r2/NORMALS_R12.md",
     "record": "normals-r12.json",
     "evidence": "review/2026-10-13_character-surfaces-r12/masked-comparison and animation-comparison",
-    "limitations": "Retains sculpted creases, face/clothing boundaries and source paint. Sampled animation frames qualify deformation only, not full-world acceptance."
+    "limitations": "Retains sculpted creases, face/clothing boundaries and source paint. Sampled animation frames qualify deformation only, not full-world acceptance.",
+    "tumtum": "First narrow colour-only candidate deferred. One refined candidate bridges matching-position/skin brown seams with explicit padded eyes/muzzle/hat/apron protection and a final60degree original-angle guard; improves outer cheeks/arms, not every forehead streak or lower-body plane.12 idle/plant/walk pose pairs inspected."
   }
 }

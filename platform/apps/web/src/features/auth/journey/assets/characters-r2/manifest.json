@@ -52,8 +52,8 @@
     },
     {
       "file": "tumtum.glb",
-      "sha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0",
-      "bytes": 464144,
+      "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+      "bytes": 510044,
       "sourceSha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
       "triangles": 14775,
       "primitives": 1,
@@ -83,7 +83,8 @@
         "quality": 8,
         "width": 1024,
         "height": 1024
-      }
+      },
+      "normalRepair": "normals-r12.json#tumtum"
     },
     {
       "file": "mok.glb",

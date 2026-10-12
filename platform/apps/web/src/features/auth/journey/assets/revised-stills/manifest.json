@@ -14,11 +14,11 @@
     },
     {
       "file": "tumtum.webp",
-      "sha256": "00720958f6b62000bc21d1c1af8fe0c2986b3bc5e5a968a333e75def98fa0527",
-      "bytes": 10192,
+      "sha256": "06f67a174eb360ad6edce5c5b57ba57caf73468c7496ad7fd9ef9f40034e259b",
+      "bytes": 10228,
       "source": "characters-r2/tumtum.glb",
-      "sourceSha256": "8d658fb039fae3b51efd1fc6c05884dccbd012a768db35df0a637ac244cac3a0",
-      "renderSha256": "922ed1bdb8e29c71007728db39c8606361607c5978590a7670dc247b6fd45879",
+      "sourceSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+      "renderSha256": "50d113c1c4ebc39025c6c6fabe9c73de5b66e2427816bf51217d197d4f63af30",
       "width": 384,
       "height": 384
     },
