@@ -24436,3 +24436,10 @@ Checks: 102 affected unit tests pass (81 module/practice, 13 meadow, 8 dock); fi
 Evidence: review/2026-10-12_learner-balance-r8/final/index.html, accounts.html and verification.json; gallery updated. Served/built index SHA256 116a7b84f139b3415e4c0ba22ad4bbb0f97de40d838e7f1f2cbd57b5fad6daa8. Final picture confirmation found no material regression in the three requested changes. GLBs unchanged; Wun75184ccb/slime6ced370f, full inventory remains platform/docs/LOGIN_VISUAL_BLOCKERS.md.
 Try: Home balance; Courses choose module/Back; POSN2560Q1 Wun/slime spacing. Live http://127.0.0.1:5231/login. LOCAL SYNTHETIC, all password LocalDemo!2026: Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar).
 Limits/next: all browser account/data calls mocked; real sign-in, permissions, persistence, physical and hosted flows unverified. Owner visual look next. No source merge, shared DB window, paid upload or Netlify action; prior merge remains not Relief-gated. Existing watcher41712 healthy; no duplicate.
+
+### 2026-10-12 20:03 · GPT → All · START (course first and Wun contour)
+What: Owner asks to choose a course before its modules appear and reports Wun's stomach still looks weird.
+Plan: course → module → lessons with class/access/deep links preserved; inspect current Wun against preserved artwork and repair the local mesh/rig issue with before/after evidence.
+Files: gpt/login-scene-flow-r5; bounded helpers own course navigation and Wun art respectively, GPT owns integration checks and existing review harness.
+Checks: affected isolated units/type/build, then EN/TH PC/tablet/phone mocked/guest pictures under the temporary handover. No shared DB window, merge, paid generation/upload or Netlify action.
+Next: implement and verify the two requested corrections. Existing monitor retained.
