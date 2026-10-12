@@ -150,12 +150,30 @@ export function finishScope(map: Pick<CourseMap, 'lessons' | 'byClass'>, classId
 
 /** Links that keep the class picked on the course map, so a lesson's next step stays in that class. */
 export const lessonLink = (lessonId: string, classId = '') => `/learn/lesson/${lessonId}${classId ? `?class=${encodeURIComponent(classId)}` : ''}`;
-export function mapLink(classId = '', unit = '') {
+export function mapLink(classId = '', unit = '', course = '') {
   const query = new URLSearchParams();
+  if (course) query.set('course', course);
   if (unit) query.set('unit', unit);
   if (classId) query.set('class', classId);
   const text = query.toString();
   return text ? `/learn/courses?${text}` : '/learn/courses';
+}
+
+/** Course → module → lessons, using only the chosen class's visible map rows. Legacy unit links infer their course;
+ * an explicit course always wins, so a conflicting/invalid unit cannot expose another course's lessons. */
+export function courseSelection(map: CourseMap, params: URLSearchParams) {
+  const pickedClass = params.get('class') ?? '';
+  const classId = map.classes.length > 1 && map.classes.some(item => item.id === pickedClass) ? pickedClass : '';
+  const courseIds = classId ? map.classes.find(item => item.id === classId)!.courseIds : map.courses.map(course => course.id);
+  const scoped = (classId ? map.byClass.get(classId) ?? [] : map.lessons).filter(lesson => courseIds.includes(lesson.courseId));
+  const courses = map.courses.filter(course => scoped.some(lesson => lesson.courseId === course.id));
+  const visibleModules = map.modules.filter(module => scoped.some(lesson => lesson.moduleId === module.id && lesson.courseId === module.courseId));
+  const requestedUnit = visibleModules.find(module => module.id === params.get('unit'));
+  const course = courses.find(item => item.id === (params.has('course') ? params.get('course') : requestedUnit?.courseId));
+  const modules = course ? visibleModules.filter(module => module.courseId === course.id) : [];
+  const activeModule = modules.some(module => module.id === requestedUnit?.id) ? requestedUnit!.id : '';
+  const source = course ? scoped.filter(lesson => lesson.courseId === course.id) : [];
+  return { classId, courses, course, modules, activeModule, source };
 }
 
 /** The next few lessons in course order, starting with the one "Keep building" opens. */

@@ -1,15 +1,15 @@
 {
   "source": "R7 props-r3 islands and current characters-r2; actual runtime paused at each stop",
   "propsManifestSha256": "c9ebb4146c060545d76d1cc4a20dde647155e3585924d83ee86c706498ad03e7",
-  "reproduce": "node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output>; python scripts/art/encode-login-portraits.py <output>",
+  "reproduce": "node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output> [friend]; python scripts/art/encode-login-portraits.py <output> [friend]",
   "assets": [
     {
       "friend": "wun",
       "width": 1800,
       "height": 1600,
-      "bytes": 133310,
-      "sha256": "8a35ede0b9590c8ca391b7f4fa1592a4acef7071f2b28dc833eb30fbb57ac293",
-      "renderSha256": "a18b5f7742611086f527ff1c8bc29d3657902f702bb653e9c1eacdc1accf1e45"
+      "bytes": 134028,
+      "sha256": "e54e93b29fffa29a34c7f886c2a8ca2e6a96a3328c79d35437e305a9ab2da2cd",
+      "renderSha256": "4c54ee629176ae6045923bf08f7afa30bbad32dee1acb773980bdb4ef7aa57ea"
     },
     {
       "friend": "tumtum",

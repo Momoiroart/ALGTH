@@ -21,7 +21,7 @@ function page(query: string, data = map) {
 }
 it('a class with locked access never inherits another class’s lesson action or current marker', () => {
   const html = page('?class=B&unit=unit');
-  expect(html).toContain('/learn/courses?unit=unit&amp;class=B');
+  expect(html).toContain('/learn/courses?course=course&amp;unit=unit&amp;class=B');
   expect(html).not.toContain('href="/learn/lesson/same-lesson');
   expect(html).toContain('aria-describedby="lesson-lock-same-lesson"'); expect(html).not.toContain('class="island-current"');
 });
@@ -30,12 +30,17 @@ it('a known open class keeps context on unit/lesson links; unknown class/unit qu
   const html = page('?class=unknown&unit=unknown');
   expect(html).not.toContain('href="/learn/lesson/'); expect(html).not.toContain('class=unknown'); expect(html).not.toContain('unit=unknown');
 });
-it('shows module choices first and only renders lessons belonging to the selected module', () => {
+it('shows courses, then module choices, then only the selected module lessons', () => {
   const data = { ...map, modules: [...map.modules, { ...map.modules[0]!, id: 'next-unit', title: { en: 'Next unit' } }],
     lessons: [open, { ...open, id: 'next-lesson', moduleId: 'next-unit' }] };
-  const overview = page('', data);
-  expect(overview).toContain('href="/learn/courses?unit=unit"');
-  expect(overview).toContain('href="/learn/courses?unit=next-unit"');
+  const courses = page('', data);
+  expect(courses).toContain('href="/learn/courses?course=course"');
+  expect(courses).not.toContain('class="island-chart"');
+  expect(courses).not.toContain('class="course-map-unit"');
+  expect(courses).not.toContain('class="course-map-practice"');
+  const overview = page('?course=course', data);
+  expect(overview).toContain('href="/learn/courses?course=course&amp;unit=unit"');
+  expect(overview).toContain('href="/learn/courses?course=course&amp;unit=next-unit"');
   expect(overview).toContain('<select');
   expect(overview).not.toContain('class="lesson-grid lesson-path"');
   expect(overview).not.toContain('id="unit-heading"');
@@ -43,13 +48,26 @@ it('shows module choices first and only renders lessons belonging to the selecte
   expect(selected).toContain('href="/learn/lesson/next-lesson"');
   expect(selected).not.toContain('href="/learn/lesson/same-lesson"');
   expect(selected).toContain('id="unit-heading">Next unit');
-  expect(selected).toContain('class="island-all" href="/learn/courses"');
+  expect(selected).toContain('class="island-all" href="/learn/courses?course=course"');
+  expect(selected).toContain('class="course-all" href="/learn/courses"');
 });
 it('keeps class-wide practice available in a closed native disclosure', () => {
   const data = { ...map, courses: [{ ...map.courses[0]!, slug: 'posn' }] };
-  const html = page('', data);
+  const html = page('?course=course', data);
   expect(html).toContain('<details class="course-map-practice"><summary>');
   expect(html).not.toContain('<details open');
   expect(html).not.toContain('class="lesson-grid lesson-path"');
   expect(page('')).not.toContain('class="course-map-practice"');
+});
+it('offers only the chosen course modules and ignores explicit conflicting or invalid selections', () => {
+  const data = { ...map, courses: [...map.courses, { id: 'other', slug: 'posn', title: { en: 'Other course' } }],
+    modules: [...map.modules, { ...map.modules[0]!, id: 'other-unit', courseId: 'other', title: { en: 'Other unit' } }],
+    lessons: [...map.lessons, { ...open, id: 'other-lesson', moduleId: 'other-unit', courseId: 'other' }] };
+  expect(page('', data)).toContain('href="/learn/courses?course=other"');
+  const selected = page('?course=other', data);
+  expect(selected).toContain('href="/learn/courses?course=other&amp;unit=other-unit"');
+  expect(selected).not.toContain('href="/learn/courses?course=other&amp;unit=unit"');
+  expect(page('?course=other&unit=unit', data)).not.toContain('class="course-map-unit"');
+  expect(page('?course=missing&unit=unit', data)).not.toContain('class="island-chart"');
+  expect(page('?class=B', data)).not.toContain('course=other');
 });

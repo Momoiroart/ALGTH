@@ -175,3 +175,13 @@ Builder checks: final combined161affected unit tests and typecheck pass after th
 |Lesson station-library-low|`courses\posn\src\components\scenes\island-assets\station-library-low.glb`|`3ed55b5f698a9b870aa3dbfba32ac764c486c6ec`|
 |Lesson tumtum|`courses\posn\src\components\scenes\garden-assets\tumtum.glb`|`171e6b56d2d1ee56cf06257195fe7817b144acfd`|
 |Lesson mok|`courses\posn\src\components\scenes\garden-assets\mok.glb`|`c3cdcfe095b82ec7d5abe81cb1eecba0d0ca06dd`|
+
+## Course-first navigation and Wun contour — 12 October R9
+
+The course page now requires a course choice before its module map appears. Only a selected module renders its lesson path. Class scope, locks, valid legacy unit links and browser Back remain supported; changing courses clears the prior unit and resets that course's guide. See STUDENT_ISLAND_CHART.md and the courseSelection/scope tests.
+
+Wun's earlier fixed-depth front warp left a shelf below the mouth. The same band appeared in an untextured clay render, ruling out lighting or paint as the cause. The correction derives the lower front from the model's undamaged curved back and fades out below the face. The face, sprout, back, basket, UVs and four identity clips are retained. Reproduction remains `simple.py --name wun` then `pack.py --only wun`; no new generation or credit spend.
+
+Current Wun login and lesson copies are byte-identical: Git blob `f99b418ce41e3fb3e4e8212b9ec4e5d076981d7e`, SHA256 `d67fe2d0b8f17494aff112db38535fa26a6afe5a2ba8649d32114f6a647b6a77`, 196228 bytes / 14684 triangles. The revised portrait and Wun-only 1800px sign-in plate were regenerated from this model; other friends are unchanged. This supersedes Wun75184ccb in the historical inventories above.
+
+Evidence: ignored `review/2026-10-12_wun-contour-r9/` contains matching front/side/clay views and runtime-derived artwork. Application capture source: `tests/review/island-world-r7.review.ts` with `REVIEW_TOPIC=course-first-wun-r9`. It checks course choices, per-course modules, switching/Back, locked/open lessons, Wun login/still/lesson, and reduced motion in EN/TH PC/tablet/phone. Auth and data are mocked; real accounts, permissions, persistence and hosted/physical-device behavior are not established by this pack. Final results and exact source/build are in the dated pack and canonical handoff.

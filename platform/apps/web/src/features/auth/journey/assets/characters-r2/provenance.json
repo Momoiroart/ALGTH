@@ -45,8 +45,8 @@
         "bytes": 2017916
       },
       "derivative": {
-        "file": "../2026-10-12_login-quality-r4/wun/wun-source.glb",
-        "sha256": "e50088c7a795cc77b3f9bb9d017d09cd4c8c1d2f818931e1f6cc072f3f2d4491",
+        "file": "../2026-10-12_wun-contour-r9/derived/wun-source.glb",
+        "sha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
         "bytes": 2407364
       }
     },
@@ -217,7 +217,7 @@
     }
   ],
   "localChanges": {
-    "wun": "New full-volume sculpt bound to existing body/sprout rig; original separate basket and idle/count/hop/wave retained. Lower front reshaped into a continuous jelly contour, removing generated stomach; face, sprout and back preserved.",
+    "wun": "New full-volume sculpt bound to existing body/sprout rig; original separate basket and idle/count/hop/wave retained. Lower front below 0.66 m follows the undamaged back curvature mirrored about Y = 0.05, eliminating the shelf left by the former cylindrical warp. Original face, sprout, back, UVs and paint preserved. Local 12 October contour correction; no service call or new spend.",
     "tumtum": "New rig; separate rigid hand trowel; local look and walk actions. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground. Walk locally authored for movement between real soil beds; no paid task.",
     "tao": "New rig with separate lantern/timetable. Locally authored idle/load/timetable/wave. Included walk/run not used or charged again.",
     "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original cloud volume and painted atlas retained. Local smooth brow warp raises inner tips for worried expression; imported normals recomputed. No new service task or spend.",

@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { revealSignIn } from '../support/sign-in';
 import { capture } from './support';
-import { MEADOW, MODULE5, TRAIN, SCOPE, mockIslandWorld, reads } from './island-world-r7-mocks';
+import { MEADOW, MODULE5, TRAIN, SCOPE, mockIslandWorld } from './island-world-r7-mocks';
 
 // REVIEW_TOPIC=island-world-r7 GATE_URL=http://127.0.0.1:5231 GATE_HEAD=<built SHA> pnpm review island-world-r7.review.ts
 // No local-db helper, service key, APIRequestContext, fixture writes or genuine authentication are used by this pack.
@@ -13,6 +13,9 @@ if (!['127.0.0.1', 'localhost', '[::1]'].includes(new URL(BASE).hostname)) throw
 test.use({ serviceWorkers: 'block' });
 const MAIN = '.trace-game:not([aria-labelledby*="-pin-"])';
 const PASSWORD = 'LocalDemo!2026';
+const LUAU_COURSE = 'd1000000-0000-4000-8000-000000000001';
+const PACK_TITLE = process.env.REVIEW_TOPIC === 'course-first-wun-r9' ? 'Course first and Wun correction R9' : 'Learner islands';
+const POSN_COURSE = 'd1000000-0000-4000-8000-000000000003';
 const hash = (bytes: Buffer | string) => createHash('sha256').update(bytes).digest('hex');
 
 async function shot(page: Page, info: TestInfo, locale: string, id: string, title: string, check: string) {
@@ -26,8 +29,8 @@ async function lesson(page: Page, id: string) {
   await page.locator(MAIN).scrollIntoViewIfNeeded();
 }
 function accounts(dir: string) {
-  writeFileSync(join(dir, 'accounts.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Island world r7 · accounts and limits</title><style>body{font:16px/1.6 system-ui;color:#23352c;background:#f8faf4;margin:0;padding:20px;overflow-wrap:anywhere}main{max-width:800px;margin:auto}article{padding:12px 0;border-bottom:1px solid #bccbb6}h1{font-size:26px}h2{font-size:20px}a{color:#284e88}</style><main><p><a href="index.html">Review pictures</a></p><h1>Island world r7</h1><p><a href="${BASE}/login">Live candidate ${BASE}</a>. ${SCOPE} These screenshots require the Playwright mocks. Live login and every role below are <strong>UNVERIFIED</strong>; no account was contacted.</p><p>Only local synthetic identifiers. Password for each role: <strong>${PASSWORD}</strong>.</p>${[
-    ['Student → Sign in now', 'demo.student.ready', 'Learner lobby, all-module atlas, selected Module 5, illustrated lessons, Wun operation and revised Train. Only mocked student UI is exercised.'],
+  writeFileSync(join(dir, 'accounts.html'), `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${PACK_TITLE} · accounts and limits</title><style>body{font:16px/1.6 system-ui;color:#23352c;background:#f8faf4;margin:0;padding:20px;overflow-wrap:anywhere}main{max-width:800px;margin:auto}article{padding:12px 0;border-bottom:1px solid #bccbb6}h1{font-size:26px}h2{font-size:20px}a{color:#284e88}</style><main><p><a href="index.html">Review pictures</a></p><h1>${PACK_TITLE}</h1><p><a href="${BASE}/login">Live candidate ${BASE}</a>. ${SCOPE} These screenshots require the Playwright mocks. Live login and every role below are <strong>UNVERIFIED</strong>; no account was contacted.</p><p>Only local synthetic identifiers. Password for each role: <strong>${PASSWORD}</strong>.</p>${[
+    ['Student → Sign in now', 'demo.student.ready', 'Learner lobby, course-first selection, course-specific atlas, selected Module 5, illustrated lessons, Wun operation and revised Train. Only mocked student UI is exercised.'],
     ['Parent, teacher or admin → Parent', 'demo.parent.a@example.test', 'Family calendar and linked child; unavailable in this mock pack and unverified.'],
     ['Parent, teacher or admin → Teacher', 'demo.teacher.a@example.test', 'Teaching studio/calendar; unavailable in this mock pack and unverified.'],
     ['Parent, teacher or admin → Admin', 'demo.admin.a@example.test', 'Operations/calendar; unavailable in this mock pack and unverified.'],
@@ -35,7 +38,7 @@ function accounts(dir: string) {
 }
 
 for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} · all backend traffic mocked`, async ({ page, context }, info) => {
-  test.skip(!['island-world-r7', 'learner-balance-r8'].includes(process.env.REVIEW_TOPIC || ''));
+  test.skip(!['island-world-r7', 'learner-balance-r8', 'course-first-wun-r9'].includes(process.env.REVIEW_TOPIC || ''));
   test.setTimeout(150000);
   const dir = process.env.REVIEW_DIR!; mkdirSync(dir, { recursive: true }); accounts(dir);
   const mock = await mockIslandWorld(context, locale);
@@ -45,7 +48,25 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
   try {
     const entry = await page.goto(`${BASE}/login`);
     record.servedIndexSha256 = entry ? hash(await entry.body()) : null;
+    if (process.env.REVIEW_TOPIC === 'course-first-wun-r9') {
+      await expect(page.locator('.journey-canvas')).toHaveAttribute('data-assets', 'ready', { timeout: 30000 });
+      await page.locator('.journey-board .journey-primary').click();
+      await page.locator('.journey-map button').nth(1).click();
+      await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '1');
+      await page.waitForTimeout(1800);
+      await page.locator('.journey-bottom > button').nth(1).click();
+      await shot(page, info, locale, '00-wun-login', 'Wun in the login meadow', 'Location: signed-out journey > Wun. Inspect the lower body beneath the mouth from the actual runtime model. Motion paused for inspection; no backend requests pass through.');
+      // Pin only the random friend for a reproducible current-Wun sign-in plate.
+      await page.evaluate(() => { Object.defineProperty(Math, '__reviewRandom', { value: Math.random, configurable: true }); Math.random = () => .01; });
+    }
     await revealSignIn(page);
+    if (process.env.REVIEW_TOPIC === 'course-first-wun-r9') {
+      await page.evaluate(() => { Math.random = (Math as Math & { __reviewRandom: typeof Math.random }).__reviewRandom; Reflect.deleteProperty(Math, '__reviewRandom'); });
+      const art = page.locator(info.project.name === 'desktop' ? '.journey-backdrop .journey-signin-island' : '.journey-signin-island-compact');
+      await expect(art).toHaveAttribute('data-friend', '1');
+      await expect(art.locator('img')).toHaveJSProperty('naturalWidth', 1800);
+      await shot(page, info, locale, '00b-wun-signin', 'Wun matching sign-in artwork', 'Location: Sign in now, random choice pinned to Wun for this capture. Expected: the sharp static island uses the same corrected character as the live journey.');
+    }
     await page.locator('#login-identifier').fill('demo.student.ready');
     await page.locator('#login-password').fill(PASSWORD);
     await page.locator('form .auth-primary').click();
@@ -60,15 +81,20 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
 
     await page.goto(`${BASE}/learn/courses`);
     const chart = page.locator('.island-chart');
+    await expect(page.locator('.course-choices a')).toHaveCount(2);
+    await expect(chart).toHaveCount(0);
+    await expect(page.locator('.lesson-path')).toHaveCount(0);
+    await shot(page, info, locale, '02-course-choice', 'Choose a course first', 'Location: Student > Courses. Inspect the two course choices. Expected: no module map or lesson list appears before a course is selected.');
+    await page.locator('.course-choices a[href*="course=' + LUAU_COURSE + '"]').click();
     await expect(chart).toBeVisible();
-    await expect(chart.locator('.island-stop')).toHaveCount(reads.modules.length);
+    await expect(chart.locator('.island-stop')).toHaveCount(5);
     await expect(chart).not.toHaveAttribute('data-focused', 'true');
     await expect(page.locator('.course-map-unit')).toHaveCount(0);
     await expect(page.locator('.lesson-path')).toHaveCount(0);
     await expect(chart.locator('.island-flat-art').first()).toHaveJSProperty('naturalWidth', 768);
     await expect(chart).toHaveAttribute('data-ready', 'true', { timeout: 30000 });
     await chart.locator('.island-atlas').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
-    await shot(page, info, locale, '02-world', 'All-module island overview', 'Location: Student → Courses, no unit selected. Inspect all eight named island links and the unit selector. Expected: an overview of every fixture module, including modules beyond the first four; labels remain native links.');
+    await shot(page, info, locale, '02-world', 'Modules for the selected course', 'Location: Student > Courses > Luau. Inspect five named island links and the module selector. Expected: only Luau modules appear; POSN modules are not mixed into this map.');
     await chart.locator(`.island-stop[href*="unit=${MODULE5}"]`).click();
     await expect(page).toHaveURL(new RegExp(`unit=${MODULE5}`));
     await expect(chart).toHaveAttribute('data-focused', 'true');
@@ -101,6 +127,19 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
     await expect(open).toHaveAttribute('href', /\/learn\/lesson\//);
     await expect(open.locator('.lesson-illustration img:not(.friend-art)')).toHaveJSProperty('naturalWidth', 768);
     await shot(page, info, locale, '05-open-lessons', 'Illustrated open lesson path', 'Location: World overview → select Module 1 → Explore. Inspect open lesson artwork, title, state and action. Expected: genuine lesson links retain the selected class context; returning to overview clears only the unit selection.');
+
+    await page.locator('.course-map-course select').selectOption(POSN_COURSE);
+    await expect(page).not.toHaveURL(/unit=/);
+    await expect(chart.locator('.island-stop')).toHaveCount(3);
+    await expect(page.locator('.lesson-path')).toHaveCount(0);
+    await chart.scrollIntoViewIfNeeded();
+    await shot(page, info, locale, '05b-switch-course', 'Switch courses without mixing modules', 'Location: course selector > POSN. Expected: three POSN modules only; the previous Luau lesson selection is cleared.');
+    await page.goBack();
+    await expect(page.locator('.course-map-course select')).toHaveValue(LUAU_COURSE);
+    await expect(page.locator('.lesson-path')).toHaveCount(1);
+    await page.locator('a.course-all').click();
+    await expect(page.locator('.course-choices a')).toHaveCount(2);
+    await expect(chart).toHaveCount(0);
 
     await lesson(page, MEADOW);
     const meadow = page.locator(`${MAIN} .trace-slimes`);
@@ -142,7 +181,7 @@ for (const locale of ['en', 'th'] as const) test(`island world r7 · ${locale} �
     await page.setContent(readFileSync(join(dir, 'accounts.html'), 'utf8'));
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'account card fits viewport').toBe(true);
     await expect(page.getByText('demo.admin.a@example.test', { exact: false })).toBeVisible();
-    record.checks = ['mock form sign-in', 'eight module links', 'Module 5 URL/selection', 'overview return', 'locked explanation', 'open lesson links', 'Wun real act/react', 'Train present', 'reduced-motion fallback', 'no unknown API requests', 'no page errors'];
+    record.checks = ['mock form sign-in', 'course-first choices', 'five Luau / three POSN module scopes', 'course switching and browser Back', 'Module 5 URL/selection', 'overview return', 'locked explanation', 'open lesson links', 'Wun real act/react', 'Train present', 'reduced-motion fallback', 'no unknown API requests', 'no page errors'];
     record.passed = true;
   } finally {
     record.passed ??= false;

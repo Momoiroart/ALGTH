@@ -18,15 +18,15 @@
       "source": "characters-r2 (GPT, gpt/character-quality-r2 60befbc4, apps/web/src/features/auth/journey/assets/characters-r2, copied unchanged; private Meshy, provenance there); the Owner 12 Oct 09:34: one reworked version everywhere"
     },
     "wun.glb": {
-      "bytes": 195724,
-      "sha256": "63ce1a5a015f53d871102d101e4c672e7e1b7393750afe76785d0f4733064ac4",
+      "bytes": 196228,
+      "sha256": "d67fe2d0b8f17494aff112db38535fa26a6afe5a2ba8649d32114f6a647b6a77",
       "clips": [
         "idle",
         "count",
         "hop",
         "wave"
       ],
-      "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39"
+      "source": "apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical; local 12 October contour correction from preserved raw sculpt. Lower front follows undamaged back curvature; face, sprout, basket, rig, UVs and idle/count/hop/wave retained. No new spend. See characters-r2/provenance.json."
     },
     "young.glb": {
       "bytes": 77900,

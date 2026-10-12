@@ -5,6 +5,7 @@ Raw private generations are immutable. Blender Z-up, front -Y, export glTF +Z.
 import argparse,bpy,math,sys
 from pathlib import Path
 from mathutils import Matrix,Vector
+from mathutils.bvhtree import BVHTree
 ap=argparse.ArgumentParser();ap.add_argument('--name',choices=['wun','mok'],required=True);ap.add_argument('--raw',required=True);ap.add_argument('--out',required=True);o=ap.parse_args(sys.argv[sys.argv.index('--')+1:])
 out=Path(o.out);out.mkdir(parents=True,exist_ok=True);platform=Path(__file__).resolve().parents[3]
 bpy.context.preferences.filepaths.save_version=0
@@ -32,15 +33,17 @@ for p in meshes:
  p.name=o.name+'-sculpt'
  for v in p.data.vertices:v.co=(v.co-Vector((center.x,center.y,low.z)))*scale
  if o.name=='wun':
-  # Remove the generated lower-front stomach. Rebuild that surface as one
-  # continuous jelly contour; preserve face, sprout, back and separate basket.
+  # Match the undamaged back's soft curvature below the face. The earlier
+  # constant-depth cylinder left a shelf where it blended into the chest.
+  original=BVHTree.FromPolygons([v.co.copy() for v in p.data.vertices],[list(f.vertices) for f in p.data.polygons])
   for v in p.data.vertices:
    x,y,z=v.co
-   t=max(0,min(1,(.87-z)/.52));blend=t*t*(3-2*t)
-   front=max(0,min(1,(-y-.10)/.20));front=front*front*(3-2*front)
-   radius=.55-.035*max(0,(.18-z)/.18)
-   contour=-radius*math.sqrt(max(.04,1-(x/.68)**2))
-   v.co.y+=(contour-y)*blend*front
+   if z>=.66 or y>=.05:continue
+   back=original.ray_cast(Vector((x,3,z)),Vector((0,-1,0)))[0]
+   if back is None:continue
+   t=max(0,min(1,(.66-z)/.08));blend=t*t*(3-2*t)
+   t=max(0,min(1,(.05-y)/.15));front=t*t*(3-2*t)
+   v.co.y+=(.10-back.y-y)*blend*front
   p.data.normals_split_custom_set([(0,0,0)]*len(p.data.loops))
  if o.name=='mok':
   # The generated brow ridge sloped inward (angry). Raise the inner ends and

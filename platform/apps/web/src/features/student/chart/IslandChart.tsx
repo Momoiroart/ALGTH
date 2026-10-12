@@ -21,8 +21,8 @@ type Friend = 'wun' | 'tumtum' | 'tao';
 const changes = new ChartChanges();
 const islandPlates = [wunPlate, gardenPlate, beaconPlate, dockPlate, trainPlate];
 export const lessonPlate = (slug: string, index: number, friend: Friend) => /train|carriage|station/.test(slug) ? trainPlate : /garden|plant/.test(slug) ? gardenPlate : /fog|lantern/.test(slug) ? fogPlate : /meadow|wun|count/.test(slug) ? wunPlate : islandPlates[(index + (friend === 'tao' ? 4 : friend === 'tumtum' ? 1 : 0)) % islandPlates.length]!;
-export function IslandChart({ modules, lessons, active, classId, learner, locale, friend, t }: {
-  modules: MapModule[]; lessons: MapLesson[]; active: string; classId: string; learner: string; locale: string; friend: Friend; t: StudentCopy;
+export function IslandChart({ modules, lessons, active, classId, courseId = '', learner, locale, friend, t }: {
+  modules: MapModule[]; lessons: MapLesson[]; active: string; classId: string; courseId?: string; learner: string; locale: string; friend: Friend; t: StudentCopy;
 }) {
   const navigate = useNavigate();
   const mapFriend = useRef(friend).current;
@@ -96,8 +96,8 @@ export function IslandChart({ modules, lessons, active, classId, learner, locale
       {!calm && <button type="button" className="chart-motion-control" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.chartPlay : t.chartPause}</button>}
     </header>
     <div className="atlas-toolbar">
-      <MapLink className="island-all" to={mapLink(classId)} aria-current={!active ? 'page' : undefined}>{active ? <ArrowLeft size={18} aria-hidden="true"/> : <Compass size={18} aria-hidden="true"/>}{t.chartOverview}</MapLink>
-      <label>{t.unit}<select value={active} onChange={event => navigate(mapLink(classId, event.target.value))}><option value="">{t.chartOverview}</option>{modules.map(module => <option key={module.id} value={module.id}>{module.title[locale] || module.title.en}</option>)}</select></label>
+      <MapLink className="island-all" to={mapLink(classId, '', courseId)} aria-current={!active ? 'page' : undefined}>{active ? <ArrowLeft size={18} aria-hidden="true"/> : <Compass size={18} aria-hidden="true"/>}{t.chartOverview}</MapLink>
+      <label>{t.unit}<select value={active} onChange={event => navigate(mapLink(classId, event.target.value, courseId))}><option value="">{t.chartOverview}</option>{modules.map(module => <option key={module.id} value={module.id}>{module.title[locale] || module.title.en}</option>)}</select></label>
     </div>
     <div ref={atlas} className="island-atlas" style={{ '--atlas-rows': Math.ceil(units.length / 3), '--atlas-phone-rows': Math.ceil(units.length / 2) } as CSSProperties}>
       <div className="island-chart-art" aria-hidden="true"><div ref={host}/></div>
@@ -108,7 +108,7 @@ export function IslandChart({ modules, lessons, active, classId, learner, locale
           const selected = active === unit.id;
           return <li key={unit.id} ref={node => { if (node) pins.current.set(unit.id, node); else pins.current.delete(unit.id); }} data-state={unit.state} data-selected={selected || undefined} data-change={motion && !calm && !paused && updated && (typeof document === 'undefined' || !document.hidden) || undefined}
             style={{ '--atlas-column': index % 3, '--atlas-row': Math.floor(index / 3), '--atlas-phone-column': index % 2, '--atlas-phone-row': Math.floor(index / 2) } as CSSProperties}>
-            <MapLink to={mapLink(classId, unit.id)} title={module.title[locale] || module.title.en} aria-current={selected ? 'page' : undefined} className="island-stop" tabIndex={active && !selected ? -1 : undefined}>
+            <MapLink to={mapLink(classId, unit.id, courseId)} title={module.title[locale] || module.title.en} aria-current={selected ? 'page' : undefined} className="island-stop" tabIndex={active && !selected ? -1 : undefined}>
               <img className="island-flat-art" src={islandPlates[index % islandPlates.length]} width="768" height="768" alt="" draggable={false}/>
               <span className="island-number" aria-hidden="true">{unit.state === 'locked' ? <Lock size={18}/> : unit.state === 'done' ? <CheckCircle2 size={18}/> : index + 1}</span>
               <span className="island-caption"><strong>{module.title[locale] || module.title.en}</strong><span>{unit.state === 'locked' ? t.unitLocked : t.doneOf(unit.done, unit.total)}</span></span>

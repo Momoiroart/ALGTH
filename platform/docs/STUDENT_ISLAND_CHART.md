@@ -8,7 +8,7 @@ All modules occupy stable world coordinates in reading order. Overview columns f
 
 The Owner's 12 October follow-up makes module selection the first step: overview renders no combined lesson list or lesson counts. Only a valid selected module renders its heading, counts and illustrated lessons. Unknown modules return to overview. Class-wide Practice Papers and Trap Deck remain available in a closed native disclosure, keeping their original scope without extending the initial page into a long list.
 
-A fresh derived lesson array or consumed change notification during the transition must not cancel or snap the camera. Camera and scenery generations are separate, and repeated updates preserve an in-flight move. The first map guide remains the guide for that mounted map, including its visible portrait; changing course/module does not tear down the renderer just to swap the actor.
+A fresh derived lesson array or consumed change notification during the transition must not cancel or snap the camera. Camera and scenery generations are separate, and repeated updates preserve an in-flight move. The first map guide remains stable within the selected course. Changing a module preserves the mounted renderer; switching courses remounts the map so its guide and focus belong to the new course.
 
 A locked module can still be selected. Its lessons retain focusable Why is this locked? buttons with readable explanations, never links or player preloads. The lesson list now uses original island illustrations plus the current character stills. Titles, all lessons, progress labels, actions, class context, Practice Papers and Trap Deck semantics are unchanged.
 
@@ -41,3 +41,11 @@ All credentials are local synthetic; password for every role is `LocalDemo!2026`
 | Admin | Parent, teacher or admin | `demo.admin.a@example.test` | Operations; unverified |
 
 Owner approval is still required for the next merge, shared DB window or upload according to the temporary handover. This source change does not deploy.
+
+## Course-first selection — 12 October R9
+
+The course page now starts with available courses, then shows only the chosen course's module map, then only the chosen module's lessons. `?course=` is retained by module/overview links; the native course switcher clears the old unit and pushes browser history. Choose a course returns to the initial course list. No renderer mounts at that first step.
+
+Existing `?unit=` links infer their course from visible map rows. An explicit course takes precedence: a mismatched unit produces that course's overview; an invalid course returns to course choices. Class filters continue to determine which courses, modules and lesson states are available. This changes navigation, not access permissions or saved progress.
+
+Affected helper units: 113 across nine files; final chart controls/scope 15 rerun after the course remount boundary. Parent typecheck passes. Browser evidence and exact source/build identity are recorded in the R9 handoff; older R8 pictures remain historical evidence.

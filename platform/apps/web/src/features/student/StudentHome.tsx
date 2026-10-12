@@ -1,10 +1,10 @@
-import { useSearchParams } from 'react-router';
+import { Link as MapLink, useNavigate, useSearchParams } from 'react-router';
 import { LearnerLink as Link } from './LearnerLink';
 import { DockHero } from './dock/DockHero';
 import { IslandChart, LessonPath } from './chart/IslandChart';
 import { dockFriend, lobbyScope, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
-import { ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Rocket, Sparkles, Star, Trophy } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Rocket, Sparkles, Star, Trophy } from 'lucide-react';
 import { LEARNER_SLOT } from '@algorithmics/course-sdk';
 import { RevisedFriendArt as FriendArt } from '../auth/journey/RevisedFriendArt';
 import { useAuth } from '../auth/AuthProvider';
@@ -17,6 +17,7 @@ import { PracticePapers } from './PracticePapers';
 import { TrapDeck } from './TrapDeck';
 import { WorldPlaces } from './WorldPlaces';
 import { countLessons, finishedLessons, learnsElsewhere, lessonLink, mapLink, nextLesson, upcomingPath, useCourseMap, withClass, type CourseMap } from './courseMap';
+import { courseSelection } from './courseMapModel';
 import { EmptyCourseMap, LearnsElsewhere } from './LearnsElsewhere';
 import { useStudentCopy } from './copy';
 import { levelFor, useHighlights, XP_PER_LEVEL, type Highlights } from './highlights';
@@ -34,37 +35,43 @@ export function DataState({ loading = false, error = false, retry, empty }: { lo
   </div>;
 }
 
-// My lessons: unit islands above a winding path of real lesson controls.
+// My lessons: choose a course, then its module islands and real lesson controls.
 // The unit lives in the URL (?unit=), so home unit cards and the back button land on the same view. So does the class
 // picked here (?class=, only with more than one class): a lesson opened from it offers its next step in that class.
 function CourseMapView() {
   const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   if (data.isPending) return <DataState loading/>;
   if (data.isError) return <DataState error retry={() => void data.refetch()}/>;
   const map = data.data;
   // Every class learns on learn.algonova.id: say where the lessons are, not an empty map of zero counts.
   if (learnsElsewhere(map)) return <LearnsElsewhere t={t}/>;
-  const picked = params.get('class') ?? '';
-  const classId = map.classes.length > 1 && map.classes.some(item => item.id === picked) ? picked : '';
+  const { classId, courses, course, modules, activeModule, source } = courseSelection(map, params);
   const pickClass = (id: string) => setParams(current => withClass(current, id), { replace: true });
-  const courseIds = classId ? map.classes.find(item => item.id === classId)?.courseIds ?? [] : map.courses.map(course => course.id);
-  const modules = map.modules.filter(module => courseIds.includes(module.courseId));
-  const moduleId = params.get('unit') ?? '';
-  const activeModule = modules.some(module => module.id === moduleId) ? moduleId : '';
-  const source = (classId ? map.byClass.get(classId) ?? [] : map.lessons).filter(lesson => courseIds.includes(lesson.courseId));
   const lessons = source.filter(lesson => lesson.moduleId === activeModule);
   const counts = countLessons(lessons);
   const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? module.title[auth.locale] || module.title.en : ''; };
   const current = nextLesson(source);
-  const course = map.courses.find(item => item.id === (modules.find(unit => unit.id === activeModule)?.courseId ?? current?.courseId));
   const friend = dockFriend(course?.slug, activeModule || current?.moduleId);
   return <div className="course-map island-course-map">
     <aside className="course-map-side">
       {map.classes.length > 1 && <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
     </aside>
     <div className="course-map-main">
-      <IslandChart modules={modules} lessons={source} active={activeModule} classId={classId} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>
+      {!course ? <section className="course-choices" aria-labelledby="course-choice-heading">
+        <h2 id="course-choice-heading">{t.chooseCourse}</h2><p>{t.chooseCourseGuide}</p>
+        {!courses.length ? <DataState empty={t.noLessons}/> : <ul>{courses.map(item => <li key={item.id}>
+          <MapLink to={mapLink(classId, '', item.id)}><span>{item.title[auth.locale] || item.title.en}</span><ArrowRight size={20} aria-hidden="true"/></MapLink>
+        </li>)}</ul>}
+      </section> : <>
+      <div className="course-selection-bar">
+        <MapLink className="course-all" to={mapLink(classId)}><ArrowLeft size={18} aria-hidden="true"/>{t.chooseCourse}</MapLink>
+        <label className="course-map-course">{t.courseName}<select value={course.id} onChange={event => navigate(mapLink(classId, '', event.target.value))}>
+          {courses.map(item => <option key={item.id} value={item.id}>{item.title[auth.locale] || item.title.en}</option>)}
+        </select></label>
+      </div>
+      <IslandChart key={course.id} modules={modules} lessons={source} active={activeModule} classId={classId} courseId={course.id} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>
       {activeModule && <section className="course-map-unit" aria-labelledby="unit-heading">
         <h2 id="unit-heading">{unitTitle(activeModule)}</h2>
         <dl className="course-map-counts">
@@ -83,6 +90,7 @@ function CourseMapView() {
       {/* The POSN Trap deck (idea 6): the cards of the passed lessons in the class picked, every unit, like the scorecard. */}
       <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
       </details>}
+      </>}
     </div>
   </div>;
 }

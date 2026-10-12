@@ -141,16 +141,16 @@ describe('the learner’s lessons page', () => {
     const unit = html.slice(html.indexOf('<section class="course-map-unit" aria-labelledby="unit-heading">'), html.indexOf('<section class="practice-papers"'));
     expect(unit).toContain('<h2 id="unit-heading">Loops</h2>');
     expect(unit.split('<section').length, 'the unit region is closed before the scorecard opens').toBe(unit.split('</section>').length);
-    expect(html).toContain('<div class="course-map-main"><section class="island-chart"');
+    expect(html).toContain('<div class="course-map-main"><div class="course-selection-bar"');
     expect(html.indexOf('class="island-chart"')).toBeLessThan(html.indexOf('class="course-map-unit"'));
   });
   it('the class picked on the map: only that class’s lessons count', () => {
     const data = map([lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')], new Map([['class-a', [lesson('posn-2560-q1', 'locked')]], ['class-b', [lesson('posn-2560-q1', 'mastered'), lesson('posn-2560-q2', 'ready')]]]));
-    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?class=class-a'))).toEqual(['POSN 2560 | 0 of 1 question passed | 0 of 1 practice point']);
-    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?class=class-b'))).toEqual(['POSN 2560 | 1 of 2 questions passed | 1 of 2 practice points']);
+    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?course=posn&class=class-a'))).toEqual(['POSN 2560 | 0 of 1 question passed | 0 of 1 practice point']);
+    expect(cards(page({ isPending: false, isError: false, data }, '/learn/courses?course=posn&class=class-b'))).toEqual(['POSN 2560 | 1 of 2 questions passed | 1 of 2 practice points']);
   });
   it('in Thai too', () => {
-    expect(cards(page({ isPending: false, isError: false, data: map([lesson('posn-2560-q1', 'completed')]) }, '/learn/courses', 'th'))).toEqual(['สอวน. 2560 | ผ่าน 1 จาก 1 ข้อ | คะแนนฝึก 0.5 จาก 1 คะแนน | stamp (stamp shown)']);
+    expect(cards(page({ isPending: false, isError: false, data: map([lesson('posn-2560-q1', 'completed')]) }, '/learn/courses?course=posn', 'th'))).toEqual(['สอวน. 2560 | ผ่าน 1 จาก 1 ข้อ | คะแนนฝึก 0.5 จาก 1 คะแนน | stamp (stamp shown)']);
   });
   it.each(['en', 'th'] as const)('while the map loads, and when it fails: loading and retry states, no guessed scorecard (%s)', locale => {
     const t = locale === 'en' ? studentEn : studentTh;

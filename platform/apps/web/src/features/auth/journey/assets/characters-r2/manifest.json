@@ -17,9 +17,9 @@
   "assets": [
     {
       "file": "wun.glb",
-      "sha256": "63ce1a5a015f53d871102d101e4c672e7e1b7393750afe76785d0f4733064ac4",
-      "bytes": 195724,
-      "sourceSha256": "e50088c7a795cc77b3f9bb9d017d09cd4c8c1d2f818931e1f6cc072f3f2d4491",
+      "sha256": "d67fe2d0b8f17494aff112db38535fa26a6afe5a2ba8649d32114f6a647b6a77",
+      "bytes": 196228,
+      "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
       "triangles": 14684,
       "primitives": 1,
       "clips": [

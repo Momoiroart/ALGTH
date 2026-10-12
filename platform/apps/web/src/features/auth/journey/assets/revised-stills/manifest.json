@@ -3,10 +3,10 @@
   "assets": [
     {
       "file": "wun.webp",
-      "sha256": "caeaa6349326547a96b983711122087cd549daa413ba8916fddbc5ee9fb98c02",
-      "bytes": 10520,
+      "sha256": "83d4e13a06d4f6e50afb7ca186f1a533465a6866f1204ee87e758b1a6c56d8f6",
+      "bytes": 10448,
       "source": "characters-r2/wun.glb",
-      "sourceSha256": "63ce1a5a015f53d871102d101e4c672e7e1b7393750afe76785d0f4733064ac4"
+      "sourceSha256": "d67fe2d0b8f17494aff112db38535fa26a6afe5a2ba8649d32114f6a647b6a77"
     },
     {
       "file": "tumtum.webp",

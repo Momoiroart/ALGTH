@@ -29,6 +29,22 @@ function bounds(root) {
  root.traverse(o=>{if(o.isMesh){o.skeleton?.update();for(let i=0;i<o.geometry.attributes.position.count;i++)b.expandByPoint(o.getVertexPosition(i,v).applyMatrix4(o.matrixWorld));}});
  return b;
 }
+it('gives Wun a continuously receding lower chest without the former belly shelf',async()=>{
+ await MeshoptDecoder.ready;
+ const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(glb('characters-r2/wun.glb')),'');
+ model.scene.updateMatrixWorld(true);
+ model.scene.traverse(o=>{if(o.isMesh){o.material.side=DoubleSide;o.skeleton?.update();}});
+ // Sample the actual shipped skin below the smile, left of the separate basket.
+ // The old cylindrical warp bulged forward again between .35 and .55m.
+ for(const x of [-.25,-.125,0]) {
+  const depths=[.35,.40,.45,.50,.55,.60].map(y=>{
+   const hit=new Raycaster(new Vector3(x,y,3),new Vector3(0,0,-1)).intersectObject(model.scene,true)[0];
+   expect(hit,`front surface at ${x},${y}`).toBeDefined();return hit.point.z;
+  });
+  expect(depths[0]-depths[4],`rounded chest at x=${x}`).toBeGreaterThan(.012);
+  for(let i=1;i<depths.length;i++)expect(depths[i]-depths[i-1],`no forward shelf at x=${x}, sample ${i}`).toBeLessThan(.003);
+ }
+});
 it('keeps shipped friends on their islands after cloning, outlining and animating',async()=>{
  await MeshoptDecoder.ready;
  const assets=Object.fromEntries(await Promise.all(MODEL_NAMES.map(async name=>{
