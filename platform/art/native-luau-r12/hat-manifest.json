@@ -1,0 +1,8 @@
+{
+  "bytes": 17824,
+  "sha256": "2b5458a09a284eb07c4b22438a26e435188a387a8aadf54cfa44c10d0c186ed7",
+  "explorerSha256": "30e30678a51df108e283b06382d16d5b7fefad1727ba35bad61b34e7806d4d67",
+  "samples": 12,
+  "attachment": "Head bone, preserved initial world transform at y2.92; inherits head rotation and pivot turns",
+  "limits": "12 actual packed sampled poses; not continuous collision proof. Clay renders inspect fit; browser still required."
+}

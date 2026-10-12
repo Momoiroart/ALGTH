@@ -4,7 +4,7 @@ import { cue } from '@algorithmics/course-sdk';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { loadWorldAsset } from './worldAsset';
-import { adoptWorldHardHat, createWorldEnvironment, disposeWorldAsset, pickWorldPart, tweenWorldPart, worldPartCentre } from './worldEnvironment';
+import { adoptWorldHardHat, bindWorldHardHat, createWorldEnvironment, disposeWorldAsset, pickWorldPart, tweenWorldPart, worldPartCentre } from './worldEnvironment';
 import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
@@ -13,8 +13,8 @@ type TravelMode = 'build' | 'walk' | 'camera';
 /** GPT's rigged explorer (assets/provenance.json), its height in the world (the figure it replaces stood about 2.95) and the island top it stands on. */
 const EXPLORER_URL = new URL('./assets/explorer.glb', import.meta.url).href;
 // Activate only after the native assets and their actual-camera/contact budgets qualify.
-const WORLD_ENVIRONMENT_URL: string | null = null;
-const WORLD_HARD_HAT_URL: string | null = null;
+const WORLD_ENVIRONMENT_URL = new URL('./assets/world-r12.glb', import.meta.url).href;
+const WORLD_HARD_HAT_URL = new URL('./assets/hardhat-r12.glb', import.meta.url).href;
 const EXPLORER_HEIGHT = 2.95, ISLAND_TOP = .18;
 type Clip = 'idle' | 'walk' | 'run';
 type WorldApi = { beat: (object: PartId | null) => void; travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
@@ -151,8 +151,8 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       for (const name of ['idle', 'walk', 'run'] as const) { const clip = THREE.AnimationClip.findByName(gltf.animations, name); if (clip) actions[name] = mixer.clipAction(clip); }
       actions.idle?.play(); mixer.update(0);
       for (const child of figure) child.visible = false;
-      const top = ISLAND_TOP + EXPLORER_HEIGHT; hardHat.position.y = top - .32; hatY = top - .1; hatGroup.position.y = hatY;
-      pivot.add(root); explorer = { root, mixer, actions, playing: 'idle' }; busy();
+      const top = ISLAND_TOP + EXPLORER_HEIGHT; hardHat.position.y = top - .21; hatY = top - .1; hatGroup.position.y = hatY;
+      pivot.add(root); bindWorldHardHat(root, hardHat); explorer = { root, mixer, actions, playing: 'idle' }; busy();
     }).catch(() => { /* the figure stays */ });
     const decor = new THREE.Group(); scene.add(decor);
     const spawn = (parent: THREE.Object3D, geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {

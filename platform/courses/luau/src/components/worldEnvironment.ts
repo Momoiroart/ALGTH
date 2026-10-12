@@ -208,3 +208,12 @@ export function adoptWorldHardHat(root: THREE.Group, parent: THREE.Group) {
     disposeWorldAsset(root); fallback.forEach(node => { node.visible = true; });
   } };
 }
+
+/** Keep the fitted world-space hat pose, then inherit actual head motion and turns. */
+export function bindWorldHardHat(explorer: THREE.Object3D, hat: THREE.Group) {
+  const head = explorer.getObjectByName('Head');
+  if (!head || !(head as THREE.Bone).isBone) return false;
+  head.updateWorldMatrix(true, false); hat.updateWorldMatrix(true, false);
+  head.attach(hat);
+  return true;
+}
