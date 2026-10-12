@@ -78,7 +78,28 @@ for (const locale of ['en', 'th'] as const) for (const fallback of [false, true]
       }
       await chart.evaluate(node => node.scrollIntoView({block: 'start', behavior: 'instant'}));
       record.overview = { choices: await choices.allTextContents(), canvasCount: await chart.locator('canvas').count() };
+      if (!fallback) {
+        const canvas = chart.locator('.module-voyage-canvas canvas');
+        const tick = async () => Number(await canvas.getAttribute('data-life-tick'));
+        const initialTick = await tick();
+        await expect.poll(tick).toBeGreaterThan(initialTick);
+        const tier = await canvas.getAttribute('data-tier');
+        expect(['low', 'medium', 'high']).toContain(tier);
+        const guides = (await canvas.getAttribute('data-overview-guides') || '').split(' ').filter(Boolean).sort();
+        if (tier !== 'low') expect(guides).toEqual(['mok', 'tao', 'tumtum', 'wun']);
+        const pause = chart.locator('.module-voyage-toolbar button[aria-pressed]');
+        await pause.click(); await expect(pause).toHaveAttribute('aria-pressed', 'true');
+        const frozen = await tick();
+        await page.waitForTimeout(350);
+        expect(await tick()).toBe(frozen);
+        await pause.click(); await expect.poll(tick).toBeGreaterThan(frozen);
+        record.livingOverview = { tier, guides, ticking: true, pauseFreezes: true, resumes: true };
+      }
       await shot(page, info, locale, fallback ? '05-reduced-overview' : '01-overview', fallback ? 'Reduced-motion module choices' : 'Three native module islands', 'Inspect readable island choices and all three destinations; no lesson list until a module is entered. Fallback must remain navigable without WebGL.');
+      if (!fallback) {
+        await page.waitForTimeout(1800);
+        await shot(page, info, locale, '01b-living-overview', 'Living islands later in the idle cycle', 'Compare with overview: lore-specific character activity on Medium/High; Low keeps a static overview. Two timed stills and pause checks are not full motion-quality acceptance.');
+      }
       const garden = chart.locator(`button.module-island-choice[data-module-id="${GARDEN}"]`);
       if (locale === 'en') await garden.click(); else { await garden.focus(); await garden.press('Enter'); }
       const intro = chart.locator(`.module-introduction[data-module-id="${GARDEN}"]`);

@@ -23,6 +23,9 @@ for (const row of records) {
   if (row.mode === 'fallback') { assert.equal(row.fallback, true); assert.equal(row.overview.canvasCount, 0); assert.deepEqual(row.glbRequests, []); }
   else {
     assert.equal(row.fallback, false); assert.equal(row.overview.canvasCount, 1); assert.equal(row.returned, true); assert.equal(row.previewBack, true);
+    assert(row.livingOverview.ticking && row.livingOverview.pauseFreezes && row.livingOverview.resumes);
+    assert(['low', 'medium', 'high'].includes(row.livingOverview.tier));
+    if (row.livingOverview.tier !== 'low') assert.deepEqual(row.livingOverview.guides, ['mok', 'tao', 'tumtum', 'wun']);
     assert.equal(row.gardenCanvas.view, 'island'); assert.equal(row.gardenCanvas.settled, 'true'); assert.equal(row.gardenCanvas.guide, 'tumtum mok');
     assert.deepEqual(row.assets.map(asset => asset.name).sort(), ['boat', 'garden', 'meadow', 'mok', 'tao', 'train', 'tumtum', 'wun']);
     for (const asset of row.assets) {
@@ -32,8 +35,8 @@ for (const row of records) {
   }
 }
 const entries = readFileSync(join(dir, 'manifest.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
-const steps = ['01-overview', '02-garden-arrival', '02b-garden-introduction', '03-lesson-journey', '04-return-overview', '05-reduced-overview'];
-assert.equal(entries.length, 36); assert.equal(new Set(entries.map(row => row.file)).size, 36);
+const steps = ['01-overview', '01b-living-overview', '02-garden-arrival', '02b-garden-introduction', '03-lesson-journey', '04-return-overview', '05-reduced-overview'];
+assert.equal(entries.length, 42); assert.equal(new Set(entries.map(row => row.file)).size, 42);
 for (const project of Object.keys(sizes)) for (const locale of ['en', 'th']) for (const step of steps) assert.equal(entries.filter(row => row.file === `${project}/${step}-${locale}.png`).length, 1);
 const images = entries.map(row => {
   const path = resolve(dir, row.file); assert(!relative(dir, path).startsWith('..'));
