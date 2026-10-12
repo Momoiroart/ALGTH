@@ -1,10 +1,10 @@
 {
   "status": "pilot; not integrated or accepted as the full world rework",
   "file": "garden-packed.glb",
-  "sha256": "9ad8fd3f234a8787e6eb0a3629416d43fbae081781a3171e3e8145e440e7694f",
-  "bytes": 493524,
+  "sha256": "11e6d125732f8f8a90a2b9779d7bb261edf49f13724527a746715c7f4c843a74",
+  "bytes": 498348,
   "source": "garden-authored-raw.glb",
-  "sourceSha256": "4424e1139088d1bbb7274132f498f026002d17a5513ed8e8b67a1ad4349e2793",
+  "sourceSha256": "bf8cbd5d0f7358de3f3ab2c2a38be48e1e238c9bc597151d8620af7542f6fd8d",
   "flags": [
     "-cc",
     "-tw",
@@ -22,7 +22,7 @@
     "-kn"
   ],
   "gltfpackSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
-  "triangles": 25622,
+  "triangles": 26744,
   "primitives": 19,
   "textures": [
     {
@@ -36,6 +36,6 @@
   ],
   "rgbaMipBytesConservative": 11184810,
   "inspectionFile": "garden-packed-inspect.glb",
-  "inspectionSha256": "06503bcc31f57c8029de595b0afe7712e760ff7af3d81df42479d96756e64bfe",
+  "inspectionSha256": "9ca587d84d4a18f433e3d0e010b5903fce762fa2dafdeaaf3e19afbf2e6b47bd",
   "note": "Inspection contains decoded exact delivery geometry and WebP pixels; no artist rerender substitution."
 }

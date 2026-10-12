@@ -1,10 +1,10 @@
 {
   "assets": {
     "garden": {
-      "sha256": "9ad8fd3f234a8787e6eb0a3629416d43fbae081781a3171e3e8145e440e7694f",
-      "triangles": 25622,
+      "sha256": "11e6d125732f8f8a90a2b9779d7bb261edf49f13724527a746715c7f4c843a74",
+      "triangles": 26744,
       "draws": 19,
-      "bytes": 493524,
+      "bytes": 498348,
       "textures": [
         {
           "sha256": "2b4c2704d15359b4bdd7767414f010907c0efbbd1e4aee77f5145c50c31bbe20",
@@ -77,8 +77,8 @@
       "textures": []
     }
   },
-  "lowWith5000GeometryReserve": 54955,
-  "mediumWithOutlinesAndNeighborIslands": 93806,
+  "lowWith5000GeometryReserve": 56077,
+  "mediumWithOutlinesAndNeighborIslands": 94928,
   "uniqueTextureBytesConservative": 22372350,
   "textureLimit": 25165824,
   "source": "Offline actual delivered GLB inventory; 5000 geometry reserve follows existing scene asset test. Browser renderer cost, skeleton textures and future authored neighbors not yet measured."

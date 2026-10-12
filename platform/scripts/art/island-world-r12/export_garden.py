@@ -14,7 +14,7 @@ scene = bpy.data.scenes['R12-Garden-Delivery']
 bpy.context.window.scene = scene
 bpy.ops.object.select_all(action='DESELECT')
 model = scene.objects['GardenAuthored']
-assert len(scene.objects) == 1, 'Unexpected objects in delivery scene'
+assert len([o for o in scene.objects if o.type == 'MESH']) == 1, 'Unexpected geometry in delivery scene'
 model.select_set(True)
 bpy.context.view_layer.objects.active = model
 target = platform / 'art/island-world-r12/garden-authored-raw.glb'

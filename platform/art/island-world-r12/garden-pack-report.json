@@ -10,14 +10,14 @@
 	"render": {
 		"drawCount": 19,
 		"instanceCount": 19,
-		"triangleCount": 25622
+		"triangleCount": 26744
 	},
 	"data": {
-		"json": 13009,
-		"binary": 480368,
+		"json": 13010,
+		"binary": 485192,
 		"buffers": {
-			"vertex": 106621,
-			"index": 27843,
+			"vertex": 110468,
+			"index": 28823,
 			"animation": 0,
 			"transform": 0,
 			"image": 345892
