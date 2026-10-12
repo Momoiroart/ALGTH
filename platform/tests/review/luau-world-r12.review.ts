@@ -44,7 +44,7 @@ for (const locale of ['en', 'th'] as const) test(`authored Luau ${locale}`, asyn
   const mock = await mockIslandWorld(context, locale); let xp = 0;
   // Installed after the generic mock: only synthetic XP reads are overridden; all writes stay blocked/mocked.
   await context.route('**/rest/v1/xp_ledger?**', route => route.fulfill({ status: 200,
-    headers: { 'access-control-allow-origin': '*' }, contentType: 'application/json', body: JSON.stringify([{ amount: xp }]) }));
+    headers: { 'access-control-allow-origin': '*', 'access-control-allow-headers': 'authorization,apikey,content-type,x-client-info,prefer', 'access-control-allow-methods': 'GET,OPTIONS' }, contentType: 'application/json', body: JSON.stringify([{ amount: xp }]) }));
   const errors: string[] = [], assets: {url:string;sha256:string;bytes:number}[] = [], pending: Promise<void>[] = [];
   page.on('pageerror', error => errors.push(String(error)));
   page.on('response', response => { if (/\.glb(?:\?|$)/.test(response.url()) && response.ok()) pending.push(response.body().then(b => { assets.push({url:response.url(),sha256:sha(b),bytes:b.length}); })); });
