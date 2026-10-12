@@ -45,3 +45,6 @@ route-inspect.glb
 dock-layout-*.blend
 dock-raw.glb
 dock-inspect.glb
+guest-train-layout-*.blend
+guest-train-raw.glb
+guest-train-inspect.glb

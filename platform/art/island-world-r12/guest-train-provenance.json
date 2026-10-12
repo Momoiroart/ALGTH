@@ -1,0 +1,39 @@
+{
+  "author": "Project-original compact station; native measured roof/building reuse, fitted shore/platform and closed gable panels",
+  "originalGuest": {
+    "path": "D:\\prototype1\\review\\2026-10-12_props-r11\\authored\\train\\train-authored.blend",
+    "sha256": "0978366c1e4980b083bbde4a94966038681863580f7df659de785db344ca7629"
+  },
+  "repairedArchitecture": {
+    "path": "posn-train-final-authored.blend",
+    "sha256": "1712b2ae3075b064f0222909afc800213fdcddc783d019193e97e08fbf45c33b"
+  },
+  "files": {
+    "guest-train-authored.blend": {
+      "sha256": "89b50199762a8772fc0d98a855551e294d8096e4fafac78dcebc33493dbb8ae9",
+      "bytes": 347584
+    },
+    "guest-train-delivery.blend": {
+      "sha256": "9c566ef6115fd00d7fa3cc17bc6463db72dc9edddcde0a9c7e9e5f8d60ee971e",
+      "bytes": 207348
+    },
+    "guest-train-packed.glb": {
+      "sha256": "433c684c7c333be27ee13f1a7782bdd8bead07555ab8d21721920768156bc13b",
+      "bytes": 71208
+    },
+    "guest-train-manifest.json": {
+      "sha256": "556c38fb06e70a4d5715d47d00c543d9a6cc98ed69395ef4ca1eea76870da276",
+      "bytes": 685
+    },
+    "guest-train-pack-report.json": {
+      "sha256": "afc4e0e0b4ed9039dffafaf01ad26828720834a0d23dcc999e3e5e304fe19f42",
+      "bytes": 391
+    }
+  },
+  "sourceScene": "Guest Train R12 Authoring",
+  "deliveryScene": "Guest-Train-Delivery",
+  "paidCalls": 0,
+  "textures": 0,
+  "reproduction": "platform/scripts/art/island-world-r12/GUEST_TRAIN.md",
+  "limits": "Offline native/packed geometry and camera proof. Dynamic actors/train, runtime guest/lobby/device/auth/hosted checks remain separate."
+}

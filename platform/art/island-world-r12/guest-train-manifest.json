@@ -1,0 +1,24 @@
+{
+  "sha256": "433c684c7c333be27ee13f1a7782bdd8bead07555ab8d21721920768156bc13b",
+  "bytes": 71208,
+  "triangles": 6049,
+  "draws": 2,
+  "textureCount": 0,
+  "lowGuestWithFiveCarsAndRoute": 59568,
+  "groundBounds": {
+    "min": [
+      -5.6159997,
+      -0.430000007,
+      -3.97574973
+    ],
+    "max": [
+      5.507999910351002,
+      0.270045381407,
+      4.0472728785520005
+    ]
+  },
+  "clearanceSamples": 49,
+  "maxGroundError": 0.0024806192454134846,
+  "guestContact": "Tao(-.45,.27,2.7), radius.6; original vehicle track and clipping unchanged",
+  "limits": "Packed geometry/contact candidate only. Actual camera/pose/browser review required. No actors or answers baked in."
+}
