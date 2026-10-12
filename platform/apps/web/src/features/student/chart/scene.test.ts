@@ -1,4 +1,5 @@
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import type { RenderLoopOptions, Tier } from '@algorithmics/stage3d';
 import type { ChartView } from './model';
@@ -18,7 +19,7 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks(); mocks.tier = 'medium'; mocks.options = null;
   canvas = { dataset: {}, setAttribute: vi.fn(), remove: vi.fn() }; vi.stubGlobal('document', { createElement: () => canvas });
   host = { appendChild: vi.fn() } as unknown as HTMLElement;
-  mocks.assets = Object.fromEntries(['meadow', 'garden', 'train', 'beacon', 'dock', 'boat', 'wun', 'tao', 'tumtum'].map(name => {
+  mocks.assets = Object.fromEntries(['meadow', 'garden', 'train', 'beacon', 'dock', 'boat', 'wun', 'tao', 'tumtum', 'mok'].map(name => {
     const root = new THREE.Group(); root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()));
     return [name, { scene: root, animations: [] }];
   }));
@@ -28,7 +29,7 @@ const load = async () => { await Promise.resolve(); await Promise.resolve(); };
 it('retains all module positions, the real current marker and a valid initial camera without WebGL', async () => {
   const scene = mountChart(host, 'wun', initial, mocks.ready, mocks.fail); await load();
   expect(canvas.dataset.units).toBe('u1 u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');
-  expect(mocks.load.mock.calls[0]![1]).toEqual(['meadow', 'garden', 'beacon', 'dock', 'train', 'boat', 'wun']);
+  expect(mocks.load.mock.calls[0]![1]).toEqual(['dock', 'boat']);
   mocks.options!.draw(); const camera = mocks.render.mock.calls[0]![1] as THREE.PerspectiveCamera;
   expect(camera.position.length()).toBeGreaterThan(10);
   scene.update({ ...initial, selected: 'u4' }); expect(canvas.dataset.units).toBe('u1 u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');
@@ -114,4 +115,38 @@ it('runs genuine unlock/completion beats once, under 900 ms, and stops a paused 
   scene.update({ ...next, changed: { ...changed, key: 2 } });
   const pausedTick = mocks.animate.mock.calls[1]![0] as (dt: number) => boolean;
   scene.setPaused(true); expect(pausedTick(.01)).toBe(false); scene.dispose();
+});
+const posn: ChartView = { units: ['meadow','garden','train'].map((scene,index)=>({id:`p${index}`,scene:scene as 'meadow'|'garden'|'train',total:1,done:0,current:index===0,state:'open'})),selected:'',path:[] };
+it('shows all three authored POSN islands on Low, with no arbitrary guide in overview', async()=>{
+  mocks.tier='low'; const scene=mountChart(host,'tao',posn,mocks.ready,mocks.fail);await load();
+  expect(mocks.load.mock.calls[0]![1]).toEqual(['meadow','garden','train','boat','wun','tumtum','mok','tao']);
+  expect(canvas.dataset.guide).toBe('');expect(canvas.dataset.view).toBe('world');
+  mocks.options!.draw();const world=mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
+  let meshes=0;world.traverseVisible(node=>{if((node as THREE.Mesh).isMesh)meshes++;});expect(meshes).toBeGreaterThanOrEqual(7);scene.dispose();
+});
+it('introduces selected Garden pair only after arrival, including completed/no-current paths',async()=>{
+  const arrived=vi.fn(),scene=mountChart(host,'wun',posn,mocks.ready,mocks.fail,undefined,arrived);await load();
+  expect(arrived).toHaveBeenLastCalledWith('');scene.update({...posn,selected:'p1'});
+  expect(canvas.dataset.guide).toBe('');const tick=mocks.animate.mock.calls.at(-1)![0] as (dt:number)=>boolean;
+  tick(.1);expect(arrived).toHaveBeenCalledTimes(1);
+  for(let i=0;i<6;i++)tick(.1);
+  expect(arrived).toHaveBeenLastCalledWith('p1');expect(canvas.dataset.guide).toBe('tumtum mok');expect(canvas.dataset.settled).toBe('true');
+  scene.update({...posn,selected:'p1',units:posn.units.map(u=>({...u}))});expect(arrived).toHaveBeenCalledTimes(2);
+  scene.dispose();
+});
+it('cancels an obsolete arrival when another island is selected and settles paused navigation immediately',async()=>{
+  const arrived=vi.fn(),scene=mountChart(host,'wun',posn,mocks.ready,mocks.fail,undefined,arrived);await load();
+  scene.update({...posn,selected:'p1'});const old=mocks.animate.mock.calls.at(-1)![0] as (dt:number)=>boolean;
+  scene.update({...posn,selected:'p2'});expect(old(.1)).toBe(false);scene.setPaused(true);
+  expect(arrived).toHaveBeenLastCalledWith('p2');expect(canvas.dataset.guide).toBe('tao');expect(arrived.mock.calls.some(call=>call[0]==='p1')).toBe(false);scene.dispose();
+});
+it('keeps current packed overview and Garden pair below the 60k Low geometry ceiling without outline duplicates',()=>{
+  const triangles=(file:string)=>{
+    const bytes=readFileSync(new URL(`../../auth/journey/assets/${file}`,import.meta.url));
+    const json=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)).toString()) as {meshes:{primitives:{indices?:number;attributes:{POSITION:number}}[]}[];accessors:{count:number}[]};
+    return json.meshes.reduce((sum,mesh)=>sum+mesh.primitives.reduce((n,p)=>n+json.accessors[p.indices??p.attributes.POSITION]!.count/3,0),0);
+  };
+  const overview=['meadow','garden','train'].reduce((sum,name)=>sum+triangles(`island-world-r12/${name}.glb`),0)+triangles('runtime/boat.glb')+1000;
+  const garden=triangles('island-world-r12/garden.glb')+triangles('characters-r2/tumtum.glb')+triangles('characters-r2/mok.glb')+1000;
+  expect(overview).toBeLessThanOrEqual(60000);expect(garden).toBeLessThanOrEqual(60000);
 });
