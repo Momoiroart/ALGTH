@@ -24,6 +24,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   if (!context) throw new Error('webgl2');
   const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.localClippingEnabled = true;
   renderer.setClearColor('#bacbdb');
   host.appendChild(canvas);
   canvas.setAttribute('aria-hidden', 'true');

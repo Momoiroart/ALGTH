@@ -81,6 +81,18 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     object.updateMatrixWorld(true);
   };
   fitVehicle(models.engine.scene, 2.6); fitVehicle(models.carriage.scene, 1.85);
+  // Vehicles enter and exit at the track ends instead of floating over the sea.
+  const trackX = islands[3]!.position.x;
+  const trackPlanes = [new THREE.Plane(new THREE.Vector3(1, 0, 0), 4.6 - trackX), new THREE.Plane(new THREE.Vector3(-1, 0, 0), 4.6 + trackX)];
+  const trainMaterials = new Map<THREE.Material, THREE.Material>();
+  const trackMaterial = (source: THREE.Material) => {
+    let result = trainMaterials.get(source);
+    if (!result) { result = source.clone(); result.clippingPlanes = trackPlanes; trainMaterials.set(source, result); ownMaterial(result); }
+    return result;
+  };
+  for (const vehicle of [models.engine.scene, models.carriage.scene]) vehicle.traverse(node => {
+    if (node instanceof THREE.Mesh) node.material = Array.isArray(node.material) ? node.material.map(trackMaterial) : trackMaterial(node.material);
+  });
   models.engine.scene.position.x = -1.6; train.add(models.engine.scene);
   // Repeated cars are instanced by primitive (including independently pivoted
   // wheels), so changing the toy array does not multiply draw calls by car count.
@@ -120,6 +132,10 @@ export function dressStations(models: JourneyModels, islands: THREE.Group[], boa
     if (inspecting && !frozen) trainAge += delta;
     const trainPhase = Math.min(1, trainAge / (demoStepMs(3) / 1000));
     const checkingCar = inspecting && trainPhase >= .3 && trainPhase < .65;
+    if (demo?.station === 3 && !frozen) {
+      const angle = checkingCar ? -2.2 : inspecting ? -1.1 : 0;
+      actors[3]!.rotation.y += (angle - actors[3]!.rotation.y) * (1 - Math.exp(-delta * 7));
+    }
     const gardening = demo?.station === 2 && demo.running;
     if (gardening && (newStep || !wasGardening) || !gardening && wasGardening) {
       gardenFrom.copy(actors[2]!.position); gardenAge = 0;

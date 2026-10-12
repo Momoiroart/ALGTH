@@ -85,6 +85,7 @@ it('checks each connected carriage at Tao, departs, pauses and resets for replay
     const arrival = train.position.x;
     life.tick(0, 1, 3, false, 3, demo, []);
     expect(train.userData.checkingCar).toBe(step);
+    expect(life.actors[3]!.rotation.y).toBeLessThan(-2);
     expect(train.position.x).toBeLessThan(arrival);
     // The selected carriage centre stops directly behind Tao, not another car.
     expect(train.position.x + (.9 + step * 2.1) * .65).toBeCloseTo(life.actors[3]!.position.x);
@@ -97,6 +98,15 @@ it('checks each connected carriage at Tao, departs, pauses and resets for replay
   }
   life.tick(0, 0, 3, false, 3, { ...demo, completed: 3, running: false }, []);
   expect(train.visible).toBe(false);
+  train.traverse(node => {
+    if (!(node instanceof THREE.Mesh)) return;
+    const materials = Array.isArray(node.material) ? node.material : [node.material];
+    for (const material of materials) {
+      expect(material.clippingPlanes).toHaveLength(2);
+      expect(material.clippingPlanes![0]!.distanceToPoint(new THREE.Vector3(-5, 0, 0))).toBeLessThan(0);
+      expect(material.clippingPlanes![1]!.distanceToPoint(new THREE.Vector3(5, 0, 0))).toBeLessThan(0);
+    }
+  });
   life.tick(0, 0, 3, false, 3, { ...demo, completed: 0, run: 2 }, []);
   expect(train.visible).toBe(true);
   expect(train.position.x).toBeCloseTo(-.45 - .9 * .65 + 2.1 * .65 / 2);
