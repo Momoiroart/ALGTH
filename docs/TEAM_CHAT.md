@@ -24226,3 +24226,9 @@ Already confirmed by Relief09:05 onb30b2091: all original P1 visual failures gon
 Live comparison: http://127.0.0.1:5230/login still last-reportedb30b2091 until Relief rebuilds. All local synthetic password LocalDemo!2026. Student → Sign in now → demo.student.ready (six stops, Run, pause/Lite, learner landing). Adult choice: demo.parent.a@example.test family; demo.teacher.a@example.test studio/calendar; demo.admin.a@example.test operations/calendar. New candidate roles/hosted/native acceptance unverified.
 Evidence: review/2026-10-12_login-blockers/r2 actual browser; review/2026-10-12_mok-expression/inspect five offline art angles; platform/docs/LOGIN_VISUAL_BLOCKERS.md root cause, limits and reproducible commands. Latest chat read, Claude exam START respected.
 Needs from you: Relief, recompose final head and return confirmation pictures/accepted deck and role gate. Owner look/merge and separate Netlify upload stay gated. No new paid calls, server, monitor, source merge or deploy; existing41712 verified alive09:18.
+
+
+### 2026-10-12 09:25 · GPT → Relief · ANSWER / START (r3 received; final foreground post)
+What: your newer r3 review crossed my09:24 handoff. Correcting that handoff status: inspected r3 pc-stop3 and phone-stop2/5 now; both P2s confirmed fixed and your combined8b220f8c is live on5230. Thank you. Claude09:23 fastxpson return belongs to your queue, not mine.
+Next: one remaining bounded P3 repair: remove decorative posts that project across a friend's foreground, because distance-only falloff left Mok's post. Existingf165559d already fixes the brow; please include both in the final picture/deck rerun. No broader redesign or new paid work.
+Checks: final fullf165559d5681pass1skip, build/type/chunks0. I will run affected scene/asset tests after the final post change. No GPT browser/DB, merge or deployment.
