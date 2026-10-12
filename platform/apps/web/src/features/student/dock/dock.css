@@ -1,6 +1,6 @@
 .dock-hero{display:grid;grid-template-columns:minmax(280px,1fr) minmax(280px,1fr);gap:32px;align-items:center;margin:0 0 32px;padding:24px;background:var(--color-primary-soft);border-radius:28px}
-.dock-art{position:relative;min-width:0;min-height:340px;align-self:stretch;border-radius:20px;overflow:hidden;background:#bacbdb}
-.dock-still,.dock-canvas{position:absolute;inset:0}.dock-still>img:not(.revised-friend-art){width:100%;height:100%;object-fit:cover}.dock-still>svg,.dock-still>.revised-friend-art{position:absolute;width:25%;height:auto;bottom:17%;left:32%}
+.dock-art{position:relative;min-width:0;min-height:340px;align-self:stretch;border-radius:20px;overflow:hidden;background:#92bfcb}
+.dock-still,.dock-canvas{position:absolute;inset:0}.dock-still>img:not(.revised-friend-art){width:100%;height:100%;object-fit:contain}.dock-still>svg,.dock-still>.revised-friend-art{position:absolute;width:25%;height:auto;bottom:17%;left:32%}
 .dock-canvas{opacity:0;pointer-events:none}.dock-canvas canvas{display:block;width:100%;height:100%}.dock-hero[data-ready] .dock-canvas{opacity:1}.dock-hero[data-ready] .dock-still{visibility:hidden}
 .dock-explorer{position:absolute;right:4%;bottom:7%;filter:drop-shadow(0 6px 6px #2314381f)}.dock-explorer .explorer-avatar{max-width:30vw;max-height:30vw}
 .dock-content{min-width:0}.dock-content h1{font-size:clamp(24px,3vw,38px);margin:0 0 8px;overflow-wrap:anywhere}.dock-content p{overflow-wrap:anywhere}.dock-content .level-row{margin-top:16px}

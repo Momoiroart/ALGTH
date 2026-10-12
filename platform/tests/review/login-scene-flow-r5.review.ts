@@ -8,7 +8,7 @@ test.use({ video: 'on' });
 const trainOnly = process.env.REVIEW_SCOPE === 'train';
 const base = process.env.GATE_URL || 'http://127.0.0.1:5231';
 test('login scene flow r5: actual guest scenes and actions', async ({ page }, info) => {
-  test.skip(process.env.REVIEW_TOPIC !== 'login-scene-flow-r5');
+  test.skip(!['login-scene-flow-r5', 'island-world-r7-login'].includes(process.env.REVIEW_TOPIC || ''));
   test.setTimeout(240_000);
   const errors: string[] = [];
   const blocked: string[] = [];
@@ -39,7 +39,7 @@ test('login scene flow r5: actual guest scenes and actions', async ({ page }, in
       const captionBox = await page.locator('.journey-caption').boundingBox();
       expect(captionBox?.x, 'closing a demo must not scroll the fixed scene sideways').toBeGreaterThanOrEqual(0);
       await capture(page, info, { id: `${locale}-0${stop + 1}-stop`, title: `Login stop ${stop + 1} · ${locale}`, fullPage: false,
-        check: 'Actual feature build, signed out. Inspect full character, clear face and captions, revised train/cart, visible mist at Mok. Inspect the solid purple slimes, revised red-roof station and matching friend pictures. This pack verifies guest visuals only, not lesson or signed-in flows.' });
+        check: 'Actual feature build, signed out. Inspect full character, clear face and captions, revised train/cart, visible mist at Mok. Inspect the solid purple slimes, current remodeled station and island props and matching friend pictures. This pack verifies guest visuals only, not lesson or signed-in flows.' });
       if (stop === 2) {
         await page.locator('.journey-caption button:not(.journey-primary)').click();
         await page.locator('.journey-primary.journey-demo-control').click();
@@ -101,7 +101,9 @@ test('login scene flow r5: actual guest scenes and actions', async ({ page }, in
   const dir = process.env.REVIEW_DIR!; mkdirSync(dir, { recursive: true });
   const index = readFileSync('apps/web/dist/index.html', 'utf8');
   writeFileSync(join(dir, `verification-${info.project.name}.json`), JSON.stringify({ base, trainOnly, head: process.env.GATE_HEAD || 'working tree', indexSha256: createHash('sha256').update(index).digest('hex'), errors, scope: 'Guest only; no DB access; emulator, not physical device. No role or hosted acceptance.' }, null, 2));
-  writeFileSync(join(dir, 'accounts.html'), `<!doctype html><meta charset="utf-8"><title>Local review accounts</title><style>body{font:18px/1.6 system-ui;max-width:900px;margin:32px auto;padding:20px}td,th{padding:12px;border:1px solid #bbb}table{border-collapse:collapse;max-width:100%;overflow-wrap:anywhere}</style><h1>Login scene flow r5</h1><p><a href="${base}/login">Live feature preview</a>. Guest pictures verified; all signed-in flows UNVERIFIED on this feature build. Do not treat this as a release gate.</p><p>Public synthetic password for every role: <strong>LocalDemo!2026</strong></p><table><tr><th>Role / choice</th><th>Username or email</th><th>Inspect later</th></tr><tr><td>Student → Sign in now</td><td>demo.student.ready</td><td>Login journey, learner landing</td></tr><tr><td>Parent, teacher or admin → parent</td><td>demo.parent.a@example.test</td><td>Family</td></tr><tr><td>Parent, teacher or admin → teacher</td><td>demo.teacher.a@example.test</td><td>Studio/calendar</td></tr><tr><td>Parent, teacher or admin → admin</td><td>demo.admin.a@example.test</td><td>Operations/calendar</td></tr></table>`);
+  writeFileSync(join(dir, 'accounts.html'), `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local review accounts</title><style>body{font:18px/1.6 system-ui;max-width:900px;margin:32px auto;padding:20px}td,th{padding:12px;border:1px solid #bbb}table{border-collapse:collapse;max-width:100%;overflow-wrap:anywhere}@media(max-width:650px){body{margin:0;padding:16px;font-size:16px}table,tbody,tr,td{display:block}tr{margin:16px 0}th{display:none}td{padding:8px;border:0}}</style><h1>Login scene and prop review</h1><p><a href="${base}/login">Live feature preview</a>. Guest pictures verified; all signed-in flows UNVERIFIED on this feature build. Do not treat this as a release gate.</p><p>Public synthetic password for every role: <strong>LocalDemo!2026</strong></p><table><tr><th>Role / choice</th><th>Username or email</th><th>Inspect later</th></tr><tr><td>Student → Sign in now</td><td>demo.student.ready</td><td>Login journey, learner landing</td></tr><tr><td>Parent, teacher or admin → parent</td><td>demo.parent.a@example.test</td><td>Family</td></tr><tr><td>Parent, teacher or admin → teacher</td><td>demo.teacher.a@example.test</td><td>Studio/calendar</td></tr><tr><td>Parent, teacher or admin → admin</td><td>demo.admin.a@example.test</td><td>Operations/calendar</td></tr></table>`);
+  await page.setContent(readFileSync(join(dir, 'accounts.html'), 'utf8'));
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'account card fits viewport').toBe(true);
   const video = page.video(); await page.close();
   if (video) await video.saveAs(join(dir, info.project.name, 'walkthrough.webm'));
 });

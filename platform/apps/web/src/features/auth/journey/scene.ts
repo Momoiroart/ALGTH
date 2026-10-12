@@ -146,7 +146,8 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (!calm) elapsed += dt / 1000;
       const p = rail.progress, index = nearestStop(p);
       if (index !== station) { station = index; cb.station(index); dirty = true; if (index === 5) beaconArrival = elapsed; }
-      islands.forEach((isle, i) => { isle.visible = i === index || !view.sheet && Math.abs(i - index) <= 1; });
+      // Low spends its geometry budget on the island being visited, not distant scenery.
+      islands.forEach((isle, i) => { isle.visible = i === index || tier !== 'low' && !view.sheet && Math.abs(i - index) <= 1; });
       life?.setOutlines(tier !== 'low');
       life?.tick(elapsed, dt / 1000, index, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer, !rail.moving && Math.abs(STOPS[index]! - p) < .002);
       if (assetsReady && textureStation !== index) { evictHiddenTextures(modelRoots, scene); textureStation = index; }

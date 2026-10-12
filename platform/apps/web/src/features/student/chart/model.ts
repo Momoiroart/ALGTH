@@ -1,6 +1,22 @@
 import { countLessons, nextLesson, type MapLesson, type MapModule } from '../courseMapModel';
 
 export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean };
+/** Stable geography, in reading order. Selecting an island never rearranges its neighbours. */
+export function atlasPositions(count: number, columns = 3) {
+  const cols = Math.max(1, Math.min(columns, count));
+  const rows = Math.ceil(count / cols);
+  return Array.from({ length: count }, (_, index) => {
+    const row = Math.floor(index / cols), column = index % cols;
+    return { x: (column - (cols - 1) / 2) * 7 + (row % 2 ? .8 : -.8), z: (row - (rows - 1) / 2) * 14 };
+  });
+}
+
+/** Keep all islands on the map; only close scenery needs full mesh detail. */
+export function detailedIslands(units: ChartUnit[], selected: string, low = false) {
+  const at = Math.max(0, units.findIndex(unit => unit.id === selected));
+  return new Set(units.map((unit, index) => ({ id: unit.id, distance: Math.abs(index - at) }))
+    .sort((a, b) => a.distance - b.distance).slice(0, low ? 1 : 6).map(unit => unit.id));
+}
 export function chartUnits(modules: MapModule[], lessons: MapLesson[]): ChartUnit[] {
   const current = nextLesson(lessons)?.moduleId;
   return modules.map(unit => {
@@ -8,12 +24,6 @@ export function chartUnits(modules: MapModule[], lessons: MapLesson[]): ChartUni
     return { id: unit.id, total: count.total, done: count.completed, current: unit.id === current,
       state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
   });
-}
-/** Bound the decoration, never the real unit list. Low keeps one island; Medium/High three. */
-export function chartWindow(units: ChartUnit[], selected: string, low = false) {
-  const at = Math.max(0, units.findIndex(unit => unit.id === selected || (!selected && unit.current)));
-  const start = low ? at : Math.max(0, Math.min(at - 1, units.length - 3));
-  return units.slice(start, start + (low ? 1 : 3)).map(unit => ({ ...unit, index: units.indexOf(unit) }));
 }
 export const pathPoint = (index: number) => ({ x: Math.sin(index * Math.PI / 2) * 1.25, z: index * .7 });
 export function chartPath(lessons: MapLesson[], unit: string) {

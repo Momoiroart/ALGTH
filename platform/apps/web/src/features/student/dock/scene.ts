@@ -23,7 +23,7 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
   let loop: RenderLoop | undefined, disposed = false, paused = false, seconds = 0;
   let boat: THREE.Object3D | undefined, actor: THREE.Object3D | undefined, mixer: THREE.AnimationMixer | undefined;
   let character: THREE.Object3D | undefined;
-  const aim = new THREE.Vector2(), view = new THREE.Vector2(), cameraTarget = new THREE.Vector3(0, 1, 0);
+  const aim = new THREE.Vector2(), view = new THREE.Vector2(), cameraTarget = new THREE.Vector3(0, 1, -1);
   const names: ModelName[] = ['dock', 'boat', friend, friend === 'tumtum' ? 'garden' : friend === 'tao' ? 'train' : 'meadow'];
   const request = loadModels(renderer, names);
   const stop = () => { if (disposed) return; failed(); dispose(); };
@@ -51,7 +51,7 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     clearTimeout(timeout);
     const dock = models.dock!.scene; world.add(dock);
     const islandName = friend === 'tumtum' ? 'garden' : friend === 'tao' ? 'train' : 'meadow';
-    const island = models[islandName]!.scene; island.position.set(-2, -.15, -6); island.scale.setScalar(.7); world.add(island);
+    const island = models[islandName]!.scene; island.position.set(-2, -.15, -8.5); island.scale.setScalar(.85); world.add(island);
     boat = new THREE.Group(); boat.position.set(3.7, .05, 1.1); boat.rotation.y = -.4;
     models.boat!.scene.scale.setScalar(.8); boat.add(models.boat!.scene); world.add(boat);
     actor = new THREE.Group(); actor.position.set(-1.2, .27, .9);

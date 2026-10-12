@@ -11,9 +11,8 @@ import type { DemoFrame } from './demo';
 import { JourneyQuality, JourneyRail, STOPS, nearestStop, swipeDirection, wheelPixels } from './rail';
 import type { JourneyScene, JourneyView } from './scene';
 import './journey.css';
-import revisedStationPlate from './assets/train-r2/station.webp?url';
 
-const plates = import.meta.glob('./assets/lite/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const plates = import.meta.glob('./assets/props-r3/maps/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const signInPlates = import.meta.glob('./assets/signin-islands/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const pickSignInFriend = () => 1 + Math.floor(Math.random() * 4);
 const stationNames = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'];
@@ -21,7 +20,7 @@ const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok
 /** Approved plates and stills of the revised runtime friends need no renderer or decoder. */
 function StationStill({ index, fade = false, showFriend = true }: { index: number; fade?: boolean; showFriend?: boolean }) {
   return <div className="journey-still-picture" data-fade={fade || undefined} aria-hidden="true">
-    <img src={index === 3 ? revisedStationPlate : plates[`./assets/lite/${stationNames[index]}.webp`]} width="640" height="400" alt=""/>
+    <img src={plates[`./assets/props-r3/maps/${stationNames[index]}.webp`]} width="768" height="768" alt=""/>
     {showFriend && friends[index] && <FriendArt friend={friends[index]!} className="journey-still-friend"/>}
   </div>;
 }

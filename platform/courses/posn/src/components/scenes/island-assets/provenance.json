@@ -4,7 +4,7 @@
   "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
   "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved (the environment's engine and carriage: see \"environment\").",
   "credits": 0,
-  "note": "Characters use the latest reworked delivery assets; exact per-file source/sha256 below. Tao remains unchanged from60befbc4; Wun and young copied from5b215c55. Train environment remains the full overnight art. No new generation for copies.",
+  "note": "Characters retain corrected reworked assets. Train vehicles retain approved overnight generation; scenery replaced with the detailed local props-r3 family on 12 October. Low and higher tiers use the same compact 9848-triangle library.",
   "files": {
     "tao.glb": {
       "bytes": 361208,
@@ -40,16 +40,16 @@
       "derivation": "Approved private Meshy task 01a12e32-8074-70dd-9854-c3ffd89a42b3 consumed30; flat body rejected. Local full-volume jelly/face/rooted stem/idle-hop-wave, recovered painted sprout; exact provenance in login slime-r2/manifest.json. No spend for this copy."
     },
     "station-library.glb": {
-      "bytes": 742972,
-      "sha256": "ed319a7c0e2f8bc954693cdf805c972a7f00201c39aed9c7175b8be33d6b2897",
+      "bytes": 99416,
+      "sha256": "08fcddd715a3966d63539305a1e4cdbdb5a5ded9b8563c14a7eaa01a44c26db7",
       "clips": [],
-      "source": "GPT overnight art e1b85067 (gpt/login-model-return, platform/art/overnight/static-library.glb, pack.json sha256 pinned; private Meshy, provenance in platform/art/overnight/provenance.json); the Owner 00:55: \"mkae prob that have problem revision for whole day using meshy now\"; waits for the Owner's morning look"
+      "source": "Local props-r3/station-library.glb, byte-identical. Original authored station, canopy, detector, foliage and signal; shared vertex-colour material, no texture/downsampling artifacts. See journey/assets/props-r3/manifest.json and scripts/art/props-r3. No new paid generation."
     },
     "station-library-low.glb": {
-      "bytes": 538024,
-      "sha256": "5c7dcd942a7a50bea799c7b8d9731aad91931331fbdd18510d45a258ef093e19",
+      "bytes": 99416,
+      "sha256": "08fcddd715a3966d63539305a1e4cdbdb5a5ded9b8563c14a7eaa01a44c26db7",
       "clips": [],
-      "source": "GPT overnight art e1b85067 (gpt/login-model-return, platform/art/overnight/low-static-library.glb, pack.json sha256 pinned; private Meshy, provenance in platform/art/overnight/provenance.json); the Owner 00:55: \"mkae prob that have problem revision for whole day using meshy now\"; waits for the Owner's morning look"
+      "source": "Local props-r3/station-library.glb, byte-identical. Original authored station, canopy, detector, foliage and signal; shared vertex-colour material, no texture/downsampling artifacts. See journey/assets/props-r3/manifest.json and scripts/art/props-r3. No new paid generation."
     },
     "train-engine.glb": {
       "bytes": 380044,

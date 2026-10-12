@@ -7,7 +7,7 @@ import { Avatar, type ExplorerAvatar } from '../Avatar';
 import { pointerDrift } from './life';
 import type { DockScene } from './scene';
 import type { StudentCopy } from '../../../i18n/student.en';
-import dockPlate from '../../auth/journey/assets/lite/dock.webp?url';
+import dockPlate from '../../auth/journey/assets/props-r3/maps/dock.webp?url';
 import './dock.css';
 
 export function DockHero({ friend, avatar, lines, t, children }: {
@@ -58,7 +58,7 @@ export function DockHero({ friend, avatar, lines, t, children }: {
       const box = event.currentTarget.getBoundingClientRect();
       scene.current?.point(pointerDrift(event.clientX - box.left, box.width), pointerDrift(event.clientY - box.top, box.height));
     }}>
-      <div className="dock-still"><img src={dockPlate} width="640" height="400" alt=""/><FriendArt friend={friend}/></div>
+      <div className="dock-still"><img src={dockPlate} width="768" height="768" alt=""/><FriendArt friend={friend}/></div>
       <div className="dock-canvas" ref={host}/>
       <span className="dock-explorer"><Avatar value={avatar} decorative bare size={140}/></span>
     </div>

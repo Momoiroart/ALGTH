@@ -1,34 +1,39 @@
 {
-  "source": "5a3a1cf3 plus shared antialiasFor change; actual current runtime models, paused at each stop",
+  "source": "R7 props-r3 islands and current characters-r2; actual runtime paused at each stop",
+  "propsManifestSha256": "c9ebb4146c060545d76d1cc4a20dde647155e3585924d83ee86c706498ad03e7",
   "reproduce": "node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output>; python scripts/art/encode-login-portraits.py <output>",
   "assets": [
     {
       "friend": "wun",
       "width": 1800,
       "height": 1600,
-      "bytes": 107964,
-      "sha256": "14b070e2df92a5d91066cd1c2165d0129853d88ddffa4a9c3133d46ee3130ad7"
+      "bytes": 133310,
+      "sha256": "8a35ede0b9590c8ca391b7f4fa1592a4acef7071f2b28dc833eb30fbb57ac293",
+      "renderSha256": "a18b5f7742611086f527ff1c8bc29d3657902f702bb653e9c1eacdc1accf1e45"
     },
     {
       "friend": "tumtum",
       "width": 1800,
       "height": 1600,
-      "bytes": 87436,
-      "sha256": "c2714ac5fd18d7165c8c802d8acf509638e292e8fe0f6287208d076695408562"
+      "bytes": 97152,
+      "sha256": "55c79f5188170057853840c767e189e0fa80c9ebfbea379d68d9fa9df6de11ee",
+      "renderSha256": "00fb5a3f8089ee01542561c5ce13ca5bc0073b335035d52ad93baf8c8af9778e"
     },
     {
       "friend": "tao",
       "width": 1800,
       "height": 1600,
-      "bytes": 146942,
-      "sha256": "8662c0fa1711d85d6eb3be0c7fb06fc52d100f5da3a9a6e7c3d3031778d23806"
+      "bytes": 139582,
+      "sha256": "99d7eba64eb8d1d231b30784353cb997291951ee4d51e3794d5792932cf0282b",
+      "renderSha256": "957771dd90e810b0beeda6c2096ae283c51403bd58f0e98e9067ee980039397d"
     },
     {
       "friend": "mok",
       "width": 1800,
       "height": 1600,
-      "bytes": 64448,
-      "sha256": "879d24b26865a122c0eb6de1f32f189a8aa3fd62c4baeab164c54f1f8fb4ec51"
+      "bytes": 72210,
+      "sha256": "3997341b21840e42230cf4a11e90e28b565355203cac2eeed517ab0c00bd6b6f",
+      "renderSha256": "329cc6bbb75086c028acb2f434f9ec99f02a557f3e4db6782be206de220b0f2e"
     }
   ]
 }

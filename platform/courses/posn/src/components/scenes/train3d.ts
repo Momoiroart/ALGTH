@@ -104,7 +104,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: { tao: strin
     const box = new THREE.Box3().setFromObject(model); model.position.y = -box.min.y; model.position.x = -(box.min.x + box.max.x) / 2; model.updateMatrixWorld(true);
     return box.max.y - box.min.y;
   };
-  const painted = (material: THREE.Material) => { const before = material as THREE.MeshStandardMaterial; const made = toon(before.color?.getHex?.() ?? 0xffffff); if (before.map) { made.map = before.map; made.color.set(0xffffff); } return made; };
+  const painted = (material: THREE.Material) => { const before = material as THREE.MeshStandardMaterial; const made = toon(before.color?.getHex?.() ?? 0xffffff); made.vertexColors = before.vertexColors; if (before.map) { made.map = before.map; made.color.set(0xffffff); } return made; };
   const engine = engineModel.clone(true); fit(engine, 1.6);
   engine.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) mesh.material = painted(mesh.material as THREE.Material); });
   const ENGINE_X = carX(0) - CAR / 2 - 0.95;

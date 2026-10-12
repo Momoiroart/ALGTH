@@ -16,6 +16,9 @@ export interface MeadowView {
   count: number;
   /** The slime whose box the beat belongs to (the target, or the committed one at react), or -1. */
   actor: number;
+  /** Copy source from the printed recipe, never from a reference solution. */
+  source?: number;
+  operation?: 'copy' | 'update' | 'remember' | 'output';
   /** Each slime's mood as the Director holds it (idle through highlight and act). */
   moods: readonly ('idle' | 'fits' | 'look')[];
   phase: BeatPhase;
@@ -71,8 +74,15 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
 
   // Wun in the middle, facing the camera; the slimes come per view (one per variable).
   let wun: CastMember;
-  try { [wun] = await Promise.all([loadCast(stage, urls.wun), loadModel(urls.slime)]); } catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  try { [wun] = await Promise.all([loadCast(stage, urls.wun), loadModel(urls.slime, stage.renderer)]); } catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   wun.root.position.set(0, 0, WUN_Z); stage.shadow(wun.root, 0.5);
+  // A cream message tag physically travels with every entry, before its verdict is known.
+  const tag = new THREE.Group();
+  const paper = new THREE.Mesh(own(new THREE.BoxGeometry(0.3, 0.22, 0.045)), toon(0xfff1cd)); tag.add(paper);
+  const stem = new THREE.Mesh(own(new THREE.CylinderGeometry(0.014, 0.014, 0.1, 6)), toon(0x547c43)); stem.position.set(0, 0.15, 0); tag.add(stem);
+  // Two ink strokes make this read as a tag rather than another piece of fruit.
+  for (const y of [-0.04, 0.04]) { const ink = new THREE.Mesh(own(new THREE.BoxGeometry(0.18, 0.018, 0.01)), toon(0x547c43)); ink.position.set(0, y, 0.03); tag.add(ink); }
+  tag.visible = false; scene.add(tag);
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
   const build = async (count: number) => {
     for (const each of slimes) each.cast.dispose();
@@ -99,7 +109,27 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
   });
   stage.focus(new THREE.Vector3(0, 0.35, -1.0), true, 0.92);
 
-  const hop = (k: number) => { const each = slimes[k]; if (each) each.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); };
+  let delivery = 0;
+  const deliver = (next: MeadowView) => {
+    const id = ++delivery; const receiver = slimes[next.actor];
+    const sender = next.operation === 'copy' ? slimes[next.source ?? -1] : undefined;
+    const from = (sender?.cast.root.position ?? wun.root.position).clone().add(new THREE.Vector3(0, 0.85, 0));
+    const to = receiver ? receiver.cast.root.position.clone().add(new THREE.Vector3(0, 0.85, 0)) : new THREE.Vector3(0.65, 0.85, WUN_Z + 0.45);
+    // Reading the start/end of a round keeps the tag with that slime; it is not an assignment from Wun.
+    if (next.operation === 'remember' && receiver) from.copy(to).add(new THREE.Vector3(0, 0.3, 0));
+    tag.position.copy(from); tag.visible = true;
+    wun.play('count', { speed: 2.5 });
+    receiver?.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS });
+    let elapsed = 0;
+    stage.animate(dt => {
+      if (id !== delivery) return false;
+      elapsed += dt * 1000; const t = Math.min(1, elapsed / 340); const e = t * t * (3 - 2 * t);
+      tag.position.lerpVectors(from, to, e); tag.position.y += Math.sin(t * Math.PI) * 0.45;
+      tag.quaternion.copy(stage.camera.quaternion);
+      // Hold it over the receiving tag through react; it disappears when this beat ends.
+      return t < 1;
+    });
+  };
   const wobble = (k: number) => {
     const each = slimes[k]; if (!each) return; const start = performance.now();
     stage.animate((_, now) => { const t = Math.min(1, (now - start) / WOBBLE_MS); each.cast.root.rotation.z = Math.sin(t * Math.PI * 3) * 0.18 * (1 - t); return t < 1; });
@@ -113,7 +143,8 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
 
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {
-    if (next.phase === 'act' && before?.phase !== 'act' && next.actor >= 0) hop(next.actor);
+    if (next.phase === 'highlight' || next.phase === 'idle') { delivery++; tag.visible = false; }
+    if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];
       if (mood === 'fits') wun.play('count', { speed: 2.5 });

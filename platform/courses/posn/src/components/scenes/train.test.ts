@@ -126,7 +126,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX)');
     expect(scene).toContain("void import('./meadow3d.ts')");
     // Relief 18:24/18:48: the act aims at the committed slime in every phase; 3D shows only once every slime is laid out.
-    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commitSlime >= 0 ? commitSlime : target, moods: names.map((_, k) => moodOf(k)), phase };');
+    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase };');
     expect(scene).toContain('const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;');
     const renderer = read('./meadow3d.ts');
     expect(renderer).toContain('if (!layout.slimes.length) return;');
@@ -145,8 +145,8 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect(Math.hypot(ringSpot(0, 3, true).x, ringSpot(0, 3, true).z + 1.6)).toBeLessThan(Math.hypot(spots[0]!.x, spots[0]!.z + 1.6));
     const renderer = read('./meadow3d.ts');
     expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts']);
-    // The act is the same for every value (that slime hops); the react reads the mood only.
-    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act' && next.actor >= 0) hop(next.actor);");
+    // The act delivers the entry (including output, which has no target slime); the react reads the mood only.
+    expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') deliver(next);");
     expect(renderer).toContain("if (mood === 'fits') wun.play('count', { speed: 2.5 });\n      else if (mood === 'look') wobble(next.actor);");
   });
 });

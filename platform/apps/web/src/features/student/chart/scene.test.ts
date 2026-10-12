@@ -18,23 +18,71 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks(); mocks.tier = 'medium'; mocks.options = null;
   canvas = { dataset: {}, setAttribute: vi.fn(), remove: vi.fn() }; vi.stubGlobal('document', { createElement: () => canvas });
   host = { appendChild: vi.fn() } as unknown as HTMLElement;
-  mocks.assets = Object.fromEntries(['meadow', 'garden', 'train', 'fog', 'boat', 'wun', 'tao', 'tumtum'].map(name => {
+  mocks.assets = Object.fromEntries(['meadow', 'garden', 'train', 'beacon', 'dock', 'boat', 'wun', 'tao', 'tumtum'].map(name => {
     const root = new THREE.Group(); root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()));
     return [name, { scene: root, animations: [] }];
   }));
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 const load = async () => { await Promise.resolve(); await Promise.resolve(); };
-it('mounts a bounded route, real current marker and valid initial camera without WebGL', async () => {
+it('retains all module positions, the real current marker and a valid initial camera without WebGL', async () => {
   const scene = mountChart(host, 'wun', initial, mocks.ready, mocks.fail); await load();
-  expect(canvas.dataset.units).toBe('u1 u2 u3'); expect(canvas.dataset.currentUnit).toBe('u2');
-  expect(mocks.load.mock.calls[0]![1]).toEqual(['meadow', 'boat', 'fog', 'wun']);
+  expect(canvas.dataset.units).toBe('u1 u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');
+  expect(mocks.load.mock.calls[0]![1]).toEqual(['meadow', 'garden', 'beacon', 'dock', 'train', 'boat', 'wun']);
   mocks.options!.draw(); const camera = mocks.render.mock.calls[0]![1] as THREE.PerspectiveCamera;
   expect(camera.position.length()).toBeGreaterThan(10);
-  scene.update({ ...initial, selected: 'u4' }); expect(canvas.dataset.units).toBe('u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');
-  mocks.options!.onTier!('low'); expect(canvas.dataset.units).toBe('u4');
+  scene.update({ ...initial, selected: 'u4' }); expect(canvas.dataset.units).toBe('u1 u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');
+  mocks.options!.onTier!('low'); expect(canvas.dataset.units).toBe('u1 u2 u3 u4');
   scene.setPaused(true); expect(mocks.idle).toHaveBeenLastCalledWith(null);
   scene.dispose(); scene.dispose(); expect(mocks.modelsDispose).toHaveBeenCalledTimes(1); expect(mocks.dispose).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
+});
+it('zooms geographically to a selected unit and restores the same overview on Back', async () => {
+  const anchors = vi.fn();
+  const scene = mountChart(host, 'wun', { ...initial, selected: '' }, mocks.ready, mocks.fail, anchors); await load();
+  mocks.options!.draw();
+  const camera = mocks.render.mock.calls[0]![1] as THREE.OrthographicCamera;
+  const initialPosition = camera.position.clone();
+  const overview = anchors.mock.calls.at(-1)![0];
+  expect(camera.zoom).toBe(1); expect(canvas.dataset.view).toBe('world');
+  expect(overview).toHaveLength(4);
+  scene.update({ ...initial, selected: 'u4' });
+  const tick = mocks.animate.mock.calls.at(-1)![0] as (dt: number) => boolean;
+  expect(tick(.1)).toBe(true);
+  const midway = camera.position.clone(), midwayZoom = camera.zoom;
+  // React can deliver fresh lesson arrays and a consumed change notification during navigation.
+  scene.update({ ...initial, selected: 'u4', units: initial.units.map(unit => ({ ...unit })) });
+  expect(camera.zoom).toBe(midwayZoom); expect(camera.position.distanceTo(midway)).toBeLessThan(.001);
+  expect(tick(.1)).toBe(true);
+  for (let frame = 0; frame < 5; frame++) tick(.1);
+  expect(camera.zoom).toBeGreaterThan(1.4); expect(camera.position.distanceTo(initialPosition)).toBeGreaterThan(2);
+  expect(canvas.dataset.view).toBe('island'); expect(canvas.dataset.currentUnit).toBe('u2');
+  scene.update({ ...initial, selected: '' });
+  const back = mocks.animate.mock.calls.at(-1)![0] as (dt: number) => boolean;
+  for (let frame = 0; frame < 7; frame++) back(.1);
+  expect(camera.zoom).toBe(1); expect(camera.position.distanceTo(initialPosition)).toBeLessThan(.001);
+  expect(anchors.mock.calls.at(-1)![0]).toEqual(overview);
+  scene.dispose();
+});
+it.each([{ width: 610, height: 810, columns: 3 }, { width: 358, height: 1080, columns: 2 }])('separates overview labels at $width px map width and keeps zoom alive across resize', async ({ width, height, columns }) => {
+  const anchors = vi.fn();
+  const units = Array.from({ length: 8 }, (_, index) => ({ ...initial.units[0]!, id: `unit-${index}` }));
+  const view = { ...initial, units, selected: '' };
+  const scene = mountChart(host, 'wun', view, mocks.ready, mocks.fail, anchors); await load();
+  mocks.options!.resize!(width, height);
+  const positions = anchors.mock.calls.at(-1)![0] as { y: number }[];
+  expect((positions[columns]!.y - positions[0]!.y) * height / 100).toBeGreaterThan(235);
+  scene.update({ ...view, selected: 'unit-4' });
+  const tick = mocks.animate.mock.calls.at(-1)![0] as (dt: number) => boolean;
+  tick(.1); mocks.options!.draw();
+  const camera = mocks.render.mock.calls.at(-1)![1] as THREE.OrthographicCamera;
+  const before = camera.position.clone();
+  mocks.options!.resize!(width, 500);
+  expect(camera.position.distanceTo(before)).toBeLessThan(.001);
+  const resizedTick = mocks.animate.mock.calls.at(-1)![0] as (dt: number) => boolean;
+  expect(resizedTick(.1)).toBe(true);
+  for (let frame = 0; frame < 6; frame++) resizedTick(.1);
+  expect(camera.position.distanceTo(before)).toBeGreaterThan(.1);
+  scene.dispose();
 });
 it('disposes pending requests/renderers and refuses late async mounts', async () => {
   const scene = mountChart(host, 'tao', initial, mocks.ready, mocks.fail); scene.dispose(); await load();

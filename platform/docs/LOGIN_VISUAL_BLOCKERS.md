@@ -142,3 +142,36 @@ The plates are actual runtime views at 1800×1600, WebP quality92, 64,448–146,
 Rendering explanation: the login scene had hard-disabled antialiasing; it now uses stage3d's existing `antialiasFor` policy (first/high on, a known lower tier off on mount). Live DPR caps remain Low1, Medium1.25, High1.5. Character textures are1024px; packed station/train textures512px. These limits and the simplified mesh topology constrain close-up detail. Sharper plates/edge smoothing do not repair the station's rough structural geometry, and this return is not a claim that all environment art has reached final quality.
 
 Reproducible guest review: `login-signin-r6.review.ts`, all four choices (randomness pinned only in the harness), Thai/English PC/tablet/phone, typed-form stability, role switch, focus return and Lite/reduced motion. API-blocked; signed-in roles, shared DB, physical devices and hosted deployment are not verified by it. Prior R5 scene/action evidence stays separately dated.
+
+
+## Island world R7 — 12 October 2026
+
+The Owner approved local integration of lesson108f68d2 into the40104b8e preview. Merge cbd1a3f is **not Relief-gated**. This feature candidate replaces the earlier R2 environment inventory above: all six login islands, the lobby and module map now load the locally authored props-r3 family. Six islands total388,032bytes, two primitives each, no textures. The Train lesson loads the same original station design through its five named parts; palette attributes survive geometry flattening and the toon material. Engine/cart and the revised Wun, Tumtum, Tao, Mok and slime identities remain the latest authored versions. No new paid generation.
+
+The map shows every module at stable geographic coordinates, zooms to selection, retains class context and illustrates each lesson. The lobby keeps its existing composition. Wun has a short optional story and an operation caption derived from the actual recipe; a neutral message tag moves to the committed variable before the existing verdict. Narrow screens retain the flat accessible scene. A normal data update no longer interrupts the camera tween, and the map guide remains stable across course selection.
+
+All six transparent map plates are actual renders of the shipped GLBs,768px. The four sign-in plates were rebaked at1800x1600 from the production guest scene with account APIs blocked. Model, image and source hashes are in props-r3, maps and signin-islands manifests. Reproduce with scripts/art/props-r3/README.md, encode-island-maps.py and bake-login-portraits.mjs / encode-login-portraits.py.
+
+Actual first browser evidence found a focused-phone neighbor image covering Explore and tablet overview labels colliding. The bounded correction hides nonselected image overrides and provides enough responsive anchor separation. Harness corrections narrowed an ambiguous two-image selector, mocked the public platform_health shape and waited for Wun's 3D readiness before freezing the action clock. This exposed a genuine cold-load failure: the slime preload omitted the renderer required for its new KTX2 texture. A CDP caught-exception trace and a one-argument disproof experiment confirmed it; the source now passes stage.renderer, as the character loader already did. Failed/intermediate packs are preserved; only the later verification records establish the checked snapshot.
+
+Builder checks: final combined161affected unit tests and typecheck pass after the responsive and cold-load corrections; production build passes. Final browser and source identity are recorded in review/2026-10-12_island-world-r7 and the canonical handoff. The isolated review mocks ALL account/data calls and cannot establish real sign-in, RLS, saved progress, native-device or hosted acceptance. No DB window, master merge or upload is included.
+
+### R7 active model blobs
+
+| Use | File (platform-relative) | Git blob |
+|---|---|---|
+|Login / map / lobby dock|`apps\web\src\features\auth\journey\assets\props-r3\dock.glb`|`038c8763a128a6f0b2ac899e1924873efe8e3bea`|
+|Login / map / lobby meadow|`apps\web\src\features\auth\journey\assets\props-r3\meadow.glb`|`58b39b43c51f81ede93279722b3a8c47dff10953`|
+|Login / map / lobby garden|`apps\web\src\features\auth\journey\assets\props-r3\garden.glb`|`e89ade52c28970bca007e221224de91de3d8b89b`|
+|Login / map / lobby train|`apps\web\src\features\auth\journey\assets\props-r3\train.glb`|`e84cb857e8e27ae58e4235feaf95699061ec9e93`|
+|Login / map / lobby fog|`apps\web\src\features\auth\journey\assets\props-r3\fog.glb`|`4b6bf655e195cd0a43f688e8903433bcf359badb`|
+|Login / map / lobby beacon|`apps\web\src\features\auth\journey\assets\props-r3\beacon.glb`|`8ac25be72a272ece7909e8b9e1e7e0717e5b623d`|
+|Lesson wun|`courses\posn\src\components\scenes\island-assets\wun.glb`|`75184ccb3257984727b85450a4893b2a34b89b66`|
+|Lesson young|`courses\posn\src\components\scenes\island-assets\young.glb`|`6ced370ff1f6e4142589694f8a78e0af13d975bd`|
+|Lesson tao|`courses\posn\src\components\scenes\island-assets\tao.glb`|`b02fdb951f726ad07f14f10d16fe5aac85afa462`|
+|Lesson train-engine|`courses\posn\src\components\scenes\island-assets\train-engine.glb`|`10f19e6b3dbf5085f0d995052d9f1b29bde8c86d`|
+|Lesson train-cart|`courses\posn\src\components\scenes\island-assets\train-cart.glb`|`df5bdecddda04a5b16444d900f4afbc241c79ee9`|
+|Lesson station-library|`courses\posn\src\components\scenes\island-assets\station-library.glb`|`3ed55b5f698a9b870aa3dbfba32ac764c486c6ec`|
+|Lesson station-library-low|`courses\posn\src\components\scenes\island-assets\station-library-low.glb`|`3ed55b5f698a9b870aa3dbfba32ac764c486c6ec`|
+|Lesson tumtum|`courses\posn\src\components\scenes\garden-assets\tumtum.glb`|`171e6b56d2d1ee56cf06257195fe7817b144acfd`|
+|Lesson mok|`courses\posn\src\components\scenes\garden-assets\mok.glb`|`c3cdcfe095b82ec7d5abe81cb1eecba0d0ca06dd`|

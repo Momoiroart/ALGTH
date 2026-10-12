@@ -1,16 +1,22 @@
 import { describe, expect, it } from 'vitest';
-import { ChartChanges, chartPath, chartUnits, chartWindow, pathPoint } from './model';
+import { atlasPositions, detailedIslands, ChartChanges, chartPath, chartUnits, pathPoint } from './model';
 import type { MapLesson, LessonState } from '../courseMapModel';
 export const lesson = (id: string, state: LessonState, moduleId = 'u1'): MapLesson => ({ id, state, moduleId, slug: id, title: { en: id, th: id }, courseId: 'c1', sortOrder: 1 });
 const modules = ['u1', 'u2', 'u3', 'u4', 'u5'].map(id => ({ id, courseId: 'c1', sortOrder: 1, title: { en: id } }));
 describe('island chart from safe map state only', () => {
+  it('keeps every module at a stable geographic position and bounds only detailed scenery', () => {
+    const units = chartUnits(modules, []);
+    expect(atlasPositions(units.length)).toHaveLength(units.length);
+    expect(new Set(atlasPositions(50).map(point => `${point.x}:${point.z}`)).size).toBe(50);
+    expect(atlasPositions(5, 2).every(point => Number.isFinite(point.x) && Number.isFinite(point.z))).toBe(true);
+    expect(atlasPositions(0)).toEqual([]);
+    expect(detailedIslands(units, 'u5', true)).toEqual(new Set(['u5']));
+    expect(detailedIslands(Array.from({ length: 30 }, (_, index) => ({ ...units[0]!, id: String(index) })), '29').size).toBe(6);
+  });
   it('counts mixed completion without awarding mastery; empty units are never complete', () => {
     const units = chartUnits(modules, [lesson('a', 'completed'), lesson('b', 'mastered'), lesson('c', 'locked', 'u2'), lesson('d', 'current', 'u3'), lesson('e', 'ready', 'u4')]);
     expect(units.map(unit => [unit.state, unit.current])).toEqual([['done', false], ['locked', false], ['open', true], ['open', false], ['open', false]]);
     expect(units[0]!.done).toBe(2); expect(units[4]!.total).toBe(0);
-    expect(chartWindow(units, '').map(unit => unit.id)).toEqual(['u2', 'u3', 'u4']);
-    expect(chartWindow(units, 'u5').map(unit => unit.id)).toEqual(['u3', 'u4', 'u5']);
-    expect(chartWindow(units, 'u5', true).map(unit => unit.id)).toEqual(['u5']);
   });
   it('keeps the current path node within eight decorations and never moves it to a selected locked unit', () => {
     const lessons = Array.from({ length: 30 }, (_, n) => lesson(String(n), n === 18 ? 'current' : n < 18 ? 'completed' : 'locked'));

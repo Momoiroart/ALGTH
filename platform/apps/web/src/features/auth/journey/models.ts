@@ -6,16 +6,17 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 import travellerUrl from './assets/traveller/traveller.glb?url';
+import boatUrl from './assets/runtime/boat.glb?url';
 import engineUrl from './assets/train-r2/engine.glb?url';
 import cartUrl from './assets/train-r2/cart.glb?url';
-import stationUrl from './assets/train-r2/station.glb?url';
 import youngUrl from './assets/slime-r2/young.glb?url';
 
 export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
+const ISLAND_NAMES: readonly ModelName[] = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'];
 // Explicit local URLs let Vite fingerprint every file, including the decoder.
-const urls = import.meta.glob('./assets/runtime/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 const revisedCharacters = import.meta.glob('./assets/characters-r2/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const revisedIslands = import.meta.glob('./assets/props-r3/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export type JourneyModels = Record<ModelName, GLTF>;
 
 /** Keep only visible-stop textures resident on the GPU. dispose() releases the
@@ -66,7 +67,7 @@ export function loadModels<T extends ModelName>(renderer: THREE.WebGLRenderer, n
   let disposed = false;
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); ktx.dispose(); disposeModels(loaded); loaded.length = 0; };
   const promise = Promise.all(names.map(async name => {
-    const url = name === 'young' ? youngUrl : name === 'train' ? stationUrl : name === 'traveller' ? travellerUrl : name === 'engine' ? engineUrl : name === 'carriage' ? cartUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`] ?? urls[`./assets/runtime/${name}.glb`];
+    const url = ISLAND_NAMES.includes(name) ? revisedIslands[`./assets/props-r3/${name}.glb`] : name === 'boat' ? boatUrl : name === 'young' ? youngUrl : name === 'traveller' ? travellerUrl : name === 'engine' ? engineUrl : name === 'carriage' ? cartUrl : revisedCharacters[`./assets/characters-r2/${name}.glb`];
     if (!url) throw new Error('journey-model-missing');
     const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
     if (!response.ok) throw new Error('journey-model-unavailable');

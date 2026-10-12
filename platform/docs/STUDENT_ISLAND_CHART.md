@@ -1,48 +1,41 @@
-# Island chart and lesson path — approved motion piece 1c
+# Student island atlas and illustrated lessons
 
-Owner scope: Relief's 11 October 21:22 approval, after the login and lobby. Branch `gpt/student-island-chart` stacks lobby `b3e56092` and the own login return `5ddbcb95` (cherry-picked as `b1c7c763`). No Claude lesson runtime, original art, backend/access, auth, schema, data or paid asset changes.
+## Current scope: 12 October 2026
 
-The Learn page has a sea route above its lesson list. Real unit links carry the selected class and unit. The boat and friend mark the server map's next open lesson; choosing a different unit never changes that progress marker. A locked unit can be opened to read its list, but a locked lesson has only a focusable “Why is this locked?” explanation action, no lesson link or player preload. The ordered path retains every lesson. Practice scores and trap cards remain outside the unit region and keep their class-wide scope.
+The Owner requested a geographic overview of every module, zoom into a selected module, clearer illustrated lesson selection and the same original art family as the login/lobby. This refinement is on `gpt/login-scene-flow-r5` in the local integrated candidate. It supersedes the old three-island decorative window and text zigzag from the 11 October chart. Course content, access rules, class scope, counts and lesson links remain unchanged.
 
-## Motion and resource contract
+All modules occupy stable world coordinates in reading order. Overview columns follow the map width (two below 500px, otherwise three); 270px per row and wider geographic row spacing reserve room for full Thai titles and the next-open badge. Focused height stays compact. The orthographic camera shows the whole archipelago initially. A native module link or unit select writes `?unit=` and moves the camera to that island over 650 ms; World overview and browser Back restore the geographic overview. Choosing an island never moves the boat away from the real next open lesson. The native pins project from the camera, so the labels travel with their islands. Internal map links deliberately omit the global page View Transition, which would obscure the camera movement.
 
-- Approved runtime island, boat, fog and one friend; the shared stage owns DPR, the page-wide ceiling, probe, hidden/offscreen pause, context loss and disposal. Character life uses the dock life kit. No new dependency.
-- At most three decorative islands on Medium/High, one on Low; at most eight decorative stones around the real next lesson. Every unit/lesson stays available in DOM, including those outside the decorative window. No WebGL hit targets, canvas text, page-wheel capture or copied six-stop login rail. Unit changes use its shared easing curve over 600 ms.
-- Immediate local still and real links; load after two animation frames. Reduced motion, Lite/page Lite, load failure and 20-second timeout retain the still. RM/Lite never request the scene or Three. Shared idle rate is at most 24 fps. The pause button stops life and pending beats.
-- Finished lessons light the island lantern; the completion icon means the whole unit is complete. Locked units keep fog. A confirmed unlock lifts fog and a completion lights/scales its lantern once, at most 850 ms of active scene time. The DOM change motion ends at 900 ms; its status remains readable until the next map update.
-- A bounded in-memory observer keeps one learner's IDs and two flags (finished/open), up to eight class scopes. It stores no titles, answers, marks, mastery, XP, correctness or persistent data. First load, new unknown lessons, unchanged refetch, mastery upgrade and removal never create beats. Another learner or an empty learner clears remembered scopes. There is no award write or invented progress.
-- Thai/English controls, normal links/buttons, visible focus, 44 px minimum controls, winding DOM list, no colour-only state, no fixed overlay. Locked explanations remain readable without motion. No decorative audio is added.
+A fresh derived lesson array or consumed change notification during the transition must not cancel or snap the camera. Camera and scenery generations are separate, and repeated updates preserve an in-flight move. The first map guide remains the guide for that mounted map, including its visible portrait; changing course/module does not tear down the renderer just to swap the actor.
 
-Offline budget checks read and hash actual runtime GLBs against their manifest. Largest subset: 504,640 B; conservative subset + Basis 584,862 B + 800 KiB reserve = 1,908,702 B. Worst geometry estimate including three island/fog copies and character hulls: 50,158 triangles; worst draw estimate 41. Low: at most 30,990 triangles / 31 calls. Four shared 1024² RGBA atlases = 16 MiB. These are source estimates, not GPU/network evidence; Relief must measure the built candidate.
+A locked module can still be selected. Its lessons retain focusable Why is this locked? buttons with readable explanations, never links or player preloads. The lesson list now uses original island illustrations plus the current character stills. Titles, all lessons, progress labels, actions, class context, Practice Papers and Trap Deck semantics are unchanged.
 
-## Reproduce and gate
+## Art, motion and resource contract
 
-From `platform`, sequentially:
+- The shared model loader supplies the current original `props-r3` meadow, garden, beacon, dock and train. Medium/High renders at most six detailed islands; Low renders one. Every other island remains a geographically projected DOM sprite from the same original model, without extra GPU textures. The selected island always has full detail.
+- The six 768px RGBA WebP island renders also supply Lite/error/reduced-motion views, illustrated lessons and the dock fallback. They total 211,332 bytes. Encoding source: `scripts/art/encode-island-maps.py`; source PNG, model and encoded-image hashes: `apps/web/src/features/auth/journey/assets/props-r3/maps/manifest.json`. They are offline renders of the actual delivered models, not application screenshots.
+- The map keeps every unit and lesson in native controls. Focused view hides offscreen pins from keyboard navigation and retains the native unit select and World overview. No canvas hit targets, dragged-only navigation, canvas text or page-wheel interception.
+- Real links paint before the renderer; it starts after two animation frames. Lite/reduced motion never starts Three. Load failure and the 20-second timeout retain the static illustrated map. The shared stage owns tiers, page-wide ceiling, hidden/offscreen pause and renderer disposal. Pause stops the scene life, camera movement and short completion beats.
+- Completed/opened change detection is session-only, stores IDs and two flags for one learner and up to eight class scopes, and never writes awards. First load, unknown new lessons, unchanged refetch, mastery-only changes and removals create no celebration. A genuine change animates a lantern for at most 850 ms, with a DOM announcement independent of its 900 ms motion timer.
+- Source budget tests read the actual delivered GLBs, including the new train. Bounds remain below 60k Low / 120k Medium triangles, 60 / 90 draws, 3.5 MiB delivered model/decoder reserve and 24 MiB texture budget. New island meshes are vertex-coloured and use no textures. These are conservative source bounds, not measured GPU acceptance.
 
-```powershell
-pnpm exec vitest run apps/web/src/features/student/chart apps/web/src/features/student/practiceScorecard.test.ts apps/web/src/features/student/courseMap.test.ts apps/web/src/features/student/dock/dock.test.ts --maxWorkers=2
-pnpm typecheck
-pnpm build
-node scripts/check-lesson-chunks.mjs
-pnpm exec vitest run --maxWorkers=1
-pnpm --filter @algorithmics/luau --filter @algorithmics/robotics test
-```
+## Verification and handoff
 
-Compilation uses synthetic build-only Supabase values, never cloud secrets. It proves compilation/chunk isolation, not authentication or hosting readiness. No GPT browser/DB/e2e/deck was run. Relief owns the accepted numbered EN/TH PC/tablet/phone review, actual framing/focus/contrast, controls at 390 px, true refresh/lesson-return changes, Low/Medium draw calls, texture/transfer measurements, load failure and five-entry cleanup.
+Final helper check, 12 October: `pnpm vitest run apps/web/src/features/student/chart apps/web/src/features/student/dock` passed 6 files / 35 tests. This includes camera zoom and Back, duplicate data updates during the tween, stable map guide, all-module geography, class links, locked actions, renderer fallback/disposal, current-asset budgets and all six still/model fingerprints. The first attempts exposed native select/options and CSS-property omissions in the local tiny test DOM; the chart test fixture now implements those browser primitives. No production behavior was altered to bypass the tests.
 
-Failure ledger: first focused run found one obsolete scorecard adjacency assertion, updated to accept the chart before the unit while retaining the scorecard outside it. Initial typecheck found two now-unused imports, removed. Change messages were separated from their short animation timer so the announcement remains readable. Full one-worker regression ran 244 files: 5,629 passed, 1 skipped, 4 compatibility failures in lessonNext/LoadFailed (644.27 s). The three class-link failures were the new image preload captured as a link; the test now counts actual anchors, preserving exact class/access expectations. The focus inventory failure was a new ancestor-scoped button ring; the ring now targets a named chart control directly. All four are included in the final affected rerun; the full suite is not represented as a clean pass. No check was represented as a browser pass.
+The first parent browser batch exposed a projected-image visibility override and tablet/phone label collisions. Distant alpha images now remain hidden in focused view, the Explore control stacks above map art, and overview row spacing leaves over 235px between projected row anchors at the reported tablet/phone widths. The affected chart rerun passed 5 files / 29 tests, including resize continuity during a camera move. The parent owns screenshot confirmation of these fixes.
 
-Final checks: affected 10 files / 123 tests pass, including all four failures; typecheck, synthetic production build, isolated Luau/Robotics runtime checks and lesson-chunk isolation exit 0. Static Impeccable detection and whitespace check pass. The full suite was not repeated after the named-control/test-helper correction; Relief's composed release gate remains required.
+The parent agent owns the combined typecheck/build, actual browser framing, EN/TH PC/tablet/phone review deck and final source/build identity. No browser, DB reset, paid call, upload, release approval or commit was performed by this helper. This document does not claim a live-role or physical-device pass. The older 11 October test totals are historical and do not validate this refinement.
 
-Live review URL: `http://127.0.0.1:5230/login` belongs to Relief's login gate and is **not this chart candidate** until Relief rebuilds it. GPT previews 5251/5260/5261 remain stopped at Relief's memory request; no chart server is running. All chart role flows are unverified.
+Preview target: `http://127.0.0.1:5231/learn/courses`; it serves the new work only after the parent rebuilds. Inspect all modules, Module 5 zoom, browser Back, native unit picker, locked lesson explanations, class context, Lite/reduced motion and the lobby island. The parent review pack records the exact served build.
 
-All credentials are local synthetic; password for every role: `LocalDemo!2026`.
+All credentials are local synthetic; password for every role is `LocalDemo!2026`.
 
 | Role | Login choice | Username/email | Inspect |
 | --- | --- | --- | --- |
-| Student | Student → Sign in now | `demo.student.ready` | Learn unit route, lesson locks, class links, changes, calm/Lite, pause |
-| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | Family/calendar smoke check; unverified on this candidate |
-| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | Studio smoke check; unverified |
-| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | Operations smoke check; unverified |
+| Student | Student, then Sign in now | `demo.student.ready` | Island atlas, zoom/Back, illustrated lessons, class context and lobby; real authentication unverified by helper |
+| Parent | Parent, teacher or admin | `demo.parent.a@example.test` | Family/calendar; unverified |
+| Teacher | Parent, teacher or admin | `demo.teacher.a@example.test` | Studio; unverified |
+| Admin | Parent, teacher or admin | `demo.admin.a@example.test` | Operations; unverified |
 
-Release still requires Relief's combined exact-SHA gate/rehearsal and the Owner's merge/upload. This branch does not deploy.
+Owner approval is still required for the next merge, shared DB window or upload according to the temporary handover. This source change does not deploy.

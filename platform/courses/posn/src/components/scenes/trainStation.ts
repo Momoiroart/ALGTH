@@ -78,7 +78,7 @@ const partGeometry = (library: THREE.Object3D, part: StationPart): { geometry: T
   if (!mesh) throw new Error(`station library has no ${part}`);
   const source = mesh.geometry.index ? mesh.geometry.toNonIndexed() : mesh.geometry;
   const made = new THREE.BufferGeometry();
-  for (const name of ['position', 'normal', 'uv'] as const) {
+  for (const name of ['position', 'normal', 'uv', 'color'] as const) {
     const attr = source.getAttribute(name); if (!attr) continue;
     const out = new Float32Array(attr.count * attr.itemSize);
     for (let i = 0; i < attr.count; i++) for (let j = 0; j < attr.itemSize; j++) out[i * attr.itemSize + j] = attr.getComponent(i, j);

@@ -42,6 +42,25 @@ describe('the Train lesson station (the Owner 00:53: GPT\'s Meshy art, not code-
     for (const at of STATION_ART) if (at.part !== 'detector' && at.z > -2.6) expect(at.x + at.width / 2 < x0 || at.x - at.width / 2 > x1).toBe(true);
   });
 
+  it('retains the remodelled library palette when merging quantized vertex colours', () => {
+    const lib = library();
+    lib.traverse(node => {
+      const mesh = node as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const colours = new Uint8Array(mesh.geometry.attributes.position!.count * 3);
+      for (let i = 0; i < colours.length; i += 3) colours.set([128, 200, 64], i);
+      mesh.geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3, true));
+      (mesh.material as THREE.MeshStandardMaterial).vertexColors = true;
+    });
+    const art = mergeStationArt(lib);
+    const colours = art.geometry.getAttribute('color');
+    expect(colours.count).toBe(art.geometry.getAttribute('position').count);
+    expect(colours.getX(0)).toBeCloseTo(128 / 255);
+    expect(colours.getY(colours.count - 1)).toBeCloseTo(200 / 255);
+    expect((art.material as THREE.MeshStandardMaterial).vertexColors).toBe(true);
+    art.geometry.dispose();
+  });
+
   it('keeps the ground (platform and fence) one vertex-coloured mesh with the gate and Tao clear', () => {
     const ground = buildGround(color => new THREE.MeshToonMaterial({ color }));
     expect((ground.material as THREE.MeshToonMaterial).vertexColors).toBe(true);

@@ -18,7 +18,7 @@ function glb(path,base=root) {
 function geometryOnly({doc,bin}) {
  doc=structuredClone(doc);delete doc.images;delete doc.textures;delete doc.samplers;doc.materials=[];
  for(const m of doc.meshes)for(const p of m.primitives)delete p.material;
- doc.extensionsRequired=doc.extensionsRequired.filter(e=>e!=='KHR_texture_basisu');
+ doc.extensionsRequired=(doc.extensionsRequired??[]).filter(e=>e!=='KHR_texture_basisu');
  const raw=Buffer.from(JSON.stringify(doc)),json=Buffer.alloc(Math.ceil(raw.length/4)*4,32);json.set(raw);
  const b=Buffer.alloc(28+json.length+bin.length);b.write('glTF');b.writeUInt32LE(2,4);b.writeUInt32LE(b.length,8);
  b.writeUInt32LE(json.length,12);b.write('JSON',16);json.copy(b,20);b.writeUInt32LE(bin.length,20+json.length);b.write('BIN\0',24+json.length);bin.copy(b,28+json.length);
@@ -32,8 +32,8 @@ function bounds(root) {
 it('keeps shipped friends on their islands after cloning, outlining and animating',async()=>{
  await MeshoptDecoder.ready;
  const assets=Object.fromEntries(await Promise.all(MODEL_NAMES.map(async name=>{
-  const folder=name==='traveller'?'traveller':Object.hasOwn(expected,name)?'characters-r2':'runtime';
-  const asset=name==='young' ? glb('slime-r2/young.glb') : name==='train' ? glb('train-r2/station.glb') : name==='engine'||name==='carriage' ? glb((name==='engine'?'engine':'cart')+'.glb',new URL('train-r2/',root)) : glb(folder+'/'+name+'.glb');
+  const folder=['dock','meadow','garden','train','fog','beacon'].includes(name)?'props-r3':name==='traveller'?'traveller':Object.hasOwn(expected,name)?'characters-r2':'runtime';
+  const asset=name==='young' ? glb('slime-r2/young.glb') : name==='engine'||name==='carriage' ? glb((name==='engine'?'engine':'cart')+'.glb',new URL('train-r2/',root)) : glb(folder+'/'+name+'.glb');
   return [name,await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'')];
  })));
  const islands=Array.from({length:6},(_,i)=>{const g=new Group();g.position.set(i%2?7.5:-7.5,0,-20*i);return g;});
@@ -51,8 +51,8 @@ it('keeps shipped friends on their islands after cloning, outlining and animatin
    const s=bounds(child);expect(s.getSize(new Vector3()).y).toBeGreaterThan(.6);expect(s.getSize(new Vector3()).y).toBeLessThan(1.1);
   }
   expect(bounds(life.traveller).getSize(new Vector3()).y).toBeLessThan(1.5);
-  islands.forEach((island,i)=>{island.visible=i===index||index!==3&&Math.abs(i-index)<=1;});
   for(const outlined of [false,true]){
+   islands.forEach((island,i)=>{island.visible=i===index||outlined&&Math.abs(i-index)<=1;});
    life.setOutlines(outlined);let triangles=0;
    world.traverseVisible(o=>{if(o.isMesh)triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3*(o.isInstancedMesh?o.count:1);});
    // Reserve 5k for the sea, sky, hills, hoops, lantern and contact shadows.
@@ -106,11 +106,11 @@ it.each(manifest.assets)('$file retains identity clips, compact textures, volume
 });
 it('keeps the complete active login download within the transfer cap',()=>{
  const old=JSON.parse(readFileSync(new URL('runtime/manifest.json',root),'utf8'));
- const replaced=new Set([...manifest.assets.map(a=>a.file),'engine.glb','carriage.glb','train.glb','young.glb']);
- const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file),'traveller/traveller.glb','slime-r2/young.glb'];
+ const replaced=new Set([...manifest.assets.map(a=>a.file),'engine.glb','carriage.glb','dock.glb','meadow.glb','garden.glb','train.glb','fog.glb','beacon.glb','young.glb']);
+ const files=[...old.assets.filter(a=>!replaced.has(a.file)).map(a=>'runtime/'+a.file),...manifest.assets.map(a=>'characters-r2/'+a.file),'traveller/traveller.glb','slime-r2/young.glb',...['dock','meadow','garden','train','fog','beacon'].map(n=>'props-r3/'+n+'.glb')];
  let bytes=0,textureBytes=0;
- const assets=[...files.map(path=>glb(path)),...['engine.glb','cart.glb','station.glb'].map(path=>glb(path,new URL('train-r2/',root)))];
- for(const a of assets){bytes+=a.bytes.length;for(const image of a.doc.images){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
+ const assets=[...files.map(path=>glb(path)),...['engine.glb','cart.glb'].map(path=>glb(path,new URL('train-r2/',root)))];
+ for(const a of assets){bytes+=a.bytes.length;for(const image of a.doc.images??[]){const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset);textureBytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3;}}
  const stills=JSON.parse(readFileSync(new URL('revised-stills/manifest.json',root),'utf8'));
  bytes+=stills.assets.reduce((sum,a)=>sum+readFileSync(new URL('revised-stills/'+a.file,root)).length,0);
  expect(bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);// GPU residency is checked per visible stop below; hidden textures are evicted.
@@ -152,9 +152,9 @@ it('keeps each visible stop below the conservative 24MiB GPU texture cap', () =>
  const environment=['dock','meadow','garden','train','fog','beacon'];
  const cast=[[],['characters-r2/wun.glb','slime-r2/young.glb'],['characters-r2/tumtum.glb'],['characters-r2/tao.glb','train-r2/engine.glb','train-r2/cart.glb'],['characters-r2/mok.glb'],[]];
  for(let stop=0;stop<6;stop++) {
-  const files=[...common,...cast[stop],...environment.filter((_,i)=>Math.abs(i-stop)<=1).map(n=>n==='train'?'train-r2/station.glb':'runtime/'+n+'.glb')];
+  const files=[...common,...cast[stop],...environment.filter((_,i)=>Math.abs(i-stop)<=1).map(n=>'props-r3/'+n+'.glb')];
   let bytes=0;
-  for(const path of files) { const a=glb(path); for(const image of a.doc.images) { const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset); bytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3; } }
+  for(const path of files) { const a=glb(path); for(const image of a.doc.images??[]) { const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset); bytes+=b.readUInt32LE(20)*b.readUInt32LE(24)*4*4/3; } }
   expect(bytes,`stop ${stop} resident textures, including mipmaps`).toBeLessThan(24*1024*1024);
  }
 });

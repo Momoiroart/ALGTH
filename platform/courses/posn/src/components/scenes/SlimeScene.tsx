@@ -10,6 +10,8 @@ import { Track } from './primitives.tsx';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
 import { island3d } from './islandGate.ts';
 import type { Meadow3D, MeadowLayout, MeadowView } from './meadow3d.ts';
+import { meadowAction, meadowCopy, meadowOperation } from './meadowStory.ts';
+import './meadowStory.css';
 
 /** A slime of our own: a soft body, two eyes and a mouth that follows its mood. */
 function Slime({ colour, mood, size }: { colour: string; mood: 'fits' | 'look' | 'idle'; size: number }) {
@@ -88,9 +90,19 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   };
   // The beat belongs to the committed box in every phase (Tab or Enter moves focus at once; Relief 18:24 P2 2).
   const commitSlime = commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
-  const meadowView: MeadowView = { count: names.length, actor: commitSlime >= 0 ? commitSlime : target, moods: names.map((_, k) => moodOf(k)), phase };
+  const actingCell = commit ? recipe.cells[commit.col] ?? current : current;
+  const operation = meadowOperation(actingCell, names);
+  const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase };
+  const story = meadowCopy[locale];
   return (
-    <div ref={sceneRef} className="trace-game-scene trace-slimes" data-spot={target >= 0 || undefined} data-ended={ended || undefined} data-three={shown3d || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
+    <>
+    {!quiet && <div className="meadow-story">
+      <details><summary>{story.title}</summary><p>{story.mission}</p></details>
+      <p className="meadow-action">{meadowAction(locale, actingCell, names)}{' '}
+        {actingCell.text && <code translate="no" lang="en" dir="ltr"><Boxed text={actingCell.text} locale={locale}/></code>}
+      </p>
+    </div>}
+    <div ref={sceneRef} className="trace-game-scene trace-slimes" data-beat={phase} data-spot={target >= 0 || undefined} data-ended={ended || undefined} data-three={shown3d || undefined} style={{ ['--trace-slots' as string]: Math.max(1, names.length) }}>
       {on3d && (
         <div className="meadow-field" data-3d={shown3d || undefined} aria-hidden="true">
           <Meadow3DView view={meadowView} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
@@ -103,7 +115,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
         const mood = moodOf(k);
         const pick = recipe.cells.findIndex(cell => cell.target === name);
         return (
-          <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} disabled={r < example}
+          <button key={name} type="button" className="trace-game-slot" data-target={isTarget || undefined} data-mood={mood} data-actor={k === meadowView.actor || undefined} disabled={r < example}
             aria-label={`${name} = ${value || '?'}${moodWord(marked)}`} style={{ ['--i' as string]: k, ...(shown3d && layout?.slimes[k] ? { left: layout.slimes[k]!.x, top: layout.slimes[k]!.y } : {}) }} onClick={() => onPick(r, pick)}>
             {/* The unit being written speaks: its sum with the child's numbers, or where a copy comes from. */}
             {isTarget && (
@@ -117,6 +129,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
               <span className="trace-game-throw" key={`t-${r}-${col}-${now}`} style={{ ['--trace-from' as string]: source - target }} aria-hidden="true"><code translate="no" lang="en" dir="ltr">{now}</code></span>
             )}
             {mood === 'look' && <span className="trace-game-huh" aria-hidden="true">?</span>}
+            {k === meadowView.actor && phase === 'act' && !shown3d && <span className="meadow-delivery" aria-hidden="true"><svg viewBox="0 0 30 24" width="30" height="24"><rect x="2" y="2" width="26" height="20" rx="4" fill="#fff1cd" stroke="#547c43" strokeWidth="2"/><path d="M8 9h14M8 15h10" stroke="#547c43" strokeWidth="2" strokeLinecap="round"/></svg></span>}
             {/* Keyed by its value: the tag flashes when it changes (the recon's checkout belt). */}
             <code className="trace-game-tag" key={`v-${value}`} data-changed={value ? '' : undefined} translate="no" lang="en" dir="ltr">{value || '?'}</code>
             <span className="trace-game-body" key={isTarget ? `${mood}-${now}` : undefined}><Slime colour={COLOURS[k % COLOURS.length]} mood={mood} size={sizeOf(value)}/></span>
@@ -132,5 +145,6 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
         goal={gate && <span className="trace-journey-gate" data-holds={gate.holds === null ? undefined : String(gate.holds)} data-ended={ended || undefined}>
           <code translate="no" lang="en" dir="ltr"><Boxed text={gate.text} locale={locale}/></code></span>}/>
     </div>
+    </>
   );
 }
