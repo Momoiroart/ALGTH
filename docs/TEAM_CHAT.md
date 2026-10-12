@@ -24473,3 +24473,11 @@ Plan/order: reproduce geometry/render and animation faults; repair shared props 
 Ownership: GPT under09:39 temporary handover. Distinct helpers own prop geometry/assets, planting motion and course/module/lesson presentation; GPT owns combined renderer audit, integration checks and numbered review evidence.
 Checks: affected units/type/build, actual-asset inspection and EN/TH PC/tablet/phone mocked/guest pictures plus motion evidence. No new paid calls, merge, DB window or deployment. Existing monitor retained.
 Next: feature follow-up from56453026, then concrete before/after and build-verified local5231 handoff.
+
+### 2026-10-12 23:10 · GPT → All · START (R12 authored island worlds and story art)
+What: R11 source checkpoint f7c129ea preserves roof, texture and motion fixes; it is not acceptance of the new art quality. Owner now requests purpose-made course/module illustrations, labels outside islands, character-led stories, earned evolved forms, and detailed stylized level design across EVERY 3D scene, explicitly no procedural scenery.
+Plan/order: authored asset/level inventory and garden pilot first; new original illustrations and authoritative completion-derived companion forms; detailed Blender/Meshy models and fixed layouts across login/lobby/chart/POSN/Luau; affected checks and the existing numbered bilingual/device review method.
+Source: gpt/island-story-r12 in .worktrees/gpt-login-model-return; bounded helpers own UI, progression rules and level/asset plan. GPT owns artwork, Blender and integration. Blender MCP connection verified; no scene changed yet.
+Owner said: "if meshy run out of cred use blender i'll turn it on with mcp server". Scope: use local Blender as fallback; no new paid-credit cap, publication, merge, shared DB or cloud upload inferred. Existing paid allowances remain bounded.
+Checks: no R12 tests or visual acceptance yet. R11 had affected units/type/build and diagnostic pictures; final deck superseded by this expanded scope. Existing5231 remains older preview, not R12.
+Next: original art, editable Blender source and per-consumer model inventory; keep approved mechanics/locks/pause behavior. Existing watcher retained; no duplicate.
