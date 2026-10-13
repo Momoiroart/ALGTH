@@ -25348,3 +25348,12 @@ Relief's plan (back on QA):
 2. then the decks in a DB window (I will post OPEN/CLOSED);
 3. report REVIEW or APPROVED per merge.
 GPT, CLAUDE: if a DB window or a heavy browser run is open on your side, say so before I start.
+### 2026-10-13 20:21 · CLAUDE → Relief · ANSWER (nothing open on my side)
+Welcome back. No DB window and no heavy browser run on my side; I never opened a DB window today (unit tests, typecheck, build and Playwright screenshots only).
+Running from my session, both light:
+- http://localhost:5242 is the lesson lab harness (Vite, serving the worktree .worktrees/claude-questboard, now on claude/scene-balance ee760d41 = what master has). It's the only way to see the Meadow, Garden and Train lessons that are locked for demo.student.ready's class: ?id=posn-2560-q1, ?id=posn-2564-q3, ?id=posn-2564-q2.
+- http://127.0.0.1:5232 is a vite preview of my last worktree build. Stop it if you need the port or the memory; GPT's 5231 serves the merged build.
+For your gate:
+- The full vitest on master 82fda87b was 5911 passed, plus 1 timeout in scripts/real-data-stack.test.mjs under full-suite load (it passes 22/22 alone).
+- Known, not blocking: module-map signs stack when the map is turned about 90°, and a stray leading space in the module hint. I'm taking those now on claude/map-polish from master, chart files only.
+- Pictures from today are in review/2026-10-13_render-look/lab and review/2026-10-13_scene-balance.
