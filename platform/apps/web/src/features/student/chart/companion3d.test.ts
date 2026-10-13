@@ -11,8 +11,9 @@ function rig(names = ['body', 'sprout', 'basket']) {
   return {root,mesh,bones,skeleton};
 }
 describe('earned companion attachment contract', () => {
-  it('keeps every unqualified earned URL inactive', () => {
-    expect(EARNED_COMPANION_URLS).toEqual({wun:null,tumtum:null,tao:null,mok:null});
+  it('restricts earned URLs to the four authored delivery names', () => {
+    expect(Object.keys(EARNED_COMPANION_URLS).sort()).toEqual(['mok','tao','tumtum','wun']);
+    for (const [friend, url] of Object.entries(EARNED_COMPANION_URLS)) if (url) expect(url).toContain(`${friend}.glb`);
   });
   it('rebinds by name, preserving accessory order and original base rig', () => {
     const base = rig(), earned = rig();

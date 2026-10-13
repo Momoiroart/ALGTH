@@ -16,9 +16,11 @@ afterEach(()=>{vi.useRealTimers();vi.unstubAllGlobals();});
 const host=()=>({appendChild:vi.fn(),clientWidth:500,clientHeight:420}) as unknown as HTMLElement;
 const options=()=>({friend:'wun' as const,form:'base' as const,paused:true,ready:vi.fn(),failed:vi.fn(),earnedUnavailable:vi.fn()});
 const settle=async()=>{for(let i=0;i<5;i++)await Promise.resolve();};
-it('does not create canvas or request a base asset for unqualified earned form',()=>{
+it('retains the base scene when the earned accessory is unavailable',async()=>{
   const h=host(),o={...options(),form:'evolved' as const};const stage=mountCompanion(h,o);
-  expect(o.earnedUnavailable).toHaveBeenCalledOnce();expect(h.appendChild).not.toHaveBeenCalled();expect(state.load).not.toHaveBeenCalled();stage.dispose();
+  const scene=new THREE.Group(); scene.add(new THREE.Mesh(new THREE.BoxGeometry(),new THREE.MeshBasicMaterial()));
+  state.resolve({wun:{scene,animations:[]}});await settle();
+  expect(o.earnedUnavailable).toHaveBeenCalledOnce();expect(h.appendChild).toHaveBeenCalledOnce();expect(state.load).toHaveBeenCalledOnce();expect(o.failed).not.toHaveBeenCalled();stage.dispose();
 });
 it('cancels a pending base load and suppresses late ready/error callbacks',async()=>{
   const o=options(),stage=mountCompanion(host(),o);stage.dispose();stage.dispose();state.resolve({});await settle();

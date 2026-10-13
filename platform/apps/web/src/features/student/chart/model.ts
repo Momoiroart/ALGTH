@@ -1,10 +1,11 @@
 import { countLessons, nextLesson, type MapLesson, type MapModule } from '../courseMapModel';
 import { moduleScene, type LearningScene } from './learningScenes';
 import type { ModelName } from '../../auth/journey/models';
+import { getCompanionProgress, type Companion } from './companionProgress';
 
 export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene;
   /** The islands drawn together as this stop (islandLooks.ts), a colour wash over them, and the stop's flag (cel look). */
-  cluster?: readonly ModelName[]; tint?: string; flag?: string };
+  cluster?: readonly ModelName[]; tint?: string; flag?: string; earned?: readonly Companion[] };
 /** Where each island of a cluster sits around the stop, and its scale (a cluster stays about one island's footprint and a half). */
 export function clusterSpot(count: number, index: number) {
   if (count <= 1) return { x: 0, z: 0, scale: 1 };
@@ -33,7 +34,8 @@ export function chartUnits(modules: MapModule[], lessons: MapLesson[]): ChartUni
   const current = nextLesson(lessons)?.moduleId;
   return modules.map(unit => {
     const count = countLessons(lessons.filter(lesson => lesson.moduleId === unit.id));
-    return { id: unit.id, total: count.total, done: count.completed, current: unit.id === current, scene: moduleScene(lessons.filter(lesson => lesson.moduleId === unit.id).map(lesson => lesson.slug)),
+    const progress = getCompanionProgress({ moduleId: unit.id, lessons });
+    return { id: unit.id, earned: progress.form === 'evolved' ? progress.companions : [], total: count.total, done: count.completed, current: unit.id === current, scene: moduleScene(lessons.filter(lesson => lesson.moduleId === unit.id).map(lesson => lesson.slug)),
       state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
   });
 }

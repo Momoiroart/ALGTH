@@ -12,6 +12,8 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { seaChartPass } from './seaChartPass';
+import { requestEarnedCompanion } from './companion3d';
+import type { Companion } from './companionProgress';
 
 /** x, y: the sign's place (under the island); cx, cy, w: the island's middle and width (the sea map circles it), all in % of the canvas. */
 export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean; cx?: number; cy?: number; w?: number };
@@ -62,6 +64,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const islandNames = [...new Set(initial.units.flatMap(unit => unit.cluster ?? [islandName(unit)]))];
   const guideNames: ModelName[] = [...new Set(initial.units.flatMap(unit => unit.scene === 'garden' ? ['tumtum', 'mok'] as const : learningGuide(unit.scene ?? 'unknown') ? [learningGuide(unit.scene ?? 'unknown')!] : []))] as ModelName[];
   const requested = [...islandNames, 'boat', ...guideNames] as ModelName[];
+  const earnedRequests: ReturnType<typeof requestEarnedCompanion>[] = [];
   // A stop's own colour (islandLooks.ts): its islands under a light wash, each tinted model made once and cloned per layout.
   const tintedModels = new Map<string, THREE.Object3D>(), tintMaterials: THREE.Material[] = [];
   const islandModel = (name: ModelName, tint?: string) => {
@@ -288,12 +291,13 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     if (disposed) return; disposed = true; clearTimeout(timeout);
     guides.forEach(({root,mixer})=>{mixer.stopAllAction();mixer.uncacheRoot(root);});
     light.shadow.dispose(); environment?.dispose(); living?.dispose(); made.forEach(each => each.dispose()); ramp?.dispose(); composer?.dispose();
+    earnedRequests.forEach(item => item.dispose());
     freeGeometry(); request.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); } canvas.remove();
   }
   resize(canvas.clientWidth || 640, canvas.clientHeight || 450);
   host.appendChild(canvas);
-  request.promise.then(models => {
+  request.promise.then(async models => {
     if (disposed) return; clearTimeout(timeout);
     islandAssets = islandNames.map(name => {
       const island = models[name].scene; island.traverse(object=>{if(object instanceof THREE.Mesh) {
@@ -311,7 +315,12 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     });
     const ship = models.boat.scene; fitHeight(ship, .8); boat.add(ship);
     for (const name of guideNames) {
-      const asset=models[name], root=asset.scene; fitHeight(root,name==='mok'?1.25:1.75); root.name=`chart-guide-${name}`; const stage=new THREE.Group(); stage.add(root); actor.add(stage);
+      const asset=models[name], root=asset.scene;
+      if (initial.units.some(unit => unit.earned?.includes(name as Companion))) {
+        const earned = requestEarnedCompanion(renderer, root, name as Companion, true);
+        earnedRequests.push(earned); await earned.promise; if (disposed) return;
+      }
+      fitHeight(root,name==='mok'?1.25:1.75); root.name=`chart-guide-${name}`; const stage=new THREE.Group(); stage.add(root); actor.add(stage);
       root.traverse(object=>{if(object instanceof THREE.Mesh) {object.castShadow=true;object.receiveShadow=true;}});
       const mixer=new THREE.AnimationMixer(root), clip=asset.animations.find(c=>c.name==='idle')??asset.animations[0], waveClip=asset.animations.find(c=>c.name==='wave');
       const idle=clip?mixer.clipAction(clip).play():undefined, wave=waveClip?mixer.clipAction(waveClip).setLoop(THREE.LoopOnce,1):undefined;

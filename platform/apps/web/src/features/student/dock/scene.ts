@@ -4,13 +4,14 @@ import { antialiasFor, pageQuality, createRenderLoop, type RenderLoop, type Tier
 import { loadModels, outlineCharacter, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from './life';
+import { requestEarnedCompanion } from '../chart/companion3d';
 import { celShade, lookRenderer, pageLook, softRamp, stylizeScene } from '@algorithmics/stage3d/look';
 import { freeLook, livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
 type Friend = 'wun' | 'tumtum' | 'tao';
 export type DockScene = { setPaused: (paused: boolean) => void; point: (x: number, y: number) => void; dispose: () => void };
 /** Decorative dock, no learning state. Shared stage owns tiers, visibility, size and disposal. */
-export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, failed: () => void): DockScene {
+export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, failed: () => void, earned = false): DockScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier==='medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#92bfcb');
@@ -75,11 +76,12 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     mixer?.stopAllAction(); if (character) mixer?.uncacheRoot(character);
     waterGeo.dispose(); waterMat.dispose();key.shadow.dispose();environment?.dispose();
     looking?.dispose(); living?.dispose(); made.forEach(each => each.dispose()); ramp?.dispose();
-    request.dispose(); loop?.dispose();
+    earnedRequest?.dispose(); request.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); }
     canvas.remove();
   }
-  request.promise.then(models => {
+  let earnedRequest: ReturnType<typeof requestEarnedCompanion> | undefined;
+  request.promise.then(async models => {
     if (disposed) return;
     clearTimeout(timeout);
     const dock = models.dock!.scene; world.add(dock);
@@ -90,8 +92,12 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     models.boat!.scene.scale.setScalar(.8); boat.add(models.boat!.scene); world.add(boat);
     actor = new THREE.Group(); actor.position.set(-1.2, .27, .9);
     const asset = models[friend]!; character = asset.scene;
+      if (earned) {
+        earnedRequest = requestEarnedCompanion(renderer, character, friend, true);
+        await earnedRequest.promise; if (disposed) return;
+      }
     character.traverse(node=>{if(node instanceof THREE.Mesh)node.castShadow=true;});
-    fitHeight(character, 2.1); const outlines = outlineCharacter(character);
+    fitHeight(character, 2.1); const outlines = earnedRequest ? earnedRequest.withoutAccessory(() => outlineCharacter(character!)) : outlineCharacter(character);
     outlines.forEach(hull=>{hull.castShadow=false;});actor.add(character); world.add(actor);
     const applyTier = (tier: Tier) => {
       const detailed=tier==='high'||tier==='medium';

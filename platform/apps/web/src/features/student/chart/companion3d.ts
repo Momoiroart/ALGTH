@@ -1,13 +1,52 @@
-// Optional inspection stage only. No production UI imports this until authored assets qualify.
+// Optional earned adornments and the companion inspection stage share one strict binding contract.
 import * as THREE from 'three';
 import { antialiasFor, createRenderLoop, type RenderLoop } from '@algorithmics/stage3d';
 import { createModelDecoder, disposeModels, loadModels } from '../../auth/journey/models';
 import type { Companion } from './companionProgress';
 
-/** Deliberately inactive until each packed asset and pose fit has qualified. */
+const earnedFiles = import.meta.glob('../../auth/journey/assets/earned-r12/{wun,tumtum,mok,tao}.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export const EARNED_COMPANION_URLS: Readonly<Record<Companion, string | null>> = {
-  wun: null, tumtum: null, mok: null, tao: null,
+  wun: earnedFiles['../../auth/journey/assets/earned-r12/wun.glb'] ?? null,
+  tumtum: earnedFiles['../../auth/journey/assets/earned-r12/tumtum.glb'] ?? null,
+  mok: earnedFiles['../../auth/journey/assets/earned-r12/mok.glb'] ?? null,
+  tao: earnedFiles['../../auth/journey/assets/earned-r12/tao.glb'] ?? null,
 };
+
+/** Optional adornment: failures leave the base intact. Dispose before the base request. */
+export function requestEarnedCompanion(renderer: THREE.WebGLRenderer, base: THREE.Object3D, friend: Companion, earned: boolean) {
+  const abort = new AbortController();
+  let disposed = false, accessory: THREE.Object3D | undefined, detach: (() => void) | undefined;
+  const dispose = () => { if (disposed) return; disposed = true; abort.abort(); detach?.(); accessory?.removeFromParent(); if (accessory) disposeModels([accessory]); };
+  const promise = (async () => {
+    const url = earned ? EARNED_COMPANION_URLS[friend] : null;
+    if (!url) return false;
+    const timeout = setTimeout(() => abort.abort(), 8000);
+    let decoder: ReturnType<typeof createModelDecoder> | undefined;
+    try {
+      decoder = createModelDecoder(renderer);
+      const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
+      if (!response.ok) return false;
+      const parsed = await decoder.parse(await response.arrayBuffer());
+      accessory = parsed.scene;
+      if (disposed) { disposeModels([accessory]); accessory = undefined; return false; }
+      detach = bindEarnedCompanion(base, accessory, friend);
+      if (friend === 'mok') {
+        const reaction = base.getObjectByName('MokReaction');
+        if (!reaction) throw new Error('mok-reaction-missing');
+        reaction.attach(accessory);
+      } else base.attach(accessory);
+      return true;
+    } catch { detach?.(); detach = undefined; accessory?.removeFromParent(); if (accessory) disposeModels([accessory]); accessory = undefined; return false; }
+    finally { clearTimeout(timeout); decoder?.dispose(); }
+  })();
+  return { promise, dispose,
+    withoutAccessory<T>(run: () => T): T {
+      const parent = accessory?.parent;
+      accessory?.removeFromParent();
+      try { return run(); } finally { if (parent && accessory) parent.add(accessory); }
+    },
+  };
+}
 const near = (a: THREE.Matrix4, b: THREE.Matrix4) => a.elements.every((n, i) => Math.abs(n - b.elements[i]!) <= 1e-4);
 
 /** Bind by name and verified bind space, never joint index. Call BEFORE transforming/animating the base.
@@ -68,10 +107,6 @@ export type CompanionStage = { setPaused(value: boolean): void; greet(): void; d
  */
 export function mountCompanion(host: HTMLElement, options: { friend: Companion; form: 'base' | 'evolved'; paused: boolean;
   ready: (earnedVisible: boolean) => void; failed: () => void; earnedUnavailable?: () => void }): CompanionStage {
-  if (options.form === 'evolved' && !EARNED_COMPANION_URLS[options.friend]) {
-    options.earnedUnavailable?.();
-    return { dispose() {}, setPaused() {}, greet() {} };
-  }
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: true, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -80,13 +115,13 @@ export function mountCompanion(host: HTMLElement, options: { friend: Companion; 
   scene.add(key, new THREE.HemisphereLight('#d5e5f3', '#5c6c67', 2.2));
   let loop: RenderLoop | undefined, disposed = false, paused = options.paused;
   let baseRequest: ReturnType<typeof loadModels<Companion>> | undefined;
-  let decoder: ReturnType<typeof createModelDecoder> | undefined, accessory: THREE.Object3D | undefined;
-  let detach: (() => void) | undefined, mixer: THREE.AnimationMixer | undefined, base: THREE.Object3D | undefined;
+  let earnedRequest: ReturnType<typeof requestEarnedCompanion> | undefined;
+  let mixer: THREE.AnimationMixer | undefined, base: THREE.Object3D | undefined;
   let idle: THREE.AnimationAction | undefined, greeting: THREE.AnimationAction | undefined, greetingActive = false;
   const abort = new AbortController();
   const dispose = () => { if (disposed) return; disposed = true; abort.abort(); clearTimeout(timeout);
     mixer?.stopAllAction(); if (base) mixer?.uncacheRoot(base);
-    detach?.(); if (accessory) disposeModels([accessory]); decoder?.dispose(); baseRequest?.dispose();
+    earnedRequest?.dispose(); baseRequest?.dispose();
     if (loop) loop.dispose(); else { renderer.forceContextLoss(); renderer.dispose(); }
     canvas.remove();
   };
@@ -97,22 +132,9 @@ export function mountCompanion(host: HTMLElement, options: { friend: Companion; 
   void baseRequest!.promise.then(async models => {
     if (disposed) return;
     const asset = models[options.friend]; base = asset.scene;
-    const url = options.form === 'evolved' ? EARNED_COMPANION_URLS[options.friend] : null;
-    let earnedVisible = false;
-    if (url) {
-      try {
-        decoder = createModelDecoder(renderer);
-        const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
-        if (!response.ok) throw new Error('earned-download-failed');
-        const parsed = await decoder.parse(await response.arrayBuffer());
-        if (disposed) { disposeModels([parsed.scene]); return; }
-        accessory = parsed.scene; detach = bindEarnedCompanion(base, accessory, options.friend); scene.add(accessory); earnedVisible = true;
-      } catch {
-        if (disposed) return;
-        detach?.(); detach = undefined; if (accessory) disposeModels([accessory]); accessory = undefined;
-        options.earnedUnavailable?.(); dispose(); return;
-      } finally { decoder?.dispose(); decoder = undefined; }
-    } else if (options.form === 'evolved') options.earnedUnavailable?.();
+    earnedRequest = requestEarnedCompanion(renderer, base, options.friend, options.form === 'evolved');
+    const earnedVisible = await earnedRequest.promise;
+    if (!earnedVisible && options.form === 'evolved' && !disposed) options.earnedUnavailable?.();
     if (disposed) return;
     clearTimeout(timeout); scene.add(base);
     mixer = new THREE.AnimationMixer(base);
@@ -122,7 +144,7 @@ export function mountCompanion(host: HTMLElement, options: { friend: Companion; 
     if (wave) { greeting = mixer.clipAction(wave).setLoop(THREE.LoopOnce, 1); greeting.clampWhenFinished = true; }
     mixer.addEventListener('finished', event => { if (event.action === greeting) { greetingActive = false; idle?.reset().play().crossFadeFrom(greeting!, .25, false); } });
     mixer.update(0); scene.updateMatrixWorld(true);
-    const bounds = new THREE.Box3().setFromObject(base); if (accessory) bounds.union(new THREE.Box3().setFromObject(accessory));
+    const bounds = new THREE.Box3().setFromObject(base);
     const resize = (w: number, h: number) => frameCompanion(camera, bounds, w, h);
     resize(host.clientWidth || 480, host.clientHeight || 400);
     loop = createRenderLoop({ canvas, renderer, draw: () => renderer.render(scene, camera), resize,

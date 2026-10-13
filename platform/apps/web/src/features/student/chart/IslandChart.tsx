@@ -30,6 +30,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   // The cel look gives every module its island look (islandLooks.ts), so a new module arrives as its own island.
   const units = useMemo(() => chartUnits(modules, lessons).map((unit, index) => seaMap ? { ...unit, ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(moduleLook(unit.scene, unit.id, index)) } : unit), [modules, lessons, seaMap]);
   const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
+  const earnedKey = units.map(unit => `${unit.id}:${unit.earned?.join(',') ?? ''}`).join('|');
   const currentView = useRef(view); currentView.current = view;
   const fallback = prefs.lite || prefs.reducedMotion || failed;
   useEffect(() => { setChange(changes.observe(learner, classId, lessons)); }, [learner, classId, lessons]);
@@ -43,7 +44,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
         id => { if (!cancelled) setArrived(id); }, { paper: false, freeNavigation: true });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
-  }, [fallback, friend]);
+  }, [fallback, friend, earnedKey]);
   useEffect(() => { runtime.current?.update(view); if (fallback) setArrived(selected); }, [view, fallback, selected]);
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
   const choose = (id: string) => { setArrived(fallback ? id : ''); setSelected(id); if (id) setMarked(id); };
