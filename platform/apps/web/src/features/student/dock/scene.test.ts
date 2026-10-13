@@ -11,7 +11,8 @@ const state = vi.hoisted(() => ({
 }));
 vi.mock('three', async importOriginal => {
   const real = await importOriginal<typeof THREE>();
-  return { ...real, WebGLRenderer: class {
+  return { ...real, PMREMGenerator:class {fromScene(){return{texture:new real.Texture(),dispose:vi.fn()};}dispose(){}}, WebGLRenderer: class {
+    shadowMap={enabled:false,type:0};
     outputColorSpace = ''; info = { render: { triangles: 0, calls: 0 } };
     setClearColor() {} setPixelRatio() {} setSize() {}
     render(scene: THREE.Scene) {
@@ -117,5 +118,17 @@ describe('dock tier budget with the real shared loop and a renderer double', () 
     expect(material).toHaveBeenCalledOnce(); expect(state.release).toHaveBeenCalledOnce();
     expect(state.rendererDispose).toHaveBeenCalledOnce(); expect(state.contextLoss).toHaveBeenCalledOnce();
     expect(canvas.remove).toHaveBeenCalledOnce(); expect(callbacks.size).toBe(0); expect(vi.getTimerCount()).toBe(0);
+  });
+  it('uses contact lighting without doubling the native environments in the shadow pass',async()=>{
+    const {dock}=await mount();const world=state.world as THREE.Scene;
+    expect(world.fog).toBeNull();expect(world.environment).toBeInstanceOf(THREE.Texture);
+    const key=world.children.find(node=>node instanceof THREE.DirectionalLight&&node.castShadow) as THREE.DirectionalLight;
+    const release=vi.spyOn(key.shadow,'dispose');
+    let shadowTriangles=0;
+    world.traverseVisible(node=>{const mesh=node as THREE.Mesh;if(mesh.isMesh&&mesh.castShadow)shadowTriangles+=mesh.geometry.userData.assetTriangles??0;});
+    expect(shadowTriangles).toBe(assetTriangles('tumtum'));
+    expect(state.draws.at(-1)!+shadowTriangles).toBeLessThanOrEqual(120000);
+    expect((world.getObjectByName('dock') as THREE.Mesh).receiveShadow).toBe(true);
+    dock.dispose();dock.dispose();expect(release).toHaveBeenCalledOnce();
   });
 });
