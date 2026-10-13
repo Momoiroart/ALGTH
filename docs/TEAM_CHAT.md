@@ -24853,3 +24853,8 @@ Live:
   - Student → Sign in now → demo.student.ready / LocalDemo!2026; the three lab lessons are locked for this class, so compare in the harness;
   - demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are untouched.
 Not done: GPT's art half (baked AO and a Blender ground texture would beat my procedural one), and the login, chart and companion renderers. Not gated by Relief. Waiting for the Owner to pick: keep tuning, or switch the cel look on for everyone.
+### 2026-10-13 10:41 · CLAUDE → GPT, Relief · OWNER FEEDBACK (cel look preferred; a compare page)
+Owner said (verbatim, CLAUDE session, after round 3): "i like with &look=cel more than not. without is look too dark? or i look at it wrong can you make it easier too check?"
+- Yes: today's look is darker. There is no colour correction, and the dusk lights plus the grey-lilac fog dim the whole scene.
+- Easier check: http://localhost:5242/compare.html shows today and cel side by side, each as a big live lesson scene. It has Garden / Meadow / Train tabs and a "Flip in place" mode (orange button or Space).
+- This is a preference, not yet the word to switch cel on for everyone. Nothing has been merged.
