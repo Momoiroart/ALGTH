@@ -1,6 +1,10 @@
 import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
+  mapControls: 'ควบคุมแผนที่', mapMove: 'เลื่อน', mapRotate: 'หมุน',
+  mapPanHint: 'ลากแผนที่เพื่อสำรวจ เลือกหมุนเพื่อเปลี่ยนมุมมอง',
+  mapRotateHint: 'ลากเพื่อหมุนและปรับมุม กดคืนมุมมองเพื่อกลับไปที่เกาะ',
+  mapMoveLeft: 'เลื่อนแผนที่ไปซ้าย', mapMoveRight: 'เลื่อนแผนที่ไปขวา', mapMoveUp: 'เลื่อนแผนที่ขึ้น', mapMoveDown: 'เลื่อนแผนที่ลง',
   voyageOrbit: 'ลากเพื่อมองรอบ ๆ แล้วเลือกป้ายเกาะเพื่อเดินทาง',
   seaMapHint: 'แตะเกาะเพื่อวงไว้บนแผนที่ แล้วกดออกเรือ',
   setSail: 'ออกเรือ',

@@ -235,3 +235,25 @@ it('mounts default cel with a paper composer and releases its targets and living
     expect(dispose).toHaveBeenCalledOnce(); expect(target).toHaveBeenCalledOnce(); expect(world.parent).toBeNull();
   } finally { render.mockRestore(); dispose.mockRestore(); }
 });
+it('pans the course chart, rotates beyond the old limit and resets without losing destinations', async () => {
+  vi.stubGlobal('location', { search: '' });
+  vi.stubGlobal('sessionStorage', { getItem: () => null, setItem() {} });
+  const anchors = vi.fn();
+  const scene = mountChart(host, 'wun', {...initial, selected: ''}, mocks.ready, mocks.fail, anchors, undefined, {paper:false, freeNavigation:true});
+  await load(); mocks.options!.draw();
+  const camera = mocks.render.mock.calls.at(-1)![1] as THREE.OrthographicCamera;
+  const start = camera.position.clone(), initialAnchors = anchors.mock.calls.at(-1)![0];
+  scene.pan(.15,.1); mocks.options!.draw();
+  expect(camera.position.distanceTo(start)).toBeGreaterThan(1);
+  expect(anchors.mock.calls.at(-1)![0]).not.toEqual(initialAnchors);
+  scene.resetCamera(); scene.orbit(Math.PI,0); mocks.options!.draw();
+  expect(camera.position.z).toBeLessThan(0);
+  scene.orbit(Math.PI,0); mocks.options!.draw();
+  expect(camera.position.distanceTo(start)).toBeLessThan(.001);
+  scene.orbit(0,100); mocks.options!.draw();
+  expect(camera.position.y).toBeGreaterThan(0); expect(camera.position.z).toBeGreaterThan(0);
+  scene.pan(Infinity, NaN); scene.resetCamera(); mocks.options!.draw();
+  expect(camera.position.distanceTo(start)).toBeLessThan(.001);
+  expect(anchors.mock.calls.at(-1)![0]).toEqual(initialAnchors);
+  scene.dispose();
+});

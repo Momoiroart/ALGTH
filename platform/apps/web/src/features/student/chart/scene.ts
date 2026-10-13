@@ -15,11 +15,11 @@ import { seaChartPass } from './seaChartPass';
 
 /** x, y: the sign's place (under the island); cx, cy, w: the island's middle and width (the sea map circles it), all in % of the canvas. */
 export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean; cx?: number; cy?: number; w?: number };
-export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; orbit(dx: number, dy: number): void; resetCamera(): void; dispose(): void };
+export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; orbit(dx: number, dy: number): void; pan(dx: number, dy: number): void; resetCamera(): void; dispose(): void };
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void,
   /** paper: the overview drawn as the sea chart (the course chart); the module chart marks and sails on the live sea. */
-  options: { paper?: boolean } = {}): ChartScene {
+  options: { paper?: boolean; freeNavigation?: boolean } = {}): ChartScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
@@ -33,7 +33,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
   if (ramp && options.paper !== false) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new OutputPass()); chart = seaChartPass(); composer.addPass(chart); }
-  const target = new THREE.Vector3(), destination = new THREE.Vector3();
+  const target = new THREE.Vector3(), destination = new THREE.Vector3(), panOffset = new THREE.Vector3();
   let zoomTo = 1, aspect = 1.6, columns = 3, azimuth = 0, elevation = 0;
   // Filtered studio lighting, not replacement scenery. Curved paint and metal
   // need broad reflected light as well as the direct key to retain their form.
@@ -112,7 +112,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const applyCamera = () => {
     const approach = Math.min(1,Math.max(0,camera.zoom-1));
     const radius = 34-10*approach, pitch = (.85-.27*approach)*(1-mapTilt) + 1.3*mapTilt + elevation;
-    camera.position.copy(target).add(new THREE.Vector3(Math.sin(azimuth)*Math.cos(pitch)*radius, Math.sin(pitch)*radius, Math.cos(azimuth)*Math.cos(pitch)*radius)); camera.lookAt(target); camera.updateMatrixWorld();
+    const safePitch = THREE.MathUtils.clamp(pitch, .2, 1.45);
+    const centre = target.clone().add(panOffset);
+    camera.position.copy(centre).add(new THREE.Vector3(Math.sin(azimuth)*Math.cos(safePitch)*radius, Math.sin(safePitch)*radius, Math.cos(azimuth)*Math.cos(safePitch)*radius)); camera.lookAt(centre); camera.updateMatrixWorld();
     const detailed = detailedNow();
     anchors?.(view.units.map((unit, index) => {
       const point = positions[index]!;
@@ -142,6 +144,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     });
   };
   function frameView(animate = false) {
+    panOffset.set(0, 0, 0);
     const token = ++cameraGeneration; settledSelection = null; actor.visible = false;
     const focused = positions[view.units.findIndex(unit => unit.id === view.selected)];
     tiltMap(focused ? 0 : 1, animate);
@@ -346,11 +349,22 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     },
     orbit(dx,dy) {
       if (disposed || moving || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
-      azimuth = THREE.MathUtils.clamp(azimuth + dx,-.7,.7);
-      elevation = THREE.MathUtils.clamp(elevation + dy,-.18,.18);
+      azimuth = options.freeNavigation ? THREE.MathUtils.euclideanModulo(azimuth + dx + Math.PI, Math.PI * 2) - Math.PI : THREE.MathUtils.clamp(azimuth + dx,-.7,.7);
+      const basePitch = (.85-.27*Math.min(1,Math.max(0,camera.zoom-1)))*(1-mapTilt) + 1.3*mapTilt;
+      elevation = options.freeNavigation ? THREE.MathUtils.clamp(elevation + dy, .2-basePitch, 1.45-basePitch) : THREE.MathUtils.clamp(elevation + dy,-.18,.18);
       applyCamera(); loop?.wake();
     },
-    resetCamera() { if (!disposed && !moving) { azimuth=0; elevation=0; applyCamera(); loop?.wake(); } },
+    pan(dx,dy) {
+      if (!options.freeNavigation || disposed || moving || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
+      // Fractions of the viewport, in camera-relative ground axes: the chart follows the hand.
+      const width = (camera.right-camera.left)/camera.zoom, height = (camera.top-camera.bottom)/camera.zoom;
+      panOffset.x += -dx*width*Math.cos(azimuth) - dy*height*Math.sin(azimuth);
+      panOffset.z += dx*width*Math.sin(azimuth) - dy*height*Math.cos(azimuth);
+      panOffset.x = THREE.MathUtils.clamp(panOffset.x, -width, width);
+      panOffset.z = THREE.MathUtils.clamp(panOffset.z, -height, height);
+      applyCamera(); loop?.wake();
+    },
+    resetCamera() { if (!disposed && !moving) { azimuth=0; elevation=0; panOffset.set(0,0,0); applyCamera(); loop?.wake(); } },
     setPaused(value) { paused = value; loop?.idle(value ? null : life); if (value && moving) frameView(); }, dispose,
   };
 }
