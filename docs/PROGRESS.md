@@ -4,7 +4,11 @@
 
 **Implemented, not visually accepted:** bounded drag/tap camera controls, projected named island signs, live selected-module scene, reflected environment lighting and tighter shadow coverage. Focused 36 unit tests and typecheck pass. Native material export correction underway: restore authored material distinctions lost by vertex-colour flattening, preserving geometry and honest measured asset budgets. No new paid generation.
 
-**Left:** native material verification, build and numbered bilingual/device preview, Claude return and permitted integration. No merge/deployment/sharedDB changes. Current 5231 still serves R14 until the new build is verified.
+**Verified preview (07:32):** source e42eb92f/documentation c2659384; 100 affected units/typecheck/build pass. Native material restoration and sorting/parcel nooks pass 230 contact samples. Final mocked browser 12/12 and 48 image/link checks pass; author inspected desktop live intro and Thai phone overview/intro. Phone control overlap and medium AA corrected after first pass. Evidence: review/2026-10-13_module-voyage-r15/final/index.html, accounts.html, verification.json and finish-review.json. Built index dbaf6b9c084bfccec695fdcbdcd31d34f39570481a881c00157f50a1b1459387.
+
+**Left:** Claude quest-board return and permitted integration, Owner visual approval. High-detail environmental art, precise prop choreography and evolved forms remain unfinished. Shared login assets changed; fresh login visual gate not claimed. No merge/deployment/sharedDB changes.
+
+**Live/accounts:** http://127.0.0.1:5231/login now serves R15. LOCAL SYNTHETIC password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready (module camera, destination, live intro, lesson path); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED; browser evidence mocked. Existing watcher41712 retained.
 
 ## GPT latest - 2026-10-12 09:05
 
