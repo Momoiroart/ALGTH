@@ -12,12 +12,14 @@ PNG transfer 22,310 bytes; conservatively 4 MiB RGBA GPU allocation without mipm
 
 ## Reproduce (CPU only)
 
-Requires Python NumPy/Pillow and the repository meshopt unpack helper. Decode the unchanged explorer with `platform/scripts/art/journey/unpack.mjs` (the existing helper in gpt-a3-shared-assets may be used if absent on this base). Then:
+Requires Python NumPy/Pillow, installed web dependencies, and the tracked `platform/scripts/art/journey/unpack.mjs` helper (present on this branch). From the platform root, these commands reproduce the artifact and offline projections:
 
-```
-python build.py --decoded PATH/explorer-decoded.glb --out OUTPUT
-python verify.py OUTPUT platform/packages/lantern-art/assets/models/explorer.glb
-python project.py OUTPUT
+```powershell
+New-Item -ItemType Directory -Force ../../review/explorer-mask-rebuild | Out-Null
+node scripts/art/journey/unpack.mjs packages/lantern-art/assets/models/explorer.glb ../../review/explorer-mask-rebuild/explorer-decoded.glb
+python scripts/art/explorer-clothing/build.py --decoded ../../review/explorer-mask-rebuild/explorer-decoded.glb --out ../../review/explorer-mask-rebuild
+python scripts/art/explorer-clothing/verify.py ../../review/explorer-mask-rebuild packages/lantern-art/assets/models/explorer.glb
+python scripts/art/explorer-clothing/project.py ../../review/explorer-mask-rebuild
 ```
 
 The builder selects painted clothing using seven interior samples per face and the largest welded connected surface, then intersects atlas coverage with original purple/navy paint. It does not classify body parts by height. Two protected dark atlas texels are excluded explicitly. The source is pinned in verify.py; changing artwork requires a fresh surface inspection rather than blindly reusing these palette rules. Mesh topology, rig, morphs and all nine clips are unchanged because explorer.glb is byte-identical.
