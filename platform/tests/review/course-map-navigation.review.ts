@@ -31,6 +31,24 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
     await capture(page,info,{id:id+'-'+locale,title,check:'Move/Rotate controls stay readable; islands retain the approved cel look. '+SCOPE,fullPage:false});
   };
   await expect(chart.locator('.module-voyage-markers button')).toHaveCount(2);
+  await expect(chart.locator('.voyage-drag-hint')).toContainText(t.seaMapHint);
+  await expect(canvas).toHaveCSS('touch-action','pan-y');
+  let touchScroll = false;
+  if(info.project.name !== 'desktop') {
+    const touch = await context.newCDPSession(page), rect = (await canvas.boundingBox())!;
+    const before = await page.evaluate(() => scrollY);
+    const x = rect.x + rect.width*.5, y = Math.min(rect.y+rect.height*.6, 600);
+    await touch.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});
+    for(let i=1;i<=8;i++) {
+      await touch.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x,y:y-i*15}]});
+      await page.waitForTimeout(20);
+    }
+    await touch.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before+30);
+    touchScroll = true; await touch.detach();
+    await canvas.evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
+    await chart.getByRole('button',{name:t.voyageReset,exact:true}).click();
+  }
   await shot('01-overview','Course sea map');
   const marker = chart.locator('.module-voyage-markers button').first();
   const initial = await marker.getAttribute('style');
@@ -44,6 +62,8 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
   await chart.getByRole('button',{name:t.mapRotate,exact:true}).click();
   await expect(chart.getByRole('button',{name:t.mapRotate,exact:true})).toHaveAttribute('aria-pressed','true');
   for(let i=0;i<10;i++) await chart.getByRole('button',{name:t.voyageRight,exact:true}).click();
+  await expect(chart.locator('.sea-map-columns')).toBeHidden();
+  await expect(chart.locator('.sea-map-compass')).not.toHaveAttribute('style','transform: rotate(0rad);');
   await shot('03-rotate','Rotate beyond the previous limit');
   await chart.getByRole('button',{name:t.voyageReset,exact:true}).click();
   await expect(marker).toHaveAttribute('style',initial!);
@@ -51,5 +71,5 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
   await chart.locator('.sea-map-sail').click(); await expect(chart.locator('.module-enter')).toBeVisible();
   await shot('04-arrival','Choose an island and arrive');
   expect(errors).toEqual([]);
-  writeFileSync(join(dir,`result-${info.project.name}-${locale}.json`),JSON.stringify({head:process.env.GATE_HEAD,scope:SCOPE,errors,pan:true,rotation:true,reset:true,arrival:true,physicalTouch:false},null,2));
+  writeFileSync(join(dir,`result-${info.project.name}-${locale}.json`),JSON.stringify({head:process.env.GATE_HEAD,scope:SCOPE,errors,pan:true,rotation:true,reset:true,arrival:true,emulatedTouchScroll:touchScroll,physicalTouch:false},null,2));
 });
