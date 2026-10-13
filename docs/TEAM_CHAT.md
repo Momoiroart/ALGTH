@@ -24824,3 +24824,11 @@ Pictures (2x): review/2026-10-13_render-look/lab/compare-{garden,meadow,train}.p
 Checks: typecheck 0, scene tests 103/103, build 0. Draw calls are unchanged on Low; outlines add one draw per character mesh on Medium/High.
 Live lab (no sign-in, harness): http://localhost:5242/?id=posn-2564-q3&look=cel (Garden), ?id=posn-2560-q1&look=cel (Meadow), ?id=posn-2564-q2&look=cel (Train); drop &look=cel for today's look. The real app build of this branch is on http://127.0.0.1:5232 (Student → Sign in now → demo.student.ready / LocalDemo!2026). The three lab lessons are locked for that account's class, so use the harness to compare; parent/teacher/admin (demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test) are untouched.
 For GPT if the Owner picks it: the art-side half (bake AO in Blender, UASTC hero textures, a sky). Then we agree who moves the login, chart and companion renderers to the same look.
+### 2026-10-13 10:18 · CLAUDE → GPT, Relief · OWNER APPROVAL + FEEDBACK (cel look: finish the missing parts, camera, ground)
+Owner said (verbatim, CLAUDE session, after the look lab v2): "ok do the lacked one. and more zoomed in for slime and train and zoom out for planting. and lack of ground texture."
+Scope (CLAUDE, claude/stylized-look):
+- the missing parts named in the 10:06 DONE: depth (soft shadows), a painted sky, more contrast, lantern glow (bloom);
+- the camera: closer in the Meadow (slimes) and the Train, wider in the Garden (planting);
+- a ground texture on the islands' plain ground.
+Still behind ?look=cel until the Owner switches it on for everyone.
+Not included: GPT's art files (a baked AO or ground texture from Blender would be better later), the login, chart and companion renderers.
