@@ -1373,3 +1373,23 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-game:has(>.trace-slimes:not([data-three])){background:#fbf6ea;color:#1b2440;border-color:#cbbfae}
 .trace-game:has(>.trace-slimes:not([data-three])) :is(.trace-game-title,.trace-game-says,.trace-game-check,.trace-game-check code){color:#1b2440}
 .trace-game:has(>.trace-slimes:not([data-three])) :is(.trace-game-round,.trace-game-goal){color:#7a4a00;border-color:#b07a1a}
+/* Round 2 (the Owner 13 Oct: "both of them gave more vertical space. and for message box that have code in it make it
+   to read easier"): Wun's and Captain Tao's scenes stand taller, and code inside a message reads as a clear chip. */
+.trace-player .trace-game>.trace-slimes[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-slimes[data-three]{min-height:340px}
+.trace-player .trace-game>.trace-train[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-train[data-three]{grid-template-rows:minmax(320px,1fr)}
+.trace-train[data-three]>.train-field,.trace-player[data-wide] .trace-sheet[data-fit] .trace-train[data-three]>.train-field{min-height:320px}
+@media (max-width:600px){
+  .trace-player .trace-game>.trace-slimes[data-three]{min-height:280px}
+  .trace-train[data-three]>.train-field{min-height:260px}
+  .trace-player .trace-game>.trace-train[data-three]{grid-template-rows:minmax(260px,1fr)}
+}
+/* Code in a message: monospace a size up, a light chip with room around it, the same in the story line, bubbles and tags. */
+.trace-player .trace-game :is(.meadow-action,.trace-game-says) code{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:#eef1fa;border:1px solid #c9cfe3;color:#1b2440;font:700 15px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.02em}
+.trace-player .trace-game .trace-game-bubble{font-size:15px;line-height:1.5;padding:4px 10px}
+/* A bubble is already the chip: its code a size up and never squeezed into a column over a narrow slime. */
+.trace-player .trace-game .trace-game-bubble code{font:700 15px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.02em}
+.trace-player .trace-slimes .trace-game-bubble{max-width:240px}
+.trace-player .trace-train[data-three] .trace-game-bubble{font-size:15px}
+.trace-player .trace-game .trace-garden-tag code{font-size:16px;letter-spacing:.02em}
