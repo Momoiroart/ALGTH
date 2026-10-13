@@ -179,14 +179,16 @@ test('preview bundle check rejects either other project and retains the existing
   assert.deepEqual(bundleProblems([TEST.url, TEST.key], target, others), ['project URL missing', 'publishable key missing', 'other project']);
 });
 
-test('the actual SDK bare-prefix classifier is not a key but every concrete suffix remains forbidden', () => {
+test('the actual SDK bare-prefix classifier is not a key', () => {
   const sdkClassifier = readFileSync(join(platform, 'apps/web/node_modules/@supabase/supabase-js/src/lib/fetch.ts'), 'utf8');
   assert.match(sdkClassifier, /key\.startsWith\('sb_secret_'\)/, 'source breadcrumb must still be present');
   const clean = [PREVIEW.url, PREVIEW.key, sdkClassifier];
   assert.deepEqual(bundleProblems(clean, PREVIEW, []), []);
-  for (const suffix of ['a', '0', '_', '-', 'syntheticActualCredential']) {
-    assert.deepEqual(bundleProblems([...clean, `const leaked="sb_secret_${suffix}"`], PREVIEW, []), ['secret key']);
-  }
+});
+
+test.each(['a', '0', '_', '-', 'syntheticActualCredential'])('a concrete secret-key suffix %s remains forbidden beside a bare-prefix classifier', (suffix) => {
+  const clean = [PREVIEW.url, PREVIEW.key, "key.startsWith('sb_secret_')"];
+  assert.deepEqual(bundleProblems([...clean, `const leaked="sb_secret_${suffix}"`], PREVIEW, []), ['secret key']);
 });
 
 test('only the three pinned inert URL constructs are masked, each at most once across all bundle files', () => {

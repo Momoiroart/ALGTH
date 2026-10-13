@@ -114,9 +114,9 @@ describe('P2 asset contract',()=>{
     }
     expect(lite).toBeLessThan(400*1024);
   });
-  it('pins every packed artifact to its offline fingerprint',()=>{
-    const report=JSON.parse(readFileSync(root+'verification.json','utf8'));
-    for(const [file,expected] of Object.entries(report.files))expect(artifactHash(file,readFileSync(root+file))).toBe(expected);
+  const fingerprints=JSON.parse(readFileSync(root+'verification.json','utf8')).files;
+  it.each(Object.entries(fingerprints))('pins packed artifact %s to its offline fingerprint',(file,expected)=>{
+    expect(artifactHash(file,readFileSync(root+file))).toBe(expected);
   });
   it('accepts Git LF and Windows CRLF text checkouts without hiding content changes or binary corruption',()=>{
     const report=JSON.parse(readFileSync(root+'verification.json','utf8'));
