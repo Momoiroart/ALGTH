@@ -344,6 +344,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     const neighbour = tumtumRow >= 0 && Math.abs(row - tumtumRow) === 1;
     tumtumRow = row;
     const start = performance.now();
+    // (a) A tap or focus: he walks to the next plot (the rig's own walk clip), not a slide in his idle pose.
+    if (neighbour && playing === actions.idle) play('walk', .12, true);
     if (neighbour) {
       stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); const eased = t * t * (3 - 2 * t); tumtum.position.lerpVectors(from, to, eased); tumtum.position.y = to.y + Math.sin(t * Math.PI) ** 2 * .035; return t < 1; });
     } else {

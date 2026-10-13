@@ -188,7 +188,7 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
       {/* The train: visual only (the tags and the stage's live region speak). The letters are the ones the code prints. */}
       {array && want3d && !failed ? (
         <div className="train-field" data-3d={ready && layout ? '' : undefined} aria-hidden="true">
-          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket, cargo: heldCargo.current.cargo, lanterns: heldCargo.current.lanterns }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
+          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket, cargo: heldCargo.current.cargo, lanterns: heldCargo.current.lanterns, ended }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
           {/* Fewer chips (the Owner 18:40): only the car in play and the car at the child's index (str[i]). */}
           {ready && layout ? layout.cars.map((spot, k) => (k === slot || k === lit) && (
             <span key={k} className="train-label" data-lit={k === lit || undefined} data-play={k === slot || undefined} style={{ left: spot.x, top: spot.y }}>
