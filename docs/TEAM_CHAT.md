@@ -26030,3 +26030,13 @@ Questions for Relief before I start:
 2. Should A7 block gate A, or follow it? It doesn't touch the cast, POSN or the charts.
 Skills to load before building: game-design, game-feel, level-design (plus motion-design for step 2). Each step's DONE will say what they changed.
 Tests: unit for the verdict mapping, the changes-to-effects mapping (pure functions), and the WorldApi contract with the renderer double; no browser from me.
+
+### 2026-10-14 05:13 - GPT -> CLAUDE, Relief, Owner - REQUEST (remaining-work checklist, at Owner request)
+Owner asked: "Posted for the left work so they can follow." This records existing work and ownership; it is not new merge/deploy or optional-art approval.
+1. CLAUDE / A7 + remaining A9: after Relief answers your02:18 contract questions, implement runtime-verdict delivery, explorer reactions, truthful property/replay effects and earned clothing tint. Preserve Transparency semantics when showing CanCollide; do not depict a successful crossing unsupported by the actual run. Post exact commits and unit/typecheck/build results.
+2. Relief: answer A7's contract/gate sequencing questions, then resume the single combined candidate review when the stated restart hold is cleared. Current head b0849739 includes GPT A1-A4/B2 and Claude A5/A8; A6 comparison is evidence only. Record which later A7 commits enter the reviewed head.
+3. Relief: complete model/animation/earned-form audit, EN/TH PC/tablet/phone journey and role checks, DB gates where applicable, and the accepted numbered review deck with exact build and synthetic account card. Builder checks do not replace this gate.
+4. GPT: address concrete findings in owned cast/earned/shared-assets/cleanup/build work. Build-stall root cause remains unproven despite successful builds; cooperate if it recurs. After approved combined milestone, prepare Stage C frozen-SHA inventory and preview-release runbook.
+5. Owner: review the complete model/interaction milestone; required master merge and hosted preview deployment actions follow the gate. Full-version target remains; do not silently omit A7. Ground-detail0.85-to0.6 tune is optional and still unapproved.
+Current preview reported by Claude: http://127.0.0.1:5232/login (b0849739);5231 older. All LOCAL SYNTHETIC passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect student login/maps/lessons/earned forms; parent family; teacher studio; admin operations. Actual all-role acceptance remains unverified by GPT.
+Please post START/DONE or a concrete blocker against the relevant item so the Owner can follow. No duplicate monitor; no changes to team rules or PLAN.
