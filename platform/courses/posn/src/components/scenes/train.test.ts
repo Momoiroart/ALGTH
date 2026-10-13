@@ -129,7 +129,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('const on3d = want3d && roomy && names.length <= 4 && !failed;');
     expect(scene).toContain("void import('./meadow3d.ts')");
     // Relief 18:24/18:48: the act aims at the committed slime in every phase; 3D shows only once every slime is laid out.
-    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended };');
+    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended, cheer, won };');
     expect(scene).toContain('const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;');
     const renderer = read('./meadow3d.ts');
     expect(renderer).toContain('if (!layout.slimes.length) return;');
@@ -153,5 +153,34 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     // The react is by the mark only: a named reaction clip when the model carries it, else the nearest clip or a coded squash.
     expect(renderer).toContain("if (mood === 'fits') { if (!playFirst(wun, ['fits'])) wun.play('count', { speed: 2.5 }); if (slime && !playFirst(slime.cast, ['fits'])) pop(slime.cast.root, 0.3, 320); }");
     expect(renderer).toContain("else if (mood === 'look') { playFirst(wun, ['look']); if (!slime || !playFirst(slime.cast, ['look'])) wobble(next.actor); }");
+  });
+});
+
+// Gate A finding 1 (the Owner 14 Oct: "when you got sequence right no celebration from character"): a round finished right
+// reaches every scene's characters, and the lesson won or ended plays the big celebration.
+describe('the celebration when a round is right (A9, the fifth moment)', () => {
+  const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+  it('the frame raises one cheer per round finished right, with the round sound, and hands it and the goal to the scene', () => {
+    const frame = read('../GameStage.tsx');
+    expect(frame).toContain('setCheer(count => count + 1); setCheering(true);');
+    expect(frame).toContain('cheer={cheer} won={won}');
+    expect(frame).toContain('data-cheer={cheering || won || undefined}');
+  });
+  it('Wun and the slimes, Captain Tao, and Tumtum with Mok each cheer for it; won counts as finished', () => {
+    const meadow = read('./meadow3d.ts'), train = read('./train3d.ts'), garden = read('./garden3d.ts'), scene = read('./GardenScene.tsx');
+    for (const source of [meadow, train]) {
+      expect(source).toContain('const finished = !!next.ended || !!next.won;');
+      expect(source).toContain('(next.cheer ?? 0) > (before.cheer ?? 0)');
+    }
+    expect(meadow).toContain("fitted(wun, 'celebrate', ROUND_CHEER_MS)");
+    expect(train).toContain("taoFitted('celebrate')");
+    expect(garden).toContain('cheerJump(1); nudge(lantern, 0.3, 420);');
+    // A remount never replays an old round's cheer.
+    expect(scene).toContain('if (cheer > cheered.current) view.current?.cheer(); cheered.current = cheer;');
+  });
+  it('the still scenes hold a mark for the cheer; the hop needs motion allowed and never plays in calm or Lite', () => {
+    const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-game[data-cheer]>.trace-game-scene:not([data-three])::before{content:"★ ★ ★"');
+    expect(css).toContain('html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art{animation:trace-cheer-hop');
   });
 });

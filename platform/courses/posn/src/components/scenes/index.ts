@@ -70,6 +70,10 @@ export interface GameSceneProps {
   settled?: (column: number) => boolean;
   /** A saved pass on this visit (its hand-in number; 0 for none): a 3D island plays its finale once per pass. */
   finale?: number;
+  /** Rounds the child finished right on this visit (it grows at that round's react): the scene's characters cheer. */
+  cheer?: number;
+  /** The lesson's goal is reached (the jump's answer is right): the big celebration, with `ended`. */
+  won?: boolean;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;

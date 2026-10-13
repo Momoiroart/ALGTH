@@ -34,6 +34,10 @@ export interface TrainView {
   lanterns: readonly ('fits' | 'look' | '')[];
   /** The lesson is finished (every round right): Captain Tao celebrates once. */
   ended?: boolean;
+  /** Rounds finished right so far (GameStage raises it at the round's react): Tao cheers for each. */
+  cheer?: number;
+  /** The goal is reached: the big celebration, as for `ended`. */
+  won?: boolean;
 }
 /** Where each car's label goes (low on its side, facing the camera), in CSS px from the canvas's top left. */
 export interface TrainLayout { cars: { x: number; y: number }[] }
@@ -65,6 +69,8 @@ const LAMP_SCAN = 0xffc66b, BLINK_MS = 90;
 const GATE_X = 0, GATE_Z = -0.62, ALIGN_MS = 450;
 /** How long the gate keeps showing a checked car's result before the next car rolls in (outside the beat). */
 const HOLD_MS = 700;
+/** A round's cheer: the celebrate clip fitted to the beat's cap. */
+const ROUND_CHEER_MS = 900;
 export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUrls, onLayout: (layout: TrainLayout) => void, onReady: () => void, onLost: () => void = () => {}, resume: () => TrainSnapshot | null = () => null): Promise<Train3D> {
   // The device probe waits for the finished scene (the model loads first).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
@@ -278,9 +284,12 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   const playTao = (name: string, speed: number) => { const ms = tao.play(name, { speed }); hooks.clip = name; clipUntil = performance.now() + ms; return ms; };
   // The five moments: a named reaction clip plays when the model carries it (GPT's A1: focus, fits, celebrate); until then
   // a coded nod or the nearest clip stands in. Short, and back to rest.
-  const taoNod = (amount = 0.14, ms = 380) => {
-    const start = performance.now(); const base = tao.root.position.y; hooks.clip = 'nod';
-    stage.animate((_, now) => { const t = Math.min(1, (now - start) / ms); tao.root.position.y = base + Math.sin(t * Math.PI) * amount; tao.root.scale.y = tao.root.scale.x * (1 + Math.sin(t * Math.PI * 2) * 0.06); if (t >= 1) { tao.root.position.y = base; tao.root.scale.y = tao.root.scale.x; } return t < 1; });
+  // A clip fitted under a round's cheer length (it follows the react and must not hold the next box); 0 when the model lacks it.
+  const taoFitted = (name: string) => { const ms = tao.play(name); return ms ? playTao(name, Math.max(1, ms / ROUND_CHEER_MS)) : 0; };
+  let nodId = 0; let taoRest: number | null = null;
+  const taoNod = (amount = 0.14, ms = 380, times = 1) => {
+    taoRest ??= tao.root.position.y; const start = performance.now(); const base = taoRest; const id = ++nodId; if (hooks.clip !== 'celebrate') hooks.clip = 'nod';
+    stage.animate((_, now) => { if (id !== nodId) return false; const t = Math.min(1, (now - start) / ms); tao.root.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * amount; tao.root.scale.y = tao.root.scale.x * (1 + Math.sin(t * Math.PI * 2) * 0.06); if (t >= 1) { tao.root.position.y = base; tao.root.scale.y = tao.root.scale.x; } return t < 1; });
   };
   let celebrated = false;
   const writeHooks = () => {
@@ -357,7 +366,12 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
       // (a) focus: Tao looks to the car in play (a small nod until his focus clip lands), the same for any box.
       if (next.phase === 'idle' && before && before.slot !== next.slot && performance.now() > clipUntil) { if (!playTao('focus', 1)) taoNod(0.06, 240); }
       // (e) all correct: Tao celebrates once.
-      if (next.ended && !celebrated) { celebrated = true; if (!playTao('celebrate', 1)) playTao('wave', 1.2); } else if (!next.ended) celebrated = false;
+      // The lesson won or its loop ended: the full celebrate clip and two jumps (nothing follows it). A round finished right
+      // (the Owner 14 Oct): the same clip fitted to a beat and one jump, so the next box is never held.
+      const finished = !!next.ended || !!next.won;
+      if (finished && !celebrated) { celebrated = true; if (!playTao('celebrate', 1)) playTao('wave', 1.2); taoNod(0.34, 920, 2); }
+      else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (!taoFitted('celebrate') && !taoFitted('wave')) taoNod(); taoNod(0.24, 420); }
+      if (!finished) celebrated = false;
       sync(next);
       paint();
     },

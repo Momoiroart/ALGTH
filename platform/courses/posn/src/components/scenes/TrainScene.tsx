@@ -74,7 +74,7 @@ export function TrainMarker({ happy }: { happy: boolean }) {
   );
 }
 
-export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model, views = [], settled = () => true }: GameSceneProps) {
+export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, col, example, target, current, view, source, ended, roundOf, onPick, soft, phase, verdict = null, commit = null, quiet = false, model, views = [], settled = () => true, cheer = 0, won = false }: GameSceneProps) {
   // The 3D train in full mode, one live scene at a time (Relief 19:23 P2, as the garden): while the phone or tablet pin
   // shows the island, the main copy lets its scene go and the pinned copy draws it; until a first frame the flat track shows.
   const [want3dHere] = useState(() => island3d('train'));
@@ -189,7 +189,7 @@ export function TrainScene({ t, locale, recipe, code, names, at, rows, row: r, c
       {/* The train: visual only (the tags and the stage's live region speak). The letters are the ones the code prints. */}
       {array && want3d && !failed ? (
         <div className="train-field" data-3d={ready && layout ? '' : undefined} aria-hidden="true">
-          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket, cargo: heldCargo.current.cargo, lanterns: heldCargo.current.lanterns, ended }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
+          <Train3DView view={{ cars: array.items, slot, mood: carMood, phase, round, stops, ticket, cargo: heldCargo.current.cargo, lanterns: heldCargo.current.lanterns, ended, cheer, won }} onLayout={takeLayout} onReady={() => setReady(true)} onFail={() => setFailed(true)}/>
           {/* Fewer chips (the Owner 18:40): only the car in play and the car at the child's index (str[i]). */}
           {ready && layout ? layout.cars.map((spot, k) => (k === slot || k === lit) && (
             <span key={k} className="train-label" data-lit={k === lit || undefined} data-play={k === slot || undefined} style={{ left: spot.x, top: spot.y }}>

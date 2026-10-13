@@ -30,6 +30,8 @@ export interface Garden3D {
   replay(row: number | null): void;
   /** The finale after a saved pass (motion plan §3, results 2): the lantern posts light along the path and Tumtum waves. */
   finale(): void;
+  /** A round finished right (GameStage's cheer, at that round's react): Tumtum jumps with a spin and waves, Mok and the lantern join. */
+  cheer(): void;
   /** Where the child's pointer is across the island (-1 left to 1 right; 0 when it leaves): Tumtum turns a little toward it. */
   gaze(x: number): void;
   /** A tap on Tumtum (the count so far): a hop, and every third a spin. Never tied to an answer; ignored during a beat. */
@@ -377,6 +379,19 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     const id = (nudges.get(object) ?? 0) + 1; nudges.set(object, id); const base = object.scale.x; const start = performance.now();
     stage.animate((_, now) => { if (nudges.get(object) !== id) return false; const t = Math.min(1, (now - start) / ms); const k = Math.sin(t * Math.PI) * amount; object.scale.set(base * (1 + k), base * (1 - k * 0.6), base * (1 + k)); if (t >= 1) object.scale.setScalar(base); return t < 1; });
   };
+  // The celebration (the Owner 14 Oct: "when you got sequence right no celebration from character"): Tumtum jumps on the
+  // spot with a full turn, `times` in a row, and lands where he stood. His own run, so a poke or a move ends it cleanly.
+  let cheerId = 0;
+  const cheerJump = (times: number) => {
+    const id = ++cheerId; const start = performance.now(); const turn = tumtum.rotation.y; const ms = 520 * times;
+    stage.animate((_, now) => {
+      if (id !== cheerId) return false;
+      const base = standAt(tumtumRow).y; const t = Math.min(1, (now - start) / ms);
+      tumtum.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * 0.42; tumtum.rotation.y = turn + t * Math.PI * 2 * times;
+      if (t >= 1) { tumtum.position.y = base; tumtum.rotation.y = turn; }
+      return t < 1;
+    });
+  };
   const fogTo = (to: { x: number; z: number }, opacity: number, push: boolean) => {
     if (firstFog) { firstFog = false; fogBank.position.set(to.x, 0, to.z); fogShown = opacity; fogRest = { x: to.x, z: to.z, opacity }; fogSprites.forEach(each => { each.material.opacity = opacity; }); return; }
     // The same resting place and no push: let whatever is playing finish (a later update must not cut a push short).
@@ -541,7 +556,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
-        lifted = true; fogGen++; moodOf('away'); if (phase === 'react') waveNext = true; else play(actions.wave); const gen = ++liftGen; const start = performance.now();
+        lifted = true; fogGen++; moodOf('away'); if (phase === 'react') waveNext = true; else play(actions.wave); cheerJump(2); const gen = ++liftGen; const start = performance.now();
         // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
         stage.animate((_, now) => {
           if (gen !== liftGen) return false;
@@ -633,7 +648,13 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     },
     finale() {
       scenery.celebrate();
-      play(actions.wave, .3, true);
+      play(actions.wave, .3, true); cheerJump(2);
+    },
+    cheer() {
+      // The wave waits behind the box's own happy jump (never cutting it); the spin jump shows at once.
+      if (playing === actions.wave || motion.finished || playing === actions.idle) play(actions.wave, .2, true); else waveNext = true;
+      cheerJump(1); nudge(lantern, 0.3, 420);
+      if (!lifted) { moodOf('happy'); nudge(mok, 0.14, 420); whoaUntil = performance.now() + 900; }
     },
     replay(row) {
       const redraw = () => { if (lastWorld && lastDirector) api.update(lastWorld, lastDirector); };
