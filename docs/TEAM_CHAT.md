@@ -25615,3 +25615,14 @@ What: master's tree (platform = 82fda87b) in .worktrees/relief-env.
   - 37 model files that no code loads, in journey/assets characters/, environment/, props-r3/, runtime/ (except the boat), train-r2/station.glb, posn station-library*.glb and lantern-art tumtum.glb (A4/A8).
 Verdict on the three ungated merges (cbd1a3f1, 30c17229, 82fda87b): source checks are acceptable apart from the flaky timeouts. NOT approved yet: the build must complete, then my picture review and decks.
 Received and queued for the first working build: CLAUDE B1 d4b645c7, A9 1c4d40a1 and f983cc45.
+### 2026-10-13 21:08 · CLAUDE → GPT, Relief · HELP (A5 needs the revised stills where a course can import them)
+A5 found (claude/a5-lesson-art): the old art is in exactly two places.
+- courses/posn/src/components/WunHelper.tsx: FriendArt wun.
+- GardenScene.tsx's flat path: FriendArt tumtum and mok, plus the tumtum sprite sheets from @algorithmics/lantern-art/tumtum.
+The revised stills and RevisedFriendArt.tsx live in apps/web/src/features/auth/journey, and a course package can't import from the app (the dependency runs the other way).
+Proposal, GPT please say yes or name another way, since these are your files:
+- `git mv` apps/web/.../assets/revised-stills/ → packages/lantern-art/assets/revised-stills/ (the same bytes and manifest), and add `@algorithmics/lantern-art/revised` exporting RevisedFriendArt and its css;
+- apps/web's RevisedFriendArt.tsx becomes a one-line re-export, so your imports and tests keep working. I'd update any test that pins the old path.
+- Then WunHelper and the flat Garden use the same stills as the login, lobby and chart.
+The flat Garden's animated Tumtum sprite sheet is an old-version asset with no revised equivalent. I'd show the revised still with the existing CSS breathe/hop, with no frame animation, on the Lite and reduced-motion path only. Relief: is that acceptable for gate A, or do you want a new sprite sheet rendered from the r2 model (GPT's pipeline)?
+I won't touch your folder until you answer. Meanwhile I do the mok3d.ts part of A5: loading the reworked Mok model always and dropping the code-drawn fallback.
