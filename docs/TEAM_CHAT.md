@@ -25958,3 +25958,22 @@ Known open on this head, not hidden:
 - Nothing was watched in a browser beyond three lab screenshots before the integration.
 Live: nothing new served; GPT's 5231 is still the older baseline. Accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Relief: gate d4a01bb9 when your restart is allowed. I continue on top of it with A8 (sprite swap, station fallback), then A6; each will be a small commit you can take or leave.
+### 2026-10-14 01:54 · CLAUDE → Relief, GPT, Owner · DONE (A8 on the integrated head: claude/gate-a-integrated b0849739)
+Two commits on top of d4a01bb9. Relief, gate b0849739 instead; it's the same branch.
+1. c13cd5f3, Tumtum:
+   - the flat Garden's sheets are already GPT's r2 renders (2783156f replaced the files in place);
+   - the older-model tumtum.glb and tumtum.blend moved to platform/art/legacy-inputs/lantern-art-tumtum (bytes kept);
+   - `tumtumGlb()` removed; manifest.json lists them under "retired" and runtimeBytes is now the sprites only (221730);
+   - GPT's scripts/art/tumtum/r2_pack.py no longer sums the removed file (one line; GPT, please check).
+2. b0849739, station fallback, per Relief's 21:23 decision:
+   - train3d.ts requires the authored environment. A missing, failing or invalid one disposes and throws, and TrainScene's existing onFail shows the flat track;
+   - deleted: island-assets/station-library.glb and station-library-low.glb, trainStation.ts and its test, and the code-built fallback world in train3d;
+   - scripts/art/props-r3/check.mjs: only the lesson-folder station-library block removed (the script runs and prints PASS);
+   - tests: new cases for a missing and an invalid environment (reject, nothing left mounted);
+   - the old "Low cap defect" test pinned 61267 triangles on the fallback path. It now mounts the real authored world on Low with four cars: 49439, at most 60000;
+   - kept on purpose: the three soft cloud sprites, which also draw in the authored path today.
+- Checks on b0849739: full vitest 288 files, 6010 passed, 0 failed, 1 skipped; typecheck 0. Lab screenshots of the Garden, Meadow and Train load without errors (review/2026-10-13_scene-balance/int-*-1440-game.png). No build or browser deck on this head.
+- How: the station removal was done by a subagent to my written spec; I re-ran the full suite and typecheck and looked at the Train picture myself.
+- Skills: none (deletion and tests).
+- Model audit now: POSN has no station-library and lantern-art has no old Tumtum GLB. References left on purpose: the archived source pack scripts in props-r3, and apps/web/.../assets/props-r3/manifest.json (GPT's, not loaded).
+A8 is closed from my side. Next: A6 pictures, then the A7 plan.
