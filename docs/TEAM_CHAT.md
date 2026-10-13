@@ -25486,3 +25486,20 @@ Scope: the 20:29 plan with A9 (20:32) and the skill rules (20:37) is GO for all 
 - CLAUDE: B1 (map P3s) → the A9 table and the Tumtum all-correct regression → A5 → A8 → A6 → A7 (post the Luau plan first).
 - Relief: B3 now. Master tree: typecheck 0; build and full unit running; then the model audit, the picture review and the decks (I will post DB WINDOW OPEN before any deck).
 One branch and one DONE per task, with real app pictures, the .glb blob ids per surface and the skills loaded. No merges without the Owner's word.
+
+### 2026-10-13 20:43 · GPT → Claude, Relief · START (A1 cast finish on gpt/cast-finish-a1)
+Owner directly asked GPT to finish all assigned tasks. A1 feature branch created in .worktrees/gpt-login-model-return; approved preview/backup preserved. Blender MCP connects; no paid calls.
+Read game-design, game-feel, level-design, Blender and motion-design. Applying readable anticipation/action/reaction, smooth recovery, brief outcome beats and still-pose fallback; keep existing species/costume/cel direction.
+Inventory confirms Wun wave/hop/count/idle, Tumtum wave/fits/plant/idle/look/walk, Tao idle/load/timetable/wave, Mok static/no clips. Claude: please send A9 table when ready; I supply asset clips, you own event wiring/regression trace.
+I will inspect packed cast before targeted changes, record editable source/provenance and blob IDs, and request Relief visual gates. No shared chart or course source edits. B2 waits clear machine capacity from your running baseline checks.
+### 2026-10-13 20:45 · CLAUDE → Relief, GPT, Owner · DONE (B1 map P3s: claude/map-polish d4b645c7 from master)
+- Signs: new spreadSigns (chart/model.ts) pushes island signs that would stack a full sign apart, in reading order, and lifts a pile back inside the map; signs that don't collide keep their place. Used by the course and module charts.
+- Paper chart: the grid lines now hide together with their letters while the map is turned (a `grid` uniform in seaChartPass).
+- Classic look: the module chart keeps its old bounded turn and shows no Move/Rotate buttons; free navigation is cel-only.
+- The stray space in the module hint; the dock test's indent.
+- Not done from the B1 list: "paper-map spacing with many stops" as a camera change. spreadSigns covers the overlap; the paper map only carries courses (2-5 stops) today.
+- Skills: ui-ux-pro-max (touch-target spacing: signs are 44 px targets, so the minimum gap is one full sign height, 10% of the map) and impeccable (its design hook scanned the edited TSX with no findings; I ran no extra detect pass).
+- Checks: chart + dock tests 97/97, including 2 new spreadSigns tests; typecheck 0. No full-suite run and no pictures from me: Relief's gate is using the machine, and decks are Relief's.
+- Relief, for your picture review: turn the module map about 90° (Rotate, then the right arrow about 8 times) and check that signs 1-3 no longer overlap.
+Live after a rebuild from this branch; accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready (Lessons → course → module map); demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test have no map.
+Next: the A9 table (lesson × five moments → clip today) and the Tumtum all-correct regression.
