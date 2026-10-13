@@ -1,0 +1,26 @@
+// CPU qualification of packed earned assets. No browser or progress writes.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import assert from 'node:assert/strict';
+import * as T from '../../../apps/web/node_modules/three/build/three.module.js';
+import {GLTFLoader} from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
+const[name,basePath,detailPath,reportPath]=process.argv.slice(2),baseBytes=readFileSync(basePath),detailBytes=readFileSync(detailPath);
+function clay(b){const n=b.readUInt32LE(12),d=JSON.parse(b.subarray(20,20+n));delete d.images;delete d.textures;delete d.samplers;d.materials=[];for(const m of d.meshes)for(const p of m.primitives)delete p.material;d.extensionsRequired=d.extensionsRequired?.filter(x=>!['EXT_texture_webp','KHR_texture_basisu'].includes(x));const j=Buffer.from(JSON.stringify(d)),pad=Math.ceil(j.length/4)*4,bin=b.subarray(28+n),out=Buffer.alloc(28+pad+bin.length,32);out.write('glTF');out.writeUInt32LE(2,4);out.writeUInt32LE(out.length,8);out.writeUInt32LE(pad,12);out.write('JSON',16);j.copy(out,20);out.writeUInt32LE(bin.length,20+pad);out.write('BIN\0',24+pad);bin.copy(out,28+pad);return out.buffer;}
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const base=await loader.parseAsync(clay(baseBytes),'');const asset=await loader.parseAsync(detailBytes.buffer.slice(detailBytes.byteOffset,detailBytes.byteOffset+detailBytes.length),'');
+const d=JSON.parse(detailBytes.subarray(20,20+detailBytes.readUInt32LE(12))),limits={tumtum:[20480,1600],tao:[16384,1000],mok:[10240,700]}[name];assert(detailBytes.length<=limits[0],`bytes ${detailBytes.length}`);assert(!d.images?.length);assert(!d.animations?.length);
+const meshes=[];asset.scene.traverse(o=>{if(o.isMesh)meshes.push(o)});const triangles=meshes.reduce((n,m)=>n+(m.geometry.index?.count??m.geometry.attributes.position.count)/3,0);assert(triangles<=limits[1]);assert(meshes.length<=2);
+const near=(a,b)=>a.elements.every((v,k)=>Math.abs(v-b.elements[k])<1e-4);base.scene.updateMatrixWorld(true);asset.scene.updateMatrixWorld(true);
+let sampleCount=0;const sockets=new Set();
+if(name!=='mok'){
+ let original;base.scene.traverse(o=>{if(o.isSkinnedMesh&&!original)original=o});assert(original);
+ for(const mesh of meshes){assert(mesh.isSkinnedMesh);assert(near(mesh.matrixWorld,original.matrixWorld),'mesh world bind space mismatch');assert(near(mesh.bindMatrix,original.bindMatrix),'bind matrix mismatch');
+  const bones=mesh.skeleton.bones.map((b,i)=>{const index=original.skeleton.bones.findIndex(x=>x.name===b.name);assert(index>=0);assert(near(b.matrixWorld,original.skeleton.bones[index].matrixWorld),'bone '+b.name);assert(near(mesh.skeleton.boneInverses[i],original.skeleton.boneInverses[index]),'inverse '+b.name);return original.skeleton.bones[index]});
+  mesh.bind(new T.Skeleton(bones,mesh.skeleton.boneInverses.map(m=>m.clone())),mesh.bindMatrix);base.scene.attach(mesh);
+  const joints=mesh.geometry.attributes.skinIndex,weights=mesh.geometry.attributes.skinWeight;for(let i=0;i<joints.count;i++)for(let k=0;k<4;k++)if(weights.getComponent(i,k)>.001)sockets.add(bones[joints.getComponent(i,k)].name);
+ }
+ const mixer=new T.AnimationMixer(base.scene);for(const clip of base.animations){mixer.stopAllAction();mixer.clipAction(clip).reset().play();for(const f of [0,.25,.5,.75,.999]){mixer.setTime(clip.duration*f);base.scene.updateMatrixWorld(true);for(const mesh of meshes){mesh.skeleton.update();for(let i=0;i<mesh.geometry.attributes.position.count;i++){const p=mesh.getVertexPosition(i,new T.Vector3()).applyMatrix4(mesh.matrixWorld);assert(p.toArray().every(Number.isFinite));assert(p.length()<5,'accessory escaped')} }sampleCount++;}}
+ const idle=base.animations.find(c=>c.name==='idle')??base.animations[0];
+ for(const clip of base.animations.filter(c=>c!==idle))for(const weight of [.25,.5,.75]){mixer.stopAllAction();mixer.clipAction(idle).reset().setEffectiveWeight(1-weight).play();mixer.clipAction(clip).reset().setEffectiveWeight(weight).play();mixer.setTime(Math.min(idle.duration,clip.duration)*.5);base.scene.updateMatrixWorld(true);for(const mesh of meshes){mesh.skeleton.update();for(let i=0;i<mesh.geometry.attributes.position.count;i++){const p=mesh.getVertexPosition(i,new T.Vector3()).applyMatrix4(mesh.matrixWorld);assert(p.toArray().every(Number.isFinite));assert(p.length()<5,'blend escaped')}}sampleCount++;}
+}else{assert(meshes.every(m=>!m.isSkinnedMesh));sockets.add('MokReaction');sampleCount=1;}
+const report={name,bytes:detailBytes.length,triangles,draws:meshes.length,textures:0,sha256:createHash('sha256').update(detailBytes).digest('hex'),baseSha256:createHash('sha256').update(baseBytes).digest('hex'),socketNames:[...sockets],poseSamples:sampleCount,binding:name==='mok'?'MokReaction.attach(accessory) before scaling/placing the base; preserves world rest space':'Exact original node and inverse-bind matrices; remap joints by name',limits,limitations:'Offline packed geometry and rig checks. Scene budgets, animation contact, bilingual/device app review and completion wiring remain integration/Relief gates.'};writeFileSync(reportPath,JSON.stringify(report,null,2)+'\n');console.log(report);

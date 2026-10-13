@@ -1,0 +1,19 @@
+{
+  "name": "mok",
+  "bytes": 4228,
+  "triangles": 356,
+  "draws": 1,
+  "textures": 0,
+  "sha256": "c048e98f65887654513f748a6db6620853db22d8bda5a145bd5a7ecf14704e35",
+  "baseSha256": "a5d0f83b40446eb8d6576918c8ab3180f117476276e225465466fe81888b9e60",
+  "socketNames": [
+    "MokReaction"
+  ],
+  "poseSamples": 1,
+  "binding": "MokReaction.attach(accessory) before scaling/placing the base; preserves world rest space",
+  "limits": [
+    10240,
+    700
+  ],
+  "limitations": "Offline packed geometry and rig checks. Scene budgets, animation contact, bilingual/device app review and completion wiring remain integration/Relief gates."
+}

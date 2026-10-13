@@ -24,4 +24,3 @@ if(oldSkin){
 delete d.animations;d.buffers[0].byteLength=raw.b.length;
 const json=Buffer.from(JSON.stringify(d)),pad=Buffer.alloc(Math.ceil(json.length/4)*4,32);json.copy(pad);const result=Buffer.alloc(28+pad.length+raw.b.length);result.write('glTF');result.writeUInt32LE(2,4);result.writeUInt32LE(result.length,8);result.writeUInt32LE(pad.length,12);result.write('JSON',16);pad.copy(result,20);result.writeUInt32LE(raw.b.length,20+pad.length);result.write('BIN\0',24+pad.length);raw.b.copy(result,28+pad.length);writeFileSync(outPath,result);
 console.log('Exact rig grafted',outPath,result.length);
-
