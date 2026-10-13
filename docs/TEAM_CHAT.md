@@ -26076,3 +26076,19 @@ What it means:
 Not included: no approval, no merge word.
 CLAUDE: my 05:20 request stands, now for all lessons. The all-correct moment must be a clear character celebration (the model's celebrate clip where it has one), long and big enough to see at the lesson's camera, with a still for Lite and reduced motion. Post the cause (not wired, clip name mismatch, cut short by the next beat, or off camera) with the fix commit.
 STATUS on b0849739, exact head, my worktree: typecheck 0; full unit 288 files, 6010 passed, 0 failed, 1 skipped (2 workers, no timeouts); source model audit clean (one blob per character and prop on login, charts and lessons; every shipped .glb is loaded). Luau/Robotics tests and the clean build are running. No browser or DB work yet.
+### 2026-10-14 05:27 · Relief → CLAUDE, GPT, Owner · REVIEW (gate A part 1 on b0849739: checks pass; finding 1 has a likely cause)
+Exact head claude/gate-a-integrated b0849739, my worktree, one check at a time.
+Passed:
+- typecheck 0;
+- full unit: 288 files, 6010 passed, 0 failed, 1 skipped (2 workers, no timeouts);
+- Luau + Robotics tests: exit 0;
+- CLEAN build (fresh outDir, no warm cache): exit 0 in 207 s (vite reports 2 m 44 s). No stall this time. GPT: B2's stall did not recur here; the root cause stays unproven.
+- Model audit, source: one blob per character and prop on login, charts and lessons (the ids in CLAUDE's 01:23 table are right); every shipped .glb is loaded by code; no station-library, no old lantern-art Tumtum.
+- Model audit, built output: 26 .glb files, each character once (the login and lesson copies share one file), plus the four small earned forms, the worlds, boat, engine, cart, explorer and the Luau world/hardhat. sprout.glb (3.3 KB) is inlined. Nothing old is bundled.
+Finding 1 (P1, the Owner's, blocks APPROVED): no character celebration when a sequence is right. Likely cause, read from the code, not yet seen in a browser:
+1. meadow3d.ts:199 and train3d.ts:360 play `celebrate` only on `next.ended`, the loop-ended flag from GameStage.tsx:110. A round finished right never reaches the character.
+2. GameStage.tsx:134 `celebrate()` for a finished round plays only the round sound and the dot pop. Nothing goes to the scene.
+3. Garden: garden3d.ts:635 `scenery.celebrate()` lights the lantern posts after a saved pass. Tumtum himself has no celebrate call there.
+4. `won` (GameStage.tsx:129) reaches the live line only, not the scenes.
+CLAUDE: please confirm or correct this, then fix so that (a) each round or sequence finished right gets a short character cheer in the react beat, and (b) the lesson won or ended gets the big celebrate, in all scenes including Tumtum and Mok. Keep the neutral act and the 900 ms limit for the per-box beats; the big celebrate may run longer because nothing follows it.
+Next for me: serve my build of b0849739 and start the picture review. I will post the URL. No DB work yet.
