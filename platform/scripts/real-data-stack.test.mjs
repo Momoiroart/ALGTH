@@ -1,7 +1,7 @@
 import { test, vi } from 'vitest';
 import assert from 'node:assert/strict';
 import { createHash, createHmac, createPrivateKey, sign } from 'node:crypto';
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { isAbsolute, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -26,6 +26,23 @@ const withStack = (callback) => {
     rmSync(stack, { recursive: true, force: true });
   }
 };
+// Exercise copying with a bounded source, not every migration/function in the growing repository.
+const withSource = (callback) => withStack((source) => {
+  const files = {
+    'config.toml': demo,
+    'migrations/002_second.sql': 'select 2;\n',
+    'migrations/001_first.sql': 'select 1;\n',
+    'functions/_shared/helper.ts': 'export const synthetic = true;\n',
+    'functions/_shared/helper.test.mjs': 'throw new Error("must not copy");\n',
+    'functions/_shared/helper.integration.mjs': 'throw new Error("must not copy");\n',
+  };
+  for (const [name, content] of Object.entries(files)) {
+    const file = join(source, 'supabase', name);
+    mkdirSync(join(file, '..'), { recursive: true });
+    writeFileSync(file, content);
+  }
+  return callback(source);
+});
 const part = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
 const hs256 = (secret, payload) => {
   const data = `${part({ alg: 'HS256', typ: 'JWT' })}.${part(payload)}`;
@@ -66,16 +83,27 @@ test('a demo config the transform does not recognize is refused', () => {
   assert.throws(() => realDataConfig(`${demo}\n[edge_runtime.secrets]\nX = "1"\n`), /review the real-data transform/);
 });
 
-test('prepare copies migrations and functions without test or integration runners, and records their digest', () => withStack((stack) => {
-  const count = prepare(platform, stack);
-  assert.equal(count, readdirSync(join(platform, 'supabase', 'migrations')).filter(name => name.endsWith('.sql')).length);
-  assert.equal(readdirSync(join(stack, 'supabase', 'functions', '_shared')).some(name => /\.(test|integration)\.mjs$/.test(name)), false);
-  assert.match(readFileSync(join(stack, 'migrations.sha256'), 'utf8'), /^[0-9a-f]{64} {2}\d+ migrations\n$/);
+test('prepare copies migrations and functions without test or integration runners, and records their digest', () => withSource((source) => withStack((stack) => {
+  // A previous export must not leave an obsolete migration or function behind.
+  for (const folder of ['migrations', 'functions']) {
+    mkdirSync(join(stack, 'supabase', folder), { recursive: true });
+    writeFileSync(join(stack, 'supabase', folder, 'obsolete.sql'), 'select 0;');
+  }
+  const count = prepare(source, stack);
+  assert.equal(count, 2);
+  assert.deepEqual(readdirSync(join(stack, 'supabase', 'migrations')).sort(), ['001_first.sql', '002_second.sql']);
+  assert.deepEqual(readdirSync(join(stack, 'supabase', 'functions')).sort(), ['.env', '_shared']);
+  assert.deepEqual(readdirSync(join(stack, 'supabase', 'functions', '_shared')), ['helper.ts']);
+  assert.equal(readFileSync(join(stack, 'supabase', 'functions', '_shared', 'helper.ts'), 'utf8'), 'export const synthetic = true;\n');
+  assert.equal(readFileSync(join(stack, 'supabase', 'migrations', '001_first.sql'), 'utf8'), 'select 1;\n');
+  assert.equal(readFileSync(join(stack, 'supabase', 'migrations', '002_second.sql'), 'utf8'), 'select 2;\n');
+  const digest = createHash('sha256').update('001_first.sqlselect 1;\n002_second.sqlselect 2;\n').digest('hex');
+  assert.equal(readFileSync(join(stack, 'migrations.sha256'), 'utf8'), `${digest}  2 migrations\n`);
   assert.match(readFileSync(join(stack, 'supabase', 'config.toml'), 'utf8'), new RegExp(`project_id = "${PROJECT_ID}"`));
   assert.equal(readFileSync(join(stack, 'supabase', 'functions', '.env'), 'utf8'), `ALLOWED_ORIGINS=${APP_URL}\n`);
-}));
+})));
 
-test('the stack keys are made once, kept on every later prepare, and refused when damaged', () => withStack((stack) => {
+test('the stack keys are made once, kept on every later prepare, and refused when damaged', () => withSource((source) => withStack((stack) => {
   const first = ensureKeys(stack);
   assert.match(first.jwt_secret, /^[0-9a-f]{64}$/);
   assert.match(first.publishable_key, /^sb_publishable_[\w-]{32}$/);
@@ -83,14 +111,14 @@ test('the stack keys are made once, kept on every later prepare, and refused whe
   assert.equal(first.jwk.crv, 'P-256');
   const signing = JSON.parse(readFileSync(join(stack, 'supabase', 'signing_keys.json'), 'utf8'));
   assert.ok(Array.isArray(signing) && signing.length === 1, 'the CLI reads an array');
-  prepare(platform, stack);
+  prepare(source, stack);
   assert.deepEqual(readKeys(stack), first, 'prepare keeps the keys');
   assert.deepEqual(ensureKeys(stack), first);
   writeFileSync(join(stack, 'keys', 'stack-keys.json'), JSON.stringify({ ...first, jwt_secret: 'short' }));
   assert.throws(() => readKeys(stack), /not valid/);
   rmSync(join(stack, 'keys', 'stack-keys.json'));
   assert.throws(() => readKeys(stack), /missing or unreadable/);
-}));
+})));
 
 test('only tokens signed with the stack secret or the stack signing key verify', () => withStack((stack) => {
   const keys = ensureKeys(stack);
