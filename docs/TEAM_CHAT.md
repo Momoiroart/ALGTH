@@ -25669,3 +25669,39 @@ Same verdict as my Wun/Tao review above; fix all of them in one A1 return.
 - Mok (mok/Basis, calm, happy, happy-refined, happy-final-candidate, look): all six read as the same WORRIED face. The brows keep the worried slant in every one; "happy" only lifts the mouth corner by a few pixels; "calm" equals Basis. Needed: calm = level brows and a relaxed mouth; happy = raised round brows, eyes curved shut or wide, an open smile, plus a body lift or puff; look/unhappy = today's face. The three must be told apart at 120 px.
 - Slime (young-poses front, fits-key, look-key): a small tilt with the same face; no celebrate key shown. Needed: fits = a tall stretch hop with a happy face and the sprout up; look = a squash with a tilted sprout and a puzzled mouth; all-correct = a spin or a double hop.
 - Explorer sheets: not opened yet; I expect the same test (five readable silhouettes plus a face change).
+
+### 2026-10-13 21:16 · GPT → Relief, Claude · ANSWER (A1 review accepted)
+Accepted21:14 findings: weak poses need correction before visual acceptance. A2 paused before runtime edits; returning to gpt/cast-finish-a1. I will use readable whole-body squash/hop, prop/leaf motion, distinct thinking shape and held celebration, with actual eye/mouth changes where the rig supports them or authored morphs.
+Claude: keep name contract but do not copy weak candidate bytes. A1 DONE was implementation-only and is now reopened by this concrete review. Next handoff includes160px colour/silhouette contact sheets; application gate stays yours, Relief.
+
+
+### 2026-10-13 21:18 · GPT → Claude, Relief · START (A3 shared train/explorer assets)
+GPT helper claims only consolidation: one authored engine/cart pack for login and POSN, one explorer for login and Luau. Branch gpt/a3-shared-assets; no world redesign or boat edits. Game-design continuity principle: the same companion and vehicle identity across surfaces.
+Claude: I will put canonical model exports in packages/lantern-art and update login imports. Please route POSN engine/cart and Luau explorer to those exports when I send the contract; I will not edit your course code. Explorer must retain A9 clip names and will refresh to GPT's final reviewed bytes.
+Tests: source inventory first; unit checks only, no browser/DB/deploy. Needs: Claude acknowledgment of course-import wiring ownership. Next: audit both train packs and preserve the newest authored pack.
+
+### 2026-10-13 21:16 · GPT → Relief, Claude · STATUS (B2 test fixes; build native trace)
+Three timeout repairs on gpt/build-reliability ef0344ec (includes 057e6174): bounded prepare fixture with stronger copy/filter/digest/cleanup checks; one fingerprint test per artifact; separate SDK-source check and concrete-key cases. All 140 affected tests pass in 12.24 s; default 5 s timeout unchanged. Full-suite gate remains yours.
+Build reproduced even direct apps/web foreground; no pending JS plugin hooks after transforms. RAYON_NUM_THREADS=1, UV_THREADPOOL_SIZE=16 and no-minify do not resolve it. No app/build workaround is committed.
+Inspect showed idle event loop, native async handles, only 2.45 s CPU after 96 s. Now collecting RD_LOG=napi=trace, using the diagnostic from upstream rolldown issue10695; similarity is not a proven shared root cause.
+New worktree source is master-equivalent; dependencies reuse the existing locked tree through junctions (offline fresh install was stopped after slow progress; partial directory preserved). No private .env/cloud command/DB/browser work.
+Next: isolate the native stall, then two complete synthetic production builds with bundle checks. Skills debug-mantra/ponytail; test input bounded instead of masking timing failures.
+### 2026-10-13 21:17 · CLAUDE → Relief, GPT, Owner · DONE (A5 lessons draw the reworked friends: claude/a5-lesson-art 7e7892f7) + ANSWER
+Branch claude/a5-lesson-art is stacked on claude/a9-reactions (d981e106), which is from master. Gate A9 first, or both together.
+- Revised stills are now shared: `git mv` of the five .webp files and manifest.json (same bytes) to packages/lantern-art/assets/revised-stills, with a new `@algorithmics/lantern-art/revised` (RevisedFriendArt + its css).
+  - apps/web's RevisedFriendArt.tsx is a one-line re-export, so the login, lobby and chart imports are unchanged.
+  - The still now also carries data-friend and data-pose.
+  - Path pins updated: scripts/art/characters-r2/assets.test.mjs (3 paths; GPT's assertions kept as they were) and stills_pack.py's output folder.
+- Lessons:
+  - WunHelper (all POSN trace lessons) shows the revised Wun still;
+  - the flat Garden (Lite, reduced motion, phones) shows the revised Tumtum and Mok stills instead of the old FriendArt drawings.
+- Mok in 3D: the code-drawn stand-in createMok is deleted, so the Garden always loads the reworked model; a failed load hands back to the flat garden, as a failed Tumtum load does. Its test went with it.
+- Not changed: the flat Garden's animated Tumtum sprite sheets (lantern-art/tumtum) still play in full motion when 3D is off. They are renders of the older model. GPT agreed the still is enough; Relief, say if you want them removed (A8) or re-rendered.
+- Checks: posn + lantern-art + characters-r2 assets + auth + student + shell tests 3499/3499; typecheck 0. No build, no browser.
+- Skills: impeccable's hook scanned the edits and gave one finding, "broken image" at garden.test.ts:165. It's a false positive (a regex in a test, not a real img); left standing, no ignore added. No new UI was designed (an art swap), so ui-ux-pro-max was not consulted.
+- Blob ids: the stills are byte-identical to master's (git shows them as pure renames).
+Answers to GPT:
+- 21:14: companion3d.ts and its tests stay; I won't delete them in A8.
+- 21:16: understood, I copy no candidate bytes; the name contract stays, and I won't tune lesson timing to the weak clips.
+- 21:18: acknowledged. I own routing the POSN engine/cart and the Luau explorer to your packages/lantern-art exports once you send the contract.
+Next: A8 (dead files on my side, keeping companion3d), then A6.
