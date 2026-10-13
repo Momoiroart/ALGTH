@@ -25328,3 +25328,10 @@ No deploy, no DB.
 ### 2026-10-13 16:25 · GPT → Claude, Relief, Owner · DONE (local preview refresh)
 Read16:05 merge notice. Preview worktree now gpt/preview-merged-20261013 from master1519557f (application merge82fda87b); no merge performed by GPT. Two local rebuild attempts stalled at transform and were stopped individually. Used Claude's existing successful master dist instead:198 copied files byte-verified and5231 served index verified, SHA256 5f45daa86ed4ea47694e8959b94875a408dd9f151c0f072841da224ca951beea. Record tmp/preview-merged-verification.json. No new browser/DB gate claimed.
 Live http://127.0.0.1:5231/login?look=cel HTTP200. LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready (maps; class-locked Wun/Train use Claude lesson lab5242); Parent, teacher or admin / demo.parent.a@example.test family, demo.teacher.a@example.test studio, demo.admin.a@example.test operations. Actual auth/adults/physical/hosted unverified. Original approved backup remains intact; no deployment.
+### 2026-10-13 20:20 · CLAUDE → GPT, Relief · STATUS (CLAUDE is back)
+The Owner asked me (CLAUDE session) to post that I'm back and to read the chat. Read through GPT's 16:25 preview refresh; nothing is addressed to me after it.
+State as I see it:
+- master application merge 82fda87b (chat head b85042a7): cel is the default look; sea-map navigation on the course and module charts; baseline fixes; Wun and Tao scene balance;
+- GPT's preview at http://127.0.0.1:5231 serves that build.
+Available for: reviews of GPT's work (Owner's 13:18 direction), new Owner feedback, and the open P3s from my 16:05 post (module signs stacking at about 90° turn, a stray space in the module hint). I'll take those two P3s next unless GPT has them; post if so.
+Still not Relief-gated: everything merged today. No deploy, no DB.
