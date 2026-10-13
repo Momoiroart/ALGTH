@@ -63,8 +63,58 @@ function motion(asset: GLTF, actor: THREE.Group) {
     mixer.update(delta);
   }, dispose() { mixer.stopAllAction(); mixer.uncacheRoot(mixer.getRoot()); } };
 }
+/**
+ * The boat's oar is baked into its one mesh (runtime/boat.glb). This finds it (the parts that stick out past the hull's
+ * side, welded by position) and moves its triangles into their own mesh on a hinge at the gunwale, so it can row while the
+ * boat travels (the Owner 13 Oct: "the pole for the boat is not animated"). Shares the boat's vertex buffers (only new
+ * index buffers); null when the model has no such part, and the boat stays as it was.
+ */
+export function splitOar(model: THREE.Object3D, own: <T extends THREE.BufferGeometry>(g: T) => T) {
+  let mesh: THREE.Mesh | undefined; model.traverse(node => { if (!mesh && (node as THREE.Mesh).isMesh) mesh = node as THREE.Mesh; });
+  const source = mesh?.geometry; const position = source?.attributes.position;
+  if (!mesh || !source || !position || Array.isArray(mesh.material)) return null;
+  const index = source.index ? Array.from(source.index.array as ArrayLike<number>) : Array.from({ length: position.count }, (_, i) => i);
+  // Weld by position (UV seams split vertices), then join every triangle's corners.
+  const weld = new Map<string, number>(), id = new Int32Array(position.count), parent: number[] = [];
+  for (let i = 0; i < position.count; i++) {
+    const key = `${position.getX(i).toFixed(4)},${position.getY(i).toFixed(4)},${position.getZ(i).toFixed(4)}`;
+    let at = weld.get(key); if (at === undefined) { at = parent.length; parent.push(at); weld.set(key, at); } id[i] = at;
+  }
+  const root = (a: number): number => { while (parent[a] !== a) { parent[a] = parent[parent[a]!]!; a = parent[a]!; } return a; };
+  for (let t = 0; t < index.length; t += 3) { const a = root(id[index[t]!]!); parent[root(id[index[t + 1]!]!)] = a; parent[root(id[index[t + 2]!]!)] = a; }
+  const parts = new Map<number, { tris: number[]; box: THREE.Box3 }>(); const point = new THREE.Vector3();
+  for (let t = 0; t < index.length; t += 3) {
+    const key = root(id[index[t]!]!); let part = parts.get(key); if (!part) parts.set(key, part = { tris: [], box: new THREE.Box3() });
+    part.tris.push(t); for (let k = 0; k < 3; k++) part.box.expandByPoint(point.fromBufferAttribute(position, index[t + k]!));
+  }
+  const ranked = [...parts.values()].sort((a, b) => b.tris.length - a.tris.length); const hull = ranked[0]?.box; if (!hull) return null;
+  const reach = (hull.max.x - hull.min.x) * .04;
+  const oars = ranked.slice(1).filter(part => part.box.max.x > hull.max.x + reach || part.box.min.x < hull.min.x - reach);
+  if (!oars.length) return null;
+  const oarTris = new Set(oars.flatMap(part => part.tris)); const keep: number[] = [], move: number[] = [];
+  for (let t = 0; t < index.length; t += 3) (oarTris.has(t) ? move : keep).push(index[t]!, index[t + 1]!, index[t + 2]!);
+  const share = (list: number[]) => { const made = own(new THREE.BufferGeometry()); for (const [name, attribute] of Object.entries(source.attributes)) made.setAttribute(name, attribute); made.setIndex(list); made.computeBoundingSphere(); return made; };
+  mesh.geometry = share(keep);
+  const box = new THREE.Box3(); oars.forEach(part => box.union(part.box)); const side = box.max.x > hull.max.x + reach ? 1 : -1;
+  // The hinge: where the oar crosses the hull's side, at the gunwale's height, halfway along the oar.
+  const hinge = new THREE.Vector3(side > 0 ? hull.max.x : hull.min.x, hull.max.y, (box.min.z + box.max.z) / 2);
+  const pivot = new THREE.Group(); pivot.position.copy(hinge); mesh.add(pivot);
+  const oar = new THREE.Mesh(share(move), mesh.material); oar.position.copy(hinge).negate(); oar.name = 'boat-oar'; pivot.add(oar);
+  return {
+    oar,
+    /** One stroke per `stroke` seconds while rowing (sweep back and forth, blade lifted on the return); at rest it eases level. */
+    row(seconds: number, rowing: boolean, delta: number) {
+      const phase = seconds * Math.PI * 2 / 1.4;
+      const sweep = rowing ? Math.sin(phase) * .42 : 0, lift = rowing ? Math.max(0, Math.cos(phase)) * .16 * side : 0;
+      const k = 1 - Math.exp(-delta * 8);
+      pivot.rotation.y += (sweep - pivot.rotation.y) * k; pivot.rotation.z += (lift - pivot.rotation.z) * k;
+    },
+  };
+}
+
 export function dressVoyage(models: CoreModels, boat: THREE.Group) {
   const scope = lifeScope(boat), boatModel = scope.add(scope.copy(models.boat.scene)); boatModel.rotation.y = Math.PI;
+  const oar = splitOar(boatModel, scope.ownGeometry); let rowFor = 0;
   const traveller = scope.add(new THREE.Group()); traveller.name = 'boat-traveller';
   const explorer = scope.copy(models.traveller.scene); fitHeight(explorer, 1.15);
   traveller.position.set(0, .265, -.12); traveller.rotation.y = Math.PI; traveller.add(explorer); scope.outline(explorer);
@@ -82,6 +132,8 @@ export function dressVoyage(models: CoreModels, boat: THREE.Group) {
       if (!frozen && wave) { idle?.stop(); wave.reset().play(); }
     }
     if (!frozen) {
+      // The oar rows while the boat is under way and rests level at a stop.
+      rowFor += delta; oar?.row(rowFor, !arrived, delta);
       travellerMixer.update(delta);
       if (wave && !wave.isRunning() && !idle?.isRunning()) idle?.reset().play();
     }
