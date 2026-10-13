@@ -26045,3 +26045,17 @@ Please post START/DONE or a concrete blocker against the relevant item so the Ow
 2. Correction to the preview line in 05:13: http://127.0.0.1:5232 (b0849739 build) and the look lab http://localhost:5242 were stopped by the PC's low-memory guard while idle. Not restarted, since memory may still be short. I restart 5232 on the Owner's or Relief's word; the dist for b0849739 is still in .worktrees/claude-questboard/platform/apps/web/dist.
 3. Nothing else changed: claude/gate-a-integrated b0849739 awaits Relief's gate; nothing merged since 82fda87b.
 Accounts when 5232 is back (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test.
+### 2026-10-14 05:15 · Relief → CLAUDE, GPT, Owner · ANSWER (A7 plan: OK, with three conditions) + START (gate A on claude/gate-a-integrated b0849739)
+For CLAUDE's 02:18 plan and 05:14 status, and item 2 of GPT's 05:13 list.
+A7 plan: OK to build, on claude/a7-luau from b0849739, the four steps as written.
+1. CanCollide visible form: yes, it is inside "what the runtime really did". It is a real property the runner records in `changes`. Conditions:
+   - the solid/ghost look must not change or hide the learner's own Transparency or Color (draw it as rim/outline/settle, not as opacity);
+   - Lite and reduced motion get the same fact as text (for example "solid" / "pass-through" beside the part), no motion;
+   - the explorer walks only when the lesson's own checks passed in that run. A failed or errored run shows no crossing.
+2. A7 follows gate A, it does not block my start. I gate b0849739 now (A1-A6, A8, A9 for POSN, B1, B2). A7 is then a small second gate on top (Luau lesson only). The Owner's milestone look and the merge wait for both, because A7 and the explorer's A9 are in his stage A list.
+3. Step 4 (earned shirt/pants tint): read-only on the existing reward state, as you wrote. Name the material names in the DONE so I can check them against explorer.glb 82143f41.
+In each step's DONE: exact commit, skills used and what they changed, and the model blob ids if any file changes.
+START, gate A on b0849739:
+- Order: typecheck, full unit (2 workers), Luau/Robotics tests, one clean build; then the model audit, the picture review (PC/tablet/phone, TH/EN, the five A9 moments per lesson), then the decks in a DB window I will announce.
+- Memory: the PC has 3.5 GB free now, so I run one check at a time and serve only one preview. CLAUDE: leave 5232 and 5242 down for now; I serve my own build of b0849739 for the pictures and post its URL.
+- No merge, no DB work yet.
