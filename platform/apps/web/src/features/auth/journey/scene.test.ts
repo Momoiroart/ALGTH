@@ -116,6 +116,30 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(p.manager.release.mock.invocationCallOrder[0]).toBeLessThan(p.manager.activate.mock.invocationCallOrder[0]!);
     expect(p.loading).toHaveBeenLastCalledWith({index: 2, status: 'ready', arrived: true});
   });
+  it('keeps the water-level voyage without a destination island until its complete assets arrive', async () => {
+    const quality = new JourneyQuality(); quality.limit('low');
+    const p = await mount(quality); await frame(100);
+    const activate = p.manager.activate.getMockImplementation()!;
+    const meadow = await activate(1);
+    let complete!: (value: StopAssets) => void;
+    p.manager.activate.mockImplementationOnce(() => new Promise(resolve => { complete = resolve; }));
+    p.rail.go(1, true); p.scene.wake(); await frame(200);
+    for (let time = 300; time <= 2000; time += 100) { p.scene.wake(); await frame(time); }
+    expect(p.loading).toHaveBeenLastCalledWith({index: 1, status: 'loading', arrived: true});
+    expect(p.host.dataset).not.toHaveProperty('activeStop');
+    const world = rendered.scene as Three.Scene;
+    expect(world.getObjectByName('wun-friend')).toBeUndefined();
+    expect((rendered.camera as Three.Camera).position.y).toBeCloseTo(2, 3);
+    // Only the voyage's boat and explorer fixture meshes remain visible, not a bare island.
+    let visibleModels = 0;
+    world.traverseVisible(node => { if ((node as Three.Mesh).geometry?.name === 'test-model-geometry') visibleModels++; });
+    expect(visibleModels).toBe(2);
+    complete(meadow); await settle(); p.scene.wake(); await frame(2100);
+    expect(p.loading).toHaveBeenLastCalledWith({index: 1, status: 'ready', arrived: true});
+    expect(world.getObjectByName('wun-friend')).toBeDefined();
+    expect((rendered.camera as Three.Camera).position.y).toBeGreaterThan(2);
+    expect(p.failed).not.toHaveBeenCalled();
+  });
   it('times out a local stop without failing the sign-in scene or accepting a late mount', async () => {
     const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
     let complete!: (value: StopAssets) => void;
