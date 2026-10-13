@@ -346,6 +346,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     const start = performance.now();
     // (a) A tap or focus: he walks to the next plot (the rig's own walk clip), not a slide in his idle pose.
     if (neighbour && playing === actions.idle) play('walk', .12, true);
+    // (a) Mok peeks at the plot in focus.
+    if (!lifted && mok) nudge(mok, 0.05, 240);
     if (neighbour) {
       stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); const eased = t * t * (3 - 2 * t); tumtum.position.lerpVectors(from, to, eased); tumtum.position.y = to.y + Math.sin(t * Math.PI) ** 2 * .035; return t < 1; });
     } else {
@@ -368,6 +370,12 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   let fogShown = FOG_OPACITY; let firstFog = true; let fogRest: { x: number; z: number; opacity: number } | null = null; let tumbleId = 0;
   // Mok tumbles back in his fog for a moment (his own run, so the fog's next ease never cuts it).
   const tumble = () => { const id = ++tumbleId; const start = performance.now(); stage.animate((_, now) => { if (id !== tumbleId) return false; const t = Math.min(1, (now - start) / 620); mok.rotation.z = Math.sin(t * Math.PI * 2) * 0.25 * (1 - t); return t < 1; }); };
+  // A small squash that returns to rest (A9): Mok leaning in to watch, Wun's lantern answering a beat.
+  const nudges = new Map<THREE.Object3D, number>();
+  const nudge = (object: THREE.Object3D, amount: number, ms: number) => {
+    const id = (nudges.get(object) ?? 0) + 1; nudges.set(object, id); const base = object.scale.x; const start = performance.now();
+    stage.animate((_, now) => { if (nudges.get(object) !== id) return false; const t = Math.min(1, (now - start) / ms); const k = Math.sin(t * Math.PI) * amount; object.scale.set(base * (1 + k), base * (1 - k * 0.6), base * (1 + k)); if (t >= 1) object.scale.setScalar(base); return t < 1; });
+  };
   const fogTo = (to: { x: number; z: number }, opacity: number, push: boolean) => {
     if (firstFog) { firstFog = false; fogBank.position.set(to.x, 0, to.z); fogShown = opacity; fogRest = { x: to.x, z: to.z, opacity }; fogSprites.forEach(each => { each.material.opacity = opacity; }); return; }
     // The same resting place and no push: let whatever is playing finish (a later update must not cut a push short).
@@ -593,9 +601,13 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
         // The pose phrase keeps its full reach/contact/recovery duration; scoring
         // can complete sooner and its reaction waits for the neutral pose.
         play(actions.plant, .2, true);
+        // (b) Mok leans in to watch and the lantern dips over the plot: the same for any value.
+        if (!lifted) nudge(mok, 0.08, 320); nudge(lantern, 0.12, 300);
         stage.animate(() => phase === 'act' && performance.now() - started < (act === 'work' ? 360 : 480));
       } else if (phase === 'react') {
         // The react, by the mark only: a happy jump for fits, a head scratch for look again; otherwise he stands back up.
+        // (c), (d) the lantern answers the mark: a bright swell for fits, a small flicker for look again.
+        if (director.verdict === 'fits') nudge(lantern, 0.3, 420); else if (director.verdict === 'look') nudge(lantern, 0.1, 260);
         if (director.verdict === 'fits') { play(actions.fits); happyUntil = phaseAt + 1100; } else if (director.verdict === 'look') { play(actions.look); if (!lifted) { moodOf('happy'); whoaUntil = performance.now() + 900; } } else play(actions.idle, 0.3);
         const started = phaseAt;
         stage.animate(() => phase === 'react' && performance.now() - started < 240);
