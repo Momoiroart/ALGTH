@@ -15,7 +15,9 @@ vi.mock('./cast3d.ts', () => ({ loadCast: vi.fn(), loadModel: vi.fn() }));
 vi.mock('./stage3d.ts', () => ({ createStage: vi.fn() }));
 
 async function geometryAsset(name: string) {
-  const bytes = readFileSync(new URL(`./island-assets/${name}.glb`, import.meta.url));
+  // The engine and cart are the shared models (A3: one pack for the login and the lesson); the rest are the lesson's own.
+  const shared: Record<string, string> = { 'train-engine': 'engine', 'train-cart': 'cart' };
+  const bytes = readFileSync(new URL(shared[name] ? `../../../../../packages/lantern-art/assets/models/${shared[name]}.glb` : `./island-assets/${name}.glb`, import.meta.url));
   const length = bytes.readUInt32LE(12), doc = JSON.parse(bytes.toString('utf8', 20, 20 + length));
   const bin = bytes.subarray(28 + length);
   delete doc.images; delete doc.textures; delete doc.samplers; doc.materials = [];
@@ -88,7 +90,7 @@ it('records the existing Low cap defect, using actual shipped four-car assets ra
   const api = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, urls, vi.fn(), vi.fn());
   api.update({ cars: ['A', 'K', 'F', 'C'], slot: 0, mood: 'idle', phase: 'idle', round: 1, stops: 0, ticket: '', cargo: ['A', 'B', 'C', 'D'], lanterns: ['', '', '', ''] });
   // The renderer double omits the shared stage's two-triangle Tao blob shadow.
-  expect(triangles(stage.scene) + 2).toBe(69_039);
+  expect(triangles(stage.scene) + 2).toBe(61_267);
   expect(triangles(stage.scene) + 2).toBeGreaterThan(60_000);
   api.dispose();
 });
@@ -164,7 +166,7 @@ it('preserves four cars, child cargo, detector timing, recovery and departure wi
 
 it('keeps the measured four-car cast plus the authored allocations within Low without reducing cars', () => {
   const fixed = triangles(assets.tao!.scene) + triangles(assets['train-engine']!.scene) + 4 * triangles(assets['train-cart']!.scene);
-  expect(fixed).toBe(44_095);
+  expect(fixed).toBe(36_323);
   // Authoring contract, not acceptance of a future GLB: 14k environment, four150tri crates + one150tri lamp,
   // two shadow triangles and 1k spare visual FX. Actual final GLB must be checked before URL activation.
   expect(fixed + 14_000 + 5 * 150 + 2 + 1_000).toBeLessThanOrEqual(60_000);
