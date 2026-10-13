@@ -55,14 +55,20 @@ export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.
   const sky = paintedSky(); if (sky) { scene.background = sky; owned.push(sky); }
   const detail = groundDetail(); if (detail) owned.push(detail);
   const made = celMaterials(scene, toon);
+  // Each light, the fog and the sky keep their dusk values beside the bright ones, so celMood can move between them.
+  const keep = (light: THREE.Light) => { const hemi = light as THREE.HemisphereLight; light.userData.celDusk = { intensity: light.intensity, color: light.color.clone(), ground: hemi.groundColor?.clone() }; };
   if (brighten) scene.traverse(node => {
     const light = node as THREE.Light;
-    if ((light as THREE.DirectionalLight).isDirectionalLight) { light.intensity *= 1.7; light.color.lerp(new THREE.Color(0xfff2dc), 0.45); }
-    if ((light as THREE.HemisphereLight).isHemisphereLight) { const hemi = light as THREE.HemisphereLight; hemi.intensity *= 1.25; hemi.color.lerp(new THREE.Color(0xeaf4ff), 0.4); hemi.groundColor.lerp(new THREE.Color(0xb8a98a), 0.45); }
+    if ((light as THREE.DirectionalLight).isDirectionalLight) { keep(light); light.intensity *= 1.7; light.color.lerp(new THREE.Color(0xfff2dc), 0.45); }
+    if ((light as THREE.HemisphereLight).isHemisphereLight) { keep(light); const hemi = light as THREE.HemisphereLight; hemi.intensity *= 1.25; hemi.color.lerp(new THREE.Color(0xeaf4ff), 0.4); hemi.groundColor.lerp(new THREE.Color(0xb8a98a), 0.45); }
+    if (light.userData.celDusk) { const hemi = light as THREE.HemisphereLight; light.userData.celDay = { intensity: light.intensity, color: light.color.clone(), ground: hemi.groundColor?.clone() }; }
   });
+  const fogDusk = scene.fog && { color: scene.fog.color.clone(), density: (scene.fog as THREE.FogExp2).density, near: (scene.fog as THREE.Fog).near, far: (scene.fog as THREE.Fog).far };
   if (scene.fog instanceof THREE.Fog) { scene.fog.near *= 2.2; scene.fog.far *= 2.2; }
   else if (scene.fog instanceof THREE.FogExp2) scene.fog.density *= 0.4;
   if (scene.fog && sky) scene.fog.color.set(SKY_HORIZON);
+  if (fogDusk && scene.fog) scene.userData.celFog = { dusk: fogDusk, day: { color: scene.fog.color.clone(), density: (scene.fog as THREE.FogExp2).density, near: (scene.fog as THREE.Fog).near, far: (scene.fog as THREE.Fog).far } };
+  if (sky) scene.userData.celSky = sky;
 
   // Ground: a large, flat, untextured surface (the island's grass, a field, a path) gets the detail in world space.
   scene.updateMatrixWorld(true);
@@ -118,6 +124,38 @@ export function celMaterials(root: THREE.Object3D, toon: (color: number) => THRE
 
 /** The painted dusk sky (the islands keep their dusk story, but bright): deep blue at the top to warm peach at the horizon. */
 const SKY_TOP = '#4f6bd8', SKY_MID = '#8aa6ef', SKY_HORIZON = '#ffd2ae';
+/** The gloomy end of celMood: the islands' old moon-blue dusk (dusk.ts), in the cel look. */
+const GLOOM_TOP = '#27386b', GLOOM_MID = '#5d6aa3', GLOOM_HORIZON = '#c9a9b4';
+const paintSky = (canvas: HTMLCanvasElement, top: string, mid: string, horizon: string) => {
+  const g = canvas.getContext('2d'); if (!g) return;
+  const sky = g.createLinearGradient(0, 0, 0, canvas.height); sky.addColorStop(0, top); sky.addColorStop(0.55, mid); sky.addColorStop(1, horizon);
+  g.fillStyle = sky; g.fillRect(0, 0, canvas.width, canvas.height);
+};
+/**
+ * The cel look's mood (the Owner 13 Oct: "start gloomy like before ... when you procede a pogress on task. it get more
+ * brighter ... cel-shading gloomy"): 0 is the old moon-blue dusk (its lights, haze and sky), 1 the bright cel look, in
+ * between a blend. Real-time: lights, fog, sky and exposure move; materials stay the cel toon. Needs stylizeScene first.
+ */
+export function celMood(scene: THREE.Scene, renderer: THREE.WebGLRenderer, t: number): void {
+  const k = Math.min(1, Math.max(0, t)); const mix = (a: THREE.Color, b: THREE.Color, out: THREE.Color) => out.copy(a).lerp(b, k);
+  scene.traverse(node => {
+    const light = node as THREE.Light; const dusk = light.userData.celDusk, day = light.userData.celDay; if (!dusk || !day) return;
+    light.intensity = dusk.intensity + (day.intensity - dusk.intensity) * k; mix(dusk.color, day.color, light.color);
+    const hemi = light as THREE.HemisphereLight; if (hemi.isHemisphereLight && dusk.ground) mix(dusk.ground, day.ground, hemi.groundColor);
+  });
+  const fog = scene.userData.celFog;
+  if (fog && scene.fog) {
+    mix(fog.dusk.color, fog.day.color, scene.fog.color);
+    if (scene.fog instanceof THREE.FogExp2) scene.fog.density = fog.dusk.density + (fog.day.density - fog.dusk.density) * k;
+    else if (scene.fog instanceof THREE.Fog) { scene.fog.near = fog.dusk.near + (fog.day.near - fog.dusk.near) * k; scene.fog.far = fog.dusk.far + (fog.day.far - fog.dusk.far) * k; }
+  }
+  const sky = scene.userData.celSky as THREE.CanvasTexture | undefined;
+  if (sky?.image instanceof HTMLCanvasElement) {
+    const at = (a: string, b: string) => `#${new THREE.Color(a).lerp(new THREE.Color(b), k).getHexString()}`;
+    paintSky(sky.image, at(GLOOM_TOP, SKY_TOP), at(GLOOM_MID, SKY_MID), at(GLOOM_HORIZON, SKY_HORIZON)); sky.needsUpdate = true;
+  }
+  renderer.toneMappingExposure = 0.92 + 0.38 * k;
+}
 export function paintedSky(): THREE.CanvasTexture | null {
   const canvas = typeof document === 'undefined' ? null : document.createElement('canvas'); const g = canvas?.getContext('2d');
   if (!canvas || !g) return null;

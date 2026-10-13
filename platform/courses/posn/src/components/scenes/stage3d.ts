@@ -10,7 +10,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { celShade, lookRenderer, pageLook, softRamp, stylizeScene, type Look } from '@algorithmics/stage3d/look';
+import { celMood, celShade, lookRenderer, pageLook, softRamp, stylizeScene, type Look } from '@algorithmics/stage3d/look';
 import { freeLook, livingWorld, type LivingWorld, type WorldOptions } from '@algorithmics/stage3d/world';
 
 export type { Tier } from '@algorithmics/stage3d';
@@ -32,6 +32,8 @@ export interface Stage {
   world(options: Omit<WorldOptions, 'tier' | 'camera'>): LivingWorld;
   /** Eases the view up by `pitch` radians (0: the play view), over `ms`: a finale looks up at the sky. */
   tilt(pitch: number, ms?: number): void;
+  /** The cel look's mood, 0 gloomy dusk to 1 bright, eased over `ms` (no-op in the classic look). */
+  mood(t: number, ms?: number): void;
   toon(color: number): THREE.MeshToonMaterial;
   /** A soft round shadow under `target`, following it every frame. */
   shadow(target: THREE.Object3D, radius: number): void;
@@ -97,7 +99,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   };
   placeCamera();
 
-  const worlds: LivingWorld[] = []; let worldAt = 0; let tiltId = 0;
+  const worlds: LivingWorld[] = []; let worldAt = 0; let tiltId = 0; let moodNow: number | null = null, moodId = 0;
   const listeners: (() => void)[] = [];
   const tierListeners: ((tier: Tier) => void)[] = [];
   const loop = createRenderLoop({
@@ -115,6 +117,13 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   return {
     scene, camera, renderer, root, look: style, get tier() { return loop.tier; }, toon,
     zoom(scale) { zoomBy = scale; },
+    mood(to, ms = 1400) {
+      if (style !== 'cel') return;
+      // Before the restyle (the probe) only the value is kept; the restyle applies it.
+      if (!stylized || moodNow === null || ms <= 0) { moodId++; moodNow = to; if (stylized) { celMood(scene, renderer, to); loop.wake(); } return; }
+      const from = moodNow, start = performance.now(); const id = ++moodId;
+      loop.animate((_, now) => { if (id !== moodId) return false; const t = Math.min(1, (now - start) / ms); moodNow = from + (to - from) * ease(t); celMood(scene, renderer, moodNow); return t < 1; });
+    },
     tilt(to, ms = 1200) {
       const from = raised, start = performance.now(); const id = ++tiltId;
       loop.animate((_, now) => { if (id !== tiltId) return false; const t = Math.min(1, (now - start) / ms); raised = from + (to - from) * ease(t); placeCamera(); return t < 1; });
@@ -150,6 +159,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
       if (style === 'cel' && !stylized) {
         stylized = true; const high = loop.tier === 'high';
         restyled = stylizeScene(scene, toon, high);
+        if (moodNow !== null) celMood(scene, renderer, moodNow);
         if (high) {
           renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
           const width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;

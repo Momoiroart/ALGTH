@@ -517,6 +517,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       // It only ever thins (review: a look-again round that lowered the share thickened the fog, punishing a wrong value).
       const share = next.rounds.length ? next.rounds.filter(each => each.sprout).length / next.rounds.length : 0;
       if (firstFog || !next.rounds.length) { thin = share; pushes = 0; } else if (changed && (phase === 'react' || phase === 'idle')) thin = Math.max(thin, share);
+      // The garden's mood follows the same settled share (the Owner 13 Oct: "start gloomy ... it get more brighter"): the cel
+      // dusk at the start, most of the way bright as plots grow, fully bright when the fog lifts (below).
+      if (!lifted) stage.mood(thin * 0.75, firstFog ? 0 : 1600);
       const lastK = (open.at(-1)?.row ?? next.given) - next.given;
       const pushed = changed && phase === 'react' && director.verdict === 'fits';
       // Each fitting react also leaves a lasting step back and a little less fog (capped), so a push never just bounces.
@@ -536,6 +539,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
         });
         // With the fog gone the sun comes up behind the garden (cel look), slower than the fog leaves.
         // The view looks up to the clear sky as it rises.
+        stage.mood(1, 2400);
         if (living) { stage.tilt(0.3, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
         const grown = open.filter(each => rounds.get(each.row)?.sprout);
         if (activity) { finaleActivity = activity.batch('lantern', grown.length); lanterns.add(finaleActivity.root); }
@@ -547,7 +551,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
           stage.animate((_, now) => { if (gen !== liftGen) return false; if (now < at) return true; const t = Math.min(1, (now - at) / 900); if (lantern) { lantern.visible = true; lantern.position.y = .6 + t * 1.6; } else batch?.set(k, each.spot.x, .6 + t * 1.6, each.spot.z); return t < 1; });
         });
       } else if (goal !== 'reached' && goal !== 'held' && lifted) {
-        lifted = false; liftGen++; waveNext = false; if (living) { living.revealSun(0); stage.tilt(0, 600); } fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
+        lifted = false; liftGen++; waveNext = false; stage.mood(thin * 0.75, 600); if (living) { living.revealSun(0); stage.tilt(0, 600); } fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
         fogSprites.forEach(each => { each.material.opacity = fogShown; each.scale.set(each.userData.size, each.userData.size * 0.62, 1); }); finaleActivity?.dispose(); finaleActivity = undefined; lanterns.clear();
       }
       if (rebased && goal === 'reached' && lifted && !finaleActivity) {
