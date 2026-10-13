@@ -3,15 +3,16 @@ import { createHash } from 'node:crypto';
 import { expect, it } from 'vitest';
 
 const base = new URL('../../auth/journey/assets/', import.meta.url);
+const legacy = new URL('../../../../../../art/legacy-inputs/journey/', import.meta.url);
 function mesh(file: string) {
-  const bytes = readFileSync(new URL(file, base));
+  const bytes = readFileSync(new URL(file, file.startsWith('props-r3/') ? legacy : base));
   const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8')) as {
     accessors: { count: number }[]; meshes: { primitives: { indices: number }[] }[];
   };
   const primitives = json.meshes.flatMap(item => item.primitives);
   return { bytes: bytes.length, triangles: primitives.reduce((sum, item) => sum + json.accessors[item.indices]!.count / 3, 0), calls: primitives.length };
 }
-it.each(['wun', 'tumtum', 'tao'])('%s atlas uses the delivered blobs and bounds detailed scenery, not navigable units', friend => {
+it.each(['wun', 'tumtum', 'tao'])('%s historical atlas source pack retains its original geometry bounds', friend => {
   const islands = ['props-r3/meadow.glb', 'props-r3/garden.glb', 'props-r3/beacon.glb', 'props-r3/dock.glb', 'props-r3/train.glb'].map(mesh);
   const actor = mesh(`characters-r2/${friend}.glb`), boat = mesh('runtime/boat.glb');
   const maxTriangles = Math.max(...islands.map(item => item.triangles)), maxCalls = Math.max(...islands.map(item => item.calls));
@@ -30,7 +31,7 @@ it('ships every atlas still with the current original model and encoded-image fi
   };
   for (const name of ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon']) {
     const row = manifest.assets[name]!;
-    const model = readFileSync(new URL(`props-r3/${name}.glb`, base));
+    const model = readFileSync(new URL(`props-r3/${name}.glb`, legacy));
     const image = readFileSync(new URL(`props-r3/maps/${row.file}`, base));
     expect(createHash('sha256').update(model).digest('hex')).toBe(row.modelSha256);
     expect(createHash('sha256').update(image).digest('hex')).toBe(row.sha256);

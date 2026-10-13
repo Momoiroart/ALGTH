@@ -12,6 +12,10 @@ The generic journey generators already accept an explicit `--assets` / `--out` d
 
 The revised Wun generator `scripts/art/characters-r2/simple.py` directly references the relocated Wun input. Old native `.blend` files and source provenance JSON remain with their GLBs. No source model or artwork was erased.
 
+## Props source pack
+
+All seven app-side props-r3 GLBs are archived here: dock, meadow, garden, train, fog, beacon and station-library. None is selected by the current model manifest. The live map images and original app-side manifest remain unchanged; the duplicate archived manifest keeps the source pack self-contained. The map encoder accepts `--models` (defaults to this archive), and the checker still verifies Claude's unchanged POSN station-library copies against the same source hash. Historical chart/source budget checks now name the archived pack explicitly; they are not presented as current-world budgets.
+
 ## Remaining shared dependency
 
-`props-r3/maps` is live through chart learning art. Its original model-source hash relationships remain checked, so props-r3 models stay until map provenance is separated and Claude A8 removes the live POSN station-library fallback plus `props-r3/check.mjs` cross-pack checks. No station fallback source was changed in this task. A3 separately owns replacement train/explorer package references. The old shared Tumtum depends on Claude integrating revised sprite sheets.
+`props-r3/maps` is live through chart learning art. Its original model-source hash relationships remain checked against this archive. Claude A8 still owns removal of the live POSN station-library fallback plus the cross-pack checks in `props-r3/check.mjs`; app-side props relocation does not remove that fallback. No station fallback source was changed in this task. A3 separately owns replacement train/explorer package references and integration-dependent old delivery copies. The old shared Tumtum depends on Claude integrating revised sprite sheets.

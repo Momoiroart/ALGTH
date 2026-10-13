@@ -1,7 +1,7 @@
 """Original Lantern Isles prop family. Blender 4/5, no remote assets or textures.
 
 blender -b -t 4 --factory-startup --python-exit-code 3 --python build_props.py --
-  --out apps/web/src/features/auth/journey/assets/props-r3 --review REVIEW_DIR
+  --out art/legacy-inputs/journey/props-r3 --review REVIEW_DIR
 Author in Z-up metres; glTF export converts to Y-up. Static geometry is merged
 by material after the editable .blend milestone has been saved.
 """

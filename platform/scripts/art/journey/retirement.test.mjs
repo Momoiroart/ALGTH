@@ -24,3 +24,10 @@ it('keeps revised generation and overnight references on retained source inputs'
   expect(mok.path).toBe('art/legacy-inputs/journey/runtime/mok.glb');
   expect(existsSync(new URL(mok.path, platform))).toBe(true);
 });
+it('archives every unselected prop model while keeping live maps and their source pins', () => {
+  expect(readdirSync(new URL('props-r3/', delivery)).filter(name => name.endsWith('.glb'))).toEqual([]);
+  const manifest = JSON.parse(readFileSync(new URL('props-r3/manifest.json', delivery), 'utf8'));
+  expect(readFileSync(new URL('props-r3/manifest.json', archive), 'utf8')).toBe(readFileSync(new URL('props-r3/manifest.json', delivery), 'utf8'));
+  for (const row of Object.values(manifest.assets)) expect(existsSync(new URL('props-r3/' + row.file, archive))).toBe(true);
+  for (const name of ['meadow','garden','train']) expect(existsSync(new URL(`props-r3/maps/${name}.webp`, delivery))).toBe(true);
+});

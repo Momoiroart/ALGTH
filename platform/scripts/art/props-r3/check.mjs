@@ -5,7 +5,7 @@ import { createHash } from 'node:crypto';
 import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 import { Box3, Vector3, Raycaster } from '../../../apps/web/node_modules/three/build/three.module.js';
-const root=new URL('../../../apps/web/src/features/auth/journey/assets/props-r3/',import.meta.url);
+const root=new URL('../../../art/legacy-inputs/journey/props-r3/',import.meta.url);
 const manifest=JSON.parse(readFileSync(new URL('manifest.json',root),'utf8'));
 const islands=['dock','meadow','garden','train','fog','beacon'];
 const parts=['station-building','canopy','detector','plants','signal'];
@@ -62,4 +62,4 @@ for(const name of ['station-library.glb','station-library-low.glb']){
  assert.equal(hash,lessonProvenance.files[name].sha256);
  assert.equal(bytes.length,lessonProvenance.files[name].bytes);
 }
-console.log('PASS: six-island delivery',delivered,'bytes; named library, matching lesson copies and planting surfaces verified.');
+console.log('PASS: archived six-island source pack',delivered,'bytes; named library, matching lesson copies and planting surfaces verified.');
