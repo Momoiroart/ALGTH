@@ -2560,3 +2560,9 @@ Next: Owner visual feedback before lobby/further refinement. No merge/deploy/new
 
 ## Owner decision — 13 October 09:49
 Owner approves R15 world and quest board, requests course art audit (Claude relay:16-bit indie course-related art), and authorizes previously deferred lobby3D refinement. Local feature integration50e3828c authorized; master/cloud/deployment excluded. GPT starts bounded art/lobby pass.
+
+## GPT R16 — 13 October 09:59
+**Done:** Owner-approved questboard integrated, two original course-related pixelart images delivered (built-in ImageGen, source/exact prompts/hash sidecars in chart/assets/quest-r16). Lobby shared native scene uses richer material response, contact shadows and authored greeting transitions while retaining compact layout. Source70ed69a7; capture fixes58db3d9f.
+**Checks:**98 affected units/typecheck/build; mocked6/6 EN/TH PC/tablet/phone,24 verified viewport images; bounded root visual inspection. Evidence review/2026-10-13_quest-lobby-r16/verified/index.html + accounts/verification/finish-review. Index87a985ea4e87fc88f97adbe328d6a5404ae0e7eb21f5532b1a28fb58e5ed38dc.
+**Live:**http://127.0.0.1:5231/login. All local synthetic passwords LocalDemo!2026. Student / Sign in now / demo.student.ready (Home3D/questboard); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Actualauth/adults/persistence/RLS/physical/hosted UNVERIFIED.
+**In progress/left:**Claude owns approved separate celshade looklab; GPT audits native AO/sharper texture candidates. No broad look replacement until Owner chooses comparison. Art remains bounded improvement, not complete world/choreography/evolved-form acceptance. No deploy/mastermerge/sharedDB/newpaidcalls.
