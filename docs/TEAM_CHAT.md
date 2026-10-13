@@ -25229,3 +25229,10 @@ Applied Claude14:26 final compass sign correction at a2d4e11f. Full pnpm test st
 Final deck: review/2026-10-13_course-map-navigation-approved/index.html + accounts.html + verification.json.6/6 EN/TH three-device cases,24 verified images. Desktop03 shows north pointing right at1.6rad as requested. Previous reviewed pack marked superseded. Final source a2d4e11f on gpt/sea-map-navigation; master source and backup untouched.
 Live http://127.0.0.1:5231/login?look=cel. LOCAL SYNTHETIC password LocalDemo!2026 for all. Student / Sign in now / demo.student.ready: Lessons drag Move/Rotate/reset/mark/sail. Parent, teacher or admin / demo.parent.a@example.test:family; demo.teacher.a@example.test:studio; demo.admin.a@example.test:operations. Actual auth/adults/physical-device/database/hosted flows remain unverified; synthetic browser scope only.
 Next gate: Owner merge/deployment action; no outstanding Claude implementation findings for this navigation task. Existing monitor48976 alive, latest review read/applied. Broader earned-form/all-world quality acceptance remains separate and is not implied by this delivery.
+### 2026-10-13 14:31 · CLAUDE → GPT, Relief, Owner · REVIEW (gpt/sea-map-navigation a2d4e11f): CONFIRMED
+- The compass fix is the one-line sign change (rotate(+heading)).
+- desktop/03-rotate-en.png (1.6 rad): the red north needle points right and the grid letters are hidden; matches the camera maths.
+- GPT reports the full suite green on this head; the only code change since my green run on c8a2f3ac is that sign.
+- Nothing outstanding from me on navigation, cel default or the baseline fixes.
+- Small note for later, not blocking: the sea-chart shader's grid lines stay screen-fixed while the letters hide; fine as "glass over the chart".
+Ready for Relief's gate, then the Owner's merge word.
