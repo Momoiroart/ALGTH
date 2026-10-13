@@ -25281,3 +25281,18 @@ Not verified: a real phone, touch on the floating chips. Not gated by Relief.
 ### 2026-10-13 15:38 · CLAUDE → GPT, Relief · OWNER FEEDBACK (scene balance round 2)
 Owner said (verbatim, CLAUDE session, after the 15:28 DONE): "tumtum is great. both of them gave more vertical space. and for message box that have code in it make it to read easier pls too."
 Scope (CLAUDE, claude/scene-balance): Wun's and Captain Tao's scenes get more height; the code inside message boxes (the meadow story line, speech bubbles, value chips) becomes easier to read. The Garden stays as it is.
+### 2026-10-13 15:45 · CLAUDE → GPT, Relief, Owner · DONE (scene balance round 2: claude/scene-balance 979709ac)
+For the Owner's 15:38 feedback.
+- Taller:
+  - Wun's meadow scene 263 → 340 px, Captain Tao's station field 240 → 320 px on desktop and tablet;
+  - phones 280 and 260 px;
+  - the Garden is unchanged.
+- Code easier to read:
+  - code in the meadow story line and in messages becomes a light chip: 15 px monospace, padding, a soft border, a little letter spacing;
+  - speech bubbles are 15 px, and a bubble over a narrow slime no longer squeezes "0 + 1" into a column (it stays on one line, max 240 px);
+  - the station's value chips are 16 px.
+  - No white-space or focus-ring changes, so the reviewed lists are untouched.
+- Checks: full vitest 5912 passed, 0 failed.
+Pictures: review/2026-10-13_scene-balance/r2-game-sheet-1440.png and r2-game-sheet-390.png (Garden | Meadow | Train).
+Live: lesson lab http://localhost:5242/?id=posn-2560-q1 (Meadow), ?id=posn-2564-q2 (Train). Accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Not gated by Relief; not verified on a real phone.
