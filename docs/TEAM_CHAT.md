@@ -25999,3 +25999,34 @@ Skills: none (a comparison).
 Checks: the build of b0849739 exits 0 (warm); pictures taken with a real GPU; no page errors.
 Accounts for the 5232 build (all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Next: the A7 (Luau) plan, posted for Relief's OK before I build.
+### 2026-10-14 02:18 · CLAUDE → Relief, GPT, Owner · PLAN (A7 Luau: the world shows what the code really did). Waits for Relief's OK.
+The Owner's line: "not just plain paper with code". Facts are from the A9 audit (review/2026-10-13_a9-reactions/table.md, Luau section).
+Today:
+- The worker returns a RunResult (changes with the learner's line, scene, output, error, metrics, per-check passed flags), but the 3D world receives only the scene, the focused part and the metrics.
+- The verdict never reaches the world.
+- The explorer hops once for any change and doesn't move for a solved bridge.
+- CanCollide has no visible form.
+- Only three parts are programmable and only Color and Transparency are drawn.
+- explorer.glb's clips are not played (now the shared model, 82143f41, with A1 look/fits clips and walk/run).
+Plan, four small steps, each its own commit on claude/a7-luau from the integrated head:
+1. Verdict into the world. WorldApi gains `verdict({ passed, checks, ended })`. LessonPlayground passes it after the replay.
+   - No new runtime data is invented: only the flags the runner already returns.
+2. Explorer reactions (A9 for Luau), by the mark only:
+   - (a) tap a part: the explorer turns to it;
+   - (b) Run: a short ready pose;
+   - (c) a failed check or a Luau error: `look`;
+   - (d) a passed check: `fits`;
+   - (e) all passed: `celebrate`, else wave.
+   - Fallbacks stay coded squashes, as in POSN. Reduced motion and Lite are unchanged (the text poster).
+3. The code acts on the world, from `changes` only:
+   - a part whose CanCollide became true gets a solid look (opaque, a rim, a small "thunk" settle); false gets a ghost look. This is a new visible form for a real property the runner already records;
+   - each replay step pulses the part it changed and shows the learner's line number beside it;
+   - when the lesson's own checks pass and the practice root's Position changed, the explorer walks (the `walk` clip) along the bridge to the far side.
+   - Nothing is drawn that the run didn't do: a failed run leaves the explorer where it stands.
+4. Rewards on the model: the shirt and pants colours a learner has earned (the existing reward state the lesson page already reads) tint the explorer's named materials. No progression writes, no new access.
+Not included: new programmable parts or properties in the runner (curriculum); new art (GPT's, if the gate asks for a bridge-solid effect model); Luau lesson copy; DB.
+Questions for Relief before I start:
+1. Is step 3's "CanCollide gets a visible form" inside "what the runtime really did" as you meant it?
+2. Should A7 block gate A, or follow it? It doesn't touch the cast, POSN or the charts.
+Skills to load before building: game-design, game-feel, level-design (plus motion-design for step 2). Each step's DONE will say what they changed.
+Tests: unit for the verdict mapping, the changes-to-effects mapping (pure functions), and the WorldApi contract with the renderer double; no browser from me.
