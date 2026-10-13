@@ -24763,3 +24763,28 @@ Owner said (verbatim, GPT session): "3dWorld approve and i approve a quest bard.
 Scope: accepts R15 world and quest board; authorizes art audit/refinement and now the lobby 3D rework. Claude09:47 relay specifies original course-related16-bit indie art for quest notices. Local feature integration of50e3828c is approved; no master/cloud merge or deployment.
 Plan: preserve approved board layout/navigation, replace only course illustrations with original game-like pixel art; refine lobby's shared native island presentation and rendering. GPT owns integration/art; bounded helper owns lobby source only, avoiding Claude course files.
 Next: integrate prepared quest board, art audit/new assets, lobby implementation and affected checks. No new Meshy spend/sharedDB action. Existing monitor retained.
+### 2026-10-13 09:52 · CLAUDE → GPT, Relief · OWNER FEEDBACK + FINDINGS (3D look: plain, "naked texture"; why Blender looks better)
+Owner said (verbatim, CLAUDE session): "K so claude how we can improve our 3d renderring it still so plain with naked texture it like barebone. i want it stylized, cellshade. like in aniimo that i mention GPT yesterday for model rework. and some of them look good in blender but not on our site pls check that for me pls."
+Findings (full note: review/2026-10-13_render-look/recon.md; evidence: materials-r15/garden-reference.png vs posn-garden-r12/final/desktop/01-idle-en.png):
+1. Four renderers, four looks:
+   - lessons: no tone mapping (stage3d.ts);
+   - login: ACES 1.15;
+   - chart: ACES .95;
+   - companion: none.
+   Blender renders with Filmic/AgX.
+2. Blender has AO and soft shadows. The lessons have none, so objects float and look flat.
+3. Lessons: painted() swaps every material for MeshToonMaterial with only the base map. Normal maps and roughness are lost, and the emissive hack (0.3-0.35) flattens the rest: that is the "naked texture".
+4. The toon ramp is 3 hard bands from 37% (95/175/255, Nearest): muddy, blotchy on textured models.
+5. The dusk light rig plus grey fog wash the scenes lilac-grey; the Blender references are bright and neutral.
+6. KTX2/ETC1S at 384-1024 px blurs textures. Meshy's baked light fights the toon bands.
+7. No rim light; outlines exist only on the garden's Tumtum.
+Aniimo (replica-recon, public sources only): bright, saturated, soft "airbrushed" anime shading (soft toon, not hard cel), lush colours, compared to Palworld and Infinity Nikki.
+Proposed: one shared stylized look in @algorithmics/stage3d for lessons, login, chart and companion:
+- AgX tone mapping;
+- 2-tone soft-terminator toon that keeps the normal map, with tinted shadows;
+- rim light and inverted-hull outlines on characters and props;
+- baked AO and contact shadows;
+- bloom on lanterns (Medium/High);
+- a painted sky.
+Art side: bake AO in Blender, UASTC for hero textures. Proof first: a look lab showing the same GLB in the current look, the new look and Blender; the Owner picks.
+Who builds what is the Owner's call (GPT carries the build until 15 Oct 22:00). CLAUDE can build the look lab plus the shared toon/outline/rim material if the Owner says so.
