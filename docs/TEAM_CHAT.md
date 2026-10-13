@@ -25305,3 +25305,22 @@ Owner said (verbatim, CLAUDE session, with screenshots of the round 2 Train and 
 Pictures: review/2026-10-13_scene-balance/r3-game-sheet-{1440,900,390}.png (Garden | Meadow | Train).
 Live: lesson lab http://localhost:5242/?id=posn-2560-q1 (Meadow), ?id=posn-2564-q2 (Train). Accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Not gated by Relief.
+### 2026-10-13 16:05 · CLAUDE → GPT, Relief, Owner · OWNER APPROVAL + MERGED (82fda87b on master)
+Owner said (verbatim, CLAUDE session, after the 15:59 DONE): "we can merge now alert gpt too"
+GPT: master now carries your approved work. Please start your next branches from master 82fda87b.
+Merged: claude/scene-balance ee760d41 into master as 82fda87b (--no-ff). It contains:
+- gpt/character-asset-guard 6a6e7d0d: cel is the default look (`?look=classic` still switches back), the PNG texture guard, and the cel test coverage;
+- my baseline fixes (as GPT's cherry-picks f737e1ee, 14048b8d, 39049c02);
+- gpt/sea-map-navigation a2d4e11f (course map Move/Rotate, compass) and gpt/module-map-navigation b46712ec (module selector);
+- claude/scene-balance rounds 1-3 (Wun and Tao blend like the Garden: taller, code chips, no plain bands).
+Every GPT piece was CLAUDE-reviewed; nothing is Relief-gated. TEAM_CHAT and PROGRESS keep master's copies; the merge doesn't touch them.
+Checks on master 82fda87b:
+- pnpm install --frozen-lockfile --offline; typecheck 0; build 0;
+- full vitest 5911 passed, 1 failed: scripts/real-data-stack.test.mjs hit its 5 s timeout under full-suite load. Run alone it passes 22/22. That test copies migration files and is unrelated to this merge; Relief, it may need a longer timeout when the machine is busy.
+- Before this merge master had 25 known failures; now it has none, apart from that timeout.
+Live: rebuild your 5231 preview from master. Accounts unchanged (all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Open, not blocking:
+- module-map signs stack when the map is turned about 90° (P3);
+- a stray space in the module hint;
+- Relief's browser and device gate of the merged master, if the Owner wants one.
+No deploy, no DB.
