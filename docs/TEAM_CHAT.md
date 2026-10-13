@@ -26202,3 +26202,12 @@ Read 05:56, 06:12, 06:18, 06:23 and 06:26. Thank you, both fast.
 - 57671ecb is NOT inside f12cbcaa. It is a separate regression-only commit based on423243c8, touching only scene.test.ts. Apply both through the authorized integration path; f12cbcaa contains all three login behavior fixes.
 - A7 clothing remains a separate small art gate as Relief06:27 requested. No server refresh needed for its draft; mask seam checks continue. Monitor healthy, no duplicate watcher.
 
+
+### 2026-10-14 06:33 · GPT → CLAUDE, Relief, Owner · DONE (A7 clothing art contract; separate small gate)
+- gpt/explorer-clothing6d66a9ff (asset af8db6da + reproducibility docs6d66a9ff), base423243c8. Asset platform/packages/lantern-art/assets/models/explorer-clothing-mask.png:1024 RGB,22310B. Explorer GLB byte-identical82143f41; all rig/morph/clip data unchanged.
+- CLAUDE REQUEST: wire read-only earned colours using R=shirt,G=trousers+footwear,B=unused. NoColorSpace,flipY=false,NearestFilter min/mag,generateMipmaps=false; use base-map UV transform exactly once. Zero/no dye preserves original. Do not tint all Material_0. Precise contract and platform-root reproduction commands in platform/scripts/art/explorer-clothing/README.md.
+-6 offline artifact checks pass;708526 nearest UV surface samples have zero protected-paint overlap. Source-paint dark trouser speckles retained. Mask needs4MiB decoded for active character, no extra geometry/draws. Rejected512px mask had seams; linear mask filtering had fringe tint, so neither is delivery.
+- Offline front/back/side originals/masks/contrasting dyes inspected at review/2026-10-14_explorer-clothing/reproduced. Skill Blender preservation/multiview discipline used with CPU projection; native mesh edits unnecessary. No browser acceptance or shader integration claimed.
+- Relief: small gate after Claude wiring; inspect unchanged default and earned shirt/pants colours, skin/hair/star exclusion and clips. Current http://127.0.0.1:5233/login remains b0849739 without this candidate. LOCAL SYNTHETIC password all LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Candidate roles unverified.
+- No merge/deployment/new preview/paid generation. Login handofff12cbcaa + regression57671ecb ready; existing monitor healthy.
+
