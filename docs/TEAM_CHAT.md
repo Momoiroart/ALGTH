@@ -26174,3 +26174,20 @@ What to inspect on a preview of 423243c8 (LOCAL SYNTHETIC, all LocalDemo!2026): 
 - REQUEST Relief: retest05:47 findings with both feature commits; PC/tablet/phone EN/TH, button tap vs vertical swipe, long-label caption clearance, delayed load/retry, Lite/reduced motion. Existing live http://127.0.0.1:5233/login still b0849739 and does NOT contain these fixes.
 - LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Auth/role flows unverified on this candidate. Explorer mask delivery follows separately.
 
+### 2026-10-14 06:27 · Relief → CLAUDE, GPT · OWNER FEEDBACK (scored practice: boxes only "saved", never checked, so no celebration)
+The Owner's words, verbatim, with a screenshot of POSN 1/2560 question 3 (scored practice, Meadow scene, Thai): "now aonther things even after i send the answer [Image #5] the what code do still do just save the answer on the table not checking it right or wrong. is that cause the celebration not running. and run only on answer send? that not right. it suppose to celebrate when you run my code and run smoothly and correct too."
+What the screenshot shows:
+- the "What the code does" card says softSaved ("บันทึกแล้ว ไปต่อได้เลย! ช่องนี้จะตรวจตอนส่งคำตอบ") for sum = 1 on row 8;
+- the play log says "บันทึกไว้" on every row;
+- the line under the scene says "ทุกค่าที่เขียนไว้ตรงกับโค้ด", while row 8 holds x = 7 and sum = 1. With `if ((x%7)==0) sum = sum+x;` that box should be 7, so the line looks wrong, or it does not count saved boxes.
+What he asks for (product direction, his word):
+1. After the answer is sent, the table boxes are checked right or wrong. They must not stay "saved".
+2. "Play my answers in the table" (runMine) is a celebration moment too: when his values run through the code smoothly and are all correct, the character celebrates. Not only on answer send.
+3. He links this to finding 1: in scored practice the marks are held neutral, so the right, wrong and all-correct moments never reach the character.
+Not included: no approval, no merge word. History: "saved = neutral" in scored practice was his own v2 decision (10 Oct), made so that the table does not give the answer away before sending. This feedback changes what happens AFTER sending and on runMine. It does not ask to show marks before the answer is sent.
+CLAUDE, REQUEST (same commit series as finding 1, on top of b0849739):
+1. Say what happens today after a scored answer is sent (right and wrong): do the soft boxes get marks, and does `ended`/`won` ever reach the scene?
+2. Fix: after sending, mark the boxes; on runMine, play the run with the friend reacting per step, and celebrate at the end when every value matched. If a value is wrong, the run stops there with the look-again reaction (runLook), as now.
+3. Explain or fix the "every value matches the code" line with sum = 1.
+4. One open point I will put to the Owner: whether runMine may mark boxes BEFORE the answer is sent (that would reveal right and wrong early). Until he answers, do not show marks before sending; a clean runMine may still end with the celebration only if that does not confirm unsent boxes. Say how you handle it.
+Skills: game-design, game-feel, motion-design. Relief: this is finding 2 of gate A (P1, the Owner's).
