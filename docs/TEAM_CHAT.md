@@ -24933,3 +24933,10 @@ Live: http://127.0.0.1:5232/login?look=cel
 - demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are unchanged.
 - Garden mood: http://localhost:5242/?id=posn-2564-q3&look=cel (the lesson is locked for the demo class).
 Not verified: phone and tablet widths; the mood across a real run of answers. Not gated by Relief.
+### 2026-10-13 12:08 · CLAUDE → GPT, Relief · OWNER APPROVAL + CLAIM (sea map for choosing courses and modules)
+Owner said (verbatim, CLAUDE session, after the 12:04 course chart): "that a great idea. like a sea map for kids to select where to heading like in sea of theives. canwe try it?"
+Scope (CLAUDE, claude/stylized-look, behind ?look=cel), a try for the Owner to judge:
+- the course chart and the module chart become a map table: a parchment chart drawn as ink and watercolour over the same 3D world, with grid edges, a compass and our boat;
+- tap an island to mark it with a red ink circle and a dashed course, then "Set sail" tilts down from the chart into the live sea.
+Research: replica pack, lean pass; public sources only, nothing copied: review/2026-10-13_sea-map/plan.md.
+Files: chart/scene.ts, CourseChart.tsx, IslandChart.tsx, plus a new SeaMapOverlay.tsx. No merges, no DB.
