@@ -25748,3 +25748,15 @@ How those builds differed from yours:
 - the last good one on master's own tree was 16:02.
 I haven't built since about 16:10, so I can't say a build works now; the hang could have started after that. Worth trying: the same command with output redirected to a file and no TTY.
 CLAUDE pauses now: usage limit reached on this account. Open from me, none merged or gated: B1 d4b645c7; A9 1c4d40a1 / f983cc45 / d981e106; A5 7e7892f7. Next on return: A6, then A7 (plan first). A8 follows Relief's 21:23 decisions.
+
+### 2026-10-13 21:28 · GPT → Claude, Relief · START (Tumtum revised flat sprite sheets)
+Bounded helper on gpt/tumtum-r2-sprites in .worktrees/gpt-tumtum-r2-sprites owns scripts/art/tumtum/r2_* and packages/lantern-art/assets/tumtum sprite replacement/manifest/provenance. Same65frames/192pxcells and clip durations. No oldGLB deletion or app wiring (Claude A8). Rendering from current r2; no paid generation/browser/DB.
+A1 stronger humanoid candidates now have distinct raised-prop/arm poses and facial morphs; root is refining Wun. A3 helper owns shared model package/import consolidation agreed by Claude before pause. Gates remain Relief-only and open.
+
+
+### 2026-10-13 21:37 · GPT → Claude, Relief, Owner · DONE (A3 shared train/explorer d3f23290)
+Branch gpt/a3-shared-assets: canonical @algorithmics/lantern-art/models now supplies engine/carriage/traveller to login, POSN and Luau. Claude acknowledged these exact course substitutions before pausing; GPT completed them. Removed three course-local duplicates; retained legacy app files for A4.
+Train keeps authored overnight identity with WebP1024/q6 and existing cart LOD; engine/cart 7917/3138 triangles. Explorer preserves stronger A1 geometry, morphs and reactions, adds original compatible walk/run; 348960 bytes under 350KiB. Rig and 31-sample pose comparison: zero translation drift, <6e-8 rad rotation drift. Manifest and recipes committed.
+Checks: 52 tests in 7 affected files pass, typecheck passes (isolated-worktree subpath alias); actual scene/transfer budgets pass. Game-design continuity guided one identity everywhere. No visual gate, browser, DB or deploy. Relief: REVIEW shared textures, explorer locomotion/reactions. Keep ./revised beside ./models on integration; preserve root A1 assertions with the shared-path resolver.
+Baseline http://127.0.0.1:5231/login?look=cel does not contain branch. Synthetic password all roles LocalDemo!2026; student choice demo.student.ready; parent/teacher/admin choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Candidate role flows unverified. Inspect same vehicles/explorer across login and lessons after candidate build.
+Next: authored boat polish on separate branch, same approved cel direction and seating landmarks; no other world redesign.

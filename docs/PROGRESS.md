@@ -2611,3 +2611,7 @@ Live http://127.0.0.1:5231/login?look=cel. All LOCAL SYNTHETIC passwords LocalDe
 - In progress: Relief visual gate; Claude A9 event wiring/Tumtum transitions. GPT next A2 earned forms, then A3 worlds/shared props, A4 cleanup. B2 helper investigating build hang.
 - Decisions: approved cel direction retained; no paid calls, merges or deploy. Baseline URL http://127.0.0.1:5231/login?look=cel does not yet include A1. Synthetic roles/password and evidence limits in TEAM_CHAT A1 handoff.
 
+
+### 2026-10-13 21:37 · GPT A3 shared assets candidate
+Done: gpt/a3-shared-assets d3f23290 consolidates train/explorer across login/POSN/Luau;52 focused tests/typecheck pass. Canonical provenance: platform/packages/lantern-art/assets/models/README.md. Left: Relief visual gate and Owner integration; authored boat polish follows. No merge/deploy. Live baseline and all-role synthetic handoff in TEAM_CHAT 2026-10-13 21:37; candidate not live, role flows unverified.
+
