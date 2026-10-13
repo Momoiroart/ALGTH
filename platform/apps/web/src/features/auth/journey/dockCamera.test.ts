@@ -9,7 +9,9 @@ import { disposeModels } from './models';
 
 // Keep real geometry, skin and clips; omit image decoding for this CPU-only check.
 async function geometryOnly(file: string) {
-  const bytes = readFileSync(new URL(`./assets/${file}`, import.meta.url));
+  const bytes = readFileSync(file === 'shared/explorer.glb'
+    ? new URL('../../../../../../packages/lantern-art/assets/models/explorer.glb', import.meta.url)
+    : new URL(`./assets/${file}`, import.meta.url));
   const length = bytes.readUInt32LE(12), doc = JSON.parse(bytes.subarray(20, 20 + length).toString());
   const binary = bytes.subarray(28 + length);
   delete doc.images; delete doc.textures; delete doc.samplers; doc.materials = [];
@@ -25,7 +27,7 @@ async function geometryOnly(file: string) {
 let hull: GLTF, traveller: GLTF, dock: GLTF;
 beforeAll(async () => {
   [hull, traveller, dock] = await Promise.all([
-    geometryOnly('runtime/boat.glb'), geometryOnly('traveller/traveller.glb'), geometryOnly('island-world-r12/dock.glb'),
+    geometryOnly('runtime/boat.glb'), geometryOnly('shared/explorer.glb'), geometryOnly('island-world-r12/dock.glb'),
   ]);
 });
 afterAll(() => disposeModels([hull.scene, traveller.scene, dock.scene]));

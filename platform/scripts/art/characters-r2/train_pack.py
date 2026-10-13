@@ -3,7 +3,7 @@ import argparse,hashlib,json,subprocess
 from pathlib import Path
 ap=argparse.ArgumentParser();ap.add_argument('--derived',type=Path,required=True);ap.add_argument('--gltfpack',type=Path,required=True);o=ap.parse_args()
 platform=Path(__file__).resolve().parents[3]
-target=platform/'apps/web/src/features/auth/journey/assets/train-r2';target.mkdir(exist_ok=True)
+target=platform/'art/legacy-inputs/journey/train-r2';target.mkdir(parents=True,exist_ok=True)
 report={'reason':'Overnight revised engine/open cart, painted atlas at 512px for engine and repeated carts for the smaller login vehicles, KTX2 delivery. Cart uses a local LOD so five simultaneous copies fit the 60k Low budget; engine geometry unchanged. No new generation.','assets':[]}
 for name in ['engine','cart']:
  source=o.derived/(name+'-atlas.glb');original=platform/'art/overnight'/(name+'.glb');dest=target/(name+'.glb')

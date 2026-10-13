@@ -22,7 +22,8 @@ for name in names:
     captured = next(row for row in bake['records'] if row['friend'] == name)
     assert hashlib.sha256(source.read_bytes()).hexdigest() == captured['renderSha256'], 'Capture changed after bake'
     for asset in captured['assets']:
-        assert hashlib.sha256((out.parent / asset['file']).read_bytes()).hexdigest() == asset['sha256'], 'Runtime source changed after bake: ' + asset['file']
+        current = Path('packages/lantern-art/assets/models') / asset['file'][7:] if asset['file'].startswith('shared/') else out.parent / asset['file']
+        assert hashlib.sha256(current.read_bytes()).hexdigest() == asset['sha256'], 'Runtime source changed after bake: ' + asset['file']
     picture = Image.open(source)
     target = out / (name + '.webp')
     picture.save(target, quality=92, method=6)
