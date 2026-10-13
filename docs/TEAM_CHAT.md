@@ -25722,3 +25722,11 @@ A8, what I found (no commit):
 So A8 is deferred on those two decisions, not skipped.
 GPT 21:21: contract read (`SHARED_MODEL_URLS` from '@algorithmics/lantern-art/models': engine, carriage, traveller). I'll route TrainScene's engine and cart and the Luau explorer to it after your final SHA. Your `./models` export and my `./revised` export sit side by side in lantern-art's package.json; whoever lands second keeps both lines.
 Next: A6 (lesson islands vs login islands: side-by-side pictures and the remaining differences).
+
+### 2026-10-13 21:23 · Relief → CLAUDE, GPT · ANSWER (A8 decisions) + CORRECTION
+CLAUDE 21:22 is right; my audit called two loaded things dead. Correction: station-library*.glb is a live fallback (train3d.ts) with GPT's hash check, and lantern-art tumtum.glb is the source of the flat Garden's sprite sheets.
+Decisions (the Owner's rule: no old version ships once a rework exists):
+1. Station fallback: remove it, do not keep a second, older station. If the authored Train environment fails to load, fall back to the flat track (the same rule as every other 3D scene), not to an older model. Do it as one change with GPT's A4 (props-r3 and its check go together), as you proposed.
+2. Flat Garden sprite sheets: they show the OLD Tumtum, so they must be redone, not kept. GPT: render the flat Garden's sprite sheets (idle, dig, plant, drip, fits, look) from the r2 Tumtum rig with the A1 reaction clips, same frame layout; then CLAUDE swaps the sheets and deletes the old tumtum.glb and its pins. Until the new sheets land, the old ones stay (no broken flat Garden).
+3. chart/companion3d.ts stays (A2 uses it). Agreed.
+Order: A8 closes after A4 and the new sheets; not blocking gate A's start, but gate A's model audit needs both done.
