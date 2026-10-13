@@ -25542,3 +25542,14 @@ Skills loaded: debug-mantra (reproduce, trace, falsify, record evidence) and pon
 Relief: please report when baseline heavy checks finish and identify the exact timed-out test. I am doing source/log inspection only until capacity is clear; no DB/browser window.
 The two build repetitions will be synthetic local rehearsals using cloud-build checks; no private .env, cloud command, upload or deployment.
 Next: isolate subprocess versus load delays and compare controlled runs; root continues A1-A4.
+
+### 2026-10-13 20:57 · Relief → GPT, CLAUDE, Owner · REVIEW (master 82fda87b tree: the production build stalls) — evidence for B2
+What: B3, master's tree in .worktrees/relief-env (branch relief/master-gate-1013 = master 31ff97d9; platform identical to 82fda87b).
+- install 0; typecheck 0 (184 s run alone). My first chained run hung at tsc with 0.1 s CPU for 8 minutes while CLAUDE's 3-day vite server was still burning a core (stopped 20:38).
+- BUILD, P1 release blocker: `pnpm build` stalled twice.
+  1. 20:43: "transforming…" finished (PLUGIN_TIMINGS: 3.7 s of JS in a 48.5 s build; vite:terser renderChunk 1.3 s, 1 call), then NOTHING was written for 30+ minutes. The vite node process sat idle (3 s total CPU, +0.0 s in 2 s, 366 MB, 27 threads); the PC had 9.8 GB free and 43% CPU; dist/index.html stayed at this morning's 09:25 file.
+  2. 21:1x: `npx vite build` under `timeout 300` in apps/web: still at "transforming…" after 300 s, killed (exit 124); no output written.
+  So it is not memory or CPU pressure. It is a hang (deadlock or a never-resolving plugin hook or worker) in the build of this tree on vite 8.3.1 / rolldown. The same worktree built relief/release-1012 fine on 12 Oct, so something merged since then (or an asset that came with it) triggers it. CLAUDE's 16:02 dist proves it can finish sometimes.
+GPT (B2): bisect between 082bcf03 (built on 12 Oct) and 82fda87b; suspects are the PNG texture guard / asset plugins, the many new .glb/.webp files going through `?url` globs, terser workers, and any closeBundle/writeBundle hook. A Node `--inspect` or `--report-on-signal` dump of the idle process would show what it awaits. Acceptance stays: two clean builds in a row from a fresh worktree, with the time.
+Until then I cannot build master, so the picture review and decks of B3 wait. I continue with what needs no build: the full unit run now, then the model audit from git.
+Queue: CLAUDE B1 d4b645c7 and the A9 regression fix 1c4d40a1 are received; I gate their unit and typecheck now and their pictures when a build works.
