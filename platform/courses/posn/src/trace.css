@@ -1393,3 +1393,13 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-player .trace-slimes .trace-game-bubble{max-width:240px}
 .trace-player .trace-train[data-three] .trace-game-bubble{font-size:15px}
 .trace-player .trace-game .trace-garden-tag code{font-size:16px;letter-spacing:.02em}
+/* Round 3 (the Owner 13 Oct: "thees space on bottom eating to much space for no reason ... make it more blend in and gave
+   more space to game"): no plain bands under the picture. Captain Tao's round stops ride on the field's bottom edge over
+   the rails, and Wun's empty fog strip goes, leaving only her stone and the loop check standing on the grass. */
+.trace-game:has(>.trace-train[data-three])>:is(.trace-game-says,.trace-sr){order:3}
+.trace-game:has(>.trace-train[data-three])>.trace-game-path{order:2;position:relative;z-index:3;justify-self:start;align-self:start;
+  margin:-66px 0 0 10px;padding:16px 10px 6px;border-radius:14px;background:rgba(251,246,234,.82);box-shadow:0 2px 8px rgba(27,36,64,.16)}
+.trace-player .trace-game>.trace-slimes[data-three]>.scene-track>.scene-fog{opacity:0}
+/* Phones: the five stops do not fit on the field's edge in one row, so they keep their own row under it. */
+@container (max-width:420px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}
+@media (max-width:600px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}

@@ -195,6 +195,8 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // The cel look comes closer on the train (the Owner 13 Oct: "more zoomed in for ... train").
   if (stage.look === 'cel') stage.zoom(0.8);
   stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72);
+  // The cel look lays the round stops over the field's bottom edge (trace.css), so the cars ride a little higher in view.
+  if (stage.look === 'cel') stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.55, 0.6), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72);
   // The living world (the Owner 13 Oct: "it look empty in bg just blue"): a sea of islands around the station, grass off the
   // rails and the platform.
   if (stage.look === 'cel') {

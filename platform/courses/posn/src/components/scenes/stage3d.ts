@@ -28,6 +28,8 @@ export interface Stage {
   look: Look;
   /** Scales every focus distance from now on (the cel look frames each island: closer on the slimes and the train, wider on the planting). */
   zoom(scale: number): void;
+  /** Keeps the width the view shows at `aspect` on narrower canvases (the camera steps back instead of cropping the sides). */
+  fit(aspect: number): void;
   /** The living world around the island (far islands, sea, clouds, sun, birds, grass), ticked with every frame. */
   world(options: Omit<WorldOptions, 'tier' | 'camera'>): LivingWorld;
   /** Eases the view up by `pitch` radians (0: the play view), over `ms`: a finale looks up at the sky. */
@@ -92,9 +94,10 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   const look = new THREE.Vector3(0, 0, -2); const lookFrom = look.clone(); const lookTo = look.clone();
   let dist = 1, distFrom = 1, distTo = 1; let moveId = 0;
   // The free look (cel): a drag turns the rig around the point in view and tilts it a little; it springs back on release.
+  let widthFit = 1, fitAspect = 0;
   let yaw = 0, pitch = 0, raised = 0; const turned = new THREE.Vector3(); const up = new THREE.Vector3(0, 1, 0);
   const placeCamera = () => {
-    turned.copy(offset).applyAxisAngle(up, yaw); camera.position.copy(look).addScaledVector(turned, dist);
+    turned.copy(offset).applyAxisAngle(up, yaw); camera.position.copy(look).addScaledVector(turned, dist * widthFit);
     camera.lookAt(look.x, look.y + 0.4 + Math.tan(pitch + raised) * turned.length() * dist, look.z);
   };
   placeCamera();
@@ -106,7 +109,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     canvas, renderer,
     draw: () => { if (worlds.length) { const now = performance.now(); const dt = worldAt ? Math.min(0.1, (now - worldAt) / 1000) : 0; worldAt = now; for (const each of worlds) each.tick(dt); }
       for (const each of shadows) each.mesh.position.set(each.target.position.x, 0.03, each.target.position.z); if (composer) composer.render(); else renderer.render(scene, camera); },
-    resize: (width, height) => { camera.aspect = width / height; camera.updateProjectionMatrix(); composer?.setSize(width, height); },
+    resize: (width, height) => { camera.aspect = width / height; camera.updateProjectionMatrix(); widthFit = fitAspect ? Math.max(1, fitAspect / camera.aspect) : 1; placeCamera(); composer?.setSize(width, height); },
     onReady: options.onReady, onLost: options.onLost, deferProbe: options.deferProbe,
     onTier: tier => { if (tier !== 'high' && composer) { composer.dispose(); composer = null; renderer.shadowMap.enabled = false; } for (const listener of tierListeners) listener(tier); },
     onFrame: () => { for (const listener of listeners) listener(); },
@@ -117,6 +120,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   return {
     scene, camera, renderer, root, look: style, get tier() { return loop.tier; }, toon,
     zoom(scale) { zoomBy = scale; },
+    fit(aspect) { fitAspect = aspect; widthFit = Math.max(1, aspect / (camera.aspect || aspect)); placeCamera(); loop.wake(); },
     mood(to, ms = 1400) {
       if (style !== 'cel') return;
       // Before the restyle (the probe) only the value is kept; the restyle applies it.
