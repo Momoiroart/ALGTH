@@ -1,5 +1,8 @@
 export const studentEn = {
   voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
+  seaMapHint: 'Tap an island to circle it on the map, then set sail.',
+  setSail: 'Set sail',
+  seaMapCompass: 'Compass',
   voyageReset: 'Reset view',
   voyageLeft: 'Look left',
   voyageRight: 'Look right',

@@ -1,0 +1,29 @@
+/* The sea map (cel look): a map table's wooden rim round the drawn chart, the grid's letters and numbers, a compass rose,
+   and a child's red ink circle and dashed course with Set sail. Solid colours only (themeColors.test reads every
+   gradient), the focus ring is app.css's; the circle and course draw in once, still under reduced motion. */
+.module-voyage-world[data-sea-map=true]{--sea-ink:#4a3320;--sea-mark:#b3361f;--sea-rim:#6e4a2c;--sea-rim-dark:#4b301a;
+  border-radius:18px;box-shadow:inset 0 0 0 10px var(--sea-rim),inset 0 0 0 12px var(--sea-rim-dark),0 10px 24px #2b1a0d38;overflow:hidden}
+.module-voyage-world[data-sea-map=true] .module-voyage-canvas{border-radius:18px;overflow:hidden}
+.sea-map-ink{position:absolute;inset:0;pointer-events:none;color:var(--sea-ink);font-family:var(--font-display);z-index:1}
+.sea-map-columns,.sea-map-rows{position:absolute;display:flex;font-weight:800;font-size:.85rem;opacity:.75}
+.sea-map-columns{left:0;right:0;top:60px}.sea-map-columns span{flex:1;text-align:center}
+.sea-map-rows{top:0;bottom:0;left:16px;flex-direction:column}.sea-map-rows span{flex:1;display:flex;align-items:center}
+.sea-map-compass{position:absolute;left:30px;bottom:74px;width:84px;height:84px;opacity:.85}
+.sea-map-compass .ring{fill:none;stroke:var(--sea-ink);stroke-width:2}.sea-map-compass .ring.thin{stroke-width:1;stroke-dasharray:3 4}
+.sea-map-compass .needle{fill:#efe2c4;stroke:var(--sea-ink);stroke-width:1.5}.sea-map-compass .needle.side{fill:#e3d3ae}
+.sea-map-compass .north{fill:var(--sea-mark)}.sea-map-compass text{fill:var(--sea-ink);font-size:13px;font-weight:800}
+.sea-map-marks{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.sea-map-ring{position:absolute;transform:translate(-50%,-50%) rotate(-5deg);aspect-ratio:1.6;overflow:visible}
+.sea-map-circle{fill:none;stroke:var(--sea-mark);stroke-width:5;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:0;animation:sea-map-draw 520ms ease-out both}
+.sea-map-course{fill:none;stroke:var(--sea-mark);stroke-width:3;stroke-linecap:round;stroke-dasharray:2 9;opacity:.9}
+@keyframes sea-map-draw{from{stroke-dashoffset:100}}
+.sea-map-sail{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;
+  padding:8px 16px;border:2px solid var(--sea-rim-dark);border-radius:999px;background:var(--sea-mark);color:#fff7ea;font-weight:800;font-size:.95rem;
+  cursor:pointer;box-shadow:0 4px 0 #6e1d10,0 8px 16px #2b1a0d40}
+.sea-map-sail-to{font-weight:600;opacity:.9;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sea-map-sail:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
+.module-voyage-world[data-sea-map=true] .module-voyage-markers button{background:#f6ead0;border-color:var(--sea-rim-dark);color:var(--sea-ink);z-index:2}
+.module-voyage-world[data-sea-map=true] .module-voyage-markers button[aria-pressed=true]{border-color:var(--sea-mark);box-shadow:0 0 0 2px var(--sea-mark)}
+@container(max-width:500px){.sea-map-compass{width:58px;height:58px;left:18px;bottom:64px}.sea-map-sail-to{display:none}}
+@media(prefers-reduced-motion:reduce){.sea-map-circle{animation:none}}
+@media(forced-colors:active){.sea-map-sail{border:1px solid CanvasText}}

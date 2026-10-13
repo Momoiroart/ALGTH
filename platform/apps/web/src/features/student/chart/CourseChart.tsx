@@ -8,6 +8,8 @@ import { CourseDestinations } from './CourseDestinations';
 import type { ChartUnit, ChartView } from './model';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
+import { SeaMapOverlay } from './SeaMapOverlay';
+import { pageLook } from '@algorithmics/stage3d';
 import './chart.css';
 
 type Theme = 'luau' | 'posn' | 'other';
@@ -37,6 +39,8 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   const [selected, setSelected] = useState(''), [arrived, setArrived] = useState('');
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
   const [anchors, setAnchors] = useState<ChartAnchor[]>([]);
+  // The sea map: the first tap circles an island on the chart, Set sail (or a second tap) sails there.
+  const [marked, setMarked] = useState(''); const seaMap = pageLook() === 'cel';
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
   const drag = useVoyageDrag(runtime);
   const units = useMemo(() => courseUnits(courses, lessons), [courses, lessons]);
@@ -62,18 +66,20 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   const chosenLessons = lessons.filter(lesson => lesson.courseId === selected);
   const counts = countLessons(chosenLessons);
   const moduleCount = modules.filter(module => module.courseId === selected && chosenLessons.some(lesson => lesson.moduleId === module.id)).length;
-  const choose = (id: string) => { setArrived(''); setSelected(id); };
+  const choose = (id: string) => { setArrived(''); setSelected(id); if (id) setMarked(id); };
+  const tap = (id: string) => (seaMap && marked !== id ? setMarked(id) : choose(id));
   return <section className="island-chart course-chart" aria-labelledby="course-chart-title">
     <header><div><h2 id="course-chart-title">{t.chooseCourse}</h2><p>{t.chooseCourseGuide}</p></div></header>
     <div className="module-voyage" data-mode="3d" data-selected={!!chosen}>
-      <div className="module-voyage-world">
+      <div className="module-voyage-world" data-sea-map={seaMap && !chosen}>
         <div className="module-voyage-toolbar">
           {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
           <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>
         </div>
         <div ref={host} className="module-voyage-canvas" data-ready={ready} aria-hidden="true" {...drag}/>
-        {!chosen && ready && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => choose(point.id)} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{index + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
-        {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.voyageOrbit}</p><VoyageCameraControls runtime={runtime} t={t}/></div>}
+        {!chosen && ready && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{index + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
+        {seaMap && !chosen && ready && <SeaMapOverlay anchors={anchors} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass}/>}
+        {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{seaMap && !chosen ? t.seaMapHint : t.voyageOrbit}</p><VoyageCameraControls runtime={runtime} t={t}/></div>}
       </div>
       {chosen && <section className="module-introduction" data-course-id={selected} data-arrived={arrived === selected} aria-live="polite">
         <h3>{titleOf(selected)}</h3>

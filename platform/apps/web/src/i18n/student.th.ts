@@ -2,6 +2,9 @@ import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
   voyageOrbit: 'ลากเพื่อมองรอบ ๆ แล้วเลือกป้ายเกาะเพื่อเดินทาง',
+  seaMapHint: 'แตะเกาะเพื่อวงไว้บนแผนที่ แล้วกดออกเรือ',
+  setSail: 'ออกเรือ',
+  seaMapCompass: 'เข็มทิศ',
   voyageReset: 'คืนมุมมอง',
   voyageLeft: 'มองซ้าย',
   voyageRight: 'มองขวา',

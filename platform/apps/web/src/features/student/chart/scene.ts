@@ -8,8 +8,13 @@ import { atlasPositions, clusterSpot, detailedIslands, pathPoint, type ChartView
 import { learningGuide } from './learningScenes';
 import { celShade, lookRenderer, pageLook, softRamp, stylizeScene } from '@algorithmics/stage3d/look';
 import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { seaChartPass } from './seaChartPass';
 
-export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean };
+/** x, y: the sign's place (under the island); cx, cy, w: the island's middle and width (the sea map circles it), all in % of the canvas. */
+export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean; cx?: number; cy?: number; w?: number };
 export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; orbit(dx: number, dy: number): void; resetCamera(): void; dispose(): void };
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void): ChartScene {
@@ -20,8 +25,12 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   // The cel look (?look=cel, the Owner 13 Oct): AgX colour, the soft toon and the living world on the map (the orbit stays).
   const style = pageLook(); lookRenderer(renderer, style);
   const ramp = style === 'cel' ? softRamp() : null; const made: { dispose(): void }[] = []; let living: LivingWorld | undefined;
+  // The sea map (cel): the overview is drawn as a parchment chart seen from above (seaChartPass); choosing an island tilts
+  // the camera down into the live sea as the ink fades. mapTilt 1 is the chart, 0 the sea.
+  let composer: EffectComposer | null = null, chart: ReturnType<typeof seaChartPass> | null = null, mapTilt = ramp ? 1 : 0, tiltToken = 0;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
+  if (ramp) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new OutputPass()); chart = seaChartPass(); composer.addPass(chart); }
   const target = new THREE.Vector3(), destination = new THREE.Vector3();
   let zoomTo = 1, aspect = 1.6, columns = 3, azimuth = 0, elevation = 0;
   // Filtered studio lighting, not replacement scenery. Curved paint and metal
@@ -77,24 +86,40 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   };
   const applyCamera = () => {
     const approach = Math.min(1,Math.max(0,camera.zoom-1));
-    const radius = 34-10*approach, pitch = .85-.27*approach+elevation;
+    const radius = 34-10*approach, pitch = (.85-.27*approach)*(1-mapTilt) + 1.3*mapTilt + elevation;
     camera.position.copy(target).add(new THREE.Vector3(Math.sin(azimuth)*Math.cos(pitch)*radius, Math.sin(pitch)*radius, Math.cos(azimuth)*Math.cos(pitch)*radius)); camera.lookAt(target); camera.updateMatrixWorld();
     const detailed = detailedNow();
     anchors?.(view.units.map((unit, index) => {
       const point = positions[index]!;
       const projected = new THREE.Vector3(point.x, 0, point.z).project(camera);
       const group = islandGroups.get(unit.id);
-      let bottom = (1 - projected.y) * 50;
+      let bottom = (1 - projected.y) * 50, left = Infinity, right = -Infinity, top = Infinity;
       if (group) {
         const box = new THREE.Box3().setFromObject(group);
-        if (!box.isEmpty()) for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) bottom = Math.max(bottom,(1-new THREE.Vector3(x,y,z).project(camera).y)*50);
+        if (!box.isEmpty()) for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) {
+          const at = new THREE.Vector3(x,y,z).project(camera); bottom = Math.max(bottom,(1-at.y)*50); top = Math.min(top,(1-at.y)*50); left = Math.min(left,(at.x+1)*50); right = Math.max(right,(at.x+1)*50);
+        }
       }
-      return { id: unit.id, x: (projected.x + 1) * 50, y: Math.min(94,bottom+3), detailed: detailed.has(unit.id) };
+      const framed = Number.isFinite(left);
+      return { id: unit.id, x: (projected.x + 1) * 50, y: Math.min(94,bottom+3), detailed: detailed.has(unit.id),
+        cx: framed ? (left + right) / 2 : (projected.x + 1) * 50, cy: framed ? (top + bottom) / 2 : (1 - projected.y) * 50, w: framed ? right - left : 12 };
     }));
+  };
+  /** The chart rolls out (1) or the camera tilts down into the sea (0); the ink fades with the tilt. */
+  const tiltMap = (to: number, animate: boolean) => {
+    if (!chart) return; const token = ++tiltToken;
+    if (!animate || !loop || paused) { mapTilt = to; chart.uniforms.amount!.value = to; applyCamera(); loop?.wake(); return; }
+    const from = mapTilt; let elapsed = 0;
+    loop.animate(delta => {
+      if (disposed || token !== tiltToken) return false;
+      elapsed += Math.min(.1, delta) * 1000; const share = Math.min(1, elapsed / 900), eased = share * share * (3 - 2 * share);
+      mapTilt = from + (to - from) * eased; chart!.uniforms.amount!.value = mapTilt; applyCamera(); return share < 1;
+    });
   };
   function frameView(animate = false) {
     const token = ++cameraGeneration; settledSelection = null; actor.visible = false;
     const focused = positions[view.units.findIndex(unit => unit.id === view.selected)];
+    tiltMap(focused ? 0 : 1, animate);
     destination.set(focused?.x ?? 0, focused ? .55 : 0, focused?.z ?? 0);
     const width = Math.max(10, ...positions.map(point => Math.abs(point.x) * 2 + 6));
     const depth = Math.max(9, ...positions.map(point => Math.abs(point.z) * 1.6 + 8));
@@ -121,6 +146,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const resize = (width: number, height: number) => {
     const continueMove = moving;
     aspect = width / Math.max(1, height); columns = width < 500 ? 2 : 3;
+    if (composer && chart) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(width, height); const ratio = renderer.getPixelRatio(); chart.uniforms.resolution!.value.set(width * ratio, height * ratio); }
     positions = atlasPositions(view.units.length, columns, aspect);
     layout(); frameView(continueMove);
   };
@@ -230,7 +256,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   function dispose() {
     if (disposed) return; disposed = true; clearTimeout(timeout);
     guides.forEach(({root,mixer})=>{mixer.stopAllAction();mixer.uncacheRoot(root);});
-    light.shadow.dispose(); environment?.dispose(); living?.dispose(); made.forEach(each => each.dispose()); ramp?.dispose();
+    light.shadow.dispose(); environment?.dispose(); living?.dispose(); made.forEach(each => each.dispose()); ramp?.dispose(); composer?.dispose();
     freeGeometry(); request.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); } canvas.remove();
   }
@@ -267,7 +293,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       if(activity) {activity.clampWhenFinished=true; mixer.addEventListener('finished',event=>{if(event.action===activity) {idle?.reset().play().crossFadeFrom(activity,.55,false);guide.phase='idle';guide.nextAction=time+3.5;}});}
       guides.set(name,guide);
     }
-    loop = createRenderLoop({ canvas, renderer, draw: () => renderer.render(scene, camera), deferProbe: true, onReady: ready, onLost: stop,
+    loop = createRenderLoop({ canvas, renderer, draw: () => { if (composer) composer.render(); else renderer.render(scene, camera); }, deferProbe: true, onReady: ready, onLost: stop,
       resize, onTier(next) { tier = next; renderer.shadowMap.enabled = tier !== 'low'; layout(); applyCamera(); } });
     tier = loop.tier; renderer.shadowMap.enabled = tier !== 'low';
     if (ramp) {
