@@ -92,8 +92,13 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
         </>}
       </section>}
     </div>
-    <nav aria-label={t.courseName} className="module-island-choices">{units.map(unit => <button className="module-island-choice" type="button" data-course-id={unit.id} key={unit.id} aria-pressed={selected === unit.id} onClick={() => choose(unit.id)}>
-      <strong>{titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small>
-    </button>)}</nav>
+    {/* Each course is also one direct link (class scope kept): a keyboard or screen reader user, or anyone who does not
+        want the voyage, reaches the course's modules without the 3D sea. */}
+    <nav aria-label={t.courseName} className="module-island-choices course-chart-choices">{units.map(unit => <div className="course-chart-choice" key={unit.id}>
+      <button className="module-island-choice" type="button" data-course-id={unit.id} aria-pressed={selected === unit.id} onClick={() => choose(unit.id)}>
+        <strong>{titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small>
+      </button>
+      <MapLink className="course-chart-direct" to={mapLink(classId, '', unit.id)}>{t.courseDestinationOpen}<ArrowRight size={16} aria-hidden="true"/></MapLink>
+    </div>)}</nav>
   </section>;
 }

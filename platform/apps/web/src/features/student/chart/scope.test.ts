@@ -34,10 +34,16 @@ it('shows courses, then module choices, then only the selected module lessons', 
   const data = { ...map, modules: [...map.modules, { ...map.modules[0]!, id: 'next-unit', title: { en: 'Next unit' } }],
     lessons: [open, { ...open, id: 'next-lesson', moduleId: 'next-unit' }] };
   const courses = page('', data);
+  // The approved cel look (the default since 13 Oct) chooses the course on the sea chart; each course is still one direct link.
   expect(courses).toContain('href="/learn/courses?course=course"');
-  expect(courses).toContain('class="course-destination-scene"');
-  expect(courses).toContain('2 modules');
-  expect(courses).not.toContain('class="island-chart"');
+  expect(courses).toContain('class="island-chart course-chart"');
+  expect(courses).not.toContain('data-module-id');
+  // ?look=classic keeps the quest board, its picture and its counts.
+  vi.stubGlobal('location', { search: '?look=classic' }); vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem: () => {} });
+  try {
+    const board = page('', data);
+    expect(board).toContain('class="course-destination-scene"'); expect(board).toContain('2 modules'); expect(board).not.toContain('class="island-chart"');
+  } finally { vi.unstubAllGlobals(); }
   expect(courses).not.toContain('class="course-map-unit"');
   expect(courses).not.toContain('class="course-map-practice"');
   const overview = page('?course=course', data);
