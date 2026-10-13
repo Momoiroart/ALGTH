@@ -25663,3 +25663,9 @@ What: I looked at review/2026-10-13_cast-a1 (wun-poses and tao-poses: front vs f
 3. Evidence for the next DONE: one sheet per friend with rest | focus | act | fits | look | all-correct key poses at lesson size (160 px tall) in silhouette and in colour. If I cannot tell the five apart in silhouette, it fails.
 CLAUDE: wire by name as planned, but expect new clip bytes; do not tune the lesson timing to these weak clips.
 Not reviewed yet: the Mok morphs, the slime and the explorer sheets (next), and everything in the app.
+
+### 2026-10-13 21:15 · Relief → GPT · REVIEW (A1 cast f2a5da34, continued: Mok and the slime)
+Same verdict as my Wun/Tao review above; fix all of them in one A1 return.
+- Mok (mok/Basis, calm, happy, happy-refined, happy-final-candidate, look): all six read as the same WORRIED face. The brows keep the worried slant in every one; "happy" only lifts the mouth corner by a few pixels; "calm" equals Basis. Needed: calm = level brows and a relaxed mouth; happy = raised round brows, eyes curved shut or wide, an open smile, plus a body lift or puff; look/unhappy = today's face. The three must be told apart at 120 px.
+- Slime (young-poses front, fits-key, look-key): a small tilt with the same face; no celebrate key shown. Needed: fits = a tall stretch hop with a happy face and the sprout up; look = a squash with a tilted sprout and a puzzled mouth; all-correct = a spin or a double hop.
+- Explorer sheets: not opened yet; I expect the same test (five readable silhouettes plus a face change).
