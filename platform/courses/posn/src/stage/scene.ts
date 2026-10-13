@@ -234,7 +234,8 @@ export function runPlan({ recipe, family, rows, example, chars, charTargets }: O
     for (let c = 0; c < rows[r].length; c++) {
       const text = norm(rows[r][c]);
       if (!text) return { steps, stop: 'end' };
-      const mark = isDash(text) ? 'saved' : views[c]?.mark === 'fits' ? 'fits' : views[c]?.mark === 'look' ? 'look' : 'saved';
+      // A dash (the line did not run) plays through as saved, unless the sent answer was checked there (recipe.sent).
+      const mark = views[c]?.mark === 'look' ? 'look' : isDash(text) ? 'saved' : views[c]?.mark === 'fits' ? 'fits' : 'saved';
       steps.push({ row: r, col: c, mark });
       if (mark === 'look') return { steps, stop: 'look' };
     }

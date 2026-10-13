@@ -22,6 +22,9 @@ export function inputValues(recipe: NonNullable<StageCell['recipe']>, rows: read
   return values;
 }
 
+/** A sent box's mark (true: it matched the real run), or null when the box was not sent or has changed since. */
+export const sentMark = (recipe: StageRecipe, r: number, column: number): boolean | null => recipe.sent?.[r]?.[column] ?? null;
+
 /** A recipe that only copies one name (`mx = my`, a carry): its filled text would be the value itself (Relief 11:37, P2 3). */
 export const isCopy = (recipe: NonNullable<StageCell['recipe']>) => recipe.inputs.length === 1 && recipe.expression.trim() === recipe.inputs[0].name;
 
@@ -58,6 +61,11 @@ export function rowViews(recipe: StageRecipe, family: StageFamily, rows: readonl
   const past = pastEnd(recipe, family, rows, r, chars, charTargets);
   return recipe.cells.map(cell => {
     const none: CellView = { column: cell.column, filled: '', mark: 'none' };
+    if (!cell.recipe && r >= 1) {
+      // A box the code alone cannot check: its mark comes only from the answer the child sent (recipe.sent), never live.
+      const sent = sentMark(recipe, r, cell.column); const mine = norm(rows[r]?.[cell.column]);
+      return sent === null || mine === '' || !settled(cell.column) ? none : { ...none, mark: sent ? 'fits' : 'look' };
+    }
     if (!cell.recipe || r < 1) return none;
     const copy = isCopy(cell.recipe); const quiet = !!cell.recipe.quiet;
     const shape = copy ? { ...none, from: cell.recipe.inputs[0].from } : none;

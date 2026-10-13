@@ -14,7 +14,7 @@ import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellView, StageRecipe } from '../stage/model.ts';
 import { softMark } from '../stage/jump.ts';
-import { rowViews, type StageFamily } from '../stage/run.ts';
+import { rowViews, sentMark, type StageFamily } from '../stage/run.ts';
 import { roundStates, sceneModel } from '../stage/scene.ts';
 import { valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
@@ -29,7 +29,11 @@ const PATH_WINDOW = 4;
 /** How long the frame holds a round's cheer for the still scenes (Lite, reduced motion): a mark that shows, then goes. */
 const CHEER_MS = 1600;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0 }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0, runCheer = 0, failedSend = 0 }: {
+  /** "Run my answers" ended with every box checked and right (a count: each such run cheers once). */
+  runCheer?: number;
+  /** The attempt number of a sent answer that was not right (0 for none): the marks it brings never cheer. */
+  failedSend?: number;
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
@@ -81,7 +85,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
   const { Scene, Marker, roundCue, fitsCue, ownTrack, freshPerRound } = sceneFor(module, recipe);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
-  const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
+  const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount); const lastFailed = useRef(failedSend);
   // One tab stop for the path: the arrow keys move between rounds (Relief 14:19 P3).
   const step = (event: KeyboardEvent, k: number) => {
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;
@@ -114,7 +118,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // marked), the end, the mark, or what to do next.
   const mine = norm(rows[r]?.[col]);
   // A box the stage cannot check still answers (the Owner 06:45): saved for any value, brighter when it fits the child's pattern.
-  const soft = !current?.recipe && r >= example && settled(col) ? softMark(rows, r, col) : null;
+  const soft = !current?.recipe && r >= example && settled(col) && sentMark(recipe, r, col) === null ? softMark(rows, r, col) : null;
   // A saved or own-pattern value gets a calm, neutral beat with its own words; only a checked fits cheers (the Owner, 10 Oct
   // 21:32, reversing 06:45). The scene gets the cell's real mark (view below), so it never plays the happy act for it.
   // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
@@ -147,11 +151,16 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   };
   useEffect(() => {
     const was = lastWalked.current; lastWalked.current = walkedCount;
-    if (walkedCount <= was || quiet) return;
+    // Rounds marked right by an answer that was sent and is not right yet: the boxes show their marks, nobody cheers.
+    const failed = failedSend !== lastFailed.current; lastFailed.current = failedSend;
+    if (walkedCount <= was || quiet || failed) return;
     if (still()) { celebrate(); return; }
     if (roundDue.current) clearTimeout(roundDue.current);
     roundDue.current = setTimeout(celebrate, ACT_MS.highlight + ACT_MS.act.step! + ACT_MS.react);
-  }, [walkedCount, quiet]);
+  }, [walkedCount, quiet, failedSend]);
+  // A run of the child's answers that ended clean, every box checked: the characters cheer for it too (the Owner 14 Oct).
+  const ranClean = useRef(runCheer);
+  useEffect(() => { if (runCheer > ranClean.current && !quiet) celebrate(); ranClean.current = runCheer; }, [runCheer, quiet]);
   useEffect(() => { if (phase === 'react' && roundDue.current) { clearTimeout(roundDue.current); celebrate(); } }, [phase]);
   useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); if (cheerOff.current) clearTimeout(cheerOff.current); tween.current?.progress(1).kill(); }, []);
   const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];

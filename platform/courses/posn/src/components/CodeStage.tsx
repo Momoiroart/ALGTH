@@ -15,6 +15,7 @@ import { rowViews, valueAt, type StageFamily } from '../stage/run.ts';
 // valueAt moved to stage/run.ts (the scene model reads it too); re-exported for the callers that import it here.
 export { valueAt };
 import { softMark } from '../stage/jump.ts';
+import { sentMark } from '../stage/run.ts';
 import { GameStage } from './GameStage.tsx';
 import { still } from './scenes/beat.ts';
 import type { JumpState } from './JumpMath.tsx';
@@ -122,7 +123,7 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
   const say = <>{roundName}. {cellName(t, current, roundName)}{current.text && <>: <code translate="no" lang="en" dir="ltr">{current.text}</code></>}.
     {view?.filled && <> {current.target ? <code translate="no" lang="en" dir="ltr">{current.target} = {view.filled}</code> : <>{t.stagePrints} <code translate="no" lang="en" dir="ltr">{view.filled}</code></>}.</>}
     {view?.mark === 'fits' ? ` ${t.stageSayFits}` : view?.mark === 'look' ? ` ${t.stageSayLook}` : ''}
-    {!given && !current.recipe && (softMark(rows, r, col) === 'pattern' ? ` ${t.softPattern}` : softMark(rows, r, col) === 'saved' ? ` ${t.softSaved}` : '')}</>;
+    {!given && !current.recipe && sentMark(recipe, r, col) === null && (softMark(rows, r, col) === 'pattern' ? ` ${t.softPattern}` : softMark(rows, r, col) === 'saved' ? ` ${t.softSaved}` : '')}</>;
   // The value that lands: a short move when the child's value for the chosen cell changes (none with reduced motion).
   // Where the stage scrolls on its own (beside the code on a wide page), the chosen line is kept in its view: only the
   // stage's own scroll moves, never the window (Relief 08:25 P2), and only when the line leaves the view. It glides there
@@ -176,7 +177,7 @@ export function CodeStage({ id, locale, t, example, recipe, family, rows, focus,
                 <MarkSlot t={t} mark={each.mark}/>
                 {/* Always some feedback on the chosen line (the Owner 06:43 "why it not label when im right?"): a box the
                     stage cannot check says so, and the example says it is given, beside the value. */}
-                {now && (given || !cell.recipe) && (() => {
+                {now && (given || (!cell.recipe && sentMark(recipe, r, cell.column) === null)) && (() => {
                   const soft = given ? null : softMark(rows, r, cell.column);
                   return <span className="trace-stage-nocheck" data-soft={soft ?? undefined}>{given ? t.stageGiven : soft === 'pattern' ? t.softPattern : soft === 'saved' ? t.softSaved : t.stageNoCheck}</span>;
                 })()}

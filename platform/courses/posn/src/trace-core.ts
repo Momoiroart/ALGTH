@@ -300,6 +300,19 @@ export const isDash = (value: string) => /^[-–—]$/.test(value);
  * One working-space cell against the computer's: equal to its value; where the column's line did not run in that
  * round (no cell, E2), a blank or a dash matches and anything else is a difference.
  */
+/**
+ * The marks of a sent answer, cell by cell (the Owner 14 Oct): true or false for a box whose value now is the value that
+ * was sent (compared with the real run as Explain compares it; a row the run never had is false), null for a box that was
+ * not sent, is blank, or has changed since. `sent` and `now` are the paper's rows, examples first.
+ */
+export function sentMarks(rounds: Rounds, table: TraceTable, sent: readonly (readonly string[])[], now: readonly (readonly string[])[]): (boolean | null)[][] {
+  const real = rounds.rows.slice(0, table.maxRows);
+  return now.map((row, r) => table.columns.map((column, c) => {
+    const value = norm(row[c]);
+    if (r < table.example || value === '' || value !== norm(sent[r]?.[c])) return null;
+    return r < real.length ? cellMatches(sent[r]?.[c], real[r]!.cells[column.id]) : false;
+  }));
+}
 export const cellMatches = (mine: string | undefined, cell: Cell | undefined) => {
   const value = norm(mine);
   return cell ? value === cell.value : value === '' || isDash(value);
