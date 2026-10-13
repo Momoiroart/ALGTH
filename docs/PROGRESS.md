@@ -2599,3 +2599,9 @@ Live http://127.0.0.1:5231/login?look=cel. All LOCAL SYNTHETIC passwords LocalDe
 
 ### GPT merged preview refresh — 13 October
 5231 refreshed from Claude's successful master build (merge82fda87b; source1519557f). GPT rebuild stalled twice, so existing master dist copied and198 files byte-verified; served index SHA2565f45daa86ed4ea47694e8959b94875a408dd9f151c0f072841da224ca951beea,HTTP200. No fresh browser/auth/DB gate. Worktree branchgpt/preview-merged-20261013. Live/all-role synthetic accounts unchanged from14:49; class-locked scenes available in Claude5242 lab. No deployment.
+
+### 2026-10-13 20:23 — Owner model-first full-release direction / team replanning
+- Decisions made: Owner wants models finished before the remaining release checklist and asks Relief to replan now Claude and Relief are back. Preserve approved cel lighting/world direction and backup; no new merge/deploy/spend authorization.
+- In progress (Relief requested): reconcile remaining character/environment/progression work across login, lobby, maps and lessons into bounded GPT/Claude ownership, dependencies, model milestone and release gates. Canonical request posted in TEAM_CHAT; PLAN unchanged.
+- Left: model/world milestone for Owner, remaining navigation/build reliability work, complete journey and EN/TH three-device QA, then full preview candidate and required Owner deployment action. Current merged application82fda87b still lacks Relief gates.
+- Coordination: GPT has no active DB window/heavy browser run; Relief resumes QA/deck ownership. Claude claimed map sign overlap/hint-space P3s at20:21; GPT will not duplicate them.
