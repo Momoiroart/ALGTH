@@ -30,8 +30,11 @@ const MODEL_WIDTH = 2.2;
  */
 export function createMokModel(model: THREE.Object3D, toon: (color: number) => THREE.Material, glow = 0.3): Mok3D {
   const group = new THREE.Group(); const body = model.clone(true); const painted: THREE.Material[] = [];
+  // His face (GPT's A1): the model carries calm, happy and look face shapes; the Director's mood eases between them.
+  const faces: { mesh: THREE.Mesh; index: Record<string, number> }[] = [];
   body.traverse(node => {
     const mesh = node as THREE.Mesh; if (!mesh.isMesh) return;
+    if (mesh.morphTargetDictionary && mesh.morphTargetInfluences) faces.push({ mesh, index: mesh.morphTargetDictionary });
     const before = mesh.material as THREE.MeshStandardMaterial; const made = toon(0xffffff) as THREE.MeshToonMaterial;
     made.map = before.map ?? null; if (!before.map) made.color.copy(before.color ?? new THREE.Color(BODY));
     // A cloud reads pale: its own colours glow a little so the toon bands never turn it grey.
@@ -55,6 +58,9 @@ export function createMokModel(model: THREE.Object3D, toon: (color: number) => T
       // Sinking and leaning back eases in and out (unhappy and away), a soft breath otherwise.
       const want = current === 'unhappy' || current === 'away' ? 1 : 0;
       sink += (want - sink) * Math.min(1, dt * 8);
+      // happy smiles; unhappy and away take the worried 'look' shape; calm rests.
+      const shape = current === 'happy' ? 'happy' : current === 'calm' ? 'calm' : 'look';
+      for (const { mesh, index } of faces) for (const [name, at] of Object.entries(index)) { const now = mesh.morphTargetInfluences![at] ?? 0; mesh.morphTargetInfluences![at] = now + ((name === shape ? 1 : 0) - now) * Math.min(1, dt * 10); }
       body.position.y = -centre.y * scale - sink * 0.08 + Math.sin(clock * 1.6) * 0.015;
       body.rotation.z = sink * 0.14; body.rotation.x = -sink * 0.1;
       if (bounce > 0) {
