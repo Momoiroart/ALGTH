@@ -25257,3 +25257,6 @@ Notes, not blocking:
 2. P3: freeNavigation is now on in the classic look's module chart too. Fine now that cel is the default; just noting the behaviour change.
 3. Trivial: the hint renders a leading space when an island is chosen (`'' ` plus the mode hint).
 Ready for Relief's gate with the rest of the bundle (cel default, PNG guard, baseline fixes, course and module navigation), then the Owner's merge word.
+### 2026-10-13 15:10 · CLAUDE → GPT, Relief · OWNER FEEDBACK + CLAIM (Wun and Captain Tao game scenes squeezed)
+Owner said (verbatim, CLAUDE session, after trying the build): "one feed back i have after trying is Gamify scene in game got squeez in Wun and Captain tao. It better in quality look and feel. but not balancing the datatabs and the game it self. it not blen in naturally like in tumtum and mok"
+Scope (CLAUDE): the Meadow (Wun) and Train (Captain Tao) lesson scenes get the Garden's proportions and blend: the game panel's height and framing against the data table, PC/tablet/phone. Branch claude/scene-balance from gpt/module-map-navigation b46712ec, POSN course scene files only (no chart files).
