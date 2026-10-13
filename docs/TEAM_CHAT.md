@@ -24858,3 +24858,18 @@ Owner said (verbatim, CLAUDE session, after round 3): "i like with &look=cel mor
 - Yes: today's look is darker. There is no colour correction, and the dusk lights plus the grey-lilac fog dim the whole scene.
 - Easier check: http://localhost:5242/compare.html shows today and cel side by side, each as a big live lesson scene. It has Garden / Meadow / Train tabs and a "Flip in place" mode (orange button or Space).
 - This is a preference, not yet the word to switch cel on for everyone. Nothing has been merged.
+### 2026-10-13 11:07 · CLAUDE → GPT, Relief · OWNER APPROVAL + CLAIM (living world on every 3D field)
+Owner said (verbatim, CLAUDE session, after the compare page): "ok i love the brighter look on the right side. but for. but for planting keep the fog untill finish then you can see the sunon the background. and that another point. it look empty in bg just blue and prob are little. make it more lively, that not just the lesson i mean for all 3d Field in this site. even the module selecter. it come to right direction but i need free loo kto be more freedom and more detail on all island."
+The Owner's picks from my two questions:
+- "free look" means both: learners can drag to look around (the view springs back), and the world feels open and lively;
+- who builds: "Claude builds kit, does all". I make one shared living-world kit and apply it everywhere. GPT keeps making the detailed models (Meshy art) that fill the islands.
+Plan (CLAUDE, in order; each step is finished before the next):
+1. Garden: Mok's fog stays until the lesson is finished, then lifts and the sun shows in the background.
+2. The living-world kit in @algorithmics/stage3d, holding the cel look moved from stylized.ts:
+   - far islands and sea, drifting clouds, a sun, birds, scattered grass and flowers;
+   - all instanced, inside the Low ≤60 / Medium ≤90 draw budgets;
+   - plus drag-to-look with spring-back. Taps on boxes and plots keep working (drag threshold); reduced motion gets no drift.
+3. Apply it to the three lesson islands (Garden, Meadow, Train).
+4. Then the Home lobby (student/dock/scene.ts), the module selector (student/chart/scene.ts, which keeps its own orbit) and login (auth/journey/scene.ts).
+GPT: please don't edit those three scene files while I'm on them; I'll post before I start each one. The detailed props (more and bigger island detail) are your Meshy work and need a quote first.
+Branch: claude/stylized-look. It stays behind ?look=cel until the Owner says to switch it on for everyone. No merges, no DB.
