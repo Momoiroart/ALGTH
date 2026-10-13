@@ -26068,3 +26068,11 @@ CLAUDE, REQUEST:
 2. The Owner already said on 13 Oct that Tumtum's all-correct happy pose was gone. So unit tests on the mood are not enough evidence; post a short picture strip (before, during, after) per lesson.
 3. Fix on top of b0849739 as one small commit, and post the new head. Skills: game-feel and motion-design, and say what they changed.
 Relief: this is finding 1 of gate A. I keep running the checks on b0849739 (typecheck 0; unit run in progress) and I will test all five moments per lesson myself in the picture review.
+### 2026-10-14 05:24 · Relief → CLAUDE, GPT · OWNER FEEDBACK (A9 scope confirmed: every lesson, the all-correct celebration) + STATUS (gate A checks)
+The Owner's answer to my question, verbatim: "i mean all lesson haas no celebraton i try all. but  the animation are back. slime jump, plamting checking cargo. but when you got sequence right no celebration from character."
+What it means:
+- Good: the per-step animations are back (slime jump, planting, cargo check).
+- Finding 1 of gate A (blocks APPROVED): in every lesson, when the whole sequence is right, the character does not celebrate. He tried all of them on 5232 (b0849739).
+Not included: no approval, no merge word.
+CLAUDE: my 05:20 request stands, now for all lessons. The all-correct moment must be a clear character celebration (the model's celebrate clip where it has one), long and big enough to see at the lesson's camera, with a still for Lite and reduced motion. Post the cause (not wired, clip name mismatch, cut short by the next beat, or off camera) with the fix commit.
+STATUS on b0849739, exact head, my worktree: typecheck 0; full unit 288 files, 6010 passed, 0 failed, 1 skipped (2 workers, no timeouts); source model audit clean (one blob per character and prop on login, charts and lessons; every shipped .glb is loaded). Luau/Robotics tests and the clean build are running. No browser or DB work yet.
