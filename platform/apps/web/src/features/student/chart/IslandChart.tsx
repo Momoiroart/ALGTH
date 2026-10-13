@@ -5,7 +5,7 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { mapLink, type MapLesson, type MapModule } from '../courseMapModel';
 import { moduleStoryArt, moduleNarrativeKey } from './storyArt';
-import { ChartChanges, chartUnits, type MapChange, type ChartView } from './model';
+import { ChartChanges, chartUnits, spreadSigns, type MapChange, type ChartView } from './model';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { SeaMapOverlay } from './SeaMapOverlay';
@@ -25,7 +25,8 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   const [marked, setMarked] = useState(''); const seaMap = pageLook() === 'cel';
   const [change, setChange] = useState<MapChange>({ completed: [], opened: [] });
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
-  const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
+  // Classic keeps its bounded turn only: no Move mode there (pan needs the cel look's free navigation).
+  const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>(seaMap ? 'pan' : 'rotate');
   const drag = useVoyageDrag(runtime, cameraMode);
   // The cel look gives every module its island look (islandLooks.ts), so a new module arrives as its own island.
   const units = useMemo(() => chartUnits(modules, lessons).map((unit, index) => seaMap ? { ...unit, ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(moduleLook(unit.scene, unit.id, index)) } : unit), [modules, lessons, seaMap]);
@@ -40,7 +41,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
       if (cancelled || !host.current) return;
       runtime.current = mountChart(host.current, friend, currentView.current, () => { if (!cancelled) setReady(true); },
         () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) setAnchors(points); },
-        id => { if (!cancelled) setArrived(id); }, { paper: false, freeNavigation: true });
+        id => { if (!cancelled) setArrived(id); }, { paper: false, freeNavigation: seaMap });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
   }, [fallback, friend]);
@@ -64,12 +65,12 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
         {(!ready || fallback) && <div className="module-voyage-fallback" aria-hidden="true">
           {(chosen ? [chosen] : modules).map(module => <img key={module.id} src={moduleStoryArt(module.id, lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))} alt=""/>)}
         </div>}
-        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90).map((point) => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
+        {!chosen && ready && !fallback && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)).map((point) => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
         {seaMap && !chosen && ready && !fallback && <SeaMapOverlay anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass} paper={false}/>}
-        {ready && !fallback && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{seaMap && !chosen ? t.seaMapHint : ''} {cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
+        {ready && !fallback && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{seaMap && !chosen ? `${t.seaMapHint} ` : ''}{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools">{seaMap && <div className="course-map-modes" role="group" aria-label={t.mapControls}>
           <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
           <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
-        </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div></div>}
+        </div>}<VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div></div>}
       </div>
       {chosen && <section className="module-introduction" data-module-id={selected} data-arrived={arrived === selected} aria-live="polite">
         <h3>{chosen.title[locale] || chosen.title.en}</h3>

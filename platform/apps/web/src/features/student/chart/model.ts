@@ -69,3 +69,23 @@ export class ChartChanges {
     return changes;
   }
 }
+
+/**
+ * Island signs that would sit on top of each other (a turned map lines the islands up) are pushed apart downward, in
+ * reading order, and the pile is lifted back if it passes `limit`. x, y in % of the map; a sign is about `width` wide
+ * and `height` tall. Signs that do not collide keep their place exactly.
+ */
+export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height = 10, limit = 82): T[] {
+  const placed = points.map((point, index) => ({ index, x: point.x, y: Math.min(limit, point.y) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < placed.length; i++) for (let k = 0; k < i; k++) {
+    const above = placed[k]!, sign = placed[i]!;
+    if (Math.abs(sign.x - above.x) < width && sign.y - above.y < height) sign.y = above.y + height;
+  }
+  // A pile pushed past the limit moves up as one, so its signs stay apart.
+  for (const sign of placed) {
+    const over = sign.y - limit; if (over <= 0) continue;
+    for (const each of placed) if (Math.abs(each.x - sign.x) < width && each.y <= sign.y) each.y -= over;
+  }
+  const y = new Map(placed.map(each => [each.index, each.y]));
+  return points.map((point, index) => ({ ...point, y: y.get(index)! }));
+}

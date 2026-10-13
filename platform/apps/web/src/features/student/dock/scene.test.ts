@@ -55,10 +55,10 @@ describe('dock tier budget with the real shared loop and a renderer double', () 
   let callbacks: Map<number, FrameRequestCallback>, mounted: DockScene[], canvas: HTMLCanvasElement;
   let coarse: boolean;
   beforeEach(() => {
-  vi.stubGlobal('addEventListener', vi.fn()); vi.stubGlobal('removeEventListener', vi.fn());
-  vi.stubGlobal('matchMedia', () => ({ matches: false }));
-  vi.stubGlobal('location', { search: '?look=classic' });
-  vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
+    vi.stubGlobal('addEventListener', vi.fn()); vi.stubGlobal('removeEventListener', vi.fn());
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.stubGlobal('location', { search: '?look=classic' });
+    vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
     vi.useFakeTimers(); vi.clearAllMocks(); Object.assign(pageQuality, new StageQuality());
     state.draws = []; state.world = null; state.models = {}; callbacks = new Map(); mounted = []; coarse = false;
     canvas = { style: {}, getContext: () => null, clientWidth: 640, clientHeight: 220, dataset: {}, setAttribute: vi.fn(),
