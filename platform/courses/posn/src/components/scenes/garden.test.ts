@@ -162,7 +162,7 @@ describe('Moon Garden: the island of the nested loops', () => {
     const nextBed = plot.slice(plot.indexOf('class="garden-bed" data-next=""'));
     expect(nextBed).toMatch(/data-next=""[^>]*aria-label="The next round"/);
     // Mok is nested in the fog (no closing tag between them), not a neighbour of it.
-    expect(nextBed).toMatch(/class="garden-fog" aria-hidden="true"[^>]*><span class="garden-mok"><svg class="garden-breathe"[^>]*data-friend="mok" data-pose="retreat"/);
+    expect(nextBed).toMatch(/class="garden-fog" aria-hidden="true"[^>]*><span class="garden-mok"><img class="[^"]*garden-breathe"[^>]*data-friend="mok" data-pose="retreat"/);
     expect(plot.match(/class="garden-fog"/g)).toHaveLength(1);
     expect(plot.slice(0, plot.indexOf('class="garden-bed" data-next=""'))).not.toContain('garden-fog');
     // Before any round Mok waits (idle) at the first plot's edge.
@@ -314,7 +314,8 @@ describe('Tumtum B′ sprite in the garden (GPT G1)', () => {
     const ex = s.lesson.table.example;
     const html = draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [s.real[ex]]), ex, 0));
     expect(html).toContain('data-friend="tumtum"');
-    expect(html).not.toMatch(/garden-sprite|\.webp/);
+    // The still of the reworked model (one small webp), never the animated sprite sheets.
+    expect(html).not.toMatch(/garden-sprite/);
   });
 });
 
@@ -418,35 +419,6 @@ describe('Garden v3 world (the Owner 11 Oct 09:29): fixed scenery, the same gard
     const scene = readFileSync(new URL('./GardenScene.tsx', import.meta.url), 'utf8');
     const overlay = scene.slice(scene.indexOf('const overlay = (at: GardenLayout)'), scene.indexOf('const soilBlock'));
     expect(overlay).not.toMatch(/garden-explorer|garden-mok|garden-wun/);
-  });
-});
-
-describe('Mok in 3D, close to his 2D master (the Owner 11 Oct 12:45)', () => {
-  it('wears the master colours, frowns when pushed back, smiles with ^ ^ eyes when the answer is wrong, and blinks', async () => {
-    const THREE = await import('three');
-    const { createMok } = await import('./mok3d.ts');
-    const mok = createMok(color => new THREE.MeshBasicMaterial({ color }));
-    const [hull, body, , , face, mouth, happyLeft] = mok.group.children as InstanceType<typeof THREE.Mesh>[];
-    // The master's cloud and outline (lantern-art FriendArt mok: fill #dce4ed, stroke #7e91ab).
-    expect((body!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0xdce4ed);
-    expect((hull!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0x7e91ab);
-    // Calm: the master's small downturned pout (the arc turned down, small), no ^ ^ eyes.
-    expect([mouth!.rotation.z, happyLeft!.visible]).toEqual([0, false]);
-    const calmY = mouth!.position.y;
-    // Pushed back by a fitting answer: a deeper frown, lower on his face.
-    mok.face('unhappy'); expect(mouth!.rotation.z).toBe(0); expect(mouth!.position.y).toBeLessThan(calmY);
-    // A look-again answer (he stays longer): ^ ^ eyes and a wide smile.
-    mok.face('happy'); expect([happyLeft!.visible, mouth!.rotation.z]).toEqual([true, Math.PI]);
-    mok.face('calm');
-    const eyes = face as unknown as InstanceType<typeof THREE.InstancedMesh>;
-    const height = () => { const m = new THREE.Matrix4(); eyes.getMatrixAt(0, m); return new THREE.Vector3().setFromMatrixScale(m).y; };
-    const open = height();
-    // A blink comes round on its own within one blink period (3.6 s), then the eyes open again.
-    let closed = false; for (let k = 0; k < 400 && !closed; k++) { mok.tick(0.01); closed = height() < open / 2; }
-    expect(closed).toBe(true);
-    for (let k = 0; k < 30; k++) mok.tick(0.01);
-    expect(height()).toBeCloseTo(open);
-    mok.dispose();
   });
 });
 

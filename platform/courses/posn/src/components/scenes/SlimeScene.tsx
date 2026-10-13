@@ -97,7 +97,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   const commitSlime = commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
   const actingCell = commit ? recipe.cells[commit.col] ?? current : current;
   const operation = meadowOperation(actingCell, names);
-  const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase };
+  const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended };
   const story = meadowCopy[locale];
   return (
     <>

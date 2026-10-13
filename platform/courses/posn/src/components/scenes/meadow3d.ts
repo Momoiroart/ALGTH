@@ -23,6 +23,8 @@ export interface MeadowView {
   /** Each slime's mood as the Director holds it (idle through highlight and act). */
   moods: readonly ('idle' | 'fits' | 'look')[];
   phase: BeatPhase;
+  /** The lesson is finished (every round right): the cast celebrates once. */
+  ended?: boolean;
 }
 /** Where each slime's slot goes (over its head), in CSS px from the canvas's top left. */
 export interface MeadowLayout { slimes: { x: number; y: number }[] }
@@ -171,15 +173,33 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     stage.animate((_, now) => { if (id !== each.tween) return false; const t = Math.min(1, (now - start) / STEP_MS); const e = t * t * (3 - 2 * t); each.cast.root.position.set(from.x + (to.x - from.x) * e, Math.sin(t * Math.PI) * 0.15, from.z + (to.z - from.z) * e); return t < 1; });
   };
 
+  // The five moments (the Owner 13 Oct: "all of them need animation and action on user action user input code user getit
+  // worng user get it right"). A named reaction clip plays when the model carries it (GPT's A1: look, fits, celebrate);
+  // until then the nearest clip or a coded squash stands in. Each is short and returns to rest.
+  const playFirst = (cast: CastMember, names: readonly string[], speed = 1) => { for (const name of names) { const ms = cast.play(name, { speed }); if (ms) return ms; } return 0; };
+  const pop = (root: THREE.Object3D, amount = 0.22, ms = 260) => {
+    const start = performance.now(); const base = root.scale.x;
+    stage.animate((_, now) => { const t = Math.min(1, (now - start) / ms); const s = Math.sin(t * Math.PI) * amount * (1 - t * 0.4); root.scale.set(base * (1 + s * 0.6), base * (1 - s), base * (1 + s * 0.6)); if (t >= 1) root.scale.setScalar(base); return t < 1; });
+  };
+  let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {
     if (next.phase === 'highlight' || next.phase === 'idle') { delivery++; tag.visible = false; }
     if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];
-      if (mood === 'fits') wun.play('count', { speed: 2.5 });
-      else if (mood === 'look') wobble(next.actor);
+      // (d) right: Wun cheers and the slime bounces; (c) wrong: Wun thinks and the slime wobbles. By the mark only.
+      const slime = slimes[next.actor];
+      if (mood === 'fits') { if (!playFirst(wun, ['fits'])) wun.play('count', { speed: 2.5 }); if (slime && !playFirst(slime.cast, ['fits'])) pop(slime.cast.root, 0.3, 320); }
+      else if (mood === 'look') { playFirst(wun, ['look']); if (!slime || !playFirst(slime.cast, ['look'])) wobble(next.actor); }
     }
+    // (a) focus: the slime in focus perks up (a small squash), the same for any box.
+    if ((next.phase === 'idle' || next.phase === 'highlight') && before && before.actor !== next.actor && next.actor >= 0 && slimes[next.actor]) pop(slimes[next.actor]!.cast.root, 0.16, 220);
+    // (e) all correct: Wun celebrates and the slimes hop one after another, once.
+    if (next.ended && !celebrated) {
+      celebrated = true; playFirst(wun, ['celebrate', 'wave', 'hop']);
+      slimes.forEach((each, k) => setTimeout(() => { if (!disposed && !playFirst(each.cast, ['celebrate', 'fits', 'hop'])) pop(each.cast.root, 0.3, 320); }, 140 * k));
+    } else if (!next.ended) celebrated = false;
     next.moods.forEach((mood, k) => { step(k, next.count, mood === 'fits'); const halo = slimes[k]?.halo; if (halo) halo.material.opacity = mood === 'fits' ? 0.7 : 0; });
     stage.render();
   };

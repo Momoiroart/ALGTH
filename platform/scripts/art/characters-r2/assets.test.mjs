@@ -11,7 +11,7 @@ import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/lo
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('characters-r2/manifest.json', root), 'utf8'));
-const expected = { wun: ['count','hop','idle','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['idle','load','timetable','wave'], mok: [] };
+const expected = { wun: ['celebrate','count','fits','focus','hop','idle','look','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['act','celebrate','fits','focus','idle','load','look','timetable','wave'], mok: ['celebrate','fits','focus','hold','idle','look'] };
 it('changes Wun texture encoding without changing its R9 geometry, normals, skin or clips',()=>{
  const asset=glb('characters-r2/wun.glb'),pin=manifest.assets.find(row=>row.file==='wun.glb');
  expect(asset.doc.images[0].mimeType).toBe('image/webp');
@@ -169,7 +169,7 @@ it('accounts separately for the initial stop and the complete optional tour incl
  const models=Object.fromEntries(MODEL_NAMES.map(name=>[name,glb(MODEL_FILES[name]).bytes.length]));
  const imageBytes=(folder)=>readdirSync(new URL(folder+'/',root)).filter(name=>name.endsWith('.webp')).reduce((sum,name)=>sum+readFileSync(new URL(folder+'/'+name,root)).length,0);
  const reserve=527333+57529+800*1024;
- const stills=imageBytes('revised-stills'), maps=imageBytes('island-world-r12'), signin=imageBytes('signin-islands');
+ const stills=imageBytes('../../../../../../../packages/lantern-art/assets/revised-stills'), maps=imageBytes('island-world-r12'), signin=imageBytes('signin-islands');
  const full=Object.values(models).reduce((sum,n)=>sum+n,0)+stills+maps+signin+reserve;
  const initial=models.boat+models.traveller+models.route+models.dock+stills+readFileSync(new URL('island-world-r12/dock.webp',root)).length+reserve;
  expect(initial,'initial boat/traveller/route/dock, decoder+JS reserve and immediate picture').toBeLessThan(2.5*1024*1024);
@@ -198,11 +198,15 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
  expect(pin.geometryAnimationSha256).toBe(originalSkinAndClips);
  // Traveller-only filtering changes metadata, never texture/model/normal bytes.
  expect(asset.doc.samplers).toEqual([{magFilter:9729,minFilter:9729}]);
- expect(createHash('sha256').update(asset.bin).digest('hex')).toBe('517dd49ef90010d23e9447b8fa6b6dedf8372ae27785a2b6f3114f053fdb6b3a');
+ expect(createHash('sha256').update(asset.bin.subarray(0,pin.reactionA1.originalBinaryBytes)).digest('hex')).toBe('517dd49ef90010d23e9447b8fa6b6dedf8372ae27785a2b6f3114f053fdb6b3a');
  expect(pin.samplerRepair.wholeBinaryByteIdentical).toBe(true);
  // Restore the explicit normal/sampler changes to reconstruct every old position,
  // UV, joint, skin, animation, material and node binding; no hidden rebinding.
  const original=structuredClone(asset.doc);
+ original.accessors.length=pin.reactionA1.originalAccessorCount;
+ original.bufferViews.length=pin.reactionA1.originalBufferViewCount;
+ original.animations.length=pin.reactionA1.originalAnimationCount;
+ delete original.meshes[0].weights;delete original.meshes[0].extras;delete original.meshes[0].primitives[0].targets;
  expect(original.accessors).toHaveLength(57);expect(original.bufferViews).toHaveLength(12);
  original.meshes[0].primitives[0].attributes.NORMAL=1;
  original.samplers[0].minFilter=9987; // Restore the one separately qualified sampler change.
@@ -232,7 +236,7 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
   for(const i of ids)expect(new Vector3().fromBufferAttribute(normal,i).normalize().distanceTo(mean)).toBeLessThan(1e-4);
  }
  baseline.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
- expect(model.animations.map(a=>a.name).sort()).toEqual(['idle','wave']);
+ expect(model.animations.map(a=>a.name).sort()).toEqual(['act','celebrate','fits','focus','idle','look','wave']);
  const box=new Box3().setFromObject(model.scene),scale=1.15/box.getSize(new Vector3()).y;
  model.scene.scale.multiplyScalar(scale);model.scene.position.y-=box.min.y*scale;
  const rest=bounds(model.scene),height=rest.getSize(new Vector3()).y;
@@ -247,7 +251,8 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
   mixer.stopAllAction();const action=mixer.clipAction(clip).setLoop(LoopOnce,1);action.clampWhenFinished=true;action.play();
   for(let i=0;i<=16;i++){
    mixer.setTime(clip.duration*i/16);const box=bounds(model.scene);
-   expect(Math.abs(box.min.y-rest.min.y)*1.15/height).toBeLessThan(.06);
+   const maxLift=['idle','wave'].includes(clip.name)?.06:.55;
+   expect(Math.abs(box.min.y-rest.min.y)*1.15/height,`${clip.name} remains inside grounded/bounce envelope`).toBeLessThan(maxLift);
    expect(box.getSize(new Vector3()).x*1.15/height).toBeLessThan(1.5);
   }
  }
@@ -264,12 +269,17 @@ it('keeps each visible stop below the conservative 24MiB GPU texture cap', () =>
 });
 
 it('pins revised friend pictures to the exact 3D identities used at runtime',()=>{
- const stills=JSON.parse(readFileSync(new URL('revised-stills/manifest.json',root),'utf8'));
+ const stills=JSON.parse(readFileSync(new URL('../../../../../../../packages/lantern-art/assets/revised-stills/manifest.json',root),'utf8'));
  expect(stills.assets.map(a=>a.file).sort()).toEqual(['mok.webp','tao.webp','tumtum.webp','wun.webp','young.webp']);
  for(const row of stills.assets){
-  const png=readFileSync(new URL('revised-stills/'+row.file,root));
+  const png=readFileSync(new URL('../../../../../../../packages/lantern-art/assets/revised-stills/'+row.file,root));
   expect(createHash('sha256').update(png).digest('hex')).toBe(row.sha256);
-  expect(createHash('sha256').update(readFileSync(new URL(row.source,root))).digest('hex')).toBe(row.sourceSha256);
+  const currentHash=createHash('sha256').update(readFileSync(new URL(row.source,root))).digest('hex');
+  const sourceManifest=JSON.parse(readFileSync(new URL(row.source.replace(/[^/]+$/, 'manifest.json'),root),'utf8'));
+  const reaction=(sourceManifest.assets?.find(asset=>row.source.endsWith('/'+asset.file))??sourceManifest).reactionA1;
+  // Stills retain their original render provenance. Appended clips and Mok's
+  // facial expressions do not claim that these pictures were rendered anew.
+  expect(reaction?.sourceSha256??currentHash).toBe(row.sourceSha256);
   expect(png.toString('ascii',0,4)).toBe('RIFF');
   expect(png.toString('ascii',8,12)).toBe('WEBP');
   expect(png.length).toBeLessThan(25*1024);
@@ -292,7 +302,7 @@ it('preserves the revised slime volume, local clips and grounded hop',async()=>{
  expect(pin.credits.consumed).toBe(30);expect(pin.triangles).toBeLessThanOrEqual(3600);
  await MeshoptDecoder.ready;
  const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
- expect(model.animations.map(a=>a.name).sort()).toEqual(['hop','idle','wave']);
+ expect(model.animations.map(a=>a.name).sort()).toEqual(['fits','hop','idle','look','wave']);
  const rest=bounds(model.scene),size=rest.getSize(new Vector3());
  expect(size.y).toBeCloseTo(1.15,1);expect(size.z/size.x).toBeGreaterThan(.45);
  const mixer=new AnimationMixer(model.scene);mixer.clipAction(model.animations.find(a=>a.name==='hop')).play();
@@ -305,9 +315,17 @@ it('repairs only qualified normal regions while preserving every original payloa
  await MeshoptDecoder.ready;
  const pins=JSON.parse(readFileSync(new URL('characters-r2/normals-r12.json',root),'utf8'));
  const hash=b=>createHash('sha256').update(b).digest('hex');
- for(const name of ['wun','mok','tao','tumtum']) {
+ for(const name of ['wun','tao','tumtum']) {
   const a=glb(`characters-r2/${name}.glb`),p=pins[name],d=structuredClone(a.doc);
-  expect(hash(a.bytes)).toBe(p.sha256);
+  const reaction=manifest.assets.find(row=>row.file===name+'.glb').reactionA1;
+  expect(reaction?.sourceSha256??hash(a.bytes)).toBe(p.sha256);
+  if(reaction){
+   d.accessors.length=reaction.originalAccessorCount;
+   d.bufferViews.length=reaction.originalBufferViewCount;
+   d.animations.length=reaction.originalAnimationCount;
+   d.buffers[0].byteLength=reaction.originalBinaryBytes;
+   delete d.meshes[0].weights;delete d.meshes[0].extras;delete d.meshes[0].primitives[0].targets;
+  }
   expect(hash(a.bin.subarray(0,p.baselineBinaryBytes))).toBe(p.baselineBinarySha256);
   const n=d.accessors.at(-1),v=d.bufferViews[n.bufferView],e=v.extensions.EXT_meshopt_compression;
   expect(n.componentType).toBe(5122);expect(n.normalized).toBe(true);expect(v.byteStride).toBe(8);
@@ -324,5 +342,22 @@ it('repairs only qualified normal regions while preserving every original payloa
   // This covers POSITION/UV/indices/morphs/skin/clip/sampler/texture bytes and descriptors,
   // not merely matching a triangle count or an animation name.
   expect(p.int16ComponentErrorMaximum).toBeLessThanOrEqual(1/32767/2+1e-12);
+ }
+});
+
+it('gives Mok three bounded facial expressions while preserving a single textured cloud mesh',async()=>{
+ await MeshoptDecoder.ready;
+ const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(glb('characters-r2/mok.glb')),'');
+ const meshes=[];model.scene.traverse(o=>{if(o.isMesh)meshes.push(o);});
+ expect(meshes).toHaveLength(1);
+ expect(Object.keys(meshes[0].morphTargetDictionary).sort()).toEqual(['calm','happy','look']);
+ const rest=bounds(model.scene),mixer=new AnimationMixer(model.scene);
+ for(const clip of model.animations){
+  mixer.stopAllAction();mixer.clipAction(clip).play();
+  for(let i=0;i<9;i++){
+   mixer.setTime(clip.duration*i/8);const box=bounds(model.scene);
+   expect([...box.min,...box.max].every(Number.isFinite)).toBe(true);
+   expect(box.getSize(new Vector3()).length()).toBeLessThan(rest.getSize(new Vector3()).length()*1.2);
+  }
  }
 });

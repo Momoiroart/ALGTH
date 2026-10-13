@@ -34,6 +34,8 @@ export interface TrainView {
   cargo: readonly string[];
   /** Each car's lantern from the table: its box's mark (fits green, look again coral, '' none), held through a beat. */
   lanterns: readonly ('fits' | 'look' | '')[];
+  /** The lesson is finished (every round right): Captain Tao celebrates once. */
+  ended?: boolean;
 }
 /** Where each car's label goes (low on its side, facing the camera), in CSS px from the canvas's top left. */
 export interface TrainLayout { cars: { x: number; y: number }[] }
@@ -305,7 +307,14 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // Test hooks (Relief 19:06): the round's state on the canvas for the review deck to read; no behaviour depends on them.
   const hooks = { pull: false, roll: false, clip: 'idle', cue: '' };
   let clipUntil = 0;
-  const playTao = (name: string, speed: number) => { const ms = tao.play(name, { speed }); hooks.clip = name; clipUntil = performance.now() + ms; };
+  const playTao = (name: string, speed: number) => { const ms = tao.play(name, { speed }); hooks.clip = name; clipUntil = performance.now() + ms; return ms; };
+  // The five moments: a named reaction clip plays when the model carries it (GPT's A1: focus, fits, celebrate); until then
+  // a coded nod or the nearest clip stands in. Short, and back to rest.
+  const taoNod = (amount = 0.14, ms = 380) => {
+    const start = performance.now(); const base = tao.root.position.y; hooks.clip = 'nod';
+    stage.animate((_, now) => { const t = Math.min(1, (now - start) / ms); tao.root.position.y = base + Math.sin(t * Math.PI) * amount; tao.root.scale.y = tao.root.scale.x * (1 + Math.sin(t * Math.PI * 2) * 0.06); if (t >= 1) { tao.root.position.y = base; tao.root.scale.y = tao.root.scale.x; } return t < 1; });
+  };
+  let celebrated = false;
   const writeHooks = () => {
     const data = canvas.dataset;
     if (hooks.clip !== 'idle' && performance.now() > clipUntil) hooks.clip = 'idle';
@@ -374,9 +383,13 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
       if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); blinkLamp(slot, LAMP_SCAN, TICKET_MS); }
       // The react, by the mark only: fits lights and couples the car; look again rolls the train back and Tao checks.
       if (next.phase === 'react' && before?.phase !== 'react') {
-        if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS }; }
+        if (next.mood === 'fits') { if (!playTao('fits', 1)) taoNod(); if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS }; }
         else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; hold = { mark: 'look', until: performance.now() + JOLT_MS + HOLD_MS }; }
       }
+      // (a) focus: Tao looks to the car in play (a small nod until his focus clip lands), the same for any box.
+      if (next.phase === 'idle' && before && before.slot !== next.slot && performance.now() > clipUntil) { if (!playTao('focus', 1)) taoNod(0.06, 240); }
+      // (e) all correct: Tao celebrates once.
+      if (next.ended && !celebrated) { celebrated = true; if (!playTao('celebrate', 1)) playTao('wave', 1.2); } else if (!next.ended) celebrated = false;
       sync(next);
       paint();
     },
