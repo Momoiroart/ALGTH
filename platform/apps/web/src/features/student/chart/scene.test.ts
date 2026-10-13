@@ -1,3 +1,4 @@
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { beforeEach, afterEach, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
@@ -11,17 +12,22 @@ const mocks = vi.hoisted(() => ({ options: null as RenderLoopOptions | null, tie
 vi.mock('three', async original => ({ ...await original<typeof THREE>(), PMREMGenerator: class {
   fromScene() {return {texture:new THREE.Texture(),dispose:vi.fn()};} dispose() {}
 }, WebGLRenderer: class {
+  getPixelRatio() { return 1; } setPixelRatio() {} getSize(v: THREE.Vector2) { return v.set(640, 400); }
   capabilities={getMaxAnisotropy:()=>4};
   shadowMap = {enabled:false,type:0};
   setClearColor() {} render(...args: unknown[]) { mocks.render(...args); } dispose() { mocks.rendererDispose(); } forceContextLoss() { mocks.contextDispose(); }
 } }));
 vi.mock('@algorithmics/stage3d', () => ({ pageQuality:{tier:'medium'}, antialiasFor: () => false, createRenderLoop: (options: RenderLoopOptions) => { mocks.options = options; return { tier: mocks.tier, dispose: mocks.dispose, idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe }; } }));
 vi.mock('../../auth/journey/models', () => ({ outlineCharacter: () => undefined, loadModels: (...args: unknown[]) => { mocks.load(...args); return { promise: Promise.resolve(mocks.assets), dispose: mocks.modelsDispose }; } }));
-let canvas: { dataset: Record<string, string>; setAttribute: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }, host: HTMLElement;
+let canvas: { getContext: () => null; dataset: Record<string, string>; setAttribute: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }, host: HTMLElement;
 const initial: ChartView = { units: ['u1', 'u2', 'u3', 'u4'].map(id => ({ id, total: 1, done: id === 'u1' ? 1 : 0, current: id === 'u2', state: id === 'u1' ? 'done' : id === 'u2' ? 'open' : 'locked' })), selected: 'u2', path: [{ id: 'l', current: true, locked: false, done: false }] };
 beforeEach(() => {
+  vi.stubGlobal('addEventListener', vi.fn()); vi.stubGlobal('removeEventListener', vi.fn());
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.stubGlobal('location', { search: '?look=classic' });
+  vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
   vi.useFakeTimers(); vi.clearAllMocks(); mocks.tier = 'medium'; mocks.options = null;
-  canvas = { dataset: {}, setAttribute: vi.fn(), remove: vi.fn() }; vi.stubGlobal('document', { createElement: () => canvas });
+  canvas = { getContext: () => null, dataset: {}, setAttribute: vi.fn(), remove: vi.fn() }; vi.stubGlobal('document', { createElement: () => canvas });
   host = { appendChild: vi.fn() } as unknown as HTMLElement;
   mocks.assets = Object.fromEntries(['meadow', 'garden', 'train', 'beacon', 'dock', 'boat', 'wun', 'tao', 'tumtum', 'mok'].map(name => {
     const root = new THREE.Group(); root.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial()));
@@ -69,10 +75,12 @@ it('zooms geographically to a selected unit and restores the same overview on Ba
   scene.dispose();
 });
 it.each([{ width: 610, height: 520, columns: 3, count: 8 }, { width: 358, height: 520, columns: 2, count: 8 }, { width: 358, height: 520, columns: 2, count: 16 }])('separates $count compact overview controls at $width px map width and keeps zoom alive across resize', async ({ width, height, columns, count }) => {
+  vi.stubGlobal('location', { search: '' });
+  vi.stubGlobal('sessionStorage', { getItem: () => null, setItem() {} });
   const anchors = vi.fn();
   const units = Array.from({ length: count }, (_, index) => ({ ...initial.units[0]!, id: `unit-${index}` }));
   const view = { ...initial, units, selected: '' };
-  const scene = mountChart(host, 'wun', view, mocks.ready, mocks.fail, anchors); await load();
+  const scene = mountChart(host, 'wun', view, mocks.ready, mocks.fail, anchors, undefined, { paper: false }); await load();
   mocks.options!.resize!(width, height);
   const positions = anchors.mock.calls.at(-1)![0] as { x: number; y: number }[];
   expect((positions[columns]!.y - positions[0]!.y) * height / 100).toBeGreaterThan(count > 10 ? 60 : 110);
@@ -204,4 +212,26 @@ it('bounds manual exploration, keeps projected destinations current and resets e
   scene.orbit(NaN,0);expect(camera.position.distanceTo(limit)).toBeLessThan(.001);
   scene.resetCamera();expect(camera.position.distanceTo(start)).toBeLessThan(.001);
   expect(anchors.mock.calls.at(-1)![0]).toEqual(points);scene.dispose();
+});
+
+it('mounts default cel with a paper composer and releases its targets and living world', async () => {
+  vi.stubGlobal('location', { search: '' });
+  vi.stubGlobal('sessionStorage', { getItem: () => null, setItem() {} });
+  const render = vi.spyOn(EffectComposer.prototype, 'render').mockImplementation(function(this: EffectComposer) {
+    const pass = this.passes[0] as unknown as { scene: THREE.Scene; camera: THREE.Camera };
+    this.renderer.render(pass.scene, pass.camera);
+  });
+  const dispose = vi.spyOn(EffectComposer.prototype, 'dispose');
+  try {
+    const scene = mountChart(host, 'wun', initial, mocks.ready, mocks.fail); await load();
+    expect(mocks.fail).not.toHaveBeenCalled(); mocks.options!.draw();
+    expect(render).toHaveBeenCalled();
+    const composer = render.mock.instances[0]! as EffectComposer;
+    expect(composer.renderer).toMatchObject({ toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.3 });
+    const world = (mocks.render.mock.calls.at(-1)![0] as THREE.Scene).getObjectByName('living-world')!;
+    expect(world).toBeDefined();
+    const target = vi.spyOn(composer.renderTarget1, 'dispose');
+    scene.dispose(); scene.dispose();
+    expect(dispose).toHaveBeenCalledOnce(); expect(target).toHaveBeenCalledOnce(); expect(world.parent).toBeNull();
+  } finally { render.mockRestore(); dispose.mockRestore(); }
 });
