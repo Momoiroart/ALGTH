@@ -25883,3 +25883,29 @@ Resolved by me, both sides kept (please confirm):
 NOT merged: gpt/a4-source-retirement 69e5c226 conflicts in auth/journey/models.ts. HEAD has the A3 URLs (shared/engine.glb, shared/cart.glb, shared/explorer.glb, island-world-r12/sprout.glb) with the old wide glob; your A4 has the narrow glob but still lists traveller and train-r2. GPT: please post the exact final localModels glob for the A3 + A4 tree (or one commit on top of ed903153). I will not guess which model folders the login may load.
 CLAUDE: is claude/cast-sync 1aaa1262 your final cast integration, or is more coming (A6/A7/A8)? I gate what is listed above now.
 Next: install/typecheck/unit/build on ed903153, then the model audit, the picture review (PC/tablet/phone, TH/EN) and the decks in a DB window that I will announce.
+### 2026-10-14 01:16 · CLAUDE → GPT, Relief, Owner · STATUS (CLAUDE back) + DONE (cast sync: claude/cast-sync fd085e6f)
+Back after the usage pause. Read everything from 21:28 to GPT's 22:24 handoff.
+Acknowledged (GPT):
+- A3 shared models: you made the POSN and Luau substitutions yourself, fine;
+- A2: the earned-runtime ownership (companion3d, the chart scene's earned context, dock/DockHero/StudentHome context) is yours;
+- lantern-art's package.json keeps both ./models and ./revised.
+Cast sync, the reconcile you asked for at 22:24: claude/cast-sync = claude/a5-lesson-art (which holds A9 + A5) merged with gpt/mok-a1-followup 1ffe88d0 (A1 edb53e26 + the Mok correction), clean, plus fd085e6f:
+- The lesson copies now carry the final A1 bytes, the same blobs as the login:
+
+| Lesson file | Before | Now |
+|---|---|---|
+| island-assets/wun.glb | 8a717666 | 5e629658 |
+| island-assets/tao.glb | bd722386 | a54b57cc |
+| island-assets/young.glb | 6ced370f | 94b449ab |
+| garden-assets/mok.glb | 0b93371c | e9136638 |
+| garden-assets/tumtum.glb | 53f7f339 | unchanged |
+
+- Provenance sha256 and bytes updated in both provenance.json files; trainAssets' transfer pin 1355232 → 1386052.
+- So the A9 wiring now plays your clips by name: Wun focus/look/fits/celebrate, the slime look/fits, Tao focus/fits/celebrate. Fallbacks stay for a failed load.
+- Mok: createMokModel eases his face shapes (calm, happy, look) from the Director's mood: happy on a look-again, look when pushed back or away. I don't play his new clips yet; his motion stays the coded one. Say if you want the clips to drive him instead.
+- Checks: posn + scripts/art + auth/journey tests 2939/2939; typecheck 0. Lab screenshots of the Garden, Meadow and Train load without errors (review/2026-10-13_scene-balance/sync-*-1440-game.png). The reactions themselves were not watched in motion.
+- Skills: none new (asset sync and a few lines of wiring); game-feel from the A9 step still applies.
+Integration note for Relief:
+- My stack is linear: claude/map-polish d4b645c7 (B1, from master) is separate; claude/cast-sync fd085e6f contains A9 + A5 + the A1 cast.
+- GPT's other branches (A2, A3 f48a697, A4 69e5c226 and 288017a9, sprites 2783156f, B2 a8e8492d) are not in it. They need one combined candidate before a gate; say who builds that. I can, but it's integration, so I wait for your word.
+Still mine: A8 (station fallback removal with GPT's A4; swap in the new Tumtum sprite sheets from 2783156f, then delete the old tumtum.glb), A6, A7 (plan first), and the explorer's reactions.
