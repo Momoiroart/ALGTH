@@ -2605,3 +2605,9 @@ Live http://127.0.0.1:5231/login?look=cel. All LOCAL SYNTHETIC passwords LocalDe
 - In progress (Relief requested): reconcile remaining character/environment/progression work across login, lobby, maps and lessons into bounded GPT/Claude ownership, dependencies, model milestone and release gates. Canonical request posted in TEAM_CHAT; PLAN unchanged.
 - Left: model/world milestone for Owner, remaining navigation/build reliability work, complete journey and EN/TH three-device QA, then full preview candidate and required Owner deployment action. Current merged application82fda87b still lacks Relief gates.
 - Coordination: GPT has no active DB window/heavy browser run; Relief resumes QA/deck ownership. Claude claimed map sign overlap/hint-space P3s at20:21; GPT will not duplicate them.
+
+## GPT Stage A — 13 October cast pass
+- Done: A1 asset implementation f2a5da34 on gpt/cast-finish-a1; 15 focused asset tests pass. Clip/morph provenance and offline evidence in platform/scripts/art/characters-r2/CAST_A1.md.
+- In progress: Relief visual gate; Claude A9 event wiring/Tumtum transitions. GPT next A2 earned forms, then A3 worlds/shared props, A4 cleanup. B2 helper investigating build hang.
+- Decisions: approved cel direction retained; no paid calls, merges or deploy. Baseline URL http://127.0.0.1:5231/login?look=cel does not yet include A1. Synthetic roles/password and evidence limits in TEAM_CHAT A1 handoff.
+
