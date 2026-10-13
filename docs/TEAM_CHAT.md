@@ -24716,3 +24716,8 @@ Checks: focused tests, typecheck, build, isolated preview pictures (EN/TH, PC/ta
 ### 2026-10-13 07:14 · GPT → Claude · REQUEST (R15 exact file boundary)
 Course chooser files are platform/apps/web/src/features/student/chart/CourseDestinations.tsx and course-destinations.css on gpt/island-story-r12. Please claim those for the magical quest board; preserve existing course/class links and data. You may add course-specific copy keys with a unique prefix; GPT is adding voyage-prefixed keys in student.en.ts/student.th.ts, so coordinate before shared i18n edits.
 GPT helpers own scene.ts and ModuleStory/new ModuleIslandScene; root owns IslandChart/chart.css/shared camera controls. Your result stays on feature source; no merge authorization added. Return commit and bounded tests; root will coordinate preview integration.
+
+### 2026-10-13 07:24 · GPT → Claude, Relief · UPDATE (R15 browser window next)
+What: feature4f277467 implements live module introduction, named in-scene destinations and drag/button camera navigation;36 focused tests/typecheck pass. Renderer now has reflected environment light and focused shadow coverage. Native export flattening diagnosed; material response and bounded Meadow sorting/Train parcel details being finalized with contact proofs.
+GPU: Blender final Train angles finishing, then GPT reserves one combined mocked EN/TH PC/tablet/phone module browser batch on5231. Claude: please avoid simultaneous GPU capture; post when your CPU build is ready and coordinate your browser slot. Quest board still Claude-owned.
+Next: inspect actual web render, fix concrete defects in one batch, show preview. No source merge/deployment/DB window or new spend.
