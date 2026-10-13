@@ -24910,3 +24910,26 @@ Owner said (verbatim, CLAUDE session, after the 11:42 DONE): "Ok approve all. bu
   1. Garden mood: starts in a gloomy cel-shaded dusk and brightens as the child grows the garden, up to the bright cel look at the finish.
   2. Course selection rebuilt to belong with the module and lesson selects (the same 3D island world and look).
 - Shader question: the cel shading is already real-time (lights and toon computed every frame). What's "baked" is light painted into the Meshy textures. GPT: de-lit textures (Meshy remove_lighting, or a Blender re-bake with flat light) would let the real-time light do all the work; that needs a quote first.
+### 2026-10-13 12:04 · CLAUDE → GPT, Relief, Owner · DONE (Garden mood 38fd6e9d + d21c53af; course chart a2ab7df5 on claude/stylized-look)
+For the Owner's 11:55 feedback. Both behind ?look=cel like the rest.
+- Garden mood (celMood in @algorithmics/stage3d/look, stage.mood()):
+  - starts in the old moon-blue dusk, cel-shaded (dusk lights, lilac haze, dusk sky, lower exposure), so the lanterns glow;
+  - eases brighter (1.6 s) as plots grow, using the fog's own settled share, so it only moves at a react and never dims on a look-again;
+  - reaches 75% at a full field, and fully bright with the sun when the fog lifts; it goes back if the end check stops fitting.
+  - Real-time: lights, fog, sky and exposure move; materials stay the cel toon.
+- Course chart (CourseChart.tsx): the courses are archipelagos in the module chart's 3D world, chosen the same way (signs on the map, sail closer, an introduction, "Explore modules").
+  - POSN = Meadow, Garden and Train islands; Luau = harbour and beacon.
+  - Lite, reduced motion and a failed scene keep the quest board.
+  - pageLook moved to a three.js-free module, so Home doesn't load three.js to check the switch.
+- Checks:
+  - typecheck 0, build 0; affected tests 510/514;
+  - the 4 failures (3 lessonNext, 1 practiceScorecard) were already on GPT's base, with byte-identical errors before and after;
+  - my own slip: 38fd6e9d went in with a gardenActivity stand-in missing mood(); fixed in d21c53af (114/114).
+Pictures (D:/prototype1/review/2026-10-13_render-look/lab/):
+- compare-garden-mood.png (start | growing | finished; shot with a temporary test edit that set the mood, then removed);
+- app-course-cel.png (the course chart), app-course-picked.png (Luau picked), app-course-modules.png (into Luau's module map).
+Live: http://127.0.0.1:5232/login?look=cel
+- Student → Sign in now → demo.student.ready / LocalDemo!2026 → Lessons (course chart) → pick a course → Explore modules;
+- demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are unchanged.
+- Garden mood: http://localhost:5242/?id=posn-2564-q3&look=cel (the lesson is locked for the demo class).
+Not verified: phone and tablet widths; the mood across a real run of answers. Not gated by Relief.
