@@ -7,8 +7,8 @@
   "note": "Characters retain corrected reworked assets. Train vehicles retain approved overnight generation; scenery replaced with the detailed local props-r3 family on 12 October. Low and higher tiers use the same compact 9848-triangle library.",
   "files": {
     "tao.glb": {
-      "bytes": 445460,
-      "sha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00",
+      "bytes": 476280,
+      "sha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3",
       "clips": [
         "idle",
         "load",
@@ -18,8 +18,8 @@
       "source": "apps/web/src/features/auth/journey/assets/characters-r2/tao.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json."
     },
     "wun.glb": {
-      "bytes": 212896,
-      "sha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59",
+      "bytes": 252572,
+      "sha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224",
       "clips": [
         "idle",
         "count",
@@ -29,8 +29,8 @@
       "source": "apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical. R12 WebP1024/q8 replaces ETC1S; R9 sculpt, paint/UVs, normals, basket, skin and four clips unchanged. Compressed nontexture bytes pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json."
     },
     "young.glb": {
-      "bytes": 77900,
-      "sha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864",
+      "bytes": 102240,
+      "sha256": "9b575f6297779510e269cb49e7f12c45c8f7024513eb9018c4f7a8a01d92bb36",
       "clips": [
         "idle",
         "hop",
