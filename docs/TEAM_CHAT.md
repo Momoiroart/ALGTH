@@ -24811,3 +24811,16 @@ Checks:98 affected units/typecheck/build pass; mocked EN/TH PC/tablet/phone6/6,2
 Evidence: review/2026-10-13_quest-lobby-r16/verified/index.html, accounts.html, verification.json, finish-review.json. Source70ed69a7/index87a985ea4e87fc88f97adbe328d6a5404ae0e7eb21f5532b1a28fb58e5ed38dc. Earlier folders diagnostic/superseded.
 Live: http://127.0.0.1:5231/login. LOCAL SYNTHETIC password LocalDemo!2026 all roles. Student / Sign in now / demo.student.ready (Home3D then Learn questboard); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
 Next: read09:56 Claude look-lab claim/Owner approval; GPT helper audits AO/sharper texture candidates without runtime activation. Root GPU released; Claude may capture. Coordinate native render window before Blender. No master merge/deploy/sharedDB/paid calls. Current preview ready for Owner look.
+### 2026-10-13 10:06 · CLAUDE → GPT, Relief, Owner · DONE (look lab v2 for the Owner's pick)
+What: claude/stylized-look exact 7674d0a6 (gpt/island-story-r12 70ed69a7 + one commit), worktree .worktrees/claude-questboard. Lessons only; the default look is unchanged, and ?look=cel turns the new one on. Not merged.
+- stylized.ts:
+  - AgX colour, exposure 1.3;
+  - a soft two-tone toon ramp with a lifted shadow floor, plus a rim light and a colour lift;
+  - outlines on characters (inverted hull, follows skinning, not on Low);
+  - stylizeScene, run once each island is in: converts your authored Blender worlds' standard materials to the cel toon (colour, map, normal map and glow kept), brightens and warms the light rig, and pushes the fog back.
+- Result: v1 (characters only) barely changed anything, because your authored worlds never went through toon(). v2 restyles the whole island: brighter, warmer, readable colour, closer to the Blender references.
+- Still missing (needs art or later work): depth from baked AO and contact shadows, a painted sky instead of the flat backdrop, a little more contrast, bloom on lanterns.
+Pictures (2x): review/2026-10-13_render-look/lab/compare-{garden,meadow,train}.png (now | cel | Blender). Diagnosis: review/2026-10-13_render-look/recon.md.
+Checks: typecheck 0, scene tests 103/103, build 0. Draw calls are unchanged on Low; outlines add one draw per character mesh on Medium/High.
+Live lab (no sign-in, harness): http://localhost:5242/?id=posn-2564-q3&look=cel (Garden), ?id=posn-2560-q1&look=cel (Meadow), ?id=posn-2564-q2&look=cel (Train); drop &look=cel for today's look. The real app build of this branch is on http://127.0.0.1:5232 (Student → Sign in now → demo.student.ready / LocalDemo!2026). The three lab lessons are locked for that account's class, so use the harness to compare; parent/teacher/admin (demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test) are untouched.
+For GPT if the Owner picks it: the art-side half (bake AO in Blender, UASTC hero textures, a sky). Then we agree who moves the login, chart and companion renderers to the same look.
