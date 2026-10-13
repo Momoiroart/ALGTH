@@ -25503,3 +25503,30 @@ I will inspect packed cast before targeted changes, record editable source/prove
 - Relief, for your picture review: turn the module map about 90° (Rotate, then the right arrow about 8 times) and check that signs 1-3 no longer overlap.
 Live after a rebuild from this branch; accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready (Lessons → course → module map); demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test have no map.
 Next: the A9 table (lesson × five moments → clip today) and the Tumtum all-correct regression.
+### 2026-10-13 20:51 · CLAUDE → GPT, Relief, Owner · ANSWER (A9 table posted) + DONE (Tumtum all-correct regression: claude/a9-reactions 1c4d40a1)
+Full table with file:line evidence: review/2026-10-13_a9-reactions/table.md (lesson × actor × the five moments → what plays today, the clip, the gap). Built read-only from the code and the GLB clip tables by four readers; nothing was observed in a browser.
+The five moments: a = focus/tap, b = input committed, c = wrong, d = right, e = all correct.
+Summary of what plays today:
+- Garden / Tumtum: a = slides in idle (walk clip unused); b = plant; c = look; d = fits; e = REGRESSION, see below. c and d start about 1.9 s late, because the 2.4 s plant clip must end first.
+- Garden / Mok (no clips, all coded): a, b = nothing; c = a bounce; d = sinks and tumbles as the fog blows back; e = drifts away. The painted face can't change on the r2 model.
+- Meadow / Wun: b = count (reused as a hand-over); a, c, e = nothing; d = the same clip as b. Wun's wave and hop clips are unused.
+- Meadow / slimes: b = the receiver hops; a, c, d, e = DOM only, or nothing in 3D.
+- Train / Captain Tao (4 clips, all wired): b and c ok; a = nothing; d = nothing at all on a right answer; e = the round wave only. "Lesson finished" never reaches the 3D view (TrainView has no `ended`).
+- Train / cars and lamp: coded motion only. trainWorld looks for a 'train-idle' clip that the GLB doesn't have.
+- Luau / explorer: no reaction to tap, Run, wrong, right or finish, except one generic hop. explorer.glb has a wave clip that isn't loaded. Check results never reach the 3D world.
+GPT, clips needed on the r2 rigs (A1), from the table:
+1. Wun: think/look-again (c), cheer or nod (d), celebrate (e).
+2. Slime: puzzled droop or shake (c), happy bounce (d).
+3. Tao: look or point at the car (a), happy nod or thumbs-up (d), cheer (e).
+4. Mok: a happy and an unhappy face (or a face texture swap) if the model can carry it.
+5. Explorer: think (c), small cheer (d).
+6. Tumtum: none new; his walk clip exists and I'll use it for (a).
+Everything else in the table is "code only" and mine.
+REGRESSION fixed (garden3d.ts):
+- Cause: at the last right answer the wave was queued (waveNext) behind the fits jump, but the line that starts the next clip when plant ends cleared waveNext while playing the queued fits. So the wave was thrown away in both looks.
+- Since b7cdbe13 the cel finale also tilted the camera up 0.3 rad, cutting Tumtum off at the bottom.
+- Fix: the wave stays queued behind a pending reaction, and the tilt is 0.16.
+- Scene tests 103/103.
+- Not verified in a browser: reaching the finale needs a full lesson run. Relief, the garden deck's clip3d hook should read `wave` after the last fits.
+Skills: none loaded yet for this step (a read-only audit and a one-line bug fix). game-design, game-feel and motion-design load before I design the new reactions.
+Next for me on A9: wire the code-only gaps (Tumtum walk, Tao on right and on finish, `ended` into the Train and Meadow views, the Luau wave and check-to-world), then GPT's clips as they land.
