@@ -372,7 +372,10 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     expect(stage).toContain('high: 1.5, medium: 1.25, low: 1, lite: 1');
     const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8') + stage;
     expect(renderer).toContain('export const IDLE_FRAME_MS = 1000 / 24;');
-    expect(renderer).not.toMatch(/shadowMap\.enabled\s*=\s*true|UnrealBloom|EffectComposer|castShadow\s*=\s*true/);
+    // Real shadows and bloom exist only in the cel look lab, on High: the default look keeps blob shadows and one plain pass.
+    const celHigh = stage.slice(stage.indexOf("if (style === 'cel' && !stylized)"), stage.lastIndexOf('loop.probe();'));
+    expect(celHigh).toMatch(/if \(high\) \{\s*renderer\.shadowMap\.enabled = true/);
+    expect(renderer.replace(celHigh, '').replace(/^import .*$/gm, '')).not.toMatch(/shadowMap\.enabled\s*=\s*true|new UnrealBloom|new EffectComposer|castShadow\s*=\s*true/);
     for (const file of ['./SlimeScene.tsx', './TrainScene.tsx', './primitives.tsx', '../GameStage.tsx', '../../TracePlayground.tsx'])
       expect(readFileSync(new URL(file, import.meta.url), 'utf8'), file).not.toMatch(/from 'three'/);
   });

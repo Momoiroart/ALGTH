@@ -86,6 +86,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   // A lost WebGL context, or a probe that finds the device too slow (Lite, plan §1.7), hands back to the flat garden.
   // The device probe waits for the finished scene (the model loads first; Relief 14:37 P2 4).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
+  // The cel look steps back on the planting (the Owner 13 Oct: "zoom out for planting").
+  if (stage.look === 'cel') stage.zoom(1.3);
   // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
   let scenery: ReturnType<typeof buildGardenWorld>;
   let activity: ReturnType<typeof createGardenActivity> | undefined;

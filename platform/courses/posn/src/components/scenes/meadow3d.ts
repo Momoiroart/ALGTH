@@ -127,6 +127,8 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
     if (!layout.slimes.length) return;
     const key = JSON.stringify(layout); if (key !== laid) { laid = key; onLayout(layout); }
   });
+  // The cel look comes closer on the slimes (the Owner 13 Oct: "more zoomed in for slime").
+  if (stage.look === 'cel') stage.zoom(0.78);
   stage.focus(new THREE.Vector3(0, 0.35, -1.0), true, 0.92);
 
   let delivery = 0;

@@ -192,6 +192,8 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // train without covering it.
   const tao = taoCast;
   tao.root.position.set(GATE_X + GATE_W + 0.55, 0, -0.95); tao.root.rotation.y = -0.55;
+  // The cel look comes closer on the train (the Owner 13 Oct: "more zoomed in for ... train").
+  if (stage.look === 'cel') stage.zoom(0.8);
   stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72);
   stage.shadow(tao.root, 0.45);
 

@@ -6,6 +6,10 @@
 // mapping. Plain three.js, loaded lazily on the full-mode path only; Lite and reduced motion never get here.
 import * as THREE from 'three';
 import { antialiasFor, createRenderLoop, type Tier } from '@algorithmics/stage3d';
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { celShade, lookRenderer, pageLook, softRamp, stylizeScene, type Look } from './stylized.ts';
 
 export type { Tier } from '@algorithmics/stage3d';
@@ -21,6 +25,8 @@ export interface Stage {
   tier: Tier;
   /** The look (stylized.ts): 'cel' in the look lab, else 'classic'. */
   look: Look;
+  /** Scales every focus distance from now on (the cel look frames each island: closer on the slimes and the train, wider on the planting). */
+  zoom(scale: number): void;
   toon(color: number): THREE.MeshToonMaterial;
   /** A soft round shadow under `target`, following it every frame. */
   shadow(target: THREE.Object3D, radius: number): void;
@@ -47,6 +53,8 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // The look lab (stylized.ts): ?look=cel gives AgX colour, a soft two-tone ramp and a rim of light; otherwise today's look.
   const style = pageLook(); lookRenderer(renderer, style); let stylized = false;
+  // The cel look on High: soft shadows (stylizeScene) and lantern bloom through a composer; Medium and Low draw plainly.
+  let composer: EffectComposer | null = null; let restyled: { dispose(): void }[] = []; let zoomBy = 1;
 
   // The scene; each island brings its own sky, haze, light and scenery (gardenWorld.ts for the Moon Garden).
   const scene = new THREE.Scene();
@@ -83,22 +91,23 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   const tierListeners: ((tier: Tier) => void)[] = [];
   const loop = createRenderLoop({
     canvas, renderer,
-    draw: () => { for (const each of shadows) each.mesh.position.set(each.target.position.x, 0.03, each.target.position.z); renderer.render(scene, camera); },
-    resize: (width, height) => { camera.aspect = width / height; camera.updateProjectionMatrix(); },
+    draw: () => { for (const each of shadows) each.mesh.position.set(each.target.position.x, 0.03, each.target.position.z); if (composer) composer.render(); else renderer.render(scene, camera); },
+    resize: (width, height) => { camera.aspect = width / height; camera.updateProjectionMatrix(); composer?.setSize(width, height); },
     onReady: options.onReady, onLost: options.onLost, deferProbe: options.deferProbe,
-    onTier: tier => { for (const listener of tierListeners) listener(tier); },
+    onTier: tier => { if (tier !== 'high' && composer) { composer.dispose(); composer = null; renderer.shadowMap.enabled = false; } for (const listener of tierListeners) listener(tier); },
     onFrame: () => { for (const listener of listeners) listener(); },
   });
 
   return {
     scene, camera, renderer, root, look: style, get tier() { return loop.tier; }, toon,
+    zoom(scale) { zoomBy = scale; },
     shadow(target, radius) {
       const mesh = new THREE.Mesh(blobGeo, blobMat); mesh.rotation.x = -Math.PI / 2; mesh.scale.setScalar(radius * 2); scene.add(mesh);
       shadows.push({ mesh, target });
     },
     focus(point, now = false, distance = 1, ms = FOCUS_MS) {
-      lookTo.copy(point); distTo = distance; const id = ++moveId;
-      if (now) { look.copy(point); lookFrom.copy(point); dist = distFrom = distance; placeCamera(); loop.wake(); return; }
+      lookTo.copy(point); distTo = distance * zoomBy; const id = ++moveId;
+      if (now) { look.copy(point); lookFrom.copy(point); dist = distFrom = distance * zoomBy; placeCamera(); loop.wake(); return; }
       lookFrom.copy(look); distFrom = dist; const start = performance.now();
       // The move is one tick; a newer focus ends the older one (only the newest move writes the camera).
       loop.animate((_, at) => {
@@ -118,11 +127,26 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     onFrame(listener) { listeners.push(listener); },
     render: loop.wake,
     // The cel look restyles the finished island (its authored world too) just before the device probe measures it.
-    probe: () => { if (style === 'cel' && !stylized) { stylized = true; stylizeScene(scene, toon); } loop.probe(); },
+    probe: () => {
+      if (style === 'cel' && !stylized) {
+        stylized = true; const high = loop.tier === 'high';
+        restyled = stylizeScene(scene, toon, high);
+        if (high) {
+          renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+          const width = canvas.clientWidth || 1, height = canvas.clientHeight || 1;
+          composer = new EffectComposer(renderer); composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(width, height);
+          composer.addPass(new RenderPass(scene, camera));
+          // Only what glows (lanterns, lamps, the gate) passes the threshold: a soft halo, not a hazy screen.
+          composer.addPass(new UnrealBloomPass(new THREE.Vector2(width, height), 0.42, 0.55, 0.86));
+          composer.addPass(new OutputPass());
+        }
+      }
+      loop.probe();
+    },
     onTier(listener) { tierListeners.push(listener); },
     dispose() {
       for (const each of shadows) scene.remove(each.mesh);
-      blobGeo.dispose(); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose();
+      blobGeo.dispose(); materials.forEach(each => each.dispose()); ramp.dispose(); blob.dispose(); restyled.forEach(each => each.dispose()); composer?.dispose();
       loop.dispose();
     },
   };

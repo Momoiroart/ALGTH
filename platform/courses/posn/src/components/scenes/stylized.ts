@@ -40,9 +40,14 @@ export function celShade(material: THREE.MeshToonMaterial): THREE.MeshToonMateri
  * The whole island in the cel look, once its models are in: every lit material (the authored worlds come from Blender as
  * standard materials, which never pass through the stage's toon()) becomes the cel toon, keeping its colour, texture,
  * normal map and glow; the light rig is brightened and warmed (the islands' dusk rigs wash everything lilac-grey); the
- * fog is pushed back so the far island stays clear. Returns the materials it made, for the stage to free.
+ * fog is pushed back so the far island stays clear; the sky becomes the painted dusk gradient (the fog takes its horizon
+ * colour); large plain ground gets the grass/soil detail; with `shadows` (High only) the key light casts soft shadows, the
+ * depth Blender's renders have. Returns what it made (materials and textures), for the stage to free.
  */
-export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.MeshToonMaterial): THREE.Material[] {
+export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.MeshToonMaterial, shadows = false): { dispose(): void }[] {
+  const owned: { dispose(): void }[] = [];
+  const sky = paintedSky(); if (sky) { scene.background = sky; owned.push(sky); }
+  const detail = groundDetail(); if (detail) owned.push(detail);
   const made = new Map<THREE.Material, THREE.MeshToonMaterial>();
   const convert = (before: THREE.Material): THREE.Material => {
     if (!(before instanceof THREE.MeshStandardMaterial) && !(before instanceof THREE.MeshLambertMaterial) && !(before instanceof THREE.MeshPhongMaterial)) return before;
@@ -63,7 +68,87 @@ export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.
   });
   if (scene.fog instanceof THREE.Fog) { scene.fog.near *= 2.2; scene.fog.far *= 2.2; }
   else if (scene.fog instanceof THREE.FogExp2) scene.fog.density *= 0.4;
-  return [...made.values()];
+  if (scene.fog && sky) scene.fog.color.set(SKY_HORIZON);
+
+  // Ground: a large, flat, untextured surface (the island's grass, a field, a path) gets the detail in world space.
+  scene.updateMatrixWorld(true);
+  const box = new THREE.Box3(); const size = new THREE.Vector3(); const grounds = new Set<THREE.MeshToonMaterial>();
+  scene.traverse(node => {
+    const mesh = node as THREE.Mesh; const material = mesh.material as THREE.MeshToonMaterial;
+    if (!mesh.isMesh || Array.isArray(mesh.material) || !(material instanceof THREE.MeshToonMaterial) || material.map || (mesh as THREE.InstancedMesh).isInstancedMesh) return;
+    box.setFromObject(mesh).getSize(size);
+    if (Math.max(size.x, size.z) > 3 && size.y < 0.2 * Math.max(size.x, size.z)) grounds.add(material);
+  });
+  if (detail) for (const material of grounds) withGroundDetail(material, detail);
+
+  // Depth: one soft shadow from the strongest directional light, fitted to the island (High only: it doubles the draws).
+  if (shadows) {
+    let key: THREE.DirectionalLight | null = null;
+    scene.traverse(node => { const light = node as THREE.DirectionalLight; if (light.isDirectionalLight && (!key || light.intensity > key.intensity)) key = light; });
+    const sun = key as THREE.DirectionalLight | null;
+    if (sun) {
+      const island = new THREE.Box3();
+      scene.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && !(mesh.material as THREE.Material).transparent) { mesh.castShadow = true; mesh.receiveShadow = true; island.expandByObject(mesh); } });
+      const centre = island.getCenter(new THREE.Vector3()); const half = Math.min(14, island.getSize(new THREE.Vector3()).length() / 2);
+      sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
+      const dir = sun.position.clone().sub(sun.target.position).normalize();
+      sun.target.position.copy(centre); sun.position.copy(centre).addScaledVector(dir, half * 2); scene.add(sun.target);
+      Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 0.1, far: half * 4 }); sun.shadow.camera.updateProjectionMatrix();
+    }
+  }
+  owned.push(...made.values());
+  return owned;
+}
+
+/** The painted dusk sky (the islands keep their dusk story, but bright): deep blue at the top to warm peach at the horizon. */
+const SKY_TOP = '#4f6bd8', SKY_MID = '#8aa6ef', SKY_HORIZON = '#ffd2ae';
+export function paintedSky(): THREE.CanvasTexture | null {
+  const canvas = typeof document === 'undefined' ? null : document.createElement('canvas'); const g = canvas?.getContext('2d');
+  if (!canvas || !g) return null;
+  canvas.width = 4; canvas.height = 256;
+  const sky = g.createLinearGradient(0, 0, 0, 256); sky.addColorStop(0, SKY_TOP); sky.addColorStop(0.55, SKY_MID); sky.addColorStop(1, SKY_HORIZON);
+  g.fillStyle = sky; g.fillRect(0, 0, 4, 256);
+  const texture = new THREE.CanvasTexture(canvas); texture.colorSpace = THREE.SRGBColorSpace; return texture;
+}
+
+/** A seamless greyscale detail for the ground (grass speckles and soft patches), multiplied over the ground's own colour. */
+export function groundDetail(): THREE.CanvasTexture | null {
+  const canvas = typeof document === 'undefined' ? null : document.createElement('canvas'); const g = canvas?.getContext('2d');
+  if (!canvas || !g) return null;
+  const size = 256; canvas.width = canvas.height = size;
+  g.fillStyle = '#e6e6e6'; g.fillRect(0, 0, size, size);
+  let seed = 7; const rand = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  // Soft patches, drawn wrapped so the tile repeats without a seam.
+  const blot = (x: number, y: number, r: number, shade: number) => {
+    for (const dx of [-size, 0, size]) for (const dy of [-size, 0, size]) {
+      const grad = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+      grad.addColorStop(0, `rgba(${shade},${shade},${shade},0.6)`); grad.addColorStop(1, `rgba(${shade},${shade},${shade},0)`);
+      g.fillStyle = grad; g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+    }
+  };
+  for (let i = 0; i < 26; i++) blot(rand() * size, rand() * size, 18 + rand() * 40, rand() < 0.5 ? 165 : 255);
+  // Little strokes: blades of grass or grains of soil.
+  for (let i = 0; i < 700; i++) {
+    const x = rand() * size, y = rand() * size, shade = 120 + Math.floor(rand() * 100);
+    g.strokeStyle = `rgba(${shade},${shade},${shade},0.7)`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rand() - 0.5) * 3, y - 2 - rand() * 4); g.stroke();
+  }
+  const texture = new THREE.CanvasTexture(canvas); texture.wrapS = texture.wrapT = THREE.RepeatWrapping; texture.colorSpace = THREE.SRGBColorSpace;
+  texture.anisotropy = 4; return texture;
+}
+/** Detail tiles per world unit. */
+const GROUND_TILE = 0.3;
+/** Multiplies the detail over a ground material's colour, looked up in world space (the authored ground has no tiling UVs). */
+export function withGroundDetail(material: THREE.MeshToonMaterial, detail: THREE.Texture): void {
+  const before = material.onBeforeCompile;
+  material.onBeforeCompile = (shader, renderer) => {
+    before.call(material, shader, renderer);
+    shader.uniforms.celGround = { value: detail };
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vCelGround;')
+      .replace('#include <worldpos_vertex>', `#include <worldpos_vertex>\nvCelGround = (modelMatrix * vec4(transformed, 1.0)).xz * ${GROUND_TILE.toFixed(3)};`);
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D celGround;\nvarying vec2 vCelGround;')
+      .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= mix(vec3(1.0), texture2D(celGround, vCelGround).rgb * 1.12, 0.85);');
+  };
+  material.customProgramCacheKey = () => 'cel-ground';
 }
 
 /** The renderer's colour for the look: AgX for cel, today's plain sRGB for classic. */
