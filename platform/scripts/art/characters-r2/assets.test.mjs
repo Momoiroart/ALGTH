@@ -44,6 +44,11 @@ function bounds(root) {
 }
 function textureSize(a, image) {
  const v=a.doc.bufferViews[image.bufferView],b=a.bin.subarray(v.byteOffset??0,(v.byteOffset??0)+v.byteLength);
+ if(image.mimeType==='image/png') {
+  expect(b.subarray(0,8).toString('hex')).toBe('89504e470d0a1a0a');
+  expect(b.readUInt32BE(8)).toBe(13);expect(b.toString('ascii',12,16)).toBe('IHDR');
+  return [b.readUInt32BE(16),b.readUInt32BE(20)];
+ }
  if(image.mimeType==='image/ktx2') {
   expect(b.subarray(0,12).toString('hex')).toBe('ab4b5458203230bb0d0a1a0a');return [b.readUInt32LE(20),b.readUInt32LE(24)];
  }

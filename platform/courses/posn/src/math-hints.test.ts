@@ -401,8 +401,11 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // pseudo-class alone).
     const reachesChip = (selector: string) => selector.split(',').some(part => /^(?:code|li|\*)?(?:[[:]|$)|^(?:code|li)\b/i.test(part.trim().split(/[\s>+~]+/).at(-1) ?? ''));
     expect(spaces.filter(({ file, selector }) => file !== 'courses/posn/src/trace.css' && reachesChip(selector)).map(({ file, selector }) => `${file}: ${selector}`)).toEqual([
+      // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
+      'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
       'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',
     ]);
+    expect(stylesheetRules().find(({ selector }) => selector === '.meadow-story code')?.body).toMatch(/white-space:\s*pre-wrap/);
     for (const { raw, original } of all) for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
       const browser = refs(shown(html.replace(/<span class="trace-ln">\d+<\/span>/g, '')));

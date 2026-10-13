@@ -80,6 +80,8 @@ describe('the focus ring in the theme’s primary', () => {
       // Focus targets of the skip link and the page heading, not controls.
       'apps/web/src/app.css: main → none',
       'apps/web/src/features/shell/platform-shell.css: .app-content:focus → none',
+      // The opened unit's heading, focused by the page when a unit opens (tabindex -1), not a control.
+      'apps/web/src/features/student/chart/chart.css: .course-map-unit #unit-heading:focus → none',
       // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
       // the light sky, the purple one does (the white is 1.12-1.34:1 there).
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',

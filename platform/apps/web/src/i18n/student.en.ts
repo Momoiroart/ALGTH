@@ -1,4 +1,8 @@
 export const studentEn = {
+  mapControls: 'Map controls', mapMove: 'Move', mapRotate: 'Rotate',
+  mapPanHint: 'Drag the map to explore. Switch to Rotate to turn the view.',
+  mapRotateHint: 'Drag to turn and tilt. Reset view returns you to the islands.',
+  mapMoveLeft: 'Move map left', mapMoveRight: 'Move map right', mapMoveUp: 'Move map up', mapMoveDown: 'Move map down',
   voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
   seaMapHint: 'Tap an island to circle it on the map, then set sail.',
   setSail: 'Set sail',

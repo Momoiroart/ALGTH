@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Pause, Play, Hand, Orbit } from 'lucide-react';
 import { Link as MapLink } from 'react-router';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
@@ -25,7 +25,8 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   const [marked, setMarked] = useState(''); const seaMap = pageLook() === 'cel';
   const [change, setChange] = useState<MapChange>({ completed: [], opened: [] });
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
-  const drag = useVoyageDrag(runtime);
+  const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
+  const drag = useVoyageDrag(runtime, cameraMode);
   // The cel look gives every module its island look (islandLooks.ts), so a new module arrives as its own island.
   const units = useMemo(() => chartUnits(modules, lessons).map((unit, index) => seaMap ? { ...unit, ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(moduleLook(unit.scene, unit.id, index)) } : unit), [modules, lessons, seaMap]);
   const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
@@ -39,7 +40,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
       if (cancelled || !host.current) return;
       runtime.current = mountChart(host.current, friend, currentView.current, () => { if (!cancelled) setReady(true); },
         () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) setAnchors(points); },
-        id => { if (!cancelled) setArrived(id); }, { paper: false });
+        id => { if (!cancelled) setArrived(id); }, { paper: false, freeNavigation: true });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
   }, [fallback, friend]);
@@ -51,7 +52,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   const chosen = modules.find(module => module.id === selected);
   const source = lessons.filter(lesson => lesson.moduleId === selected);
   const copy = chosen ? t.moduleStories[moduleNarrativeKey(selected, source.map(lesson => lesson.slug))] : null;
-  return <section className="island-chart" aria-labelledby="island-chart-title">
+  return <section className="island-chart module-navigation-chart" aria-labelledby="island-chart-title">
     <header><div><h2 id="island-chart-title">{t.chartTitle}</h2><p>{t.voyageGuide}</p></div></header>
     <div className="module-voyage" data-mode={fallback ? 'fallback' : '3d'} data-selected={!!chosen}>
       <div className="module-voyage-world">
@@ -59,13 +60,16 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
           {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
           {!fallback && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>}
         </div>
-        {!fallback && <div ref={host} className="module-voyage-canvas" data-ready={ready} aria-hidden="true" {...drag}/>}
+        {!fallback && <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>}
         {(!ready || fallback) && <div className="module-voyage-fallback" aria-hidden="true">
           {(chosen ? [chosen] : modules).map(module => <img key={module.id} src={moduleStoryArt(module.id, lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))} alt=""/>)}
         </div>}
-        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{index + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
-        {seaMap && !chosen && ready && !fallback && <SeaMapOverlay anchors={anchors} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass} paper={false}/>}
-        {ready && !fallback && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{seaMap && !chosen ? t.seaMapHint : t.voyageOrbit}</p><VoyageCameraControls runtime={runtime} t={t}/></div>}
+        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90).map((point) => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
+        {seaMap && !chosen && ready && !fallback && <SeaMapOverlay anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass} paper={false}/>}
+        {ready && !fallback && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{seaMap && !chosen ? t.seaMapHint : ''} {cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
+          <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
+          <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
+        </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div></div>}
       </div>
       {chosen && <section className="module-introduction" data-module-id={selected} data-arrived={arrived === selected} aria-live="polite">
         <h3>{chosen.title[locale] || chosen.title.en}</h3>

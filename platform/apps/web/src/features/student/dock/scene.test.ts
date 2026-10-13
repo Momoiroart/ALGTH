@@ -55,9 +55,13 @@ describe('dock tier budget with the real shared loop and a renderer double', () 
   let callbacks: Map<number, FrameRequestCallback>, mounted: DockScene[], canvas: HTMLCanvasElement;
   let coarse: boolean;
   beforeEach(() => {
+  vi.stubGlobal('addEventListener', vi.fn()); vi.stubGlobal('removeEventListener', vi.fn());
+  vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.stubGlobal('location', { search: '?look=classic' });
+  vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
     vi.useFakeTimers(); vi.clearAllMocks(); Object.assign(pageQuality, new StageQuality());
     state.draws = []; state.world = null; state.models = {}; callbacks = new Map(); mounted = []; coarse = false;
-    canvas = { clientWidth: 640, clientHeight: 220, dataset: {}, setAttribute: vi.fn(),
+    canvas = { style: {}, getContext: () => null, clientWidth: 640, clientHeight: 220, dataset: {}, setAttribute: vi.fn(),
       addEventListener: vi.fn(), removeEventListener: vi.fn(), remove: vi.fn() } as unknown as HTMLCanvasElement;
     vi.stubGlobal('document', { hidden: false, createElement: () => canvas, addEventListener: vi.fn(), removeEventListener: vi.fn() });
     vi.stubGlobal('window', { devicePixelRatio: 1, matchMedia: (query: string) => ({
@@ -95,6 +99,17 @@ describe('dock tier budget with the real shared loop and a renderer double', () 
     const expected = ['dock', 'boat', 'garden', 'tumtum'].reduce((sum, name) => sum + assetTriangles(name as ModelName), 2);
     expect(state.draws.at(-1)).toBe(expected); expect(expected).toBeLessThanOrEqual(60_000);
   };
+  it('mounts default cel life and releases it on disposal', async () => {
+    vi.stubGlobal('location', { search: '' });
+    vi.stubGlobal('sessionStorage', { getItem: () => null, setItem() {} });
+    const { dock, failed } = await mount();
+    expect(failed).not.toHaveBeenCalled();
+    const world = (state.world as THREE.Scene).getObjectByName('living-world')!;
+    expect(world).toBeDefined();
+    dock.dispose(); dock.dispose();
+    expect(world.parent).toBeNull(); expect(state.release).toHaveBeenCalledOnce();
+    expect(state.rendererDispose).toHaveBeenCalledOnce();
+  });
   it.each(['measured', 'coarse'] as const)('starts below the Low budget from the first draw on %s devices', async mode => {
     if (mode === 'measured') pageQuality.limit('low'); else coarse = true;
     const { ready, failed } = await mount();

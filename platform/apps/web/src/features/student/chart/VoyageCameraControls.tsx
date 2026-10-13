@@ -5,7 +5,7 @@ import type { ChartScene } from './scene';
 
 type Runtime = RefObject<ChartScene | null>;
 /** Camera drag is optional: all movement also has ordinary keyboard/tap buttons. */
-export function useVoyageDrag(runtime: Runtime) {
+export function useVoyageDrag(runtime: Runtime, mode: 'pan' | 'rotate' = 'rotate') {
   const pointer = useRef<{ id: number; x: number; y: number } | null>(null);
   const end = (event: PointerEvent<HTMLDivElement>) => {
     if (pointer.current?.id !== event.pointerId) return;
@@ -21,19 +21,22 @@ export function useVoyageDrag(runtime: Runtime) {
     onPointerMove(event: PointerEvent<HTMLDivElement>) {
       const point = pointer.current;
       if (!point || point.id !== event.pointerId) return;
-      runtime.current?.orbit((event.clientX - point.x) * .005, (event.clientY - point.y) * .004);
+      const dx = event.clientX - point.x, dy = event.clientY - point.y;
+      if (mode === 'pan') runtime.current?.pan(dx / Math.max(1, event.currentTarget.clientWidth), dy / Math.max(1, event.currentTarget.clientHeight));
+      else runtime.current?.orbit(dx * .005, dy * .004);
       point.x = event.clientX; point.y = event.clientY;
     },
     onPointerUp: end, onPointerCancel: end,
     onLostPointerCapture() { pointer.current = null; },
   };
 }
-export function VoyageCameraControls({ runtime, t }: { runtime: Runtime; t: StudentCopy }) {
-  return <div className="voyage-camera-controls" role="group" aria-label={t.voyageOrbit}>
-    <button type="button" aria-label={t.voyageLeft} onClick={() => runtime.current?.orbit(-.2, 0)}><ArrowLeft size={18}/></button>
-    <button type="button" aria-label={t.voyageUp} onClick={() => runtime.current?.orbit(0, -.12)}><ArrowUp size={18}/></button>
-    <button type="button" aria-label={t.voyageDown} onClick={() => runtime.current?.orbit(0, .12)}><ArrowDown size={18}/></button>
-    <button type="button" aria-label={t.voyageRight} onClick={() => runtime.current?.orbit(.2, 0)}><ArrowRight size={18}/></button>
+export function VoyageCameraControls({ runtime, t, mode = 'rotate' }: { runtime: Runtime; t: StudentCopy; mode?: 'pan' | 'rotate' }) {
+  const move = (x: number, y: number) => mode === 'pan' ? runtime.current?.pan(x * .6, y) : runtime.current?.orbit(x, y);
+  return <div className="voyage-camera-controls" role="group" aria-label={mode === 'pan' ? t.mapMove : t.mapRotate}>
+    <button type="button" aria-label={mode === 'pan' ? t.mapMoveLeft : t.voyageLeft} onClick={() => move(-.2, 0)}><ArrowLeft size={18}/></button>
+    <button type="button" aria-label={mode === 'pan' ? t.mapMoveUp : t.voyageUp} onClick={() => move(0, -.12)}><ArrowUp size={18}/></button>
+    <button type="button" aria-label={mode === 'pan' ? t.mapMoveDown : t.voyageDown} onClick={() => move(0, .12)}><ArrowDown size={18}/></button>
+    <button type="button" aria-label={mode === 'pan' ? t.mapMoveRight : t.voyageRight} onClick={() => move(.2, 0)}><ArrowRight size={18}/></button>
     <button type="button" aria-label={t.voyageReset} onClick={() => runtime.current?.resetCamera()}><RotateCcw size={18}/></button>
   </div>;
 }

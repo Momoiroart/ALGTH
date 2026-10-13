@@ -39,8 +39,9 @@ describe('Wun’s story follows the real table operation', () => {
       phase: 'act', verdict: null, commit: { row: 1, col: 0, cellId: 'committed-b' },
     };
     const html = renderToStaticMarkup(createElement(SlimeScene, props));
-    expect(html).toContain('Carry a copy of a');
-    expect(html).toContain('to b');
+    // The variable names are code, never prose (Thai is Thai outside code).
+    expect(html).toContain('Carry a copy of <code translate="no" lang="en" dir="ltr">a</code>');
+    expect(html).toContain('to <code translate="no" lang="en" dir="ltr">b</code>');
     expect(html).toContain(`<summary>${meadowCopy.en.title}</summary>`);
     expect(html).not.toContain('<details open');
     expect(html).not.toContain('data-mood="look"');

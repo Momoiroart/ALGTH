@@ -371,6 +371,10 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/operations/session-edit.css: .session-edit :is(input, select, button, a, summary):focus-visible',
       "apps/web/src/features/operations/teacherAccounts.css: .teacher-accounts [role='']:focus",
       'apps/web/src/features/student/student.css: .color-choices button:focus-visible',
+      // The module and course charts' toolbar, markers and camera controls (R12-R16): the primary 3px ring, scoped to the chart.
+      'apps/web/src/features/student/chart/chart.css: .module-voyage button:focus-visible',
+      'apps/web/src/features/student/chart/chart.css: .voyage-camera-controls button:focus-visible',
+      'apps/web/src/features/student/chart/chart.css: .course-map-modes button:focus-visible',
       // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
     ].sort());
