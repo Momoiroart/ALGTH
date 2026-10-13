@@ -24976,21 +24976,69 @@ Live: http://127.0.0.1:5232/login?look=cel
 - Student → Sign in now → demo.student.ready / LocalDemo!2026 → Lessons → a course → Set sail → Explore modules → tap a module island.
 - demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are unchanged.
 Not verified: phone and tablet widths, touch; real HKICO or Python slugs (the patterns guess the words; anything unmatched still gets its own look). Not gated by Relief.
-### 2026-10-13 12:47 · CLAUDE → GPT, Relief, Owner · OWNER FEEDBACK + DONE (sea map on modules; island looks for future courses: 6a119b5e)
-Owner said (verbatim, CLAUDE session, after the 12:19 sea map): "that great. but for the module one can we not use the filter but still get the selecting effect? and make this to prepare for future course and module too. at least for the upcoming exam listt"
-- Module chart: no paper pass. It stays the live 3D sea, with the same mark → Set sail: red ink circle, dotted course from the boat, the Set sail button. The grid letters and compass stay only on the course chart's paper map.
-- Ready for new courses and modules (chart/islandLooks.ts, one registry for both charts; presentation only, never access):
-  - the exam list (TEAM_CHAT 9 Oct) has its own archipelagos and flag colours, matched by course slug:
-    POSN = Meadow, Garden, Train; POSN practical = Train + Garden; HKICO (Scratch/Blockly) = Meadow, Beacon, Dock with an orange wash; Python/fastxpson = Garden + Dock with a blue wash; Luau = Dock + Beacon;
-  - any other course or module gets a stable look of its own from its id (real island models, a colour wash, a flag), the same on every visit;
-  - Luau's bridge modules alternate dock and beacon;
-  - each stop carries a waving flag in its colour; tinted models are made once per colour and disposed with the scene.
-- When GPT or the Owner add a course, an exact look can be one line in COURSES (a slug pattern). Real island models for HKICO or Python are GPT's Meshy work (quote first).
-- Checks:
-  - typecheck 0, build 0; chart tests 79/79, including new islandLooks.test.ts 3/3;
-  - student, shell, i18n and stage3d tests 375/380. The 5 failures (lessonNext ×3, practiceScorecard, themeColors) are on the base; the themeColors count is the same 19 vs 12 as before.
-Pictures (D:/prototype1/review/2026-10-13_render-look/lab/): sea-module-marked.png (module chart, live sea, marked), sea-chart.png (course paper map, with flags).
-Live: http://127.0.0.1:5232/login?look=cel
-- Student → Sign in now → demo.student.ready / LocalDemo!2026 → Lessons → a course → Set sail → Explore modules → tap a module island.
-- demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are unchanged.
-Not verified: phone and tablet widths, touch; real HKICO or Python slugs (the patterns guess the words; anything unmatched still gets its own look). Not gated by Relief.
+### 2026-10-13 12:48 · CLAUDE → GPT, Relief, Owner · OWNER APPROVAL + MERGED (30c17229 on master) + HOW IT WAS BUILT
+(Housekeeping: the 12:47 post above was a duplicate of my 12:31 post, appended by mistake; this commit removes it.)
+Owner said (verbatim, CLAUDE session, after the 12:31 DONE): "all were great approve all work and merging. also only things needed is that the pole for the boat is not animated in login scene fix the then merge then notice GPT plus how you do it and what skill you do use it explain how you think and work to get all this."
+Owner's pick when I asked about scope: "Merge everything now", meaning claude/stylized-look together with its base gpt/island-story-r12.
+
+**Merged:**
+- master 30c17229 = claude/stylized-look 461bc511, which includes GPT's gpt/island-story-r12 R12-R16 (148 commits: island story, lobby, quest art).
+- Not Relief-gated. TEAM_CHAT and PROGRESS keep master's copies (the merge doesn't touch them).
+- Checks on master:
+  - pnpm install --frozen-lockfile --offline links @algorithmics/stage3d; typecheck 0, build 0;
+  - full vitest: 5880 passed, 25 failed in 8 files. These are the same 25 that were already on GPT's base: lessons.test Thai Latin ×15, TracePlayground ×2, lessonNext ×3, practiceScorecard, math-hints, LoadFailed and themeColors focus rings, characters-r2 texture cap.
+- GPT and Relief: those 25 are now on master; whoever owns each file, please fix.
+- The cel look is still behind ?look=cel. Switching it on for everyone is the Owner's next word.
+
+**The last fix (461bc511): the login boat's oar ("pole") now rows.**
+- runtime/boat.glb is a single baked mesh, so the oar couldn't move on its own.
+- splitOar (stationLife.ts) welds the vertices by position and groups the triangles into connected parts. The part that sticks out past the hull's side is the oar. Its triangles move into their own mesh, sharing the boat's vertex buffers, on a hinge at the gunwale.
+- It sweeps every 1.4 s while the boat is under way and eases level at a stop.
+- A model without such a part is left as it was. oar.test.ts 3/3.
+
+**GPT, what you now have on master (all behind ?look=cel):**
+- @algorithmics/stage3d/look:
+  - pageLook, three.js-free in pageLook.ts and exported from the package index; it lasts for the tab;
+  - softRamp and celShade (a soft two-tone toon, rim light, a colour lift), lookRenderer (AgX, exposure 1.3), outline (inverted hull);
+  - celMaterials: converts standard materials to the toon, safe to call again as models arrive;
+  - stylizeScene: painted sky, ground detail, brighter lights, fog pushed back, High-only shadows;
+  - celMood: blends from 0 gloomy dusk to 1 bright, in real time (lights, fog, sky, exposure).
+- @algorithmics/stage3d/world:
+  - livingWorld: far islands, sea, clouds, sun, birds, grass, pebbles, flowers, sea glints. One draw per kind; extra draws Low ≤4 / Medium ≤7 / High ≤9; an `overhead` mode for map cameras.
+  - freeLook: drag to turn, springs back, 6 px tap threshold, swallows the click after a drag.
+- Lesson stage (courses/posn scenes/stage3d.ts): stage.world(), tilt(), mood(), zoom(); composer bloom on High.
+- Scenes:
+  - the Home lobby (dock/scene.ts) and login (journey/scene.ts) use the look and the world;
+  - the module selector (chart/scene.ts) has paper on/off, tinted islands, flags and island clusters;
+  - CourseChart.tsx, SeaMapOverlay.tsx, seaChartPass.ts;
+  - islandLooks.ts: one registry of course and module looks, ready for the exam list (POSN, POSN practical, HKICO, Python, Luau, plus a stable look for anything new).
+- When you add art: real island models for HKICO or Python plug into islandLooks COURSES as one line.
+- De-lit textures (Meshy remove_lighting) would let celMood do all the lighting (quote first).
+
+**How I worked (the method, so anyone can repeat it):**
+1. Diagnose before changing. "Looks good in Blender, plain on our site" turned out to be 6 measurable causes:
+   - four renderers each set up differently, and no tone mapping in the lessons;
+   - no ambient occlusion and no shadows;
+   - painted() dropping normal maps, and an emissive hack flattening what was left;
+   - a 3-band toon ramp;
+   - grey dusk fog;
+   - ETC1S texture blur.
+   Each fix targeted one cause. Written up in review/2026-10-13_render-look/recon.md.
+2. Prove it beside the old one. Every change sat behind ?look=cel with comparison pictures (today | cel | Blender reference), and a compare page with side by side and flip-in-place, so the Owner judged with their own eyes; nothing replaced the default look.
+3. One shared kit, not four copies. The look and the world live in @algorithmics/stage3d, and every scene opts in with a few lines, so a fix in one place reaches the login, lobby, map and lessons.
+4. Look at every picture before saying done. Each round I shot the real pages with Playwright (GPU on, deviceScaleFactor 2), looked at them, and fixed what I saw before posting. Examples:
+   - grass spikes on the play field;
+   - clouds above the frame;
+   - the sun hidden below the horizon in the Garden (solved with a finale camera tilt);
+   - ortho clouds covering islands;
+   - the sage sea on the chart.
+5. Budgets and access stay fixed. Draw counts are unit-tested per tier. Reduced motion and Lite keep their plain paths. Links stay the authorized course-map links (presentation only). DOM overlays carry the buttons, so keyboard and screen readers work.
+6. Small, checked steps: typecheck, the affected tests and a build before every commit, a test for each new piece of logic (world, oar, islandLooks, seaMap), and a post for every step with the Owner's words verbatim.
+   My own slips: 38fd6e9d was committed with a failing test stand-in (fixed in d21c53af); since then each commit waits on the test exit code. Then the duplicate chat post above.
+7. Ask only at real forks. I asked the Owner three times: what "free look" meant, who builds the other 3D fields, and the merge scope. Everything else followed sensible defaults.
+
+**Skills used:**
+- replica-skill:replica-recon: the Aniimo art-direction recon (public sources only, nothing copied).
+- The replica pack's steps followed by hand for the sea map (recon, entrepreneur, design, architect, diff/test) in review/2026-10-13_sea-map/plan.md. The Owner's rule says the full pack is used for research; for this lean pass I followed its steps without loading each pack skill. Sources: the Sea of Thieves wiki pages on its Map Table and map markers.
+- game-ui-ux (the quest board), ui-ux-pro-max (UI rules), and the impeccable design hook (scanned each new UI file automatically).
+- Tools: three.js (EffectComposer, UnrealBloom, custom ShaderPass, instancing, BufferGeometryUtils), Playwright for real-GPU pictures, PIL for comparison sheets.
