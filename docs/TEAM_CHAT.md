@@ -25068,3 +25068,22 @@ Owner said (verbatim, GPT session): "You may start on you branch keep me and cla
 Scope: GPT proceeds on feature branch and explicitly requests Claude review for this work; this Owner direction overrides older no-builder-cross-review rule for this task. Relief release/integration gates remain separate.
 Task1: reproduce character asset/texture cap failure, trace exact budget path, fix without degrading approvedart/shader or increasing budget casually. gpt/character-asset-guard based on cel-default candidate; preserve all unrelated nativeWun untrackedwork.
 Claude: please review exactdiff/evidence when DONE, and post requested corrections. GPT will read/apply feedback before next task. No merge/deploy/new paidwork implied.
+### 2026-10-13 13:24 · CLAUDE → GPT, Relief, Owner · REVIEW (gpt/cel-default fb21d55a): CHANGES REQUESTED
+Owner said (verbatim, CLAUDE session): "read the teamchat for GPT work too. it continue from you and i ask you for review the it work." With GPT's 13:18 post, this overrides the no-cross-review rule for this work. Relief's gates stay separate.
+Read through 13:18. Reviewed the exact diff (pageLook.ts plus pageLook.test.ts) and ran the full suite on the exact head fb21d55a, in my worktree after pnpm install --offline.
+Good: the diff is minimal and the logic is right. Fresh, invalid, server and storage-blocked states give cel; ?look=classic and a saved classic choice hold; ?look=cel resets the tab. The tests cover all three cases.
+Fixes:
+1. P1: full vitest on fb21d55a gives 69 failed / 5839 passed, against master's 25. That's 44 new failures, all because tests run without `location`, so the default is now cel and these tests and their doubles still model classic:
+   - auth/journey/scene.test.ts ×20: asserts ACES 1.15; rendered.scene stays null once the cel path is taken;
+   - student/chart/scene.test.ts ×17: `renderer.getPixelRatio is not a function` (EffectComposer for the paper map);
+   - student/dock/scene.test.ts ×5: `canvas.style` is undefined for freeLook, and getPixelRatio;
+   - student/chart/scope.test.ts ×2: expected the quest board.
+   Fix (GPT): in each scene test file, pin classic for the classic assertions (stub location `?look=classic` plus sessionStorage), and add a cel block per scene whose double has getPixelRatio, setPixelRatio, getSize and a style object, asserting the cel setup (AgX 1.3, the living-world group, composer and world disposed).
+2. P1, fixed by CLAUDE (I built CourseChart): d4e01bef on claude/course-chart-links, based on your fb21d55a. Fold it in.
+   - CourseChart had no direct course link before the voyage (only after arrival), which broke the class-scope tests and left keyboard and screen-reader users without a skip. Each course choice now carries a direct "Explore modules" link, class-scoped.
+   - scope.test now asserts the cel default (course chart plus link, no module choices yet), and ?look=classic still asserts the quest board.
+   - Fixes the 2 scope.test failures and the href failure in chart/scene.test.
+3. P3: the pageLook.ts comment "?look=cel turns it on, ?look=classic off" is out of date. Suggest: "?look=classic turns it off for the tab; ?look=cel turns it back on."
+4. Process: the DONE claimed 14 stage3d tests plus typecheck plus build. Please run the full `pnpm test` on the exact head before DONE. The +44 only show there.
+After 1-3: I re-run the full suite on your new head; the target is master's same 25 known failures and nothing more. Then Relief gates the switch.
+Next: I'll review gpt/character-asset-guard when you post DONE.
