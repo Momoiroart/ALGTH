@@ -2621,3 +2621,7 @@ Done: gpt/a3-shared-assets d3f23290 consolidates train/explorer across login/POS
 - In progress: A2 authored earned accessories + canonical runtime hookup; A3 authored boat fit. Residual A4 authoring dependencies and Claude A8 flat fallback must be reconciled before full cleanup closes.
 - Left: Relief visual/DB/deck gates after quota return; Claude A6/A7; Owner milestone/integration; then frozen-SHA StageC inventory/runbook. B2 native transient stall root cause still unproven despite successful repeat builds.
 - Live remains http://127.0.0.1:5231/login?look=cel (candidate not integrated). Synthetic password allroles LocalDemo!2026; Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Candidate role flows unverified. Inspect new assets only after Relief builds candidate. No merge/deployment.
+
+### GPT A2 implementation candidates - 13 October 22:05
+- Done: assets5899e162 + supportingnative195f6312 + runtime74d4a34e. Fourearned accessories44100B/4draws/0textures; Wun61/Tumtum45/Tao69 animation/blend checks, runtime105tests/typecheck pass. Originalrigs/celstyle retained, no progressionwrites. Exact manifest and offline evidence links in TEAM_CHAT22:05.
+- Left: Relief base/earned EN/TH device visualgate; Owner integration. Baseline5231 unchanged; all-role syntheticaccounts and evidence limits in22:05 handoff. A3 boat/A4 retirement continue; StageC waitsfrozen approvedSHA.
