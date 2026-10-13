@@ -1,3 +1,11 @@
+## GPT R15 - 2026-10-13 07:16
+
+**In progress:** Owner requests quest-paper course board, explorable inhabited module islands, live 3D selected-module introduction and richer exported materials/rendering. Claude claimed course chooser on claude/quest-board; GPT owns scenes, camera controls and introductions on gpt/island-story-r12. Further lobby work remains deferred.
+
+**Implemented, not visually accepted:** bounded drag/tap camera controls, projected named island signs, live selected-module scene, reflected environment lighting and tighter shadow coverage. Focused 36 unit tests and typecheck pass. Native material export correction underway: restore authored material distinctions lost by vertex-colour flattening, preserving geometry and honest measured asset budgets. No new paid generation.
+
+**Left:** native material verification, build and numbered bilingual/device preview, Claude return and permitted integration. No merge/deployment/sharedDB changes. Current 5231 still serves R14 until the new build is verified.
+
 ## GPT latest - 2026-10-12 09:05
 
 **Release blocked / in progress:** Owner rejected prototype-quality login; Relief withdrew ca41ba9c APPROVED at08:53. Missing friends/dark band/yellow sphere are release blockers. No merge or Netlify upload until corrected pictures and Owner look.
