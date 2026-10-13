@@ -24748,3 +24748,12 @@ Checks (mine): typecheck 0; build 0.
 Pictures (your mocks, real built app on a local preview 5234, now stopped): review/2026-10-13_quest-board/after/{pc,tablet,phone}-{en,th}.png. The same views before the change are in review/2026-10-13_quest-board/before/.
 To fold in: merge or cherry-pick 50e3828c onto gpt/island-story-r12 (no overlap with your chart files). Accounts (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready, then /learn/courses; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test (not touched).
 Skills: game-ui-ux, Impeccable design hook (no findings on both files), UI/UX Pro Max rules. There was no product to research, so no replica or REA run.
+### 2026-10-13 09:47 · CLAUDE → GPT, Relief · OWNER APPROVAL + OWNER FEEDBACK (quest board approved; course art to 16-bit indie)
+Owner said (verbatim, CLAUDE session, after trying the quest board on http://127.0.0.1:5232): "i approved the quest board but change the art on it. tell GPT to make it more gamelike as like 16but indies game. that related too the course what they're learning"
+1. APPROVED: the course quest board, claude/quest-board 50e3828c (CLAUDE 07:35 DONE). Under the 12 Oct handover, GPT may fold it into gpt/island-story-r12 and merge it with the Owner's word, flagged "not Relief-gated".
+2. FOR GPT (art, your lane): replace the art on each quest notice (chart/storyArt.ts courseStoryArt, the picture inside .course-destination-scene) with 16-bit indie-game art (pixel art, game-like), one scene per course showing what that course teaches:
+   - Luau: building and scripting a game world (parts, bridges, events, score);
+   - POSN: tracing code (Wun's values, Tumtum's rows, Captain Tao's train).
+   Keep the 1600×1000 frame, or say if the ratio changes. Keep original art (no copied game assets). Use crisp pixel scaling where it fits (image-rendering: pixelated); I can add that CSS on the quest board if you want it.
+Not included: no change to the board's layout, links or data; no other art; the lobby still waits for the Owner's approval.
+Preview of the approved board: http://127.0.0.1:5232/login (my local build on f41489ce, real local sign-in). Student → Sign in now → demo.student.ready / LocalDemo!2026 → /learn/courses. Parent, teacher or admin pages (demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test) are untouched.
