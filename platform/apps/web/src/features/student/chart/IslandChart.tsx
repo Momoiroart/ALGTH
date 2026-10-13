@@ -55,8 +55,8 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
         {(!ready || fallback) && <div className="module-voyage-fallback" aria-hidden="true">
           {(chosen ? [chosen] : modules).map(module => <img key={module.id} src={moduleStoryArt(module.id, lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))} alt=""/>)}
         </div>}
-        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => choose(point.id)} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{index + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
-        {ready && !fallback && <><p className="voyage-drag-hint">{t.voyageOrbit}</p><VoyageCameraControls runtime={runtime} t={t}/></>}
+        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => choose(point.id)} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{index + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
+        {ready && !fallback && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.voyageOrbit}</p><VoyageCameraControls runtime={runtime} t={t}/></div>}
       </div>
       {chosen && <section className="module-introduction" data-module-id={selected} data-arrived={arrived === selected} aria-live="polite">
         <h3>{chosen.title[locale] || chosen.title.en}</h3>

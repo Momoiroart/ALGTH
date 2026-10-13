@@ -41,8 +41,9 @@ it('shows courses, then module choices, then only the selected module lessons', 
   expect(courses).not.toContain('class="course-map-unit"');
   expect(courses).not.toContain('class="course-map-practice"');
   const overview = page('?course=course', data);
-  expect(overview).toContain('href="/learn/courses?course=course&amp;unit=unit"');
-  expect(overview).toContain('href="/learn/courses?course=course&amp;unit=next-unit"');
+  expect(overview).toContain('data-module-id="unit"');
+  expect(overview).toContain('data-module-id="next-unit"');
+  expect(overview).not.toContain('href="/learn/lesson/');
   expect(overview).toContain('<select');
   expect(overview).not.toContain('class="lesson-grid lesson-path"');
   expect(overview).not.toContain('id="unit-heading"');
@@ -69,8 +70,12 @@ it('offers only the chosen course modules and ignores explicit conflicting or in
     lessons: [...map.lessons, { ...open, id: 'other-lesson', moduleId: 'other-unit', courseId: 'other' }] };
   expect(page('', data)).toContain('href="/learn/courses?course=other"');
   const selected = page('?course=other', data);
-  expect(selected).toContain('href="/learn/courses?course=other&amp;unit=other-unit"');
-  expect(selected).not.toContain('href="/learn/courses?course=other&amp;unit=unit"');
+  expect(selected).toContain('data-module-id="other-unit"');
+  expect(selected).not.toContain('data-module-id="unit"');
+  const entered = page('?course=other&unit=other-unit', data);
+  expect(entered).toContain('href="/learn/lesson/other-lesson"');
+  expect(entered).not.toContain('href="/learn/lesson/same-lesson"');
+  expect(entered).toContain('href="/learn/courses?course=other"');
   expect(page('?course=other&unit=unit', data)).not.toContain('class="course-map-unit"');
   expect(page('?course=missing&unit=unit', data)).not.toContain('class="island-chart"');
   expect(page('?class=B', data)).not.toContain('course=other');

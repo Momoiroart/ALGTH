@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { antialiasFor, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
+import { antialiasFor, pageQuality, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
 import { loadModels, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from '../dock/life';
@@ -12,7 +12,7 @@ export type ChartScene = { update(view: ChartView): void; setPaused(paused: bool
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void): ChartScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor('#92bfcb');
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
@@ -21,10 +21,15 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   let zoomTo = 1, aspect = 1.6, columns = 3, azimuth = 0, elevation = 0;
   // Filtered studio lighting, not replacement scenery. Curved paint and metal
   // need broad reflected light as well as the direct key to retain their form.
-  const studio = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
-  const environment = pmrem.fromScene(studio, .04, .1, 100);
-  scene.environment = environment.texture; scene.environmentIntensity = .35;
-  studio.dispose(); pmrem.dispose();
+  let environment: THREE.WebGLRenderTarget | undefined;
+  if (pageQuality.tier !== 'low' && pageQuality.tier !== 'lite') {
+    const studio = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
+    try {
+      environment = pmrem.fromScene(studio, .04, .1, 100, {size:128});
+      scene.environment = environment.texture; scene.environmentIntensity = .35;
+    } catch { /* Direct and hemisphere lighting remain usable on limited drivers. */ }
+    finally {studio.dispose();pmrem.dispose();}
+  }
   const light = new THREE.DirectionalLight('#fff0d1', 2.7); light.position.set(-8, 15, 10);
   light.castShadow = true; light.shadow.mapSize.set(2048,2048); light.shadow.bias = -.0002; light.shadow.normalBias = .025;
   Object.assign(light.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:40});
@@ -46,7 +51,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   };
   const request = (() => {
     try { return loadModels(renderer, requested); }
-    catch (error) { freeGeometry(); environment.dispose(); renderer.forceContextLoss(); renderer.dispose(); throw error; }
+    catch (error) { freeGeometry(); environment?.dispose(); light.shadow.dispose(); renderer.forceContextLoss(); renderer.dispose(); throw error; }
   })();
   let loop: RenderLoop | undefined, disposed = false, paused = false, time = 0, view = initial;
   let islandAssets: THREE.Object3D[] = [];
@@ -213,7 +218,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   function dispose() {
     if (disposed) return; disposed = true; clearTimeout(timeout);
     guides.forEach(({root,mixer})=>{mixer.stopAllAction();mixer.uncacheRoot(root);});
-    light.shadow.dispose(); environment.dispose();
+    light.shadow.dispose(); environment?.dispose();
     freeGeometry(); request.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); } canvas.remove();
   }

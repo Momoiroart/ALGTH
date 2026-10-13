@@ -15,7 +15,7 @@ vi.mock('three', async original => ({ ...await original<typeof THREE>(), PMREMGe
   shadowMap = {enabled:false,type:0};
   setClearColor() {} render(...args: unknown[]) { mocks.render(...args); } dispose() { mocks.rendererDispose(); } forceContextLoss() { mocks.contextDispose(); }
 } }));
-vi.mock('@algorithmics/stage3d', () => ({ antialiasFor: () => false, createRenderLoop: (options: RenderLoopOptions) => { mocks.options = options; return { tier: mocks.tier, dispose: mocks.dispose, idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe }; } }));
+vi.mock('@algorithmics/stage3d', () => ({ pageQuality:{tier:'medium'}, antialiasFor: () => false, createRenderLoop: (options: RenderLoopOptions) => { mocks.options = options; return { tier: mocks.tier, dispose: mocks.dispose, idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe }; } }));
 vi.mock('../../auth/journey/models', () => ({ outlineCharacter: () => undefined, loadModels: (...args: unknown[]) => { mocks.load(...args); return { promise: Promise.resolve(mocks.assets), dispose: mocks.modelsDispose }; } }));
 let canvas: { dataset: Record<string, string>; setAttribute: ReturnType<typeof vi.fn>; remove: ReturnType<typeof vi.fn> }, host: HTMLElement;
 const initial: ChartView = { units: ['u1', 'u2', 'u3', 'u4'].map(id => ({ id, total: 1, done: id === 'u1' ? 1 : 0, current: id === 'u2', state: id === 'u1' ? 'done' : id === 'u2' ? 'open' : 'locked' })), selected: 'u2', path: [{ id: 'l', current: true, locked: false, done: false }] };

@@ -102,7 +102,12 @@ for (const locale of ['en', 'th'] as const) for (const fallback of [false, true]
         await expect.poll(() => firstMarker.getAttribute('style')).not.toBe(originalPosition);
         await chart.getByRole('button', { name: copy.voyageReset, exact: true }).click();
         await expect(firstMarker).toHaveAttribute('style', originalPosition!);
-        record.cameraControls = { movedAnchors: true, reset: true };
+        const toolBounds = await chart.locator('.voyage-explore-tools').boundingBox();
+        for (const marker of await chart.locator('.module-voyage-markers button').all()) {
+          const bounds = await marker.boundingBox();
+          expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(toolBounds!.y);
+        }
+        record.cameraControls = { movedAnchors: true, reset: true, signsClearOfControls: true };
         record.livingOverview = { tier, guides, ticking: true, pauseFreezes: true, resumes: true };
       }
       await shot(page, info, locale, fallback ? '05-reduced-overview' : '01-overview', fallback ? 'Reduced-motion module choices' : 'Three native module islands', 'Inspect readable island choices and all three destinations; no lesson list until a module is entered. Fallback must remain navigable without WebGL.');

@@ -88,3 +88,15 @@
 @container(max-width:850px){.module-voyage[data-selected=true] .module-voyage-world{--voyage-height:540px}.module-introduction{padding:24px 28px}}
 @container(max-width:500px){.module-voyage-world,.module-voyage[data-selected=true] .module-voyage-world{--voyage-height:570px}.module-voyage-markers button{max-width:145px;font-size:.72rem;gap:5px;padding:8px 10px}.voyage-drag-hint{left:14px;bottom:76px;max-width:calc(100% - 28px);font-size:.72rem}.voyage-camera-controls{right:12px;bottom:12px}.module-island-choice{flex:1 1 100%;min-height:48px}}
 @media(prefers-reduced-motion:reduce){.module-voyage-markers button{transition:none}}
+/* Controls occupy their own shoreline strip, never a destination's hit area. */
+.module-voyage-world{--voyage-tools-height:84px}
+.module-voyage-markers{bottom:var(--voyage-tools-height)}
+.voyage-explore-tools{box-sizing:border-box;height:var(--voyage-tools-height);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:16px;background:#a4cbd0}
+.voyage-explore-tools .voyage-drag-hint{position:static;max-width:40ch;flex:1;margin:0}
+.voyage-explore-tools .voyage-camera-controls{position:static;flex:none}
+.lesson-journey .module-story-world{--story-scene-height:clamp(360px,42vw,580px);height:auto;min-height:var(--story-scene-height)}
+.module-story-world .module-story-canvas{height:var(--story-scene-height)}
+.module-story-world .module-story-tools{position:relative;inset:auto;box-sizing:border-box;min-height:78px;align-items:center;flex-wrap:wrap;padding:12px;gap:10px;background:#a4cbd0;pointer-events:auto}
+.module-story-tools .voyage-camera-controls{position:static;order:2}
+.module-story-tools .module-story-pause{order:1;margin:0}
+@container(max-width:500px){.module-voyage-world{--voyage-tools-height:112px}.voyage-explore-tools{flex-direction:column;align-items:flex-start;gap:5px;padding:10px 14px}.voyage-explore-tools .voyage-drag-hint{max-width:none;font-size:.72rem;flex:none}.voyage-explore-tools .voyage-camera-controls{align-self:flex-end}.lesson-journey .module-story-world{--story-scene-height:420px}.module-story-world .module-story-tools{justify-content:center}.module-story-tools .module-story-pause{margin:0}}
