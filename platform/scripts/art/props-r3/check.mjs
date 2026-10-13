@@ -53,13 +53,4 @@ for(const [name,row] of Object.entries(manifest.assets)){
  console.log(name,`${row.triangles} triangles`,`${bytes.length} B`,`${meshes} meshes`,JSON.stringify([bounds.min.toArray(),bounds.max.toArray()]));
 }
 assert.ok(delivered<450000);
-const lessonRoot=new URL('../../../courses/posn/src/components/scenes/island-assets/',import.meta.url);
-const lessonProvenance=JSON.parse(readFileSync(new URL('provenance.json',lessonRoot),'utf8'));
-for(const name of ['station-library.glb','station-library-low.glb']){
- const bytes=readFileSync(new URL(name,lessonRoot));
- const hash=createHash('sha256').update(bytes).digest('hex');
- assert.equal(hash,manifest.assets['station-library'].sha256,name+' must use the same repaired roof in lessons and login');
- assert.equal(hash,lessonProvenance.files[name].sha256);
- assert.equal(bytes.length,lessonProvenance.files[name].bytes);
-}
-console.log('PASS: archived six-island source pack',delivered,'bytes; named library, matching lesson copies and planting surfaces verified.');
+console.log('PASS: archived six-island source pack',delivered,'bytes; named library and planting surfaces verified.');

@@ -39,18 +39,6 @@
       "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/slime-r2/young.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
       "derivation": "Approved private Meshy task 01a12e32-8074-70dd-9854-c3ffd89a42b3 consumed30; flat body rejected. Local full-volume jelly/face/rooted stem/idle-hop-wave, recovered painted sprout; exact provenance in login slime-r2/manifest.json. No spend for this copy."
     },
-    "station-library.glb": {
-      "bytes": 99364,
-      "sha256": "455b451b689ad7015f8ebfd050d64f33b8851cd78e217a6bb20e63ce89fcd818",
-      "clips": [],
-      "source": "Local props-r3/station-library.glb, byte-identical. R11 separated roof tiles remove coplanar scratching. Original station, canopy, detector, foliage and signal; same 9848 triangles, named parts, transforms and vertex-colour material; no textures or paid generation. See journey/assets/props-r3/manifest.json and scripts/art/props-r3."
-    },
-    "station-library-low.glb": {
-      "bytes": 99364,
-      "sha256": "455b451b689ad7015f8ebfd050d64f33b8851cd78e217a6bb20e63ce89fcd818",
-      "clips": [],
-      "source": "Local props-r3/station-library.glb, byte-identical. R11 separated roof tiles remove coplanar scratching. Original station, canopy, detector, foliage and signal; same 9848 triangles, named parts, transforms and vertex-colour material; no textures or paid generation. See journey/assets/props-r3/manifest.json and scripts/art/props-r3."
-    },
     "train-engine.glb": {
       "bytes": 242208,
       "sha256": "e86ec3683c714393ab67f6238bb56590b35dda8e0391adb3cdcc1916bf9bb489",
