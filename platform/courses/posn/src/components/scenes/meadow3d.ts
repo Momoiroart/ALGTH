@@ -130,6 +130,8 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   // The cel look comes closer on the slimes (the Owner 13 Oct: "more zoomed in for slime").
   if (stage.look === 'cel') stage.zoom(0.78);
   stage.focus(new THREE.Vector3(0, 0.35, -1.0), true, 0.92);
+  // The cel look floats the round stones over the grass at the bottom (trace.css), so the cast stands a little higher.
+  if (stage.look === 'cel') stage.focus(new THREE.Vector3(0, 0.35, 0.45), true, 0.92);
   // The living world (the Owner 13 Oct: "it look empty in bg just blue"): the meadow becomes an island in a sea of islands,
   // with grass and flowers off the slimes' ring.
   if (stage.look === 'cel') {

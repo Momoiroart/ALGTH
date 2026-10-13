@@ -1342,3 +1342,34 @@ html[data-lite] .garden-firefly{box-shadow:none}
    Existing measured table scroll offsets consume this same strip variable. */
 .trace-player:has(.trace-train[data-three]){--trace-game-strip:228px}
 .trace-game-pin .trace-train[data-three]{height:100%;min-height:0;padding:0}
+
+/* Wun's meadow and Captain Tao's station blend like the Moon Garden (the Owner 13 Oct: "Gamify scene in game got squeez
+   in Wun and Captain tao ... not balancing the datatabs and the game it self. it not blen in naturally like in tumtum and
+   mok"): the same light panel and ink, and the 3D field takes the scene's whole height with its controls floating over
+   it (as the garden's packets and coach line do), instead of stacking extra bands that squeeze the picture. */
+.trace-game:has(>:is(.trace-slimes,.trace-train)[data-three]){background:#fbf6ea;color:#1b2440;border-color:#cbbfae}
+.trace-game:has(>:is(.trace-slimes,.trace-train)[data-three]) :is(.trace-game-title,.trace-game-says,.trace-game-check,.trace-game-check code){color:#1b2440}
+.trace-game:has(>:is(.trace-slimes,.trace-train)[data-three]) :is(.trace-game-round,.trace-game-goal){color:#7a4a00;border-color:#b07a1a}
+/* The meadow: the canvas runs to the bottom; the round stones float on the grass in a light band. */
+.trace-slimes[data-three]>.meadow-field{bottom:0}
+.trace-slimes[data-three]>.trace-journey-team{min-height:0;height:calc(100% - 64px)}
+.trace-player .trace-game>.trace-slimes[data-three]>.scene-track{position:absolute;left:8px;right:8px;bottom:6px;height:auto;padding:0;background:transparent;box-shadow:none}
+.trace-player .trace-game>.trace-slimes[data-three]>.scene-track>.scene-fog{opacity:.55}
+/* Its story sits on one light line above the field (title, then the step), opening below when asked. */
+.trace-game:has(>.trace-slimes[data-three])>.meadow-story{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:0 10px;background:transparent}
+.trace-game:has(>.trace-slimes[data-three])>.meadow-story>details[open]{flex-basis:100%}
+.trace-game:has(>.trace-slimes[data-three])>.meadow-story>.meadow-action{flex:1 1 280px}
+/* The station: the value chips float over the field's top corner, as the garden's packets do; the field fills the scene. */
+.trace-player .trace-game>.trace-train[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-train[data-three]{grid-template-rows:minmax(240px,1fr)}
+.trace-train[data-three]>.train-field{grid-row:1;min-height:240px}
+.trace-train[data-three]>.trace-garden-tags{position:absolute;top:8px;left:8px;right:8px;z-index:2;grid-row:1;pointer-events:none}
+.trace-train[data-three]>.trace-garden-tags>*{pointer-events:auto}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-train[data-three]>.train-field{min-height:240px}
+/* The dark value chips keep their light text on the light panel (the game's code inherits its colour). */
+.trace-player .trace-game .train-label,.trace-player .trace-game .trace-slimes .trace-game-tag{color:#e8ecf7}
+.trace-player .trace-game .train-label .train-label-index{color:#c3cbe0}
+/* Phones draw the flat meadow (no 3D there); it takes the same light panel so the three islands match on every size. */
+.trace-game:has(>.trace-slimes:not([data-three])){background:#fbf6ea;color:#1b2440;border-color:#cbbfae}
+.trace-game:has(>.trace-slimes:not([data-three])) :is(.trace-game-title,.trace-game-says,.trace-game-check,.trace-game-check code){color:#1b2440}
+.trace-game:has(>.trace-slimes:not([data-three])) :is(.trace-game-round,.trace-game-goal){color:#7a4a00;border-color:#b07a1a}
