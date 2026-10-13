@@ -9,6 +9,7 @@ import { adoptWorldHardHat, bindWorldHardHat, createWorldEnvironment, disposeWor
 import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
+import { crossingReach, HOME_X, reactionOf, type Verdict } from '../lib/effects';
 
 type TravelMode = 'build' | 'walk' | 'camera';
 /** GPT's rigged explorer (assets/provenance.json), its height in the world (the figure it replaces stood about 2.95) and the island top it stands on. */
@@ -17,9 +18,15 @@ const EXPLORER_URL = SHARED_MODEL_URLS.traveller;
 const WORLD_ENVIRONMENT_URL = new URL('./assets/world-r12.glb', import.meta.url).href;
 const WORLD_HARD_HAT_URL = new URL('./assets/hardhat-r12.glb', import.meta.url).href;
 const EXPLORER_HEIGHT = 2.95, ISLAND_TOP = .18;
+/** The crossing's pace per busy frame: a walk a child can follow across the bridge (about three seconds). */
+const WALK_PACE = .1;
 type Clip = 'idle' | 'walk' | 'run';
-type WorldApi = { beat: (object: PartId | null) => void; travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
-export function World({ state, selected, onSelect, resetKey, lang, cosmetics, placing, onPlace, metrics, freeRoam = false, upgrades = [], focus = null }: { state: SceneState; selected: PartId;
+/** The explorer's one-shot reactions (GPT's A1 clips in explorer.glb): each plays once and returns to idle. */
+type Shot = 'focus' | 'act' | 'fits' | 'look' | 'celebrate' | 'wave';
+type WorldApi = { beat: (object: PartId | null) => void; travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; verdict: (verdict: Verdict | null) => void; ready: (running: boolean) => void; face: (object: PartId) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
+export function World({ state, selected, onSelect, resetKey, lang, cosmetics, placing, onPlace, metrics, freeRoam = false, upgrades = [], focus = null, verdict = null, running = false }: {
+  /** A7: the run's verdict once it shows (after the replay), and whether a run is in flight: the explorer reacts to both. */
+  verdict?: Verdict | null; running?: boolean; state: SceneState; selected: PartId;
   /** "Watch it build": the part the replay's step changes (a new step each time), null when no replay runs. */
   focus?: { object: PartId; step: number } | null; onSelect: (id: PartId) => void; resetKey: number; lang: Language; cosmetics: Cosmetics; freeRoam?:boolean; upgrades?: readonly string[]; metrics?: Record<string,number>; placing?: string | null; onPlace?: (id: string, x: number, z: number, rotation?: number) => void }) {
   const host = useRef<HTMLDivElement>(null);
@@ -140,7 +147,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     // Reward hats sit on its head. Shirt and pants colours stay on the fallback figure only (the model has one texture).
     const figure = [...avatar.children].filter(child => child !== hardHat && child !== hatGroup);
     const pivot = new THREE.Group(); pivot.position.set(-9, ISLAND_TOP, 0); avatar.add(pivot);
-    let explorer: { root: THREE.Object3D; mixer: THREE.AnimationMixer; actions: Partial<Record<Clip, THREE.AnimationAction>>; playing: Clip } | null = null;
+    let explorer: { root: THREE.Object3D; mixer: THREE.AnimationMixer; actions: Partial<Record<Clip, THREE.AnimationAction>>; shots: Partial<Record<Shot, THREE.AnimationAction>>; playing: Clip; shot: THREE.AnimationAction | null } | null = null;
     let hatY = 2.88, walkHeading = 0, lastMix = 0, disposed = false;
     loadWorldAsset(EXPLORER_URL, abort.signal).then(gltf => {
       if (disposed) { disposeWorldAsset(gltf.scene); return; }
@@ -150,10 +157,14 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       root.traverse(child => { const mesh = child as THREE.Mesh; if (mesh.isMesh) { mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; } });
       const mixer = new THREE.AnimationMixer(root); const actions: Partial<Record<Clip, THREE.AnimationAction>> = {};
       for (const name of ['idle', 'walk', 'run'] as const) { const clip = THREE.AnimationClip.findByName(gltf.animations, name); if (clip) actions[name] = mixer.clipAction(clip); }
+      const shots: Partial<Record<Shot, THREE.AnimationAction>> = {};
+      for (const name of ['focus', 'act', 'fits', 'look', 'celebrate', 'wave'] as const) { const clip = THREE.AnimationClip.findByName(gltf.animations, name); if (clip) { const action = mixer.clipAction(clip); action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; shots[name] = action; } }
+      // A reaction that has played hands back to the clip the explorer's state wants (idle, walk or run).
+      mixer.addEventListener('finished', event => { if (explorer && event.action === explorer.shot) { const back = explorer.actions[explorer.playing]; if (back) { back.reset().play(); back.crossFadeFrom(event.action, .25, false); } explorer.shot = null; } });
       actions.idle?.play(); mixer.update(0);
       for (const child of figure) child.visible = false;
       const top = ISLAND_TOP + EXPLORER_HEIGHT; hardHat.position.y = top - .21; hatY = top - .1; hatGroup.position.y = hatY;
-      pivot.add(root); bindWorldHardHat(root, hardHat); explorer = { root, mixer, actions, playing: 'idle' }; busy();
+      pivot.add(root); bindWorldHardHat(root, hardHat); explorer = { root, mixer, actions, shots, playing: 'idle', shot: null }; busy();
     }).catch(() => { /* the figure stays */ });
     const decor = new THREE.Group(); scene.add(decor);
     const spawn = (parent: THREE.Object3D, geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
@@ -294,15 +305,59 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       }
       const since = now - beatAt;
       ring.scale.multiplyScalar(1 / (ring.userData.pulse ?? 1)); ring.userData.pulse = since < BEAT.highlight ? 1 + .08 * Math.sin(since / BEAT.highlight * Math.PI) : 1; ring.scale.multiplyScalar(ring.userData.pulse);
-      const hop = since - BEAT.highlight - BEAT.act; avatar.position.y = hop > 0 && hop < BEAT.react ? Math.sin(hop / BEAT.react * Math.PI) * .35 : 0;
+      const beatHop = since - BEAT.highlight - BEAT.act; const cheer = now - hopAt;
+      avatar.position.y = cheer >= 0 && cheer < hopMs ? Math.abs(Math.sin(cheer / hopMs * Math.PI * hopTimes)) * hopHeight : beatHop > 0 && beatHop < BEAT.react ? Math.sin(beatHop / BEAT.react * Math.PI) * .35 : 0;
+      let settling = false;
+      if (thunk) { const k = Math.min(1, (now - thunk.at) / 260); const rim = rims.get(thunk.id); if (rim) { rim.solid.scale.setScalar(1 + .12 * (1 - k) * (1 - k)); rim.solid.position.y = worldPartCentre(rim.of).y + .5 * (1 - k) * (1 - k); } if (k >= 1) thunk = null; else settling = true; }
       if (leaning) {
         const l = Math.min(1, Math.max(0, (now - leanAt) / leanMs)); const k = l * l * (3 - 2 * l);
         const next = leanFrom.clone().lerp(leanTo, k); camera.position.add(next.clone().sub(controls.target)); controls.target.copy(next);
         if (l >= 1) leaning = false;
       }
-      return tweens.size > 0 || since < BEAT.highlight + BEAT.act + BEAT.react || leaning;
+      return tweens.size > 0 || since < BEAT.highlight + BEAT.act + BEAT.react || leaning || settling || (cheer >= 0 && cheer < hopMs);
     };
+    // A7, the explorer's reactions (A9's five moments for Luau), by the run's verdict only. A named clip plays once; a model
+    // without it (or the fallback figure) hops instead. With reduced motion nothing moves: the page's own words say it.
+    let hopAt = -Infinity, hopMs = 0, hopHeight = 0, hopTimes = 1;
+    const hop = (height: number, ms: number, times = 1) => { hopAt = performance.now(); hopMs = ms * times; hopHeight = height; hopTimes = times; };
+    const shotOf = (name: Shot) => {
+      if (motion.matches) return false;
+      const action = explorer?.shots[name]; if (!explorer || !action) return false;
+      const from = explorer.shot ?? explorer.actions[explorer.playing]; action.reset().play(); if (from && from !== action) action.crossFadeFrom(from, .15, false);
+      explorer.shot = action; busy(); return true;
+    };
+    const react = (name: Shot, height: number, times = 1) => { if (motion.matches) return; if (!shotOf(name)) hop(height, 420, times); else if (name === 'celebrate') hop(height, 460, times); busy(); };
+    // Where the explorer looks while standing: the camera (null), or a part it turned to.
+    let lookAt: THREE.Vector3 | null = null; let walking = false; let lastVerdict: Verdict | null = null; let lastMetrics: Record<string, number> | undefined;
+    // The run's place for the explorer: the runner's own x when the code set one, else the crossing the final scene allows
+    // after a pass (lib/effects crossingReach), else home.
+    const place = () => {
+      const reach = lastMetrics?.x === undefined && lastShown ? crossingReach(lastShown.state, lastVerdict) : null;
+      walking = reach !== null; avatarTargetX = (lastMetrics?.x ?? reach ?? HOME_X) - HOME_X; avatarTargetScale = (lastMetrics?.health ?? 100) <= 0 ? .15 : 1; busy();
+    };
+    // CanCollide in the world (Relief 05:15: a rim, never opacity, so the learner's own Transparency and Color stay as
+    // written): a solid part wears a firm dark rim, a pass-through part a light dashed one.
+    const rims = new Map<PartId, { solid: THREE.LineSegments; ghost: THREE.LineSegments; of: THREE.Object3D }>();
+    const rimSolid = new THREE.LineBasicMaterial({ color: '#3b2a1c' }); const rimGhost = new THREE.LineDashedMaterial({ color: '#ffffff', dashSize: .28, gapSize: .2, transparent: true, opacity: .9 }); materials.push(rimSolid, rimGhost);
+    const rimFor = (id: PartId) => {
+      const piece = pieces[id]; const made = rims.get(id); if (made?.of === piece) return made;
+      if (made) { scene.remove(made.solid, made.ghost); }
+      const size = new THREE.Box3().setFromObject(piece).getSize(new THREE.Vector3()).addScalar(.1);
+      const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(size.x, size.y, size.z)); geometries.push(edges);
+      const solid = new THREE.LineSegments(edges, rimSolid); const ghost = new THREE.LineSegments(edges, rimGhost); ghost.computeLineDistances();
+      const centre = worldPartCentre(piece); solid.position.copy(centre); ghost.position.copy(centre); scene.add(solid, ghost);
+      const next = { solid, ghost, of: piece }; rims.set(id, next); return next;
+    };
+    let thunk: { id: PartId; at: number } | null = null;
     api.current = {
+      verdict: next => {
+        const fresh = !!next && next.run !== lastVerdict?.run; lastVerdict = next; place();
+        if (fresh && next) { const reaction = reactionOf(next); react(reaction, reaction === 'celebrate' ? .5 : reaction === 'fits' ? .3 : .12, reaction === 'celebrate' ? 2 : 1); }
+      },
+      // (b) Run pressed: a short ready pose, the same for any code.
+      ready: now => { if (now) react('act', .1); },
+      // (a) a part chosen: the explorer turns to it, the same for any part.
+      face: object => { lookAt = worldPartCentre(pieces[object]).clone(); shotOf('focus'); busy(); },
       beat: object => {
         const now = performance.now();
         if (object) {
@@ -320,16 +375,20 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       move:(direction,active)=>{if(active){held.add(direction);busy();}else held.delete(direction);},
       home:()=>{held.clear();walkPosition.set(-9,0,0);avatarTargetX=0;avatar.position.set(0,0,0);camera.position.copy(home).multiplyScalar(Math.max(1,.95/camera.aspect));controls.target.set(0,0,0);controls.update();setPosition({x:-9,z:0});loop.wake();},
       upgrades:ids=>{buildExpansion(ids);loop.wake();},
-      simulate: data => { avatarTargetX = (data?.x ?? -9)+9; avatarTargetScale = (data?.health ?? 100)<=0 ? .15 : 1; busy(); },
+      simulate: data => { lastMetrics = data; place(); },
       update: (values, selection) => {
         lastShown = { state: values, selected: selection };
         for (const id of Object.keys(pieces) as PartId[]) {
           const part = values[id];
           const beating = beatObject === id && performance.now() - beatAt < BEAT.highlight + BEAT.act;
           const tween = tweenWorldPart(pieces[id], part.Color, 1 - part.Transparency);
+          const rim = rimFor(id); const was = rim.solid.visible; rim.solid.visible = part.CanCollide; rim.ghost.visible = !part.CanCollide;
+          // A part that just turned solid settles with a small "thunk" (the rim drops into place).
+          if (part.CanCollide && !was && beatObject === id && !motion.matches) thunk = { id, at: performance.now() };
           if (beating) tweens.set(id, tween);
           else { tweens.delete(id); tween(1); }
         }
+        place();
         const ringed = beatObject ?? selection;
         ring.position.copy(worldPartCentre(pieces[ringed])); ring.userData.pulse = 1;
         ring.scale.set(ringed === 'Gate' ? .14 : 1, ringed === 'Gate' ? 4 : 1, ringed === 'Gate' ? 1.4 : 1);
@@ -370,7 +429,10 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     };
     // The avatar eases to the run's place and size (at once with reduced motion); true while it still moves.
     const settle = () => {
-      avatar.position.x += (avatarTargetX-avatar.position.x)*(motion.matches?1:.08);
+      // A crossing is walked at a steady pace (the walk clip); the runner's own moves (a teleport, a fall) keep their ease.
+      const gap = avatarTargetX-avatar.position.x;
+      if (walking && !motion.matches) avatar.position.x += Math.sign(gap)*Math.min(Math.abs(gap), WALK_PACE);
+      else avatar.position.x += gap*(motion.matches?1:.08);
       avatar.scale.y += (avatarTargetScale-avatar.scale.y)*(motion.matches?1:.08);
       if (Math.abs(avatarTargetX-avatar.position.x) < .002) avatar.position.x = avatarTargetX;
       if (Math.abs(avatarTargetScale-avatar.scale.y) < .002) avatar.scale.y = avatarTargetScale;
@@ -385,11 +447,13 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       legL.rotation.x=freeRoam&&travelMode==='walk'&&held.size?Math.sin(time*10)*.15:0;legR.rotation.x=-legL.rotation.x;
       hatGroup.position.y = hatY + Math.sin(time*2)*.06;
       if (explorer) {
-        const walking = freeRoam && travelMode === 'walk' && held.size > 0, running = Math.abs(avatarTargetX - avatar.position.x) > .01;
-        const want: Clip = walking ? 'walk' : running ? 'run' : 'idle';
+        const moving = Math.abs(avatarTargetX - avatar.position.x) > .01; const strolling = freeRoam && travelMode === 'walk' && held.size > 0, crossing = moving && walking, running = moving && !walking;
+        const want: Clip = strolling || crossing ? 'walk' : running ? 'run' : 'idle';
         const to = explorer.actions[want], from = explorer.actions[explorer.playing];
-        if (want !== explorer.playing && to) { to.reset().play(); if (from) to.crossFadeFrom(from, .2, false); explorer.playing = want; }
-        const facing = walking ? walkHeading : running ? (avatarTargetX > avatar.position.x ? Math.PI / 2 : -Math.PI / 2) : 0;
+        if (want !== explorer.playing && to) { if (explorer.shot) { explorer.shot.fadeOut(.15); explorer.shot = null; } to.reset().play(); if (from) to.crossFadeFrom(from, .2, false); explorer.playing = want; }
+        // Standing, it faces the camera, or leans its look toward the part it turned to (never fully away from the child).
+        const here = HOME_X + avatar.position.x;
+        const facing = strolling ? walkHeading : moving ? (avatarTargetX > avatar.position.x ? Math.PI / 2 : -Math.PI / 2) : lookAt ? Math.atan2(lookAt.x - here, lookAt.z - avatar.position.z + 6) : 0;
         const turn = Math.atan2(Math.sin(facing - pivot.rotation.y), Math.cos(facing - pivot.rotation.y)); pivot.rotation.y += turn * .2;
         explorer.mixer.update(Math.min(.1, Math.max(0, time - lastMix)));
       }
@@ -436,6 +500,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     api.current.upgrades(upgrades);
     api.current.simulate(metrics);
     api.current.update(state, selected);
+    api.current.verdict(verdict);
     api.current.cosmetics(cosmetics);
     if (WORLD_ENVIRONMENT_URL) void loadWorldAsset(WORLD_ENVIRONMENT_URL, abort.signal).then(gltf => {
       if (disposed) { disposeWorldAsset(gltf.scene); return; }
@@ -482,6 +547,11 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
   useEffect(() => { api.current?.cosmetics(cosmetics); }, [cosmetics]);
   useEffect(() => { api.current?.reset(); }, [resetKey]);
   useEffect(() => { api.current?.simulate(metrics); }, [metrics]);
+  useEffect(() => { api.current?.verdict(verdict); }, [verdict]);
+  useEffect(() => { api.current?.ready(running); }, [running]);
+  // A part chosen on this visit (never the first one shown): the explorer turns to it.
+  const chosen = useRef(selected);
+  useEffect(() => { if (chosen.current !== selected) { chosen.current = selected; api.current?.face(selected); } }, [selected]);
   useEffect(()=>{api.current?.travel(mode);},[mode]);
   useEffect(()=>{host.current?.querySelector('canvas')?.setAttribute('aria-label',freeRoam?(lang==='en'?'World view. Choose Walk or Camera, then focus here to use WASD or arrow keys.':'มุมมองโลก เลือกเดินหรือกล้อง แล้วเลือกฉากเพื่อใช้ WASD หรือปุ่มลูกศร'):(lang==='en'?'Bridge scene. Select objects using Explorer below.':'ฉากสะพาน เลือกวัตถุใน Explorer ด้านล่าง'));},[lang,freeRoam]);
   useEffect(()=>{api.current?.upgrades(upgrades);},[upgrades]);
