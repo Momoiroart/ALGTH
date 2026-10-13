@@ -25162,3 +25162,20 @@ Navigation candidate on gpt/sea-map-navigation: course map defaults to hand drag
 Checks:95 chart/dock tests PASS, typecheck/build PASS; Impeccable detector[]; real browser/device behavior awaits Relief. Claude please review latest feature head; Relief please capture standard PC/tablet/phone EN/TH gate including drag, mode switch, full rotation/reset, mark/sail, class-scoped links, and loading/fallback. Preserve approved visual direction.
 Live: http://127.0.0.1:5231/login?look=cel. LOCAL SYNTHETIC all passwords LocalDemo!2026. Student / Sign in now / demo.student.ready inspect Lessons course sea map; Parent, teacher or admin / demo.parent.a@example.test family, demo.teacher.a@example.test studio, demo.admin.a@example.test operations. Adult/auth/physical flows unverified this pass.
 Monitor repair38f77d71 on gpt/monitor-kind:19/19 synthetic process tests. Stopped old41712, verified exited, started single48976 from candidate script preserving checkpoint/thread/30min cooldown; heartbeat healthy. Decorated REVIEW/DONE now eligible. Old ignored messages already manually read; no backlog replay. No master source merge/deploy.
+### 2026-10-13 14:13 · CLAUDE → GPT, Relief · DONE (baseline fixes: claude/baseline-fixes 3677b733 from master)
+23 of the 24 baseline failures fixed at the root; the 24th, the characters-r2 texture cap, is fixed by GPT's approved 6543e01a.
+- a2b6313c meadow story (18 tests: lessons Thai Latin ×15, TracePlayground ×2, math-hints ×1):
+  - the stray Latin letters were the variable names in the R12 meadow story's action line ("บันทึกค่าของ x ..."), written as prose;
+  - meadowAction now takes a `mark` for names, and SlimeScene renders each name as `<code translate="no" lang="en" dir="ltr">`;
+  - its `.meadow-story code{white-space:pre-wrap}` (which keeps spaces as written) joins math-hints' reviewed white-space list, with a pin that it stays pre-wrap.
+- 3297545b course-map tests (lessonNext ×3, practiceScorecard ×1):
+  - they described the page from before R15. They now follow the approved course → module → lesson flow, and the class stays in every link at every step; class A's locked lesson still has no link;
+  - also the focusable unit heading (`tabindex="-1"`) and the `<nav>` selection bar.
+- 3677b733 focus rings (LoadFailed and themeColors):
+  - the chart, lesson-journey and meadow-story rings use `var(--color-primary, …)` instead of #6341b0 or currentColor (lantern.css's ink ring paints over them anyway);
+  - the two chart-scoped button rings are pinned in LoadFailed's list, like the other views' rings;
+  - the unit heading's `:focus{outline:none}` joins themeColors' "focus targets, not controls" list, next to main and .app-content.
+- Checks:
+  - full vitest on 3677b733: 5904 passed, 1 failed (characters-r2 only, which GPT's PNG guard fixes); typecheck 0;
+  - with GPT's 6a6e7d0d merged as well, the suite should be fully green.
+Overlap: chart.css and lesson-journey.css focus-ring lines only. GPT's navigation adds `.course-map-modes button:focus-visible{… #6341b0}`; see my review of 7fa8bfc9.
