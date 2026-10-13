@@ -17,7 +17,11 @@ export const MODEL_FILES = {
   wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok.glb',
   young: 'slime-r2/young.glb', traveller: 'shared/explorer.glb', route: 'island-world-r12/route.glb',
 } satisfies Record<ModelName, string>;
-const localModels = import.meta.glob('./assets/{characters-r2,props-r3,island-world-r12,runtime,slime-r2}/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+// A4's narrow glob (only what MODEL_FILES selects is bundled); the engine, cart and explorer come from the shared package (A3).
+const localModels = import.meta.glob([
+  './assets/{characters-r2,island-world-r12,slime-r2}/*.glb',
+  './assets/runtime/boat.glb',
+], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export type JourneyModels = Record<ModelName, GLTF>;
 
 export function modelUrl(name: ModelName): string {

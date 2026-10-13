@@ -1,4 +1,4 @@
-"""Offline guest garden-stop inventory; does not claim measured browser counters."""
+"""Historical guest garden-stop inventory; does not claim current browser counters."""
 import hashlib
 import io
 import json
@@ -15,8 +15,8 @@ files = {
     'tumtum': root / 'characters-r2/tumtum.glb',
     'traveller': platform / 'art/legacy-inputs/journey/traveller/traveller.glb',
     'boat': root / 'runtime/boat.glb',
-    'meadow': root / 'props-r3/meadow.glb',
-    'train': root / 'props-r3/train.glb',
+    'meadow': platform / 'art/legacy-inputs/journey/props-r3/meadow.glb',
+    'train': platform / 'art/legacy-inputs/journey/props-r3/train.glb',
 }
 rows, unique = {}, {}
 for name, path in files.items():

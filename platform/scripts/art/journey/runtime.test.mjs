@@ -6,7 +6,7 @@ import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/lo
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 import { expect, it } from 'vitest';
 
-const directory = fileURLToPath(new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url));
+const directory = fileURLToPath(new URL('../../../art/legacy-inputs/journey/', import.meta.url));
 const report = JSON.parse(readFileSync(directory + 'runtime/manifest.json', 'utf8'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 function glb(path) {

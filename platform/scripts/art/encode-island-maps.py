@@ -9,6 +9,7 @@ from PIL import Image
 parser = argparse.ArgumentParser()
 parser.add_argument('renders', type=Path)
 parser.add_argument('output', type=Path)
+parser.add_argument('--models', type=Path, default=Path(__file__).resolve().parents[2] / 'art/legacy-inputs/journey/props-r3')
 parser.add_argument('--names', nargs='+', default=['dock', 'meadow', 'garden', 'train', 'fog', 'beacon'])
 args = parser.parse_args()
 args.output.mkdir(parents=True, exist_ok=True)
@@ -30,7 +31,7 @@ for name in args.names:
         manifest['assets'][name] = {
             'file': output.name, 'source': f'{name}/reference.png', 'width': image.width, 'height': image.height,
             'sourceSha256': hashlib.sha256(source.read_bytes()).hexdigest(),
-            'modelSha256': hashlib.sha256((args.output.parent / f'{name}.glb').read_bytes()).hexdigest(),
+            'modelSha256': hashlib.sha256((args.models / f'{name}.glb').read_bytes()).hexdigest(),
             'sha256': hashlib.sha256(output.read_bytes()).hexdigest(), 'bytes': output.stat().st_size,
         }
 manifest_path.write_text(json.dumps(manifest, indent=2) + '\n', encoding='utf-8')
