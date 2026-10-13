@@ -8,7 +8,7 @@ sys.path.insert(0,str(Path(__file__).parent.parent/'journey'))
 from runtime import read_glb,write_glb,swatch_atlas
 ap=argparse.ArgumentParser();ap.add_argument('--derived',type=Path,required=True);ap.add_argument('--platform',type=Path,required=True);ap.add_argument('--gltfpack',type=Path,required=True);o=ap.parse_args()
 target=o.platform/'art/overnight';target.mkdir(parents=True,exist_ok=True)
-runtime=o.platform/'apps/web/src/features/auth/journey/assets/runtime'
+runtime=o.platform/'art/legacy-inputs/journey/runtime'
 def hash(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 report={'tool':'gltfpack0.25','toolSha256':hash(o.gltfpack),'assets':[]}
 specs=[('mok',2.6,8000,60,.35),('station-building',5.2,12000,600,.35),('canopy',7.2,8000,600,.3),('engine',2.2,8000,600,.25),('cart',2.2,6000,450,.25),('detector',4.8,6000,450,.06),('plants',3.0,8000,600,.2),('signal',1.2,6000,450,.08),('player',1.6,8000,600,.2),('player-animated',1.6,8000,600,.2)]

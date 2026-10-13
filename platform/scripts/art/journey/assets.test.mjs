@@ -7,10 +7,12 @@ import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/lo
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 
 const root=fileURLToPath(new URL('../../../apps/web/src/features/auth/journey/assets/',import.meta.url));
+const legacy=fileURLToPath(new URL('../../../art/legacy-inputs/journey/',import.meta.url));
+const input=file=>(file.startsWith('characters/')||file.startsWith('environment/'))?legacy+file:root+file;
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const artifactHash=(file,bytes)=>hash(/(?:^|\/)\.gitignore$|\.(?:json|svg)$/.test(file)?bytes.toString('utf8').replaceAll('\r\n','\n'):bytes);
 function glb(path) {
-  const bytes=readFileSync(root+path), jsonLength=bytes.readUInt32LE(12);
+  const bytes=readFileSync(input(path)), jsonLength=bytes.readUInt32LE(12);
   expect(bytes.toString('ascii',0,4)).toBe('glTF');expect(bytes.readUInt32LE(4)).toBe(2);
   expect(bytes.readUInt32LE(8)).toBe(bytes.length);
   return {bytes,doc:JSON.parse(bytes.toString('utf8',20,20+jsonLength)),bin:bytes.subarray(28+jsonLength)};
@@ -106,7 +108,7 @@ describe('P2 asset contract',()=>{
     }
   });
   it('ships all six Lite plates within budget and total Medium assets below 3.5MiB',()=>{
-    let total=0;for(const folder of ['characters','environment'])for(const f of readdirSync(root+folder))if(f.endsWith('.glb'))total+=readFileSync(root+folder+'/'+f).length;
+    let total=0;for(const folder of ['characters','environment'])for(const f of readdirSync(legacy+folder))if(f.endsWith('.glb'))total+=readFileSync(legacy+folder+'/'+f).length;
     expect(total+400*1024).toBeLessThan(3.5*1024*1024); // Reserve renderer/decoder transfer.
     let lite=0;for(const name of ['dock','meadow','garden','train','fog','beacon']) {
       const bytes=readFileSync(root+`lite/${name}.webp`);expect(bytes.toString('ascii',8,12)).toBe('WEBP');
@@ -116,12 +118,12 @@ describe('P2 asset contract',()=>{
   });
   const fingerprints=JSON.parse(readFileSync(root+'verification.json','utf8')).files;
   it.each(Object.entries(fingerprints))('pins packed artifact %s to its offline fingerprint',(file,expected)=>{
-    expect(artifactHash(file,readFileSync(root+file))).toBe(expected);
+    expect(artifactHash(file,readFileSync(input(file)))).toBe(expected);
   });
   it('accepts Git LF and Windows CRLF text checkouts without hiding content changes or binary corruption',()=>{
     const report=JSON.parse(readFileSync(root+'verification.json','utf8'));
     for(const file of ['.gitignore','characters/tumtum-source-provenance.json','sources/wun-master.svg']) {
-      const lf=readFileSync(root+file,'utf8').replaceAll('\r\n','\n');
+      const lf=readFileSync(input(file),'utf8').replaceAll('\r\n','\n');
       for(const text of [lf,lf.replaceAll('\n','\r\n')])expect(artifactHash(file,Buffer.from(text))).toBe(report.files[file]);
       expect(artifactHash(file,Buffer.from(lf+'changed'))).not.toBe(report.files[file]);
     }

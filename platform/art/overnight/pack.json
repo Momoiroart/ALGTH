@@ -6,7 +6,7 @@
       "name": "mok",
       "source": "mok-sculpt.glb",
       "sourceSha256": "d72495e0567d2dcfad4a43e041f360d36ba886901df1ee6dabbd3236530a03c3",
-      "path": "apps/web/src/features/auth/journey/assets/runtime/mok.glb",
+      "path": "art/legacy-inputs/journey/runtime/mok.glb",
       "sha256": "8202c951fdc66e9b3fa1ec0bf8bf23ea8d613f856791cd054e6f4528b30ba491",
       "bytes": 30412,
       "triangles": 6454,
