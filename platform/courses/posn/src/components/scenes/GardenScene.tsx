@@ -10,7 +10,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
-import { FriendArt, type Pose } from '@algorithmics/lantern-art';
+import type { Pose } from '@algorithmics/lantern-art';
+import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { TUMTUM_CELL, tumtumFrame, tumtumPoster, tumtumSheet, tumtumUrls, type TumtumClip } from '@algorithmics/lantern-art/tumtum';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
@@ -121,7 +122,8 @@ function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: strin
     return () => { cancelAnimationFrame(frame); if (timer) clearInterval(timer); };
   }, [moving, phase]);
   useEffect(() => { if (moving) for (const url of tumtumUrls()) { const image = new Image(); image.src = url; } }, [moving]);
-  if (!moving) return <FriendArt friend="tumtum" pose={pose} className="garden-breathe"/>;
+  // One Tumtum everywhere (A5): the flat garden shows the still of the reworked model, not the older drawing.
+  if (!moving) return <RevisedFriendArt friend="tumtum" pose={pose} className="garden-breathe"/>;
   const digging = act === 'step' || act === 'outer';
   const clip: TumtumClip | null = phase === 'act' ? (digging ? (now < 260 ? 'dig' : 'plant') : 'drip')
     : phase === 'react' ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : null)
@@ -430,7 +432,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // committed rounds and nothing else (brief R2, check 16), and the fog never covers a written plot.
   // A14: the fog thins with the rounds whose every checked box fits (their sprouts) and nothing else; it drifts a little
   // on a look again and holds on saved (the marks only: never a value, never a count on screen).
-  const fog = <span className="garden-fog" aria-hidden="true" style={{ ['--fog' as string]: (1 - 0.55 * thin).toFixed(2) }}><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>;
+  const fog = <span className="garden-fog" aria-hidden="true" style={{ ['--fog' as string]: (1 - 0.55 * thin).toFixed(2) }}><span className="garden-mok"><RevisedFriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>;
   // Plant on action (v2 plan 3.1): once the child settles the next round's loop value, its seed is in the plot with the
   // child's own text on the tag, before the rest of the round is written (model.planted: whether it is written, never
   // whether it fits).
@@ -522,7 +524,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       <SeedFlight run={flight} to={row => soilRef.current?.querySelector(`[data-stop="${row}"]`)}/>
       <Sky lit={goal === 'reached'}/>
       {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
-      {goal === 'reached' && !shown3d && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
+      {goal === 'reached' && !shown3d && <span className="garden-mok" data-away="" aria-hidden="true"><RevisedFriendArt friend="mok" pose="away"/></span>}
       {/* The variables as seed packets: the one being written speaks its sum, as the slimes do. */}
       <div className="garden-packets">
         {names.map((name, k) => {

@@ -3,7 +3,7 @@ import argparse,hashlib,json
 from pathlib import Path
 from PIL import Image
 ap=argparse.ArgumentParser();ap.add_argument('--renders',type=Path,required=True);ap.add_argument('--only',choices=['wun','tumtum','tao','mok','young']);a=ap.parse_args()
-assets=Path(__file__).resolve().parents[3]/'apps/web/src/features/auth/journey/assets';out=assets/'revised-stills';out.mkdir(exist_ok=True)
+assets=Path(__file__).resolve().parents[3]/'apps/web/src/features/auth/journey/assets';out=Path(__file__).resolve().parents[3]/'packages/lantern-art/assets/revised-stills';out.mkdir(exist_ok=True)
 prior=json.loads((out/'manifest.json').read_text()) if a.only else None
 rows=[]
 for name in ([a.only] if a.only else ['wun','tumtum','tao','mok','young']):

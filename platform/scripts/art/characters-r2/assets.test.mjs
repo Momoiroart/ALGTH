@@ -169,7 +169,7 @@ it('accounts separately for the initial stop and the complete optional tour incl
  const models=Object.fromEntries(MODEL_NAMES.map(name=>[name,glb(MODEL_FILES[name]).bytes.length]));
  const imageBytes=(folder)=>readdirSync(new URL(folder+'/',root)).filter(name=>name.endsWith('.webp')).reduce((sum,name)=>sum+readFileSync(new URL(folder+'/'+name,root)).length,0);
  const reserve=527333+57529+800*1024;
- const stills=imageBytes('revised-stills'), maps=imageBytes('island-world-r12'), signin=imageBytes('signin-islands');
+ const stills=imageBytes('../../../../../../../packages/lantern-art/assets/revised-stills'), maps=imageBytes('island-world-r12'), signin=imageBytes('signin-islands');
  const full=Object.values(models).reduce((sum,n)=>sum+n,0)+stills+maps+signin+reserve;
  const initial=models.boat+models.traveller+models.route+models.dock+stills+readFileSync(new URL('island-world-r12/dock.webp',root)).length+reserve;
  expect(initial,'initial boat/traveller/route/dock, decoder+JS reserve and immediate picture').toBeLessThan(2.5*1024*1024);
@@ -264,10 +264,10 @@ it('keeps each visible stop below the conservative 24MiB GPU texture cap', () =>
 });
 
 it('pins revised friend pictures to the exact 3D identities used at runtime',()=>{
- const stills=JSON.parse(readFileSync(new URL('revised-stills/manifest.json',root),'utf8'));
+ const stills=JSON.parse(readFileSync(new URL('../../../../../../../packages/lantern-art/assets/revised-stills/manifest.json',root),'utf8'));
  expect(stills.assets.map(a=>a.file).sort()).toEqual(['mok.webp','tao.webp','tumtum.webp','wun.webp','young.webp']);
  for(const row of stills.assets){
-  const png=readFileSync(new URL('revised-stills/'+row.file,root));
+  const png=readFileSync(new URL('../../../../../../../packages/lantern-art/assets/revised-stills/'+row.file,root));
   expect(createHash('sha256').update(png).digest('hex')).toBe(row.sha256);
   expect(createHash('sha256').update(readFileSync(new URL(row.source,root))).digest('hex')).toBe(row.sourceSha256);
   expect(png.toString('ascii',0,4)).toBe('RIFF');

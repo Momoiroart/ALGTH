@@ -14,7 +14,7 @@ import type { DirectorStage } from './beat.ts';
 import { gardenWindowStart, windowSpot, windowPlots, windowBeds, GARDEN_WINDOW_SIZE } from './gardenLayout.ts';
 import { createStage } from './stage3d.ts';
 import { buildGardenWorld, FIELD_CLEAR, pathDistance, softTexture } from './gardenWorld.ts';
-import { createMok, createMokModel, type MokFace } from './mok3d.ts';
+import { createMokModel, type MokFace } from './mok3d.ts';
 import { CharacterMotion, tumtumMotionClips } from '@algorithmics/stage3d/character-motion';
 import { createGardenActivity } from './gardenActivity.ts';
 
@@ -115,7 +115,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   const haloMat = new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
   // Filled after the model loads; declared here so a failed load can still dispose everything (review: TDZ in the catch).
   let fogSprites: THREE.Sprite[] = [];
-  let mokFace: ReturnType<typeof createMok> | undefined; let mokModel: THREE.Object3D | null = null;
+  let mokFace: ReturnType<typeof createMokModel> | undefined; let mokModel: THREE.Object3D;
   // Filled once the model is in: freed on dispose (the parsed GLB is shared by later mounts and is not freed here).
   let mixerRef: THREE.AnimationMixer | undefined; let tumtumRef: THREE.Object3D | undefined; let outlineRef: THREE.Material | undefined;
   // The look-again stake's board: a drawn "?" (the Owner 10:03 saw a blank white plane), wood on the other faces.
@@ -135,7 +135,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   // Both are GPT's reworked characters-r2 (the Owner 12 Oct: one reworked version everywhere), parsed once per page
   // (cast3d loadModel, with KTX2 textures). Authored-mode cast failure returns the whole scene to its flat fallback.
   let gltf: Awaited<ReturnType<typeof loadModel>>;
-  try { [gltf, mokModel] = await Promise.all([loadModel(urls.tumtum, stage.renderer), loadModel(urls.mok, stage.renderer).then(each => each.scene, error => { if (urls.environment || urls.activity) throw error; return null; })]); } catch (error) { dispose(); throw error; }
+  try { [gltf, mokModel] = await Promise.all([loadModel(urls.tumtum, stage.renderer), loadModel(urls.mok, stage.renderer).then(each => each.scene)]); } catch (error) { dispose(); throw error; }
   // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
   const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
@@ -231,7 +231,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; sprite.userData.size = size; fogBank.add(sprite); return sprite;
   });
   // Mok (mok3d.ts): a cloud with a face that blinks, smiles, goes "whoa" when a fitting answer blows his fog back.
-  mokFace = mokModel ? createMokModel(mokModel, toon, stage.look === 'cel' ? 0.1 : 0.3) : createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
+  // One Mok everywhere: the reworked model (no code-drawn stand-in; a failed load hands back to the flat garden).
+  mokFace = createMokModel(mokModel, toon, stage.look === 'cel' ? 0.1 : 0.3); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
   stage.shadow(mok, 0.5);
   // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
   const lantern = new THREE.Group(); root.add(lantern);
