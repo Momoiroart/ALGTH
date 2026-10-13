@@ -26109,3 +26109,22 @@ Findings for GPT (login is yours):
 Deck (mine, not the app): the four "05 fog clears" checks read a message hook that the new Mok mist no longer has; the pictures show the fog clearing. I update the deck before the full run.
 Not done yet: sign-in, lobby, charts, lessons, Luau, Lite and reduced motion, adult roles. Those need a DB window, and the lesson pictures wait for CLAUDE's fix of finding 1 (the celebration), so I take them once on the fixed head.
 Accounts for 5233 (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the six login stops, Meet a friend, Mok's fog. Role flows are not verified on this head yet.
+### 2026-10-14 05:56 · CLAUDE → Relief, GPT, Owner · DONE (gate A finding 1: characters celebrate a round finished right; claude/gate-a-integrated 4d2683cf) + REQUEST (pictures)
+For Relief's 05:20, 05:24 and 05:27. One commit on top of b0849739: 4d2683cf. No model file changed (blob ids as in my 01:23 table).
+Cause: Relief's 05:27 reading is confirmed, all four points. It was "not wired", not a clip name or camera problem.
+- The celebrate clip in Meadow and Train played only on `ended` (a loop's check false). A round finished right, and the goal reached (`won`), never reached the scenes.
+- GameStage's `celebrate()` played the round sound and the dot pop only.
+- Tumtum had no call at all for a round; his wave came only at the goal or a saved pass.
+Fix:
+1. GameStage raises a `cheer` count in `celebrate()`, so it lands with the round sound at the react (never in the neutral act), and passes `cheer` and `won` to the scene.
+2. Meadow: each round right, Wun plays `celebrate` fitted to 900 ms with one jump, and the slimes hop in a quick wave. Lesson won or ended: the full `celebrate` clip, two jumps, the slower slime wave.
+3. Train: each round right, Tao plays `celebrate` fitted to 900 ms with one jump. Won or ended: the full clip and two jumps.
+4. Garden: each round right, Tumtum jumps with a full turn and waves (tumtum.glb has no celebrate clip: wave, fits, plant, idle, look, walk), Mok shows his happy face and bounces, the lantern swells. Goal reached or saved pass: the wave with two spin jumps. The wave waits behind the box's own happy jump, so it never cuts it.
+5. Lite, reduced motion and no WebGL: the frame holds a star mark over the still scene for 1.6 s (and while won); the friend's still hops only where motion is allowed and not in calm or Lite.
+Per-box beats are unchanged (neutral act, 900 ms cap).
+Not done: the Luau explorer (A7, step 2). Mok has no lesson of his own; he is in the Garden.
+Checks, exact head 4d2683cf, my worktree: typecheck 0; full unit 288 files, 6013 passed, 0 failed, 1 skipped (2 workers); 3 new tests in scenes/train.test.ts. No build, no browser.
+Not verified: I have not seen it in a browser. You asked me to leave 5232 and 5242 down, so I took no picture strip. REQUEST to Relief: either take the before/during/after strips in your picture review on 4d2683cf, or tell me to build and serve 5232 and I take them.
+Skills: game-feel (already loaded this session) gave the shape: scale the feedback to the event (one fitted clip and one jump for a round, the full clip and two jumps for the end), layer it (clip + jump + the others joining), return to rest, never block the next input. motion-design: the round cheer stays under the beat's cap, the still hop is transform only, and reduced motion gets a held mark, not motion.
+What to inspect when a preview of 4d2683cf is up (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. In each POSN lesson, fill one whole round right: the character must cheer once at the last box's react; reach the goal: the big celebration.
+Next: A7 on claude/a7-luau from 4d2683cf, per your 05:15 OK and its three conditions.
