@@ -10,10 +10,10 @@ export const CHART_GRID = { columns: 6, rows: 4 } as const;
 
 export function seaChartPass(): ShaderPass {
   return new ShaderPass({
-    uniforms: { tDiffuse: { value: null }, amount: { value: 1 }, resolution: { value: new THREE.Vector2(1, 1) } },
+    uniforms: { tDiffuse: { value: null }, amount: { value: 1 }, grid: { value: 1 }, resolution: { value: new THREE.Vector2(1, 1) } },
     vertexShader: 'varying vec2 vUv; void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader: `
-      uniform sampler2D tDiffuse; uniform float amount; uniform vec2 resolution; varying vec2 vUv;
+      uniform sampler2D tDiffuse; uniform float amount; uniform float grid; uniform vec2 resolution; varying vec2 vUv;
       float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
       float noise(vec2 p) { vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
         return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y); }
@@ -44,8 +44,9 @@ export function seaChartPass(): ShaderPass {
         // The grid, thin ink lines on the 6 x 4 cells.
         vec2 cells = vec2(${CHART_GRID.columns.toFixed(1)}, ${CHART_GRID.rows.toFixed(1)});
         vec2 toLine = abs(fract(vUv * cells + 0.5) - 0.5) / cells * resolution;
-        float grid = 1.0 - smoothstep(0.4, 1.4, min(toLine.x, toLine.y));
-        chart = mix(chart, vec3(0.42, 0.3, 0.2), grid * 0.28);
+        // The lines belong to the chart's north-up frame: they go (with their letters) while the map is turned.
+        float line = 1.0 - smoothstep(0.4, 1.4, min(toLine.x, toLine.y));
+        chart = mix(chart, vec3(0.42, 0.3, 0.2), line * 0.28 * grid);
         chart = mix(chart, vec3(0.24, 0.16, 0.1), ink * 0.85);
         // A burnt, uneven edge.
         vec2 d = vUv - 0.5; float edge = smoothstep(0.78, 0.38, length(d * vec2(1.0, 1.15)) + 0.09 * fbm(vUv * 6.0));

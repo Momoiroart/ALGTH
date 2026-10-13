@@ -5,7 +5,7 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { CourseDestinations } from './CourseDestinations';
-import type { ChartUnit, ChartView } from './model';
+import { spreadSigns, type ChartUnit, type ChartView } from './model';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { SeaMapOverlay } from './SeaMapOverlay';
@@ -81,7 +81,7 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
           <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>
         </div>
         <div ref={host} className="module-voyage-canvas course-map-canvas" data-navigation={cameraMode} data-ready={ready} aria-hidden="true" {...drag}/>
-        {!chosen && ready && <div className="module-voyage-markers">{anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90).map(point => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
+        {!chosen && ready && <div className="module-voyage-markers">{spreadSigns(anchors.filter(point => point.x > 3 && point.x < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)).map(point => <button type="button" key={point.id} onClick={() => tap(point.id)} aria-pressed={seaMap ? marked === point.id : undefined} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{units.findIndex(unit => unit.id === point.id) + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
         {seaMap && !chosen && ready && <SeaMapOverlay heading={heading} anchors={anchors.filter(point => (point.cx ?? point.x) > 3 && (point.cx ?? point.x) < 97 && (point.cy ?? point.y) > 8 && (point.cy ?? point.y) < 90)} current={units.find(unit => unit.current)?.id} marked={marked} title={titleOf(marked)} onSail={() => choose(marked)} sail={t.setSail} compass={t.seaMapCompass}/>}
         {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.seaMapHint} {cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p><div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
           <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>

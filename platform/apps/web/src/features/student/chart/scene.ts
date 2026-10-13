@@ -115,7 +115,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const safePitch = THREE.MathUtils.clamp(pitch, .2, 1.45);
     const centre = target.clone().add(panOffset);
     camera.position.copy(centre).add(new THREE.Vector3(Math.sin(azimuth)*Math.cos(safePitch)*radius, Math.sin(safePitch)*radius, Math.cos(azimuth)*Math.cos(safePitch)*radius)); camera.lookAt(centre); camera.updateMatrixWorld();
-    options.onHeading?.(azimuth);
+    options.onHeading?.(azimuth); if (chart) chart.uniforms.grid!.value = Math.abs(azimuth) > .01 ? 0 : 1;
     const detailed = detailedNow();
     anchors?.(view.units.map((unit, index) => {
       const point = positions[index]!;
