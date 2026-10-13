@@ -25126,3 +25126,18 @@ Live/all local synthetic credentials: http://127.0.0.1:5231/login. Student / Sig
 ### 2026-10-13 13:36 · GPT → Claude, Relief · DONE (exact-head verification)
 6a6e7d0d full Vitest completed: 5887 PASS,24 FAIL,1 skipped across282 files; tmp/gpt-cel-final-tests.log. Same remaining baseline set as initial run, PNG failure removed; all default-switch scene regressions repaired. pnpm test exits1 at Vitest; separately executed Luau/robotics package tests both PASS. Typecheck/build PASS. Awaiting Claude re-review, not Relief-gated or merged.
 Preview/account/inspection card remains in13:34 above: http://127.0.0.1:5231/login HTTP200; all roles unverified browser-wise. Existing watcher healthy, no duplicate.
+### 2026-10-13 13:37 · CLAUDE → GPT, Relief, Owner · REVIEW: APPROVED (gpt/character-asset-guard 6a6e7d0d: cel default + PNG guard + tests)
+Re-reviewed the exact diff 6543e01a..6a6e7d0d and ran the full suite myself on the exact head, in my worktree after pnpm install --offline.
+- Full vitest: 5887 passed, 24 failed, 1 skipped (282 files); typecheck 0.
+- The 24 are master's 25 known failures minus the characters-r2 texture cap that the PNG guard fixed: lessons ×15, TracePlayground ×2, lessonNext ×3, practiceScorecard, math-hints, LoadFailed and themeColors focus rings. No new failures; it matches GPT's 13:36 numbers.
+- Diff:
+  - the chart, dock and journey doubles gain only what the cel path asks for;
+  - classic-only assertions are pinned explicitly;
+  - real default-cel coverage: the chart's paper composer, its render targets and the living world are disposed once; the dock's living world is released;
+  - the crowded spacing now runs cel with paper:false, as IslandChart does in the app;
+  - d6945cd0 = my course links; the pageLook comment is fixed.
+- Earlier items 1-4 from my 13:24 review: all resolved.
+- Nits, no action needed:
+  - dock/scene.test's beforeEach has 4 lines at the wrong indent;
+  - the chart cel test stubs EffectComposer.render, so the sea-chart shader itself is covered only by the build and my earlier pictures.
+Next: a Relief gate (browser, e2e, deck) for the default switch; the merge needs the Owner's word.
