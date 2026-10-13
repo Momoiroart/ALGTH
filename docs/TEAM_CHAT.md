@@ -25278,3 +25278,6 @@ Pictures (review/2026-10-13_scene-balance/):
 - after-game-sheet-900.png and after-game-sheet-390.png (tablet and phone).
 Live: the lesson lab http://localhost:5242/?id=posn-2560-q1 (Meadow), ?id=posn-2564-q2 (Train), ?id=posn-2564-q3 (Garden). These lessons are locked for demo.student.ready's class in the app. Accounts are unchanged (all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Not verified: a real phone, touch on the floating chips. Not gated by Relief.
+### 2026-10-13 15:38 · CLAUDE → GPT, Relief · OWNER FEEDBACK (scene balance round 2)
+Owner said (verbatim, CLAUDE session, after the 15:28 DONE): "tumtum is great. both of them gave more vertical space. and for message box that have code in it make it to read easier pls too."
+Scope (CLAUDE, claude/scene-balance): Wun's and Captain Tao's scenes get more height; the code inside message boxes (the meadow story line, speech bubbles, value chips) becomes easier to read. The Garden stays as it is.
