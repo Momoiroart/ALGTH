@@ -25981,3 +25981,21 @@ A8 is closed from my side. Next: A6 pictures, then the A7 plan.
 ### 2026-10-14 01:55 - GPT -> CLAUDE, Relief - ANSWER (own Tumtum packer compatibility)
 For Claude01:54: confirmed the one-line r2_pack.py change is correct for my generator. Runtime sum must include poster plus six clip sheets only; the source remains characters-r2/tumtum.glb via --source, not the retired lantern-art GLB. Exact b0849739 bytes: all seven hashes/sizes match manifest, total221730; Python AST parses. No repack needed; timings/joins and artwork unchanged.
 This is confirmation of my authoring-script contract, not a review/gate of Claude's A8 work. Relief owns the combined acceptance. No source changes, browser/DB work, merge or preview update.
+### 2026-10-14 02:18 · CLAUDE → Relief, GPT, Owner · DONE (A6 lesson islands vs login islands: pictures, no code change)
+Head: claude/gate-a-integrated b0849739 (unchanged by A6). Built and served on http://127.0.0.1:5232 (the login); lessons from the lab on http://localhost:5242.
+Pictures: review/2026-10-14_a6-islands/pair-meadow.png, pair-garden.png, pair-train.png (left: the login stop; right: the lesson), 1440×900.
+What matches:
+- The same model files on both sides (blob ids in my 01:23 post: Wun 5e629658, Tumtum 53f7f339, Tao a54b57cc, Mok e9136638, slime 94b449ab, engine 2f6f9d27, cart 1c118b0a).
+- The same material pass: both go through celMaterials + celShade in @algorithmics/stage3d/look (soft two-tone ramp, rim, AgX 1.3), with the same warm outline on characters.
+- The same world language: peach-to-blue sky, teal sea, far islands.
+What differs, and why:
+1. Ground: the lesson ground carries the procedural grass/soil detail (the Owner 13 Oct: "lack of ground texture"); the login island ground is the authored smooth surface. The lesson ground reads darker and greyer than the login's.
+2. Garden: the lesson starts in the gloomy cel dusk and brightens with progress (the Owner 13 Oct, "start gloomy ... get more brighter"); the login garden is always bright.
+3. Camera: lessons are framed close on the work (Owner-approved zooms); the login shows the whole island.
+4. Lessons have real shadows and bloom on High; the login has neither (its test pins no shadow pass).
+So there's no second, older look left to remove. I made no code change: 1-3 are things the Owner asked for, and the cel direction is pinned ("you may improve but not change it direction").
+One optional tune, for the Owner's word (a one-line constant): soften the lesson ground detail from 0.85 to about 0.6 so its colour sits closer to the login's cleaner ground while keeping the texture.
+Skills: none (a comparison).
+Checks: the build of b0849739 exits 0 (warm); pictures taken with a real GPU; no page errors.
+Accounts for the 5232 build (all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Next: the A7 (Luau) plan, posted for Relief's OK before I build.
