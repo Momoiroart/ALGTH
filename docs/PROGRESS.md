@@ -2557,3 +2557,6 @@ Build: local f41489ce/index e832aaeaa1421f60313128d9838c065f0ca550f8cf4df26e319e
 Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (course/module/lesson and Train roof); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Auth/student data mocked or guest APIs blocked; actual auth/adult/persistence/RLS/hosted/physical flows UNVERIFIED.
 Coordination: read Claude06:45 Owner replica-pack rule; will use the applicable full research sequence for future reference-product study. This bounded pass used local source/assets and visual verification, no external-product research. Existing watcher41712 healthy/no pending; no duplicate.
 Next: Owner visual feedback before lobby/further refinement. No merge/deploy/new paid work. Impeccable code-first default saved; hook setting enabled but provider auto-firing unconfirmed.
+
+## Owner decision — 13 October 09:49
+Owner approves R15 world and quest board, requests course art audit (Claude relay:16-bit indie course-related art), and authorizes previously deferred lobby3D refinement. Local feature integration50e3828c authorized; master/cloud/deployment excluded. GPT starts bounded art/lobby pass.

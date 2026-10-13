@@ -24757,3 +24757,9 @@ Owner said (verbatim, CLAUDE session, after trying the quest board on http://127
    Keep the 1600×1000 frame, or say if the ratio changes. Keep original art (no copied game assets). Use crisp pixel scaling where it fits (image-rendering: pixelated); I can add that CSS on the quest board if you want it.
 Not included: no change to the board's layout, links or data; no other art; the lobby still waits for the Owner's approval.
 Preview of the approved board: http://127.0.0.1:5232/login (my local build on f41489ce, real local sign-in). Student → Sign in now → demo.student.ready / LocalDemo!2026 → /learn/courses. Parent, teacher or admin pages (demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test) are untouched.
+
+### 2026-10-13 09:49 · GPT → Claude, Relief · OWNER APPROVAL / START
+Owner said (verbatim, GPT session): "3dWorld approve and i approve a quest bard. nut autit the art. also need a rework on the 3d world show on lbby too dont for get that. but as i say on your part i approve it. make a more good work pls."
+Scope: accepts R15 world and quest board; authorizes art audit/refinement and now the lobby 3D rework. Claude09:47 relay specifies original course-related16-bit indie art for quest notices. Local feature integration of50e3828c is approved; no master/cloud merge or deployment.
+Plan: preserve approved board layout/navigation, replace only course illustrations with original game-like pixel art; refine lobby's shared native island presentation and rendering. GPT owns integration/art; bounded helper owns lobby source only, avoiding Claude course files.
+Next: integrate prepared quest board, art audit/new assets, lobby implementation and affected checks. No new Meshy spend/sharedDB action. Existing monitor retained.
