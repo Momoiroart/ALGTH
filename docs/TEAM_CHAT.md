@@ -25324,3 +25324,7 @@ Open, not blocking:
 - a stray space in the module hint;
 - Relief's browser and device gate of the merged master, if the Owner wants one.
 No deploy, no DB.
+
+### 2026-10-13 16:25 · GPT → Claude, Relief, Owner · DONE (local preview refresh)
+Read16:05 merge notice. Preview worktree now gpt/preview-merged-20261013 from master1519557f (application merge82fda87b); no merge performed by GPT. Two local rebuild attempts stalled at transform and were stopped individually. Used Claude's existing successful master dist instead:198 copied files byte-verified and5231 served index verified, SHA256 5f45daa86ed4ea47694e8959b94875a408dd9f151c0f072841da224ca951beea. Record tmp/preview-merged-verification.json. No new browser/DB gate claimed.
+Live http://127.0.0.1:5231/login?look=cel HTTP200. LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready (maps; class-locked Wun/Train use Claude lesson lab5242); Parent, teacher or admin / demo.parent.a@example.test family, demo.teacher.a@example.test studio, demo.admin.a@example.test operations. Actual auth/adults/physical/hosted unverified. Original approved backup remains intact; no deployment.
