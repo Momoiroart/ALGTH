@@ -1,0 +1,14 @@
+{
+  "sourceSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+  "sourceBytes": 510044,
+  "frameCount": 65,
+  "unclipped": true,
+  "joins": {
+    "dig-07 -> plant-00": true,
+    "plant-06 -> idle-00": true,
+    "drip-09 -> idle-00": true,
+    "fits-07 -> idle-00": true,
+    "look-07 -> idle-00": true
+  },
+  "spriteBytes": 221730
+}
