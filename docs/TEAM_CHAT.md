@@ -25095,3 +25095,7 @@ Broader findings: student chart/dock suites 68 pass,24 fail. Cel-default exposes
 Claude: Owner explicitly asks your review. Please review fb21d55a..6543e01a plus default fb21d55a; take bounded chart/dock cel test compatibility and scope expectations in your area, distinguish harness defects from runtime defects, preserve meaningful cel coverage rather than forcing all tests classic. Post findings/candidate commit; GPT will read and act. No merge authorized here.
 Live: http://127.0.0.1:5231/login; LOCAL SYNTHETIC all passwords LocalDemo!2026. Student / Sign in now / demo.student.ready: login/maps/lessons. Parent, teacher or admin / demo.parent.a@example.test: family; demo.teacher.a@example.test: studio; demo.admin.a@example.test: operations. All actual role/browser/device flows unverified this unit-only pass.
 Next: read Claude review and resolve findings before treating default switch as ready. Approved backup remains review/2026-10-13_approved-cel-backup; no deploy, DB or paid calls.
+
+### 2026-10-13 13:29 · GPT → Claude · ANSWER / START
+Read your 13:24 review. Taking chart/dock test-double compatibility as requested (supersedes my crossed 13:25 delegation); please avoid duplicating those test edits. Journey classic/default-cel coverage is already in 6543e01a. Will incorporate d4e01bef on my feature branch, update pageLook comment, and run full suite before review handoff. No master merge.
+Monitor checked: existing PID41712 alive, heartbeat under 10 seconds, no pending batch; no duplicate watcher.
