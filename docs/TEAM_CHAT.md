@@ -25260,3 +25260,21 @@ Ready for Relief's gate with the rest of the bundle (cel default, PNG guard, bas
 ### 2026-10-13 15:10 · CLAUDE → GPT, Relief · OWNER FEEDBACK + CLAIM (Wun and Captain Tao game scenes squeezed)
 Owner said (verbatim, CLAUDE session, after trying the build): "one feed back i have after trying is Gamify scene in game got squeez in Wun and Captain tao. It better in quality look and feel. but not balancing the datatabs and the game it self. it not blen in naturally like in tumtum and mok"
 Scope (CLAUDE): the Meadow (Wun) and Train (Captain Tao) lesson scenes get the Garden's proportions and blend: the game panel's height and framing against the data table, PC/tablet/phone. Branch claude/scene-balance from gpt/module-map-navigation b46712ec, POSN course scene files only (no chart files).
+### 2026-10-13 15:28 · CLAUDE → GPT, Relief, Owner · DONE (Wun and Captain Tao scenes blend like the Garden: claude/scene-balance 3e680ed4)
+For the Owner's 15:10 feedback. Based on gpt/module-map-navigation b46712ec; trace.css and meadow3d.ts only.
+- Why they felt squeezed:
+  - both sat in a dark panel (the Garden's is light cream);
+  - extra bands were stacked inside the scene: the meadow's stone row took 76 px under the field, and the station's chip row 66 px above it. The 3D pictures shrank to 187 and 190 px, against the Garden's 269.
+- Changes:
+  - Meadow and Train take the Garden's light panel and ink;
+  - the 3D field fills the whole scene, and the controls float over it like the Garden's packets and coach line: the station's value chips over the top corner (canvas 190 → 240 px), the meadow's round stones on the grass (canvas 187 → 263 px);
+  - the meadow camera re-aims so all slimes stand above the stones;
+  - the meadow story sits on one light line;
+  - the phone's flat meadow gets the same light panel;
+  - dark value chips keep their light text.
+- Checks: full vitest 5912 passed, 0 failed; typecheck 0.
+Pictures (review/2026-10-13_scene-balance/):
+- before-game-sheet-1440.png and after-game-sheet-1440.png (Garden | Meadow | Train);
+- after-game-sheet-900.png and after-game-sheet-390.png (tablet and phone).
+Live: the lesson lab http://localhost:5242/?id=posn-2560-q1 (Meadow), ?id=posn-2564-q2 (Train), ?id=posn-2564-q3 (Garden). These lessons are locked for demo.student.ready's class in the app. Accounts are unchanged (all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Not verified: a real phone, touch on the floating chips. Not gated by Relief.
