@@ -1,6 +1,12 @@
-# Authored island worlds R12 â€” garden pilot
+# Authored island worlds R12
 
-This is an editable Blender art pilot, **not** delivery of the full six-island / POSN / Luau request. It is not wired into runtime. Original R3 island assets remain untouched.
+Current coverage (13 October 2026): login, lobby and module charts load the six authored dock/meadow/garden/train/fog/beacon GLBs plus route from island-world-r12. POSN uses its dedicated elongated Meadow/Garden/Train environments, preserving lesson coordinates. Luau loads world-r12 and its authored hardhat. Native files and per-surface manifests live under platform/art/island-world-r12; the individual contract documents are authoritative, not the historical pilot numbers below.
+
+The POSN Garden already uses the nine-template authored activity-r12 kit via GardenScene and createGardenActivity. At the 16-row visible window its conservative recorded estimate is 56,924 Low and 96,506 Medium before remaining effects; these are not application renderer measurements. The login demo now reuses the exact authored sprout in a small extracted payload, loaded only for Garden. See LOGIN_SPROUT.md.
+
+All runtime visual/device gates and Claude A6 material consistency remain separate. No claim is made that every authored surface has final Owner acceptance. The text below records the original Garden pilot's source and historical limitations, not today's integration state.
+
+## Original Garden authoring history
 
 The artist source is `platform/art/island-world-r12/garden-authored-refined.blend`. It preserves the measured garden blockout, hidden earlier parts, original Meshy tree, individually selected foliage, native Bezier arbor, shaped cupped petal control cages, folded leaves, soil surfaces and fitted bench components. The work used deliberate fixed placement and native mesh refinement, not a random scatter or replacement world generator.
 
@@ -27,11 +33,11 @@ python platform/scripts/art/island-world-r12/pack_garden.py --gltfpack D:/protot
 
 The packer encodes WebP textures and meshopt geometry. It also decodes that exact packed geometry and texture pixels for Blender inspection, because Blender cannot directly consume these delivery extensions. Inspection is not a render of higher-quality source geometry. `garden-manifest.json` pins all artifacts.
 
-Current exact packed views are in `review/2026-10-12_island-world-r12/volume-final/garden-packed-{reference,side,opposite,top}.png`. Reference is 1024px / 32 samples; other views 640px / 16 samples. Earlier `rounded-final` and `soil-final` packs remain preserved and are superseded for the canopy. Cycles/AgX lighting is an offline art check, not browser renderer acceptance.
+Historical pilot packed views are in `review/2026-10-12_island-world-r12/volume-final/garden-packed-{reference,side,opposite,top}.png`. Reference is 1024px / 32 samples; other views 640px / 16 samples. Earlier `rounded-final` and `soil-final` packs remain preserved and are superseded for the canopy. Cycles/AgX lighting is an offline art check, not browser renderer acceptance.
 
-## Current cost and limitations
+## Historical pilot cost and limitations
 
-The candidate is 26,744 triangles, 19 material draws, 498,348 bytes, two 1024px WebP textures. The current guest garden stop plus Tumtum, traveller, boat and the existing 5k world-geometry reserve totals 56,077 triangles on Low; with outlines and the two current neighboring islands, Medium totals 94,928. Unique texture content totals 22,372,350 conservative decoded RGBA+mip bytes. This is below the current 60k/120k/24MiB global limits, but does not establish future all-island costs. Browser draw calls, skeleton textures and texture residency still need integrated verification. No global limit was changed. Reproduce this inventory with `python platform/scripts/art/island-world-r12/scene_budget.py`.
+The original pilot candidate was 26,744 triangles, 19 material draws, 498,348 bytes, two 1024px WebP textures. The current guest garden stop plus Tumtum, traveller, boat and the existing 5k world-geometry reserve totals 56,077 triangles on Low; with outlines and the two current neighboring islands, Medium totals 94,928. Unique texture content totals 22,372,350 conservative decoded RGBA+mip bytes. This is below the current 60k/120k/24MiB global limits, but does not establish future all-island costs. Browser draw calls, skeleton textures and texture residency still need integrated verification. No global limit was changed. Reproduce this inventory with `python platform/scripts/art/island-world-r12/scene_budget.py`.
 
 Remaining quality limits: the pots and some utility props remain simple, bark roots retain the original stylized irregular silhouette, and soil detail is subtle at whole-island distance. Offline soft shadows differ from current runtime lighting; no baked AO is claimed. This pilot does not replace the runtime sea, distant hills, channel posts, any other island, learner-generated plants or the elongated POSN Garden. The latter requires its separate named-node and fixed-coordinate contract in `ISLAND_ART_R12_LEVEL_PLAN.md`.
 

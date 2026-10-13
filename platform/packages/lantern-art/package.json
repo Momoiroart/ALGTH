@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.tsx",
     "./tumtum": "./src/tumtum.ts",
-    "./revised": "./src/revised.tsx"
+    "./revised": "./src/revised.tsx",
+    "./models": "./src/models.ts"
   },
   "peerDependencies": {
     "react": "^19.3.0"

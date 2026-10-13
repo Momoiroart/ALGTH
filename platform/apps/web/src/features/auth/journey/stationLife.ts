@@ -70,6 +70,19 @@ function motion(asset: GLTF, actor: THREE.Group) {
  * index buffers); null when the model has no such part, and the boat stays as it was.
  */
 export function splitOar(model: THREE.Object3D, own: <T extends THREE.BufferGeometry>(g: T) => T) {
+  // Authored craft names its hinge explicitly: ropes and fenders are never mistaken for the oar.
+  const authored = model.getObjectByName('BoatOarPivot');
+  if (authored) {
+    let oar: THREE.Mesh | undefined;
+    authored.traverse(node => { if (!oar && (node as THREE.Mesh).isMesh) oar = node as THREE.Mesh; });
+    if (!oar) return null;
+    const baseY = authored.rotation.y, baseZ = authored.rotation.z, side = authored.position.x < 0 ? -1 : 1;
+    return { oar, row(seconds: number, rowing: boolean, delta: number) {
+      const phase = seconds * Math.PI * 2 / 1.4, k = 1 - Math.exp(-delta * 8);
+      authored.rotation.y += (baseY + (rowing ? Math.sin(phase) * .42 : 0) - authored.rotation.y) * k;
+      authored.rotation.z += (baseZ + (rowing ? Math.max(0, Math.cos(phase)) * .16 * side : 0) - authored.rotation.z) * k;
+    } };
+  }
   let mesh: THREE.Mesh | undefined; model.traverse(node => { if (!mesh && (node as THREE.Mesh).isMesh) mesh = node as THREE.Mesh; });
   const source = mesh?.geometry; const position = source?.attributes.position;
   if (!mesh || !source || !position || Array.isArray(mesh.material)) return null;
@@ -164,8 +177,14 @@ function gardenLife(models: Extract<StopAssets, {index: 2}>['models'], scope: Re
   const actor = scope.addActor(models.tumtum, 2.1, -.7, 1.7); actor.name = 'tumtum-friend';
   const gardener = new CharacterMotion(actor.children[0]!, tumtumMotionClips(models.tumtum.animations)); gardener.play('idle', {fade: 0});
   const {ownGeometry, ownMaterial} = scope;
-  const leafMaterial = new THREE.MeshStandardMaterial({ color: '#66a78a', roughness: .85 }); ownMaterial(leafMaterial);
-  const leaf = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.15, 8, 5)), leafMaterial, 10);
+  // The same authored leaf/stem/bud as the lesson, extracted without rebuilding its geometry.
+  models.sprout.scene.updateMatrixWorld(true);
+  let template: THREE.Mesh | undefined;
+  models.sprout.scene.traverse(node => { if (!template && (node as THREE.Mesh).isMesh) template = node as THREE.Mesh; });
+  if (!template || Array.isArray(template.material)) throw new Error('garden-sprout-template');
+  const leafMaterial = template.material.clone(); ownMaterial(leafMaterial);
+  const leafGeometry = ownGeometry(template.geometry.clone().applyMatrix4(template.matrixWorld));
+  const leaf = new THREE.InstancedMesh(leafGeometry, leafMaterial, 10);
   leaf.frustumCulled = false; scope.add(leaf);
   const puffMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c1', transparent: true, opacity: .45, depthWrite: false }); ownMaterial(puffMaterial);
   const puff = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.12, 7, 5)), puffMaterial, 6); puff.frustumCulled = false; scope.add(puff);
@@ -212,7 +231,7 @@ function gardenLife(models: Extract<StopAssets, {index: 2}>['models'], scope: Re
     leaf.count = garden ? step : 0;
     for (let i = 0; i < leaf.count; i++) {
       dummy.position.copy(seedAt(i, demo!.count));
-      dummy.rotation.set(0, 0, -.45); dummy.scale.set(.8, 1.7, .6); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix);
+      dummy.rotation.set(0, 0, 0); dummy.scale.set(.65, .8, .65); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix);
     }
     leaf.instanceMatrix.needsUpdate = true;
     // Planting feedback belongs to Run, not to the idle introduction.

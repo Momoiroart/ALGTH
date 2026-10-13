@@ -11,7 +11,8 @@ import { carX, TRAIN_ENVIRONMENT_DISTANCE } from './train3d.ts';
 const live = new URL('./island-assets/', import.meta.url);
 const art = new URL('../../../../../art/island-world-r12/', import.meta.url);
 function read(name: string, root = live) {
-  const bytes = readFileSync(new URL(name, root)), length = bytes.readUInt32LE(12);
+  const shared = name === 'train-engine.glb' ? 'engine.glb' : name === 'train-cart.glb' ? 'cart.glb' : null;
+  const bytes = readFileSync(shared && root === live ? new URL('../../../../../packages/lantern-art/assets/models/' + shared, import.meta.url) : new URL(name, root)), length = bytes.readUInt32LE(12);
   return { bytes, doc: JSON.parse(bytes.subarray(20, 20 + length).toString()), binary: bytes.subarray(28 + length) };
 }
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -145,7 +146,7 @@ it('ships the qualified native pin and accounts for each downloaded model and at
   const models = ['tao.glb', 'train-engine.glb', 'train-cart.glb'].map(name => read(name));
   // Four instanced carts share one download/atlas; authored scenery bypasses both legacy station URLs.
   const transfer = models.reduce((sum, model) => sum + model.bytes.length, environment.bytes.length);
-  expect(transfer).toBe(1355232); // GLBs only; not a whole-route JS/decoder/network claim.
+  expect(transfer).toBe(1065376); // GLBs only; not a whole-route JS/decoder/network claim.
   expect(transfer).toBeLessThan(2.5 * 1024 * 1024);
   // Four128x96 learner text maps plus a conservative256KiB for soft/blob/ramp textures.
   const textures = models.reduce((sum, model) => sum + textureBytes(model), 4 * 128 * 96 * 4 * 4 / 3 + 256 * 1024);
@@ -167,7 +168,7 @@ it('mounts the actual packed templates and keeps the complete four-car cast with
   expect(lamp.boundingBox!.getCenter(new THREE.Vector3()).length()).toBeLessThan(.02);
   const tao = modelCost(read('tao.glb').doc), engine = modelCost(read('train-engine.glb').doc), cart = modelCost(read('train-cart.glb').doc);
   const total = fixed.triangles + tao.triangles + engine.triangles + 4 * cart.triangles + 4 * 44 + 44 + 1000;
-  expect(total).toBe(58209); expect(total).toBeLessThanOrEqual(60000);
+  expect(total).toBe(50437); expect(total).toBeLessThanOrEqual(60000);
   // Count four carts separately as a conservative upper bound; runtime instances their parts in one draw each.
   const calls = fixed.calls + tao.calls + engine.calls + 4 * cart.calls + 4 + 1 + 10;
   expect(calls).toBe(24); expect(calls).toBeLessThanOrEqual(60);

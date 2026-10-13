@@ -102,6 +102,9 @@ importers:
 
   courses/luau:
     dependencies:
+      '@algorithmics/lantern-art':
+        specifier: workspace:*
+        version: link:../../packages/lantern-art
       '@algorithmics/course-sdk':
         specifier: workspace:*
         version: link:../../packages/course-sdk

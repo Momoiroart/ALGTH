@@ -1,3 +1,4 @@
+import { SHARED_MODEL_URLS } from '@algorithmics/lantern-art/models';
 import { canWalk } from '../lib/world';
 import { useEffect, useRef, useState } from 'react';
 import { cue } from '@algorithmics/course-sdk';
@@ -11,7 +12,7 @@ import type { Cosmetics, Hat, Prop } from '../lib/rewards';
 
 type TravelMode = 'build' | 'walk' | 'camera';
 /** GPT's rigged explorer (assets/provenance.json), its height in the world (the figure it replaces stood about 2.95) and the island top it stands on. */
-const EXPLORER_URL = new URL('./assets/explorer.glb', import.meta.url).href;
+const EXPLORER_URL = SHARED_MODEL_URLS.traveller;
 // Activate only after the native assets and their actual-camera/contact budgets qualify.
 const WORLD_ENVIRONMENT_URL = new URL('./assets/world-r12.glb', import.meta.url).href;
 const WORLD_HARD_HAT_URL = new URL('./assets/hardhat-r12.glb', import.meta.url).href;

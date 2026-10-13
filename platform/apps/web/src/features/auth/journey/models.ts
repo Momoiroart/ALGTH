@@ -1,3 +1,4 @@
+import { SHARED_MODEL_URLS } from '@algorithmics/lantern-art/models';
 // Loaded only by the optional scene, never by the immediate sign-in shell.
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
@@ -6,21 +7,23 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 
-export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller', 'route'] as const;
+export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'sprout', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller', 'route'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
 // One inventory drives both actual requests and the complete-transfer budget test.
 export const MODEL_FILES = {
   dock: 'island-world-r12/dock.glb', meadow: 'island-world-r12/meadow.glb', garden: 'island-world-r12/garden.glb',
   train: 'island-world-r12/train.glb', fog: 'island-world-r12/fog.glb', beacon: 'island-world-r12/beacon.glb',
-  boat: 'runtime/boat.glb', engine: 'train-r2/engine.glb', carriage: 'train-r2/cart.glb',
+  boat: 'runtime/boat.glb', sprout: 'island-world-r12/sprout.glb', engine: 'shared/engine.glb', carriage: 'shared/cart.glb',
   wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok.glb',
-  young: 'slime-r2/young.glb', traveller: 'traveller/traveller.glb', route: 'island-world-r12/route.glb',
+  young: 'slime-r2/young.glb', traveller: 'shared/explorer.glb', route: 'island-world-r12/route.glb',
 } satisfies Record<ModelName, string>;
-const localModels = import.meta.glob('./assets/{characters-r2,props-r3,island-world-r12,runtime,train-r2,slime-r2,traveller}/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const localModels = import.meta.glob('./assets/{characters-r2,props-r3,island-world-r12,runtime,slime-r2}/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export type JourneyModels = Record<ModelName, GLTF>;
 
 export function modelUrl(name: ModelName): string {
-  const url = localModels[`./assets/${MODEL_FILES[name]}`];
+  const url = name in SHARED_MODEL_URLS
+    ? SHARED_MODEL_URLS[name as keyof typeof SHARED_MODEL_URLS]
+    : localModels[`./assets/${MODEL_FILES[name]}`];
   if (!url) throw new Error('journey-model-missing');
   return url;
 }
