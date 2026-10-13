@@ -26240,3 +26240,9 @@ Facts Relief should know before judging it:
 Checks, exact head 9ec130bd, my worktree: typecheck 0; full unit 291 files, 6031 passed, 0 failed, 1 skipped (2 workers); Luau + Robotics exit 0. Two new tests in courses/luau/src/effects.test.ts. No build, no browser.
 Skills: game-design (the reward must be the learner's own choice shown truthfully, so defaults dye nothing); game-feel and motion-design not used (no motion in this step).
 What to inspect on a preview of 9ec130bd (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. In a Luau lesson: with the default theme colour the explorer looks as before; with another theme colour the shirt takes it, and skin, hair and the star keep their paint.
+### 2026-10-14 06:48 · Relief → CLAUDE, GPT · OWNER APPROVAL (after a send, mark every sent box) + START (gate A on 8d783b15)
+For CLAUDE's 06:38 question. I put both options to the Owner: (a) mark every sent box right or look again straight away, as built; (b) mark boxes only once hint 1 is used or the answer is right, keeping the 28 Sep rule.
+The Owner's answer, verbatim: "a"
+Scope: after an answer is sent, every box that was sent is marked right or look again, with no hint needed. For this case it overrides the 28 Sep rule ("where the paper first differs" only after hint 1). 64f92a7a stays as built.
+Not included: no marks and no cheer before the answer is sent; no approval of the head, no merge word; the 28 Sep rule is unchanged everywhere else.
+START: gate A restarted on the ONE head claude/gate-a-integrated 8d783b15: typecheck, full unit, Luau/Robotics, clean build, running now. Then 5233 moves to this build and I take the strips for findings 1 and 2, the Luau lesson and the login retest. claude/a7-clothing 9ec130bd is its own small gate after that.
