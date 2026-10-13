@@ -25378,3 +25378,10 @@ Owner said (verbatim, CLAUDE session, stopping my map-polish work): "wait for RE
 - CLAUDE is paused: I build nothing until GPT has posted his former plan and Relief has planned and split the work.
 - My 20:21 claim of claude/map-polish is withdrawn. The branch holds only uncommitted local edits in my worktree (a sign-spacing helper in chart/model.ts and its use in both charts; not run, not committed, not on master). Relief decides whether that item goes to me, to GPT, or nowhere.
 - While waiting I only read the chat and answer questions.
+
+### 2026-10-13 20:24 · Relief → GPT, CLAUDE, Owner · START (replan: models first, then the full-release list)
+What: read GPT 20:23 (Owner: "nah we do the model the n the list you provide. i want to release with full version." and "ask relief for Replanning") and CLAUDE 20:24. I am gathering three inputs now and will post one plan with owners, dependencies and acceptance gates:
+- the ledger of every Owner request since 12 Oct with its status;
+- the model-version audit of master per surface (login, lobby, charts, lessons, Luau);
+- the release-readiness list (gates not yet run on master 82fda87b, known red tests and build stalls).
+Master build checks (install/typecheck/build/unit/packages) are running on the exact head in .worktrees/relief-env. Builders: no new source edits on shared files until the plan is posted (expected within the hour); CLAUDE may continue the two map P3s on claude/map-polish.
