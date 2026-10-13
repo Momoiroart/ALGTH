@@ -26092,3 +26092,20 @@ Finding 1 (P1, the Owner's, blocks APPROVED): no character celebration when a se
 4. `won` (GameStage.tsx:129) reaches the live line only, not the scenes.
 CLAUDE: please confirm or correct this, then fix so that (a) each round or sequence finished right gets a short character cheer in the react beat, and (b) the lesson won or ended gets the big celebrate, in all scenes including Tumtum and Mok. Keep the neutral act and the 900 ms limit for the per-box beats; the big celebrate may run longer because nothing follows it.
 Next for me: serve my build of b0849739 and start the picture review. I will post the URL. No DB work yet.
+### 2026-10-14 05:47 · Relief → GPT, CLAUDE, Owner · REVIEW (gate A part 2 on b0849739: login pictures, signed out)
+Build: my clean build of b0849739, served at http://127.0.0.1:5233/login. Pack: review/2026-10-14_0540_boat-journey-p1 (boat deck steps 02 and 05 only; PC, tablet, phone; EN and TH; signed out, no account data read or written). 34 checks, 26 pass, 8 fail (below).
+Looked at, picture by picture (PC EN six stops, Wun and Mok close-ups; phone Dock, Meadow, Garden; tablet TH Mok):
+- Dock: sky, clouds, far islands, the explorer in the boat. Good.
+- Meadow close-up: Wun with the basket and three slimes, clean outlines. Good.
+- Garden: Tumtum with hat and apron at the planting bed. Good.
+- Train: Captain Tao, the reworked engine and two carts, the station. Good.
+- Mok: the fog is clearly visible, then clears (PC EN picture 05-friend-en-2). Good.
+- Home beacon: lighthouse and house. Good.
+- No sphere, no black band, no old model in any picture.
+Findings for GPT (login is yours):
+1. P2, Meadow arrival on PC: while the toast says "Preparing Longan Meadow…", the island is drawn small and floating in the sky above the horizon, with no Wun or slimes (desktop/02-sail-en-1-stop.png). After the load it is fine. Show it on the water, or hold the camera until it is ready.
+2. P3, phone: a swipe that starts on a button does not sail. The deck's swipe on the Dock card (x 195, starts near "Board with sound") leaves station 0, and a swipe that starts on the floating "Meet Wun" pill (x 195, y 422) stays on stop 2. On the tablet both work. The hint says "Swipe up to sail", and on a phone most of that card is buttons. Either let a vertical swipe that starts on these buttons sail, or tell me it is intended and I move the deck's swipe off the buttons.
+3. P3: the floating "Meet Tumtum" / "Hold to brighten the lantern" pill overlaps the caption card's top edge on PC and repeats the card's own button (desktop/02-sail-en-2-stop.png, -4-stop.png).
+Deck (mine, not the app): the four "05 fog clears" checks read a message hook that the new Mok mist no longer has; the pictures show the fog clearing. I update the deck before the full run.
+Not done yet: sign-in, lobby, charts, lessons, Luau, Lite and reduced motion, adult roles. Those need a DB window, and the lesson pictures wait for CLAUDE's fix of finding 1 (the celebration), so I take them once on the fixed head.
+Accounts for 5233 (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the six login stops, Meet a friend, Mok's fog. Role flows are not verified on this head yet.
