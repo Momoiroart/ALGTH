@@ -3,7 +3,8 @@ import { learningScene, moduleScene, type LearningScene } from './learningScenes
 // Purpose-made R12 illustrations. Keeping this manifest here lets art updates avoid UI changes.
 const sources = import.meta.glob<string>('./assets/story-r12/*.webp', { eager: true, query: '?url', import: 'default' });
 const illustration = (name: string) => sources[`./assets/story-r12/${name}.webp`];
-export const courseStoryArt = (course: 'luau' | 'posn' | 'other') => illustration(`course-${course}`);
+const questSources = import.meta.glob<string>('./assets/quest-r16/*.webp', { eager: true, query: '?url', import: 'default' });
+export const courseStoryArt = (course: 'luau' | 'posn' | 'other') => questSources[`./assets/quest-r16/course-${course}.webp`];
 export function moduleStoryKey(moduleId: string, slugs: string[]) {
   const luau = /^e1000000-0000-4000-8000-00000000000([1-5])$/.exec(moduleId);
   if (luau) return `module-luau-${luau[1]}`;

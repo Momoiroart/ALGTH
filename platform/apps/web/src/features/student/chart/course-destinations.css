@@ -36,7 +36,7 @@
 /* The picture, framed like an inked sketch on the paper. */
 .course-destination-scene{position:relative;display:block;aspect-ratio:1.5;overflow:hidden;border-radius:6px;background:#e8dcc1;
   box-shadow:0 0 0 3px #5b4630,0 0 0 6px #f6ead0,0 0 0 7px #c9ad78}
-.course-story-illustration{display:block;width:100%;height:100%;object-fit:contain}
+.course-story-illustration{display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
 .course-neutral-art{position:absolute;left:calc(50% - 60px);top:calc(50% - 60px);color:var(--paper-muted)}
 
 /* The words of the quest. */

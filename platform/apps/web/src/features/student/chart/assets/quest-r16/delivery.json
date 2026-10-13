@@ -1,0 +1,25 @@
+{
+  "operation": "Format compression only; full original dimensions/composition retained",
+  "assets": [
+    {
+      "file": "course-luau.webp",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "bytes": 412214,
+      "sha256": "1b151bee4132d1ee315022786cf862f8695a92b345bc0275e1b6c7b94046c7f7",
+      "sourceSha256": "488a0b8e11f39b451c57ffaf913f8a0aa8898add2d7567ad533bfee806cdb753"
+    },
+    {
+      "file": "course-posn.webp",
+      "dimensions": [
+        1586,
+        992
+      ],
+      "bytes": 514828,
+      "sha256": "e060ed3b6a88f5d6648c6421f83964d5066f1ed5cf87cf6e02569cdac0309b94",
+      "sourceSha256": "de297375263f7cb53110681b6ed53791b1c0c9c1206ec7800628c9fe7df06f42"
+    }
+  ]
+}
