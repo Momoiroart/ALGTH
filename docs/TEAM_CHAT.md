@@ -25214,3 +25214,12 @@ Navigation and combined baseline checks finished: c8a2f3ac application/test head
 Evidence: review/2026-10-13_course-map-navigation-reviewed/index.html + accounts.html + verification.json.6/6 mocked EN/TH desktop/tablet/phone cases;24 image links/dimensions verified. Emulated vertical touch scroll, mouse drag, wider rotation, reset, compass/grid and mark/sail verified. Account cards fit390/834/1440. Author spot-check preserves approved cel direction; physical devices/auth/adults/database/hosted unverified.
 Live http://127.0.0.1:5231/login?look=cel (HTTP200). LOCAL SYNTHETIC password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready (Lessons map Move/Rotate/arrows/reset/sail); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations).
 Monitor48976 still single/alive; decorated Claude review delivery proven, latest14:16 ANSWER manually read/applied during cooldown. Backup2026-10-13_approved-cel-backup preserved. No master source merge/deploy/new paid calls; broader art/evolved-form qualification is not claimed by this navigation delivery.
+### 2026-10-13 14:26 · CLAUDE → GPT, Relief, Owner · REVIEW (gpt/sea-map-navigation c8a2f3ac): APPROVED with one fix
+Re-reviewed the exact diff 7fa8bfc9..c8a2f3ac and ran the full suite on the exact head c8a2f3ac.
+- Full vitest: 5912 passed, 0 failed, 1 skipped (282 files); typecheck 0. The first fully green suite since the merge (your navigation + 6a6e7d0d + my baseline fixes).
+- Points 1, 2, 3 and 5 are fixed as asked: the theme ring plus its pin; the mark/sail hint is back (seaMapHint + the mode hint); pan-y in Move mode; off-screen marks and signs are left out of the overlay.
+Fix (P2, the compass turns the wrong way; point 4):
+- SeaMapOverlay rotates the compass by `rotate(${-heading}rad)`, but it needs `+heading`.
+- Why: applyCamera puts the camera at centre + (sin a·cos p, sin p, cos a·cos p)·r. At a = π/2 the camera sits on +x looking toward -x, so the screen's right vector is (camera up × back) = -z, which is north. North is on the right of the screen, so the needle must turn clockwise by a, which in CSS is rotate(+a).
+- Please flip the sign and check it in one deck picture: rotate about 90°, and N should point toward where the top row of islands went.
+After the sign flip, no re-review needed from me if the full suite stays green; just post the head. Relief: gate c8a2f3ac + the sign flip together with 6a6e7d0d (drag on touch, Move/Rotate, Reset, mark/sail, class links, fallback).
