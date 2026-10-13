@@ -24,6 +24,8 @@ export interface WorldOptions {
   seed?: number;
   /** Reduced motion: everything stands still. */
   still?: boolean;
+  /** A map seen from above (the module selector): clouds and birds float low over the sea, no sun, the far islands closer. */
+  overhead?: boolean;
 }
 export interface LivingWorld {
   group: THREE.Group;
@@ -51,7 +53,7 @@ const GRASS = 0x8cc46e, GRASS_DARK = 0x6a9f58, SAND = 0xf0dcae, ROCK = 0xb9ad9c,
 const PETALS = [0xffd166, 0xff9ebb, 0xffffff, 0xb79cff] as const;
 
 export function livingWorld(options: WorldOptions): LivingWorld {
-  const { centre, radius, tier, camera, still = false } = options;
+  const { centre, radius, tier, camera, still = false, overhead = false } = options;
   const rand = seeded(options.seed ?? 7);
   const group = new THREE.Group(); group.name = 'living-world';
   const owned: { dispose(): void }[] = [];
@@ -63,6 +65,15 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   const eye = new THREE.Vector3().setFromMatrixPosition(camera.matrixWorld);
   const facing = new THREE.Vector3(); camera.getWorldDirection(facing); facing.y = 0; facing.normalize();
   const heading = Math.atan2(facing.x, -facing.z);
+  /** Overhead: a random point of the sea the camera sees (off keepClear), or null. */
+  const seaPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(options.sea ?? 0)); const viewRay = new THREE.Raycaster();
+  const inView = (): THREE.Vector3 | null => {
+    for (let tries = 0; tries < 40; tries++) {
+      viewRay.setFromCamera(new THREE.Vector2(rand() * 1.9 - 0.95, rand() * 1.9 - 0.95), camera);
+      const hit = viewRay.ray.intersectPlane(seaPlane, new THREE.Vector3()); if (hit && !options.keepClear?.(hit.x, hit.z)) return hit;
+    }
+    return null;
+  };
   /** A height `distance` away from the eye that sits `degrees` above the eye line. */
   const above = (distance: number, degrees: number) => eye.y + distance * Math.tan(THREE.MathUtils.degToRad(degrees));
 
@@ -77,9 +88,11 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   const isles: THREE.BufferGeometry[] = [];
   const count = medium ? 9 : 6;
   for (let i = 0; i < count; i++) {
-    const turn = heading + (i / count - 0.5) * Math.PI * 1.5 + (rand() - 0.5) * 0.25;
-    const far = radius * 2.4 + rand() * radius * 2.2; const x = centre.x + Math.sin(turn) * far, z = centre.z - Math.cos(turn) * far;
-    const size = 2.5 + rand() * 4.5; const height = size * (0.35 + rand() * 0.4); const base = options.sea ?? 0;
+    const turn = heading + (i / count - 0.5) * Math.PI * 1.5 + (rand() - 0.5) * 0.25; const far = radius * 2.4 + rand() * radius * 2.2;
+    // Overhead the islets sit in the sea the map shows, between the lesson islands.
+    const spot = overhead ? inView() : null; if (overhead && !spot) continue;
+    const x = spot ? spot.x : centre.x + Math.sin(turn) * far, z = spot ? spot.z : centre.z - Math.cos(turn) * far;
+    const size = overhead ? 0.45 + rand() * 0.55 : 2.5 + rand() * 4.5; const height = size * (0.35 + rand() * 0.4); const base = options.sea ?? 0;
     isles.push(painted(at(new THREE.CylinderGeometry(size * 1.08, size * 1.18, 0.5, 18), x, base + 0.05, z), SAND));
     isles.push(painted(at(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), x, base + 0.25, z, size, height, size * (0.75 + rand() * 0.3)), rand() < 0.5 ? GRASS : GRASS_DARK));
     // Trees stand on the dome's surface (its height where they stand), a few per island.
@@ -96,15 +109,15 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   // Clouds: puffs of a few balls each, instanced, drifting slowly sideways and wrapping round.
   const puff = own(mergeGeometries([0, 1, 2, 3, 4].map(k => painted(at(new THREE.IcosahedronGeometry(1, 2), (k - 2) * 1.1, k % 2 ? 0.35 : 0, (k % 3) * 0.3, k === 2 ? 1.5 : 1.05), CLOUD)))!);
   const cloudMat = own(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xc9cedb, fog: false }));
-  const cloudCount = medium ? 10 : 6;
+  const cloudCount = overhead ? (medium ? 5 : 3) : medium ? 10 : 6;
   const clouds = new THREE.InstancedMesh(puff, cloudMat, cloudCount); group.add(clouds);
-  const cloudAt = Array.from({ length: cloudCount }, (_, i) => ({
+  const cloudAt = Array.from({ length: cloudCount }, (_, i) => overhead ? (() => { const spot = inView() ?? centre; return { turn: Math.atan2(spot.x - centre.x, centre.z - spot.z), far: Math.hypot(spot.x - centre.x, spot.z - centre.z), lift: rand() * 2, size: 0.22 + rand() * 0.18 }; })() : ({
     turn: heading + (i / cloudCount - 0.5) * Math.PI * 1.3 + (rand() - 0.5) * 0.2, far: radius * 4.5 + rand() * radius * 3, lift: 1.5 + rand() * 7, size: 2.2 + rand() * 2.2,
   }));
   const slot = new THREE.Object3D();
   const placeClouds = (drift: number) => cloudAt.forEach((each, i) => {
     const turn = each.turn + drift * (0.6 + (i % 3) * 0.2) / each.far;
-    slot.position.set(centre.x + Math.sin(turn) * each.far, above(each.far, each.lift), centre.z - Math.cos(turn) * each.far);
+    slot.position.set(centre.x + Math.sin(turn) * each.far, overhead ? 0.9 + each.lift * 0.3 : above(each.far, each.lift), centre.z - Math.cos(turn) * each.far);
     slot.rotation.set(0, -turn, 0); slot.scale.set(each.size, each.size * 0.7, each.size * 0.8); slot.updateMatrix(); clouds.setMatrixAt(i, slot.matrix);
   });
   placeClouds(0);
@@ -130,7 +143,7 @@ export function livingWorld(options: WorldOptions): LivingWorld {
     sunHome.set(Math.sin(turn) * Math.cos(lift), Math.sin(lift), -Math.cos(turn) * Math.cos(lift)).multiplyScalar(85).add(from);
     sunLow.copy(sunHome); sunLow.y = from.y - 8; sunPlaced = true;
   };
-  sun.scale.setScalar(14); group.add(sun);
+  sun.scale.setScalar(14); if (!overhead) group.add(sun);
   const revealSun = (t: number) => {
     if (t <= 0) sunPlaced = false; else if (!sunPlaced) placeSun();
     const e = 1 - (1 - Math.min(1, Math.max(0, t))) ** 3; sun.position.lerpVectors(sunLow, sunHome, e); sunMat.opacity = e; sun.visible = e > 0.01;
@@ -140,16 +153,16 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   // Birds: little V shapes circling over the far side, wings flapping (one instanced mesh).
   const birdCount = medium ? 7 : 0;
   const wing = new THREE.BufferGeometry(); wing.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, -0.5, 0.18, -0.1, -0.12, 0, 0.12, 0, 0, 0, 0.12, 0, 0.12, 0.5, 0.18, -0.1], 3)); wing.computeVertexNormals();
-  const birdMat = own(new THREE.MeshBasicMaterial({ color: 0x3b3550, side: THREE.DoubleSide }));
+  const birdMat = own(new THREE.MeshBasicMaterial({ color: overhead ? 0xffffff : 0x3b3550, side: THREE.DoubleSide }));
   const birds = birdCount ? new THREE.InstancedMesh(own(wing), birdMat, birdCount) : null; if (birds) group.add(birds);
-  const birdRing = radius * 1.6, birdCentre = new THREE.Vector3(centre.x + facing.x * radius * 1.4, 0, centre.z + facing.z * radius * 1.4);
+  const birdRing = radius * (overhead ? 0.55 : 1.6), birdCentre = overhead ? centre.clone() : new THREE.Vector3(centre.x + facing.x * radius * 1.4, 0, centre.z + facing.z * radius * 1.4);
   const placeBirds = (time: number) => {
     if (!birds) return;
     for (let i = 0; i < birdCount; i++) {
       const turn = time * 0.12 + i * 0.35 + (i % 2) * 0.12; const ring = birdRing * (0.85 + (i % 3) * 0.1);
-      slot.position.set(birdCentre.x + Math.sin(turn) * ring, above(eye.distanceTo(birdCentre), 1.5 + (i % 3) * 0.8) + Math.sin(time * 0.7 + i) * 0.3, birdCentre.z - Math.cos(turn) * ring * 0.5);
+      slot.position.set(birdCentre.x + Math.sin(turn) * ring, (overhead ? 2.6 + (i % 3) * 0.3 : above(eye.distanceTo(birdCentre), 1.5 + (i % 3) * 0.8)) + Math.sin(time * 0.7 + i) * 0.3, birdCentre.z - Math.cos(turn) * ring * 0.5);
       slot.rotation.set(0, -turn + Math.PI / 2, 0); const flap = still ? 1 : 0.55 + 0.45 * Math.sin(time * 7 + i * 1.7);
-      slot.scale.set(0.9, flap * 0.9 + 0.1, 0.9); slot.updateMatrix(); birds.setMatrixAt(i, slot.matrix);
+      const bird = overhead ? 0.45 : 0.9; slot.scale.set(bird, (flap * 0.9 + 0.1) * bird, bird); slot.updateMatrix(); birds.setMatrixAt(i, slot.matrix);
     }
     birds.instanceMatrix.needsUpdate = true;
   };
@@ -191,7 +204,7 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   const glintCount = high && options.sea !== undefined ? 36 : 0;
   const glintMat = own(new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.85, depthWrite: false }));
   const glints = glintCount ? new THREE.InstancedMesh(own(new THREE.PlaneGeometry(0.5, 0.08).rotateX(-Math.PI / 2)), glintMat, glintCount) : null; if (glints) group.add(glints);
-  const glintAt = Array.from({ length: glintCount }, () => { const a = heading - Math.PI / 2 + (rand() - 0.5) * Math.PI * 1.4; const r = radius * (1.15 + rand() * 1.4); return { x: centre.x + Math.sin(a) * r, z: centre.z - Math.cos(a) * r, phase: rand() * 6 }; });
+  const glintAt = Array.from({ length: glintCount }, () => { const spot = overhead ? inView() : null; if (spot) return { x: spot.x, z: spot.z, phase: rand() * 6 }; const a = heading - Math.PI / 2 + (rand() - 0.5) * Math.PI * 1.4; const r = radius * (1.15 + rand() * 1.4); return { x: centre.x + Math.sin(a) * r, z: centre.z - Math.cos(a) * r, phase: rand() * 6 }; });
   const placeGlints = (time: number) => {
     if (!glints) return;
     glintAt.forEach((each, i) => { const s = still ? 1 : Math.max(0, Math.sin(time * 1.6 + each.phase)); slot.position.set(each.x, (options.sea ?? 0) + 0.02, each.z); slot.rotation.set(0, each.phase, 0); slot.scale.set(s, 1, s); slot.updateMatrix(); glints.setMatrixAt(i, slot.matrix); });

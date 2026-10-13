@@ -4,6 +4,8 @@ import { antialiasFor, pageQuality, createRenderLoop, type RenderLoop, type Tier
 import { loadModels, outlineCharacter, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from './life';
+import { celShade, lookRenderer, pageLook, softRamp, stylizeScene } from '@algorithmics/stage3d/look';
+import { freeLook, livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
 type Friend = 'wun' | 'tumtum' | 'tao';
 export type DockScene = { setPaused: (paused: boolean) => void; point: (x: number, y: number) => void; dispose: () => void };
@@ -14,6 +16,10 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.setClearColor('#92bfcb');
   renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=.95;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+  // The cel look (?look=cel, the Owner 13 Oct): AgX colour, the soft toon, the living world around the dock and the free look.
+  const style = pageLook(); lookRenderer(renderer, style);
+  const ramp = style === 'cel' ? softRamp() : null; const made: { dispose(): void }[] = []; let living: LivingWorld | undefined;
+  let yaw = 0, pitch = 0; const up = new THREE.Vector3(0, 1, 0);
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   let environment:THREE.WebGLRenderTarget|undefined;
   if(pageQuality.tier!=='low' && pageQuality.tier!=='lite') {
@@ -54,13 +60,21 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     mixer?.update(Math.min(delta, .1));
     canvas.dataset.activity=working?'greeting':'idle';
     view.lerp(aim, .12);
-    // A very small camera drift, never a scroll- or pointer-controlled route.
-    camera.position.x = 5.6 + view.x * .16; camera.position.y = 5 - view.y * .1; camera.lookAt(cameraTarget);
+    living?.tick(Math.min(delta, .1));
+    placeCamera();
   };
+  // A very small camera drift, never a scroll- or pointer-controlled route; the cel look's free look turns it round the dock.
+  const placeCamera = () => {
+    camera.position.x = 5.6 + view.x * .16; camera.position.y = 5 - view.y * .1; camera.position.z = camera.aspect < 1.2 ? 17 : 13;
+    if (yaw || pitch) camera.position.sub(cameraTarget).applyAxisAngle(up, yaw).add(cameraTarget);
+    camera.lookAt(cameraTarget.x, cameraTarget.y + Math.tan(pitch) * camera.position.distanceTo(cameraTarget), cameraTarget.z);
+  };
+  const looking = style === 'cel' ? freeLook(canvas, (turn, tilt) => { yaw = turn; pitch = tilt; placeCamera(); loop?.wake(); }) : null;
   function dispose() {
     if (disposed) return; disposed = true; clearTimeout(timeout);
     mixer?.stopAllAction(); if (character) mixer?.uncacheRoot(character);
     waterGeo.dispose(); waterMat.dispose();key.shadow.dispose();environment?.dispose();
+    looking?.dispose(); living?.dispose(); made.forEach(each => each.dispose()); ramp?.dispose();
     request.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); }
     canvas.remove();
@@ -97,6 +111,13 @@ export function mountDock(host: HTMLElement, friend: Friend, ready: () => void, 
     loop = createRenderLoop({ canvas, renderer, draw: () => renderer.render(scene, camera), resize, deferProbe: true,
       onReady: ready, onLost: stop, onTier: applyTier });
     applyTier(loop.tier);
+    if (ramp) {
+      // The dock's own lights and shadow stay; the cel pass restyles its materials and sky, the kit's sea replaces the flat water.
+      made.push(...stylizeScene(scene, color => { const toon = celShade(new THREE.MeshToonMaterial({ color, gradientMap: ramp })); made.push(toon); return toon; }, false, false));
+      water.visible = false;
+      living = livingWorld({ centre: new THREE.Vector3(-1, 0, -3), radius: 9, tier: loop.tier, camera, sea: -.2, seed: 0xd0c, still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+      scene.add(living.group);
+    }
     loop.idle(paused ? null : drawLife); loop.probe();
   }).catch(() => { if (!disposed) stop(); });
   return { setPaused(value) { paused = value; loop?.idle(value ? null : drawLife); }, point(x, y) { aim.set(x, y); }, dispose };

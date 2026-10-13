@@ -6,6 +6,8 @@ import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from '../dock/life';
 import { atlasPositions, detailedIslands, pathPoint, type ChartView } from './model';
 import { learningGuide } from './learningScenes';
+import { celShade, lookRenderer, pageLook, softRamp, stylizeScene } from '@algorithmics/stage3d/look';
+import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
 export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean };
 export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; orbit(dx: number, dy: number): void; resetCamera(): void; dispose(): void };
@@ -15,6 +17,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor('#92bfcb');
+  // The cel look (?look=cel, the Owner 13 Oct): AgX colour, the soft toon and the living world on the map (the orbit stays).
+  const style = pageLook(); lookRenderer(renderer, style);
+  const ramp = style === 'cel' ? softRamp() : null; const made: { dispose(): void }[] = []; let living: LivingWorld | undefined;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
   const target = new THREE.Vector3(), destination = new THREE.Vector3();
@@ -196,7 +201,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   function life(delta: number) {
     if (paused || disposed) return;
     canvas.dataset.lifeTick = String(++lifeTick);
-    time += Math.min(.1, delta); const pose = lifePose(time);
+    time += Math.min(.1, delta); const pose = lifePose(time); living?.tick(Math.min(.1, delta));
     boat.position.y = boatY + pose.bob; boat.rotation.z = pose.bob * .2;
     guides.forEach((guide,name)=> {
       if (!actor.visible || !guide.root.visible) return;
@@ -218,7 +223,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   function dispose() {
     if (disposed) return; disposed = true; clearTimeout(timeout);
     guides.forEach(({root,mixer})=>{mixer.stopAllAction();mixer.uncacheRoot(root);});
-    light.shadow.dispose(); environment?.dispose();
+    light.shadow.dispose(); environment?.dispose(); living?.dispose(); made.forEach(each => each.dispose()); ramp?.dispose();
     freeGeometry(); request.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); } canvas.remove();
   }
@@ -257,7 +262,18 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     }
     loop = createRenderLoop({ canvas, renderer, draw: () => renderer.render(scene, camera), deferProbe: true, onReady: ready, onLost: stop,
       resize, onTier(next) { tier = next; renderer.shadowMap.enabled = tier !== 'low'; layout(); applyCamera(); } });
-    tier = loop.tier; renderer.shadowMap.enabled = tier !== 'low'; layout(); frameView(); loop.idle(paused ? null : life); loop.probe();
+    tier = loop.tier; renderer.shadowMap.enabled = tier !== 'low';
+    if (ramp) {
+      // Restyle the island and guide models themselves (the layout clones share their materials), then the sea and the life.
+      const holding = new THREE.Group(); holding.add(...islandAssets); scene.add(holding);
+      made.push(...stylizeScene(scene, color => { const toon = celShade(new THREE.MeshToonMaterial({ color, gradientMap: ramp })); made.push(toon); return toon; }, false, false));
+      holding.remove(...islandAssets); holding.removeFromParent(); water.visible = false;
+      const spots = atlasPositions(view.units.length, columns, aspect); const reach = Math.max(8, ...spots.map(point => Math.hypot(point.x, point.z) + 4));
+      living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, overhead: true,
+        keepClear: (x, z) => spots.some(point => Math.hypot(point.x - x, point.z - z) < 4.4), still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+      scene.add(living.group);
+    }
+    layout(); frameView(); loop.idle(paused ? null : life); loop.probe();
   }).catch(stop);
   return {
     update(next) {

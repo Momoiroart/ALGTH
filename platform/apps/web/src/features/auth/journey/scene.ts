@@ -11,6 +11,8 @@ import { createMokMist } from './fog';
 import type { DemoFrame } from './demo';
 import { DPR_CAP, STOPS, JourneyQuality, clamp, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
 import { dockArrivalCamera } from './dockCamera';
+import { celMaterials, celShade, lookRenderer, pageLook, softRamp } from '@algorithmics/stage3d/look';
+import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
 export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
 export type SceneCallbacks = {
@@ -35,6 +37,11 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.15;
+  // The cel look (?look=cel, the Owner 13 Oct): AgX colour and the soft toon on every model as it arrives, and the living
+  // world (far islands, clouds, birds) travelling with the boat as a backdrop. The rail keeps the camera: no free look here.
+  const style = pageLook(); lookRenderer(renderer, style);
+  const ramp = style === 'cel' ? softRamp() : null; const celMade: { dispose(): void }[] = []; let living: LivingWorld | undefined; const livingFrom = new THREE.Vector3();
+  const restyle = (root: THREE.Object3D) => { if (ramp) celMade.push(...celMaterials(root, color => celShade(new THREE.MeshToonMaterial({ color, gradientMap: ramp })))); };
   // Match the module preview's colour response without an extra tour-wide shadow pass.
   renderer.shadowMap.enabled = false;
   renderer.localClippingEnabled = true;
@@ -50,13 +57,20 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   scene.add(key, fill, new THREE.HemisphereLight('#e3f0ff', '#68776a', 1.35));
   const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();
   const sky = createJourneySky(); scene.add(sky); geometries.add(sky.geometry); materials.add(sky.material);
+  // The cel look's bright dusk (the islands' painted sky): warm horizon, clear blue above, thinner haze, a brighter sea.
+  const fogDensity = ramp ? .006 : .012;
+  if (ramp) {
+    const tint = sky.material as THREE.ShaderMaterial;
+    tint.uniforms.horizon!.value.set('#ffd2ae'); tint.uniforms.dusk!.value.set('#8aa6ef'); tint.uniforms.zenith!.value.set('#4f6bd8');
+    (scene.fog as THREE.FogExp2).color.set('#f3d9c4'); scene.background = new THREE.Color('#ffd2ae'); renderer.setClearColor('#ffd2ae');
+  }
   const geometry = <T extends THREE.BufferGeometry>(g: T) => { geometries.add(g); return g; };
   const material = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra }); materials.add(m); return m;
   };
   const dark = material('#394b69');
   const light = material('#fff0b8', { emissive: '#ffbc5c', emissiveIntensity: 0.55 });
-  const blue = material('#558e97'), water = material('#6a91b5', { metalness: 0.2, roughness: 0.5 });
+  const blue = material('#558e97'), water = material(ramp ? '#63c3d6' : '#6a91b5', { metalness: 0.2, roughness: 0.5 });
   const cube = geometry(new THREE.BoxGeometry(1, 1, 1));
   const ball = geometry(new THREE.SphereGeometry(1, 12, 8));
   const hoopGeo = geometry(new THREE.TorusGeometry(4.6, 0.12, 5, 28));
@@ -136,7 +150,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
   function wake() { if (!disposed && visible && !document.hidden && !raf) { clearTimeout(timer); timer = undefined; raf = requestAnimationFrame(frame); } }
-  const dispose = () => { if (disposed) return; disposed = true; generation++; cancel(); clearTimeout(loadTimer); clearTimeout(stopTimer); life?.dispose(); voyage?.dispose(); route?.dispose(); models?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); host.removeAttribute('data-active-stop'); host.removeAttribute('data-stop-status'); };
+  const dispose = () => { if (disposed) return; disposed = true; generation++; cancel(); clearTimeout(loadTimer); clearTimeout(stopTimer); life?.dispose(); voyage?.dispose(); route?.dispose(); models?.dispose(); living?.dispose(); celMade.forEach(each => each.dispose()); ramp?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); host.removeAttribute('data-active-stop'); host.removeAttribute('data-stop-status'); };
   const fail = () => { dispose(); cb.failed(); };
   const reportLoading = () => {
     if (requestedStop === undefined) return;
@@ -163,7 +177,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     activation = true; const token = generation, index = requestedStop;
     void models.activate(index).then(loaded => {
       if (disposed || token !== generation) return;
-      life = dressStop(loaded, islands[index]!); activeStop = index; host.dataset.activeStop = String(index);
+      life = dressStop(loaded, islands[index]!); restyle(islands[index]!); activeStop = index; host.dataset.activeStop = String(index);
       assetsReady = true; pendingPaint = true; clearTimeout(stopTimer); host.dataset.assets = 'ready'; dirty = true; last = 0; wake();
     }).catch(error => {
       if (disposed || token !== generation) return;
@@ -220,12 +234,13 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
       sky.position.copy(camera.position);
+      if (living) { living.group.position.set(camera.position.x - livingFrom.x, 0, camera.position.z - livingFrom.z); if (!calm) living.tick(dt / 1000); }
       mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm);
       route?.update(camera.position, view.sheet);
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
-      (scene.fog as THREE.FogExp2).density = .012;
+      (scene.fog as THREE.FogExp2).density = fogDensity;
       if (assetsReady && probing && frames.length < 60) {
         frames.push(gap); probeFrames = frames.length;
         if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); ready(); }
@@ -275,7 +290,12 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   void models.core.then(loaded => {
     if (disposed) return;
     route = createRouteEnvironment(loaded.route, path, targets); scene.add(route.root);
-    voyage = dressVoyage(loaded, boat); clearTimeout(loadTimer); requestStop(rail.destination as StopIndex); stageStop(); dirty = true; wake();
+    voyage = dressVoyage(loaded, boat); restyle(route.root); restyle(boat);
+    if (ramp) {
+      living = livingWorld({ centre: camera.position.clone().setY(0), radius: 26, tier: tier === 'lite' ? 'low' : tier, camera, sunHidden: true, seed: 0x10a1, still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+      livingFrom.copy(camera.position); scene.add(living.group);
+    }
+    clearTimeout(loadTimer); requestStop(rail.destination as StopIndex); stageStop(); dirty = true; wake();
   }).catch(() => { if (!disposed) fail(); });
   return { wake: () => { dirty = true; wake(); }, retryStop: () => { requestStop(rail.destination as StopIndex, true); stageStop(); dirty = true; wake(); }, dispose };
 }

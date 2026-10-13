@@ -50,24 +50,12 @@ export function celShade(material: THREE.MeshToonMaterial): THREE.MeshToonMateri
  * colour); large plain ground gets the grass/soil detail; with `shadows` (High only) the key light casts soft shadows, the
  * depth Blender's renders have. Returns what it made (materials and textures), for the stage to free.
  */
-export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.MeshToonMaterial, shadows = false): { dispose(): void }[] {
+export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.MeshToonMaterial, shadows = false, brighten = true): { dispose(): void }[] {
   const owned: { dispose(): void }[] = [];
   const sky = paintedSky(); if (sky) { scene.background = sky; owned.push(sky); }
   const detail = groundDetail(); if (detail) owned.push(detail);
-  const made = new Map<THREE.Material, THREE.MeshToonMaterial>();
-  const convert = (before: THREE.Material): THREE.Material => {
-    if (!(before instanceof THREE.MeshStandardMaterial) && !(before instanceof THREE.MeshLambertMaterial) && !(before instanceof THREE.MeshPhongMaterial)) return before;
-    const done = made.get(before); if (done) return done;
-    const after = toon(0xffffff);
-    after.color.copy(before.color); after.map = before.map; after.normalMap = before.normalMap; after.normalScale.copy(before.normalScale ?? new THREE.Vector2(1, 1));
-    after.emissive.copy(before.emissive); after.emissiveMap = before.emissiveMap; after.emissiveIntensity = before.emissiveIntensity;
-    after.transparent = before.transparent; after.opacity = before.opacity; after.alphaTest = before.alphaTest; after.side = before.side;
-    after.vertexColors = before.vertexColors; after.name = before.name;
-    made.set(before, after); return after;
-  };
-  scene.traverse(node => {
-    const mesh = node as THREE.Mesh;
-    if (mesh.isMesh && mesh.material) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(convert) : convert(mesh.material);
+  const made = celMaterials(scene, toon);
+  if (brighten) scene.traverse(node => {
     const light = node as THREE.Light;
     if ((light as THREE.DirectionalLight).isDirectionalLight) { light.intensity *= 1.7; light.color.lerp(new THREE.Color(0xfff2dc), 0.45); }
     if ((light as THREE.HemisphereLight).isHemisphereLight) { const hemi = light as THREE.HemisphereLight; hemi.intensity *= 1.25; hemi.color.lerp(new THREE.Color(0xeaf4ff), 0.4); hemi.groundColor.lerp(new THREE.Color(0xb8a98a), 0.45); }
@@ -102,8 +90,30 @@ export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.
       Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: 0.1, far: half * 4 }); sun.shadow.camera.updateProjectionMatrix();
     }
   }
-  owned.push(...made.values());
+  owned.push(...made);
   return owned;
+}
+
+/** Lit materials converted to the cel toon, per source material (a model loaded twice, or a later stop, reuses them). */
+const converted = new WeakMap<THREE.Material, THREE.MeshToonMaterial>();
+/**
+ * Every lit material under `root` (Blender exports come as standard materials) becomes the cel toon, keeping its colour,
+ * texture, normal map and glow. Safe to run again as more models arrive (a toon is left alone); returns the toons it made.
+ */
+export function celMaterials(root: THREE.Object3D, toon: (color: number) => THREE.MeshToonMaterial): THREE.MeshToonMaterial[] {
+  const made: THREE.MeshToonMaterial[] = [];
+  const convert = (before: THREE.Material): THREE.Material => {
+    if (!(before instanceof THREE.MeshStandardMaterial) && !(before instanceof THREE.MeshLambertMaterial) && !(before instanceof THREE.MeshPhongMaterial)) return before;
+    const done = converted.get(before); if (done) return done;
+    const after = toon(0xffffff);
+    after.color.copy(before.color); after.map = before.map; after.normalMap = before.normalMap; after.normalScale.copy(before.normalScale ?? new THREE.Vector2(1, 1));
+    after.emissive.copy(before.emissive); after.emissiveMap = before.emissiveMap; after.emissiveIntensity = before.emissiveIntensity;
+    after.transparent = before.transparent; after.opacity = before.opacity; after.alphaTest = before.alphaTest; after.side = before.side;
+    after.vertexColors = before.vertexColors; after.name = before.name;
+    converted.set(before, after); made.push(after); return after;
+  };
+  root.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && mesh.material) mesh.material = Array.isArray(mesh.material) ? mesh.material.map(convert) : convert(mesh.material); });
+  return made;
 }
 
 /** The painted dusk sky (the islands keep their dusk story, but bright): deep blue at the top to warm peach at the horizon. */
