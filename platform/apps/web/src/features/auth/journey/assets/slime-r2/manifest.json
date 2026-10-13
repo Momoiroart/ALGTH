@@ -1,12 +1,14 @@
 {
   "file": "young.glb",
-  "sha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864",
-  "bytes": 77900,
+  "sha256": "934cd906f13c41fad69913acf7798ce690908353eca577e6dcbca5b07bd4dcae",
+  "bytes": 81692,
   "triangles": 3308,
   "clips": [
     "idle",
     "hop",
-    "wave"
+    "wave",
+    "look",
+    "fits"
   ],
   "flags": [
     "-cc",
@@ -41,5 +43,13 @@
     "sha256": "be4ace7d61293d1aecf85aaeefddd40da49f61f557af76aacc224daaeaeafdf5"
   },
   "derivedSha256": "c2ddb94f47b41c8c2dfeebc7deea1033f6e577ec78508eda73f25b2a427c9feb",
-  "localChanges": "Meshy body rejected: flat outline (depth 0.03 vs width1.59). Painted sprout retained; solid scalloped jelly body, raised eyes/glints/cheeks/smile sculpted locally. Grounded body/sprout rig; idle/hop/wave. Meshopt/KTX2 512px. Original generation retained."
+  "localChanges": "Meshy body rejected: flat outline (depth 0.03 vs width1.59). Painted sprout retained; solid scalloped jelly body, raised eyes/glints/cheeks/smile sculpted locally. Grounded body/sprout rig; idle/hop/wave. Meshopt/KTX2 512px. Original generation retained.",
+  "reactionA1": {
+    "sourceSha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864",
+    "originalBinaryBytes": 69636,
+    "originalAccessorCount": 31,
+    "originalBufferViewCount": 12,
+    "originalAnimationCount": 3,
+    "method": "Append short authored rig poses; original binary payload preserved"
+  }
 }

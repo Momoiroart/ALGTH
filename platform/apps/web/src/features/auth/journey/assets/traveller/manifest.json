@@ -17,8 +17,8 @@
     "-kn"
   ],
   "file": "traveller.glb",
-  "bytes": 307944,
-  "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188",
+  "bytes": 321496,
+  "sha256": "d42b4501d57385bf64cdf12f0015646df55a9ce81ddd52e61e82775c12195f9e",
   "texture": {
     "mimeType": "image/webp",
     "width": 1024,
@@ -27,7 +27,9 @@
   "geometryAnimationSha256": "7bb4b2c0f1880d47667fb51b92d9827e6ace69e784911219120b289cbbdb8a0e",
   "clips": [
     "idle",
-    "wave"
+    "wave",
+    "look",
+    "fits"
   ],
   "triangles": 7786,
   "normalRepair": {
@@ -71,5 +73,13 @@
       "minFilter": 9729
     },
     "reason": "Scoped atlas mip/filter bleed repair, not repaint. Texture/UV/geometry/normals/skin/clips unchanged."
+  },
+  "reactionA1": {
+    "sourceSha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188",
+    "originalBinaryBytes": 290524,
+    "originalAccessorCount": 57,
+    "originalBufferViewCount": 12,
+    "originalAnimationCount": 2,
+    "method": "Append short authored rig poses; original binary payload preserved"
   }
 }

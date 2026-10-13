@@ -17,8 +17,8 @@
   "assets": [
     {
       "file": "wun.glb",
-      "sha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59",
-      "bytes": 212896,
+      "sha256": "2c72d06c55309cb3239f84f2204094aefe57f6c4c52c3cf30fd14dac2b97da0f",
+      "bytes": 219676,
       "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
       "triangles": 14684,
       "primitives": 1,
@@ -26,7 +26,10 @@
         "wave",
         "hop",
         "count",
-        "idle"
+        "idle",
+        "look",
+        "fits",
+        "celebrate"
       ],
       "flags": [
         "-cc",
@@ -48,7 +51,15 @@
         "height": 1024
       },
       "geometryAnimationSha256": "64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34",
-      "normalRepair": "normals-r12.json#wun"
+      "normalRepair": "normals-r12.json#wun",
+      "reactionA1": {
+        "sourceSha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59",
+        "originalBinaryBytes": 202908,
+        "originalAccessorCount": 36,
+        "originalBufferViewCount": 13,
+        "originalAnimationCount": 4,
+        "method": "Append short authored rig poses; original binary payload preserved"
+      }
     },
     {
       "file": "tumtum.glb",
@@ -88,12 +99,19 @@
     },
     {
       "file": "mok.glb",
-      "sha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe",
-      "bytes": 178920,
+      "sha256": "a5d0f83b40446eb8d6576918c8ab3180f117476276e225465466fe81888b9e60",
+      "bytes": 159236,
       "sourceSha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
       "triangles": 9174,
       "primitives": 1,
-      "clips": [],
+      "clips": [
+        "idle",
+        "focus",
+        "hold",
+        "look",
+        "fits",
+        "celebrate"
+      ],
       "flags": [
         "-cc",
         "-tw",
@@ -113,12 +131,20 @@
         "width": 1024,
         "height": 1024
       },
-      "normalRepair": "normals-r12.json#mok"
+      "normalRepair": "normals-r12.json#mok",
+      "reactionA1": {
+        "sourceSha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe",
+        "originalBinaryBytes": 175984,
+        "originalAccessorCount": 5,
+        "originalBufferViewCount": 6,
+        "originalAnimationCount": 0,
+        "method": "Blender facial morphs and root actions"
+      }
     },
     {
       "file": "tao.glb",
-      "sha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00",
-      "bytes": 445460,
+      "sha256": "64adcd8e1094e0677c3bb3bd5968a1b70367a6a6f5bffc100f4aa1c9f97ac530",
+      "bytes": 452512,
       "sourceSha256": "aec4e1c9bca1b118e88500714144a5cbc4aa02dec1c8fe5ea388091329c0663b",
       "triangles": 15854,
       "primitives": 1,
@@ -126,7 +152,10 @@
         "idle",
         "load",
         "timetable",
-        "wave"
+        "wave",
+        "focus",
+        "fits",
+        "celebrate"
       ],
       "flags": [
         "-cc",
@@ -147,7 +176,15 @@
         "width": 1024,
         "height": 1024
       },
-      "normalRepair": "normals-r12.json#tao"
+      "normalRepair": "normals-r12.json#tao",
+      "reactionA1": {
+        "sourceSha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00",
+        "originalBinaryBytes": 431884,
+        "originalAccessorCount": 36,
+        "originalBufferViewCount": 11,
+        "originalAnimationCount": 4,
+        "method": "Append short authored rig poses; original binary payload preserved"
+      }
     }
   ]
 }

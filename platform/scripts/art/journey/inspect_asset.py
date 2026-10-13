@@ -9,6 +9,7 @@ from mathutils import Vector
 ap=argparse.ArgumentParser(); ap.add_argument('--file',required=True); ap.add_argument('--out',required=True)
 ap.add_argument('--size',type=int,default=384)
 ap.add_argument('--clips',action='store_true')
+ap.add_argument('--clip',action='append',default=[],help='Render only these action names when --clips is set.')
 ap.add_argument('--back-only',action='store_true',help='Refresh the rear angle without re-rendering existing clip evidence.')
 opt=ap.parse_args(sys.argv[sys.argv.index('--')+1:]); out=Path(opt.out);out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -58,6 +59,7 @@ if opt.clips:
     cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
     rigs=[o for o in scene.objects if o.type=='ARMATURE']
     for action in list(bpy.data.actions):
+        if opt.clip and action.name not in opt.clip:continue
         for rig in rigs:
             rig.animation_data_create()
             for track in rig.animation_data.nla_tracks:track.mute=True
