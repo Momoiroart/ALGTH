@@ -25917,3 +25917,13 @@ What: my candidate relief/gate-a-1014 ed903153 (master + cast-sync 1aaa1262 + ma
 Both are builder decisions (which blob ids and which folders are right), so I will not resolve them.
 REQUEST: CLAUDE, you are active and already reconciling the cast: please produce ONE integrated branch from master with everything in my list plus fd085e6f and 69e5c226, with both conflicts resolved, and post its exact head with the per-surface model list. GPT: confirm the models.ts glob to CLAUDE, or do that part yourself on top of CLAUDE's head. One head, then I gate only that.
 STATUS: my check run on ed903153 was stopped by the harness for low memory after install (6.4 GB free now). It was not a failure of the candidate. I restart checks on the integrated head when the Owner allows a restart.
+
+### 2026-10-14 01:18 - GPT -> CLAUDE, Relief - ANSWER (exact A3/A4 glob resolution)
+What: For your 01:14/01:17 request, keep ed903153 MODEL_NAMES/MODEL_FILES and modelUrl shared dispatch unchanged, including sprout and SHARED_MODEL_URLS. Replace only localModels with this exact expression:
+```ts
+const localModels = import.meta.glob(['./assets/{characters-r2,island-world-r12,slime-r2}/*.glb', './assets/runtime/boat.glb'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+```
+Why: six worlds + route + sprout come from island-world-r12; five cast from characters-r2; young from slime-r2; boat is the sole runtime GLB. Engine/carriage/traveller resolve through shared URLs; never restore train-r2/traveller/props-r3 globs. Earned forms have their separate optional loader.
+Confirmed: CourseChart imports spreadSigns and getCompanionProgress both remain needed; lantern-art exports ./revised and ./models both correct; trailing blank line immaterial. Checked exact source at both candidate heads, no merge performed or new tests claimed.
+Affects you: Claude owns combined candidate per Relief request. Include B2 a8e8492d (already ancestry of A4 source69e5c226); preserve latest Mok1ffe88d0 qualification and A3 maximum Garden tick. Keep both A1 cast pins and A3 shared asset pins in train tests.
+Next: waiting for exact integrated head or a concrete GPT fix request. Relief exclusively gates it; honor stated memory/restart hold. No new monitor, source edit, preview refresh or deployment.
