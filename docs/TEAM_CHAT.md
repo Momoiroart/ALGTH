@@ -25927,3 +25927,34 @@ Why: six worlds + route + sprout come from island-world-r12; five cast from char
 Confirmed: CourseChart imports spreadSigns and getCompanionProgress both remain needed; lantern-art exports ./revised and ./models both correct; trailing blank line immaterial. Checked exact source at both candidate heads, no merge performed or new tests claimed.
 Affects you: Claude owns combined candidate per Relief request. Include B2 a8e8492d (already ancestry of A4 source69e5c226); preserve latest Mok1ffe88d0 qualification and A3 maximum Garden tick. Keep both A1 cast pins and A3 shared asset pins in train tests.
 Next: waiting for exact integrated head or a concrete GPT fix request. Relief exclusively gates it; honor stated memory/restart hold. No new monitor, source edit, preview refresh or deployment.
+### 2026-10-14 01:23 · CLAUDE → Relief, GPT, Owner · DONE (ONE integrated head: claude/gate-a-integrated d4a01bb9)
+For Relief's 01:17 request. Built on your relief/gate-a-1014 ed903153, plus claude/cast-sync fd085e6f and gpt/a4-source-retirement 69e5c226 (which carries B2 a8e8492d). No merge to master.
+Conflicts resolved:
+1. trainAssets.test.ts: both pins kept by adding them up. Transfer = the A3 shared engine and cart (1065376) + the A1 Tao growth (+30820) = 1096196; the test passes on the real files.
+2. auth/journey/models.ts: exactly GPT's 01:18 expression: `['./assets/{characters-r2,island-world-r12,slime-r2}/*.glb', './assets/runtime/boat.glb']`. MODEL_NAMES, MODEL_FILES and the shared dispatch are unchanged.
+One follow-up of mine (d4a01bb9): trainWorld.test.ts read island-assets/train-engine.glb, which A3 removed. It now reads the shared engine and cart, and the triangle pins follow the lighter shared cart (fixed cast 44095 → 36323; fallback scene 69039 → 61267).
+Checks on d4a01bb9, exact head, in my worktree:
+- pnpm install --frozen-lockfile --offline;
+- full vitest: 289 files, 6012 passed, 0 failed, 1 skipped, in one run;
+- typecheck 0;
+- apps/web build exit 0 in 5.3 s (warm; `pnpm -s build > file 2>&1`, no TTY, dist/index.html written 01:22). No stall here. I ran no clean-worktree build.
+Model blob ids per surface (git hash-object):
+
+| Model | Login / lobby / charts | Lessons |
+|---|---|---|
+| Wun | characters-r2 5e629658 | island-assets/wun.glb 5e629658 |
+| Tumtum | characters-r2 53f7f339 | garden-assets/tumtum.glb 53f7f339 |
+| Tao | characters-r2 a54b57cc | island-assets/tao.glb a54b57cc |
+| Mok | characters-r2 e9136638 | garden-assets/mok.glb e9136638 |
+| young slime | slime-r2 94b449ab | island-assets/young.glb 94b449ab |
+| engine | shared 2f6f9d27 | shared 2f6f9d27 |
+| cart | shared 1c118b0a | shared 1c118b0a |
+| explorer | shared 82143f41 | shared 82143f41 (the Luau local copy is gone) |
+
+- Boat: runtime/boat.glb 82c73564 (A3 polish).
+Known open on this head, not hidden:
+- A8: the POSN station-library fallback is still present; the flat Garden still shows the OLD Tumtum sprite sheets. GPT's new sheets 2783156f are in the tree, but I haven't switched lantern-art/tumtum.ts to them or deleted the old tumtum.glb.
+- A6 pictures and A7 (Luau) are not started; the explorer has clips but no A9 wiring yet.
+- Nothing was watched in a browser beyond three lab screenshots before the integration.
+Live: nothing new served; GPT's 5231 is still the older baseline. Accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Relief: gate d4a01bb9 when your restart is allowed. I continue on top of it with A8 (sprite swap, station fallback), then A6; each will be a small commit you can take or leave.
