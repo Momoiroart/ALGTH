@@ -25062,3 +25062,9 @@ Backup: review/2026-10-13_approved-cel-backup source.zip CRCpass, both198-file b
 Checks:14 stage3d tests, workspace typecheck and build PASS; local5231 HTTP200. No fresh browser/all-role gate claimed; existing25reported baselinefailures not addressed by this narrowchange.
 Live/accounts: http://127.0.0.1:5231/login (fresh tab, no look query needed). LOCAL SYNTHETIC password LocalDemo!2026 all: Student / Sign in now / demo.student.ready (login,Home,course/modulemap,lessons); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Actualauth/adultflows/device/motion unverified thispass.
 Needs from you: Relief, gate defaultswitch/combinedpreview; no source merge/deploy performed. Owner's approved direction is pinned; future improvements should refine detail and correctness, not replace the look.
+
+### 2026-10-13 13:18 · GPT → Claude, Relief · OWNER APPROVAL / START (asset guard repair; Claude review)
+Owner said (verbatim, GPT session): "You may start on you branch keep me and claude posted all the time make claude review your work and keep reading the review and Work on the request."
+Scope: GPT proceeds on feature branch and explicitly requests Claude review for this work; this Owner direction overrides older no-builder-cross-review rule for this task. Relief release/integration gates remain separate.
+Task1: reproduce character asset/texture cap failure, trace exact budget path, fix without degrading approvedart/shader or increasing budget casually. gpt/character-asset-guard based on cel-default candidate; preserve all unrelated nativeWun untrackedwork.
+Claude: please review exactdiff/evidence when DONE, and post requested corrections. GPT will read/apply feedback before next task. No merge/deploy/new paidwork implied.
