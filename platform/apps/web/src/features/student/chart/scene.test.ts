@@ -8,7 +8,10 @@ import { mountChart } from './scene';
 const mocks = vi.hoisted(() => ({ options: null as RenderLoopOptions | null, tier: 'medium' as Tier,
   dispose: vi.fn(), modelsDispose: vi.fn(), rendererDispose: vi.fn(), contextDispose: vi.fn(), render: vi.fn(), idle: vi.fn(), animate: vi.fn(), wake: vi.fn(), probe: vi.fn(), load: vi.fn(), ready: vi.fn(), fail: vi.fn(),
   assets: {} as Record<string, { scene: THREE.Object3D; animations: THREE.AnimationClip[] }> }));
-vi.mock('three', async original => ({ ...await original<typeof THREE>(), WebGLRenderer: class {
+vi.mock('three', async original => ({ ...await original<typeof THREE>(), PMREMGenerator: class {
+  fromScene() {return {texture:new THREE.Texture(),dispose:vi.fn()};} dispose() {}
+}, WebGLRenderer: class {
+  capabilities={getMaxAnisotropy:()=>4};
   shadowMap = {enabled:false,type:0};
   setClearColor() {} render(...args: unknown[]) { mocks.render(...args); } dispose() { mocks.rendererDispose(); } forceContextLoss() { mocks.contextDispose(); }
 } }));
@@ -185,4 +188,20 @@ it('keeps the sea equal to the background independently of scene exposure',async
   const sea=world.getObjectByName('chart-sea') as THREE.Mesh<THREE.PlaneGeometry,THREE.MeshBasicMaterial>;
   expect(sea.material.isMeshBasicMaterial).toBe(true);expect(sea.material.toneMapped).toBe(false);
   expect(sea.material.color.equals(world.background as THREE.Color)).toBe(true);scene.dispose();
+});
+
+it('bounds manual exploration, keeps projected destinations current and resets exactly while paused',async()=>{
+  const anchors=vi.fn(), scene=mountChart(host,'wun',posn,mocks.ready,mocks.fail,anchors);await load();
+  mocks.options!.draw();const world=mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
+  const camera=mocks.render.mock.calls.at(-1)![1] as THREE.OrthographicCamera;
+  const start=camera.position.clone(), points=anchors.mock.calls.at(-1)![0];
+  expect(world.environment).toBeInstanceOf(THREE.Texture);
+  scene.setPaused(true);scene.orbit(.25,.1);
+  expect(camera.position.distanceTo(start)).toBeGreaterThan(2);
+  expect(anchors.mock.calls.at(-1)![0]).not.toEqual(points);
+  scene.orbit(100,100);const limit=camera.position.clone();scene.orbit(100,100);
+  expect(camera.position.distanceTo(limit)).toBeLessThan(.001);
+  scene.orbit(NaN,0);expect(camera.position.distanceTo(limit)).toBeLessThan(.001);
+  scene.resetCamera();expect(camera.position.distanceTo(start)).toBeLessThan(.001);
+  expect(anchors.mock.calls.at(-1)![0]).toEqual(points);scene.dispose();
 });

@@ -1,8 +1,9 @@
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { RevisedFriendArt } from '../../auth/journey/RevisedFriendArt';
 import { LearnerLink } from '../LearnerLink';
 import { lessonLink, nextLesson, type MapLesson } from '../courseMapModel';
+import { ModuleIslandScene } from './ModuleIslandScene';
 import { getCompanionProgress } from './companionProgress';
 import { companionStoryArt, moduleNarrativeKey, moduleStoryArt } from './storyArt';
 
@@ -18,7 +19,7 @@ export function ModuleStory({ lessons, classId, locale, t, kind }: {
   const destination = next ?? lessons.find(lesson => lesson.state !== 'locked');
   const started = lessons.some(lesson => ['current', 'completed', 'mastered'].includes(lesson.state));
   return <header className="module-story" data-scene={progress.scene} data-form={progress.form}>
-    <div className="module-story-illustration" aria-hidden="true">{art ? <img src={art} alt="" width={1200} height={900} fetchPriority="high"/> : <Compass size={100} strokeWidth={1}/>}</div>
+    <ModuleIslandScene key={moduleId} lessons={lessons} art={art} title={copy.title} t={t}/>
     <div className="module-story-copy">
       <h3>{copy.title}</h3>
       <p>{copy.story}</p>

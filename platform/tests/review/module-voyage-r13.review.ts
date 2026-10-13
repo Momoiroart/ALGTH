@@ -4,6 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { capture } from './support';
 import { mockIslandWorld, reads, SCOPE } from './island-world-r7-mocks';
+import { studentEn } from '../../apps/web/src/i18n/student.en';
+import { studentTh } from '../../apps/web/src/i18n/student.th';
 import { revealSignIn } from '../support/sign-in';
 
 const BASE = process.env.GATE_URL || 'http://127.0.0.1:5231';
@@ -93,6 +95,14 @@ for (const locale of ['en', 'th'] as const) for (const fallback of [false, true]
         await page.waitForTimeout(350);
         expect(await tick()).toBe(frozen);
         await pause.click(); await expect.poll(tick).toBeGreaterThan(frozen);
+        const copy = locale === 'en' ? studentEn : studentTh;
+        const firstMarker = chart.locator('.module-voyage-markers button').first();
+        const originalPosition = await firstMarker.getAttribute('style');
+        await chart.getByRole('button', { name: copy.voyageRight, exact: true }).click();
+        await expect.poll(() => firstMarker.getAttribute('style')).not.toBe(originalPosition);
+        await chart.getByRole('button', { name: copy.voyageReset, exact: true }).click();
+        await expect(firstMarker).toHaveAttribute('style', originalPosition!);
+        record.cameraControls = { movedAnchors: true, reset: true };
         record.livingOverview = { tier, guides, ticking: true, pauseFreezes: true, resumes: true };
       }
       await shot(page, info, locale, fallback ? '05-reduced-overview' : '01-overview', fallback ? 'Reduced-motion module choices' : 'Three native module islands', 'Inspect readable island choices and all three destinations; no lesson list until a module is entered. Fallback must remain navigable without WebGL.');
@@ -128,6 +138,12 @@ for (const locale of ['en', 'th'] as const) for (const fallback of [false, true]
       }
       record.lessonJourney = await enterGarden(page);
       if (!fallback) {
+        const world = page.locator('.module-story-world');
+        await expect(world).toHaveAttribute('data-ready', 'true', {timeout: 45000});
+        await expect(world.locator('canvas')).toHaveAttribute('data-guide', 'tumtum mok');
+        await world.scrollIntoViewIfNeeded();
+        await shot(page, info, locale, '03a-living-introduction', 'Live island inside the lesson introduction', 'Actual Garden models and lore guides replace the large still; camera controls and pause remain accessible.');
+        record.liveStory = { ready: true, guide: await world.locator('canvas').getAttribute('data-guide') };
         await page.locator('.trail-caption').evaluate(node => node.scrollIntoView({block: 'start', behavior: 'instant'}));
         await shot(page, info, locale, '03-lesson-journey', 'Existing Garden lesson path retained', 'After Enter, inspect the existing dotted lesson path, Garden lesson names and native open/locked controls. Exactly20 Garden lesson stops; no unrelated module lessons.');
         await page.locator('.course-map-unit > .island-all').click();

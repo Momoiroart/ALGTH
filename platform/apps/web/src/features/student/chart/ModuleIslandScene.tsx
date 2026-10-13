@@ -1,0 +1,55 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Compass, Pause, Play } from 'lucide-react';
+import type { StudentCopy } from '../../../i18n/student.en';
+import { useDevicePrefs } from '../../../lib/devicePrefs';
+import type { MapLesson } from '../courseMapModel';
+import { moduleScene } from './learningScenes';
+import type { ChartView } from './model';
+import type { ChartScene } from './scene';
+import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
+import './chart.css';
+
+/** The same authored island as the map, framed for meeting its resident. No access state is written here. */
+export function ModuleIslandScene({ lessons, art, title, t }: {
+  lessons: MapLesson[]; art: string | undefined; title: string; t: StudentCopy;
+}) {
+  const prefs = useDevicePrefs();
+  const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
+  const fallback = prefs.lite || prefs.reducedMotion || failed;
+  const view = useMemo<ChartView>(() => {
+    const id = lessons[0]?.moduleId ?? '';
+    const done = lessons.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
+    return { selected: id, path: [], units: id ? [{ id, total: lessons.length, done,
+      state: lessons.every(lesson => lesson.state === 'locked') ? 'locked' : done === lessons.length ? 'done' : 'open',
+      current: true, scene: moduleScene(lessons.map(lesson => lesson.slug)),
+    }] : [] };
+  }, [lessons]);
+  const currentView = useRef(view); currentView.current = view;
+  const drag = useVoyageDrag(runtime);
+  useEffect(() => {
+    if (fallback || !host.current || typeof window.requestAnimationFrame !== 'function') return;
+    let cancelled = false;
+    setReady(false);
+    void import('./scene').then(({ mountChart }) => {
+      if (cancelled || !host.current) return;
+      runtime.current = mountChart(host.current, 'wun', currentView.current,
+        () => { if (!cancelled) setReady(true); }, () => { if (!cancelled) setFailed(true); });
+    }).catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
+  }, [fallback]);
+  useEffect(() => { runtime.current?.update(view); }, [view]);
+  useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
+  return <div className="module-story-world" data-mode={fallback ? 'fallback' : '3d'} data-ready={ready} role="group" aria-label={title}>
+    {!fallback && <div ref={host} className="module-story-canvas" aria-hidden="true" {...drag}/>}
+    {(!ready || fallback) && <div className="module-story-illustration" aria-hidden="true">
+      {art ? <img src={art} alt="" width={1200} height={900} fetchPriority="high"/> : <Compass size={100} strokeWidth={1}/>}
+    </div>}
+    {ready && !fallback && <div className="module-story-tools">
+      <VoyageCameraControls runtime={runtime} t={t}/>
+      <button type="button" className="module-story-pause" onClick={() => setPaused(value => !value)} aria-pressed={paused}>
+        {paused ? <Play size={16} aria-hidden="true"/> : <Pause size={16} aria-hidden="true"/>}{paused ? t.chartPlay : t.chartPause}
+      </button>
+    </div>}
+  </div>;
+}

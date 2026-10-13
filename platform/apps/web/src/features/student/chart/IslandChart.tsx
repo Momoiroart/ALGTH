@@ -7,6 +7,7 @@ import { mapLink, type MapLesson, type MapModule } from '../courseMapModel';
 import { moduleStoryArt, moduleNarrativeKey } from './storyArt';
 import { ChartChanges, chartUnits, type MapChange, type ChartView } from './model';
 import type { ChartAnchor, ChartScene } from './scene';
+import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import './chart.css';
 
 const changes = new ChartChanges();
@@ -19,6 +20,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
   const [anchors, setAnchors] = useState<ChartAnchor[]>([]);
   const [change, setChange] = useState<MapChange>({ completed: [], opened: [] });
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
+  const drag = useVoyageDrag(runtime);
   const units = useMemo(() => chartUnits(modules, lessons), [modules, lessons]);
   const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
   const currentView = useRef(view); currentView.current = view;
@@ -49,11 +51,12 @@ export function IslandChart({ modules, lessons, classId, courseId = '', learner,
           {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
           {!fallback && <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>}
         </div>
-        {!fallback && <div ref={host} className="module-voyage-canvas" data-ready={ready} aria-hidden="true"/>}
+        {!fallback && <div ref={host} className="module-voyage-canvas" data-ready={ready} aria-hidden="true" {...drag}/>}
         {(!ready || fallback) && <div className="module-voyage-fallback" aria-hidden="true">
           {(chosen ? [chosen] : modules).map(module => <img key={module.id} src={moduleStoryArt(module.id, lessons.filter(lesson => lesson.moduleId === module.id).map(lesson => lesson.slug))} alt=""/>)}
         </div>}
-        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => choose(point.id)} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}>{index + 1}<ArrowRight size={15}/></button>)}</div>}
+        {!chosen && ready && !fallback && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => choose(point.id)} style={{ left: `${point.x}%`, top: `${point.y}%` }} aria-label={modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}><span className="voyage-sign-number">{index + 1}</span><span>{modules.find(module => module.id === point.id)?.title[locale] || modules.find(module => module.id === point.id)?.title.en}</span><ArrowRight size={16}/></button>)}</div>}
+        {ready && !fallback && <><p className="voyage-drag-hint">{t.voyageOrbit}</p><VoyageCameraControls runtime={runtime} t={t}/></>}
       </div>
       {chosen && <section className="module-introduction" data-module-id={selected} data-arrived={arrived === selected} aria-live="polite">
         <h3>{chosen.title[locale] || chosen.title.en}</h3>

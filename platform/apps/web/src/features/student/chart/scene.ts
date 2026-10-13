@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { antialiasFor, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
 import { loadModels, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
@@ -7,7 +8,7 @@ import { atlasPositions, detailedIslands, pathPoint, type ChartView } from './mo
 import { learningGuide } from './learningScenes';
 
 export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean };
-export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; dispose(): void };
+export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; orbit(dx: number, dy: number): void; resetCamera(): void; dispose(): void };
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void): ChartScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
@@ -17,12 +18,18 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
   const target = new THREE.Vector3(), destination = new THREE.Vector3();
-  let zoomTo = 1, aspect = 1.6, columns = 3;
+  let zoomTo = 1, aspect = 1.6, columns = 3, azimuth = 0, elevation = 0;
+  // Filtered studio lighting, not replacement scenery. Curved paint and metal
+  // need broad reflected light as well as the direct key to retain their form.
+  const studio = new RoomEnvironment(), pmrem = new THREE.PMREMGenerator(renderer);
+  const environment = pmrem.fromScene(studio, .04, .1, 100);
+  scene.environment = environment.texture; scene.environmentIntensity = .35;
+  studio.dispose(); pmrem.dispose();
   const light = new THREE.DirectionalLight('#fff0d1', 2.7); light.position.set(-8, 15, 10);
   light.castShadow = true; light.shadow.mapSize.set(2048,2048); light.shadow.bias = -.0002; light.shadow.normalBias = .025;
-  Object.assign(light.shadow.camera,{left:-16,right:16,top:12,bottom:-12,near:.5,far:60});
+  Object.assign(light.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:40});
   const fill = new THREE.DirectionalLight('#c9e2ff', .4); fill.position.set(9,5,-6);
-  scene.add(light,light.target,fill,new THREE.HemisphereLight('#e3f0ff', '#68776a', .8));
+  scene.add(light,light.target,fill,new THREE.HemisphereLight('#e3f0ff', '#68776a', .45));
   const waterGeo = new THREE.PlaneGeometry(600, 600), waterMat = new THREE.MeshBasicMaterial({ color: '#92bfcb', toneMapped: false });
   const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; water.name = 'chart-sea'; scene.add(water);
   const markerGeo = new THREE.SphereGeometry(.1, 8, 6), stoneGeo = new THREE.CylinderGeometry(.12, .16, .08, 8);
@@ -39,11 +46,11 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   };
   const request = (() => {
     try { return loadModels(renderer, requested); }
-    catch (error) { freeGeometry(); renderer.forceContextLoss(); renderer.dispose(); throw error; }
+    catch (error) { freeGeometry(); environment.dispose(); renderer.forceContextLoss(); renderer.dispose(); throw error; }
   })();
   let loop: RenderLoop | undefined, disposed = false, paused = false, time = 0, view = initial;
   let islandAssets: THREE.Object3D[] = [];
-  const guides = new Map<string, { root: THREE.Object3D; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; wave?: THREE.AnimationAction; activity?: THREE.AnimationAction; stage: THREE.Group; nextAction: number; phase: string }>();
+  const guides = new Map<string, { root: THREE.Object3D; mixer: THREE.AnimationMixer; idle?: THREE.AnimationAction; wave?: THREE.AnimationAction; activity?: THREE.AnimationAction; stage: THREE.Group; nextAction: number; phase: string; groundY:number; facing:number }>();
   const islandGroups = new Map<string, THREE.Object3D>();
   let settledSelection: string | null = null, lastSettled: string | undefined;
   let lifeTick = 0;
@@ -59,7 +66,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     }
   };
   const applyCamera = () => {
-    camera.position.copy(target).add(new THREE.Vector3(0, 26 - 8 * Math.min(1, Math.max(0, camera.zoom - 1)), 23)); camera.lookAt(target); camera.updateMatrixWorld();
+    const approach = Math.min(1,Math.max(0,camera.zoom-1));
+    const radius = 34-10*approach, pitch = .85-.27*approach+elevation;
+    camera.position.copy(target).add(new THREE.Vector3(Math.sin(azimuth)*Math.cos(pitch)*radius, Math.sin(pitch)*radius, Math.cos(azimuth)*Math.cos(pitch)*radius)); camera.lookAt(target); camera.updateMatrixWorld();
     const detailed = detailedNow();
     anchors?.(view.units.map((unit, index) => {
       const point = positions[index]!;
@@ -81,7 +90,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const depth = Math.max(9, ...positions.map(point => Math.abs(point.z) * 1.6 + 8));
     const halfHeight = Math.max(depth / 2, width / (2 * aspect));
     camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight;
-    zoomTo = focused ? halfHeight / Math.max(2.65, 3.2 / aspect) : 1;
+    zoomTo = focused ? halfHeight / Math.max(2.35, 3.05 / aspect) : 1;
     if (!animate || !loop || paused) {
       moving = false; target.copy(destination); camera.zoom = zoomTo; camera.updateProjectionMatrix(); applyCamera(); if (islandAssets.length) finishArrival(); loop?.wake(); return;
     }
@@ -142,12 +151,19 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       }
       if (unit.id === view.selected || (!view.selected && detailed.has(unit.id))) {
         const selectedGuides = unit.scene === 'garden' ? ['tumtum','mok'] : [learningGuide(unit.scene ?? 'unknown')];
-        selectedGuides.forEach((name,i) => {
+        selectedGuides.forEach(name => {
           const guide = name && guides.get(name);
           if (guide && name && !placed.has(name)) {
             placed.add(name); guide.root.visible = true;
-            guide.stage.position.set(x + (selectedGuides.length > 1 ? (i===0 ? -.65 : .9) : 0), .15, z + 1.35);
-            guide.stage.scale.setScalar(view.selected ? 1 : .78);
+            // Use the native world's protected foot positions, not an arbitrary
+            // foreground row. Keep people and props in the same metre scale.
+            const native = name==='wun' ? [-.8,.27,1.2,2.05] : name==='tumtum' ? [-.7,.27,1.7,2.1] : name==='tao' ? [-.45,.27,2.7,2] : [1.2,.9,1.2,1.25];
+            const island = islandAssets[islandNames.indexOf(islandName(unit))]!;
+            island.updateMatrix();
+            guide.stage.position.set(native[0]!,native[1]!,native[2]!).applyMatrix4(island.matrix).add(new THREE.Vector3(x,0,z));
+            guide.stage.scale.setScalar(island.scale.x*native[3]!/(name==='mok'?1.25:1.75));
+            guide.groundY=guide.stage.position.y; guide.facing=island.rotation.y;
+            guide.stage.rotation.y=guide.facing;
           }
         });
       }
@@ -179,7 +195,14 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     boat.position.y = boatY + pose.bob; boat.rotation.z = pose.bob * .2;
     guides.forEach((guide,name)=> {
       if (!actor.visible || !guide.root.visible) return;
-      if (name==='mok') { guide.stage.position.y = .15 + pose.bob * .5; guide.stage.rotation.y = pose.glance; }
+      if (name==='mok') { guide.stage.position.y = guide.groundY + pose.bob * .5; guide.stage.rotation.y = guide.facing+pose.glance; }
+      else {
+        // Turn toward the task, then acknowledge the visitor, without snapping
+        // the authored skeleton or restarting its idle at every frame.
+        const workingTurn = name==='tumtum' ? -.35 : name==='tao' ? .3 : -.18;
+        const facing = guide.facing+(guide.phase==='working' ? workingTurn : Math.sin(time*.35)*.06);
+        guide.stage.rotation.y = THREE.MathUtils.damp(guide.stage.rotation.y,facing,4,Math.min(.1,delta));
+      }
       if (guide.activity && time >= guide.nextAction && guide.phase === 'idle') {
         guide.phase = 'working'; guide.activity.reset().play(); if (guide.idle) guide.activity.crossFadeFrom(guide.idle,.5,false);
       }
@@ -190,7 +213,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   function dispose() {
     if (disposed) return; disposed = true; clearTimeout(timeout);
     guides.forEach(({root,mixer})=>{mixer.stopAllAction();mixer.uncacheRoot(root);});
-    light.shadow.dispose();
+    light.shadow.dispose(); environment.dispose();
     freeGeometry(); request.dispose(); loop?.dispose();
     if (!loop) { renderer.forceContextLoss(); renderer.dispose(); } canvas.remove();
   }
@@ -199,7 +222,16 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   request.promise.then(models => {
     if (disposed) return; clearTimeout(timeout);
     islandAssets = islandNames.map(name => {
-      const island = models[name].scene; island.traverse(object=>{if(object instanceof THREE.Mesh) {object.castShadow=true;object.receiveShadow=true;}});
+      const island = models[name].scene; island.traverse(object=>{if(object instanceof THREE.Mesh) {
+        object.castShadow=true;object.receiveShadow=true;
+        for (const material of Array.isArray(object.material) ? object.material : [object.material]) {
+          if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+          // Keep authored roughness/color and UVs. Grazing views of the garden
+          // soil need anisotropy, while character atlases retain their safe sampler.
+          if (material.map) material.map.anisotropy=Math.min(4,renderer.capabilities.getMaxAnisotropy());
+          if (/glow/i.test(material.name)) {material.emissive.copy(material.color);material.emissiveIntensity=.35;}
+        }
+      }});
       const size = new THREE.Box3().setFromObject(island).getSize(new THREE.Vector3());
       island.scale.multiplyScalar(4.7 / Math.max(.01, size.x, size.z)); island.position.y = 0; island.rotation.y = -Math.PI / 4; return island;
     });
@@ -213,7 +245,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       const activityName = name==='wun' ? 'count' : name==='tumtum' ? 'plant' : name==='tao' ? 'timetable' : '';
       const activityClip=asset.animations.find(c=>c.name===activityName);
       const activity=activityClip ? mixer.clipAction(activityClip).setLoop(THREE.LoopOnce,1) : undefined;
-      const guide={root,mixer,idle,wave,activity,stage,nextAction:1+guideNames.indexOf(name)*1.4,phase:'idle'};
+      const guide={root,mixer,idle,wave,activity,stage,nextAction:1+guideNames.indexOf(name)*1.4,phase:'idle',groundY:0,facing:0};
       mixer.addEventListener('finished',event=>{if(event.action===wave && wave) {idle?.reset().play().crossFadeFrom(wave,.5,false);guide.phase='idle';guide.nextAction=time+2;}});
       if(activity) {activity.clampWhenFinished=true; mixer.addEventListener('finished',event=>{if(event.action===activity) {idle?.reset().play().crossFadeFrom(activity,.55,false);guide.phase='idle';guide.nextAction=time+3.5;}});}
       guides.set(name,guide);
@@ -231,6 +263,13 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       if (selectionChanged || geographyChanged) frameView(selectionChanged);
       else { applyCamera(); loop?.wake(); }
     },
+    orbit(dx,dy) {
+      if (disposed || moving || !Number.isFinite(dx) || !Number.isFinite(dy)) return;
+      azimuth = THREE.MathUtils.clamp(azimuth + dx,-.7,.7);
+      elevation = THREE.MathUtils.clamp(elevation + dy,-.18,.18);
+      applyCamera(); loop?.wake();
+    },
+    resetCamera() { if (!disposed && !moving) { azimuth=0; elevation=0; applyCamera(); loop?.wake(); } },
     setPaused(value) { paused = value; loop?.idle(value ? null : life); if (value && moving) frameView(); }, dispose,
   };
 }

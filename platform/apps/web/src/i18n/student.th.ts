@@ -1,6 +1,13 @@
 import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
+  voyageOrbit: 'ลากเพื่อมองรอบ ๆ แล้วเลือกป้ายเกาะเพื่อเดินทาง',
+  voyageReset: 'คืนมุมมอง',
+  voyageLeft: 'มองซ้าย',
+  voyageRight: 'มองขวา',
+  voyageUp: 'มองขึ้น',
+  voyageDown: 'มองลง',
+  voyageVisit: 'ไปยังเกาะ',
   voyageGuide: 'เลือกเกาะ ล่องเรือเข้าไปใกล้ แล้วพบเพื่อนที่จะพาเรียนรู้ในแต่ละบทเรียน',
   voyageArriving: 'กำลังล่องเรือไปยังเกาะของคุณ…',
   moduleStories: {

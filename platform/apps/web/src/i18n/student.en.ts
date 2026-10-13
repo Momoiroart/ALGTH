@@ -1,4 +1,11 @@
 export const studentEn = {
+  voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
+  voyageReset: 'Reset view',
+  voyageLeft: 'Look left',
+  voyageRight: 'Look right',
+  voyageUp: 'Look up',
+  voyageDown: 'Look down',
+  voyageVisit: 'Visit island',
   voyageGuide: 'Choose an island, sail closer and meet the friend who will guide your lessons.',
   voyageArriving: 'Sailing to your island…',
   moduleStories: {

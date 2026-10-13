@@ -17,6 +17,7 @@ for (const row of records) {
   assert(['127.0.0.1', 'localhost', '[::1]'].includes(new URL(row.base).hostname));
   assert.deepEqual(row.errors, []); assert.deepEqual(row.mock.unexpected, []);
   assert.equal(row.overview.choices.length, 3); assert.equal(row.introduction.module, garden); assert.equal(row.introduction.arrived, 'true'); assert(row.introduction.text.length > 0);
+  if (row.mode === 'native') { assert(row.cameraControls.movedAnchors); assert(row.cameraControls.reset); assert(row.liveStory.ready); assert.equal(row.liveStory.guide, 'tumtum mok'); }
   assert.equal(row.lessonJourney.count, 20); assert.equal(row.lessonJourney.titles.length, 20);
   const href = new URL(row.lessonJourney.href); assert.equal(href.pathname, '/learn/courses'); assert.equal(href.searchParams.get('unit'), garden); assert.equal(href.searchParams.get('course'), course);
   assert(row.lessonJourney.lessonUrls.length > 0);
@@ -35,8 +36,8 @@ for (const row of records) {
   }
 }
 const entries = readFileSync(join(dir, 'manifest.jsonl'), 'utf8').trim().split('\n').map(JSON.parse);
-const steps = ['01-overview', '01b-living-overview', '02-garden-arrival', '02b-garden-introduction', '03-lesson-journey', '04-return-overview', '05-reduced-overview'];
-assert.equal(entries.length, 42); assert.equal(new Set(entries.map(row => row.file)).size, 42);
+const steps = ['01-overview', '01b-living-overview', '02-garden-arrival', '02b-garden-introduction', '03a-living-introduction', '03-lesson-journey', '04-return-overview', '05-reduced-overview'];
+assert.equal(entries.length, 48); assert.equal(new Set(entries.map(row => row.file)).size, 48);
 for (const project of Object.keys(sizes)) for (const locale of ['en', 'th']) for (const step of steps) assert.equal(entries.filter(row => row.file === `${project}/${step}-${locale}.png`).length, 1);
 const images = entries.map(row => {
   const path = resolve(dir, row.file); assert(!relative(dir, path).startsWith('..'));

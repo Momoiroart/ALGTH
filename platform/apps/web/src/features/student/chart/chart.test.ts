@@ -39,6 +39,15 @@ const path = (locale: 'en' | 'th' = 'en') => act(async () => root.render(createE
 })));
 
 describe('illustrated destinations and the story journey', () => {
+  it('keeps a readable story and lesson access when reduced motion replaces the living island', async () => {
+    rows = [{ ...lesson('posn-2560-q1', 'ready'), moduleId: 'e1310000-0000-4000-8000-000000000004' }];
+    await path();
+    expect(byClass(container, 'module-story-world')!.attributes['data-mode']).toBe('fallback');
+    expect(byClass(container, 'module-story-canvas')).toBeNull();
+    expect(byClass(container, 'module-story-pause')).toBeNull();
+    expect(byClass(container, 'module-story-copy')!.textContent).toContain(studentEn.moduleStories.meadow.story);
+    expect(byClass(container, 'module-story-start')!.attributes.href).toContain('/learn/lesson/posn-2560-q1');
+  });
   it('selects task-related original waypoints and leaves unknown content neutral', () => {
     expect(lessonWaypointKey('posn-2560-q1')).toBe('longan');
     expect(lessonWaypointKey('posn-2564-q1')).toBe('garden');
