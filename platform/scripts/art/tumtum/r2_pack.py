@@ -19,7 +19,7 @@ for name in ['poster.webp',*[c['image'] for c in manifest['clips'].values()]]:
  data=(assets/name).read_bytes();manifest['files'][name]={'bytes':len(data),'sha256':hashlib.sha256(data).hexdigest()}
 manifest['spriteSource']={'path':'apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb','sha256':report['sourceSha256'],'version':'revised r2','renderer':'scripts/art/tumtum/r2_render.py','mapping':{'idle':'idle','dig':'plant first half','plant':'plant second half','drip':'plant neutral tending gesture','fits':'fits','look':'look'}}
 manifest['fallback']='Lite/reduced motion use the revised still; animated sprite sheets are full motion only.'
-manifest['runtimeBytes']=sum(manifest['files'][n]['bytes'] for n in ['tumtum.glb','poster.webp',*[c['image'] for c in manifest['clips'].values()]])
+manifest['runtimeBytes']=sum(manifest['files'][n]['bytes'] for n in ['poster.webp',*[c['image'] for c in manifest['clips'].values()]])
 report['spriteBytes']=sum(manifest['files'][n]['bytes'] for n in ['poster.webp',*[c['image'] for c in manifest['clips'].values()]])
 assert report['spriteBytes']<=600000,report['spriteBytes']
 (assets/'manifest.json').write_text(json.dumps(manifest,indent=2)+'\n',newline='\n');(assets/'r2-verification.json').write_text(json.dumps(report,indent=2)+'\n',newline='\n')

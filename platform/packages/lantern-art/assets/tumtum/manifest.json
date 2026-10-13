@@ -625,18 +625,9 @@
     "top.webp": {
       "bytes": 11970,
       "sha256": "3d2580d4f4c67c11a52fe399603b34308002a438ac307283661fbe761ffa68ad"
-    },
-    "tumtum.blend": {
-      "bytes": 233322,
-      "sha256": "6f99962178c23f54a5d6539e1991c8d4df69617cfac65f065255953e4cf4e967"
-    },
-    "tumtum.glb": {
-      "bytes": 282900,
-      "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
     }
   },
-  "runtimeBytes": 504630,
-  "glbBytes": 282900,
+  "runtimeBytes": 221730,
   "spriteSource": {
     "path": "apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb",
     "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
@@ -649,6 +640,19 @@
       "drip": "plant neutral tending gesture",
       "fits": "fits",
       "look": "look"
+    }
+  },
+  "retired": {
+    "note": "The older-model GLB and its .blend moved to platform/art/legacy-inputs/lantern-art-tumtum (A8, 14 Oct 2026); the sprite sheets are rendered from characters-r2/tumtum.glb (spriteSource).",
+    "files": {
+      "tumtum.glb": {
+        "bytes": 282900,
+        "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
+      },
+      "tumtum.blend": {
+        "bytes": 233322,
+        "sha256": "6f99962178c23f54a5d6539e1991c8d4df69617cfac65f065255953e4cf4e967"
+      }
     }
   }
 }
