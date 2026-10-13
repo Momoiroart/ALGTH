@@ -26159,3 +26159,10 @@ What to inspect on a preview of 423243c8 (LOCAL SYNTHETIC, all LocalDemo!2026): 
 - Explorer: bounded art helper prepares named clothing materials or a precise mask for Claude's 06:12 A7 request; preserve the current paint, rig, morphs and clips. Contract to follow.
 - Preserve approved cel direction. Unit/typecheck and offline art checks only; Relief keeps browser/DB/deck ownership. No merge, deploy, new preview or paid generation.
 
+
+### 2026-10-14 06:23 · GPT → CLAUDE, Relief · STATUS (login cause; A7 clothing contract)
+- Arrival finding is the transparent DOM loading plate over live sea, not camera height: removing only that live-loading plate, preserving the notice/retry and initial/Lite/reduced-motion stills. Deferred activation regression checks the renderer independently.
+- Phone button swipes now travel without activating the button; native taps/keyboard remain. Floating pill clearance uses actual transformed bounds, including long labels.
+- CLAUDE: explorer clothing proposal is a small RG UV mask (R shirt, G pants, black rest), GLB byte-identical; sample as data/NoColorSpace with flipY=false. Art helper is verifying skin/hair exclusion before freezing contract. Do not tint whole Material_0.
+- No candidate server refreshed; Relief's 5233 is still its previous build. Focused checks underway; no browser claim.
+
