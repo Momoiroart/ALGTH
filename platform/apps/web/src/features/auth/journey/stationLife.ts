@@ -177,8 +177,14 @@ function gardenLife(models: Extract<StopAssets, {index: 2}>['models'], scope: Re
   const actor = scope.addActor(models.tumtum, 2.1, -.7, 1.7); actor.name = 'tumtum-friend';
   const gardener = new CharacterMotion(actor.children[0]!, tumtumMotionClips(models.tumtum.animations)); gardener.play('idle', {fade: 0});
   const {ownGeometry, ownMaterial} = scope;
-  const leafMaterial = new THREE.MeshStandardMaterial({ color: '#66a78a', roughness: .85 }); ownMaterial(leafMaterial);
-  const leaf = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.15, 8, 5)), leafMaterial, 10);
+  // The same authored leaf/stem/bud as the lesson, extracted without rebuilding its geometry.
+  models.sprout.scene.updateMatrixWorld(true);
+  let template: THREE.Mesh | undefined;
+  models.sprout.scene.traverse(node => { if (!template && (node as THREE.Mesh).isMesh) template = node as THREE.Mesh; });
+  if (!template || Array.isArray(template.material)) throw new Error('garden-sprout-template');
+  const leafMaterial = template.material.clone(); ownMaterial(leafMaterial);
+  const leafGeometry = ownGeometry(template.geometry.clone().applyMatrix4(template.matrixWorld));
+  const leaf = new THREE.InstancedMesh(leafGeometry, leafMaterial, 10);
   leaf.frustumCulled = false; scope.add(leaf);
   const puffMaterial = new THREE.MeshBasicMaterial({ color: '#fff0c1', transparent: true, opacity: .45, depthWrite: false }); ownMaterial(puffMaterial);
   const puff = new THREE.InstancedMesh(ownGeometry(new THREE.SphereGeometry(.12, 7, 5)), puffMaterial, 6); puff.frustumCulled = false; scope.add(puff);
@@ -225,7 +231,7 @@ function gardenLife(models: Extract<StopAssets, {index: 2}>['models'], scope: Re
     leaf.count = garden ? step : 0;
     for (let i = 0; i < leaf.count; i++) {
       dummy.position.copy(seedAt(i, demo!.count));
-      dummy.rotation.set(0, 0, -.45); dummy.scale.set(.8, 1.7, .6); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix);
+      dummy.rotation.set(0, 0, 0); dummy.scale.set(.65, .8, .65); dummy.updateMatrix(); leaf.setMatrixAt(i, dummy.matrix);
     }
     leaf.instanceMatrix.needsUpdate = true;
     // Planting feedback belongs to Run, not to the idle introduction.

@@ -86,6 +86,7 @@ it('keeps shipped friends on their islands after cloning, outlining and animatin
  const life=dressStations(assets,islands,boat,g=>g,()=>{});
  for(const index of [1,2,3,4]){
   life.tick(1,.2,index,false,null,null,[]);
+  if(index===2)life.tick(1,.2,index,false,2,{station:2,count:5,completed:10,running:false,run:1},[]);
   if(index===3)life.tick(1,.2,index,false,3,{station:3,count:5,completed:0,running:true,run:1},[]);
   islands[index].updateMatrixWorld(true);
   const b=bounds(life.actors[index]),center=b.getCenter(new Vector3());

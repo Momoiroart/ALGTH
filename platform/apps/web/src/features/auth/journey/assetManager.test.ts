@@ -168,7 +168,7 @@ it('releases prefetched bytes at the local timeout even before activation', asyn
   vi.useFakeTimers();
   try {
     h.manager.prepare(2); await settle();
-    expect([...containers].map(container => container.length)).toEqual([2]);
+    expect([...containers].map(container => container.length)).toEqual([3]);
     vi.advanceTimersByTime(20_000);
     expect([...containers].map(container => container.length)).toEqual([0]);
     await expect(h.manager.activate(2)).rejects.toThrow('superseded');

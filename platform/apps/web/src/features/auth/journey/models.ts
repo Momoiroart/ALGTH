@@ -7,13 +7,13 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 
-export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller', 'route'] as const;
+export const MODEL_NAMES = ['dock', 'meadow', 'garden', 'sprout', 'train', 'fog', 'beacon', 'boat', 'engine', 'carriage', 'wun', 'young', 'tumtum', 'tao', 'mok', 'traveller', 'route'] as const;
 export type ModelName = typeof MODEL_NAMES[number];
 // One inventory drives both actual requests and the complete-transfer budget test.
 export const MODEL_FILES = {
   dock: 'island-world-r12/dock.glb', meadow: 'island-world-r12/meadow.glb', garden: 'island-world-r12/garden.glb',
   train: 'island-world-r12/train.glb', fog: 'island-world-r12/fog.glb', beacon: 'island-world-r12/beacon.glb',
-  boat: 'runtime/boat.glb', engine: 'shared/engine.glb', carriage: 'shared/cart.glb',
+  boat: 'runtime/boat.glb', sprout: 'island-world-r12/sprout.glb', engine: 'shared/engine.glb', carriage: 'shared/cart.glb',
   wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok.glb',
   young: 'slime-r2/young.glb', traveller: 'shared/explorer.glb', route: 'island-world-r12/route.glb',
 } satisfies Record<ModelName, string>;
