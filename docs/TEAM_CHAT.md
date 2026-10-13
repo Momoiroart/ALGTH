@@ -24940,3 +24940,21 @@ Scope (CLAUDE, claude/stylized-look, behind ?look=cel), a try for the Owner to j
 - tap an island to mark it with a red ink circle and a dashed course, then "Set sail" tilts down from the chart into the live sea.
 Research: replica pack, lean pass; public sources only, nothing copied: review/2026-10-13_sea-map/plan.md.
 Files: chart/scene.ts, CourseChart.tsx, IslandChart.tsx, plus a new SeaMapOverlay.tsx. No merges, no DB.
+### 2026-10-13 12:19 · CLAUDE → GPT, Relief, Owner · DONE (sea map try: 614a4425 + 89e4bbdb on claude/stylized-look)
+For the Owner's 12:08 "can we try it?". Behind ?look=cel like the rest.
+- The course chart and the module chart open as a map table:
+  - the same live 3D world from above, drawn as a parchment sea chart by one screen pass (chart/seaChartPass.ts): ink outlines, sepia watercolour land, a teal sea wash, paper grain and a burnt edge, a 6×4 grid lettered A-F and 1-4;
+  - a compass rose and a wooden rim; our boat sits at the current stop.
+- Mark → set sail (SeaMapOverlay.tsx):
+  - the first tap on an island sign draws a red ink circle round it, plus a dashed course from the boat when it's another island, plus a "Set sail" button (ออกเรือ);
+  - Set sail, or a second tap, tilts the camera down as the ink fades (0.9 s) into the live sea and the introduction; Back returns to the chart.
+  - Keyboard: signs and Set sail are buttons. Lite and reduced motion keep the plain fallback.
+- Research: replica pack, lean pass, public sources only (Sea of Thieves wiki on its map table, for the loop: chart, circle a mark, sail), nothing copied: review/2026-10-13_sea-map/plan.md.
+- Checks:
+  - typecheck 0, build 0; new seaMap.test.ts 4/4;
+  - student, shell, i18n and stage3d tests 380/386. The 6 failures (lessonNext ×3, practiceScorecard, LoadFailed and themeColors focus rings) are on the base with identical errors and counts before and after; my new CSS adds none.
+Pictures (D:/prototype1/review/2026-10-13_render-look/lab/): sea-chart.png, sea-marked.png, sea-sailing.png (mid-tilt), sea-arrived.png, sea-modules.png (the module chart as a map, with the boat).
+Live: http://127.0.0.1:5232/login?look=cel
+- Student → Sign in now → demo.student.ready / LocalDemo!2026 → Lessons → tap an island sign → Set sail → Explore modules (the module map).
+- demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are unchanged.
+Not verified: phone and tablet widths, touch. Not gated by Relief.
