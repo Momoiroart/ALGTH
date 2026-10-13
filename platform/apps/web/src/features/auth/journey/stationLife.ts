@@ -70,6 +70,19 @@ function motion(asset: GLTF, actor: THREE.Group) {
  * index buffers); null when the model has no such part, and the boat stays as it was.
  */
 export function splitOar(model: THREE.Object3D, own: <T extends THREE.BufferGeometry>(g: T) => T) {
+  // Authored craft names its hinge explicitly: ropes and fenders are never mistaken for the oar.
+  const authored = model.getObjectByName('BoatOarPivot');
+  if (authored) {
+    let oar: THREE.Mesh | undefined;
+    authored.traverse(node => { if (!oar && (node as THREE.Mesh).isMesh) oar = node as THREE.Mesh; });
+    if (!oar) return null;
+    const baseY = authored.rotation.y, baseZ = authored.rotation.z, side = authored.position.x < 0 ? -1 : 1;
+    return { oar, row(seconds: number, rowing: boolean, delta: number) {
+      const phase = seconds * Math.PI * 2 / 1.4, k = 1 - Math.exp(-delta * 8);
+      authored.rotation.y += (baseY + (rowing ? Math.sin(phase) * .42 : 0) - authored.rotation.y) * k;
+      authored.rotation.z += (baseZ + (rowing ? Math.max(0, Math.cos(phase)) * .16 * side : 0) - authored.rotation.z) * k;
+    } };
+  }
   let mesh: THREE.Mesh | undefined; model.traverse(node => { if (!mesh && (node as THREE.Mesh).isMesh) mesh = node as THREE.Mesh; });
   const source = mesh?.geometry; const position = source?.attributes.position;
   if (!mesh || !source || !position || Array.isArray(mesh.material)) return null;

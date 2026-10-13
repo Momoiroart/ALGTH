@@ -26,19 +26,27 @@
       ]
     },
     {
-      "source": "environment/boat.glb",
-      "sourceSha256": "71b42a8802a497686c4bf331e1180c5a6a79fcb617b53a19adccbc308e7a69bf",
+      "source": "platform/art/boat-a3/boat-low-editable.blend",
+      "sourceSha256": "f4a924d0985adf358642b0290c5b1ced3ad3a209370538c10acea65e3edb3e59",
       "file": "boat.glb",
-      "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48",
-      "bytes": 21908,
-      "triangles": 1772,
-      "primitives": 2,
-      "keepNamedNodes": false,
+      "sha256": "56c36c9baf04ebd382a3a63279141ae0a7988f5e82b389410d05353b8ed6da96",
+      "bytes": 25780,
+      "triangles": 1792,
+      "primitives": 3,
+      "keepNamedNodes": true,
       "clips": [],
       "extensions": [
         "KHR_mesh_quantization",
-        "EXT_meshopt_compression",
-        "KHR_texture_basisu"
+        "EXT_meshopt_compression"
+      ],
+      "flags": [
+        "-cc",
+        "-kn",
+        "-si",
+        "0.25",
+        "-se",
+        "0.05",
+        "-sp"
       ]
     },
     {
