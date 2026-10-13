@@ -19,7 +19,7 @@ export type ChartScene = { update(view: ChartView): void; setPaused(paused: bool
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void,
   /** paper: the overview drawn as the sea chart (the course chart); the module chart marks and sails on the live sea. */
-  options: { paper?: boolean; freeNavigation?: boolean } = {}): ChartScene {
+  options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void } = {}): ChartScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
@@ -115,6 +115,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const safePitch = THREE.MathUtils.clamp(pitch, .2, 1.45);
     const centre = target.clone().add(panOffset);
     camera.position.copy(centre).add(new THREE.Vector3(Math.sin(azimuth)*Math.cos(safePitch)*radius, Math.sin(safePitch)*radius, Math.cos(azimuth)*Math.cos(safePitch)*radius)); camera.lookAt(centre); camera.updateMatrixWorld();
+    options.onHeading?.(azimuth);
     const detailed = detailedNow();
     anchors?.(view.units.map((unit, index) => {
       const point = positions[index]!;

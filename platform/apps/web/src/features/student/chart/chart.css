@@ -106,11 +106,14 @@
 
 /* Course map navigation stays in the shoreline, outside island hit targets. */
 .course-map-canvas{touch-action:none}
+.course-map-canvas[data-navigation=pan]{touch-action:pan-y}
 .course-map-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .course-map-modes{display:flex;gap:4px}
 .course-map-modes button{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid #567579;border-radius:8px;background:#fff8e9;color:#244b50;cursor:pointer}
 .course-map-modes button[aria-pressed=true]{background:#244b50;color:#fff8e9}
-.course-map-modes button:focus-visible{outline:3px solid #6341b0;outline-offset:2px}
+.course-map-modes button:focus-visible{outline:3px solid var(--color-primary,#6341b0);outline-offset:2px}
 .course-chart .module-voyage-world{--voyage-tools-height:132px}
 .course-chart .sea-map-ink{bottom:var(--voyage-tools-height)}
-@container(max-width:500px){.course-chart .module-voyage-world{--voyage-tools-height:176px}.course-map-tools{align-self:stretch;justify-content:space-between;gap:8px}.course-map-tools .voyage-camera-controls{margin-left:auto}}
+@container(max-width:500px){.course-chart .module-voyage-world{--voyage-tools-height:196px}.course-map-tools{align-self:stretch;justify-content:space-between;gap:8px}.course-map-tools .voyage-camera-controls{margin-left:auto}}
+
+.sea-map-columns[hidden],.sea-map-rows[hidden]{display:none}

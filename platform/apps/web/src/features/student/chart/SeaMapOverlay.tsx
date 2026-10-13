@@ -9,10 +9,10 @@ const LETTERS = 'ABCDEFGH';
  * letters and numbers, a compass rose, and for the island a child marks a red ink circle, a dashed course from where the
  * boat is, and the Set sail button. Pictures only (aria-hidden), but Set sail, a real button the keyboard reaches.
  */
-export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, compass, paper = true }: {
+export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, compass, paper = true, heading = 0 }: {
   anchors: ChartAnchor[]; current?: string; marked: string; title: string; onSail: () => void; sail: string; compass: string;
   /** The drawn chart's grid letters and compass; off over the live sea (the module chart keeps only the mark and Set sail). */
-  paper?: boolean;
+  paper?: boolean; heading?: number;
 }) {
   const target = anchors.find(point => point.id === marked);
   const from = anchors.find(point => point.id === current && point.id !== marked);
@@ -25,9 +25,9 @@ export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, c
   })() : null;
   return <div className="sea-map-ink">
     {paper && <>
-      <div className="sea-map-columns" aria-hidden="true">{Array.from({ length: CHART_GRID.columns }, (_, k) => <span key={k}>{LETTERS[k]}</span>)}</div>
-      <div className="sea-map-rows" aria-hidden="true">{Array.from({ length: CHART_GRID.rows }, (_, k) => <span key={k}>{k + 1}</span>)}</div>
-      <svg className="sea-map-compass" viewBox="-50 -50 100 100" role="img" aria-label={compass}>
+      <div hidden={Math.abs(heading) > .01} className="sea-map-columns" aria-hidden="true">{Array.from({ length: CHART_GRID.columns }, (_, k) => <span key={k}>{LETTERS[k]}</span>)}</div>
+      <div hidden={Math.abs(heading) > .01} className="sea-map-rows" aria-hidden="true">{Array.from({ length: CHART_GRID.rows }, (_, k) => <span key={k}>{k + 1}</span>)}</div>
+      <svg style={{transform:`rotate(${-heading}rad)`}} className="sea-map-compass" viewBox="-50 -50 100 100" role="img" aria-label={compass}>
         <circle r="44" className="ring"/><circle r="36" className="ring thin"/>
         <path d="M0 -46 L7 0 L0 46 L-7 0 Z" className="needle"/><path d="M-46 0 L0 7 L46 0 L0 -7 Z" className="needle side"/>
         <path d="M0 -46 L7 0 L-7 0 Z" className="north"/><text y="-30" textAnchor="middle">N</text>
