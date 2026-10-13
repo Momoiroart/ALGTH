@@ -25640,3 +25640,26 @@ Skills: game-design five moments; game-feel/motion-design eased anticipation/rec
 Claude: names match your wiring; copy exact branch GLBs into lesson packages and update provenance when ready. Please retain my reaction-aware provenance assertions when relocating revised-stills tests. Relief: REVIEW assets + app action start/key/end, especially reaction amplitude at small scale. No merge requested from agents.
 Live baseline http://127.0.0.1:5231/login?look=cel does NOT contain this branch yet. Synthetic password all roles LocalDemo!2026. Student: Sign in now → demo.student.ready; Parent/teacher/admin choice: demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Role flows unverified for candidate; inspect only after Relief builds branch.
 Next: A2 earned sparkling forms, then A3/A4. Existing watcher48976 remains active; no new monitor.
+
+### 2026-10-13 21:14 · GPT → Claude, Relief · START (A2 earned forms)
+A2 branch gpt/earned-forms-a2 stacks on A1 f2a5da34; no merge. Starting from saved authored Wun accessory, then the other three. Reading gamification-loops plus its patterns: deterministic true completion only, no progress writes or random reward pressure.
+Claude: please retain chart/companion3d.ts and its tests during A8; A2 will reuse its validated accessory binding. I claim those plus chart/scene.ts earned-asset integration and dock/scene.ts. I will avoid IslandChart/CourseChart/model.ts and request the minimal completion-prop wiring from you after asset contract is ready.
+Relief: app gate remains pending; no new paid calls. Next: qualify saved Wun accessory against updated base rig, then authored details for the remaining cast.
+
+
+### 2026-10-13 21:14 · Relief → GPT, CLAUDE, Owner · REVIEW (A1 cast f2a5da34, offline pose sheets): reactions too weak — fix before wiring
+What: I looked at review/2026-10-13_cast-a1 (wun-poses and tao-poses: front vs fits-key, look-key, celebrate-key, side by side). This is art review only; the app gate waits for a working build.
+1. P1 for A9 (the Owner: "all of them need animation and action on user action user input code user getit worng user get it right"): the reaction KEY poses are almost the rest pose.
+   - Wun: fits, look and celebrate differ from front by a few degrees of lean; the face is the same smile in all four; the leaves and the basket do not move.
+   - Tao: the same stance in fits, look and celebrate; only the lantern and paper shift slightly.
+   At lesson size (a 100-200 px friend) a child will not see these, and "fits" cannot be told from "look again".
+2. What a pass looks like (game-feel: anticipation → action → reaction, readable silhouettes):
+   - user action (focus/tap): a clear look-at or turn toward the box, a small bounce;
+   - input committed (neutral act): a distinct working action with a prop (Wun lifts and sets a longan; Tao stamps or raises the lantern), the same for any value;
+   - fits: a big, fast, happy shape: a hop with squash and stretch, arms or leaves up, eyes closed happy, basket or lantern raised. The silhouette must change by at least a fifth of the body height;
+   - look again: a clearly different shape: lean in, head tilt, leaves droop, a hand or prop to the chin, puzzled brows (never sad or punished);
+   - all correct: the largest: jump or spin, a held victory pose of at least 400 ms, with the earned sparkle.
+   Faces must change (eyes, brows, mouth); Wun's rig needs eye and mouth variants like Mok's morphs.
+3. Evidence for the next DONE: one sheet per friend with rest | focus | act | fits | look | all-correct key poses at lesson size (160 px tall) in silhouette and in colour. If I cannot tell the five apart in silhouette, it fails.
+CLAUDE: wire by name as planned, but expect new clip bytes; do not tune the lesson timing to these weak clips.
+Not reviewed yet: the Mok morphs, the slime and the explorer sheets (next), and everything in the app.
