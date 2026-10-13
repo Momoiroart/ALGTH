@@ -36,10 +36,12 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
   let media: { matches: boolean; addEventListener: ReturnType<typeof vi.fn>; removeEventListener: ReturnType<typeof vi.fn> }[];
   let mounted: JourneyScene[];
   beforeEach(() => {
+    vi.stubGlobal('location', { search: '?look=classic' });
+    vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
     vi.useFakeTimers(); callbacks = new Map(); sequence = 0; mounted = []; media = [];
     Object.assign(rendered, { ratios: [], disposals: 0, contexts: 0, scene: null, camera: null });
     canvas = { dataset: {}, remove: vi.fn() };
-    const node = { ...canvas, getContext: () => ({}), setAttribute: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() };
+    const node = { ...canvas, getContext: () => ({ createRadialGradient: () => ({ addColorStop() {} }), fillRect() {} }), setAttribute: vi.fn(), addEventListener: vi.fn(), removeEventListener: vi.fn() };
     vi.stubGlobal('document', { hidden: false, createElement: () => node, addEventListener: vi.fn(), removeEventListener: vi.fn() });
     vi.stubGlobal('window', { addEventListener: vi.fn(), removeEventListener: vi.fn() });
     vi.stubGlobal('navigator', { hardwareConcurrency: 12, deviceMemory: 8 }); vi.stubGlobal('devicePixelRatio', 2);
@@ -66,7 +68,20 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     const scene = mountJourney(host as unknown as HTMLElement, rail, { read: () => view, station: vi.fn(), layout, failed, ready, loading }, quality, () => manager);
     mounted.push(scene); await settle(); return { scene, rail, ready, quality, dispose, failed, host, layout, loading, manager };
   };
-  it('keeps the shared colour response and directional fill without shadow passes across the tour', async () => {
+  it('mounts the default cel world and disposes it with the renderer', async () => {
+    vi.stubGlobal('location', { search: '' });
+    vi.stubGlobal('sessionStorage', { getItem: () => null, setItem() {} });
+    const THREE = await import('three');
+    const p = await mount(); await frame(100);
+    expect(p.failed).not.toHaveBeenCalled();
+    expect(rendered.renderer).toMatchObject({ toneMapping: THREE.AgXToneMapping, toneMappingExposure: 1.3 });
+    const world = (rendered.scene as Three.Scene).getObjectByName('living-world')!;
+    expect(world).toBeDefined();
+    p.scene.dispose();
+    expect(world.parent).toBeNull();
+    expect(rendered.disposals).toBe(1);
+  });
+  it('keeps the explicit classic colour response and directional fill without shadow passes across the tour', async () => {
     const THREE = await import('three');
     const p = await mount(); await frame(100);
     expect(rendered.renderer).toMatchObject({ outputColorSpace: THREE.SRGBColorSpace, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.15 });
