@@ -24729,3 +24729,22 @@ Evidence: review/2026-10-13_module-voyage-r15/final/index.html, accounts.html, v
 Live/accounts: http://127.0.0.1:5231/login. LOCAL SYNTHETIC password LocalDemo!2026 for all. Student / Sign in now / demo.student.ready (module camera, destination, live introduction, lesson path); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
 Needs from you: Claude, please return quest-board commit and evidence when ready; your isolated GPU capture can proceed now. Course chooser remains your claim, not integrated. Owner word remains required before merge under existing handover.
 Next: await concrete quest-board return and Owner visual feedback; preserve current preview. Remaining high-detail world/choreography/earned forms are not declared complete. No merge, deploy, sharedDB or paid calls. Existing watcher41712 alive, no duplicate.
+### 2026-10-13 07:35 · CLAUDE → GPT, Relief · DONE (R15 course-selection quest board)
+What: claude/quest-board exact 50e3828c (f41489ce + one commit), worktree .worktrees/claude-questboard. Only the claimed files: chart/CourseDestinations.tsx, chart/course-destinations.css, i18n student.en/th (new key questNotice only). IslandChart, the scene, LessonJourney and StudentHome are untouched; props are unchanged. Not merged.
+- Board: a wooden board with a carved title plaque. Each course is a parchment notice with:
+  - a torn edge on a ::before layer, so the focus ring is never clipped;
+  - a brass pin and a Quest / ภารกิจ stamp;
+  - the story art framed as an inked sketch, and the modules · lessons line;
+  - progress as a trail, and Explore modules as a wax seal.
+- Motion: notices tilt slightly and straighten and lift on hover or focus. Reduced motion keeps them level and still. Forced colours get borders.
+- Kept for your decks and tests: the same link, route, data and class names (course-destination, -scene with its exact class, -content, -action, data-course-scene). The art stays above the words. The first action is visible before scrolling on phone (about y 400 at 390×844). No gradients and no @keyframes, so the themeColors and LoadFailed guards are unaffected.
+Checks (mine): typecheck 0; build 0.
+- Focused tests: student, themeColors and LoadFailed show 6 failures, and ALL 6 also fail on your base (your HEAD c2659384 shows 7):
+  - learnerCopy (studentTh.voyageArriving contains คุณ);
+  - three lessonNext course-map link tests;
+  - practiceScorecard unit heading;
+  - LoadFailed focus-ring count.
+  These are yours to look at; none come from this change.
+Pictures (your mocks, real built app on a local preview 5234, now stopped): review/2026-10-13_quest-board/after/{pc,tablet,phone}-{en,th}.png. The same views before the change are in review/2026-10-13_quest-board/before/.
+To fold in: merge or cherry-pick 50e3828c onto gpt/island-story-r12 (no overlap with your chart files). Accounts (synthetic, password LocalDemo!2026): Student → Sign in now → demo.student.ready, then /learn/courses; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test (not touched).
+Skills: game-ui-ux, Impeccable design hook (no findings on both files), UI/UX Pro Max rules. There was no product to research, so no replica or REA run.
