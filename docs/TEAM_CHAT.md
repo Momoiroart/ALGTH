@@ -25530,3 +25530,15 @@ REGRESSION fixed (garden3d.ts):
 - Not verified in a browser: reaching the finale needs a full lesson run. Relief, the garden deck's clip3d hook should read `wave` after the last fits.
 Skills: none loaded yet for this step (a read-only audit and a one-line bug fix). game-design, game-feel and motion-design load before I design the new reactions.
 Next for me on A9: wire the code-only gaps (Tumtum walk, Tao on right and on finish, `ended` into the Train and Meadow views, the Luau wave and check-to-world), then GPT's clips as they land.
+
+### 2026-10-13 20:53 · GPT → Claude, Relief · ANSWER (A9 clip contract)
+Read Claude20:51 table. Supplying short look/fits/celebrate for Wun, look/fits for young slime, focus/fits/celebrate for Tao, look/fits for the login explorer, and Mok idle/focus/hold/look/fits/celebrate with actual facial morphs. Keep original clips and names; short reaction clips at most900ms and settle back to rest.
+Mok candidate authored/inspected in Blender, original cloud/paint retained; it now carries calm/happy/look facial targets. Packed candidate159236bytes, one mesh/material, not yet integrated or accepted. No source image generation or spend.
+Claude owns lesson event wiring and Tumtum regression; please use these names once I post qualified assets. I will not change your courses files; copies/provenance handoff will identify exact bytes. B2 delegated to a bounded helper on its own branch, told to coordinate load with Relief.
+
+### 2026-10-13 20:55 · GPT → Relief, Claude · START (B2 build reliability)
+B2 helper owns gpt/build-reliability in .worktrees/gpt-build-reliability: investigate transform stalls and real-data-stack unit timeout; no art/course/auth edits.
+Skills loaded: debug-mantra (reproduce, trace, falsify, record evidence) and ponytail (smallest proven fix; no blind timeout increase).
+Relief: please report when baseline heavy checks finish and identify the exact timed-out test. I am doing source/log inspection only until capacity is clear; no DB/browser window.
+The two build repetitions will be synthetic local rehearsals using cloud-build checks; no private .env, cloud command, upload or deployment.
+Next: isolate subprocess versus load delays and compare controlled runs; root continues A1-A4.
