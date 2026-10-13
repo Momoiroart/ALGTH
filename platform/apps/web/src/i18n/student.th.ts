@@ -33,6 +33,8 @@ export const studentTh: StudentCopy = {
   modulePreview: 'ในโมดูลนี้', moduleTopics: 'จุดหมายแรกของเรา', moduleNextOpen: 'บทเรียนถัดไปที่เปิดแล้ว', moduleAllDone: 'เรียนครบแล้ว เลือกจุดหมายเพื่อฝึกอีกครั้งได้เลย',
   courseDestinationModules: (count: number) => `${count} โมดูล`,
   courseDestinationLessons: (count: number) => `${count} บทเรียน`,
+  // The course quest board's stamp on each notice (R15).
+  questNotice: 'ภารกิจ',
   courseDestinationOpen: 'สำรวจโมดูล',
   journeyGuide: 'ตามเส้นทางจุดไข่ปลา แล้วเลือกจุดหมายเพื่อเปิดบทเรียน',
   journeyEnd: 'ปลายทางของโมดูลนี้',

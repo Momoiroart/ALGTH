@@ -31,6 +31,8 @@ export const studentEn = {
   modulePreview: 'Inside this module', moduleTopics: 'Your first stops', moduleNextOpen: 'Next open lesson', moduleAllDone: 'All lessons completed — choose a stop to practise again.',
   courseDestinationModules: (count: number) => `${count} ${count === 1 ? 'module' : 'modules'}`,
   courseDestinationLessons: (count: number) => `${count} ${count === 1 ? 'lesson' : 'lessons'}`,
+  // The course quest board's stamp on each notice (R15).
+  questNotice: 'Quest',
   courseDestinationOpen: 'Explore modules',
   journeyGuide: 'Follow the dotted route. Choose a stop to open its lesson.',
   journeyEnd: 'End of this module',

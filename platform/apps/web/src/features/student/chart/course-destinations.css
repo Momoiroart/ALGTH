@@ -1,32 +1,82 @@
-.course-destinations{--destination-ink:#244b50;--destination-paper:#fffaf0;color:var(--color-ink)}
-.course-destinations-heading{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:4px 0 28px}
-.course-destinations-heading h2{font-size:clamp(1.6rem,2.8vw,2.2rem);line-height:1.3;margin:0;text-wrap:balance}
-.course-destinations-heading p{color:var(--color-muted);line-height:1.65;margin:8px 0 0;max-width:56ch}
-.course-destinations-compass{flex-shrink:0;color:#617e79;margin-right:8px}
-.course-destinations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px;list-style:none;padding:0;margin:0;max-width:1320px}
-.course-destinations-grid>li{min-width:0}
-.course-destination{--destination-sea:#d7e8df;--destination-wake:#abcabc;--destination-route:#658a7d;display:flex;flex-direction:column;position:relative;height:100%;overflow:hidden;border-radius:16px;background:var(--destination-paper);color:var(--destination-ink);text-decoration:none;box-shadow:0 10px 30px #34474012;isolation:isolate;scroll-margin-block:110px;transition:box-shadow 200ms ease-out}
-.course-destination[data-tone=harbour]{--destination-sea:#d5e6ed;--destination-wake:#abcad8;--destination-route:#658994;--destination-ink:#244c5f}
-.course-destination-scene{position:relative;display:block;aspect-ratio:1.5;background:var(--destination-sea);overflow:hidden}
-.course-destination-content{display:flex;flex-direction:column;flex:1;padding:20px 24px 24px}
-.course-destination-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.course-destination-title{font-weight:800;font-size:clamp(1.25rem,2vw,1.65rem);line-height:1.4;overflow-wrap:anywhere;text-wrap:balance}
-.course-destination-summary{display:block;max-width:57ch;margin-top:8px;font-size:.95rem;line-height:1.65;color:var(--destination-ink)}
-.course-neutral-art{position:absolute;left:calc(50% - 60px);top:calc(50% - 60px);color:var(--destination-ink)}
-.course-destination-details{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:8px;font-size:.9rem;line-height:1.5;color:var(--destination-ink)}
-.course-destination-details>span+span{position:relative}.course-destination-details>span+span::before{content:'';position:absolute;left:-11px;top:calc(50% - 2px);width:3px;height:3px;border-radius:50%;background:currentColor}
-.course-destination-progress{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:.83rem;font-variant-numeric:tabular-nums;line-height:1.5}
-.course-destination-track{display:block;flex:1;height:5px;background:#d7dfd7;border-radius:10px;overflow:hidden}.course-destination-track>span{display:block;width:var(--course-completion);height:100%;border-radius:inherit;background:var(--destination-ink)}
-.course-destination-progress>span:last-child{flex-shrink:0}
-.course-destination-content .course-destination-progress{margin-top:auto;padding-top:22px}
-.course-destination-action{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;min-height:44px;box-sizing:border-box;border-radius:8px;background:#e9e1f7;color:#563296;font-weight:800;font-size:.85rem;line-height:1.5}
-.course-destination-action svg{flex-shrink:0;transition:transform 200ms ease-out}
-.course-destination:focus-visible{outline:3px solid var(--color-primary);outline-offset:5px}
-.course-destination:hover{box-shadow:0 14px 34px #34474026}
-.course-destination:is(:hover,:focus-visible) .course-destination-action svg{transform:translateX(4px)}
-.course-destination ::selection{background:var(--destination-ink);color:var(--destination-paper)}
-@media(max-width:700px){.course-destinations-grid{grid-template-columns:minmax(0,1fr);gap:24px}.course-destinations-heading{gap:12px;margin-bottom:22px}.course-destinations-compass{width:36px;height:36px;margin-right:0}.course-destination-content{padding:16px 18px 20px}.course-destination-title{font-size:1.35rem}.course-destination-scene{aspect-ratio:1.5}.course-destination-progress{margin-top:18px}}
-@media(prefers-reduced-motion:reduce){.course-destination,.course-destination-action svg{transition:none}.course-destination:is(:hover,:focus-visible) .course-destination-action svg{transform:none}}
-@media(forced-colors:active){.course-destination{border:1px solid CanvasText}.course-destination-track{border:1px solid CanvasText}.course-destination-track>span{background:Highlight}.course-destination-action{border-color:CanvasText}}
+/* The course quest board (R15): parchment notices pinned to a wooden board. Solid colours and inset shadows only (no
+   background gradient: themeColors.test checks every gradient in both themes), no @keyframes; the paper's torn edge is
+   on a ::before layer so it never clips the link's focus ring. */
+.course-destinations{--board-wood:#7b5535;--board-rim:#5a3b22;--paper:#f6ead0;--paper-edge:#d9bf8c;--paper-ink:#3b2716;--paper-muted:#5a4229;
+  --seal:#7a3226;--seal-ink:#fff7e8;--trail:#e3d1aa;--trail-fill:#5d8a57;color:var(--color-ink)}
+.course-destinations-heading{display:flex;flex-direction:column;align-items:flex-start;gap:10px;margin:4px 0 26px}
+.quest-board-plaque{display:inline-block;padding:10px 26px 12px;border-radius:12px;background:var(--board-rim);color:#fff3dc;
+  box-shadow:inset 0 0 0 3px #7d5634,inset 0 -4px 0 #4a2f1a,0 6px 14px #2b1a0d33}
+.quest-board-plaque h2{margin:0;font-family:var(--font-display);font-size:clamp(1.5rem,2.6vw,2.1rem);line-height:1.3;letter-spacing:.01em;text-wrap:balance}
+.course-destinations-heading p{color:var(--color-muted);line-height:1.65;margin:0;max-width:56ch}
 
+/* The board itself. */
+.course-destinations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(28px,3.4vw,48px);list-style:none;margin:0;
+  max-width:1320px;padding:clamp(34px,4vw,56px) clamp(20px,3.2vw,44px) clamp(30px,3.6vw,48px);border-radius:20px;background:var(--board-wood);
+  box-shadow:inset 0 0 0 7px var(--board-rim),inset 0 10px 26px #2b170955,inset 0 -10px 22px #2b170940,0 14px 30px #2b1a0d2e}
+.course-destinations-grid>li{min-width:0}
+
+/* One notice: the paper is the ::before layer (torn edge, warm vignette); the link stays a plain box for its focus ring. */
+.course-destination{position:relative;isolation:isolate;display:flex;flex-direction:column;height:100%;box-sizing:border-box;padding:22px 22px 0;
+  color:var(--paper-ink);text-decoration:none;transform:rotate(-1.1deg);transition:transform 220ms ease-out,filter 220ms ease-out;
+  filter:drop-shadow(0 8px 10px #1f110626) drop-shadow(0 2px 2px #1f11061f)}
+.course-destinations-grid>li:nth-child(even) .course-destination{transform:rotate(.9deg)}
+.course-destination::before{content:'';position:absolute;inset:0;z-index:-1;background:var(--paper);box-shadow:inset 0 0 46px #c79f5a55,inset 0 0 0 1px var(--paper-edge);
+  clip-path:polygon(0 1.2%,4% 0,12% .8%,22% 0,35% .9%,48% 0,61% 1%,74% 0,86% .8%,96% 0,100% 1.4%,99.4% 20%,100% 41%,99.3% 63%,100% 84%,99.5% 100%,
+    88% 99.2%,73% 100%,58% 99.1%,43% 100%,28% 99.3%,14% 100%,2% 99.2%,0 100%,.6% 78%,0 57%,.7% 36%,0 16%)}
+.course-destinations-grid>li .course-destination:is(:hover,:focus-visible){transform:rotate(0) translateY(-6px);
+  filter:drop-shadow(0 16px 18px #1f110633) drop-shadow(0 3px 3px #1f110626)}
+.course-destination:focus-visible{outline:3px solid var(--color-primary);outline-offset:6px}
+
+/* The brass pin and the quest stamp. */
+.quest-pin{position:absolute;top:-11px;left:calc(50% - 12px);z-index:2;width:24px;height:24px;border-radius:50%;background:#c4923b;
+  box-shadow:inset -4px -5px 0 #8f6324,inset 3px 3px 0 #f0cf87,0 4px 6px #1f11064d}
+.quest-stamp{position:absolute;top:34px;left:34px;z-index:2;padding:4px 14px 5px;border-radius:999px;background:var(--seal);color:var(--seal-ink);
+  font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;transform:rotate(-6deg);box-shadow:inset 0 0 0 2px #b5604b,0 3px 6px #1f110640}
+
+/* The picture, framed like an inked sketch on the paper. */
+.course-destination-scene{position:relative;display:block;aspect-ratio:1.5;overflow:hidden;border-radius:6px;background:#e8dcc1;
+  box-shadow:0 0 0 3px #5b4630,0 0 0 6px #f6ead0,0 0 0 7px #c9ad78}
 .course-story-illustration{display:block;width:100%;height:100%;object-fit:contain}
+.course-neutral-art{position:absolute;left:calc(50% - 60px);top:calc(50% - 60px);color:var(--paper-muted)}
+
+/* The words of the quest. */
+.course-destination-content{display:flex;flex-direction:column;flex:1;padding:22px 6px 26px}
+.course-destination-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.course-destination-title{font-family:var(--font-display);font-weight:800;font-size:clamp(1.25rem,2vw,1.65rem);line-height:1.35;color:var(--paper-ink);
+  overflow-wrap:anywhere;text-wrap:balance}
+.course-destination-summary{display:block;max-width:57ch;margin-top:8px;font-size:.95rem;line-height:1.65;color:var(--paper-muted)}
+.course-destination-details{display:flex;align-items:center;flex-wrap:wrap;gap:8px 20px;margin-top:8px;font-size:.9rem;line-height:1.5;color:var(--paper-muted)}
+.course-destination-details>span+span{position:relative}
+.course-destination-details>span+span::before{content:'';position:absolute;left:-11px;top:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:var(--paper-muted)}
+
+/* Progress as the quest's trail, and the action as a wax seal. */
+.course-destination-progress{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:22px;font-size:.85rem;font-variant-numeric:tabular-nums;line-height:1.5;color:var(--paper-ink)}
+.course-destination-track{display:block;flex:1;height:8px;border-radius:99px;background:var(--trail);box-shadow:inset 0 1px 2px #5a42293d;overflow:hidden}
+.course-destination-track>span{display:block;width:var(--course-completion);height:100%;border-radius:inherit;background:var(--trail-fill)}
+.course-destination[data-tone=harbour]{--trail-fill:#3f6e8a}
+.course-destination-progress>span:last-child{flex-shrink:0}
+.course-destination-action{display:flex;align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:8px 16px;border-radius:999px;background:var(--seal);
+  color:var(--seal-ink);font-weight:800;font-size:.92rem;box-shadow:inset 0 0 0 2px #b5604b,0 3px 0 #561f17}
+.course-destination-action svg{flex-shrink:0;transition:transform 200ms ease-out}
+.course-destination:is(:hover,:focus-visible) .course-destination-action svg{transform:translateX(4px)}
+.course-destination ::selection{background:var(--paper-ink);color:var(--paper)}
+
+@media(max-width:760px){
+  .course-destinations-grid{grid-template-columns:minmax(0,1fr);padding:30px 14px 26px;gap:34px;border-radius:16px}
+  .course-destination{padding:18px 16px 0;transform:rotate(-.6deg)}
+  .course-destinations-grid>li:nth-child(even) .course-destination{transform:rotate(.5deg)}
+  .quest-stamp{top:28px;left:26px}
+  .course-destination-content{padding:18px 4px 22px}
+}
+@media(prefers-reduced-motion:reduce){
+  /* Level and still: no tilt, no lift, nothing that moves on hover or focus. */
+  .course-destinations-grid>li .course-destination,.course-destinations-grid>li:nth-child(even) .course-destination,
+  .course-destinations-grid>li .course-destination:is(:hover,:focus-visible),.course-destinations-grid>li:nth-child(even) .course-destination:is(:hover,:focus-visible){transform:none;transition:none}
+  .course-destination-action svg,.course-destination:is(:hover,:focus-visible) .course-destination-action svg{transform:none;transition:none}
+}
+@media(forced-colors:active){
+  .course-destination::before{background:Canvas;box-shadow:none;border:1px solid CanvasText;clip-path:none}
+  .course-destinations-grid{border:1px solid CanvasText}
+  .course-destination-track{border:1px solid CanvasText}.course-destination-track>span{background:Highlight}
+  .course-destination-action,.quest-stamp,.quest-board-plaque{border:1px solid CanvasText}
+}
