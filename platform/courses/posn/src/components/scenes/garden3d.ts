@@ -144,7 +144,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     // The model's own painted texture on the stage's toon ramp (flat bands like the 2D cast).
     const painted = toon(0xffffff) as THREE.MeshToonMaterial; painted.map = (mesh.material as THREE.MeshStandardMaterial).map ?? null; mesh.material = painted;
     // Its own colours glow a little, so the toon bands and the dusk light never turn him muddy.
-    painted.emissiveMap = painted.map; painted.emissive = new THREE.Color(0xffffff); painted.emissiveIntensity = 0.35;
+    painted.emissiveMap = painted.map; painted.emissive = new THREE.Color(0xffffff); painted.emissiveIntensity = stage.look === 'cel' ? 0.1 : 0.35;
     // Low skips the outline copy (plan §1.7: Low ≤ 60 draw calls).
     if (stage.tier === 'low') continue;
     let hull: THREE.Mesh;
@@ -220,7 +220,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; sprite.userData.size = size; fogBank.add(sprite); return sprite;
   });
   // Mok (mok3d.ts): a cloud with a face that blinks, smiles, goes "whoa" when a fitting answer blows his fog back.
-  mokFace = mokModel ? createMokModel(mokModel, toon) : createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
+  mokFace = mokModel ? createMokModel(mokModel, toon, stage.look === 'cel' ? 0.1 : 0.3) : createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
   stage.shadow(mok, 0.5);
   // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
   const lantern = new THREE.Group(); root.add(lantern);

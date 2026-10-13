@@ -110,14 +110,14 @@ const MODEL_WIDTH = 2.2;
  * happy bounces (the squash and stretch the drawn one has); unhappy and away sink and lean back, a little smaller.
  * `model` is the parsed scene, shared by later mounts: it is cloned here and never freed.
  */
-export function createMokModel(model: THREE.Object3D, toon: (color: number) => THREE.Material): Mok3D {
+export function createMokModel(model: THREE.Object3D, toon: (color: number) => THREE.Material, glow = 0.3): Mok3D {
   const group = new THREE.Group(); const body = model.clone(true); const painted: THREE.Material[] = [];
   body.traverse(node => {
     const mesh = node as THREE.Mesh; if (!mesh.isMesh) return;
     const before = mesh.material as THREE.MeshStandardMaterial; const made = toon(0xffffff) as THREE.MeshToonMaterial;
     made.map = before.map ?? null; if (!before.map) made.color.copy(before.color ?? new THREE.Color(BODY));
     // A cloud reads pale: its own colours glow a little so the toon bands never turn it grey.
-    made.emissiveMap = made.map; made.emissive = new THREE.Color(0xffffff); made.emissiveIntensity = 0.3;
+    made.emissiveMap = made.map; made.emissive = new THREE.Color(0xffffff); made.emissiveIntensity = glow;
     mesh.material = made; painted.push(made);
   });
   const box = new THREE.Box3().setFromObject(body); const size = box.getSize(new THREE.Vector3()); const centre = box.getCenter(new THREE.Vector3());

@@ -6,6 +6,7 @@
 // mapping. Plain three.js, loaded lazily on the full-mode path only; Lite and reduced motion never get here.
 import * as THREE from 'three';
 import { antialiasFor, createRenderLoop, type Tier } from '@algorithmics/stage3d';
+import { celShade, lookRenderer, pageLook, softRamp, stylizeScene, type Look } from './stylized.ts';
 
 export type { Tier } from '@algorithmics/stage3d';
 /** The focus move (plan §2.2: 600 ms, eased). */
@@ -18,6 +19,8 @@ export interface Stage {
   /** The island's own group: an island puts its props here. */
   root: THREE.Group;
   tier: Tier;
+  /** The look (stylized.ts): 'cel' in the look lab, else 'classic'. */
+  look: Look;
   toon(color: number): THREE.MeshToonMaterial;
   /** A soft round shadow under `target`, following it every frame. */
   shadow(target: THREE.Object3D, radius: number): void;
@@ -42,14 +45,17 @@ export interface Stage {
 export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () => void; onLost?: () => void; deferProbe?: boolean } = {}): Stage {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
+  // The look lab (stylized.ts): ?look=cel gives AgX colour, a soft two-tone ramp and a rim of light; otherwise today's look.
+  const style = pageLook(); lookRenderer(renderer, style); let stylized = false;
 
   // The scene; each island brings its own sky, haze, light and scenery (gardenWorld.ts for the Moon Garden).
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 240);
-  const ramp = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat);
-  ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true;
+  let ramp: THREE.DataTexture;
+  if (style === 'cel') ramp = softRamp();
+  else { ramp = new THREE.DataTexture(new Uint8Array([95, 175, 255]), 3, 1, THREE.RedFormat); ramp.minFilter = ramp.magFilter = THREE.NearestFilter; ramp.needsUpdate = true; }
   const materials: THREE.Material[] = [];
-  const toon = (color: number) => { const made = new THREE.MeshToonMaterial({ color, gradientMap: ramp }); materials.push(made); return made; };
+  const toon = (color: number) => { const made = new THREE.MeshToonMaterial({ color, gradientMap: ramp }); if (style === 'cel') celShade(made); materials.push(made); return made; };
   const root = new THREE.Group(); scene.add(root);
 
   // Blob shadows: one soft disc texture, drawn once.
@@ -85,7 +91,7 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
   });
 
   return {
-    scene, camera, renderer, root, get tier() { return loop.tier; }, toon,
+    scene, camera, renderer, root, look: style, get tier() { return loop.tier; }, toon,
     shadow(target, radius) {
       const mesh = new THREE.Mesh(blobGeo, blobMat); mesh.rotation.x = -Math.PI / 2; mesh.scale.setScalar(radius * 2); scene.add(mesh);
       shadows.push({ mesh, target });
@@ -111,7 +117,8 @@ export function createStage(canvas: HTMLCanvasElement, options: { onReady?: () =
     },
     onFrame(listener) { listeners.push(listener); },
     render: loop.wake,
-    probe: loop.probe,
+    // The cel look restyles the finished island (its authored world too) just before the device probe measures it.
+    probe: () => { if (style === 'cel' && !stylized) { stylized = true; stylizeScene(scene, toon); } loop.probe(); },
     onTier(listener) { tierListeners.push(listener); },
     dispose() {
       for (const each of shadows) scene.remove(each.mesh);

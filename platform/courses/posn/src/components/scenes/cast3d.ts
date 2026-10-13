@@ -9,6 +9,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 import type { Stage } from './stage3d.ts';
+import { outline } from './stylized.ts';
 
 type Gltf = Awaited<ReturnType<GLTFLoader['loadAsync']>>;
 const models = new Map<string, Promise<Gltf>>();
@@ -58,8 +59,12 @@ export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
     const before = mesh.material as THREE.MeshStandardMaterial;
     const painted = stage.toon(before.color?.getHex?.() ?? 0xffffff);
     if (before.map) { painted.map = before.map; painted.color.set(0xffffff); }
+    // The cel look keeps the model's normal map (its sculpted detail), which today's flat bands drop.
+    if (stage.look === 'cel' && before.normalMap) { painted.normalMap = before.normalMap; painted.normalScale.copy(before.normalScale); }
     mesh.material = painted;
   });
+  // The cel look outlines the characters (a warm dark line, not black); Low skips it (plan §1.7: Low ≤ 60 draw calls).
+  const lines = stage.look === 'cel' && stage.tier !== 'low' ? outline(root, 0x3a2622, 0.012) : [];
   stage.scene.add(root);
   const mixer = new THREE.AnimationMixer(root);
   const actions = new Map(gltf.animations.map(clip => [clip.name, mixer.clipAction(clip)]));
@@ -81,6 +86,6 @@ export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
       return (action.getClip().duration / speed) * 1000;
     },
     advance(dt) { mixer.update(dt); },
-    dispose() { mixer.stopAllAction(); mixer.uncacheRoot(root); stage.scene.remove(root); },
+    dispose() { mixer.stopAllAction(); mixer.uncacheRoot(root); stage.scene.remove(root); lines.forEach(each => each.dispose()); },
   };
 }
