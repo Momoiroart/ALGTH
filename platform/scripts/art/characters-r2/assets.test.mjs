@@ -276,9 +276,8 @@ it('pins revised friend pictures to the exact 3D identities used at runtime',()=
  }
 });
 
-it('uses the latest station building and canopy in its pinned login composition',()=>{
+it('preserves the archived station origin and its derived still fingerprint',()=>{
  const pin=JSON.parse(readFileSync(new URL('train-r2/station-manifest.json',root),'utf8'));
- expect(createHash('sha256').update(glb('train-r2/station.glb').bytes).digest('hex')).toBe(pin.sha256);
  expect(pin.triangles).toBeLessThan(7000);
  const still=JSON.parse(readFileSync(new URL('train-r2/station-still.json',root),'utf8'));
  expect(still.sourceSha256).toBe(pin.sha256);

@@ -16,7 +16,11 @@ export const MODEL_FILES = {
   wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok.glb',
   young: 'slime-r2/young.glb', traveller: 'traveller/traveller.glb', route: 'island-world-r12/route.glb',
 } satisfies Record<ModelName, string>;
-const localModels = import.meta.glob('./assets/{characters-r2,props-r3,island-world-r12,runtime,train-r2,slime-r2,traveller}/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+const localModels = import.meta.glob([
+  './assets/{characters-r2,island-world-r12,slime-r2,traveller}/*.glb',
+  './assets/runtime/boat.glb',
+  './assets/train-r2/{engine,cart}.glb',
+], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export type JourneyModels = Record<ModelName, GLTF>;
 
 export function modelUrl(name: ModelName): string {
