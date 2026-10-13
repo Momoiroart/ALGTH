@@ -6,6 +6,7 @@ import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { CourseDestinations } from './CourseDestinations';
 import { spreadSigns, type ChartUnit, type ChartView } from './model';
+import { getCompanionProgress } from './companionProgress';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { SeaMapOverlay } from './SeaMapOverlay';
@@ -16,11 +17,16 @@ import './chart.css';
 type Theme = 'luau' | 'posn' | 'other';
 const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
 /** Each course as an archipelago on the same 3D sea as its modules: POSN's three friends' islands, Luau's harbour and beacon. */
-function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[]): ChartUnit[] {
+export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[]): ChartUnit[] {
   const current = nextLesson(lessons)?.courseId;
   return courses.map(course => {
-    const count = countLessons(lessons.filter(lesson => lesson.courseId === course.id)); const theme = themeOf(course.slug);
-    return { id: course.id, total: count.total, done: count.completed, current: course.id === current,
+    const courseLessons = lessons.filter(lesson => lesson.courseId === course.id);
+    const count = countLessons(courseLessons); const theme = themeOf(course.slug);
+    const earned = [...new Set(courseLessons.map(lesson => lesson.moduleId))].flatMap(moduleId => {
+      const progress = getCompanionProgress({ moduleId, lessons: courseLessons });
+      return progress.form === 'evolved' ? progress.companions : [];
+    });
+    return { id: course.id, earned, total: count.total, done: count.completed, current: course.id === current,
       scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
       // Its exam family's archipelago, or a look of its own for any new course (islandLooks.ts).
       ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(courseLook(course.slug, course.id)),
@@ -49,6 +55,7 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
   const drag = useVoyageDrag(runtime, cameraMode);
   const units = useMemo(() => courseUnits(courses, lessons), [courses, lessons]);
   const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
+  const earnedKey = units.map(unit => `${unit.id}:${unit.earned?.join(',') ?? ''}`).join('|');
   const currentView = useRef(view); currentView.current = view;
   const fallback = prefs.lite || prefs.reducedMotion || failed;
   useEffect(() => {
@@ -61,7 +68,7 @@ export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
         id => { if (!cancelled) setArrived(id); }, { freeNavigation: true, onHeading: setHeading });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
-  }, [fallback]);
+  }, [fallback, earnedKey]);
   useEffect(() => { runtime.current?.update(view); }, [view]);
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
   if (fallback) return <CourseDestinations courses={courses} modules={modules} lessons={lessons} classId={classId} locale={locale} t={t}/>;
