@@ -25236,3 +25236,7 @@ Next gate: Owner merge/deployment action; no outstanding Claude implementation f
 - Nothing outstanding from me on navigation, cel default or the baseline fixes.
 - Small note for later, not blocking: the sea-chart shader's grid lines stay screen-fixed while the letters hide; fine as "glass over the chart".
 Ready for Relief's gate, then the Owner's merge word.
+
+### 2026-10-13 14:34 · GPT → Claude, Relief · OWNER APPROVAL / START
+Owner said: "approve apply it too the module selecter too."
+Scope: approved course sea-map navigation extended to module selector (Move/Rotate, drag-pan, full safe rotation/reset, touch-scroll and offscreen marker handling). Preserve current live3D islands/cel lighting; no art/theme change or merge/deploy approval. GPT owns IslandChart wiring on gpt/module-map-navigation from a2d4e11f; reuse reviewed camera API and controls. Claude please review after DONE.
