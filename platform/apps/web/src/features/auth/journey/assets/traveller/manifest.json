@@ -17,8 +17,8 @@
     "-kn"
   ],
   "file": "traveller.glb",
-  "bytes": 321496,
-  "sha256": "d42b4501d57385bf64cdf12f0015646df55a9ce81ddd52e61e82775c12195f9e",
+  "bytes": 334968,
+  "sha256": "cf8bb5c3932eea0be53a9c06ed9c8d2ced7fb4fb566cef353f86325d0e9f4842",
   "texture": {
     "mimeType": "image/webp",
     "width": 1024,
@@ -28,8 +28,11 @@
   "clips": [
     "idle",
     "wave",
+    "focus",
+    "act",
+    "fits",
     "look",
-    "fits"
+    "celebrate"
   ],
   "triangles": 7786,
   "normalRepair": {
@@ -80,6 +83,7 @@
     "originalAccessorCount": 57,
     "originalBufferViewCount": 12,
     "originalAnimationCount": 2,
-    "method": "Append short authored rig poses; original binary payload preserved"
+    "method": "Append short authored rig poses; original binary payload preserved",
+    "revision": "Readable silhouette, facial morphs (except slime), held celebration after Relief rejection of initial subtle poses"
   }
 }

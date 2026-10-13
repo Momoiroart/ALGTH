@@ -17,8 +17,8 @@
   "assets": [
     {
       "file": "wun.glb",
-      "sha256": "2c72d06c55309cb3239f84f2204094aefe57f6c4c52c3cf30fd14dac2b97da0f",
-      "bytes": 219676,
+      "sha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224",
+      "bytes": 252572,
       "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
       "triangles": 14684,
       "primitives": 1,
@@ -27,6 +27,7 @@
         "hop",
         "count",
         "idle",
+        "focus",
         "look",
         "fits",
         "celebrate"
@@ -58,7 +59,8 @@
         "originalAccessorCount": 36,
         "originalBufferViewCount": 13,
         "originalAnimationCount": 4,
-        "method": "Append short authored rig poses; original binary payload preserved"
+        "method": "Append short authored rig poses; original binary payload preserved",
+        "revision": "Readable silhouette, facial morphs (except slime), held celebration after Relief rejection of initial subtle poses"
       }
     },
     {
@@ -143,8 +145,8 @@
     },
     {
       "file": "tao.glb",
-      "sha256": "64adcd8e1094e0677c3bb3bd5968a1b70367a6a6f5bffc100f4aa1c9f97ac530",
-      "bytes": 452512,
+      "sha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3",
+      "bytes": 476280,
       "sourceSha256": "aec4e1c9bca1b118e88500714144a5cbc4aa02dec1c8fe5ea388091329c0663b",
       "triangles": 15854,
       "primitives": 1,
@@ -154,7 +156,9 @@
         "timetable",
         "wave",
         "focus",
+        "act",
         "fits",
+        "look",
         "celebrate"
       ],
       "flags": [
@@ -183,7 +187,8 @@
         "originalAccessorCount": 36,
         "originalBufferViewCount": 11,
         "originalAnimationCount": 4,
-        "method": "Append short authored rig poses; original binary payload preserved"
+        "method": "Append short authored rig poses; original binary payload preserved",
+        "revision": "Readable silhouette, facial morphs (except slime), held celebration after Relief rejection of initial subtle poses"
       }
     }
   ]

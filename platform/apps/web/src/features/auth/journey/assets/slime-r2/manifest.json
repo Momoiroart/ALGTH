@@ -1,7 +1,7 @@
 {
   "file": "young.glb",
-  "sha256": "934cd906f13c41fad69913acf7798ce690908353eca577e6dcbca5b07bd4dcae",
-  "bytes": 81692,
+  "sha256": "9b575f6297779510e269cb49e7f12c45c8f7024513eb9018c4f7a8a01d92bb36",
+  "bytes": 102240,
   "triangles": 3308,
   "clips": [
     "idle",
@@ -50,6 +50,7 @@
     "originalAccessorCount": 31,
     "originalBufferViewCount": 12,
     "originalAnimationCount": 3,
-    "method": "Append short authored rig poses; original binary payload preserved"
+    "method": "Append short authored rig poses; original binary payload preserved",
+    "revision": "Readable hop and droop; sparse happy/puzzled facial morphs; original binary preserved"
   }
 }

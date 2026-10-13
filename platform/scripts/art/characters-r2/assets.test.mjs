@@ -11,7 +11,7 @@ import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/lo
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('characters-r2/manifest.json', root), 'utf8'));
-const expected = { wun: ['celebrate','count','fits','hop','idle','look','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['celebrate','fits','focus','idle','load','timetable','wave'], mok: ['celebrate','fits','focus','hold','idle','look'] };
+const expected = { wun: ['celebrate','count','fits','focus','hop','idle','look','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['act','celebrate','fits','focus','idle','load','look','timetable','wave'], mok: ['celebrate','fits','focus','hold','idle','look'] };
 it('changes Wun texture encoding without changing its R9 geometry, normals, skin or clips',()=>{
  const asset=glb('characters-r2/wun.glb'),pin=manifest.assets.find(row=>row.file==='wun.glb');
  expect(asset.doc.images[0].mimeType).toBe('image/webp');
@@ -206,6 +206,7 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
  original.accessors.length=pin.reactionA1.originalAccessorCount;
  original.bufferViews.length=pin.reactionA1.originalBufferViewCount;
  original.animations.length=pin.reactionA1.originalAnimationCount;
+ delete original.meshes[0].weights;delete original.meshes[0].extras;delete original.meshes[0].primitives[0].targets;
  expect(original.accessors).toHaveLength(57);expect(original.bufferViews).toHaveLength(12);
  original.meshes[0].primitives[0].attributes.NORMAL=1;
  original.samplers[0].minFilter=9987; // Restore the one separately qualified sampler change.
@@ -235,7 +236,7 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
   for(const i of ids)expect(new Vector3().fromBufferAttribute(normal,i).normalize().distanceTo(mean)).toBeLessThan(1e-4);
  }
  baseline.scene.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose();}});
- expect(model.animations.map(a=>a.name).sort()).toEqual(['fits','idle','look','wave']);
+ expect(model.animations.map(a=>a.name).sort()).toEqual(['act','celebrate','fits','focus','idle','look','wave']);
  const box=new Box3().setFromObject(model.scene),scale=1.15/box.getSize(new Vector3()).y;
  model.scene.scale.multiplyScalar(scale);model.scene.position.y-=box.min.y*scale;
  const rest=bounds(model.scene),height=rest.getSize(new Vector3()).y;
@@ -250,7 +251,8 @@ it('ships a pinned traveller with clear atlas boundaries, unchanged animation da
   mixer.stopAllAction();const action=mixer.clipAction(clip).setLoop(LoopOnce,1);action.clampWhenFinished=true;action.play();
   for(let i=0;i<=16;i++){
    mixer.setTime(clip.duration*i/16);const box=bounds(model.scene);
-   expect(Math.abs(box.min.y-rest.min.y)*1.15/height).toBeLessThan(.06);
+   const maxLift=['idle','wave'].includes(clip.name)?.06:.55;
+   expect(Math.abs(box.min.y-rest.min.y)*1.15/height,`${clip.name} remains inside grounded/bounce envelope`).toBeLessThan(maxLift);
    expect(box.getSize(new Vector3()).x*1.15/height).toBeLessThan(1.5);
   }
  }
@@ -322,6 +324,7 @@ it('repairs only qualified normal regions while preserving every original payloa
    d.bufferViews.length=reaction.originalBufferViewCount;
    d.animations.length=reaction.originalAnimationCount;
    d.buffers[0].byteLength=reaction.originalBinaryBytes;
+   delete d.meshes[0].weights;delete d.meshes[0].extras;delete d.meshes[0].primitives[0].targets;
   }
   expect(hash(a.bin.subarray(0,p.baselineBinaryBytes))).toBe(p.baselineBinarySha256);
   const n=d.accessors.at(-1),v=d.bufferViews[n.bufferView],e=v.extensions.EXT_meshopt_compression;

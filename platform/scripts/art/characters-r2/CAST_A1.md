@@ -19,3 +19,11 @@ Checks: 15 focused asset tests pass. CPU clip probes cover finite vertices, move
 Reproduce appended clips from the parent commit's asset: decode with `decode_for_inspection.mjs`, then `node reaction_clips.mjs original.glb decoded.glb <actor> candidate.glb`. The source asset hash and pre-append counts are stored under `reactionA1` in each manifest. For Mok, run Blender with `mok_expressions.py --source decoded-mok.glb --out output`, then gltfpack 0.25 `-i output/mok-expressions.glb -o mok.glb -cc -kn -af 30`.
 
 Skills applied: game-design (five distinct interaction moments), game-feel and motion-design (anticipation and eased recovery), level-design (retain silhouettes and prop clearance), Blender (editable facial shapes and packed pose inspection). Visual strengths and amplitude still require Relief's in-app check, especially small-scale reactions.
+
+## Review correction — stronger reactions
+
+Relief rejected the initial subtle poses at 21:14. The follow-up uses visible whole-body hops/droops, raised props/arms, sparse happy/puzzled facial morphs and 405–440ms celebration holds. The original compressed binary remains preserved, but mesh descriptors now include explicitly added facial targets. Wun also has focus; Tao and traveller carry focus/act/fits/look/celebrate. Slime now has facial variants. These are revised candidates, not Relief-approved art. Use current manifests for hashes; the table above records the superseded first pass.
+
+Scripts: reaction_clips.mjs (Wun/slime), wun_face.mjs (their sparse expressions), humanoid-reactions.mjs (Tao/traveller). Offline evidence folders: wun-final-poses, young-final-poses, humanoid-return/tao-poses and humanoid-return/traveller-poses. Humanoid sheets include colour and silhouette comparisons. Pose inspection now activates all glTF animation slots, including facial keys, and leaves space above the character for hops.
+
+New reactions deliberately lift the feet; original idle/wave still obey their previous grounded limits. All15focused asset tests pass. Lesson action/transition timing still needs Claude wiring and Relief's app gate.
