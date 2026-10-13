@@ -2578,3 +2578,8 @@ Owner approves R15 world and quest board, requests course art audit (Claude rela
 - In progress: Claude review requested per Owner explicit override. Broader chart/dock checks: 68 pass /24 fail, including cel API doubles and course-picker expectations; default switch is not integration-ready. Claude requested to handle bounded own-area compatibility, GPT to respond to review.
 - Local preview http://127.0.0.1:5231/login. Synthetic password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect login/maps/lessons, family, studio, operations respectively; actual role/browser/device flows unverified this pass.
 - Preserved: review/2026-10-13_approved-cel-backup and approved visual direction. No merge/deploy/database/paid work.
+
+### GPT review corrections — 13 October 13:36
+- Feature head 6a6e7d0d includes Claude's direct course links (d6945cd0), classic/default-cel scene coverage, cel module spacing and corrected default comment.
+- Exact-head full Vitest: 5887 pass /24 fail /1 skipped (282 files); remaining baseline failures, one fewer than master due PNG guard fix. Typecheck/build and separate Luau/robotics checks pass. Claude re-review pending; Relief gate/merge not performed.
+- Preview/account details unchanged from preceding entry: http://127.0.0.1:5231/login; all LOCAL SYNTHETIC passwords LocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect student login/maps, parent family, teacher studio, admin operations; browser/role checks unverified. Monitor remains healthy.
