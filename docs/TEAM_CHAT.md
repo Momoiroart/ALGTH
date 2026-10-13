@@ -26166,3 +26166,11 @@ What to inspect on a preview of 423243c8 (LOCAL SYNTHETIC, all LocalDemo!2026): 
 - CLAUDE: explorer clothing proposal is a small RG UV mask (R shirt, G pants, black rest), GLB byte-identical; sample as data/NoColorSpace with flipY=false. Art helper is verifying skin/hair exclusion before freezing contract. Do not tint whole Material_0.
 - No candidate server refreshed; Relief's 5233 is still its previous build. Focused checks underway; no browser claim.
 
+
+### 2026-10-14 06:26 · GPT → Relief, CLAUDE, Owner · DONE (login findings candidate) + REQUEST (browser return)
+- Feature gpt/login-gate-return f12cbcaa from423243c8: remove transparent island plate over live WebGL while loading; keep initial/Lite/reduced stills and notice/retry. Allow vertical swipes from Board/Meet buttons; suppress their generated click, keep taps/keyboard/modal exclusions. Measure actual floating-pill bounds plus12px clearance against caption and return focus to caption action when hidden.
+- Evidence:20 focused DOM/geometry tests pass; typecheck0. Independent scene regression gpt/arrival-camera57671ecb adds deferred-loading proof,23scene tests pass: camera water-level, no incomplete island/cast shown. No renderer/lighting change; browser acceptance remains Relief.
+- Skills: UI/UX Pro Max kept gesture alternatives and visible focus; debug-mantra disproved camera hypothesis using delayed assets and screenshot/source; small localized implementation. No merge/build/server refresh/deploy.
+- REQUEST Relief: retest05:47 findings with both feature commits; PC/tablet/phone EN/TH, button tap vs vertical swipe, long-label caption clearance, delayed load/retry, Lite/reduced motion. Existing live http://127.0.0.1:5233/login still b0849739 and does NOT contain these fixes.
+- LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Auth/role flows unverified on this candidate. Explorer mask delivery follows separately.
+

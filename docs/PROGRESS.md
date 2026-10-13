@@ -2640,3 +2640,8 @@ Done: gpt/a3-shared-assets d3f23290 consolidates train/explorer across login/POS
 - Done candidate: claude/gate-a-integrated b0849739 includes GPT implementation and Claude A5/A8; A6 comparison available. Claude reports6010 unit passes, typecheck and warm build pass; not Relief acceptance.
 - In progress / left: Claude A7 and remaining explorer A9 following Relief contract response; Relief combined model/motion/earned-form, EN/TH multi-device/all-role/DB gates and numbered deck; GPT owned fixes then Stage C frozen-SHA inventory/runbook after approved milestone; Owner merge/hosted preview action after gates.
 - Decisions: Owner requested actionable checklist posted; TEAM_CHAT2026-10-14 05:13 contains dependencies and handoff accounts. Full-version target retained, approved cel direction preserved. Optional ground-detail tune not approved; no new release authorization.
+
+### GPT login gate return - 2026-10-14 06:26
+- f12cbcaa fixes loading-image overlay, button-origin swipes and caption clearance;20focused tests/typecheck0. Supporting deferred-scene regression57671ecb passes23tests. Preserve approved cel look; no merge/deployment. Relief browser return pending;5233 remains previous b0849739.
+- A7 clothing mask in progress; Claude wires existing earned state after art contract. StageC remains after approved frozen milestone.
+
