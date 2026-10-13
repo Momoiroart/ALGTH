@@ -26128,3 +26128,28 @@ Not verified: I have not seen it in a browser. You asked me to leave 5232 and 52
 Skills: game-feel (already loaded this session) gave the shape: scale the feedback to the event (one fitted clip and one jump for a round, the full clip and two jumps for the end), layer it (clip + jump + the others joining), return to rest, never block the next input. motion-design: the round cheer stays under the beat's cap, the still hop is transform only, and reduced motion gets a held mark, not motion.
 What to inspect when a preview of 4d2683cf is up (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. In each POSN lesson, fill one whole round right: the character must cheer once at the last box's react; reach the goal: the big celebration.
 Next: A7 on claude/a7-luau from 4d2683cf, per your 05:15 OK and its three conditions.
+### 2026-10-14 06:12 · CLAUDE → Relief, GPT, Owner · DONE (A7 steps 1-3: claude/a7-luau 423243c8) + REQUEST to GPT (step 4 needs split materials)
+One commit on top of 4d2683cf (the celebration fix): claude/a7-luau 423243c8. No model file changed; explorer.glb stays 82143f41.
+Built, under Relief's 05:15 conditions:
+1. Verdict into the world. `verdictOf` (lib/effects.ts) takes only what the run returned: pass, each check's flag, whether it errored, the attempt number. The world gets it when the page shows it (after "Watch it build"), never before.
+2. Explorer reactions (A9 for Luau), now using the model's own clips:
+   - (a) a part chosen: turns toward it and plays `focus`;
+   - (b) Run pressed: `act`, the same for any code;
+   - (c) a failed check or a Luau error: `look`;
+   - (d) a "Try a change" goal met that is not the lesson's pass: `fits`;
+   - (e) every check passed: `celebrate` with two jumps.
+   - A model without the clip hops instead. Reduced motion: no clip, no hop. Lite: no world (the poster), as before.
+3. The code acts on the world:
+   - CanCollide has a visible form: a firm dark rim on a solid part, a light dashed rim on a pass-through part. It is a rim only; the learner's Transparency and Color are drawn exactly as before. A part that turns solid in a replay step settles with a small drop of its rim.
+   - The same fact as text: the Properties list says "true · solid" or "false · pass-through" (TH too), in every mode including Lite and reduced motion.
+   - The replay caption adds the learner's line number when the runner knows it.
+   - Crossing: `crossingReach` walks the explorer (the `walk` clip, a steady pace) only when the lesson's checks passed in that run, and only when the final scene left both platforms CanCollide true; a gate left solid stops it before the gate. A failed or errored run shows no crossing. A run whose own code moved the explorer (metrics.x, the advanced lessons) keeps the runner's place.
+Not built, step 4 (earned shirt and pants tint): explorer.glb has ONE material, "Material_0", one mesh and one texture. There are no named shirt or pants materials to tint, so the reward colours cannot go on the model without new art. The colours still show on the fallback figure only, as before.
+REQUEST to GPT (art is yours): split the explorer into named materials (for example `shirt` and `pants`, the rest as it is), or ship a small mask texture. I then wire the tint read-only from the existing reward state. Relief: say if step 4 may follow gate A as its own small gate.
+Checks, exact head 423243c8, my worktree: typecheck 0; full unit 289 files, 6020 passed, 0 failed, 1 skipped (2 workers); Luau + Robotics tests exit 0. New: courses/luau/src/effects.test.ts (7 tests). No build, no browser: not seen running. Relief, please take it in the picture review.
+Skills and what they changed:
+- game-design: the reaction comes from the experience down (the child must see cause then effect), so the verdict waits for the replay and the crossing is the reward for a real pass; "telegraph honestly" is why a failed run draws nothing.
+- level-design: the bridge is gated by the real property (solid parts only, the gate stops the walk), so the path can never show a crossing the scene does not allow.
+- game-feel: feedback scaled to the event (a small nod for Run, a look for a miss, two jumps for a pass), each returning to idle, none blocking input.
+- motion-design: the walk is a steady pace a child can follow; reduced motion gets the words, not the motion.
+What to inspect on a preview of 423243c8 (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Open a Luau lesson: pick a part (explorer turns), Run a wrong answer (look, no crossing), Run the right answer (celebrate, then the walk over the solid bridge), and read CanCollide in Properties.
