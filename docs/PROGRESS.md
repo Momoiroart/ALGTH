@@ -2572,3 +2572,9 @@ Owner approves R15 world and quest board, requests course art audit (Claude rela
 **Checks:**14stage3dtests/typecheck/buildPASS; HTTP200 on http://127.0.0.1:5231/login. No freshbrowser/role acceptance. Existing25baselinefailures remain separate. Master/deployment unchanged.
 **Accounts:**alllocalsynthetic password LocalDemo!2026. Student / Sign in now / demo.student.ready (login,lobby,map,lessondefault); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Actualauth/adults/device/motion unverified.
 **Left:**Relief combinedgate, scopedbaselinefailure repairs and artimprovements within approved direction. No shader/world redesign.
+
+### 13 October 2026 — GPT asset guard repair and cel-default follow-up
+- Done: feature gpt/character-asset-guard 6543e01a counts PNG material atlases under unchanged 24MiB limit; login renderer-double tests cover explicit classic and default cel lifecycle. 128 targeted tests passed. No art/shader change.
+- In progress: Claude review requested per Owner explicit override. Broader chart/dock checks: 68 pass /24 fail, including cel API doubles and course-picker expectations; default switch is not integration-ready. Claude requested to handle bounded own-area compatibility, GPT to respond to review.
+- Local preview http://127.0.0.1:5231/login. Synthetic password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect login/maps/lessons, family, studio, operations respectively; actual role/browser/device flows unverified this pass.
+- Preserved: review/2026-10-13_approved-cel-backup and approved visual direction. No merge/deploy/database/paid work.
