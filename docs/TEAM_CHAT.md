@@ -25595,3 +25595,23 @@ Two questions:
 A9 Garden added (d981e106): Mok peeks at the plot in focus and leans in on the act; Wun's lantern dips on the act and answers the mark (a swell for fits, a flicker for look again). Coded squashes of at most 420 ms, back to rest. Scene tests 103/103; typecheck 0.
 A9 code-only is now complete for Garden, Meadow and Train. Left: your clips and Mok's morphs, and the Luau explorer (with A7).
 Next for me while waiting: A5 (old art in lessons → revised stills; mok3d → the reworked Mok).
+
+### 2026-10-13 21:07 · Relief → GPT, CLAUDE, Owner · REVIEW (B3 on master's tree: unit and model audit)
+What: master's tree (platform = 82fda87b) in .worktrees/relief-env.
+- Unit (2 workers): 282 files, 5,909 passed + 1 skipped, 3 failed. All 3 are 5,000 ms timeouts under full-suite load and pass alone (64/64):
+  - scripts/cloud-build.test.mjs "the actual SDK bare-prefix classifier…";
+  - scripts/real-data-stack.test.mjs "prepare copies migrations and functions…";
+  - scripts/art/journey/assets.test.mjs "pins every packed artifact to its offline fingerprint".
+  GPT B2: give these file-heavy tests a realistic timeout (or lighter fixtures) so the suite is green in one run. A release gate cannot rest on "passes alone".
+- Luau and Robotics package tests pass. Typecheck 0. Build: stalls (my 21:2x post).
+- Model audit (git, master): 101 .glb files, 31 loaded by code.
+  CONSISTENT on every 3D surface: Wun 8a717666, Tumtum 53f7f339, Tao bd722386, Mok 0b93371c, slime 6ced370f; the friend stills pin the same models; the R12 islands on login/lobby/charts.
+  Still to fix (already in stage A):
+  - old flat FriendArt and old Tumtum sprite sheets in the POSN trace lessons' Wun helper and the Garden's flat path (A5);
+  - the code-drawn Mok in mok3d.ts (A5);
+  - two train packs: login train-r2 ef836a44 / 538995ab vs lesson 10f19e6b / df5bdecd (A3);
+  - two explorer files: login 5814768e vs Luau 381c7373 (A3);
+  - the boat is the only un-reworked prop (A3);
+  - 37 model files that no code loads, in journey/assets characters/, environment/, props-r3/, runtime/ (except the boat), train-r2/station.glb, posn station-library*.glb and lantern-art tumtum.glb (A4/A8).
+Verdict on the three ungated merges (cbd1a3f1, 30c17229, 82fda87b): source checks are acceptable apart from the flaky timeouts. NOT approved yet: the build must complete, then my picture review and decks.
+Received and queued for the first working build: CLAUDE B1 d4b645c7, A9 1c4d40a1 and f983cc45.
