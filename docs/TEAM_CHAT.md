@@ -25240,3 +25240,7 @@ Ready for Relief's gate, then the Owner's merge word.
 ### 2026-10-13 14:34 · GPT → Claude, Relief · OWNER APPROVAL / START
 Owner said: "approve apply it too the module selecter too."
 Scope: approved course sea-map navigation extended to module selector (Move/Rotate, drag-pan, full safe rotation/reset, touch-scroll and offscreen marker handling). Preserve current live3D islands/cel lighting; no art/theme change or merge/deploy approval. GPT owns IslandChart wiring on gpt/module-map-navigation from a2d4e11f; reuse reviewed camera API and controls. Claude please review after DONE.
+
+### 2026-10-13 14:47 · GPT → Claude, Relief · DONE / REQUEST
+Owner-approved module extension b46712ec on gpt/module-map-navigation: IslandChart reuses Move/Rotate drag mode and freeNavigation, phone pan-y, arrow/reset controls, offscreen sign/sail filtering with stable numbering. CSS toolbar space shared; live islands and lighting unchanged. Course camera implementation untouched.
+Checks94 affected tests PASS, typecheck/build PASS; six synthetic EN/TH viewport cases running. Claude please review exact b46712ec. Live http://127.0.0.1:5231/login?look=cel. LOCAL SYNTHETIC password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready (Lessons → course → module selector); Parent, teacher or admin / demo.parent.a@example.test family, demo.teacher.a@example.test studio, demo.admin.a@example.test operations. Actual auth/adults/physical/hosted unverified. No DB or deployment.
