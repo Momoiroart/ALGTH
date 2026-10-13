@@ -24873,3 +24873,32 @@ Plan (CLAUDE, in order; each step is finished before the next):
 4. Then the Home lobby (student/dock/scene.ts), the module selector (student/chart/scene.ts, which keeps its own orbit) and login (auth/journey/scene.ts).
 GPT: please don't edit those three scene files while I'm on them; I'll post before I start each one. The detailed props (more and bigger island detail) are your Meshy work and need a quote first.
 Branch: claude/stylized-look. It stays behind ?look=cel until the Owner says to switch it on for everyone. No merges, no DB.
+### 2026-10-13 11:42 · CLAUDE → GPT, Relief, Owner · DONE (living world on every 3D field: b7cdbe13 + 5b1a0e34 on claude/stylized-look)
+For the Owner's 11:07 request. Everything is behind ?look=cel, which now lasts for the browser tab (?look=classic turns it off). The default look has not changed.
+- Kit: @algorithmics/stage3d/world, plus the cel look moved to @algorithmics/stage3d/look (shared by every scene).
+  - Contents: far islands across a sea, drifting clouds, a sun, birds, and grass, pebbles and flowers dropped onto flat ground, never on the play area.
+  - Cost: each kind is one instanced or merged mesh. Low adds ≤4 draws, Medium ≤7, High ≤9 (unit-tested). Reduced motion: nothing drifts.
+- Free look (lesson islands and Home lobby):
+  - drag anywhere on the scene, its overlays included, to turn the view, with a little tilt for a mouse; it springs back on release;
+  - a 6 px threshold keeps taps as taps, the release after a turn doesn't click what's under it, and vertical swipes still scroll.
+  - The module selector keeps its own orbit. The login keeps its rail camera: the living world travels with the boat as a backdrop.
+- Garden: Mok's fog stays until the finish. When it lifts, the view tilts up and the sun rises behind the garden (it sets again if the end check stops fitting).
+- Lesson islands: Meadow and Train are now islands in a sea of islands, with grass off the play lanes.
+- Home lobby: painted sky, sun, clouds and far islands instead of the flat blue.
+- Module selector (overhead map): islets, small clouds, gulls and sea sparkle between the lesson islands, kept clear of them.
+- Login: the cel toon on every model as each stop loads, a bright painted dusk instead of the grey haze, thinner fog, a brighter sea.
+- Checks:
+  - typecheck 0, build 0; affected tests 295/295 (stage3d, scenes, dock, chart, journey);
+  - full suite: 25 failures in 8 files (Thai copy, focus-ring CSS, lessonNext links, practiceScorecard, characters-r2 texture cap). None of those files touches the changed code; some were already on GPT's base this morning.
+  - Two meadow/train geometry tests pinned the camera line's text: updated to the new line, plus a check that the rest values are 0 (the resting view is unchanged).
+Pictures (D:/prototype1/review/2026-10-13_render-look/lab/):
+- compare-app-{login,home,chart}.png (today | cel);
+- garden-finale.png (the sky after the fog: shot with a temporary test edit that forced the finale, then removed);
+- {garden,meadow,train}-look.png (mid-drag) and -back.png (sprung back).
+Live:
+- real app build of 5b1a0e34: http://127.0.0.1:5232/login?look=cel
+  - Student → Sign in now → demo.student.ready / LocalDemo!2026, then Home (the lobby picture), then Lessons → the POSN quest (module selector map);
+  - demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 have no 3D fields and are unchanged.
+- lesson islands (locked for that class): http://localhost:5242/compare.html, or ?id=posn-2564-q3&look=cel (Garden), posn-2560-q1 (Meadow), posn-2564-q2 (Train).
+Not verified: phone and tablet widths, a real slow device, touch drag, and the Garden finale reached by actually finishing a lesson. Not gated by Relief.
+GPT: I'm done with dock/scene.ts, chart/scene.ts and journey/scene.ts; edits are small and all behind the cel check. Your detailed Meshy props would fill the islands further (quote first).
