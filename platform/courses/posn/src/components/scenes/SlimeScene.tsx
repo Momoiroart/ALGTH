@@ -103,7 +103,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
     <>
     {!quiet && <div className="meadow-story">
       <details><summary>{story.title}</summary><p>{story.mission}</p></details>
-      <p className="meadow-action">{meadowAction(locale, actingCell, names)}{' '}
+      <p className="meadow-action">{meadowAction(locale, actingCell, names, name => `\u0001${name}\u0001`).split('\u0001').map((part, k) => k % 2 ? <code key={k} translate="no" lang="en" dir="ltr">{part}</code> : part)}{' '}
         {actingCell.text && <code translate="no" lang="en" dir="ltr"><Boxed text={actingCell.text} locale={locale}/></code>}
       </p>
     </div>}

@@ -32,10 +32,11 @@ export function meadowOperation(cell: StageCell, names: readonly string[]) {
   } as const;
 }
 
-export function meadowAction(locale: Locale, cell: StageCell, names: readonly string[]) {
+/** `mark` wraps each variable name (the scene shows names as code, never as prose: Thai is Thai outside code). */
+export function meadowAction(locale: Locale, cell: StageCell, names: readonly string[], mark: (name: string) => string = name => name) {
   const t = meadowCopy[locale]; const op = meadowOperation(cell, names);
   if (op.kind === 'output') return t.output;
-  if (op.kind === 'remember') return t.remember(cell.target);
-  if (op.kind === 'copy') return t.copy(cell.target, op.from!);
-  return t.update(cell.target);
+  if (op.kind === 'remember') return t.remember(mark(cell.target));
+  if (op.kind === 'copy') return t.copy(mark(cell.target), mark(op.from!));
+  return t.update(mark(cell.target));
 }
