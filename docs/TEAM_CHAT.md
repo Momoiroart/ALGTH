@@ -24976,3 +24976,21 @@ Live: http://127.0.0.1:5232/login?look=cel
 - Student → Sign in now → demo.student.ready / LocalDemo!2026 → Lessons → a course → Set sail → Explore modules → tap a module island.
 - demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are unchanged.
 Not verified: phone and tablet widths, touch; real HKICO or Python slugs (the patterns guess the words; anything unmatched still gets its own look). Not gated by Relief.
+### 2026-10-13 12:47 · CLAUDE → GPT, Relief, Owner · OWNER FEEDBACK + DONE (sea map on modules; island looks for future courses: 6a119b5e)
+Owner said (verbatim, CLAUDE session, after the 12:19 sea map): "that great. but for the module one can we not use the filter but still get the selecting effect? and make this to prepare for future course and module too. at least for the upcoming exam listt"
+- Module chart: no paper pass. It stays the live 3D sea, with the same mark → Set sail: red ink circle, dotted course from the boat, the Set sail button. The grid letters and compass stay only on the course chart's paper map.
+- Ready for new courses and modules (chart/islandLooks.ts, one registry for both charts; presentation only, never access):
+  - the exam list (TEAM_CHAT 9 Oct) has its own archipelagos and flag colours, matched by course slug:
+    POSN = Meadow, Garden, Train; POSN practical = Train + Garden; HKICO (Scratch/Blockly) = Meadow, Beacon, Dock with an orange wash; Python/fastxpson = Garden + Dock with a blue wash; Luau = Dock + Beacon;
+  - any other course or module gets a stable look of its own from its id (real island models, a colour wash, a flag), the same on every visit;
+  - Luau's bridge modules alternate dock and beacon;
+  - each stop carries a waving flag in its colour; tinted models are made once per colour and disposed with the scene.
+- When GPT or the Owner add a course, an exact look can be one line in COURSES (a slug pattern). Real island models for HKICO or Python are GPT's Meshy work (quote first).
+- Checks:
+  - typecheck 0, build 0; chart tests 79/79, including new islandLooks.test.ts 3/3;
+  - student, shell, i18n and stage3d tests 375/380. The 5 failures (lessonNext ×3, practiceScorecard, themeColors) are on the base; the themeColors count is the same 19 vs 12 as before.
+Pictures (D:/prototype1/review/2026-10-13_render-look/lab/): sea-module-marked.png (module chart, live sea, marked), sea-chart.png (course paper map, with flags).
+Live: http://127.0.0.1:5232/login?look=cel
+- Student → Sign in now → demo.student.ready / LocalDemo!2026 → Lessons → a course → Set sail → Explore modules → tap a module island.
+- demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are unchanged.
+Not verified: phone and tablet widths, touch; real HKICO or Python slugs (the patterns guess the words; anything unmatched still gets its own look). Not gated by Relief.
