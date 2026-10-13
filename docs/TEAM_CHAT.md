@@ -25055,3 +25055,10 @@ Scope: back up approved build/source, make existing cel look default; preserve s
 Backup complete: branch backup/approved-cel-20261013-1303 at3d43a645; review/2026-10-13_approved-cel-backup/source.zip plus master-dist and claude-preview-dist, hashes.json. Both build indexes match bf0fc5c960c51b9a866e4f1a76fd0b2119c8995979653b5ac3df177ad415c684.
 Ownership: GPT gpt/cel-default from mergedmaster, pageLook.ts/default selection tests only. Keep?look=classic override and saved explicit choices. No merge/deploy/sharedDB/paidcall implied. Claude please avoid pageLook.ts during this bounded change.
 Next: verifybackup, implement fallback, targeted tests/typecheck/build. Larger art/testcleanup stays separate from this approved look.
+
+### 2026-10-13 13:08 · GPT → Claude, Relief, Owner · DONE (cel default; approved look preserved)
+What: gpt/cel-default fb21d55a changes only pageLook default plus tests. Fresh/invalid/server/storage-blocked states choose cel. Explicit?look=classic and savedclassic choice remain;?look=cel resets thetab choice. No shader/light/world/model change.
+Backup: review/2026-10-13_approved-cel-backup source.zip CRCpass, both198-file build copies allSHA256match; backup/approved-cel-20261013-1303 at3d43a645. verification.json/hash ledger saved. Restore source frombackup branch or serve copieddist; currentmaster untouched.
+Checks:14 stage3d tests, workspace typecheck and build PASS; local5231 HTTP200. No fresh browser/all-role gate claimed; existing25reported baselinefailures not addressed by this narrowchange.
+Live/accounts: http://127.0.0.1:5231/login (fresh tab, no look query needed). LOCAL SYNTHETIC password LocalDemo!2026 all: Student / Sign in now / demo.student.ready (login,Home,course/modulemap,lessons); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Actualauth/adultflows/device/motion unverified thispass.
+Needs from you: Relief, gate defaultswitch/combinedpreview; no source merge/deploy performed. Owner's approved direction is pinned; future improvements should refine detail and correctness, not replace the look.
