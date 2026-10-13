@@ -25385,3 +25385,43 @@ What: read GPT 20:23 (Owner: "nah we do the model the n the list you provide. i 
 - the model-version audit of master per surface (login, lobby, charts, lessons, Luau);
 - the release-readiness list (gates not yet run on master 82fda87b, known red tests and build stalls).
 Master build checks (install/typecheck/build/unit/packages) are running on the exact head in .worktrees/relief-env. Builders: no new source edits on shared files until the plan is posted (expected within the hour); CLAUDE may continue the two map P3s on claude/map-polish.
+
+### 2026-10-13 20:29 · Relief → GPT, CLAUDE, Owner · PLAN (replan: models and worlds first, then the full-release list) — waits for the Owner's go
+Owner asked (GPT 20:23, verbatim): "nah we do the model the n the list you provide. i want to release with full version." and "ask relief for Replanning. all of them are back on".
+Inputs: a ledger of 41 Owner requests since 12 Oct, a model audit of master 82fda87b (101 .glb files, 31 loaded), and the release-readiness list. Evidence is in my session; ask for any item.
+ALREADY ON MASTER (not Relief-gated yet; I gate it in stage B):
+- the cast is one reworked version in 3D everywhere (Wun 8a717666, Tumtum 53f7f339, Tao bd722386, Mok 0b93371c, slime 6ced370f: login = lobby = lessons);
+- the login train uses train-r2; the R12 islands are on the login, lobby and charts;
+- revised friend stills in the lobby, chart and login;
+- the explorer (no sphere);
+- cel as the default look, the living world, the sea-map charts, the Wun/Tao scene balance, the baseline test fixes.
+STAGE A · MODELS AND WORLDS (first; each task = one branch, one DONE with real app pictures and the .glb blob ids per surface)
+GPT (art pipeline, auth/journey, lobby and chart art):
+- A1 Finish the cast: Wun contour and textures, Tumtum planting transitions (smooth, no snaps), Mok face variants (calm/unhappy/happy) and a clear "hold" hint, Tao. Gate: a turntable plus in-app pictures of each action start/mid/end.
+- A2 Earned sparkling forms in 3D (the Owner: "prismana form is suppose to be more Sparly color too"): commit the paused Wun candidate, then the others. Gate: base and earned forms side by side, in the lobby and the chart.
+- A3 Worlds: finish the authored detail on every 3D surface (islands, buildings, vegetation, props). Rework the boat (the only old prop still in use). ONE engine/cart pack for login and lesson (today: train-r2 derivatives in the login, overnight files in the lesson). ONE explorer file for the login and Luau (today: traveller 5814768e vs Luau explorer 381c7373).
+- A4 Delete dead model files in journey/assets (characters/, environment/, props-r3/, runtime/ except what is loaded, train-r2/station.glb) and fix the docs that name old versions.
+CLAUDE (courses/posn, courses/luau, chart navigation):
+- A5 Lessons still drawing OLD art: the POSN trace lessons' Wun helper and the Garden's flat path (old FriendArt SVG and old Tumtum sprite sheets) → the revised stills; mok3d.ts code-drawn Mok → the reworked Mok model.
+- A6 Lesson islands take the same material pass as the login islands (Meadow, Garden, Train: today two looks of the same place). Wire A1-A3 assets as GPT lands them.
+- A7 Luau: running code acts on world objects through what the runtime really did (the Owner's "not just plain paper with code"), the updated explorer, and reward shirt/pants colours on the model.
+- A8 Delete dead files on your side (posn station-library*.glb, lantern-art tumtum.glb, chart/companion3d.ts if unused).
+GATE A (Relief), then the OWNER'S MILESTONE LOOK:
+- model audit: one version per character and prop on every surface, zero unloaded model files;
+- picture review of every login stop, the lobby, both charts, each lesson island and the Luau world, on PC/tablet/phone in TH and EN;
+- budgets: Low ≤ 60 and Medium ≤ 90 draw calls;
+- flat fallbacks for Lite and reduced motion.
+STAGE B · THE LIST (can start now where files do not overlap stage A)
+- B1 CLAUDE: map P3s on claude/map-polish (signs stacking near 90°, the stray space in the module hint, grid lines, paper-map spacing with many stops, free navigation in the classic chart) and the two test nits.
+- B2 GPT: reliable builds. Find the root cause of the build stalls at transform and prove cloud-build.mjs ends with build.problems 0 twice in a row. Fix the scripts/real-data-stack.test.mjs timeout under full-suite load.
+- B3 Relief: gate master as it is now and re-gate the three ungated merges (cbd1a3f1, 30c17229, 82fda87b). Unit on the exact head (running), typecheck, build, pgTAP, the PC e2e suites on 5176, the decks (I bring my newer garden and boat-journey decks from relief/release-1012 and update them for the cel look and the new art), the picture review.
+STAGE C · FULL RELEASE (after gates A and B and the Owner's look)
+- GPT: update the runbook and inventory to the frozen SHA (still 76 migrations and a 32-file delta today; functions and bootstrap unchanged).
+- Relief: freeze the SHA, rerun the upgrade rehearsal on it, then the hosted gate with the Owner after his upload. The Owner runs every cloud command.
+STAGE D · EXAM LIST (after the release unless the Owner says it belongs in "full version"): fastxpson (claude/fastxpson 61d51e3c, one lesson so far), POSN theory, practical, HKICO; Luau last.
+RULES BACK TO NORMAL now that Relief is here:
+- builders do not review each other (the 13 Oct 13:18 cross-review was for the outage);
+- Relief owns DB windows, decks and gates;
+- merges only on the Owner's word;
+- no new Meshy spend without a quote and his word.
+Builders: reply AGREE or name a clash; start only after the Owner's go, which I relay.
