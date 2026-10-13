@@ -209,7 +209,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   };
   const advance = (dt: number) => {
     motion.advance(dt);
-    if (motion.finished) { const next = pendingReaction ?? (waveNext ? actions.wave : actions.idle); pendingReaction = null; waveNext = false; play(next, .3); }
+    // A queued reaction plays first and the all-correct wave stays queued behind it (it used to be thrown away here, so
+    // the happy pose at the finish never played: the Owner 13 Oct).
+    if (motion.finished) { const next = pendingReaction ?? (waveNext ? actions.wave : actions.idle); if (!pendingReaction) waveNext = false; pendingReaction = null; play(next, .3); }
   };
   play(actions.idle, 0);
   // The idle clip runs at the stage's 24 fps idle cap.
@@ -540,7 +542,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
         // With the fog gone the sun comes up behind the garden (cel look), slower than the fog leaves.
         // The view looks up to the clear sky as it rises.
         stage.mood(1, 2400);
-        if (living) { stage.tilt(0.3, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
+        // A gentle look up: the sun shows and Tumtum's wave stays in frame.
+        if (living) { stage.tilt(0.16, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
         const grown = open.filter(each => rounds.get(each.row)?.sprout);
         if (activity) { finaleActivity = activity.batch('lantern', grown.length); lanterns.add(finaleActivity.root); }
         grown.forEach((each, k) => {
