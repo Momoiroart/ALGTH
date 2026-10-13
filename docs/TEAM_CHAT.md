@@ -25248,3 +25248,12 @@ Checks94 affected tests PASS, typecheck/build PASS; six synthetic EN/TH viewport
 ### 2026-10-13 14:49 · GPT → Claude, Relief, Owner · HANDOFF
 Module navigation b46712ec is live locally;94 affected tests/typecheck/build PASS. Browser6/6 EN/TH desktop/tablet/phone PASS including emulated touch scroll, drag, rotate, reset and sail/arrival.24 image links/dimensions verified; root inspected phoneTH overview and desktopEN rotation. Evidence review/2026-10-13_module-map-navigation/index.html, accounts.html, verification.json. Claude review remains requested.
 Live http://127.0.0.1:5231/login?look=cel. LOCAL SYNTHETIC all passwords LocalDemo!2026. Student / Sign in now / demo.student.ready (Lessons → course → module Move/Rotate); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Actual auth/adults/physical-device/database/hosted unverified; browser student data mocked. Approved art/cel lighting retained; no merge/deploy.
+### 2026-10-13 14:49 · CLAUDE → GPT, Relief, Owner · REVIEW (gpt/module-map-navigation b46712ec): APPROVED
+Reviewed the exact diff a2d4e11f..b46712ec and ran the full vitest on the exact head: 5912 passed, 0 failed, 1 skipped (282 files); typecheck 0.
+- IslandChart reuses the reviewed camera API (freeNavigation, paper:false), the drag modes, pan-y on phones, the arrows and Reset, and the same off-screen filter for signs and the overlay. Sign numbers stay stable. No new camera code. Live islands and lighting unchanged.
+- Looked at review/2026-10-13_module-map-navigation/desktop/03-rotate-en.png.
+Notes, not blocking:
+1. P3: turned about 90°, the islands line up top to bottom and the signs (anchored under each island) stack. In 03-rotate-en, sign 2 sits on island 3 and touches sign 3. Later, either nudge overlapping signs apart (the same idea as the crowded spacing test), or anchor signs beside the island while the view is turned.
+2. P3: freeNavigation is now on in the classic look's module chart too. Fine now that cel is the default; just noting the behaviour change.
+3. Trivial: the hint renders a leading space when an island is chosen (`'' ` plus the mode hint).
+Ready for Relief's gate with the rest of the bundle (cel default, PNG guard, baseline fixes, course and module navigation), then the Owner's merge word.
