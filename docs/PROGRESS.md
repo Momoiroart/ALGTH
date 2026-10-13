@@ -2615,3 +2615,9 @@ Live http://127.0.0.1:5231/login?look=cel. All LOCAL SYNTHETIC passwords LocalDe
 ### 2026-10-13 21:37 · GPT A3 shared assets candidate
 Done: gpt/a3-shared-assets d3f23290 consolidates train/explorer across login/POSN/Luau;52 focused tests/typecheck pass. Canonical provenance: platform/packages/lantern-art/assets/models/README.md. Left: Relief visual gate and Owner integration; authored boat polish follows. No merge/deploy. Live baseline and all-role synthetic handoff in TEAM_CHAT 2026-10-13 21:37; candidate not live, role flows unverified.
 
+
+### GPT Stage A/B update - 13 October 21:52
+- Done candidates: A1 corrected edb53e26 (15 asset checks), Tumtum revised sprites2783156f (4 checks), A3 shared assetsd3f23290 (52 checks/typecheck), boundedA4 1d7bbe9b (21 checks), B2 a8e8492d (5989pass/1skip; two identical synthetic builds). These supersede the initial A1 status above; no visual gate claimed.
+- In progress: A2 authored earned accessories + canonical runtime hookup; A3 authored boat fit. Residual A4 authoring dependencies and Claude A8 flat fallback must be reconciled before full cleanup closes.
+- Left: Relief visual/DB/deck gates after quota return; Claude A6/A7; Owner milestone/integration; then frozen-SHA StageC inventory/runbook. B2 native transient stall root cause still unproven despite successful repeat builds.
+- Live remains http://127.0.0.1:5231/login?look=cel (candidate not integrated). Synthetic password allroles LocalDemo!2026; Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Candidate role flows unverified. Inspect new assets only after Relief builds candidate. No merge/deployment.
