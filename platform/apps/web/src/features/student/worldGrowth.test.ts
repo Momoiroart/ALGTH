@@ -96,12 +96,16 @@ describe('the My World page', () => {
     expect(html.indexOf('world-preview')).toBeLessThan(html.indexOf('world-places'));
     expect(cards(html).map(card => card.split(' | ')[0])).toEqual(['unlocked', 'unlocked', 'next']);
   });
-  it('while the XP loads, and when it fails: the shared loading and retry states, no guessed places', () => {
-    expect(page({ isPending: true, isError: false, data: undefined })).toContain(`<div class="data-state" role="status"><p>${studentEn.loading}</p></div>`);
-    const failed = page({ isPending: false, isError: true, data: undefined, refetch: vi.fn() as never });
+  it.each(['en', 'th'] as const)('while the XP loads, and when it fails: loading and retry states, no guessed places (%s)', locale => {
+    const t = locale === 'en' ? studentEn : studentTh;
+    const pending = page({ isPending: true, isError: false, data: undefined }, locale);
+    expect(pending).toContain('role="status"'); expect(pending).toContain(t.loading);
+    expect(pending).not.toContain('world-places'); expect(pending).not.toContain('world-xp');
+    const failed = page({ isPending: false, isError: true, data: undefined, refetch: vi.fn() as never }, locale);
     expect(failed).toContain('role="alert"');
-    expect(failed).toContain(studentEn.tryAgain);
+    expect(failed).toContain(t.loadError); expect(failed).toContain(`<button>${t.tryAgain}</button>`);
     expect(failed).not.toContain('world-places');
+    expect(failed).not.toContain('world-xp');
   });
 });
 

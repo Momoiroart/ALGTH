@@ -1,0 +1,70 @@
+{
+  "scope": "Approved conservative seam-normal and traveller-only atlas filtering repair; not a repaint or remodel",
+  "acceptedBy": "Root visual inspection of original/seams and current/noMip quarter, oblique, distant and motion frame7 pairs, 2026-10-13",
+  "script": "platform/scripts/art/journey/traveller_normals_candidate.py",
+  "reproduce": "Run traveller.py with the original approved atlas, gltfpack0.25 and ignored scratch directory. It packs, appends qualified seam normals, then applies traveller_sampler.py without changing any binary data.",
+  "baselineSource": "player-animated-atlas.glb",
+  "baselineSourceSha256": "3804aaf0a6e174b791f0e054406952ebc029e299bfcfc73b21eaab32152d995d",
+  "normalRepair": {
+    "source": "D:\\prototype1\\review\\2026-10-13_traveller-surface-r12\\original.glb",
+    "sourceSha256": "14c26fbab4c2e687a81d8b69409050825767383cc2fba169490c5b471e75cf4a",
+    "candidate": "D:\\prototype1\\review\\2026-10-13_traveller-surface-r12\\approved.glb",
+    "candidateSha256": "7b53048a3e41c017fe7c04955ef07b526b66903584fbe927bcfd389bdfb1b8e7",
+    "bytes": 307944,
+    "originalPayloadByteIdenticalPrefix": true,
+    "changes": [
+      {
+        "mesh": 0,
+        "primitive": 0,
+        "originalNormalAccessor": 1,
+        "vertices": 6640,
+        "changedNormals": 1820,
+        "compatibleSeamGroups": 864,
+        "protectedSeamGroups": 1051
+      }
+    ],
+    "originalBinaryBytes": 210844,
+    "originalBinarySha256": "e4080b5ddfa587177a20a6092fe9d7d5c795fad96cb8613176bdda6051b93c0c",
+    "originalDocumentSha256": "dd85ab1eccdb7e7b027c3340e546e746490e5a359e984359a7512a855d891a00",
+    "originalAccessorCount": 56,
+    "originalViewCount": 11,
+    "protected": "Positions, UVs, indices, textures, skins and animation data unchanged. Original normals remain across >30degree or >12RGB channel seams. Shading-only repair; separate sampler qualification addresses atlas filter bleed."
+  },
+  "documentHashEncoding": "Python json.dumps separators comma/colon; preservation test separately pins JS JSON.stringify reconstruction",
+  "review": "review/2026-10-13_traveller-surface-r12/comparison/verification.json",
+  "unlitPngByteIdentical": [
+    "front",
+    "quarter",
+    "ui-scale"
+  ],
+  "limitations": [
+    "Fine source geometry facets and some residual texture edges remain; no full character remodel claimed",
+    "No texture pixels, topology, shape, UV, skin, clips or approved normal payload change in sampler step",
+    "Other models retain their own samplers; no global filtering or lighting change",
+    "Actual app final review and refreshed sign-in plates handled separately"
+  ],
+  "samplerRepair": {
+    "sourceSha256": "7b53048a3e41c017fe7c04955ef07b526b66903584fbe927bcfd389bdfb1b8e7",
+    "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188",
+    "bytes": 307944,
+    "binarySha256": "517dd49ef90010d23e9447b8fa6b6dedf8372ae27785a2b6f3114f053fdb6b3a",
+    "wholeBinaryByteIdentical": true,
+    "sampler": 0,
+    "before": {
+      "magFilter": 9729,
+      "minFilter": 9987
+    },
+    "after": {
+      "magFilter": 9729,
+      "minFilter": 9729
+    },
+    "reason": "Scoped atlas mip/filter bleed repair, not repaint. Texture/UV/geometry/normals/skin/clips unchanged."
+  },
+  "diagnosisCorrection": "The earlier inference that unlit lines prove painted dirt was too broad: unlit still filters textures. Clean level-zero texels produce colored scratches when mip levels mix neighboring dense atlas regions. Same-binary sampler control removes most of these lines. Two localized native-paint trials were insufficient and rejected, not shipped.",
+  "samplerReview": {
+    "directory": "review/2026-10-13_traveller-surface-r12/paint-comparison",
+    "motion": "review/2026-10-13_traveller-surface-r12/sampler-motion/index.html",
+    "realTimeSecondsPerVariant": 10,
+    "scope": "Actual isolated dressVoyage boat, idle/wave and bob; FOV48, fixed6.5/12/4.8 distances and2.7-10.3 turn/zoom stress. Whole-app/physical-device acceptance separate."
+  }
+}

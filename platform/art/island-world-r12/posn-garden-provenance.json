@@ -1,0 +1,26 @@
+{
+  "source": "Original project authored garden kit; native fixed layout and editable mesh refinement; no new Meshy calls or paid uploads",
+  "reusedGuestSourceCommit": "41da25be",
+  "grass": {
+    "file": "grass-original.png",
+    "sha256": "9ee953e902d7c027f3c4560a9e9f438c9e6f685f46070bfbabf85d6f9a72b4c5",
+    "tool": "built-in image_gen",
+    "originalOutput": "C:/Users/wee__/.codex/generated_images/01a130b2-5b2b-78a2-a788-caab67e1e18e/exec-5ec986a9-3dc9-4fcc-a405-0c175f9dd1a2.png",
+    "prompt": "Use case: stylized game material texture. Create one seamless square base-color ground texture, perfectly flat top-down orthographic swatch, for an ORIGINAL cute storybook island garden. Soft muted sage-green meadow grass and tiny rounded mossy leaf blades; hand-painted low-contrast clusters of small clover-like leaves and scattered warm straw strokes. Clear soft painterly shapes with gentle hue variety, welcoming premium animated-film feel, not photorealistic, not noisy. Medium-small grass scale, equally distributed edge to edge so it tiles naturally, no large distinct landmarks. No ground shadow or directional illumination baked in, no perspective, no stems casting shadows, no flowers, crops, paths, stones, text, border, gradient, vignette, or UI. Palette sage/mint/olive; avoid bright acid green and avoid scratchy sharp triangles. This is an albedo texture map, not an illustration of a scene."
+  },
+  "sources": [
+    {
+      "file": "posn-garden-authored.blend",
+      "sha256": "1c8cbf837e2a367bd9240c63a7931f4d867d7699efb77e1e0bffd6039dfa35bf"
+    },
+    {
+      "file": "posn-garden-delivery.blend",
+      "sha256": "447ef28f92b02eea877d62f4e6e5211801a488040efa6cc7c8bf1d89525d31f0"
+    }
+  ],
+  "coordinates": "Y-up metres; same existing plotSpot and camera route; no normalization/rescaling",
+  "runtimeIntegrated": false,
+  "dynamicActivityKitComplete": false,
+  "otherWorldsComplete": false,
+  "preservedIntermediates": "posn-garden-layout-*.blend and raw/inspection GLBs remain local ignored files; final two native files, original grass, packed GLB, manifests and scripts are committed."
+}

@@ -1,0 +1,25 @@
+{
+  "status": "separate static-contact candidate; runtime approval pending",
+  "sha256": "0dfab60e685fec224ce4b44c1d50d4abaf6236d707da7497044c97889f44d3fc",
+  "bytes": 502900,
+  "triangles": 26744,
+  "draws": 19,
+  "textures": 2,
+  "originalTextureBytesPreserved": true,
+  "textureHashes": [
+    "2b4c2704d15359b4bdd7767414f010907c0efbbd1e4aee77f5145c50c31bbe20",
+    "cf333bdc1150620790b7cbb20ed8c0c6eebb857c8b8f55234b05ed1e13dc36bc"
+  ],
+  "rgbaMipBytesConservative": 11184810,
+  "newTextureBytes": 0,
+  "oldAcceptedModelSha256": "11e6d125732f8f8a90a2b9779d7bb261edf49f13724527a746715c7f4c843a74",
+  "nativeSource": "garden-contact-delivery.blend",
+  "colorAttribute": "COLOR_0",
+  "coloredMaterials": [
+    "wood-light",
+    "grass",
+    "stone-light",
+    "Authored warm soil"
+  ],
+  "limits": "No actor or directional shadows; only short-range static contact shading. Existing accepted model and native artist source remain unchanged."
+}

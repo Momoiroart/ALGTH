@@ -126,28 +126,49 @@
     }
   ],
   "tumtum.glb": {
-    "inputs": "approved Tumtum sheet views front, three-quarter, side, back (packages/lantern-art/assets/tumtum, GPT G1)",
-    "tasks": {
-      "multi-image-to-3d": "01a12903-4280-7176-a7bc-8f79bfaaa1b8",
-      "rig": "01a1290d-5c37-706d-bdd4-bf1c657c8b76"
-    },
+    "inputs": "characters-r2 from the approved Tumtum sheet reference (references/tumtum.webp in GPT's pack); the earlier G1 Meshy model is replaced",
+    "source": "apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend. R12 explicit feature/costume protected fur-normal repair; unchanged silhouette/skin/UV/texture/clip payload, original sampler retained. See characters-r2/normals-r12.json.",
+    "bytes": 510044,
+    "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
     "clips": {
-      "idle": "Happy_Sway_Standing (415)",
-      "plant": "Female_Crouch_Pick_Up_Place_Side (274)",
-      "fits": "Happy_jump_f (44)",
-      "look": "Confused_Scratch (36)",
-      "wave": "Big_Wave_Hello (28)"
+      "idle": "Meshy action 415",
+      "plant": "Meshy action 274 (trunk/head flexion limited 35%)",
+      "fits": "Meshy action 44",
+      "look": "local look action",
+      "wave": "kept from the earlier rig",
+      "walk": "locally authored smooth travel cycle; existing lesson clips retained"
     },
-    "triangles": 9688
+    "replaces": {
+      "inputs": "approved Tumtum sheet views front, three-quarter, side, back (packages/lantern-art/assets/tumtum, GPT G1)",
+      "tasks": {
+        "multi-image-to-3d": "01a12903-4280-7176-a7bc-8f79bfaaa1b8",
+        "rig": "01a1290d-5c37-706d-bdd4-bf1c657c8b76"
+      },
+      "clips": {
+        "idle": "Happy_Sway_Standing (415)",
+        "plant": "Female_Crouch_Pick_Up_Place_Side (274)",
+        "fits": "Happy_jump_f (44)",
+        "look": "Confused_Scratch (36)",
+        "wave": "Big_Wave_Hello (28)"
+      },
+      "triangles": 9688
+    }
   },
   "mok.glb": {
-    "inputs": "sources/mok-ref3d.png, a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",
-    "tasks": {
-      "image-to-3d": "01a1290d-b1b9-766f-a64a-b2d5d8caedce",
-      "rejected first try (flat disc from the SVG)": "01a12903-3a4e-7231-9ff9-bbbf4e16feb2"
-    },
-    "triangles": 5232,
-    "status": "retired 2026-10-11 12:45 (the Owner: \"i love his 2d design more\"); Mok is drawn in code from the master's colours and shapes"
+    "inputs": "characters-r2: a full-volume cloud from our Mok (face painted in the texture)",
+    "source": "apps/web/src/features/auth/journey/assets/characters-r2/mok.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json.",
+    "bytes": 178920,
+    "sha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe",
+    "status": "in use 2026-10-12 (the Owner 09:34); his reactions are body language (mok3d.ts createMokModel), the drawn Mok is the fallback",
+    "replaces": {
+      "inputs": "sources/mok-ref3d.png, a faceless 3D render of Mok's in-game body (from the approved FriendArt master); the face is drawn in code (mok3d.ts)",
+      "tasks": {
+        "image-to-3d": "01a1290d-b1b9-766f-a64a-b2d5d8caedce",
+        "rejected first try (flat disc from the SVG)": "01a12903-3a4e-7231-9ff9-bbbf4e16feb2"
+      },
+      "triangles": 5232,
+      "status": "retired 2026-10-11 12:45 (the Owner: \"i love his 2d design more\"); Mok is drawn in code from the master's colours and shapes"
+    }
   },
   "credits": {
     "tumtum model": 30,
@@ -158,5 +179,5 @@
     "total": 110,
     "balanceBefore": 824
   },
-  "status": "delivered-for-review; the Owner accepted the derived Mok input and the fifth clip (Relief OWNER APPROVAL 12:37); Mok's Meshy body retired at the Owner's 12:45 request"
+  "status": "Updated Wun/slime/Tumtum/Mok from5b215c55 under GPT takeover; prior generation history retained. Current garden uses full-volume Mok, drawn fallback retained."
 }

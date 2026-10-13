@@ -1,0 +1,315 @@
+{
+  "approval": "Owner directly: Approve private art uploads, up to 300 credits; TEAM_CHAT2026-10-12 01:17",
+  "additionalCap": 300,
+  "quotedConceptAndModelCredits": 273,
+  "remainingBeforeAnyRig": 27,
+  "sharedBalanceBeforeAdditional": 580,
+  "sharedExpectedAfterSuccessfulPairs": 307,
+  "assets": [
+    {
+      "name": "canopy",
+      "privateApiOnly": true,
+      "communityPublication": false,
+      "originalReferences": [
+        {
+          "file": "review/2026-10-11_train-game/meshy/station-concept.png",
+          "sha256": "b73a05bc794591ddf93d3f608b3785f956a9cc9ee033f6df38900bd3778cbdf9",
+          "bytes": 739127
+        }
+      ],
+      "concept": {
+        "task": "01a12c30-089f-7136-8a68-7588498a3450",
+        "model": "nano-banana-pro",
+        "credits": 9,
+        "file": "review/2026-10-12_overnight-art/concepts/canopy.png",
+        "sha256": "a33c7d6c4a0018a63bf7060ad2cd574cfdf0efc6b79380b0013b56eb65eb2015",
+        "bytes": 571091
+      },
+      "model": {
+        "task": "01a12c34-bcc5-722e-acd3-aca3aff31272",
+        "model": "meshy-7.1",
+        "credits": 30,
+        "file": "review/2026-10-12_overnight-art/raw/canopy.glb",
+        "sha256": "ba3e7242f01c09149265cc11e94f447958fe62d3c07e4a98e1ad9f14e8929ee4",
+        "bytes": 3319712
+      }
+    },
+    {
+      "name": "engine",
+      "privateApiOnly": true,
+      "communityPublication": false,
+      "originalReferences": [
+        {
+          "file": "review/2026-10-12_overnight-art/references/engine.png",
+          "sha256": "7904609b57937fa8e3d6bc03cbe514131e91fe597f58d9072a4bdfbaf10b2860",
+          "bytes": 84831
+        },
+        {
+          "file": "review/2026-10-11_train-game/meshy/station-concept.png",
+          "sha256": "b73a05bc794591ddf93d3f608b3785f956a9cc9ee033f6df38900bd3778cbdf9",
+          "bytes": 739127
+        }
+      ],
+      "concept": {
+        "task": "01a12c36-4ed7-77f7-90bc-357cb4b23c01",
+        "model": "nano-banana-pro",
+        "credits": 9,
+        "file": "review/2026-10-12_overnight-art/concepts/engine.png",
+        "sha256": "eba5c4dfa73cdd61d87ef4f9843f47bd005dd3a6e4d1af0f5bbf97feb0ca07fa",
+        "bytes": 768817
+      },
+      "model": {
+        "task": "01a12c39-d9f0-7668-bdf0-205399b20392",
+        "model": "meshy-7.1",
+        "credits": 30,
+        "file": "review/2026-10-12_overnight-art/raw/engine.glb",
+        "sha256": "7c06aa764262766480f846c9f3e25869e88818966a564cb041971603816c0dd3",
+        "bytes": 3345992
+      }
+    },
+    {
+      "name": "cart",
+      "privateApiOnly": true,
+      "communityPublication": false,
+      "originalReferences": [
+        {
+          "file": "review/2026-10-12_overnight-art/references/carriage.png",
+          "sha256": "73a5bb03d9a90a9bba5a8e2ee0f7b7ee5a4d3b0686a5b6680149015fd6e60b00",
+          "bytes": 100422
+        },
+        {
+          "file": "review/2026-10-11_train-game/meshy/station-concept.png",
+          "sha256": "b73a05bc794591ddf93d3f608b3785f956a9cc9ee033f6df38900bd3778cbdf9",
+          "bytes": 739127
+        }
+      ],
+      "concept": {
+        "task": "01a12c36-5bb6-7018-9137-d050dd19ea0c",
+        "model": "nano-banana-pro",
+        "credits": 9,
+        "file": "review/2026-10-12_overnight-art/concepts/cart.png",
+        "sha256": "6e234ecbf0b149cb7d3ae0aaa31df030f4d7e4f3c5e3e53a033abffddc491bdc",
+        "bytes": 795115
+      },
+      "model": {
+        "task": "01a12c39-f05d-7535-b338-e24f0d489d32",
+        "model": "meshy-7.1",
+        "credits": 30,
+        "file": "review/2026-10-12_overnight-art/raw/cart.glb",
+        "sha256": "edb175f2eeab6d3def82ae501dbc5f8f877e65c9b0fefca71beb66c6a970e6c0",
+        "bytes": 3033932
+      }
+    },
+    {
+      "name": "detector",
+      "privateApiOnly": true,
+      "communityPublication": false,
+      "originalReferences": [
+        {
+          "file": "review/2026-10-11_train-game/meshy/station-concept.png",
+          "sha256": "b73a05bc794591ddf93d3f608b3785f956a9cc9ee033f6df38900bd3778cbdf9",
+          "bytes": 739127
+        }
+      ],
+      "concept": {
+        "task": "01a12c3a-7fc1-7395-82e0-6d141921ffde",
+        "model": "nano-banana-pro",
+        "credits": 9,
+        "file": "review/2026-10-12_overnight-art/concepts/detector.png",
+        "sha256": "557e4b2e7e4b94df42eb9144e65f4cdfaad35783516c53f6de8e968ebf8b2805",
+        "bytes": 603403
+      },
+      "model": {
+        "task": "01a12c3c-f0b5-744e-bea0-eba1e820a9a5",
+        "model": "meshy-7.1",
+        "credits": 30,
+        "file": "review/2026-10-12_overnight-art/raw/detector.glb",
+        "sha256": "139c4403fd16dab4b361e32b75feebbe702a13ea9419a5e2adad9dd684937a93",
+        "bytes": 3074688
+      }
+    },
+    {
+      "name": "plants",
+      "privateApiOnly": true,
+      "communityPublication": false,
+      "originalReferences": [
+        {
+          "file": "review/2026-10-11_train-game/meshy/station-concept.png",
+          "sha256": "b73a05bc794591ddf93d3f608b3785f956a9cc9ee033f6df38900bd3778cbdf9",
+          "bytes": 739127
+        }
+      ],
+      "concept": {
+        "task": "01a12c3a-8c45-73f4-a02a-9c3817e11a93",
+        "model": "nano-banana-pro",
+        "credits": 9,
+        "file": "review/2026-10-12_overnight-art/concepts/plants.png",
+        "sha256": "bce44d9d0c8453c83f4c75837bbfb1e029c1c7ccf9d42c38566878518fa84659",
+        "bytes": 733481
+      },
+      "model": {
+        "task": "01a12c3d-0552-70a4-94fe-6b023dcb5665",
+        "model": "meshy-7.1",
+        "credits": 30,
+        "file": "review/2026-10-12_overnight-art/raw/plants.glb",
+        "sha256": "e7e553661da0c34e8d441d9a15fe29964e3c6222ae4d6f93733b5b9db80ee504",
+        "bytes": 2993308
+      }
+    },
+    {
+      "name": "signal",
+      "privateApiOnly": true,
+      "communityPublication": false,
+      "originalReferences": [
+        {
+          "file": "review/2026-10-11_train-game/meshy/station-concept.png",
+          "sha256": "b73a05bc794591ddf93d3f608b3785f956a9cc9ee033f6df38900bd3778cbdf9",
+          "bytes": 739127
+        }
+      ],
+      "concept": {
+        "task": "01a12c3a-9893-72cc-a5fe-4428411be64a",
+        "model": "nano-banana-pro",
+        "credits": 9,
+        "file": "review/2026-10-12_overnight-art/concepts/signal.png",
+        "sha256": "dad022171e7a0e70fd23181b97647fde25a98b214063b66070ce5f82f53f633d",
+        "bytes": 346075
+      },
+      "model": {
+        "task": "01a12c3d-1b36-7418-bd4d-473aba4afc3f",
+        "model": "meshy-7.1",
+        "credits": 30,
+        "file": "review/2026-10-12_overnight-art/raw/signal.glb",
+        "sha256": "e2ac091aef30ce230d8a4bd7199009c879e43e615b849ccfcf1e44d9d8a3a655",
+        "bytes": 3339220
+      }
+    },
+    {
+      "name": "player",
+      "privateApiOnly": true,
+      "communityPublication": false,
+      "originalReferences": [
+        {
+          "file": "review/2026-10-12_overnight-art/references/human-master.png",
+          "sha256": "1057211564d2436d77708c5d036d76cf3286b99ef7cea2ef901f4571484a438d",
+          "bytes": 28010
+        }
+      ],
+      "concept": {
+        "task": "01a12c3a-a7d3-71c2-98a7-039a4ca17310",
+        "model": "nano-banana-pro",
+        "credits": 9,
+        "file": "review/2026-10-12_overnight-art/concepts/player.png",
+        "sha256": "49c070bcb7e99a63f858078a1c2eb99b6094296f25faaaa90c2f727474962234",
+        "bytes": 488646
+      },
+      "model": {
+        "task": "01a12c3d-2d2a-75c4-9934-61ef96cea9ac",
+        "model": "meshy-7.1",
+        "credits": 30,
+        "file": "review/2026-10-12_overnight-art/raw/player.glb",
+        "sha256": "15f0507dd221ef42274e7d3302904c253309f548f80246c71c242d69d17f20ce",
+        "bytes": 2357000
+      }
+    }
+  ],
+  "stationReused": {
+    "conceptTask": "01a12c1b-1ffc-76cb-a261-c06be9d0bc58",
+    "modelTask": "01a12c1c-29b4-74a5-a855-d96abf92f785",
+    "creditsByClaude": 39,
+    "concept": {
+      "file": "review/2026-10-11_train-game/meshy/station-concept.png",
+      "sha256": "b73a05bc794591ddf93d3f608b3785f956a9cc9ee033f6df38900bd3778cbdf9",
+      "bytes": 739127
+    },
+    "raw": {
+      "file": "review/2026-10-11_train-game/meshy/station-building-raw.glb",
+      "sha256": "a3cc2a84e3aea4a07e900cf9b564a9c6701e39c96dae65884705a7a9bd955aaf",
+      "bytes": 3861388
+    }
+  },
+  "mok": {
+    "privateTask": "01a12c20-c010-72e1-a30d-14b40a25d6db",
+    "creditsOutsideAdditionalCap": 30,
+    "raw": {
+      "file": "review/2026-10-12_overnight-art/raw/mok.glb",
+      "sha256": "3167684a4ad9883c6cae0fd1b8662ef30d5c1ea302e573ddbb08984115ede4ff",
+      "bytes": 2128284
+    },
+    "decision": "Rejected thin extrusion. Runtime is original local cloud sculpture from FriendArt, not this Meshy result. No paid retry.",
+    "reference": {
+      "file": ".worktrees/gpt-login-model-return/platform/apps/web/src/features/auth/journey/assets/runtime/mok.png",
+      "sha256": "762a39caee6ab12650ddf0470fa6997d90b15f57c0a8c58ed1e705173a918955",
+      "bytes": 20675
+    },
+    "sculpt": {
+      "file": "review/2026-10-12_overnight-art/derived/mok-sculpt.glb",
+      "sha256": "d72495e0567d2dcfad4a43e041f360d36ba886901df1ee6dabbd3236530a03c3",
+      "bytes": 137732
+    }
+  },
+  "playerAnimation": {
+    "rigTask": "01a12c41-2914-76a9-a111-ef4a77266f30",
+    "rigCredits": 5,
+    "includedFree": [
+      "walk",
+      "run"
+    ],
+    "idleTask": "01a12c42-f96b-7291-a5e7-a25c050c1889",
+    "idleAction": 0,
+    "idleCredits": 3,
+    "waveTask": "01a12c43-0381-734d-8a0a-c8a94c89acc3",
+    "waveAction": 28,
+    "waveCredits": 3,
+    "privateApiOnly": true,
+    "catalog": "https://docs.meshy.ai/en/api/animation-library",
+    "rawFiles": [
+      {
+        "file": "review/2026-10-12_overnight-art/raw/player-rig.glb",
+        "sha256": "fc8a01cc48cb1a082bc12f86a95ee54382c1817ab542f8e7a7bb798cef36c29e",
+        "bytes": 2640788
+      },
+      {
+        "file": "review/2026-10-12_overnight-art/raw/player-walk.glb",
+        "sha256": "cd14c8d3c89bb1e158630e9efbfc43d88cd8f5dfa579ef725dbe05efe51eba9b",
+        "bytes": 2620956
+      },
+      {
+        "file": "review/2026-10-12_overnight-art/raw/player-run.glb",
+        "sha256": "a54db2b5cac457d0a896489a2628a134d433620508869c9873b20d363e30359e",
+        "bytes": 2610348
+      },
+      {
+        "file": "review/2026-10-12_overnight-art/raw/player-idle.glb",
+        "sha256": "b61899837c44a6413ce7f797a9fbf763ecfd2d6eb019cc309fceb610b0fb71b6",
+        "bytes": 2699748
+      },
+      {
+        "file": "review/2026-10-12_overnight-art/raw/player-wave.glb",
+        "sha256": "22a0cdf133dcece04bc9774a5c8500835a7c3be231ee5f980cd49630005e02a5",
+        "bytes": 2735136
+      }
+    ],
+    "derivative": {
+      "file": "review/2026-10-12_overnight-art/derived/player-animated-source.glb",
+      "sha256": "3804aaf0a6e174b791f0e054406952ebc029e299bfcfc73b21eaab32152d995d",
+      "bytes": 3027852
+    },
+    "changes": "Merge only matching named bones/rest transforms; remove horizontal Hips root motion; gltfpack0.25 30fps,24bones,7786tri,one atlas."
+  },
+  "finalCredits": {
+    "additionalApproved": 300,
+    "additionalSpent": 284,
+    "additionalUnspent": 16,
+    "mokSeparatelySpent": 30,
+    "claudeStationSeparatelySpent": 39,
+    "sharedOpening": 649,
+    "sharedFinalVerified": 296
+  },
+  "tooling": {
+    "blender": "5.2.2 LTS",
+    "packing": "pack.json",
+    "renderScript": "scripts/art/journey/inspect_asset.py",
+    "inspection": "Offline five-angle and animation-pose renders only; not browser, accessibility, device or integration approval."
+  }
+}

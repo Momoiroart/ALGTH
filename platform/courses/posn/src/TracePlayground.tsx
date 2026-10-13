@@ -11,6 +11,8 @@ import { EmptyState } from './components/EmptyState.tsx';
 import { jumpCue } from './components/feedback.ts';
 import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
+import { TrainPlaybackContext } from './components/scenes/TrainScene.tsx';
+import type { TrainSnapshot } from './components/scenes/train3d.ts';
 import { JumpMath, type JumpState } from './components/JumpMath.tsx';
 import { CodeView } from './components/CodeView.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
@@ -89,6 +91,8 @@ export interface TracePlaygroundProps {
 
 /** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
 const RUN_STEP_MS = 800;
+/** Less of the game than this in view (CSS px: about its round dots alone) counts as scrolled out, so a focused box pins it. */
+const GAME_SEEN_PX = 140, GAME_BACK_PX = 220;
 
 export function TracePlayground(props: TracePlaygroundProps) {
   return <Loader key={props.lesson.id} {...props}/>;
@@ -160,6 +164,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
+  // This player is keyed by lesson; only the main/pinned presentation shares this plain snapshot.
+  const [trainPlayback, setTrainPlayback] = useState<{ current: TrainSnapshot | null }>(() => ({ current: null }));
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
   // A retry carried on from the server (initialRetry), only for a saved pass still at half its practice points.
@@ -247,11 +253,19 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   useEffect(() => {
     const game = workRef.current?.querySelector(':scope > .trace-arena > .trace-game');
     if (wide || !game || typeof IntersectionObserver !== 'function') return;
-    const watch = new IntersectionObserver(([entry]) => setGameOut(!entry.isIntersecting));
+    // Out of view once less than GAME_SEEN_PX of the game shows (a tablet keeps its round dots in view while the scene above
+    // them is gone; Relief 19:33 P2 1), and back only past GAME_BACK_PX: the pin swaps the main scene's 3D for its flat
+    // version, whose height differs, so one cut-off could pin and unpin in a loop (Relief 19:59 P2 1). Not only through the
+    // top edge: a phone's focus can scroll the game from below the fold to above it with no frame in between.
+    const watch = new IntersectionObserver(([entry]) => {
+      const seen = entry.isIntersecting ? entry.intersectionRect.height : 0;
+      setGameOut(was => seen < (was ? GAME_BACK_PX : GAME_SEEN_PX));
+    }, { threshold: Array.from({ length: 21 }, (_, k) => k / 20) });
     watch.observe(game);
     return () => watch.disconnect();
   }, [wide]);
   const pinned = !wide && focusColumn !== null && gameOut;
+  const trainOwnership = useMemo(() => ({ snapshot: trainPlayback, pinned }), [trainPlayback, pinned]);
   // The pinned game takes the top of the screen after the box was scrolled into view, so bring the typed box back above the
   // keyboard once the pin is up (Relief 11:36: a phone with the keyboard up kept its last pixels under the keyboard).
   useEffect(() => {
@@ -435,6 +449,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // A server with no retry to open (onRetry false: a backend without it) leaves the retry, as a Practise again with
   // nothing at stake: no retry line, and the answer opens at once again, open if it was (the 16:10 fix 1 review's P3).
   const practiseAgain = () => {
+    setTrainPlayback({ current: null });
     update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); const lap = ++round.current;
     if (savedPass && shownBeforePass && !cleanBack && props.onRetry) {
       const wasRevealed = revealed;
@@ -662,6 +677,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={cFamily} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
+          <TrainPlaybackContext.Provider value={trainOwnership}>
           <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
@@ -685,6 +701,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
           </div>
+          </TrainPlaybackContext.Provider>
           <div className="trace-panel">
             {wide && predictCard}
             {/* The deck: the result, the hints and the tools as tabs, one open at a time, beside the game and the table

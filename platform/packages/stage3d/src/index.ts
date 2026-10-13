@@ -3,3 +3,4 @@
 // can read the ceiling (liteCeiling) before deciding to load three.js at all.
 export { DPR_CAP, StageQuality, antialiasFor, liteCeiling, lowerTier, p95, pageQuality, probeTier, type Tier } from './quality.ts';
 export { IDLE_FRAME_MS, createRenderLoop, type RenderLoop, type RenderLoopOptions } from './loop.ts';
+export { pageLook, type Look } from './pageLook.ts';

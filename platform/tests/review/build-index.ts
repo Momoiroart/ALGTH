@@ -4,7 +4,7 @@ import { basename, dirname, join } from 'node:path';
 // Runs after a review pack: writes <pack>/index.html (desktop and phone side by side, with what to
 // check) and review/index.html (every pack, newest first).
 // Every picture says which device and screen size it shows.
-const deviceLabel = (project: string) => ({ desktop: 'PC 1440×900', tablet: 'Tablet 834×1112', phone: 'Phone 390×844' } as Record<string, string>)[project] ?? project;
+const deviceLabel = (project: string) => ({ desktop: 'PC 1440×900', tablet: 'Tablet 834×1112', phone: 'Phone 390×844', 'user-2048': 'Owner viewport 2048×1152' } as Record<string, string>)[project] ?? project;
 type Entry = { id: string; title: string; check: string; project: string; file: string };
 const escape = (text: string) => text.replace(/[&<>"]/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[char]!));
 const style = `<style>
@@ -14,7 +14,7 @@ h1{margin:0 0 4px;font-size:28px}.meta{color:var(--muted);margin:0 0 24px}
 section{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;margin:0 0 20px}
 h2{margin:0 0 6px;font-size:20px}.check{background:var(--soft);border-radius:12px;padding:10px 14px;margin:8px 0 14px;line-height:1.55}
 .shots{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}figure{margin:0}figcaption{font-weight:700;color:var(--muted);margin:0 0 6px;font-size:13px;text-transform:uppercase;letter-spacing:.04em}
-figure img{display:block;border:1px solid var(--line);border-radius:12px;max-height:720px}figure.desktop img{max-width:min(900px,92vw)}figure.phone img{max-width:260px}figure.tablet img{max-width:420px}
+figure img{display:block;border:1px solid var(--line);border-radius:12px;max-height:720px}figure.desktop img,figure.user-2048 img{max-width:min(900px,92vw)}figure.phone img{max-width:260px}figure.tablet img{max-width:420px}
 nav a{display:block;padding:12px 16px;margin:0 0 8px;background:#fff;border:1px solid var(--line);border-radius:14px;color:var(--accent);font-weight:700;text-decoration:none}
 </style>`;
 
@@ -24,7 +24,7 @@ export function buildPack(dir: string) {
   const entries = readFileSync(manifest, 'utf8').split('\n').filter(Boolean).map(line => JSON.parse(line) as Entry);
   const byId = new Map<string, Entry[]>();
   for (const entry of entries) byId.set(entry.id, [...(byId.get(entry.id) ?? []), entry]);
-  const order = ['desktop', 'tablet', 'phone'];
+  const order = ['desktop', 'tablet', 'phone', 'user-2048'];
   const sections = [...byId.entries()].sort(([a], [b]) => a.localeCompare(b)).map(([id, shots]) => {
     const first = shots[0];
     const screenLabel = (file: string) => { const match = /-(\d+)\.png$/.exec(file); return match ? ` · screen ${match[1]}` : ''; };

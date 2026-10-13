@@ -1,0 +1,24 @@
+{
+  "sha256": "bd1e6ec0e91b0c338c21bf2c06fdee892d9bb5854e6d68bbcdc91fae13523052",
+  "bytes": 78860,
+  "triangles": 13368,
+  "draws": 2,
+  "textureCount": 0,
+  "lowLobbyWithGardenTumtumBoatWater": 56825,
+  "groundBounds": {
+    "min": [
+      -4.796949573821999,
+      -0.430069555375,
+      -3.520073412646
+    ],
+    "max": [
+      4.125052445694,
+      0.26979403419199993,
+      3.341498870359
+    ]
+  },
+  "clearanceSamples": 49,
+  "maxGroundError": 0.0002059658080010851,
+  "lobbyContact": "Friend(-1.2,.27,.9),radius.6; boat berth(3.7,.05,1.1) unchanged",
+  "limits": "Packed geometry/contact candidate only. Actual camera/pose/browser review required. No actors or answers baked in."
+}

@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import type { Stage } from './stage3d.ts';
 import { plotSpot } from './gardenLayout.ts';
-import { buildDusk } from './dusk.ts';
+import { buildDusk, SKY_MID, FOG } from './dusk.ts';
 
 export { SKY_TOP, SKY_MID, HORIZON, FOG } from './dusk.ts';
 /** How far the path runs (in plot steps): past the last plot any lesson opens in view, then into the fog. */
@@ -31,8 +31,11 @@ export function softTexture(size = 64, power = 2): THREE.DataTexture {
   const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat); tex.needsUpdate = true; return tex;
 }
 
+/** How far from the path's centre line the crop field and its edge reach (the living world's grass stays outside). */
+export const FIELD_CLEAR = FIELD + 1.8;
+
 /** The nearest distance from (x, z) to the path's centre line (sampled), so props keep off it. */
-function pathDistance(x: number, z: number): number {
+export function pathDistance(x: number, z: number): number {
   let best = Infinity;
   for (let k = -3; k <= PATH_STEPS; k += 0.25) { const s = plotSpot(k); best = Math.min(best, Math.hypot(s.x - x, s.z - z)); }
   return best;
@@ -41,10 +44,85 @@ function pathDistance(x: number, z: number): number {
 export interface GardenWorld { idle(dt: number): void; dispose(): void; /** The tier dropped to Low after the build: hide what Low leaves out. */ lower(): void;
   /** The finale after a saved pass: the lantern posts light up one by one along the path, nearest first. */ celebrate(): void }
 
+/** A static, Y-up world exported at the lesson's existing coordinates, never fitted to the guest island. */
+export interface GardenEnvironment { scene: THREE.Object3D; animations: readonly THREE.AnimationClip[] }
+export const GARDEN_LANTERN_NAMES = Array.from({ length: 8 }, (_, index) => `garden-lantern-${String(index).padStart(2, '0')}`);
+
+/** Clone only instance-owned state; the GLB cache retains geometry and textures for later mounts. */
+function authoredGardenWorld(stage: Stage, asset: GardenEnvironment): GardenWorld {
+  const required = ['garden-environment', 'garden-ground', ...GARDEN_LANTERN_NAMES];
+  for (const name of required) if (!asset.scene.getObjectByName(name)) throw new Error(`garden-environment-missing:${name}`);
+  asset.scene.updateMatrixWorld(true);
+  const ground = new THREE.Box3().setFromObject(asset.scene.getObjectByName('garden-ground')!);
+  if (ground.isEmpty() || ![...ground.min.toArray(), ...ground.max.toArray()].every(Number.isFinite)
+    || ground.min.x > -4.7 || ground.max.x < 4.7 || ground.min.z > -27.2 || ground.max.z < 5.1) {
+    throw new Error('garden-environment-ground-does-not-cover-lesson');
+  }
+  const group = asset.scene.clone(true), owned = new Set<THREE.Material>();
+  group.traverse(node => {
+    const mesh = node as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    const copy = (material: THREE.Material) => { const made = material.clone(); owned.add(made); return made; };
+    mesh.material = Array.isArray(mesh.material) ? mesh.material.map(copy) : copy(mesh.material);
+  });
+  const lanterns = GARDEN_LANTERN_NAMES.map(name => {
+    const node = group.getObjectByName(name)!;
+    const materials: { material: THREE.MeshStandardMaterial; intensity: number }[] = [];
+    node.traverse(child => {
+      const mesh = child as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      for (const material of Array.isArray(mesh.material) ? mesh.material : [mesh.material]) {
+        if ('emissiveIntensity' in material) materials.push({ material: material as THREE.MeshStandardMaterial, intensity: (material as THREE.MeshStandardMaterial).emissiveIntensity });
+      }
+    });
+    return { node, scale: node.scale.clone(), materials };
+  });
+  const rich = group.getObjectByName('garden-rich');
+  const lower = () => { if (rich) rich.visible = false; };
+  if (stage.tier === 'low') lower();
+  const beforeBackground = stage.scene.background, beforeFog = stage.scene.fog;
+  stage.scene.background = new THREE.Color(SKY_MID); stage.scene.fog = new THREE.FogExp2(FOG, .042);
+  const lights = new THREE.Group();
+  lights.add(new THREE.HemisphereLight(0xbcc6f4, 0x4f5f44, 1.1));
+  const sun = new THREE.DirectionalLight(0xffbf8f, 1.15); sun.position.set(-8, 6, -6); lights.add(sun);
+  const moon = new THREE.DirectionalLight(0xa9bcff, .85); moon.position.set(7, 9, 5); lights.add(moon);
+  stage.scene.add(group, lights);
+  const mixer = new THREE.AnimationMixer(group), idle = asset.animations.find(clip => clip.name === 'garden-idle');
+  if (idle) mixer.clipAction(idle).play();
+  let disposed = false, celebration = 0;
+  return {
+    lower,
+    idle(dt) { if (!disposed && idle) mixer.update(Math.max(0, dt)); },
+    celebrate() {
+      if (disposed) return;
+      const generation = ++celebration, start = performance.now();
+      stage.animate((_, now) => {
+        if (disposed || generation !== celebration) return false;
+        let running = false;
+        lanterns.forEach(({ node, scale, materials }, index) => {
+          const t = Math.min(1, Math.max(0, (now - start - index * 140) / 320));
+          if (t < 1) running = true;
+          node.scale.copy(scale).multiplyScalar(1 + .3 * t + .3 * Math.sin(t * Math.PI));
+          for (const { material, intensity } of materials) material.emissiveIntensity = intensity + t * .6;
+        });
+        return running;
+      });
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true; celebration++;
+      mixer.stopAllAction(); mixer.uncacheRoot(group);
+      stage.scene.remove(group, lights); owned.forEach(material => material.dispose());
+      stage.scene.background = beforeBackground; stage.scene.fog = beforeFog;
+    },
+  };
+}
+
 /** The lantern posts' light, before the finale brightens it. */
 const POST_LIGHT = 0xffc66b;
 
-export function buildGardenWorld(stage: Stage): GardenWorld {
+export function buildGardenWorld(stage: Stage, authored?: GardenEnvironment): GardenWorld {
+  if (authored) return authoredGardenWorld(stage, authored);
   const { scene, toon } = stage;
   const low = stage.tier === 'low';
   // What Low leaves out (plan §1.7: Low ≤ 60 draw calls); built above Low, hidden if the probe or a step down lands on Low.

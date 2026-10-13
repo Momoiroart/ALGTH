@@ -1,0 +1,36 @@
+{
+  "author": "Original project-native Blender coast control cages, selected shoulder bevels and waterline buoy; deliberate ten-profile composition, no random scatter",
+  "sourceScene": "Authored Route Coast",
+  "deliveryScene": "Route Delivery",
+  "paidCalls": 0,
+  "textures": 0,
+  "files": {
+    "route-authored.blend": {
+      "sha256": "730673d3b2884e12ecf6bef396ccb8b0c86a0c560599cd0923f990d1a6927d68",
+      "bytes": 95309
+    },
+    "route-delivery.blend": {
+      "sha256": "6c92cb2036d0e13add352e1891eb78ef2c15de6e70ffaa2ec1ead6a3f3430700",
+      "bytes": 98523
+    },
+    "route-packed.glb": {
+      "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7",
+      "bytes": 10468
+    },
+    "route-manifest.json": {
+      "sha256": "15a3c6961952d57c3bcee7dd808deb89a7128f556b3e27defa070ac21988cb83",
+      "bytes": 605
+    },
+    "route-pack-report.json": {
+      "sha256": "b729df6dfd1f87284b9d196d4da202714e865be191153948d4ed0bd3aa48c69e",
+      "bytes": 387
+    },
+    "route-camera-contract.json": {
+      "sha256": "3fde891d3f267f4c218b7346ba16ef31c46fa33beb8df40d005276558ec1f376",
+      "bytes": 3053
+    }
+  },
+  "reproduction": "platform/scripts/art/island-world-r12/ROUTE.md",
+  "budget": "540 coast + 32 x 22 buoy + retained 3238 route FX = 4482, within unchanged 4500 reserve",
+  "limits": "Offline packed-art checks; actual foreground composition, route lifecycle, browser/device/auth/hosted behavior are separate checks."
+}

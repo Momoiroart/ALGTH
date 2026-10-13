@@ -1,0 +1,23 @@
+{
+  "method": "Add native cap polygons to traced boundary loops only; original accepted geometry, AO and texture paint preserved.",
+  "repairs": [
+    {
+      "object": "authored-coastal-tree-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    },
+    {
+      "object": "authored-coastal-tree-right-branches",
+      "capPolygons": 6,
+      "triangles": 82
+    }
+  ],
+  "packedSha256": "b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615",
+  "sourceHashes": {
+    "garden-seams-authored.blend": "96d2aab1d95da370c355f10befb2de20ce5c0f967286fef8455720c7ddf0bff6",
+    "garden-seams-delivery.blend": "f37c7ae89d39d1fbcce245d6b96d8900060da496381a7899c30a95405b81e0ea"
+  },
+  "materialRevision": "Only two inherited textured branch primitives and their caps use coherent Meadow matte bark linear RGB(.24,.145,.085); obsolete bark image removed. Original soil image byte hash unchanged. Contact colors retained.",
+  "inspection": "review/2026-10-12_island-world-r12/garden-matte-seams/garden-packed-{reference,side,opposite,top}.png",
+  "limits": "Offline packed geometry/pixels inspected; parent owns actual runtime integration and device evidence. Old accepted baseline and rejected candidates preserved."
+}

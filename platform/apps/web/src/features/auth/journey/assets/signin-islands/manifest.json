@@ -1,0 +1,159 @@
+{
+  "source": "Original project environments and characters; actual runtime paused at each stop. Per-row environment provenance takes precedence; unchanged legacy rows use props-r3.",
+  "propsManifestSha256": "33880a61d4b91cba874fd8552a0c31a6ea1700a91b313a9ee19ef65cd7c0295f",
+  "reproduce": "node scripts/art/bake-login-portraits.mjs http://127.0.0.1:5231 <output> [friend]; python scripts/art/encode-login-portraits.py <output> [friend]",
+  "assets": [
+    {
+      "friend": "wun",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 99736,
+      "sha256": "38b86976ae86731ba915a29b46dcff6ed5994a22f47e7bf7e01ed6012605bbfd",
+      "renderSha256": "f56f4392fe747bcb819e18b22c80cebc5b1a6e72fcdc686dd4bc9f043d15a943",
+      "servedIndexSha256": "4c25fcb91777668caa79b5113c83692e70211d2f4317c270eece5a315f08d545",
+      "capturedAssets": [
+        {
+          "file": "island-world-r12/meadow.glb",
+          "sha256": "395abc76f366cd8881f5f8b2cf46f12eea1f113452c4a9f9bffcae760e0f2cca"
+        },
+        {
+          "file": "characters-r2/wun.glb",
+          "sha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59"
+        },
+        {
+          "file": "runtime/boat.glb",
+          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+        },
+        {
+          "file": "traveller/traveller.glb",
+          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+        },
+        {
+          "file": "island-world-r12/route.glb",
+          "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7"
+        },
+        {
+          "file": "slime-r2/young.glb",
+          "sha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864"
+        }
+      ],
+      "environmentSource": "island-world-r12/meadow.glb",
+      "environmentSha256": "395abc76f366cd8881f5f8b2cf46f12eea1f113452c4a9f9bffcae760e0f2cca",
+      "characterSource": "characters-r2/wun.glb",
+      "characterSha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59"
+    },
+    {
+      "friend": "tumtum",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 137304,
+      "sha256": "5f3d3d02468dcedb19daf5688c2ce1895c77b845e6a5626e7f3107ab404268e3",
+      "renderSha256": "caf318d905dfcb09df35807b23b6cdaa9cd40f2949b12c8162df2814bc07d580",
+      "servedIndexSha256": "27cce88f56f9be7e1b43d60cf53471637d9854ea65cb7be8f7eba66ebe0125e0",
+      "capturedAssets": [
+        {
+          "file": "island-world-r12/garden.glb",
+          "sha256": "b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615"
+        },
+        {
+          "file": "characters-r2/tumtum.glb",
+          "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998"
+        },
+        {
+          "file": "runtime/boat.glb",
+          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+        },
+        {
+          "file": "traveller/traveller.glb",
+          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+        },
+        {
+          "file": "island-world-r12/route.glb",
+          "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7"
+        }
+      ],
+      "environmentSource": "island-world-r12/garden.glb",
+      "environmentSha256": "b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615",
+      "characterSource": "characters-r2/tumtum.glb",
+      "characterSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998"
+    },
+    {
+      "friend": "tao",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 123538,
+      "sha256": "3f058a25bc711626a8f683d4f6b9cab0b62ebfe0548424bfb5259953fa4bee74",
+      "renderSha256": "42901c32690bdf5a67f666733226a53f85f4428033e19964d6864948b519fde4",
+      "servedIndexSha256": "4c25fcb91777668caa79b5113c83692e70211d2f4317c270eece5a315f08d545",
+      "capturedAssets": [
+        {
+          "file": "island-world-r12/train.glb",
+          "sha256": "433c684c7c333be27ee13f1a7782bdd8bead07555ab8d21721920768156bc13b"
+        },
+        {
+          "file": "characters-r2/tao.glb",
+          "sha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00"
+        },
+        {
+          "file": "runtime/boat.glb",
+          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+        },
+        {
+          "file": "traveller/traveller.glb",
+          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+        },
+        {
+          "file": "island-world-r12/route.glb",
+          "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7"
+        },
+        {
+          "file": "train-r2/engine.glb",
+          "sha256": "d821be61195b40cfff81d7adb10a0954860f419b514281a9e5272ad37e59c0cd"
+        },
+        {
+          "file": "train-r2/cart.glb",
+          "sha256": "4e0ef7ffc046a3a5fd136bd585dd6462cca39169363d4065acc5993a71d43efe"
+        }
+      ],
+      "environmentSource": "island-world-r12/train.glb",
+      "environmentSha256": "433c684c7c333be27ee13f1a7782bdd8bead07555ab8d21721920768156bc13b",
+      "characterSource": "characters-r2/tao.glb",
+      "characterSha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00"
+    },
+    {
+      "friend": "mok",
+      "width": 1800,
+      "height": 1600,
+      "bytes": 77926,
+      "sha256": "bfc4890da1f03ad7bb888eca63743ea78a999020b0f45ac6fa6cf6b7438a811b",
+      "renderSha256": "e154428a14bfd1b48e208e521d0c8ba6c3ae3115e549b5df299d7230d9145f79",
+      "servedIndexSha256": "cc486e7d058c37f46589c3dc6ebccfc664ec627085e9a32e5c4ea0c7502b4f5d",
+      "capturedAssets": [
+        {
+          "file": "island-world-r12/fog.glb",
+          "sha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64"
+        },
+        {
+          "file": "characters-r2/mok.glb",
+          "sha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe"
+        },
+        {
+          "file": "runtime/boat.glb",
+          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+        },
+        {
+          "file": "traveller/traveller.glb",
+          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+        },
+        {
+          "file": "island-world-r12/route.glb",
+          "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7"
+        }
+      ],
+      "environmentSource": "island-world-r12/fog.glb",
+      "environmentSha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64",
+      "characterSource": "characters-r2/mok.glb",
+      "characterSha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe"
+    }
+  ]
+}

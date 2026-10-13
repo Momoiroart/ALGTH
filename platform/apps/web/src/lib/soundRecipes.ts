@@ -38,7 +38,9 @@ export const soundRecipes: Record<Cue, readonly Voice[]> = {
   stamp: [tone(110, 70, .09, { to: 70, wave: 'triangle', filter: { type: 'lowpass', frequency: 900 } }), tone(2200, 40, .04, { at: 40, noise: true, filter: { type: 'bandpass', frequency: 2200, to: 1200, q: 1.2 } })],
   levelUp: sequence([523, 659, 784, 1047, 1319], .07),
   place: [tone(880, 50, .05, { to: 660 }), noise(1500, 900, 50, .02)],
+  beep: [tone(1568, 55, .04, { partial: .2 }), tone(2093, 70, .04, { at: 85, partial: .2 })],
   isle: [tone(784, 120, .05, { partial: .3 }), tone(1175, 260, .04, { at: 90, partial: .3 }), tone(1568, 320, .025, { at: 180 })],
 };
 export const brightCues: ReadonlySet<Cue> = new Set(['fits', 'right', 'row', 'slimeRound', 'whistle', 'pass', 'point', 'win', 'levelUp']);
-export const feedbackCues: ReadonlySet<Cue> = new Set([...brightCues, 'look', 'fail', 'saved', 'pattern']);
+// clack: the train's finished round (a feedback sound of its own, never dropped next to the fits whistle; Relief 19:06 P3).
+export const feedbackCues: ReadonlySet<Cue> = new Set([...brightCues, 'look', 'fail', 'saved', 'pattern', 'clack']);

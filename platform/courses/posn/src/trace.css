@@ -1234,7 +1234,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 }
 .garden-anchor{position:absolute;transform:translate(-50%,-50%)}
 /* Square 44 px hit areas centred on their 3D plots (spaced so neighbours never meet); the child's tag sits beside, not under. */
-.trace-player .garden-overlay .garden-plot{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;border-color:transparent}
+.trace-player .garden-overlay .garden-plot{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;border-color:transparent;border-radius:50%}
 .trace-player .trace-game .garden-overlay .garden-plot>.garden-tag{position:absolute;left:calc(100% - 4px);top:50%;transform:translateY(-50%)}
 /* A stake stands at its bed's left end: its right edge on the anchor, so stakes never stack over the plots. */
 .garden-overlay .garden-stake[data-edge]{transform:translate(4px,-50%)}
@@ -1291,21 +1291,30 @@ html[data-lite] .garden-firefly{box-shadow:none}
 
 /* The 3D train (v3 plan §2.3, P5): the canvas fills a fixed field (the table under it never moves); the letters and
    indexes are DOM chips over each car's roof. The flat track shows until the first 3D frame is drawn. */
-/* As the garden: the 3D field fills the whole scene behind the variable tags (a fixed scene size, so nothing moves). */
-.trace-train[data-three]{position:relative;min-height:150px;align-content:start}
-.trace-train[data-three]>.train-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;background:#27386b}
-.trace-train[data-three]>.trace-garden-tags{position:relative;z-index:1;justify-content:flex-start;align-items:flex-start;padding:0 2px}
+/* Give the controls their own row: projected scenery and Tao must never sit behind value tags.
+   The expression takes natural height inside its tag, including wrapped learner text. */
+.trace-player .trace-game>.trace-train[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-train[data-three]{position:relative;container-type:normal;min-height:0;padding:0;gap:8px;grid-template-rows:auto minmax(150px,1fr);align-content:stretch}
+.trace-train[data-three]>.train-field{position:relative;min-height:150px;z-index:0;border-radius:14px;overflow:hidden;background:#27386b}
+.trace-train[data-three]>.trace-garden-tags{position:relative;justify-content:flex-start;align-items:flex-end;padding:0 2px}
+.trace-train[data-three] .trace-garden-tag{display:grid;grid-template-columns:auto auto;justify-content:center;max-width:100%}
+.trace-player .trace-train[data-three] .trace-game-bubble{position:static;grid-column:1/-1;transform:none;width:auto;max-width:240px;font-size:14px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-train[data-three]){height:auto;min-height:64%}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-train[data-three])>.trace-game{height:auto}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-train[data-three]>.train-field{min-height:190px}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-train[data-three]){overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-train[data-three])>.trace-scratch{min-height:160px}
 .train-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
 .train-field:not([data-3d])>.train-3d{opacity:0}
 .train-field>.trace-train-track{position:absolute;left:6px;right:6px;bottom:6px}
-.train-label{position:absolute;transform:translate(-50%,0);display:grid;justify-items:center;gap:0;min-width:28px;padding:2px 6px;border-radius:8px;background:#1b2440;border:2px solid #3a4768;pointer-events:none}
+.train-label{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:0;min-width:28px;padding:2px 6px;border-radius:8px;background:#1b2440;border:2px solid #3a4768;pointer-events:none}
 .train-label code{font:800 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
 .train-label .train-label-index{font:700 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
 .train-label[data-lit]{border-color:#4fd1c5;background:#123a3a}
 @media (forced-colors:active){.train-label[data-lit]{border:3px solid Highlight}}
 
-/* The 3D meadow (v3 plan §2.3, P5): the canvas fills the scene behind everything; once its first frame is drawn each slot
-   (tag, bubble, name, the button) floats over its 3D slime and the flat slime art hides. The track stays at the bottom. */
+/* The 3D meadow: slots follow the canvas projection. Keep the round navigation below that canvas, rather than
+   painting its fog over the small slimes. The expanded story must not squeeze the qualified 187 px viewing height. */
 .trace-slimes{position:relative}
 .meadow-field{position:absolute;inset:0;z-index:0;border-radius:14px;overflow:hidden;pointer-events:none}
 .meadow-3d{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -1314,3 +1323,22 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-slimes[data-three] .trace-journey-team{position:static}
 .trace-slimes[data-three] .trace-game-slot{position:absolute;animation-name:none;transform:translate(-50%,-100%);z-index:1}
 .trace-slimes[data-three] .trace-game-body{display:none}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three]){height:auto;min-height:64%}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena:has(.trace-slimes[data-three])>.trace-game{height:auto}
+/* If the story needs more room, scroll the middle column instead of reducing the table to its sticky header.
+   The table retains its own scroll area, with room for the tallest supplied heading and a full 44 px input. */
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-slimes[data-three]){overflow-y:auto}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-work:has(.trace-slimes[data-three])>.trace-scratch{min-height:160px}
+.trace-player .trace-game>.trace-slimes[data-three],
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena>.trace-game>.trace-slimes[data-three]{min-height:263px;padding:0;gap:0}
+.trace-slimes[data-three]>.meadow-field{bottom:76px}
+.trace-slimes[data-three]>.trace-journey-team{min-height:187px}
+.trace-slimes[data-three]>.scene-track{box-sizing:border-box;height:76px}
+/* The container now includes navigation; value labels must size to the cast, not that extra band. */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] .trace-game-tag{font-size:15px}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-arena .trace-slimes[data-three] :is(.trace-game-name,.trace-game-bubble){font-size:14px}
+
+/* Retain the pinned 166 px content canvas beneath a separate 44 px control row and 8 px gap.
+   Existing measured table scroll offsets consume this same strip variable. */
+.trace-player:has(.trace-train[data-three]){--trace-game-strip:228px}
+.trace-game-pin .trace-train[data-three]{height:100%;min-height:0;padding:0}

@@ -1,0 +1,24 @@
+{
+  "dockSha256": "bd1e6ec0e91b0c338c21bf2c06fdee892d9bb5854e6d68bbcdc91fae13523052",
+  "boatSha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48",
+  "samples": 2659,
+  "obstructed": 0,
+  "bobRange": [
+    -0.045,
+    0.045
+  ],
+  "rollRange": [
+    -0.009,
+    0.009
+  ],
+  "pose": {
+    "position": [
+      3.7,
+      0.05,
+      1.1
+    ],
+    "scale": 0.8,
+    "yaw": -0.4
+  },
+  "limits": "Actual packed low-hull vertex samples at five idle-bob/roll poses, not a continuous mesh collision solver or browser visual proof."
+}

@@ -1,0 +1,44 @@
+{
+  "sha256": "c45aa7fa8e15ac7d3e33618b4207b2760364fa7d7e2abaa73f946dd41cac99a8",
+  "bytes": 209568,
+  "environment": {
+    "triangles": 12894,
+    "draws": 3
+  },
+  "cargo": {
+    "triangles": 44,
+    "draws": 1
+  },
+  "lamp": {
+    "triangles": 44,
+    "draws": 1
+  },
+  "textureCount": 0,
+  "lessonLowWithFourCarsAnd1000Fx": 58209,
+  "groundBounds": {
+    "min": [
+      -12.372581356400001,
+      -0.67442930805,
+      -9.9666605
+    ],
+    "max": [
+      18.351950081200002,
+      -0.00031589976000012676,
+      5.63194776832
+    ]
+  },
+  "detectorBounds": {
+    "min": [
+      -1.0496246657599997,
+      -0.00031589976000012676,
+      -0.8647866326900004
+    ],
+    "max": [
+      1.0506011720199986,
+      2.2637382962099997,
+      -0.38135869048999993
+    ]
+  },
+  "taoContactSamples": 49,
+  "limits": "Authored station, unchanged car/detector/Tao anchors. Actual packed offline proof; browser composition and behavior pending."
+}

@@ -3,11 +3,20 @@ import { useEffect, useRef, useState } from 'react';
 import { cue } from '@algorithmics/course-sdk';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { loadWorldAsset } from './worldAsset';
+import { adoptWorldHardHat, bindWorldHardHat, createWorldEnvironment, disposeWorldAsset, pickWorldPart, tweenWorldPart, worldPartCentre } from './worldEnvironment';
 import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
 
 type TravelMode = 'build' | 'walk' | 'camera';
+/** GPT's rigged explorer (assets/provenance.json), its height in the world (the figure it replaces stood about 2.95) and the island top it stands on. */
+const EXPLORER_URL = new URL('./assets/explorer.glb', import.meta.url).href;
+// Activate only after the native assets and their actual-camera/contact budgets qualify.
+const WORLD_ENVIRONMENT_URL = new URL('./assets/world-r12.glb', import.meta.url).href;
+const WORLD_HARD_HAT_URL = new URL('./assets/hardhat-r12.glb', import.meta.url).href;
+const EXPLORER_HEIGHT = 2.95, ISLAND_TOP = .18;
+type Clip = 'idle' | 'walk' | 'run';
 type WorldApi = { beat: (object: PartId | null) => void; travel: (mode:TravelMode) => void; move:(direction:string,active:boolean)=>void; upgrades:(ids:readonly string[])=>void; home:()=>void; simulate: (metrics?: Record<string,number>) => void; update: (state: SceneState, selected: PartId) => void; reset: () => void; cosmetics: (c: Cosmetics) => void };
 export function World({ state, selected, onSelect, resetKey, lang, cosmetics, placing, onPlace, metrics, freeRoam = false, upgrades = [], focus = null }: { state: SceneState; selected: PartId;
   /** "Watch it build": the part the replay's step changes (a new step each time), null when no replay runs. */
@@ -57,12 +66,16 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     scene.add(sun);
     const materials: THREE.Material[] = [];
     const geometries: THREE.BufferGeometry[] = [];
+    const legacyEnvironment = new THREE.Group(); scene.add(legacyEnvironment);
+    const abort = new AbortController();
+    let environment: ReturnType<typeof createWorldEnvironment> | null = null;
+    let authoredHat: ReturnType<typeof adoptWorldHardHat> | null = null;
     const cube = (w: number, h: number, d: number, color: string, x: number, y: number, z: number) => {
       const geometry = new THREE.BoxGeometry(w, h, d); geometries.push(geometry);
       const material = new THREE.MeshStandardMaterial({ color, roughness: .85 }); materials.push(material);
       const mesh = new THREE.Mesh(geometry, material);
       mesh.position.set(x, y, z); mesh.castShadow = true; mesh.receiveShadow = true;
-      scene.add(mesh); return mesh;
+      legacyEnvironment.add(mesh); return mesh;
     };
     const ground = cube(150, .3, 150, '#a9cbd3', 0, -4.8, 0);
     ground.castShadow = false;
@@ -75,7 +88,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       cube(5.3, 1.2, 5.7, '#665746', x + .3, -3.2, .2);
       for (const [dx, dz] of [[-2, 2], [2, -2.1], [1.7, 2.6]]) cube(.5, .25, .7, '#bed391', x + dx, .25, dz);
     }
-    const pieces: Record<PartId, THREE.Mesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>> = {
+    let pieces: Record<PartId, THREE.Object3D> = {
       Platform: cube(5.1, .65, 3.25, '#87aa76', -2.7, -.15, 0),
       Platform2: cube(5.1, .65, 3.25, '#87aa76', 2.7, -.15, 0),
       Gate: cube(.5, 3.2, 4.6, '#5e2036', 6.8, 1.15, 0),
@@ -85,7 +98,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     for (const x of [-2.7, 2.7]) {
       const edges = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.15, .7, 3.3)); geometries.push(edges);
       const mat = new THREE.LineBasicMaterial({ color: '#887b67', transparent: true, opacity: .5 }); materials.push(mat);
-      const wire = new THREE.LineSegments(edges, mat); wire.position.set(x, -.15, 0); scene.add(wire);
+      const wire = new THREE.LineSegments(edges, mat); wire.position.set(x, -.15, 0); legacyEnvironment.add(wire);
     }
     const ringGeo = new THREE.EdgesGeometry(new THREE.BoxGeometry(5.35, .86, 3.5)); geometries.push(ringGeo);
     const ringMat = new THREE.LineBasicMaterial({ color: '#d14673' }); materials.push(ringMat);
@@ -119,6 +132,28 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     for (const child of [...scene.children]) if (!beforeAvatar.has(child)) avatar.add(child);
     scene.add(avatar);
     let avatarTargetX = 0, avatarTargetScale = 1;
+    // The explorer model (the Owner 12 Oct: the player "use more effort than just sphere"): GPT's rigged Meshy explorer with
+    // idle, walk and run, in place of the figure above, which stays as the fallback until (or unless) the model loads.
+    // Walking plays walk and faces the way it goes; a run that moves the explorer plays run toward its place; otherwise
+    // idle, facing the camera. The clips advance with the world's quiet life, so with reduced motion it holds a still pose.
+    // Reward hats sit on its head. Shirt and pants colours stay on the fallback figure only (the model has one texture).
+    const figure = [...avatar.children].filter(child => child !== hardHat && child !== hatGroup);
+    const pivot = new THREE.Group(); pivot.position.set(-9, ISLAND_TOP, 0); avatar.add(pivot);
+    let explorer: { root: THREE.Object3D; mixer: THREE.AnimationMixer; actions: Partial<Record<Clip, THREE.AnimationAction>>; playing: Clip } | null = null;
+    let hatY = 2.88, walkHeading = 0, lastMix = 0, disposed = false;
+    loadWorldAsset(EXPLORER_URL, abort.signal).then(gltf => {
+      if (disposed) { disposeWorldAsset(gltf.scene); return; }
+      const root = gltf.scene; const box = new THREE.Box3().setFromObject(root); const size = box.getSize(new THREE.Vector3());
+      const scale = EXPLORER_HEIGHT / Math.max(size.y, 1e-6); root.scale.setScalar(scale);
+      root.position.set(-(box.min.x + box.max.x) / 2 * scale, -box.min.y * scale, -(box.min.z + box.max.z) / 2 * scale);
+      root.traverse(child => { const mesh = child as THREE.Mesh; if (mesh.isMesh) { mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false; } });
+      const mixer = new THREE.AnimationMixer(root); const actions: Partial<Record<Clip, THREE.AnimationAction>> = {};
+      for (const name of ['idle', 'walk', 'run'] as const) { const clip = THREE.AnimationClip.findByName(gltf.animations, name); if (clip) actions[name] = mixer.clipAction(clip); }
+      actions.idle?.play(); mixer.update(0);
+      for (const child of figure) child.visible = false;
+      const top = ISLAND_TOP + EXPLORER_HEIGHT; hardHat.position.y = top - .21; hatY = top - .1; hatGroup.position.y = hatY;
+      pivot.add(root); bindWorldHardHat(root, hardHat); explorer = { root, mixer, actions, playing: 'idle' }; busy();
+    }).catch(() => { /* the figure stays */ });
     const decor = new THREE.Group(); scene.add(decor);
     const spawn = (parent: THREE.Object3D, geo: THREE.BufferGeometry, color: string, x: number, y: number, z: number) => {
       const material = new THREE.MeshStandardMaterial({ color, roughness: .78 });
@@ -163,6 +198,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     const flowers: THREE.Mesh[] = [];
     const buildExpansion=(ids:readonly string[])=>{
       activeUpgrades=ids;clearGroup(expansion);flowers.length=0;
+      if(environment){environment.setUpgrades(ids);return;}
       if(ids.includes('garden')){
         box(expansion,9,.65,5,'#87aa76',0,-.15,-8);
         // The path stops just behind the lesson platforms (they reach z = -1.625): never under them, so a lesson's
@@ -225,7 +261,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       if (dragged) { cue('select'); placement.current.onPlace?.(dragged.userData.itemId,dragged.position.x,dragged.position.z,dragged.rotation.y); dragged = null; }
       else if (Math.hypot(event.clientX-down.x,event.clientY-down.y) < 6) {
         if (placement.current.placing) { const point = locationOnIsland(event); if (point) { cue('select'); placement.current.onPlace?.(placement.current.placing, point.x,point.z); } }
-        else { aim(event); const hit = ray.intersectObjects(Object.values(pieces))[0]; if (hit) { cue('select'); select.current(hit.object.userData.partId); } }
+        else { aim(event); const id = pickWorldPart(ray, pieces); if (id) { cue('select'); select.current(id); } }
       }
       controls.enabled = true;
       if (renderer.domElement.hasPointerCapture(event.pointerId)) renderer.domElement.releasePointerCapture(event.pointerId);
@@ -246,14 +282,13 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     // react (the builder hops, 80 ms). The same beat for every change: it shows what the code did, never a verdict.
     const BEAT = { highlight: 80, act: 240, react: 80 };
     let beatObject: PartId | null = null; let beatAt = -Infinity; let lastShown: { state: SceneState; selected: PartId } | null = null;
-    const tweens = new Map<PartId, { from: THREE.Color; to: THREE.Color; fromOpacity: number; toOpacity: number }>();
+    const tweens = new Map<PartId, (progress: number) => void>();
     const leanFrom = new THREE.Vector3(), leanTo = new THREE.Vector3(); let leanAt = -Infinity; let leanMs = BEAT.act; let leaning = false;
     const lean = (to: THREE.Vector3, at: number, ms: number) => { leanFrom.copy(controls.target); leanTo.copy(to); leanAt = at; leanMs = ms; leaning = true; };
     const beatTick = (now: number) => {
       const t = (now - beatAt - BEAT.highlight) / BEAT.act; const e = Math.max(0, Math.min(1, t)); const smooth = e * e * (3 - 2 * e);
       for (const [id, tween] of tweens) {
-        const material = pieces[id].material;
-        material.color.copy(tween.from).lerp(tween.to, smooth); material.opacity = tween.fromOpacity + (tween.toOpacity - tween.fromOpacity) * smooth;
+        tween(smooth);
         if (e >= 1) tweens.delete(id);
       }
       const since = now - beatAt;
@@ -272,7 +307,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
         if (object) {
           beatObject = object; beatAt = now;
           // The camera leans a third of the way toward the part, keeping its angle and distance.
-          if (!freeRoam) lean(new THREE.Vector3().lerp(pieces[object].position, .35).setY(0), now + BEAT.highlight, BEAT.act);
+          if (!freeRoam) lean(new THREE.Vector3().lerp(worldPartCentre(pieces[object]), .35).setY(0), now + BEAT.highlight, BEAT.act);
         } else if (beatObject) {
           beatObject = null; beatAt = -Infinity; tweens.clear();
           if (lastShown) api.current?.update(lastShown.state, lastShown.selected);
@@ -288,18 +323,14 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       update: (values, selection) => {
         lastShown = { state: values, selected: selection };
         for (const id of Object.keys(pieces) as PartId[]) {
-          const mesh = pieces[id], part = values[id];
+          const part = values[id];
           const beating = beatObject === id && performance.now() - beatAt < BEAT.highlight + BEAT.act;
-          const to = new THREE.Color(part.Color), toOpacity = 1 - part.Transparency;
-          if (beating && (!mesh.material.color.equals(to) || mesh.material.opacity !== toOpacity)) tweens.set(id, { from: mesh.material.color.clone(), to, fromOpacity: mesh.material.opacity, toOpacity });
-          else { tweens.delete(id); mesh.material.color.copy(to); mesh.material.opacity = toOpacity; }
-          mesh.material.transparent = part.Transparency > 0 || (tweens.get(id)?.fromOpacity ?? 1) < 1;
-          mesh.material.depthWrite = part.Transparency < .5;
-          mesh.castShadow = part.Transparency < .5;
-          mesh.material.needsUpdate = true;
+          const tween = tweenWorldPart(pieces[id], part.Color, 1 - part.Transparency);
+          if (beating) tweens.set(id, tween);
+          else { tweens.delete(id); tween(1); }
         }
         const ringed = beatObject ?? selection;
-        ring.position.copy(pieces[ringed].position); ring.userData.pulse = 1;
+        ring.position.copy(worldPartCentre(pieces[ringed])); ring.userData.pulse = 1;
         ring.scale.set(ringed === 'Gate' ? .14 : 1, ringed === 'Gate' ? 4 : 1, ringed === 'Gate' ? 1.4 : 1);
         loop.wake();
       },
@@ -321,7 +352,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
           const forward=new THREE.Vector3();camera.getWorldDirection(forward);forward.y=0;forward.normalize();
           const right=new THREE.Vector3().crossVectors(forward,new THREE.Vector3(0,1,0));
           const direction=new THREE.Vector3();if(held.has('up'))direction.add(forward);if(held.has('down'))direction.sub(forward);if(held.has('right'))direction.add(right);if(held.has('left'))direction.sub(right);
-          if(direction.lengthSq()>0)direction.normalize().multiplyScalar(dt*(travelMode==='camera'?10:4));
+          if(direction.lengthSq()>0){direction.normalize().multiplyScalar(dt*(travelMode==='camera'?10:4));walkHeading=Math.atan2(direction.x,direction.z);}
           if(travelMode==='walk'){
             const next=walkPosition.clone().add(direction);if(canWalk(next.x,walkPosition.z,activeUpgrades))walkPosition.x=next.x;if(canWalk(walkPosition.x,next.z,activeUpgrades))walkPosition.z=next.z;
             avatarTargetX=walkPosition.x+9;avatar.position.z=walkPosition.z;
@@ -351,7 +382,17 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       ambience.children.forEach((cloud,i)=>{cloud.position.x=-15+i*7+Math.sin(time*.1+i)*2;});
       flowers.forEach((flower,i)=>{flower.rotation.y=time*.5+i;});
       legL.rotation.x=freeRoam&&travelMode==='walk'&&held.size?Math.sin(time*10)*.15:0;legR.rotation.x=-legL.rotation.x;
-      hatGroup.position.y = 2.88 + Math.sin(time*2)*.06;
+      hatGroup.position.y = hatY + Math.sin(time*2)*.06;
+      if (explorer) {
+        const walking = freeRoam && travelMode === 'walk' && held.size > 0, running = Math.abs(avatarTargetX - avatar.position.x) > .01;
+        const want: Clip = walking ? 'walk' : running ? 'run' : 'idle';
+        const to = explorer.actions[want], from = explorer.actions[explorer.playing];
+        if (want !== explorer.playing && to) { to.reset().play(); if (from) to.crossFadeFrom(from, .2, false); explorer.playing = want; }
+        const facing = walking ? walkHeading : running ? (avatarTargetX > avatar.position.x ? Math.PI / 2 : -Math.PI / 2) : 0;
+        const turn = Math.atan2(Math.sin(facing - pivot.rotation.y), Math.cos(facing - pivot.rotation.y)); pivot.rotation.y += turn * .2;
+        explorer.mixer.update(Math.min(.1, Math.max(0, time - lastMix)));
+      }
+      lastMix = time;
       let growing = false;
       decor.children.forEach((item,i) => {
         if (item === dragged) return;
@@ -366,7 +407,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       draw: () => {
         // A step down to Low (or a Low ceiling) turns the shadows off; the materials rebuild once.
         const shadows = loop.tier === 'high' || loop.tier === 'medium';
-        if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; materials.forEach(each => { each.needsUpdate = true; }); scene.traverse(child => { const mat = (child as THREE.Mesh).material; if (mat && !Array.isArray(mat)) mat.needsUpdate = true; }); }
+        if (renderer.shadowMap.enabled !== shadows) { renderer.shadowMap.enabled = shadows; materials.forEach(each => { each.needsUpdate = true; }); scene.traverse(child => { const mat = (child as THREE.Mesh).material; if (mat) for (const each of Array.isArray(mat) ? mat : [mat]) each.needsUpdate = true; }); }
         renderer.render(scene, camera);
       },
       resize: (width, height) => {
@@ -395,10 +436,33 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     api.current.simulate(metrics);
     api.current.update(state, selected);
     api.current.cosmetics(cosmetics);
+    if (WORLD_ENVIRONMENT_URL) void loadWorldAsset(WORLD_ENVIRONMENT_URL, abort.signal).then(gltf => {
+      if (disposed) { disposeWorldAsset(gltf.scene); return; }
+      let adopted: ReturnType<typeof createWorldEnvironment>;
+      try { adopted = createWorldEnvironment(gltf.scene); }
+      catch (error) { disposeWorldAsset(gltf.scene); throw error; }
+      environment = adopted; scene.add(adopted.root); pieces = adopted.parts;
+      adopted.root.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh) { mesh.castShadow = true; mesh.receiveShadow = true; } });
+      legacyEnvironment.visible = false; grid.visible = false; ambience.visible = false;
+      tweens.clear(); buildExpansion(activeUpgrades);
+      if (lastShown) api.current?.update(lastShown.state, lastShown.selected);
+      loop.wake();
+    }).catch(() => {
+      if (!disposed) { renderer.domElement.hidden = true; setFailed(true); }
+    });
+    if (WORLD_HARD_HAT_URL) void loadWorldAsset(WORLD_HARD_HAT_URL, abort.signal).then(gltf => {
+      if (disposed) { disposeWorldAsset(gltf.scene); return; }
+      try { authoredHat = adoptWorldHardHat(gltf.scene, hardHat); }
+      catch (error) { disposeWorldAsset(gltf.scene); throw error; }
+      loop.wake();
+    }).catch(() => { /* retain the default hat until its qualified replacement loads */ });
     idleLife(); motion.addEventListener('change', idleLife);
     busy();
     return () => {
       motion.removeEventListener('change', idleLife); controls.dispose();
+      disposed = true; abort.abort();
+      environment?.dispose(); authoredHat?.dispose();
+      if (explorer) { explorer.mixer.stopAllAction(); explorer.mixer.uncacheRoot(explorer.root); disposeWorldAsset(explorer.root); explorer = null; }
       renderer.domElement.removeEventListener('pointerdown', pointerDown, true);
       renderer.domElement.removeEventListener('pointerup', pointerUp);
       renderer.domElement.removeEventListener('pointermove', pointerMove);

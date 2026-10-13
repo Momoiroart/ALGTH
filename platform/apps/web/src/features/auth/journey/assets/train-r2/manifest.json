@@ -1,0 +1,46 @@
+{
+  "reason": "Overnight revised engine/open cart, painted atlas at 512px for engine and repeated carts for the smaller login vehicles, KTX2 delivery. Cart uses a local LOD so five simultaneous copies fit the 60k Low budget; engine geometry unchanged. No new generation.",
+  "assets": [
+    {
+      "file": "engine.glb",
+      "source": "D:\\prototype1\\review\\2026-10-12_overnight-art\\derived\\engine-atlas.glb",
+      "sourceSha256": "71454ba4d79f9900712563e6d71f306a8e02247f82c9d01defcfc223ebf63750",
+      "latestPackFile": "art/overnight/engine.glb",
+      "latestPackBlob": "10f19e6b3dbf5085f0d995052d9f1b29bde8c86d",
+      "latestPackSha256": "6a91959679cd0c46aef9a620d960d2b31d79889616eb676eb3e1b2b40be382bd",
+      "sha256": "d821be61195b40cfff81d7adb10a0954860f419b514281a9e5272ad37e59c0cd",
+      "bytes": 192572,
+      "flags": [
+        "-cc",
+        "-tc",
+        "-tl",
+        "512",
+        "-tq",
+        "8"
+      ]
+    },
+    {
+      "file": "cart.glb",
+      "source": "D:\\prototype1\\review\\2026-10-12_overnight-art\\derived\\cart-atlas.glb",
+      "sourceSha256": "c1368a06edd389d01abe01f721272d1fd61568b94ab71d8874be97f89282dd6a",
+      "latestPackFile": "art/overnight/cart.glb",
+      "latestPackBlob": "df5bdecddda04a5b16444d900f4afbc241c79ee9",
+      "latestPackSha256": "b813012a734e8f5bf58377fe7d2a2df8e919305d846a2ed6f2b18eef05312d58",
+      "sha256": "4e0ef7ffc046a3a5fd136bd585dd6462cca39169363d4065acc5993a71d43efe",
+      "bytes": 134316,
+      "flags": [
+        "-cc",
+        "-tc",
+        "-tl",
+        "512",
+        "-tq",
+        "8",
+        "-si",
+        "0.28",
+        "-se",
+        "0.03",
+        "-sp"
+      ]
+    }
+  ]
+}

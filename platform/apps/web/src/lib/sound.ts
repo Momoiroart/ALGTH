@@ -149,6 +149,10 @@ export function playCue(name: Cue, options?: CueOptions): boolean {
   explicit = interaction;
   return player.play(name, options?.box ?? document.activeElement?.id ?? '', options?.texture);
 }
+/** A control entering learner scope must unlock inside its original trusted gesture (Safari included). */
+export function unlockCues(event: Pick<Event, 'isTrusted'>): void {
+  if (event.isTrusted && currentLearner()) player.unlock();
+}
 export const stopCues = () => player.stop();
 
 if (typeof window !== 'undefined' && typeof document !== 'undefined' && document.addEventListener) {
@@ -173,7 +177,7 @@ if (typeof window !== 'undefined' && typeof document !== 'undefined' && document
     const name = typeof signal === 'string' ? signal : signal?.name;
     if (!name || !Object.hasOwn(soundRecipes, name)) return;
     const options = typeof signal === 'object' ? {
-      texture: signal.texture === 'seed' || signal.texture === 'clack' ? signal.texture : undefined,
+      texture: signal.texture === 'seed' || signal.texture === 'clack' || signal.texture === 'whistle' || signal.texture === 'beep' ? signal.texture : undefined,
       box: typeof signal.box === 'string' ? signal.box.slice(0, 160) : undefined,
     } : undefined;
     playCue(name, options);

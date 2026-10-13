@@ -1,0 +1,71 @@
+{
+  "status": "authored candidate; offline packed inspection, actual runtime qualification follows",
+  "authoring": "Native editable Blender control cages, fitted face extrusion, selected material bands and Bezier curves; deliberately shaped objects, no scatter or scene generator.",
+  "origin": "Original project art. Closed volumetric leaf control-cage reused from garden-authored-refined.blend checkpoint41da25be and reshaped as sprout/seed/bud; remaining native forms authored for this adapter contract.",
+  "externalCalls": "No paid generation, external upload or new third-party assets.",
+  "sources": {
+    "garden-activity-authored.blend": "1b167b08bf37b6ee2f1ba1afb84e28541a8a9350bfa579f25e98276b09abbc77",
+    "garden-activity-delivery.blend": "6bf910d6f1a6a3a256f0b7d76b96accd14c9ae693ca0b38045d9e32e46f37fea",
+    "garden-activity-packed.glb": "1b98b5eb9f96d811aa2c8bef7e4fa494c828313d2524d8033c70c41d64e628aa"
+  },
+  "gltfpackVersion": "0.25",
+  "gltfpackSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
+  "flags": [
+    "-cc",
+    "-si",
+    "0.5",
+    "-se",
+    "0.006",
+    "-sp",
+    "-vn",
+    "10",
+    "-kn"
+  ],
+  "nativeScene": "Garden Activity Authoring",
+  "deliveryScene": "Garden-Activity-Delivery",
+  "export": "platform/scripts/art/island-world-r12/export_garden_activity.py",
+  "pack": "platform/scripts/art/island-world-r12/pack_garden_activity.py",
+  "check": "platform/scripts/art/island-world-r12/check_garden_activity.mjs",
+  "render": "platform/scripts/art/island-world-r12/render_garden_activity.py",
+  "inspectionFolder": "review/2026-10-12_island-world-r12/activity-final",
+  "commitFiles": [
+    "garden-activity-authored.blend",
+    "garden-activity-delivery.blend",
+    "garden-activity-packed.glb",
+    "garden-activity-manifest.json",
+    "garden-activity-pack-report.json",
+    "garden-activity-provenance.json"
+  ],
+  "preservedIgnored": [
+    "activity-layout-*.blend",
+    "garden-activity-raw.glb",
+    "garden-activity-inspect.glb"
+  ],
+  "limits": "Nine template assets only. No worksheet answers, learner objects, row counts, actors or camera state baked in. Offline renders do not prove runtime accessibility, account flows or browser performance.",
+  "plotPaletteFollowup": {
+    "reason": "Actual lesson screenshot showed small soil plot too dark/token-like",
+    "changed": "Only plot side/top/rim material colors; geometry, normals, indices, pivots and other template colors identical",
+    "linearRGBA": {
+      "side": [
+        0.12,
+        0.06,
+        0.029,
+        1
+      ],
+      "top": [
+        0.3,
+        0.155,
+        0.067,
+        1
+      ],
+      "rim": [
+        0.42,
+        0.235,
+        0.12,
+        1
+      ]
+    },
+    "previousPackedSha256": "ee85849127c760a181df1ef4f2f66e509e26d2ab82cb95d3b03f8f184c63f8a8",
+    "inspection": "Previous four angles prove unchanged geometry; new runtime palette picture pending"
+  }
+}

@@ -7,15 +7,16 @@
 // child's own texts, the plot buttons, the explorer and Mok stay DOM, placed from onLayout (as approved for C3). Budgets
 // (DPR by tier, 24 fps idle cap, no shadow maps or bloom, render only while something moves) live in stage3d.ts.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { loadModel } from './cast3d.ts';
 import type { World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
-import { bedGroups, plotLayout, plotSpot } from './gardenLayout.ts';
+import { gardenWindowStart, windowSpot, windowPlots, windowBeds, GARDEN_WINDOW_SIZE } from './gardenLayout.ts';
 import { createStage } from './stage3d.ts';
-import { buildGardenWorld, softTexture } from './gardenWorld.ts';
-import { createMok, type MokFace } from './mok3d.ts';
+import { buildGardenWorld, FIELD_CLEAR, pathDistance, softTexture } from './gardenWorld.ts';
+import { createMok, createMokModel, type MokFace } from './mok3d.ts';
+import { CharacterMotion, tumtumMotionClips } from '@algorithmics/stage3d/character-motion';
+import { createGardenActivity } from './gardenActivity.ts';
 
 /** Where things land on the canvas, in CSS px from its top left: each clear plot by round, each bed's stake, the cast. */
 export interface GardenLayout {
@@ -49,6 +50,8 @@ const STAKE_X = 1.5;
 export const DWELL_MS = 250;
 /** Tumtum's lantern-puff (out, then in) and his walk to the neighbouring plot. */
 export const PUFF_MS = 400;
+/** Outgoing and incoming puff only; rapid replay cannot accumulate cosmetic geometry. */
+export const MAX_GARDEN_PUFFS = 2;
 /** A replayed round's re-plant before its react (the commit's act length). */
 const REPLAY_ACT_MS = 480;
 
@@ -60,13 +63,6 @@ const CHEEK_X = 0.13, CHEEK_UP = 0.22, EYE_X = 0.085, EYE_UP = 0.42;
 const FOG_OPACITY = 0.6;
 /** Wun's lantern floats this high over its plot, a little toward the camera, so it marks that plot, not the one behind. */
 const LANTERN_Y = 1.05, LANTERN_DZ = 0.25;
-/** Tumtum's model, fetched and parsed once per page (a failed load is forgotten, so a later mount can try again). */
-const models = new Map<string, Promise<Awaited<ReturnType<GLTFLoader['loadAsync']>>>>();
-function loadOnce(url: string) {
-  let made = models.get(url);
-  if (!made) { made = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url); made.catch(() => models.delete(url)); models.set(url, made); }
-  return made;
-}
 
 /** The look-again board: cream wood with a dark rim and a big orange "?" (no text from the run: it is the mark's sign). */
 function signTexture(): THREE.CanvasTexture | null {
@@ -84,41 +80,72 @@ const toV = (spot: { x: number; z: number }, y = 0) => new THREE.Vector3(spot.x,
 const AHEAD = 1.4;
 const aim = (spot: { x: number; z: number }) => new THREE.Vector3(spot.x * 0.6, 0, spot.z - AHEAD);
 
-export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, onLayout: (layout: GardenLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Garden3D> {
+export interface GardenModelUrls { tumtum: string; mok: string; /** Set only after the elongated authored environment passes its asset contract. */ environment?: string; /** Configured load/contract failures use the flat fallback. */ activity?: string }
+
+export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModelUrls, onLayout: (layout: GardenLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Garden3D> {
   // A lost WebGL context, or a probe that finds the device too slow (Lite, plan §1.7), hands back to the flat garden.
   // The device probe waits for the finished scene (the model loads first; Relief 14:37 P2 4).
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
+  // The cel look steps back on the planting (the Owner 13 Oct: "zoom out for planting").
+  if (stage.look === 'cel') stage.zoom(1.3);
+  // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
+  let scenery: ReturnType<typeof buildGardenWorld>;
+  let living: ReturnType<typeof stage.world> | undefined;
+  let activity: ReturnType<typeof createGardenActivity> | undefined;
+  let finaleActivity: ReturnType<ReturnType<typeof createGardenActivity>['batch']> | undefined;
+  try {
+    const [environment, library] = await Promise.all([
+      urls.environment ? loadModel(urls.environment, stage.renderer) : undefined,
+      urls.activity ? loadModel(urls.activity, stage.renderer) : undefined,
+    ]);
+    if (library) activity = createGardenActivity(library.scene);
+    scenery = buildGardenWorld(stage, environment);
+    // The living world (the Owner 13 Oct): islands across the water, clouds, birds, grass off the path; the sun waits behind
+    // Mok's fog ("keep the fog untill finish then you can see the sun on the background").
+    if (stage.look === 'cel') {
+      const ground = stage.scene.getObjectByName('garden-ground');
+      living = stage.world({ centre: new THREE.Vector3(0, 0, -9), radius: 12, seed: 0x9a4de, sunHidden: true, sunAt: [0.2, 6], ground: ground ? [ground] : [], keepClear: (x, z) => pathDistance(x, z) < FIELD_CLEAR });
+    }
+    if (activity) stage.root.add(activity.root);
+  } catch (error) { activity?.dispose(); stage.dispose(); throw error; }
   const { root, toon } = stage;
   const mats = { seed: toon(SEED), leaf: toon(LEAF), stem: toon(STEM), bud: toon(BUD), soil: toon(SOIL), plot: toon(PLOT), stone: toon(STONE), sign: toon(SIGN), ask: toon(ASK), border: toon(BORDER) };
-  // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
-  const scenery = buildGardenWorld(stage);
   const soft = softTexture(64, 1.3);
   const lanternMat = new THREE.MeshToonMaterial({ color: LANTERN, emissive: 0xff8a1f, emissiveIntensity: 0.9 });
   const haloMat = new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
   // Filled after the model loads; declared here so a failed load can still dispose everything (review: TDZ in the catch).
   let fogSprites: THREE.Sprite[] = [];
-  let mokFace: ReturnType<typeof createMok> | undefined;
+  let mokFace: ReturnType<typeof createMok> | undefined; let mokModel: THREE.Object3D | null = null;
   // Filled once the model is in: freed on dispose (the parsed GLB is shared by later mounts and is not freed here).
   let mixerRef: THREE.AnimationMixer | undefined; let tumtumRef: THREE.Object3D | undefined; let outlineRef: THREE.Material | undefined;
   // The look-again stake's board: a drawn "?" (the Owner 10:03 saw a blank white plane), wood on the other faces.
   const signFace = signTexture();
-  const signMat = new THREE.MeshBasicMaterial({ map: signFace ?? undefined, color: signFace ? 0xffffff : SIGN });
+  const signMat = new THREE.MeshBasicMaterial({ map: signFace, color: signFace ? 0xffffff : SIGN });
   const cheekMat = new THREE.MeshBasicMaterial({ color: 0xf2a0b4 }); const lidMat = new THREE.MeshBasicMaterial({ color: 0x8a6650 });
+  const puffs = new Set<THREE.InstancedMesh>();
   const geo = {
     plot: new THREE.CylinderGeometry(0.55, 0.62, 0.12, 20), seed: new THREE.SphereGeometry(0.1, 10, 8), stem: new THREE.CylinderGeometry(0.03, 0.03, 0.5, 6),
     leaf: new THREE.SphereGeometry(0.14, 8, 6), bud: new THREE.SphereGeometry(0.09, 8, 6), post: new THREE.BoxGeometry(0.05, 0.55, 0.05), sign: new THREE.BoxGeometry(0.3, 0.24, 0.04),
     stone: new THREE.CylinderGeometry(0.22, 0.24, 0.06, 10), cloud: new THREE.SphereGeometry(0.5, 14, 10), eye: new THREE.SphereGeometry(0.055, 8, 6), body: new THREE.CylinderGeometry(0.13, 0.13, 0.26, 12), cap: new THREE.CylinderGeometry(0.09, 0.11, 0.05, 12), cheek: new THREE.SphereGeometry(0.04, 12, 8), lid: new THREE.SphereGeometry(0.05, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), board: new THREE.PlaneGeometry(0.3, 0.24), bed: new THREE.CylinderGeometry(0.85, 0.9, 0.08, 20), lane: new THREE.BoxGeometry(1, 0.08, 1), lantern: new THREE.SphereGeometry(0.16, 10, 8), fx: new THREE.SphereGeometry(0.12, 8, 6),
   };
-  const dispose = () => { Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); soft.dispose(); fogSprites.forEach(each => each.material.dispose()); haloMat.dispose(); mixerRef?.stopAllAction(); if (mixerRef && tumtumRef) mixerRef.uncacheRoot(tumtumRef); outlineRef?.dispose(); mokFace?.dispose(); signFace?.dispose(); cheekMat.dispose(); lidMat.dispose(); signMat.dispose(); scenery.dispose(); stage.dispose(); };
+  const dispose = () => { activity?.dispose(); puffs.forEach(puff => { puff.removeFromParent(); puff.dispose(); }); puffs.clear(); Object.values(geo).forEach(each => each.dispose()); lanternMat.dispose(); soft.dispose(); fogSprites.forEach(each => each.material.dispose()); haloMat.dispose(); mixerRef?.stopAllAction(); if (mixerRef && tumtumRef) mixerRef.uncacheRoot(tumtumRef); outlineRef?.dispose(); mokFace?.dispose(); signFace?.dispose(); cheekMat.dispose(); lidMat.dispose(); signMat.dispose(); scenery.dispose(); stage.dispose(); };
 
   // Tumtum and Mok from Meshy (the Owner 10:28: "make it cute and have rich animation"; garden-assets/provenance.json):
   // Tumtum from GPT's approved sheet views, one rigged mesh with five clips; Mok's puffy body (his face is drawn in code).
-  let gltf: Awaited<ReturnType<GLTFLoader['loadAsync']>>;
-  try { gltf = await loadOnce(glbUrl); } catch (error) { dispose(); throw error; }
+  // Both are GPT's reworked characters-r2 (the Owner 12 Oct: one reworked version everywhere), parsed once per page
+  // (cast3d loadModel, with KTX2 textures). Authored-mode cast failure returns the whole scene to its flat fallback.
+  let gltf: Awaited<ReturnType<typeof loadModel>>;
+  try { [gltf, mokModel] = await Promise.all([loadModel(urls.tumtum, stage.renderer), loadModel(urls.mok, stage.renderer).then(each => each.scene, error => { if (urls.environment || urls.activity) throw error; return null; })]); } catch (error) { dispose(); throw error; }
   // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
   const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
-  outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', 'transformed += normalize(objectNormal) * 0.012;\n#include <project_vertex>'); };
+  outline.onBeforeCompile = shader => { shader.vertexShader = shader.vertexShader.replace('#include <project_vertex>', `
+    vec4 mvPosition = modelViewMatrix * vec4(transformed, 1.0);
+    vec3 viewNormal = normalize(normalMatrix * objectNormal);
+    mvPosition.xy += viewNormal.xy * 0.008;
+    mvPosition.z -= 0.012;
+    gl_Position = projectionMatrix * mvPosition;
+  `); };
   const meshes: THREE.Mesh[] = [];
   const hulls: THREE.Mesh[] = [];
   tumtum.traverse(node => { if ((node as THREE.Mesh).isMesh) meshes.push(node as THREE.Mesh); });
@@ -126,7 +153,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     // The model's own painted texture on the stage's toon ramp (flat bands like the 2D cast).
     const painted = toon(0xffffff) as THREE.MeshToonMaterial; painted.map = (mesh.material as THREE.MeshStandardMaterial).map ?? null; mesh.material = painted;
     // Its own colours glow a little, so the toon bands and the dusk light never turn him muddy.
-    painted.emissiveMap = painted.map; painted.emissive = new THREE.Color(0xffffff); painted.emissiveIntensity = 0.35;
+    painted.emissiveMap = painted.map; painted.emissive = new THREE.Color(0xffffff); painted.emissiveIntensity = stage.look === 'cel' ? 0.1 : 0.35;
     // Low skips the outline copy (plan §1.7: Low ≤ 60 draw calls).
     if (stage.tier === 'low') continue;
     let hull: THREE.Mesh;
@@ -157,17 +184,10 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     [-1, 1].forEach((side, i) => place(lids!, i, side * EYE_X, EYE_UP, 0.02, [1.25, 1, 0.6]));
     lids.visible = false; head.add(lids);
   }
-  const mixer = new THREE.AnimationMixer(tumtum); mixerRef = mixer; tumtumRef = tumtum; outlineRef = outline;
-  // The clips' key parts (the Meshy clips run 5-11 s): the crouch to plant, the jump, the head scratch, the wave; the sway loops.
-  const FPS = 30;
-  const cut = (name: string, from: number, to: number, speed: number) => {
-    const whole = THREE.AnimationClip.findByName(gltf.animations, name); if (!whole) return null;
-    const action = mixer.clipAction(THREE.AnimationUtils.subclip(whole, `${name}-cut`, Math.round(from * FPS), Math.round(to * FPS), FPS));
-    action.setLoop(THREE.LoopOnce, 1); action.clampWhenFinished = true; action.timeScale = speed; return action;
-  };
-  const idleClip = THREE.AnimationClip.findByName(gltf.animations, 'idle');
-  const actions = { idle: idleClip ? mixer.clipAction(idleClip) : null, plant: cut('plant', 0.3, 1.5, 2.5), fits: cut('fits', 0.6, 1.9, 1.4), look: cut('look', 0.3, 2.2, 1.5), wave: cut('wave', 0.6, 2.4, 1.2) };
-  let playing: THREE.AnimationAction | null = null;
+  const motion = new CharacterMotion(tumtum, tumtumMotionClips(gltf.animations));
+  mixerRef = motion.mixer; tumtumRef = tumtum; outlineRef = outline;
+  const actions = { idle: 'idle', plant: 'plant', fits: 'fits', look: 'look', wave: 'wave' } as const;
+  let playing: string | null = null;
   // His blink every few seconds, and the happy squint for a moment after a fitting answer (set at the react).
   let blinkClock = 0; let happyUntil = 0;
   const blink = (dt: number, now: number) => {
@@ -176,16 +196,21 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     const happy = now < happyUntil; const closed = blinkClock % 4.2 < 0.12;
     lids.visible = happy || closed; lids.scale.y = happy ? 0.55 : 1;
   };
-  // When the one-shot clip playing now has run its length (then he settles back into the sway); 0 while the sway plays.
-  let oneShotUntil = 0; let waveNext = false;
-  const play = (action: THREE.AnimationAction | null, fade = 0.18) => {
-    if (!action || action === playing) return;
-    action.reset().setEffectiveWeight(1).play(); if (playing) playing.crossFadeTo(action, fade, false); playing = action;
-    oneShotUntil = action === actions.idle ? 0 : performance.now() + (action.getClip().duration / Math.abs(action.timeScale || 1)) * 1000;
-    canvas.dataset.clip = action.getClip().name.replace('-cut', '');
+  // The mark updates immediately. Its gesture waits for the hand to leave the soil, so a checked value
+  // never cuts the gardener from the bottom of his crouch straight into the middle of a jump.
+  let pendingReaction: string | null = null; let waveNext = false; let gestureRun = 0;
+  const play = (action: string, fade = .28, restart = false) => {
+    if (playing === actions.plant && !motion.finished && action !== actions.plant) { pendingReaction = action; return; }
+    if (action === playing && !restart) return;
+    motion.play(action, { fade, restart, once: action !== actions.idle }); playing = action;
+    canvas.dataset.clip = action;
+    const run = ++gestureRun;
+    if (action !== actions.idle) stage.animate(() => run === gestureRun && !motion.finished);
   };
-  // Advances the clips; a finished one-shot hands back to the sway (by time, not the mixer's event).
-  const advance = (dt: number) => { mixer.update(dt); if (oneShotUntil && performance.now() >= oneShotUntil && phase !== 'act') { const next = waveNext ? actions.wave : actions.idle; waveNext = false; play(next, 0.3); } };
+  const advance = (dt: number) => {
+    motion.advance(dt);
+    if (motion.finished) { const next = pendingReaction ?? (waveNext ? actions.wave : actions.idle); pendingReaction = null; waveNext = false; play(next, .3); }
+  };
   play(actions.idle, 0);
   // The idle clip runs at the stage's 24 fps idle cap.
   // Life between beats (playbook L1, L2): a slow look along the path, and a turn toward the child's pointer over the island.
@@ -204,12 +229,15 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; sprite.userData.size = size; fogBank.add(sprite); return sprite;
   });
   // Mok (mok3d.ts): a cloud with a face that blinks, smiles, goes "whoa" when a fitting answer blows his fog back.
-  mokFace = createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
+  mokFace = mokModel ? createMokModel(mokModel, toon, stage.look === 'cel' ? 0.1 : 0.3) : createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
   stage.shadow(mok, 0.5);
   // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
   const lantern = new THREE.Group(); root.add(lantern);
-  const lanternBody = new THREE.Mesh(geo.body, lanternMat); lantern.add(lanternBody);
-  for (const y of [-0.15, 0.15]) { const cap = new THREE.Mesh(geo.cap, mats.soil); cap.position.y = y; lantern.add(cap); }
+  if (activity) lantern.add(activity.object('lantern'));
+  else {
+    const lanternBody = new THREE.Mesh(geo.body, lanternMat); lantern.add(lanternBody);
+    for (const y of [-0.15, 0.15]) { const cap = new THREE.Mesh(geo.cap, mats.soil); cap.position.y = y; lantern.add(cap); }
+  }
   const halo = new THREE.Sprite(haloMat); halo.scale.setScalar(1.1); lantern.add(halo);
   // Registered once the fog, Mok and the lantern exist (the stage runs the tick at once).
   stage.idle(dt => {
@@ -229,6 +257,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.1, (now - clipAt) / 1000); clipAt = now; advance(dt); blink(dt, now); mokFace?.tick(dt); });
 
   let world: World | null = null; let phase = 'idle'; let phaseAt = 0; let act: string | null = null;
+  let windowStart = 0;
+  let pokeId = 0;
+  const localSpot = (k: number) => windowSpot(k, windowStart);
   let focusRow = -1; let dwellRow = -1; let tumtumRow = -1; let moveId = 0; let lanternId = 0; let liftGen = 0; let dwell: ReturnType<typeof setTimeout> | undefined;
   let replayRow = -1; let replayPhase: 'act' | 'react' = 'act'; let replayAt = 0; let replayGen = 0;
   let lastWorld: World | null = null; let lastDirector: DirectorStage | null = null;
@@ -258,6 +289,19 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     into(geo.bud, mats.bud, x, 0.67, z);
   };
   const plantAt = (at: THREE.Vector3, state: 'seed' | 'sprout' | 'look' | 'empty', growFrom: number | null) => {
+    if (activity) {
+      activity.place('plot', at.x, 0, at.z);
+      if (state !== 'empty') activity.place('seed', at.x, 0, at.z);
+      if (state === 'look') activity.place('look-stake', at.x + .38, 0, at.z);
+      if (state === 'sprout') {
+        const scale = activity.place('sprout', at.x, .12, at.z);
+        if (growFrom !== null) {
+          const grow = (now: number) => { const t = Math.max(0, Math.min(1, (now - growFrom) / 240)); return scale(.01 + .99 * (1 - (1 - t) ** 3)) && t < 1; };
+          if (grow(performance.now())) stage.animate((_, now) => grow(now));
+        }
+      }
+      return;
+    }
     put(geo.plot, mats.plot, at.x, 0.06, at.z);
     if (state === 'empty') return;
     put(geo.seed, mats.seed, at.x, 0.18, at.z);
@@ -277,17 +321,19 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
 
   // Tumtum's move to a plot (plan §2.2): a lantern-puff (out, then in) for a far plot, a short walk to the neighbour.
   const puffAt = (at: THREE.Vector3) => {
-    const sparks = new THREE.Group(); sparks.position.copy(at); root.add(sparks);
-    for (let k = 0; k < 6; k++) { const spark = new THREE.Mesh(geo.fx, lanternMat); spark.userData.dir = new THREE.Vector3(Math.cos(k), 0.6, Math.sin(k)).normalize(); sparks.add(spark); }
+    while (puffs.size >= MAX_GARDEN_PUFFS) { const oldest = puffs.values().next().value!; oldest.removeFromParent(); oldest.dispose(); puffs.delete(oldest); }
+    const sparks = new THREE.InstancedMesh(geo.fx, lanternMat, 6); sparks.name = 'garden-puff'; sparks.frustumCulled = false; sparks.position.copy(at); root.add(sparks); puffs.add(sparks);
+    const directions = Array.from({ length: 6 }, (_, k) => new THREE.Vector3(Math.cos(k), .6, Math.sin(k)).normalize()), particle = new THREE.Object3D();
     const start = performance.now();
     stage.animate((_, now) => {
+      if (!puffs.has(sparks)) return false;
       const t = Math.min(1, (now - start) / PUFF_MS);
-      for (const spark of sparks.children) { spark.position.copy((spark.userData.dir as THREE.Vector3).clone().multiplyScalar(0.2 + t * 0.7)); spark.scale.setScalar(1 - t); }
-      if (t >= 1) root.remove(sparks);
+      directions.forEach((direction, k) => { particle.position.copy(direction).multiplyScalar(.2 + t * .7); particle.scale.setScalar(1 - t); particle.updateMatrix(); sparks.setMatrixAt(k, particle.matrix); }); sparks.instanceMatrix.needsUpdate = true;
+      if (t >= 1) { sparks.removeFromParent(); sparks.dispose(); puffs.delete(sparks); }
       return t < 1;
     });
   };
-  const standAt = (row: number) => { const spot = plotSpot(row - (world?.given ?? 0)); return new THREE.Vector3(spot.x - 1.1, 0.1, spot.z - 0.3); };
+  const standAt = (row: number) => { const spot = localSpot(row - (world?.given ?? 0)); return new THREE.Vector3(spot.x - 1.1, 0.1, spot.z - 0.3); };
   const moveTumtum = (row: number) => {
     if (row === tumtumRow) return;
     // Only the newest move writes Tumtum (a puff cut off halfway would leave him shrunk).
@@ -297,7 +343,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     tumtumRow = row;
     const start = performance.now();
     if (neighbour) {
-      stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); tumtum.position.lerpVectors(from, to, t); tumtum.position.y = to.y + Math.sin(t * Math.PI * 3) * 0.05; return t < 1; });
+      stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); const eased = t * t * (3 - 2 * t); tumtum.position.lerpVectors(from, to, eased); tumtum.position.y = to.y + Math.sin(t * Math.PI) ** 2 * .035; return t < 1; });
     } else {
       puffAt(from);
       let arrived = false;
@@ -341,7 +387,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
   // Mok calm and upright, no squint, no queued wave, and any one-shot clip back to the sway before the act's crouch.
   const freshBeat = () => {
     if (!lifted) moodOf('calm');
-    whoaUntil = 0; tumbleId++; mok.rotation.z = 0; happyUntil = 0; waveNext = false;
+    whoaUntil = 0; tumbleId++; mok.rotation.z = 0; happyUntil = 0; waveNext = false; pendingReaction = null;
     if (playing && playing !== actions.idle && playing !== actions.plant) play(actions.idle, 0.1);
   };
 
@@ -357,7 +403,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     const current = world;
     if (!current) return;
     const plots: GardenLayout['plots'] = {}; const taken: { x: number; y: number }[] = [];
-    const spots = plotLayout(current).map(each => ({ row: each.row, at: toV(each.spot, 0.12), z: each.spot.z })).sort((a, b) => b.z - a.z);
+    const spots = windowPlots(current, windowStart).map(each => ({ row: each.row, at: toV(each.spot, 0.12), z: each.spot.z })).sort((a, b) => b.z - a.z);
     for (const each of spots) {
       const p = stage.project(each.at);
       if (!p || p.x < 0 || p.y < 0 || p.x > canvas.clientWidth || p.y > canvas.clientHeight) continue;
@@ -365,14 +411,14 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       taken.push(p); plots[each.row] = p;
     }
     const stakeBoxes: { x: number; y: number }[] = [];
-    const stakes = bedGroups(current).flatMap((bed, index) => {
+    const stakes = windowBeds(current, windowStart).flatMap(bed => {
       const first = bed.rows[0]; if (first === undefined) return [];
-      const spot = plotSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x + STAKE_X, 0.84, spot.z + 0.1));
+      const spot = localSpot(first - current.given); const p = stage.project(new THREE.Vector3(spot.x + STAKE_X, 0.84, spot.z + 0.1));
       // A stake's label hangs right of its post's top: one that would leave the canvas is not drawn (the plot tags still show).
       if (!p || p.x < 0 || p.x > canvas.clientWidth - STAKE_PX || p.y < 12 || p.y > canvas.clientHeight - 12) return [];
       // Nor one whose label would sit on another's (far beds crowd together on a phone).
       if (stakeBoxes.some(other => Math.abs(other.x - p.x) < STAKE_PX && Math.abs(other.y - p.y) < 26)) return [];
-      stakeBoxes.push(p); return [{ bed: index, ...p }];
+      stakeBoxes.push(p); return [{ bed: bed.index, ...p }];
     });
     const seen = lifted ? null : stage.project(fogAt.clone().setY(0.9));
     // Mok stays on the canvas (the fog bank can sit near the horizon, above a short field).
@@ -396,21 +442,37 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       if (!holding || openNext === null) openNext = next.next;
       const held: World = { ...next, next: openNext };
       world = held;
+      const commitRow = director.box ? Number(director.box.split('-')[0]) : next.row;
+      const target = replayRow >= 0 ? replayRow : next.row >= next.given ? next.row : next.nextRow;
+      // Table/replay identities remain global. A page change rebases the whole stage together.
+      const windowRow = replayRow >= 0 ? replayRow : phase !== 'idle' && commitRow >= next.given ? commitRow : focusRow >= next.given ? focusRow : target;
+      const nextWindow = gardenWindowStart(windowRow, next.given), rebased = nextWindow !== windowStart;
+      if (rebased) {
+        windowStart = nextWindow; moveId++; lanternId++; fogGen++; liftGen++; pokeId++; firstFog = true;
+        if (dwell) clearTimeout(dwell); dwell = undefined; dwellRow = -1;
+        focusRow = windowRow; tumtumRow = windowRow; tumtum.scale.setScalar(SIZE); tumtum.position.copy(standAt(windowRow));
+        const at = localSpot(windowRow - next.given); stage.focus(aim(at), true); lantern.position.set(at.x, LANTERN_Y, at.z + LANTERN_DZ);
+        finaleActivity?.dispose(); finaleActivity = undefined; lanterns.clear();
+      }
+      canvas.dataset.gardenWindow = String(windowStart);
       // The per-update instanced stones own GPU buffers: free them before the field is rebuilt.
       for (const child of field.children) if ((child as THREE.InstancedMesh).isInstancedMesh) (child as THREE.InstancedMesh).dispose();
       field.clear();
+      activity?.reset();
       const rounds = new Map(next.rounds.map(each => [each.row, each]));
       if (!holding) settledPlots = rounds;
-      const open = plotLayout(held);
+      const open = windowPlots(held, windowStart);
       // The plot the playing commit belongs to (Tab or Enter has often moved the focus on already, as fxRow in 2D).
-      const commitRow = director.box ? Number(director.box.split('-')[0]) : next.row;
       // Stepping stones between neighbouring open plots: the path the child has walked so far.
       const stonesAt: [number, number][] = [];
       for (let i = 1; i < open.length; i++) {
         const a = open[i - 1]!.spot, b = open[i]!.spot;
         for (const t of [0.33, 0.66]) stonesAt.push([a.x + (b.x - a.x) * t, a.z + (b.z - a.z) * t]);
       }
-      for (const [x, z] of stonesAt) put(geo.stone, mats.stone, x, 0.03, z);
+      for (const [x, z] of stonesAt) {
+        if (activity) activity.place('step', x, 0, z);
+        else put(geo.stone, mats.stone, x, 0.03, z);
+      }
       for (const { row, spot } of open) {
         // Through the beat every plot shows its settled picture (a commit can change another round's marks, Relief 09:39 P2 1);
         // the commit's own plot keeps its seed; growth is the verdict, shown from the react on.
@@ -426,19 +488,26 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       }
       // Bed groups (only rows whose outer value the child wrote): one raised soil bed under the group's plots, joined along
       // the path, so a bed reads as one patch of ground and a new bed starts a new patch.
-      for (const bed of bedGroups(next)) {
+      for (const bed of windowBeds(next, windowStart)) {
         bed.rows.forEach((row, i) => {
-          const a = plotSpot(row - next.given);
-          put(geo.bed, mats.border, a.x, 0.02, a.z);
+          const a = localSpot(row - next.given);
+          if (activity) activity.place('bed', a.x, 0, a.z);
+          else put(geo.bed, mats.border, a.x, 0.02, a.z);
           // The bed's stake: a real post beside its first plot; the child's outer value hangs on its top (DOM, from onLayout).
-          if (i === 0) put(geo.post, mats.soil, a.x + STAKE_X, 0.42, a.z + 0.1, [1, 1.5, 1]);
+          if (i === 0) {
+            if (activity) activity.place('bed-stake', a.x + STAKE_X, 0, a.z + .1);
+            else put(geo.post, mats.soil, a.x + STAKE_X, 0.42, a.z + 0.1, [1, 1.5, 1]);
+          }
           const prev = bed.rows[i - 1];
           if (prev === undefined) return;
-          const b = plotSpot(prev - next.given);
-          put(geo.lane, mats.border, (a.x + b.x) / 2, 0.02, (a.z + b.z) / 2, [1.5, 1, Math.hypot(b.x - a.x, b.z - a.z)], Math.atan2(b.x - a.x, b.z - a.z));
+          const b = localSpot(prev - next.given);
+          const length = Math.hypot(b.x - a.x, b.z - a.z), turn = Math.atan2(b.x - a.x, b.z - a.z);
+          if (activity) activity.place('link', (a.x + b.x) / 2, 0, (a.z + b.z) / 2, [1, 1, length], turn);
+          else put(geo.lane, mats.border, (a.x + b.x) / 2, 0.02, (a.z + b.z) / 2, [1.5, 1, length], turn);
         });
       }
       flush();
+      activity?.flush();
       // Mok's fog lies just past the last open plot (the unfinished end), and lifts when the child's end check fits.
       // It thins and backs off as plots grow (the share of grown plots, the flat garden's rule), settled through the act, so
       // it moves only at a react: a fitting answer blows it back with a puff and Mok goes "whoa" (the Owner 10:03); look again
@@ -448,11 +517,14 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       // It only ever thins (review: a look-again round that lowered the share thickened the fog, punishing a wrong value).
       const share = next.rounds.length ? next.rounds.filter(each => each.sprout).length / next.rounds.length : 0;
       if (firstFog || !next.rounds.length) { thin = share; pushes = 0; } else if (changed && (phase === 'react' || phase === 'idle')) thin = Math.max(thin, share);
+      // The garden's mood follows the same settled share (the Owner 13 Oct: "start gloomy ... it get more brighter"): the cel
+      // dusk at the start, most of the way bright as plots grow, fully bright when the fog lifts (below).
+      if (!lifted) stage.mood(thin * 0.75, firstFog ? 0 : 1600);
       const lastK = (open.at(-1)?.row ?? next.given) - next.given;
       const pushed = changed && phase === 'react' && director.verdict === 'fits';
       // Each fitting react also leaves a lasting step back and a little less fog (capped), so a push never just bounces.
       if (pushed) pushes = Math.min(pushes + 1, 4);
-      const end = plotSpot(lastK + 2 + 1.6 * thin + 0.35 * pushes); fogAt.set(end.x, 0, end.z);
+      const end = localSpot(Math.min(windowStart + GARDEN_WINDOW_SIZE, Math.max(windowStart, lastK + 2 + 1.6 * thin + 0.35 * pushes))); fogAt.set(end.x, 0, end.z);
       if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
@@ -465,20 +537,32 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
           mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
           return t < 1;
         });
-        open.filter(each => rounds.get(each.row)?.sprout).forEach((each, k) => {
-          const lantern = new THREE.Mesh(geo.lantern, lanternMat); lantern.position.set(each.spot.x, 0.6, each.spot.z); lantern.visible = false; lanterns.add(lantern);
+        // With the fog gone the sun comes up behind the garden (cel look), slower than the fog leaves.
+        // The view looks up to the clear sky as it rises.
+        stage.mood(1, 2400);
+        if (living) { stage.tilt(0.3, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
+        const grown = open.filter(each => rounds.get(each.row)?.sprout);
+        if (activity) { finaleActivity = activity.batch('lantern', grown.length); lanterns.add(finaleActivity.root); }
+        grown.forEach((each, k) => {
+          const lantern = activity ? null : new THREE.Mesh(geo.lantern, lanternMat);
+          if (lantern) { lantern.position.set(each.spot.x, 0.6, each.spot.z); lantern.visible = false; lanterns.add(lantern); }
+          const batch = finaleActivity;
           const at = start + 400 + k * 250;
-          stage.animate((_, now) => { if (gen !== liftGen) return false; if (now < at) return true; lantern.visible = true; const t = Math.min(1, (now - at) / 900); lantern.position.y = 0.6 + t * 1.6; return t < 1; });
+          stage.animate((_, now) => { if (gen !== liftGen) return false; if (now < at) return true; const t = Math.min(1, (now - at) / 900); if (lantern) { lantern.visible = true; lantern.position.y = .6 + t * 1.6; } else batch?.set(k, each.spot.x, .6 + t * 1.6, each.spot.z); return t < 1; });
         });
       } else if (goal !== 'reached' && goal !== 'held' && lifted) {
-        lifted = false; liftGen++; waveNext = false; fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
-        fogSprites.forEach(each => { each.material.opacity = fogShown; each.scale.set(each.userData.size, each.userData.size * 0.62, 1); }); lanterns.clear();
+        lifted = false; liftGen++; waveNext = false; stage.mood(thin * 0.75, 600); if (living) { living.revealSun(0); stage.tilt(0, 600); } fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
+        fogSprites.forEach(each => { each.material.opacity = fogShown; each.scale.set(each.userData.size, each.userData.size * 0.62, 1); }); finaleActivity?.dispose(); finaleActivity = undefined; lanterns.clear();
+      }
+      if (rebased && goal === 'reached' && lifted && !finaleActivity) {
+        const grown = open.filter(each => rounds.get(each.row)?.sprout);
+        if (activity) { finaleActivity = activity.batch('lantern', grown.length); lanterns.add(finaleActivity.root); grown.forEach((each, k) => finaleActivity!.set(k, each.spot.x, 2.2, each.spot.z)); }
+        else grown.forEach(each => { const light = new THREE.Mesh(geo.lantern, lanternMat); light.position.set(each.spot.x, 2.2, each.spot.z); lanterns.add(light); });
       }
 
       // Focus (plan §2.2): resting 250 ms on a row eases the camera there and moves Tumtum, outside the beat: the wait starts
       // only once the beat is idle (Relief 09:39 P2 2: Enter/Tab moves focus during the act), and a newer focus restarts it.
-      const target = next.row >= next.given ? next.row : next.nextRow;
-      const spot = plotSpot(Math.max(0, target - next.given));
+      const spot = localSpot(Math.max(0, focusRow >= next.given ? focusRow - next.given : target - next.given));
       if (focusRow < 0) { focusRow = target; stage.focus(aim(spot), true); tumtumRow = target; tumtum.position.copy(standAt(target)); lantern.position.set(spot.x, LANTERN_Y, spot.z + LANTERN_DZ); }
       else if (phase !== 'idle' || target === focusRow) { if (dwell) clearTimeout(dwell); dwell = undefined; dwellRow = -1; }
       else if (target !== dwellRow) {
@@ -486,7 +570,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         dwellRow = target;
         dwell = setTimeout(() => {
           dwell = undefined; focusRow = dwellRow; dwellRow = -1;
-          const to = plotSpot(Math.max(0, focusRow - (world?.given ?? 0))); stage.focus(aim(to)); moveTumtum(focusRow); floatLantern(to);
+          if (lastWorld && lastDirector && gardenWindowStart(focusRow, lastWorld.given) !== windowStart) { shown = ''; api.update(lastWorld, lastDirector); return; }
+          const to = localSpot(Math.max(0, focusRow - (world?.given ?? 0))); stage.focus(aim(to)); moveTumtum(focusRow); floatLantern(to);
         }, DWELL_MS);
       }
       // Turned a little toward his plot (on his right), along the path's heading.
@@ -500,7 +585,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
         // The neutral act: the same crouch-and-plant for any value (a quicker dip for any other line's drip).
         const started = phaseAt;
         freshBeat();
-        if (actions.plant) { actions.plant.timeScale = act === 'work' ? 3.4 : 2.5; const before = playing === actions.plant ? null : playing; playing = null; play(actions.plant, 0.12); before?.fadeOut(0.12); }
+        // The pose phrase keeps its full reach/contact/recovery duration; scoring
+        // can complete sooner and its reaction waits for the neutral pose.
+        play(actions.plant, .2, true);
         stage.animate(() => phase === 'act' && performance.now() - started < (act === 'work' ? 360 : 480));
       } else if (phase === 'react') {
         // The react, by the mark only: a happy jump for fits, a head scratch for look again; otherwise he stands back up.
@@ -516,7 +603,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       play(actions.wave);
       const start = performance.now(); const base = standAt(tumtumRow).y; const spin = count % 3 === 0;
       const turn = tumtum.rotation.y;
+      const id = ++pokeId;
       stage.animate((_, now) => {
+        if (id !== pokeId) return false;
         const t = Math.min(1, (now - start) / 420);
         tumtum.position.y = base + Math.sin(t * Math.PI) * 0.35;
         if (spin) tumtum.rotation.y = turn + t * Math.PI * 2;
@@ -526,21 +615,21 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
     },
     finale() {
       scenery.celebrate();
-      if (actions.wave) { const before = playing; playing = null; play(actions.wave, 0.2); if (before !== actions.wave) before?.fadeOut(0.2); }
+      play(actions.wave, .3, true);
     },
     replay(row) {
       const redraw = () => { if (lastWorld && lastDirector) api.update(lastWorld, lastDirector); };
       // Stop: the garden is back to the child's own state at once (a pending react never fires).
-      if (row === null) { replayGen++; if (replayRow >= 0) { replayRow = -1; replayPhase = 'act'; redraw(); } return; }
+      if (row === null) { replayGen++; pendingReaction = null; if (replayRow >= 0) { motion.play(actions.idle); playing = actions.idle; canvas.dataset.clip = actions.idle; gestureRun++; replayRow = -1; replayPhase = 'act'; redraw(); } return; }
       // A later box of the same round plays nothing new.
       if (row === replayRow || !lastWorld) return;
       const gen = ++replayGen;
       // A new round of the run: Tumtum goes there now (puff, or a walk to the neighbour), the camera and the lantern follow,
       // and he re-plants it with the same act as a commit (identical for any value).
       freshBeat();
-      const to = plotSpot(Math.max(0, row - lastWorld.given)); stage.focus(aim(to)); moveTumtum(row); floatLantern(to);
       replayRow = row; replayPhase = 'act'; redraw();
-      if (actions.plant) { actions.plant.timeScale = 2.5; const before = playing === actions.plant ? null : playing; playing = null; play(actions.plant, 0.12); before?.fadeOut(0.12); }
+      const to = localSpot(Math.max(0, row - lastWorld.given)); stage.focus(aim(to)); moveTumtum(row); floatLantern(to);
+      play(actions.plant, .2, true);
       // The stage runs a new tick at once, so the start time is set before it.
       const replayAtStart = performance.now();
       stage.animate((_, now) => gen === replayGen && now - replayAtStart < REPLAY_ACT_MS);
@@ -556,7 +645,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, glbUrl: string, o
       }, REPLAY_ACT_MS);
     },
     tour(step) {
-      const play = aim(plotSpot(Math.max(0, focusRow - (world?.given ?? 0))));
+      const play = aim(localSpot(Math.max(0, focusRow - (world?.given ?? 0))));
       if (step === 'pull') { stage.focus(play, false, 1, 1000); return; }
       // Nearer Tumtum than the fog, close: no plots counted out, only the gardener and what is still to do.
       const t = tumtum.position;

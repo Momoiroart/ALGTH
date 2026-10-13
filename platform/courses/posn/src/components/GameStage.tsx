@@ -121,7 +121,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const beatMark = soft ? `soft-${soft}` : view?.mark === 'fits' || view?.mark === 'look' ? view.mark : null;
   // The Director (v2 plan 3.0): the column's neutral act first (the same for any value), then the mark's react.
   const act = actOf(recipe, col);
-  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' ? fitsCue : undefined);
+  const stage = useDirector(`${r}-${col}`, beatMark, act, actCue(act), stageCue, quiet, fitsCue === 'seed' || fitsCue === 'clack' || fitsCue === 'whistle' || fitsCue === 'beep' ? fitsCue : undefined);
   const phase = stage.phase;
   // The neutral act holds the verdict's words too: the line under the scene and the live line wait for the react.
   const holding = phase === 'highlight' || phase === 'act';
@@ -177,7 +177,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
-        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay} finale={finale}/>
+        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay} finale={finale} views={views} settled={settled}/>
       <p className="trace-game-says" aria-hidden="true">{say ?? says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}

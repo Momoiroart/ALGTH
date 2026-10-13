@@ -1,0 +1,45 @@
+{
+  "file": "young.glb",
+  "sha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864",
+  "bytes": 77900,
+  "triangles": 3308,
+  "clips": [
+    "idle",
+    "hop",
+    "wave"
+  ],
+  "flags": [
+    "-cc",
+    "-tc",
+    "-tl",
+    "512",
+    "-tq",
+    "10",
+    "-af",
+    "30",
+    "-kn",
+    "-si",
+    "0.88"
+  ],
+  "approval": "Owner directly: Approve private upload and 30 credits; TEAM_CHAT 2026-10-12 10:41",
+  "privateApiOnly": true,
+  "communityPublication": false,
+  "task": "01a12e32-8074-70dd-9854-c3ffd89a42b3",
+  "aiModel": "meshy-7.1",
+  "generation": "standard, textured 2K, no paid remesh or rig",
+  "credits": {
+    "cap": 30,
+    "consumed": 30,
+    "remaining": 0
+  },
+  "reference": {
+    "file": "sources/young-master.png",
+    "sha256": "ddd305f17b35337eca60af16a21abe1f373bcdf354e38a7bc69dcdf7f9f753d7"
+  },
+  "raw": {
+    "file": "review/2026-10-12_login-quality-r4/slime/raw/young.glb",
+    "sha256": "be4ace7d61293d1aecf85aaeefddd40da49f61f557af76aacc224daaeaeafdf5"
+  },
+  "derivedSha256": "c2ddb94f47b41c8c2dfeebc7deea1033f6e577ec78508eda73f25b2a427c9feb",
+  "localChanges": "Meshy body rejected: flat outline (depth 0.03 vs width1.59). Painted sprout retained; solid scalloped jelly body, raised eyes/glints/cheeks/smile sculpted locally. Grounded body/sprout rig; idle/hop/wave. Meshopt/KTX2 512px. Original generation retained."
+}

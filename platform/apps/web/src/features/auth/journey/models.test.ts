@@ -1,0 +1,90 @@
+import * as THREE from 'three';
+import { afterEach, expect, it, vi } from 'vitest';
+import { disposeModels, evictHiddenTextures, outlineCharacter, loadJourneyModels, loadModels, MODEL_NAMES } from './models';
+
+const parsing = vi.hoisted(() => ({ parse: vi.fn(), dispose: vi.fn() }));
+vi.mock('three/addons/loaders/GLTFLoader.js', () => ({ GLTFLoader: class {
+  setMeshoptDecoder() { return this; } setKTX2Loader() { return this; }
+  parseAsync(...args: unknown[]) { return parsing.parse(...args); }
+} }));
+vi.mock('three/addons/loaders/KTX2Loader.js', () => ({ KTX2Loader: class {
+  setTranscoderPath() { return this; } setWorkerLimit() { return this; } detectSupport() { return this; }
+  dispose() { parsing.dispose(); }
+} }));
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); parsing.parse.mockReset(); parsing.dispose.mockReset(); });
+
+it('evicts only hidden GPU textures and retains their sources for a return trip', () => {
+  const a = new THREE.Texture({ width: 1024 } as TexImageSource), b = new THREE.Texture({ width: 768 } as TexImageSource);
+  const first = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: a }));
+  const second = new THREE.Mesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial({ map: b }));
+  const world = new THREE.Group(); world.add(first, second); second.visible = false;
+  const da = vi.spyOn(a, 'dispose'), db = vi.spyOn(b, 'dispose');
+  evictHiddenTextures([first, second], world);
+  expect(da).not.toHaveBeenCalled(); expect(db).toHaveBeenCalledOnce(); expect(b.source.data).toMatchObject({ width: 768 });
+  first.visible = false; second.visible = true;
+  evictHiddenTextures([first, second], world);
+  expect(da).toHaveBeenCalledOnce(); expect(db).toHaveBeenCalledOnce(); expect(a.source.data).toMatchObject({ width: 1024 });
+  disposeModels([first, second]);
+});
+
+it('loads the revised four friends through the same local abortable loader, including lobby subsets', async () => {
+  parsing.parse.mockImplementation(async () => ({ scene: new THREE.Group(), animations: [] }));
+  const fetch = vi.fn(async (_url: string) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }));
+  vi.stubGlobal('fetch', fetch);
+  const request = loadModels({} as THREE.WebGLRenderer, ['wun', 'tumtum', 'mok', 'tao', 'dock']);
+  expect(Object.keys(await request.promise)).toEqual(['wun', 'tumtum', 'mok', 'tao', 'dock']);
+  for (const [i, name] of ['wun', 'tumtum', 'mok', 'tao'].entries()) expect(fetch.mock.calls[i]?.[0]).toContain(`/characters-r2/${name}.glb`);
+  expect(fetch.mock.calls[4]?.[0]).toContain('/island-world-r12/dock.glb');
+  request.dispose(); expect(parsing.dispose).toHaveBeenCalledOnce();
+});
+
+it('releases shared geometry, materials, textures and decoded images once across cloned actors', () => {
+  const close = vi.fn(), texture = new THREE.Texture({ close } as unknown as TexImageSource), material = new THREE.MeshStandardMaterial({ map: texture });
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(), material), other = mesh.clone();
+  const geometry = vi.spyOn(mesh.geometry, 'dispose'), mat = vi.spyOn(material, 'dispose'), tex = vi.spyOn(texture, 'dispose');
+  disposeModels([mesh, other]); expect(geometry).toHaveBeenCalledOnce(); expect(mat).toHaveBeenCalledOnce(); expect(tex).toHaveBeenCalledOnce(); expect(close).toHaveBeenCalledOnce();
+});
+it('includes the local traveller in the journey without adding it to lobby subsets', async () => {
+  parsing.parse.mockImplementation(async () => ({ scene: new THREE.Group(), animations: [] }));
+  const fetch = vi.fn(async (_url: string) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }));
+  vi.stubGlobal('fetch', fetch);
+  const request = loadJourneyModels({} as THREE.WebGLRenderer); await request.promise;
+  expect(fetch.mock.calls.filter(([url]) => url.includes('/traveller/traveller.glb'))).toHaveLength(1);
+  request.dispose(); fetch.mockClear();
+  const lobby = loadModels({} as THREE.WebGLRenderer, ['dock', 'boat', 'wun']); await lobby.promise;
+  expect(fetch.mock.calls.some(([url]) => url.includes('/traveller/'))).toBe(false); lobby.dispose();
+});
+it('adds one thin inverted hull per original mesh, sharing its geometry and skin', () => {
+  const root = new THREE.Group(), skin = new THREE.SkinnedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+  const bone = new THREE.Bone(); skin.add(bone); skin.bind(new THREE.Skeleton([bone])); root.add(skin);
+  const [hull] = outlineCharacter(root);
+  expect(root.children).toHaveLength(2); expect(hull!.geometry).toBe(skin.geometry); expect((hull as THREE.SkinnedMesh).skeleton).toBe(skin.skeleton);
+  expect(hull!.material).toMatchObject({ side: THREE.BackSide });
+  expect((hull!.material as THREE.ShaderMaterial).vertexShader).toContain('normalMatrix * objectNormal');
+});
+it('aborts pending fetches and disposes GLBs that finish parsing after the journey closes', async () => {
+  const finish: ((value: unknown) => void)[] = [];
+  parsing.parse.mockImplementation(() => new Promise(resolve => { finish.push(resolve); }));
+  const signals: AbortSignal[] = [];
+  vi.stubGlobal('fetch', vi.fn(async (_url: string, options: { signal: AbortSignal; credentials: string }) => {
+    signals.push(options.signal); expect(options.credentials).toBe('omit');
+    return { ok: true, arrayBuffer: async () => new ArrayBuffer(0) };
+  }));
+  const request = loadJourneyModels({} as THREE.WebGLRenderer);
+  // All readers are intentionally pending in the parser.
+  await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+  expect(signals).toHaveLength(MODEL_NAMES.length); request.dispose(); request.dispose(); expect(signals.every(s => s.aborted)).toBe(true); expect(parsing.dispose).toHaveBeenCalledOnce();
+  // Resolve every parser independently; no late scene or texture is retained.
+  expect(finish).toHaveLength(MODEL_NAMES.length);
+  const disposed = finish.map(resolve => {
+    const geometry = new THREE.BoxGeometry(), spy = vi.spyOn(geometry, 'dispose');
+    resolve({ scene: new THREE.Mesh(geometry), animations: [] }); return spy;
+  });
+  await expect(request.promise).rejects.toThrow('journey-disposed'); disposed.forEach(spy => expect(spy).toHaveBeenCalledOnce());
+});
+it('releases a shared skeleton and its generated bone texture once', () => {
+  const skin = new THREE.SkinnedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());
+  const bone = new THREE.Bone(); skin.add(bone); skin.bind(new THREE.Skeleton([bone])); skin.skeleton.computeBoneTexture();
+  const skeleton = vi.spyOn(skin.skeleton, 'dispose'), texture = vi.spyOn(skin.skeleton.boneTexture!, 'dispose');
+  disposeModels([skin, skin.clone()]); expect(skeleton).toHaveBeenCalledOnce(); expect(texture).toHaveBeenCalledOnce();
+});

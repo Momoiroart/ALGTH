@@ -1,0 +1,467 @@
+{
+  "reproduce": "python scripts/art/encode-story-r12.py",
+  "operation": "WebP format compression only; full composition and pixel dimensions preserved; exact alpha retained. Exact generation prompt embedded as metadata with no decoded pixel change.",
+  "quality": 90,
+  "promptEmbedder": "C:\\Users\\wee__\\.impeccable\\bin\\0.1.14\\impeccable.exe",
+  "promptEmbedderSha256": "38e09451694973ba664a24e67e1502a6913e6d0e533a0a5ae1e04c5963a804b1",
+  "provenanceSha256": {
+    "companion-provenance.json": "5cca890637e790f403a99d43c583e2fa06ddebd61ec3289989ef09f4a89bcdc2",
+    "core-provenance.json": "114771b018d149c4f95318668aa1a0d31ab8f201109be7827901500c9f4c83ba",
+    "luau-provenance.json": "2fadb4d4fc1735ec1a4cdc4f7bf0f07c62dd8f03cee19a30479720df056eda30",
+    "waypoint-provenance.json": "febf11996efc6f052245846dd67e74e65e36772202e048632dcf3726ca889c41"
+  },
+  "originalsUnchanged": true,
+  "promptScan": "SCAN: 25 rasters, 0 missing",
+  "assets": [
+    {
+      "source": "companion-mok-base.png",
+      "file": "companion-mok-base.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 1012340,
+      "partialAlphaPixels": 560147,
+      "bytes": 112478,
+      "sourceSha256": "1b802b0715acf9b756f69904d37aa6d8bbf2cafbd2d9ad57c93559ae718c3bdb",
+      "sha256": "2b2f91ce936d407d163b493884f4a6da78c3f14bd076c5c279ead7a082320346",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "10ab1e39fcf8329f8caacc52e1468cce85d0b2b7c06fabc23c4a3b5e1375f718"
+    },
+    {
+      "source": "companion-mok-evolved.png",
+      "file": "companion-mok-evolved.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 997888,
+      "partialAlphaPixels": 574130,
+      "bytes": 139842,
+      "sourceSha256": "a65701ddd17af9bfa8890aa83bbdec17c8290c2c81c86bd52617ad8789bba081",
+      "sha256": "060bb0c904ba2fc4844067779eedcb6cd9fddfca21c7cbf5d231fc7b241df5f6",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "1a3c5807a3a8c5f8dd5e127a32aca6663dc8c84bcb3963f0a575e09f5211b2f6"
+    },
+    {
+      "source": "companion-tao-base.png",
+      "file": "companion-tao-base.webp",
+      "width": 1024,
+      "height": 1536,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "transparentPixels": 784093,
+      "partialAlphaPixels": 788771,
+      "bytes": 161998,
+      "sourceSha256": "01435f6cd663c935d0143967a425aca8753f2df043a15637126cb70661b1339f",
+      "sha256": "4704a93c2147a5548e0b3f3b268bb9e2a8da35d145c8e45a8b2390cb5feaf0fe",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "5edab915adf929a957519489be42d2e88d75441851b79bcc9c928da8f5636c85"
+    },
+    {
+      "source": "companion-tao-evolved.png",
+      "file": "companion-tao-evolved.webp",
+      "width": 1024,
+      "height": 1536,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "transparentPixels": 708477,
+      "partialAlphaPixels": 864387,
+      "bytes": 233384,
+      "sourceSha256": "635b21d79ebd9493dfaee7be5dffc9a918ddfb80a0facbdd01dfd3866bbb7570",
+      "sha256": "ad6c2578e5f24740c12873ebbee3609ca0d23b41d0256041743e5b7f4437058f",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "f27e3d6c4723becbcef605f9f5fa6eca144e9df3d47cb73ab66e13ac1312a485"
+    },
+    {
+      "source": "companion-tumtum-base.png",
+      "file": "companion-tumtum-base.webp",
+      "width": 1145,
+      "height": 1374,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 823932,
+      "partialAlphaPixels": 748901,
+      "bytes": 283050,
+      "sourceSha256": "335eb7aa434c408808f0bdf0e4fd91f18d0572af341d68a209e841c95a8003c5",
+      "sha256": "cbc1fb7dba03af9bd00af7a73b9ed61b63b2779a30bfbca19e1f3991289f4233",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "33ea40002a13c44824c908e852fcffba97dfa01469acb2d7ec236b866d7b68f7"
+    },
+    {
+      "source": "companion-tumtum-evolved.png",
+      "file": "companion-tumtum-evolved.webp",
+      "width": 1145,
+      "height": 1374,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 749531,
+      "partialAlphaPixels": 823452,
+      "bytes": 337770,
+      "sourceSha256": "4d4a5e1d66c4d0c60d5cb0f6eeb1caa9e8275cf4deb6afcb788414a5310075f9",
+      "sha256": "a13b8074b5d433142b6e7e92e4f6cbf6b085b267947ad67d084c486e98015de4",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "50e60b0f37958aa9b2b89ee3ae56ed5d9c26dbaa3b967aadbdddbf665fa16376"
+    },
+    {
+      "source": "companion-wun-base.png",
+      "file": "companion-wun-base.webp",
+      "width": 1237,
+      "height": 1271,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 918473,
+      "partialAlphaPixels": 652931,
+      "bytes": 162650,
+      "sourceSha256": "114f3f66fe9cee166d96894ae44bf1e2023488d0bca4840284105fe2352dce57",
+      "sha256": "0610854b23c41e233dcc669123d7ff303281cc4b2277e14abd92e86b644b3fa0",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "147b1cfbc50023e362fb6adc617dbd1d4061a4f5bcfbe4b105330004c40c0c55"
+    },
+    {
+      "source": "companion-wun-evolved.png",
+      "file": "companion-wun-evolved.webp",
+      "width": 1237,
+      "height": 1272,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 867399,
+      "partialAlphaPixels": 705554,
+      "bytes": 189040,
+      "sourceSha256": "66658f0a9016fc814713efb3c3e7018c05ca7a9798a82db958406ba6e016406c",
+      "sha256": "2cb9e3627370b87267416f7d34750dfbd78820bf97abe62c3956a20c4005d9dd",
+      "provenance": "companion-provenance.json",
+      "promptSha256": "6814e70cb63f664b96778f3383fd2bc0e0a6bab893b7a39bcc24ac20467740e4"
+    },
+    {
+      "source": "course-luau.png",
+      "file": "course-luau.webp",
+      "width": 1586,
+      "height": 992,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 327126,
+      "sourceSha256": "8fd0a7b170160e448e725d45b4c54bbce298251408c0e9a7d92c34fad0eeb27d",
+      "sha256": "de1147485b93e93353e0b9fcc62fff9acfbd67c3440f025572461d7d9463147f",
+      "provenance": "core-provenance.json",
+      "promptSha256": "7e2f280acb6ff8372728581ae89864f5edb0efe95a352ad46253e31c03fe7d77"
+    },
+    {
+      "source": "course-posn.png",
+      "file": "course-posn.webp",
+      "width": 1586,
+      "height": 992,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 325994,
+      "sourceSha256": "b0814ec20c3a2b9d3e7efe755c024cf4bfe86b61c4bfceb7840d287a85d8ffe2",
+      "sha256": "d111a147598d8dd20640a8c6e9d19b12cbd100be6042eee4dcdd2e052d9f7f0f",
+      "provenance": "core-provenance.json",
+      "promptSha256": "71b7904ab7cb22ac86ad03039f23c37ddddc7b419c6baa7246be8f3a27cdfd69"
+    },
+    {
+      "source": "module-luau-1.png",
+      "file": "module-luau-1.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 523032,
+      "sourceSha256": "a882b575edf9891e6cf53c99b4a8274a47cd9763ec440fc70da6bc218da14734",
+      "sha256": "ba6bfc333297fc5441962980efb9fecee2543ea7885ffca3c076b2f7050b7321",
+      "provenance": "luau-provenance.json",
+      "promptSha256": "cb7b57a339901018e6eb9a23d78c065d902561c2d3547db3285d18dc02bf66b7"
+    },
+    {
+      "source": "module-luau-2.png",
+      "file": "module-luau-2.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 436812,
+      "sourceSha256": "e52cdf2faf6128adffa85d3935e465995e00fffd5ab4ea2942862e418f3ca94d",
+      "sha256": "ee4c483d19a27df3ceb081c4cb95c1faa29f36c59a4e08a3139d031f3ea7f7a4",
+      "provenance": "luau-provenance.json",
+      "promptSha256": "0aeac5637e81cc1d546225b91e8dac1c9de549474d35f68c0dbce309a6602d66"
+    },
+    {
+      "source": "module-luau-3.png",
+      "file": "module-luau-3.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 405462,
+      "sourceSha256": "dfba7e0f3c2e5a9417a8a8c214c3004a19b16450a5116f3510589b66d760cbb8",
+      "sha256": "3a359d6bc388914a1776d343b2231c8b29aedf4129648a572aa84be1fe1f5a3c",
+      "provenance": "luau-provenance.json",
+      "promptSha256": "71a96ed5d442afb073959958570a060674c088ebff3675bd0adfe01135628eea"
+    },
+    {
+      "source": "module-luau-4.png",
+      "file": "module-luau-4.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 361742,
+      "sourceSha256": "98b7f4ba2fca5664ca787dba41eaf21884c5f8d8287fa9136cd25d8668279dd8",
+      "sha256": "fd270502e6278ab871d99792264bc417653756660940b25eee12d4eacbc5371a",
+      "provenance": "luau-provenance.json",
+      "promptSha256": "480616f40641579574e771100b26a8b360c958ac98da1f524bdd982a79afae3a"
+    },
+    {
+      "source": "module-luau-5.png",
+      "file": "module-luau-5.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 329856,
+      "sourceSha256": "df21512ffe8151983d0803520d970cb9f8957f451571abc89c6629fbecd3e33f",
+      "sha256": "a20e8cd2cbfcd631deca270fdb54e6db2d88b7832fb1192bece595be506ef2ca",
+      "provenance": "luau-provenance.json",
+      "promptSha256": "9ca66820a0ea4fc824b3bb4a31457022ce293d820edac12a920400cb0b08bc7d"
+    },
+    {
+      "source": "module-posn-arrays.png",
+      "file": "module-posn-arrays.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 284778,
+      "sourceSha256": "d803a967c96827f6f4604a1e06ab34236e7d2a212edeb019fc56b2ae5d74caed",
+      "sha256": "a2bacfcda105cf8d2ceed3324b27f01f63774bbe794f0b237ed8d8307c9a26d5",
+      "provenance": "core-provenance.json",
+      "promptSha256": "fe452ae4ee84868f9ade419103f34d8a4b644c58f3c3a3f72ef59aa686838902"
+    },
+    {
+      "source": "module-posn-loops.png",
+      "file": "module-posn-loops.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 289438,
+      "sourceSha256": "3d214cf9d4f26007ec5450e84ba654fc15d0d39ac90c245b454b9edfdba44896",
+      "sha256": "4c6ca212f80140634792ae4939a2f72be9810ce43503a15ec16ecb948daa77fd",
+      "provenance": "core-provenance.json",
+      "promptSha256": "f31f462751d41604b6d15660f0b8873824cb8cc56f5e881d5b0615d78a14ceb1"
+    },
+    {
+      "source": "module-posn-nested.png",
+      "file": "module-posn-nested.webp",
+      "width": 1448,
+      "height": 1086,
+      "alpha": false,
+      "alphaExtrema": [
+        255,
+        255
+      ],
+      "transparentPixels": 0,
+      "partialAlphaPixels": 0,
+      "bytes": 287610,
+      "sourceSha256": "0b2654586bf442e5d5d17329b33b49e3525a9166f80e3145be12dcc40f713178",
+      "sha256": "cc7b951489597cfdafa1dcebf0097740616af9b2cfdbce6c5379a9d54e7c9e6b",
+      "provenance": "core-provenance.json",
+      "promptSha256": "651b5bf92669d4364e579fb1237c2e1bf859addbd1f7c88e265ea77d85159f5b"
+    },
+    {
+      "source": "waypoint-bridge.png",
+      "file": "waypoint-bridge.webp",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "transparentPixels": 1079127,
+      "partialAlphaPixels": 493737,
+      "bytes": 195152,
+      "sourceSha256": "779390b0f968aeacfe39c697fd26e3911a88c406d591d0e1f7f2d78abfdf653b",
+      "sha256": "7f2ffbfc8e42d27e1b5f25070700a07a0a3fa0a904d0f5d3290621543028f887",
+      "provenance": "waypoint-provenance.json",
+      "promptSha256": "1e98db3b086fbcee9d6dc2707e77de06f026b78e48d735759484acaa81eeffbc"
+    },
+    {
+      "source": "waypoint-garden.png",
+      "file": "waypoint-garden.webp",
+      "width": 1312,
+      "height": 1199,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 823100,
+      "partialAlphaPixels": 749638,
+      "bytes": 291666,
+      "sourceSha256": "dd48badad416c4d7b1a46be6270360828d1704cea5b01b160914aef39d7f2ecb",
+      "sha256": "57abb1db43cadaa3a477c3acc5b074c32833120090c952b34a4139934ccd748d",
+      "provenance": "waypoint-provenance.json",
+      "promptSha256": "2e85658219f78f149d761ec2e7d54e2dca09f3f172225311e69dc8a7625172eb"
+    },
+    {
+      "source": "waypoint-gate.png",
+      "file": "waypoint-gate.webp",
+      "width": 1278,
+      "height": 1230,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 740202,
+      "partialAlphaPixels": 831317,
+      "bytes": 326828,
+      "sourceSha256": "052ef26e7ff191d22365c77f61c2481ee9938f011fa2e6978730396b09a33e71",
+      "sha256": "dc4938363cd15afaabd89fa2c0ea66a715a996adc35acf4d5aa17b25f71a649d",
+      "provenance": "waypoint-provenance.json",
+      "promptSha256": "f862b59303a227120a37eb0739da7baa00c6f8d89511bc3df8643a32e521fc99"
+    },
+    {
+      "source": "waypoint-longan.png",
+      "file": "waypoint-longan.webp",
+      "width": 1254,
+      "height": 1254,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 802374,
+      "partialAlphaPixels": 769627,
+      "bytes": 277944,
+      "sourceSha256": "386f44145e4fee6bf70b46dc80c2e18d93713d263d1afc6061884335ce723342",
+      "sha256": "055f07bca42763801b52968df10c2e0af689d420e717330cd5e5385e2d5b807d",
+      "provenance": "waypoint-provenance.json",
+      "promptSha256": "7476cd91813b0312724ea62126fe338e1354c1d43e80096d97172fe30cafc18b"
+    },
+    {
+      "source": "waypoint-save.png",
+      "file": "waypoint-save.webp",
+      "width": 1312,
+      "height": 1199,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 872476,
+      "partialAlphaPixels": 700362,
+      "bytes": 268830,
+      "sourceSha256": "84a46a7c9e2e39b3803e468db0666880f41bb4effd5818693b0072c6d4bd0a02",
+      "sha256": "325705fd68f4ab0db00b1d46c6af1c76677ea0f218c3afb8276c05bc2cb1b47e",
+      "provenance": "waypoint-provenance.json",
+      "promptSha256": "607b212428ea56e550c98f2877d30df4a8b9effd5e3fb00de59ea21bcb00dae9"
+    },
+    {
+      "source": "waypoint-tools.png",
+      "file": "waypoint-tools.webp",
+      "width": 1374,
+      "height": 1145,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        255
+      ],
+      "transparentPixels": 861399,
+      "partialAlphaPixels": 711028,
+      "bytes": 247812,
+      "sourceSha256": "8365d60ec018850779c44ef1637e3d401a76576fd15f40a6885b9a2dc861b5c5",
+      "sha256": "04ebd83ad3f84a488dc302f71552b00042720399d32aa98e8681524d0745379a",
+      "provenance": "waypoint-provenance.json",
+      "promptSha256": "4429d6d9e434b3dcc048634dc9c609cbb459de392c37d96e4a5bfcb4ca36b854"
+    },
+    {
+      "source": "waypoint-train.png",
+      "file": "waypoint-train.webp",
+      "width": 1536,
+      "height": 1024,
+      "alpha": true,
+      "alphaExtrema": [
+        0,
+        254
+      ],
+      "transparentPixels": 853874,
+      "partialAlphaPixels": 718990,
+      "bytes": 250916,
+      "sourceSha256": "137056f0c56c6b876ffe1dfe73d993b262243acf8a0212a8c9619479e0aa67a2",
+      "sha256": "4b85064d898db58ce0b63fffec70a977608ac8daf9542512b6b0c6316d1b354b",
+      "provenance": "waypoint-provenance.json",
+      "promptSha256": "205b70687903b89a348f48d2b9e7416b14468af2d1b7e3aecc543f93ad45a21b"
+    }
+  ]
+}

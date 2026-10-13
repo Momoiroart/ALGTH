@@ -3,7 +3,7 @@ import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
 
 type Text = Record<string, string>;
-export type Highlights = { xp: number; badges: { name: Text; awardedAt: string }[]; compliments: Text[] };
+export type Highlights = { xp: number; badges: { id?: string; name: Text; awardedAt: string }[]; compliments: Text[] };
 
 // PLAN: level every 200 XP (the same rule complete_lesson uses to report the level).
 export const XP_PER_LEVEL = 200;
@@ -25,7 +25,7 @@ export function useHighlights() {
       const names = new Map(catalog.data.map(item => [item.id, item.name as Text]));
       return {
         xp: ledger.data.reduce((sum, row) => sum + row.amount, 0),
-        badges: earned.data.flatMap(row => names.has(row.achievement_id) ? [{ name: names.get(row.achievement_id)!, awardedAt: row.awarded_at }] : []),
+        badges: earned.data.flatMap(row => names.has(row.achievement_id) ? [{ id: row.achievement_id, name: names.get(row.achievement_id)!, awardedAt: row.awarded_at }] : []),
         compliments: compliments.data.map(row => row.message as Text),
       };
     },

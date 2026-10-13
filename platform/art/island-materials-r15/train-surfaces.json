@@ -1,0 +1,37 @@
+{
+  "triangleSurfaceCounts": {
+    "0": 1675,
+    "1": 1532,
+    "2": 0,
+    "3": 0,
+    "4": 639,
+    "5": 2172
+  },
+  "response": [
+    [
+      0.94,
+      0
+    ],
+    [
+      0.73,
+      0
+    ],
+    [
+      0.59,
+      0
+    ],
+    [
+      0.48,
+      0
+    ],
+    [
+      0.34,
+      0.65
+    ],
+    [
+      0.42,
+      0
+    ]
+  ],
+  "method": "Explicit authored palette assignment; no geometry generated or moved."
+}

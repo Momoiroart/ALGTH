@@ -27,6 +27,8 @@ import { levelProgress, placeOpened, xpSplit, type XpPart } from './celebration'
 import { lessonLink, mapLink, type FinishNext } from './courseMapModel';
 import { LearnerText } from './LearnerText';
 import { playCue } from '../../lib/sound';
+import { useAwardMotion } from './rewardMotion';
+import './meMotion.css';
 
 /** Awards already cheered (a remount, or React's development double run, never plays the cue twice). */
 const cheered = new WeakSet<object>();
@@ -70,6 +72,7 @@ const partLabel = (t: StudentCopy, part: XpPart['part']) => ({ lesson: t.xpLesso
  */
 export function LessonCelebration({ award, t, name, mastered = false, compact = false, collapsed = false, next, classId }: { award: Award; t: StudentCopy; name?: string | null; mastered?: boolean; compact?: boolean; collapsed?: boolean } & Next) {
   const repeat = award.alreadyCompleted || award.xpAwarded <= 0;
+  const reveal = useAwardMotion(award, award.completed && !repeat);
   const bar = levelProgress(award.totalXp, repeat ? 0 : award.xpAwarded);
   const parts = repeat ? [] : xpSplit(award.xpAwarded);
   const levelUp = bar.levelUp; // never on a repeat: its bar starts and ends at the same total
@@ -84,7 +87,7 @@ export function LessonCelebration({ award, t, name, mastered = false, compact = 
     return () => clearTimeout(timer);
   }, [award, repeat]);
   // compact: above Luau's one-screen layout, the same parts on fewer rows (student.css), so the panes move down little.
-  return <div className="lesson-celebration" data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} data-collapsed={folded || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
+  return <div className="lesson-celebration" data-reveal={reveal || undefined} data-kind={repeat ? 'repeat' : 'award'} data-compact={compact || undefined} data-collapsed={folded || undefined} role={compact ? 'status' : undefined} aria-atomic={compact ? 'false' : undefined}>
     <p className="lesson-celebration-head"><CheckCircle2 className="lesson-celebration-check" size={repeat ? 21 : compact ? 24 : 40} aria-hidden="true"/><span className="lesson-celebration-text"><LearnerText text={t.didIt} name={name}/> {repeat ? t.alreadyInStory : `+${award.xpAwarded} XP`}</span></p>
     {!folded && parts.length > 0 && <ul className="lesson-celebration-xp" aria-label={t.xpEarned}>{parts.map(({ part, xp }) => {
       const Icon = partIcon[part];
