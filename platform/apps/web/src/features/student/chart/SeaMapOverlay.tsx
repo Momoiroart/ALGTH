@@ -27,7 +27,7 @@ export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, c
     {paper && <>
       <div hidden={Math.abs(heading) > .01} className="sea-map-columns" aria-hidden="true">{Array.from({ length: CHART_GRID.columns }, (_, k) => <span key={k}>{LETTERS[k]}</span>)}</div>
       <div hidden={Math.abs(heading) > .01} className="sea-map-rows" aria-hidden="true">{Array.from({ length: CHART_GRID.rows }, (_, k) => <span key={k}>{k + 1}</span>)}</div>
-      <svg style={{transform:`rotate(${-heading}rad)`}} className="sea-map-compass" viewBox="-50 -50 100 100" role="img" aria-label={compass}>
+      <svg style={{transform:`rotate(${heading}rad)`}} className="sea-map-compass" viewBox="-50 -50 100 100" role="img" aria-label={compass}>
         <circle r="44" className="ring"/><circle r="36" className="ring thin"/>
         <path d="M0 -46 L7 0 L0 46 L-7 0 Z" className="needle"/><path d="M-46 0 L0 7 L46 0 L0 -7 Z" className="needle side"/>
         <path d="M0 -46 L7 0 L-7 0 Z" className="north"/><text y="-30" textAnchor="middle">N</text>

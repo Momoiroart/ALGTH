@@ -61,9 +61,10 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
   await expect(marker).toHaveAttribute('style',initial!);
   await chart.getByRole('button',{name:t.mapRotate,exact:true}).click();
   await expect(chart.getByRole('button',{name:t.mapRotate,exact:true})).toHaveAttribute('aria-pressed','true');
-  for(let i=0;i<10;i++) await chart.getByRole('button',{name:t.voyageRight,exact:true}).click();
+  for(let i=0;i<8;i++) await chart.getByRole('button',{name:t.voyageRight,exact:true}).click();
   await expect(chart.locator('.sea-map-columns')).toBeHidden();
-  await expect(chart.locator('.sea-map-compass')).not.toHaveAttribute('style','transform: rotate(0rad);');
+  const compassAngle = await chart.locator('.sea-map-compass').evaluate(el => Number((el as SVGElement).style.transform.match(/rotate\(([-\d.]+)rad\)/)?.[1]));
+  expect(compassAngle).toBeCloseTo(1.6, 2);
   await shot('03-rotate','Rotate beyond the previous limit');
   await chart.getByRole('button',{name:t.voyageReset,exact:true}).click();
   await expect(marker).toHaveAttribute('style',initial!);
