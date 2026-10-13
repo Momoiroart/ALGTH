@@ -13,7 +13,7 @@ art = platform / 'art/island-world-r12'
 files = {
     'garden': art / 'garden-packed.glb',
     'tumtum': root / 'characters-r2/tumtum.glb',
-    'traveller': root / 'traveller/traveller.glb',
+    'traveller': platform / 'art/legacy-inputs/journey/traveller/traveller.glb',
     'boat': root / 'runtime/boat.glb',
     'meadow': root / 'props-r3/meadow.glb',
     'train': root / 'props-r3/train.glb',

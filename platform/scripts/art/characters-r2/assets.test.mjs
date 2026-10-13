@@ -10,6 +10,7 @@ import { MODEL_NAMES, MODEL_FILES } from '../../../apps/web/src/features/auth/jo
 import { GLTFLoader } from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
+const legacy = new URL('../../../art/legacy-inputs/journey/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('characters-r2/manifest.json', root), 'utf8'));
 const expected = { wun: ['celebrate','count','fits','focus','hop','idle','look','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['act','celebrate','fits','focus','idle','load','look','timetable','wave'], mok: ['celebrate','fits','focus','hold','idle','look'] };
 it('changes Wun texture encoding without changing its R9 geometry, normals, skin or clips',()=>{
@@ -178,9 +179,9 @@ it('accounts separately for the initial stop and the complete optional tour incl
  expect(full,'complete tour includes every optional GLB, fallback/map/sign-in image and decoder+JS reserve').toBeLessThan(5*1024*1024);
  for(const names of STOP_MODELS)expect(names.reduce((sum,name)=>sum+models[name],0)).toBeLessThan(2*1024*1024);
 });
-it('ships a pinned traveller with clear atlas boundaries, unchanged animation data and stable feet',async()=>{
- const pin=JSON.parse(readFileSync(new URL('traveller/manifest.json',root),'utf8'));
- const asset=glb('traveller/traveller.glb');
+it('retains the historical traveller with pinned atlas, animation data and stable feet',async()=>{
+ const pin=JSON.parse(readFileSync(new URL('traveller/manifest.json',legacy),'utf8'));
+ const asset=glb('traveller/traveller.glb',legacy);
  expect(createHash('sha256').update(asset.bytes).digest('hex')).toBe(pin.sha256);
  expect(asset.bytes.length).toBe(pin.bytes);expect(asset.bytes.length).toBeLessThan(350*1024);
  expect(asset.doc.images).toHaveLength(1);
