@@ -9,11 +9,12 @@ import { adoptWorldHardHat, bindWorldHardHat, createWorldEnvironment, disposeWor
 import { antialiasFor, createRenderLoop, pageQuality } from '@algorithmics/stage3d';
 import type { PartId, SceneState, Language } from '../types';
 import type { Cosmetics, Hat, Prop } from '../lib/rewards';
-import { crossingReach, HOME_X, reactionOf, type Verdict } from '../lib/effects';
+import { crossingReach, dyeOf, HOME_X, reactionOf, type Verdict } from '../lib/effects';
 
 type TravelMode = 'build' | 'walk' | 'camera';
 /** GPT's rigged explorer (assets/provenance.json), its height in the world (the figure it replaces stood about 2.95) and the island top it stands on. */
 const EXPLORER_URL = SHARED_MODEL_URLS.traveller;
+const EXPLORER_CLOTHING_URL = SHARED_MODEL_URLS.travellerClothing;
 // Activate only after the native assets and their actual-camera/contact budgets qualify.
 const WORLD_ENVIRONMENT_URL = new URL('./assets/world-r12.glb', import.meta.url).href;
 const WORLD_HARD_HAT_URL = new URL('./assets/hardhat-r12.glb', import.meta.url).href;
@@ -149,6 +150,33 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     const pivot = new THREE.Group(); pivot.position.set(-9, ISLAND_TOP, 0); avatar.add(pivot);
     let explorer: { root: THREE.Object3D; mixer: THREE.AnimationMixer; actions: Partial<Record<Clip, THREE.AnimationAction>>; shots: Partial<Record<Shot, THREE.AnimationAction>>; playing: Clip; shot: THREE.AnimationAction | null } | null = null;
     let hatY = 2.88, walkHeading = 0, lastMix = 0, disposed = false;
+    // Step 4, the learner's colours on the model (GPT's mask contract, scripts/art/explorer-clothing/README.md): the mask's
+    // R channel is the shirt and G the trousers and footwear. Read as data, nearest, no mipmaps, at the base map's own UV
+    // (vMapUv carries its transform once). A dye keeps the paint's light and dark; with none the paint is untouched.
+    const dye = { shirt: { value: new THREE.Color('#ffffff') }, pants: { value: new THREE.Color('#ffffff') }, on: { value: new THREE.Vector2(0, 0) }, mask: { value: null as THREE.Texture | null } };
+    const setDye = (c: Cosmetics) => { const next = dyeOf(c); if (next.shirt) dye.shirt.value.set(next.shirt); if (next.pants) dye.pants.value.set(next.pants); dye.on.value.set(next.shirt ? 1 : 0, next.pants ? 1 : 0); };
+    const dyeExplorer = (root: THREE.Object3D) => {
+      const mask = new THREE.TextureLoader().load(EXPLORER_CLOTHING_URL, () => { if (!disposed) busy(); });
+      mask.colorSpace = THREE.NoColorSpace; mask.flipY = false; mask.minFilter = THREE.NearestFilter; mask.magFilter = THREE.NearestFilter; mask.generateMipmaps = false;
+      dye.mask.value = mask;
+      root.traverse(child => {
+        const material = (child as THREE.Mesh).material as THREE.MeshStandardMaterial | undefined;
+        if (!material || Array.isArray(material) || !material.map) return;
+        material.onBeforeCompile = shader => {
+          shader.uniforms.dyeShirt = dye.shirt; shader.uniforms.dyePants = dye.pants; shader.uniforms.dyeOn = dye.on; shader.uniforms.dyeMask = dye.mask;
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nuniform vec3 dyeShirt; uniform vec3 dyePants; uniform vec2 dyeOn; uniform sampler2D dyeMask;')
+            .replace('#include <map_fragment>', `#include <map_fragment>
+              #ifdef USE_MAP
+                vec2 dyeWeight = texture2D( dyeMask, vMapUv ).rg * dyeOn;
+                float dyeShade = clamp( dot( diffuseColor.rgb, vec3( 0.2126, 0.7152, 0.0722 ) ) * 4.0, 0.25, 1.6 );
+                diffuseColor.rgb = mix( diffuseColor.rgb, dyeShirt * dyeShade, dyeWeight.r );
+                diffuseColor.rgb = mix( diffuseColor.rgb, dyePants * dyeShade, dyeWeight.g );
+              #endif`);
+        };
+        material.customProgramCacheKey = () => 'explorer-dye'; material.needsUpdate = true;
+      });
+    };
     loadWorldAsset(EXPLORER_URL, abort.signal).then(gltf => {
       if (disposed) { disposeWorldAsset(gltf.scene); return; }
       const root = gltf.scene; const box = new THREE.Box3().setFromObject(root); const size = box.getSize(new THREE.Vector3());
@@ -164,6 +192,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       actions.idle?.play(); mixer.update(0);
       for (const child of figure) child.visible = false;
       const top = ISLAND_TOP + EXPLORER_HEIGHT; hardHat.position.y = top - .21; hatY = top - .1; hatGroup.position.y = hatY;
+      dyeExplorer(root);
       pivot.add(root); bindWorldHardHat(root, hardHat); explorer = { root, mixer, actions, shots, playing: 'idle', shot: null }; busy();
     }).catch(() => { /* the figure stays */ });
     const decor = new THREE.Group(); scene.add(decor);
@@ -398,6 +427,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
       cosmetics: cos => {
         torso.material.color.set(cos.shirt); for (const arm of arms) arm.material.color.set(cos.shirt);
         legL.material.color.set(cos.pants); legR.material.color.set(cos.pants);
+        setDye(cos);
         buildHat(cos.hat); hardHat.visible = !cos.hat; buildProps(cos.props);
         // A new item grows in over 350 ms.
         busy();
@@ -527,7 +557,7 @@ export function World({ state, selected, onSelect, resetKey, lang, cosmetics, pl
     return () => {
       motion.removeEventListener('change', idleLife); controls.dispose();
       disposed = true; abort.abort();
-      environment?.dispose(); authoredHat?.dispose();
+      environment?.dispose(); authoredHat?.dispose(); dye.mask.value?.dispose();
       if (explorer) { explorer.mixer.stopAllAction(); explorer.mixer.uncacheRoot(explorer.root); disposeWorldAsset(explorer.root); explorer = null; }
       renderer.domElement.removeEventListener('pointerdown', pointerDown, true);
       renderer.domElement.removeEventListener('pointerup', pointerUp);
