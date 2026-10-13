@@ -111,12 +111,13 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   const cloudMat = own(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xc9cedb, fog: false }));
   const cloudCount = overhead ? (medium ? 5 : 3) : medium ? 10 : 6;
   const clouds = new THREE.InstancedMesh(puff, cloudMat, cloudCount); group.add(clouds);
-  const cloudAt = Array.from({ length: cloudCount }, (_, i) => overhead ? (() => { const spot = inView() ?? centre; return { turn: Math.atan2(spot.x - centre.x, centre.z - spot.z), far: Math.hypot(spot.x - centre.x, spot.z - centre.z), lift: rand() * 2, size: 0.22 + rand() * 0.18 }; })() : ({
+  const cloudAt = Array.from({ length: cloudCount }, (_, i) => overhead ? (() => { const spot = inView() ?? centre; return { turn: Math.atan2(spot.x - centre.x, centre.z - spot.z), far: Math.hypot(spot.x - centre.x, spot.z - centre.z), lift: rand() * 2, size: 0.16 + rand() * 0.12 }; })() : ({
     turn: heading + (i / cloudCount - 0.5) * Math.PI * 1.3 + (rand() - 0.5) * 0.2, far: radius * 4.5 + rand() * radius * 3, lift: 1.5 + rand() * 7, size: 2.2 + rand() * 2.2,
   }));
   const slot = new THREE.Object3D();
   const placeClouds = (drift: number) => cloudAt.forEach((each, i) => {
-    const turn = each.turn + drift * (0.6 + (i % 3) * 0.2) / each.far;
+    // Overhead a cloud only sways where it was put (a drift would carry it over the islands it was kept off).
+    const turn = overhead ? each.turn + Math.sin(drift * 0.15 + i) * 0.2 / Math.max(1, each.far) : each.turn + drift * (0.6 + (i % 3) * 0.2) / each.far;
     slot.position.set(centre.x + Math.sin(turn) * each.far, overhead ? 0.9 + each.lift * 0.3 : above(each.far, each.lift), centre.z - Math.cos(turn) * each.far);
     slot.rotation.set(0, -turn, 0); slot.scale.set(each.size, each.size * 0.7, each.size * 0.8); slot.updateMatrix(); clouds.setMatrixAt(i, slot.matrix);
   });

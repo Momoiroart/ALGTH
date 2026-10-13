@@ -4,7 +4,7 @@ import { antialiasFor, pageQuality, createRenderLoop, type RenderLoop, type Tier
 import { loadModels, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from '../dock/life';
-import { atlasPositions, detailedIslands, pathPoint, type ChartView } from './model';
+import { atlasPositions, clusterSpot, detailedIslands, pathPoint, type ChartView } from './model';
 import { learningGuide } from './learningScenes';
 import { celShade, lookRenderer, pageLook, softRamp, stylizeScene } from '@algorithmics/stage3d/look';
 import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
@@ -48,7 +48,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const route = new THREE.Line(new THREE.BufferGeometry(), routeMat); scene.add(route);
   const islands = new THREE.Group(), boat = new THREE.Group(), actor = new THREE.Group(); scene.add(islands, boat, actor);
   const islandName = (unit: ChartView['units'][number]): ModelName => ['meadow', 'garden', 'train'].includes(unit.scene ?? '') ? unit.scene as ModelName : 'dock';
-  const islandNames = [...new Set(initial.units.map(islandName))];
+  const islandNames = [...new Set(initial.units.flatMap(unit => unit.cluster ?? [islandName(unit)]))];
   const guideNames: ModelName[] = [...new Set(initial.units.flatMap(unit => unit.scene === 'garden' ? ['tumtum', 'mok'] as const : learningGuide(unit.scene ?? 'unknown') ? [learningGuide(unit.scene ?? 'unknown')!] : []))] as ModelName[];
   const requested = [...islandNames, 'boat', ...guideNames] as ModelName[];
   const freeGeometry = () => {
@@ -100,7 +100,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const depth = Math.max(9, ...positions.map(point => Math.abs(point.z) * 1.6 + 8));
     const halfHeight = Math.max(depth / 2, width / (2 * aspect));
     camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight;
-    zoomTo = focused ? halfHeight / Math.max(2.35, 3.05 / aspect) : 1;
+    // A course's archipelago is wider than one module island: the camera comes less close.
+    const wide = (view.units.find(unit => unit.id === view.selected)?.cluster?.length ?? 1) > 1 ? 1.9 : 1;
+    zoomTo = focused ? halfHeight / Math.max(2.35, 3.05 / aspect) / wide : 1;
     if (!animate || !loop || paused) {
       moving = false; target.copy(destination); camera.zoom = zoomTo; camera.updateProjectionMatrix(); applyCamera(); if (islandAssets.length) finishArrival(); loop?.wake(); return;
     }
@@ -145,8 +147,12 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       if (detailed.has(unit.id)) {
         // POSN scenes follow the same module topic as the player. Luau/unknown modules
         // use the neutral dock rather than claiming they contain a garden or train.
-        const name = islandName(unit);
-        group.add(islandAssets[islandNames.indexOf(name)]!.clone(true));
+        // A course's archipelago puts each of its islands around the stop; a module is one island.
+        const members = unit.cluster ?? [islandName(unit)];
+        members.forEach((name, k) => {
+          const spot = clusterSpot(members.length, k), holder = new THREE.Group();
+          holder.position.set(spot.x, 0, spot.z); holder.scale.setScalar(spot.scale); holder.add(islandAssets[islandNames.indexOf(name)]!.clone(true)); group.add(holder);
+        });
         const lamp = new THREE.Mesh(markerGeo, unit.done > 0 ? lit : dark); lamp.position.set(1.1, 1.05, 0); group.add(lamp);
         if (view.changed?.completed.includes(unit.id) || view.changed?.opened.includes(unit.id)) lamps.push(lamp);
       }
@@ -168,10 +174,11 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
             // Use the native world's protected foot positions, not an arbitrary
             // foreground row. Keep people and props in the same metre scale.
             const native = name==='wun' ? [-.8,.27,1.2,2.05] : name==='tumtum' ? [-.7,.27,1.7,2.1] : name==='tao' ? [-.45,.27,2.7,2] : [1.2,.9,1.2,1.25];
-            const island = islandAssets[islandNames.indexOf(islandName(unit))]!;
+            const home = unit.cluster ? (unit.scene === 'unknown' ? unit.cluster[0]! : unit.scene as ModelName) : islandName(unit);
+            const island = islandAssets[islandNames.indexOf(home)]!, spot = clusterSpot(unit.cluster?.length ?? 1, Math.max(0, unit.cluster?.indexOf(home) ?? 0));
             island.updateMatrix();
-            guide.stage.position.set(native[0]!,native[1]!,native[2]!).applyMatrix4(island.matrix).add(new THREE.Vector3(x,0,z));
-            guide.stage.scale.setScalar(island.scale.x*native[3]!/(name==='mok'?1.25:1.75));
+            guide.stage.position.set(native[0]!,native[1]!,native[2]!).applyMatrix4(island.matrix).multiplyScalar(spot.scale).add(new THREE.Vector3(x+spot.x,0,z+spot.z));
+            guide.stage.scale.setScalar(spot.scale*island.scale.x*native[3]!/(name==='mok'?1.25:1.75));
             guide.groundY=guide.stage.position.y; guide.facing=island.rotation.y;
             guide.stage.rotation.y=guide.facing;
           }

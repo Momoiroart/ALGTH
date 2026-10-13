@@ -4,15 +4,8 @@
 // inverted-hull outlines on characters. Off by default: the look lab turns it on with ?look=cel so the Owner can compare.
 import * as THREE from 'three';
 
-export type Look = 'classic' | 'cel';
-/** The page's look: ?look=cel turns the stylized look on (the look lab); anything else keeps today's look. */
-export const pageLook = (): Look => {
-  if (typeof location === 'undefined') return 'classic';
-  // The choice lasts for the tab (the app's own links drop the query): ?look=cel turns it on, ?look=classic off.
-  const asked = new URLSearchParams(location.search).get('look');
-  try { if (asked === 'cel' || asked === 'classic') sessionStorage.setItem('look', asked); return sessionStorage.getItem('look') === 'cel' ? 'cel' : 'classic'; }
-  catch { return asked === 'cel' ? 'cel' : 'classic'; }
-};
+export { pageLook, type Look } from './pageLook.ts';
+import type { Look } from './pageLook.ts';
 
 /** Shadow floor and terminator of the soft two-tone ramp: lit side 1, shadow side SHADOW, a soft step around the edge. */
 const SHADOW = 0.66, EDGE = 0.46, SOFT = 0.08;

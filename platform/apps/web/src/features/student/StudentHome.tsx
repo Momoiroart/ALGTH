@@ -4,6 +4,8 @@ import { LearnerLink as Link } from './LearnerLink';
 import { DockHero } from './dock/DockHero';
 import { IslandChart, LessonPath } from './chart/IslandChart';
 import { CourseDestinations } from './chart/CourseDestinations';
+import { CourseChart } from './chart/CourseChart';
+import { pageLook } from '@algorithmics/stage3d';
 import { dockFriend, lobbyScope, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
 import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Globe2, Lock, Palette, Rocket, Sparkles, Star, Trophy } from 'lucide-react';
@@ -68,7 +70,10 @@ function CourseMapView() {
     </aside>
     <div className="course-map-main">
       {!course ? (!courses.length ? <DataState empty={t.noLessons}/> :
-        <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>) : <>
+        // The cel look (?look=cel) chooses the course in the module chart's 3D world; today's look keeps the quest board.
+        pageLook() === 'cel'
+          ? <CourseChart courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>
+          : <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>) : <>
       <nav className="course-selection-bar" aria-label={t.courseName}>
         <MapLink className="course-all" to={mapLink(classId)}><ArrowLeft size={18} aria-hidden="true"/>{t.chooseCourse}</MapLink>
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>

@@ -1,7 +1,16 @@
 import { countLessons, nextLesson, type MapLesson, type MapModule } from '../courseMapModel';
 import { moduleScene, type LearningScene } from './learningScenes';
+import type { ModelName } from '../../auth/journey/models';
 
-export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene };
+export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene;
+  /** A course's archipelago: several islands drawn together as one stop on the map (the course chart). */
+  cluster?: readonly ModelName[] };
+/** Where each island of a cluster sits around the stop, and its scale (a cluster stays about one island's footprint and a half). */
+export function clusterSpot(count: number, index: number) {
+  if (count <= 1) return { x: 0, z: 0, scale: 1 };
+  const turn = -Math.PI / 2 + index * Math.PI * 2 / count;
+  return { x: Math.cos(turn) * 2, z: Math.sin(turn) * 1.6 + .4, scale: count > 2 ? .56 : .66 };
+}
 /** Stable geography, in reading order. Selecting an island never rearranges its neighbours. */
 export function atlasPositions(count: number, columns = 3, aspect?: number) {
   const cols = Math.max(1, Math.min(columns, count));

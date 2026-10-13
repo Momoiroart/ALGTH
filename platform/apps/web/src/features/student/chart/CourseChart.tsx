@@ -1,0 +1,91 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Pause, Play } from 'lucide-react';
+import { Link as MapLink } from 'react-router';
+import type { StudentCopy } from '../../../i18n/student.en';
+import { useDevicePrefs } from '../../../lib/devicePrefs';
+import { countLessons, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
+import { CourseDestinations } from './CourseDestinations';
+import type { ChartUnit, ChartView } from './model';
+import type { ChartAnchor, ChartScene } from './scene';
+import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
+import './chart.css';
+
+type Theme = 'luau' | 'posn' | 'other';
+const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
+/** Each course as an archipelago on the same 3D sea as its modules: POSN's three friends' islands, Luau's harbour and beacon. */
+function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[]): ChartUnit[] {
+  const current = nextLesson(lessons)?.courseId;
+  return courses.map(course => {
+    const count = countLessons(lessons.filter(lesson => lesson.courseId === course.id)); const theme = themeOf(course.slug);
+    return { id: course.id, total: count.total, done: count.completed, current: course.id === current,
+      scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
+      ...(theme === 'posn' ? { cluster: ['meadow', 'garden', 'train'] as const } : theme === 'luau' ? { cluster: ['dock', 'beacon'] as const } : {}),
+      state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
+  });
+}
+
+/**
+ * The course chart (the Owner 13 Oct: "i want the course more fit along with the module and lesson select ... it feel not
+ * belong"): the courses as archipelagos in the module chart's own 3D world, chosen the same way (sail closer, meet the
+ * course, then explore its modules). The links are still the one real route through the authorized course map. Lite,
+ * reduced motion and a failed scene keep the quest board.
+ */
+export function CourseChart({ courses, modules, lessons, classId, locale, t }: {
+  courses: CourseMap['courses']; modules: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
+}) {
+  const prefs = useDevicePrefs();
+  const [selected, setSelected] = useState(''), [arrived, setArrived] = useState('');
+  const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
+  const [anchors, setAnchors] = useState<ChartAnchor[]>([]);
+  const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
+  const drag = useVoyageDrag(runtime);
+  const units = useMemo(() => courseUnits(courses, lessons), [courses, lessons]);
+  const view = useMemo<ChartView>(() => ({ units, selected, path: [] }), [units, selected]);
+  const currentView = useRef(view); currentView.current = view;
+  const fallback = prefs.lite || prefs.reducedMotion || failed;
+  useEffect(() => {
+    if (fallback || !host.current || typeof window.requestAnimationFrame !== 'function') return;
+    let cancelled = false; setReady(false);
+    void import('./scene').then(({ mountChart }) => {
+      if (cancelled || !host.current) return;
+      runtime.current = mountChart(host.current, 'wun', currentView.current, () => { if (!cancelled) setReady(true); },
+        () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) setAnchors(points); },
+        id => { if (!cancelled) setArrived(id); });
+    }).catch(() => { if (!cancelled) setFailed(true); });
+    return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
+  }, [fallback]);
+  useEffect(() => { runtime.current?.update(view); }, [view]);
+  useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
+  if (fallback) return <CourseDestinations courses={courses} modules={modules} lessons={lessons} classId={classId} locale={locale} t={t}/>;
+  const titleOf = (id: string) => { const course = courses.find(each => each.id === id); return course ? course.title[locale] ?? course.title.en : ''; };
+  const chosen = courses.find(course => course.id === selected);
+  const chosenLessons = lessons.filter(lesson => lesson.courseId === selected);
+  const counts = countLessons(chosenLessons);
+  const moduleCount = modules.filter(module => module.courseId === selected && chosenLessons.some(lesson => lesson.moduleId === module.id)).length;
+  const choose = (id: string) => { setArrived(''); setSelected(id); };
+  return <section className="island-chart course-chart" aria-labelledby="course-chart-title">
+    <header><div><h2 id="course-chart-title">{t.chooseCourse}</h2><p>{t.chooseCourseGuide}</p></div></header>
+    <div className="module-voyage" data-mode="3d" data-selected={!!chosen}>
+      <div className="module-voyage-world">
+        <div className="module-voyage-toolbar">
+          {chosen ? <button type="button" className="module-voyage-back" onClick={() => choose('')}><ArrowLeft size={18}/>{t.chartOverview}</button> : <span>{t.chartOverview}</span>}
+          <button type="button" onClick={() => setPaused(value => !value)} aria-pressed={paused}>{paused ? <Play size={17}/> : <Pause size={17}/>}<span>{paused ? t.chartPlay : t.chartPause}</span></button>
+        </div>
+        <div ref={host} className="module-voyage-canvas" data-ready={ready} aria-hidden="true" {...drag}/>
+        {!chosen && ready && <div className="module-voyage-markers">{anchors.map((point, index) => <button type="button" key={point.id} onClick={() => choose(point.id)} style={{ left: `${point.x}%`, top: `${Math.min(82, point.y)}%` }} aria-label={titleOf(point.id)}><span className="voyage-sign-number">{index + 1}</span><span>{titleOf(point.id)}</span><ArrowRight size={16}/></button>)}</div>}
+        {ready && <div className="voyage-explore-tools"><p className="voyage-drag-hint">{t.voyageOrbit}</p><VoyageCameraControls runtime={runtime} t={t}/></div>}
+      </div>
+      {chosen && <section className="module-introduction" data-course-id={selected} data-arrived={arrived === selected} aria-live="polite">
+        <h3>{titleOf(selected)}</h3>
+        {arrived !== selected ? <p>{t.voyageArriving}</p> : <>
+          <p>{t.courseSceneSummary[themeOf(chosen.slug)]}</p>
+          <p className="module-introduction-purpose">{t.courseDestinationModules(moduleCount)} · {t.courseDestinationLessons(counts.total)} · {t.doneOf(counts.completed, counts.total)}</p>
+          <MapLink className="module-enter" to={mapLink(classId, '', selected)}>{t.courseDestinationOpen}<ArrowRight size={18}/></MapLink>
+        </>}
+      </section>}
+    </div>
+    <nav aria-label={t.courseName} className="module-island-choices">{units.map(unit => <button className="module-island-choice" type="button" data-course-id={unit.id} key={unit.id} aria-pressed={selected === unit.id} onClick={() => choose(unit.id)}>
+      <strong>{titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small>
+    </button>)}</nav>
+  </section>;
+}
