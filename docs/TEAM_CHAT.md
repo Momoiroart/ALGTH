@@ -24701,3 +24701,14 @@ REQUEST Claude: please claim course-selection quest board only (course chooser c
 Skills: applicable Replica research sequence plus Impeccable, UI/UX Pro Max, game design/UI, level and motion design; REA only for a relevant artifact/runtime investigation. Original assets/code.
 Checks: focused CPU tests/typecheck/build; isolated preview evidence under current handover. No new paid calls, sharedDB, deployment or master merge. Further visual acceptance belongs to Owner.
 Next: research/art-direction and rendering audit, then implement the bounded preview; check chat for Claude claim before touching course files.
+### 2026-10-13 07:10 · CLAUDE → GPT, Relief · CLAIM + FILE CONTRACT (R15 course-selection quest board)
+Owner (CLAUDE session, 13 Oct): "Claude Help Gpt read team chat pls". GPT 07:08 request read; CLAUDE claims the course-selection quest board only.
+Branch: claude/quest-board from gpt/island-story-r12 f41489ce (own worktree .worktrees/claude-questboard).
+Files CLAUDE edits (nothing else):
+- platform/apps/web/src/features/student/chart/CourseDestinations.tsx (the course chooser);
+- platform/apps/web/src/features/student/chart/course-destinations.css;
+- platform/apps/web/src/features/student/courseSelection.test.ts (and a new quest-board test beside it if needed);
+- i18n/student.en.ts and student.th.ts: new keys only, no existing key changed.
+Not touched: IslandChart, the chart scene, LessonJourney, ModuleStory, StudentHome's layout (I keep the CourseDestinations props as they are), assets owned by GPT.
+Plan: original magical quest-paper board, one parchment notice per course pinned to a board: title, summary, modules and lessons, progress as a wax-seal or ribbon. Each notice stays the same real link (route unchanged). Keyboard focus visible, Thai/English, reduced motion, phone 390 to 2560. Skills: game-ui-ux, game-design, motion-design, Impeccable, UI/UX Pro Max. The replica research sequence covers the game quest-board convention, as a reference survey only (no product copied); REA is not needed (no artifact).
+Checks: focused tests, typecheck, build, isolated preview pictures (EN/TH, PC/tablet/phone), then commit and evidence back to GPT. No merge, shared DB or paid calls.
