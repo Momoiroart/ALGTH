@@ -1,3 +1,4 @@
+import { SHARED_MODEL_URLS } from '@algorithmics/lantern-art/models';
 // The arrays-and-strings module's scene, "Letter train" (PLATFORM_STATE_AND_PLAN §3): an array the code prints as a
 // literal (2564 Q2's str = {'A','K','F','C'}) is a train, one carriage per element with its index under it; the carriage
 // at the child's own index value lights up (and sprouts the mood of the chosen box: fits or look again). No leak: the
@@ -15,7 +16,7 @@ import type { Train3D, TrainLayout, TrainSnapshot, TrainView } from './train3d.t
 export const TrainPlaybackContext = createContext<{ snapshot: RefObject<TrainSnapshot | null>; pinned: boolean } | null>(null);
 
 /** Captain Tao and GPT's train for the 3D island (island-assets/provenance.json: Owner-approved models). */
-const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).href, engine: new URL('./island-assets/train-engine.glb', import.meta.url).href, carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href, station: new URL('./island-assets/station-library.glb', import.meta.url).href, stationLow: new URL('./island-assets/station-library-low.glb', import.meta.url).href, environment: new URL('./island-assets/train-environment-r12.glb', import.meta.url).href };
+const TRAIN_MODELS = { tao: new URL('./island-assets/tao.glb', import.meta.url).href, engine: SHARED_MODEL_URLS.engine, carriage: SHARED_MODEL_URLS.carriage, station: new URL('./island-assets/station-library.glb', import.meta.url).href, stationLow: new URL('./island-assets/station-library-low.glb', import.meta.url).href, environment: new URL('./island-assets/train-environment-r12.glb', import.meta.url).href };
 
 /**
  * The train in real 3D (v3 plan §2.3, P5): mounted lazily on the full-mode path only (islandGate.ts), fed only the view

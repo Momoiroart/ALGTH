@@ -64,7 +64,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(renderer).toContain('loadModel(low ? urls.stationLow : urls.station, stage.renderer)');
     expect(renderer).toContain('const art = mergeStationArt(library!); owned.push(art.geometry);');
     expect(renderer).toContain('group.add(ground, new THREE.Mesh(art.geometry, painted(art.material)));');
-    expect(read('./TrainScene.tsx')).toContain("carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href");
+    expect(read('./TrainScene.tsx')).toContain("carriage: SHARED_MODEL_URLS.carriage");
     // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and
     // strips blinking amber while it checks and green with the beep (coral for look again), the result held before the
     // next car rolls in; more scenery above Low.
@@ -111,7 +111,8 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
     for (const [file, pin] of Object.entries(provenance.files)) {
-      const bytes = readFileSync(new URL(`./island-assets/${file}`, import.meta.url));
+      const shared = file === 'train-engine.glb' ? 'engine.glb' : file === 'train-cart.glb' ? 'cart.glb' : null;
+      const bytes = readFileSync(new URL(shared ? `../../../../../packages/lantern-art/assets/models/${shared}` : `./island-assets/${file}`, import.meta.url));
       expect(bytes.length, file).toBe(pin.bytes);
       expect(createHash('sha256').update(bytes).digest('hex'), file).toBe(pin.sha256);
     }

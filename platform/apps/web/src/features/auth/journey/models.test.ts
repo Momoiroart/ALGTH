@@ -49,10 +49,10 @@ it('includes the local traveller in the journey without adding it to lobby subse
   const fetch = vi.fn(async (_url: string) => ({ ok: true, arrayBuffer: async () => new ArrayBuffer(0) }));
   vi.stubGlobal('fetch', fetch);
   const request = loadJourneyModels({} as THREE.WebGLRenderer); await request.promise;
-  expect(fetch.mock.calls.filter(([url]) => url.includes('/traveller/traveller.glb'))).toHaveLength(1);
+  expect(fetch.mock.calls.filter(([url]) => url.includes('/models/explorer.glb'))).toHaveLength(1);
   request.dispose(); fetch.mockClear();
   const lobby = loadModels({} as THREE.WebGLRenderer, ['dock', 'boat', 'wun']); await lobby.promise;
-  expect(fetch.mock.calls.some(([url]) => url.includes('/traveller/'))).toBe(false); lobby.dispose();
+  expect(fetch.mock.calls.some(([url]) => url.includes('/models/explorer.glb'))).toBe(false); lobby.dispose();
 });
 it('adds one thin inverted hull per original mesh, sharing its geometry and skin', () => {
   const root = new THREE.Group(), skin = new THREE.SkinnedMesh(new THREE.BoxGeometry(), new THREE.MeshStandardMaterial());

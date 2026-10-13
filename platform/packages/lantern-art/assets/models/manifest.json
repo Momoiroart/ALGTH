@@ -1,0 +1,75 @@
+{
+  "purpose": "One model identity across login and lessons; shared package owns delivery bytes.",
+  "status": "Candidate awaiting Relief scene review; model integration does not constitute visual approval.",
+  "tool": "gltfpack 0.25",
+  "models": {
+    "engine": {
+      "file": "engine.glb",
+      "bytes": 242208,
+      "sha256": "e86ec3683c714393ab67f6238bb56590b35dda8e0391adb3cdcc1916bf9bb489",
+      "triangles": 7917,
+      "source": "review/2026-10-12_overnight-art/derived/engine-atlas.glb",
+      "sourceSha256": "71454ba4d79f9900712563e6d71f306a8e02247f82c9d01defcfc223ebf63750",
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "6",
+        "-kn"
+      ]
+    },
+    "cart": {
+      "file": "cart.glb",
+      "bytes": 168140,
+      "sha256": "90268f3a8054a38ab19118fe74a4c5f86f39eedd28170fb00d614edb17a5a647",
+      "triangles": 3138,
+      "source": "review/2026-10-12_overnight-art/derived/cart-atlas.glb",
+      "sourceSha256": "c1368a06edd389d01abe01f721272d1fd61568b94ab71d8874be97f89282dd6a",
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "6",
+        "-kn",
+        "-si",
+        "0.28",
+        "-se",
+        "0.03",
+        "-sp"
+      ]
+    },
+    "traveller": {
+      "file": "explorer.glb",
+      "bytes": 348960,
+      "sha256": "0f5934951efe3d7dca5c5c06c78a9335f06402f982235ba57fe6352ba2f43f1b",
+      "triangles": 7786,
+      "clips": [
+        "idle",
+        "wave",
+        "focus",
+        "act",
+        "fits",
+        "look",
+        "celebrate",
+        "walk",
+        "run"
+      ],
+      "source": "review/2026-10-13_cast-a1/humanoid-return/traveller.glb",
+      "sourceSha256": "cf8bb5c3932eea0be53a9c06ed9c8d2ced7fb4fb566cef353f86325d0e9f4842",
+      "locomotionSourceGitBlob": "381c7373859e0d796cd15a8dd226fde02392c443",
+      "recipe": "scripts/art/journey/share-locomotion.mjs",
+      "preserves": "Original revised model binary, textures, geometry, skin, facial morphs and all reaction clips; appends original compressed walk/run. Joint names, hierarchy, bind TRS and inverse bind matrices must match.",
+      "locomotionCompaction": {
+        "recipe": "prepare-locomotion.mjs -> gltfpack -cc -kn -af 30 -> share-locomotion.mjs",
+        "maximumPositionError": 0,
+        "maximumRotationErrorRadians": 5.960464477539063e-08,
+        "samplesPerClip": 31,
+        "joints": 24
+      }
+    }
+  }
+}

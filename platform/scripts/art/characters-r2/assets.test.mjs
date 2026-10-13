@@ -24,7 +24,8 @@ it('changes Wun texture encoding without changing its R9 geometry, normals, skin
  expect(pin.geometryAnimationSha256).toBe('64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34');
 });
 function glb(path,base=root) {
- const bytes=readFileSync(new URL(path,base)),n=bytes.readUInt32LE(12);
+ const file=path.startsWith('shared/') ? new URL('../../../packages/lantern-art/assets/models/'+path.slice(7),import.meta.url) : new URL(path,base);
+ const bytes=readFileSync(file),n=bytes.readUInt32LE(12);
  expect(bytes.readUInt32LE(8)).toBe(bytes.length);
  return {bytes,doc:JSON.parse(bytes.toString('utf8',20,20+n)),bin:bytes.subarray(28+n)};
 }
