@@ -180,7 +180,7 @@ it('atomically rebases the actual mounted field, actor, camera and projected lab
   const frames: (() => void)[] = [], layouts = vi.fn();
   const focus = vi.fn(), shadows: THREE.Object3D[] = [];
   const stage = { root, scene, renderer: {}, tier: 'low', toon: (color: number) => new THREE.MeshToonMaterial({ color }), dispose: vi.fn(),
-    animate: vi.fn(), idle: vi.fn(), onFrame: (callback: () => void) => frames.push(callback), onTier: vi.fn(), render: vi.fn(), probe: vi.fn(), focus,
+    animate: vi.fn(), idle: vi.fn(), mood: vi.fn(), onFrame: (callback: () => void) => frames.push(callback), onTier: vi.fn(), render: vi.fn(), probe: vi.fn(), focus,
     shadow: (actor: THREE.Object3D) => shadows.push(actor), project: (point: THREE.Vector3) => ({ x: 150 + point.x * 20, y: 400 + point.z * 5 }),
   } as unknown as Stage;
   const scenery = { dispose: vi.fn(), idle: vi.fn(), lower: vi.fn(), celebrate: vi.fn() } as unknown as ReturnType<typeof buildGardenWorld>;
