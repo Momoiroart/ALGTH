@@ -1,0 +1,10 @@
+{
+  "name": "mok",
+  "triangles": 356,
+  "sockets": [
+    "MokReaction"
+  ],
+  "materials": 1,
+  "textures": 0,
+  "mokBinding": "MokReaction.attach(accessory) preserving world rest space"
+}

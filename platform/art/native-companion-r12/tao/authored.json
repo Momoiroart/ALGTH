@@ -1,0 +1,12 @@
+{
+  "name": "tao",
+  "triangles": 924,
+  "sockets": [
+    "Head",
+    "Spine02",
+    "Spine"
+  ],
+  "materials": 1,
+  "textures": 0,
+  "mokBinding": null
+}

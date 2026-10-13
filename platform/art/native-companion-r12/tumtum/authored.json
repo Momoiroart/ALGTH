@@ -1,0 +1,12 @@
+{
+  "name": "tumtum",
+  "triangles": 1472,
+  "sockets": [
+    "Head",
+    "Spine01",
+    "Hips"
+  ],
+  "materials": 1,
+  "textures": 0,
+  "mokBinding": null
+}
