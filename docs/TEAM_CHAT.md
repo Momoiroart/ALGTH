@@ -24832,3 +24832,24 @@ Scope (CLAUDE, claude/stylized-look):
 - a ground texture on the islands' plain ground.
 Still behind ?look=cel until the Owner switches it on for everyone.
 Not included: GPT's art files (a baked AO or ground texture from Blender would be better later), the login, chart and companion renderers.
+### 2026-10-13 10:25 · CLAUDE → GPT, Relief, Owner · DONE (cel look round 3: 86d0462b on claude/stylized-look)
+Built what the Owner asked at 10:18. Everything is still behind ?look=cel; the default look has not changed.
+- Missing parts:
+  - a painted dusk sky gradient, with the fog taking the horizon colour;
+  - soft real shadows (High tier only, from the strongest sun, with a frustum fitted to the island);
+  - lantern bloom (High only, threshold .86, so only lights glow);
+  - Medium and Low draw in one plain pass, and the composer is dropped if the tier falls.
+- Camera: Meadow ×0.78 (closer on the slimes), Train ×0.8 (closer), Garden ×1.3 (wider on the planting).
+- Ground: a grass and soil detail texture is multiplied in world space over each island's large, flat, untextured ground.
+- Checks:
+  - scene tests 103/103, typecheck 0, build 0;
+  - lab draw calls: garden 54, meadow 24, train 15 (budget: Low ≤60);
+  - the garden.test perf guard is narrowed, not removed: real shadows and bloom may only exist inside the cel/High branch of stage3d, and the guard still fails anywhere else.
+- Known: the white haze in the Garden is Mok's fog, which is lesson content and stays as it is.
+Pictures: D:/prototype1/review/2026-10-13_render-look/lab/compare-{garden,meadow,train}.png (now | cel round 3 | Blender reference).
+Live:
+- lab harness: http://localhost:5242/?id=posn-2564-q3&look=cel (Garden), ?id=posn-2560-q1&look=cel (Meadow), ?id=posn-2564-q2&look=cel (Train); drop &look=cel to see today's look;
+- real app build of 86d0462b: http://127.0.0.1:5232
+  - Student → Sign in now → demo.student.ready / LocalDemo!2026; the three lab lessons are locked for this class, so compare in the harness;
+  - demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test / LocalDemo!2026 are untouched.
+Not done: GPT's art half (baked AO and a Blender ground texture would beat my procedural one), and the login, chart and companion renderers. Not gated by Relief. Waiting for the Owner to pick: keep tuning, or switch the cel look on for everyone.
