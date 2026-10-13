@@ -564,7 +564,7 @@
     "workActMs": 360,
     "reactMs": 240
   },
-  "fallback": "Lite/reduced motion use the unchanged approved flat FriendArt; no animated assets requested",
+  "fallback": "Lite/reduced motion use the revised still; animated sprite sheets are full motion only.",
   "files": {
     "artsheet.webp": {
       "bytes": 89072,
@@ -575,16 +575,16 @@
       "sha256": "539f75aa96c5496dba264abc84ea21c87ae3410619349dc165dd4cf104151094"
     },
     "dig.webp": {
-      "bytes": 41520,
-      "sha256": "391329a5d94b7b07e80306a7785d7277540c549d245ac558142b12bc5f9f2aa5"
+      "bytes": 26092,
+      "sha256": "dc52b915be450b77f5ca0a78dd2ce9a37adb759c6f5ceba87d60e20fec30db10"
     },
     "drip.webp": {
-      "bytes": 49132,
-      "sha256": "eafcd6eaa1ee3aaaa9ba2e8280eb04f58dfdd936ffac61c56b9e50cb0a140633"
+      "bytes": 33634,
+      "sha256": "5d8eb8b208a3d838baad0c018361db1a528caf3d8c15c0af472806f538f91892"
     },
     "fits.webp": {
-      "bytes": 41508,
-      "sha256": "108e74f18205caa7bf49d4271e0804aea0747e3d8c04f8e4d9f6dc4893f534a8"
+      "bytes": 27008,
+      "sha256": "94d5597bd4e50075de93cff7f84e75533449d366a64c15134816da521e786ef1"
     },
     "front-left.webp": {
       "bytes": 19928,
@@ -595,20 +595,20 @@
       "sha256": "5980a8fb46d3bec472745e73de2601c6e0bf6ec3913824742ab45557fe59726a"
     },
     "idle.webp": {
-      "bytes": 124370,
-      "sha256": "66dac454bf518f313f5203ec5123bbd084663f78d47a28f6af75c1d93243212d"
+      "bytes": 80092,
+      "sha256": "504e8c8e9eedb89780ee7c161b47e8c42b8a17981afb0d56102caa170f9ee8c0"
     },
     "look.webp": {
-      "bytes": 39076,
-      "sha256": "0a4dd64737f1dc1a722a3e59801231541d473bacdec961290e9b148bd0f7987d"
+      "bytes": 26958,
+      "sha256": "5c08e071623f134b02048ecd5d53708a62688c1332c8e3b27853a46fe6820d13"
     },
     "plant.webp": {
-      "bytes": 35486,
-      "sha256": "0ba12ed905e686387e85b93d46f95de0f26ef89a45641b727cba8203e8d8fd33"
+      "bytes": 23966,
+      "sha256": "dc80540d48c056bb2518c628f12f669f47242cd8f1426f5ba43e3d1784ecdbdf"
     },
     "poster.webp": {
-      "bytes": 7024,
-      "sha256": "c5d65a2bb41880ae8eb71c555411afdefb3a0441e586b3b98323b94977b20cdf"
+      "bytes": 3980,
+      "sha256": "d89984866850c59b454e065d405ec7882883849c36f090b1a7d8b6293930cabc"
     },
     "reference-high.webp": {
       "bytes": 16792,
@@ -635,6 +635,20 @@
       "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
     }
   },
-  "runtimeBytes": 621016,
-  "glbBytes": 282900
+  "runtimeBytes": 504630,
+  "glbBytes": 282900,
+  "spriteSource": {
+    "path": "apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb",
+    "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+    "version": "revised r2",
+    "renderer": "scripts/art/tumtum/r2_render.py",
+    "mapping": {
+      "idle": "idle",
+      "dig": "plant first half",
+      "plant": "plant second half",
+      "drip": "plant neutral tending gesture",
+      "fits": "fits",
+      "look": "look"
+    }
+  }
 }
