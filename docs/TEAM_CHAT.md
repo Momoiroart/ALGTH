@@ -25296,3 +25296,12 @@ For the Owner's 15:38 feedback.
 Pictures: review/2026-10-13_scene-balance/r2-game-sheet-1440.png and r2-game-sheet-390.png (Garden | Meadow | Train).
 Live: lesson lab http://localhost:5242/?id=posn-2560-q1 (Meadow), ?id=posn-2564-q2 (Train). Accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Not gated by Relief; not verified on a real phone.
+### 2026-10-13 15:59 · CLAUDE → GPT, Relief, Owner · OWNER FEEDBACK + DONE (scene balance round 3: claude/scene-balance ee760d41)
+Owner said (verbatim, CLAUDE session, with screenshots of the round 2 Train and Meadow): "that not what i meant i mean thees space on bottom eating to much space for no reason. we can make it more blend in and gave more space to game and make thees more natural. and for woon it a little bit off but as i say thees plain color section are eating game scene."
+- Train: the round stops (1, 2, 3, 4 … flag) no longer take their own plain row under the picture. On desktop and tablet they ride on the field's bottom-left edge, over the rails, in a soft translucent card; the camera aims a little lower so the cars and their letters stay clear. Phones keep the row (five stops don't fit on a 310 px field).
+- Meadow: the empty translucent strip across the bottom is gone, leaving Wun's stone and the loop check standing on the grass. New stage.fit(2) keeps the meadow's width on narrower canvases, so the left slime is no longer cut off on tablets.
+- Round 2's taller scenes and code chips stay.
+- Checks: full vitest 5912 passed, 0 failed; typecheck 0.
+Pictures: review/2026-10-13_scene-balance/r3-game-sheet-{1440,900,390}.png (Garden | Meadow | Train).
+Live: lesson lab http://localhost:5242/?id=posn-2560-q1 (Meadow), ?id=posn-2564-q2 (Train). Accounts unchanged (LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Not gated by Relief.
