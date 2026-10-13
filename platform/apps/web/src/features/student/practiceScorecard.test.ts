@@ -139,9 +139,10 @@ describe('the learner’s lessons page', () => {
     expect(cards(html).map(text => text.split(' | ')[0])).toEqual(['POSN 2560', 'POSN 2561']);
     // Relief's P3: after the unit's region (labelled by the unit's name), not inside it, since it counts every unit.
     const unit = html.slice(html.indexOf('<section class="course-map-unit" aria-labelledby="unit-heading">'), html.indexOf('<section class="practice-papers"'));
-    expect(unit).toContain('<h2 id="unit-heading">Loops</h2>');
+    // The unit heading takes focus when a unit opens (tabindex -1).
+    expect(unit).toContain('<h2 tabindex="-1" id="unit-heading">Loops</h2>');
     expect(unit.split('<section').length, 'the unit region is closed before the scorecard opens').toBe(unit.split('</section>').length);
-    expect(html).toContain('<div class="course-map-main"><div class="course-selection-bar"');
+    expect(html).toContain('<div class="course-map-main"><nav class="course-selection-bar"');
     expect(html.indexOf('class="island-chart"')).toBeLessThan(html.indexOf('class="course-map-unit"'));
   });
   it('the class picked on the map: only that class’s lessons count', () => {
