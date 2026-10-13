@@ -9,8 +9,9 @@ import { studentEn } from '../../apps/web/src/i18n/student.en';
 import { studentTh } from '../../apps/web/src/i18n/student.th';
 
 const BASE = 'http://127.0.0.1:5231';
+const modulePicker = process.env.REVIEW_TOPIC === 'module-map-navigation';
 for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale}`, async ({page, context}, info) => {
-  test.skip(process.env.REVIEW_TOPIC !== 'course-map-navigation'); test.setTimeout(120000);
+  test.skip(!['course-map-navigation','module-map-navigation'].includes(process.env.REVIEW_TOPIC ?? '')); test.setTimeout(120000);
   const dir = process.env.REVIEW_DIR!, t = locale === 'en' ? studentEn : studentTh;
   mkdirSync(dir, {recursive:true}); await mockIslandWorld(context, locale);
   const errors: string[] = []; page.on('pageerror', e => errors.push(String(e)));
@@ -22,7 +23,8 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
   await page.locator('#login-password').fill('LocalDemo!2026'); await page.locator('form .auth-primary').click();
   await expect(page).toHaveURL(/\/learn$/); await page.keyboard.press('Escape');
   await page.goto(BASE+'/learn/courses'); await page.emulateMedia({reducedMotion:'no-preference'});
-  const chart = page.locator('.course-chart'), canvas = chart.locator('.course-map-canvas');
+  if(modulePicker) await page.locator('.course-chart-direct').last().click();
+  const chart = page.locator(modulePicker ? '.module-navigation-chart' : '.course-chart'), canvas = chart.locator('.course-map-canvas');
   await expect(canvas).toHaveAttribute('data-ready','true',{timeout:45000});
   await chart.locator('.module-voyage-toolbar button[aria-pressed]').click();
   await canvas.evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
@@ -30,7 +32,7 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth+1)).toBe(true);
     await capture(page,info,{id:id+'-'+locale,title,check:'Move/Rotate controls stay readable; islands retain the approved cel look. '+SCOPE,fullPage:false});
   };
-  await expect(chart.locator('.module-voyage-markers button')).toHaveCount(2);
+  await expect(chart.locator('.module-voyage-markers button')).toHaveCount(modulePicker ? 3 : 2);
   await expect(chart.locator('.voyage-drag-hint')).toContainText(t.seaMapHint);
   await expect(canvas).toHaveCSS('touch-action','pan-y');
   let touchScroll = false;
@@ -49,7 +51,7 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
     await canvas.evaluate(el => el.scrollIntoView({block:'start',behavior:'instant'}));
     await chart.getByRole('button',{name:t.voyageReset,exact:true}).click();
   }
-  await shot('01-overview','Course sea map');
+  await shot('01-overview',modulePicker ? 'Module island map' : 'Course sea map');
   const marker = chart.locator('.module-voyage-markers button').first();
   const initial = await marker.getAttribute('style');
   const box = (await canvas.boundingBox())!;
@@ -62,9 +64,11 @@ for (const locale of ['en', 'th'] as const) test(`course map navigation ${locale
   await chart.getByRole('button',{name:t.mapRotate,exact:true}).click();
   await expect(chart.getByRole('button',{name:t.mapRotate,exact:true})).toHaveAttribute('aria-pressed','true');
   for(let i=0;i<8;i++) await chart.getByRole('button',{name:t.voyageRight,exact:true}).click();
-  await expect(chart.locator('.sea-map-columns')).toBeHidden();
-  const compassAngle = await chart.locator('.sea-map-compass').evaluate(el => Number((el as SVGElement).style.transform.match(/rotate\(([-\d.]+)rad\)/)?.[1]));
-  expect(compassAngle).toBeCloseTo(1.6, 2);
+  if(!modulePicker) {
+    await expect(chart.locator('.sea-map-columns')).toBeHidden();
+    const compassAngle = await chart.locator('.sea-map-compass').evaluate(el => Number((el as SVGElement).style.transform.match(/rotate\(([-\d.]+)rad\)/)?.[1]));
+    expect(compassAngle).toBeCloseTo(1.6, 2);
+  }
   await shot('03-rotate','Rotate beyond the previous limit');
   await chart.getByRole('button',{name:t.voyageReset,exact:true}).click();
   await expect(marker).toHaveAttribute('style',initial!);
