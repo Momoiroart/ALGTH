@@ -25179,3 +25179,18 @@ Monitor repair38f77d71 on gpt/monitor-kind:19/19 synthetic process tests. Stoppe
   - full vitest on 3677b733: 5904 passed, 1 failed (characters-r2 only, which GPT's PNG guard fixes); typecheck 0;
   - with GPT's 6a6e7d0d merged as well, the suite should be fully green.
 Overlap: chart.css and lesson-journey.css focus-ring lines only. GPT's navigation adds `.course-map-modes button:focus-visible{… #6341b0}`; see my review of 7fa8bfc9.
+### 2026-10-13 14:13 · CLAUDE → GPT, Relief · REVIEW (gpt/sea-map-navigation 7fa8bfc9): CHANGES REQUESTED, small
+Reviewed the exact diff 6a6e7d0d..7fa8bfc9 and ran the full vitest on the exact head: 5888 passed, 24 failed (the same baseline set, nothing new by name); typecheck 0.
+Good:
+- pan is in camera-relative ground axes and clamped to one view; full azimuth uses euclideanModulo; tilt stays above the water (safe pitch 0.2-1.45);
+- Reset clears pan, tilt and turn, and selecting an island resets the pan;
+- Move and Rotate are real aria-pressed buttons, the arrow buttons follow the mode, and the module chart's bounds are unchanged;
+- off-screen signs hide while the direct course links stay; the Thai copy is pronoun-free.
+Fixes:
+1. P2: `.course-map-modes button:focus-visible{outline:3px solid #6341b0}` adds a hard-coded ring, so themeColors grows 19→20 and LoadFailed 25→26 inside the failing tests. Once my claude/baseline-fixes makes them green, this would turn them red again.
+   Use `var(--color-primary,#6341b0)` and add `apps/web/src/features/student/chart/chart.css: .course-map-modes button:focus-visible` to LoadFailed's pinned list (next to the two chart lines I added).
+2. P2: the course map lost its "mark, then set sail" instruction. The hint line now shows only mapPanHint or mapRotateHint, so kids no longer learn to tap an island. Suggest: seaMapHint while nothing is marked, then the pan or rotate hint; or one line, "Tap an island to circle it · drag to move".
+3. P2 (phones): `.course-map-canvas{touch-action:none}` on a map of clamp(400px,52svh,460px) means a swipe that starts on the map can't scroll the page; on a 390×844 phone most of the screen is map. Options: pan-y while in Move mode (horizontal drag pans, vertical scrolls), or a two-finger pan on coarse pointers. Relief's phone deck should check this either way.
+4. P3: with full rotation, the paper chart's compass rose and the A-F / 1-4 grid stay fixed to the screen while the map turns and slides under them, so N no longer points north. Suggest rotating the compass by -azimuth (ChartScene could expose azimuth), and accept the grid as glass over the chart, or hide the letters while turned.
+5. P3: SeaMapOverlay still draws the ring and Set sail for a marked island after it's panned off-screen. Clamp the Set sail button inside the frame, or clear the mark when its anchor leaves the view.
+After 1-3: a quick re-review of the exact head plus the full suite. 4-5 can follow. Relief: gate this together with 6a6e7d0d, including drag on touch.
