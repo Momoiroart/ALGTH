@@ -1,0 +1,16 @@
+{
+  "bytes": 10236,
+  "triangles": 1340,
+  "draws": 1,
+  "textures": 0,
+  "sha256": "7ffd03d8c4114e4c4387539eb7fbca773e7ad9d2480c381724ddcf1dbb9409c9",
+  "baseSha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224",
+  "socketNames": [
+    "body",
+    "basket",
+    "sprout"
+  ],
+  "binding": "SkinnedMesh remap by original bone names, retain original accessory inverse bind matrices",
+  "poseSamples": 61,
+  "limitations": "Sampled packed animation geometry; visual/contact inspection pending. No original model, animation, texture or progression changes."
+}
