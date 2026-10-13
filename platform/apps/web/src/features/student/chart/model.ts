@@ -3,8 +3,8 @@ import { moduleScene, type LearningScene } from './learningScenes';
 import type { ModelName } from '../../auth/journey/models';
 
 export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene;
-  /** A course's archipelago: several islands drawn together as one stop on the map (the course chart). */
-  cluster?: readonly ModelName[] };
+  /** The islands drawn together as this stop (islandLooks.ts), a colour wash over them, and the stop's flag (cel look). */
+  cluster?: readonly ModelName[]; tint?: string; flag?: string };
 /** Where each island of a cluster sits around the stop, and its scale (a cluster stays about one island's footprint and a half). */
 export function clusterSpot(count: number, index: number) {
   if (count <= 1) return { x: 0, z: 0, scale: 1 };

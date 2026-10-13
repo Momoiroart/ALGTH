@@ -10,6 +10,7 @@ import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { SeaMapOverlay } from './SeaMapOverlay';
 import { pageLook } from '@algorithmics/stage3d';
+import { courseLook } from './islandLooks';
 import './chart.css';
 
 type Theme = 'luau' | 'posn' | 'other';
@@ -21,7 +22,8 @@ function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[]): Chart
     const count = countLessons(lessons.filter(lesson => lesson.courseId === course.id)); const theme = themeOf(course.slug);
     return { id: course.id, total: count.total, done: count.completed, current: course.id === current,
       scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
-      ...(theme === 'posn' ? { cluster: ['meadow', 'garden', 'train'] as const } : theme === 'luau' ? { cluster: ['dock', 'beacon'] as const } : {}),
+      // Its exam family's archipelago, or a look of its own for any new course (islandLooks.ts).
+      ...(({ models, tint, flag }) => ({ cluster: models, tint, flag }))(courseLook(course.slug, course.id)),
       state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
   });
 }

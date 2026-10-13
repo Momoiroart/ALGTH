@@ -17,7 +17,9 @@ import { seaChartPass } from './seaChartPass';
 export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean; cx?: number; cy?: number; w?: number };
 export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; orbit(dx: number, dy: number): void; resetCamera(): void; dispose(): void };
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
-export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void): ChartScene {
+export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void,
+  /** paper: the overview drawn as the sea chart (the course chart); the module chart marks and sails on the live sea. */
+  options: { paper?: boolean } = {}): ChartScene {
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
@@ -27,10 +29,10 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const ramp = style === 'cel' ? softRamp() : null; const made: { dispose(): void }[] = []; let living: LivingWorld | undefined;
   // The sea map (cel): the overview is drawn as a parchment chart seen from above (seaChartPass); choosing an island tilts
   // the camera down into the live sea as the ink fades. mapTilt 1 is the chart, 0 the sea.
-  let composer: EffectComposer | null = null, chart: ReturnType<typeof seaChartPass> | null = null, mapTilt = ramp ? 1 : 0, tiltToken = 0;
+  let composer: EffectComposer | null = null, chart: ReturnType<typeof seaChartPass> | null = null, mapTilt = ramp && options.paper !== false ? 1 : 0, tiltToken = 0;
   const scene = new THREE.Scene(); scene.background = new THREE.Color('#92bfcb');
   const camera = new THREE.OrthographicCamera(-14, 14, 10, -10, .1, 300);
-  if (ramp) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new OutputPass()); chart = seaChartPass(); composer.addPass(chart); }
+  if (ramp && options.paper !== false) { composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, camera)); composer.addPass(new OutputPass()); chart = seaChartPass(); composer.addPass(chart); }
   const target = new THREE.Vector3(), destination = new THREE.Vector3();
   let zoomTo = 1, aspect = 1.6, columns = 3, azimuth = 0, elevation = 0;
   // Filtered studio lighting, not replacement scenery. Curved paint and metal
@@ -60,7 +62,30 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const islandNames = [...new Set(initial.units.flatMap(unit => unit.cluster ?? [islandName(unit)]))];
   const guideNames: ModelName[] = [...new Set(initial.units.flatMap(unit => unit.scene === 'garden' ? ['tumtum', 'mok'] as const : learningGuide(unit.scene ?? 'unknown') ? [learningGuide(unit.scene ?? 'unknown')!] : []))] as ModelName[];
   const requested = [...islandNames, 'boat', ...guideNames] as ModelName[];
+  // A stop's own colour (islandLooks.ts): its islands under a light wash, each tinted model made once and cloned per layout.
+  const tintedModels = new Map<string, THREE.Object3D>(), tintMaterials: THREE.Material[] = [];
+  const islandModel = (name: ModelName, tint?: string) => {
+    const base = islandAssets[islandNames.indexOf(name)]!; if (!tint) return base;
+    const key = `${name}:${tint}`; let made = tintedModels.get(key);
+    if (!made) {
+      made = base.clone(true); const wash = new THREE.Color(tint); const copies = new Map<THREE.Material, THREE.Material>();
+      made.traverse(node => { const mesh = node as THREE.Mesh; if (!mesh.isMesh) return;
+        const copy = (material: THREE.Material) => { let done = copies.get(material); if (!done) { done = material.clone(); const coloured = done as THREE.MeshToonMaterial; coloured.color?.lerp(wash, .32); copies.set(material, done); tintMaterials.push(done); } return done; };
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(copy) : copy(mesh.material); });
+      tintedModels.set(key, made);
+    }
+    return made;
+  };
+  // The stop's flag: a pole and a pennant in its colour (one geometry each, a material per colour), waving in life().
+  const poleGeo = new THREE.CylinderGeometry(.04, .05, 1.9, 6).translate(0, .95, 0), poleMat = new THREE.MeshStandardMaterial({ color: '#6b4a2c' });
+  const pennantGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 1.85, 0, 0, 1.35, 0, .78, 1.6, 0], 3)); pennantGeo.computeVertexNormals();
+  const flagMats = new Map<string, THREE.Material>(); const pennants: THREE.Mesh[] = [];
+  const flagFor = (colour: string) => {
+    let material = flagMats.get(colour); if (!material) { material = new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide }); flagMats.set(colour, material); }
+    const flag = new THREE.Group(); flag.add(new THREE.Mesh(poleGeo, poleMat)); const pennant = new THREE.Mesh(pennantGeo, material); flag.add(pennant); pennants.push(pennant); return flag;
+  };
   const freeGeometry = () => {
+    tintMaterials.forEach(each => each.dispose()); flagMats.forEach(each => each.dispose()); poleGeo.dispose(); poleMat.dispose(); pennantGeo.dispose();
     for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open]) item.dispose();
   };
   const request = (() => {
@@ -154,7 +179,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   function stop() { if (!disposed) { failed(); dispose(); } }
   function layout() {
     if (!islandAssets.length || disposed) return;
-    islands.clear(); islandGroups.clear(); ++generation;
+    islands.clear(); islandGroups.clear(); pennants.length = 0; ++generation;
     // Overview keeps the 120k geometry budget; shadow passes are reserved for the focused island.
     renderer.shadowMap.enabled = tier !== 'low' && !!view.selected && settledSelection === view.selected;
     light.position.set(destination.x-8,15,destination.z+10); light.target.position.copy(destination);
@@ -177,9 +202,10 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
         const members = unit.cluster ?? [islandName(unit)];
         members.forEach((name, k) => {
           const spot = clusterSpot(members.length, k), holder = new THREE.Group();
-          holder.position.set(spot.x, 0, spot.z); holder.scale.setScalar(spot.scale); holder.add(islandAssets[islandNames.indexOf(name)]!.clone(true)); group.add(holder);
+          holder.position.set(spot.x, 0, spot.z); holder.scale.setScalar(spot.scale); holder.add(islandModel(name, unit.tint).clone(true)); group.add(holder);
         });
         const lamp = new THREE.Mesh(markerGeo, unit.done > 0 ? lit : dark); lamp.position.set(1.1, 1.05, 0); group.add(lamp);
+        if (unit.flag) { const flag = flagFor(unit.flag); flag.position.set(-1.7, 0, -1.2); group.add(flag); }
         if (view.changed?.completed.includes(unit.id) || view.changed?.opened.includes(unit.id)) lamps.push(lamp);
       }
       points.push(new THREE.Vector3(x, .03, z + 1.9));
@@ -200,7 +226,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
             // Use the native world's protected foot positions, not an arbitrary
             // foreground row. Keep people and props in the same metre scale.
             const native = name==='wun' ? [-.8,.27,1.2,2.05] : name==='tumtum' ? [-.7,.27,1.7,2.1] : name==='tao' ? [-.45,.27,2.7,2] : [1.2,.9,1.2,1.25];
-            const home = unit.cluster ? (unit.scene === 'unknown' ? unit.cluster[0]! : unit.scene as ModelName) : islandName(unit);
+            const home = unit.cluster ? (unit.cluster.includes(unit.scene as ModelName) ? unit.scene as ModelName : unit.cluster[0]!) : islandName(unit);
             const island = islandAssets[islandNames.indexOf(home)]!, spot = clusterSpot(unit.cluster?.length ?? 1, Math.max(0, unit.cluster?.indexOf(home) ?? 0));
             island.updateMatrix();
             guide.stage.position.set(native[0]!,native[1]!,native[2]!).applyMatrix4(island.matrix).multiplyScalar(spot.scale).add(new THREE.Vector3(x+spot.x,0,z+spot.z));
@@ -235,6 +261,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     if (paused || disposed) return;
     canvas.dataset.lifeTick = String(++lifeTick);
     time += Math.min(.1, delta); const pose = lifePose(time); living?.tick(Math.min(.1, delta));
+    pennants.forEach((pennant, k) => { pennant.rotation.y = Math.sin(time * 2.2 + k) * .35; });
     boat.position.y = boatY + pose.bob; boat.rotation.z = pose.bob * .2;
     guides.forEach((guide,name)=> {
       if (!actor.visible || !guide.root.visible) return;

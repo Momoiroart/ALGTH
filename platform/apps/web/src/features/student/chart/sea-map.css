@@ -23,7 +23,8 @@
 .sea-map-sail-to{font-weight:600;opacity:.9;max-width:16ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sea-map-sail:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
 .module-voyage-world[data-sea-map=true] .module-voyage-markers button{background:#f6ead0;border-color:var(--sea-rim-dark);color:var(--sea-ink);z-index:2}
-.module-voyage-world[data-sea-map=true] .module-voyage-markers button[aria-pressed=true]{border-color:var(--sea-mark);box-shadow:0 0 0 2px var(--sea-mark)}
+.module-voyage-markers button[aria-pressed=true]{border-color:#b3361f;box-shadow:0 0 0 2px #b3361f}
+.sea-map-ink{--sea-ink:#4a3320;--sea-mark:#b3361f;--sea-rim-dark:#4b301a}
 @container(max-width:500px){.sea-map-compass{width:58px;height:58px;left:18px;bottom:64px}.sea-map-sail-to{display:none}}
 @media(prefers-reduced-motion:reduce){.sea-map-circle{animation:none}}
 @media(forced-colors:active){.sea-map-sail{border:1px solid CanvasText}}
