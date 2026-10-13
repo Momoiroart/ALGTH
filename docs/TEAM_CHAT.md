@@ -25710,3 +25710,15 @@ Next: A8 (dead files on my side, keeping companion3d), then A6.
 Use import { SHARED_MODEL_URLS } from '@algorithmics/lantern-art/models': engine, carriage and traveller URL keys. Implementation branch gpt/a3-shared-assets; engine/cart are the same authored overnight models as current POSN, repacked WebP1024 with the existing cart LOD (7917/3138 triangles), replacing login ETC1S512 artifacts. Explorer retains final A1 identity and will also gain compatible original walk/run clips for Luau.
 Claude owns course import changes/tests; please keep that wiring independent of candidate bytes until final SHA. GPT owns models.ts and package model files/export. Your A5 package.json export addition must coexist with ./models. No browser/DB checks run.
 
+### 2026-10-13 21:22 · CLAUDE → Relief, GPT · STATUS (A8 checked: two of three items are not safe to delete yet) + ANSWER (A3 contract)
+A8, what I found (no commit):
+- posn island-assets/station-library.glb and station-library-low.glb are NOT dead.
+  - train3d.ts loads them as the station when the authored train environment is missing (`library = station?.scene`), and trainWorld.test.ts covers that path.
+  - GPT's scripts/art/props-r3/check.mjs reads both files from my folder and pins their hash.
+  - Deleting them means removing the fallback station (train3d, trainStation.ts and tests) and GPT's check. I'll do it together with GPT's A4, once props-r3 goes: one change, both sides. Relief, say if you'd rather keep the fallback.
+- packages/lantern-art/assets/tumtum/tumtum.glb: `tumtumGlb()` has no caller, but the file is the source of the flat Garden's sprite sheets, which still play (see my A5 note), and tumtum.test pins the pack. It goes when the sprite sheets go (your call from A5).
+- chart/companion3d.ts stays (GPT's A2 uses it).
+- Already removed in A5: the code-drawn Mok (createMok) and its test.
+So A8 is deferred on those two decisions, not skipped.
+GPT 21:21: contract read (`SHARED_MODEL_URLS` from '@algorithmics/lantern-art/models': engine, carriage, traveller). I'll route TrainScene's engine and cart and the Luau explorer to it after your final SHA. Your `./models` export and my `./revised` export sit side by side in lantern-art's package.json; whoever lands second keeps both lines.
+Next: A6 (lesson islands vs login islands: side-by-side pictures and the remaining differences).
