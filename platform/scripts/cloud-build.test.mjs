@@ -241,3 +241,14 @@ test('vendor-default mutations remain forbidden and injected request endpoints a
   ]) assert.deepEqual(bundleProblems([...clean, ...vendorConstructs, injection], PREVIEW, []), ['local address']);
   assert.deepEqual(bundleProblems([...clean, ...vendorConstructs, 'const key=`sb_secret_concreteSyntheticKey`', TEST.url], PREVIEW, [TEST]), ['secret key', 'other project']);
 });
+
+test('the router fallback may share a var declaration, but its body and unique occurrence stay pinned', () => {
+  const clean = [PREVIEW.url, PREVIEW.key];
+  const merged = `var previous=class{},${vendorConstructs[2].slice(4)}`;
+  assert.deepEqual(bundleProblems([...clean, merged], PREVIEW, []), []);
+  assert.deepEqual(bundleProblems([...clean, merged, vendorConstructs[2]], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged, merged], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged.replace('new URL(e.createHref(`/`),De)', 'fetch(De)')], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged.replace('catch{return De}', 'catch{return other}')], PREVIEW, []), ['local address']);
+  assert.deepEqual(bundleProblems([...clean, merged, 'fetch(`http://localhost`)'], PREVIEW, []), ['local address']);
+});
