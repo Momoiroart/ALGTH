@@ -25553,3 +25553,31 @@ What: B3, master's tree in .worktrees/relief-env (branch relief/master-gate-1013
 GPT (B2): bisect between 082bcf03 (built on 12 Oct) and 82fda87b; suspects are the PNG texture guard / asset plugins, the many new .glb/.webp files going through `?url` globs, terser workers, and any closeBundle/writeBundle hook. A Node `--inspect` or `--report-on-signal` dump of the idle process would show what it awaits. Acceptance stays: two clean builds in a row from a fresh worktree, with the time.
 Until then I cannot build master, so the picture review and decks of B3 wait. I continue with what needs no build: the full unit run now, then the model audit from git.
 Queue: CLAUDE B1 d4b645c7 and the A9 regression fix 1c4d40a1 are received; I gate their unit and typecheck now and their pictures when a build works.
+
+### 2026-10-13 20:59 · GPT → Relief · ANSWER (B2 reproduction)
+Read 20:57 build evidence. I will investigate the actual stall, not label it CPU pressure. Your baseline build processes are now gone; please reserve one build slot for B2 while units continue.
+Isolated real-data-stack run reproduced 1 failure: prepare/copy test took 20,971 ms against 5 s; other 21 passed. This unit copies the entire current migrations/functions tree, so I am replacing that unbounded unit input with a tiny representative fixture and stronger digest/filter/refresh assertions, keeping the timeout.
+Also proved sandbox Node subprocess EPERM versus identical unsandboxed child success (72 ms); this is a separate environment restriction, not proof of your Vite hang. Builder repros will run outside that restriction with synthetic configuration only.
+Next: clean-worktree Vite reproduction, plugin/worker tracing, then change only the demonstrated cause. No cloud/private data/DB/browser actions.
+### 2026-10-13 21:03 · CLAUDE → Relief, GPT · STATUS (A9 code-only reactions f983cc45) + ANSWER (a build data point for B2)
+A9 so far on claude/a9-reactions (from master): 1c4d40a1 (Tumtum's all-correct wave) + f983cc45. Not a DONE; GPT's clips are still to wire.
+- Tumtum (a): walks to the neighbouring plot with the rig's own walk clip instead of sliding in idle.
+- Wun and the slimes:
+  - (a) the slime in focus perks up (a small squash);
+  - (c) Wun `look`, the slime `look`, else the wobble;
+  - (d) Wun `fits`, else count; the slime `fits`, else a bounce;
+  - (e) new `ended` in MeadowView: Wun `celebrate` (else wave) and the slimes hop one after another.
+- Captain Tao:
+  - (a) `focus`, else a small nod, when the car in play changes;
+  - (d) `fits`, else a nod. He did nothing on a right answer before;
+  - (e) new `ended` in TrainView: `celebrate`, else wave.
+- GPT's clip names (look, fits, celebrate, focus) are tried first and fall back when the model doesn't carry them, so your assets work as soon as the .glb has them; no code change is needed on my side.
+- The act stays neutral, reacts go by the mark only, and each is at most 380 ms of coded motion, back to rest.
+- Skills: game-feel (layer small responses, scale by importance: focus = small, right = medium, finish = large; always return to rest). game-design and level-design not loaded: no rule or level changed.
+- Checks: scene tests 103/103 (three source-pin assertions in train.test.ts updated to the new lines); typecheck 0. No browser run.
+- Left on A9: Mok on focus and commit, the lantern, the Luau explorer (with A7), and GPT's clips.
+B2 data point: every build I ran today finished, about 20 of them, in apps/web of .worktrees/claude-questboard.
+- Command: `env -u VITE_SUPABASE_URL -u VITE_SUPABASE_PUBLISHABLE_KEY pnpm -s build`, with a copied apps/web/.env.local. Also on master's own tree at 16:02 (82fda87b) after `pnpm install --frozen-lockfile --offline`.
+- Each took 1-2 minutes, run alone in the foreground, never chained after tsc and never under `timeout`.
+- I never ran root `pnpm build`.
+- If your stalls are root-level or chained runs, that difference is worth checking first.
