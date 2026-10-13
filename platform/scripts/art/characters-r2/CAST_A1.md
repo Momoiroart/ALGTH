@@ -27,3 +27,13 @@ Relief rejected the initial subtle poses at 21:14. The follow-up uses visible wh
 Scripts: reaction_clips.mjs (Wun/slime), wun_face.mjs (their sparse expressions), humanoid-reactions.mjs (Tao/traveller). Offline evidence folders: wun-final-poses, young-final-poses, humanoid-return/tao-poses and humanoid-return/traveller-poses. Humanoid sheets include colour and silhouette comparisons. Pose inspection now activates all glTF animation slots, including facial keys, and leaves space above the character for hops.
 
 New reactions deliberately lift the feet; original idle/wave still obey their previous grounded limits. All15focused asset tests pass. Lesson action/transition timing still needs Claude wiring and Relief's app gate.
+
+## Mok follow-up: visible success, 13 October 22:17
+
+The exact-byte contact sheet exposed weak facial change despite happy morph weight=1. This follow-up tightens the mouth mask so it cannot pull the eye region, adds a U-smile and restrained squint, and makes calm less anxious. The original sculpt basis and paint are retained; geometry is repacked (maximum rest-bounds deviation 0.00048m). Success rises 0.30m / 0.40m; celebrate holds 432ms and settles within 900ms. Look retains a worried tilt. MokReaction rest transform is unchanged.
+
+Current Mok SHA256: 883e66d25bc4a1efd87ddd04df05381ae07521d4e77012fda6370e2b074f57b4; 161444 bytes; 9174 triangles; one textured mesh. Editable source and recipe updated. Reproduce by decoding prior a5d0f83b Mok, running mok_expressions.py, packing with -cc -kn -af 30. This source clears existing shape keys before authoring new keys and removes old imported roots after retaining world-space basis.
+
+Checks: 15/15 focused asset tests pass (5.32s); five non-idle clip probes settle exactly; 30 root-attached A2 accessory samples remain finite and within bounds. World-preserving MokReaction.attach leaves the 4228-byte accessory's rest placement unchanged. Accessory SHA c048e98f65887654513f748a6db6620853db22d8bda5a145bd5a7ecf14704e35 is unchanged; its manifest's qualification base hash should update on integration. No other branch manifest was changed here.
+
+Evidence: review/2026-10-13_cast-a1/mok-followup/mok-160-colour-silhouette.png supersedes the weak original contact sheet. Packed 320px source poses and accessory rest views are alongside it. This is offline art verification, not Relief app acceptance. Baseline http://127.0.0.1:5231/login?look=cel excludes this candidate. Synthetic password LocalDemo!2026; student choice demo.student.ready; adult choice demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test. Browser/auth flows unverified; inspect correct outcome wiring, pause/reduced motion and accessory follow after integration.

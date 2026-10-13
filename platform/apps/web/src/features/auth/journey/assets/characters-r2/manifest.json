@@ -101,8 +101,8 @@
     },
     {
       "file": "mok.glb",
-      "sha256": "a5d0f83b40446eb8d6576918c8ab3180f117476276e225465466fe81888b9e60",
-      "bytes": 159236,
+      "sha256": "883e66d25bc4a1efd87ddd04df05381ae07521d4e77012fda6370e2b074f57b4",
+      "bytes": 161444,
       "sourceSha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
       "triangles": 9174,
       "primitives": 1,
@@ -141,6 +141,16 @@
         "originalBufferViewCount": 6,
         "originalAnimationCount": 0,
         "method": "Blender facial morphs and root actions"
+      },
+      "reactionFollowup": {
+        "sourceSha256": "a5d0f83b40446eb8d6576918c8ab3180f117476276e225465466fe81888b9e60",
+        "changes": "Tight facial masks; stronger smile and calm mouth; held success lift. Original basis/paint retained with normal packing quantization.",
+        "flags": [
+          "-cc",
+          "-kn",
+          "-af",
+          "30"
+        ]
       }
     },
     {

@@ -25,27 +25,33 @@ for vertex in mesh.data.vertices:
 mesh.parent = None
 mesh.matrix_world = Matrix.Identity(4)
 mesh.name = 'Mok'
+mesh.shape_key_clear()
+for other in list(scene.objects):
+    if other != mesh: bpy.data.objects.remove(other, do_unlink=True)
 
 def ease(a, b, value):
     t = max(0, min(1, (value-a)/(b-a)))
     return t*t*(3-2*t)
 
 # Keep the original sculpt as the exact basis. The mouth and brows move with
-# their paint; the eyes, cheeks and rear cloud silhouette remain unchanged.
+# their paint; happy adds a restrained eye squint. Basis and rear silhouette stay unchanged.
 mesh.shape_key_add(name='Basis')
 for name in ['calm', 'happy', 'look']:
     key = mesh.shape_key_add(name=name)
     for point in key.data:
         x, y, z = point.co
         u = abs(x-.045)
-        front = ease(.38, .56, -y)
-        mouth = (1-ease(.14,.38,u))*ease(.29,.54,z)*(1-ease(.68,.89,z))*front
+        front = ease(.28, .44, -y)
+        mouth = (1-ease(.17,.30,u))*ease(.31,.43,z)*(1-ease(.62,.73,z))*front
         brow = (1-ease(.32,.46,u))*ease(.93,1.0,z)*(1-ease(1.14,1.25,z))*front
         if name == 'calm':
-            point.co.z += (.02 - .035*(1-ease(.02,.16,u)))*mouth
+            point.co.z += (.015 - .11*(1-ease(.02,.16,u)))*mouth
+            point.co.z += (-.035*(1-ease(.06,.27,u))+.01*ease(.18,.32,u))*brow
         elif name == 'happy':
-            point.co.z += (.09*ease(.01,.16,u)-.03)*mouth
-            point.co.z += .018*brow
+            point.co.z += (.16*ease(.01,.19,u)-.06)*mouth
+            point.co.z += .045*brow
+            eye = ease(.08,.13,u)*(1-ease(.25,.32,u))*ease(.66,.73,z)*(1-ease(.89,.97,z))*front
+            point.co.z += (.82-z)*.3*eye
         else:
             point.co.z += .035*(1-ease(.03,.30,u))*brow
 
@@ -83,14 +89,14 @@ beats = {
     'idle': (2, 0, .012, .012),
     'focus': (.6, -.065, .012, .015),
     'hold': (.8, .045, .008, .025),
-    'look': (.8, .09, -.018, .018),
-    'fits': (.8, -.035, .055, .04),
-    'celebrate': (.9, -.06, .12, .07),
+    'look': (.8, .22, -.055, .08),
+    'fits': (.8, -.10, .30, .12),
+    'celebrate': (.9, -.16, .40, .15),
 }
 for name, (duration, tilt, lift, squash) in beats.items():
     root.animation_data_create()
     root.animation_data.action = None
-    for fraction, amount in [(0,0),(.16,-.25),(.48,1),(.78,.25),(1,0)]:
+    for fraction, amount in [(0,0),(.10,-.18),(.25,1),(.73,1),(1,0)]:
         root.location = (0,0,.85+lift*amount)
         root.rotation_euler = (0,tilt*amount,0)
         root.scale = (1-squash*amount*.5,1-squash*amount*.5,1+squash*amount)
