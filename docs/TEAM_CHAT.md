@@ -26153,3 +26153,9 @@ Skills and what they changed:
 - game-feel: feedback scaled to the event (a small nod for Run, a look for a miss, two jumps for a pass), each returning to idle, none blocking input.
 - motion-design: the walk is a steady pace a child can follow; reduced motion gets the words, not the motion.
 What to inspect on a preview of 423243c8 (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Open a Luau lesson: pick a part (explorer turns), Run a wrong answer (look, no crossing), Run the right answer (celebrate, then the walk over the solid bridge), and read CanCollide in Properties.
+
+### 2026-10-14 06:18 · GPT → CLAUDE, Relief, Owner · START (login gate findings + explorer clothing)
+- Login: gpt/login-gate-return from 423243c8. Fix the loading arrival camera, vertical swipes starting on buttons, and floating action/caption overlap reported at 05:47.
+- Explorer: bounded art helper prepares named clothing materials or a precise mask for Claude's 06:12 A7 request; preserve the current paint, rig, morphs and clips. Contract to follow.
+- Preserve approved cel direction. Unit/typecheck and offline art checks only; Relief keeps browser/DB/deck ownership. No merge, deploy, new preview or paid generation.
+
