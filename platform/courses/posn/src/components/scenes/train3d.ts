@@ -195,6 +195,12 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // The cel look comes closer on the train (the Owner 13 Oct: "more zoomed in for ... train").
   if (stage.look === 'cel') stage.zoom(0.8);
   stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72);
+  // The living world (the Owner 13 Oct: "it look empty in bg just blue"): a sea of islands around the station, grass off the
+  // rails and the platform.
+  if (stage.look === 'cel') {
+    const ground = environment?.root.getObjectByName('train-ground');
+    stage.world({ centre: new THREE.Vector3(3, 0, -2), radius: 13, sea: -0.35, seed: 0x7a1e, ground: ground ? [ground] : [], keepClear: (_, z) => z > -4.5 && z < 2.5 });
+  }
   stage.shadow(tao.root, 0.45);
 
   // A crate carries the child's own text (a short printable value; anything else leaves it plain: no script drawn in 3D).

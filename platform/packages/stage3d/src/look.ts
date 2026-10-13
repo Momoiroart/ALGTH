@@ -6,7 +6,13 @@ import * as THREE from 'three';
 
 export type Look = 'classic' | 'cel';
 /** The page's look: ?look=cel turns the stylized look on (the look lab); anything else keeps today's look. */
-export const pageLook = (): Look => (typeof location !== 'undefined' && new URLSearchParams(location.search).get('look') === 'cel' ? 'cel' : 'classic');
+export const pageLook = (): Look => {
+  if (typeof location === 'undefined') return 'classic';
+  // The choice lasts for the tab (the app's own links drop the query): ?look=cel turns it on, ?look=classic off.
+  const asked = new URLSearchParams(location.search).get('look');
+  try { if (asked === 'cel' || asked === 'classic') sessionStorage.setItem('look', asked); return sessionStorage.getItem('look') === 'cel' ? 'cel' : 'classic'; }
+  catch { return asked === 'cel' ? 'cel' : 'classic'; }
+};
 
 /** Shadow floor and terminator of the soft two-tone ramp: lit side 1, shadow side SHADOW, a soft step around the edge. */
 const SHADOW = 0.66, EDGE = 0.46, SOFT = 0.08;
@@ -75,7 +81,7 @@ export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.
   const box = new THREE.Box3(); const size = new THREE.Vector3(); const grounds = new Set<THREE.MeshToonMaterial>();
   scene.traverse(node => {
     const mesh = node as THREE.Mesh; const material = mesh.material as THREE.MeshToonMaterial;
-    if (!mesh.isMesh || Array.isArray(mesh.material) || !(material instanceof THREE.MeshToonMaterial) || material.map || (mesh as THREE.InstancedMesh).isInstancedMesh) return;
+    if (!mesh.isMesh || mesh.userData.plain || Array.isArray(mesh.material) || !(material instanceof THREE.MeshToonMaterial) || material.map || (mesh as THREE.InstancedMesh).isInstancedMesh) return;
     box.setFromObject(mesh).getSize(size);
     if (Math.max(size.x, size.z) > 3 && size.y < 0.2 * Math.max(size.x, size.z)) grounds.add(material);
   });
@@ -88,7 +94,7 @@ export function stylizeScene(scene: THREE.Scene, toon: (color: number) => THREE.
     const sun = key as THREE.DirectionalLight | null;
     if (sun) {
       const island = new THREE.Box3();
-      scene.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && !(mesh.material as THREE.Material).transparent) { mesh.castShadow = true; mesh.receiveShadow = true; island.expandByObject(mesh); } });
+      scene.traverse(node => { const mesh = node as THREE.Mesh; if (mesh.isMesh && !mesh.userData.plain && !(mesh.material as THREE.Material).transparent) { mesh.castShadow = true; mesh.receiveShadow = true; island.expandByObject(mesh); } });
       const centre = island.getCenter(new THREE.Vector3()); const half = Math.min(14, island.getSize(new THREE.Vector3()).length() / 2);
       sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
       const dir = sun.position.clone().sub(sun.target.position).normalize();

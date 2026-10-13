@@ -59,7 +59,9 @@ it.each([480, 702])('keeps the real animated cast and label lanes separate at %i
   const meadowSource = readFileSync(new URL('./meadow3d.ts', import.meta.url), 'utf8');
   expect(stageSource).toContain('new THREE.PerspectiveCamera(38, 1, 0.1, 240)');
   expect(stageSource).toContain('new THREE.Vector3(0, 2.9, 6.3)');
-  expect(stageSource).toContain('camera.lookAt(look.x, look.y + 0.4, look.z)');
+  // At rest the free look adds nothing (no turn, no tilt): the play view is this rig.
+  expect(stageSource).toContain('let yaw = 0, pitch = 0, raised = 0;');
+  expect(stageSource).toContain('camera.lookAt(look.x, look.y + 0.4 + Math.tan(pitch + raised) * turned.length() * dist, look.z)');
   expect(meadowSource).toContain('stage.focus(new THREE.Vector3(0, 0.35, -1.0), true, 0.92)');
   const camera = new PerspectiveCamera(38, width / height, .1, 240);
   camera.position.set(0, .35 + 2.9 * .92, -1 + 6.3 * .92); camera.lookAt(0, .75, -1); camera.updateMatrixWorld(true);

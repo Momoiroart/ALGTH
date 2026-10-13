@@ -31,8 +31,11 @@ export function softTexture(size = 64, power = 2): THREE.DataTexture {
   const tex = new THREE.DataTexture(data, size, size, THREE.RGBAFormat); tex.needsUpdate = true; return tex;
 }
 
+/** How far from the path's centre line the crop field and its edge reach (the living world's grass stays outside). */
+export const FIELD_CLEAR = FIELD + 1.8;
+
 /** The nearest distance from (x, z) to the path's centre line (sampled), so props keep off it. */
-function pathDistance(x: number, z: number): number {
+export function pathDistance(x: number, z: number): number {
   let best = Infinity;
   for (let k = -3; k <= PATH_STEPS; k += 0.25) { const s = plotSpot(k); best = Math.min(best, Math.hypot(s.x - x, s.z - z)); }
   return best;

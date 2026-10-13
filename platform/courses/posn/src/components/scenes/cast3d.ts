@@ -9,7 +9,7 @@ import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import basisJS from 'three/addons/libs/basis/basis_transcoder.js?url';
 import basisWasm from 'three/addons/libs/basis/basis_transcoder.wasm?url';
 import type { Stage } from './stage3d.ts';
-import { outline } from './stylized.ts';
+import { outline } from '@algorithmics/stage3d/look';
 
 type Gltf = Awaited<ReturnType<GLTFLoader['loadAsync']>>;
 const models = new Map<string, Promise<Gltf>>();

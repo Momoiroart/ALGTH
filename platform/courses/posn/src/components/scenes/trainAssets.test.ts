@@ -82,7 +82,9 @@ it.each([[627, 190], [360, 168]])('frames the packed roof, Tao and four car labe
   const stageSource = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8');
   expect(stageSource).toContain('new THREE.PerspectiveCamera(38, 1, 0.1, 240)');
   expect(stageSource).toContain('new THREE.Vector3(0, 2.9, 6.3)');
-  expect(stageSource).toContain('camera.lookAt(look.x, look.y + 0.4, look.z)');
+  // At rest the free look adds nothing (no turn, no tilt): the play view is this rig.
+  expect(stageSource).toContain('let yaw = 0, pitch = 0, raised = 0;');
+  expect(stageSource).toContain('camera.lookAt(look.x, look.y + 0.4 + Math.tan(pitch + raised) * turned.length() * dist, look.z)');
   const trainSource = readFileSync(new URL('./train3d.ts', import.meta.url), 'utf8');
   expect(trainSource).toContain('stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72)');
   const camera = new THREE.PerspectiveCamera(38, width / height, .1, 240), distance = TRAIN_ENVIRONMENT_DISTANCE;

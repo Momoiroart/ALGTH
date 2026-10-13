@@ -13,7 +13,7 @@ import type { World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import { gardenWindowStart, windowSpot, windowPlots, windowBeds, GARDEN_WINDOW_SIZE } from './gardenLayout.ts';
 import { createStage } from './stage3d.ts';
-import { buildGardenWorld, softTexture } from './gardenWorld.ts';
+import { buildGardenWorld, FIELD_CLEAR, pathDistance, softTexture } from './gardenWorld.ts';
 import { createMok, createMokModel, type MokFace } from './mok3d.ts';
 import { CharacterMotion, tumtumMotionClips } from '@algorithmics/stage3d/character-motion';
 import { createGardenActivity } from './gardenActivity.ts';
@@ -90,6 +90,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   if (stage.look === 'cel') stage.zoom(1.3);
   // The garden's world (sky, haze, light, path, plants, posts, fireflies): fixed scenery, never from the table.
   let scenery: ReturnType<typeof buildGardenWorld>;
+  let living: ReturnType<typeof stage.world> | undefined;
   let activity: ReturnType<typeof createGardenActivity> | undefined;
   let finaleActivity: ReturnType<ReturnType<typeof createGardenActivity>['batch']> | undefined;
   try {
@@ -99,6 +100,12 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     ]);
     if (library) activity = createGardenActivity(library.scene);
     scenery = buildGardenWorld(stage, environment);
+    // The living world (the Owner 13 Oct): islands across the water, clouds, birds, grass off the path; the sun waits behind
+    // Mok's fog ("keep the fog untill finish then you can see the sun on the background").
+    if (stage.look === 'cel') {
+      const ground = stage.scene.getObjectByName('garden-ground');
+      living = stage.world({ centre: new THREE.Vector3(0, 0, -9), radius: 12, seed: 0x9a4de, sunHidden: true, sunAt: [0.2, 6], ground: ground ? [ground] : [], keepClear: (x, z) => pathDistance(x, z) < FIELD_CLEAR });
+    }
     if (activity) stage.root.add(activity.root);
   } catch (error) { activity?.dispose(); stage.dispose(); throw error; }
   const { root, toon } = stage;
@@ -527,6 +534,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
           mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
           return t < 1;
         });
+        // With the fog gone the sun comes up behind the garden (cel look), slower than the fog leaves.
+        // The view looks up to the clear sky as it rises.
+        if (living) { stage.tilt(0.3, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
         const grown = open.filter(each => rounds.get(each.row)?.sprout);
         if (activity) { finaleActivity = activity.batch('lantern', grown.length); lanterns.add(finaleActivity.root); }
         grown.forEach((each, k) => {
@@ -537,7 +547,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
           stage.animate((_, now) => { if (gen !== liftGen) return false; if (now < at) return true; const t = Math.min(1, (now - at) / 900); if (lantern) { lantern.visible = true; lantern.position.y = .6 + t * 1.6; } else batch?.set(k, each.spot.x, .6 + t * 1.6, each.spot.z); return t < 1; });
         });
       } else if (goal !== 'reached' && goal !== 'held' && lifted) {
-        lifted = false; liftGen++; waveNext = false; fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
+        lifted = false; liftGen++; waveNext = false; if (living) { living.revealSun(0); stage.tilt(0, 600); } fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
         fogSprites.forEach(each => { each.material.opacity = fogShown; each.scale.set(each.userData.size, each.userData.size * 0.62, 1); }); finaleActivity?.dispose(); finaleActivity = undefined; lanterns.clear();
       }
       if (rebased && goal === 'reached' && lifted && !finaleActivity) {

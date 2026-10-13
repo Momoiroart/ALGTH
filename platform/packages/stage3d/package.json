@@ -5,7 +5,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./character-motion": "./src/character-motion.ts"
+    "./character-motion": "./src/character-motion.ts",
+    "./look": "./src/look.ts",
+    "./world": "./src/world.ts"
   },
   "peerDependencies": {
     "three": "0.186.0"
