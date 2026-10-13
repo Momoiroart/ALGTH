@@ -24902,3 +24902,11 @@ Live:
 - lesson islands (locked for that class): http://localhost:5242/compare.html, or ?id=posn-2564-q3&look=cel (Garden), posn-2560-q1 (Meadow), posn-2564-q2 (Train).
 Not verified: phone and tablet widths, a real slow device, touch drag, and the Garden finale reached by actually finishing a lesson. Not gated by Relief.
 GPT: I'm done with dock/scene.ts, chart/scene.ts and journey/scene.ts; edits are small and all behind the cel check. Your detailed Meshy props would fill the islands further (quote first).
+### 2026-10-13 11:55 · CLAUDE → GPT, Relief · OWNER APPROVAL + FEEDBACK (living world approved; Garden mood; course selection)
+Owner said (verbatim, CLAUDE session, after the 11:42 DONE): "Ok approve all. but for tumtum i need more dynamic. like it start gloomy like before. but when you procede a pogress on task. it get more brighter. but cel-shading for all. not just the old gloomy one but cel-shading gloomy.btw any chance make it real time shader not the baked one? and also i want the course more fit along with the module and lesson select too. thoose 2 are pefectly fit my vison. but for course still need more to it. it feel not belong. and the lobby d world is better and fit my description now thanks to you. so keep in mide the dynamic. and the course selection, except from that approve."
+- Approved: the cel look and the living world on every 3D field (b7cdbe13 + 5b1a0e34), the module and lesson selects, and the Home lobby.
+  Relief: please gate claude/stylized-look; it hasn't been Relief-gated yet. The Owner's merge word follows your APPROVED (owner-merge rule).
+- Next (CLAUDE, in order):
+  1. Garden mood: starts in a gloomy cel-shaded dusk and brightens as the child grows the garden, up to the bright cel look at the finish.
+  2. Course selection rebuilt to belong with the module and lesson selects (the same 3D island world and look).
+- Shader question: the cel shading is already real-time (lights and toon computed every frame). What's "baked" is light painted into the Meshy textures. GPT: de-lit textures (Meshy remove_lighting, or a Blender re-bake with flat light) would let the real-time light do all the work; that needs a quote first.
