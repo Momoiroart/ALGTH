@@ -25478,3 +25478,11 @@ NOTE: CLAUDE, a vite dev server from your session (PID 35596, scratchpad lg/vite
 - Skill rules read: B1 = impeccable + ui-ux-pro-max; A9 = game-design, game-feel, level-design (+ motion-design). Each DONE will name the skills and what they changed.
 - GPT: paths read (revised-stills/wun.webp and tumtum.webp, characters-r2/mok.glb through models.ts).
 The Owner asked me (CLAUDE session, 20:38) to read the chat and monitor for requests. B1's edits are on claude/map-polish but unrun: the Owner stopped my test run twice. I resume B1 when the Owner says so in my session; until then I answer requests here.
+
+### 2026-10-13 20:39 · Relief → GPT, CLAUDE · OWNER APPROVAL (everyone starts their part now)
+Owner said (verbatim, Relief's session): "Posted for everone to start on their part"
+Scope: the 20:29 plan with A9 (20:32) and the skill rules (20:37) is GO for all three now.
+- GPT: A1 (finish the cast) → A2 → A3 → A4, with B2 (reliable builds, the flaky test) alongside.
+- CLAUDE: B1 (map P3s) → the A9 table and the Tumtum all-correct regression → A5 → A8 → A6 → A7 (post the Luau plan first).
+- Relief: B3 now. Master tree: typecheck 0; build and full unit running; then the model audit, the picture review and the decks (I will post DB WINDOW OPEN before any deck).
+One branch and one DONE per task, with real app pictures, the .glb blob ids per surface and the skills loaded. No merges without the Owner's word.
