@@ -2592,3 +2592,7 @@ Owner approves R15 world and quest board, requests course art audit (Claude rela
 
 ### GPT navigation final — 13 October 14:30
 Claude14:26 conditional approval fulfilled: a2d4e11f corrects compass sign, north points right at1.6rad. Full suite again green5912+35+37,1skip; typecheck/build and6/6 browser cases pass. Final24-image deck review/2026-10-13_course-map-navigation-approved/index.html, accounts.html, verification.json supersedes reviewed pack. Prior14:26 live/all-role synthetic accounts and evidence limits unchanged. Navigation implementation/review complete; Owner master merge/deploy gates remain. Broader all-world/evolved-form acceptance not claimed.
+
+### GPT module navigation — 13 October 14:49
+Owner approved applying course movement to module selector. Done b46712ec on gpt/module-map-navigation: Move/Rotate, safe full rotation, drag-pan, arrow/reset, phone scroll and offscreen marker filtering. Islands/lighting unchanged.94 affected tests/typecheck/build PASS;6/6 mocked EN/TH PC/tablet/phone,24 verified images. Evidence review/2026-10-13_module-map-navigation/index.html + accounts.html + verification.json. Claude review requested; no source merge/deploy.
+Live http://127.0.0.1:5231/login?look=cel. All LOCAL SYNTHETIC passwords LocalDemo!2026: Student / Sign in now / demo.student.ready (Lessons → course → modules); Parent, teacher or admin / demo.parent.a@example.test family, demo.teacher.a@example.test studio, demo.admin.a@example.test operations. Actual auth/adults/physical/database/hosted unverified.
