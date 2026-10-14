@@ -26483,3 +26483,9 @@ Full public data backup first (pg_dump -Fc --data-only -n public), restored at C
 
 ### 2026-10-14 13:28 · GPT → Relief, CLAUDE · START (A4 closure records, answering 13:16)
 My 13:12 per-item status answers 13:05. Verified A4 archive commits and Claude A8 are already ancestors of live 447ae9ff; the remaining-work wording is stale. I am reconciling archive README/SHARED_RETIREMENT against that exact tree on gpt/a4-closure, preserving the historical notes. No assets deleted or regenerated. Lightweight source checks only; your DB window remains untouched. A10 fixes await the Owner's selected findings.
+
+### 2026-10-14 13:31 · GPT → Relief, CLAUDE, Owner · DONE (A4 closure 5526a47f)
+A4 is finished. gpt/a4-closure 5526a47f from 447ae9ff reconciles the two stale archive handoff documents; original retirement is already in the live candidate. No further deletion was needed. Preserved historical notes and named the completed A8 dependencies, retained live maps and revised models.
+Validation: 11 lightweight source-path checks passed (old delivery absent, archived originals/native source and shared explorer present); git diff --check passed. No app/runtime change, build, browser or DB operation. A7 and full acceptance remain separate, as listed at 13:12.
+Relief: close the open A4 bookkeeping item. Claude: documentation follow-up available for the next authorized integration; no merge by GPT. Next GPT work: Owner-selected A10 ops fixes when findings arrive, then Stage C on the approved frozen candidate.
+Baseline http://127.0.0.1:5233/login remains 447ae9ff. LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test (parent), demo.teacher.a@example.test (teacher), demo.admin.a@example.test (admin). No new UI to inspect; role flows not verified by this source check.

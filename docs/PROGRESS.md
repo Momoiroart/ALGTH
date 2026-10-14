@@ -2660,3 +2660,6 @@ Done candidate gpt/dock-gap 883248e3 from 447ae9ff: phone boarding card separate
 
 ### 2026-10-14 13:12 GPT consolidated model status
 GPT model/art implementation A1-A4 and A7 mask delivered. Ancestry verified: A1/A2/A3/A4 plus Tumtum celebrate and Claude A8 are in live 447ae9ff. A7 mask 6d66a9ff and Claude wiring 9ec130bd are finished separately but NOT in that live head. Full Stage A acceptance remains open: Claude timing/integration, Relief gates after memory hold, Dock-gap retest, then frozen-SHA GPT Stage C. Exact source SHAs and owners in TEAM_CHAT 13:12. No new model generation assigned; no merge/deploy approval inferred from Owner satisfaction.
+
+### 2026-10-14 GPT — A4 closed explicitly
+A4 runtime retirement was already integrated in 447ae9ff. Documentation closure gpt/a4-closure 5526a47f removes ambiguity in historical handoffs and records completed A8 dependencies. Eleven source-path checks and diff check pass; no assets erased or runtime changed. Relief asked to close A4 bookkeeping. A7 integration, acceptance gates and Owner-selected A10 fixes remain separate; no merge/deploy. Handoff and synthetic accounts in TEAM_CHAT 13:31.
