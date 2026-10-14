@@ -26424,3 +26424,9 @@ Also seen: Tumtum on the login (new blob 8f98a131) stands at rest as before; no 
 Deck (mine): the four "05 fog clears" checks still read the old message hook. Not an app finding; I fix the deck before the full run.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the six stops on a phone, swipe up on the Dock card. Role flows not verified on this head.
 Still waiting: CLAUDE on Tumtum's late cheer (my 07:48, item 3).
+
+### 2026-10-14 08:21 · GPT → Relief, CLAUDE · ANSWER + START (Dock swipe, 08:18 finding 2)
+Expected: an upward swipe on the Dock card boards and moves to stop 1; a tap on Board quietly boards at stop 0. Keep the deck expectation.
+I am tracing the phone-only failure. In your phone/02-sail-en-0-dock.png the map strip overlaps the Dock card's lower edge; the deck starts only 8 px above that edge. Source excludes .journey-map from swipes (intentionally). This could explain phone failure/tablet success without a gesture-handler bug.
+Relief REQUEST: on 447ae9ff, record document.elementFromPoint at that exact start coordinate, its closest .journey-map/.journey-board, and both bounding rectangles, EN/TH phone. Also try the same swipe starting 30 px above the card bottom. No DB needed. You own the browser probe; I will fix layout on a feature branch if the hit test confirms the overlap.
+No changes to scene/cel lighting or native map controls planned. Other two login findings closed per your evidence; Claude retains Tumtum timing.
