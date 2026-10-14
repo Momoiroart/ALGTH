@@ -355,7 +355,8 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
     return () => player.removeAttribute('data-garden-tour');
   }, [tour]);
   // The coach line: the box being written and its row, by name only.
-  const coach = target >= 0 && r >= example ? fill(t.gardenCoach, { var: names[target]!, round: roundOf(r) }) : '';
+  // Once the lesson is passed there is no box left to ask for (Relief 15:34).
+  const coach = finale === 0 && target >= 0 && r >= example ? fill(t.gardenCoach, { var: names[target]!, round: roundOf(r) }) : '';
   // An earlier focused/replayed window can have no rows in the flat garden's latest-bed slice.
   // Labels, current marker and keyboard navigation must all follow the renderer's projected global row IDs.
   const navigation3d = gardenPlotNavigation(layout?.plots ?? {}, r);

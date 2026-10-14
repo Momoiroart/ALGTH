@@ -395,6 +395,23 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       return t < 1;
     });
   };
+  // The sky clears (goal reached, or a saved pass): the fog drifts down and away, the sun comes up behind the garden (cel
+  // look), slower than the fog leaves, and the view looks up to it with Tumtum still in frame. A calm staged finish.
+  const liftSky = () => {
+    lifted = true; fogGen++; moodOf('away'); const gen = ++liftGen; const start = performance.now();
+    stage.animate((_, now) => {
+      if (gen !== liftGen) return false;
+      const t = Math.min(1, (now - start) / 1200);
+      fogSprites.forEach(each => { each.material.opacity = fogShown * (1 - t); each.scale.x = each.userData.size * (1 + t * 0.4); });
+      mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
+      return t < 1;
+    });
+    stage.mood(1, 2400);
+    if (living) { stage.tilt(0.16, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
+    return { gen, start };
+  };
+  // A saved pass keeps the garden's finale (the sky stays clear) whatever the table shows afterwards.
+  let passed = false; let encore: ReturnType<typeof setTimeout> | undefined;
   const fogTo = (to: { x: number; z: number }, opacity: number, push: boolean) => {
     if (firstFog) { firstFog = false; fogBank.position.set(to.x, 0, to.z); fogShown = opacity; fogRest = { x: to.x, z: to.z, opacity }; fogSprites.forEach(each => { each.material.opacity = opacity; }); return; }
     // The same resting place and no push: let whatever is playing finish (a later update must not cut a push short).
@@ -559,20 +576,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
-        lifted = true; fogGen++; moodOf('away'); if (phase === 'react') waveNext = true; else play(cheerClip); cheerJump(2); const gen = ++liftGen; const start = performance.now();
-        // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
-        stage.animate((_, now) => {
-          if (gen !== liftGen) return false;
-          const t = Math.min(1, (now - start) / 1200);
-          fogSprites.forEach(each => { each.material.opacity = fogShown * (1 - t); each.scale.x = each.userData.size * (1 + t * 0.4); });
-          mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
-          return t < 1;
-        });
-        // With the fog gone the sun comes up behind the garden (cel look), slower than the fog leaves.
-        // The view looks up to the clear sky as it rises.
-        stage.mood(1, 2400);
-        // A gentle look up: the sun shows and Tumtum's wave stays in frame.
-        if (living) { stage.tilt(0.16, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
+        if (phase === 'react') waveNext = true; else play(cheerClip); cheerJump(2); const { gen, start } = liftSky();
         const grown = open.filter(each => rounds.get(each.row)?.sprout);
         if (activity) { finaleActivity = activity.batch('lantern', grown.length); lanterns.add(finaleActivity.root); }
         grown.forEach((each, k) => {
@@ -582,7 +586,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
           const at = start + 400 + k * 250;
           stage.animate((_, now) => { if (gen !== liftGen) return false; if (now < at) return true; const t = Math.min(1, (now - at) / 900); if (lantern) { lantern.visible = true; lantern.position.y = .6 + t * 1.6; } else batch?.set(k, each.spot.x, .6 + t * 1.6, each.spot.z); return t < 1; });
         });
-      } else if (goal !== 'reached' && goal !== 'held' && lifted) {
+      } else if (goal !== 'reached' && goal !== 'held' && lifted && !passed) {
         lifted = false; liftGen++; waveNext = false; stage.mood(thin * 0.75, 600); if (living) { living.revealSun(0); stage.tilt(0, 600); } fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
         fogSprites.forEach(each => { each.material.opacity = fogShown; each.scale.set(each.userData.size, each.userData.size * 0.62, 1); }); finaleActivity?.dispose(); finaleActivity = undefined; lanterns.clear();
       }
@@ -650,8 +654,12 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       });
     },
     finale() {
+      // The lesson's end (Relief 15:34: nothing showed 2.8 s after a pass sent from a half-empty table): the sky clears as at
+      // the goal, the posts light, and Tumtum celebrates twice with three then two jumps, about 3.5 s in all.
+      passed = true; if (!lifted) liftSky();
       scenery.celebrate();
-      play(cheerClip, .3, true); cheerJump(2);
+      pendingReaction = null; playing = actions.idle; play(cheerClip, .3, true); waveNext = true; cheerJump(3);
+      const id = cheerId; if (encore) clearTimeout(encore); encore = setTimeout(() => { if (id === cheerId) cheerJump(2); }, 2100);
     },
     cheer() {
       // The round's cheer starts now, within the 900 ms beat (Relief 07:48: it came 1.5 s late behind the planting and the
@@ -694,7 +702,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       const t = tumtum.position;
       stage.focus(new THREE.Vector3(t.x * 0.6 + fogAt.x * 0.4, 0.3, t.z * 0.6 + fogAt.z * 0.4), true, 0.7);
     },
-    dispose() { if (dwell) clearTimeout(dwell); replayGen++; dispose(); },
+    dispose() { if (dwell) clearTimeout(dwell); if (encore) clearTimeout(encore); replayGen++; cheerId++; dispose(); },
   };
   // A probe or a step down that lands on Low after the build drops the outline copies, three fog puffs and the world's
   // extras, as a Low build leaves them out (Relief 14:37 P3).

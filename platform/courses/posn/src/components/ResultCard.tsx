@@ -80,7 +80,7 @@ export function ResultCard({ ctx, attempts, answer, checks, headingRef, paper, u
     <section className="trace-result" aria-labelledby={`${id}-result`} data-passed={passed || undefined}>
       <h3 id={`${id}-result`} tabIndex={-1} ref={headingRef}>{passed ? <CheckCircle2 className="trace-result-icon" size={26} aria-hidden="true"/> : <RotateCcw className="trace-result-icon" size={26} aria-hidden="true"/>}{fill(t.resultTitle, { n: attempts })} <Prose text={passed ? t.exact : t.notYet}/></h3>
       <p className="trace-score">{fill(t.score, { got: passed ? lesson.points : 0, points: pointsText(t, lesson.points) })}</p>
-      {lessonPassed && finish}
+      {lessonPassed && finish && <div className="trace-result-finish">{finish}</div>}
       {answer.trim() ? (
         <div className="trace-echo-box">
           <p id={`${id}-echo`} className="trace-echo-label">{exact ? t.yourAnswerSpaces : t.yourAnswer}</p>

@@ -461,7 +461,10 @@ describe('Run my answers re-plants in 3D (the Owner 11 Oct 13:35)', () => {
     expect(page).toContain("const finale = handInFeedback?.cue === 'pass' ? handInFeedback.attempt : 0;");
     expect(page.match(/replay=\{runRound\} finale=\{finale\}/g)?.length).toBe(2);
     expect(scene).toContain('useEffect(() => { if (finale > 0) view.current?.finale(); }, [finale]);');
-    expect(renderer).toContain('    finale() {\n      scenery.celebrate();'.replace(/\n/g, renderer.includes('\r\n') ? '\r\n' : '\n'));
+    // The lesson's end always clears the sky and lights the posts, even after a pass sent from a half-empty table (Relief 15:34).
+    expect(renderer).toContain('passed = true; if (!lifted) liftSky();');
+    expect(renderer).toContain("} else if (goal !== 'reached' && goal !== 'held' && lifted && !passed) {");
+    expect(renderer.slice(renderer.indexOf('    finale() {'), renderer.indexOf('    cheer() {'))).toContain('scenery.celebrate();');
     // A Low result after the build drops the outline copies, three fog puffs and the world's extras (Relief 14:37 P3).
     expect(renderer).toContain("stage.onTier(tier => { if (tier !== 'low') return; for (const hull of hulls) hull.visible = false; fogSprites.slice(4)");
     expect(readFileSync(new URL('./gardenWorld.ts', import.meta.url), 'utf8')).toContain('lower() { for (const each of rich) each.visible = false; grass.count = Math.min(grass.count, 260); flyGeo.setDrawRange(0, 14); },');
