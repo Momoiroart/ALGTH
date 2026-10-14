@@ -13,6 +13,10 @@ insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends
  ('5e900000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002','2026-08-01 03:30Z','2026-08-01 05:00Z','{python-start}'),
  ('5e900000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','b1000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001','2026-08-02 03:30Z','2026-08-02 05:00Z','{coding-knight}');
 
+-- Own future meeting, independent of bookings removed or edited in the demo.
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,course_levels) values
+ ('5e900000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',date_trunc('day',now())+interval '100 years',date_trunc('day',now())+interval '100 years 90 minutes','{python-start}');
+
 select ok(c.relrowsecurity,t.name||' has RLS enabled') from (values ('rooms'),('sessions'),('pay_rates'),('pay_periods'),('teaching_logs'),('attendance'),('payouts'),('audit_log')) t(name)
 join pg_class c on c.oid=('public.'||t.name)::regclass;
 select ok(p.prosecdef and p.proconfig @> array['search_path=pg_catalog'],p.proname||' pins definer search path') from pg_proc p join pg_namespace n on n.oid=p.pronamespace
@@ -78,7 +82,7 @@ select ok((select count(*) from public.pay_rates)=9,'teacher can read the org pa
 select throws_ok($$insert into public.sessions(org_id,class_id,teacher_id,starts_at,ends_at) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',now(),now()+interval '1 hour')$$,'42501',null,'teacher cannot insert sessions directly');
 select throws_ok($$select public.schedule_sessions('c1000000-0000-4000-8000-000000000001',null,null,now()+interval '300 days',90,1)$$,'42501',null,'teacher cannot schedule');
 select throws_ok($$select public.save_teaching_log('5e900000-0000-4000-8000-000000000002','{M1L1}','[]',0,'',false,false)$$,'42501',null,'teacher cannot log another teacher session');
-select throws_ok($$select public.save_teaching_log('5e100000-0000-4000-8000-000000000006','{M1L1}','[]',0,'',false,false)$$,'22023',null,'teacher cannot log a future session');
+select throws_ok($$select public.save_teaching_log('5e900000-0000-4000-8000-000000000003','{M1L1}','[]',0,'',false,false)$$,'22023',null,'teacher cannot log a future session');
 select throws_ok($$select public.save_teaching_log('5e900000-0000-4000-8000-000000000001','{M1L1}','[{"student_id":"00000000-0000-4000-8000-000000000005","present":true}]',0,'',false,false)$$,'22023',null,'attendance must list class members');
 select lives_ok($$select public.save_teaching_log('5e900000-0000-4000-8000-000000000001','{M1L1}','[{"student_id":"00000000-0000-4000-8000-000000000004","present":true}]',0,'Synthetic note',false,false)$$,'teacher saves a draft log');
 select is((select present||'/'||total from public.teaching_logs where session_id='5e900000-0000-4000-8000-000000000001'),'1/1','present and total come from the roster');
@@ -104,13 +108,21 @@ select lives_ok($$select public.review_teaching_log((select id from public.teach
 select is((select pay_amount from public.teaching_logs where session_id='5e900000-0000-4000-8000-000000000001'),600.00::numeric,'approval captures Python Start 90 minutes = 600');
 select ok((select payable from public.teaching_logs where session_id='5e900000-0000-4000-8000-000000000001'),'approved log is payable');
 select ok(exists(select 1 from public.audit_log where entity='teaching_logs' and detail->>'after'='approved' and actor_id='00000000-0000-4000-8000-000000000001'),'approval is in the audit log');
+reset role;
+-- Isolate date validation from unrelated demo reports; the enclosing test rolls back.
+update public.sessions set status='cancelled'
+where org_id='11111111-1111-4111-8111-111111111111' and mixed_pay_mode='highest'
+ and public.bangkok_date(starts_at) between
+ (select start_date from public.pay_period_for(public.bangkok_date(now()))) and
+ (select end_date from public.pay_period_for(public.bangkok_date(now())));
+set local role authenticated;
 select throws_ok($$select public.lock_pay_period(public.bangkok_date(now()))$$,'22023',null,'current period cannot be locked');
 select is((select amount from public.lock_pay_period('2026-08-01') where teacher_id='00000000-0000-4000-8000-000000000002'),600.00::numeric,'locking snapshots the teacher total');
 select throws_ok($$select public.lock_pay_period('2026-08-10')$$,'42501',null,'a period locks once');
 select throws_ok($$select public.cancel_session('5e900000-0000-4000-8000-000000000001','late')$$,'42501',null,'session with an approved log cannot be cancelled');
 select lives_ok($$select public.schedule_sessions('c1000000-0000-4000-8000-000000000002','b1000000-0000-4000-8000-000000000002',null,'2027-01-09 03:30Z',90,4)$$,'admin schedules 4 weekly sessions');
 select throws_ok($$select public.schedule_sessions('c1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000002',null,'2027-01-16 03:30Z',90,2)$$,'23P01',null,'overlapping batch is rejected as a whole');
-select is((select count(*) from public.sessions where starts_at>='2027-01-01'),4::bigint,'no partial schedule was saved');
+select is((select count(*) from public.sessions where starts_at>='2027-01-01' and starts_at<'2027-02-01'),4::bigint,'no partial schedule was saved');
 select lives_ok($$select public.cancel_session((select id from public.sessions where starts_at='2027-01-16 03:30Z'),'Holiday')$$,'admin cancels a session');
 select lives_ok($$select public.schedule_sessions('c1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000002',null,'2027-01-16 03:30Z',90,1)$$,'cancelled slot can be reused');
 reset role;
