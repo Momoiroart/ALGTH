@@ -202,6 +202,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   };
   // The mark updates immediately. Its gesture waits for the hand to leave the soil, so a checked value
   // never cuts the gardener from the bottom of his crouch straight into the middle of a jump.
+  let mokHopAt = 0; const MOK_HOP_MS = 720;
   let pendingReaction: string | null = null; let waveNext = false; let gestureRun = 0; let cheeredUntil = 0;
   const play = (action: string, fade = .28, restart = false) => {
     if (playing === actions.plant && !motion.finished && action !== actions.plant) { pendingReaction = action; return; }
@@ -255,7 +256,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     // The world breathes too: fireflies drift, the fog rolls slowly, Mok bobs in it, Wun's lantern sways.
     scenery.idle(dt);
     fogSprites.forEach((each, k) => { each.position.x = each.userData.x + Math.sin(idleFor * 0.25 + k) * 0.25; });
-    mok.position.y = 0.95 + Math.sin(idleFor * 1.1) * 0.06;
+    // Mok's double hop on a round's cheer (Relief 16:16 P3: a squash alone did not read, far off in the fog).
+    const hop = mokHopAt ? Math.min(1, (performance.now() - mokHopAt) / MOK_HOP_MS) : 1; if (hop >= 1) mokHopAt = 0;
+    mok.position.y = 0.95 + Math.sin(idleFor * 1.1) * 0.06 + (hop < 1 ? Math.abs(Math.sin(hop * Math.PI * 2)) * 0.45 : 0);
     lantern.position.y = LANTERN_Y + Math.sin(idleFor * 1.6) * 0.05; lantern.rotation.z = Math.sin(idleFor * 1.2) * 0.08;
   });
   const lanterns = new THREE.Group(); root.add(lanterns);
@@ -666,7 +669,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       // box's own happy jump): it cuts the plant short with a soft fade and drops the queued fits, which it replaces.
       pendingReaction = null; waveNext = false; playing = actions.idle; play(cheerClip, .25, true); cheeredUntil = performance.now() + 900;
       cheerJump(1); nudge(lantern, 0.3, 420);
-      if (!lifted) { moodOf('happy'); nudge(mok, 0.14, 420); whoaUntil = performance.now() + 900; }
+      if (!lifted) { moodOf('happy'); nudge(mok, 0.14, 420); whoaUntil = performance.now() + 900; const at = mokHopAt = performance.now(); stage.animate(() => mokHopAt === at && performance.now() - at < MOK_HOP_MS); }
     },
     replay(row) {
       const redraw = () => { if (lastWorld && lastDirector) api.update(lastWorld, lastDirector); };

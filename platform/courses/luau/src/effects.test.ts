@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { collideWord, crossingReach, FAR_X, GATE_STOP_X, lineNote, reactionOf, verdictOf, type Verdict } from './lib/effects';
+import { collideWord, crossingReach, dyeOf, FAR_X, GATE_STOP_X, lineNote, reactionOf, verdictOf, type Verdict } from './lib/effects';
 import type { SceneState } from './types';
 
 // A7 (the Owner: "not just plain paper with code"; Relief 05:15): the world shows what the run really did, and no more.
@@ -40,6 +40,21 @@ describe('the crossing (never drawn unless the run supports it)', () => {
   it('the learner\'s Transparency never decides it: a see-through solid part is walked, an opaque pass-through one is not', () => {
     const glass = scene(true, true, false); glass.Platform.Transparency = 1;
     expect(crossingReach(glass, verdict('pass'))).toBe(FAR_X);
+  });
+});
+
+describe('the learner\'s colours on the explorer (step 4)', () => {
+  it('a default colour dyes nothing, so the model keeps its own paint; a chosen colour dyes only its own part', () => {
+    expect(dyeOf({ shirt: '#663bc4', pants: '#2f5b9c' })).toEqual({ shirt: null, pants: null });
+    expect(dyeOf({ shirt: '#7652C8', pants: '#34415e' })).toEqual({ shirt: null, pants: null });
+    expect(dyeOf({ shirt: '#e2574c', pants: '#34415e' })).toEqual({ shirt: '#e2574c', pants: null });
+    expect(dyeOf({ shirt: 'red', pants: '#1f7a4d' })).toEqual({ shirt: null, pants: '#1f7a4d' });
+  });
+  it('the world samples GPT\'s mask as data at the base map\'s UV and never tints the whole material', () => {
+    const world = readFileSync(new URL('./components/World.tsx', import.meta.url), 'utf8');
+    expect(world).toContain('mask.colorSpace = THREE.NoColorSpace; mask.flipY = false; mask.minFilter = THREE.NearestFilter; mask.magFilter = THREE.NearestFilter; mask.generateMipmaps = false;');
+    expect(world).toContain('texture2D( dyeMask, vMapUv ).rg * dyeOn');
+    expect(world).not.toMatch(/explorer[^\n]*material\.color\.set/);
   });
 });
 

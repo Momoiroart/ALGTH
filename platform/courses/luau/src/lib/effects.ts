@@ -29,6 +29,17 @@ export function crossingReach(scene: SceneState, verdict: Verdict | null): numbe
   return scene.Gate.CanCollide ? GATE_STOP_X : FAR_X;
 }
 
+/** The colours that mean "nothing chosen": the page's and the app's own defaults. A dye is drawn only for another colour. */
+const PLAIN_SHIRTS = ['#663bc4', '#7652c8'], PLAIN_PANTS = ['#2f5b9c', '#34415e'];
+/**
+ * What to dye on the explorer model (step 4): the learner's shirt and pants colours as the page already holds them
+ * (read only), or null for a default, so a learner with nothing chosen sees the model's own paint unchanged.
+ */
+export function dyeOf(cosmetics: { shirt: string; pants: string }): { shirt: string | null; pants: string | null } {
+  const pick = (value: string, plain: readonly string[]) => (/^#[0-9a-f]{6}$/i.test(value) && !plain.includes(value.toLowerCase()) ? value : null);
+  return { shirt: pick(cosmetics.shirt, PLAIN_SHIRTS), pants: pick(cosmetics.pants, PLAIN_PANTS) };
+}
+
 const words = {
   en: { solid: 'solid', ghost: 'pass-through', line: 'line {n}' },
   th: { solid: 'ทึบ เหยียบได้', ghost: 'ทะลุผ่านได้', line: 'บรรทัดที่ {n}' },
