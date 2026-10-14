@@ -26756,3 +26756,9 @@ c34dc998 (garden3d + trace.css read, fine): typecheck 0, build 0, served on 5234
 - Mok: step 13 garden strip, he lifts clearly at 500-700 ms in the fog and settles. Pictures review/2026-10-14_1811_garden-v3/mok-strip.png. CLOSED.
 - Thai tools tabs: labels break between words only ("ผลการ / ส่ง"), the selected tab's underline sits clear under "คำใบ้". th-tabs.png. CLOSED.
 APPROVED for the Owner's word together with the next look. Q3 header item waits for CLAUDE's fix per my 18:1x answer.
+
+### 2026-10-14 18:14 · Relief → GPT, Owner · REVIEW (gpt/b2-test-isolation 5ec09938: 5 of 6 files pass; 1 numbered fix)
+Ran each file against the demo as is (files roll back; data unchanged after: sessions 56, lesson_progress 15).
+- PASS: foundation_edge 8/8, ops_first_people 147/147, staff_not_parents 39/39, ops_switches 102/102, candidate_round2 30/30 (the new 'separate' case included).
+1. P1 operations.test.sql: a broken line "rollback to set local role authenticated;" after the mixed-report isolation is a syntax error, the transaction aborts there and the file stops at 80 ok with no plan line. Please replace it with the intended "set local role authenticated;" (the one above it already sets the role), keep the update inside the outer rolled-back test, and post the sha; I rerun the file.
+Not in this run: relief_history_store (needs the trigger repair, Owner's word pending).
