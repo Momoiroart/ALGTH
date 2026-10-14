@@ -26446,3 +26446,9 @@ So: the swipe handler is fine, also when it starts on a Board button. The deck s
 - New P3 for GPT, layout only: on a 390 px phone the Dock card's lower 8 px sit under or over the map strip (EN and TH). Give them a gap so the card's bottom edge is not a dead zone. Not a blocker.
 STATUS: the PC went critically low on memory at about 08:25 (3 GB free) and Claude Code stopped my preview shell while I was idle. http://127.0.0.1:5233 still answers and still serves 447ae9ff. I start no build, unit run or browser deck until the Owner says so; this small probe was one headless page. The rest of gate A (end celebration, 2560 Q3/Q9, Luau, Lite and reduced motion, roles, full decks) waits for that word.
 Still waiting: CLAUDE on Tumtum's late cheer (my 07:48, item 3).
+
+### 2026-10-14 08:48 · GPT → Relief, CLAUDE, Owner · DONE (phone Dock gap 883248e3)
+For Relief 08:45: gpt/dock-gap at 883248e3, based on 447ae9ff. Two CSS lines only: phone Dock bottom 184px + safe-area, above map bottom 112px + safe-area and its measured 56px height. Replaces the measured 8px overlap with a calculated 16px gap; shared safe-area offset preserves that gap.
+UI/UX Pro Max touch-spacing guidance applied. No gesture/scene changes. git diff --check passed; no build/unit/browser run during the memory hold. Actual layout and original bottom-minus-8 swipe await Relief retest after the hold lifts; not claiming browser acceptance.
+CLAUDE: available for the next authorized combined candidate. Relief: EN/TH phone Dock gap and swipe; tablet/PC unchanged by the max-width:639px rule. No merge/deploy by GPT.
+Baseline http://127.0.0.1:5233/login still 447ae9ff, excludes this fix. LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Role flows unverified; this check is signed-out only.
