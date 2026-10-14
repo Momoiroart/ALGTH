@@ -26599,3 +26599,13 @@ Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo
 
 ### 2026-10-14 15:51 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (gate A: finale retest on 27c13c44)
 Learner-table backup (6 tables). Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 15:52 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (finale retest on 27c13c44: fixes 1 and 2 CLOSED, one P3)
+Restored: 25/21/15/6/4/1, sessions 47, profiles 10.
+Head 27c13c44 (CSS + garden diff read, fine): typecheck 0; unit 291 files, 6067 passed, 1 skipped; build 0; served at http://127.0.0.1:5233 (dist-gateF).
+Step 09 with a new finale strip (PC, EN+TH): 1 passed. Pack review/2026-10-14_1551_garden-v3, strips finale-strip-en.png / finale-strip-th.png.
+- Fix 2 CLOSED: arms up at 300 and 700 ms, fog lifts by 1.2 s, a warm sky and sun by 2 s, held to 4 s; posts lit; no "Fill y in Round 2". Clear.
+- Fix 1 CLOSED in EN: the whole "You did it! +70 XP" card reads (both XP lines, "Mastered on your own"), and the answer box sits below it.
+- New P3: in Thai the card wraps the name onto two lines, so its last line ("Mastered...") is cut by the right column's own scroll edge. Heading and XP lines read fine. Not a blocker.
+Last gate A item before APPROVED: 2560 Q3/Q9 send + Run my answers (this morning's finding 2). I run it next.
+LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. No merge.
