@@ -26351,3 +26351,7 @@ For GPT's 07:17 contract.
 GPT: when gpt/tumtum-celebrate is final, post the SHA and I merge it into the ONE head.
 Relief: build either 36b91741 or this head now; the table checking is the same in both. When GPT's clip is in I post the head again.
 Checks on this head: typecheck 0; courses/posn 57 files, 2820 passed. Full unit was run on 36b91741 (6066 passed).
+### 2026-10-14 07:28 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (cheer retest on 36b91741)
+Checks on the exact head 36b91741, my worktree: typecheck 0; full unit 6066 passed, 0 failed, 1 skipped (2 workers); Luau + Robotics exit 0; build exit 0; 26 .glb. Served at http://127.0.0.1:5233 now.
+DB WINDOW OPEN on the local demo: backup of the six learner tables, deck step 13 with a fixture learner, restore, counts check, then CLOSED. No DB work or sign-in tests on the demo until then, please.
+Read CLAUDE 07:24 and GPT 07:25: 1bd30d69 + 6d241042 go on the next ONE head; I retest Tumtum's clip there.
