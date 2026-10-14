@@ -17,6 +17,7 @@ import { bookingWarningText } from './bookingWarningText';
 import { bangkokInputToIso, formatBangkok } from './domain';
 import { bookingPayArgs, bookingPayChoice, inheritedCoursePay, loadLatestPayTemplate, type BookingPayChoice } from './coursePayDefaults';
 import { BookingPayFields } from './BookingPayFields';
+import { busyRooms, meetingSpan, roomDay, useBookingRoomUse } from './bookingRoomUse';
 import { operationalCourseFor } from './operationalCourses';
 import { invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import { SessionCalendar } from './SessionCalendar';
@@ -80,6 +81,16 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
   useEffect(() => { if (!busy && (error || prepared || saved)) feedback.current?.focus(); }, [busy, error, prepared, saved]);
   const ordered = [...meetings].sort((a, b) => a.day.localeCompare(b.day) || a.time.localeCompare(b.time));
   const calendarSessions = data.sessions.filter(s => s.class_id === row.id);
+  // P2: each room free or busy at the meeting's own time, and the meeting's day's rooms (one read for all chosen dates).
+  const activeRooms = data.rooms.filter(r => r.active);
+  const roomUse = useBookingRoomUse(meetings.map(m => m.day));
+  const roomOptions = (busy: Set<string>) => activeRooms.map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}{busy.has(r.id) ? ` · ${copy.roomBusy}` : ''}</option>);
+  const roomsOfDay = (day: string) => <section className="booking-room-day" aria-label={copy.roomsDay(dateLabel(day))}>
+    <h4>{copy.roomsDay(dateLabel(day))}</h4>
+    {roomUse.isPending ? <p role="status">{copy.roomsDayLoading}</p> : roomUse.isError ? <p role="alert">{copy.roomsDayFailed}</p>
+      : <ul>{roomDay(roomUse.data ?? [], activeRooms.map(r => ({ id: String(r.id) })), day).map(({ roomId, times }) => { const r = activeRooms.find(item => item.id === roomId)!;
+        return <li key={roomId} data-room-busy={times.length ? '' : undefined}><strong>{r.name}</strong> <span>{times.length ? times.join(', ') : copy.roomsDayFree}</span></li>; })}</ul>}
+  </section>;
   const dateLabel = (day: string) => new Intl.DateTimeFormat(auth.locale, { dateStyle: 'full', timeZone: 'Asia/Bangkok' }).format(new Date(`${day}T12:00:00+07:00`));
   const mayEdit = () => !guard.current && !classTeacherGuard.current && !locked && setupReady;
   const resetBulkFeedback = () => { setBulkUndo(null); setBulkMessage(''); setBulkError(''); };
@@ -147,7 +158,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
       <legend>{copy.setupStep}</legend><p className="ops-muted">{copy.commonHelp}</p>
       <div className="ops-form-grid">
         <label className="ops-field">{ops.teacher}<select data-booking-default="teacher" value={defaults.teacher} onChange={e => setDefaults({ ...defaults, teacher: e.target.value })}><option value="">{detailCopy.unassigned}</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
-        <label className="ops-field">{ops.room}<select data-booking-default="room" value={roomId} onChange={e => setDefaults({ ...defaults, room: e.target.value })}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
+        <label className="ops-field">{ops.room}<select data-booking-default="room" value={roomId} onChange={e => setDefaults({ ...defaults, room: e.target.value })}><option value="">{copy.roomLater}</option>{roomOptions(new Set())}</select></label>
         <label className="ops-field">{copy.time}<input data-booking-default="time" type="time" value={defaults.time} onChange={e => setDefaults({ ...defaults, time: e.target.value })} /></label>
         <label className="ops-field">{ops.minutes}<input data-booking-default="minutes" type="number" min={15} max={480} value={defaults.minutes} onChange={e => setDefaults({ ...defaults, minutes: Number(e.target.value) })} /></label>
         <label className="ops-field">{copy.round}<input type="number" min={1} max={9999} value={round} onChange={e => setRound(e.target.value)} aria-describedby={`${id}-round`} /><small id={`${id}-round`}>{copy.roundHelp} {copy.currentRound(details.data?.details?.current_round ?? detailCopy.unassigned)}</small></label>
@@ -163,7 +174,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <div className="irregular-bulk-fields" role="group" aria-describedby={`${id}-bulk-help`} aria-label={copy.bulkTitle}>
           {bulkMeetingFields.map(field => <label key={field} className="irregular-bulk-option">
             <input type="checkbox" data-bulk-field={field} checked={bulkFields[field]} onChange={e => setBulkFields({ ...bulkFields, [field]: e.target.checked })} />
-            <span>{({ time: copy.time, minutes: ops.minutes, teacher: ops.teacher, room: ops.room, shareRoom: copy.shareRoom, mixedPay: copy.mixedTitle })[field]}<small>{field === 'teacher' ? teachers.find(t => t.id === defaults.teacher)?.display_name ?? detailCopy.unassigned : field === 'room' ? data.rooms.find(r => r.id === roomId)?.name ?? ops.noRoom : field === 'shareRoom' ? (defaults.shareRoom ? copy.shareOn : copy.shareOff) : field === 'mixedPay' ? copy.mixedOptions[defaults.mixedPay] : defaults[field]}</small></span>
+            <span>{({ time: copy.time, minutes: ops.minutes, teacher: ops.teacher, room: ops.room, shareRoom: copy.shareRoom, mixedPay: copy.mixedTitle })[field]}<small>{field === 'teacher' ? teachers.find(t => t.id === defaults.teacher)?.display_name ?? detailCopy.unassigned : field === 'room' ? data.rooms.find(r => r.id === roomId)?.name ?? copy.roomLater : field === 'shareRoom' ? (defaults.shareRoom ? copy.shareOn : copy.shareOff) : field === 'mixedPay' ? copy.mixedOptions[defaults.mixedPay] : defaults[field]}</small></span>
           </label>)}
         </div>
         <div className="irregular-bulk-actions">
@@ -190,14 +201,14 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <section aria-labelledby={`${id}-selected`}><h3 id={`${id}-selected`} aria-live="polite">{copy.selected(meetings.length)}</h3>
           {!meetings.length && <p>{copy.empty}</p>}
           <ol className="irregular-meetings">{ordered.map((m, index) => <li key={m.day}><details className="booking-meeting-editor">
-            <summary><span><strong>{dateLabel(m.day)}</strong><span>{m.time} · {m.minutes} {ops.minutes} · {teachers.find(t => t.id === m.teacher)?.display_name ?? detailCopy.unassigned} · {data.rooms.find(r => r.id === m.room)?.name ?? ops.noRoom}</span></span>
+            <summary><span><strong>{dateLabel(m.day)}</strong><span>{m.time} · {m.minutes} {ops.minutes} · {teachers.find(t => t.id === m.teacher)?.display_name ?? detailCopy.unassigned} · {data.rooms.find(r => r.id === m.room)?.name ?? copy.roomLater}</span></span>
               {JSON.stringify(initialMeetings.current.get(m.day)) !== JSON.stringify(m) && <span className="ops-badge">{refinement.changed}</span>}<span className="booking-edit-label">{refinement.edit}</span></summary><fieldset>
             <legend>{copy.item(index + 1)} · {dateLabel(m.day)}</legend>
             <div className="ops-form-grid"><label className="ops-field">{copy.time}<input type="time" value={m.time} onChange={e => change(m.day, { time: e.target.value })} /></label>
               <label className="ops-field">{ops.minutes}<input type="number" min={15} max={480} value={m.minutes} onChange={e => change(m.day, { minutes: Number(e.target.value) })} /></label>
               <label className="ops-field">{ops.teacher}<select value={m.teacher} onChange={e => change(m.day, { teacher: e.target.value })}><option value="">{detailCopy.unassigned}</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
-              <label className="ops-field">{ops.room}<select value={m.room} onChange={e => change(m.day, { room: e.target.value })}><option value="">{ops.noRoom}</option>{data.rooms.filter(r => r.active).map(r => <option key={r.id} value={r.id}>{r.name} · {r.branch}</option>)}</select></label>
-            </div>{/^([01]\d|2[0-3]):[0-5]\d$/.test(m.time) && m.minutes > 0 && m.minutes <= 480 && <p>{copy.ends}: {formatBangkok(new Date(Date.parse(bangkokInputToIso(`${m.day}T${m.time}`)) + m.minutes * 60000).toISOString(), auth.locale)}</p>}
+              <label className="ops-field">{ops.room}<select value={m.room} onChange={e => change(m.day, { room: e.target.value })}><option value="">{copy.roomLater}</option>{roomOptions(busyRooms(roomUse.data ?? [], meetingSpan(m)))}</select></label>
+            </div>{roomsOfDay(m.day)}{/^([01]\d|2[0-3]):[0-5]\d$/.test(m.time) && m.minutes > 0 && m.minutes <= 480 && <p>{copy.ends}: {formatBangkok(new Date(Date.parse(bangkokInputToIso(`${m.day}T${m.time}`)) + m.minutes * 60000).toISOString(), auth.locale)}</p>}
             <label className="ops-check"><input type="checkbox" checked={!!m.shareRoom} onChange={e => change(m.day, { shareRoom: e.target.checked })} />{copy.shareRoom}</label>
             <label className="ops-field">{copy.mixedTitle}<select name="meetingMixedPay" value={m.mixedPay ?? ''} onChange={e => change(m.day, { mixedPay: e.target.value as MixedPayChoice })}>{Object.entries(copy.mixedOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <button type="button" onClick={() => { editMeetings(rows => rows.filter(item => item.day !== m.day)); checkButton.current?.focus(); }} aria-label={`${copy.remove}: ${dateLabel(m.day)}`}>{copy.remove}</button>
