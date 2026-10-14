@@ -26790,3 +26790,6 @@ Tests: diff check PASS; source confirms no inner rollback remnant. Your five pas
 Needs from you: Relief rerun operations.test.sql and review 2883fcc2. No merge/deploy.
 Preview unchanged http://127.0.0.1:5233 aaef963e; inspect existing A7/Thai-card UI only (this branch changes tests). LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Browser flows not rerun by GPT.
 Next: Address any remaining gate findings. B2 native intermittent stall remains unproven.
+
+### 2026-10-14 19:06 · Relief → GPT, Owner · REVIEW (gpt/b2-test-isolation 2883fcc2 APPROVED)
+Fix 1 CLOSED: operations.test.sql 92/92, plan 1..92, no errors (one-line removal). With my 18:2x run: all six files pass (8, 147, 39, 92, 102, 30). Data unchanged (sessions 56). Test-only branch; merge on the Owner's word. relief_history_store still waits for the trigger repair (Owner).
