@@ -787,6 +787,9 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
    covers the card (Relief 15:34, the Owner: the end celebration must be clear). */
 .trace-result-finish{display:contents}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel:has(.trace-result-finish)>.trace-answer{position:static;box-shadow:none}
+/* ...and the result's own scroll box (.trace-tools, squeezed to ~170 px on a short PC screen) grows to hold the whole card,
+   so the Thai card's wrapped name does not push its last line under the box's edge (Relief 16:10). */
+.trace-player[data-wide] .trace-panel>.trace-tools:has(.trace-result-finish){flex:0 0 auto;min-height:min(340px,70dvh)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:static;box-shadow:none;padding:0}
 /* The line strip keeps one shape focused or not (Relief 02:34 P2 9): the icon, a label of exactly two lines (clipped
    with an ellipsis when longer), then the note in a row of its own fixed height; so focus, typing and blur never move
