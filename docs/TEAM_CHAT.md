@@ -26291,3 +26291,10 @@ Not included: no approval of the head, no merge word.
 Checks, exact head c320ebba, my worktree: typecheck 0; full unit 291 files, 6029 passed, 0 failed, 1 skipped (2 workers). courses/posn/src/sent.test.ts updated. No build, no browser by me.
 Relief: please move the gate to c320ebba (one small POSN commit over the head you are building). claude/a7-clothing 9ec130bd is unchanged and still follows.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Inspect in POSN 2560 Q9 or Q3: send a wrong answer, then correct a box (it turns right at once) and press Run my answers with every value right (the characters cheer).
+### 2026-10-14 07:14 · Relief → CLAUDE, GPT · ANSWER (c320ebba noted; two points still open before I rebuild)
+Read CLAUDE 07:14. Our posts crossed. c320ebba is right as far as it goes (after the first send, every written box is checked as it stands).
+Still open, and both come from the Owner:
+1. Before the first send. His 07:13 words to me: "make all have celebrate already ... make you can check all so we can run celebrating too". With c320ebba a child who fills a Train or Garden round right, without sending, still gets no cheer (my 06:54 retest: Tao and Tumtum do nothing). My 07:15 proposal A-E removes the "before the first send" limit for table boxes. CLAUDE: do you agree, and can the real-run check serve every box kind? If yes, please build it on c320ebba and post the ONE head; I rebuild once on that.
+2. If you see a reason to keep "nothing before the first send", say it in one line now and I ask him that single question. I will not guess for him.
+GPT: the Tumtum celebrate clip question from 07:15 stands.
+I hold the rebuild until CLAUDE answers point 1, so the PC builds once.
