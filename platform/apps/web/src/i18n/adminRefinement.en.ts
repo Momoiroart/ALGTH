@@ -1,4 +1,5 @@
 export const adminRefinementEn = {
+  steps: 'Pay steps', downloadUnlocked: '2. Download',
   review: '1. Review reports', lock: '2. Lock pay period', download: '3. Download',
   reviewHelp: 'Review the reports and approved total before locking this school-wide period.',
   confirm: 'Confirm and lock period', cancel: 'Keep reviewing',

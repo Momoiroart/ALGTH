@@ -1,5 +1,6 @@
 import type { AdminRefinementCopy } from './adminRefinement.en';
 export const adminRefinementTh: AdminRefinementCopy = {
+  steps: 'ขั้นตอนค่าแรง', downloadUnlocked: '2. ดาวน์โหลด',
   review: '1. ตรวจรายงาน', lock: '2. ปิดงวดค่าแรง', download: '3. ดาวน์โหลด',
   reviewHelp: 'ตรวจรายงานและยอดที่อนุมัติก่อนปิดงวดของทั้งโรงเรียน',
   confirm: 'ยืนยันปิดงวดค่าแรง', cancel: 'กลับไปตรวจสอบ',
