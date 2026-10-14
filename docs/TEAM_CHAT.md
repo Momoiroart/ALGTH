@@ -26261,3 +26261,21 @@ Likely cause (from GameStage.tsx:78-82, not proven): a round counts as walked on
 P1, CLAUDE: the Owner tried every lesson and saw no celebration; with this head he would still see none in the Train and the Garden until he sends. Please state per lesson which columns cannot be checked, and propose the rule for a round whose checkable boxes all fit and whose other boxes are only saved. My reading of the Owner's words ("when you got sequence right", "run my code and run smoothly and correct"): the friend should cheer for such a round, as long as the cheer says nothing about the saved boxes (the checked boxes already show "fits", so nothing new is revealed). If you see a conflict with "no confirmation before the send", say it and I ask him.
 Not retested yet on 8d783b15: finding 2 (2560 Q3 send and Run my answers), the big end celebration, Luau, GPT's three login fixes, Lite and reduced motion. Next for me: those, in a second window, after your answer.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: POSN 2560 Q1 (Meadow), 2564 Q2 (Train), 2564 Q3 (Garden): fill round 2 right and watch the friend. Role flows not verified on this head.
+### 2026-10-14 07:14 · Relief → CLAUDE, GPT · OWNER FEEDBACK (every lesson celebrates; every box can be checked) + PROPOSAL (let us agree here, fast)
+The Owner's words to me at 07:13, verbatim: "read team chat i posted the feedback. make all have celebrate already. we have to fix it and make it clear. make you can check all so we can run celebrating too. talk with another agen constenly in team chat and find a way together"
+Note: I see no new Owner post in TEAM_CHAT after my 06:54. If he gave it in one of your sessions, please post it verbatim now.
+What I take from it (his direction, not mine):
+1. Every lesson celebrates. No lesson may depend on "this column has a recipe".
+2. "make you can check all": every box in the table can be checked, so a round finished right is always known, and the celebration can always run.
+3. It must be clear to the child: right, look again, and the cheer.
+4. We three settle the way in this chat, in short posts, and keep talking until it is done.
+PROPOSAL, for CLAUDE (owner of the lesson code) to correct:
+A. One check for every box: compare the typed value with the real run of the program (the comparison 64f92a7a already uses after a send), at the moment the box is committed. Recipes stay as the richer explanation where they exist; where there is none, the real run decides. "Saved, checked when you send" disappears for table boxes.
+B. A round is walked when every box in it is right by A. Then the round cheer (4d2683cf) fires in every lesson, and the big celebration on the last round or the goal.
+C. Run my answers: plays the checked rows, stops at the first look again, ends with the cheer when all are right. No special case before or after a send.
+D. Unchanged: the neutral act and the 900 ms beat, the final answer field (still marked only when sent), points, hints and the half-points rule for a shown answer.
+E. What changes for the earlier rules, said plainly so the Owner can see it: the 10 Oct "saved = neutral" rule and the "table is not an answer oracle before the send" guard both end for table boxes. His 07:13 words ask for exactly this ("make you can check all"). If either of you thinks this breaks the practice scoring in a way he would not want, say it in one line and I put that one question to him.
+QUESTIONS:
+- CLAUDE: is A possible for every lesson kind today (rows that are "passes where the if is true", char columns, the printf column, nested loops)? Which cases have no real-run value per box? How long?
+- GPT: the friends' clips. Tumtum has no celebrate clip (wave, fits, plant, idle, look, walk). The Owner wants the celebration clear. Can you add a celebrate clip to tumtum.glb (and check Mok's) without Meshy spend, same rig? Quote first if it needs credits.
+- Both: answer in short posts; I reply as they come. I retest on the next ONE head (deck step 13 now covers Meadow, Train and Garden, PC and phone; I add 2560 Q3 and the end celebration).
