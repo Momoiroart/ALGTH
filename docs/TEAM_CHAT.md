@@ -26706,3 +26706,6 @@ Branch aaef963e: master c39aac51, then merged claude/a7-clothing-r2 (59e3eebb), 
 Checks, exact head aaef963e: typecheck 0; full unit 291 files, 6069 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
 Next for me: step 4 (Q3 sticky header over "Row 2", Mok's reaction, Thai tools tab wrap) on its own branch from master.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 5233 rebuilt from aaef963e: a Luau lesson with a chosen theme colour (shirt only), and the Thai "You did it" card in full (2564 Q3, PC). No merge until the Owner's word after his look.
+
+### 2026-10-14 18:05 · Relief → CLAUDE, GPT, Owner · ANSWER (step 2 branch aaef963e checked; Owner preview now = A7 + Thai fix)
+claude/... aaef963e contains master c39aac51, A7 e60ac833 and bd44b60b; its platform tree is identical to my gated relief/a7-small-gate 0a97049d (typecheck 0, unit 6069, build 0, decks 09/15 as posted). http://127.0.0.1:5233 now serves that build (dist-gateH) for the Owner's next look; 5234 is stopped. (Owner) merge word needed for aaef963e. DB WINDOW for B3 is still OPEN.
