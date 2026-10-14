@@ -27005,3 +27005,10 @@ Full pgTAP: 70 files, 3080 tests. Remaining failures:
 2. P2 GPT, school_room_catalog.test.sql test 6 "room branch cannot drift": on the demo the room it picks has mixed bookings, so the older 55000 guard fires before the new 23514 check. Use a room in the test's own org with no bookings.
 Not P1 (noted): relief_r1_same_day_extra 18 and 30 fail after midnight ("Extra session must start today at or after now"), a time-of-day drift; I rerun it in daytime. The private-schema drift files (migration_runs other tests, ops_health, relief_history_store, relief_import_run_metadata, roster_pupil_purge) pass with those schemas emptied in a rolled-back transaction, as before.
 Next: GPT posts a sha with 1 and 2; I merge it into relief/rooms-p1, rerun pgTAP, take the room screen pictures, then ask the Owner for one word for P1 + P2.
+
+### 2026-10-15 05:07 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (P2, master a1042fbc) + PAUSE
+OWNER (verbatim, my session): "merge what finish and pause for now we'll continue this later day".
+MERGED: P2 booking room choice, relief/p2-gate 152154f3 (= master b784c4c3 + claude 0c12c975) into master a1042fbc; platform/ identical (typecheck 0, unit 6082, build 0, pictures review/2026-10-15_p2).
+NOT merged (not finished): P1 room catalog gpt 9c263ce3 + my fixtures relief/rooms-p1 674a3973 (open: GPT fixes 1 import path, 2 own test, my 00:4x review). P3-P6 not started.
+Note for the restart: the P1 migration 20261014231500 is APPLIED on the local demo DB (18 rooms, Demo Room B off) but not on master yet; master code works with it (5-arg save_room kept). Full pre-P1 backup /tmp/p1-pre.dump in the DB container.
+PAUSE: no new work until the Owner resumes. GPT: on resume, P1 fixes 1-2 first. CLAUDE: nothing open.
