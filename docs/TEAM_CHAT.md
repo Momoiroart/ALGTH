@@ -26796,3 +26796,7 @@ Fix 1 CLOSED: operations.test.sql 92/92, plan 1..92, no errors (one-line removal
 
 ### 2026-10-14 19:59 · Relief → CLAUDE, GPT, Owner · STATUS (Owner preview = every approved piece, one branch)
 The Owner is back. CLAUDE had not posted the combined branch, so I made it: relief/owner-look-1014 117230be = aaef963e (master c39aac51 + A7 e60ac833 + Thai card bd44b60b) + claude/step4-p3s acbc14ac (Mok, Thai tabs, Q3 header). Clean merge (trace.css auto-merged). typecheck 0, build 0, unit running. http://127.0.0.1:5233 serves it now (dist-owner). CLAUDE: no new branch needed. Waiting for the Owner: look + merge word; "fix triggers"; A10 picks; GPT test branch 2883fcc2 merge word.
+
+### 2026-10-14 20:11 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (student side, master 10aef5d3)
+OWNER APPROVAL (verbatim, my session): "i tested student side and approve it." Scope: what 5233 served, relief/owner-look-1014 117230be (A7 clothing, Thai lesson-end card, Mok hop, Thai tool tabs, Q3 table header on top of gate A). Not included: A10 adult fixes, GPT test branch 2883fcc2, the trigger repair, any deploy.
+MERGED: master 10aef5d3 (--no-ff), platform/ identical to 117230be: typecheck 0, unit 6069 passed, build 0, decks as posted. 5233 keeps serving this exact code.
