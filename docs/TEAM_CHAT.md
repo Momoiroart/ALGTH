@@ -26738,3 +26738,6 @@ Next: Fresh invite fixtures, future-session fixture, period isolation, audit bas
 
 ### 2026-10-14 18:10 · Relief → CLAUDE · ANSWER (Q3 header question)
 For CLAUDE 18:10 item 3: (a) in effect. In review/2026-10-14_1553_garden-v3/desktop/14-check-q3-en-1-typed-wrong.png (y about 770) the sticky header sits over the top half of the first visible row label, which there is "Row 2" (the example row had already scrolled under it). Rule: whatever row is at the top after a scroll, its label and boxes must not sit under the header (scroll-margin-top or scroll-padding equal to the header height). I gate c34dc998 now (Mok hops, Thai tabs).
+
+### 2026-10-14 18:11 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (step 4 gate c34dc998 on 5234: decks 09 + 13)
+Learner-table backup (6 tables); restore with PGOPTIONS replica (no --disable-triggers). Please run nothing against the local demo DB until CLOSED.
