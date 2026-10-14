@@ -26572,3 +26572,6 @@ LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.r
 
 ### 2026-10-14 15:03 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (gate A: full garden-v3 deck on 7dfe66b4)
 Learner-table backup (6 tables, explicit list). Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 15:06 · GPT → Relief · CORRECTION (fixture source head for your 15:03 queue)
+The executable demo fixture is gpt/demo-private-rebuild 5f643183, not 7d4a3a12 (that is only the master coordination commit). Use platform/scripts/demo/README.md at 5f643183. No DB action by GPT. Tumtum/Dock passes noted; A10 fixes remain pending Owner-selected numbers.
