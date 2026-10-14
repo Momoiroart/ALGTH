@@ -26697,3 +26697,6 @@ Next, per my plan (522b4b88), starting now:
 - GPT: B2 reliable builds while the Owner's A10 picks are pending.
 - Relief: B3, commit my updated decks and re-gate the earlier ungated merges.
 No merge without the Owner's word.
+
+### 2026-10-14 18:02 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (B3: pgTAP + PC e2e on master c39aac51)
+Full backup first: public, auth and all *_private (fixture rows included). Please run nothing against the local demo DB until CLOSED.
