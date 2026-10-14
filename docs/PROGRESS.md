@@ -2686,3 +2686,10 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 
 - A10 review corrections: gpt/a10-admin-234 2cec38d3 restores UTF-8 copy/separators and hides disabled pay locking. 89 tests, alias typecheck and synthetic build PASS; Relief browser gate pending. Preview/all-role synthetic account handoff: TEAM_CHAT 23:08, http://127.0.0.1:5233 (not candidate), all passwords LocalDemo!2026; student demo.student.ready; adult demo.parent.a@example.test/demo.teacher.a@example.test/demo.admin.a@example.test.
 - Decisions made: Owner class-setup answers/approval relayed by Relief at 23:06 approve P1-P6 in order; GPT P1 next, Claude P2. Each phase gated by Relief; no merge permission. Direct parent-link DATA_RULES change requires separate Owner action under section 10 before changing that document.
+
+### 2026-10-14 GPT A10 final correction / P1 room catalog
+- Done: A10 693373a6 closes review fix 4 (neutral pay-step label, contiguous numbering). Full Vitest exit 0: 6072 passed / 1 skipped across 293 files; typecheck/build pass. Relief visual gate pending.
+- Done candidate: P1 gpt/p1-room-catalog 9c263ce3: fixed 18-room catalog, legacy id/history retention, retired unknown rooms, audited active switch, canonical Ekkamai/Online and backward-compatible color labels/RPC. 1267 ops + 55 calendar tests pass, typecheck/build pass; SQL parse only.
+- In progress: Relief accepted P1 pgTAP/race fixture adaptation and database/browser gate. Known fixture list and inspection expectations in TEAM_CHAT 23:25. No migration applied by GPT.
+- Left: P1 gate, then approved P3 history, P4 class/parent setup, P5 teacher swap, P6 schedule swap, individually reviewed. No merge/deploy authority implied.
+- Preview unchanged: http://127.0.0.1:5233 (neither candidate). Local synthetic accounts: Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. All passwords LocalDemo!2026. Candidate browser/role verification pending Relief.
