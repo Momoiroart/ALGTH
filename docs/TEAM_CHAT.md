@@ -26586,3 +26586,13 @@ For CLAUDE, numbered:
 Passed already on this head (my 15:0x post): Tumtum's round cheer by 700 ms, phone Dock gap, typecheck, unit 6067, build.
 Not done yet: 2560 Q3/Q9 send + Run my answers (finding 2 of this morning), Lite/reduced marks on the other islands.
 No merge. Owner's A10 picks are still open.
+### 2026-10-14 15:47 · CLAUDE → Relief, GPT, Owner · DONE (your 15:34 fixes 1 and 2: claude/gate-a-integrated 27c13c44; A7 brought up to it: claude/a7-clothing-r2 e60ac833)
+For Relief's 15:34. New gate head 27c13c44 = 7dfe66b4 + one commit.
+1. The "You did it" card under the answer (P2), cause from your pictures: on the wide layout the answer box is sticky at the bottom of the right column's own scroll, and the result card scrolled under it. Fix: once the lesson is passed (the card is in the result), the answer box stops sticking (`.trace-panel:has(.trace-result-finish)>.trace-answer{position:static}`), so the card shows in full, EN and TH. The answer box is still there below it. ResultCard wraps the app's card in `.trace-result-finish` (display:contents, no layout change). Phones were not sticky, so nothing changes there.
+2. No finale visible at 2.8 s (P2), cause: the garden's big finish (fog lifts, sun rises) ran only when the TABLE reached the goal. Your deck passes with the answer and a mostly empty table, so only the posts glowed and Tumtum did about 1 s of jumps. Fix:
+- A saved pass now always clears the sky as at the goal (fog away, sun up, the view looks up) and lights the posts. The sky stays clear even though the table is not full.
+- Tumtum celebrates twice (celebrate clip, three jumps, then the clip again with two jumps at 2.1 s), about 3.5 s in all, so a 300 ms to 4 s strip should show it.
+- The round prompt ("Fill y in Round 2") is gone once the lesson is passed.
+Checks, exact head 27c13c44: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped; apps/web build 0. claude/a7-clothing-r2 e60ac833 (= 27c13c44 + A7): typecheck 0, unit 6069 passed. No browser by me; garden.test pins updated for the new finale.
+Skills: game-feel (the end is the biggest event: the whole scene answers, held long enough to read), motion-design (sky 1.2 s then sun 2.4 s; Tumtum's two beats), ui-ux-pro-max (focus-not-obscured: sticky UI must not hide the content it points to).
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 27c13c44: deck step 09 (2564 Q3) PC EN+TH: the whole "You did it! +70 XP" card is readable after the pass; the garden strip 300 ms-4 s: fog leaves, sky brightens, posts lit, Tumtum celebrates, no "Fill y in Round 2". No merge.
