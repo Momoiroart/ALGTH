@@ -190,7 +190,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <section aria-labelledby={`${id}-selected`}><h3 id={`${id}-selected`} aria-live="polite">{copy.selected(meetings.length)}</h3>
           {!meetings.length && <p>{copy.empty}</p>}
           <ol className="irregular-meetings">{ordered.map((m, index) => <li key={m.day}><details className="booking-meeting-editor">
-            <summary><span><strong>{dateLabel(m.day)}</strong><span>{m.time} ? {m.minutes} {ops.minutes} ? {teachers.find(t => t.id === m.teacher)?.display_name ?? detailCopy.unassigned} ? {data.rooms.find(r => r.id === m.room)?.name ?? ops.noRoom}</span></span>
+            <summary><span><strong>{dateLabel(m.day)}</strong><span>{m.time} · {m.minutes} {ops.minutes} · {teachers.find(t => t.id === m.teacher)?.display_name ?? detailCopy.unassigned} · {data.rooms.find(r => r.id === m.room)?.name ?? ops.noRoom}</span></span>
               {JSON.stringify(initialMeetings.current.get(m.day)) !== JSON.stringify(m) && <span className="ops-badge">{refinement.changed}</span>}<span className="booking-edit-label">{refinement.edit}</span></summary><fieldset>
             <legend>{copy.item(index + 1)} · {dateLabel(m.day)}</legend>
             <div className="ops-form-grid"><label className="ops-field">{copy.time}<input type="time" value={m.time} onChange={e => change(m.day, { time: e.target.value })} /></label>

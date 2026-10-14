@@ -119,7 +119,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
         {scope.undatedCount > 0 && <p className="ops-flag">{adminCopy.undatedHelp.replace('{count}', String(scope.undatedCount))}</p>}
 
       </>}
-      {admin && <nav className="pay-workflow" aria-label={copy.lockPeriod}><a href="#pay-reports">{refinement.review}</a><a href="#pay-lock">{refinement.lock}</a><a href="#pay-download">{refinement.download}</a></nav>}
+      {admin && <nav className="pay-workflow" aria-label={copy.lockPeriod}><a href="#pay-reports">{refinement.review}</a>{payLocksShown(data.ops_settings) && <a href="#pay-lock">{refinement.lock}</a>}<a href="#pay-download">{refinement.download}</a></nav>}
       <h2 id="pay-reports">{reportCopy.reports}</h2>
       <p className="ops-muted">{admin ? adminCopy.scopedReports : reportCopy.payScope}</p>
       {!admin && <div className="report-tools">
@@ -193,7 +193,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
         <>
           {/* 7.6: hidden while the school's pay-lock switch is off (shadow pay); the server refuses locks then anyway. */}
           {payLocksShown(data.ops_settings) && !canLock && <p className={unpricedPeriod ? 'ops-flag' : 'ops-muted'}>{unpricedPeriod ? adminCopy.lockUnpriced : adminCopy.lockScope}</p>}
-          <section id="pay-lock" className="ops-panel">
+          {payLocksShown(data.ops_settings) && <section id="pay-lock" className="ops-panel">
             <h2>{refinement.lock}</h2><p>{refinement.reviewHelp}</p>
             {periodLocked ? <p role="status">{refinement.locked}</p> : payLocksShown(data.ops_settings) && canLock && period && <>
               <label>{copy.lockDate}<input type="date" name="date" value={filters.start} readOnly /></label>
@@ -206,13 +206,13 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
                 try { if (await run(() => rpc('lock_pay_period', { p_date: period.start }), refinement.saved)) setConfirmLock(false); }
                 finally { lockGuard.current = false; setLocking(false); }
               }}>
-                <dl><div><dt>{copy.period}</dt><dd>{period.start} ? {period.end}</dd></div><div><dt>{refinement.payday}</dt><dd>{period.payday}</dd></div><div><dt>{refinement.total}</dt><dd>{money.format(scope?.result.payableAmount ?? 0)}</dd></div></dl>
+                <dl><div><dt>{copy.period}</dt><dd>{period.start} – {period.end}</dd></div><div><dt>{refinement.payday}</dt><dd>{period.payday}</dd></div><div><dt>{refinement.total}</dt><dd>{money.format(scope?.result.payableAmount ?? 0)}</dd></div></dl>
                 <p className="ops-flag">{refinement.warning}</p>
                 <button type="button" disabled={locking} onClick={() => setConfirmLock(false)}>{refinement.cancel}</button>
                 <button type="submit" disabled={locking}>{locking ? refinement.pending : refinement.confirm}</button>
               </form>}
             </>}
-          </section>
+          </section>}
           {scope && <section id="pay-download"><h2>{refinement.download}</h2>
         <PayrollExport data={scope.data} locale={auth.locale} prepared={{ result: scope.result, label: scopeLabel,
           blocked: scope.invalidFilter ? adminCopy.invalidFilter : undefined,

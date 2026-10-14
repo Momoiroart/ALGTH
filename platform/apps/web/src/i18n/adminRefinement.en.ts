@@ -6,8 +6,8 @@ export const adminRefinementEn = {
   total: 'Approved total to lock', payday: 'Payday', locked: 'This period is locked.',
   saved: 'Pay period locked. You can now download the report.',
   awaiting: 'Reports are still awaiting approval. Review them before locking.',
-  pending: 'Locking?', edit: 'Edit', changed: 'Changed', done: 'Done editing',
-  courses: 'Courses', coursesHelp: 'Manage the school?s course catalog.',
+  pending: 'Locking…', edit: 'Edit', changed: 'Changed', done: 'Done editing',
+  courses: 'Courses', coursesHelp: 'Manage the school’s course catalog.',
   imports: 'Imports', importsHelp: 'Check imported records and their history.',
   audit: 'Audit history', auditHelp: 'See who changed school records and when.',
 } as const;
