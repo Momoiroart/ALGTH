@@ -301,16 +301,17 @@ export const isDash = (value: string) => /^[-–—]$/.test(value);
  * round (no cell, E2), a blank or a dash matches and anything else is a difference.
  */
 /**
- * The marks of a sent answer, cell by cell (the Owner 14 Oct): true or false for a box whose value now is the value that
- * was sent (compared with the real run as Explain compares it; a row the run never had is false), null for a box that was
- * not sent, is blank, or has changed since. `sent` and `now` are the paper's rows, examples first.
+ * The table's marks once the answer has been sent (the Owner 14 Oct, twice: "after i send the answer ... not checking it
+ * right or wrong", then "still saved? ... even run with the answer"): every written box, as it stands now, compared with
+ * the real run as Explain compares it; a row the run never had is false; null for an example or a blank box. Used only
+ * after the first send (or once the answer is shown or passed), never before. `now`: the paper's rows, examples first.
  */
-export function sentMarks(rounds: Rounds, table: TraceTable, sent: readonly (readonly string[])[], now: readonly (readonly string[])[]): (boolean | null)[][] {
+export function sentMarks(rounds: Rounds, table: TraceTable, now: readonly (readonly string[])[]): (boolean | null)[][] {
   const real = rounds.rows.slice(0, table.maxRows);
   return now.map((row, r) => table.columns.map((column, c) => {
     const value = norm(row[c]);
-    if (r < table.example || value === '' || value !== norm(sent[r]?.[c])) return null;
-    return r < real.length ? cellMatches(sent[r]?.[c], real[r]!.cells[column.id]) : false;
+    if (r < table.example || value === '') return null;
+    return r < real.length ? cellMatches(row[c], real[r]!.cells[column.id]) : false;
   }));
 }
 export const cellMatches = (mine: string | undefined, cell: Cell | undefined) => {

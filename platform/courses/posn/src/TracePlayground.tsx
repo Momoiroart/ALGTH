@@ -311,9 +311,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
    */
   const hintReach = [1, 2].map(level => reach(rounds, hintLimit(trace, rounds, table, { hints: level, ...gateInput })));
   const handedRows = useMemo(() => (sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine), [rounds, table, sheet.last, mine]);
-  // After the answer is sent, the boxes the code alone cannot check are checked against the real run (the Owner 14 Oct):
-  // only the value that was sent, so an edited box goes back to saved until it is sent again, and nothing shows before.
-  const recipe = useMemo(() => (sheet.last ? { ...plainRecipe, sent: sentMarks(rounds, table, handedRows, mine) } : plainRecipe), [plainRecipe, sheet.last, rounds, table, handedRows, mine]);
+  // Once the answer has been sent (or is shown, or passed), the boxes the code alone cannot check are checked against the
+  // real run as they stand, so a corrected box or a run of the answers says right or look again at once (the Owner 14 Oct:
+  // "still saved? ... even run with the answer"). Before the first send nothing is told.
+  const checking = !!sheet.last || revealed || opened;
+  const recipe = useMemo(() => (checking ? { ...plainRecipe, sent: sentMarks(rounds, table, mine) } : plainRecipe), [plainRecipe, checking, rounds, table, mine]);
   // A cell whose line did not run in that round (an if branch) matches a blank or a dash (E2). Only the rounds the sheet
   // can hold are compared (a loop may run longer than table.maxRows: Explain says so).
   const same = rounds.rows.slice(0, table.maxRows).filter((round, r) => table.columns.every((column, c) => cellMatches(handedRows[r]?.[c], round.cells[column.id]))).length;

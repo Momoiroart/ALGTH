@@ -26,24 +26,24 @@ describe('boxes with no recipe are checked only from the answer that was sent', 
     expect(plan.stop).toBe('end'); expect(plan.steps.every(step => step.mark === 'saved')).toBe(true);
   });
   it('after sending, each sent box is right or look again, and a run of the answers stops at the first look again', () => {
-    const sent = { ...plain, sent: sentMarks(rounds, table, wrong, wrong) };
+    const sent = { ...plain, sent: sentMarks(rounds, table, wrong) };
     expect(marksOf(sent, wrong, table.example)).toEqual(['fits', 'fits']);
     expect(marksOf(sent, wrong, table.example + 2)).toEqual(['fits', 'look']);
     const plan = runPlan({ recipe: sent, family: cFamily, rows: wrong, example: table.example, chars, charTargets: flags });
     expect(plan.stop).toBe('look'); expect(plan.steps.at(-1)).toMatchObject({ row: table.example + 2, col: 1, mark: 'look' });
   });
   it('a right answer sent walks every round (so the characters cheer), and its run ends with every box fits', () => {
-    const sent = { ...plain, sent: sentMarks(rounds, table, right, right) };
+    const sent = { ...plain, sent: sentMarks(rounds, table, right) };
     const states = roundStates({ recipe: sent, family: cFamily, rows: right, row: table.example, col: 0, example: table.example, chars, charTargets: flags });
     expect(states.slice(table.example)).toEqual(right.slice(table.example).map(() => 'walked'));
     const plan = runPlan({ recipe: sent, family: cFamily, rows: right, example: table.example, chars, charTargets: flags });
     expect(plan.stop).toBe('end'); expect(plan.steps.length).toBeGreaterThan(0); expect(plan.steps.every(step => step.mark === 'fits')).toBe(true);
   });
-  it('a box edited after sending goes back to saved (no live oracle), an example is never marked, and an extra row is look again', () => {
-    const edited = wrong.map(row => [...row]); edited[table.example + 2]![1] = '999';
-    expect(sentMarks(rounds, table, wrong, edited)[table.example + 2]).toEqual([true, null]);
-    expect(sentMarks(rounds, table, wrong, wrong).slice(0, table.example).flat().every(mark => mark === null)).toBe(true);
+  it('after the first send a corrected box is checked as it stands; an example is never marked, and an extra row is look again', () => {
+    const fixed = wrong.map(row => [...row]); fixed[table.example + 2]![1] = right[table.example + 2]![1]!;
+    expect(sentMarks(rounds, table, fixed)[table.example + 2]).toEqual([true, true]);
+    expect(sentMarks(rounds, table, wrong).slice(0, table.example).flat().every(mark => mark === null)).toBe(true);
     const extra = paper([...real, ['63', '315']]);
-    expect(sentMarks(rounds, table, extra, extra).at(-1)).toEqual([false, false]);
+    expect(sentMarks(rounds, table, extra).at(-1)).toEqual([false, false]);
   });
 });
