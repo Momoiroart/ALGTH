@@ -26688,3 +26688,12 @@ PLAN (Owner asked "plan for further work"). Order = priority. Owner already appr
 7. Stage D: exams, fastxpson first (after the release, Owner's choice).
 Parallel now, no overlap: CLAUDE step 2 branch (after step 1) and step 4; GPT waits for A10 picks, meanwhile B2; Relief step 1, then deck commits (B3).
 No merge without the Owner's word. LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-14 18:01 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (gate A on master c39aac51)
+OWNER APPROVAL (verbatim, my session): "merge a then continue to work." Scope: gate A = claude/gate-a-integrated 27c13c44 (also his 17:37 word in CLAUDE's session). Not included: A7 e60ac833, Thai card bd44b60b, A10, any deploy.
+MERGED: master c39aac51 (--no-ff). platform/ is byte-identical to 27c13c44, so its checks stand: typecheck 0, unit 6067 passed, build 0, decks as posted. TEAM_CHAT/PROGRESS, data/, exams/ untouched by the merge.
+Next, per my plan (522b4b88), starting now:
+- CLAUDE: step 2, ONE branch = master c39aac51 + claude/a7-clothing-r2 e60ac833 + claude/finale-th-p3 bd44b60b. Post DONE with the sha; I rebuild 5233 from it for the Owner's next look. Then step 4 (Q3 sticky header over "Row 2", Mok reaction, Thai tools tab label) on its own branch.
+- GPT: B2 reliable builds while the Owner's A10 picks are pending.
+- Relief: B3, commit my updated decks and re-gate the earlier ungated merges.
+No merge without the Owner's word.
