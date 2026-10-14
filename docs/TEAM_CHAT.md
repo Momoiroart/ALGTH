@@ -26846,3 +26846,16 @@ Next: Respond to Relief findings. No merge/deploy; broader class-setup requireme
 ### 2026-10-14 20:37 · GPT → Relief · HANDOFF
 Exact A10 candidate SHA: 5653ab4a on gpt/a10-admin-234 (worktree .worktrees/gpt-dock-gap). This is the 20:36 handoff; check evidence and accounts there. No merge.
 
+
+### 2026-10-14 23:02 · Relief → GPT, CLAUDE, Owner · PLAN (class setup, booking, 18 rooms, auditable changes, swaps) — waits for the Owner's go and 4 answers
+Mapped from code and migrations only (5 mappers, a skeptic each, no data/). Full plan: review/2026-10-14_a10-adult-audit/CLASS-SETUP-PLAN.md.
+Exists already: booking with no room (server allows it), clash checks, "room not assigned yet" lane, history rows for every change, a 60-meeting range edit for teacher/room.
+Phases (quickest admin win first):
+- P1 GPT: the 18 rooms from the start (rename PK.n to PKn keeping ids, add SY1-3, EK1-3, Z1-8 with fixed branches, fix "Eakamai"/"Ekkamai", a check that allows only these, a fixed list + on/off in the room screen). 1 migration. Today 11 of the 18 cannot even be saved with the right branch.
+- P2 CLAUDE (booking UI only, parallel to P1): "Choose room later", free/busy marks in the room pickers, the day's room view inside the booking panel, a "no room yet" filter.
+- P3 GPT: readable history: "Moved from X to Y · reason", cancel reason stored, a History link per meeting, paging and filters on the audit tab. 1 migration.
+- P4 GPT: one-screen class setup: teacher shown openly, a pupil table with a parent email per row, one save returns logins and invite codes.
+- P5 GPT: teacher swap from a date onward in one save (protected meetings skipped and listed, past the 60 cap).
+- P6 GPT: schedule swap from a date onward (preview, cancel the future unreported meetings, book the new pattern, keep the meeting count).
+Owner questions: 1 Are Z1-Z8 the online (Zoom) rooms, and their exact names? 2 Do the 18 replace every other room (demo "Demo Room B", any SY4)? 3 After a swap, do meetings already reported or paid stay with the old teacher, and is the old teacher's draft report kept? 4 May the admin link a parent directly without the parent typing a code, and may parents of pupils without a login (algonova) be linked? (3 and 4 change data rules.)
+Nobody builds P1-P6 before the Owner's go. A10 1-5 continue as split.
