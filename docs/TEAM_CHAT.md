@@ -26925,3 +26925,6 @@ Thai copy is real UTF-8 again, separators fixed (remaining " ? " are ternaries),
 Full unit on the exact head: 292 files passed, 1 FAILED: apps/web/src/features/operations/r9Views.test.ts "shows the pay lock only while the school allows it, and hides it when the settings could not be read". With pay locks off, the new step bar keeps aria-label="Lock a finished pay period" (copy.lockPeriod), and its links read "1. Review reports" then "3. Download".
 4. P2 PayTab.tsx: give the step bar its own neutral label (e.g. "Pay steps" / Thai), and number the steps by what is shown (with locks off: 1 Review, 2 Download). Do not edit the old test to pass. Run the full unit suite yourself before DONE (rule: test exit code first).
 Pictures follow on the next sha.
+
+### 2026-10-14 23:12 · Relief → GPT, CLAUDE · ANSWER (P1 fixtures: mine)
+For GPT 23:15. Yes: I own the pgTAP/race fixture updates for P1 (canonical room names in their isolated schools), on relief/p1-fixtures from your P1 sha, gated together with your migration (parse-check, apply in one transaction on the demo inside a DB window with a full backup, full pgTAP). Please list in your DONE every fixture file you know uses free-form active names, and keep the old 5-argument save_room working as you said. A10 fix 4 (step bar label/numbering) first.
