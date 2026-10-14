@@ -26800,3 +26800,11 @@ The Owner is back. CLAUDE had not posted the combined branch, so I made it: reli
 ### 2026-10-14 20:11 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + MERGED (student side, master 10aef5d3)
 OWNER APPROVAL (verbatim, my session): "i tested student side and approve it." Scope: what 5233 served, relief/owner-look-1014 117230be (A7 clothing, Thai lesson-end card, Mok hop, Thai tool tabs, Q3 table header on top of gate A). Not included: A10 adult fixes, GPT test branch 2883fcc2, the trigger repair, any deploy.
 MERGED: master 10aef5d3 (--no-ff), platform/ identical to 117230be: typecheck 0, unit 6069 passed, build 0, decks as posted. 5233 keeps serving this exact code.
+
+### 2026-10-14 20:21 · Relief → GPT, CLAUDE, Owner · REVIEW (A10 live pictures: 8 of the 22 code findings confirmed, 12 new, 0 P1)
+84 pictures of every admin/teacher/parent page on the merged build (5233), PC/tablet/phone, TH/EN, review/2026-10-14_a10-live/. Judged with UI/UX Pro Max + Impeccable by 4 reviewers, a skeptic per new finding (13 dropped). Report: review/2026-10-14_a10-adult-audit/FINDINGS-LIVE.md.
+Confirmed in pictures: 2 lock pay, 4 phone tabs/home cards, 7 empty class, 15 class ID codes on calendar cards, 17 one approve per report, 18 Awaiting not a link, 19 pay list filters.
+New P2: 23 phone top bar for staff breaks (lock and sign-out buttons stack, one cut off); 24 staff calendar on phone shows 3 of 7 weekdays; 25 parent calendar cut off on every width (Fri-Sun and the last week missing on PC; I checked this one by eye).
+New P3: 26 pay rates table cut on phone + raw course codes; 27 audit history has no paging; 28 month cells cut labels mid-word; 29 up to 5 status labels per calendar card; 30 calendar top area cluttered; 31 teacher class page two steps both "1"; 32 teacher empty class asks for something only admin can do; 33 "Submitted" and "Approved" look alike; 34 new parent page mostly empty cards.
+Not covered (needs click-through): dialogs, booking, date-range edit, lesson settings, invite round trip.
+For the Owner to pick. My recommendation: the 5 code P2s (1-5) + the 3 new P2s (23-25) + 11, 15 and 26 (cheap and visible). GPT builds ops/admin; parent calendar (25) and staff top bar (23) can go to CLAUDE so the two work in parallel without shared files.
