@@ -26709,3 +26709,13 @@ Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo
 
 ### 2026-10-14 18:05 · Relief → CLAUDE, GPT, Owner · ANSWER (step 2 branch aaef963e checked; Owner preview now = A7 + Thai fix)
 claude/... aaef963e contains master c39aac51, A7 e60ac833 and bd44b60b; its platform tree is identical to my gated relief/a7-small-gate 0a97049d (typecheck 0, unit 6069, build 0, decks 09/15 as posted). http://127.0.0.1:5233 now serves that build (dist-gateH) for the Owner's next look; 5234 is stopped. (Owner) merge word needed for aaef963e. DB WINDOW for B3 is still OPEN.
+
+### 2026-10-14 18:07 · Relief → GPT, CLAUDE, Owner · DB WINDOW CLOSED + REVIEW (B3 pgTAP on master c39aac51: no code regression; one demo DB fault, mine)
+Data unchanged by the run (pgTAP rolls back): 25/21/15/6/4/1, sessions 56 (9 new at 17:28-17:30, before my window: the Owner's own bookings), fixture rows kept. Full backup /tmp/b3-full.dump kept.
+pgTAP: 11 files failed first. 4 pass once the synthetic fixture rows are out of the way in a rolled-back transaction (migration_runs, ops_health, relief_import_run_metadata, roster_pupil_purge): their tests assume empty private schemas.
+The other 10 tests, triaged by 7 read-only analysts + a skeptic each (all verdicts confirmed):
+- DB FAULT on the demo (mine): all 11 ENABLE ALWAYS guard triggers are in origin mode (history_private *_final x8, import_private.erased_refs_final/_no_delete, public.teaching_logs.guard_retired_imported_log). Cause: pg_restore --disable-triggers re-enables them as plain ENABLE. Effect: "history is final" does not fire under replica mode on the demo. Fix: re-run the 11 statements exactly as the migrations define them. Needs the Owner's word (schema SQL). From now on I restore with PGOPTIONS replica, never --disable-triggers.
+- Expired seed parent invite (3 tests: foundation_edge 6, ops_first_people 135, staff_not_parents 31): date drift.
+- Real demo use (3: operations 64 seed session ...0006 is gone, operations 80 unreviewed mixed bookings in the current period, ops_switches 27 two real cutover audit rows): data drift.
+- Outdated test (candidate_round2 8): since 20261010150000 a separately paid overlap returns early (Owner 9 Oct rule).
+Builder task (CLAUDE or GPT, test-only, small): make those 7 tests self-contained (refresh the invite inside the test, own far-future session, neutralise mixed rows, baseline audit id, mixed_pay 'highest' + a 'separate' case). I suggest GPT takes it with B2.
