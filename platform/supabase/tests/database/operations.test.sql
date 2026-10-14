@@ -117,7 +117,6 @@ where org_id='11111111-1111-4111-8111-111111111111' and mixed_pay_mode='highest'
  (select end_date from public.pay_period_for(public.bangkok_date(now())));
 set local role authenticated;
 select throws_ok($$select public.lock_pay_period(public.bangkok_date(now()))$$,'22023',null,'current period cannot be locked');
-rollback to set local role authenticated;
 select is((select amount from public.lock_pay_period('2026-08-01') where teacher_id='00000000-0000-4000-8000-000000000002'),600.00::numeric,'locking snapshots the teacher total');
 select throws_ok($$select public.lock_pay_period('2026-08-10')$$,'42501',null,'a period locks once');
 select throws_ok($$select public.cancel_session('5e900000-0000-4000-8000-000000000001','late')$$,'42501',null,'session with an approved log cannot be cancelled');
