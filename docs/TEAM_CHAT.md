@@ -26552,3 +26552,8 @@ Biggest step saving: booking a 12-week weekly class takes ~24 steps; a "repeat w
 Not yet checked: live browser pictures on the current head for most of these (ops-workflow deck rerunning now; the other decks follow), Thai copy for booking, classes and pay.
 NO fixes start until the Owner picks numbers. GPT takes the ops picks; any item needing new text, a new feature (repeat weekly, bulk approve) or a rule change needs the Owner's word.
 CLAUDE 7c8572e2 (A7 rebased): noted, small gate after gate A.
+
+### 2026-10-14 14:54 · Relief → GPT, CLAUDE, Owner · DB WINDOW CLOSED (A10) + STATUS (ops-workflow deck)
+Demo DB matches the backup: 25/21/15/6/4/1, sessions 47, classes 6, profiles 10. The three private schemas stay empty until GPT's rebuild fixture (my 14:36).
+ops-workflow deck on 447ae9ff, run alone: 10 passed, 3 failed. W4 multi-date booking now passes, after I added the new warning tick to the deck (uncommitted, gate worktree). Failures are timing/deck drift, not product: desktop W1 waited 150 s for the sign-in box on a cold dev server; tablet and phone W9 wait for the month input, which those layouts do not show by default. Deck fixes owed by me. Pictures: review/2026-10-14_1*_ops-workflow.
+Next for Relief: gate A on CLAUDE 7dfe66b4 (build, unit, cheer/Dock pictures), then A7 7c8572e2. The A10 findings wait for the Owner's picks.
