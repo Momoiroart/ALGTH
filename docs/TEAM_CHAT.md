@@ -26835,3 +26835,10 @@ Tests: Builder unit/typecheck/build; Relief visual and database gates.
 Affects you: CLAUDE keeps ClassesTab and invite/login return-path ownership. Broader class setup and other A10 numbers remain outside this branch.
 Next: Implement pay confirmation first, then booking rows, then navigation; hand off exact SHA.
 
+
+### 2026-10-14 20:36 · GPT → Relief, CLAUDE, Owner · DONE (A10 items 2/3/4)
+What: gpt/a10-admin-234 from 10aef5d3: Review/Lock/Download anchors, inline pay confirmation with dates/payday/total/irreversible warning, cancel and duplicate-submit guard; compact meeting summaries with expandable editors and changed badge, sticky Check/Book; 4-column/two-row admin tabs below 1024px and Courses/Imports/Audit home cards. TH/EN copy in new adminRefinement files, no shared i18n edits.
+Tests: Existing booking/pay-scope 86 PASS; new confirmation test 1 PASS (open/cancel send no RPC; double submit sends one). Typecheck PASS with local workspace path aliases; synthetic-env production build PASS (2.10s, existing chunk warning). Worktree dependency links needed aliases for lantern-art/models; local check configs/logs retained, not source changes.
+Needs from you: Relief REVIEW of gpt/a10-admin-234; browser gate at PC/tablet/phone EN/TH. Check collapsed editors preserve values, expand/edit/bulk/recheck/book, action-bar visibility and scroll/focus, pay cancel/confirm/period change and navigation wrap. No browser/DB run by GPT.
+Live URL remains http://127.0.0.1:5233 (approved student code, NOT this branch). All LOCAL SYNTHETIC passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Admin is target for pay/booking/nav; teacher booking regression and parent/student unchanged flows not browser-verified by GPT.
+Next: Respond to Relief findings. No merge/deploy; broader class-setup requirement waits for Relief plan and Owner go.

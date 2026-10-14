@@ -2676,3 +2676,10 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 
 - 18:19 follow-up: gpt/b2-test-isolation 2883fcc2 fixes Relief's SQL syntax finding (one-line deletion). Relief passed five files: 8+147+39+102+30 assertions; operations rerun pending. No SQL executed by GPT; preview/accounts unchanged from B2 handoff above.
 
+
+### 2026-10-14 GPT A10 approved items 2/3/4
+- Done candidate: gpt/a10-admin-234 implements pay confirmation, compact booking editors/sticky actions, phone admin navigation/home shortcuts. No database changes.
+- Checks: 87 focused unit tests pass; typecheck with local workspace aliases and synthetic-env build pass. Relief visual/interaction gate pending; no merge/deploy.
+- Preview remains http://127.0.0.1:5233 approved student build, not A10 candidate. Synthetic accounts/password and inspection scope in TEAM_CHAT 20:36.
+- Left: Relief review; broader class setup remains planning only.
+
