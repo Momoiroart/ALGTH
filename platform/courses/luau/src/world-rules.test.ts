@@ -32,7 +32,7 @@ describe('the Luau world on the shared stage rules', () => {
     // Before the state effect, so the step's new colour tweens in; null (the replay over) eases the camera home.
     expect(world).toMatch(/useEffect\(\(\) => \{ api\.current\?\.beat\(focus\?\.object \?\? null\); \}, \[focus\?\.step, focus\?\.object\]\);\s*useEffect\(\(\) => \{ api\.current\?\.update\(state, selected\); \}/);
     const playground = source('./LessonPlayground.tsx');
-    expect(playground).toContain(' focus={replay&&replayChange?{object:replayChange.object,step:replay.step}:null}/>');
+    expect(playground).toContain(' focus={replay&&replayChange?{object:replayChange.object,step:replay.step}:null} verdict={worldVerdict} running={busy}/>');
     expect(playground).toContain("useEffect(()=>{if(replay)cue('place');},[replay?.step,replay?.total]);");
   });
   it('the builder is our own explorer (the Owner chose look B, 16:51), not the blocky Roblox-like figure', () => {
@@ -45,13 +45,13 @@ describe('the Luau world on the shared stage rules', () => {
   });
   it('the explorer is GPT\'s rigged model (the Owner 12 Oct: "use more effort than just sphere"), the figure only its fallback', async () => {
     const world = source('./components/World.tsx');
-    expect(world).toContain("const EXPLORER_URL = new URL('./assets/explorer.glb', import.meta.url).href;");
+    expect(world).toContain("const EXPLORER_URL = SHARED_MODEL_URLS.traveller;");
     expect(world).toContain('loadWorldAsset(EXPLORER_URL, abort.signal)');
     // The figure hides only once the model has loaded; a failed load keeps it.
     expect(world).toContain('for (const child of figure) child.visible = false;');
     expect(world).toContain('.catch(() => { /* the figure stays */ });');
     // Walk while walking, run while a run moves it, else idle; the clips advance with the quiet life (still with reduced motion).
-    expect(world).toContain("const want: Clip = walking ? 'walk' : running ? 'run' : 'idle';");
+    expect(world).toContain("const want: Clip = strolling || crossing ? 'walk' : running ? 'run' : 'idle';");
     expect(world).toMatch(/const ambient = \(now: number\) => \{\s*if \(motion\.matches\) return false;/);
     // A late load after unmount is freed, and the model is freed with the world.
     expect(world).toContain('if (disposed) { disposeWorldAsset(gltf.scene); return; }');
@@ -60,7 +60,7 @@ describe('the Luau world on the shared stage rules', () => {
     const { createHash } = await import('node:crypto');
     const provenance = JSON.parse(source('./components/assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
     for (const [name, pin] of Object.entries(provenance.files)) {
-      const bytes = readFileSync(new URL(`./components/assets/${name}`, import.meta.url));
+      const bytes = readFileSync(new URL(name === 'explorer.glb' ? '../../../packages/lantern-art/assets/models/explorer.glb' : `./components/assets/${name}`, import.meta.url));
       expect(bytes.length, name).toBe(pin.bytes);
       expect(createHash('sha256').update(bytes).digest('hex'), name).toBe(pin.sha256);
     }

@@ -10,8 +10,8 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import dockPlate from '../../auth/journey/assets/island-world-r12/dock.webp?url';
 import './dock.css';
 
-export function DockHero({ friend, avatar, lines, t, children }: {
-  friend: 'wun' | 'tumtum' | 'tao'; avatar?: ExplorerAvatar; lines: string[]; t: StudentCopy; children: ReactNode;
+export function DockHero({ friend, avatar, lines, t, children, earned = false }: {
+  friend: 'wun' | 'tumtum' | 'tao'; avatar?: ExplorerAvatar; lines: string[]; t: StudentCopy; children: ReactNode; earned?: boolean;
 }) {
   const prefs = useDevicePrefs();
   const root = useRef<HTMLElement>(null), host = useRef<HTMLDivElement>(null), scene = useRef<DockScene | null>(null);
@@ -37,12 +37,12 @@ export function DockHero({ friend, avatar, lines, t, children }: {
     let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(() => {
       void import('./scene').then(module => {
         if (cancelled || !host.current) return;
-        try { mounted = module.mountDock(host.current, friend, () => { if (!cancelled) setReady(true); }, () => { if (!cancelled) setFailed(true); }); scene.current = mounted; }
+        try { mounted = module.mountDock(host.current, friend, () => { if (!cancelled) setReady(true); }, () => { if (!cancelled) setFailed(true); }, earned); scene.current = mounted; }
         catch { if (!cancelled) setFailed(true); }
       }).catch(() => { if (!cancelled) setFailed(true); });
     }); });
     return () => { cancelled = true; cancelAnimationFrame(frame); mounted?.dispose(); scene.current = null; };
-  }, [calm, friend, failed]);
+  }, [calm, friend, failed, earned]);
   useEffect(() => { scene.current?.setPaused(!lifeMoving); }, [lifeMoving, ready]);
   useEffect(() => {
     if (!moving || lines.length < 2) return;

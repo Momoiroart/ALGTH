@@ -14,7 +14,7 @@ import type { DirectorStage } from './beat.ts';
 import { gardenWindowStart, windowSpot, windowPlots, windowBeds, GARDEN_WINDOW_SIZE } from './gardenLayout.ts';
 import { createStage } from './stage3d.ts';
 import { buildGardenWorld, FIELD_CLEAR, pathDistance, softTexture } from './gardenWorld.ts';
-import { createMok, createMokModel, type MokFace } from './mok3d.ts';
+import { createMokModel, type MokFace } from './mok3d.ts';
 import { CharacterMotion, tumtumMotionClips } from '@algorithmics/stage3d/character-motion';
 import { createGardenActivity } from './gardenActivity.ts';
 
@@ -30,6 +30,8 @@ export interface Garden3D {
   replay(row: number | null): void;
   /** The finale after a saved pass (motion plan §3, results 2): the lantern posts light along the path and Tumtum waves. */
   finale(): void;
+  /** A round finished right (GameStage's cheer, at that round's react): Tumtum jumps with a spin and waves, Mok and the lantern join. */
+  cheer(): void;
   /** Where the child's pointer is across the island (-1 left to 1 right; 0 when it leaves): Tumtum turns a little toward it. */
   gaze(x: number): void;
   /** A tap on Tumtum (the count so far): a hop, and every third a spin. Never tied to an answer; ignored during a beat. */
@@ -115,7 +117,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   const haloMat = new THREE.SpriteMaterial({ map: soft, color: 0xffb656, transparent: true, opacity: 0.75, depthWrite: false, blending: THREE.AdditiveBlending });
   // Filled after the model loads; declared here so a failed load can still dispose everything (review: TDZ in the catch).
   let fogSprites: THREE.Sprite[] = [];
-  let mokFace: ReturnType<typeof createMok> | undefined; let mokModel: THREE.Object3D | null = null;
+  let mokFace: ReturnType<typeof createMokModel> | undefined; let mokModel: THREE.Object3D;
   // Filled once the model is in: freed on dispose (the parsed GLB is shared by later mounts and is not freed here).
   let mixerRef: THREE.AnimationMixer | undefined; let tumtumRef: THREE.Object3D | undefined; let outlineRef: THREE.Material | undefined;
   // The look-again stake's board: a drawn "?" (the Owner 10:03 saw a blank white plane), wood on the other faces.
@@ -135,7 +137,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   // Both are GPT's reworked characters-r2 (the Owner 12 Oct: one reworked version everywhere), parsed once per page
   // (cast3d loadModel, with KTX2 textures). Authored-mode cast failure returns the whole scene to its flat fallback.
   let gltf: Awaited<ReturnType<typeof loadModel>>;
-  try { [gltf, mokModel] = await Promise.all([loadModel(urls.tumtum, stage.renderer), loadModel(urls.mok, stage.renderer).then(each => each.scene, error => { if (urls.environment || urls.activity) throw error; return null; })]); } catch (error) { dispose(); throw error; }
+  try { [gltf, mokModel] = await Promise.all([loadModel(urls.tumtum, stage.renderer), loadModel(urls.mok, stage.renderer).then(each => each.scene)]); } catch (error) { dispose(); throw error; }
   // A clone per mount (the phone's pinned copy mounts its own scene): the parsed model and its clips are shared.
   const tumtum = cloneSkinned(gltf.scene); tumtum.scale.setScalar(SIZE); stage.scene.add(tumtum);
   const outline = new THREE.MeshBasicMaterial({ color: LINE, side: THREE.BackSide });
@@ -187,6 +189,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   const motion = new CharacterMotion(tumtum, tumtumMotionClips(gltf.animations));
   mixerRef = motion.mixer; tumtumRef = tumtum; outlineRef = outline;
   const actions = { idle: 'idle', plant: 'plant', fits: 'fits', look: 'look', wave: 'wave' } as const;
+  // The celebration clip (GPT's gpt/tumtum-celebrate: arms raised, no root move) when the model carries it; else the wave.
+  const hasCelebrate = gltf.animations.some(clip => clip.name === 'celebrate'); const cheerClip = hasCelebrate ? 'celebrate' : actions.wave;
   let playing: string | null = null;
   // His blink every few seconds, and the happy squint for a moment after a fitting answer (set at the react).
   let blinkClock = 0; let happyUntil = 0;
@@ -198,7 +202,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   };
   // The mark updates immediately. Its gesture waits for the hand to leave the soil, so a checked value
   // never cuts the gardener from the bottom of his crouch straight into the middle of a jump.
-  let pendingReaction: string | null = null; let waveNext = false; let gestureRun = 0;
+  let pendingReaction: string | null = null; let waveNext = false; let gestureRun = 0; let cheeredUntil = 0;
   const play = (action: string, fade = .28, restart = false) => {
     if (playing === actions.plant && !motion.finished && action !== actions.plant) { pendingReaction = action; return; }
     if (action === playing && !restart) return;
@@ -209,7 +213,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   };
   const advance = (dt: number) => {
     motion.advance(dt);
-    if (motion.finished) { const next = pendingReaction ?? (waveNext ? actions.wave : actions.idle); pendingReaction = null; waveNext = false; play(next, .3); }
+    // A queued reaction plays first and the all-correct wave stays queued behind it (it used to be thrown away here, so
+    // the happy pose at the finish never played: the Owner 13 Oct).
+    if (motion.finished) { const next = pendingReaction ?? (waveNext ? cheerClip : actions.idle); if (!pendingReaction) waveNext = false; pendingReaction = null; play(next, .3); }
   };
   play(actions.idle, 0);
   // The idle clip runs at the stage's 24 fps idle cap.
@@ -229,7 +235,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     sprite.position.set(x, y, z); sprite.scale.set(size, size * 0.62, 1); sprite.userData.x = x; sprite.userData.size = size; fogBank.add(sprite); return sprite;
   });
   // Mok (mok3d.ts): a cloud with a face that blinks, smiles, goes "whoa" when a fitting answer blows his fog back.
-  mokFace = mokModel ? createMokModel(mokModel, toon, stage.look === 'cel' ? 0.1 : 0.3) : createMok(toon); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
+  // One Mok everywhere: the reworked model (no code-drawn stand-in; a failed load hands back to the flat garden).
+  mokFace = createMokModel(mokModel, toon, stage.look === 'cel' ? 0.1 : 0.3); const mok = mokFace.group; mok.position.set(1.45, 0.95, 0.75); fogBank.add(mok);
   stage.shadow(mok, 0.5);
   // Wun's lantern: the one pointer (plan §2.2, G4), a 3D paper lantern floating over the plot in focus.
   const lantern = new THREE.Group(); root.add(lantern);
@@ -342,6 +349,10 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     const neighbour = tumtumRow >= 0 && Math.abs(row - tumtumRow) === 1;
     tumtumRow = row;
     const start = performance.now();
+    // (a) A tap or focus: he walks to the next plot (the rig's own walk clip), not a slide in his idle pose.
+    if (neighbour && playing === actions.idle) play('walk', .12, true);
+    // (a) Mok peeks at the plot in focus.
+    if (!lifted && mok) nudge(mok, 0.05, 240);
     if (neighbour) {
       stage.animate((_, now) => { if (id !== moveId) return false; const t = Math.min(1, (now - start) / PUFF_MS); const eased = t * t * (3 - 2 * t); tumtum.position.lerpVectors(from, to, eased); tumtum.position.y = to.y + Math.sin(t * Math.PI) ** 2 * .035; return t < 1; });
     } else {
@@ -364,6 +375,43 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   let fogShown = FOG_OPACITY; let firstFog = true; let fogRest: { x: number; z: number; opacity: number } | null = null; let tumbleId = 0;
   // Mok tumbles back in his fog for a moment (his own run, so the fog's next ease never cuts it).
   const tumble = () => { const id = ++tumbleId; const start = performance.now(); stage.animate((_, now) => { if (id !== tumbleId) return false; const t = Math.min(1, (now - start) / 620); mok.rotation.z = Math.sin(t * Math.PI * 2) * 0.25 * (1 - t); return t < 1; }); };
+  // A small squash that returns to rest (A9): Mok leaning in to watch, Wun's lantern answering a beat.
+  const nudges = new Map<THREE.Object3D, number>();
+  const nudge = (object: THREE.Object3D, amount: number, ms: number) => {
+    const id = (nudges.get(object) ?? 0) + 1; nudges.set(object, id); const base = object.scale.x; const start = performance.now();
+    stage.animate((_, now) => { if (nudges.get(object) !== id) return false; const t = Math.min(1, (now - start) / ms); const k = Math.sin(t * Math.PI) * amount; object.scale.set(base * (1 + k), base * (1 - k * 0.6), base * (1 + k)); if (t >= 1) object.scale.setScalar(base); return t < 1; });
+  };
+  // The celebration (the Owner 14 Oct: "when you got sequence right no celebration from character"): Tumtum jumps on the
+  // spot, `times` in a row, and lands where he stood (with a full turn only while the model has no celebrate clip, so the
+  // clip's raised arms are never turned away). His own run, so a poke or a move ends it cleanly.
+  let cheerId = 0;
+  const cheerJump = (times: number) => {
+    const id = ++cheerId; const start = performance.now(); const turn = tumtum.rotation.y; const ms = 520 * times;
+    stage.animate((_, now) => {
+      if (id !== cheerId) return false;
+      const base = standAt(tumtumRow).y; const t = Math.min(1, (now - start) / ms);
+      tumtum.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * 0.42; if (!hasCelebrate) tumtum.rotation.y = turn + t * Math.PI * 2 * times;
+      if (t >= 1) { tumtum.position.y = base; tumtum.rotation.y = turn; }
+      return t < 1;
+    });
+  };
+  // The sky clears (goal reached, or a saved pass): the fog drifts down and away, the sun comes up behind the garden (cel
+  // look), slower than the fog leaves, and the view looks up to it with Tumtum still in frame. A calm staged finish.
+  const liftSky = () => {
+    lifted = true; fogGen++; moodOf('away'); const gen = ++liftGen; const start = performance.now();
+    stage.animate((_, now) => {
+      if (gen !== liftGen) return false;
+      const t = Math.min(1, (now - start) / 1200);
+      fogSprites.forEach(each => { each.material.opacity = fogShown * (1 - t); each.scale.x = each.userData.size * (1 + t * 0.4); });
+      mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
+      return t < 1;
+    });
+    stage.mood(1, 2400);
+    if (living) { stage.tilt(0.16, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
+    return { gen, start };
+  };
+  // A saved pass keeps the garden's finale (the sky stays clear) whatever the table shows afterwards.
+  let passed = false; let encore: ReturnType<typeof setTimeout> | undefined;
   const fogTo = (to: { x: number; z: number }, opacity: number, push: boolean) => {
     if (firstFog) { firstFog = false; fogBank.position.set(to.x, 0, to.z); fogShown = opacity; fogRest = { x: to.x, z: to.z, opacity }; fogSprites.forEach(each => { each.material.opacity = opacity; }); return; }
     // The same resting place and no push: let whatever is playing finish (a later update must not cut a push short).
@@ -528,19 +576,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
-        lifted = true; fogGen++; moodOf('away'); if (phase === 'react') waveNext = true; else play(actions.wave); const gen = ++liftGen; const start = performance.now();
-        // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
-        stage.animate((_, now) => {
-          if (gen !== liftGen) return false;
-          const t = Math.min(1, (now - start) / 1200);
-          fogSprites.forEach(each => { each.material.opacity = fogShown * (1 - t); each.scale.x = each.userData.size * (1 + t * 0.4); });
-          mok.position.x = 1.45 + t * 2.4; mok.scale.setScalar(Math.max(0.01, 1 - t * 0.7)); fogBank.position.y = t * 0.8;
-          return t < 1;
-        });
-        // With the fog gone the sun comes up behind the garden (cel look), slower than the fog leaves.
-        // The view looks up to the clear sky as it rises.
-        stage.mood(1, 2400);
-        if (living) { stage.tilt(0.3, 1800); stage.animate((_, now) => { if (gen !== liftGen) return false; const t = Math.min(1, (now - start - 300) / 2200); living?.revealSun(Math.max(0, t)); return t < 1; }); }
+        if (phase === 'react') waveNext = true; else play(cheerClip); cheerJump(2); const { gen, start } = liftSky();
         const grown = open.filter(each => rounds.get(each.row)?.sprout);
         if (activity) { finaleActivity = activity.batch('lantern', grown.length); lanterns.add(finaleActivity.root); }
         grown.forEach((each, k) => {
@@ -550,7 +586,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
           const at = start + 400 + k * 250;
           stage.animate((_, now) => { if (gen !== liftGen) return false; if (now < at) return true; const t = Math.min(1, (now - at) / 900); if (lantern) { lantern.visible = true; lantern.position.y = .6 + t * 1.6; } else batch?.set(k, each.spot.x, .6 + t * 1.6, each.spot.z); return t < 1; });
         });
-      } else if (goal !== 'reached' && goal !== 'held' && lifted) {
+      } else if (goal !== 'reached' && goal !== 'held' && lifted && !passed) {
         lifted = false; liftGen++; waveNext = false; stage.mood(thin * 0.75, 600); if (living) { living.revealSun(0); stage.tilt(0, 600); } fogBank.position.y = 0; mok.position.x = 1.45; mok.scale.setScalar(1); moodOf('calm');
         fogSprites.forEach(each => { each.material.opacity = fogShown; each.scale.set(each.userData.size, each.userData.size * 0.62, 1); }); finaleActivity?.dispose(); finaleActivity = undefined; lanterns.clear();
       }
@@ -588,10 +624,14 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
         // The pose phrase keeps its full reach/contact/recovery duration; scoring
         // can complete sooner and its reaction waits for the neutral pose.
         play(actions.plant, .2, true);
+        // (b) Mok leans in to watch and the lantern dips over the plot: the same for any value.
+        if (!lifted) nudge(mok, 0.08, 320); nudge(lantern, 0.12, 300);
         stage.animate(() => phase === 'act' && performance.now() - started < (act === 'work' ? 360 : 480));
       } else if (phase === 'react') {
         // The react, by the mark only: a happy jump for fits, a head scratch for look again; otherwise he stands back up.
-        if (director.verdict === 'fits') { play(actions.fits); happyUntil = phaseAt + 1100; } else if (director.verdict === 'look') { play(actions.look); if (!lifted) { moodOf('happy'); whoaUntil = performance.now() + 900; } } else play(actions.idle, 0.3);
+        // (c), (d) the lantern answers the mark: a bright swell for fits, a small flicker for look again.
+        if (director.verdict === 'fits') nudge(lantern, 0.3, 420); else if (director.verdict === 'look') nudge(lantern, 0.1, 260);
+        if (director.verdict === 'fits') { if (performance.now() >= cheeredUntil) play(actions.fits); happyUntil = phaseAt + 1100; } else if (director.verdict === 'look') { play(actions.look); if (!lifted) { moodOf('happy'); whoaUntil = performance.now() + 900; } } else play(actions.idle, 0.3);
         const started = phaseAt;
         stage.animate(() => phase === 'react' && performance.now() - started < 240);
       }
@@ -614,8 +654,19 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       });
     },
     finale() {
+      // The lesson's end (Relief 15:34: nothing showed 2.8 s after a pass sent from a half-empty table): the sky clears as at
+      // the goal, the posts light, and Tumtum celebrates twice with three then two jumps, about 3.5 s in all.
+      passed = true; if (!lifted) liftSky();
       scenery.celebrate();
-      play(actions.wave, .3, true);
+      pendingReaction = null; playing = actions.idle; play(cheerClip, .3, true); waveNext = true; cheerJump(3);
+      const id = cheerId; if (encore) clearTimeout(encore); encore = setTimeout(() => { if (id === cheerId) cheerJump(2); }, 2100);
+    },
+    cheer() {
+      // The round's cheer starts now, within the 900 ms beat (Relief 07:48: it came 1.5 s late behind the planting and the
+      // box's own happy jump): it cuts the plant short with a soft fade and drops the queued fits, which it replaces.
+      pendingReaction = null; waveNext = false; playing = actions.idle; play(cheerClip, .25, true); cheeredUntil = performance.now() + 900;
+      cheerJump(1); nudge(lantern, 0.3, 420);
+      if (!lifted) { moodOf('happy'); nudge(mok, 0.14, 420); whoaUntil = performance.now() + 900; }
     },
     replay(row) {
       const redraw = () => { if (lastWorld && lastDirector) api.update(lastWorld, lastDirector); };
@@ -651,7 +702,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       const t = tumtum.position;
       stage.focus(new THREE.Vector3(t.x * 0.6 + fogAt.x * 0.4, 0.3, t.z * 0.6 + fogAt.z * 0.4), true, 0.7);
     },
-    dispose() { if (dwell) clearTimeout(dwell); replayGen++; dispose(); },
+    dispose() { if (dwell) clearTimeout(dwell); if (encore) clearTimeout(encore); replayGen++; cheerId++; dispose(); },
   };
   // A probe or a step down that lands on Low after the build drops the outline copies, three fog puffs and the world's
   // extras, as a Low build leaves them out (Relief 14:37 P3).

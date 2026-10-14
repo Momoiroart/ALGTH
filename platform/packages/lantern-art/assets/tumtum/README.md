@@ -1,3 +1,17 @@
+# Revised r2 flat-Garden sprite return ? 13 October 2026
+
+The seven runtime WebP files (six sheets and poster) now come from the **current r2 Tumtum**, not the historical G1 model described below. The unchanged atlas rectangles, 65 frame samples and Director durations preserve the existing flat Garden integration. `manifest.spriteSource` and `r2-verification.json` pin the exact revised source.
+
+`r2_render.py` renders the decoded shipped model and its existing idle/plant/fits/look actions. Dig and plant split the planting action at the same pose; drip uses its neutral tending gesture. The torso bow is softened to 25% for flat readability under the hat, while the arm/tool action stays intact. The revised source identity, geometry, paint and rig are unchanged. Every finite final frame equals the idle poster, and dig end equals plant start byte-for-byte before encoding. No success cue is embedded in the neutral actions.
+
+Reproduce with Blender: decode `apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb` using `scripts/art/characters-r2/decode_for_inspection.mjs`, then run `r2_render.py --file <decoded.glb> --out <frames> --size 192 --manifest packages/lantern-art/assets/tumtum/manifest.json`. Pack with `python scripts/art/tumtum/r2_pack.py --frames <frames> --assets packages/lantern-art/assets/tumtum --source apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb`.
+
+Builder checks cover frame containment, the five exact pose joins, source hash and the existing 600 KB sprite budget. These offline renders are not the Relief application gate. Historical `tumtum.glb`, `.blend`, turnarounds and their metadata below remain until Claude's A8 cleanup; the new sheets do not use them. Lite/reduced motion uses the revised still supplied by Claude A5.
+
+---
+
+## Historical G1 source record (superseded for sprite runtime)
+
 # Tumtum G1 — model and matched sprite assets
 
 Builder: GPT. This is the one-character spike assigned by Relief on 10 October 2026 at 23:13. **Identity acceptance and renderer choice remain Owner gates.** The approved flat `FriendArt` SVG master is unchanged. No Garden, Director, course evaluator, lesson data or authentication code changes are included.

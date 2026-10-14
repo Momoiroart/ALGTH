@@ -1,0 +1,16 @@
+{
+  "source": "courses/posn/src/components/scenes/garden-assets/activity-r12.glb",
+  "file": "apps/web/src/features/auth/journey/assets/island-world-r12/sprout.glb",
+  "sourceSha256": "1b98b5eb9f96d811aa2c8bef7e4fa494c828313d2524d8033c70c41d64e628aa",
+  "sha256": "20bd71caf63be4cf68bd1d239a57fff83bb93f28ad52e87a93063dc13ef7236d",
+  "bytes": 3312,
+  "triangles": 164,
+  "instances": 10,
+  "flags": [
+    "-cc",
+    "-kn",
+    "-vpf",
+    "-vnf"
+  ],
+  "nativeSource": "art/island-world-r12/garden-activity-authored.blend"
+}

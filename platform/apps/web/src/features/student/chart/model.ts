@@ -1,10 +1,11 @@
 import { countLessons, nextLesson, type MapLesson, type MapModule } from '../courseMapModel';
 import { moduleScene, type LearningScene } from './learningScenes';
 import type { ModelName } from '../../auth/journey/models';
+import { getCompanionProgress, type Companion } from './companionProgress';
 
 export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene;
   /** The islands drawn together as this stop (islandLooks.ts), a colour wash over them, and the stop's flag (cel look). */
-  cluster?: readonly ModelName[]; tint?: string; flag?: string };
+  cluster?: readonly ModelName[]; tint?: string; flag?: string; earned?: readonly Companion[] };
 /** Where each island of a cluster sits around the stop, and its scale (a cluster stays about one island's footprint and a half). */
 export function clusterSpot(count: number, index: number) {
   if (count <= 1) return { x: 0, z: 0, scale: 1 };
@@ -33,7 +34,8 @@ export function chartUnits(modules: MapModule[], lessons: MapLesson[]): ChartUni
   const current = nextLesson(lessons)?.moduleId;
   return modules.map(unit => {
     const count = countLessons(lessons.filter(lesson => lesson.moduleId === unit.id));
-    return { id: unit.id, total: count.total, done: count.completed, current: unit.id === current, scene: moduleScene(lessons.filter(lesson => lesson.moduleId === unit.id).map(lesson => lesson.slug)),
+    const progress = getCompanionProgress({ moduleId: unit.id, lessons });
+    return { id: unit.id, earned: progress.form === 'evolved' ? progress.companions : [], total: count.total, done: count.completed, current: unit.id === current, scene: moduleScene(lessons.filter(lesson => lesson.moduleId === unit.id).map(lesson => lesson.slug)),
       state: count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open' };
   });
 }
@@ -68,4 +70,24 @@ export class ChartChanges {
     if (this.scopes.size > 8) this.scopes.delete(this.scopes.keys().next().value!);
     return changes;
   }
+}
+
+/**
+ * Island signs that would sit on top of each other (a turned map lines the islands up) are pushed apart downward, in
+ * reading order, and the pile is lifted back if it passes `limit`. x, y in % of the map; a sign is about `width` wide
+ * and `height` tall. Signs that do not collide keep their place exactly.
+ */
+export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height = 10, limit = 82): T[] {
+  const placed = points.map((point, index) => ({ index, x: point.x, y: Math.min(limit, point.y) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < placed.length; i++) for (let k = 0; k < i; k++) {
+    const above = placed[k]!, sign = placed[i]!;
+    if (Math.abs(sign.x - above.x) < width && sign.y - above.y < height) sign.y = above.y + height;
+  }
+  // A pile pushed past the limit moves up as one, so its signs stay apart.
+  for (const sign of placed) {
+    const over = sign.y - limit; if (over <= 0) continue;
+    for (const each of placed) if (Math.abs(each.x - sign.x) < width && each.y <= sign.y) each.y -= over;
+  }
+  const y = new Map(placed.map(each => [each.index, each.y]));
+  return points.map((point, index) => ({ ...point, y: y.get(index)! }));
 }

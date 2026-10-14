@@ -53,18 +53,19 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
   });
   it('reads only the view the scene holds (letters, the child index, the Director-held mood), and places cars by position in the array alone', async () => {
     const renderer = read('./train3d.ts');
-    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts', './trainStation.ts', './trainWorld.ts']);
+    expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './gardenWorld.ts', './stage3d.ts', './trainWorld.ts']);
     const { carX } = await import('./train3d.ts');
     expect([0, 1, 2, 3].map(carX)).toEqual([0, 1.46, 2.92, 4.38].map(x => expect.closeTo(x, 6) as unknown as number));
     // The act is the same for every value: Tao's load and the crate with the child's text; the react reads the mood only.
     expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') { playTao('load', 2.2); loadCrate(slot, next.ticket); blinkLamp(slot, LAMP_SCAN, TICKET_MS); }");
     // The Owner 00:53/00:55: GPT's Meshy engine, open cart and station art (no roof slab, gold bar or code-made buildings);
-    // the station library (the Low one on Low) is placed and merged into one mesh on our paved platform.
+    // the station is the authored environment, required: no code-built island and no older station library behind it
+    // (Relief 13 Oct 21:23: no old version ships once a rework exists).
     expect(renderer).not.toMatch(/CUTS|CART_SKIP|ROOF|trimmed|station\.glb|IcosahedronGeometry\(0\.85|gatePosts|gateBeam/);
-    expect(renderer).toContain('loadModel(low ? urls.stationLow : urls.station, stage.renderer)');
-    expect(renderer).toContain('const art = mergeStationArt(library!); owned.push(art.geometry);');
-    expect(renderer).toContain('group.add(ground, new THREE.Mesh(art.geometry, painted(art.material)));');
-    expect(read('./TrainScene.tsx')).toContain("carriage: new URL('./island-assets/train-cart.glb', import.meta.url).href");
+    expect(renderer).not.toMatch(/mergeStationArt|buildGround|buildDusk|urls\.station|station-library|environment\?/);
+    expect(renderer).toContain("try { if (!urls.environment) throw new Error('train-environment-missing'); environment = mountTrainEnvironment(stage, await loadModel(urls.environment, stage.renderer)); }");
+    expect(read('./TrainScene.tsx')).not.toMatch(/station-library|stationLow/);
+    expect(read('./TrainScene.tsx')).toContain("carriage: SHARED_MODEL_URLS.carriage");
     // The Owner 22:1x: no lamp on the carts; a detector gate at the station that the car in play rolls into, its lamp and
     // strips blinking amber while it checks and green with the beep (coral for look again), the result held before the
     // next car rolls in; more scenery above Low.
@@ -73,7 +74,7 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     expect(renderer).toContain("hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS };");
     expect(renderer).toContain("gateState = blink ? (blink.color === LAMP_SCAN ? 'scan' : 'beep') : mark ?? '';");
     expect(read('./TrainScene.tsx')).toContain("useEffect(() => { if (stops > whistled.current && !quiet && want3d) cue('whistle'); whistled.current = stops; }, [stops]);");
-    expect(renderer).toContain("if (next.mood === 'fits') { if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS }; }\n        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; hold = { mark: 'look', until: performance.now() + JOLT_MS + HOLD_MS }; }");
+    expect(renderer).toContain("if (next.mood === 'fits') { if (!playTao('fits', 1)) taoNod(); if (!pulling) jolt(slot); lit.set(slot, 'fits'); hooks.cue = 'beep'; blinkLamp(slot, LAMP_FITS, JOLT_MS); hold = { mark: 'fits', until: performance.now() + JOLT_MS + HOLD_MS }; }\n        else if (next.mood === 'look') { lit.set(slot, 'look'); if (!pulling) rollBack(); playTao('timetable', 2); hooks.cue = 'look'; hold = { mark: 'look', until: performance.now() + JOLT_MS + HOLD_MS }; }");
     // The story (the Owner 18:40): box k = car k by layout; a stop reached (a round with no look again) pulls the train on.
     const scene = read('./TrainScene.tsx');
     // Relief 19:06: the beat follows the committed box (row, column, text) after Enter or Tab; stops count settled fitting
@@ -99,7 +100,9 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // Relief 19:59 P2 2: after a pull the round that left keeps no cargo, even while focus stays on it.
     expect(renderer).toContain('const gone = next.round === departed;');
     expect(renderer).not.toContain('world.position.x = STOP');
-    expect(renderer).toContain('if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }');
+    expect(renderer).toContain('departed = before.round; arrived = false; const due = cheerUntil; const id = ++pullWait;');
+    // A round's cheer comes first: the pull waits for it (Relief 14 Oct 07:31).
+    expect(renderer).toContain('if (performance.now() >= due) pullOn();');
     // The new train for a departed round lights nothing, not even the focused car (review of 27bfa41f).
     // TrainScene: a car's lantern is its box's mark (look again, else fits, else none).
     expect(scene).toContain("return marks.includes('look') ? 'look' as const : marks.includes('fits') ? 'fits' as const : '' as const;");
@@ -111,7 +114,8 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
   it('the cast is the Owner-approved model, byte-identical to its source and pinned by hash', () => {
     const provenance = JSON.parse(read('./island-assets/provenance.json')) as { files: Record<string, { bytes: number; sha256: string }> };
     for (const [file, pin] of Object.entries(provenance.files)) {
-      const bytes = readFileSync(new URL(`./island-assets/${file}`, import.meta.url));
+      const shared = file === 'train-engine.glb' ? 'engine.glb' : file === 'train-cart.glb' ? 'cart.glb' : null;
+      const bytes = readFileSync(new URL(shared ? `../../../../../packages/lantern-art/assets/models/${shared}` : `./island-assets/${file}`, import.meta.url));
       expect(bytes.length, file).toBe(pin.bytes);
       expect(createHash('sha256').update(bytes).digest('hex'), file).toBe(pin.sha256);
     }
@@ -127,7 +131,7 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect(scene).toContain('const on3d = want3d && roomy && names.length <= 4 && !failed;');
     expect(scene).toContain("void import('./meadow3d.ts')");
     // Relief 18:24/18:48: the act aims at the committed slime in every phase; 3D shows only once every slime is laid out.
-    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase };');
+    expect(scene).toContain('const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended, cheer, won: won || finale > 0 };');
     expect(scene).toContain('const shown3d = on3d && ready && !!layout && layout.slimes.length === names.length;');
     const renderer = read('./meadow3d.ts');
     expect(renderer).toContain('if (!layout.slimes.length) return;');
@@ -148,6 +152,37 @@ describe('the Longan Meadow in real 3D (v3 plan §2.3, P5)', () => {
     expect((renderer.match(/^import[^;]*;/gm) ?? []).map(line => line.match(/from '([^']+)'/)?.[1])).toEqual(['three', './beat.ts', './cast3d.ts', './dusk.ts', './gardenWorld.ts', './stage3d.ts', './meadowWorld.ts']);
     // The act delivers the entry (including output, which has no target slime); the react reads the mood only.
     expect(renderer).toContain("if (next.phase === 'act' && before?.phase !== 'act') deliver(next);");
-    expect(renderer).toContain("if (mood === 'fits') wun.play('count', { speed: 2.5 });\n      else if (mood === 'look') wobble(next.actor);");
+    // The react is by the mark only: a named reaction clip when the model carries it, else the nearest clip or a coded squash.
+    expect(renderer).toContain("if (mood === 'fits') { if (!playFirst(wun, ['fits'])) wun.play('count', { speed: 2.5 }); if (slime && !playFirst(slime.cast, ['fits'])) pop(slime.cast.root, 0.3, 320); }");
+    expect(renderer).toContain("else if (mood === 'look') { playFirst(wun, ['look']); if (!slime || !playFirst(slime.cast, ['look'])) wobble(next.actor); }");
+  });
+});
+
+// Gate A finding 1 (the Owner 14 Oct: "when you got sequence right no celebration from character"): a round finished right
+// reaches every scene's characters, and the lesson won or ended plays the big celebration.
+describe('the celebration when a round is right (A9, the fifth moment)', () => {
+  const read = (name: string) => readFileSync(new URL(name, import.meta.url), 'utf8');
+  it('the frame raises one cheer per round finished right, with the round sound, and hands it and the goal to the scene', () => {
+    const frame = read('../GameStage.tsx');
+    expect(frame).toContain('setCheer(count => count + 1); setCheering(true);');
+    expect(frame).toContain('cheer={cheer} won={won}');
+    expect(frame).toContain('data-cheer={cheering || won || undefined}');
+  });
+  it('Wun and the slimes, Captain Tao, and Tumtum with Mok each cheer for it; won counts as finished', () => {
+    const meadow = read('./meadow3d.ts'), train = read('./train3d.ts'), garden = read('./garden3d.ts'), scene = read('./GardenScene.tsx');
+    for (const source of [meadow, train]) {
+      expect(source).toContain('const finished = !!next.ended || !!next.won;');
+      expect(source).toContain('(next.cheer ?? 0) > (before.cheer ?? 0)');
+    }
+    expect(meadow).toContain("fitted(wun, 'celebrate', ROUND_CHEER_MS)");
+    expect(train).toContain("taoFitted('celebrate')");
+    expect(garden).toContain('cheerJump(1); nudge(lantern, 0.3, 420);');
+    // A remount never replays an old round's cheer.
+    expect(scene).toContain('if (cheer > cheered.current) view.current?.cheer(); cheered.current = cheer;');
+  });
+  it('the still scenes hold a mark for the cheer; the hop needs motion allowed and never plays in calm or Lite', () => {
+    const css = readFileSync(new URL('../../trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.trace-game[data-cheer]>.trace-game-scene:not([data-three])::before{content:"★ ★ ★"');
+    expect(css).toContain('html:not([data-motion=calm]):not([data-lite]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art{animation:trace-cheer-hop');
   });
 });

@@ -3,7 +3,8 @@
 // lantern while the child has Hints open, and her lantern glows once after a saved pass. Decorative only (aria-hidden):
 // never a hint, nothing before hand-in. Motion is CSS (trace.css); Lite, calm and reduced motion show her still.
 import { useEffect, useRef, useState } from 'react';
-import { FriendArt, LanternMark } from '@algorithmics/lantern-art';
+import { LanternMark } from '@algorithmics/lantern-art';
+import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 
 export type WunMood = 'idle' | 'lean' | 'glow';
 
@@ -14,7 +15,7 @@ export function WunHelper({ step, mood }: { step: number; mood: WunMood }) {
   return (
     <span className="trace-wun" data-mood={mood} aria-hidden="true">
       <span className="trace-wun-body" data-hop={hop || undefined} onAnimationEnd={() => setHop(false)}>
-        <FriendArt friend="wun" pose={mood === 'lean' ? 'look' : 'idle'}/>
+        <RevisedFriendArt friend="wun" pose={mood === 'lean' ? 'look' : 'idle'}/>
         <span className="trace-wun-lantern"><LanternMark size={16}/><span className="trace-wun-halo"/></span>
       </span>
     </span>

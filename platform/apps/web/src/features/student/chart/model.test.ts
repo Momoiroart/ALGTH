@@ -58,3 +58,18 @@ describe('truthful one-time route changes', () => {
     expect(tracker.observe('b', 'class0', [lesson('same', 'ready')]).opened).toEqual([]);
   });
 });
+
+import { spreadSigns } from './model';
+describe('spreadSigns (a turned map lines the islands up)', () => {
+  it('leaves signs that do not collide exactly where they are', () => {
+    const signs = [{ id: 'a', x: 20, y: 70 }, { id: 'b', x: 50, y: 70 }, { id: 'c', x: 80, y: 40 }];
+    expect(spreadSigns(signs)).toEqual(signs);
+  });
+  it('pushes stacked signs a full sign apart, keeps their order and ids, and stays within the limit', () => {
+    const out = spreadSigns([{ id: 'two', x: 50, y: 60 }, { id: 'three', x: 52, y: 63 }, { id: 'one', x: 49, y: 79 }]);
+    expect(out.map(sign => sign.id)).toEqual(['two', 'three', 'one']);
+    const ys = out.map(sign => sign.y).sort((a, b) => a - b);
+    expect(ys[1]! - ys[0]!).toBeGreaterThanOrEqual(10); expect(ys[2]! - ys[1]!).toBeGreaterThanOrEqual(10);
+    expect(Math.max(...ys)).toBeLessThanOrEqual(82);
+  });
+});

@@ -29,7 +29,7 @@
 
 /* Journey-wide swipes exclude native controls and scrollable panels in the handler. */
 .boat-journey{touch-action:pan-y pinch-zoom}
-.journey-canvas,.journey-board,.journey-caption{touch-action:pinch-zoom}
+.journey-canvas,.journey-board,.journey-caption,.journey-character{touch-action:pinch-zoom}
 .boat-journey[data-panel=friend] .journey-map,.boat-journey[data-panel=friend] .journey-caption,.boat-journey[data-panel=friend] .journey-character{visibility:hidden;pointer-events:none}
 .boat-journey button[hidden]{display:none}
 .journey-still,.journey-map,.journey-sheet{touch-action:pan-y pinch-zoom}
@@ -124,5 +124,7 @@
  .journey-bottom .journey-sound{grid-column:1;justify-self:start}
  .journey-bottom .journey-skip{grid-column:2 / -1}
  .journey-map{bottom:calc(112px + env(safe-area-inset-bottom))}
+ /* Clear the 56px destination strip with a 16px swipe-safe gap. */
+ .journey-board{bottom:calc(184px + env(safe-area-inset-bottom))}
  .journey-caption{bottom:calc(174px + env(safe-area-inset-bottom))}
 }

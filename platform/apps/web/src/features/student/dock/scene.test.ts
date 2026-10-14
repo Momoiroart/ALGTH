@@ -36,7 +36,10 @@ vi.mock('../../auth/journey/models', async importOriginal => {
 
 // Read the current GLB scene inventory; renderer doubles retain its triangle totals, without textures/GPU.
 function assetTriangles(name: ModelName) {
-  const bytes = readFileSync(new URL(`../../auth/journey/assets/${MODEL_FILES[name]}`, import.meta.url));
+  const file = MODEL_FILES[name];
+  const bytes = readFileSync(file.startsWith('shared/')
+    ? new URL(`../../../../../../packages/lantern-art/assets/models/${file.slice(7)}`, import.meta.url)
+    : new URL(`../../auth/journey/assets/${file}`, import.meta.url));
   const gltf = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString()) as {
     scene?: number; scenes: { nodes: number[] }[]; nodes: { mesh?: number; children?: number[] }[];
     meshes: { primitives: { indices?: number; attributes: { POSITION: number } }[] }[]; accessors: { count: number }[];
@@ -55,10 +58,10 @@ describe('dock tier budget with the real shared loop and a renderer double', () 
   let callbacks: Map<number, FrameRequestCallback>, mounted: DockScene[], canvas: HTMLCanvasElement;
   let coarse: boolean;
   beforeEach(() => {
-  vi.stubGlobal('addEventListener', vi.fn()); vi.stubGlobal('removeEventListener', vi.fn());
-  vi.stubGlobal('matchMedia', () => ({ matches: false }));
-  vi.stubGlobal('location', { search: '?look=classic' });
-  vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
+    vi.stubGlobal('addEventListener', vi.fn()); vi.stubGlobal('removeEventListener', vi.fn());
+    vi.stubGlobal('matchMedia', () => ({ matches: false }));
+    vi.stubGlobal('location', { search: '?look=classic' });
+    vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
     vi.useFakeTimers(); vi.clearAllMocks(); Object.assign(pageQuality, new StageQuality());
     state.draws = []; state.world = null; state.models = {}; callbacks = new Map(); mounted = []; coarse = false;
     canvas = { style: {}, getContext: () => null, clientWidth: 640, clientHeight: 220, dataset: {}, setAttribute: vi.fn(),

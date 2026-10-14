@@ -1,0 +1,297 @@
+﻿[
+    {
+        "path":  "characters/tao.blend",
+        "bytes":  218430,
+        "sha256":  "036e4d2328d9adf466d646acfcf21f03dfc4452310dfaecd87d80350c60a7491"
+    },
+    {
+        "path":  "characters/tao.glb",
+        "bytes":  278916,
+        "sha256":  "8738ee9ea6ad3c58fc5fbb6a64fe608f2d76295fa91a4677355932699dadd126"
+    },
+    {
+        "path":  "characters/tumtum-source-provenance.json",
+        "bytes":  7507,
+        "sha256":  "e56b35950b47f3bee6286f6c485fd53bfeafc60a0ae537cd545fea819456c6da"
+    },
+    {
+        "path":  "characters/tumtum.glb",
+        "bytes":  657692,
+        "sha256":  "3a8669ed780262353bafd1483137619f1efb2789c62734fe4dbcaa20125f40be"
+    },
+    {
+        "path":  "characters/wun.blend",
+        "bytes":  225037,
+        "sha256":  "b97f2c97f62b146f47bfa31985f767577256a48e2427166ea1703a3cb9b601de"
+    },
+    {
+        "path":  "characters/wun.glb",
+        "bytes":  431740,
+        "sha256":  "0f50ffacf69f1e48703e57b7a3276f92af0bc9d79e3f2aaad72f39a50c0f9f62"
+    },
+    {
+        "path":  "characters/young.blend",
+        "bytes":  505013,
+        "sha256":  "97be63aec58e182369aa2fd74d3ecc2dacc886398966d83bd6bdbc8c74392349"
+    },
+    {
+        "path":  "characters/young.glb",
+        "bytes":  141680,
+        "sha256":  "aa9a699209ca0718c3f13910870231b2a9afb68a64f1f077dd28ecfa4bd8e527"
+    },
+    {
+        "path":  "environment/beacon.blend",
+        "bytes":  167440,
+        "sha256":  "16768ffd6101ff30ebf0cbda8cebe6915518bbad6cd2313d410e16e839e5c0d1"
+    },
+    {
+        "path":  "environment/beacon.glb",
+        "bytes":  200400,
+        "sha256":  "eb3c8696640e9446cc7951586aa2c2f8c55a43ecb9630227f70fb79e7da50afb"
+    },
+    {
+        "path":  "environment/boat.blend",
+        "bytes":  133274,
+        "sha256":  "37b7d4784df06b08d2bfa6c25ecc7b2bd0f12b4db51bf37c2c8d26cecb8a378d"
+    },
+    {
+        "path":  "environment/boat.glb",
+        "bytes":  94060,
+        "sha256":  "71b42a8802a497686c4bf331e1180c5a6a79fcb617b53a19adccbc308e7a69bf"
+    },
+    {
+        "path":  "environment/carriage.blend",
+        "bytes":  123928,
+        "sha256":  "06d0cc16f858588f2a7c02ba232557eb34e3a9e32a6e0fb5fa45b923be367473"
+    },
+    {
+        "path":  "environment/carriage.glb",
+        "bytes":  57576,
+        "sha256":  "98f202d035de5589d9d1434a45b42c1bfd095845b5039743b46a66c51a496232"
+    },
+    {
+        "path":  "environment/dock.blend",
+        "bytes":  166475,
+        "sha256":  "4a738439112c0bc9bcdf10ec86ff8e9f2233f2f49b5bf6cfbe41dcc4e1c69a5e"
+    },
+    {
+        "path":  "environment/dock.glb",
+        "bytes":  216416,
+        "sha256":  "c403eb56f13083553bc6180a9d8f9ee8c60e761d0f15d319d1bc0f1704ef112e"
+    },
+    {
+        "path":  "environment/engine.blend",
+        "bytes":  132533,
+        "sha256":  "b8873f600b7a6a9a4d28a825fdb2b902fe14cbe9a94074e77018aedbc12e7869"
+    },
+    {
+        "path":  "environment/engine.glb",
+        "bytes":  97180,
+        "sha256":  "fc0b70e7ae7f5588a3c4d4d8428f2ba9b824cc2045fe5fd4c51710ea67c58db1"
+    },
+    {
+        "path":  "environment/fog.blend",
+        "bytes":  162130,
+        "sha256":  "845dfad831531d875f92182d28155df7fe46a2f8d0c51247912d48292a9ed3a4"
+    },
+    {
+        "path":  "environment/fog.glb",
+        "bytes":  143156,
+        "sha256":  "f6b2a05d7204a395374bceb096d49a2e193d24a4b071476f62ab5909fb7d983b"
+    },
+    {
+        "path":  "environment/garden.blend",
+        "bytes":  201388,
+        "sha256":  "1c8faaff61a274555df4cbdc5239224785a06bf21225dcc062356494f8ae49da"
+    },
+    {
+        "path":  "environment/garden.glb",
+        "bytes":  248784,
+        "sha256":  "26c3435e20814994261c90061d74575054099911f7e61f02701f79e55381ce89"
+    },
+    {
+        "path":  "environment/meadow.blend",
+        "bytes":  167670,
+        "sha256":  "38d992d0539a130caddc27a88030c84895424a9bc75788902bac362cc8c19b0f"
+    },
+    {
+        "path":  "environment/meadow.glb",
+        "bytes":  180088,
+        "sha256":  "2e614004d72ea0bdf569a2dd94c81d87f6b144341157eea59da2f39e90edd594"
+    },
+    {
+        "path":  "environment/train.blend",
+        "bytes":  169530,
+        "sha256":  "d81fd48c0be71621171704d95012bc649b09046477ab8a00fe395e197973bc67"
+    },
+    {
+        "path":  "environment/train.glb",
+        "bytes":  200760,
+        "sha256":  "82b2368f4b9d1b6fdc4a2c123338b11b860e761c362cb29edf2df3af592a320f"
+    },
+    {
+        "path":  "props-r3/beacon.glb",
+        "bytes":  76332,
+        "sha256":  "b7fba99f67db40b95be8a85c6ec6f416335d97d2085bb190a955572675253adc"
+    },
+    {
+        "path":  "props-r3/dock.glb",
+        "bytes":  69628,
+        "sha256":  "39dddf3c97c06a6e72c76b3f89bfd51873b67387fe31f32234a63cb25866a61b"
+    },
+    {
+        "path":  "props-r3/fog.glb",
+        "bytes":  41544,
+        "sha256":  "9d22d908390550b43b659ce629abd5b0c56197e57d3d96a40abf06ca9d58ea43"
+    },
+    {
+        "path":  "props-r3/garden.glb",
+        "bytes":  68332,
+        "sha256":  "589cb6baa7d93c107c6967c5f78fce5617ece641eb3cb6a8bef40f719dcbe6f0"
+    },
+    {
+        "path":  "props-r3/manifest.json",
+        "bytes":  5912,
+        "sha256":  "33880a61d4b91cba874fd8552a0c31a6ea1700a91b313a9ee19ef65cd7c0295f"
+    },
+    {
+        "path":  "props-r3/meadow.glb",
+        "bytes":  74200,
+        "sha256":  "e097ff5a85079d01f9d8def9806ebb12df9df800e9d781ad88374f76769d0144"
+    },
+    {
+        "path":  "props-r3/station-library.glb",
+        "bytes":  99364,
+        "sha256":  "455b451b689ad7015f8ebfd050d64f33b8851cd78e217a6bb20e63ce89fcd818"
+    },
+    {
+        "path":  "props-r3/train.glb",
+        "bytes":  67048,
+        "sha256":  "c8b37e3df6098b11b1a51a6cedfa7582fced19fbe9a3cd533fccd18e8ca9998c"
+    },
+    {
+        "path":  "props-r3/maps/beacon.webp",
+        "bytes":  49262,
+        "sha256":  "b6bd8f27397546558e629b0023e3129fe7321e737881e8dc321df0346ee1c54c"
+    },
+    {
+        "path":  "props-r3/maps/dock.webp",
+        "bytes":  35554,
+        "sha256":  "9a893be4fd149feeb28b8eb4d967dfaf0f1df8a7d0bcb29c6fa9df950e3d982a"
+    },
+    {
+        "path":  "props-r3/maps/fog.webp",
+        "bytes":  31776,
+        "sha256":  "6a775c1d2f0c856a23bc845e89bdfa2abcb921bca1e7f727414c71149860f2e7"
+    },
+    {
+        "path":  "props-r3/maps/garden.webp",
+        "bytes":  39068,
+        "sha256":  "d366c7082261d3e6fd54366bf5a32535b3f527fcdc8d13472f76be962f443d54"
+    },
+    {
+        "path":  "props-r3/maps/manifest.json",
+        "bytes":  2905,
+        "sha256":  "3f9a15ea0a22c0dd75a52e005e3f2785add0cc76ee6682a78d2aab523c9502dd"
+    },
+    {
+        "path":  "props-r3/maps/meadow.webp",
+        "bytes":  48406,
+        "sha256":  "778430ab412fcfcc98e3fde56f1e1f4f74d610c51a40e0520719313f4eaa894e"
+    },
+    {
+        "path":  "props-r3/maps/train.webp",
+        "bytes":  60584,
+        "sha256":  "b21f55fb9f2467d4ef49debb009d03f3ca9455ba4ff7c364757a7f081ae87953"
+    },
+    {
+        "path":  "runtime/beacon.glb",
+        "bytes":  39080,
+        "sha256":  "a0d7a0e2818aeca1d349a5a0fa83818415031c44bedaf0d60a4f06e65eee2f10"
+    },
+    {
+        "path":  "runtime/boat.glb",
+        "bytes":  21908,
+        "sha256":  "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+    },
+    {
+        "path":  "runtime/carriage.glb",
+        "bytes":  16052,
+        "sha256":  "f9ab0040233769fd5d098aad75f08fd1c482d9593f235b29bea18680f52121eb"
+    },
+    {
+        "path":  "runtime/dock.glb",
+        "bytes":  41360,
+        "sha256":  "9a8f8e35c97021f01281be842099c69f97ea1b85358f26aa5b7745981467c7ca"
+    },
+    {
+        "path":  "runtime/engine.glb",
+        "bytes":  23684,
+        "sha256":  "7e6a3b1c8f173b1d81b36382af72f8cd11e0cd0da0ce9cc6894243f4dba14efc"
+    },
+    {
+        "path":  "runtime/fog.glb",
+        "bytes":  29432,
+        "sha256":  "784e3eef2776e76e83fff4b36bb6a63d90bb7951e9666f293e17a1a415e6980e"
+    },
+    {
+        "path":  "runtime/garden.glb",
+        "bytes":  45260,
+        "sha256":  "e918829d0dabeacd5bd7e636a03e7454f4d15b49cb4fd937bbe00e65f3c2d0c3"
+    },
+    {
+        "path":  "runtime/manifest.json",
+        "bytes":  7635,
+        "sha256":  "85df2d2722e2098ce37e97adf153040a1168141e27345cd59c92ef0862a7a56a"
+    },
+    {
+        "path":  "runtime/meadow.glb",
+        "bytes":  34740,
+        "sha256":  "3d1674ed1b9e455310c7557ba09e7d0f0b0ae0f67cf4513518547a0d0a4106d5"
+    },
+    {
+        "path":  "runtime/mok.glb",
+        "bytes":  30412,
+        "sha256":  "8202c951fdc66e9b3fa1ec0bf8bf23ea8d613f856791cd054e6f4528b30ba491"
+    },
+    {
+        "path":  "runtime/mok.png",
+        "bytes":  20675,
+        "sha256":  "762a39caee6ab12650ddf0470fa6997d90b15f57c0a8c58ed1e705173a918955"
+    },
+    {
+        "path":  "runtime/mok.svg",
+        "bytes":  1460,
+        "sha256":  "f1f973a53a4483d3e8b2c8f1a921afb275ea01ec79285b15ef4b4fac9278859d"
+    },
+    {
+        "path":  "runtime/tao.glb",
+        "bytes":  39060,
+        "sha256":  "5a247b4c8e960ca18fe94c94db610d6edd4e14060baf41689bdac9b2c2fce4c3"
+    },
+    {
+        "path":  "runtime/train.glb",
+        "bytes":  38620,
+        "sha256":  "5d23623e86f92d6df7ed3090b99186d5fe5765eca10c75761a4f65e19fce373f"
+    },
+    {
+        "path":  "runtime/tumtum.glb",
+        "bytes":  408040,
+        "sha256":  "069c5ca483da0842b3e6c0f560ece05de94332f1bec8e4f7857779c9d11e0ef4"
+    },
+    {
+        "path":  "runtime/wun.glb",
+        "bytes":  47836,
+        "sha256":  "f0beb6411a3858795d87e7cae5186704efceb2656e813332cc8d0004f7718dba"
+    },
+    {
+        "path":  "runtime/young.glb",
+        "bytes":  81848,
+        "sha256":  "e359af56a1f136001df2c1cda3c0bfb1040885176e675d27c077ece9660dd555"
+    },
+    {
+        "path":  "train-r2/station.glb",
+        "bytes":  158332,
+        "sha256":  "fb0401c59310ff8110794fae4e6beeed3ff4579a918d56f3e9c840e38eef436f"
+    }
+]

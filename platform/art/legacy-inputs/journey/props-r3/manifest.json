@@ -1,0 +1,264 @@
+{
+  "author": "Original local Blender authored Lantern Isles prop rework",
+  "source": "platform/scripts/art/props-r3/build_props.py",
+  "axes": "Y-up GLB, metres; Blender bounds reported Z-up",
+  "license": "Project-original, no external assets",
+  "assets": {
+    "dock": {
+      "file": "dock.glb",
+      "sha256": "39dddf3c97c06a6e72c76b3f89bfd51873b67387fe31f32234a63cb25866a61b",
+      "bytes": 69628,
+      "triangles": 10786,
+      "blender_bounds": [
+        [
+          -5.1252,
+          -4.4,
+          -0.5
+        ],
+        [
+          5.1737,
+          4.243,
+          3.0742
+        ]
+      ],
+      "materials": [
+        "painted-props",
+        "glow"
+      ],
+      "textures": 0,
+      "primitives": 2,
+      "rawSha256": "baa0df62bb9278b432c3460ec2f4e9dae63485b7d970b709acac52d31254ac46",
+      "rawTriangles": 10846,
+      "flags": [
+        "-cc",
+        "-kn",
+        "-vp",
+        "14",
+        "-vn",
+        "10"
+      ]
+    },
+    "meadow": {
+      "file": "meadow.glb",
+      "sha256": "e097ff5a85079d01f9d8def9806ebb12df9df800e9d781ad88374f76769d0144",
+      "bytes": 74200,
+      "triangles": 9832,
+      "blender_bounds": [
+        [
+          -5.1252,
+          -4.2002,
+          -0.43
+        ],
+        [
+          5.1737,
+          4.243,
+          2.956
+        ]
+      ],
+      "materials": [
+        "painted-props",
+        "glow"
+      ],
+      "textures": 0,
+      "primitives": 2,
+      "rawSha256": "a59975f1ebdcbfd8b703d563406fd8e00b9e125c85a4172481d2c0f09c56fc82",
+      "rawTriangles": 16454,
+      "flags": [
+        "-cc",
+        "-kn",
+        "-vp",
+        "14",
+        "-vn",
+        "10",
+        "-si",
+        "0.60",
+        "-se",
+        "0.006",
+        "-sp"
+      ]
+    },
+    "garden": {
+      "file": "garden.glb",
+      "sha256": "589cb6baa7d93c107c6967c5f78fce5617ece641eb3cb6a8bef40f719dcbe6f0",
+      "bytes": 68332,
+      "triangles": 9402,
+      "blender_bounds": [
+        [
+          -5.1252,
+          -4.2002,
+          -0.43
+        ],
+        [
+          5.1737,
+          4.243,
+          2.3648
+        ]
+      ],
+      "materials": [
+        "painted-props",
+        "glow"
+      ],
+      "textures": 0,
+      "primitives": 2,
+      "rawSha256": "531b5ff8621c29deb44c850fd7fd2a651a04fd041263a982ce59e49539705c6d",
+      "rawTriangles": 9462,
+      "flags": [
+        "-cc",
+        "-kn",
+        "-vp",
+        "14",
+        "-vn",
+        "10"
+      ]
+    },
+    "train": {
+      "file": "train.glb",
+      "sha256": "c8b37e3df6098b11b1a51a6cedfa7582fced19fbe9a3cd533fccd18e8ca9998c",
+      "bytes": 67048,
+      "triangles": 6458,
+      "blender_bounds": [
+        [
+          -5.1252,
+          -4.2002,
+          -0.43
+        ],
+        [
+          5.1737,
+          4.243,
+          3.31
+        ]
+      ],
+      "materials": [
+        "painted-props",
+        "glow"
+      ],
+      "textures": 0,
+      "primitives": 2,
+      "rawSha256": "5af0dfe6fa8fc977d107f521e54a09b5e0d6805b0d07a34e38207ef75d3a92ac",
+      "rawTriangles": 13530,
+      "flags": [
+        "-cc",
+        "-kn",
+        "-vp",
+        "14",
+        "-vn",
+        "10",
+        "-si",
+        "0.48",
+        "-se",
+        "0.012",
+        "-sp"
+      ]
+    },
+    "fog": {
+      "file": "fog.glb",
+      "sha256": "9d22d908390550b43b659ce629abd5b0c56197e57d3d96a40abf06ca9d58ea43",
+      "bytes": 41544,
+      "triangles": 6986,
+      "blender_bounds": [
+        [
+          -5.1252,
+          -4.2002,
+          -0.43
+        ],
+        [
+          5.1737,
+          4.243,
+          2.956
+        ]
+      ],
+      "materials": [
+        "painted-props",
+        "glow"
+      ],
+      "textures": 0,
+      "primitives": 2,
+      "rawSha256": "e2be77a4b93b6d2da425aafd6c8b653e0006f479c1a16fc3bb40eadcc0e69520",
+      "rawTriangles": 7046,
+      "flags": [
+        "-cc",
+        "-kn",
+        "-vp",
+        "14",
+        "-vn",
+        "10"
+      ]
+    },
+    "beacon": {
+      "file": "beacon.glb",
+      "sha256": "b7fba99f67db40b95be8a85c6ec6f416335d97d2085bb190a955572675253adc",
+      "bytes": 76332,
+      "triangles": 10407,
+      "blender_bounds": [
+        [
+          -5.1252,
+          -4.2002,
+          -0.43
+        ],
+        [
+          5.1737,
+          4.243,
+          4.85
+        ]
+      ],
+      "materials": [
+        "painted-props",
+        "glow"
+      ],
+      "textures": 0,
+      "primitives": 2,
+      "rawSha256": "aa4c212d8fa1ebf2c3239c91d912596a22f2b70996cd8d0785546e0620ac9c11",
+      "rawTriangles": 10467,
+      "flags": [
+        "-cc",
+        "-kn",
+        "-vp",
+        "14",
+        "-vn",
+        "10"
+      ]
+    },
+    "station-library": {
+      "file": "station-library.glb",
+      "sha256": "455b451b689ad7015f8ebfd050d64f33b8851cd78e217a6bb20e63ce89fcd818",
+      "bytes": 99364,
+      "triangles": 9848,
+      "blender_bounds": [
+        [
+          -1.79,
+          -1.42,
+          0.0
+        ],
+        [
+          1.79,
+          1.12,
+          2.94
+        ]
+      ],
+      "materials": [
+        "painted-props",
+        "painted-props",
+        "painted-props",
+        "painted-props",
+        "painted-props"
+      ],
+      "textures": 0,
+      "primitives": 5,
+      "rawSha256": "d9df8a8bd62fa4c5ac7948daec01b780123414da1d696ba2c6156e528bdb5f24",
+      "rawTriangles": 9848,
+      "flags": [
+        "-cc",
+        "-kn",
+        "-vp",
+        "14",
+        "-vn",
+        "10"
+      ]
+    }
+  },
+  "tool": {
+    "name": "gltfpack0.25",
+    "sha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20"
+  },
+  "generatorSha256": "adb37d7aa61e221f0b23a3d1a352a6770446a09311adb015708a583370650bd4"
+}

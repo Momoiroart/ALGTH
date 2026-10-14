@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { createModelDecoder, disposeModels, modelUrl, type JourneyModels, type ModelName } from './models';
 
-export const STOP_MODELS = [['dock'], ['meadow', 'wun', 'young'], ['garden', 'tumtum'], ['train', 'tao', 'engine', 'carriage'], ['fog', 'mok'], ['beacon']] as const;
+export const STOP_MODELS = [['dock'], ['meadow', 'wun', 'young'], ['garden', 'tumtum', 'sprout'], ['train', 'tao', 'engine', 'carriage'], ['fog', 'mok'], ['beacon']] as const;
 export type StopIndex = 0 | 1 | 2 | 3 | 4 | 5;
 export type CoreModels = Pick<JourneyModels, 'boat' | 'traveller' | 'route'>;
 export type StopAssets = { [I in StopIndex]: { index: I; models: Pick<JourneyModels, typeof STOP_MODELS[I][number]> } }[StopIndex];

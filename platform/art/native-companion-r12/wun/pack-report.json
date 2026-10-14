@@ -1,0 +1,26 @@
+{
+	"generator": "gltfpack 0.25",
+	"scene": {
+		"nodeCount": 8,
+		"meshCount": 1,
+		"materialCount": 1,
+		"textureCount": 0,
+		"animationCount": 0
+	},
+	"render": {
+		"drawCount": 1,
+		"instanceCount": 1,
+		"triangleCount": 1340
+	},
+	"data": {
+		"json": 3395,
+		"binary": 6700,
+		"buffers": {
+			"vertex": 5049,
+			"index": 1438,
+			"animation": 0,
+			"transform": 203,
+			"image": 0
+		}
+	}
+}

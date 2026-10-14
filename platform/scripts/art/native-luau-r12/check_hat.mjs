@@ -5,7 +5,7 @@ import {GLTFLoader} from '../../../apps/web/node_modules/three/examples/jsm/load
 import {MeshoptDecoder} from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
 const folder=new URL('../../../art/native-luau-r12/',import.meta.url),loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 function clay(b){const n=b.readUInt32LE(12),d=JSON.parse(b.subarray(20,20+n));delete d.images;delete d.textures;delete d.samplers;d.materials=[];for(const m of d.meshes)for(const p of m.primitives)delete p.material;d.extensionsRequired=d.extensionsRequired?.filter(x=>x!=='EXT_texture_webp');const j=Buffer.from(JSON.stringify(d)),pad=Math.ceil(j.length/4)*4,bin=b.subarray(28+n),out=Buffer.alloc(28+pad+bin.length,32);out.write('glTF');out.writeUInt32LE(2,4);out.writeUInt32LE(out.length,8);out.writeUInt32LE(pad,12);out.write('JSON',16);j.copy(out,20);out.writeUInt32LE(bin.length,20+pad);out.write('BIN\0',24+pad);bin.copy(out,28+pad);return out.buffer;}
-const explorerBytes=readFileSync(new URL('../../../courses/luau/src/components/assets/explorer.glb',import.meta.url));
+const explorerBytes=readFileSync(new URL('../../../packages/lantern-art/assets/models/explorer.glb',import.meta.url));
 const gltf=await loader.parseAsync(clay(explorerBytes),''),root=gltf.scene,box=new T.Box3().setFromObject(root),size=box.getSize(new T.Vector3()),scale=2.95/size.y;
 root.scale.setScalar(scale);root.position.set(-(box.min.x+box.max.x)/2*scale,-box.min.y*scale,-(box.min.z+box.max.z)/2*scale);
 const pivot=new T.Group();pivot.add(root);pivot.position.y=.18;const scene=new T.Group();scene.add(pivot);

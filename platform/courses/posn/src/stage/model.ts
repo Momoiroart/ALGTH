@@ -57,6 +57,12 @@ export interface StageLoop {
 }
 
 export interface StageRecipe {
+  /**
+   * After the answer is sent (the Owner 14 Oct: "after i send the answer ... not checking it right or wrong"): for each
+   * row and column, whether the value written there matches the real run; null for a blank box. Only this lets a box with
+   * no recipe get a mark, so nothing is told before the first send. Absent until then.
+   */
+  sent?: readonly (readonly (boolean | null)[])[];
   language: StageLanguage;
   /** One per table column, in the table's order (the order the units run in a row). */
   cells: readonly StageCell[];

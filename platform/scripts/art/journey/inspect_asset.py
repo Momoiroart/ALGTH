@@ -9,6 +9,7 @@ from mathutils import Vector
 ap=argparse.ArgumentParser(); ap.add_argument('--file',required=True); ap.add_argument('--out',required=True)
 ap.add_argument('--size',type=int,default=384)
 ap.add_argument('--clips',action='store_true')
+ap.add_argument('--clip',action='append',default=[],help='Render only these action names when --clips is set.')
 ap.add_argument('--back-only',action='store_true',help='Refresh the rear angle without re-rendering existing clip evidence.')
 opt=ap.parse_args(sys.argv[sys.argv.index('--')+1:]); out=Path(opt.out);out.mkdir(parents=True,exist_ok=True)
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
@@ -54,21 +55,32 @@ if dusk and not opt.back_only:
     scene.render.filepath=str(out/'scene.png');bpy.ops.render.render(write_still=True)
 if opt.clips:
     # Offline pose/deformation sheet, not a browser check or task correctness test.
-    cam.location=center+Vector((.25,-1,.25)).normalized()*size*4
-    cam.rotation_euler=(center-cam.location).to_track_quat('-Z','Y').to_euler()
-    rigs=[o for o in scene.objects if o.type=='ARMATURE']
-    for action in list(bpy.data.actions):
-        for rig in rigs:
-            rig.animation_data_create()
-            for track in rig.animation_data.nla_tracks:track.mute=True
-            rig.animation_data.action=action
-            if action.slots:rig.animation_data.action_slot=action.slots[0]
-        start,end=action.frame_range
-        key=.375 if action.name in ['count','wave'] else .25 if action.name=='idle' else .5
+    pose_center=center+Vector((0,0,size*.15))
+    cam.location=pose_center+Vector((.25,-1,.25)).normalized()*size*4
+    cam.rotation_euler=(pose_center-cam.location).to_track_quat('-Z','Y').to_euler()
+    cam.data.ortho_scale=size*1.95
+    owners=list(scene.objects)+[o.data.shape_keys for o in parts if o.data.shape_keys]
+    tracks={}
+    for owner in owners:
+        if not owner.animation_data:continue
+        owner.animation_data.action=None
+        for track in owner.animation_data.nla_tracks:
+            track.mute=True
+            for strip in track.strips:tracks.setdefault(track.name,[]).append((owner,strip.action,strip.action_slot))
+    for name,bindings in tracks.items():
+        if opt.clip and name not in opt.clip:continue
+        for owner in owners:
+            if owner.animation_data:owner.animation_data.action=None
+        for owner,action,slot in bindings:
+            owner.animation_data.action=action
+            if slot:owner.animation_data.action_slot=slot
+        start=min(action.frame_range[0] for _,action,_ in bindings)
+        end=max(action.frame_range[1] for _,action,_ in bindings)
+        key=.375 if name in ['count','wave'] else .25 if name=='idle' else .5
         for label,t in [('start',0),('key',key),('end',1)]:
             scene.frame_set(int(start+(end-start)*t))
-            scene.render.filepath=str(out/(action.name+'-'+label+'.png'));bpy.ops.render.render(write_still=True)
-        if action.name=='hop' and Path(opt.file).stem=='wun':
+            scene.render.filepath=str(out/(name+'-'+label+'.png'));bpy.ops.render.render(write_still=True)
+        if name=='hop' and Path(opt.file).stem=='wun':
             for label,t in [('rest',0),('take-off',.125),('rising',.25),('apex',.5),('falling',.75),('landing',.875),('settled',1)]:
                 scene.frame_set(round(start+(end-start)*t))
                 scene.render.filepath=str(out/('hop-phase-'+label+'.png'));bpy.ops.render.render(write_still=True)

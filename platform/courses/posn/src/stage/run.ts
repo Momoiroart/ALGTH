@@ -22,6 +22,9 @@ export function inputValues(recipe: NonNullable<StageCell['recipe']>, rows: read
   return values;
 }
 
+/** A sent box's mark (true: it matched the real run), or null when the box was not sent or has changed since. */
+export const sentMark = (recipe: StageRecipe, r: number, column: number): boolean | null => recipe.sent?.[r]?.[column] ?? null;
+
 /** A recipe that only copies one name (`mx = my`, a carry): its filled text would be the value itself (Relief 11:37, P2 3). */
 export const isCopy = (recipe: NonNullable<StageCell['recipe']>) => recipe.inputs.length === 1 && recipe.expression.trim() === recipe.inputs[0].name;
 
@@ -58,6 +61,11 @@ export function rowViews(recipe: StageRecipe, family: StageFamily, rows: readonl
   const past = pastEnd(recipe, family, rows, r, chars, charTargets);
   return recipe.cells.map(cell => {
     const none: CellView = { column: cell.column, filled: '', mark: 'none' };
+    if (!cell.recipe && r >= 1) {
+      // A box the code alone cannot check: its mark comes only from the answer the child sent (recipe.sent), never live.
+      const sent = sentMark(recipe, r, cell.column); const mine = norm(rows[r]?.[cell.column]);
+      return sent === null || mine === '' || !settled(cell.column) ? none : { ...none, mark: sent ? 'fits' : 'look' };
+    }
     if (!cell.recipe || r < 1) return none;
     const copy = isCopy(cell.recipe); const quiet = !!cell.recipe.quiet;
     const shape = copy ? { ...none, from: cell.recipe.inputs[0].from } : none;
@@ -71,6 +79,10 @@ export function rowViews(recipe: StageRecipe, family: StageFamily, rows: readonl
     // row past the loop's end, except a plain loop's own cell: the value that ends the loop is checked too (P2 5).
     const waiting = !settled(cell.column) || cell.recipe.inputs.some(input => input.from.row === 0 && !settled(input.from.column));
     const ends = past && !(recipe.loop && !recipe.loop.next && cell.column === recipe.loop.column);
+    // A dash (the line did not run in this row) has no sum to check; with every box checkable (recipe.sent) the real run
+    // says whether a dash belongs there, so a row with a dash can be finished right too.
+    const dashed = isDash(mine) && !waiting && !ends ? sentMark(recipe, r, cell.column) : null;
+    if (dashed !== null) return { ...shape, filled, mark: dashed ? 'fits' : 'look' };
     if (mine === '' || isDash(mine) || waiting || ends) return { ...shape, filled };
     const value = family.evaluate(cell.recipe.expression, values, chars, charTargets[cell.column]);
     const mark: CellMark = value === null ? 'none' : value === mine ? 'fits' : 'look';

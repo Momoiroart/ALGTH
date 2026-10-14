@@ -15,7 +15,9 @@ vi.mock('./cast3d.ts', () => ({ loadCast: vi.fn(), loadModel: vi.fn() }));
 vi.mock('./stage3d.ts', () => ({ createStage: vi.fn() }));
 
 async function geometryAsset(name: string) {
-  const bytes = readFileSync(new URL(`./island-assets/${name}.glb`, import.meta.url));
+  // The engine and cart are the shared models (A3: one pack for the login and the lesson); the rest are the lesson's own.
+  const shared: Record<string, string> = { 'train-engine': 'engine', 'train-cart': 'cart' };
+  const bytes = readFileSync(new URL(shared[name] ? `../../../../../packages/lantern-art/assets/models/${shared[name]}.glb` : `./island-assets/${name}.glb`, import.meta.url));
   const length = bytes.readUInt32LE(12), doc = JSON.parse(bytes.toString('utf8', 20, 20 + length));
   const bin = bytes.subarray(28 + length);
   delete doc.images; delete doc.textures; delete doc.samplers; doc.materials = [];
@@ -31,7 +33,7 @@ async function geometryAsset(name: string) {
 }
 
 let assets: Record<string, Awaited<ReturnType<typeof geometryAsset>>>;
-beforeAll(async () => { assets = Object.fromEntries(await Promise.all(['tao', 'train-engine', 'train-cart', 'station-library-low'].map(async name => [name, await geometryAsset(name)]))); });
+beforeAll(async () => { assets = Object.fromEntries(await Promise.all(['tao', 'train-engine', 'train-cart', 'train-environment-r12'].map(async name => [name, await geometryAsset(name)]))); });
 afterEach(() => vi.restoreAllMocks());
 function authored() {
   const scene = new THREE.Group(), environment = new THREE.Group(); environment.name = 'train-environment'; scene.add(environment);
@@ -66,9 +68,9 @@ function fakeStage() {
   vi.mocked(createStage).mockReturnValue(stage);
   return { stage, tick };
 }
-const urls = { tao: 'tao', engine: 'train-engine', carriage: 'train-cart', station: 'station-library-low', stationLow: 'station-library-low' };
+const urls = { tao: 'tao', engine: 'train-engine', carriage: 'train-cart', environment: 'authored' };
 const initial: TrainView = { cars: ['A', 'K', 'F', 'C'], slot: 0, mood: 'idle', phase: 'idle', round: 1, stops: 0, ticket: '', cargo: ['A', '', '', ''], lanterns: ['', '', '', ''] };
-function loaders(stage: Stage, environment = authored()) {
+function loaders(stage: Stage, environment: { scene: THREE.Object3D; animations: THREE.AnimationClip[] } = authored()) {
   vi.mocked(loadModel).mockReset().mockImplementation(async name => (name === 'authored' ? environment : assets[name]) as Awaited<ReturnType<typeof loadModel>>);
   const cast = { root: assets.tao!.scene.clone(true), play: vi.fn(() => 600), advance: vi.fn(), dispose: vi.fn() };
   vi.mocked(loadCast).mockReset().mockImplementation(async () => { stage.scene.add(cast.root); return cast; });
@@ -80,17 +82,25 @@ function triangles(scene: THREE.Object3D) {
   return count;
 }
 
-it('records the existing Low cap defect, using actual shipped four-car assets rather than the guest five-car estimate', async () => {
+it('keeps the Low cap with the authored world, using actual shipped four-car assets rather than the guest five-car estimate', async () => {
   const lessons = traceLessons.filter(lesson => lesson.module === 'posn-arrays-strings');
   const counts = lessons.map(lesson => arrayLiterals(lessonLines(lesson))[0]?.items.length ?? 0);
   expect(Math.max(...counts)).toBe(4);
-  const { stage } = fakeStage(); loaders(stage);
+  const { stage } = fakeStage(); loaders(stage, assets['train-environment-r12']!);
   const api = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, urls, vi.fn(), vi.fn());
   api.update({ cars: ['A', 'K', 'F', 'C'], slot: 0, mood: 'idle', phase: 'idle', round: 1, stops: 0, ticket: '', cargo: ['A', 'B', 'C', 'D'], lanterns: ['', '', '', ''] });
   // The renderer double omits the shared stage's two-triangle Tao blob shadow.
-  expect(triangles(stage.scene) + 2).toBe(69_039);
-  expect(triangles(stage.scene) + 2).toBeGreaterThan(60_000);
+  expect(triangles(stage.scene) + 2).toBe(49_439);
+  expect(triangles(stage.scene) + 2).toBeLessThanOrEqual(60_000);
   api.dispose();
+});
+
+it.each(['missing', 'invalid'] as const)('requires the authored world: a %s one rejects for the flat fallback and leaves nothing mounted', async failure => {
+  const { stage } = fakeStage(), asset = authored(); loaders(stage, asset);
+  if (failure === 'invalid') asset.scene.getObjectByName('train-detector')!.position.x = .3;
+  await expect(mountTrain3D({ dataset: {} } as HTMLCanvasElement, failure === 'missing' ? { ...urls, environment: '' } : urls, vi.fn(), vi.fn())).rejects.toThrow(/train-environment-/);
+  expect(loadModel).toHaveBeenCalledTimes(failure === 'missing' ? 0 : 1); expect(loadCast).not.toHaveBeenCalled();
+  expect(stage.scene.getObjectByName('train-environment')).toBeUndefined(); expect(triangles(stage.scene)).toBe(0); expect(stage.dispose).toHaveBeenCalledTimes(1);
 });
 
 it('clones materials, shares cached scenery geometry and owns only template buffers', () => {
@@ -122,25 +132,25 @@ it.each(['ground', 'detector', 'cargo', 'uv', 'duplicate', 'transform'] as const
   expect(stage.scene.children).toHaveLength(1);
 });
 
-it('a configured failed world rejects for the flat fallback without loading legacy station or actors', async () => {
+it('a failed world rejects for the flat fallback without loading actors', async () => {
   const { stage } = fakeStage(); loaders(stage);
   vi.mocked(loadModel).mockRejectedValueOnce(new Error('offline'));
-  await expect(mountTrain3D({ dataset: {} } as HTMLCanvasElement, { ...urls, environment: 'authored' }, vi.fn(), vi.fn())).rejects.toThrow('offline');
+  await expect(mountTrain3D({ dataset: {} } as HTMLCanvasElement, urls, vi.fn(), vi.fn())).rejects.toThrow('offline');
   expect(loadModel).toHaveBeenCalledTimes(1); expect(loadCast).not.toHaveBeenCalled(); expect(stage.dispose).toHaveBeenCalledTimes(1);
 });
 
 it('unwinds the authored world if an actor asset fails before casting', async () => {
   const { stage } = fakeStage(), asset = authored(); loaders(stage, asset);
   vi.mocked(loadModel).mockImplementation(async name => { if (name === 'train-cart') throw new Error('bad cart'); return (name === 'authored' ? asset : assets[name]) as Awaited<ReturnType<typeof loadModel>>; });
-  await expect(mountTrain3D({ dataset: {} } as HTMLCanvasElement, { ...urls, environment: 'authored' }, vi.fn(), vi.fn())).rejects.toThrow('bad cart');
+  await expect(mountTrain3D({ dataset: {} } as HTMLCanvasElement, urls, vi.fn(), vi.fn())).rejects.toThrow('bad cart');
   expect(loadCast).not.toHaveBeenCalled(); expect(stage.scene.getObjectByName('train-environment')).toBeUndefined(); expect(stage.dispose).toHaveBeenCalledTimes(1);
 });
 
 it('preserves four cars, child cargo, detector timing, recovery and departure with authored scenery', async () => {
   const { stage, tick } = fakeStage(), cast = loaders(stage), canvas = { dataset: {} } as HTMLCanvasElement;
   const layout = vi.fn();
-  const api = await mountTrain3D(canvas, { ...urls, environment: 'authored' }, layout, vi.fn());
-  expect(vi.mocked(loadModel).mock.calls.map(call => call[0])).not.toContain('station-library-low');
+  const api = await mountTrain3D(canvas, urls, layout, vi.fn());
+  expect(vi.mocked(loadModel).mock.calls.map(call => call[0]).sort()).toEqual(['authored', 'tao', 'train-cart', 'train-engine']);
   api.update(initial); tick(); expect(canvas.dataset.crates).toBe('A,,,'); expect(layout.mock.lastCall![0].cars).toHaveLength(4);
   api.update({ ...initial, phase: 'act', ticket: '7' }); tick(45); expect(canvas.dataset.detector).toBe('scan'); expect(canvas.dataset.crates).toBe('7,,,');
   expect(cast.play).toHaveBeenCalledWith('load', { speed: 2.2 });
@@ -164,7 +174,7 @@ it('preserves four cars, child cargo, detector timing, recovery and departure wi
 
 it('keeps the measured four-car cast plus the authored allocations within Low without reducing cars', () => {
   const fixed = triangles(assets.tao!.scene) + triangles(assets['train-engine']!.scene) + 4 * triangles(assets['train-cart']!.scene);
-  expect(fixed).toBe(44_095);
+  expect(fixed).toBe(36_323);
   // Authoring contract, not acceptance of a future GLB: 14k environment, four150tri crates + one150tri lamp,
   // two shadow triangles and 1k spare visual FX. Actual final GLB must be checked before URL activation.
   expect(fixed + 14_000 + 5 * 150 + 2 + 1_000).toBeLessThanOrEqual(60_000);
@@ -175,7 +185,7 @@ it('hands a pending departure main-to-pin, resumes pin-to-main after loading, an
   const mount = async () => {
     const { stage, tick } = fakeStage(); loaders(stage);
     const canvas = { dataset: {} } as HTMLCanvasElement, layout = vi.fn();
-    const api = await mountTrain3D(canvas, { ...urls, environment: 'authored' }, layout, vi.fn(), vi.fn(), () => saved);
+    const api = await mountTrain3D(canvas, urls, layout, vi.fn(), vi.fn(), () => saved);
     return { api, tick, canvas, layout };
   };
   const main = await mount(); main.api.update(initial); main.tick(500);
@@ -208,18 +218,18 @@ it('hands a pending departure main-to-pin, resumes pin-to-main after loading, an
 it('reads the handoff after asynchronous model loading, including a StrictMode-style abandoned mount', async () => {
   let saved: TrainSnapshot | null = null;
   const first = fakeStage(); loaders(first.stage);
-  const original = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, { ...urls, environment: 'authored' }, vi.fn(), vi.fn());
+  const original = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, urls, vi.fn(), vi.fn());
   original.update(initial);
   const next = fakeStage(); loaders(next.stage);
   const canvas = { dataset: {} } as HTMLCanvasElement;
-  const replacement = await mountTrain3D(canvas, { ...urls, environment: 'authored' }, vi.fn(), vi.fn(), vi.fn(), () => saved);
+  const replacement = await mountTrain3D(canvas, urls, vi.fn(), vi.fn(), vi.fn(), () => saved);
   // The old React effect cleans up after replacement loading began but before its first update.
   saved = original.snapshot(); original.dispose();
   replacement.update({ ...initial, stops: 1 }); next.tick(100);
   expect(canvas.dataset.pull).toBe('1');
   saved = replacement.snapshot(); replacement.dispose();
   const abandoned = fakeStage(); loaders(abandoned.stage);
-  const unused = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, { ...urls, environment: 'authored' }, vi.fn(), vi.fn(), vi.fn(), () => saved);
+  const unused = await mountTrain3D({ dataset: {} } as HTMLCanvasElement, urls, vi.fn(), vi.fn(), vi.fn(), () => saved);
   expect(unused.snapshot()).toBeNull(); unused.dispose();
   expect(saved?.pullElapsed).toBe(100);
 });

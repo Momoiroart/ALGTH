@@ -96,7 +96,7 @@ it.each(pack.libraries)('$name plus train and animated player fits transfer and 
  expect(transfer+800*1024).toBeLessThan(3.5*1024*1024);expect(rgba).toBeLessThan(24*1024*1024);
 });
 it('includes Mok in the complete login transfer budget without changing the approved source pins',()=>{
- const folder=new URL('apps/web/src/features/auth/journey/assets/runtime/',platform);
+ const folder=new URL('art/legacy-inputs/journey/runtime/',platform);
  const manifest=JSON.parse(readFileSync(new URL('manifest.json',folder),'utf8'));
  const bytes=manifest.assets.reduce((sum,row)=>sum+readFileSync(new URL(row.file,folder)).length,0);
  expect(bytes+pack.assets.find(row=>row.name==='mok').bytes+527333+57529+800*1024).toBeLessThan(3.5*1024*1024);

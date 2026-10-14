@@ -6,7 +6,7 @@
 // rounds: the leader steps forward for each round whose values all fit, and leaps to the flag when a far round is right.
 // Techniques only from the Owner's reference videos (characters for values, sizes for amounts, a move for each change);
 // no artwork, frames or words copied. Everything comes from the child's rows and the recipes: no points, no answers.
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { cue, loadMotion } from '@algorithmics/course-sdk';
 import { Flag } from 'lucide-react';
 import type { PlayerCopy } from '../copy.ts';
@@ -14,7 +14,7 @@ import { fill, isDash, norm } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { CellView, StageRecipe } from '../stage/model.ts';
 import { softMark } from '../stage/jump.ts';
-import { rowViews, type StageFamily } from '../stage/run.ts';
+import { rowViews, sentMark, type StageFamily } from '../stage/run.ts';
 import { roundStates, sceneModel } from '../stage/scene.ts';
 import { valueAt } from './CodeStage.tsx';
 import type { JumpState } from './JumpMath.tsx';
@@ -26,8 +26,14 @@ import { actOf } from '../stage/world.ts';
 
 /** The most round dots the path shows at once (Relief 14:19 P2 9): a window around the chosen round, then the flag. */
 const PATH_WINDOW = 4;
+/** How long the frame holds a round's cheer for the still scenes (Lite, reduced motion): a mark that shows, then goes. */
+const CHEER_MS = 1600;
 
-export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0 }: {
+export function GameStage({ id, locale, t, example, recipe, family, rows, row: r, col, chars, charTargets, settled = () => true, jump, onPick, onChoose = onPick, module, quiet = false, code = [], run, say, explorer, replay = null, finale = 0, runCheer = 0, failedSend = 0 }: {
+  /** "Run my answers" ended with every box checked and right (a count: each such run cheers once). */
+  runCheer?: number;
+  /** The attempt number of a sent answer that was not right (0 for none): the marks it brings never cheer. */
+  failedSend?: number;
   id: string; locale: Locale; t: PlayerCopy; example: number; recipe: StageRecipe; family: StageFamily;
   rows: readonly (readonly string[])[]; row: number; col: number; chars: ReadonlySet<string>; charTargets: readonly boolean[];
   settled?: (column: number) => boolean; jump?: JumpState | null;
@@ -79,7 +85,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   const shown = rows.map((_, k) => k).slice(from, from + PATH_WINDOW);
   const { Scene, Marker, roundCue, fitsCue, ownTrack, freshPerRound } = sceneFor(module, recipe);
   const dots = useRef<(HTMLButtonElement | null)[]>([]);
-  const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount);
+  const walkedCount = states.filter(Boolean).length; const lastWalked = useRef(walkedCount); const lastFailed = useRef(failedSend);
   // One tab stop for the path: the arrow keys move between rounds (Relief 14:19 P3).
   const step = (event: KeyboardEvent, k: number) => {
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? k - 1 : null;
@@ -112,7 +118,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // marked), the end, the mark, or what to do next.
   const mine = norm(rows[r]?.[col]);
   // A box the stage cannot check still answers (the Owner 06:45): saved for any value, brighter when it fits the child's pattern.
-  const soft = !current?.recipe && r >= example && settled(col) ? softMark(rows, r, col) : null;
+  const soft = !current?.recipe && r >= example && settled(col) && sentMark(recipe, r, col) === null ? softMark(rows, r, col) : null;
   // A saved or own-pattern value gets a calm, neutral beat with its own words; only a checked fits cheers (the Owner, 10 Oct
   // 21:32, reversing 06:45). The scene gets the cell's real mark (view below), so it never plays the happy act for it.
   // The chosen box's beat and its sound (brief R3; the Owner, 9 Oct 20:40): when its mark settles on the same box, never
@@ -131,8 +137,13 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // (v2 plan 3.0: never during the neutral act). A burst that cut the beat, or a still device, plays them without waiting.
   const tween = useRef<{ progress: (value: number) => { kill: () => void } } | null>(null);
   const roundDue = useRef<ReturnType<typeof setTimeout> | null>(null); const latest = useRef({ leader, roundCue }); latest.current = { leader, roundCue };
+  // The round's cheer for the scene's characters (the Owner 14 Oct: "when you got sequence right no celebration from
+  // character"): a count the scenes watch, raised with the round's sound, so it lands on the react and never in the act.
+  const [cheer, setCheer] = useState(0); const [cheering, setCheering] = useState(false); const cheerOff = useRef<ReturnType<typeof setTimeout> | null>(null);
   const celebrate = () => {
     roundDue.current = null;
+    setCheer(count => count + 1); setCheering(true);
+    if (cheerOff.current) clearTimeout(cheerOff.current); cheerOff.current = setTimeout(() => setCheering(false), CHEER_MS);
     // The module's round sound plays even when the round's dot is outside the path's window (Relief P3).
     if (latest.current.roundCue) cue(latest.current.roundCue);
     const dot = dots.current[latest.current.leader];
@@ -140,13 +151,18 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   };
   useEffect(() => {
     const was = lastWalked.current; lastWalked.current = walkedCount;
-    if (walkedCount <= was || quiet) return;
+    // Rounds marked right by an answer that was sent and is not right yet: the boxes show their marks, nobody cheers.
+    const failed = failedSend !== lastFailed.current; lastFailed.current = failedSend;
+    if (walkedCount <= was || quiet || failed) return;
     if (still()) { celebrate(); return; }
     if (roundDue.current) clearTimeout(roundDue.current);
     roundDue.current = setTimeout(celebrate, ACT_MS.highlight + ACT_MS.act.step! + ACT_MS.react);
-  }, [walkedCount, quiet]);
+  }, [walkedCount, quiet, failedSend]);
+  // A run of the child's answers that ended clean, every box checked: the characters cheer for it too (the Owner 14 Oct).
+  const ranClean = useRef(runCheer);
+  useEffect(() => { if (runCheer > ranClean.current && !quiet) celebrate(); ranClean.current = runCheer; }, [runCheer, quiet]);
   useEffect(() => { if (phase === 'react' && roundDue.current) { clearTimeout(roundDue.current); celebrate(); } }, [phase]);
-  useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); tween.current?.progress(1).kill(); }, []);
+  useEffect(() => () => { if (roundDue.current) clearTimeout(roundDue.current); if (cheerOff.current) clearTimeout(cheerOff.current); tween.current?.progress(1).kill(); }, []);
   const [commitRow, commitCol] = stage.box ? stage.box.split('-').map(Number) : [NaN, NaN];
   const commit = Number.isFinite(commitRow) && Number.isFinite(commitCol) ? { row: commitRow!, col: commitCol!, cellId: `${id}-r${commitRow}-c${commitCol}` } : null;
   // A20 (v2 plan 10.4): before the child writes anything in this lesson, the game's line teaches the page's verbs.
@@ -161,7 +177,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
   // never a count the code decides). Visual only: the section keeps its name, and the stage's live region says each mark.
   const hud = <>{run && say ? t.hudRunning : r < example ? t.hudExample : t.hudWriting}{model.rounds.length > 0 && <span className="trace-game-count"> · {fill(t.hudWritten, { n: model.rounds.length })}</span>}</>;
   return (
-    <section className="trace-game" aria-labelledby={`${id}-game`} data-beat={phase === 'idle' ? undefined : phase}>
+    <section className="trace-game" aria-labelledby={`${id}-game`} data-beat={phase === 'idle' ? undefined : phase} data-cheer={cheering || won || undefined}>
       <div className="trace-game-top">
         <h4 id={`${id}-game`} className="trace-game-title"><span className="trace-sr">{t.gameTitle}</span><span aria-hidden="true">{hud}</span></h4>
         <span className="trace-game-round">{t.gameRound} {r + 1}</span>
@@ -177,7 +193,7 @@ export function GameStage({ id, locale, t, example, recipe, family, rows, row: r
       <Scene key={freshPerRound ? `round-${r}` : 'scene'} t={t} locale={locale} recipe={recipe} rows={rows} code={code} names={names} at={at} row={r} col={col} example={example} target={target} current={current} view={view}
         change={change} source={source} now={now} ended={ended} roundOf={roundOf} onPick={onPick} onChoose={onChoose}
         soft={soft} walked={states} gate={loop ? { text: loopFilled ?? loopCheck, holds: loopHolds } : null}
-        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay} finale={finale} views={views} settled={settled}/>
+        stoneRef={k => node => { dots.current[k] = node; }} model={model} phase={phase} act={stage.act} verdict={stage.verdict} quiet={quiet} commit={commit} explorer={explorer} replay={replay} finale={finale} cheer={cheer} won={won} views={views} settled={settled}/>
       <p className="trace-game-says" aria-hidden="true">{say ?? says}</p>
       {/* The path of rounds: steps forward for each round that fits, toward the far goal. A scene with its own stones keeps
           only the far goal here, so there is one round tracker (brief B5). */}

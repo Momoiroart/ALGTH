@@ -66,7 +66,7 @@ function Meadow3DView({ view, onLayout, onReady, onFail }: { view: MeadowView; o
   return <canvas ref={canvas} className="meadow-3d" aria-hidden="true"/>;
 }
 
-export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase, verdict = null, commit = null, quiet = false }: GameSceneProps) {
+export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example, target, current, view, source, now, ended, roundOf, onPick, onChoose, stoneRef, gate, soft, model, phase, verdict = null, commit = null, quiet = false, cheer = 0, won = false, finale = 0 }: GameSceneProps) {
   // The 3D meadow on the main copy in full mode (the pinned copy stays flat); the flat slimes show until its first frame.
   const [want3d] = useState(() => !quiet && island3d('meadow'));
   const [failed, setFailed] = useState(false); const [ready, setReady] = useState(false);
@@ -97,7 +97,7 @@ export function SlimeScene({ t, locale, recipe, names, at, row: r, col, example,
   const commitSlime = commit ? names.indexOf(recipe.cells[commit.col]?.target ?? '') : -1;
   const actingCell = commit ? recipe.cells[commit.col] ?? current : current;
   const operation = meadowOperation(actingCell, names);
-  const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase };
+  const meadowView: MeadowView = { count: names.length, actor: commit ? commitSlime : target, source: operation.source, operation: operation.kind, moods: names.map((_, k) => moodOf(k)), phase, ended, cheer, won: won || finale > 0 };
   const story = meadowCopy[locale];
   return (
     <>

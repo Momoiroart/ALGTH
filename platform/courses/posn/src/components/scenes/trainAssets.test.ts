@@ -11,7 +11,8 @@ import { carX, TRAIN_ENVIRONMENT_DISTANCE } from './train3d.ts';
 const live = new URL('./island-assets/', import.meta.url);
 const art = new URL('../../../../../art/island-world-r12/', import.meta.url);
 function read(name: string, root = live) {
-  const bytes = readFileSync(new URL(name, root)), length = bytes.readUInt32LE(12);
+  const shared = name === 'train-engine.glb' ? 'engine.glb' : name === 'train-cart.glb' ? 'cart.glb' : null;
+  const bytes = readFileSync(shared && root === live ? new URL('../../../../../packages/lantern-art/assets/models/' + shared, import.meta.url) : new URL(name, root)), length = bytes.readUInt32LE(12);
   return { bytes, doc: JSON.parse(bytes.subarray(20, 20 + length).toString()), binary: bytes.subarray(28 + length) };
 }
 const sha = (bytes: Buffer) => createHash('sha256').update(bytes).digest('hex');
@@ -86,7 +87,7 @@ it.each([[627, 190], [360, 168]])('frames the packed roof, Tao and four car labe
   expect(stageSource).toContain('let yaw = 0, pitch = 0, raised = 0;');
   expect(stageSource).toContain('camera.lookAt(look.x, look.y + 0.4 + Math.tan(pitch + raised) * turned.length() * dist, look.z)');
   const trainSource = readFileSync(new URL('./train3d.ts', import.meta.url), 'utf8');
-  expect(trainSource).toContain('stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, environment ? TRAIN_ENVIRONMENT_DISTANCE : 0.72)');
+  expect(trainSource).toContain('stage.focus(new THREE.Vector3(GATE_X + 0.4, 0.95, 0.2), true, TRAIN_ENVIRONMENT_DISTANCE)');
   const camera = new THREE.PerspectiveCamera(38, width / height, .1, 240), distance = TRAIN_ENVIRONMENT_DISTANCE;
   camera.position.set(.4, .95 + 2.9 * distance, .2 + 6.3 * distance); camera.lookAt(.4, 1.35, .2); camera.updateMatrixWorld(true);
   const project = (world: THREE.Vector3) => { const p = world.clone().project(camera); return { x: (p.x + 1) * width / 2, y: (1 - p.y) * height / 2 }; };
@@ -143,9 +144,9 @@ it('ships the qualified native pin and accounts for each downloaded model and at
   expect(environment.bytes.length).toBe(209568);
   expect(environment.doc.images ?? []).toEqual([]);
   const models = ['tao.glb', 'train-engine.glb', 'train-cart.glb'].map(name => read(name));
-  // Four instanced carts share one download/atlas; authored scenery bypasses both legacy station URLs.
+  // Four instanced carts share one download/atlas; authored scenery is the only station download.
   const transfer = models.reduce((sum, model) => sum + model.bytes.length, environment.bytes.length);
-  expect(transfer).toBe(1355232); // GLBs only; not a whole-route JS/decoder/network claim.
+  expect(transfer).toBe(1096196); // GLBs only; not a whole-route JS/decoder/network claim.
   expect(transfer).toBeLessThan(2.5 * 1024 * 1024);
   // Four128x96 learner text maps plus a conservative256KiB for soft/blob/ramp textures.
   const textures = models.reduce((sum, model) => sum + textureBytes(model), 4 * 128 * 96 * 4 * 4 / 3 + 256 * 1024);
@@ -167,7 +168,7 @@ it('mounts the actual packed templates and keeps the complete four-car cast with
   expect(lamp.boundingBox!.getCenter(new THREE.Vector3()).length()).toBeLessThan(.02);
   const tao = modelCost(read('tao.glb').doc), engine = modelCost(read('train-engine.glb').doc), cart = modelCost(read('train-cart.glb').doc);
   const total = fixed.triangles + tao.triangles + engine.triangles + 4 * cart.triangles + 4 * 44 + 44 + 1000;
-  expect(total).toBe(58209); expect(total).toBeLessThanOrEqual(60000);
+  expect(total).toBe(50437); expect(total).toBeLessThanOrEqual(60000);
   // Count four carts separately as a conservative upper bound; runtime instances their parts in one draw each.
   const calls = fixed.calls + tao.calls + engine.calls + 4 * cart.calls + 4 + 1 + 10;
   expect(calls).toBe(24); expect(calls).toBeLessThanOrEqual(60);

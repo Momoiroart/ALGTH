@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { Link as MapLink, useSearchParams } from 'react-router';
 import { LearnerLink as Link } from './LearnerLink';
 import { DockHero } from './dock/DockHero';
+import { getCompanionProgress } from './chart/companionProgress';
 import { IslandChart, LessonPath } from './chart/IslandChart';
 import { CourseDestinations } from './chart/CourseDestinations';
 import { CourseChart } from './chart/CourseChart';
@@ -185,9 +186,14 @@ export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   const map = scope?.map, classId = scope?.classId ?? '';
   const next = map ? nextLesson(map.lessons) : undefined;
   const course = map?.courses.find(item => item.id === next?.courseId);
+  const homeFriend = dockFriend(course?.slug, next?.moduleId);
+  const earned = !!map?.modules.some(module => {
+    const progress = getCompanionProgress({ moduleId: module.id, lessons: map.lessons });
+    return progress.form === 'evolved' && progress.companions.includes(homeFriend);
+  });
   if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
   return <div className="student-home">
-    <DockHero friend={dockFriend(course?.slug, next?.moduleId)} avatar={auth.student?.avatar} t={t} lines={highlightLines(map, highlights.data, auth.locale, t)}>
+    <DockHero friend={homeFriend} earned={earned} avatar={auth.student?.avatar} t={t} lines={highlightLines(map, highlights.data, auth.locale, t)}>
       <h1><LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity}/></h1>
       <p>{auth.student?.world_name}</p>{highlights.data && <LevelBar xp={highlights.data.xp}/>}
       <div className="student-actions"><Link to={mapLink(classId)}><BookOpen size={18}/>{t.letsLearn}</Link><Link to="/learn/world"><Globe2 size={18}/>{t.myWorld}</Link></div>

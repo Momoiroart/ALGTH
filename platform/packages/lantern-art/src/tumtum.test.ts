@@ -1,4 +1,6 @@
-import { existsSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import manifest from '../assets/tumtum/manifest.json';
+import { existsSync, statSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { TUMTUM_CELL, TUMTUM_DIRECTOR, tumtumFrame, tumtumSheet, tumtumUrls, type TumtumClip } from './tumtum';
@@ -31,6 +33,18 @@ describe('Tumtum sprites (B′)', () => {
     expect(tumtumSheet('drip').durationMs).toBe(TUMTUM_DIRECTOR.workActMs);
     expect([tumtumSheet('fits').durationMs, tumtumSheet('look').durationMs]).toEqual([TUMTUM_DIRECTOR.reactMs, TUMTUM_DIRECTOR.reactMs]);
     expect(TUMTUM_DIRECTOR.react).toEqual({ fits: 'fits', look: 'look', saved: 'poster', pattern: 'poster' });
+  });
+  it('pins the revised source and the seven runtime sprite files', () => {
+    const source = new URL('../../../apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb', import.meta.url);
+    expect(createHash('sha256').update(readFileSync(source)).digest('hex')).toBe(manifest.animationOnlyDerivative.sha256);
+    expect(manifest.animationOnlyDerivative.spriteSourceSha256).toBe(manifest.spriteSource.sha256);
+    expect(manifest.animationOnlyDerivative.spritesRebaked).toBe(false);
+    for (const name of ['poster.webp', ...clips.map(clip => `${clip}.webp`)]) {
+      const bytes = readFileSync(new URL(`../assets/tumtum/${name}`, import.meta.url));
+      const pin = manifest.files[name as keyof typeof manifest.files];
+      expect(bytes.length, name).toBe(pin.bytes);
+      expect(createHash('sha256').update(bytes).digest('hex'), name).toBe(pin.sha256);
+    }
   });
   it('every sheet the renderer asks for exists, and the runtime stays inside the Garden budget', () => {
     let bytes = 0;

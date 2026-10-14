@@ -11,6 +11,7 @@ import type { DemoFrame } from './demo';
 import { JourneyQuality, JourneyRail, STOPS, nearestStop, swipeDirection, wheelPixels } from './rail';
 import type { JourneyScene, JourneyView, StopLoading } from './scene';
 import './journey.css';
+import { overlapsCaption } from './overlayBounds';
 import gardenStill from './assets/island-world-r12/garden.webp?url';
 import meadowStill from './assets/island-world-r12/meadow.webp?url';
 import beaconStill from './assets/island-world-r12/beacon.webp?url';
@@ -47,6 +48,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const lastArrivalCue = useRef(-1);
   const demo = useRef<DemoFrame | null>(null), taps = useRef([0, 0, 0, 0, 0, 0]);
   const target = useRef<HTMLButtonElement>(null), gesture = useRef<{ x: number; y: number; id: number; panel?: HTMLElement | null } | null>(null);
+  const suppressClickUntil = useRef(0);
   const captionMeet = useRef<HTMLButtonElement>(null);
   const still = useRef<HTMLDivElement>(null);
   const returnFromHiddenMeet = useRef(false);
@@ -90,10 +92,14 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         scene.current = mountJourney(host.current, rail.current, {
           read: () => view.current, station: arrive, ready: () => { if (!canceled) setReady(true); }, failed: () => { if (!canceled) setFailed(true); },
           loading: state => { if (!canceled) setStopLoading(state); },
-          layout: point => { const button = target.current; if (button) { const lostFocus = !point.visible && document.activeElement === button; button.style.left = `${point.x}px`; button.style.top = `${point.y}px`; const caption = captionMeet.current?.closest('.journey-caption')?.getBoundingClientRect(); const bounds = host.current?.getBoundingClientRect();
-            const x = point.x + (bounds?.left ?? 0), y = point.y + (bounds?.top ?? 0);
-            const overlapsCaption = caption && x + 90 > caption.left && x - 90 < caption.right && y + 28 > caption.top && y - 28 < caption.bottom;
-            button.dataset.onscreen = String(point.visible && !overlapsCaption); if (lostFocus) signIn.current?.focus({ preventScroll: true }); } },
+          layout: point => {
+            const button = target.current; if (!button) return;
+            button.style.left = `${point.x}px`; button.style.top = `${point.y}px`;
+            const caption = captionMeet.current?.closest('.journey-caption')?.getBoundingClientRect();
+            const visible = point.visible && !overlapsCaption(button.getBoundingClientRect(), caption);
+            button.dataset.onscreen = String(visible);
+            if (!visible && document.activeElement === button) (captionMeet.current ?? signIn.current)?.focus({ preventScroll: true });
+          },
         }, quality.current);
       }).catch(() => { if (!canceled) setFailed(true); });
     }); });
@@ -157,7 +163,7 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const close = () => { if (adult) onStudent(); setPanel(null); setHeld(false); setFocus(null); scene.current?.wake(); };
   const scrollPanel = (node: EventTarget | null | undefined) => (node as HTMLElement | undefined)?.closest?.<HTMLElement>('.journey-still, .journey-map, .journey-sheet');
   const canScroll = (panel: HTMLElement | null | undefined, delta: number) => !!panel && (delta > 0 ? panel.scrollTop + panel.clientHeight < panel.scrollHeight - 1 : panel.scrollTop > 0);
-  const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('button, input, textarea, select, a, [contenteditable="true"], .journey-map, .journey-sheet');
+  const swipeBlocked = (node: EventTarget) => adult || !!view.current.sheet || !!(node as HTMLElement).closest?.('input, textarea, select, a, [contenteditable="true"], .journey-map, .journey-sheet, .journey-top, .journey-bottom');
   useEffect(() => {
     const element = root.current; if (!element || adult) return;
     const wheel = (event: WheelEvent) => {
@@ -201,9 +207,10 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const showStopStill = stopUnavailable && (stopLoading.arrived || !ready);
   const loadingText = stopLoading.status === 'failed' ? t.islandUnavailable : t.islandLoading.replace('{island}', t.stations[stopLoading.index]!);
   return <section ref={root} tabIndex={-1} aria-label={t.name} className="boat-journey" data-learner-sound={boarded && sound && prefs.sound && !adult && panel !== 'login' && !paused ? '' : undefined} data-login-kind={kind} data-calm={calm || paused} data-station={station} data-panel={panel ?? 'none'} onKeyDown={keys}
+    onClickCapture={event => { if (event.detail !== 0 && Date.now() < suppressClickUntil.current) { event.preventDefault(); event.stopPropagation(); } }}
     onClick={event => { event.stopPropagation(); if (sound && prefs.sound && !adult && panel !== 'login') playCue('tap'); }}
-    onPointerDown={event => { if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; event.currentTarget.setPointerCapture?.(event.pointerId); } }}
-    onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) step(direction, true); }}
+    onPointerDown={event => { suppressClickUntil.current = 0; if (event.isPrimary === false || swipeBlocked(event.target)) { gesture.current = null; return; } if (event.pointerType === 'touch') { gesture.current = { x: event.clientX, y: event.clientY, id: event.pointerId, panel: scrollPanel(event.target) }; } }}
+    onPointerUp={event => { const start = gesture.current; gesture.current = null; if (!start || start.id !== event.pointerId || view.current.sheet || adult) return; const direction = swipeDirection(event.clientX - start.x, event.clientY - start.y); if (direction && !canScroll(start.panel, direction)) { suppressClickUntil.current = Date.now() + 800; event.preventDefault?.(); setHeld(false); step(direction, true); } }}
     onPointerCancel={() => { gesture.current = null; }}>
     <div className="journey-backdrop" aria-hidden="true">{(adult || panel === 'login') && signInArt()}</div>
     {!adult && <div ref={host} className="journey-canvas" aria-hidden="true"/>}
@@ -221,7 +228,9 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
         </button>)}
       </nav>
       {(lite || prefs.reducedMotion || !ready || showStopStill) && <div ref={still} className="journey-still" data-lite={lite || undefined} data-loading={!lite && !prefs.reducedMotion || undefined} aria-busy={stopUnavailable && stopLoading.status === 'loading'}>
-        <StationStill key={station} index={station} fade={prefs.reducedMotion && !lite}/>
+        {/* A transparent still over the live sea looks like a floating island. Keep
+            the sailing view and loading notice until its full cast is ready. */}
+        {(lite || prefs.reducedMotion || !ready) && <StationStill key={station} index={station} fade={prefs.reducedMotion && !lite}/>}
         {(lite || !prefs.reducedMotion || !boarded) && <p role="status">{lite ? t.lite : prefs.reducedMotion ? t.calm : loadingText}</p>}
         {stopUnavailable && stopLoading.status === 'failed' && <button type="button" onClick={() => scene.current?.retryStop()}>{t.retryIsland}</button>}
         {lite && <div className="journey-lite-cards">{STOPS.map((_, i) => <article key={i}><button type="button" aria-current={station === i ? 'step' : undefined} onClick={() => go(i)}><StationStill index={i}/><b>{t.stations[i]}</b><small>{t.descriptions[i]}</small></button>{t.friends[i] && <button type="button" onClick={event => { go(i); open('friend', event.currentTarget, i); }}>{t.meet} {t.friends[i]}</button>}</article>)}</div>}

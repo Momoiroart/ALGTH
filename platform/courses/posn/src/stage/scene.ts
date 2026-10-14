@@ -87,6 +87,8 @@ export interface SceneInput {
 export const SCENE_SLOTS = 6;
 
 const written = (value: string | undefined) => { const text = norm(value); return text !== '' && !isDash(text); };
+/** With every box checkable (recipe.sent) a dash is an answer too: the line did not run in that row. */
+const filled = (value: string | undefined) => norm(value) !== '';
 const numeric = (text: string) => /^-?\d+$/.test(text);
 
 /** Single loop: a track; nested loops: a grid; a cell that reads or writes through an index: a track with a pointer. */
@@ -114,7 +116,7 @@ function slotState(views: readonly CellView[]): SlotState {
 /** Each round's state: examples are given, a committed child round is walked, saved or look, an unfinished one null. */
 export function roundStates({ recipe, family, rows, row: r, example, chars, charTargets, settled = () => true }: SceneInput): (SlotState | null)[] {
   return rows.map((each, k) => (k < example ? 'given'
-    : each.length > 0 && each.every(written) ? slotState(rowViews(recipe, family, rows, k, chars, charTargets, k === r ? settled : undefined)) : null));
+    : each.length > 0 && each.every(recipe.sent ? filled : written) ? slotState(rowViews(recipe, family, rows, k, chars, charTargets, k === r ? settled : undefined)) : null));
 }
 
 export function sceneModel(input: SceneInput): SceneModel {
@@ -234,7 +236,8 @@ export function runPlan({ recipe, family, rows, example, chars, charTargets }: O
     for (let c = 0; c < rows[r].length; c++) {
       const text = norm(rows[r][c]);
       if (!text) return { steps, stop: 'end' };
-      const mark = isDash(text) ? 'saved' : views[c]?.mark === 'fits' ? 'fits' : views[c]?.mark === 'look' ? 'look' : 'saved';
+      // A dash (the line did not run) plays through as saved, unless the sent answer was checked there (recipe.sent).
+      const mark = views[c]?.mark === 'look' ? 'look' : isDash(text) ? 'saved' : views[c]?.mark === 'fits' ? 'fits' : 'saved';
       steps.push({ row: r, col: c, mark });
       if (mark === 'look') return { steps, stop: 'look' };
     }

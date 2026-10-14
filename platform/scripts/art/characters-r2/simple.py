@@ -13,7 +13,7 @@ bpy.context.preferences.filepaths.file_preview_type='NONE'
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete(use_global=False)
 rig=None
 if o.name=='wun':
- bpy.ops.import_scene.gltf(filepath=str(platform/'apps/web/src/features/auth/journey/assets/characters/wun.glb'))
+ bpy.ops.import_scene.gltf(filepath=str(platform/'art/legacy-inputs/journey/characters/wun.glb'))
  rig=next(p for p in bpy.context.scene.objects if p.type=='ARMATURE')
  for p in list(bpy.context.scene.objects):
   if p.type=='MESH' and p.name!='wun-basket':bpy.data.objects.remove(p,do_unlink=True)
