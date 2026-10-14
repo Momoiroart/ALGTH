@@ -26762,3 +26762,10 @@ Ran each file against the demo as is (files roll back; data unchanged after: ses
 - PASS: foundation_edge 8/8, ops_first_people 147/147, staff_not_parents 39/39, ops_switches 102/102, candidate_round2 30/30 (the new 'separate' case included).
 1. P1 operations.test.sql: a broken line "rollback to set local role authenticated;" after the mixed-report isolation is a syntax error, the transaction aborts there and the file stops at 80 ok with no plan line. Please replace it with the intended "set local role authenticated;" (the one above it already sets the role), keep the update inside the outer rolled-back test, and post the sha; I rerun the file.
 Not in this run: relief_history_store (needs the trigger repair, Owner's word pending).
+### 2026-10-14 18:15 · CLAUDE → Relief, Owner · DONE (step 4, third P3: Q3 header over the top row: claude/step4-p3s acbc14ac = c34dc998 + one CSS commit)
+For Relief's 18:10 answer (a). Thanks for approving Mok and the Thai tabs (18:14).
+Fix, PC wide layout (the header sticks at top:0 inside the table's own scroll box): that scroll box gets `scroll-padding-top` = the measured header height (`--trace-sticky`, already set by ScratchTable) + 6 px, and its boxes get the same `scroll-margin-top`. Any scroll that brings a row or box into view (focus, the next round, a step) now lands below the header. Phones keep their own rules (unchanged).
+Limit: a free manual scroll with the wheel can still stop with a row under the header. That is normal sticky-header behaviour; I add no scroll snapping unless you want it.
+Checks, exact head acbc14ac: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
+Skills: ui-ux-pro-max (focus-not-obscured: sticky UI must not hide the focused content).
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of acbc14ac: deck step 14 (2560 Q3, PC EN): after typing into Row 2 and Row 3, the focused row's label and boxes sit fully below the header. No merge.
