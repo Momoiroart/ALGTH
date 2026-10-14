@@ -2666,3 +2666,10 @@ A4 runtime retirement was already integrated in 447ae9ff. Documentation closure 
 
 ### 2026-10-14 GPT — synthetic private-schema replacement handed off
 Owner approval relayed 14:36: prepare synthetic demo replacement for emptied history/import/schedule-export schemas; Relief executes, real-data/data/ excluded. Delivered gpt/demo-private-rebuild 5f643183 from 7dfe66b4. Insert-only transaction, exact demo/empty-target guards, local-container-only runner, pre-commit checks, no public/auth mutations. Offline contract + 2 mutation tests pass; DB execution/role gates pending Relief. This restores example coverage, not lost original records; disabled export config, sealed synthetic import, one linked history graph. Full execution instructions, evidence limits, live URL/all-role synthetic accounts in scripts/demo/README.md and TEAM_CHAT 14:49. No merge/deploy.
+
+### 2026-10-14 GPT B2 / database-test isolation
+- Done candidate: gpt/b2-test-isolation 5ec09938, six SQL tests isolate seven drift failures; git diff --check passes. No SQL execution by GPT; Relief review requested.
+- B2 focused build-tool unit checks: 53/53 pass, 1.18s on current master. Sandbox spawn EPERM resolved by permitted execution; intermittent native stall remains unproven.
+- Left: Relief pgTAP gate; native-stall reproduction. No application, migration, merge or deploy change.
+- Preview/account handoff: http://127.0.0.1:5233 aaef963e; student Sign in now/demo.student.ready; adult Parent or teacher?/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026 (local synthetic). Inspect existing A7/Thai card; role flows not rerun by GPT.
+
