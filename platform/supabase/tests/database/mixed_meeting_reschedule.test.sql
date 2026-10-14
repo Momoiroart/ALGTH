@@ -18,9 +18,9 @@ insert into public.user_roles(user_id,org_id,role) values
 insert into public.classes(id,org_id,name,teacher_id,status)
  select pg_temp.k(n),pg_temp.k(1),'Synthetic class '||n,pg_temp.k(3),'active' from generate_series(10,13) n;
 insert into public.rooms(id,org_id,name,branch,allow_shared) values
- (pg_temp.k(20),pg_temp.k(1),'Room A','Samyan',false),(pg_temp.k(21),pg_temp.k(1),'Room B','Samyan',false),
- (pg_temp.k(22),pg_temp.k(1),'Room C','Pinklao',false),(pg_temp.k(23),pg_temp.k(1),'Room D','Samyan',false),
- (pg_temp.k(24),pg_temp.k(1),'Room E','Samyan',false);
+ (pg_temp.k(20),pg_temp.k(1),'PK1','Pinklao',false),(pg_temp.k(21),pg_temp.k(1),'PK2','Pinklao',false),
+ (pg_temp.k(22),pg_temp.k(1),'SY1','Samyan',false),(pg_temp.k(23),pg_temp.k(1),'PK3','Pinklao',false),
+ (pg_temp.k(24),pg_temp.k(1),'PK4','Pinklao',false);
 insert into public.pay_rates(org_id,pay_kind,course_level,amount,per_minutes,valid_from,confirmed_by,confirmed_at) values
  (pg_temp.k(1),'regular','python-start',600,90,'2020-01-01',pg_temp.k(2),now()),
  (pg_temp.k(1),'regular','coding-knight',500,90,'2020-01-01',pg_temp.k(2),now());

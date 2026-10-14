@@ -31,9 +31,15 @@ from generate_series(1,7) n;
 insert into public.user_roles(user_id,org_id,role)
 select ('00000000-0000-4000-8000-0000005de00'||n)::uuid,'11111111-1111-4111-8111-111111111111','teacher'
 from generate_series(1,7) n;
+-- Active rooms come from the fixed school catalog (rooms_active_catalog): PK4 is the private room, SY3 the shared one.
+-- Only the closed room is a synthetic legacy row, which the catalog allows while inactive.
+update public.rooms set capacity=8,allow_shared=(name='SY3'),active=true
+where org_id='11111111-1111-4111-8111-111111111111' and name in ('PK4','SY3');
+create temporary table extra_room as
+select case name when 'PK4' then 'private' else 'shared' end as label,id from public.rooms
+where org_id='11111111-1111-4111-8111-111111111111' and name in ('PK4','SY3');
+grant select on extra_room to authenticated;
 insert into public.rooms(id,org_id,name,branch,capacity,allow_shared,active) values
- ('705de000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Synthetic extra private room','Pinklao',8,false,true),
- ('705de000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Synthetic extra shared room','Samyan',8,true,true),
  ('705de000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','Synthetic extra closed room','Samyan',8,false,false);
 insert into public.classes(id,org_id,name,teacher_id,status) values
  ('ca5de000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Synthetic extra own class','00000000-0000-4000-8000-0000005de001','active'),
@@ -53,10 +59,10 @@ insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind
 -- (slot..slot+60m).
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at)
 select '5e5de000-0000-4000-8000-000000000004'::uuid,'11111111-1111-4111-8111-111111111111'::uuid,'ca5de000-0000-4000-8000-000000000003'::uuid,
- '705de000-0000-4000-8000-000000000002'::uuid,'00000000-0000-4000-8000-0000005de002'::uuid,slot-interval '30 minutes',slot+interval '30 minutes' from extra_clock
+ (select id from extra_room where label='shared'),'00000000-0000-4000-8000-0000005de002'::uuid,slot-interval '30 minutes',slot+interval '30 minutes' from extra_clock
 union all
 select '5e5de000-0000-4000-8000-000000000005'::uuid,'11111111-1111-4111-8111-111111111111'::uuid,'ca5de000-0000-4000-8000-000000000004'::uuid,
- '705de000-0000-4000-8000-000000000001'::uuid,'00000000-0000-4000-8000-0000005de003'::uuid,slot,slot+interval '60 minutes' from extra_clock;
+ (select id from extra_room where label='private'),'00000000-0000-4000-8000-0000005de003'::uuid,slot,slot+interval '60 minutes' from extra_clock;
 -- Teacher 5de006 already made twenty urgent claims within the rolling day (all withdrawn).
 insert into public.sessions(org_id,class_id,teacher_id,starts_at,ends_at,unscheduled,created_by,status,cancel_reason)
 select '11111111-1111-4111-8111-111111111111','ca5de000-0000-4000-8000-000000000006','00000000-0000-4000-8000-0000005de006',
@@ -129,11 +135,11 @@ select throws_ok($$select public.withdraw_unscheduled_session((select id from ex
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-0000005de004',true);
 set local role authenticated;
-select throws_ok($$select public.schedule_extra_session('ca5de000-0000-4000-8000-000000000005',(select slot+interval '15 minutes' from extra_clock),30,'705de000-0000-4000-8000-000000000001')$$,
+select throws_ok($$select public.schedule_extra_session('ca5de000-0000-4000-8000-000000000005',(select slot+interval '15 minutes' from extra_clock),30,(select id from extra_room where label='private'))$$,
  '23P01','conflicting key value violates exclusion constraint "sessions_room_free"','an extra in an exclusive room that is already booked is refused');
 select throws_ok($$select public.schedule_extra_session('ca5de000-0000-4000-8000-000000000005',(select slot from extra_clock),30,'705de000-0000-4000-8000-000000000003')$$,
  '22023','Room unavailable','an inactive room is refused');
-select lives_ok($$insert into extra_result select 'shared',* from public.schedule_extra_session('ca5de000-0000-4000-8000-000000000005',(select slot from extra_clock),30,'705de000-0000-4000-8000-000000000002')$$,
+select lives_ok($$insert into extra_result select 'shared',* from public.schedule_extra_session('ca5de000-0000-4000-8000-000000000005',(select slot from extra_clock),30,(select id from extra_room where label='shared'))$$,
  'an admin-approved shared room may hold the extra alongside another meeting');
 reset role;
 select is((select room_shared from public.sessions where id=(select id from extra_result where label='shared')),true,
@@ -244,7 +250,7 @@ from move_clock c cross join lateral (values
  ('5e5de000-0000-4000-8000-000000000011','ca5de000-0000-4000-8000-000000000011',null::text,c.slot,60),
  ('5e5de000-0000-4000-8000-000000000012','ca5de000-0000-4000-8000-000000000012',null::text,now()-interval '60 minutes',30),
  ('5e5de000-0000-4000-8000-000000000013','ca5de000-0000-4000-8000-000000000011',null::text,now()-interval '180 minutes',30),
- ('5e5de000-0000-4000-8000-000000000014','ca5de000-0000-4000-8000-000000000011','705de000-0000-4000-8000-000000000001',
+ ('5e5de000-0000-4000-8000-000000000014','ca5de000-0000-4000-8000-000000000011',(select id from extra_room where label='private')::text,
   c.slot+interval '45 minutes'-interval '1 day',30)) v(id,class_id,room_id,starts_at,minutes);
 insert into public.teaching_logs(org_id,session_id,author_id,status,submitted_at)
 values('11111111-1111-4111-8111-111111111111','5e5de000-0000-4000-8000-000000000013','00000000-0000-4000-8000-0000005de009','submitted',now());

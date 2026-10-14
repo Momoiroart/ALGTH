@@ -17,8 +17,12 @@ insert into public.user_roles(user_id,org_id,role) values
  ('00000000-0000-4000-8000-0000000008b2','11111111-1111-4111-8111-111111111111','teacher');
 insert into public.classes(id,org_id,name,teacher_id)
  values('ca8b0000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','Synthetic ongoing room class','00000000-0000-4000-8000-0000000008b1');
+-- Catalog names are unique per org: retire the seeded SY2/SY3/PK1/EK1/Z8 rows (rolled back)
+-- so fixed-id fixtures stay isolated from rolling demo bookings in those rooms.
+update public.rooms set name='Displaced '||name||' fixture',active=false
+ where org_id='11111111-1111-4111-8111-111111111111' and name in ('SY2','SY3','PK1','EK1','Z8');
 insert into public.rooms(id,org_id,name,branch,capacity,allow_shared)
- values('b18b0000-0000-4000-8000-000000000004','11111111-1111-4111-8111-111111111111','Synthetic ongoing shared room','Samyan',8,true);
+ values('b18b0000-0000-4000-8000-000000000004','11111111-1111-4111-8111-111111111111','SY3','Samyan',8,true);
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at) values
  ('5e8b0000-0000-4000-8000-000000000008','11111111-1111-4111-8111-111111111111','ca8b0000-0000-4000-8000-000000000003','b18b0000-0000-4000-8000-000000000004','00000000-0000-4000-8000-0000000008b1',now()-interval '15 minutes',now()+interval '45 minutes'),
  ('5e8b0000-0000-4000-8000-000000000009','11111111-1111-4111-8111-111111111111','ca8b0000-0000-4000-8000-000000000003','b18b0000-0000-4000-8000-000000000004','00000000-0000-4000-8000-0000000008b2',now()-interval '15 minutes',now()+interval '45 minutes');
@@ -29,9 +33,9 @@ insert into public.classes(id,org_id,name,teacher_id) values
  ('ca8b0000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Synthetic room sharing A','00000000-0000-4000-8000-000000000002'),
  ('ca8b0000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Synthetic room sharing B','00000000-0000-4000-8000-000000000003');
 insert into public.rooms(id,org_id,name,branch,capacity,allow_shared) values
- ('b18b0000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','Synthetic private room','Pinklao',8,false),
- ('b18b0000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','Synthetic shared room','Samyan',8,true),
- ('b18b0000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','Synthetic historical room','Eakamai',8,true);
+ ('b18b0000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','PK1','Pinklao',8,false),
+ ('b18b0000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','SY2','Samyan',8,true),
+ ('b18b0000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','EK1','Ekkamai',8,true);
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at) values
  ('5e8b0000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','ca8b0000-0000-4000-8000-000000000001','b18b0000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',date_trunc('day',now())+interval '100 years 3 hours',date_trunc('day',now())+interval '100 years 4 hours'),
  ('5e8b0000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','ca8b0000-0000-4000-8000-000000000001','b18b0000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000002',date_trunc('day',now())+interval '100 years 5 hours',date_trunc('day',now())+interval '100 years 6 hours'),
@@ -95,37 +99,37 @@ set local role authenticated;
 select throws_ok($$insert into public.rooms(org_id,name) values('11111111-1111-4111-8111-111111111111','Direct admin insert')$$,'42501',null,'admin must use room-save RPC');
 select throws_ok($$update public.rooms set allow_shared=true where id='b18b0000-0000-4000-8000-000000000001'$$,'42501',null,'admin cannot bypass room-save with a direct update');
 select throws_ok($$select public.save_room(null,'','Samyan',8,true)$$,'22023','Invalid room','room-save validates fields before writing');
-select throws_ok($$select public.save_room(null,'Synthetic null flag','Samyan',8,null)$$,'22023','Invalid room','room sharing requires an explicit boolean');
-select is((public.save_room(null,'Synthetic RPC room','Samyan',24,true)).branch,'Samyan','active admin creates a room with existing free-text branch contract');
-select is((select count(*)::integer from public.audit_log where action='room.created' and entity='rooms' and detail->'after'->>'name'='Synthetic RPC room'),1,'room creation is audited once');
+select throws_ok($$select public.save_room(null,'SY1','Samyan',8,null)$$,'22023','Invalid room','room sharing requires an explicit boolean');
+select is((public.save_room(null,'Z8','Online',24,true)).branch,'Online','active admin creates a catalog room with its catalog branch');
+select is((select count(*)::integer from public.audit_log where action='room.created' and entity='rooms' and detail->'after'->>'name'='Z8'),1,'room creation is audited once');
 select throws_ok($$select public.schedule_sessions('ca8b0000-0000-4000-8000-000000000001','b2000000-0000-4000-8000-000000000001',null,date_trunc('day',now())+interval '100 years 20 hours',60,1)$$,'22023','Room unavailable','scheduling still rejects another organization room');
 
-select throws_ok($$select public.save_room('b18b0000-0000-4000-8000-000000000002','Should roll back','Pinklao',24,false)$$,'23P01',null,'making an overlapping future shared room private is rejected atomically');
+select throws_ok($$select public.save_room('b18b0000-0000-4000-8000-000000000002','SY2','Samyan',24,false)$$,'23P01',null,'making an overlapping future shared room private is rejected atomically');
 select is((select allow_shared from public.rooms where id='b18b0000-0000-4000-8000-000000000002'),true,'rejected private toggle retains room approval');
 select is((select capacity from public.rooms where id='b18b0000-0000-4000-8000-000000000002'),8,'rejected toggle rolls back other room edits');
 select is((select count(*)::integer from public.sessions where room_id='b18b0000-0000-4000-8000-000000000002' and room_shared),2,'rejected toggle restores both session approvals');
 select is((select count(*)::integer from public.audit_log where action='room.updated' and entity_id='b18b0000-0000-4000-8000-000000000002'),0,'rejected room change leaves no success audit');
 select lives_ok($$select public.cancel_session('5e8b0000-0000-4000-8000-000000000003','Synthetic overlap removed')$$,'admin can explicitly cancel the competing future booking');
-select is((public.save_room('b18b0000-0000-4000-8000-000000000002','Synthetic shared room','Samyan',8,false)).allow_shared,false,'private toggle succeeds once the active overlap is removed');
+select is((public.save_room('b18b0000-0000-4000-8000-000000000002','SY2','Samyan',8,false)).allow_shared,false,'private toggle succeeds once the active overlap is removed');
 select is((select room_shared from public.sessions where id='5e8b0000-0000-4000-8000-000000000002'),false,'remaining future booking is revalidated as private');
 select lives_ok($$select public.schedule_sessions('ca8b0000-0000-4000-8000-000000000002','b18b0000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003',date_trunc('day',now())+interval '100 years 6 hours',60,1)$$,'cancelled session does not prevent an adjacent private booking');
 select throws_ok($$select public.schedule_sessions('ca8b0000-0000-4000-8000-000000000002','b18b0000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003',date_trunc('day',now())+interval '100 years 5 hours',60,1)$$,'23P01',null,'new overlaps are blocked after sharing is withdrawn');
 
-select is((public.save_room('b18b0000-0000-4000-8000-000000000003','Synthetic historical room','Eakamai',8,false)).allow_shared,false,'finished shared overlaps do not prevent changing future room policy');
+select is((public.save_room('b18b0000-0000-4000-8000-000000000003','EK1','Ekkamai',8,false)).allow_shared,false,'finished shared overlaps do not prevent changing future room policy');
 select is((select count(*)::integer from public.sessions where room_id='b18b0000-0000-4000-8000-000000000003' and ends_at<=now() and room_shared),2,'finished shared bookings retain their historical approval');
 select is((select room_shared from public.sessions where id='5e8b0000-0000-4000-8000-000000000006'),false,'future booking in the historical room is revalidated');
 select throws_ok($$select public.schedule_sessions('ca8b0000-0000-4000-8000-000000000002','b18b0000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000003',date_trunc('day',now())+interval '100 years 14 hours',60,1)$$,'23P01',null,'historical approval cannot exempt a new private booking');
-select is((public.save_room('b18b0000-0000-4000-8000-000000000003','Synthetic historical room','Eakamai',8,true)).allow_shared,true,'admin may approve future sharing again');
+select is((public.save_room('b18b0000-0000-4000-8000-000000000003','EK1','Ekkamai',8,true)).allow_shared,true,'admin may approve future sharing again');
 select is((select room_shared from public.sessions where id='5e8b0000-0000-4000-8000-000000000006'),true,'existing future bookings receive newly approved room sharing');
 select lives_ok($$select public.update_session('5e8b0000-0000-4000-8000-000000000007',null,null,'b18b0000-0000-4000-8000-000000000003',null)$$,'moving a future booking uses the existing edit RPC');
 select is((select room_shared from public.sessions where id='5e8b0000-0000-4000-8000-000000000007'),true,'moving a booking derives approval from its new room');
 select lives_ok($$select public.update_session('5e8b0000-0000-4000-8000-000000000007',null,null,null,null)$$,'existing edit RPC can remove a room');
 select is((select room_shared from public.sessions where id='5e8b0000-0000-4000-8000-000000000007'),false,'no-room booking cannot carry a sharing exemption');
-select throws_ok($$select public.save_room('b18b0000-0000-4000-8000-000000000004','Synthetic ongoing shared room','Samyan',8,false)$$,'23P01',null,'ongoing overlapping classes also prevent withdrawing sharing');
+select throws_ok($$select public.save_room('b18b0000-0000-4000-8000-000000000004','SY3','Samyan',8,false)$$,'23P01',null,'ongoing overlapping classes also prevent withdrawing sharing');
 select is((select allow_shared from public.rooms where id='b18b0000-0000-4000-8000-000000000004'),true,'rejected ongoing toggle keeps room approval');
 select is((select count(*)::integer from public.sessions where room_id='b18b0000-0000-4000-8000-000000000004' and room_shared),2,'rejected ongoing toggle restores both booking approvals');
 select lives_ok($$select public.cancel_session('5e8b0000-0000-4000-8000-000000000009','Synthetic ongoing overlap removed')$$,'admin may explicitly remove the ongoing competing booking');
-select is((public.save_room('b18b0000-0000-4000-8000-000000000004','Synthetic ongoing shared room','Samyan',8,false)).allow_shared,false,'ongoing private toggle succeeds after explicit conflict resolution');
+select is((public.save_room('b18b0000-0000-4000-8000-000000000004','SY3','Samyan',8,false)).allow_shared,false,'ongoing private toggle succeeds after explicit conflict resolution');
 select is((select room_shared from public.sessions where id='5e8b0000-0000-4000-8000-000000000008'),false,'remaining ongoing reservation is revalidated as private');
 reset role;
 

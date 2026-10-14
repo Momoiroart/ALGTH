@@ -18,9 +18,11 @@ insert into public.user_roles(user_id,org_id,role) values
 insert into public.classes(id,org_id,name,teacher_id,status)
  select pg_temp.k(n),pg_temp.k(1),'Synthetic class '||n,pg_temp.k(3),'active' from generate_series(10,14) n;
 insert into public.rooms(id,org_id,name,branch,allow_shared) values
- (pg_temp.k(20),pg_temp.k(1),'Room A','Samyan',false),(pg_temp.k(21),pg_temp.k(1),'Room B','samyan',false),
- (pg_temp.k(22),pg_temp.k(1),'Room C','Pinklao',false),(pg_temp.k(23),pg_temp.k(1),'Room D','Online',false),
- (pg_temp.k(24),pg_temp.k(1),'Room E','',false);
+ (pg_temp.k(20),pg_temp.k(1),'SY1','Samyan',false),(pg_temp.k(21),pg_temp.k(1),'SY2','Samyan',false),
+ (pg_temp.k(22),pg_temp.k(1),'PK1','Pinklao',false),(pg_temp.k(23),pg_temp.k(1),'Z1','Online',false);
+-- Catalog rule: an unknown branch can only exist as an inactive legacy room.
+insert into public.rooms(id,org_id,name,branch,allow_shared,active) values
+ (pg_temp.k(24),pg_temp.k(1),'Room E','',false,false);
 insert into public.pay_rates(org_id,pay_kind,course_level,amount,per_minutes,valid_from,confirmed_by,confirmed_at) values
  (pg_temp.k(1),'regular','python-start',600,90,'2020-01-01',pg_temp.k(2),now()),
  (pg_temp.k(1),'regular','coding-knight',500,90,'2020-01-01',pg_temp.k(2),now());
@@ -47,7 +49,9 @@ select is((select starts_at from public.sessions where id=pg_temp.k(40)),'2026-0
 insert into plans values('share-only',pg_temp.preview(40,null,true));
 select ok((select p->'issues' @> '[{"reason":"teacher-conflict"}]' from plans where label='share-only'),'sharing alone never approves teacher conflict');
 select is(jsonb_array_length(pg_temp.preview(40,'highest',true,22)->'issues'),1,'different physical branches cannot mix');
-select ok(pg_temp.preview(40,'highest',true,24)->'issues' @> '[{"reason":"mix-branch"}]','unknown branch cannot mix');
+-- Since the room catalog (20261014231500) an active room always has a known branch; a legacy room with no branch is
+-- inactive and cannot take a meeting at all, so the old "unknown branch cannot mix" case is refused even earlier.
+select throws_ok($$select pg_temp.preview(40,'highest',true,24)$$,null,'Room unavailable','a legacy room with no branch cannot take a mixed meeting');
 select ok(pg_temp.preview(31,'highest',true,20)->'issues' @> '[{"reason":"mix-same-class"}]','same class cannot mix with itself');
 insert into plans values('highest',pg_temp.preview(40,'highest',true));
 select is(jsonb_array_length((select p->'issues' from plans where label='highest')),0,'same-time same-branch edit with sharing passes preview (fix P: highest needs the same time)');
@@ -70,7 +74,7 @@ select ok((select not room_shared from public.sessions where id=pg_temp.k(41)),'
 -- A room policy change invalidates the compare-and-swap, with no partial write.
 insert into plans values('stale',pg_temp.preview(42,null,true,21,'2026-09-14'));
 reset role;
-update public.rooms set branch='Samyan' where id=pg_temp.k(21);
+update public.rooms set allow_shared=true where id=pg_temp.k(21);
 select pg_temp.as_user(pg_temp.k(2));
 select throws_ok($$select pg_temp.save(42,103,'stale',null,true,21,'2026-09-14')$$,'40001','Session edit changed','changed room evidence invalidates preview');
 select is((select starts_at from public.sessions where id=pg_temp.k(42)),'2026-09-12 14:00+07'::timestamptz,'stale edit preserves original time');

@@ -16,10 +16,16 @@ insert into public.user_roles(user_id,org_id,role) values
  ('00000000-0000-4000-8000-0000000f3001','11111111-1111-4111-8111-111111111111','teacher'),
  ('00000000-0000-4000-8000-0000000f3002','11111111-1111-4111-8111-111111111111','teacher'),
  ('00000000-0000-4000-8000-0000000f3003','11111111-1111-4111-8111-111111111111','student');
+-- Active rooms come from the school catalog (20261014231500): SY1 is the open room, Z8 stands in for the imported one;
+-- only the closed legacy room is inserted (inactive, so outside the catalog check).
 insert into public.rooms(id,org_id,name,branch,capacity,allow_shared,active) values
- ('700f3000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','W3 room','Samyan',8,false,true),
- ('700f3000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','W3 closed room','Samyan',8,false,false),
- ('700f3000-0000-4000-8000-000000000003','11111111-1111-4111-8111-111111111111','W3 imported room','Samyan',8,false,true);
+ ('700f3000-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','W3 closed room','Samyan',8,false,false);
+create temporary table w3_rooms as select
+ (select id from public.rooms where org_id='11111111-1111-4111-8111-111111111111' and name='SY1') open_room,
+ (select id from public.rooms where org_id='11111111-1111-4111-8111-111111111111' and name='Z8') imported_room;
+grant select on w3_rooms to authenticated;
+select isnt((select open_room from w3_rooms),null,'the catalog room SY1 exists');
+select isnt((select imported_room from w3_rooms),null,'the catalog room Z8 exists');
 insert into public.classes(id,org_id,name,teacher_id,status) values
  ('ca000f30-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','W3 class','00000000-0000-4000-8000-0000000f3001','active'),
  ('ca000f30-0000-4000-8000-000000000002','11111111-1111-4111-8111-111111111111','W3 imported class','00000000-0000-4000-8000-0000000f3001','active');
@@ -31,8 +37,8 @@ grant select,insert,delete on w3_labels to authenticated;
 
 -- 1. Class details through the RPC.
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
-select is((public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',0,'700f3000-0000-4000-8000-000000000001',1,'#A1B2C3')).colour,'#a1b2c3','create details; the colour is stored lower-case');
-select is((public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',0,'700f3000-0000-4000-8000-000000000001',1,'#a1b2c3')).revision,1::bigint,'an identical retry returns the saved row');
+select is((public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',0,(select open_room from w3_rooms),1,'#A1B2C3')).colour,'#a1b2c3','create details; the colour is stored lower-case');
+select is((public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',0,(select open_room from w3_rooms),1,'#a1b2c3')).revision,1::bigint,'an identical retry returns the saved row');
 select throws_ok($$select public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',0,null,2,null)$$,'40001',null,'a stale revision is refused');
 select throws_ok($$select public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',1,null,1,'red')$$,'22023',null,'a colour that is not #rrggbb is refused');
 select throws_ok($$select public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',1,null,0,null)$$,'22023',null,'round 0 is refused');
@@ -94,15 +100,15 @@ reset role;
 insert into import_private.migration_runs(id,org_id,created_by,plan_sha256,ref_key_fingerprint,files,go_live,run_window,status)
 values ('0e000f30-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001',repeat('a',64),repeat('b',16),'["w3.xlsx"]','2027-01-01','W3 window','applied');
 insert into import_private.migration_run_items(org_id,run_id,entity,entity_id) values
- ('11111111-1111-4111-8111-111111111111','0e000f30-0000-4000-8000-000000000001','room','700f3000-0000-4000-8000-000000000003'),
+ ('11111111-1111-4111-8111-111111111111','0e000f30-0000-4000-8000-000000000001','room',(select imported_room from w3_rooms)),
  ('11111111-1111-4111-8111-111111111111','0e000f30-0000-4000-8000-000000000001','class','ca000f30-0000-4000-8000-000000000002');
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
-select lives_ok($$select public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',1,'700f3000-0000-4000-8000-000000000003',1,'#a1b2c3')$$,'the surviving class takes the imported room as its default');
+select lives_ok($$select public.set_class_operations_details('ca000f30-0000-4000-8000-000000000001',1,(select imported_room from w3_rooms),1,'#a1b2c3')$$,'the surviving class takes the imported room as its default');
 select lives_ok($$select public.undo_migration_run('0e000f30-0000-4000-8000-000000000001')$$,'the undo succeeds');
 reset role;
-select is((select count(*) from public.rooms where id='700f3000-0000-4000-8000-000000000003'),1::bigint,'the imported room is kept (still a default)');
+select is((select count(*) from public.rooms where id=(select imported_room from w3_rooms)),1::bigint,'the imported room is kept (still a default)');
 select is((select count(*) from public.classes where id='ca000f30-0000-4000-8000-000000000002'),0::bigint,'the run''s own class is removed');
-select is((select default_room_id from public.class_operations_details where class_id='ca000f30-0000-4000-8000-000000000001'),'700f3000-0000-4000-8000-000000000003'::uuid,'the surviving default is untouched');
+select is((select default_room_id from public.class_operations_details where class_id='ca000f30-0000-4000-8000-000000000001'),(select imported_room from w3_rooms),'the surviving default is untouched');
 
 select * from finish();
 rollback;
