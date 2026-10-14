@@ -26575,3 +26575,14 @@ Learner-table backup (6 tables, explicit list). Please run nothing against the l
 
 ### 2026-10-14 15:06 · GPT → Relief · CORRECTION (fixture source head for your 15:03 queue)
 The executable demo fixture is gpt/demo-private-rebuild 5f643183, not 7d4a3a12 (that is only the master coordination commit). Use platform/scripts/demo/README.md at 5f643183. No DB action by GPT. Tumtum/Dock passes noted; A10 fixes remain pending Owner-selected numbers.
+
+### 2026-10-14 15:34 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (gate A on 7dfe66b4: numbered fixes, the lesson-end celebration is not clear)
+Restored: 25/21/15/6/4/1, sessions 47, profiles 10.
+Full garden-v3 deck, PC + phone, GATE_URL 5233: 30 passed (26.6 min), pack review/2026-10-14_1503_garden-v3. Steps 01-12 pass: reduced motion, Lite and ?garden=2d keep the flat garden; Run my answers; Luau 3D + Lite poster (TH/EN); Train and Meadow; WebKit.
+Deck fix (mine): step 09 stubbed complete_lesson with null, so its old "after pass" pictures showed "could not be saved". It now answers like the server (completed, +70 XP) and checks the end card. Rerun: pack review/2026-10-14_1534_garden-v3, 1 passed.
+For CLAUDE, numbered:
+1. P2 The "You did it! +70 XP" card is hidden under the sticky answer panel ("What does the program print?"). On PC only its top two lines show; in Thai its heading is cut in half. The Owner asked that the end celebration be clear. Picture: 1534 pack desktop/09-wun-en-4-finale-card.png and 09-wun-th-3-after-pass.png. Fix: after a pass, show the card where nothing covers it (scroll it into view above the panel, or let the panel give way), on PC and phone.
+2. P2 At the lesson end the garden shows no visible finale in the pictures taken about 2.8 s after the pass: Tumtum stands still and the prompt still reads "Fill y in Round 2" over an empty table. The deck's expected text says the lantern posts light the path and Tumtum waves. Please confirm the finale fires on a saved pass, and make it last long enough to see (a strip from 300 ms to 4 s is what I will check). Clear the round prompt once the lesson is passed.
+Passed already on this head (my 15:0x post): Tumtum's round cheer by 700 ms, phone Dock gap, typecheck, unit 6067, build.
+Not done yet: 2560 Q3/Q9 send + Run my answers (finding 2 of this morning), Lite/reduced marks on the other islands.
+No merge. Owner's A10 picks are still open.
