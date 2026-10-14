@@ -13,7 +13,12 @@ import { bookingClassTeacherEn as classTeacherCopy } from '../../i18n/booking-cl
 const mock = vi.hoisted(() => ({ rpc: vi.fn(), template: vi.fn(), assign: vi.fn() }));
 vi.mock('./bookingClassTeacherModel', () => ({ saveBookingClassTeacher: mock.assign, readBookingClassTeacher: vi.fn() }));
 vi.mock('./coursePayDefaults', async original => ({ ...await original<typeof import('./coursePayDefaults')>(), loadLatestPayTemplate: mock.template }));
-vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({ rpc: mock.rpc }) }));
+// The booking's own RPCs go to mock.rpc; P2's read-only room-use read (get_calendar_sessions, paged) answers with no
+// meetings here, so it never takes one of the booking calls these tests count (bookingRoomUse.test.ts covers it).
+vi.mock('../../lib/backend-client', () => {
+  const page = { order: () => page, or: () => page, limit: async () => ({ data: [], error: null }) };
+  return { getSupabaseClient: async () => ({ rpc: (name: string, args: unknown) => name === 'get_calendar_sessions' ? page : mock.rpc(name, args) }) };
+});
 vi.mock('./classDetails', async original => ({ ...await original<typeof import('./classDetails')>(), loadClassDetails: async () => ({ available: true, details: null }) }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', session: { user: { id: 'admin' } }, profile: { org_id: 'org' } }) }));
 const row = { id: 'class', name: 'Synthetic class', teacher_id: 'teacher' };

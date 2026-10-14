@@ -5,7 +5,7 @@ export const weekCalendarEn = {
   title: 'Week timetable', list: 'Meetings on the selected day', skip: 'Go to the readable day list',
   help: 'Blocks show real meeting times. Choose a day heading for Day view. Use the list below for small or crowded blocks.',
   scope: 'Warnings cover meetings you can view. Booking checks still apply.',
-  allRooms: 'All rooms', branchColours: 'Branch colours', other: 'Other / unassigned',
+  allRooms: 'All rooms', noRoomYet: 'No room yet', branchColours: 'Branch colours', other: 'Other / unassigned',
   colourLegend: 'Branch and cancellation colours',
   status: 'Class status', unknownStatus: 'Status unavailable', review: 'Awaiting review', declined: 'Declined',
   previousDay: 'Previous day', nextDay: 'Next day', openDay: 'Open Day view',

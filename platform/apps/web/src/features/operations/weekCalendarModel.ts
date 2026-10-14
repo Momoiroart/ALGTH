@@ -61,6 +61,10 @@ export interface WeekCard {
   conflict: Conflict;
 }
 
+/** The calendar's room filter value for meetings that have no room yet (P2 of the class-setup plan). */
+export const NO_ROOM_YET = 'none';
+export const roomMatches = (filter: string | undefined, roomId: unknown) => !filter || (filter === NO_ROOM_YET ? !roomId : roomId === filter);
+
 export interface WeekFilters {
   /** Role-visible meetings before optional user filters, for honest empties. */
   scopeIds?: ReadonlySet<string>;
@@ -199,7 +203,7 @@ export function buildWeekCalendar(input: DenseDayInput, filters: WeekFilters = {
       && (filters.scopeIds !== undefined || !filters.teacherId || entry.teacherId === filters.teacherId));
     const visible = filterDenseDay(scoped, filters).filter(entry => (!filters.visibleIds || filters.visibleIds.has(entry.session.id))
       && (!filters.teacherId || entry.teacherId === filters.teacherId)
-      && (!filters.roomId || entry.session.room_id === filters.roomId));
+      && roomMatches(filters.roomId, entry.session.room_id));
     const midnight = Date.parse(`${day.date}T00:00:00+07:00`);
     const cards = visible.map((entry): WeekCard => ({
       entry,

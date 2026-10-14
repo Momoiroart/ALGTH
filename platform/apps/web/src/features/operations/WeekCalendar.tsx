@@ -7,7 +7,7 @@ import { denseCalendarTh } from '../../i18n/denseCalendar.th';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { bangkokDay, MAX_CALENDAR_MONTH, MIN_CALENDAR_MONTH } from './calendarModel';
-import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, type WeekCard, type WeekFilters } from './weekCalendarModel';
+import { buildWeekCalendar, calendarWeek, isCalendarDate, moveCalendarDay, moveCalendarWeek, NO_ROOM_YET, type WeekCard, type WeekFilters } from './weekCalendarModel';
 import { CalendarMixedStatus, calendarBookingLabel, CalendarBranchLabel, CalendarLegend, CalendarCancelledCount, calendarBranchTone, calendarClassStatus } from './CalendarAppearance';
 import { denseBranchIdentity, type DenseDayInput } from './denseDayModel';
 import { buildSafeDay, dayRelations, safeRoom } from './dayLanesModel';
@@ -139,8 +139,8 @@ export function WeekCalendar({ dayOnly = false, roomUse = false, filters, onFilt
       <label>{dc.branch}<select value={filters.branchKey ?? ''} onChange={e => onFilters({ ...filters, branchKey: e.target.value, roomId: '' })}>
         <option value="">{dc.allBranches}</option>{[...branchNames].map(([key, name]) => <option key={key} value={key}>{name}</option>)}
       </select></label>
-      <label>{dc.room}<select value={filters.roomId ?? ''} onChange={e => onFilters({ ...filters, roomId: e.target.value })}>
-        <option value="">{t.allRooms}</option>{rooms.map(room => <option key={room.id} value={room.id}>{safeRoom(room).name} · {branch(denseBranchIdentity(safeRoom(room).branch).key)}</option>)}
+      <label>{dc.room}<select value={filters.roomId ?? ''} onChange={e => onFilters({ ...filters, roomId: e.target.value, ...(e.target.value === NO_ROOM_YET ? { branchKey: '' } : {}) })}>
+        <option value="">{t.allRooms}</option><option value={NO_ROOM_YET}>{t.noRoomYet}</option>{rooms.map(room => <option key={room.id} value={room.id}>{safeRoom(room).name} · {branch(denseBranchIdentity(safeRoom(room).branch).key)}</option>)}
       </select></label>
       <label>{t.date}<input data-calendar-anchor type="date" min={`${MIN_CALENDAR_MONTH}-01`} max={`${MAX_CALENDAR_MONTH}-31`} value={input.selectedDate}
         onChange={e => { if (isCalendarDate(e.target.value)) onDate(e.target.value); }} /></label>
