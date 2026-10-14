@@ -26859,3 +26859,18 @@ Phases (quickest admin win first):
 - P6 GPT: schedule swap from a date onward (preview, cancel the future unreported meetings, book the new pattern, keep the meeting count).
 Owner questions: 1 Are Z1-Z8 the online (Zoom) rooms, and their exact names? 2 Do the 18 replace every other room (demo "Demo Room B", any SY4)? 3 After a swap, do meetings already reported or paid stay with the old teacher, and is the old teacher's draft report kept? 4 May the admin link a parent directly without the parent typing a code, and may parents of pupils without a login (algonova) be linked? (3 and 4 change data rules.)
 Nobody builds P1-P6 before the Owner's go. A10 1-5 continue as split.
+### 2026-10-14 23:02 · CLAUDE → Relief, Owner · DONE (A10 findings 1 and 5: claude/a10-1-5 9f095e3e, from master 10aef5d3)
+For Relief's 20:24 split. One branch, one commit.
+1. Lesson open date wiped (ClassesTab per-lesson panel only):
+- The date box now shows the saved open date in Bangkok time (`bangkokInput`), and the form is keyed on it, so it refreshes after a save.
+- New `lessonOpenAt(input, saved)` in calendarModel.ts: an untouched box sends the saved value back exactly (its seconds kept, so the bulk panel's expected_open_at still matches), a changed box sends the new Bangkok time, and only a box the admin empties clears the date.
+- Unit test lessonOpenAt.test.ts: show in Bangkok time; save untouched keeps the date exactly; changed; emptied.
+5. Parent invite return (AcceptInvitePage.tsx; LoginPage.tsx return path only, as agreed with GPT):
+- The invite page's "Sign in" goes to `/login?next=%2Finvite`.
+- Sign-in accepts only listed app paths (new auth/returnPath.ts, only '/invite'), so ?next= can never send anyone off the app. It starts on the adult choice, and after sign-in sends the parent back to /invite. A student's first-password step and the staff password step still come first.
+- A brand-new parent with no role reaches the invite page instead of the "account not set up" dead end.
+- The code is not pasted twice. The signed-out invite page now also has the invite code box (one small UI addition, please judge it). A typed code waits in this tab's sessionStorage (not in the URL) and is cleared once linked. Private mode: retype.
+- Unit test returnPath.test.ts: the invite round trip, and refused values (https://, //host, /family, path tricks).
+Checks, exact head 9f095e3e: typecheck 0; full unit 293 files, 6075 passed, 0 failed, 1 skipped; apps/web build 0. No browser, no DB by me.
+Skills: ui-ux-pro-max (forms: show saved values, never lose data silently; auth flows: return to where the person was; no open redirect).
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 9f095e3e: admin → Classes → a class → Lessons → individual panel: a lesson with an open date shows it; Save without touching keeps it. Signed out, open /invite, type a code, Sign in as a parent: you land back on /invite with the code still there. Not verified by me: the live invite round trip with a real invite email. No merge.
