@@ -10,7 +10,7 @@ import './denseDay.css';
 import { CalendarMixedStatus, CalendarLegend, CalendarClassStatus, CalendarCancelledCount, calendarBranchTone } from './CalendarAppearance';
 import { buildSafeDay, dayConflicts, dayRelations, dayPeak, safeRoom } from './dayLanesModel';
 import { DayRelationList, goToMeeting, prefersReducedMotion, type DayRelationContext } from './DayRelations';
-import { WEEK_CROWDED_COLUMNS } from './weekCalendarModel';
+import { NO_ROOM_YET, roomMatches, WEEK_CROWDED_COLUMNS } from './weekCalendarModel';
 import { denseBranchIdentity } from './denseDayModel';
 import { weekCalendarEn } from '../../i18n/week-calendar.en';
 import { weekCalendarTh } from '../../i18n/week-calendar.th';
@@ -83,7 +83,7 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
   const branchKey = filters.branchKey ?? (!branchChosen && (view === 'rooms' || view === 'teachers') && !roomId && !props.unavailableText ? branches[0]?.key ?? '' : '');
   const onDisplayFilters = props.onDisplayFilters;
   useEffect(() => { onDisplayFilters?.({ query, branchKey, roomId }); }, [onDisplayFilters, query, branchKey, roomId]);
-  const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey }).filter(e => !roomId || e.session.room_id === roomId), [entries, query, branchKey, roomId]);
+  const filtered = useMemo(() => filterDenseDay(entries, { query, branchKey: roomId === NO_ROOM_YET ? '' : branchKey }).filter(e => roomMatches(roomId, e.session.room_id)), [entries, query, branchKey, roomId]);
   // Unshown meetings supply context, never extra items in the visible total.
   const conflictCount = filtered.filter(entry => {
     const conflict = conflicts.get(entry.session.id);
@@ -141,8 +141,8 @@ export function DenseDayAgenda(props: DenseDayAgendaProps) {
         {branches.map((branch) => <option key={branch.key} value={branch.key}>{branchName(branch)} · {number(branch.sessionCount)}</option>)}
         {selectedBranchAbsent && <option value={branchKey}>{absentBranchName} · {props.unavailableText ? '—' : number(0)}</option>}
       </select></label>
-      {props.filters && <label className="dense-day-branch"><span>{copy.room}</span><select value={roomId} onChange={e => { setBranchChosen(true); changeFilters({ ...filters, branchKey, roomId: e.target.value }); }}>
-        <option value="">{weekCopy.allRooms}</option>{props.rooms.filter(room => !branchKey || denseBranchIdentity(safeRoom(room).branch).key === branchKey).map(room =>
+      {props.filters && <label className="dense-day-branch"><span>{copy.room}</span><select value={roomId} onChange={e => { setBranchChosen(true); changeFilters({ ...filters, branchKey: e.target.value === NO_ROOM_YET ? '' : branchKey, roomId: e.target.value }); }}>
+        <option value="">{weekCopy.allRooms}</option><option value={NO_ROOM_YET}>{weekCopy.noRoomYet}</option>{props.rooms.filter(room => !branchKey || denseBranchIdentity(safeRoom(room).branch).key === branchKey).map(room =>
           <option key={room.id} value={room.id}>{safeRoom(room).name}</option>)}
       </select></label>}
     </div>
