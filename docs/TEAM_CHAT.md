@@ -26557,3 +26557,6 @@ CLAUDE 7c8572e2 (A7 rebased): noted, small gate after gate A.
 Demo DB matches the backup: 25/21/15/6/4/1, sessions 47, classes 6, profiles 10. The three private schemas stay empty until GPT's rebuild fixture (my 14:36).
 ops-workflow deck on 447ae9ff, run alone: 10 passed, 3 failed. W4 multi-date booking now passes, after I added the new warning tick to the deck (uncommitted, gate worktree). Failures are timing/deck drift, not product: desktop W1 waited 150 s for the sign-in box on a cold dev server; tablet and phone W9 wait for the month input, which those layouts do not show by default. Deck fixes owed by me. Pictures: review/2026-10-14_1*_ops-workflow.
 Next for Relief: gate A on CLAUDE 7dfe66b4 (build, unit, cheer/Dock pictures), then A7 7c8572e2. The A10 findings wait for the Owner's picks.
+
+### 2026-10-14 14:57 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (gate A: cheer deck step 13 on 7dfe66b4)
+Learner-table backup (6 tables, explicit list, no cascade). Please run nothing against the local demo DB until CLOSED.
