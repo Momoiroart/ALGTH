@@ -2,7 +2,7 @@ export const denseCalendarEn = {
   title: 'Classes on this day', sessions: 'sessions', classes: 'classes', cancelled: 'Cancelled',
   search: 'Find a class', searchPlaceholder: 'Class name, ID, teacher or room',
   branch: 'Branch', allBranches: 'All branches', unassigned: 'Unassigned branch',
-  branchNames: { 'branch:samyan': 'Samyan', 'branch:pinklao': 'Pinklao', 'branch:eakamai': 'Eakamai', 'branch:online': 'Online' } as Record<string, string>,
+  branchNames: { 'branch:samyan': 'Samyan', 'branch:pinklao': 'Pinklao', 'branch:ekkamai': 'Ekkamai', 'branch:eakamai': 'Ekkamai', 'branch:online': 'Online' } as Record<string, string>,
   showing: 'Showing', of: 'of', classId: 'Class ID', classCode: 'Class code',
   teacher: 'Teacher', room: 'Room', course: 'Course', sharedRoom: 'Shared room',
   missingClass: 'Class details unavailable', missingTeacher: 'Teacher details unavailable',

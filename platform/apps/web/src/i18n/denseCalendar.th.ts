@@ -4,7 +4,7 @@ export const denseCalendarTh: DenseCalendarCopy = {
   title: 'ชั้นเรียนในวันนี้', sessions: 'คาบเรียน', classes: 'ชั้นเรียน', cancelled: 'ยกเลิกแล้ว',
   search: 'ค้นหาชั้นเรียน', searchPlaceholder: 'ชื่อชั้นเรียน รหัส ครู หรือห้องเรียน',
   branch: 'สาขา', allBranches: 'ทุกสาขา', unassigned: 'ยังไม่ได้ระบุสาขา',
-  branchNames: { 'branch:samyan': 'สามย่าน', 'branch:pinklao': 'ปิ่นเกล้า', 'branch:eakamai': 'เอกมัย', 'branch:online': 'ออนไลน์' },
+  branchNames: { 'branch:samyan': 'สามย่าน', 'branch:pinklao': 'ปิ่นเกล้า', 'branch:ekkamai': 'เอกมัย', 'branch:eakamai': 'เอกมัย', 'branch:online': 'ออนไลน์' },
   showing: 'แสดง', of: 'จาก', classId: 'รหัสชั้นเรียน', classCode: 'รหัสประจำชั้นเรียน',
   teacher: 'ครู', room: 'ห้องเรียน', course: 'หลักสูตร', sharedRoom: 'ห้องเรียนใช้ร่วมกัน',
   missingClass: 'ไม่สามารถแสดงข้อมูลชั้นเรียนได้', missingTeacher: 'ไม่สามารถแสดงข้อมูลครูได้',

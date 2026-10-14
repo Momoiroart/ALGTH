@@ -119,7 +119,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
         {scope.undatedCount > 0 && <p className="ops-flag">{adminCopy.undatedHelp.replace('{count}', String(scope.undatedCount))}</p>}
 
       </>}
-      {admin && <nav className="pay-workflow" aria-label={copy.lockPeriod}><a href="#pay-reports">{refinement.review}</a>{payLocksShown(data.ops_settings) && <a href="#pay-lock">{refinement.lock}</a>}<a href="#pay-download">{refinement.download}</a></nav>}
+      {admin && <nav className="pay-workflow" aria-label={refinement.steps}><a href="#pay-reports">{refinement.review}</a>{payLocksShown(data.ops_settings) && <a href="#pay-lock">{refinement.lock}</a>}<a href="#pay-download">{payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked}</a></nav>}
       <h2 id="pay-reports">{reportCopy.reports}</h2>
       <p className="ops-muted">{admin ? adminCopy.scopedReports : reportCopy.payScope}</p>
       {!admin && <div className="report-tools">
@@ -213,7 +213,7 @@ export function PayTab({ data, run, admin }: { data: OpsData; run: Run; admin: b
               </form>}
             </>}
           </section>}
-          {scope && <section id="pay-download"><h2>{refinement.download}</h2>
+          {scope && <section id="pay-download"><h2>{payLocksShown(data.ops_settings) ? refinement.download : refinement.downloadUnlocked}</h2>
         <PayrollExport data={scope.data} locale={auth.locale} prepared={{ result: scope.result, label: scopeLabel,
           blocked: scope.invalidFilter ? adminCopy.invalidFilter : undefined,
           filename: payrollFilename(scope.result).replace('.csv', scopeSuffix ? `_${scopeSuffix}.csv` : '.csv') }} />

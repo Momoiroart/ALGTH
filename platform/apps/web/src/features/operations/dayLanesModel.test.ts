@@ -32,7 +32,7 @@ describe('calendar labels and minimal payload',()=>{
   });
   it('uses demo room spelling and explicit branch; does not invent a missing branch',()=>{
     expect(safeRoom({id:uuid(1),name:'PK.1',branch:''})).toEqual({name:'PK.1',branch:''});
-    expect(safeRoom({id:uuid(1),name:'EK.2',branch:'Ekkamai'})).toEqual({name:'EK.2',branch:'Eakamai'});
+    expect(safeRoom({id:uuid(1),name:'EK.2',branch:'Ekkamai'})).toEqual({name:'EK.2',branch:'Ekkamai'});
     const rows=buildSafeDay(fixture([{...meeting(1),room_id:''}]));
     expect(rows[0].roomName).toBe('Room unassigned');
     expect(buildSafeDay(fixture([{...meeting(1),room_id:uuid(999)}]))[0].roomName).toBe('Room unavailable');

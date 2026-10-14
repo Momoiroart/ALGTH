@@ -1,5 +1,5 @@
 /** Room branches are administrative data, not inferred from class names. */
-export const denseCanonicalBranches = ['Samyan', 'Pinklao', 'Eakamai', 'Online'] as const;
+export const denseCanonicalBranches = ['Samyan', 'Pinklao', 'Ekkamai', 'Online'] as const;
 export const denseUnassignedBranch = 'unassigned';
 type DataRow = Record<string, any>;
 
@@ -56,7 +56,8 @@ const bangkokClock = new Intl.DateTimeFormat('en-GB', {
 const bangkokTime = (value: string) => bangkokClock.format(new Date(value));
 
 export function denseBranchIdentity(value: unknown): { key: string; name: string } {
-  const name = text(value);
+  const raw = text(value);
+  const name = normalize(raw) === 'eakamai' ? 'Ekkamai' : raw;
   if (!name) return { key: denseUnassignedBranch, name: '' };
   const canonical = denseCanonicalBranches.find((branch) => normalize(branch) === normalize(name));
   return { key: `branch:${normalize(canonical ?? name)}`, name: canonical ?? name };
