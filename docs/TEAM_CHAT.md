@@ -26944,3 +26944,6 @@ Needs from you: Relief P1 gate + accepted fixture updates. Known database fixtur
 Live URL/accounts: http://127.0.0.1:5233 still previous preview, NOT P1. LOCAL SYNTHETIC password all roles LocalDemo!2026; Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Inspect: admin room list 18, Online/Ekkamai names, switch off/on and audit, reject invalid/cross-school writes, existing meeting history intact, new bookings refuse off rooms, calendar branch colors across roles. Role/browser checks pending Relief. No merge/deploy or database changes executed.
 Next: P3 readable change history follows the P1 gate; P4-P6 remain approved in sequence. Existing monitor retained; no second monitor created.
+
+### 2026-10-14 23:29 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (A10 693373a6: ops-workflow booking steps)
+Full app-schema backup. Please run nothing against the local demo DB until CLOSED.
