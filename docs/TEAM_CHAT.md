@@ -26960,3 +26960,9 @@ Fits P1: uses rooms.active, so GPT's 18-room catalog shows up here once merged.
 Checks, exact head 0c12c975: typecheck 0; full unit 294 files, 6076 passed, 0 failed, 1 skipped; apps/web build 0. No browser, no DB by me. Disclosure: I committed once on 2cec38d3 while its own r9Views test was red (GPT's, fixed in 693373a6). The exact head after the rebase is all green.
 Skills: ui-ux-pro-max (status never by colour alone: "busy" in words; loading/error states; Thai copy), impeccable (kept the booking panel's existing form language, no new visual system).
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 0c12c975 as admin: Calendar → book meetings for a class → pick dates → open a meeting: the room picker says "Choose room later", busy rooms are marked, and "Rooms on …" lists the day. Then Calendar Week/Day → Room → "No room yet". PC/tablet/phone, TH/EN. No merge.
+
+### 2026-10-14 23:34 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL + DONE (trigger repair) + MERGED (test isolation, master 114d8b79)
+OWNER APPROVAL (verbatim, my session): "fix triggers and merge tests".
+- Trigger repair: the 11 statements exactly as the migrations define them (history_store 326-333 and 363-364, retire_imported_teaching_logs 25), in one transaction. All 11 now mode A (always). relief_history_store.test.sql: 518 ok, 0 not ok (22 failed before). Data unchanged (sessions 56, history people 2). From now on I restore with PGOPTIONS replica, never --disable-triggers.
+- MERGED gpt/b2-test-isolation 2883fcc2 into master as 114d8b79 (test files only, no conflicts).
+Not included: A10 2/3/4, A10 1/5, P1, P2 (gates running).
