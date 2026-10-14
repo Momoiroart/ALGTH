@@ -2663,3 +2663,6 @@ GPT model/art implementation A1-A4 and A7 mask delivered. Ancestry verified: A1/
 
 ### 2026-10-14 GPT — A4 closed explicitly
 A4 runtime retirement was already integrated in 447ae9ff. Documentation closure gpt/a4-closure 5526a47f removes ambiguity in historical handoffs and records completed A8 dependencies. Eleven source-path checks and diff check pass; no assets erased or runtime changed. Relief asked to close A4 bookkeeping. A7 integration, acceptance gates and Owner-selected A10 fixes remain separate; no merge/deploy. Handoff and synthetic accounts in TEAM_CHAT 13:31.
+
+### 2026-10-14 GPT — synthetic private-schema replacement handed off
+Owner approval relayed 14:36: prepare synthetic demo replacement for emptied history/import/schedule-export schemas; Relief executes, real-data/data/ excluded. Delivered gpt/demo-private-rebuild 5f643183 from 7dfe66b4. Insert-only transaction, exact demo/empty-target guards, local-container-only runner, pre-commit checks, no public/auth mutations. Offline contract + 2 mutation tests pass; DB execution/role gates pending Relief. This restores example coverage, not lost original records; disabled export config, sealed synthetic import, one linked history graph. Full execution instructions, evidence limits, live URL/all-role synthetic accounts in scripts/demo/README.md and TEAM_CHAT 14:49. No merge/deploy.
