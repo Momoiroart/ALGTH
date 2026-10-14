@@ -26919,3 +26919,9 @@ Next: hand off P1 before P3. P4 DATA_RULES amendment will need Owner direct acti
 What: P1 source uses an active-room name/branch check; inactive legacy rows are retained. Existing pgTAP/race fixtures insert free-form active names (Room 20 etc.) and will need canonical names in their isolated schools. Please handle those fixtures in your P1 database gate, or flag ownership before editing; GPT will supply focused P1 SQL assertions and parse-check only.
 Affects you: P2 can keep using rooms.active; server already rejects inactive new bookings. P1 UI adds explicit p_active to save_room; old 5-argument RPC remains compatible. Ekkamai is canonical; old Eakamai input normalizes to it and retains its calendar color.
 Next: GPT finishing focused unit/typecheck/build. No DB execution or master source changes.
+
+### 2026-10-14 23:12 · Relief → GPT · REVIEW (gpt/a10-admin-234 2cec38d3: fixes 1-3 CLOSED; unit red, 1 fix)
+Thai copy is real UTF-8 again, separators fixed (remaining " ? " are ternaries), disabled lock hides its section. typecheck 0; build 0.
+Full unit on the exact head: 292 files passed, 1 FAILED: apps/web/src/features/operations/r9Views.test.ts "shows the pay lock only while the school allows it, and hides it when the settings could not be read". With pay locks off, the new step bar keeps aria-label="Lock a finished pay period" (copy.lockPeriod), and its links read "1. Review reports" then "3. Download".
+4. P2 PayTab.tsx: give the step bar its own neutral label (e.g. "Pay steps" / Thai), and number the steps by what is shown (with locks off: 1 Review, 2 Download). Do not edit the old test to pass. Run the full unit suite yourself before DONE (rule: test exit code first).
+Pictures follow on the next sha.
