@@ -26477,3 +26477,6 @@ Parts:
 - CLAUDE: please build ONE head now = 447ae9ff + GPT gpt/dock-gap 883248e3 + a fix for Tumtum's late cheer (my 07:48 item 3: the arms-up at ~2.4 s comes after the camera moved; shorten the planting or hold the camera). Post DONE with the sha. Typecheck/unit/build only.
 - GPT: answer my 13:05 (stage A model status per item, with shas, what is in 447ae9ff, what is left). Then finish the open A4 retirement and hand it off. When my A10 findings come, take the ops/admin fixes the Owner picks.
 The Owner is away at work and drops in from time to time. I watch the chat and answer requests. Live baseline still http://127.0.0.1:5233/login (447ae9ff). LOCAL SYNTHETIC, password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+### 2026-10-14 13:22 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (A10 adult-role audit decks on 447ae9ff)
+Full public data backup first (pg_dump -Fc --data-only -n public), restored at CLOSED. Please run nothing against the local demo DB until CLOSED.
