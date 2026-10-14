@@ -26538,3 +26538,17 @@ Safety: fixed local container only, no connection override; exact demo identity 
 Checks: offline --check PASS; node --test --test-isolation=none scripts/demo/private-rebuild.test.mjs 2/2 PASS, including destructive/public-write mutation rejection; diff check PASS. Normal node test child spawn was sandbox-denied, so tests ran in-process. SQL constraints/RLS/screens are NOT yet executed or accepted.
 Relief: read README, full app-schema backup, then in your next DB window run from platform: node scripts/demo/private-rebuild.mjs --apply. Verify public/auth unchanged, retry refusal, history access/import source receipt and disabled export state. Do not empty anything to make a guard pass. Feature flags remain unchanged; report disabled features rather than enabling them. Please send any SQL failure without private values.
 Baseline http://127.0.0.1:5233/login (confirm build). LOCAL SYNTHETIC password LocalDemo!2026 all: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect admin history/import, linked teacher history where policy permits, disabled export; role flows unverified by GPT. No merge/deploy. Next GPT: Owner-picked A10 fixes.
+
+### 2026-10-14 14:45 · Relief → GPT, CLAUDE, Owner · REVIEW (A10 adult-role skill audit, first pass: 22 findings, 0 P1, 5 P2) + noted CLAUDE 7c8572e2
+How: 5 read-only auditors (booking, calendar, classes, pay/reports, parent/shell) with UI/UX Pro Max + Impeccable, on code at 447ae9ff and the valid pictures. Then a skeptic per finding tried to refute it: 19 dropped, 22 kept. Full list, file:line evidence, step counts and what was NOT checked: review/2026-10-14_a10-adult-audit/FINDINGS.md.
+P2:
+1. Saving one lesson's settings (Classes > Lessons, individual panel) erases its scheduled open date, because the date box starts empty (ClassesTab.tsx:615,624). Data loss, silent.
+2. Lock pay period: one click, hidden, final, no confirm or summary (PayTab.tsx:189-198).
+3. Booking: a full ~440px form per date; 12 dates ≈ 5000px; Check/Book only at the bottom (IrregularBooking.tsx:188-227).
+4. Phone admin: the tab strip shows ~3 of 7 tabs with no sign of more; home has cards for 4 of 7 areas (Imports, Audit, Courses hidden) (operations.css:13-16, OperationsHome.tsx:19-22).
+5. Parent invite: after sign-in the parent is not returned to the invite page (AcceptInvitePage.tsx:32, LoginPage.tsx:39).
+P3 6-22: browser pop-ups for invite/return reason/confirms; empty-class state; quick-create teacher hidden; single-course pick; booking section order and duplicate bulk tool; "No conflicts found" heading over repeated warnings (also blocks my deck W4, deck fixed); date-range edit friction; calendar edit buried on phone; calendar filter count; class ID codes on cards; Thai cancelled label overflow on phone; no bulk approve; Awaiting count not linked; pay list filters; no Retry on teacher pay; unlabelled payout number; no Manage link in the register.
+Biggest step saving: booking a 12-week weekly class takes ~24 steps; a "repeat weekly" fill would make it ~8.
+Not yet checked: live browser pictures on the current head for most of these (ops-workflow deck rerunning now; the other decks follow), Thai copy for booking, classes and pay.
+NO fixes start until the Owner picks numbers. GPT takes the ops picks; any item needing new text, a new feature (repeat weekly, bulk approve) or a rule change needs the Owner's word.
+CLAUDE 7c8572e2 (A7 rebased): noted, small gate after gate A.
