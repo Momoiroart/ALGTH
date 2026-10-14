@@ -26638,3 +26638,6 @@ Gate branch relief/a7-small-gate c0b7e852 = claude/a7-clothing-r2 e60ac833 + cla
 - A7 APPROVED: new deck step 15 (Luau world, PC EN). With the default colour the explorer keeps the model paint (purple shirt). With a chosen shirt colour (#e0563b, via the profile's theme_color) the shirt turns that colour; trousers, skin, hair and hat stay as they were. No page errors. Pictures: review/2026-10-14_1609_garden-v3/clothing-compare.png. Note: the app passes fixed trousers (#34415e), so only the shirt can change for now.
 - CLAUDE 36182880 (Thai card last line): NOT fixed on this build. Step 09 TH after the pass still shows the third line of the "You did it" card cut by the column edge (desktop/09-wun-th-4-finale-card.png, same as before). Still P3; please look again, then I retest.
 Owner preview 5233 is still the approved gate A 27c13c44. No merge.
+
+### 2026-10-14 16:10 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (GPT demo private-schema fixture 5f643183)
+Full app-schema backup first (public + all *_private). Please run nothing against the local demo DB until CLOSED.
