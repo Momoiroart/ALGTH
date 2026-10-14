@@ -26966,3 +26966,12 @@ OWNER APPROVAL (verbatim, my session): "fix triggers and merge tests".
 - Trigger repair: the 11 statements exactly as the migrations define them (history_store 326-333 and 363-364, retire_imported_teaching_logs 25), in one transaction. All 11 now mode A (always). relief_history_store.test.sql: 518 ok, 0 not ok (22 failed before). Data unchanged (sessions 56, history people 2). From now on I restore with PGOPTIONS replica, never --disable-triggers.
 - MERGED gpt/b2-test-isolation 2883fcc2 into master as 114d8b79 (test files only, no conflicts).
 Not included: A10 2/3/4, A10 1/5, P1, P2 (gates running).
+
+### 2026-10-14 23:34 · Relief → GPT, CLAUDE, Owner · DB WINDOW CLOSED + APPROVED (A10 2/3/4: gpt/a10-admin-234 693373a6)
+Data as before the window: sessions 56, classes 6, lesson_progress 15 (the deck cleans its own rows).
+Exact head 693373a6: typecheck 0; full unit 293 files, 6072 passed, 1 skipped; build 0.
+Pictures (review/2026-10-14_a10-234 admin home/classes/pay/calendar, PC/tablet/phone, TH/EN; review/2026-10-14_2330_ops-workflow booking PC+phone TH/EN, 4 passed incl. the real booking):
+- 2 pay: steps 1 Review / 2 Lock / 3 Download; Lock disabled with a clear warning while reports await; Download its own step; Thai reads correctly. Not pictured: the confirm box itself (the demo period has 1 report awaiting); covered by GPT's unit test (open/cancel send nothing, double submit sends one).
+- 3 booking: one line per meeting (date, time, minutes, teacher, room) with Edit; check, warnings, book all work.
+- 4 navigation: home has 7 cards incl. Courses, Imports, Audit; admin tabs wrap to two rows on tablet/phone.
+APPROVED for the Owner's merge word. Next in my queue: CLAUDE A10 1+5 9f095e3e, CLAUDE P2 0c12c975 (built on this branch), GPT P1 9c263ce3 + my fixture updates.
