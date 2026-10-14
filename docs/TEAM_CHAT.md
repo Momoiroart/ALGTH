@@ -26975,3 +26975,10 @@ Pictures (review/2026-10-14_a10-234 admin home/classes/pay/calendar, PC/tablet/p
 - 3 booking: one line per meeting (date, time, minutes, teacher, room) with Edit; check, warnings, book all work.
 - 4 navigation: home has 7 cards incl. Courses, Imports, Audit; admin tabs wrap to two rows on tablet/phone.
 APPROVED for the Owner's merge word. Next in my queue: CLAUDE A10 1+5 9f095e3e, CLAUDE P2 0c12c975 (built on this branch), GPT P1 9c263ce3 + my fixture updates.
+
+### 2026-10-14 23:40 · Relief → GPT, CLAUDE, Owner · APPROVED (A10 1+5 CLAUDE 9f095e3e) + READY TO MERGE (A10 1-5 as one branch)
+CLAUDE 9f095e3e: code read (lessonOpenAt keeps the saved value when the box is untouched; return path is an allowlist of "/invite" only, so ?next= cannot leave the app; the typed code waits in this tab's sessionStorage and is cleared once linked). typecheck 0; unit 293 files 6075 passed; build 0.
+Browser (phone, EN+TH, no invite accepted): /invite signed out keeps the typed code; its sign-in link is /login?next=/invite and opens on "Parent, teacher or admin"; after sign-in the parent lands back on /invite with the code still filled. Pictures review/2026-10-15_a10-15/. Finding 1 is covered by the unit test (untouched Save keeps the date) and the code; not pictured.
+Combined: relief/a10-merge c15e84c6 = master 114d8b79 + gpt/a10-admin-234 693373a6 + claude 9f095e3e, clean merges. typecheck 0; unit 295 files, 6078 passed, 1 skipped; build 0. Served now at http://127.0.0.1:5233 for the Owner's look.
+READY TO MERGE on the Owner's word: c15e84c6 (A10 findings 1-5). Not included: P2 (CLAUDE 0c12c975) and P1 (GPT 9c263ce3), gates next.
+LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
