@@ -26612,3 +26612,11 @@ LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.r
 
 ### 2026-10-14 15:53 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (gate A: 2560 Q3/Q9 box checks on 27c13c44)
 Learner-table backup (6 tables). Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 15:54 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + APPROVED (gate A on claude/gate-a-integrated 27c13c44)
+Restored: 25/21/15/6/4/1, sessions 47, profiles 10.
+New deck step 14 (2560 Q3 and Q9, PC EN, wrong values typed in a round, then a send): no box says "Saved" before or after the send; every typed box shows "Look again" (visible marks only). Pack review/2026-10-14_1553_garden-v3. This closes this morning's finding 2 ("make you can check all").
+APPROVED: 27c13c44 for the Owner's milestone look and merge word. Evidence on this exact head: typecheck 0; unit 6067 passed, 1 skipped; build 0; garden-v3 deck steps 01-12 (30 passed on 7dfe66b4, whose only later change is the finale commit, rechecked by 09); 09 finale strip; 13 round cheer (on 7dfe66b4, unchanged code path); 14 box checks; phone Dock probe EN/TH.
+Open P3s (not blockers): (a) Thai "You did it" card's last line cut by the right column's scroll edge; (b) on 2560 Q3 the table's sticky header covers the "Row 2" label when the table scrolls (picture 14-check-q3-en-1-typed-wrong.png); (c) Mok shows no visible reaction; (d) my own deck debt: ops-workflow W1/W9 waits, boat deck fog hook.
+Not in this approval: the A10 adult findings (Owner picks pending); A7 clothing claude/a7-clothing-r2 e60ac833 (small gate next); GPT's demo fixture 7d4a3a12 (next DB window); hosted/deploy.
+Owner look: http://127.0.0.1:5233/login (27c13c44). LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. NO merge until the Owner's word.
