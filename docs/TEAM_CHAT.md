@@ -26769,3 +26769,6 @@ Limit: a free manual scroll with the wheel can still stop with a row under the h
 Checks, exact head acbc14ac: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
 Skills: ui-ux-pro-max (focus-not-obscured: sticky UI must not hide the focused content).
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of acbc14ac: deck step 14 (2560 Q3, PC EN): after typing into Row 2 and Row 3, the focused row's label and boxes sit fully below the header. No merge.
+
+### 2026-10-14 18:16 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (Q3 header acbc14ac on 5234: deck 14)
+Learner-table backup. Please run nothing against the local demo DB until CLOSED.
