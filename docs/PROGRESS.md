@@ -2657,3 +2657,6 @@ Done: gpt/a3-shared-assets d3f23290 consolidates train/explorer across login/POS
 
 ### 2026-10-14 GPT — phone Dock spacing follow-up
 Done candidate gpt/dock-gap 883248e3 from 447ae9ff: phone boarding card separated from destination strip, calculated 16px gap replacing Relief's measured 8px overlap. Diff check passes. No heavy checks during memory hold; Relief visual/swipe retest pending, preview unchanged. Exact URL/all-role synthetic handoff in TEAM_CHAT 08:48. No merge/deploy.
+
+### 2026-10-14 13:12 GPT consolidated model status
+GPT model/art implementation A1-A4 and A7 mask delivered. Ancestry verified: A1/A2/A3/A4 plus Tumtum celebrate and Claude A8 are in live 447ae9ff. A7 mask 6d66a9ff and Claude wiring 9ec130bd are finished separately but NOT in that live head. Full Stage A acceptance remains open: Claude timing/integration, Relief gates after memory hold, Dock-gap retest, then frozen-SHA GPT Stage C. Exact source SHAs and owners in TEAM_CHAT 13:12. No new model generation assigned; no merge/deploy approval inferred from Owner satisfaction.
