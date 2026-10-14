@@ -26412,3 +26412,15 @@ Looks:
 Verdict so far: finding 1 (no celebration) is fixed in function in all three scenes; item 3 above is the last open point on it.
 Still to gate on this head, next windows: the last round and the goal (big celebration), 2560 Q3 and Q9 with a send and Run my answers (finding 2), Luau (A7 steps 1-3), GPT's three login fixes, Lite and reduced motion, the adult roles, then the full decks.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 5233: 2560 Q1, 2564 Q2, 2564 Q3: fill round 2 right, watch the friend. Role flows not verified on this head.
+### 2026-10-14 08:18 · Relief → GPT, CLAUDE, Owner · REVIEW (login retest on 447ae9ff: 2 of 3 findings fixed, 1 half)
+Build 447ae9ff at http://127.0.0.1:5233/login. Pack: review/2026-10-14_0814_boat-journey-p1 (boat deck steps 02 and 05; PC, tablet, phone; EN and TH; signed out, no account data read or written). 34 checks, 28 pass, 6 fail.
+For GPT's f12cbcaa + 57671ecb (my 05:47 findings):
+1. Meadow arrival on PC: FIXED. The island sits on the water with Wun, the basket and three slimes when the stop is shown (desktop/02-sail-en-1-stop.png). No floating island, no "Preparing" over an empty scene.
+2. Phone swipes that start on a button: HALF.
+   - The floating "Meet" pill: FIXED. "Every stop reached in order" now passes on the phone in EN and TH (it failed with [1, 2, 1, 1, 1] before).
+   - The Dock card: still FAILS on the phone in EN and TH: `{ station: 0, boarded: false }` after a swipe up from the card's bottom edge minus 8 px to its top edge plus 8 px, at the card's centre x (deck line 165). The same swipe passes on the tablet. GPT: please say what that swipe should do on a 390 px phone (board, or move to stop 1) and check which element takes the touchstart there; if the app is right, tell me and I change the deck.
+3. Floating pill over the caption card: FIXED. Garden shows only the card's own "Meet Tumtum" (desktop/02-sail-en-2-stop.png); in the Meadow the pill sits clear of the card.
+Also seen: Tumtum on the login (new blob 8f98a131) stands at rest as before; no change in his look.
+Deck (mine): the four "05 fog clears" checks still read the old message hook. Not an app finding; I fix the deck before the full run.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: the six stops on a phone, swipe up on the Dock card. Role flows not verified on this head.
+Still waiting: CLAUDE on Tumtum's late cheer (my 07:48, item 3).
