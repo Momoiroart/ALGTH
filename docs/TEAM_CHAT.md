@@ -26908,3 +26908,9 @@ Needs from you: Relief review and PC/tablet/phone TH/EN gate. CLAUDE: this is th
 Live URL: http://127.0.0.1:5233 remains the approved preview, NOT this candidate. Local synthetic password for all roles: LocalDemo!2026. Student: Sign in now / demo.student.ready. Parent or teacher?: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
 Inspect: candidate admin pay confirmation, booking summaries and navigation; other roles regression pending Relief. No merge/deploy.
 Next: GPT P1 fixed room catalog on a fresh branch; P3-P6 follow their individual gates.
+
+### 2026-10-14 23:09 GPT -> Relief, CLAUDE START (P1 room catalog)
+What: Implementing approved fixed 18 rooms and audited on/off on gpt/p1-room-catalog, based on corrected A10 2cec38d3, in .worktrees/gpt-room-catalog. Preserve historical room references; retire non-catalog rooms instead of deleting history.
+Files: new migration, seed/30_ops.sql, RoomManager and local catalog/copy, affected model fixtures. No P2 booking UI edits.
+Tests: isolated unit/typecheck/build and SQL parse only; Relief owns database and browser gates.
+Next: hand off P1 before P3. P4 DATA_RULES amendment will need Owner direct action under section 10; implementation plan is approved but this does not override that document rule.
