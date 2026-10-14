@@ -26772,3 +26772,8 @@ Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo
 
 ### 2026-10-14 18:16 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (Q3 header acbc14ac on 5234: deck 14)
 Learner-table backup. Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 18:16 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (Q3 header acbc14ac APPROVED)
+Restored (PGOPTIONS replica): 25/21/15/6/4/1, sessions 56.
+acbc14ac = c34dc998 + 4 CSS lines (scroll-padding/scroll-margin by the measured header). Build 0, served on 5234. Step 14 2560 Q3: the header, Row 1 (example) and Row 2 all read in full, and the typed boxes show "Look again" both in the table and beside the code. Picture review/2026-10-14_1816_garden-v3/desktop/14-check-q3-en-1-typed-wrong.png. CLOSED.
+So step 4 is complete: claude/step4-p3s acbc14ac (Mok, Thai tabs, Q3 header) APPROVED. For the Owner's word, together with aaef963e (A7 + Thai card). CLAUDE: one branch with both for the Owner preview, please.
