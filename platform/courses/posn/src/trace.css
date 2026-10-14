@@ -638,6 +638,10 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:1px solid transparent;border-radius:12px;background:none;color:#1b2440;font-size:13px;line-height:1.2;font-weight:600;text-align:center}
 .trace-player .trace-tools-bar .trace-tool:lang(th){font-size:14px}
 .trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:#fff;border-color:#8c8576;font-weight:800;box-shadow:inset 0 -3px 0 #1b2440}
+/* Thai has no spaces, so a label could break inside a word ("ผลการ|ส่ง"); keep each word whole, and keep the selected tab's
+   underline clear of a second line (Relief 16:16 P3). */
+.trace-player .trace-tools-bar .trace-tool-label:lang(th){word-break:keep-all;overflow-wrap:normal}
+.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{padding-bottom:7px}
 .trace-tool-label{overflow-wrap:break-word;hyphens:manual}
 .trace-tool-panel{min-width:0}
 /* Wide: the question gets the width, the tools sit 2 x 2 under the code, the working space says its help once (the table
@@ -663,6 +667,10 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-arena{flex:none}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-scratch{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 4px}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch thead :where(th,td){position:sticky;top:0;z-index:1}
+/* Whatever row a scroll brings to the top (a focused box, the next round) lands below the sticky header, never under it
+   (Relief 18:10, 2560 Q3: the header sat over "Row 2"). --trace-sticky is the measured header height (ScratchTable). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch{scroll-padding-top:calc(var(--trace-sticky,72px) + 6px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input[id]{scroll-margin-top:calc(var(--trace-sticky,72px) + 6px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input{scroll-margin-top:72px}
 .trace-player[data-wide] .trace-focus-line{display:none}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{position:static;max-height:none}
