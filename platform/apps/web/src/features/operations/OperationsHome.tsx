@@ -1,3 +1,5 @@
+import { adminRefinementEn } from '../../i18n/adminRefinement.en';
+import { adminRefinementTh } from '../../i18n/adminRefinement.th';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
 import { CalendarDays, ClipboardCheck, GraduationCap, Wallet, ArrowUpRight } from 'lucide-react';
@@ -15,11 +17,15 @@ export function OperationsHome({ admin = false }: { admin?: boolean }) {
   const auth = useAuth(); const query = useOpsData(); const t = auth.locale === 'en' ? workflowEn : workflowTh;
   const [now, setNow] = useState(Date.now());
   useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(timer); }, []);
+  const refinement = auth.locale === 'en' ? adminRefinementEn : adminRefinementTh;
   const base = admin ? '/admin' : '/teach';
   const tasks = [{to:`${base}/logs`,title:admin?t.review:t.report,help:admin?t.reviewHelp:t.reportHelp,icon:ClipboardCheck},
     {to:`${base}/classes`,title:t.classes,help:t.classesHelp,icon:GraduationCap},
     {to:`${base}/calendar`,title:t.calendar,help:t.calendarHelp,icon:CalendarDays},
-    ...(admin || teacherIncomeShown() ? [{to:`${base}/${admin?'pay':'income'}`,title:admin?t.pay:t.income,help:t.payHelp,icon:Wallet}] : [])];
+    ...(admin || teacherIncomeShown() ? [{to:`${base}/${admin?'pay':'income'}`,title:admin?t.pay:t.income,help:t.payHelp,icon:Wallet}] : []),
+    ...(admin ? [{to:`${base}/courses`,title:refinement.courses,help:refinement.coursesHelp,icon:GraduationCap},
+      {to:`${base}/imports`,title:refinement.imports,help:refinement.importsHelp,icon:ClipboardCheck},
+      {to:`${base}/audit`,title:refinement.audit,help:refinement.auditHelp,icon:ClipboardCheck}] : [])];
   if (query.isPending) return <section className="ops-page"><p role="status">{t.loading}</p></section>;
   if (query.isError) return <section className="ops-page"><p role="alert">{t.loadError}</p><button onClick={()=>void query.refetch()}>{t.retry}</button></section>;
   const data=query.data; const sessions=workspaceSessions(data.sessions,auth.session?.user.id,admin);

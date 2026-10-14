@@ -81,7 +81,7 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
         <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>
         <h1>{copy.title}</h1>
       </header>
-      <nav ref={tabsRef} className="ops-tabs" aria-label={copy.pages}>
+      <nav ref={tabsRef} className={`ops-tabs${admin ? ' ops-admin-tabs' : ''}`} aria-label={copy.pages}>
         {tabs.map((t) => (
           <NavLink key={t} to={`${base}/${segments[t][admin ? 'admin' : 'teach']}`} aria-current={tab === t ? 'page' : undefined}>
             {t === 'class-database' ? registerCopy.tab : t === 'courses' ? courseCopy.tab : copy.tabs[t]}

@@ -1,3 +1,5 @@
+import { adminRefinementEn } from '../../i18n/adminRefinement.en';
+import { adminRefinementTh } from '../../i18n/adminRefinement.th';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { Link } from 'react-router';
 import { BookingClassTeacher } from './BookingClassTeacher';
@@ -53,6 +55,8 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     if (payChoice === null && template.isSuccess && !template.isFetching)
       setPayChoice(bookingPayChoice(initialCourse, template.data ?? undefined));
   }, [payChoice, template.isSuccess, template.isFetching, template.data, initialCourse]);
+  const refinement = auth.locale === 'en' ? adminRefinementEn : adminRefinementTh;
+  const initialMeetings = useRef(new Map<string, MeetingDraft>());
   const [month, setMonth] = useState(() => bangkokMonth(Date.now()));
   const [defaults, setDefaults] = useState({ time: '10:00', minutes: 90, teacher: teachers.some(t => t.id === row.teacher_id) ? row.teacher_id as string : '', room: null as string | null, shareRoom: false, mixedPay: '' as MixedPayChoice });
   const [meetings, setMeetings] = useState<MeetingDraft[]>([]), [round, setRound] = useState('');
@@ -181,11 +185,13 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <SessionCalendar sessions={calendarSessions} daySummaries={calendarDaySummaries({sessions:calendarSessions,rooms:data.rooms,classes:data.classes,month,locale:auth.locale})} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
           if (!mayEdit()) return;
           if (meetings.some(m => m.day === day)) editMeetings(rows => rows.filter(m => m.day !== day));
-          else if (meetings.length < 60) editMeetings(rows => [...rows, { day, ...defaults, room: roomId }]); else setError(copy.limit);
+          else if (meetings.length < 60) { const meeting = { day, ...defaults, room: roomId }; initialMeetings.current.set(day, meeting); editMeetings(rows => [...rows, meeting]); } else setError(copy.limit);
         }} />
         <section aria-labelledby={`${id}-selected`}><h3 id={`${id}-selected`} aria-live="polite">{copy.selected(meetings.length)}</h3>
           {!meetings.length && <p>{copy.empty}</p>}
-          <ol className="irregular-meetings">{ordered.map((m, index) => <li key={m.day}><fieldset>
+          <ol className="irregular-meetings">{ordered.map((m, index) => <li key={m.day}><details className="booking-meeting-editor">
+            <summary><span><strong>{dateLabel(m.day)}</strong><span>{m.time} ? {m.minutes} {ops.minutes} ? {teachers.find(t => t.id === m.teacher)?.display_name ?? detailCopy.unassigned} ? {data.rooms.find(r => r.id === m.room)?.name ?? ops.noRoom}</span></span>
+              {JSON.stringify(initialMeetings.current.get(m.day)) !== JSON.stringify(m) && <span className="ops-badge">{refinement.changed}</span>}<span className="booking-edit-label">{refinement.edit}</span></summary><fieldset>
             <legend>{copy.item(index + 1)} · {dateLabel(m.day)}</legend>
             <div className="ops-form-grid"><label className="ops-field">{copy.time}<input type="time" value={m.time} onChange={e => change(m.day, { time: e.target.value })} /></label>
               <label className="ops-field">{ops.minutes}<input type="number" min={15} max={480} value={m.minutes} onChange={e => change(m.day, { minutes: Number(e.target.value) })} /></label>
@@ -195,7 +201,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
             <label className="ops-check"><input type="checkbox" checked={!!m.shareRoom} onChange={e => change(m.day, { shareRoom: e.target.checked })} />{copy.shareRoom}</label>
             <label className="ops-field">{copy.mixedTitle}<select name="meetingMixedPay" value={m.mixedPay ?? ''} onChange={e => change(m.day, { mixedPay: e.target.value as MixedPayChoice })}>{Object.entries(copy.mixedOptions).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
             <button type="button" onClick={() => { editMeetings(rows => rows.filter(item => item.day !== m.day)); checkButton.current?.focus(); }} aria-label={`${copy.remove}: ${dateLabel(m.day)}`}>{copy.remove}</button>
-          </fieldset></li>)}</ol>
+          </fieldset></details></li>)}</ol>
           {!!meetings.length && <button type="button" onClick={() => editMeetings(() => [])}>{copy.clear}</button>}
         </section>
       </div>
@@ -219,7 +225,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         </section>}</>}
       {!!saved && <p role="status">{copy.saved(saved)}</p>}
     </div>
-    <footer>
+    <footer className="booking-action-bar">
       {!prepared && !saved && <button ref={checkButton} type="button" disabled={disabled || classTeacherBlocked || !!busy || !setupReady} onClick={() => void check()}>{busy === 'check' ? copy.checking : copy.check}</button>}
       {prepared && !uncertain && !saved && <button type="button" disabled={!!busy || disabled} onClick={beginEdit}>{copy.edit}</button>}
       {prepared && !prepared.preview.issues.length && !saved && <button type="button" className="primary" disabled={disabled || classTeacherBlocked || !!busy || (!!prepared.preview.warnings?.length && !travelAcknowledged)} onClick={() => void book()}>{busy === 'book' ? copy.booking : uncertain ? copy.retry : copy.book(meetings.length)}</button>}
