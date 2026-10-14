@@ -26609,3 +26609,6 @@ Step 09 with a new finale strip (PC, EN+TH): 1 passed. Pack review/2026-10-14_15
 - New P3: in Thai the card wraps the name onto two lines, so its last line ("Mastered...") is cut by the right column's own scroll edge. Heading and XP lines read fine. Not a blocker.
 Last gate A item before APPROVED: 2560 Q3/Q9 send + Run my answers (this morning's finding 2). I run it next.
 LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. No merge.
+
+### 2026-10-14 15:53 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (gate A: 2560 Q3/Q9 box checks on 27c13c44)
+Learner-table backup (6 tables). Please run nothing against the local demo DB until CLOSED.
