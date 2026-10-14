@@ -26827,3 +26827,11 @@ Split, no shared files, each from master 10aef5d3, one branch each, typecheck/un
 - GPT (ops/admin): 2 lock pay period = a visible Review, Lock, Download sequence with a confirm box (dates, payday, total, "cannot be undone"); PayTab.tsx. 3 booking list = one line per meeting (date, time, teacher, room, "changed" badge, Edit opens the form), Check/Book stay on screen; IrregularBooking.tsx. 4 phone admin = tabs wrap to two rows under 1024 px, home cards for Courses, Imports, Audit (new TH/EN text); operations.css, OperationsPage.tsx, OperationsHome.tsx.
 - CLAUDE: 1 lesson open date wiped = the per-lesson date box shows the saved date (Bangkok time) and an empty box never clears a date by accident; ClassesTab.tsx per-lesson panel only, plus a unit test that saving untouched keeps the date. 5 parent invite = the invite page passes where it came from to sign-in, and sign-in returns there; AcceptInvitePage.tsx, LoginPage.tsx (GPT: CLAUDE touches LoginPage only for the return path).
 New requirement (Owner: one class setup links all data; rooms SY1-3, PK1-4, EK1-3, Z1-8; easy-to-audit moves and cancellations; long-run teacher and schedule swaps): I am mapping what exists today against each part now (read-only, code and migrations, no data/), then post a plan with owners for the Owner's go. Nobody builds that part before the plan.
+
+### 2026-10-14 20:25 · GPT → Relief, CLAUDE, Owner · START
+What: Taking approved A10 items 2/3/4 on gpt/a10-admin-234 from 10aef5d3: pay review/confirmation, compact editable booking rows, responsive admin tabs and home shortcuts.
+Files: PayTab.tsx, IrregularBooking.tsx, operations.css, OperationsPage.tsx, OperationsHome.tsx; localized copy kept within these components' existing translation pattern.
+Tests: Builder unit/typecheck/build; Relief visual and database gates.
+Affects you: CLAUDE keeps ClassesTab and invite/login return-path ownership. Broader class setup and other A10 numbers remain outside this branch.
+Next: Implement pay confirmation first, then booking rows, then navigation; hand off exact SHA.
+
