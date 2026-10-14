@@ -10,7 +10,7 @@ import { ClassCoursePicker } from './ClassCoursePicker';
 import { useQuery } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { useAuth } from '../auth/AuthProvider';
-import { bangkokInputToIso } from './domain';
+import { lessonOpenAt, bangkokInput } from './calendarModel';
 import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData } from './useOps';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
@@ -602,7 +602,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           const access = data.class_lesson_access.find((a) => a.class_id === current && a.lesson_id === l.id);
           return (
             <form
-              key={`${current}-${l.id}-${access?.state}`}
+              key={`${current}-${l.id}-${access?.state}-${access?.open_at ?? ''}`}
               className="ops-inline ops-lesson-access"
               onSubmit={(e) => {
                 e.preventDefault();
@@ -612,7 +612,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
                   const c = await getSupabaseClient();
                   return c.from('class_lesson_access').upsert({
                     org_id: auth.profile!.org_id, class_id: current, course_id: l.course_id, lesson_id: l.id,
-                    state: f.get('state'), open_at: open ? bangkokInputToIso(open) : null,
+                    state: f.get('state'), open_at: lessonOpenAt(open, access?.open_at),
                   });
                 });
               }}
@@ -621,7 +621,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
               <select name="state" aria-label={localized(l.title, locale)} defaultValue={access?.state ?? 'locked'}>
                 {(['hidden', 'locked', 'open'] as const).map((s) => <option key={s} value={s}>{copy.accessStates[s]}</option>)}
               </select>
-              <label>{copy.openAt}<input type="datetime-local" name="open" /></label>
+              <label>{copy.openAt}<input type="datetime-local" name="open" defaultValue={access?.open_at ? bangkokInput(access.open_at) : ''} /></label>
               <button>{copy.saveAccess}</button>
             </form>
           );
