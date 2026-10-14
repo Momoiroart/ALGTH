@@ -2649,3 +2649,8 @@ Done: gpt/a3-shared-assets d3f23290 consolidates train/explorer across login/POS
 ### GPT A7 art delivery - 2026-10-14 06:33
 - gpt/explorer-clothing6d66a9ff supplies22310B preciseRG clothing mask; originalexplorer unchanged.6artifact checks/708526protected UVsamples pass; offline3view inspection complete. Claude owns read-only earnedcolour hookup, Relief separate smallgate. Contract/reproduction in platform/scripts/art/explorer-clothing/README.md; no merge/deploy. Current5233excludes candidate; all-role synthetic account handoff inTEAM_CHAT2026-10-14 06:33.
 
+
+### 2026-10-14 GPT — Tumtum celebration delivered, runtime/QA pending
+- Feature gpt/tumtum-celebrate 6d241042 (base c320ebba): preserved model/rig/paint/prior clips; new 900 ms celebrate with raised arms, hold, idle settle and no root motion. Canonical and Garden assets identical, 511,988 bytes. Mok checked and unchanged.
+- 20 focused asset tests pass; offline multi-angle timed poses inspected. Reproducible scripts and contract committed; evidence review/2026-10-14_tumtum-celebrate. Sprite provenance retained with animation-only derivative.
+- Claude owns named-clip wiring on the next combined head; Relief owns browser/deck gate. Not integrated or deployed by GPT. Full URL/all-role synthetic handoff in TEAM_CHAT 07:25.
