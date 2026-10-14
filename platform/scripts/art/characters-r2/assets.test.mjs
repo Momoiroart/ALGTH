@@ -12,7 +12,7 @@ import { MeshoptDecoder } from '../../../apps/web/node_modules/three/examples/js
 const root = new URL('../../../apps/web/src/features/auth/journey/assets/', import.meta.url);
 const legacy = new URL('../../../art/legacy-inputs/journey/', import.meta.url);
 const manifest = JSON.parse(readFileSync(new URL('characters-r2/manifest.json', root), 'utf8'));
-const expected = { wun: ['celebrate','count','fits','focus','hop','idle','look','wave'], tumtum: ['fits','idle','look','plant','walk','wave'], tao: ['act','celebrate','fits','focus','idle','load','look','timetable','wave'], mok: ['celebrate','fits','focus','hold','idle','look'] };
+const expected = { wun: ['celebrate','count','fits','focus','hop','idle','look','wave'], tumtum: ['celebrate','fits','idle','look','plant','walk','wave'], tao: ['act','celebrate','fits','focus','idle','load','look','timetable','wave'], mok: ['celebrate','fits','focus','hold','idle','look'] };
 it('changes Wun texture encoding without changing its R9 geometry, normals, skin or clips',()=>{
  const asset=glb('characters-r2/wun.glb'),pin=manifest.assets.find(row=>row.file==='wun.glb');
  expect(asset.doc.images[0].mimeType).toBe('image/webp');
@@ -362,4 +362,13 @@ it('gives Mok three bounded facial expressions while preserving a single texture
    expect(box.getSize(new Vector3()).length()).toBeLessThan(rest.getSize(new Vector3()).length()*1.2);
   }
  }
+});
+
+it('adds only a grounded Tumtum celebration while retaining every source byte and clip',()=>{
+ const a=glb('characters-r2/tumtum.glb'),pin=manifest.assets.find(x=>x.file==='tumtum.glb').reactionA1,d=structuredClone(a.doc),clip=d.animations.find(x=>x.name==='celebrate');
+ expect(clip.channels).toHaveLength(5);expect(clip.channels.every(c=>c.target.path==='rotation'&&!['Hips','Armature'].includes(d.nodes[c.target.node].name))).toBe(true);
+ expect(createHash('sha256').update(a.bin.subarray(0,pin.originalBinaryBytes)).digest('hex')).toBe(pin.sourceBinarySha256);
+ d.animations.length=pin.originalAnimationCount;d.accessors.length=pin.originalAccessorCount;d.bufferViews.length=pin.originalBufferViewCount;d.buffers[0].byteLength=pin.originalBinaryBytes;
+ expect(createHash('sha256').update(JSON.stringify(d)).digest('hex')).toBe(pin.sourceDocumentSha256);
+ const lesson=readFileSync(new URL('../../../courses/posn/src/components/scenes/garden-assets/tumtum.glb',import.meta.url));expect(lesson.equals(a.bytes)).toBe(true);
 });

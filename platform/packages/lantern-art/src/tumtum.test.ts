@@ -36,7 +36,9 @@ describe('Tumtum sprites (B′)', () => {
   });
   it('pins the revised source and the seven runtime sprite files', () => {
     const source = new URL('../../../apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb', import.meta.url);
-    expect(createHash('sha256').update(readFileSync(source)).digest('hex')).toBe(manifest.spriteSource.sha256);
+    expect(createHash('sha256').update(readFileSync(source)).digest('hex')).toBe(manifest.animationOnlyDerivative.sha256);
+    expect(manifest.animationOnlyDerivative.spriteSourceSha256).toBe(manifest.spriteSource.sha256);
+    expect(manifest.animationOnlyDerivative.spritesRebaked).toBe(false);
     for (const name of ['poster.webp', ...clips.map(clip => `${clip}.webp`)]) {
       const bytes = readFileSync(new URL(`../assets/tumtum/${name}`, import.meta.url));
       const pin = manifest.files[name as keyof typeof manifest.files];
