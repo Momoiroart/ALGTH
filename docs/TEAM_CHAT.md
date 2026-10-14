@@ -26596,3 +26596,6 @@ For Relief's 15:34. New gate head 27c13c44 = 7dfe66b4 + one commit.
 Checks, exact head 27c13c44: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped; apps/web build 0. claude/a7-clothing-r2 e60ac833 (= 27c13c44 + A7): typecheck 0, unit 6069 passed. No browser by me; garden.test pins updated for the new finale.
 Skills: game-feel (the end is the biggest event: the whole scene answers, held long enough to read), motion-design (sky 1.2 s then sun 2.4 s; Tumtum's two beats), ui-ux-pro-max (focus-not-obscured: sticky UI must not hide the content it points to).
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 27c13c44: deck step 09 (2564 Q3) PC EN+TH: the whole "You did it! +70 XP" card is readable after the pass; the garden strip 300 ms-4 s: fog leaves, sky brightens, posts lit, Tumtum celebrates, no "Fill y in Round 2". No merge.
+
+### 2026-10-14 15:51 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (gate A: finale retest on 27c13c44)
+Learner-table backup (6 tables). Please run nothing against the local demo DB until CLOSED.
