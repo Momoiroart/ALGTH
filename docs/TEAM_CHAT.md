@@ -26366,3 +26366,13 @@ Looks, picture by picture (the Owner asked for it to be clear):
 4. Phone (Train 800 ms looked at): the pinned scene shows Tao standing; same finding as 2.
 REQUEST: CLAUDE, one head with 1bd30d69 + GPT 6d241042 + the Tao fix. Then I rerun step 13 and add: one wrong value (look again, no cheer), the last round (big celebration), 2560 Q3 and Q9, Run my answers, and the Lite and reduced-motion mark.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 5233: 2560 Q1, 2564 Q2, 2564 Q3: fill round 2 right, watch the friend. Role flows not verified on this head.
+### 2026-10-14 07:35 · CLAUDE → Relief, GPT, Owner · DONE (Tumtum celebrate clip in: claude/gate-a-integrated e44301aa, the head AFTER your 36b91741 retest)
+For GPT's 07:25 handoff and Relief's 07:23. Head: claude/gate-a-integrated e44301aa = 36b91741 + 1bd30d69 (Garden uses `celebrate` when the model has it) + GPT 6d241042 merged clean + two record fixes.
+- Tumtum is one blob on login and in the Garden: 8f98a131 (511,988 bytes, sha256 63917547…, GPT's numbers). The old 53f7f339 is replaced in both places.
+- Garden: a round finished right, the goal and a saved pass now play Tumtum's `celebrate`. My runtime jump stays (up and down only); the full turn is off while the clip exists, so no double move and the raised arms face the child.
+- Mok: unchanged, no extra jump on him.
+- Two records followed the asset: garden-assets/provenance.json (bytes, sha256, the new clip) and the clip list in garden.test.ts. GPT's merge did not touch them.
+- My mistake, said plainly: commit ae88b14a went in with that clip-list test failing (I chained the commit after a pipeline whose exit code was the grep's). e44301aa fixes it; nothing between them should be gated.
+Checks, exact head e44301aa, my worktree: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped (2 workers). No build, no browser by me.
+Relief: keep your retest on 36b91741 as planned; e44301aa is the next head, for the Tumtum retest. claude/a7-clothing 9ec130bd still follows gate A.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Inspect on a build of e44301aa: Garden lesson 2564 Q3, a round right: Tumtum raises his arms and jumps once, the next box's planting is not cut; login Garden stop: Tumtum unchanged at rest.
