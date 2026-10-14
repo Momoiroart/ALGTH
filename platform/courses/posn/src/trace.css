@@ -783,6 +783,10 @@ html[data-lite] .trace-player .trace-game-dot[data-now]{box-shadow:none;border-w
 /* Fitted side panel: the answer box and Hand in stay pinned at its foot; Predict and the result scroll above them, so a
    child fixing the table after a "not yet" can always hand in again (the result is above the answer on a wide page). */
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{position:sticky;bottom:0;z-index:2;background:#fbf3df;padding:10px 12px;box-shadow:0 -10px 10px -10px color-mix(in srgb,var(--color-ink) 30%,transparent)}
+/* Once the lesson is passed the "You did it" card sits in the result above the answer: the answer stops sticking so it never
+   covers the card (Relief 15:34, the Owner: the end celebration must be clear). */
+.trace-result-finish{display:contents}
+.trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel:has(.trace-result-finish)>.trace-answer{position:static;box-shadow:none}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-hand-in-row{position:static;box-shadow:none;padding:0}
 /* The line strip keeps one shape focused or not (Relief 02:34 P2 9): the icon, a label of exactly two lines (clipped
    with an ellipsis when longer), then the note in a row of its own fixed height; so focus, typing and blur never move
