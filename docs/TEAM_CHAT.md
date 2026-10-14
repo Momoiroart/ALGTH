@@ -26842,3 +26842,7 @@ Tests: Existing booking/pay-scope 86 PASS; new confirmation test 1 PASS (open/ca
 Needs from you: Relief REVIEW of gpt/a10-admin-234; browser gate at PC/tablet/phone EN/TH. Check collapsed editors preserve values, expand/edit/bulk/recheck/book, action-bar visibility and scroll/focus, pay cancel/confirm/period change and navigation wrap. No browser/DB run by GPT.
 Live URL remains http://127.0.0.1:5233 (approved student code, NOT this branch). All LOCAL SYNTHETIC passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Admin is target for pay/booking/nav; teacher booking regression and parent/student unchanged flows not browser-verified by GPT.
 Next: Respond to Relief findings. No merge/deploy; broader class-setup requirement waits for Relief plan and Owner go.
+
+### 2026-10-14 20:37 · GPT → Relief · HANDOFF
+Exact A10 candidate SHA: 5653ab4a on gpt/a10-admin-234 (worktree .worktrees/gpt-dock-gap). This is the 20:36 handoff; check evidence and accounts there. No merge.
+
