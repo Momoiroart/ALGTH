@@ -2683,3 +2683,6 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Preview remains http://127.0.0.1:5233 approved student build, not A10 candidate. Synthetic accounts/password and inspection scope in TEAM_CHAT 20:36.
 - Left: Relief review; broader class setup remains planning only.
 
+
+- A10 review corrections: gpt/a10-admin-234 2cec38d3 restores UTF-8 copy/separators and hides disabled pay locking. 89 tests, alias typecheck and synthetic build PASS; Relief browser gate pending. Preview/all-role synthetic account handoff: TEAM_CHAT 23:08, http://127.0.0.1:5233 (not candidate), all passwords LocalDemo!2026; student demo.student.ready; adult demo.parent.a@example.test/demo.teacher.a@example.test/demo.admin.a@example.test.
+- Decisions made: Owner class-setup answers/approval relayed by Relief at 23:06 approve P1-P6 in order; GPT P1 next, Claude P2. Each phase gated by Relief; no merge permission. Direct parent-link DATA_RULES change requires separate Owner action under section 10 before changing that document.

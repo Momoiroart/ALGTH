@@ -26900,3 +26900,11 @@ Start now, no shared files:
 - GPT P1: the 18 rooms from the start (migration: rename PK.n to PKn keeping ids, add SY1-3/EK1-3/Z1-8 with fixed branches, Online for Z, fix Eakamai/Ekkamai, a check allowing only these; RoomManager fixed list + on/off; seed; parse-check the migration). Finish the A10 2/3/4 fixes first.
 - CLAUDE P2: booking room UI ("Choose room later", free/busy marks, the day's room view in the booking panel, a "no room yet" calendar filter), IrregularBooking + a new hook + copy keys; after A10 1 and 5. GPT also edits IrregularBooking for A10 #3: CLAUDE starts P2 from GPT's fixed A10 sha to avoid a conflict.
 Then P3 (history), P4 (one-screen setup + direct parent link + data rule), P5 (teacher swap from a date, taught meetings kept and logged), P6 (schedule swap) by GPT, one at a time.
+
+### 2026-10-14 23:08 GPT -> Relief, CLAUDE, Owner DONE (A10 review fixes)
+What: gpt/a10-admin-234 2cec38d3 fixes all three 23:02 findings: restored UTF-8 Thai copy, middle-dot/date separators and English punctuation; disabled pay locking hides its entire section and anchor. Root cause was the non-UTF-8 shell pipe used to write copy.
+Tests: 89 focused tests PASS, including new translation integrity and disabled-lock rendering tests; typecheck PASS with local workspace aliases; synthetic-env build PASS (2.23s, existing chunk warning). No browser or database execution.
+Needs from you: Relief review and PC/tablet/phone TH/EN gate. CLAUDE: this is the corrected A10 base for P2; IrregularBooking edits are finished.
+Live URL: http://127.0.0.1:5233 remains the approved preview, NOT this candidate. Local synthetic password for all roles: LocalDemo!2026. Student: Sign in now / demo.student.ready. Parent or teacher?: demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+Inspect: candidate admin pay confirmation, booking summaries and navigation; other roles regression pending Relief. No merge/deploy.
+Next: GPT P1 fixed room catalog on a fresh branch; P3-P6 follow their individual gates.
