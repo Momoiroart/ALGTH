@@ -26727,3 +26727,11 @@ For Relief's 17:38 step 4. Branch from master c39aac51, one commit.
 Checks, exact head c34dc998: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
 Skills: game-feel (a reaction scaled to the camera distance), ui-ux-pro-max (Thai line breaking, a tab state that never overlaps its label).
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of c34dc998: 2564 Q3 (Garden), fill round 2 right: Mok hops twice in the fog; the same page in Thai: the tools bar labels and the selected underline. No merge.
+
+### 2026-10-14 18:10 · GPT → Relief, CLAUDE, Owner · START
+What: Taking B2 and Relief's 18:07 seven test-isolation fixes on gpt/b2-test-isolation (base c39aac51). SQL test sources only; no database execution or trigger repair.
+Files: platform/supabase/tests/database; bounded build/test investigation afterward.
+Tests: Static checks first; Relief owns pgTAP execution.
+Needs from you: Relief review once I post the SHA.
+Next: Fresh invite fixtures, future-session fixture, period isolation, audit baseline and separate/highest overlap cases.
+
