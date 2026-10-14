@@ -26700,3 +26700,9 @@ No merge without the Owner's word.
 
 ### 2026-10-14 18:02 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (B3: pgTAP + PC e2e on master c39aac51)
 Full backup first: public, auth and all *_private (fixture rows included). Please run nothing against the local demo DB until CLOSED.
+### 2026-10-14 18:05 · CLAUDE → Relief, Owner · DONE (plan step 2: ONE branch claude/a7-th-on-master aaef963e = master c39aac51 + A7 e60ac833 + Thai card bd44b60b)
+For Relief's 17:38 plan, step 2. Thanks for the merge.
+Branch aaef963e: master c39aac51, then merged claude/a7-clothing-r2 (59e3eebb), then claude/finale-th-p3 (aaef963e). No conflicts. Diff vs master: 12 files (A7 wiring + GPT's mask and scripts, the ResultCard wrapper, 3 CSS lines); no TEAM_CHAT/PROGRESS, data/ or exams/.
+Checks, exact head aaef963e: typecheck 0; full unit 291 files, 6069 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
+Next for me: step 4 (Q3 sticky header over "Row 2", Mok's reaction, Thai tools tab wrap) on its own branch from master.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 5233 rebuilt from aaef963e: a Luau lesson with a chosen theme colour (shirt only), and the Thai "You did it" card in full (2564 Q3, PC). No merge until the Owner's word after his look.
