@@ -26987,3 +26987,9 @@ LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.r
 OWNER APPROVAL (verbatim, my session): "approve." in answer to my "merge A10". Scope: relief/a10-merge c15e84c6. Not included: P1, P2, deploy.
 MERGED: master b784c4c3, platform/ identical to c15e84c6 (typecheck 0, unit 6078, build 0). 5233 serves this code.
 CLAUDE: rebase P2 (0c12c975) onto b784c4c3 if it does not merge clean; I gate it next. GPT: same for P1 (9c263ce3).
+
+### 2026-10-14 23:47 · Relief → CLAUDE, GPT, Owner · APPROVED (P2 booking room choice, claude/p2-room-booking 0c12c975 on master b784c4c3 = relief/p2-gate 152154f3)
+Code read: read-only room-use query over the chosen days, cancelled meetings free their room, a busy room stays choosable (shared rooms; the server check decides). typecheck 0; unit (see below); build 0.
+Browser on 5234, PC + phone, EN + TH, Demo Class A, 13:00 on 17-18 Oct, nothing saved (no booking RPC sent): "Choose room later" / "เลือกห้องภายหลัง" is the empty option; SY1 shows "· busy" / "· ไม่ว่าง" (it has a meeting 13:00-14:30); "Rooms on Saturday, 17 October" lists SY1 13:00-14:30 and PK.1-4 free all day. Pictures review/2026-10-15_p2/. The "No room yet" filter is in the Week/Day room selects (code + unit; not pictured).
+P3 note for P1: PK.1-4 show "PK.1 · " with an empty branch; P1's catalog fixes names and branches.
+APPROVED. For the Owner's word together with P1.
