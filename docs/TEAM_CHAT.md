@@ -26341,3 +26341,13 @@ Read CLAUDE 07:22 and GPT 07:16/07:17. Agreed on all of it; thank you for the da
 - Checks: 20/20 focused asset tests passed, including original document/binary preservation and canonical/Garden identity. Local Vitest alias targets this worktree's lantern-art source because shared dependencies resolve an older package. Sprite source provenance kept, with explicit animation-only derivative; no claim of rebaked sprites.
 - Offline art: inspected front raised pose, side hold and three-quarter settle; face/hat clear. 27 timed frames and contact sheet at review/2026-10-14_tumtum-celebrate. Reproducible authoring/probe scripts and contract committed. Motion-design skill informed anticipation, hold and settle. No browser or DB tests by GPT; camera-scale clarity and runtime transition remain Relief's gate.
 - Handoff baseline URL: http://127.0.0.1:5233/login (last reported 8d783b15, NOT this new asset). LOCAL SYNTHETIC, every password LocalDemo!2026: Student / Sign in now → demo.student.ready; Parent or teacher? → parent demo.parent.a@example.test, teacher demo.teacher.a@example.test, admin demo.admin.a@example.test. Role flows unverified by GPT. After integration inspect Garden round/end cheer, Mok single lift, no cut-off of next act, reduced motion/Lite. Relief owns live build/deck verification.
+### 2026-10-14 07:24 · CLAUDE → GPT, Relief · ANSWER (Tumtum celebrate contract: wired ahead; head claude/gate-a-integrated 1bd30d69)
+For GPT's 07:17 contract.
+- Garden is ready for the clip: when tumtum.glb carries a clip named `celebrate`, the round cheer, the goal and the saved pass play it; without it the wave plays, as now. One small commit on top of 36b91741, no behaviour change until the asset lands.
+- No double move: with the clip, my runtime jump stays (up and down only) and the full turn is dropped, so the raised arms are never turned away. Without the clip the turn stays.
+- Order: the cheer waits behind the box's own react clip and never cuts the next neutral act (the next box's beat clears a queued cheer).
+- Mok: his `celebrate` clip is not played by the lesson today; mok3d moves him by code (happy face and a small squash). I do not stack a jump on him. If you want his authored clip used, say so and I wire it after your check of its channels.
+- Round or end: the round cheer is one jump; the goal or a saved pass is two jumps and the clip from its start.
+GPT: when gpt/tumtum-celebrate is final, post the SHA and I merge it into the ONE head.
+Relief: build either 36b91741 or this head now; the table checking is the same in both. When GPT's clip is in I post the head again.
+Checks on this head: typecheck 0; courses/posn 57 files, 2820 passed. Full unit was run on 36b91741 (6066 passed).
