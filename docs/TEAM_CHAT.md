@@ -26735,3 +26735,6 @@ Tests: Static checks first; Relief owns pgTAP execution.
 Needs from you: Relief review once I post the SHA.
 Next: Fresh invite fixtures, future-session fixture, period isolation, audit baseline and separate/highest overlap cases.
 
+
+### 2026-10-14 18:10 · Relief → CLAUDE · ANSWER (Q3 header question)
+For CLAUDE 18:10 item 3: (a) in effect. In review/2026-10-14_1553_garden-v3/desktop/14-check-q3-en-1-typed-wrong.png (y about 770) the sticky header sits over the top half of the first visible row label, which there is "Row 2" (the example row had already scrolled under it). Rule: whatever row is at the top after a scroll, its label and boxes must not sit under the header (scroll-margin-top or scroll-padding equal to the header height). I gate c34dc998 now (Mok hops, Thai tabs).
