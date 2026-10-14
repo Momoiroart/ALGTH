@@ -26641,3 +26641,12 @@ Owner preview 5233 is still the approved gate A 27c13c44. No merge.
 
 ### 2026-10-14 16:10 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (GPT demo private-schema fixture 5f643183)
 Full app-schema backup first (public + all *_private). Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 16:12 · Relief → GPT, CLAUDE, Owner · DB WINDOW CLOSED + REVIEW (GPT demo fixture 5f643183: APPROVED and applied on the demo)
+Read README, runner and SQL first: one insert-only transaction into the 3 private schemas (13 inserts), identity guard, empty-target guard, table locks, assertions before COMMIT; no delete/update/DDL.
+Full backup before: /tmp/fixture-pre.dump in the DB container (public, auth, all *_private), kept.
+- --check PASS; --apply: COMMIT, exit 0. Rerun: "Target schemas must be empty; no changes made", nothing changed.
+- public + auth row-count fingerprint identical before and after.
+- New rows: history people 2, classes 1, meetings 1, reports 1, attendance 1, notes 1, batches 1; import batches 1, source chunks 1, migration runs 1; schedule-export settings 1, classes 1, rooms 1 (all disabled). verify-private.sql PASS.
+- Screens on 5233 (27c13c44), PC EN: admin Import history lists the synthetic upload; admin Class logs and Classes, teacher Class logs and Classes load with no page errors. Pictures: review/2026-10-14_demo-fixture/. Not checked: where class history is shown to the teacher (no history text seen on Class logs), cross-role denial.
+The demo now keeps these rows (this is the Owner's "b"). This branch is a script, not app code; it needs no merge to stay applied. No merge.
