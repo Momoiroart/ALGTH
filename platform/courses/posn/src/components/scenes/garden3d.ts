@@ -202,7 +202,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   };
   // The mark updates immediately. Its gesture waits for the hand to leave the soil, so a checked value
   // never cuts the gardener from the bottom of his crouch straight into the middle of a jump.
-  let pendingReaction: string | null = null; let waveNext = false; let gestureRun = 0;
+  let pendingReaction: string | null = null; let waveNext = false; let gestureRun = 0; let cheeredUntil = 0;
   const play = (action: string, fade = .28, restart = false) => {
     if (playing === actions.plant && !motion.finished && action !== actions.plant) { pendingReaction = action; return; }
     if (action === playing && !restart) return;
@@ -627,7 +627,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
         // The react, by the mark only: a happy jump for fits, a head scratch for look again; otherwise he stands back up.
         // (c), (d) the lantern answers the mark: a bright swell for fits, a small flicker for look again.
         if (director.verdict === 'fits') nudge(lantern, 0.3, 420); else if (director.verdict === 'look') nudge(lantern, 0.1, 260);
-        if (director.verdict === 'fits') { play(actions.fits); happyUntil = phaseAt + 1100; } else if (director.verdict === 'look') { play(actions.look); if (!lifted) { moodOf('happy'); whoaUntil = performance.now() + 900; } } else play(actions.idle, 0.3);
+        if (director.verdict === 'fits') { if (performance.now() >= cheeredUntil) play(actions.fits); happyUntil = phaseAt + 1100; } else if (director.verdict === 'look') { play(actions.look); if (!lifted) { moodOf('happy'); whoaUntil = performance.now() + 900; } } else play(actions.idle, 0.3);
         const started = phaseAt;
         stage.animate(() => phase === 'react' && performance.now() - started < 240);
       }
@@ -654,8 +654,9 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       play(cheerClip, .3, true); cheerJump(2);
     },
     cheer() {
-      // The wave waits behind the box's own happy jump (never cutting it); the spin jump shows at once.
-      if (playing === cheerClip || motion.finished || playing === actions.idle) play(cheerClip, .2, true); else waveNext = true;
+      // The round's cheer starts now, within the 900 ms beat (Relief 07:48: it came 1.5 s late behind the planting and the
+      // box's own happy jump): it cuts the plant short with a soft fade and drops the queued fits, which it replaces.
+      pendingReaction = null; waveNext = false; playing = actions.idle; play(cheerClip, .25, true); cheeredUntil = performance.now() + 900;
       cheerJump(1); nudge(lantern, 0.3, 420);
       if (!lifted) { moodOf('happy'); nudge(mok, 0.14, 420); whoaUntil = performance.now() + 900; }
     },
