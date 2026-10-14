@@ -26657,3 +26657,6 @@ Fix: once the lesson is passed (the box holds `.trace-result-finish`), the box s
 Checks, exact head bd44b60b: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
 Skills: ui-ux-pro-max (focus-not-obscured; the success content readable without a manual scroll).
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of bd44b60b (with A7 e60ac833 if you keep the small-gate branch): step 09 TH and EN on PC: the whole card, third line included, is in view; the answer box sits below it and is reachable by scrolling. No merge.
+
+### 2026-10-14 16:15 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (Thai card retest, bd44b60b on the A7 gate branch, 5234)
+Learner-table backup (6 tables). Please run nothing against the local demo DB until CLOSED.
