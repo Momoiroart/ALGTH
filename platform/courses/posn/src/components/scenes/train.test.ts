@@ -100,7 +100,9 @@ describe('the letter train in real 3D (v3 plan §2.3, P5)', () => {
     // Relief 19:59 P2 2: after a pull the round that left keeps no cargo, even while focus stays on it.
     expect(renderer).toContain('const gone = next.round === departed;');
     expect(renderer).not.toContain('world.position.x = STOP');
-    expect(renderer).toContain('if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }');
+    expect(renderer).toContain('departed = before.round; arrived = false; const due = cheerUntil; const id = ++pullWait;');
+    // A round's cheer comes first: the pull waits for it (Relief 14 Oct 07:31).
+    expect(renderer).toContain('if (performance.now() >= due) pullOn();');
     // The new train for a departed round lights nothing, not even the focused car (review of 27bfa41f).
     // TrainScene: a car's lantern is its box's mark (look again, else fits, else none).
     expect(scene).toContain("return marks.includes('look') ? 'look' as const : marks.includes('fits') ? 'fits' as const : '' as const;");

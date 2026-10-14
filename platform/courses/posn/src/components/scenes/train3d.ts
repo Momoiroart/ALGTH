@@ -246,7 +246,7 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // arrived: the new train is in for the departed round (its old marks no longer light anything).
   let pullId = 0; let pulling = false; let departed = -1; let arrived = false; let pullStarted = 0;
   const pullOn = (elapsed = 0) => {
-    const id = ++pullId, start = performance.now() - elapsed; pullStarted = start; playTao('wave', 1.4); hooks.pull = true; pulling = true; backId++; hooks.roll = false;
+    const id = ++pullId, start = performance.now() - elapsed; pullStarted = start; if (performance.now() >= cheerUntil) playTao('wave', 1.4); hooks.pull = true; pulling = true; backId++; hooks.roll = false;
     const leaving = crates.slice(); let swapped = elapsed >= PULL_MS / 2;
     stage.animate((_, now) => {
       if (id !== pullId) return false;
@@ -286,6 +286,8 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
   // a coded nod or the nearest clip stands in. Short, and back to rest.
   // A clip fitted under a round's cheer length (it follows the react and must not hold the next box); 0 when the model lacks it.
   const taoFitted = (name: string) => { const ms = tao.play(name); return ms ? playTao(name, Math.max(1, ms / ROUND_CHEER_MS)) : 0; };
+  // While Tao cheers for a round the train holds (and its wave does not replace his celebrate clip).
+  let cheerUntil = 0; let pullWait = 0;
   let nodId = 0; let taoRest: number | null = null;
   const taoNod = (amount = 0.14, ms = 380, times = 1) => {
     taoRest ??= tao.root.position.y; const start = performance.now(); const base = taoRest; const id = ++nodId; if (hooks.clip !== 'celebrate') hooks.clip = 'nod';
@@ -351,7 +353,13 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
       }
       const slot = next.cars.length ? Math.min(next.slot, next.cars.length - 1) : 0;
       // A stop reached pulls the train on; another round (or fewer stops) starts the cars empty at once.
-      if (before && next.stops > before.stops) { departed = before.round; arrived = false; pullOn(); }
+      // A round's cheer comes first (Relief 07:31: the pull covered Tao while he cheered): the train waits for it to end.
+      if (before && (next.cheer ?? 0) > (before.cheer ?? 0)) cheerUntil = performance.now() + ROUND_CHEER_MS;
+      if (before && next.stops > before.stops) {
+        departed = before.round; arrived = false; const due = cheerUntil; const id = ++pullWait;
+        if (performance.now() >= due) pullOn();
+        else stage.animate((_, now) => { if (id !== pullWait || disposed) return false; if (now < due) return true; pullOn(); return false; });
+      }
       // Line by line: the next car rolls into the gate once the last result has shown (HOLD_MS after its react).
       const wait = hold ? hold.until - performance.now() : 0;
       if (wait > 0) { const id = ++waitId; stage.animate((_, now) => { if (id !== waitId) return false; if (hold && now < hold.until) return true; hold = null; paint(); if (view) rollTo(Math.min(view.slot, Math.max(0, view.cars.length - 1))); return false; }); }
@@ -369,8 +377,8 @@ export async function mountTrain3D(canvas: HTMLCanvasElement, urls: TrainModelUr
       // The lesson won or its loop ended: the full celebrate clip and two jumps (nothing follows it). A round finished right
       // (the Owner 14 Oct): the same clip fitted to a beat and one jump, so the next box is never held.
       const finished = !!next.ended || !!next.won;
-      if (finished && !celebrated) { celebrated = true; if (!playTao('celebrate', 1)) playTao('wave', 1.2); taoNod(0.34, 920, 2); }
-      else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (!taoFitted('celebrate') && !taoFitted('wave')) taoNod(); taoNod(0.24, 420); }
+      if (finished && !celebrated) { celebrated = true; if (!playTao('celebrate', 1)) playTao('wave', 1.2); taoNod(0.55, 1380, 3); }
+      else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (!taoFitted('celebrate') && !taoFitted('wave')) taoNod(); taoNod(0.5, 900, 2); }
       if (!finished) celebrated = false;
       sync(next);
       paint();
