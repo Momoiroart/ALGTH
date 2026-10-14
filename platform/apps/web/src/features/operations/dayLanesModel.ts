@@ -12,7 +12,7 @@ export const opaqueCode = (prefix: string, id: unknown) => reportUuid(id) ? `${p
 // class/room labels and staff display names are permitted (Relief 12:07).
 export const safeClassCode = (row?: Row) => text(row?.code) || text(row?.class_code) || text(row?.name) || opaqueCode('C',row?.id);
 export function safeRoom(row?: Row) {
-  const branch=text(row?.branch), canonical:Record<string,string>={samyan:'Samyan',pinklao:'Pinklao',ekkamai:'Eakamai',eakamai:'Eakamai',online:'Online'};
+  const branch=text(row?.branch), canonical:Record<string,string>={samyan:'Samyan',pinklao:'Pinklao',ekkamai:'Ekkamai',eakamai:'Ekkamai',online:'Online'};
   return {name:text(row?.name),branch:canonical[branch.toLowerCase()] ?? branch};
 }
 const courses: Record<string,string> = {
@@ -76,7 +76,7 @@ export function dayConflicts(entries: DenseDayEntry[]) {
  * in one list only (a clash before a link). Cancelled meetings have empty lists and appear in nobody's. */
 export type DayRelations = { room:string[]; teacher:string[]; travel:{ id:string; minutes:number }[]; mixed:string[]; approved:string[]; shared:string[]; overlap:string[] };
 /** The physical branches the client can compare for travel; anything else (online, unknown) is left to the server. */
-const TRAVEL_BRANCHES = new Set(['branch:samyan','branch:pinklao','branch:eakamai']);
+const TRAVEL_BRANCHES = new Set(['branch:samyan','branch:pinklao','branch:ekkamai']);
 export function dayRelations(entries: DenseDayEntry[]) {
   const live = entries.filter(e=>e.session.status==='scheduled');
   const result = new Map<string,DayRelations>(entries.map(e=>[e.session.id,{ room:[],teacher:[],travel:[],mixed:[],approved:[],shared:[],overlap:[] }]));

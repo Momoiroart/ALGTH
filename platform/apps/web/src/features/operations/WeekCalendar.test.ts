@@ -61,7 +61,7 @@ describe('Week calendar actions and readable alternatives', () => {
     expect(selects[1].textContent).toContain('SY.1'); expect(selects[1].textContent).not.toContain('PK.1');
     await act(async () => { reactProps(selects[0]).onChange({ target: { value: 'branch:pinklao' } }); await settle(); });
     expect(props.onFilters).toHaveBeenCalledWith({ branchKey: 'branch:pinklao', roomId: '' });
-    for (const label of ['Samyan', 'Pinklao', 'Eakamai', 'Online']) expect(dom.document.body.textContent).toContain(label);
+    for (const label of ['Samyan', 'Pinklao', 'Ekkamai', 'Online']) expect(dom.document.body.textContent).toContain(label);
   });
   it('shows a non-colour conflict icon and count after another room is filtered away', async () => {
     const props = fixture();
