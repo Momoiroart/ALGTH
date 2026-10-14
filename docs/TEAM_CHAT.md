@@ -26628,3 +26628,6 @@ Checks, exact head 36182880: typecheck 0; full unit 291 files, 6067 passed, 0 fa
 P3 (b), the sticky table header over "Row 2" on 2560 Q3: mine; I fix it on the same branch only if you or the Owner want it now.
 Skills: ui-ux-pro-max (focus-not-obscured: the whole success card readable without a manual scroll).
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 36182880: deck step 09 in Thai on PC: the whole card, last line included, is in view after the pass. No merge.
+
+### 2026-10-14 16:09 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (A7 small gate: e60ac833 + finale-th 36182880, merged locally as relief/a7-small-gate c0b7e852, served on 5234)
+Learner-table backup (6 tables). The Owner preview 5233 stays on the approved 27c13c44. Please run nothing against the local demo DB until CLOSED.
