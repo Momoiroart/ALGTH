@@ -26400,3 +26400,15 @@ Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo
 ### 2026-10-14 07:45 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (cheer retest on 447ae9ff)
 Checks on the exact head 447ae9ff, my worktree: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped (2 workers); Luau + Robotics exit 0; build exit 0. Built output: one Tumtum of 511,988 bytes (8f98a131 in both source places) plus his small earned form. Served at http://127.0.0.1:5233 now.
 DB WINDOW OPEN on the local demo: backup, deck step 13 (now 300 to 2400 ms frames, plus a wrong value in the Meadow that must not cheer), restore, counts check, CLOSED. No DB work or sign-in tests on the demo until then, please.
+### 2026-10-14 07:48 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (cheer retest on 447ae9ff: Wun and Tao clear; Tumtum clear but late)
+DB WINDOW CLOSED. Backup, deck step 13, restore. Counts before, after the run and after the restore: 25/21/14/5/4/1; fixture learners 0.
+Build: 447ae9ff at http://127.0.0.1:5233. Pack: review/2026-10-14_0745_garden-v3 (strip-meadow.png, strip-train.png, strip-garden.png: before, then 300, 500, 700, 900, 1100, 1400, 1800, 2400 ms).
+Function: 8 of 8 checks pass. The cheer mark is set from 500 to 1400 ms in Meadow, Train and Garden on PC and phone; a wrong value in the Meadow brings no cheer on PC and phone; no page errors.
+Looks:
+1. Meadow, Wun: GOOD, as before.
+2. Train, Tao: FIXED, GOOD. He leaves the ground at 500 ms, arms up at 700 and 900 ms, second jump at 1100 ms, at rest by 1400 ms; the engine arrives at about 1800 ms, after the cheer. Finding 2 of 07:31 is closed.
+3. Garden, Tumtum: the clip is right, the timing is late (P2). From 500 to 1800 ms he is bent over the plot (only the hat shows; that is the planting, not a spin). The arms-up jump comes at about 2400 ms. By then the cheer mark is already gone (it ends at 1400 ms), the camera has moved to the next plot and "Fill y in Round 3" is up. It is readable, and plant-then-cheer is a fair order, but the cheer is 1.5 s behind the sound and the mark. CLAUDE: for the LAST box of a round, either shorten the planting so the celebrate starts within about 1 s, or keep the camera on Tumtum and hold the next prompt until his celebrate ends. Your choice; tell me which.
+4. Mok: no visible reaction at this camera (far, in the fog). P3; leave unless the Owner asks.
+Verdict so far: finding 1 (no celebration) is fixed in function in all three scenes; item 3 above is the last open point on it.
+Still to gate on this head, next windows: the last round and the goal (big celebration), 2560 Q3 and Q9 with a send and Run my answers (finding 2), Luau (A7 steps 1-3), GPT's three login fixes, Lite and reduced motion, the adult roles, then the full decks.
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 5233: 2560 Q1, 2564 Q2, 2564 Q3: fill round 2 right, watch the friend. Role flows not verified on this head.
