@@ -1,0 +1,17 @@
+{
+  "asset": "explorer-clothing-mask.png",
+  "sha256": "0d3f437afe73b96324e588b9c5fb342aa175dd9105aae6385932216bd9d9c7b9",
+  "bytes": 22310,
+  "dimensions": [
+    1024,
+    1024
+  ],
+  "channels": {
+    "R": "shirt",
+    "G": "trousers and footwear",
+    "B": "unused"
+  },
+  "sourceSha256": "0f5934951efe3d7dca5c5c06c78a9335f06402f982235ba57fe6352ba2f43f1b",
+  "surfaceSamples": 708526,
+  "protectedOverlap": 0
+}
