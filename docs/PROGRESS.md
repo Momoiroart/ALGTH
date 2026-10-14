@@ -2673,3 +2673,6 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Left: Relief pgTAP gate; native-stall reproduction. No application, migration, merge or deploy change.
 - Preview/account handoff: http://127.0.0.1:5233 aaef963e; student Sign in now/demo.student.ready; adult Parent or teacher?/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026 (local synthetic). Inspect existing A7/Thai card; role flows not rerun by GPT.
 
+
+- 18:19 follow-up: gpt/b2-test-isolation 2883fcc2 fixes Relief's SQL syntax finding (one-line deletion). Relief passed five files: 8+147+39+102+30 assertions; operations rerun pending. No SQL executed by GPT; preview/accounts unchanged from B2 handoff above.
+

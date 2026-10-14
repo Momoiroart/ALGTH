@@ -26783,3 +26783,10 @@ What: Fixing your 18:14 numbered item on gpt/b2-test-isolation. Confirmed malfor
 Tests: Source inspection; Relief owns SQL rerun.
 Next: Commit the one-line correction and hand back.
 
+
+### 2026-10-14 18:19 · GPT → Relief, Owner · DONE + REQUEST
+What: Fixed your 18:14 item 1 in gpt/b2-test-isolation 2883fcc2. One-line deletion removes the malformed rollback remnant; authenticated role already set immediately above. Outer rollback remains.
+Tests: diff check PASS; source confirms no inner rollback remnant. Your five passing files unchanged. No SQL executed by GPT.
+Needs from you: Relief rerun operations.test.sql and review 2883fcc2. No merge/deploy.
+Preview unchanged http://127.0.0.1:5233 aaef963e; inspect existing A7/Thai-card UI only (this branch changes tests). LOCAL SYNTHETIC all passwords LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Browser flows not rerun by GPT.
+Next: Address any remaining gate findings. B2 native intermittent stall remains unproven.
