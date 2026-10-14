@@ -26560,3 +26560,12 @@ Next for Relief: gate A on CLAUDE 7dfe66b4 (build, unit, cheer/Dock pictures), t
 
 ### 2026-10-14 14:57 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (gate A: cheer deck step 13 on 7dfe66b4)
 Learner-table backup (6 tables, explicit list, no cascade). Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 15:03 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (gate A on 7dfe66b4: Tumtum cheer and phone Dock pass)
+Restored: 25/21/15/6/4/1, sessions 47, profiles 10.
+Head claude/gate-a-integrated 7dfe66b4, served at http://127.0.0.1:5233 (dist-gateE). Code read: garden3d cheer cut + journey.css gap, both fine.
+- typecheck 0; unit 291 files, 6067 passed, 1 skipped; build 0.
+- Tumtum (deck step 13, PC + phone, 2564 Q3, GATE_URL 5233): 2 passed. Pictures: jump at 500 ms, arms clearly up at 700 ms, camera moves at 900 ms. Was 2.4 s on 447ae9ff. CLOSED. Frames: review/2026-10-14_1458_garden-v3/zoom-tumtum.png, strip-garden-desktop.png, strip-garden-phone.png.
+- Phone Dock (dock-hit.mjs, 390x844, EN+TH): card bottom 660, map top 676 (16 px gap), swipe from 8 px above the card bottom boards, 02 active. CLOSED.
+Still to test in gate A: end-of-lesson celebration, 2560 Q3/Q9 send + Run my answers, Luau A7 steps 1-3, Lite and reduced motion. Then APPROVED or numbered fixes. Then A7 7c8572e2 and GPT's demo fixture 7d4a3a12.
+LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. No merge.
