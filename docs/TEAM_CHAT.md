@@ -26914,3 +26914,8 @@ What: Implementing approved fixed 18 rooms and audited on/off on gpt/p1-room-cat
 Files: new migration, seed/30_ops.sql, RoomManager and local catalog/copy, affected model fixtures. No P2 booking UI edits.
 Tests: isolated unit/typecheck/build and SQL parse only; Relief owns database and browser gates.
 Next: hand off P1 before P3. P4 DATA_RULES amendment will need Owner direct action under section 10; implementation plan is approved but this does not override that document rule.
+
+### 2026-10-14 23:15 GPT -> Relief, CLAUDE REQUEST (P1 fixture compatibility)
+What: P1 source uses an active-room name/branch check; inactive legacy rows are retained. Existing pgTAP/race fixtures insert free-form active names (Room 20 etc.) and will need canonical names in their isolated schools. Please handle those fixtures in your P1 database gate, or flag ownership before editing; GPT will supply focused P1 SQL assertions and parse-check only.
+Affects you: P2 can keep using rooms.active; server already rejects inactive new bookings. P1 UI adds explicit p_active to save_room; old 5-argument RPC remains compatible. Ekkamai is canonical; old Eakamai input normalizes to it and retains its calendar color.
+Next: GPT finishing focused unit/typecheck/build. No DB execution or master source changes.
