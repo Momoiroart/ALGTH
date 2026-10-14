@@ -433,7 +433,7 @@ describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within
       expect(createHash('sha256').update(bytes).digest('hex')).toBe(provenance[file].sha256);
       expect(bytes.length).toBe(provenance[file].bytes);
     }
-    expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave', 'walk']);
+    expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave', 'celebrate', 'walk']);
     expect(provenance['tumtum.glb'].inputs).toMatch(/approved Tumtum sheet/);
     // Plan §1.7: the whole Medium download stays under 3.5 MB; Tumtum's model is under 1 MB (Mok is drawn in code since 12:45).
     expect(statSync(new URL('./garden-assets/tumtum.glb', import.meta.url)).size).toBeLessThan(1_000_000);
