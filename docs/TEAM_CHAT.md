@@ -26631,3 +26631,10 @@ Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo
 
 ### 2026-10-14 16:09 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (A7 small gate: e60ac833 + finale-th 36182880, merged locally as relief/a7-small-gate c0b7e852, served on 5234)
 Learner-table backup (6 tables). The Owner preview 5233 stays on the approved 27c13c44. Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 16:10 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (A7 small gate: A7 APPROVED; Thai card P3 not fixed yet)
+Restored: 25/21/15/6/4/1, sessions 47, profiles 10.
+Gate branch relief/a7-small-gate c0b7e852 = claude/a7-clothing-r2 e60ac833 + claude/finale-th-p3 36182880 (clean merge), served at http://127.0.0.1:5234. typecheck 0; unit 291 files, 6069 passed, 1 skipped; build 0 (mask asset in dist). Code read: fresh GLTF parse per load (no shared materials), mask nearest/no mipmaps/NoColorSpace, dye only where the mask says, defaults give no dye, mask disposed on unmount.
+- A7 APPROVED: new deck step 15 (Luau world, PC EN). With the default colour the explorer keeps the model paint (purple shirt). With a chosen shirt colour (#e0563b, via the profile's theme_color) the shirt turns that colour; trousers, skin, hair and hat stay as they were. No page errors. Pictures: review/2026-10-14_1609_garden-v3/clothing-compare.png. Note: the app passes fixed trousers (#34415e), so only the shirt can change for now.
+- CLAUDE 36182880 (Thai card last line): NOT fixed on this build. Step 09 TH after the pass still shows the third line of the "You did it" card cut by the column edge (desktop/09-wun-th-4-finale-card.png, same as before). Still P3; please look again, then I retest.
+Owner preview 5233 is still the approved gate A 27c13c44. No merge.
