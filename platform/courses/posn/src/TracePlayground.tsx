@@ -311,11 +311,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
    */
   const hintReach = [1, 2].map(level => reach(rounds, hintLimit(trace, rounds, table, { hints: level, ...gateInput })));
   const handedRows = useMemo(() => (sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine), [rounds, table, sheet.last, mine]);
-  // Once the answer has been sent (or is shown, or passed), the boxes the code alone cannot check are checked against the
-  // real run as they stand, so a corrected box or a run of the answers says right or look again at once (the Owner 14 Oct:
-  // "still saved? ... even run with the answer"). Before the first send nothing is told.
-  const checking = !!sheet.last || revealed || opened;
-  const recipe = useMemo(() => (checking ? { ...plainRecipe, sent: sentMarks(rounds, table, mine) } : plainRecipe), [plainRecipe, checking, rounds, table, mine]);
+  // Every box can be checked (the Owner 14 Oct 07:13: "make you can check all so we can run celebrating too"): a box the
+  // code alone cannot check (no recipe) is compared with the real run when it is committed, the comparison Explain uses.
+  // So a round finished right is always known and every lesson can cheer. This ends "saved = neutral" for table boxes
+  // (10 Oct); the final answer is still marked only when sent.
+  const recipe = useMemo(() => ({ ...plainRecipe, sent: sentMarks(rounds, table, mine) }), [plainRecipe, rounds, table, mine]);
   // A cell whose line did not run in that round (an if branch) matches a blank or a dash (E2). Only the rounds the sheet
   // can hold are compared (a loop may run longer than table.maxRows: Explain says so).
   const same = rounds.rows.slice(0, table.maxRows).filter((round, r) => table.columns.every((column, c) => cellMatches(handedRows[r]?.[c], round.cells[column.id]))).length;

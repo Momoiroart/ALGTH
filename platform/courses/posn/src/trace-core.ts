@@ -304,7 +304,7 @@ export const isDash = (value: string) => /^[-–—]$/.test(value);
  * The table's marks once the answer has been sent (the Owner 14 Oct, twice: "after i send the answer ... not checking it
  * right or wrong", then "still saved? ... even run with the answer"): every written box, as it stands now, compared with
  * the real run as Explain compares it; a row the run never had is false; null for an example or a blank box. Used only
- * after the first send (or once the answer is shown or passed), never before. `now`: the paper's rows, examples first.
+ * for every box since the Owner's 07:13 word ("make you can check all"). `now`: the paper's rows, examples first.
  */
 export function sentMarks(rounds: Rounds, table: TraceTable, now: readonly (readonly string[])[]): (boolean | null)[][] {
   const real = rounds.rows.slice(0, table.maxRows);

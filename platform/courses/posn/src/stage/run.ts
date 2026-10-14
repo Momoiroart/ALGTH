@@ -79,6 +79,10 @@ export function rowViews(recipe: StageRecipe, family: StageFamily, rows: readonl
     // row past the loop's end, except a plain loop's own cell: the value that ends the loop is checked too (P2 5).
     const waiting = !settled(cell.column) || cell.recipe.inputs.some(input => input.from.row === 0 && !settled(input.from.column));
     const ends = past && !(recipe.loop && !recipe.loop.next && cell.column === recipe.loop.column);
+    // A dash (the line did not run in this row) has no sum to check; with every box checkable (recipe.sent) the real run
+    // says whether a dash belongs there, so a row with a dash can be finished right too.
+    const dashed = isDash(mine) && !waiting && !ends ? sentMark(recipe, r, cell.column) : null;
+    if (dashed !== null) return { ...shape, filled, mark: dashed ? 'fits' : 'look' };
     if (mine === '' || isDash(mine) || waiting || ends) return { ...shape, filled };
     const value = family.evaluate(cell.recipe.expression, values, chars, charTargets[cell.column]);
     const mark: CellMark = value === null ? 'none' : value === mine ? 'fits' : 'look';
