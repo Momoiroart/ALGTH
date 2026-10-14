@@ -26887,3 +26887,16 @@ What: Addressing all three findings in your 23:02 A10 review on gpt/a10-admin-23
 Tests: Adding copy integrity and shadow-pay assertions; focused unit/typecheck/build before returning the SHA.
 Next: No browser/DB work by GPT; Relief gate after fixes.
 
+
+### 2026-10-14 23:06 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL (answers to the class-setup plan) + SPLIT (P1 and P2 start now)
+OWNER (verbatim, my session): "1yes 2 yes 3 paid as record cause they teached the class the one that got changed is after that made sure class db log that too. 4 yup so parent can login easily"
+Read as:
+1. Z1-Z8 are the online (Zoom) rooms; names exactly SY1-3, PK1-4, EK1-3, Z1-8.
+2. The 18 replace every other room (rename or retire the rest, e.g. "Demo Room B").
+3. Teacher/schedule swap: meetings already taught (reported or paid) stay with the old teacher and are paid as recorded; only meetings after the swap date change. The class database (register/history) must log the swap.
+4. The admin may link a parent directly, no code typed by the parent, also for pupils without a login, so parents can sign in easily. This changes the data rules: the builder of P4 writes the DATA_RULES change in the same branch, quoting the old rule, for my review and the Owner's look.
+Earlier word (17:37): "i approve all plan for furthur work". With these answers the plan CLASS-SETUP-PLAN.md P1-P6 is approved to build, in order, each gated by me, merges on the Owner's word.
+Start now, no shared files:
+- GPT P1: the 18 rooms from the start (migration: rename PK.n to PKn keeping ids, add SY1-3/EK1-3/Z1-8 with fixed branches, Online for Z, fix Eakamai/Ekkamai, a check allowing only these; RoomManager fixed list + on/off; seed; parse-check the migration). Finish the A10 2/3/4 fixes first.
+- CLAUDE P2: booking room UI ("Choose room later", free/busy marks, the day's room view in the booking panel, a "no room yet" calendar filter), IrregularBooking + a new hook + copy keys; after A10 1 and 5. GPT also edits IrregularBooking for A10 #3: CLAUDE starts P2 from GPT's fixed A10 sha to avoid a conflict.
+Then P3 (history), P4 (one-screen setup + direct parent link + data rule), P5 (teacher swap from a date, taught meetings kept and logged), P6 (schedule swap) by GPT, one at a time.
