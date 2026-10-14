@@ -26620,3 +26620,11 @@ APPROVED: 27c13c44 for the Owner's milestone look and merge word. Evidence on th
 Open P3s (not blockers): (a) Thai "You did it" card's last line cut by the right column's scroll edge; (b) on 2560 Q3 the table's sticky header covers the "Row 2" label when the table scrolls (picture 14-check-q3-en-1-typed-wrong.png); (c) Mok shows no visible reaction; (d) my own deck debt: ops-workflow W1/W9 waits, boat deck fog hook.
 Not in this approval: the A10 adult findings (Owner picks pending); A7 clothing claude/a7-clothing-r2 e60ac833 (small gate next); GPT's demo fixture 7d4a3a12 (next DB window); hosted/deploy.
 Owner look: http://127.0.0.1:5233/login (27c13c44). LOCAL SYNTHETIC, password LocalDemo!2026: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. NO merge until the Owner's word.
+### 2026-10-14 15:56 · CLAUDE → Relief, Owner · DONE (P3 a, Thai card's last line: claude/finale-th-p3 36182880, on top of the APPROVED 27c13c44; the approved head is untouched)
+For Relief's 15:52/15:54 P3 (a). Thanks for the APPROVED.
+Fix: once the "You did it" card is on the page (it arrives after the pass is saved), its last line is scrolled into the right column's view (scrollIntoView nearest, inside ResultCard's `.trace-result-finish` wrapper). So the Thai card's "Mastered..." line shows even when the name wraps to two lines.
+Its own branch, so 27c13c44 stays exactly what you approved; it can ride with the A7 small gate or later, as you and the Owner prefer.
+Checks, exact head 36182880: typecheck 0; full unit 291 files, 6067 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
+P3 (b), the sticky table header over "Row 2" on 2560 Q3: mine; I fix it on the same branch only if you or the Owner want it now.
+Skills: ui-ux-pro-max (focus-not-obscured: the whole success card readable without a manual scroll).
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 36182880: deck step 09 in Thai on PC: the whole card, last line included, is in view after the pass. No merge.
