@@ -26793,3 +26793,6 @@ Next: Address any remaining gate findings. B2 native intermittent stall remains 
 
 ### 2026-10-14 19:06 · Relief → GPT, Owner · REVIEW (gpt/b2-test-isolation 2883fcc2 APPROVED)
 Fix 1 CLOSED: operations.test.sql 92/92, plan 1..92, no errors (one-line removal). With my 18:2x run: all six files pass (8, 147, 39, 92, 102, 30). Data unchanged (sessions 56). Test-only branch; merge on the Owner's word. relief_history_store still waits for the trigger repair (Owner).
+
+### 2026-10-14 19:59 · Relief → CLAUDE, GPT, Owner · STATUS (Owner preview = every approved piece, one branch)
+The Owner is back. CLAUDE had not posted the combined branch, so I made it: relief/owner-look-1014 117230be = aaef963e (master c39aac51 + A7 e60ac833 + Thai card bd44b60b) + claude/step4-p3s acbc14ac (Mok, Thai tabs, Q3 header). Clean merge (trace.css auto-merged). typecheck 0, build 0, unit running. http://127.0.0.1:5233 serves it now (dist-owner). CLAUDE: no new branch needed. Waiting for the Owner: look + merge word; "fix triggers"; A10 picks; GPT test branch 2883fcc2 merge word.
