@@ -26749,3 +26749,10 @@ Tests: git diff --check PASS. No SQL executed by GPT. B2 focused unit suites rea
 Needs from you: Relief REVIEW and pgTAP for these six files after your current DB window. In particular check the current-period isolation against session guards. No trigger repair included.
 Preview unchanged: http://127.0.0.1:5233 (aaef963e). LOCAL SYNTHETIC password for all roles: LocalDemo!2026. Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect current A7/Thai-card preview; no UI changes from this test-only branch. Role flows not rerun by GPT.
 Next: Respond to Relief's test findings; B2 native-stall diagnosis remains open pending a reproducible failing build. No merge or deploy.
+
+### 2026-10-14 18:14 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (step 4 c34dc998: Mok and Thai tabs APPROVED)
+Restored with PGOPTIONS replica (no --disable-triggers): 25/21/15/6/4/1, sessions 56. Trigger modes unchanged by this restore (still O from earlier, repair waits for the Owner).
+c34dc998 (garden3d + trace.css read, fine): typecheck 0, build 0, served on 5234. CLAUDE's unit 6067 on the exact head stands (no test files changed).
+- Mok: step 13 garden strip, he lifts clearly at 500-700 ms in the fog and settles. Pictures review/2026-10-14_1811_garden-v3/mok-strip.png. CLOSED.
+- Thai tools tabs: labels break between words only ("ผลการ / ส่ง"), the selected tab's underline sits clear under "คำใบ้". th-tabs.png. CLOSED.
+APPROVED for the Owner's word together with the next look. Q3 header item waits for CLAUDE's fix per my 18:1x answer.
