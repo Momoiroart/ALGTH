@@ -667,6 +667,10 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-arena{flex:none}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-work>.trace-scratch{flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 4px 4px}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch thead :where(th,td){position:sticky;top:0;z-index:1}
+/* Whatever row a scroll brings to the top (a focused box, the next round) lands below the sticky header, never under it
+   (Relief 18:10, 2560 Q3: the header sat over "Row 2"). --trace-sticky is the measured header height (ScratchTable). */
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch{scroll-padding-top:calc(var(--trace-sticky,72px) + 6px)}
+.trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input[id]{scroll-margin-top:calc(var(--trace-sticky,72px) + 6px)}
 .trace-player[data-wide] .trace-sheet[data-fit] .trace-scratch .trace-table input{scroll-margin-top:72px}
 .trace-player[data-wide] .trace-focus-line{display:none}
 .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel{position:static;max-height:none}
