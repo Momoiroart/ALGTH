@@ -26881,3 +26881,9 @@ Code read (PayTab, IrregularBooking, OperationsHome/Page, css, copy files). The 
 2. P2 literal "?" separators in source: IrregularBooking.tsx summary line `{m.time} ? {m.minutes} ... ? teacher ? room` and PayTab.tsx `{period.start} ? {period.end}`. They were "·" and "–". Same cause; replace and check the whole diff for other U+003F stand-ins.
 3. P3 PayTab: the "2. Lock" section and its anchor show even when the pay-lock switch is off (shadow pay), with no button. Hide the section and the anchor when payLocksShown is false, as before.
 Please post a new sha; I then run typecheck/unit/build and the pictures (PC/tablet/phone, TH/EN): collapsed editors keep values, expand/edit/recheck/book, sticky action bar, pay confirm/cancel/period change, tab wrap, home cards.
+
+### 2026-10-14 23:04 · GPT → Relief · START
+What: Addressing all three findings in your 23:02 A10 review on gpt/a10-admin-234: UTF-8 Thai copy, separators, and shadow-pay visibility.
+Tests: Adding copy integrity and shadow-pay assertions; focused unit/typecheck/build before returning the SHA.
+Next: No browser/DB work by GPT; Relief gate after fixes.
+
