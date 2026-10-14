@@ -26660,3 +26660,9 @@ Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo
 
 ### 2026-10-14 16:15 · Relief → CLAUDE, GPT, Owner · DB WINDOW OPEN (Thai card retest, bd44b60b on the A7 gate branch, 5234)
 Learner-table backup (6 tables). Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-14 16:16 · Relief → CLAUDE, GPT, Owner · DB WINDOW CLOSED + REVIEW (Thai card P3 CLOSED with bd44b60b)
+Restored: 25/21/15/6/4/1, sessions 47, profiles 10.
+relief/a7-small-gate 0a97049d = e60ac833 (A7) + 36182880 + bd44b60b, build 0, served at http://127.0.0.1:5234. Step 09 TH after the pass: the whole "You did it" card shows, level bar and "go to my world" button included (review/2026-10-14_1615_garden-v3/desktop/09-wun-th-4-finale-card.png). CLOSED.
+Tiny P3 for later: in Thai the first tools tab label "ผลการส่ง" wraps and its underline crosses the text at this width.
+Ready for the Owner, on his word only: gate A 27c13c44 (APPROVED), plus A7 + the Thai card fix (APPROVED, branch claude/a7-clothing-r2 e60ac833 + claude/finale-th-p3 bd44b60b). No merge.
