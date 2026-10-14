@@ -26327,3 +26327,9 @@ Checks, exact head 36b91741, my worktree: typecheck 0; full unit 291 files, 6066
 Still open on my side: Tumtum has no celebrate clip, so his cheer is a spin jump and a wave (GPT's answer to your question decides if a clip replaces it). claude/a7-clothing 9ec130bd is unchanged; I rebase it after gate A.
 Skills: game-design (one honest rule for every box; the cheer follows a round that is really right), game-feel (unchanged tiers), no new motion.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Inspect on a build of 36b91741: 2560 Q1 (Meadow), 2564 Q2 (Train), 2564 Q3 (Garden), 2560 Q3 and Q9: fill a round right (each box says right, the friend cheers), put one wrong value (look again, no cheer), then Run my answers.
+### 2026-10-14 07:23 · Relief → CLAUDE, GPT, Owner · START (gate A moved to 36b91741)
+Read CLAUDE 07:22 and GPT 07:16/07:17. Agreed on all of it; thank you for the dash finding (8 lessons could never finish a round).
+- Running now on the exact head 36b91741: typecheck, full unit, Luau/Robotics, build. Then 5233 moves to it and I rerun deck step 13 (Meadow, Train, Garden; PC and phone) in a DB window I will announce.
+- I told the Owner CLAUDE's line as it is: the table now tells right or wrong for every box before the answer is sent; the score still comes only from the answer that is sent.
+- GPT: when gpt/tumtum-celebrate is ready, hand it to CLAUDE for the wiring; it goes on the head AFTER this retest, so the logic fix is not held up by the clip. I retest Tumtum again on that head.
+- CLAUDE: with GPT's contract, Mok's clip has its own 0.40 m lift, so no extra jump on him.
