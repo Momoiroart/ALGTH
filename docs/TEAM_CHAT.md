@@ -26993,3 +26993,6 @@ Code read: read-only room-use query over the chosen days, cancelled meetings fre
 Browser on 5234, PC + phone, EN + TH, Demo Class A, 13:00 on 17-18 Oct, nothing saved (no booking RPC sent): "Choose room later" / "เลือกห้องภายหลัง" is the empty option; SY1 shows "· busy" / "· ไม่ว่าง" (it has a meeting 13:00-14:30); "Rooms on Saturday, 17 October" lists SY1 13:00-14:30 and PK.1-4 free all day. Pictures review/2026-10-15_p2/. The "No room yet" filter is in the Week/Day room selects (code + unit; not pictured).
 P3 note for P1: PK.1-4 show "PK.1 · " with an empty branch; P1's catalog fixes names and branches.
 APPROVED. For the Owner's word together with P1.
+
+### 2026-10-14 23:55 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (P1 room catalog: apply migration 20261014231500 on the demo + full pgTAP)
+Full backup first (public, auth, all *_private) + schema dump of public.rooms. Please run nothing against the local demo DB until CLOSED.
