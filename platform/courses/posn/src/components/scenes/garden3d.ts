@@ -189,6 +189,8 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
   const motion = new CharacterMotion(tumtum, tumtumMotionClips(gltf.animations));
   mixerRef = motion.mixer; tumtumRef = tumtum; outlineRef = outline;
   const actions = { idle: 'idle', plant: 'plant', fits: 'fits', look: 'look', wave: 'wave' } as const;
+  // The celebration clip (GPT's gpt/tumtum-celebrate: arms raised, no root move) when the model carries it; else the wave.
+  const hasCelebrate = gltf.animations.some(clip => clip.name === 'celebrate'); const cheerClip = hasCelebrate ? 'celebrate' : actions.wave;
   let playing: string | null = null;
   // His blink every few seconds, and the happy squint for a moment after a fitting answer (set at the react).
   let blinkClock = 0; let happyUntil = 0;
@@ -213,7 +215,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     motion.advance(dt);
     // A queued reaction plays first and the all-correct wave stays queued behind it (it used to be thrown away here, so
     // the happy pose at the finish never played: the Owner 13 Oct).
-    if (motion.finished) { const next = pendingReaction ?? (waveNext ? actions.wave : actions.idle); if (!pendingReaction) waveNext = false; pendingReaction = null; play(next, .3); }
+    if (motion.finished) { const next = pendingReaction ?? (waveNext ? cheerClip : actions.idle); if (!pendingReaction) waveNext = false; pendingReaction = null; play(next, .3); }
   };
   play(actions.idle, 0);
   // The idle clip runs at the stage's 24 fps idle cap.
@@ -380,14 +382,15 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     stage.animate((_, now) => { if (nudges.get(object) !== id) return false; const t = Math.min(1, (now - start) / ms); const k = Math.sin(t * Math.PI) * amount; object.scale.set(base * (1 + k), base * (1 - k * 0.6), base * (1 + k)); if (t >= 1) object.scale.setScalar(base); return t < 1; });
   };
   // The celebration (the Owner 14 Oct: "when you got sequence right no celebration from character"): Tumtum jumps on the
-  // spot with a full turn, `times` in a row, and lands where he stood. His own run, so a poke or a move ends it cleanly.
+  // spot, `times` in a row, and lands where he stood (with a full turn only while the model has no celebrate clip, so the
+  // clip's raised arms are never turned away). His own run, so a poke or a move ends it cleanly.
   let cheerId = 0;
   const cheerJump = (times: number) => {
     const id = ++cheerId; const start = performance.now(); const turn = tumtum.rotation.y; const ms = 520 * times;
     stage.animate((_, now) => {
       if (id !== cheerId) return false;
       const base = standAt(tumtumRow).y; const t = Math.min(1, (now - start) / ms);
-      tumtum.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * 0.42; tumtum.rotation.y = turn + t * Math.PI * 2 * times;
+      tumtum.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * 0.42; if (!hasCelebrate) tumtum.rotation.y = turn + t * Math.PI * 2 * times;
       if (t >= 1) { tumtum.position.y = base; tumtum.rotation.y = turn; }
       return t < 1;
     });
@@ -556,7 +559,7 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
       if (!lifted) fogTo(end, FOG_OPACITY * (1 - 0.4 * thin) * (1 - 0.1 * pushes), pushed);
       const goal = holding ? 'held' : next.goal;
       if (goal === 'reached' && !lifted) {
-        lifted = true; fogGen++; moodOf('away'); if (phase === 'react') waveNext = true; else play(actions.wave); cheerJump(2); const gen = ++liftGen; const start = performance.now();
+        lifted = true; fogGen++; moodOf('away'); if (phase === 'react') waveNext = true; else play(cheerClip); cheerJump(2); const gen = ++liftGen; const start = performance.now();
         // The fog drifts down and away, then the lanterns rise one by one from the grown plots (a calm staged finish, no counter).
         stage.animate((_, now) => {
           if (gen !== liftGen) return false;
@@ -648,11 +651,11 @@ export async function mountGarden3D(canvas: HTMLCanvasElement, urls: GardenModel
     },
     finale() {
       scenery.celebrate();
-      play(actions.wave, .3, true); cheerJump(2);
+      play(cheerClip, .3, true); cheerJump(2);
     },
     cheer() {
       // The wave waits behind the box's own happy jump (never cutting it); the spin jump shows at once.
-      if (playing === actions.wave || motion.finished || playing === actions.idle) play(actions.wave, .2, true); else waveNext = true;
+      if (playing === cheerClip || motion.finished || playing === actions.idle) play(cheerClip, .2, true); else waveNext = true;
       cheerJump(1); nudge(lantern, 0.3, 420);
       if (!lifted) { moodOf('happy'); nudge(mok, 0.14, 420); whoaUntil = performance.now() + 900; }
     },
