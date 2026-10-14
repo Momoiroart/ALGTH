@@ -98,3 +98,22 @@
   body:has(.ops-pupil-cards[data-print]) .ops-page > :has(.ops-pupil-cards[data-print]),
   body:has(.ops-pupil-cards[data-print]) .ops-workspace > :has(.ops-pupil-cards[data-print]) { display: block !important; }
 }
+
+/* A10: expose every admin destination instead of hiding the last tabs off-screen. */
+@media(max-width:1023px) {
+  .ops-admin-tabs { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); overflow:visible; }
+  .ops-admin-tabs a { min-width:0; padding:.5rem; justify-content:center; text-align:center; border-radius:12px; overflow-wrap:anywhere; }
+}
+.booking-meeting-editor > summary { display:flex; align-items:center; gap:.75rem; padding:.75rem; cursor:pointer; min-height:44px; }
+.booking-meeting-editor > summary > span:first-child { flex:1; min-width:0; }
+.booking-meeting-editor > summary strong, .booking-meeting-editor > summary span span { display:block; }
+.booking-edit-label { text-decoration:underline; color:var(--color-primary); }
+.booking-meeting-editor { border:1px solid var(--color-border); border-radius:12px; }
+.booking-action-bar { position:sticky; bottom:0; z-index:4; background:var(--color-surface); padding:1rem; border-top:1px solid var(--color-border); box-shadow:0 -4px 16px #0000000d; }
+.pay-workflow { display:flex; flex-wrap:wrap; gap:1rem; padding-block:1rem; }
+.pay-workflow a { min-height:44px; display:inline-flex; align-items:center; }
+.pay-lock-confirm { padding:1rem; border:2px solid var(--color-primary); border-radius:12px; margin-block:1rem; }
+.pay-lock-confirm dl { display:flex; flex-wrap:wrap; gap:1.5rem; }
+.pay-lock-confirm dd { margin:0; font-weight:700; }
+.pay-lock-confirm button { margin:.25rem; }
+#pay-lock, #pay-reports, #pay-download { scroll-margin-top:6rem; }

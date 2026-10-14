@@ -12,6 +12,17 @@ export function bangkokDay(value: string | number | Date): string {
 export const bangkokMonth = (value: string | number | Date) => bangkokDay(value).slice(0, 7);
 /** A datetime-local value in Bangkok wall time: 'YYYY-MM-DDTHH:MM'. */
 export const bangkokInput = (value: string) => `${bangkokDay(value)}T${new Date(Date.parse(value) + 7 * 3_600_000).toISOString().slice(11, 16)}`;
+
+/**
+ * A lesson's open date as the per-lesson form saves it (A10 finding 1: the box used to start empty, so Save without
+ * retyping wiped the date). The box shows the saved date; an untouched box sends the saved value back exactly (its
+ * seconds kept), a changed box sends the new Bangkok time, and only a box the admin emptied clears the date.
+ */
+export function lessonOpenAt(input: string, saved: string | null | undefined): string | null {
+  if (!input) return null;
+  if (saved && bangkokInput(saved) === input) return saved;
+  return bangkokInputToIso(input);
+}
 /**
  * The cutover line T as the Starts and Ends inputs' minimum, only once the admin has changed Starts (Claude 30 Sep
  * 05:07 P3): update_session refuses only a new start before T (migration 20260930070000), so a meeting before T can
