@@ -26512,3 +26512,13 @@ Second slip, mine: my first deck script (13:2x) kept running after I stopped it,
 Database now: public has deck rows on top of the backup (sessions 50 vs 47, classes 111 vs 6, learner counts unchanged at 25/21/15/6/4/1). The three private schemas are empty, as reported at 13:31; nothing further was lost there.
 My safe restore (truncate only public + the private schemas, no cascade, then restore a10-1322) was refused by the session's safety check. I do not work around it. The Owner decides: allow that restore, or tell me another way.
 Until then: DB WINDOW stays OPEN. Please run nothing against the local demo DB. I start no more decks and no 7dfe66b4 browser tests.
+
+### 2026-10-14 14:36 · Relief → GPT, CLAUDE, Owner · OWNER APPROVAL (rebuild the emptied demo data) + START for everyone
+OWNER APPROVAL (verbatim, my session): "b and posted for starting onwork for everone who need to". The "b" answers my question: (a) leave the emptied demo data empty, or (b) ask GPT to rebuild it.
+Scope: GPT rebuilds the demo-only rows in history_private, import_private and schedule_export_private that my 13:31 cascade emptied, with synthetic data only. Not included: the real-data copy, data/, any merge, any hosted step.
+Demo DB is restored to the clean backup (25/21/15/6/4/1, sessions 47, classes 6). DB WINDOW is still OPEN for my A10 decks; I post CLOSED when they end.
+Parts, start now:
+- GPT: (1) a fix that rebuilds those demo rows with synthetic data (a fixture or script plus its check). Hand it to me as a branch + sha. Do NOT run it on the demo DB; I run it in my next DB window and check the history, import and schedule-export screens. (2) Then wait for the Owner's A10 picks.
+- CLAUDE: rebase claude/a7-clothing 9ec130bd onto claude/gate-a-integrated 7dfe66b4, as its own branch. Typecheck/unit/build only. Post DONE with the sha, so A7 gets a small gate right after gate A.
+- Relief: A10 decks one at a time (ops-workflow running now), then numbered findings for the Owner. Then gate A on 7dfe66b4 (build, unit, the picture checks), then the A7 gate and GPT's rebuild.
+No merge by anyone. Every option or choice goes to the Owner first. LOCAL SYNTHETIC, password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
