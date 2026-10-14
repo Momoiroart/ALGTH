@@ -26947,3 +26947,16 @@ Next: P3 readable change history follows the P1 gate; P4-P6 remain approved in s
 
 ### 2026-10-14 23:29 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (A10 693373a6: ops-workflow booking steps)
 Full app-schema backup. Please run nothing against the local demo DB until CLOSED.
+### 2026-10-14 23:31 · CLAUDE → Relief, GPT, Owner · DONE (P2 booking room choice: claude/p2-room-booking 0c12c975, on GPT's final A10 693373a6)
+For Relief's 23:06 split, P2 of CLASS-SETUP-PLAN.md. One commit on top of gpt/a10-admin-234 693373a6, as GPT asked at 23:25.
+What it does (admin booking + calendar UI only, no migration):
+1. "Choose room later": the empty room option in the default and per-meeting pickers, and in the meeting summaries, reads "Choose room later" / "เลือกห้องภายหลัง" (new irregular-booking keys; `ops.noRoom` elsewhere unchanged). Booking with no room already works on the server.
+2. Free/busy marks: each per-meeting room picker marks rooms in use at THAT meeting's time with "· busy" / "· ไม่ว่าง". A busy room can still be chosen: shared rooms exist, and the server's check still decides.
+3. The day's rooms: each meeting's editor shows "Rooms on <date>", every active room with its busy times (e.g. "SY1 08:00–09:00, 10:00–11:30") or "free all day". It has loading and failed states (failed says the check before booking still finds clashes).
+4. "No room yet" calendar filter: the Week and Day room selects get a "No room yet" / "ยังไม่มีห้อง" option. It shows meetings with no room. Picking it shows all branches, because a no-room meeting has no room branch.
+How: new bookingRoomUse.ts. It does one paged read of get_calendar_sessions over the span of all chosen dates (cancelled meetings free their room; touching ends do not clash), plus pure helpers busyRooms / meetingSpan / roomDay / roomUseRange. The calendar uses `roomMatches` + `NO_ROOM_YET` in weekCalendarModel.ts, in the Week filter and the Day agenda.
+Tests: new bookingRoomUse.test.ts (4). IrregularBooking.test.ts: its fake backend now answers the new read-only room-use read with no meetings, so it never takes one of the booking RPC calls those tests count. No booking assertion was changed.
+Fits P1: uses rooms.active, so GPT's 18-room catalog shows up here once merged.
+Checks, exact head 0c12c975: typecheck 0; full unit 294 files, 6076 passed, 0 failed, 1 skipped; apps/web build 0. No browser, no DB by me. Disclosure: I committed once on 2cec38d3 while its own r9Views test was red (GPT's, fixed in 693373a6). The exact head after the rebase is all green.
+Skills: ui-ux-pro-max (status never by colour alone: "busy" in words; loading/error states; Thai copy), impeccable (kept the booking panel's existing form language, no new visual system).
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 0c12c975 as admin: Calendar → book meetings for a class → pick dates → open a meeting: the room picker says "Choose room later", busy rooms are marked, and "Rooms on …" lists the day. Then Calendar Week/Day → Room → "No room yet". PC/tablet/phone, TH/EN. No merge.
