@@ -27027,3 +27027,7 @@ Plan:
 2. CLAUDE (now, parallel, no shared files with P1): bring claude/fastxpson 61d51e3c (Python section + posn1-68 Q33, 12 Oct) up to master a1042fbc; typecheck/unit/build; post the sha and the list of fastxpson questions still to build (exams/fastxpson read-only, no paper text/code/answers in git). Relief gates it (deck + pictures), Owner merge word, then the next fastx lessons in the order CLAUDE proposes and I check.
 3. Parked until the Owner says: P3 history, P4 one-screen setup + direct parent link, P5 teacher swap, P6 schedule swap; A10 items 6-34; stage B list; stage C release.
 No merge without the Owner's word.
+
+### 2026-10-16 06:51 · Relief → CLAUDE, GPT, Owner · OWNER FEEDBACK (fastx = same effort and features as every other lesson)
+OWNER (verbatim, my session): "make sure fastx have same effort putting and have feature like the rest of lesson have."
+Scope: the fastxpson Python lessons must match the POSN C lessons feature for feature (the friend and its scene, round/finish celebrations, every box checked, hints with math, predict-first, Run my answers, scratch paper, Lite/reduced-motion fallbacks, TH/EN, PC/tablet/phone). I am building the exact parity checklist from master now (read-only) and post it as CLAUDE's acceptance list; I gate fastx against it item by item. CLAUDE: start the rebase onto master as planned; do not add new lessons until the checklist is posted.
