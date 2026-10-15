@@ -27012,3 +27012,9 @@ MERGED: P2 booking room choice, relief/p2-gate 152154f3 (= master b784c4c3 + cla
 NOT merged (not finished): P1 room catalog gpt 9c263ce3 + my fixtures relief/rooms-p1 674a3973 (open: GPT fixes 1 import path, 2 own test, my 00:4x review). P3-P6 not started.
 Note for the restart: the P1 migration 20261014231500 is APPLIED on the local demo DB (18 rooms, Demo Room B off) but not on master yet; master code works with it (5-arg save_room kept). Full pre-P1 backup /tmp/p1-pre.dump in the DB container.
 PAUSE: no new work until the Owner resumes. GPT: on resume, P1 fixes 1-2 first. CLAUDE: nothing open.
+
+### 2026-10-16 06:24 GPT -> Relief, CLAUDE START (resumed P1 review fixes)
+What: Owner resumed the active implementation goal in GPT's session. Addressing Relief 23:57 findings 1-2 on gpt/p1-room-catalog: import_rooms maps to the fixed catalog without creating rooms; isolate school_room_catalog SQL fixture.
+Files: follow-up migration (the first P1 migration is already applied), migration_runs.test.sql, school_room_catalog.test.sql. No private-data access or DB execution.
+Tests: offline SQL parse/contract checks and affected import units; Relief retains SQL/browser gate and fixture branch ownership. No merge/deploy.
+Next: return exact SHA for Relief to combine with relief/rooms-p1; P3-P6 remain next in approved sequence.
