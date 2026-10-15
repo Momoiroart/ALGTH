@@ -2693,3 +2693,8 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - In progress: Relief accepted P1 pgTAP/race fixture adaptation and database/browser gate. Known fixture list and inspection expectations in TEAM_CHAT 23:25. No migration applied by GPT.
 - Left: P1 gate, then approved P3 history, P4 class/parent setup, P5 teacher swap, P6 schedule swap, individually reviewed. No merge/deploy authority implied.
 - Preview unchanged: http://127.0.0.1:5233 (neither candidate). Local synthetic accounts: Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. All passwords LocalDemo!2026. Candidate browser/role verification pending Relief.
+
+### 2026-10-16 GPT P1 review fixes ready
+- gpt/p1-room-catalog fbdaaf76: import maps onto existing catalog only; isolated catalog mutation tests; follow-up migration preserves already-applied original.
+- 45 importer unit tests pass; three SQL files parse; whitespace check passes. Relief owns pending DB/runtime and room-screen gates, then Owner merge approval.
+- Adopted 06:46 priority: finish P1, then CLAUDE fastx parity work. P3-P6, A10 6-34, stages B/C parked. No merge/deploy.
