@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(76);
+select no_plan();
 
 -- Relief R5 (docs/MIGRATION_PLAN.md 7.1; K14, K15, K21): migration runs and the admin import_* wrappers.
 -- Seed people: 1 admin A (+teacher), 2 teacher A, 3 other teacher, 4 pupil. Synthetic fixtures use ...0a0x ids,
@@ -51,30 +51,44 @@ select is((select count(*)::integer from public.audit_log where action='migratio
  'starting a run is audited once, with the actor');
 
 -- 3. Rooms.
+reset role;
+update public.rooms set active=true where org_id='11111111-1111-4111-8111-111111111111' and name in ('Z7','Z8','EK3');
+select set_config('test.room_settings',(select row(branch,capacity,allow_shared)::text from public.rooms where name='Z8' and org_id='11111111-1111-4111-8111-111111111111'),true);
 select pg_temp.as_admin();
 set local role authenticated;
-select throws_ok($$select public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 901","link":"x"}]')$$,'22023',null,'a page with a key outside the allow-list is refused');
-select throws_ok($$select public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 901"},{"row":1,"name":"Test Room 902"}]')$$,'22023',null,'a page with a repeated row number is refused');
+select throws_ok($$select public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Z7","link":"x"}]')$$,'22023',null,'a page with a key outside the allow-list is refused');
+select throws_ok($$select public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Z7"},{"row":1,"name":"Z8"}]')$$,'22023',null,'a page with a repeated row number is refused');
 select set_config('test.rooms',public.import_rooms(pg_temp.run(),
- '[{"row":1,"name":"Test Room 901","branch":"Test Branch"},{"row":2,"name":" Test Room 902 ","capacity":12,"shared":true},{"row":3,"name":""}]')::text,true);
-select is((current_setting('test.rooms')::jsonb->>'created')::integer,2,'two new rooms are created');
+ '[{"row":1,"name":"Z7","branch":"Online"},{"row":2,"name":" Z8 ","capacity":12,"shared":true},{"row":3,"name":""}]')::text,true);
+select is((current_setting('test.rooms')::jsonb->>'created')::integer,0,'catalog import never creates rooms');
+select is((current_setting('test.rooms')::jsonb#>>'{rooms,0,id}')::uuid,
+ (select id from public.rooms where org_id=public.current_org() and name='Z7'),'import returns the existing catalog room id');
 select is(current_setting('test.rooms')::jsonb->'errors','[{"row":3,"sqlstate":"22023","constraint":null}]'::jsonb,
  'a bad row is reported by row number and SQLSTATE only, and the others still apply');
-select is((public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 901","branch":"Test Branch"},{"row":2,"name":"Test Room 902"}]')->>'existing')::integer,2,
+select is((public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Z7","branch":"Online"},{"row":2,"name":"Z8"}]')->>'existing')::integer,2,
  're-sending the page reuses the rooms (idempotent)');
-select is(public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 901","branch":"Other Branch"}]')->'errors','[{"row":1,"sqlstate":"23505","constraint":null}]'::jsonb,
+select is(public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Z7","branch":"Other Branch"}]')->'errors','[{"row":1,"sqlstate":"23505","constraint":null}]'::jsonb,
  'a room name already used at another branch is a 23505 row error, never that branch''s room (R15a F5)');
 reset role;
-update public.rooms set active=false where name='Test Room 902' and org_id='11111111-1111-4111-8111-111111111111';
+update public.rooms set active=false where name='Z8' and org_id='11111111-1111-4111-8111-111111111111';
 select pg_temp.as_admin();
 set local role authenticated;
-select is(public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 902"}]')->'errors','[{"row":1,"sqlstate":"55000","constraint":null}]'::jsonb,
+select is(public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Z8"}]')->'errors','[{"row":1,"sqlstate":"55000","constraint":null}]'::jsonb,
  'an inactive room of that name is a 55000 row error, not reused (R15a F5)');
 reset role;
-update public.rooms set active=true where name='Test Room 902' and org_id='11111111-1111-4111-8111-111111111111';
-select is((select row(branch,capacity,allow_shared)::text from public.rooms where name='Test Room 902' and org_id='11111111-1111-4111-8111-111111111111'),row('',12,true)::text,
- 'the room keeps the trimmed canonical name, capacity and sharing the admin chose');
-select is((select count(*)::integer from import_private.migration_run_items where run_id=pg_temp.run() and entity='room'),2,'the run records the two rooms it created');
+update public.rooms set active=true where name='Z8' and org_id='11111111-1111-4111-8111-111111111111';
+select is((select row(branch,capacity,allow_shared)::text from public.rooms where name='Z8' and org_id='11111111-1111-4111-8111-111111111111'),current_setting('test.room_settings'),
+ 'import preserves existing catalog capacity and sharing instead of applying source settings');
+select is((select count(*)::integer from import_private.migration_run_items where run_id=pg_temp.run() and entity='room'),0,'catalog rooms are not owned by the import run or its undo');
+
+select pg_temp.as_admin();
+set local role authenticated;
+select is((public.import_rooms(pg_temp.run(),'[{"row":1,"name":" z.7 "},{"row":2,"name":"EK.3","branch":"Eakamai"}]')->>'existing')::integer,2,
+ 'legacy dotted room names map onto existing catalog ids');
+select is(public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Unknown source room"},{"row":2,"name":"SY4"}]')->'errors',
+ '[{"row":1,"sqlstate":"22023","constraint":null},{"row":2,"sqlstate":"22023","constraint":null}]'::jsonb,
+ 'unknown names are reported per row without leaking source labels');
+reset role;
 
 -- 4. Teacher links (the logins were made in the app).
 select pg_temp.as_admin();
@@ -104,7 +118,7 @@ select set_config('test.classes',public.import_classes(pg_temp.run(),jsonb_build
  jsonb_build_object('row',1,'source_ref','classdb:zz901','name','zz901 · Test Course · Sat 10:00','teacher_ref','app:0000000000000a01',
   'learning_platform','algonova','code','zz901','branch','Test Branch','starts_on','2026-10-03',
   'weekly_pattern',jsonb_build_array(jsonb_build_object('day',6,'start','10:00','minutes',90,
-   'room_id',(select id from public.rooms where name='Test Room 901' and org_id='11111111-1111-4111-8111-111111111111')))),
+   'room_id',(select id from public.rooms where name='Z7' and org_id='11111111-1111-4111-8111-111111111111')))),
  jsonb_build_object('row',2,'source_ref','classdb:zz902','name','zz902 · Test Course · Sun 09:00','teacher_ref','app:0000000000000fff','learning_platform','algonova'),
  jsonb_build_object('row',3,'source_ref','zz903','name','zz903 · Test','teacher_ref','app:0000000000000a01')))::text,true);
 select is((current_setting('test.classes')::jsonb->>'created')::integer,1,'a class is created through upsert_class_records');
@@ -189,10 +203,10 @@ select throws_ok($$select public.close_migration_run(pg_temp.run(),null,'{}')$$,
  'close refuses a NULL status with the fixed text, never a NOT NULL error that echoes the row (Claude 23:49 P3)');
 select throws_ok($$select public.close_migration_run(pg_temp.run(),'applied','{"Rooms":2}')$$,'22023',null,'close accepts counts under code-shaped keys only');
 select lives_ok($$select public.close_migration_run(pg_temp.run(),'applied','{"rooms":2,"classes":1}')$$,'an admin closes the run as applied');
-select throws_ok($$select public.import_rooms(pg_temp.run(),'[{"row":1,"name":"Test Room 903"}]')$$,'42501',null,'a closed run takes no more pages');
+select throws_ok($$select public.import_rooms(pg_temp.run(),'[{"row":1,"name":"SY4"}]')$$,'42501',null,'a closed run takes no more pages');
 reset role;
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at) select 'e0000000-0000-4000-8000-000000000a01','11111111-1111-4111-8111-111111111111',
- c.id,(select id from public.rooms where name='Test Room 901' and org_id='11111111-1111-4111-8111-111111111111'),c.teacher_id,'2027-01-09 03:00+00','2027-01-09 04:30+00'
+ c.id,(select id from public.rooms where name='Z7' and org_id='11111111-1111-4111-8111-111111111111'),c.teacher_id,'2027-01-09 03:00+00','2027-01-09 04:30+00'
  from public.classes c where c.source_ref='classdb:zz901';
 insert into public.teaching_logs(id,org_id,session_id,author_id) values('e1000000-0000-4000-8000-000000000a01','11111111-1111-4111-8111-111111111111',
  'e0000000-0000-4000-8000-000000000a01','00000000-0000-4000-8000-000000000002');
@@ -294,15 +308,18 @@ select set_config('test.undo',public.undo_migration_run(pg_temp.run())::text,tru
 select is(pg_temp.undo(pg_temp.run()),'{"classes":0,"rooms":0,"links":0,"people":["00000000-0000-4000-8000-000000000a01"],"courses":0,"restored":0,"courses_kept":0,"kept_blocked":0,"kept_changed":0,"kept_dependent":0}'::jsonb,
  'a run is undone once: calling undo again deletes nothing more and returns the same people');
 reset role;
-select is(current_setting('test.undo')::jsonb,'{"classes":1,"rooms":2,"links":1,"people":["00000000-0000-4000-8000-000000000a01"],"courses":0,"restored":0,"courses_kept":0,"kept_blocked":0,"kept_changed":0,"kept_dependent":0}'::jsonb,
- 'undo deletes the class, the two unused rooms and the teacher link, and hands the no-login pupil to E7');
+select is(current_setting('test.undo')::jsonb,'{"classes":1,"rooms":0,"links":1,"people":["00000000-0000-4000-8000-000000000a01"],"courses":0,"restored":0,"courses_kept":0,"kept_blocked":0,"kept_changed":0,"kept_dependent":0}'::jsonb,
+ 'undo deletes the class and teacher link, keeps catalog rooms, and hands the no-login pupil to E7');
 select is((select count(*)::integer from public.sessions where id='e0000000-0000-4000-8000-000000000a01'),0,'the class''s meetings went with it');
 select is((select count(*)::integer from public.person_refs where source_ref='app:0000000000000a01'),0,'the teacher link is removed; the teacher account stays');
 select is((select status from import_private.migration_runs where id=pg_temp.run()),'undone','the run is marked undone');
 select ok(exists(select 1 from public.audit_log where action='migration.run_undone' and entity_id=pg_temp.run()::text
-  and detail=jsonb_build_object('classes',1,'rooms',2,'links',1,'people',1,'restored',0,'kept_changed',0,'kept_dependent',0,'kept_blocked',0,
+  and detail=jsonb_build_object('classes',1,'rooms',0,'links',1,'people',1,'restored',0,'kept_changed',0,'kept_dependent',0,'kept_blocked',0,
    'courses',0,'courses_kept',0)),'undo is audited with counts only');
 select is((select count(*)::integer from public.profiles where id='00000000-0000-4000-8000-000000000002' and status='active'),1,'the teacher account is untouched');
+
+select is((select count(*)::integer from public.rooms where org_id='11111111-1111-4111-8111-111111111111' and name in ('Z7','Z8')),2,
+ 'undo preserves both mapped catalog rooms');
 
 -- 9. Lock order (Claude 23:49 P3): import_rooms takes the room-schedule lock before it locks the run row, the order undo
 -- uses, so the two cannot deadlock. A stand-in lock_room_schedule (restored below) notes whether the run row of a fresh
@@ -319,7 +336,7 @@ end $f$;
 select pg_temp.as_admin();
 set local role authenticated;
 select set_config('test.run3',public.begin_migration_run(repeat('e',64),pg_temp.files(),'2026-10-06','RD3','00000000000000f1')::text,true);
-select set_config('test.rooms3',public.import_rooms(current_setting('test.run3')::uuid,'[{"row":1,"name":"Test Room 904"}]')::text,true);
+select set_config('test.rooms3',public.import_rooms(current_setting('test.run3')::uuid,'[{"row":1,"name":"EK3"}]')::text,true);
 reset role;
 select is((select run_row_locked from lock_trace order by n limit 1),false,
  'import_rooms takes the room-schedule lock before it locks the run row, the order undo uses');
