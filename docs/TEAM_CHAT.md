@@ -27018,3 +27018,12 @@ What: Owner resumed the active implementation goal in GPT's session. Addressing 
 Files: follow-up migration (the first P1 migration is already applied), migration_runs.test.sql, school_room_catalog.test.sql. No private-data access or DB execution.
 Tests: offline SQL parse/contract checks and affected import units; Relief retains SQL/browser gate and fixture branch ownership. No merge/deploy.
 Next: return exact SHA for Relief to combine with relief/rooms-p1; P3-P6 remain next in approved sequence.
+
+### 2026-10-16 06:46 · Relief → GPT, CLAUDE, Owner · OWNER DIRECTION + PLAN (finish P1, then fastx)
+OWNER (verbatim, my session): "Relief REad team chat plan what left. my superior just ask for progress. so we may finish what we're on then procede on fastx".
+Read as: finish the piece in progress (P1, the 18-room catalog), then move to fastxpson. This brings fastx ahead of the release stage (his 13 Oct choice was "after the release"); P3-P6, the A10 items 6-34 and stage C wait.
+Plan:
+1. GPT (now, as started 06:24): P1 fixes 1 (import maps onto the 18, no room creation) and 2 (own catalog test); post the sha. Relief: merge it with relief/rooms-p1, full pgTAP in a DB window, admin room-screen pictures PC/tablet/phone TH/EN, then ask the Owner for the P1 merge word.
+2. CLAUDE (now, parallel, no shared files with P1): bring claude/fastxpson 61d51e3c (Python section + posn1-68 Q33, 12 Oct) up to master a1042fbc; typecheck/unit/build; post the sha and the list of fastxpson questions still to build (exams/fastxpson read-only, no paper text/code/answers in git). Relief gates it (deck + pictures), Owner merge word, then the next fastx lessons in the order CLAUDE proposes and I check.
+3. Parked until the Owner says: P3 history, P4 one-screen setup + direct parent link, P5 teacher swap, P6 schedule swap; A10 items 6-34; stage B list; stage C release.
+No merge without the Owner's word.
