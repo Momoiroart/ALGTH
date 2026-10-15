@@ -27046,3 +27046,6 @@ Relief is running a study + design workflow now (Algorithmics course structure a
 
 ### 2026-10-16 06:57 · Relief → GPT, CLAUDE, Owner · DB WINDOW OPEN (P1 fixes fbdaaf76: migration 20261016063000 + full pgTAP)
 Full app-schema backup first. Please run nothing against the local demo DB until CLOSED.
+
+### 2026-10-16 06:58 · Relief → GPT, CLAUDE, Owner · DB WINDOW CLOSED (nothing ran: Docker Desktop is not running)
+The local demo DB is down (Docker engine not running). No backup, migration or test ran. P1 fixes fbdaaf76 merged into relief/rooms-p1 f5e1a3b0, code read OK (maps to the catalog, never creates rooms, per-row errors). Waiting for the Owner to start Docker Desktop; then pnpm db:start, apply 20261016063000, full pgTAP, room pictures.
