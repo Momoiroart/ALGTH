@@ -1,3 +1,4 @@
+import { presentClassTeacher } from './classTeacherAccess';
 import { useState } from 'react';
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -86,7 +87,7 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
     ]);
   }
   // Historical reporting metadata is read-only. Current class management
-  // still checks teacher_id and is enforced by the unchanged core RLS.
+  // follows the effective teacher handover and is enforced by core RLS.
   if (roles.includes('teacher')) {
     const context = await client.rpc('get_teaching_context');
     if (context.error) throw new Error('load');
@@ -98,6 +99,7 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
       }
     }
   }
+  data.classes = data.classes.map(row => presentClassTeacher(row));
   return data;
 }
 

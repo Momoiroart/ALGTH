@@ -1,3 +1,4 @@
+import { hasClassTeacherAccess } from './classTeacherAccess';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Plus, X } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
@@ -60,7 +61,7 @@ export function LogsTab({ data, run, admin }: { data: OpsData; run: Run; admin: 
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const statusLabels: Record<string, string> = { ...copy.logStatus, 'cancelled-history': reportCopy.cancelledHistory };
   const myClasses = data.classes.filter(c => data.sessions.some(s => s.class_id === c.id && s.teacher_id === me));
-  const currentClasses = data.classes.filter(c => c.status !== 'archived' && c.teacher_id === me);
+  const currentClasses = data.classes.filter(c => c.status !== 'archived' && hasClassTeacherAccess(c, me));
   const [searchParams] = useSearchParams();
   const initialClass = myClasses.some(c => c.id === searchParams.get('class')) ? searchParams.get('class')! : '';
   const initialSession = toLog.find(s => s.class_id === initialClass);

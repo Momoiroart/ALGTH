@@ -21,6 +21,8 @@ export const classRegisterEn = {
   previous: 'Previous', next: 'Next', pagination: 'Class record pages', page: (n: number, total: number) => `Page ${n} of ${total}`,
   count: (n: number) => `${n} class${n === 1 ? '' : 'es'}`, range: (start: number, end: number, total: number) => `${start}–${end} of ${total}`,
   events: {
+    'class.teacher_swapped': 'Class teacher changed from a date',
+    'class.schedule_replaced': 'Future schedule replaced',
     'class.lesson_access_bulk_set': 'Lesson access changed', 'sessions.generated': 'Weekly meetings generated', 'session.rescheduled': 'Meeting rescheduled',
     'class.urgent_created': 'Urgent class created', 'class.urgent_confirmed': 'Class approved', 'class.urgent_declined': 'Class declined',
     'class.platform_changed': 'Learning platform changed', 'class.operations_details_changed': 'Room, round or class details changed',

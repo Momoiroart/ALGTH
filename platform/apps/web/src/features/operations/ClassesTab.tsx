@@ -1,3 +1,4 @@
+import { hasClassTeacherAccess, classTeacherEdit } from './classTeacherAccess';
 import { Fragment, useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { QuickClassCreate } from './QuickClassCreate';
@@ -116,7 +117,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
   }, [detailFocus]);
 
   const visibleClasses = data.classes
-    .filter(c => admin || (c.teacher_id === auth.session?.user.id && (['active','paused'].includes(c.status) || c.declined_at)))
+    .filter(c => admin || (hasClassTeacherAccess(c, auth.session?.user.id) && (['active','paused'].includes(c.status) || c.declined_at)))
     .sort((a, b) => {
       const rank = (c: typeof a) => c.declined_at ? 0 : admin && c.needs_admin_review === true ? 2 : 1;
       return rank(b) - rank(a);
@@ -434,7 +435,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
           if (!validClassDates(String(f.get('starts_on') ?? ''), String(f.get('ends_on') ?? ''))) { setNote({ form: 'manage', kind: 'error', text: detailCopy.invalidDates }); return; }
           // Switching a class with courses to learn.algonova.id is refused (23503, K7): say what to do first (P3 #7).
           const toAlgonova = f.get('learning_platform') === 'algonova' && !algonova;
-          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({name:String(f.get('name')).trim(),teacher_id:f.get('teacher') || null,status:f.get('status'),starts_on:f.get('starts_on') || null,ends_on:f.get('ends_on') || null,...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
+          submitForm('manage', async()=>{const client=await getSupabaseClient();return client.from('classes').update({name:String(f.get('name')).trim(),...classTeacherEdit(selected, String(f.get('teacher') ?? '') || null),status:f.get('status'),starts_on:f.get('starts_on') || null,ends_on:f.get('ends_on') || null,...classValues(f)}).eq('id',current).eq('org_id',auth.profile!.org_id);},
             copy.saved, (error) => classSaveError(error, copy, { toAlgonova, hasCourses }));
         }}>
           <label className="ops-field">{copy.className}<input name="name" required maxLength={120} defaultValue={selected.name} /></label>

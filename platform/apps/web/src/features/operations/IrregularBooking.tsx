@@ -1,3 +1,4 @@
+import { classTeacherAt } from './classTeacherAccess';
 import { adminRefinementEn } from '../../i18n/adminRefinement.en';
 import { adminRefinementTh } from '../../i18n/adminRefinement.th';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
@@ -57,6 +58,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
       setPayChoice(bookingPayChoice(initialCourse, template.data ?? undefined));
   }, [payChoice, template.isSuccess, template.isFetching, template.data, initialCourse]);
   const refinement = auth.locale === 'en' ? adminRefinementEn : adminRefinementTh;
+  const defaultTeacherEdited = useRef(false);
   const initialMeetings = useRef(new Map<string, MeetingDraft>());
   const [month, setMonth] = useState(() => bangkokMonth(Date.now()));
   const [defaults, setDefaults] = useState({ time: '10:00', minutes: 90, teacher: teachers.some(t => t.id === row.teacher_id) ? row.teacher_id as string : '', room: null as string | null, shareRoom: false, mixedPay: '' as MixedPayChoice });
@@ -157,7 +159,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
     <fieldset className="ops-workspace" disabled={locked || classTeacherBlocked || !setupReady}>
       <legend>{copy.setupStep}</legend><p className="ops-muted">{copy.commonHelp}</p>
       <div className="ops-form-grid">
-        <label className="ops-field">{ops.teacher}<select data-booking-default="teacher" value={defaults.teacher} onChange={e => setDefaults({ ...defaults, teacher: e.target.value })}><option value="">{detailCopy.unassigned}</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
+        <label className="ops-field">{ops.teacher}<select data-booking-default="teacher" value={defaults.teacher} onChange={e => { defaultTeacherEdited.current = true; setDefaults({ ...defaults, teacher: e.target.value }); }}><option value="">{detailCopy.unassigned}</option>{teachers.map(t => <option key={t.id} value={t.id}>{t.display_name}</option>)}</select></label>
         <label className="ops-field">{ops.room}<select data-booking-default="room" value={roomId} onChange={e => setDefaults({ ...defaults, room: e.target.value })}><option value="">{copy.roomLater}</option>{roomOptions(new Set())}</select></label>
         <label className="ops-field">{copy.time}<input data-booking-default="time" type="time" value={defaults.time} onChange={e => setDefaults({ ...defaults, time: e.target.value })} /></label>
         <label className="ops-field">{ops.minutes}<input data-booking-default="minutes" type="number" min={15} max={480} value={defaults.minutes} onChange={e => setDefaults({ ...defaults, minutes: Number(e.target.value) })} /></label>
@@ -196,7 +198,7 @@ export function IrregularClassDraft({ row, data, disabled = false, onLocked }: {
         <SessionCalendar sessions={calendarSessions} daySummaries={calendarDaySummaries({sessions:calendarSessions,rooms:data.rooms,classes:data.classes,month,locale:auth.locale})} summaryOnly multipleDates month={month} onMonthChange={setMonth} locale={auth.locale} titleForSession={() => ''} markedDays={new Set(meetings.map(m => m.day))} onSelectDate={day => {
           if (!mayEdit()) return;
           if (meetings.some(m => m.day === day)) editMeetings(rows => rows.filter(m => m.day !== day));
-          else if (meetings.length < 60) { const meeting = { day, ...defaults, room: roomId }; initialMeetings.current.set(day, meeting); editMeetings(rows => [...rows, meeting]); } else setError(copy.limit);
+          else if (meetings.length < 60) { const meeting = { day, ...defaults, teacher: defaultTeacherEdited.current ? defaults.teacher : (classTeacherAt(row, day) ?? ''), room: roomId }; initialMeetings.current.set(day, meeting); editMeetings(rows => [...rows, meeting]); } else setError(copy.limit);
         }} />
         <section aria-labelledby={`${id}-selected`}><h3 id={`${id}-selected`} aria-live="polite">{copy.selected(meetings.length)}</h3>
           {!meetings.length && <p>{copy.empty}</p>}
