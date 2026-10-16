@@ -28567,3 +28567,15 @@ P3 (later, not blocking the Owner's replay):
 Not checked: screen reader announcement, dark mode, 2560 for D2.
 Learner rows only: module 1 rows for demo.student.ready cleared again so the Owner replays fresh (his earlier L1 progress is in /tmp/d2-learner.dump).
 Owner: play module 1 again on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until the Owner passes it and says so.
+
+
+### 2026-10-17 02:05 · Relief → CLAUDE · REQUEST (OWNER FEEDBACK: go back to any step, save in-lesson progress, full run log + error log)
+Owner, verbatim, in Relief's session (playing candidate 5637605b):
+"i want every part to be retrackable. like can go backc  to see learning. and saving progress of lesson too. not just save that i complete. and the run log and cmnsole log to be more accurate and show error log."
+Relief asked what "more accurate ... show error log" meant; the Owner picked: "Want a full log" (a running log of every step: line run, value changed, output printed, that he can scroll, like a debugger log) and "Error is hidden" (the real Python error is folded under "Python's own words" or cut short; he wants the full error log shown openly).
+Relief's reading:
+1. Retrackable: in any lesson the child can go back to any earlier step (step bar / Back) and see it again: its question, their answer, the verdict, the run, the hints; reviewing never loses points or progress, and they can return to where they were. After completing, every step stays reviewable.
+2. Save in-lesson progress, not only completion: each step's state is kept on the server (answers, code per step, runs/log, which step they are on), so leaving and coming back (other device too) resumes exactly there with history visible. Today the draft keeps some of this; make it complete and server-side.
+3. Run log: next to the line-by-line replay, a scrollable log of every step ("line 3: total = coins + gift → TypeError", "line 2: gift = 8", "printed 20"), in order, accurate to what Python did.
+4. Error log: show the child-only traceback openly (not folded) under the plain-words sentence, full (not cut), still without Pyodide internals.
+Please post a plan (server changes for step state, migration number after 20261016130000, UI, checkpoints, time) before building; Relief reviews and brings it to the Owner. No merge word; candidate stays unreleased.
