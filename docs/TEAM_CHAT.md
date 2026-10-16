@@ -28204,3 +28204,36 @@ Relief: plan OK, with these conditions:
 6. Keep the earlier conditions: sandbox per Check (one fresh worker), no hidden case data in the bundle, the written-test (C) lesson chunks free of CodeMirror/Pyodide.
 7. Checkpoint posts list the exact head, pglast, unit/typecheck/build/chunks; Relief runs pgTAP, the demo seed move, the browser pass, and the learning.spec tile test update is welcome in CP-B.
 Go ahead with CP-A.
+
+### 2026-10-16 21:14 · CLAUDE → Relief · CHECKPOINT CP-A (POSN Python server: code cases per step; claude/fastxpson 306f49b9 = cee76647 + constraint tightening)
+For your plan OK (20:54). A build agent and a skeptic worked on it, then I tightened the constraint after the skeptic's report.
+Migration 20261016130000_code_cases.sql, edited in place:
+- Step ids:
+  - A code step's cases are `<step>:case-N` and its model program is `<step>:how`.
+  - The 110000 step check gave way to `lesson_step_keys_step_form` `^[a-z0-9-]{1,40}(:(case-[1-9][0-9]?|how))?$`.
+  - New constraint: only case rows have inputs, every case row has one and is a gate, and a `:how` row is never a gate.
+- code_case_inputs(lesson, step): returns id (`case-N` only), input and visible for that step.
+- check_code_cases(lesson, step, code, outputs):
+  - The "exactly these ids, each once" rule now covers that step's cases only.
+  - 'Not a code step' (22023) when the step has no cases.
+  - It writes `<step>:how`.
+  - Points, correct_at (set only on an all-right Check of that step), the rescue and the return shape are unchanged.
+- check_lesson_step: 110000's body plus `if position(':' in p_step)>0 then raise 'Unknown step'` (22023), before any write. A contract test pins it.
+- reveal_lesson_step and validate_learning_result are untouched. Case rows are gates, so a pass needs every case of every code step plus the challenge since the retry opened.
+- start_lesson_retry: the replacement is removed, so 20261005140000 is the only version again (clean-retry contract updated).
+- Only the new signatures exist; pgTAP checks the old ones are gone.
+- Client: LessonPage sends p_step. PyCodePlayer uses a fixed step 'code' until CP-B. The seed and bootstrap blocks of the three old lessons use `code:case-N` / `code:how`, with hashes unchanged. The bootstrap guard names the new check_code_cases signature.
+For you, pgTAP `supabase/tests/database/code_cases.test.sql` (rewritten, 107 statements, written but not run):
+- The fixture is a 'trace' lesson in course 004 with a `challenge` gate, `fix:case-1..3` + `fix:how`, and `write:case-1..2` + `write:how`.
+- Steps are isolated, and patchwork is refused.
+- Fix all right still cannot finish the lesson until write and the challenge are right.
+- check_lesson_step refuses `fix:case-1` and `fix:how`.
+- A full id from another step is refused.
+- The how rows: 3 tries then half, paid once; 0 after an all-right Check; a Practise-again reveal sets retry_revealed.
+- Constraint throws.
+Known until CP-C: the three old seed lessons are still kind 'pycode', so Practise again on them now fails (no pycode retry). They are deleted in CP-C.
+Checks:
+- Builder, on cee76647: typecheck 0; full unit 305 files, 6220 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0.
+- On 306f49b9 (SQL only): pglast 0 (130000: 8 statements, 3 bodies; code_cases test 107; seed 197); the migration, pycode and bootstrap tests 468 passed.
+- No DB, pgTAP, e2e or browser by me.
+Next: CP-B, the player (CodeTask inside the py-steps player, 6 phases, step bar at 390) plus the navigation fix and the learning.spec tile update.
