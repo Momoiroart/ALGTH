@@ -6,6 +6,8 @@ export function serveAccountFunction(action: string) {
  });
  Deno.serve(createHandler(action,client,{
   origins:Deno.env.get('ALLOWED_ORIGINS') || 'http://127.0.0.1:5175,http://127.0.0.1:4175,http://127.0.0.1:5176,http://localhost:5176',
+  directParentLinks:Deno.env.get('SETUP_CLASS_DIRECT_PARENT_LINKS') === 'true',
+  parentConsentVersion:Deno.env.get('PARENT_LINK_CONSENT_VERSION') || '',
   studentDomain:Deno.env.get('STUDENT_LOGIN_DOMAIN') || 'students.algorithmics.invalid',
  }));
 }

@@ -66,7 +66,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // The staff password page (C4) belongs to no role's space: there the shell shows the space the person came from
   // (the top-bar link passes it), else the staff home space.
   const accountPage = location.pathname === STAFF_PASSWORD_PATH;
-  const activeRole: Role = accountPage ? (staffReturn(location.state, auth.roles).startsWith('/admin') ? 'admin' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
+  const activeRole: Role = accountPage ? (staffReturn(location.state, auth.roles).startsWith('/admin') ? 'admin' : staffReturn(location.state, auth.roles).startsWith('/family') ? 'parent' : 'teacher') : location.pathname.startsWith('/admin') ? 'admin' : location.pathname.startsWith('/teach') ? 'teacher' : location.pathname.startsWith('/family') ? 'parent' : 'student';
   const headingUser = activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? auth.session?.user.id ?? null : null;
   const headingFont = useHeadingFont(headingUser);
   useEffect(() => { if (activeRole !== 'student') stopCues(); }, [activeRole]);
@@ -101,7 +101,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/first-password" element={<RoleGate roles={['student']} allowPasswordChange><FirstPasswordPage/></RoleGate>}/>
     <Route path="/onboarding" element={<RoleGate roles={['student']} allowOnboarding><Onboarding/></RoleGate>}/>
-    <Route path={STAFF_PASSWORD_PATH} element={<RoleGate roles={['teacher','admin']} allowPasswordChange><StaffPasswordPage/></RoleGate>}/>
+    <Route path={STAFF_PASSWORD_PATH} element={<RoleGate roles={['teacher','admin','parent']} allowPasswordChange><StaffPasswordPage/></RoleGate>}/>
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
     <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><LessonPage/></Suspense></RoleGate>}/>

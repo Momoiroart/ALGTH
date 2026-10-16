@@ -1,3 +1,4 @@
+import { setupClass } from './setup-class.mjs';
 import { ApiError, requireValue, text, uuid, username, password, weakReasons, email, secret, hash, boundedJson, cors, NOLOGIN_EMAIL_DOMAIN, inEmailDomain, cardPassword, discardedPassword } from './auth-core.mjs';
 const checked = result => { if (result.error) throw new ApiError(409, 'operation_failed'); return result.data; };
 // True only when Auth answers that the user does not exist (a lookup failure is not proof of anything).
@@ -73,7 +74,10 @@ export function createHandler(action, client, settings) {
     return target;
    };
    let result={ok:true};
-   if(action==='change-student-password') {
+   if(action==='setup-class') {
+    requireValue(admin,403,'admin_required');
+    result=await setupClass(client,actor,body,settings);
+   } else if(action==='change-student-password') {
     requireValue(roles.includes('student'),403,'student_required');
     const student=checked(await client.from('student_profiles').select('user_id,org_id').eq('user_id',user.id).eq('org_id',actor.org_id).single());
     requireValue(student?.user_id===user.id,403,'student_required');

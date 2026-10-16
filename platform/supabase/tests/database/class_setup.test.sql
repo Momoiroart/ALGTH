@@ -1,0 +1,71 @@
+-- P4 synthetic setup: Relief runs this file; everything rolls back.
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path=public,extensions,pg_catalog;
+select no_plan();
+create function pg_temp.k(n int) returns uuid language sql immutable as $$ select ('87161000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
+insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic setup school'),(pg_temp.k(2),'Synthetic other school');
+insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ select pg_temp.k(n),'authenticated','authenticated','setup-'||n||'@example.test',now(),'{}','{}',now(),now() from generate_series(3,8) n;
+insert into public.profiles(id,org_id,display_name,status)
+ select pg_temp.k(n),case when n=8 then pg_temp.k(2) else pg_temp.k(1) end,'Synthetic person '||n,case when n=7 then 'frozen' else 'active' end from generate_series(3,8) n;
+insert into public.user_roles(user_id,org_id,role) values
+ (pg_temp.k(3),pg_temp.k(1),'admin'),(pg_temp.k(4),pg_temp.k(1),'teacher'),(pg_temp.k(5),pg_temp.k(1),'parent'),
+ (pg_temp.k(6),pg_temp.k(1),'student'),(pg_temp.k(7),pg_temp.k(1),'parent'),(pg_temp.k(8),pg_temp.k(2),'parent');
+insert into public.student_profiles(user_id,org_id,username) values(pg_temp.k(6),pg_temp.k(1),'setup.existing');
+create function pg_temp.cls(n int,platform text default 'ours') returns jsonb language sql as $$
+ select jsonb_build_object('id',pg_temp.k(n),'name','Synthetic class '||n,'teacher_id',pg_temp.k(4),'code','setup-'||n,'branch','Samyan','learning_platform',platform,'starts_on',null,'ends_on',null) $$;
+select ok(not has_function_privilege('authenticated','public.begin_class_setup(uuid,uuid,text,uuid,jsonb)','execute'),'browser cannot claim a service setup');
+select ok(not has_function_privilege('anon','public.class_setup_account(uuid,uuid,uuid,text,text,boolean)','execute'),'anonymous account lookup forbidden');
+select ok(not has_table_privilege('authenticated','public.class_setup_rows','select'),'private setup ownership rows not exposed to browser');
+select ok((select relrowsecurity from pg_class where oid='public.class_setup_requests'::regclass),'requests have RLS');
+select ok((select relrowsecurity from pg_class where oid='public.class_setup_rows'::regclass),'rows have RLS');
+select throws_ok($$select public.preflight_class_setup(pg_temp.k(4),pg_temp.k(10),repeat('a',64),pg_temp.cls(11),'[]')$$,'42501','Admin required','teacher cannot preflight');
+select is(public.preflight_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.cls(11),jsonb_build_array(jsonb_build_object('row_id',pg_temp.k(20),'email','setup-6@example.test','key','pupil:'||pg_temp.k(20)::text,'parent',false)))#>>'{rows,0,code}','username_unavailable','existing pupil identity is not adopted');
+select is((select count(*) from public.class_setup_requests),0::bigint,'preflight conflict creates no receipt');
+select is((select count(*) from public.classes where id=pg_temp.k(11)),0::bigint,'preflight conflict creates no class');
+select is(public.preflight_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.cls(11),jsonb_build_array(jsonb_build_object('row_id',pg_temp.k(20),'email','setup-8@example.test','key','parent:any','parent',true)))#>>'{rows,0,code}','parent_unavailable','other-school parent is not exposed or adopted');
+select lives_ok($$select public.begin_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.k(12),pg_temp.cls(11))$$,'admin starts setup');
+select throws_ok($$select public.begin_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.k(13),pg_temp.cls(11))$$,'55P03','Setup busy','second worker cannot share a live lease');
+select throws_ok($$select public.preflight_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('b',64),pg_temp.cls(11),'[]')$$,'40001','Setup changed','changed request hash refused');
+select is(public.class_setup_account(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),'setup-5@example.test','parent:any',true)->>'created','false','existing eligible parent is reusable without new credentials');
+select throws_ok($$select public.class_setup_account(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),'setup-4@example.test','parent:any',true)$$,'42501','Account not eligible','staff may not become parents');
+select throws_ok($$select public.class_setup_account(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),'setup-7@example.test','parent:any',true)$$,'42501','Account not eligible','frozen parent rejected');
+-- Auth creation is mocked only by synthetic auth.users rows, as in existing account tests.
+insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ values(pg_temp.k(30),'authenticated','authenticated','setup.new@students.example.test',now(),jsonb_build_object('class_setup_request',pg_temp.k(10)::text,'class_setup_actor',pg_temp.k(3)::text,'class_setup_org',pg_temp.k(1)::text,'class_setup_key','pupil:'||pg_temp.k(20)::text),'{}',now(),now());
+select is(public.class_setup_account(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),'setup.new@students.example.test','pupil:'||pg_temp.k(20)::text,false)->>'user_id',pg_temp.k(30)::text,'lost Auth reply is recovered by ownership metadata');
+select throws_ok($$select public.class_setup_account(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),'setup.new@students.example.test','pupil:another',false)$$,'42501','Account not eligible','email alone never establishes ownership');
+select lives_ok($$select public.finish_class_setup_row(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),pg_temp.k(20),pg_temp.k(30),'Synthetic new pupil','setup.new',pg_temp.k(5),'parent:any','synthetic-v1')$$,'creates pupil and links existing parent atomically');
+select is((select count(*) from public.class_members where class_id=pg_temp.k(11) and student_id=pg_temp.k(30)),1::bigint,'one pupil membership');
+select is((select count(*) from public.guardian_links where guardian_id=pg_temp.k(5) and student_id=pg_temp.k(30)),1::bigint,'one guardian link');
+select lives_ok($$select public.finish_class_setup_row(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),pg_temp.k(20),pg_temp.k(30),'Synthetic new pupil','setup.new',pg_temp.k(5),'parent:any','synthetic-v1')$$,'same row replays without inserting duplicates');
+select is((select count(*) from public.audit_log where action='parent.direct_linked' and entity_id=pg_temp.k(30)::text),1::bigint,'retry does not duplicate direct-link audit');
+select is((select detail->>'consent_version' from public.audit_log where action='parent.direct_linked' and entity_id=pg_temp.k(30)::text),'synthetic-v1','approved consent version is recorded');
+select public.end_class_setup(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12));
+select is(public.begin_class_setup(pg_temp.k(3),pg_temp.k(10),repeat('a',64),pg_temp.k(13),pg_temp.cls(11))#>>'{rows,0,parent_status}','existing','lost complete response is replayable');
+select throws_ok($$select public.class_setup_account(pg_temp.k(3),pg_temp.k(10),pg_temp.k(12),'setup-5@example.test','parent:any',true)$$,'40001','Setup lease expired','old worker loses authority after lease replacement');
+-- A roster-only pupil remains banned and username-free, but can have the specifically receipted parent.
+select public.begin_class_setup(pg_temp.k(3),pg_temp.k(40),repeat('c',64),pg_temp.k(42),pg_temp.cls(41,'algonova'));
+insert into auth.users(id,aud,role,email,banned_until,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ values(pg_temp.k(50),'authenticated','authenticated',pg_temp.k(51)::text||'@nologin.algorithmics.invalid',now()+interval '100 years',
+ jsonb_build_object('account_kind','nonlogin','class_setup_request',pg_temp.k(40)::text,'class_setup_actor',pg_temp.k(3)::text,'class_setup_org',pg_temp.k(1)::text,'class_setup_key','pupil:'||pg_temp.k(51)::text),'{}',now(),now());
+insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
+ values(pg_temp.k(52),'authenticated','authenticated','setup.new.parent@example.test',now(),
+ jsonb_build_object('class_setup_request',pg_temp.k(40)::text,'class_setup_actor',pg_temp.k(3)::text,'class_setup_org',pg_temp.k(1)::text,'class_setup_key','parent:new'),'{}',now(),now());
+select lives_ok($$select public.finish_class_setup_row(pg_temp.k(3),pg_temp.k(40),pg_temp.k(42),pg_temp.k(51),pg_temp.k(50),'Synthetic roster pupil',null,pg_temp.k(52),'parent:new','synthetic-v1')$$,'receipted no-login parent link succeeds');
+select is((select must_change_password from public.profiles where id=pg_temp.k(52)),true,'new parent must change the temporary password');
+select is((select must_change_password from public.profiles where id=pg_temp.k(5)),false,'existing parent password flag remains unchanged');
+select is((select status from public.profiles where id=pg_temp.k(50)),'roster_only','no login is granted to the pupil');
+select is((select username from public.student_profiles where user_id=pg_temp.k(50)),null::text,'no-login username remains null');
+select ok(public.is_nologin_auth_user(pg_temp.k(50)),'no-login Auth ban is preserved');
+select throws_ok($$insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values(pg_temp.k(1),pg_temp.k(7),pg_temp.k(50),now())$$,'42501','Login not available','no-login child cannot receive an unrelated unreceipted link');
+-- Parent self-service extends only eligibility. Existing staff checks/locks/rate limiting stay unchanged.
+select is(public.own_password_staff_org(pg_temp.k(5)),pg_temp.k(1),'active parent eligible for own password');
+select is(public.own_password_staff_org(pg_temp.k(7)),null::uuid,'frozen parent cannot change password');
+select is(public.own_password_staff_org(pg_temp.k(6)),null::uuid,'student cannot use adult own-password path');
+select is(public.own_password_staff_org(pg_temp.k(8)),pg_temp.k(2),'other-school parent resolves only its own school');
+select is(public.own_password_staff_org(pg_temp.k(4)),pg_temp.k(1),'teacher eligibility unchanged');
+select is(public.own_password_staff_org(pg_temp.k(3)),pg_temp.k(1),'admin eligibility unchanged');
+select * from finish();
+rollback;

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, useLocation } from 'react-router';
 import { LockKeyhole, LogOut } from 'lucide-react';
-import { STAFF_PASSWORD_PATH, heldWhileSaving, isStaff, locationPath, staffPasswordStep, useAuth, useAuthCopy } from '../auth/AuthProvider';
+import { STAFF_PASSWORD_PATH, heldWhileSaving, canChangeOwnPassword, locationPath, staffPasswordStep, useAuth, useAuthCopy } from '../auth/AuthProvider';
 import { RoleSwitcher } from './RoleSwitcher';
 import '../auth/auth.css';
 
@@ -17,7 +17,7 @@ export function AccountControls() {
   // focus; P3 #9). Before migration 20260930050000 (no flag column) there is no password change to offer. A forced change
   // on its way still counts as the forced step (Relief's 09:18 P3 #4), so the switcher never comes back before its result.
   const flagged = staffPasswordStep(auth);
-  const passwordLink = isStaff(auth.roles) && auth.profile?.status === 'active' && !flagged && auth.passwordChangeAvailable !== false;
+  const passwordLink = canChangeOwnPassword(auth.roles) && auth.profile?.status === 'active' && !flagged && auth.passwordChangeAvailable !== false;
   const linkState = location.pathname === STAFF_PASSWORD_PATH ? location.state : { from: locationPath(location), back: true };
   const saving = auth.passwordSaving === true;
   return <div className="account-controls">{!flagged && <RoleSwitcher/>}{passwordLink && <NavLink className="account-password" to={STAFF_PASSWORD_PATH} state={linkState} title={t.changePassword} {...heldWhileSaving(saving)}><LockKeyhole size={18} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}<button className="account-signout" disabled={busy} aria-disabled={saving || undefined} onClick={async () => { if (saving) return; setBusy(true); setError(false); try { await auth.signOut(); } catch { setError(true); } finally { setBusy(false); } }}><LogOut size={18} aria-hidden="true" />{t.signOut}</button>{error && <p role="alert">{t.signOutRetry}</p>}</div>;

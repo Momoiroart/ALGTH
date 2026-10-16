@@ -110,11 +110,11 @@ export function createOwnPasswordHandler(client, settings) {
       const current = body.current_password, next = body.new_password;
       requireValue(typeof current === 'string' && typeof next === 'string' && current.length > 0 && bytes(current) <= MAX_PASSWORD_BYTES);
 
-      // 2. Staff only: students keep change-student-password (their teachers reset them); parents have no week-1 login.
+      // 2. Adult accounts only. Students retain their separate password flow.
       const actor = checked(await client.from('profiles').select('id,org_id,status').eq('id', user.id).single());
       requireValue(actor?.status === 'active', 403, 'active_account_required');
       const roles = checked(await client.from('user_roles').select('role').eq('user_id', user.id).eq('org_id', actor.org_id)).map(row => row.role);
-      requireValue(roles.includes('teacher') || roles.includes('admin'), 403, 'staff_required');
+      requireValue(roles.includes('teacher') || roles.includes('admin') || roles.includes('parent'), 403, 'staff_required');
       // 3. Phase 2 TOTP: a person with a verified factor changes the password only from an aal2 session.
       const verifiedFactor = Array.isArray(user.factors) && user.factors.some(factor => factor?.status === 'verified');
       requireValue(!verifiedFactor || tokenClaims(token).aal === 'aal2', 403, 'mfa_required');

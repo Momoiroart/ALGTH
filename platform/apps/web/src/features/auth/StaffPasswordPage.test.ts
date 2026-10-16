@@ -144,8 +144,8 @@ describe('"Change my password" in the top bar', () => {
         expect(html).toContain('class="auth-role-switcher"');
       }
     });
-    it(`${locale}: is hidden while the card password is still to be replaced, and for pupils, parents and paused accounts`, () => {
-      for (const state of [{ roles: ['teacher'], flagged: true }, { roles: ['admin'], flagged: true }, { roles: ['student'], flagged: false }, { roles: ['parent'], flagged: false }, { roles: ['teacher'], flagged: false, status: 'frozen' }] as const) {
+    it(`${locale}: is hidden while the card password is still to be replaced, and for pupils and paused accounts`, () => {
+      for (const state of [{ roles: ['teacher'], flagged: true }, { roles: ['admin'], flagged: true }, { roles: ['student'], flagged: false }, { roles: ['parent'], flagged: true }, { roles: ['teacher'], flagged: false, status: 'frozen' }] as const) {
         vi.restoreAllMocks(); mockAuth(locale, { ...state, roles: [...state.roles] });
         const html = render(AccountControls, '/teach');
         expect(html, JSON.stringify(state)).not.toContain('account-password');
@@ -155,6 +155,23 @@ describe('"Change my password" in the top bar', () => {
       }
     });
   }
+});
+
+describe('parent self-service password access',()=>{
+  afterEach(()=>vi.restoreAllMocks());
+  for(const [locale,t] of copies) it(`${locale}: parents have forced first change and later self-service without staff access`,()=>{
+    mockAuth(locale,{roles:['parent'],flagged:true});
+    expect(auth.isStaff(['parent'])).toBe(false);
+    expect(auth.needsStaffPassword(auth.useAuth().profile,['parent'])).toBe(true);
+    expect(render(StaffPasswordPage)).toContain(t.staffForcedTitle);
+    expect(render(StaffPasswordPage)).not.toContain('staff-password-cancel');
+    vi.restoreAllMocks();mockAuth(locale,{roles:['parent'],flagged:false});
+    expect(render(AccountControls,'/family')).toContain('href="/account/password"');
+    expect(render(StaffPasswordPage)).toContain('href="/family"');
+    expect(auth.staffReturn({from:'/family?child=synthetic#progress'},['parent'])).toBe('/family?child=synthetic#progress');
+    expect(auth.staffReturn({from:'/admin'},['parent'])).toBe('/family');
+    expect(auth.staffReturn({from:'/family-extra'},['parent'])).toBe('/family');
+  });
 });
 
 describe('Sign out while a staff password change is on its way (Relief\'s P3 #9)', () => {

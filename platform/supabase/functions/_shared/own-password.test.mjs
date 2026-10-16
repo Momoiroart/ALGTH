@@ -161,13 +161,26 @@ test('a malformed body is refused after getUser and before any read', async () =
   }
 });
 
-test('only an active teacher or admin: frozen, student, parent and no-role accounts stop before the gate', async () => {
+test('only an active adult: frozen, student and no-role accounts stop before the gate', async () => {
   let f = fixture({ status: 'frozen' }); let r = await run(f);
   assert.deepEqual([r.status, r.body], [403, { error: 'active_account_required' }]); assert.deepEqual(names(f.calls), ['getUser', 'from']);
-  for (const roles of [['student'], ['parent'], []]) {
+  for (const roles of [['student'], []]) {
     f = fixture({ roles }); r = await run(f);
     assert.deepEqual([r.status, r.body], [403, { error: 'staff_required' }], roles.join()); assert.deepEqual(names(f.calls), ['getUser', 'from', 'from']);
   }
+});
+
+test('parents use the same current-password verification, gate, update and completion sequence as staff', async () => {
+  const parent=fixture({roles:['parent']}),teacher=fixture();
+  assert.equal((await run(parent)).status,200);assert.equal((await run(teacher)).status,200);
+  assert.deepEqual(names(parent.calls),names(teacher.calls));
+  const wrong=fixture({roles:['parent'],passwords:{}});
+  assert.deepEqual((await run(wrong)).body,{error:'current_password_incorrect'});
+  assert.ok(names(wrong.calls).includes('own_password_refused'));assert.ok(!names(wrong.calls).includes('update'));
+  const blocked=fixture({roles:['parent'],gate:gateReply({allowed:false})});
+  assert.equal((await run(blocked)).status,429);assert.ok(!names(blocked.calls).includes('signIn'));
+  const frozen=fixture({roles:['parent'],status:'frozen'});
+  assert.equal((await run(frozen)).status,403);assert.ok(!names(frozen.calls).includes('own_password_gate'));
 });
 
 test('a verified MFA factor needs an aal2 session (Phase 2 TOTP)', async () => {

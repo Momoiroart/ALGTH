@@ -1,0 +1,59 @@
+import { useId } from 'react';
+import { useAuth } from '../auth/AuthProvider';
+import { classSetupEn } from '../../i18n/class-setup.en';
+import { classSetupTh } from '../../i18n/class-setup.th';
+import { newSetupPupil, type SetupPupil, type SetupRequest, type SetupResult } from './classSetup';
+
+export const useClassSetupCopy = () => useAuth().locale === 'en' ? classSetupEn : classSetupTh;
+const target = { minHeight: 44 };
+const cards = { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))', gap: 16 };
+
+export function SetupPupils({ rows, onChange, platform, disabled, consent, onConsent }: {
+  rows: SetupPupil[]; onChange: (rows: SetupPupil[]) => void; platform: string; disabled: boolean;
+  consent: boolean; onConsent: (value: boolean) => void;
+}) {
+  const copy = useClassSetupCopy(), id = useId();
+  const update = (rowId: string, field: keyof SetupPupil, value: string) => onChange(rows.map(row => row.row_id === rowId ? { ...row, [field]: value } : row));
+  return <section aria-labelledby={`${id}-heading`}><h3 id={`${id}-heading`}>{copy.pupils}</h3><p>{copy.optional}</p>
+    {platform !== 'ours' && <p className="ops-muted">{copy.noLogin}</p>}
+    <p className="ops-muted" id={`${id}-parent-help`}>{copy.parentHelp}</p>
+    <div style={cards}>{rows.map((row,index) => <fieldset key={row.row_id} disabled={disabled} className="ops-panel" style={{ minWidth: 0 }}>
+      <legend>{copy.pupil(index+1)}</legend>
+      <label className="ops-field">{copy.name}<input style={target} autoComplete="off" value={row.display_name} maxLength={100} required onChange={event => update(row.row_id,'display_name',event.target.value)}/></label>
+      {platform === 'ours' && <label className="ops-field">{copy.username}<input style={target} autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.username} minLength={3} maxLength={40} required aria-describedby={`${id}-${row.row_id}-username`} onChange={event => update(row.row_id,'username',event.target.value)}/><small id={`${id}-${row.row_id}-username`}>{copy.usernameHelp}</small></label>}
+      <label className="ops-field">{copy.parentEmail}<input style={target} type="email" autoComplete="off" autoCapitalize="none" spellCheck={false} value={row.parent_email} maxLength={254} aria-describedby={`${id}-parent-help`} onChange={event => update(row.row_id,'parent_email',event.target.value)}/></label>
+      <button type="button" style={target} aria-label={`${copy.remove} · ${copy.pupil(index+1)}${row.display_name ? ` · ${row.display_name}` : ''}`} onClick={() => onChange(rows.filter(item => item.row_id !== row.row_id))}>{copy.remove}</button>
+    </fieldset>)}</div>
+    <button type="button" style={target} disabled={disabled || rows.length >= 25} onClick={() => onChange([...rows,newSetupPupil()])}>{copy.add}</button>
+    {rows.length >= 25 && <p role="status">{copy.limit}</p>}
+    {rows.some(row => row.parent_email.trim()) && <label style={{ display: 'flex', gap: 12, alignItems: 'center', minHeight: 44, marginTop: 12 }}><input type="checkbox" disabled={disabled} checked={consent} onChange={event => onConsent(event.target.checked)}/><span>{copy.consent}</span></label>}
+  </section>;
+}
+
+export function SetupResults({ request, result, onContinue }: { request: SetupRequest; result: SetupResult; onContinue: () => void }) {
+  const copy = useClassSetupCopy(), id = useId();
+  const parentEmails = [...new Set(request.pupils.map(row => row.parent_email.trim().toLowerCase()).filter(Boolean))];
+  return <section aria-labelledby={`${id}-heading`}><h3 id={`${id}-heading`}>{copy.results}</h3><p className="ops-flag">{copy.secure}</p>
+    <div style={cards}>{request.pupils.map((pupil,index) => {
+      const row = result.rows.find(item => item.row_id === pupil.row_id);
+      const complete = row?.status === 'complete';
+      const failure = row?.code && Object.hasOwn(copy.errors,row.code) ? copy.errors[row.code as keyof typeof copy.errors] : copy.errors.unknown;
+      return <article key={pupil.row_id} className="ops-panel" style={{ minWidth: 0, overflowWrap: 'anywhere' }}><h4>{copy.pupil(index+1)} · {pupil.display_name}</h4><p><strong>{complete ? copy.done : row?.status === 'failed' ? copy.failed : copy.pending}</strong></p>
+        {!complete && <p>{failure}</p>}
+        {row?.student_id && request.class.learning_platform === 'ours' && <><h5>{copy.studentAccounts}</h5><dl><dt>{copy.username}</dt><dd>{pupil.username}</dd><dt>{copy.password}</dt><dd><code>{pupil.temporary_password}</code></dd></dl><p>{copy.studentChange}</p></>}
+        {request.class.learning_platform !== 'ours' && <p>{copy.rosterOnly}</p>}
+        {row?.parent_status === 'failed' && <p>{copy.parentNotLinked}</p>}
+      </article>;
+    })}</div>
+    {!!parentEmails.length && <><h4>{copy.parents}</h4><div style={cards}>{parentEmails.map(email => {
+      const pupils = request.pupils.filter(pupil => pupil.parent_email.trim().toLowerCase() === email);
+      const created = pupils.find(pupil => result.rows.some(row => row.row_id === pupil.row_id && row.parent_status === 'created'));
+      const existing = pupils.some(pupil => result.rows.some(row => row.row_id === pupil.row_id && row.parent_status === 'existing'));
+      return <article key={email} className="ops-panel" style={{ minWidth: 0, overflowWrap: 'anywhere' }}><h5>{email}</h5>
+        {created ? <><dl><dt>{copy.email}</dt><dd>{email}</dd><dt>{copy.password}</dt><dd><code>{created.parent_password}</code></dd></dl><p>{copy.parentChange}</p></> : existing ? <p>{copy.existingParent}</p> : <p>{copy.parentNotLinked}</p>}
+      </article>;
+    })}</div></>}
+    {!result.ok && <p>{copy.partialHelp}</p>}
+    {result.ok ? <button type="button" style={target} onClick={onContinue}>{copy.continue}</button> : <a style={target} href={`/admin/classes?class=${encodeURIComponent(result.class_id)}`} target="_blank" rel="noopener noreferrer">{copy.continuePartial}</a>}
+  </section>;
+}
