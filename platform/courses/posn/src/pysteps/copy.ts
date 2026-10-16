@@ -50,6 +50,10 @@ export const pyCopy = {
     },
     codeHints: 'Hints (free: they do not change your points)', hintSkeleton: 'Hint 2: a plan with blanks',
     skeletonHow: 'Replace each ___ with your own code. The plan does not run until every ___ is filled.',
+    // E2: going back to a step done, answering it again (practice only) and the last round.
+    stepBack: 'Previous step', lookingBack: 'Looking back: this step is already done.', backToNow: 'Back to where I was',
+    answerAgain: 'Answer again', againNote: 'Practice only: your points stay as they are.', lookBack: 'Look back through the lesson',
+    seePrev: 'See my last round', prevNote: 'Your last round · read only', reviewCases: '{x} of {y} tests were right',
     why: {
       textNumber: 'This line does maths or a comparison with text and a number. input() gives text, so turn it into a number with int() first.',
       name: 'Python does not know the box {name} yet. Check the spelling, and give it a value before this line uses it.',
@@ -104,6 +108,9 @@ export const pyCopy = {
     },
     codeHints: 'คำใบ้ (ใช้ได้ฟรี ไม่ลดคะแนน)', hintSkeleton: 'คำใบ้ 2: แผนโปรแกรมแบบเว้นช่อง',
     skeletonHow: 'แทนที่ ___ แต่ละช่องด้วยโค้ดที่เขียนเอง แผนนี้จะรันได้เมื่อเติม ___ ครบทุกช่อง',
+    stepBack: 'ข้อก่อนหน้า', lookingBack: 'กำลังดูย้อนหลัง: ข้อนี้ทำเสร็จแล้ว', backToNow: 'กลับไปข้อที่ทำอยู่',
+    answerAgain: 'ตอบอีกครั้ง', againNote: 'ตอบใหม่เพื่อฝึกเท่านั้น คะแนนเดิมไม่เปลี่ยน', lookBack: 'ย้อนดูบทเรียนอีกครั้ง',
+    seePrev: 'ดูรอบที่แล้ว', prevNote: 'รอบที่แล้ว · ดูอย่างเดียว', reviewCases: 'ถูก {x} จาก {y} ชุด',
     why: {
       textNumber: 'บรรทัดนี้นำข้อความกับตัวเลขมาคำนวณหรือเปรียบเทียบกัน ซึ่งทำไม่ได้ input() ให้ค่าเป็นข้อความ จึงต้องแปลงเป็นตัวเลขด้วย int() ก่อน',
       name: 'Python ยังไม่รู้จักกล่อง {name} ลองตรวจการสะกด และใส่ค่าให้กล่องนี้ก่อนบรรทัดนี้จะใช้',

@@ -95,7 +95,7 @@ describe('the coding-lesson build checks (demo lesson, a JS stand-in for CPython
 describe('a code step in the step player (CP-B; B4 P2: the Meadow covered the feedback at 1440)', () => {
   it('CodeTask sits inside .py-task, so no part of it flows under the sticky scene from 1024 up; the old pc-player rules are gone', () => {
     const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
-    const task = player.indexOf('<div className="py-task">');
+    const task = player.indexOf('<div className="py-task"');
     expect(task).toBeGreaterThan(0);
     expect(player.indexOf('<CodeTask ', task)).toBeGreaterThan(task);
     expect(readFileSync(new URL('./pycode/pycode.css', import.meta.url), 'utf8')).not.toContain('.pc-player');
