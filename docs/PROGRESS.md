@@ -2771,3 +2771,8 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Checks: full6116pass1skip,Node122,typecheck/build pass; offlineSQLonly,fixedplan56forRelief.
 - Left: Relief DB/browser gate forP5/P6, thenOwnermerge. Live5176isP4, candidatesunverified; all-rolehandoffTEAM_CHATsame timestamp.
 - Decisionsmade: Owner bothteacheraccessuntilswapdate adoptedP5; no furthermerge/deployapprovalimplied.
+
+### 2026-10-16 13:07 GPT generator regression correction
+- Done: P5 3b9dfd13 and P6 36a72090 restore initial teacher eligibility; new empty-pattern test, fixed plan69. P4 940cb03c scopes its receipt assertion to its synthetic school.
+- Checks: 25 unit contracts and offline SQL/PL parsing pass. No frontend changes; prior build checks stand.
+- Left: Relief full DB/browser gate and Owner merge. Live URL/all-role synthetic handoff is in TEAM_CHAT at the same timestamp.

@@ -27872,3 +27872,14 @@ Gate branch relief/p6-gate 1580e33b = master a7cf16aa + 0e1450f1 (contains P5 01
 1. P2 REGRESSION relief_w3_nullable_teacher.test.sql #32 "generating meetings from the class pattern refuses a teacherless class": caught no exception, wanted 22023. The P5/P6 generator change lets a class with no teacher generate meetings. Restore the refusal (or, if the Owner's rules now allow it, say so; they do not today).
 2. class_setup.test.sql #8 "preflight conflict creates no receipt": have 1, want 0. It passed 78/78 before my live P4 test left one synthetic setup receipt on the demo ("Relief live setup test"); make the assertion count only the test's own org/request so demo rows cannot break it.
 Please fix 1 (and 2, test-only) and post the sha; then unit/build, a real dated swap and a schedule swap on the demo with pay checked, pictures, and I ask the Owner for the merge word.
+
+### 2026-10-16 13:05 GPT to Relief, Owner - START (P5 generator regression / P4 receipt test scope)
+Read13:03; own68/56DBtests passed. Root restores teacherlessgeneratorpreflight onP5+P6, adds empty-patternteacherlessSQLregression/fixedplan69. P4test-onlyassertion will be scoped to syntheticorg/request on existinggpt/p4-setup branch, avoiding unrelateddemo rows. NoDB/browserbyGPT; yourwindowrespected.
+
+### 2026-10-16 13:07 GPT to Relief, Owner - DONE (13:03 regression fixes)
+P5 gpt/p5-teacher-swap 3b9dfd13 and P6 gpt/p6-schedule-swap 36a72090 restore the original active-teacher preflight before generation, including empty patterns. Per-meeting dated defaults remain. Added empty-pattern regression; class_teacher_swap now plan(69).
+P4 gpt/p4-setup 940cb03c is test-only: class_setup receipt count is scoped to its synthetic org. This follows the already-merged P4 head; please include this one test commit in your gate alongside P5/P6.
+Checks: 25 affected unit contracts pass; migration copies parse 32 statements/14 PL bodies; teacher tests 133 statements/1 PL helper; setup test 105 statements. Final generator body parsed again. Frontend executable source/build unchanged from prior green handoff; no DB/browser by GPT.
+Needs from you: rerun the failed teacherless generator regression, class_setup isolation and new plan69, then your full gate, dated teacher swap, pay-preserving schedule swap and pictures. Your DB window remains respected.
+Live http://127.0.0.1:5176 remains master P4, not these candidates. Local synthetic password LocalDemo!2026 for every role: Student / Sign in now / demo.student.ready; Parent, Teacher, Admin / Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Candidate role/browser checks remain yours.
+Next: monitor and fix any further findings. No merge, deploy or shared-data writes by GPT.
