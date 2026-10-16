@@ -9,7 +9,7 @@
 -- Errors are fixed text; nothing is printed. Safe to run again: the inserts skip existing rows and the update sets the
 -- same values. courses/posn/src/bootstrap-python.test.ts pins every line of the block; each new Python lesson updates it
 -- until the Owner has run it on the preview. fastx phase 1 adds PY1 (the Python step player): its module, its lessons and
--- their server step keys (lesson_step_keys, migration 20261016080000, which must be applied first).
+-- their server step keys (lesson_step_keys, migration 20261016110000, which must be applied first).
 do $py$
 declare
  v_org uuid;

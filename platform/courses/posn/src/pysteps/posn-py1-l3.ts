@@ -24,7 +24,7 @@ export const posnPy1L3: PyStepsLesson = {
     {
       id: 'order', phase: 'learn', program: 'steps', runner: 'steps', points: 2,
       prompt: { en: 'The program splits an expression into steps. Step through it and tick every true sentence.', th: 'โปรแกรมนี้แยกนิพจน์ออกเป็นขั้น ๆ กดดูทีละบรรทัดแล้วเลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '** is done before * and /.', th: '** ทำก่อน * และ /' }, note: { en: 'Yes: the power is worked out first.', th: 'ใช่ ยกกำลังคิดก่อน' } },
         { id: 'b', text: { en: '+ is done before *.', th: '+ ทำก่อน *' }, note: { en: 'It is the other way round: * and / before + and -.', th: 'กลับกัน: * และ / ทำก่อน + และ -' } },
         { id: 'c', text: { en: 'One / anywhere makes the result a float.', th: 'มี / แม้แค่ตัวเดียว ผลลัพธ์ก็เป็นทศนิยม' }, note: { en: 'Yes: 10 / 2 is 5.0, so c is 23.0.', th: 'ใช่ 10 / 2 ได้ 5.0 จึงได้ c เป็น 23.0' } },

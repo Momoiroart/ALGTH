@@ -1,6 +1,7 @@
 // The choice card (fastx phase 1): pick the output, tick every true sentence, pick the program, or fill one tile. It
 // knows the options, never which is right: the answer goes to the server, and each judged option then shows its note.
 import { Prose } from './Prose.tsx';
+import { fill } from '../trace-core.ts';
 import type { Locale } from '../types.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyAsk } from '../pysteps/types.ts';
@@ -14,14 +15,15 @@ export function ChoiceCard({ id, ask, picked, onPick, judged, locale, t, disable
   id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; judged: boolean; locale: Locale; t: PyCopy; disabled: boolean;
 }) {
   const many = !!ask.many;
+  const howMany = many && ask.count ? fill(t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
     const next = new Set(picked); if (next.has(option)) next.delete(option); else next.add(option); onPick(next);
   };
   return (
     <fieldset className="py-choice" data-mode={ask.mode} disabled={disabled}>
-      <legend className="trace-sr">{many ? t.pickMany : t.pickOne}</legend>
-      <p className="trace-help" aria-hidden="true">{many ? t.pickMany : t.pickOne}</p>
+      <legend className="trace-sr">{howMany}</legend>
+      <p className="trace-help" aria-hidden="true">{howMany}</p>
       <ul>
         {ask.options.map(option => {
           const on = picked.has(option.id);

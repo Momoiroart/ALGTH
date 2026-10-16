@@ -24,7 +24,7 @@ export const posnPy1L2: PyStepsLesson = {
     {
       id: 'three', phase: 'learn', program: 'numbers', runner: 'numbers', points: 2,
       prompt: { en: 'Step through and watch q, f and r. Tick every true sentence.', th: 'กดดูทีละบรรทัด สังเกต q, f และ r แล้วเลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '/ always gives a decimal (a float).', th: '/ ให้ผลเป็นทศนิยม (float) เสมอ' }, note: { en: 'Yes: q holds 3.5.', th: 'ใช่ q เก็บค่า 3.5' } },
         { id: 'b', text: { en: '// gives the whole-number part, rounded down.', th: '// ให้ส่วนที่เป็นจำนวนเต็ม โดยปัดลง' }, note: { en: 'Yes: f holds 3.', th: 'ใช่ f เก็บค่า 3' } },
         { id: 'c', text: { en: '% gives the percent of a.', th: '% คือเปอร์เซ็นต์ของ a' }, note: { en: '% is the remainder after //: 7 = 2 × 3 + 1, so r is 1.', th: '% คือเศษที่เหลือจากการหาร //: 7 = 2 × 3 + 1 จึงได้ r เป็น 1' } },
@@ -44,7 +44,7 @@ export const posnPy1L2: PyStepsLesson = {
     {
       id: 'negative', phase: 'learn', program: 'neg', runner: 'neg', points: 2,
       prompt: { en: 'Now a negative number. Step through and tick every true sentence.', th: 'คราวนี้เป็นจำนวนลบ กดดูทีละบรรทัดแล้วเลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '// rounds down, so -7 // 2 is -4.', th: '// ปัดลง ดังนั้น -7 // 2 ได้ -4' }, note: { en: 'Yes: -3.5 rounded down is -4.', th: 'ใช่ -3.5 ปัดลงได้ -4' } },
         { id: 'b', text: { en: '-7 % 2 is -1 in Python.', th: 'ใน Python -7 % 2 ได้ -1' }, note: { en: 'Python keeps % the same sign as the divisor: -7 = 2 × (-4) + 1.', th: 'Python ให้เศษมีเครื่องหมายเดียวกับตัวหาร: -7 = 2 × (-4) + 1' } },
         { id: 'c', text: { en: 'int() cuts toward zero, so int(-3.5) is -3.', th: 'int() ตัดเข้าหาศูนย์ ดังนั้น int(-3.5) ได้ -3' }, note: { en: 'Yes: int() drops the decimal part.', th: 'ใช่ int() ตัดส่วนทศนิยมทิ้ง' } },

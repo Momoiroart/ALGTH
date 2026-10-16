@@ -11,7 +11,7 @@ export interface PyOption { id: string; text?: Copy; code?: string; note: Copy }
 
 export type PyAsk =
   /** output: pick what it prints · true: tick every true statement · program: pick the program · tile: fill the blank. */
-  | { kind: 'choice'; mode: 'output' | 'true' | 'program' | 'tile'; many?: boolean; options: readonly PyOption[] }
+  | { kind: 'choice'; mode: 'output' | 'true' | 'program' | 'tile'; many?: boolean; options: readonly PyOption[]; /** many: how many are true (said to the child). */ count?: number }
   /** Type every printed line, spaces included; checked line by line on the server. */
   | { kind: 'console' };
 
@@ -25,6 +25,8 @@ export interface PyStep {
   runner?: string;
   ask: PyAsk;
   points: number;
+  /** After two wrong tries: what to look at (the Owner 10:48: being stuck must not happen). */
+  nudge?: Copy;
   /** Where a real paper question comes from (paper, year, question): its code is shown as printed, nothing else copied. */
   source?: Copy;
 }

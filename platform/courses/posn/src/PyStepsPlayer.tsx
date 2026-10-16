@@ -59,6 +59,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
   const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false);
   const [cheer, setCheer] = useState(0);
+  // Wrong tries on the step on screen: after two, a nudge says what to look at (the Owner 10:48).
+  const [wrong, setWrong] = useState(0);
   const step = lesson.steps[at]; const done = at >= lesson.steps.length;
   const learner = (props.learnerName ?? '').trim();
   const prose = useMemo(() => ({ locale, words: null, learner }), [locale, learner]);
@@ -98,11 +100,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       const was = saved.answers[step.id];
       const next: Saved = { v: 1, answers: { ...saved.answers, [step.id]: { answer, correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded } } };
       persist(next, nextAttempts);
+      if (!result.correct) setWrong(count => count + 1);
       if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
     } catch { setProblem(t.unavailable); } finally { setBusy(false); }
   };
 
-  const nextStep = () => { setVerdict(null); setPicked(new Set()); setTyped(''); setAt(index => index + 1); };
+  const nextStep = () => { setVerdict(null); setPicked(new Set()); setTyped(''); setWrong(0); setAt(index => index + 1); };
   const openHint = (count: number) => {
     const reveal = count >= 2; if (count <= hints && reveal === revealed) return;
     setHints(Math.max(hints, count)); if (reveal) setRevealed(true);
@@ -167,6 +170,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               {verdict && <span className="py-verdict-friend" aria-hidden="true"><WunHelper step={cheer * 2 + verdict.tries} mood={verdict.correct ? 'glow' : 'lean'}/></span>}
               {verdict && <p className="py-verdict-line">{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : t.look}
                 {verdict.correct && verdict.awarded > 0 && <span> · {fill(t.points, { n: verdict.awarded })}</span>}</p>}
+              {verdict && !verdict.correct && wrong >= 2 && <div className="py-nudge"><h4>{t.nudgeTitle}</h4><p><Prose text={step.nudge?.[locale] ?? fill(t.nudge[step.ask.kind === 'console' ? 'console' : step.ask.mode], { n: step.ask.kind === 'choice' ? step.ask.count ?? '' : '' })}/></p></div>}
               {verdict?.run && <div className="py-run"><h4>{t.runTitle}</h4><pre translate="no" lang="en" dir="ltr">{verdict.run.out || t.noOutput}</pre>{verdict.run.error && <p className="py-run-error"><strong>{t.runError}:</strong> <code translate="no" lang="en">{verdict.run.error}</code></p>}</div>}
             </div>
             <div className="py-actions">

@@ -24,7 +24,7 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'compare', phase: 'learn', program: 'cmp', runner: 'cmp', points: 2,
       prompt: { en: 'Step through and watch same and big. Tick every true sentence.', th: 'กดดูทีละบรรทัด สังเกต same และ big แล้วเลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '== asks a question and gives True or False.', th: '== คือการถาม และได้คำตอบเป็น True หรือ False' }, note: { en: 'Yes: same holds True.', th: 'ใช่ same เก็บค่า True' } },
         { id: 'b', text: { en: '= and == do the same thing.', th: '= กับ == ทำงานเหมือนกัน' }, note: { en: '= puts a value in a box; == only asks whether two values are equal.', th: '= คือการใส่ค่าลงกล่อง ส่วน == แค่ถามว่าสองค่าเท่ากันหรือไม่' } },
         { id: 'c', text: { en: 'A True or False can be kept in a box.', th: 'True หรือ False เก็บไว้ในกล่องได้' }, note: { en: 'Yes: same and big are boxes holding True and False.', th: 'ใช่ same และ big คือกล่องที่เก็บ True และ False' } },
@@ -44,7 +44,7 @@ export const posnPy1L4: PyStepsLesson = {
     {
       id: 'logic', phase: 'learn', program: 'logic', runner: 'logic', points: 2,
       prompt: { en: 'Step through and watch p and q. Tick every true sentence.', th: 'กดดูทีละบรรทัด สังเกต p และ q แล้วเลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'p and q is True only when both are True.', th: 'p and q เป็น True เมื่อทั้งสองเป็น True เท่านั้น' }, note: { en: 'Yes: q is False, so p and q is False.', th: 'ใช่ q เป็น False จึงได้ p and q เป็น False' } },
         { id: 'b', text: { en: 'q is True because 6 is even.', th: 'q เป็น True เพราะ 6 เป็นเลขคู่' }, note: { en: 'q asks whether x % 2 == 1, an odd number; 6 % 2 is 0.', th: 'q ถามว่า x % 2 == 1 หรือไม่ คือเลขคี่ แต่ 6 % 2 ได้ 0' } },
         { id: 'c', text: { en: 'p or q is True when at least one is True.', th: 'p or q เป็น True เมื่ออย่างน้อยหนึ่งตัวเป็น True' }, note: { en: 'Yes: p is True, so p or q is True.', th: 'ใช่ p เป็น True จึงได้ p or q เป็น True' } },

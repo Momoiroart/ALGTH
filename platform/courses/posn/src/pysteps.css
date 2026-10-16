@@ -1,6 +1,6 @@
 /* The Python step player (fastx phase 1): one column on a phone, the scene beside the step on a wide screen (390-2560),
    built on the written-test tokens so it reads as the same course. */
-.py-player{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:1400px;margin-inline:auto}
+.py-player{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:none;margin-inline:auto}
 .py-header{display:grid;gap:8px}
 .py-story{margin:0;color:var(--color-muted);max-width:65ch}
 .py-scene{position:relative;min-height:180px;border-radius:var(--radius-control);overflow:hidden;background:var(--color-primary-soft)}
@@ -67,3 +67,19 @@
    verdict showed only the lantern while the figure spilled out under the card on phones and into a corner on PC). */
 .py-player .trace-wun-body>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .py-verdict-friend .trace-wun{width:44px;height:44px;transform:none}
+
+.py-nudge{grid-column:2;padding:8px 12px;border-left:4px solid var(--color-primary);background:var(--color-surface);border-radius:8px}
+.py-nudge h4{margin:0 0 4px;font-size:.95rem}.py-nudge p{margin:0}
+/* Wide screens use the space: the step and a big scene side by side, the scene the height of the view, larger type. */
+@media (min-width:1280px){
+  .py-player{grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);column-gap:24px}
+  .py-scene{min-height:calc(100dvh - 240px)}
+  .py-prompt{font-size:1.2rem}
+  .py-code ol{font-size:17px}
+  .py-choice label{min-height:52px;font-size:1.05rem}
+}
+@media (min-width:1800px){
+  .py-code ol{font-size:19px;line-height:1.7}
+  .py-choice code{font-size:1.2rem}
+  .py-step,.py-done{padding:24px;gap:16px}
+}

@@ -24,7 +24,7 @@ export const posnPy1L5: PyStepsLesson = {
     {
       id: 'sum', phase: 'learn', program: 'sum', runner: 'sum', points: 2,
       prompt: { en: 'A calculator adds many terms with a loop. Step through it and tick every true sentence.', th: 'เครื่องคิดเลขบวกหลายพจน์ด้วยลูป กดดูทีละบรรทัดแล้วเลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'Each turn adds 1/k to what s already holds.', th: 'แต่ละรอบเอา 1/k ไปบวกกับค่าที่ s มีอยู่แล้ว' }, note: { en: 'Yes: s = s + 1/k keeps the running total.', th: 'ใช่ s = s + 1/k เก็บผลรวมสะสมไว้' } },
         { id: 'b', text: { en: 's = 1/k would add up the same.', th: 's = 1/k ก็บวกสะสมได้เหมือนกัน' }, note: { en: 's = 1/k replaces s, so only the last term would stay.', th: 's = 1/k แทนที่ค่าเดิม จึงเหลือแค่พจน์สุดท้าย' } },
         { id: 'c', text: { en: 'The loop runs while k <= n, here 3 times.', th: 'ลูปทำงานขณะที่ k <= n ในที่นี้ 3 รอบ' }, note: { en: 'Yes: k is 1, 2, 3, then 4 stops it.', th: 'ใช่ k เป็น 1, 2, 3 แล้วพอเป็น 4 ลูปก็หยุด' } },

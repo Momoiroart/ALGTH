@@ -23,7 +23,7 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'boxes', phase: 'learn', program: 'ages', runner: 'ages', points: 2,
       prompt: { en: 'Step through the program and watch the boxes. Tick every true sentence.', th: 'กดดูโปรแกรมทีละบรรทัด แล้วสังเกตกล่อง เลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'input() always hands back text.', th: 'input() ส่งค่ากลับมาเป็นข้อความเสมอ' }, note: { en: 'Yes: the box shows \'5\' with quotes, so it is text.', th: 'ใช่ กล่องแสดง \'5\' มีเครื่องหมายคำพูด จึงเป็นข้อความ' } },
         { id: 'b', text: { en: 'Box a holds the number 5.', th: 'กล่อง a เก็บตัวเลข 5' }, note: { en: 'The quotes in the box say it is the text \'5\', not the number.', th: 'เครื่องหมายคำพูดในกล่องบอกว่าเป็นข้อความ \'5\' ไม่ใช่ตัวเลข' } },
         { id: 'c', text: { en: '+ on two texts joins them.', th: '+ กับข้อความสองอันคือการต่อกัน' }, note: { en: 'Yes: \'5\' + \'7\' is \'57\'.', th: 'ใช่ \'5\' + \'7\' ได้ \'57\'' } },
@@ -43,7 +43,7 @@ export const posnPy1L1: PyStepsLesson = {
     {
       id: 'fix', phase: 'learn', program: 'ages-int', runner: 'ages-int', points: 2,
       prompt: { en: 'Wun says: now really add them! Step through the fixed program and watch the boxes. Tick every true sentence.', th: 'วุ่นบอกว่า: คราวนี้บวกจริง ๆ นะ! กดดูโปรแกรมที่แก้แล้วทีละบรรทัด สังเกตกล่อง แล้วเลือกทุกข้อที่ถูก' },
-      ask: { kind: 'choice', mode: 'true', many: true, options: [
+      ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: 'int(\'7\') gives the number 7.', th: 'int(\'7\') ได้ตัวเลข 7' }, note: { en: 'Yes: the box shows 7 with no quotes now.', th: 'ใช่ ตอนนี้กล่องแสดง 7 ไม่มีเครื่องหมายคำพูด' } },
         { id: 'b', text: { en: 'int() changes what we typed on the screen.', th: 'int() เปลี่ยนสิ่งที่เราพิมพ์บนหน้าจอ' }, note: { en: 'We still type 7; int() only changes the value the program keeps.', th: 'เรายังพิมพ์ 7 เหมือนเดิม int() แค่เปลี่ยนค่าที่โปรแกรมเก็บไว้' } },
         { id: 'c', text: { en: 'With both boxes numbers, a + b adds.', th: 'เมื่อทั้งสองกล่องเป็นตัวเลข a + b คือการบวก' }, note: { en: 'Yes: numbers add, texts join.', th: 'ใช่ ตัวเลขบวกกัน ข้อความต่อกัน' } },

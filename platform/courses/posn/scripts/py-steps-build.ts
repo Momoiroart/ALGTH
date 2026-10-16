@@ -54,6 +54,7 @@ export function stepLessonProblems(lesson: PyStepsLesson, programs: Record<strin
     const ids = key.split(','); const options = new Set(step.ask.options.map(option => option.id));
     if (ids.some(id => !options.has(id))) problems.push(`${step.id}: key names an unknown option`);
     if (!step.ask.many && ids.length !== 1) problems.push(`${step.id}: one answer expected`);
+    if (step.ask.many && step.ask.count !== ids.length) problems.push(`${step.id}: count must say how many are true (${ids.length})`);
     if ([...ids].sort().join(',') !== key) problems.push(`${step.id}: key ids must be sorted`);
     if (step.ask.options.some(option => !option.note.en || !option.note.th)) problems.push(`${step.id}: every option needs a note`);
     const runs = keys.runs?.[step.id];
