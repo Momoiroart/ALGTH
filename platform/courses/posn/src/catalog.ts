@@ -11,6 +11,8 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-2566m-q1', 'posn-2567m-q8', 'posn-2564-q2',
   // fastxpson · Python (the Owner 12 Oct).
   'posn-py2568-q33',
+  // fastx phase 1: the Python step lessons (pysteps/lessons.ts).
+  'posn-py1-l1',
 ]);
 
 /**

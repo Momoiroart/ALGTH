@@ -1,0 +1,12 @@
+{
+ "ages": {"code": "a = input()\nb = input()\nprint(a + b)\n", "input": ["5", "7"], "trace": true},
+ "repeat": {"code": "word = \"ha\"\nprint(word * 3)\n"},
+ "ages-int": {"code": "a = int(input())\nb = int(input())\nprint(a + b)\n", "input": ["5", "7"], "trace": true},
+ "tile": {"code": "a = int(input())\nb = ____(input())\nprint(a + b)\n", "show": true},
+ "tile-int": {"code": "a = int(input())\nb = int(input())\nprint(a + b)\n", "input": ["5", "7"]},
+ "tile-str": {"code": "a = int(input())\nb = str(input())\nprint(a + b)\n", "input": ["5", "7"]},
+ "tile-len": {"code": "a = int(input())\nb = len(input())\nprint(a + b)\n", "input": ["5", "7"]},
+ "tile-print": {"code": "a = int(input())\nb = print(input())\nprint(a + b)\n", "input": ["5", "7"]},
+ "name": {"code": "name = \"Wun\"\nprint(name * 2)\nprint(len(name))\nprint(name + \"!\")\n", "trace": true},
+ "challenge": {"code": "a = input()\nb = int(input())\nprint(a * b)\nprint(len(a * b))\nprint(a + str(b))\n", "input": ["ab", "3"]}
+}

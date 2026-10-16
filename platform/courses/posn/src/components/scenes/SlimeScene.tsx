@@ -47,7 +47,7 @@ const MEADOW_MODELS = {
  * The meadow in real 3D (v3 plan §2.3, P5): mounted lazily on the full-mode path only (islandGate.ts), fed only the view
  * this scene already holds (how many slimes, which one acts, the Director-held moods). The slots stay DOM.
  */
-function Meadow3DView({ view, onLayout, onReady, onFail }: { view: MeadowView; onLayout: (layout: MeadowLayout) => void; onReady: () => void; onFail: () => void }) {
+export function Meadow3DView({ view, onLayout, onReady, onFail }: { view: MeadowView; onLayout: (layout: MeadowLayout) => void; onReady: () => void; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const made = useRef<Meadow3D | null>(null);
   const latest = useRef({ view, onLayout, onReady }); latest.current = { view, onLayout, onReady };

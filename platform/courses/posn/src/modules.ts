@@ -24,6 +24,7 @@ export const posnModules: readonly PosnModule[] = [
   topicModule(4, 'posn-loops', 'POSN · Loops', 'สอวน. · ลูป'),
   topicModule(5, 'posn-nested-loops', 'POSN · Nested loops and patterns', 'สอวน. · ลูปซ้อนและรูปแบบ'),
   topicModule(6, 'posn-arrays-strings', 'POSN · Arrays and strings', 'สอวน. · อาร์เรย์และสตริง'),
+  pythonModule(1, 'posn-py-values', 'POSN Python · Variables and input/output', 'สอวน. Python · ตัวแปรและการรับส่งข้อมูล'),
   pythonModule(4, 'posn-py-loops', 'POSN Python · Loops', 'สอวน. Python · ลูป'),
 ];
 

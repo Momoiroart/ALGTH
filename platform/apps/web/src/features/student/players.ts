@@ -29,6 +29,9 @@ export interface PlayerProps {
    * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the
    * page, which its one-screen layout keeps in view (15:03 P3 #2). */
   finishSlot?: ReactNode;
+  /** A Python step lesson's server check (check_lesson_step): right or look again, its practice points, and the
+   * recorded run of the child's own pick. LessonPage supplies it; the step player alone uses it. */
+  onCheckStep?: (step: string, answer: string) => Promise<{ correct: boolean; points: number; tries: number; run?: { out: string; error: string | null } | null }>;
 }
 export interface PlayerModule {
   /** The shipped lesson for a slug (title for the page header, starter for a first draft). */

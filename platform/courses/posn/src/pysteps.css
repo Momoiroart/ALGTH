@@ -1,0 +1,60 @@
+/* The Python step player (fastx phase 1): one column on a phone, the scene beside the step on a wide screen (390-2560),
+   built on the written-test tokens so it reads as the same course. */
+.py-player{display:grid;gap:16px;grid-template-columns:minmax(0,1fr);max-width:1400px;margin-inline:auto}
+.py-header{display:grid;gap:8px}
+.py-story{margin:0;color:var(--color-muted);max-width:65ch}
+.py-scene{position:relative;min-height:180px;border-radius:var(--radius-control);overflow:hidden;background:var(--color-primary-soft)}
+.py-scene .meadow-field{position:absolute;inset:0}
+.py-step,.py-done{display:grid;gap:12px;padding:16px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface);min-width:0}
+.py-step h2,.py-done h2{margin:0;font-size:1.15rem;text-wrap:balance}
+.py-prompt{margin:0;font-size:1.05rem;line-height:1.55;max-width:65ch}
+.py-code{margin:0;border:1px solid var(--color-border);border-radius:12px;background:#fbf8f2;overflow-x:auto}
+.py-code ol{margin:0;padding:8px 12px 8px 44px;font:500 15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.py-code li{padding-inline:6px;border-radius:6px}
+.py-code li[aria-current=step]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
+.py-code code{background:none;border:0;padding:0;white-space:pre}
+.py-runner{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.py-runner-side{display:grid;gap:10px;align-content:start;min-width:0}
+.py-runner-side h4,.py-run h4{margin:0 0 4px;font-size:.9rem;color:var(--color-muted)}
+.py-boxes ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.py-boxes li{display:grid;min-width:72px;border:2px solid var(--color-border);border-radius:12px;overflow:hidden;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+.py-box-name{padding:2px 8px;background:var(--color-primary-soft);font-weight:700}
+.py-box-value{padding:6px 8px;font-size:1.05rem}
+.py-tape ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
+.py-output pre,.py-run pre,.py-console-preview{margin:0;padding:8px 10px;min-height:2.6em;border-radius:10px;background:#1b2440;color:#f5f1e8;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.py-runner-now{margin:0;font-weight:600}
+.py-runner-controls,.py-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:44px}
+.py-choice{margin:0;padding:0;border:0;min-width:0}
+.py-choice ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.py-choice[data-mode=output] ul,.py-choice[data-mode=tile] ul{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
+.py-choice li{border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
+.py-choice li[data-picked]{border-color:var(--color-primary,#7652c8);background:var(--color-primary-soft)}
+.py-choice label{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;cursor:pointer}
+.py-choice code{background:none;border:0;padding:0;font-size:1.05rem;white-space:pre-wrap}
+.py-note{margin:0;padding:0 12px 10px 40px;color:var(--color-ink);font-size:.95rem}
+.py-console{display:grid;gap:6px}
+.py-console textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid var(--color-border);border-radius:10px;font:500 16px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.py-console-spaces{display:flex;gap:6px;align-items:center;min-height:44px}
+.py-tape-line{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.py-verdict:empty{display:none}
+.py-verdict{display:grid;gap:8px;padding:10px 12px;border-radius:12px}
+.py-verdict[data-verdict=right]{background:#e3f4ea}
+.py-verdict[data-verdict=look]{background:#fdf0e1}
+.py-verdict-line{margin:0;font-weight:700}
+.py-run-error{margin:0}
+.py-hints{display:grid;gap:8px}
+.py-hints summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center}
+.py-hint{padding:8px 12px;border-left:4px solid var(--color-primary,#7652c8);background:#fbf8f2;border-radius:8px}
+.py-hint p{margin:0 0 6px}
+.py-hint-math{margin:0;padding-left:20px}
+.py-recap,.py-trap{display:grid;gap:6px}
+.py-recap h3,.py-trap h3{margin:0;font-size:1rem}
+@media (min-width:1024px){
+  .py-player{grid-template-columns:minmax(0,5fr) minmax(320px,4fr);align-items:start}
+  .py-header{grid-column:1/-1}
+  .py-scene{grid-column:2;grid-row:2;position:sticky;top:12px;min-height:360px}
+  .py-step,.py-done{grid-column:1;grid-row:2}
+  .py-runner{grid-template-columns:minmax(0,3fr) minmax(220px,2fr)}
+}
+@media (prefers-reduced-motion:reduce){.py-player *{transition:none!important;animation:none!important}}

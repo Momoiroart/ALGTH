@@ -1,0 +1,51 @@
+// A Python step lesson (fastx phase 1, the Owner 16 Oct: Predict → Learn → Practise → Challenge → Done, Python's own
+// interactions instead of the C table). This file is bundled, so it never says which answer is right: the right answers
+// live in pysteps-keys/ (outside src) and reach the database as hashes; the server checks every step.
+import type { Copy, Hint } from '../types.ts';
+import type { TrapCard } from '../trapCard.ts';
+
+export type PyPhase = 'predict' | 'learn' | 'practise' | 'challenge';
+
+/** One choice. Every option has a note (shown after it is judged), so the notes do not single out the right one. */
+export interface PyOption { id: string; text?: Copy; code?: string; note: Copy }
+
+export type PyAsk =
+  /** output: pick what it prints · true: tick every true statement · program: pick the program · tile: fill the blank. */
+  | { kind: 'choice'; mode: 'output' | 'true' | 'program' | 'tile'; many?: boolean; options: readonly PyOption[] }
+  /** Type every printed line, spaces included; checked line by line on the server. */
+  | { kind: 'console' };
+
+export interface PyStep {
+  id: string;
+  phase: PyPhase;
+  prompt: Copy;
+  /** The program the step is about (programs.json key), shown as code (a tile step shows its display copy with a gap). */
+  program?: string;
+  /** Step through this program in the line runner before answering (its trace is public: never a graded answer). */
+  runner?: string;
+  ask: PyAsk;
+  points: number;
+}
+
+export interface PyStepsLesson {
+  format: 'py-steps';
+  id: string;
+  module: string;
+  order: number;
+  time: number;
+  language: 'python';
+  title: Copy;
+  /** Wun's job for the lesson (the story line under the title). */
+  story: Copy;
+  steps: readonly PyStep[];
+  /** For the challenge: hint 1 the idea, hint 2 the full working with the result (the POSN hint rule). */
+  hints: readonly [Hint, Hint];
+  /** Existing maths lessons the hints point to (the Owner: link existing maths, no new track). */
+  mathLinks?: readonly string[];
+  recap: Copy;
+  notePrompt: Copy;
+  trap: TrapCard;
+}
+
+/** A line runner's recorded state before each line (scripts/py-run-steps.py, public for runner programs only). */
+export interface PyRunnerStep { line: number; vars: Readonly<Record<string, string>>; out: string }

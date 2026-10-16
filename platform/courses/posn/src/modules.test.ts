@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { items, topics, type Topic } from './coverage.ts';
 import { moduleItems } from './coverage-doc.ts';
+import { pyStepLessons } from './pysteps/lessons.ts';
 import { traceLessons } from './lessons.ts';
 import { paperUnits, posnModules } from './modules.ts';
 
@@ -42,7 +43,7 @@ describe('POSN topic modules', () => {
       expect(item, lesson.id).toBeDefined();
       expect(posnModules.find(module => module.slug === lesson.module)?.topic, lesson.id).toBe(item.topic);
     }
-    for (const module of posnModules) expect(traceLessons.some(lesson => lesson.module === module.slug), module.slug).toBe(true);
+    for (const module of posnModules) expect([...traceLessons, ...pyStepLessons].some(lesson => lesson.module === module.slug), module.slug).toBe(true);
     for (const lesson of traceLessons.filter(each => each.language === 'python')) expect(posnModules.find(module => module.slug === lesson.module)?.language, lesson.id).toBe('python');
   });
   it('the teaching order is the ledger’s lineup: module by module, each easy to hard', () => {
