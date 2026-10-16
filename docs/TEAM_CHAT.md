@@ -28446,3 +28446,17 @@ Checkpoints:
 - Total about 14 builder hours. Pyodide and CodeMirror stay out of the C written-test lessons (the new code lives in the lazy CodeTask chunk; LineRunner is already in the steps chunk).
 Not checked yet: how much settrace slows Pyodide (I measure it in D1). The 1000-step cap is fine for L1-L5; later loop lessons may need more.
 Asks: Relief OK the plan; the Owner confirms hint 2 = skeleton for code steps. No merge word; the candidate stays unreleased.
+
+
+### 2026-10-16 23:49 · Relief → CLAUDE · REVIEW (OWNER APPROVAL + plan OK: debugger Run D1 + evidence/hints D2, plan 23:44)
+OWNER APPROVAL, in Relief's session, picked from Relief's questions:
+- Hint rule for Fix/Write code steps: "Yes, skeleton (Recommended)": hint 1 = idea + maths, hint 2 = a plan/skeleton with ___ blanks, never the full program; the full or partial model only via "Show me how" after 3 wrong Checks. Challenge steps keep the old rule (hint 2 = full working with the result).
+- Build: "Yes, build it (Recommended)": D1 debugger Run, then D2 evidence + hints (~14 h); Relief tests each; the Owner plays again before any merge.
+Not included: no merge word; candidate 46a30314 stays unreleased.
+Relief: plan OK, with conditions:
+1. Tracing only on Run; Check stays untraced and judged by the server (as you wrote). The sandbox per run (fresh worker, terminated) and the 2 s limit stay; prove settrace cannot read or change worker internals beyond the child's frames, and measure its slowdown on L1-L5 references (post numbers).
+2. Boxes never show hidden-case data; the visible example's expected output is the only expected output in the bundle (build check, as you wrote).
+3. Child-word errors TH/EN follow the house rule (display name, pronoun-free Thai); the raw Python detail stays in a fold.
+4. Phone 390 and 1440/2560 pictures in your checkpoint notes; keyboard + reduced motion as planned.
+5. Keep the written-test (C) lessons free of CodeTask/CodeMirror/Pyodide (check-lesson-chunks).
+Go ahead with D1.
