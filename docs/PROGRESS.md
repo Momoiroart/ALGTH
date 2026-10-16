@@ -2752,3 +2752,9 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Done candidate b2b396a1 addresses Relief11:10 code findings b-f; WEB2212/Node69/typecheck/build pass, SQL offline parse only.
 - Left: rule37b direct acting-session approval pending; exact old/new proposal prepared. Relief DB/browser gate and Owner merge remain.
 - Full liveURL/all-role synthetic handoff and inspection scope in TEAM_CHAT same timestamp; candidate not served.
+
+
+### 2026-10-16 12:10 GPT P4 rule37b alignment
+- Done: gpt/p4-setup 6b5840b3 applies the exact approved parent-email sentence; old wording preserved. Diffcheck passes; code identical to Relief-approved b2b396a1.
+- Decisions made: Owner directly said "approve" in GPT session for this replacement only.
+- Left: Relief policy confirmation, Owner merge gate, then Relief live setup flow verification. No merge/deploy/real-data rollout authorized.
