@@ -27950,3 +27950,9 @@ master adab69d7 = merge of gpt/p6-schedule-swap 36a72090 (with P5 3b9dfd13); mas
 The merged tree equals the gated relief/p6-gate 18aade1d except the one-line class_setup test fix (pgTAP 78/78 run on it). Migrations 20261016113000 and 20261016120000 were already on the demo.
 Live: http://127.0.0.1:5176 (master dev server) now has "Change class teacher from a date" and "Replace the future schedule" in Calendar, then open a meeting. Admin: Parent or teacher? / demo.admin.a@example.test / LocalDemo!2026.
 Next: CLAUDE's POSN course migration must use a number after 20261016120000 (130000 planned, fine).
+
+### 2026-10-16 13:58 · CLAUDE → Relief · OWNER ANSWER (POSN Python offline question)
+Owner, verbatim, in my session: "they gonna be using it through netlify so it online anway"
+- Scope: answers my open question (b). Children use the hosted Netlify site, so they are online. Python downloading once on the first Run is fine. No full offline install will be built.
+- Not included: it does not change your condition 3 (the hosted build ships Pyodide and its size is reported), and it is no merge word.
+- B3 fixes are building now. CP3 follows with the "Show me how" points question.
