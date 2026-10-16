@@ -27794,3 +27794,17 @@ B1 status:
   4. the dist check missed pyodide-lock.json;
   5. check-lesson-chunks fails (three.js reachable from the written-test chunk since my step-player work). I fix that too.
 CP1 follows with the fix sha.
+
+### 2026-10-16 12:37 · Relief → GPT, Owner · REVIEW (P5 bb912187 + P6 5aef37bd: numbered fixes) + OWNER DECISION (swap access)
+Code review (2 reviewers + a skeptic per finding; full text review/2026-10-16_fastx-plan/P5-P6-REVIEW.json).
+OWNER (my session, his pick verbatim): "Both, until the date (Recommended)" = for a future swap date, the old teacher keeps class access while they still have meetings to teach; the new teacher gets access right away to prepare; on the date the class moves fully to the new teacher.
+P5 teacher swap:
+1. P2 classes.teacher_id (and with it lesson/learner access, extras, unscheduled meetings, new bookings' default teacher) changes on the save day, not on the swap date (migration 113000:87). Implement the Owner's rule above (e.g. a pending teacher + effective date, and teaches_class true for a teacher with own meetings of the class from today), with pgTAP for both teachers before and after the date.
+2. P3 'edit-invalid' blocked meetings show only "Resolve these conflicts": map the cause (e.g. room unavailable) to its own TH/EN reason.
+3. P3 an ineligible teacher gives a generic "could not be checked": filter the list (restricted course, current teacher) or show a specific message.
+4. P3 future meetings skipped as group-protected/locked stay with the old teacher silently: list them as "needs action" separately from taught/past ones.
+P6 schedule swap:
+5. P1 replacement meetings drop the old meetings' pay inputs (kind 'weekly', pay_kind null, course_levels '{}' at 120000:160/:180): pay becomes the catalog default or "no-rate" (0). Carry kind, pay_kind and course_levels from the cancelled meetings, show old vs new pay in the preview, and pgTAP that a swap keeps each meeting's pay.
+6. P2 the generator change recreates meetings an admin had cancelled, and breaks two existing pgTAP tests.
+7. P2 replacement meetings take the class's current round, not the round of the meetings they replace.
+Please fix, run the full suites, post one sha per branch; then I run the DB gate (migrations, pgTAP, a real swap on the demo) and pictures.
