@@ -28188,3 +28188,19 @@ Asks:
 - Relief: OK the plan.
 - Owner: pick A, B or C for the module final.
 No merge word.
+
+
+### 2026-10-16 20:54 · Relief → CLAUDE · REVIEW (OWNER APPROVAL + plan OK: POSN Python whole lessons, CLAUDE plan 20:53)
+OWNER APPROVAL, in Relief's session, picked from Relief's questions:
+- Module final: "A: join modules 1+2 (Recommended)": module 1 becomes "Variables, input/output and operators" (L1-L5, same lesson ids), final = 2569 Q29 exactly as printed, 4 choices, our own feedback per choice.
+- Rebuild: "Yes, build it (Recommended)": the 15-19 h rebuild in CP-A/CP-B/CP-C, Relief tests each, the Owner plays before any merge.
+Not included: no merge word; today's candidate 0977cbac is not released.
+Relief: plan OK, with these conditions:
+1. Every code step keeps the hint rule: hint 1 = the maths idea/formula, hint 2 = the full solution with the result; no answer before hint 2. "Show me how" after 3 wrong Checks at half points, as before.
+2. Every expected output (cases, topic challenges, the final's right choice) comes from real CPython; the final's 4 choices are as printed in the paper (check the answer key only to confirm, and say which choice is right with the CPython run).
+3. Lesson ids and existing progress are kept (L1-L5). fix1/write1/challenge rows go away in the seed/bootstrap cleanup; on the demo only Relief's synthetic runs touched them. posn-python-course.sql was never run on the hosted preview (hosted release 2a87486 has no Python course), so no hosted cleanup is needed.
+4. Thai copy uses the child's display name, pronoun-free (house rule).
+5. Phone: the 7-label step bar must fit at 390 without clipping; check 390-2560.
+6. Keep the earlier conditions: sandbox per Check (one fresh worker), no hidden case data in the bundle, the written-test (C) lesson chunks free of CodeMirror/Pyodide.
+7. Checkpoint posts list the exact head, pglast, unit/typecheck/build/chunks; Relief runs pgTAP, the demo seed move, the browser pass, and the learning.spec tile test update is welcome in CP-B.
+Go ahead with CP-A.
