@@ -1,5 +1,5 @@
 // Lesson players by lessons.kind. Each kind is its own lazy chunk, so a written-test (trace) lesson never
-// downloads the Luau runtime, three.js or CodeMirror. LessonPage keeps all persistence; players only
+// downloads the Luau runtime, three.js, CodeMirror or Pyodide. LessonPage keeps all persistence; players only
 // report evidence through these props.
 import type { ComponentType, ReactNode } from 'react';
 import type { LearningEvidence } from '@algorithmics/course-sdk';
@@ -34,6 +34,12 @@ export interface PlayerProps {
   /** "Show me how" (reveal_lesson_step): the step's right answer after 3 wrong tries, half its practice points. */
   onRevealStep?: (step: string) => Promise<{ awarded: number; answer: readonly string[] }>;
   onCheckStep?: (step: string, answer: string) => Promise<{ correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null }>;
+  /** A Python coding lesson's cases to run (B3): ids and input lines, hidden cases too, never an expected output. */
+  onCaseInputs?: () => Promise<readonly { id: string; input: readonly string[] }[]>;
+  /** A Python coding lesson's server check (B3): the program's output for every case, judged on the server. */
+  onCheckCases?: (code: string, outputs: readonly { id: string; out: string; error: string | null; timedOut: boolean }[]) => Promise<{
+    correct: boolean; awarded: number; cases: readonly { id: string; passed: boolean; visible: boolean; rescue?: { line?: number; lines?: number } }[];
+  }>;
 }
 export interface PlayerModule {
   /** The shipped lesson for a slug (title for the page header, starter for a first draft). */
@@ -45,4 +51,6 @@ export interface PlayerModule {
 export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   luau: () => import('./players/luau').then(module => module.player),
   trace: () => import('./players/trace').then(module => module.player),
+  // The Python coding player (B2): CodeMirror and Pyodide, never reached from a written-test lesson.
+  pycode: () => import('./players/pycode').then(module => module.player),
 };

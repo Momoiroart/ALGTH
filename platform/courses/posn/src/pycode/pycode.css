@@ -1,0 +1,13 @@
+/* The coding player (B2), on top of pysteps.css: the editor full width, its helper buttons wrap on a phone (390-2560). */
+.pc-task{margin:0;font-weight:600}
+.pc-editor{display:grid;gap:8px;min-width:0}
+.pc-editor .python-editor{border-radius:12px;overflow:hidden;min-width:0}
+.pc-editor .editor-symbols{display:flex;flex-wrap:wrap;gap:6px}
+.pc-editor .editor-symbols button{min-width:44px;min-height:44px;padding:6px 10px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);font:600 16px/1 ui-monospace,Menlo,Consolas,monospace;cursor:pointer}
+.pc-editor .editor-symbols button:disabled{opacity:.5;cursor:default}
+.pc-run:empty{display:none}
+.pc-cases ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.pc-cases li{padding:6px 10px;border:1px solid var(--color-border);border-radius:8px;background:color-mix(in srgb,var(--color-danger,#b4233c) 8%,var(--color-surface))}
+.pc-cases li[data-passed]{background:color-mix(in srgb,var(--color-success,#1f7a4d) 10%,var(--color-surface))}
+.pc-model{display:grid;gap:8px}
+.pc-model h4{margin:0}

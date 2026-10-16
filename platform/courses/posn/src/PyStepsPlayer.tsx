@@ -16,6 +16,7 @@ import { Prose, ProseContext } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
 import { TrapTiles } from './components/TrapCard.tsx';
 import { WunHelper } from './components/WunHelper.tsx';
+import { HintBody, keepMai } from './components/HintBody.tsx';
 import { Meadow3DView } from './components/scenes/SlimeScene.tsx';
 import { island3d } from './components/scenes/islandGate.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
@@ -27,6 +28,7 @@ import type { Locale, TraceResult } from './types.ts';
 import type { PlayerCopy } from './components/shared.ts';
 import './trace.css';
 import './pysteps.css';
+export { mathPieces } from './components/HintBody.tsx';
 
 /** The server's rescue on a 2nd or later wrong try (check_lesson_step): a tick-many step counts the child's own ticks,
  * a console step names the first line that differs. Never a right option id. */
@@ -47,8 +49,6 @@ const readDraft = (code: string): Saved => {
 };
 /** The furthest phase reached over steps 0..at (the bar never goes back on a second Learn step, clarity list §1 #5). */
 export const reachedPhase = (lesson: PyStepsLesson, at: number) => Math.max(0, ...lesson.steps.slice(0, at + 1).map(step => PHASES.indexOf(step.phase)));
-/** Thai 'ๆ' stays on the line of the word before it (clarity list §5). */
-const keepMai = (text: string) => text.replace(/ ๆ/g, ' ๆ');
 /** Lines of a typed answer as the server compares them (CRLF -> LF, trailing newlines dropped). */
 const lineCount = (text: string) => text.replace(/\r\n/g, '\n').replace(/\n+$/, '').split('\n').length;
 
@@ -298,40 +298,5 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         )}
       </div>
     </ProseContext.Provider>
-  );
-}
-
-// A hint's maths lines (fix 9, clarity list §2 L5 step 6): each run of code or maths ('y = y ** (1/2)', 's = 1/1² + …')
-// is one chip that never breaks inside, so 'y = y' or 's = 1/1' is never split from the rest; words stay prose.
-const MATH_TOKEN = /[=+\-*/%()<>²³≈×÷…\d'"[\]]/;
-const THAI = /[฀-๿]/;
-export function mathPieces(line: string): { text: string; code: boolean }[] {
-  const tokens = line.split(' ').filter(Boolean);
-  const maths = tokens.map(token => MATH_TOKEN.test(token) && !THAI.test(token));
-  // A lone one-letter name beside maths is maths too: both s in 's = s + 1'.
-  const code = tokens.map((token, i) => maths[i] || (/^[A-Za-z_]$/.test(token) && (!!maths[i - 1] || !!maths[i + 1])));
-  const out: { text: string; code: boolean }[] = [];
-  tokens.forEach((token, i) => {
-    const prev = out.at(-1);
-    if (code[i] && prev?.code) prev.text += ` ${token}`;
-    else out.push({ text: token, code: code[i]! });
-  });
-  // Punctuation after a chip is prose ('7.69:' -> '7.69' and ':').
-  return out.flatMap(piece => {
-    const end = piece.code ? /[,:;]+$/.exec(piece.text)?.[0] : undefined;
-    return end ? [{ text: piece.text.slice(0, -end.length), code: true }, { text: end, code: false }] : [piece];
-  });
-}
-function MathLine({ text }: { text: string }) {
-  const pieces = mathPieces(text);
-  return pieces.map((piece, i) => <span key={i}>{i > 0 && !(piece.code === false && /^[,:;]/.test(piece.text)) ? ' ' : ''}{piece.code ? <code className="py-chip" translate="no" lang="en" dir="ltr">{piece.text}</code> : piece.text}</span>);
-}
-
-function HintBody({ hint, locale }: { hint: PyStepsLesson['hints'][number]; locale: Locale }) {
-  return (
-    <div className="py-hint">
-      <p><Prose text={keepMai(hint[locale])}/></p>
-      {hint.math && <ol className="py-hint-math">{hint.math.map((line, i) => <li key={i}><MathLine text={line[locale]}/></li>)}</ol>}
-    </div>
   );
 }
