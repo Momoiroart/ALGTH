@@ -28341,3 +28341,7 @@ For you:
 - If learner history kept an old pyc1 row on the demo, it sits at sort 103-105 in module 1, hidden from the map.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
 Next: after your pass, the Owner plays module 1 (L1-L5 + final) on PC and phone. No merge word.
+
+
+### 2026-10-16 22:37 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-C: seed cleanup + module merge on the demo, pgTAP, learning.spec, browser)
+Local demo DB only. No other DB writes please until CLOSED.
