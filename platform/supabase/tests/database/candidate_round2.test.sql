@@ -61,8 +61,12 @@ select lives_ok($$insert into public.sessions(id,org_id,class_id,room_id,teacher
 -- P3 2. A real chain: N (class 15) 09:00-12:00 on 15 Sep overlaps C and D, which do not overlap each other.
 select pg_temp.as_user(pg_temp.k(2));
 insert into plans select 'chain',m,public.preview_session_batch(pg_temp.k(15),null,m,'weekly','regular','{python-start}')
- from (select jsonb_build_array(pg_temp.m('2026-09-15T09:00:00+07:00',180,24,'separate')) m) x;
+ from (select jsonb_build_array(pg_temp.m('2026-09-15T09:00:00+07:00',180,24,'highest')) m) x;
 select ok((select p->'issues' @> '[{"reason":"mix-chain"}]' from plans where label='chain'),'a meeting overlapping two meetings that do not overlap each other is a chain');
+-- Separately paid overlaps do not form a highest-pay chain (Owner 9 October rule).
+insert into plans select 'separate-chain',m,public.preview_session_batch(pg_temp.k(15),null,m,'weekly','regular','{python-start}')
+ from (select jsonb_build_array(pg_temp.m('2026-09-15T09:00:00+07:00',180,24,'separate')) m) x;
+select ok((select not (p->'issues' @> '[{"reason":"mix-chain"}]') from plans where label='separate-chain'),'separately paid crossing overlaps are not refused as a highest-pay chain');
 -- T. Nobody signed in reads cancel_reason from the table; staff get reasons only for meetings they may see.
 reset role;
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)

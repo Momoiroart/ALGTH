@@ -134,6 +134,14 @@ describe.each(['en', 'th'] as const)('integrated admin pay scope (%s)', locale =
   });
 });
 
+it('hides the lock section and anchor when pay locking is switched off', () => {
+  const fixture = data(); fixture.ops_settings = [{ pay_locks_enabled: false }];
+  const html = render('', true, fixture);
+  expect(html).not.toContain('href="#pay-lock"');
+  expect(html).not.toContain('id="pay-lock"');
+  expect(html).toContain('id="pay-download"');
+});
+
 it('keeps the teacher report list author-scoped even with admin filter parameters in the URL', () => {
   auth.roles = ['teacher']; auth.session.user.id = 'a';
   const html = render('?teacher=b&branch=Pinklao', false);

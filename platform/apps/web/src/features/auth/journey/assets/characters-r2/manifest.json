@@ -1,0 +1,220 @@
+{
+  "tool": "gltfpack 0.25",
+  "toolSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
+  "flags": [
+    "-cc",
+    "-tc",
+    "-tl",
+    "1024",
+    "-tq",
+    "10",
+    "-af",
+    "30",
+    "-kn",
+    "-si",
+    "0.88"
+  ],
+  "assets": [
+    {
+      "file": "wun.glb",
+      "sha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224",
+      "bytes": 252572,
+      "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
+      "triangles": 14684,
+      "primitives": 1,
+      "clips": [
+        "wave",
+        "hop",
+        "count",
+        "idle",
+        "focus",
+        "look",
+        "fits",
+        "celebrate"
+      ],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "8",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 8,
+        "width": 1024,
+        "height": 1024
+      },
+      "geometryAnimationSha256": "64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34",
+      "normalRepair": "normals-r12.json#wun",
+      "reactionA1": {
+        "sourceSha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59",
+        "originalBinaryBytes": 202908,
+        "originalAccessorCount": 36,
+        "originalBufferViewCount": 13,
+        "originalAnimationCount": 4,
+        "method": "Append short authored rig poses; original binary payload preserved",
+        "revision": "Readable silhouette, facial morphs (except slime), held celebration after Relief rejection of initial subtle poses"
+      }
+    },
+    {
+      "file": "tumtum.glb",
+      "sha256": "63917547f84dc28fb228eff5b1131f98adae44970edb1cb35225951598a4e320",
+      "bytes": 511988,
+      "sourceSha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
+      "triangles": 14775,
+      "primitives": 1,
+      "clips": [
+        "wave",
+        "fits",
+        "plant",
+        "idle",
+        "look",
+        "walk",
+        "celebrate"
+      ],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "8",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 8,
+        "width": 1024,
+        "height": 1024
+      },
+      "normalRepair": "normals-r12.json#tumtum",
+      "reactionA1": {
+        "sourceSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+        "originalAccessorCount": 158,
+        "originalBufferViewCount": 12,
+        "originalAnimationCount": 6,
+        "originalBinaryBytes": 473384,
+        "sourceBinarySha256": "5739585f4659ce2f3704be11db37904f16bacb562535d8284bfb8121146c979d",
+        "sourceDocumentSha256": "f06918ad818b1bb20545b3db0c49623b5b0e540a70246c0a16bde335dd66ae7a",
+        "added": [
+          "celebrate"
+        ],
+        "duration": 0.9,
+        "rootMotion": false
+      }
+    },
+    {
+      "file": "mok.glb",
+      "sha256": "883e66d25bc4a1efd87ddd04df05381ae07521d4e77012fda6370e2b074f57b4",
+      "bytes": 161444,
+      "sourceSha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
+      "triangles": 9174,
+      "primitives": 1,
+      "clips": [
+        "idle",
+        "focus",
+        "hold",
+        "look",
+        "fits",
+        "celebrate"
+      ],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 9,
+        "width": 1024,
+        "height": 1024
+      },
+      "normalRepair": "normals-r12.json#mok",
+      "reactionA1": {
+        "sourceSha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe",
+        "originalBinaryBytes": 175984,
+        "originalAccessorCount": 5,
+        "originalBufferViewCount": 6,
+        "originalAnimationCount": 0,
+        "method": "Blender facial morphs and root actions"
+      },
+      "reactionFollowup": {
+        "sourceSha256": "a5d0f83b40446eb8d6576918c8ab3180f117476276e225465466fe81888b9e60",
+        "changes": "Tight facial masks; stronger smile and calm mouth; held success lift. Original basis/paint retained with normal packing quantization.",
+        "flags": [
+          "-cc",
+          "-kn",
+          "-af",
+          "30"
+        ]
+      }
+    },
+    {
+      "file": "tao.glb",
+      "sha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3",
+      "bytes": 476280,
+      "sourceSha256": "aec4e1c9bca1b118e88500714144a5cbc4aa02dec1c8fe5ea388091329c0663b",
+      "triangles": 15854,
+      "primitives": 1,
+      "clips": [
+        "idle",
+        "load",
+        "timetable",
+        "wave",
+        "focus",
+        "act",
+        "fits",
+        "look",
+        "celebrate"
+      ],
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-af",
+        "30",
+        "-kn",
+        "-si",
+        "0.88"
+      ],
+      "texture": {
+        "codec": "webp",
+        "quality": 9,
+        "width": 1024,
+        "height": 1024
+      },
+      "normalRepair": "normals-r12.json#tao",
+      "reactionA1": {
+        "sourceSha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00",
+        "originalBinaryBytes": 431884,
+        "originalAccessorCount": 36,
+        "originalBufferViewCount": 11,
+        "originalAnimationCount": 4,
+        "method": "Append short authored rig poses; original binary payload preserved",
+        "revision": "Readable silhouette, facial morphs (except slime), held celebration after Relief rejection of initial subtle poses"
+      }
+    }
+  ]
+}

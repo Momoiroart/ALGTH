@@ -1,0 +1,53 @@
+{
+  "renderer": "Blender Cycles 24 samples, evaluated idle pose; camera fits the silhouette to 88% of transparent 384px; WebP quality88",
+  "reproduce": "Decode runtime GLB with scripts/art/characters-r2/decode_for_inspection.mjs (or scripts/art/journey/unpack.mjs for WebP), render scripts/art/characters-r2/stills.py --decoded <decoded> --out <renders> --only <friend>; python scripts/art/characters-r2/stills_pack.py --renders <renders> --only <friend>",
+  "assets": [
+    {
+      "file": "wun.webp",
+      "sha256": "23cf57d615ffc634ede1f3906944ef308d3403c516d1ffa7e4ab1c2baf687613",
+      "bytes": 10330,
+      "source": "characters-r2/wun.glb",
+      "sourceSha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59",
+      "renderSha256": "b6025b01237aab329114890b0ed8109e74ed135f60e6a89156746e35d086e8d5",
+      "width": 384,
+      "height": 384
+    },
+    {
+      "file": "tumtum.webp",
+      "sha256": "06f67a174eb360ad6edce5c5b57ba57caf73468c7496ad7fd9ef9f40034e259b",
+      "bytes": 10228,
+      "source": "characters-r2/tumtum.glb",
+      "sourceSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+      "renderSha256": "50d113c1c4ebc39025c6c6fabe9c73de5b66e2427816bf51217d197d4f63af30",
+      "width": 384,
+      "height": 384
+    },
+    {
+      "file": "tao.webp",
+      "sha256": "db5cf8b35339a2513d82c5a879c81b2d72257dab9b287781c7e42d48e7686d4b",
+      "bytes": 9854,
+      "source": "characters-r2/tao.glb",
+      "sourceSha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00",
+      "renderSha256": "a1a4df6e285f1f3aa3880a9dc8738d4f7596cdd37616eb1d3140b146f7d47ced",
+      "width": 384,
+      "height": 384
+    },
+    {
+      "file": "mok.webp",
+      "sha256": "03e144f5308b271327500f42a86a1014a803bf8e0b3b97b32d6b246ab7643baa",
+      "bytes": 7038,
+      "source": "characters-r2/mok.glb",
+      "sourceSha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe",
+      "renderSha256": "88688436ed0595c70c27b02f320cb9ecb6d556751d420e607fe34e3b3c2e6c73",
+      "width": 384,
+      "height": 384
+    },
+    {
+      "file": "young.webp",
+      "sha256": "f62df4683b6aac233feade295dae97b2599295ad1bde16455da75f796924fa22",
+      "bytes": 7602,
+      "source": "slime-r2/young.glb",
+      "sourceSha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864"
+    }
+  ]
+}

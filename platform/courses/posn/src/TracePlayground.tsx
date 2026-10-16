@@ -11,6 +11,8 @@ import { EmptyState } from './components/EmptyState.tsx';
 import { jumpCue } from './components/feedback.ts';
 import { CodeStage, MarkSlot, cellName, defaultFocus, sourceName, unitName, type StageFocus } from './components/CodeStage.tsx';
 import { GameStage } from './components/GameStage.tsx';
+import { TrainPlaybackContext } from './components/scenes/TrainScene.tsx';
+import type { TrainSnapshot } from './components/scenes/train3d.ts';
 import { JumpMath, type JumpState } from './components/JumpMath.tsx';
 import { CodeView } from './components/CodeView.tsx';
 import { ConfirmDialog } from './components/ConfirmDialog.tsx';
@@ -36,8 +38,8 @@ import { gridPartName, hintCopy, misprintNotes, traceCopy } from './copy.ts';
 import { answerChecks, answerFacts, partName } from './sets.ts';
 import { trapCard } from './trapCard.ts';
 import {
-  CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, isCharVar, lessonLines, norm, paperLimit, paperRows,
-  parseWorksheet, reach, replayLimit, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
+  CALC_LINE, MAX_DRAFT, cellMatches, deriveRounds, emptyWorksheet, fill, hintLimit, isCharVar, isDash, lessonLines, norm, paperLimit, paperRows,
+  parseWorksheet, reach, replayLimit, sentMarks, serializeWorksheet, states, traceFacts, withCalc, type OutputCheck,
 } from './trace-core.ts';
 import type { CompiledTrace, Copy, Locale, TraceLesson, TraceResult, Worksheet } from './types.ts';
 import { cFamily, cRecipe } from './stage/c.ts';
@@ -90,6 +92,8 @@ export interface TracePlaygroundProps {
 
 /** One step of "Run my answers" on screen: about the brief's beat (≤ 900 ms), so each box can be seen and heard. */
 const RUN_STEP_MS = 800;
+/** Less of the game than this in view (CSS px: about its round dots alone) counts as scrolled out, so a focused box pins it. */
+const GAME_SEEN_PX = 140, GAME_BACK_PX = 220;
 
 export function TracePlayground(props: TracePlaygroundProps) {
   return <Loader key={props.lesson.id} {...props}/>;
@@ -151,11 +155,11 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // The lesson's language family: C (compiled) or Python (fastxpson), each with its own syntax and arithmetic.
   const python = lesson.language === 'python';
   const family = python ? pyFamily : cFamily;
-  const recipe = useMemo(() => (python ? pyRecipe : cRecipe)(lesson, code), [lesson, code, python]);
+  const plainRecipe = useMemo(() => (python ? pyRecipe : cRecipe)(lesson, code), [lesson, code, python]);
   // A short loop (TraceTable.short) has no far round: Jump ahead gets no columns, so it says there is none.
-  const jumpRecipe = useMemo(() => (lesson.table.short ? { ...recipe, cells: recipe.cells.map(cell => ({ ...cell, target: '' })) } : recipe), [recipe, lesson.table.short]);
+  const jumpRecipe = useMemo(() => (lesson.table.short ? { ...plainRecipe, cells: plainRecipe.cells.map(cell => ({ ...cell, target: '' })) } : plainRecipe), [plainRecipe, lesson.table.short]);
   // Each column in its variable's colour, as the game draws it (the same value, the same colour in both views).
-  const columnColours = useMemo(() => { const map = colourMap(recipe); return recipe.cells.map(cell => (cell.target ? map.get(cell.target) : undefined)); }, [recipe]);
+  const columnColours = useMemo(() => { const map = colourMap(plainRecipe); return plainRecipe.cells.map(cell => (cell.target ? map.get(cell.target) : undefined)); }, [plainRecipe]);
   const charNames = useMemo(() => new Set(trace.vars.filter(name => isCharVar(trace, name))), [trace]);
   const charColumns = useMemo(() => table.columns.map(column => isCharVar(trace, column.var)), [trace, table]);
   const checks = useMemo(() => answerChecks(lesson, trace), [lesson, trace]);
@@ -166,6 +170,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
+  // This player is keyed by lesson; only the main/pinned presentation shares this plain snapshot.
+  const [trainPlayback, setTrainPlayback] = useState<{ current: TrainSnapshot | null }>(() => ({ current: null }));
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [hints, setHints] = useState(Math.min(Math.max(props.initialHints ?? 0, 0), 2));
   // A retry carried on from the server (initialRetry), only for a saved pass still at half its practice points.
@@ -253,11 +259,19 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   useEffect(() => {
     const game = workRef.current?.querySelector(':scope > .trace-arena > .trace-game');
     if (wide || !game || typeof IntersectionObserver !== 'function') return;
-    const watch = new IntersectionObserver(([entry]) => setGameOut(!entry.isIntersecting));
+    // Out of view once less than GAME_SEEN_PX of the game shows (a tablet keeps its round dots in view while the scene above
+    // them is gone; Relief 19:33 P2 1), and back only past GAME_BACK_PX: the pin swaps the main scene's 3D for its flat
+    // version, whose height differs, so one cut-off could pin and unpin in a loop (Relief 19:59 P2 1). Not only through the
+    // top edge: a phone's focus can scroll the game from below the fold to above it with no frame in between.
+    const watch = new IntersectionObserver(([entry]) => {
+      const seen = entry.isIntersecting ? entry.intersectionRect.height : 0;
+      setGameOut(was => seen < (was ? GAME_BACK_PX : GAME_SEEN_PX));
+    }, { threshold: Array.from({ length: 21 }, (_, k) => k / 20) });
     watch.observe(game);
     return () => watch.disconnect();
   }, [wide]);
   const pinned = !wide && focusColumn !== null && gameOut;
+  const trainOwnership = useMemo(() => ({ snapshot: trainPlayback, pinned }), [trainPlayback, pinned]);
   // The pinned game takes the top of the screen after the box was scrolled into view, so bring the typed box back above the
   // keyboard once the pin is up (Relief 11:36: a phone with the keyboard up kept its last pixels under the keyboard).
   useEffect(() => {
@@ -302,7 +316,12 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
    * value written at its end, reach); it opens at that round's start.
    */
   const hintReach = [1, 2].map(level => reach(rounds, hintLimit(trace, rounds, table, { hints: level, ...gateInput })));
-  const handedRows = sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine;
+  const handedRows = useMemo(() => (sheet.last ? paperRows(rounds, table, sheet.last.rows) : mine), [rounds, table, sheet.last, mine]);
+  // Every box can be checked (the Owner 14 Oct 07:13: "make you can check all so we can run celebrating too"): a box the
+  // code alone cannot check (no recipe) is compared with the real run when it is committed, the comparison Explain uses.
+  // So a round finished right is always known and every lesson can cheer. This ends "saved = neutral" for table boxes
+  // (10 Oct); the final answer is still marked only when sent.
+  const recipe = useMemo(() => ({ ...plainRecipe, sent: sentMarks(rounds, table, mine) }), [plainRecipe, rounds, table, mine]);
   // A cell whose line did not run in that round (an if branch) matches a blank or a dash (E2). Only the rounds the sheet
   // can hold are compared (a loop may run longer than table.maxRows: Explain says so).
   const same = rounds.rows.slice(0, table.maxRows).filter((round, r) => table.columns.every((column, c) => cellMatches(handedRows[r]?.[c], round.cells[column.id]))).length;
@@ -441,6 +460,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // A server with no retry to open (onRetry false: a backend without it) leaves the retry, as a Practise again with
   // nothing at stake: no retry line, and the answer opens at once again, open if it was (the 16:10 fix 1 review's P3).
   const practiseAgain = () => {
+    setTrainPlayback({ current: null });
     update({ ...emptyWorksheet(table), trap: sheet.trap, watched: sheet.watched }); setNotice(''); setCleanLine(false); const lap = ++round.current;
     if (savedPass && shownBeforePass && !cleanBack && props.onRetry) {
       const wasRevealed = revealed;
@@ -509,8 +529,13 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const cell = recipe.cells[step.col]; const round = fill(t.round, { n: step.row + 1 });
     return cell && (cell.kind === 'line' || cell.kind === 'out') ? fill(t.runWhereLine, { round, n: columnLine(lesson, code, table.columns[step.col]).line }) : round;
   };
+  // A finished run is clean only when every box it played was checked and fits: a saved box is no "fits" (the Owner 14
+  // Oct: the line said every value fits while a box was only saved), and only a clean run cheers.
+  const runClean = !!run && run.done && run.stop === 'end' && run.steps.length > 0 && run.steps.every(step => step.mark === 'fits' || isDash(norm(mine[step.row]?.[step.col])));
+  const [runCheer, setRunCheer] = useState(0);
+  useEffect(() => { if (runClean) setRunCheer(count => count + 1); }, [runClean, run?.steps]);
   const runSay = !run ? '' : !runStep ? t.runNothing : !run.done ? fill(t.runGoing, { where: runWhere(runStep) })
-    : run.stop === 'look' ? fill(t.runLook, { where: runWhere(runStep) }) : t.runAllFit;
+    : run.stop === 'look' ? fill(t.runLook, { where: runWhere(runStep) }) : runClean ? t.runAllFit : t.runSaved;
   const runButton = (
     <button type="button" className="trace-btn trace-run" onClick={() => (run && !run.done ? setRun(null) : startRun())}>
       {run && !run.done ? <Square size={16} aria-hidden="true"/> : <Play size={16} aria-hidden="true"/>}
@@ -535,7 +560,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
       {stripView.filled && <><code translate="no" lang="en" dir="ltr">{stripView.filled}</code> →{' '}</>}
       {stripView.from && <>{fill(ctx.t.stageFrom, { where: sourceName(ctx.t, recipe.cells[stripView.from.column], fill(ctx.t.round, { n: stageFocus.row + stripView.from.row + 1 })) })} →{' '}</>}
       <code translate="no" lang="en" dir="ltr">{norm(mine[stageFocus.row]?.[focusColumn]) || '?'}</code>
-      {recipe.cells[focusColumn]?.recipe && <MarkSlot t={ctx.t} mark={stripView.mark}/>}
+      {(recipe.cells[focusColumn]?.recipe || stripView.mark !== 'none') && <MarkSlot t={ctx.t} mark={stripView.mark}/>}
     </>
   ) : null;
   // The chosen box's mark sound plays with its beat in the arena's game (GameStage, brief R3): one sound per beat.
@@ -668,17 +693,18 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
             {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
               chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell} withGame={false} jump={jump}/>}
           </div>
+          <TrainPlaybackContext.Provider value={trainOwnership}>
           <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
             {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
             {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
             {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
-              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
                 col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
             </div>}
             {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
                 (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
             <div className="trace-arena" data-tour="game">
-            <GameStage id={id} replay={runRound} finale={finale} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+            <GameStage id={id} replay={runRound} finale={finale} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
               col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
               run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
             {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
@@ -691,6 +717,7 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
               onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
               onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
           </div>
+          </TrainPlaybackContext.Provider>
           <div className="trace-panel">
             {wide && predictCard}
             {/* The deck: the result, the hints and the tools as tabs, one open at a time, beside the game and the table

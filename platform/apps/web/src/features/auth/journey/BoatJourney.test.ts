@@ -6,6 +6,8 @@ import { FakeDocument, reactProps, FakeNode } from '../fake-dom';
 import { BoatJourney } from './BoatJourney';
 import { journeyEn, journeyTh } from './copy';
 
+const sceneMount = vi.hoisted(() => vi.fn());
+vi.mock('./scene', () => ({ mountJourney: sceneMount }));
 const device = vi.hoisted(() => ({ lite: false, reducedMotion: false, sound: false, typingSound: false }));
 vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => device }));
 const find = (node: FakeNode, check: (n: FakeNode) => boolean): FakeNode | null => check(node) ? node : node.childNodes.reduce<FakeNode | null>((hit, child) => hit ?? find(child, check), null);
@@ -36,10 +38,33 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     await act(async () => (reactProps(shell()).onKeyDown as (e: unknown) => void)({ key: 'Escape', preventDefault: () => {} }));
     expect(shell().attributes['data-panel']).toBe('none'); expect(container.ownerDocument?.activeElement).toBe(opener); expect(shell().attributes['data-station']).toBe('0');
   });
+  it('chooses a friend per sign-in opening and keeps it through language and role changes', async () => {
+    const random = vi.spyOn(Math, 'random').mockReturnValue(0);
+    await show();
+    random.mockReturnValue(.6); await click(button(journeyEn.signIn));
+    const art = () => find(container, n => n.attributes.class === 'journey-signin-island')!;
+    expect(art().attributes['data-friend']).toBe('3');
+    random.mockReturnValue(.95);
+    await act(async () => root.render(createElement(BoatJourney, { kind: 'adult', locale: 'th', onAdult: vi.fn(), onStudent: vi.fn(), children: createElement('input', { id: 'login-identifier' }) })));
+    expect(art().attributes['data-friend']).toBe('3');
+    expect(art().textContent).toContain(journeyTh.friends[3]);
+    await click(button(journeyTh.back)); await show();
+    await click(button(journeyEn.signIn));
+    expect(art().attributes['data-friend']).toBe('4');
+  });
   it('steps in calm mode without movement and keeps every Lite stop and sign-in usable', async () => {
     device.lite = true; await show(); await click(button(journeyEn.next));
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('1');
     await click(button(journeyEn.skip)); expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
+  });
+  it('has six Lite station articles; secondary Meet controls do not change the fourth-stop target', async () => {
+    device.lite = true; await show();
+    const cards = find(container, n => n.attributes.class === 'journey-lite-cards')!;
+    const articles = cards.childNodes.filter(n => n.nodeName === 'ARTICLE');
+    expect(articles).toHaveLength(6);
+    expect(articles.map(n => n.childNodes.filter(child => child.nodeName === 'BUTTON').length)).toEqual([1, 2, 2, 2, 2, 1]);
+    await click(articles[3]!.childNodes[0]!);
+    expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-station']).toBe('3');
   });
   it('passes browser zoom and sheet scrolling through, while normal wheel steps a Lite chapter', async () => {
     const listen = vi.spyOn(FakeNode.prototype, 'addEventListener'); device.lite = true; await show();
@@ -88,6 +113,45 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     await swipe(shell()); expect(shell().attributes['data-station']).toBe('2');
     await click(button(journeyEn.back));
     await click(button(journeyEn.skip)); await swipe(shell()); expect(shell().attributes['data-station']).toBe('2');
+  });
+  it('sails from a caption button without also activating its click, but keeps taps and keyboard clicks', async () => {
+    device.lite = true; await show(); await click(button(journeyEn.next));
+    const shell = find(container, n => n.attributes.class === 'boat-journey')!;
+    const meet = button(`${journeyEn.meet} ${journeyEn.friends[1]}`);
+    // A native button is not a form, map, toolbar or sheet.
+    Object.assign(meet, { closest: () => null });
+    const down = () => (reactProps(shell).onPointerDown as (e: unknown) => void)({ pointerType: 'touch', pointerId: 1, clientX: 10, clientY: 180, target: meet, currentTarget: shell });
+    await act(async () => {
+      down();
+      (reactProps(shell).onPointerUp as (e: unknown) => void)({ pointerId: 1, clientX: 10, clientY: 100, preventDefault: vi.fn() });
+    });
+    expect(shell.attributes['data-station']).toBe('2');
+    const preventDefault = vi.fn(), stopPropagation = vi.fn();
+    const capture = () => reactProps(shell).onClickCapture as (e: unknown) => void;
+    capture()({ detail: 1, preventDefault, stopPropagation });
+    expect(preventDefault).toHaveBeenCalledOnce(); expect(stopPropagation).toHaveBeenCalledOnce();
+    preventDefault.mockClear();
+    capture()({ detail: 0, preventDefault, stopPropagation });
+    expect(preventDefault).not.toHaveBeenCalled();
+    await act(async () => { down(); (reactProps(shell).onPointerUp as (e: unknown) => void)({ pointerId: 1, clientX: 10, clientY: 176 }); });
+    capture()({ detail: 1, preventDefault, stopPropagation });
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(shell.attributes['data-station']).toBe('2');
+  });
+  it('keeps the live sea clear of a floating still while an island loads, retaining its notice and retry', async () => {
+    const frames: (() => void)[] = [];
+    Object.assign(window, { requestAnimationFrame: (fn: () => void) => { frames.push(fn); return frames.length; }, cancelAnimationFrame: vi.fn() });
+    let callbacks: { ready: () => void; station: (i: number) => void; loading: (s: { index: number; status: string; arrived: boolean }) => void };
+    const retryStop = vi.fn();
+    sceneMount.mockImplementation((_host, _rail, cb) => { callbacks = cb; return { wake: vi.fn(), dispose: vi.fn(), retryStop }; });
+    await show();
+    expect(find(container, n => n.attributes.class === 'journey-still-picture')).not.toBeNull();
+    await act(async () => { frames.shift()!(); frames.shift()!(); });
+    await act(async () => { callbacks.ready(); callbacks.station(1); callbacks.loading({ index: 1, status: 'loading', arrived: true }); });
+    expect(find(container, n => n.attributes.class === 'journey-still-picture')).toBeNull();
+    expect(container.textContent).toContain(journeyEn.islandLoading.replace('{island}', journeyEn.stations[1]!));
+    await act(async () => callbacks.loading({ index: 1, status: 'failed', arrived: true }));
+    await click(button(journeyEn.retryIsland)); expect(retryStop).toHaveBeenCalledOnce();
   });
   it('does not intercept wheel scrolling inside a Lite panel with room to scroll', async () => {
     const listen = vi.spyOn(FakeNode.prototype, 'addEventListener'); device.lite = true; await show();

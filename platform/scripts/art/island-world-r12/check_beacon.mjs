@@ -1,0 +1,47 @@
+// Actual packed guest Beacon contact/clearance check; no browser/backend.
+import {readFileSync,writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
+import * as THREE from '../../../apps/web/node_modules/three/build/three.module.js';
+import {GLTFLoader} from '../../../apps/web/node_modules/three/examples/jsm/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from '../../../apps/web/node_modules/three/examples/jsm/libs/meshopt_decoder.module.js';
+const folder=new URL('../../../art/island-world-r12/',import.meta.url);
+const bytes=readFileSync(new URL('beacon-packed.glb',folder));
+const doc=JSON.parse(bytes.subarray(20,20+bytes.readUInt32LE(12)));
+if(bytes.length>110*1024)throw Error('Beacon transfer exceeded');
+if(doc.images?.length||doc.textures?.length)throw Error('Beacon must add zero texture memory');
+const loader=new GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const gltf=await loader.parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'');
+gltf.scene.updateMatrixWorld(true);
+const root=gltf.scene.getObjectByName('beacon-environment'),ground=gltf.scene.getObjectByName('beacon-ground');
+if(!root||!ground||!root.matrix.equals(new THREE.Matrix4()))throw Error('Missing identity environment/ground contract');
+let triangles=0,draws=0;root.traverse(o=>{if(o.isMesh){draws++;triangles+=(o.geometry.index?.count??o.geometry.attributes.position.count)/3;if(!o.geometry.attributes.color)throw Error('Missing authored color');}});
+if(triangles>16000||draws>3)throw Error('Beacon asset budget exceeded');
+const ray=new THREE.Raycaster(),up=new THREE.Vector3(0,-1,0);
+// The first four-angle export exposed an open triangular cottage gable.
+for (const [z,direction,expected] of [[3,-1,-.245],[-4,1,-2.055]]) {
+  ray.set(new THREE.Vector3(-1.65,1.72,z),new THREE.Vector3(0,0,direction));
+  const hit=ray.intersectObject(root,true)[0];
+  if(!hit||Math.abs(hit.point.z-expected)>.015)throw Error(`Cottage gable open: ${hit?.point.z}`);
+}
+let samples=0,error=0;
+const points=[];
+// Actual occupied foot discs, including idle-bob landing clearance, rather than
+// empty corners of a rectangle extending beyond the deliberately curved shore.
+for(const [cx,cz,r] of [[-1.2,2.3,.15],[-.4,2.3,.15],[.4,2.3,.15],[1.2,2.3,.15]]){
+ points.push([cx,cz]);
+ for(let i=0;i<48;i++)points.push([cx+r*Math.cos(i*Math.PI/24),cz+r*Math.sin(i*Math.PI/24)]);
+}
+for(const [x,z] of points){
+  ray.set(new THREE.Vector3(x,5,z),up);
+  const hit=ray.intersectObject(root,true)[0];
+  if(!hit)throw Error(`Missing clear field ${x},${z}`);
+  const delta=Math.abs(hit.point.y-.27);if(delta>.015)throw Error(`Action clearance obstructed ${x},${z}: ${hit.point.y}`);
+  samples++;error=Math.max(error,delta);
+}
+const b=new THREE.Box3().setFromObject(ground);
+const manifest={sha256:createHash('sha256').update(bytes).digest('hex'),bytes:bytes.length,triangles,draws,
+ textureCount:0,
+ groundBounds:{min:b.min.toArray(),max:b.max.toArray()},clearanceSamples:samples,maxGroundError:error,
+ reunionClearance:'Four runtime lights at x=-1.2,-.4,.4,1.2; y=.7; z=2.3 remain unbaked',
+ limits:'Packed geometry/contact candidate only. Actual camera/pose/browser review required. No actors or answers baked in.'};
+writeFileSync(new URL('beacon-manifest.json',folder),JSON.stringify(manifest,null,2)+'\n');console.log(JSON.stringify(manifest,null,2));

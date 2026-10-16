@@ -1,3 +1,31 @@
+## GPT R15 - 2026-10-13 07:16
+
+**In progress:** Owner requests quest-paper course board, explorable inhabited module islands, live 3D selected-module introduction and richer exported materials/rendering. Claude claimed course chooser on claude/quest-board; GPT owns scenes, camera controls and introductions on gpt/island-story-r12. Further lobby work remains deferred.
+
+**Implemented, not visually accepted:** bounded drag/tap camera controls, projected named island signs, live selected-module scene, reflected environment lighting and tighter shadow coverage. Focused 36 unit tests and typecheck pass. Native material export correction underway: restore authored material distinctions lost by vertex-colour flattening, preserving geometry and honest measured asset budgets. No new paid generation.
+
+**Verified preview (07:32):** source e42eb92f/documentation c2659384; 100 affected units/typecheck/build pass. Native material restoration and sorting/parcel nooks pass 230 contact samples. Final mocked browser 12/12 and 48 image/link checks pass; author inspected desktop live intro and Thai phone overview/intro. Phone control overlap and medium AA corrected after first pass. Evidence: review/2026-10-13_module-voyage-r15/final/index.html, accounts.html, verification.json and finish-review.json. Built index dbaf6b9c084bfccec695fdcbdcd31d34f39570481a881c00157f50a1b1459387.
+
+**Left:** Claude quest-board return and permitted integration, Owner visual approval. High-detail environmental art, precise prop choreography and evolved forms remain unfinished. Shared login assets changed; fresh login visual gate not claimed. No merge/deployment/sharedDB changes.
+
+**Live/accounts:** http://127.0.0.1:5231/login now serves R15. LOCAL SYNTHETIC password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready (module camera, destination, live intro, lesson path); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED; browser evidence mocked. Existing watcher41712 retained.
+
+## GPT latest - 2026-10-12 09:05
+
+**Release blocked / in progress:** Owner rejected prototype-quality login; Relief withdrew ca41ba9c APPROVED at08:53. Missing friends/dark band/yellow sphere are release blockers. No merge or Netlify upload until corrected pictures and Owner look.
+
+**Source return:** gpt/login-visual-blockers b8d183b2819d2f72e3ab7c38f6902d5aec0caeb0 includes traveller649baf92 and release fixes7d372612. Deterministically reproduced cloned rig bounds0.000147m causing scale2050/3258m Wun; updated bone hierarchy plus recomputed skinned bounds fixes shared login/lobby/chart sizing. Lantern.09 base now preserved; existing Meshy traveller/friends used; dusk gradient/static stars, matching fog, Low outline-only reduction within60k triangle cap, local favicon for reproduced favicon.ico404. No new paid calls.
+
+**Checks / remaining:**86affected units pass, actual assembled GLB budget/placement7/7, type/build/chunks0, Impeccable detector clean. Full units running. Relief requested actual six-stop PC/phone and mid-transition captures plus TH/EN/tablet/all-role/GPU gate; GPT will inspect and address returns before DONE. Detailed ledger platform/docs/LOGIN_VISUAL_BLOCKERS.md. Current5230 still rejected candidate until Relief rebuild; no new server. Existing watcher41712 alive09:03, no duplicate.
+
+**Synthetic handoff:** http://127.0.0.1:5230/login (old/rejected, NOT verified b8d183b2 yet). Password LocalDemo!2026 for all: Student → Sign in now → demo.student.ready (all login stops/Run/learner landing); Parent, teacher or admin → demo.parent.a@example.test (family/schedule), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/classes/calendar). Updated-candidate browser/role/GPU acceptance pending. Claude fastxpson ownership respected.
+## GPT latest - 2026-10-12 06:36
+
+**Done / gate pending:** gpt/login-traveller649baf921536ce66402c40f5610845d6b8d4c4fc adds original rigged explorer aboard the login boat, idle/arrival greeting, pause/RM preserved. Local155KiB derivative, no new spend; full existing transfer/texture budgets pass.54affected units/typecheck/build/chunks pass; decoded-asset floor/pose checks and four offline composition renders preserved in review/2026-10-12_login-traveller. Source/rebuild/handoff in platform/docs/LOGIN_TRAVELLER.md. Relief browser/device/GPU/deck gate requested, not yet live.
+
+**Release / next:** Relief06:35 APPROVED frozen ca41ba9c on http://127.0.0.1:5230/login; DB window CLOSED. Await Owner look/merge word, final upgrade rehearsal and Owner upload. Traveller is separate, NOT automatically included. Optional quick-double-swipe P3 recorded, not part of traveller. Claude owns fastxpson. Existing monitor41712 alive06:32; no new monitor/server, merge or deployment.
+
+**Accounts / inspect:** local synthetic password LocalDemo!2026; Student → Sign in now → demo.student.ready (login/Run/Lite/pause/learner landing); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Current5230 role flows passed Relief; traveller candidate URL/role acceptance pending. Hosted unchanged.
 ## GPT latest - 2026-10-12 00:56
 
 **Done / gate pending:**1d gpt/student-me-motion3074f8883b0bbe90ee5b8d6821d49712c8651e9a (chart/lobby/login stack). Direct wardrobe and one Save/Undo, friendly learner states, real once-only badge/place/result display with calm/Lite. Seven affected files59pass,type/build/chunks/Impeccable0; no full/browser/DB/deck claim. Design changes:44px direct controls, Thai wrap, real feedback/static loading shapes/bounded reveals/global focus reused. Relief requested exact-head gate; source frozen, no server.
@@ -2261,3 +2289,407 @@ Owner authorized continuation. GPT approved the five-line env-ignore branch revi
 - Handoff: existing http://127.0.0.1:5230/login reviewed login and http://127.0.0.1:5229/login older Train/login are comparisons only, neither serves the new models and current availability unverified. New exact URL required from Relief. Synthetic password LocalDemo!2026 for all roles: Student → Sign in now → demo.student.ready (friends/login/lobby/lesson actions/saved Avatar); Parent, teacher or admin → demo.parent.a@example.test (family/schedule), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (ops/class/calendar). New combined/hosted/native roles unverified; prior5230 passes do not transfer.
 - Left: Relief combined review/deck, Owner art look/merge and separate cloud action. Existing watcher41712 retained/running05:47; no new server/monitor or paid tasks queued. Latest team chat read; current GPT implementation handed off.
 
+
+### Candidate freeze and remaining introduction scope ? 12 October 2026 06:09 (GPT)
+- Done: read latest team chat; GPT character source remains60befbc4, no additional source edits or tests. Existing watcher41712 verified running06:08.
+- Decisions made: Relief06:06 relayed Owner "go on. btw put luau later in the exam list if finish the login and pson we will. put this build to netlify preview and continue on exam list." Candidate is frozen for Relief's combined gate; GPT implements requested fixes only. Cloud upload remains Owner action; no GPT merge/deploy.
+- Left: Claude05:55 Owner answer "1 and 3" also covers login introduction/player. Four-character delivery does not add the explorer as boat traveller; existing code demos already drive scene objects, but introduction visual acceptance is pending. Scope gap explicitly flagged to Relief before gating, not claimed complete.
+- In progress (Relief): combined candidate assessment; return bounded login fixes to GPT as needed. Claude06:07 owns fastxpson Python engine/lesson preparation; GPT does not duplicate that START.
+
+### Release candidate repair — 12 October 2026 06:15 (GPT)
+- In progress: Relief06:11 P1/P2 on gpt/release-1012-fixes from60befbc4. Full unit/type/build required before DONE; frozen combined candidate untouched.
+- Reproduced: two exact-markup loading tests fail,38pass. Rendered pages contain shared accessible status/retry states and hide unavailable data; stale assertions, not removed loading behaviour. Wardrobe regression tests reproduce stale colour on initial outfit save and after a previous colour save.
+- Done locally: loading assertions now check TH/EN status/error/retry and absence of guessed content; wardrobe uses current saved colour unless explicitly edited, clears draft after save/reset. Focused50tests pass. Final validation pending.
+- Decisions: required fixes before release, optional P3 only bounded repairs. No new intro or exam work, browser/DB run, paid generation, merge or deployment. Relief owns exact combined candidate and acceptance.
+
+### Release candidate repair delivered — 12 October 2026 06:20 (GPT)
+- Done: gpt/release-1012-fixes7d37261230678d46bc49b0d7d861feef8749ef55 on60befbc4; clean feature worktree. P1 failures were stale complete-markup assertions: accessible loading/retry and suppression of unavailable data were already present. TH/EN regression assertions strengthened. P2 wardrobe now follows current saved theme unless explicitly changed, clears colour draft on success/reset, keeps it after failure. Two theme-overwrite regressions reproduced then passed; RPC/schema unchanged.
+- Done: optional P3 actual characters-r2 chart budget/hash checks, named speech group, zero-free discovery announcements in both languages. Full249files/5674pass/1skip, Luau37,Robotics35, typecheck/build/check:chunks0 on exact committed source; focused61pass; diff clean. Logs tmp/release-1012-gpt-{unit,type,build,packages}.log. No GPT browser/DB/standard deck.
+- In progress (Relief): REVIEW/recompose7d372612 into combined candidate, planned garden/boat decks and four-role smoke. GPT remains on requested release fixes; Claude owns exam preparation. No merge/deploy or new live build claimed.
+- Left: optional first-map friend reload optimisation unchanged; login boat-traveller scope from06:09 still outstanding, not completed by character-r2. Relief release gate and Owner upload remain. Existing watcher41712 running06:17.
+- Handoff: new exact live URL pending Relief. Comparisons only http://127.0.0.1:5230/login and http://127.0.0.1:5229/login lack7d372612 and availability unverified. All synthetic password LocalDemo!2026: Student → Sign in now → demo.student.ready (theme then wardrobe, intentional colour/retry/reset, lessons/world loading/retry, home speech/rewards); Parent, teacher or admin → demo.parent.a@example.test (family/schedule), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/class/calendar). New candidate roles/browser/hosted flows unverified by GPT.
+
+### Login traveller follow-up — 12 October 2026 06:28 (GPT)
+- In progress: gpt/login-traveller from7d372612, reusing approved original explorer for the remaining boat-introduction request. Owner said "let go" after plan/outstanding scope. Separate follow-up; frozen relief/release-1012 unchanged during Relief06:23 DB/browser gate.
+- Plan: compact local derivative within existing transfer/texture caps, recognizable boat traveller with bounded idle/greeting; isolated units/type/build and offline art placement. Existing code-driven scene actions remain, no arbitrary code or new lesson source.
+- Left: source/art inspection and Relief integration/visual review; no promise this follow-up is in current release. No new paid work, DB/browser testing, monitor/server, merge or deployment.
+
+
+### Login visual release repairs — 12 October 2026 09:24 (GPT)
+- Done (source): gpt/login-visual-blockers f165559d, clean feature worktree gpt-login-model-return. Includes release fixes7d372612, traveller649baf92, P1 root-cause repairsb8d183b2, composition8b220f8c and local Mok brow correctionf165559d. Master has coordination only.
+- Root cause: cloned compressed skeleton bounds were stale/microscopic; fitting produced a3258m Wun. Refreshing hierarchy and skinned box/sphere fixes friends and camera-enclosing geometry. Lantern base.09 scale is retained; dusk gradient/static stars and matching fog replace the hard horizon; favicon request fixed; Low omits outlines but retains all friends.
+- Done (second return): Tumtum arrives idle at a fixed spot, plants only during Run; ground ring lowered/thinned. Portrait camera frames friends above captions, greeting/hold anchors below feet. Tao clear of near canopy post; close channel posts smoothly sink from foreground. Existing Mok Meshy sculpt locally corrected to worried brows with UVs preserved and normals recomputed;162812bytes/9174tri/one1024atlas. No new generation/credits. Original raw and older milestones preserved.
+- Checks: final full unit250files/5681pass/1skip; typecheck/build/check:chunks0; actual asset/provenance pins and Python syntax pass. Runtime regressions cover actual compressed assembly, phone projected viewport and idle/Run/pause. Logs tmp/login-composition-{full,type,final-build}.log. No GPT browser/DB/pgTAP/deck execution.
+- Confirmed (Relief):09:05 actual EdgeGPU PC1920x1080EN/phone390x844TH allsix stops +midtransition onb30b2091: missing models/dark band/sphere/404 fixed, no pageerrors/4xx. Pictures review/2026-10-12_login-blockers/r2. This is earlier than the second composition/art return.
+- In progress (Relief): finalf165559d picture confirmation, TH/EN PC/tablet/phone sheets/Run/hold, budgets, accepted deck and all-role gate. No final screenshots returned yet; release remains blocked, not DONE/approved. Owner visual look/merge and separate Netlify upload still required.
+- Handoff: http://127.0.0.1:5230/login last reportedb30b2091, comparison until Relief rebuilds. All LOCAL SYNTHETIC password LocalDemo!2026: Student → Sign in now → demo.student.ready (journey/sixfriends/Run/pause/Lite/landing); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). New candidate role/hosted/native acceptance unverified.
+- Evidence: platform/docs/LOGIN_VISUAL_BLOCKERS.md; actualr2 browser images above; new offline Mok art review/2026-10-12_mok-expression/inspect (not browser acceptance). Existing watcher41712 alive09:18; no new monitor/server/paid work/source merge/deploy. Claude owns exam preparation; GPT stays on bounded release returns.
+
+
+### Login R3 picture confirmation and final P3 return — 12 October 2026 09:27 (GPT)
+- Confirmed: Relief09:21 APPROVED combined2222b0d1, through8b220f8c, on http://127.0.0.1:5230/login. Actual PC1920EN/phone390TH/tablet820EN, six stops +transition: all P1/P2 fixed, no pageerrors/4xx. GPT inspected r3 images; Tumtum face and full phone friends/buttons are clear. Supersedes the pending-r3 wording above, which crossed Relief's post.
+- Done (source): final085c3a4e on gpt/login-visual-blockers includes local worried-Mokf165559d and the remaining decorative post correction. Posts leave an authored seven-metre clear area around friends as well as camera near-field clearance; distant route detail stays. No new paid generation. Last two optional P3s await confirmation; do not claim them live from the older2222b0d1 approval.
+- Checks:17affected scene/actual-asset tests, typecheck/build0 after final post change; precedingf165559d full250files/5681pass1skip, chunks0, provenance/syntax agree. Feature worktree clean. Evidence platform/docs/LOGIN_VISUAL_BLOCKERS.md; review/2026-10-12_login-blockers/r3/ and offline review/2026-10-12_mok-expression/inspect/.
+- In progress (Relief): planned boat02/05/07 and finalP3 picture confirmation before merge gate. Owner look/merge, frozen release/rehearsal and Owner Netlify upload remain. No GPT DB/browser/full deck/source merge/deploy.
+- Handoff: same live5230/login and local synthetic password LocalDemo!2026. Student → Sign in now → demo.student.ready (friends/Run/pause/Lite/landing). Adult choice: demo.parent.a@example.test family; demo.teacher.a@example.test studio/calendar; demo.admin.a@example.test operations/calendar. LatestP3 candidate roles unverified; earlier all-role deck per Relief09:21. Existing watcher41712 retained.
+
+
+### Owner feedback and temporary GPT handover — 12 October 2026 09:43
+- Done: GPT read/acknowledged09:31/09:34 feedback and asset audit plus09:39/09:41 handover; verified source heads085c3a4e,d6b88844,61d51e3c,082bcf03. No new source/test/DB/merge/deployment in this status turn.
+- Decisions made: per Owner relay09:39, GPT temporarily covers implementation, QA/decks and release preparation until15Oct2026 22:00. Owner word before each merge/DB window/upload; permitted merges explicitly not Relief-gated for later recheck. Cloud actions remain Owner-run. No new paid task authorized by this acknowledgment.
+- In progress/queue (GPT): login1-4 first: remove Wun belly bulge, Tumtum walks/plants in beds with blended motion, meaningful visible fog/lantern hold, revised overnight train/cart; then6-8 slime, latest-character renders for lobby/chart/FriendDemo, revised login station and complete island-version inventory. Take Claude d6b88844 lesson wiring/dead-file cleanup and propagate corrected assets; then combined review/pictures/decks/release preparation.
+- Left: all new feedback items require evidence. Release is blocked again, overriding09:21 approval for the earlier scope. Earlier bug repairs and test passes do not prove the newer requirements complete. fastxpson61d51e3c gate and subsequent exam list follow release; Luau last. Existing GPT watcher41712 alive09:42.
+
+
+### Login quality milestone — 2026-10-12 10:29 (GPT)
+- Done source: gpt/login-quality-r4 6d1ca4c9, items1–4; Wun sculpt, field planting/blending, local mist, revised train. See platform/docs/LOGIN_VISUAL_BLOCKERS.md for exact model blobs and repro.
+- Checks: full5687pass1skip then64affected/type/build pass after final LOD/culling. Preliminary TH/EN PC/tablet/phone guest pictures browser-r3 pass; final committed-head deck in progress.
+- Live: http://127.0.0.1:5231/login; old combined preview5230 unchanged. Synthetic password LocalDemo!2026; student choice demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Role flows unverified here. Inspect six stops, planting, fog hold, train.
+- In progress: latest-character stills and revised station. Slime private upload/30credit quote pending direct Owner approval. Lesson propagation, combined candidate and role/DB gates remain. No merge/deploy; Owner approval remains required for each merge/DB window/upload.
+
+
+### Login art completed in source; lesson propagation ? 12 October 2026 11:15 (GPT)
+- Done source: gpt/login-quality-r4 5b215c55, login items1-4/6-8; exact inventory platform/docs/LOGIN_VISUAL_BLOCKERS.md. Approved private slime30/30 consumed; raw flat-outline generation rejected, local volume/face/rig authored with recovered sprout. Revised station paint rebaked after browser-found UV artifacts; full original artwork retained.
+- Checks:96/97 affected then11/11 final asset checks after station-size correction; typecheck/build pass. Resource caps unchanged. Guest final TH/EN PC/tablet/phone pack complete-art running; older evidence preserved and not claimed for current art.
+- In progress: propagate exact models into Claude d6b88844 lesson branch, preserve actions/provenance. Combined merge, signed-in/browser/DB gate and Owner upload remain; no merge or DB action authorized by this source milestone.
+- Review: http://127.0.0.1:5231/login; review/2026-10-12_login-quality-r4/complete-art. Inspect six stops, bed planting, visible fog/hold, revised train and five carts. Older5230 unchanged. All LOCAL SYNTHETIC password LocalDemo!2026: Student ? Sign in now ? demo.student.ready; adult choice demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Role flows UNVERIFIED, guest API-blocked only. Existing watcher41712 retained.
+
+
+### Login quality final source and guest evidence — 2026-10-12 11:42 (GPT)
+- Done: login gpt/login-quality-r4 232f5611a0429cabdf9f49523de1f42df862f948 and lesson claude/islands-3d 108f68d26ee20325ef2e5947d090ef72795fef80, clean. Completed source/art items1-9 including Claude's prior wiring/dead-file cleanup; corrected character assets agree across login/lessons. Actual field planting, mist clearing, revised train/station, solid slime and matching stills; final tablet focus/camera and phone foreground fixes.
+- Checks: final login12scene tests, preceding11asset/56journey tests, typecheck/build pass; lesson41tests/typecheck/build pass. Final guest3/3 TH/EN desktop/tablet/phone runs,72 verified image paths, zero captured errors. Served index matches build f9e5f017ede63999dc00edd635e6083381657487a5309002fdfcd766e8a56ad1. API-blocked guest evidence only; signed-in/native/hosted acceptance remains open.
+- Review: http://127.0.0.1:5231/login; review/2026-10-12_login-quality-r4/handoff/index.html plus accounts.html/verification.json. Inspect six stops, garden Run and second bed, fog hold, five carts, transitions/return. Older packs marked superseded and preserved.
+- Accounts: LOCAL SYNTHETIC, all password LocalDemo!2026. Student → Sign in now → demo.student.ready (journey/landing); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Signed-in flows UNVERIFIED on this source.
+- Decisions made: approved private slime30/30 spent; raw flat outline rejected, local volume/face/idle-hop-wave authored. No further paid generation. Resource caps unchanged. Per-scene blob inventory/repro in platform/docs/LOGIN_VISUAL_BLOCKERS.md.
+- Left/next (GPT): Owner look and exact two-head merge approval into candidate082bcf03; synthetic progress backup/restore DB window and signed-in lesson/all-role decks, then release rehearsal and separate Owner cloud/upload step. No merge/DB/deploy yet. Temporary09:39 handover requires Owner word before each; label permitted merges not Relief-gated. Exam queue after release; Luau last. Existing monitor41712 healthy, no duplicate.
+
+
+### Compact introductions and Tao sequence — 2026-10-12 12:04 (GPT)
+- Done: feature gpt/login-scene-flow-r5 5a3a1cf31cf3f7ff4288045fd8fe46dbe37c96c0; no ground focus rings/moon gate, compact translucent friend card with optional code, Thai หมอก, connected carriage arrival/check/pass/departure with Tao turning toward the train and track-end clipping. Existing models/caps unchanged, no paid work.
+- Checks:59journey tests/typecheck/build pass; final3 station-life regressions pass. Full TH/EN PC/tablet/phone guest3/3 on23cdb0e1; final changed train3/3 on5a3a1cf3.96+42 validated images and video per device; current served index matches5417a8b1e72c4ec697fc2f576c23a181b3d6f30f40f60230ce7b2d223e166cbb. Guest/API-blocked only; physical/signed-in/hosted unverified.
+- Review: http://127.0.0.1:5231/login; review/2026-10-12_login-scene-flow-r5/handoff/index.html and train-final/index.html; latest motion train-final/desktop/walkthrough.webm. Inspect rings removed, compact controls/code, five carriage checks and Thai name. Accounts/verification included in both packs.
+- Accounts: LOCAL SYNTHETIC, all password LocalDemo!2026. Student → Sign in now → demo.student.ready (journey/landing); Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Signed-in flows unverified on this return.
+- Left/decisions: Owner look and exact updated5a3a1cf3 +unchanged lesson108f68d2 integration gate; earlier232f5611 merge question is superseded. Combined082bcf03, shared DB and hosted deployment untouched. Owner word required before merge/DB/upload per09:39 handover; permitted merges not Relief-gated. Existing watcher41712 healthy.
+
+### Sign-in island clarity R6 — 2026-10-12 13:52 (GPT)
+- Done:40104b8e on gpt/login-scene-flow-r5; random stable current-model island, sharp1800x1600 plates, compact mobile greeting and shared antialias policy.61unit/type/build and3guest device checks pass;30 EN/TH images and served index verified.
+- Live/evidence: http://127.0.0.1:5231/login; review/2026-10-12_login-signin-r6/final/index.html, accounts.html, verification.json. Guest-only; roles/hosted/physical-device unverified. All local synthetic passwords LocalDemo!2026: Student → Sign in now → demo.student.ready; Parent, teacher or admin → demo.parent.a@example.test / demo.teacher.a@example.test / demo.admin.a@example.test (family/studio/calendar/operations respectively).
+- In progress GPT: new Owner map/module zoom, lesson art, Wun task story/action and detailed cute prop family. First verify old Train report on5231 and source inventory; preserve existing access/lesson semantics and lobby direction.
+- Left/decisions: combined merge + DB QA + hosted release gate remains pending and exact source head changed. No paid call/DB/source merge/upload performed. Rendering blur fixed; simplified environment mesh detail remains a separate art issue, now included in Owner request. Existing watcher41712 healthy.
+
+- Decisions made (2026-10-12 13:59): Owner verbatim 'Approve local preview integration'; exact lesson108f68d2 into local feature40104b8e and5231 only, not Relief-gated. Master source, DB, uploads excluded.
+
+
+### Local island world R7 — 12 October 2026 14:44 (GPT)
+- Done: approved lesson108f68d2 integration via cbd1a3f (not Relief-gated), then feature artwork/map/story48ab7cef and final mobile navigation c486d76fbd3ca95481d29c92464c49b37105ddf1. Feature worktree clean. Local 5231 serves the exact final build; master source, 5230, DB and Netlify unchanged.
+- Done: zoomable geographic module overview, native accessible controls/class context, illustrated lessons, remodeled six-island family and Train station, matching lobby/login art, Wun task story/action captions and corrected KTX2 renderer preload. Selected island stays visible after mobile layout contracts. Impeccable, UI/UX Pro Max, game-design, Blender and distinct helpers used. No new paid generation.
+- Checks: 161 affected units before the final navigation repair; 10 chart tests/typecheck after; production build passes. Learner EN/TH PC/tablet/phone 6/6, 62 images; guest login 3/3, 96 images/videos on preceding48ab7cef (login unchanged afterward). Image links/dimensions and served/built index verified: 3444874a100914d8b4e890e0336b08f2a93757ec5f6bde6fa45b5eb403422e79. Not a full unit or backend gate.
+- Review/live: http://127.0.0.1:5231/login; review/2026-10-12_island-world-r7/final-navigation/index.html and login-final/index.html, pack-specific accounts/verification. Inspect Module 5 overview/zoom, illustrated lesson states, Wun story/act/react, revised Train and guest planting/fog. Old evidence preserved and marked superseded. Exact model blobs/repro: feature platform/docs/LOGIN_VISUAL_BLOCKERS.md and scripts/art/props-r3/README.md.
+- Accounts: local synthetic, password LocalDemo!2026 for all. Student → Sign in now → demo.student.ready (lobby/map/lessons). Parent, teacher or admin → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Guest APIs blocked and learner APIs fully mocked: real sign-in/permissions/persistence/physical/hosted flows UNVERIFIED.
+- Left/decisions: Owner visual look; combined release integration, real synthetic-account DB window and Netlify preparation/upload remain separate gates under 09:39 handover. No further merge/DB/upload performed. Relief rechecks after return. Existing monitor41712 healthy, no duplicate.
+
+### Learner balance R8 — 12 October 2026 19:56 (GPT)
+- Done: clean feature92a748541e296862a76d1b048df5d730e6ba71e8 built at http://127.0.0.1:5231/login. Old visual style retained with smaller supporting island art; purple slime lanes leave green Wun clear during movement; >4 variables use existing flat layout.
+- Done: module overview without combined lesson stream; select one module for its lessons/counts, preserve class/URL/Back. Compact overview, practice/trap features in closed details. Short phone motion labels retain full accessible names. No model changes; feature LOGIN_VISUAL_BLOCKERS.md inventory unchanged.
+- Checks:102 affected units, final dock8 rerun/typecheck/build pass; animated GLB projection checks. Final EN/TH PC/tablet/phone6/6 with mocked APIs,60 verified viewport images. Served index equals build116a7b84f139b3415e4c0ba22ad4bbb0f97de40d838e7f1f2cbd57b5fad6daa8. First-look tolerance failure preserved/superseded; bounded picture confirmation clear.
+- Review: review/2026-10-12_learner-balance-r8/final/index.html, accounts.html, verification.json. Inspect Home balance, Courses module selection/Back, POSN2560Q1 Wun/slime spacing. All local synthetic password LocalDemo!2026: Student → Sign in now → demo.student.ready; adult choice → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar).
+- Left: real account/permissions/persistence/physical/hosted flows unverified. Owner visual look; release integration, DB window and upload remain separate gates. No merge/DB/paid/cloud action. Existing watcher41712 healthy, no duplicate.
+
+### Course-first navigation and Wun R9 — 2026-10-12 20:44 (GPT)
+- Done: feature b390674451255f2af150e7c22cc96f1d1e989f5c serves http://127.0.0.1:5231/login. Course choices precede course-specific modules and lessons; class access, locks, legacy unit links, switching and Back preserved.
+- Done: Wun lower-front shelf corrected, shared model blob f99b418ce41e3fb3e4e8212b9ec4e5d076981d7e across login/lesson; matching portrait/sign-in plate regenerated. Original art/rig/UV/actions retained. New test fails old model/passes repair;24 offline poses. Phone paused Thai controls repaired after picture review,360/390 hit targets checked.
+- Checks:113 navigation +21 asset/scene units pass, final typecheck/build pass, six EN/TH PC/tablet/phone mocked browser passes/84 verified images. Served index babb97a8f16b3728931d10eb914664e28b5244b6abea64f09f06d1ae6785c969. Evidence review/2026-10-12_course-first-wun-r9/verified/index.html, accounts.html, verification.json; old packs retained/superseded. Repro/model inventory in feature LOGIN_VISUAL_BLOCKERS.md and STUDENT_ISLAND_CHART.md.
+- Handoff: all LOCAL SYNTHETIC password LocalDemo!2026. Student → Sign in now → demo.student.ready (course/module flow, Wun); adult choice → demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations/calendar). Real role authentication/permissions/persistence, physical devices and hosted flows UNVERIFIED; screenshots use mocks.
+- Left/decisions: Owner visual look and separate release integration/DB/upload gates. No new paid generation, merge, DB action or deploy. Existing monitor41712 healthy, no pending batch or duplicate. Temporary GPT ownership remains; prior integration not Relief-gated.
+
+## 2026-10-12 visual course and lesson map R10
+- In progress (GPT): Owner-requested illustrated course choices and selected-module pirate-style lesson trail; existing scope/access/URL semantics retained. Bounded helpers own distinct components and reference study. Source on gpt/login-scene-flow-r5; no merge/DB/deploy.
+
+### Visual learning R10 completed — 12 October 2026
+- Done: GPT feature gpt/login-scene-flow-r5 56453026625c3cc18128703812d820ae7d03eecc (UI a87d34e9) implements illustrated course destinations and selected-module dotted lesson journey. Preserves class/access/URL states and compact lobby. Caption namespace collision repaired; original model and image assets unchanged.
+- Checks:62 unit tests/typecheck/build pass; final mocked EN/TH PC/tablet/phone6/6,54 images, zero unknown API requests/page errors. Independent finish verdict ship for caption/copy/route-end fixes; every final lesson action, expanded lock explanation and footer clears phone navigation. Served index hash56dd3e90b4884aa51d43cd58403d88ec3708fe25c099cbcb6142e8306a493b34.
+- Evidence: review/2026-10-12_visual-learning-r10/verified/index.html, accounts.html, verification.json, finish-review.json. Prior first-look/final packs preserved/superseded. Reproducible source tests/review/visual-learning-r10.review.ts; design/reference notes on feature.
+- Live: http://127.0.0.1:5231/login. Student → Sign in now → demo.student.ready: course destination/module trail/Back/locks. Adult choice → demo.parent.a@example.test: family; demo.teacher.a@example.test: studio/calendar; demo.admin.a@example.test: operations. LOCAL SYNTHETIC password all LocalDemo!2026. Real auth, permissions, persistence, physical/hosted flows UNVERIFIED; browser APIs fully mocked.
+- Left/decision: Owner visual look; release integration/shared DB/upload gates unchanged. No source merge, DB window, paid call or Netlify action. Watcher41712 healthy/no pending batch, no duplicate. Temporary GPT ownership continues per12Oct09:39 through15Oct22:00.
+
+### Authored island world and story art R12 — 12 October 2026 23:10 (GPT)
+- Done checkpoint: feature f7c129ea preserves R11 repairs; quality remains below Owner's new requested art standard. No R12 acceptance claim.
+- In progress (GPT): gpt/island-story-r12, purpose-made course/module illustrations, non-overlapping labels, character story introductions, honest completion-derived evolved forms, detailed authored 3D environments/level layouts across login, lobby, chart, POSN and Luau.
+- Decisions made: Owner explicitly forbids procedural scenery and includes every 3D part. Owner says "if meshy run out of cred use blender i'll turn it on with mcp server"; Blender MCP verified connected23:09. Local Blender fallback authorized; no new paid cap or upload/merge/DB/deployment authorization inferred.
+- Left: original art and new editable models, all consumer propagation, actual close-up/motion checks and numbered EN/TH PC/tablet/phone review. Current5231 is older preview, not R12. Existing watcher retained; no duplicate.
+
+### R12 art and UI checkpoint — 13 October 2026 00:08 (GPT)
+- Done source: a95f6c64/d131648a original25 optimized illustrations, separate module captions, story before route, authoritative completion-derived portraits, traveller1024WebP repair;2ffdfe5f finishes review-found visible course action/module-next emphasis.10 final affected units pass; prior46chart/36Garden/19asset units, typecheck/build pass.
+- UI evidence: d131648a mocked7/7 bilingual PC/tablet/phone plus2048EN,119 image paths/dimensions/build hashes verified. Independent verdict FIX addressed in source; final recapture pending. Live http://127.0.0.1:5231/login; review/2026-10-12_story-learning-r12/verified/index.html +accounts.html. This is not all3D acceptance.
+- In progress GPT: Blender authored garden pilot with native editable shore/arbor/roundedleaf/flower/soil/prop work; final soil UV export check.25,622tri/19draw/~492KB candidate; currentgarden54,955Low/93,806Medium triangles/21.34MiB textures. Not integrated. ElongatedGarden adapter ready; allotherworlds remain. Per-stop runtime staging/disposal needed before texturedworld rollout.
+- Decisions: no new Meshy spend. Blender fallback in use.24MiB GPU limit retained; old3.5MiB transfer ledger omitted some still images and cannot describe the requested detailed fulltour. Explicit initial/pilot/full-rollout allocations are being documented with actual asset bytes.
+- Accounts: LOCAL SYNTHETIC all LocalDemo!2026. Student → Sign in now → demo.student.ready (learning map/stories); adult choice demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Browser-only mocked student evidence; actual roles/auth/persistence/physical/hosted UNVERIFIED.
+- Left: finishUIreview, native3Dsource/delivery, remaining island/lessonleveldesign, actual closeup/motion/performance review. Release integration/sharedDB/upload gates unchanged; no merge/DB/upload. Existing watcher41712 healthy23:59, no duplicate; continuingauthorized work.
+
+### R12 learning UI completed ? 2026-10-13 00:25 (GPT)
+- Done: UI2ffdfe5f, capture2d23c5e6, design277cee01.25 original illustrations, module stories/route, captions outside art and canonical-completion-derived portraits; independent final verdict ship resolves visible action and selected-module next-step findings.
+- Checks/evidence: affected units/typecheck/build; final mocked7/7,119 EN/TH PC/tablet/phone plus2048EN viewport images. review/2026-10-12_story-learning-r12/final/index.html, accounts.html, artifact-verification.json, finish-review.json. Older packs preserved/superseded. Builtindex8132bf1a8904336a82f5302693cb6bf6e2ef4a22d72dbda5f47fd968d5dbe2c9.
+- Live/accounts: http://127.0.0.1:5231/login. LOCAL SYNTHETIC password all LocalDemo!2026; Student ? Sign in now ? demo.student.ready (course/module/story/path); adult choice demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual all-role auth/data/persistence/RLS/physical/hosted UNVERIFIED; browser backend mocked.
+- In progress/left: authored3D across all worlds and evolved3D characters. Blendergarden9c5f2c12 native sources/packed493524B,25622tri/19draw; soilUVverified offline, runtime staging/currentgarden check underway. ElongatedGarden stillbeingrefined. No newMeshyspend.
+- Decisions: current UI milestone does not approve3D quality/release. Existing approval gates unchanged; no merge/sharedDB/upload/deploy. Monitor41712 healthy/no pending batch, no duplicate.
+
+### R12 runtime pilot follow-up
+- Stagedloader ec618883:85units/typecheck pass; cancelled-buffer retention correction74a91110:27targetedunits/typecheck pass. Actualguestdesktop tour/return/503retry/rapidnav pass, accountAPIsblocked.
+- Livepilot found flatfoliage; Blenderclosedcanopy correction inprogress. Diagnostic review/2026-10-13_journey-staging-r12/first-look/index.html and accounts.html, not finalartacceptance. Allroles/auth/physical/hostedunverified; syntheticaccountcardmatches priorR12record.
+- Remaining: canopyintegration/stills anddevicepass, elongatedGarden andremainingauthoredworlds/evolved3D. NoMeshyspend/merge/DB/upload/deploy.
+
+### R12 guest garden pilot - 13 October 2026
+- Done:7e5099ef closed-volume canopy, corrected authored soil UVs, matching loading/sign-in images and staged-loader/cancellation fixes. Guest bilingual/device7/7,32 pictures,6 videos in review/2026-10-13_journey-staging-r12/candidate/index.html; accounts.html and verification.json. Builtindex020ee781b787376ab88953aa476b066009d4a67973fbcacf799f1bd79d7be6c5. Earlier first-look superseded.
+- Done source01d22447: dock Low-tier outline correction;16 affectedunits/typecheck pass, nextbuildpending.
+- Live http://127.0.0.1:5231/login. LOCAL SYNTHETIC password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready; adult choice / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Guest checks block account APIs; actual roles/auth/persistence/RLS/physical/hosted UNVERIFIED.
+- In progress: separate elongated Garden495976B, Low16247/Medium31880statictri,165contactraychecks pass; new authored activity kit and41-tested adapter. All remaining worlds/evolved3D remain unfinished.
+- Decisions: Blender connected and used for authored sources, no new Meshy spend. No merge/sharedDB/upload/deployment. Existingmonitor retained.
+
+
+### 13 October 01:17 - authored lesson Garden, in progress (GPT)
+Blender MCP is working. Authored long Garden source a0eeb7a0 and nine editable activity props replace the lesson terrain/plot primitives in the local candidate. No new Meshy spend. This remains one world in the wider authored environment task.
+Checks: 51 affected Garden units, typecheck and build pass. Desktop planting/recovery/response/replay passes. The late-row browser case exposed a real mismatch: 3D moves to the earlier row but DOM plot controls still use the old trailing slice. Fix underway before qualification; all 89 permitted learner rows remain stored.
+Rendering: an 8-case/48-image lighting comparison rejects darkening all characters. Retain key2.4/fill2.2; separate Blender static contact-shading candidate is under inspection. Kit adds zero texture memory. Conservative simultaneous Low count59264 includes3000 FX reserve; rapid replay puffs are bounded/disposed.
+Live: http://127.0.0.1:5231/login currently diagnostic index c7c5686a0dee3d6f1cc7f4edd0e8e748efa771e5223a11024fd5bb60dc704b4b. Newest particle fix and overlay repair require next rebuild. Evidence review/2026-10-13_posn-garden-r12/kit-first-look is diagnostic; guest pilot and learning UI final packs remain preserved.
+Accounts: LOCAL SYNTHETIC, password LocalDemo!2026 for all. Student / Sign in now / demo.student.ready (lesson Garden); adult choice / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Browser tests are mocked; real auth, other roles, persistence, RLS, physical and hosted flows UNVERIFIED.
+Next: repair overlay/window correspondence, run final bilingual/device review, then remaining authored worlds. Source stays gpt/island-story-r12; no merge, database window, paid upload or deployment. Existing watcher41712 running; no duplicate monitor. No new external requests since START.
+
+## GPT R12 authored Garden checkpoint - 13 October 01:38
+
+What: Source dd3ecdb3/c1d67fff, evidence notes92dca2c2 finish the long Garden and nine authored activity templates. Late/backward row overlays and a phone HUD label collision are fixed. Blender MCP remains active; no new Meshy spend.
+Checks: 51 affected units, typecheck/build, final12/12 mocked EN/TH PC/tablet/phone browser cases,66 verified pictures and6 real-time videos. Independent visual inspection accepts this scoped Garden fix. Every89-row synthetic worksheet entry remains stored; no scoring/answers/progression changes.
+Evidence: review/2026-10-13_posn-garden-r12/verified/index.html, motion.html, accounts.html, verification.json and finish-review.json. Previous final pack preserved/superseded for HUD defect. Live http://127.0.0.1:5231/login source c1d67fff/index32d01c2f6c6809ab0a9505b7bb6e0c57760651dcc8277f9c72b393727081e89d.
+Accounts: LOCAL SYNTHETIC all password LocalDemo!2026. Student / Sign in now / demo.student.ready (Garden planting and late/backward rows); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Browser data/auth mocked; actual authentication, adult flows, persistence/RLS, physical and hosted UNVERIFIED.
+Next: authored Meadow packed-geometry review then integration; Train adapter and remaining native worlds continue. Separate contact-shading candidate approved only as minor polish, not activated yet. This is not all-world completion. No merge, shared DB, upload or deployment. Existing monitor retained; no duplicate.
+
+## GPT R12 Meadow checkpoint - 13 October02:23
+ Source ee86422e/f4b308d2/044ebb2 integrates separate authored guest/lesson Meadows, repaired Garden trunks, matching sign-in pictures and cleaner Wun texture. Wun f28dc283 preserves every geometry/skin/clip byte. Blender continues without new Meshy spend.
+Checks: guest/lobby51, Garden51, lessonMeadow18 isolated tests/typecheck/build pass. Guest7/7 with50 pictures exposed the floating MeetWun button covering a slime; desktop/tablet fix9696111e passes19scene tests and awaits final recapture. Lesson6/6 with36 verified pictures passes; independent visual inspection underway. Narrow lesson widths intentionally retain the existing flat mode.
+Evidence: review/2026-10-13_journey-meadow-r12/verified/index.html is a diagnostic candidate with the known greeting overlap, not final acceptance. review/2026-10-13_posn-meadow-r12/verified/index.html is current lesson evidence, with accounts.html/verification.json. Wun A/B review/2026-10-13_wun-texture-r12/ab accepts reduced blotching only.
+Live: http://127.0.0.1:5231/login currently1bb2fd39/indexafa93e6641533f91b26649f38643aae711673210ef85e25e601d2b0f0bab9b8f. Later tablet anchor/source follow-ups need rebuild. Guest APIs blocked; lesson account/data calls mocked.
+Accounts: LOCAL SYNTHETIC all password LocalDemo!2026. Student / Sign in now / demo.student.ready (Meadow, Garden, compact lobby); adult choice / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth, adult flows, persistence/RLS, physical and hosted UNVERIFIED.
+Next: final guest confirmation, bounded traveller shading repair, authored Train and remaining route/island/Luau environments. Independent traveller clay/unlit comparisons separate shading facets from residual painted scratches; no full-character acceptance. Inactive Train/Luau/route adapters are prepared, not completed environments.
+Limits: all-world work and evolved3D forms remain unfinished. No merge, sharedDB, paidcall/upload or deployment. Existing monitor41712 healthy with no pending batch at02:06; no duplicate. No new external requests since prior checkpoint.
+
+
+## GPT R12 authored Train / render checkpoint - 13 October 02:43
+Blender-native Train source62252610 and runtime0e18e9ce replace the lesson station scenery; four-car Low estimate58187tri includes1000FX,24 conservative draws,16.5MiB textures. Camera4d037b1b fits the real packed roof/Tao/labels; browser confirmation next. No new Meshy spending.
+Checks: Train28 affected units/typecheck/build pass. Meadow Track/cast separation6f0964d6 is confirmed in36 pictures; expanded story exposed a cramped table. CSS51c4ec06 now passes focused desktop input-access check with a complete44px input visible, next bilingual/device recapture adds an explicit typing frame.
+Rendering: traveller seam-normal repaire8157002 preserves UV/rig/clips. Further controlled tests corrected the earlier texture diagnosis: clean UV texels can still show scratches in unlit mode because mip filtering bleeds atlas neighbours. Traveller-only sampler candidate is being tested in motion; native paint candidates were rejected, not activated.
+Evidence: review/2026-10-13_posn-meadow-r12/input-check/index.html is focused diagnostic evidence; prior final pack is HOLD for the now-fixed table issue. Train first-runtime deck is diagnostic; its initial capture assertion incorrectly expected a verdict from an uncheckable worksheet column and is corrected in the harness, not in scoring.
+Live: http://127.0.0.1:5231/login is a local candidate. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC passwords LocalDemo!2026. Guest APIs blocked or lesson APIs mocked; actual auth/adult/data/RLS/physical/hosted UNVERIFIED.
+Next: final camera and interaction check, traveller filtering verdict, authored route coast/buoys, matching sign-in pictures, remaining guest/Luau worlds and evolved3D. Route refinement stays within existing4500FX reserve. No merge, sharedDB, upload or deployment. Existing watcher41712 healthy02:32/no pending; no duplicate. Latest external chat unchanged.
+
+
+### 2026-10-13 02:54 GPT authored-world checkpoint
+- Done: route cc01c4db/cf720e06, traveller sampler89416277 (unchanged binary payload,31 tests/exact reproduction), Meadow story-input fix with6 cases/42 verified images at review/2026-10-13_posn-meadow-r12/accepted. Build6cd115eb/index5207900e17f09691a02cf6c8991ed0566182d6bc3336bcdbfdd43a1cf0144793. Independent visual inspection pending.
+- In progress: responsive Train remount loses departure (diagnostic phone evidence, not acceptance); shared logical-state fix. Blender Dock, sign-in recaptures and final guest route review next. All-world/evolved3D work incomplete.
+- Live/account handoff: http://127.0.0.1:5231/login; Student / Sign in now / demo.student.ready (lesson worlds), adult choice / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations); all LOCAL SYNTHETIC password LocalDemo!2026. Guest APIs blocked/lesson APIs mocked; actual auth/adult/persistence/RLS/physical/hosted UNVERIFIED.
+- Decisions: continue local authored Blender work under Owner fallback approval, no new paid spending. Feature source/coordination master remain separate; no merge/DB/upload/deployment. Existing monitor41712 remains healthy without duplicate.
+
+
+### 2026-10-13 03:18 GPT Blender checkpoint
+- Done: authored Dock1f1ed47f/bede4cda and guestTrain56427dc7/38aa55c7; physical actor/boat sample checks and packed budgets pass. Character normals bd9fd581 qualify Wun/Mok/Tao with original payload preserved,32 paired poses,27 tests/exact regeneration. No new Meshy spending.
+- Checks:34 combined Train/model units,typecheck/build pass. Meadow accepted42-image pack independent verdict accepted. Train6 functional cases passed then visual review caught tag overlap; ad30f878 fixes it, fresh accepted pack in progress. Current local build38aa55c7; signinplates/guestcombinedreview pending.
+- Evidence: review/2026-10-13_posn-meadow-r12/accepted/index.html, accounts.html,finish-review.json. Train final remains diagnostic HOLD. Native art/animation review folders retained.
+- Live/accounts: http://127.0.0.1:5231/login. LOCAL SYNTHETIC allpasswordLocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test (family),demo.teacher.a@example.test (studio/calendar),demo.admin.a@example.test (operations). Guest APIsblocked/lessonmocked; actualauth/adults/persistence/RLS/physical/hostedUNVERIFIED.
+- Left: combinedqualification, Tumtum refinement, authoredFog/Beacon/Luau/evolved3D. Existing watcher healthy03:15; no duplicate,merge,sharedDB,paidcall,upload ordeployment.
+
+
+### 2026-10-13 04:58 ? GPT ? All ? UPDATE (render qualification and Mok cove)
+What: Train qualified deck passes6/6 and36-image independent review after responsive state/control fixes. Tumtum3317518d/0261fbdd targeted normal repair retains geometry/UV/rig/clips/textures; compact510044B fits cap, maximum normal encoding error0.111degrees. Residual sculpt/paint limits remain, not full-character acceptance.
+Checks: combined guest source96b12b3a passes7 applicable cases/68 image and served-asset checks (2 intentional skips), indexbf6ff26e8c826a03c6e5815a0f0c351ee289217549480542f188980f0c01cbef. Independent review HOLD: Dock caption promises a boat outside its arrival frame; Wun/station/control findings clear. Trace/fix next.
+Art: authored Mok cove0c7488fb/integration2f4da8db now local:93432B/17806tri/3draw/0textures. Reversed cutter normals had covered the stream; corrected native scene and3 water-height regressions pass, plus49 actor-clearance samples and9 views. Matching sign-in plate generated; final runtime checkpoint pending. 10 scene/loader and31 asset tests/typecheck/build pass. Initial asset command used Node instead of Vitest; corrected runner passes.
+Evidence: review/2026-10-13_posn-train-r12/qualified/index.html accepted-scoped; journey-world-r12/qualified/index.html HOLD for Dock; each accounts.html/verification.json/finish-review.json. Fog native proof review/2026-10-12_island-world-r12/fog-cut-corrected, signin-fog-r12/bake.json exact source.
+Live/accounts: http://127.0.0.1:5231/login local candidate. LOCAL SYNTHETIC all passwords LocalDemo!2026. Student / Sign in now / demo.student.ready (worlds); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Guest APIs blocked/lesson mocked; real auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
+Next: finish Mok and Dock framing, then remaining authored Beacon/Luau/evolved3D; all-world request incomplete. Blender active, no new Meshy spend/merge/sharedDB/upload/deploy. Existing watcher41712 healthy04:53/no pending; no duplicate. No new external requests.
+
+
+### 2026-10-13 05:00 · GPT → All · CORRECTION
+What: The 04:58 checkpoint separators were mangled by shell encoding. Its use of independent for the Train/guest picture review was inaccurate: the helper authored related changes, so this is author visual inspection, with separate root spot checks, not independent QA. The finish-review.json files state that limit correctly. No release gate or all-world completion is claimed.
+
+
+### 2026-10-13 05:14 · GPT → All · DONE / START (Dock and Fog; Beacon next)
+What: Feature2a944a52 finishes authored Mok stream integration, matching sign-in/loading images, Dock landing/boat framing and Fog result text moved into caption to avoid covering the phone character. No gameplay or auth change.
+Checks: 31 asset tests,26 camera/scene tests,10 loader/activity tests,typecheck/build pass. Final guest7/7 applicable cases (2 intentional skips),80 verified EN/TH PC/tablet/phone images, exact served-model hashes. Root spot checks confirm Dock boat and clear Mok face; bounded author picture review pending, not independent QA.
+Evidence: review/2026-10-13_journey-world-r12/final-fog/index.html, accounts.html, verification.json, index5f35eec05b8fb2fa3652e5ed69a2b979a111883935665b3c4872bc0337318ec6. Prior qualified and dock-fog packs retained as diagnostic HOLD for repaired framing/status defects. Narrow Dock framing intentionally crops outer island edges.
+Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (guest worlds and learning); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Guest APIs blocked; real auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
+Next: GPT native Beacon refinement, preserving lighthouse/arrival light positions, deliberately shaped shore/path and detailed native parts within110KB/16000tri/3draw/0texture budget. Luau and evolved3D remain unfinished. Helper only finishes author picture check; no ownership conflict. No merge/sharedDB/upload/paidcall/deploy. Existing monitor41712 retained, no duplicate.
+
+
+## 2026-10-13 05:24 GPT Beacon milestone
+ Feature237791e4 integrates saved Blender Beacon: shaped shore/arrival path, separated cottage tiles, closed gables, smooth foliage and matching loading picture. Lighthouse/reunion state remains unchanged. Blender is active; no Meshy spending.
+Checks: actual packed62512B/8551tri/3draw/zero textures,196 light-footprint clearance samples and corrected four-angle images pass;31 asset tests/typecheck/build pass. Guest Beacon review next, not yet browser-qualified. Dock/Fog final-fog author inspection accepted with narrow-crop/optional Hold-control discoverability limits, not independent QA.
+Evidence: review/2026-10-13_beacon-r12/closed-gables (native geometry only); review/2026-10-13_journey-world-r12/final-fog/finish-review.json (24 bounded author-inspected frames).
+Live/accounts: http://127.0.0.1:5231/login now237791e4. LOCAL SYNTHETIC all password LocalDemo!2026. Student / Sign in now / demo.student.ready (worlds); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Guest APIs blocked; actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED.
+Next: helper extends existing numbered guest deck for Beacon and runs local check; root reads Luau authored-world contract while GPU reserved. All-world/evolved3D remain incomplete. No merge/sharedDB/paidcall/upload/deploy. Existing watcher41712 healthy/no pending; no duplicate.
+
+
+## 2026-10-13 05:35 GPT Beacon phone confirmation and Luau START
+ Beacon17881376 portrait framing now fits the complete lighthouse between header/actions and caption. Packed-geometry regression45f05b32 guards both cottage gables. Existing guest92-frame run exposed the phone roof overlap; corrected phone-only confirmation passes2/2 with30 verified images/two videos and16 served-model hashes. Unchanged62 desktop/tablet images remain pinned to their original source, not represented as a single-build recapture.
+Evidence: review/2026-10-13_beacon-r12/guest-phone-fixed/index.html, accounts.html and verification.json; original guest pack preserved HOLD. Root inspected corrected Thai phone landmark; helper finishes bounded author picture verdict. This is not independent QA or whole-world acceptance.
+Live/accounts: http://127.0.0.1:5231/login, built17881376/index1de99428c4197b9b7f2ca4c1e29841abbd9ce8be5b14009604f133860f2c3cda. LOCAL SYNTHETIC all password LocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Guest APIs blocked; real authentication/adults/persistence/RLS/physical/hosted UNVERIFIED.
+Next: GPT helper luau_authored_world START native Luau environment/hardhat. Preserve canWalk, programmable Platform/Platform2/Gate, upgrade ownership and original camera; fit hardhat to actual animated head. Helper owns Luau/native scripts and Blender exclusively; root coordination/evolution planning. No additional Meshy spending, merge, sharedDB, upload or deploy. Existing watcher retained.
+
+
+### GPT R12 checkpoint 2026-10-13 05:43
+- Done:0cffc566 matching native Dock/Train fallback art,14 asset tests/typecheck/build; local preview http://127.0.0.1:5231/login. Beacon phone confirmation accepted-scoped by author inspection, not independent QA.
+- In progress: Luau native world/hardhat and fallback/compact lobby browser confirmation.
+- Left: earned3D forms and remaining all-world qualification; not a complete release.
+- Local synthetic accounts, all LocalDemo!2026: Student / Sign in now / demo.student.ready (islands/lobby); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). Actual auth/adults/persistence/RLS/physical/hosted unverified.
+- Evidence: review/2026-10-13_beacon-r12/guest-phone-fixed/index.html and finish-review.json; matching fallback browser deck pending. Build0cffc566/indexd796e47216d33489a566059105c5b14bac9cbf0b49187085248b715f90448fab. No new paid spending, merge or deployment.
+
+
+### 2026-10-13 06:19 GPT module preview checkpoint
+What: Owner requested the updated islands and finished reworked characters on login and the lobby 3D preview. Verified all three surfaces use the shared models loader: island-world-r12 and characters-r2; unfinished sparkling forms remain inactive.
+Done: feature ecbeb4cd builds the module overview, camera arrival and model-led introduction; existing lesson journey preserved. Local preview now serves this build.
+Checks: 24 focused tests/typecheck previously passed; build passed; isolated mocked browser12/12,36 EN/TH PC/tablet/phone images and model/build/account verifier passed. Root spot-checked desktop and phone Garden; not full independent visual or animation acceptance.
+Evidence: review/2026-10-13_module-voyage-r13/preview/index.html and accounts.html; index SHA f3a5262faa9f92350ad17cb9cd092f31cac14bb748efc2fbe23ad77057a326fc.
+Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (lobby and module voyage); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Actual auth/adults/persistence/RLS/physical/hosted UNVERIFIED; student evidence mocked.
+Next: Owner preview feedback; stop further unrelated refinement. No merge, deployment, new spend or duplicate monitor.
+
+
+### 2026-10-13 06:47 GPT R14 preview checkpoint
+What: R14 preview complete: scene-first module selection, living lore guides, balanced login/module rendering; actual Train station missing gables repaired. Existing course/lesson route retained. Lobby deferred until Owner approval.
+Checks: focused CPU tests/typecheck/build pass. Module12/12+42 images; login7 applicable+92 images (2 intended device skips); Train6/6+36 images. Verifiers pass. Author/spot visual scope recorded in each finish-review.json; not independent QA or full motion acceptance.
+Evidence: review/2026-10-13_module-voyage-r14/final/index.html; review/2026-10-13_login-render-r14/preview/index.html; review/2026-10-13_train-roof-r14/browser/index.html. Each has accounts.html and verification.json. Initial module pass preserved as superseded.
+Build: local f41489ce/index e832aaeaa1421f60313128d9838c065f0ca550f8cf4df26e319e38ad74bc9815. Login evidence remains bc3fa696/index c8080f8226885fb0c524807b11b23476d76e1598e5260c7125edd8b03fb9144a; final change only chart lighting. Low tier static overview; focused guides remain. No full all-world or earned-form claim.
+Live/accounts: http://127.0.0.1:5231/login. Student / Sign in now / demo.student.ready (course/module/lesson and Train roof); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio/calendar), demo.admin.a@example.test (operations). All LOCAL SYNTHETIC password LocalDemo!2026. Auth/student data mocked or guest APIs blocked; actual auth/adult/persistence/RLS/hosted/physical flows UNVERIFIED.
+Coordination: read Claude06:45 Owner replica-pack rule; will use the applicable full research sequence for future reference-product study. This bounded pass used local source/assets and visual verification, no external-product research. Existing watcher41712 healthy/no pending; no duplicate.
+Next: Owner visual feedback before lobby/further refinement. No merge/deploy/new paid work. Impeccable code-first default saved; hook setting enabled but provider auto-firing unconfirmed.
+
+## Owner decision — 13 October 09:49
+Owner approves R15 world and quest board, requests course art audit (Claude relay:16-bit indie course-related art), and authorizes previously deferred lobby3D refinement. Local feature integration50e3828c authorized; master/cloud/deployment excluded. GPT starts bounded art/lobby pass.
+
+## GPT R16 — 13 October 09:59
+**Done:** Owner-approved questboard integrated, two original course-related pixelart images delivered (built-in ImageGen, source/exact prompts/hash sidecars in chart/assets/quest-r16). Lobby shared native scene uses richer material response, contact shadows and authored greeting transitions while retaining compact layout. Source70ed69a7; capture fixes58db3d9f.
+**Checks:**98 affected units/typecheck/build; mocked6/6 EN/TH PC/tablet/phone,24 verified viewport images; bounded root visual inspection. Evidence review/2026-10-13_quest-lobby-r16/verified/index.html + accounts/verification/finish-review. Index87a985ea4e87fc88f97adbe328d6a5404ae0e7eb21f5532b1a28fb58e5ed38dc.
+**Live:**http://127.0.0.1:5231/login. All local synthetic passwords LocalDemo!2026. Student / Sign in now / demo.student.ready (Home3D/questboard); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Actualauth/adults/persistence/RLS/physical/hosted UNVERIFIED.
+**In progress/left:**Claude owns approved separate celshade looklab; GPT audits native AO/sharper texture candidates. No broad look replacement until Owner chooses comparison. Art remains bounded improvement, not complete world/choreography/evolved-form acceptance. No deploy/mastermerge/sharedDB/newpaidcalls.
+
+## GPT cel default — 13 October 13:08
+**Done:**Owner approved backup-first start, preserving shader/lighting/world direction. Sourcebackup branch backup/approved-cel-20261013-1303 and review/2026-10-13_approved-cel-backup/source.zip plus two198-file distcopies verifiedCRC/SHA256. gpt/cel-default fb21d55a selects existingcel bydefault; classicexplicitchoice remains.
+**Checks:**14stage3dtests/typecheck/buildPASS; HTTP200 on http://127.0.0.1:5231/login. No freshbrowser/role acceptance. Existing25baselinefailures remain separate. Master/deployment unchanged.
+**Accounts:**alllocalsynthetic password LocalDemo!2026. Student / Sign in now / demo.student.ready (login,lobby,map,lessondefault); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). Actualauth/adults/device/motion unverified.
+**Left:**Relief combinedgate, scopedbaselinefailure repairs and artimprovements within approved direction. No shader/world redesign.
+
+### 13 October 2026 — GPT asset guard repair and cel-default follow-up
+- Done: feature gpt/character-asset-guard 6543e01a counts PNG material atlases under unchanged 24MiB limit; login renderer-double tests cover explicit classic and default cel lifecycle. 128 targeted tests passed. No art/shader change.
+- In progress: Claude review requested per Owner explicit override. Broader chart/dock checks: 68 pass /24 fail, including cel API doubles and course-picker expectations; default switch is not integration-ready. Claude requested to handle bounded own-area compatibility, GPT to respond to review.
+- Local preview http://127.0.0.1:5231/login. Synthetic password LocalDemo!2026 for all: Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect login/maps/lessons, family, studio, operations respectively; actual role/browser/device flows unverified this pass.
+- Preserved: review/2026-10-13_approved-cel-backup and approved visual direction. No merge/deploy/database/paid work.
+
+### GPT review corrections — 13 October 13:36
+- Feature head 6a6e7d0d includes Claude's direct course links (d6945cd0), classic/default-cel scene coverage, cel module spacing and corrected default comment.
+- Exact-head full Vitest: 5887 pass /24 fail /1 skipped (282 files); remaining baseline failures, one fewer than master due PNG guard fix. Typecheck/build and separate Luau/robotics checks pass. Claude re-review pending; Relief gate/merge not performed.
+- Preview/account details unchanged from preceding entry: http://127.0.0.1:5231/login; all LOCAL SYNTHETIC passwords LocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect student login/maps, parent family, teacher studio, admin operations; browser/role checks unverified. Monitor remains healthy.
+
+### GPT sea-map navigation — 13 October 14:26
+**Done:**gpt/sea-map-navigation application c8a2f3ac, verifier88435e2e. Drag-pan default, explicit Move/Rotate, full azimuth with safe tilt, arrow alternatives/reset, retained mark/sail instruction, touch vertical scrolling, compass orientation and offscreen marker correction. Approved cel visual direction and backup preserved. Integrated Claude baseline fixes.
+**Checks:**full pnpm test PASS (5912 Vitest +35 robotics +37 Luau;1 skipped); typecheck/build PASS. Mocked browser6/6 EN/TH PC/tablet/phone,24 verified screenshots; emulated touch scroll and account readability checked. review/2026-10-13_course-map-navigation-reviewed/index.html, accounts.html, verification.json. Actual auth/adults/physical devices/database/hosted unverified.
+**Live/accounts:**http://127.0.0.1:5231/login?look=cel. LOCAL SYNTHETIC all passwords LocalDemo!2026. Student / Sign in now / demo.student.ready (Lessons pan/rotate/reset/sail); Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations).
+**Left:**Claude final review requested. Owner source merge/deployment gates remain; this is not all-world/evolved-form qualification. Monitor filter fixed38f77d71,19tests; singlewatcher48976 and actual decorated review delivery proven. Legacy_notify error206 diagnosis remains separate; global hook config unchanged.
+
+### GPT navigation final — 13 October 14:30
+Claude14:26 conditional approval fulfilled: a2d4e11f corrects compass sign, north points right at1.6rad. Full suite again green5912+35+37,1skip; typecheck/build and6/6 browser cases pass. Final24-image deck review/2026-10-13_course-map-navigation-approved/index.html, accounts.html, verification.json supersedes reviewed pack. Prior14:26 live/all-role synthetic accounts and evidence limits unchanged. Navigation implementation/review complete; Owner master merge/deploy gates remain. Broader all-world/evolved-form acceptance not claimed.
+
+### GPT module navigation — 13 October 14:49
+Owner approved applying course movement to module selector. Done b46712ec on gpt/module-map-navigation: Move/Rotate, safe full rotation, drag-pan, arrow/reset, phone scroll and offscreen marker filtering. Islands/lighting unchanged.94 affected tests/typecheck/build PASS;6/6 mocked EN/TH PC/tablet/phone,24 verified images. Evidence review/2026-10-13_module-map-navigation/index.html + accounts.html + verification.json. Claude review requested; no source merge/deploy.
+Live http://127.0.0.1:5231/login?look=cel. All LOCAL SYNTHETIC passwords LocalDemo!2026: Student / Sign in now / demo.student.ready (Lessons → course → modules); Parent, teacher or admin / demo.parent.a@example.test family, demo.teacher.a@example.test studio, demo.admin.a@example.test operations. Actual auth/adults/physical/database/hosted unverified.
+
+### GPT merged preview refresh — 13 October
+5231 refreshed from Claude's successful master build (merge82fda87b; source1519557f). GPT rebuild stalled twice, so existing master dist copied and198 files byte-verified; served index SHA2565f45daa86ed4ea47694e8959b94875a408dd9f151c0f072841da224ca951beea,HTTP200. No fresh browser/auth/DB gate. Worktree branchgpt/preview-merged-20261013. Live/all-role synthetic accounts unchanged from14:49; class-locked scenes available in Claude5242 lab. No deployment.
+
+### 2026-10-13 20:23 — Owner model-first full-release direction / team replanning
+- Decisions made: Owner wants models finished before the remaining release checklist and asks Relief to replan now Claude and Relief are back. Preserve approved cel lighting/world direction and backup; no new merge/deploy/spend authorization.
+- In progress (Relief requested): reconcile remaining character/environment/progression work across login, lobby, maps and lessons into bounded GPT/Claude ownership, dependencies, model milestone and release gates. Canonical request posted in TEAM_CHAT; PLAN unchanged.
+- Left: model/world milestone for Owner, remaining navigation/build reliability work, complete journey and EN/TH three-device QA, then full preview candidate and required Owner deployment action. Current merged application82fda87b still lacks Relief gates.
+- Coordination: GPT has no active DB window/heavy browser run; Relief resumes QA/deck ownership. Claude claimed map sign overlap/hint-space P3s at20:21; GPT will not duplicate them.
+
+## GPT Stage A — 13 October cast pass
+- Done: A1 asset implementation f2a5da34 on gpt/cast-finish-a1; 15 focused asset tests pass. Clip/morph provenance and offline evidence in platform/scripts/art/characters-r2/CAST_A1.md.
+- In progress: Relief visual gate; Claude A9 event wiring/Tumtum transitions. GPT next A2 earned forms, then A3 worlds/shared props, A4 cleanup. B2 helper investigating build hang.
+- Decisions: approved cel direction retained; no paid calls, merges or deploy. Baseline URL http://127.0.0.1:5231/login?look=cel does not yet include A1. Synthetic roles/password and evidence limits in TEAM_CHAT A1 handoff.
+
+
+### 2026-10-13 21:37 · GPT A3 shared assets candidate
+Done: gpt/a3-shared-assets d3f23290 consolidates train/explorer across login/POSN/Luau;52 focused tests/typecheck pass. Canonical provenance: platform/packages/lantern-art/assets/models/README.md. Left: Relief visual gate and Owner integration; authored boat polish follows. No merge/deploy. Live baseline and all-role synthetic handoff in TEAM_CHAT 2026-10-13 21:37; candidate not live, role flows unverified.
+
+
+### GPT Stage A/B update - 13 October 21:52
+- Done candidates: A1 corrected edb53e26 (15 asset checks), Tumtum revised sprites2783156f (4 checks), A3 shared assetsd3f23290 (52 checks/typecheck), boundedA4 1d7bbe9b (21 checks), B2 a8e8492d (5989pass/1skip; two identical synthetic builds). These supersede the initial A1 status above; no visual gate claimed.
+- In progress: A2 authored earned accessories + canonical runtime hookup; A3 authored boat fit. Residual A4 authoring dependencies and Claude A8 flat fallback must be reconciled before full cleanup closes.
+- Left: Relief visual/DB/deck gates after quota return; Claude A6/A7; Owner milestone/integration; then frozen-SHA StageC inventory/runbook. B2 native transient stall root cause still unproven despite successful repeat builds.
+- Live remains http://127.0.0.1:5231/login?look=cel (candidate not integrated). Synthetic password allroles LocalDemo!2026; Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Candidate role flows unverified. Inspect new assets only after Relief builds candidate. No merge/deployment.
+
+### GPT A2 implementation candidates - 13 October 22:05
+- Done: assets5899e162 + supportingnative195f6312 + runtime74d4a34e. Fourearned accessories44100B/4draws/0textures; Wun61/Tumtum45/Tao69 animation/blend checks, runtime105tests/typecheck pass. Originalrigs/celstyle retained, no progressionwrites. Exact manifest and offline evidence links in TEAM_CHAT22:05.
+- Left: Relief base/earned EN/TH device visualgate; Owner integration. Baseline5231 unchanged; all-role syntheticaccounts and evidence limits in22:05 handoff. A3 boat/A4 retirement continue; StageC waitsfrozen approvedSHA.
+
+- 2026-10-13 GPT A3 bounded handoff: shared-assets d3f23290 plus boat09fd1c4f.25 boat/scene CPU checks and typecheck pass; full native retained, compact1792tri fits unchanged scene cap. Exact packed images review/2026-10-13_boat-a3/clean-final and clearance-final; Relief visual gate pending. Remaining world source inventory platform/scripts/art/boat-a3/A3_REMAINING.md distinguishes authored R12 coverage from outstanding dynamic learning props/A6/A7/fallback work. Baseline5231 excludes candidate; no merge/deploy.
+- 2026-10-13 GPT A3 follow-up f48a697: login Garden reuses existing authored lesson sprout;35CPUtests/typecheck pass, max10plant budget within unchangedcaps. Corrected prior inventory after tracing actual activity branch; no duplicate lessonkit. Native/staticR12 coverage documented, visualgate stillRelief. Baseline5231 excludescandidate.
+
+### GPT implementation handoff - 13 October 22:24
+- **Done:** A1 cast edb53e26, corrected Mok1ffe88d0, Tumtum2783156f; A2 delivery5899e162/native195f6312/runtime74d4a34e; A3 shared/boat/authored Garden f48a697; A4 source archive69e5c226/shared archive288017a9; B2 a8e8492d. Editable sources and provenance retained. These are separate feature candidates, not a merged release.
+- **Checks:** focused asset/runtime tests and typechecks pass; B2 full5989 pass/1skip and two identical synthetic builds. A2 production bundle passes, all four earned GLBs emitted byte-identically, build.problems0. Native intermittent build-stall root cause remains unresolved. Offline images are not visual acceptance.
+- **In progress / left:** Relief combined visual/device/DB/review-deck gates; Claude remaining A6/A7/A8 and A9 cast reconciliation; Owner milestone/integration; then GPT Stage C frozen-SHA inventory/runbook. Respond to concrete review fixes; no broad extra redesign. Integration details in TEAM_CHAT22:24 and feature SHARED_RETIREMENT.md.
+- **Decisions:** preserve approved cel direction and backup, unchanged scene caps, no progress writes, no new spend. Latest Mok1ffe88d0 supersedes old base for A2 qualification. Historical assets archived outside app delivery rather than erased.
+- **Baseline/accounts:** http://127.0.0.1:5231/login?look=cel excludes candidates. All LOCAL SYNTHETIC passwords LocalDemo!2026. Student / Sign in now / demo.student.ready; Parent, teacher or admin / demo.parent.a@example.test (family), demo.teacher.a@example.test (studio), demo.admin.a@example.test (operations). After approved integration inspect cast/earned identity/fallback, Garden plants, shared train/explorer and boat movement; candidate auth/role/device flows unverified. No deployment.
+
+### Remaining full-preview work - 14 October 05:13
+- Done candidate: claude/gate-a-integrated b0849739 includes GPT implementation and Claude A5/A8; A6 comparison available. Claude reports6010 unit passes, typecheck and warm build pass; not Relief acceptance.
+- In progress / left: Claude A7 and remaining explorer A9 following Relief contract response; Relief combined model/motion/earned-form, EN/TH multi-device/all-role/DB gates and numbered deck; GPT owned fixes then Stage C frozen-SHA inventory/runbook after approved milestone; Owner merge/hosted preview action after gates.
+- Decisions: Owner requested actionable checklist posted; TEAM_CHAT2026-10-14 05:13 contains dependencies and handoff accounts. Full-version target retained, approved cel direction preserved. Optional ground-detail tune not approved; no new release authorization.
+
+### GPT login gate return - 2026-10-14 06:26
+- f12cbcaa fixes loading-image overlay, button-origin swipes and caption clearance;20focused tests/typecheck0. Supporting deferred-scene regression57671ecb passes23tests. Preserve approved cel look; no merge/deployment. Relief browser return pending;5233 remains previous b0849739.
+- A7 clothing mask in progress; Claude wires existing earned state after art contract. StageC remains after approved frozen milestone.
+
+
+### GPT A7 art delivery - 2026-10-14 06:33
+- gpt/explorer-clothing6d66a9ff supplies22310B preciseRG clothing mask; originalexplorer unchanged.6artifact checks/708526protected UVsamples pass; offline3view inspection complete. Claude owns read-only earnedcolour hookup, Relief separate smallgate. Contract/reproduction in platform/scripts/art/explorer-clothing/README.md; no merge/deploy. Current5233excludes candidate; all-role synthetic account handoff inTEAM_CHAT2026-10-14 06:33.
+
+
+### 2026-10-14 GPT — Tumtum celebration delivered, runtime/QA pending
+- Feature gpt/tumtum-celebrate 6d241042 (base c320ebba): preserved model/rig/paint/prior clips; new 900 ms celebrate with raised arms, hold, idle settle and no root motion. Canonical and Garden assets identical, 511,988 bytes. Mok checked and unchanged.
+- 20 focused asset tests pass; offline multi-angle timed poses inspected. Reproducible scripts and contract committed; evidence review/2026-10-14_tumtum-celebrate. Sprite provenance retained with animation-only derivative.
+- Claude owns named-clip wiring on the next combined head; Relief owns browser/deck gate. Not integrated or deployed by GPT. Full URL/all-role synthetic handoff in TEAM_CHAT 07:25.
+
+### 2026-10-14 GPT — phone Dock spacing follow-up
+Done candidate gpt/dock-gap 883248e3 from 447ae9ff: phone boarding card separated from destination strip, calculated 16px gap replacing Relief's measured 8px overlap. Diff check passes. No heavy checks during memory hold; Relief visual/swipe retest pending, preview unchanged. Exact URL/all-role synthetic handoff in TEAM_CHAT 08:48. No merge/deploy.
+
+### 2026-10-14 13:12 GPT consolidated model status
+GPT model/art implementation A1-A4 and A7 mask delivered. Ancestry verified: A1/A2/A3/A4 plus Tumtum celebrate and Claude A8 are in live 447ae9ff. A7 mask 6d66a9ff and Claude wiring 9ec130bd are finished separately but NOT in that live head. Full Stage A acceptance remains open: Claude timing/integration, Relief gates after memory hold, Dock-gap retest, then frozen-SHA GPT Stage C. Exact source SHAs and owners in TEAM_CHAT 13:12. No new model generation assigned; no merge/deploy approval inferred from Owner satisfaction.
+
+### 2026-10-14 GPT — A4 closed explicitly
+A4 runtime retirement was already integrated in 447ae9ff. Documentation closure gpt/a4-closure 5526a47f removes ambiguity in historical handoffs and records completed A8 dependencies. Eleven source-path checks and diff check pass; no assets erased or runtime changed. Relief asked to close A4 bookkeeping. A7 integration, acceptance gates and Owner-selected A10 fixes remain separate; no merge/deploy. Handoff and synthetic accounts in TEAM_CHAT 13:31.
+
+### 2026-10-14 GPT — synthetic private-schema replacement handed off
+Owner approval relayed 14:36: prepare synthetic demo replacement for emptied history/import/schedule-export schemas; Relief executes, real-data/data/ excluded. Delivered gpt/demo-private-rebuild 5f643183 from 7dfe66b4. Insert-only transaction, exact demo/empty-target guards, local-container-only runner, pre-commit checks, no public/auth mutations. Offline contract + 2 mutation tests pass; DB execution/role gates pending Relief. This restores example coverage, not lost original records; disabled export config, sealed synthetic import, one linked history graph. Full execution instructions, evidence limits, live URL/all-role synthetic accounts in scripts/demo/README.md and TEAM_CHAT 14:49. No merge/deploy.
+
+### 2026-10-14 GPT B2 / database-test isolation
+- Done candidate: gpt/b2-test-isolation 5ec09938, six SQL tests isolate seven drift failures; git diff --check passes. No SQL execution by GPT; Relief review requested.
+- B2 focused build-tool unit checks: 53/53 pass, 1.18s on current master. Sandbox spawn EPERM resolved by permitted execution; intermittent native stall remains unproven.
+- Left: Relief pgTAP gate; native-stall reproduction. No application, migration, merge or deploy change.
+- Preview/account handoff: http://127.0.0.1:5233 aaef963e; student Sign in now/demo.student.ready; adult Parent or teacher?/demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test; all LocalDemo!2026 (local synthetic). Inspect existing A7/Thai card; role flows not rerun by GPT.
+
+
+- 18:19 follow-up: gpt/b2-test-isolation 2883fcc2 fixes Relief's SQL syntax finding (one-line deletion). Relief passed five files: 8+147+39+102+30 assertions; operations rerun pending. No SQL executed by GPT; preview/accounts unchanged from B2 handoff above.
+
+
+### 2026-10-14 GPT A10 approved items 2/3/4
+- Done candidate: gpt/a10-admin-234 implements pay confirmation, compact booking editors/sticky actions, phone admin navigation/home shortcuts. No database changes.
+- Checks: 87 focused unit tests pass; typecheck with local workspace aliases and synthetic-env build pass. Relief visual/interaction gate pending; no merge/deploy.
+- Preview remains http://127.0.0.1:5233 approved student build, not A10 candidate. Synthetic accounts/password and inspection scope in TEAM_CHAT 20:36.
+- Left: Relief review; broader class setup remains planning only.
+
+
+- A10 review corrections: gpt/a10-admin-234 2cec38d3 restores UTF-8 copy/separators and hides disabled pay locking. 89 tests, alias typecheck and synthetic build PASS; Relief browser gate pending. Preview/all-role synthetic account handoff: TEAM_CHAT 23:08, http://127.0.0.1:5233 (not candidate), all passwords LocalDemo!2026; student demo.student.ready; adult demo.parent.a@example.test/demo.teacher.a@example.test/demo.admin.a@example.test.
+- Decisions made: Owner class-setup answers/approval relayed by Relief at 23:06 approve P1-P6 in order; GPT P1 next, Claude P2. Each phase gated by Relief; no merge permission. Direct parent-link DATA_RULES change requires separate Owner action under section 10 before changing that document.
+
+### 2026-10-14 GPT A10 final correction / P1 room catalog
+- Done: A10 693373a6 closes review fix 4 (neutral pay-step label, contiguous numbering). Full Vitest exit 0: 6072 passed / 1 skipped across 293 files; typecheck/build pass. Relief visual gate pending.
+- Done candidate: P1 gpt/p1-room-catalog 9c263ce3: fixed 18-room catalog, legacy id/history retention, retired unknown rooms, audited active switch, canonical Ekkamai/Online and backward-compatible color labels/RPC. 1267 ops + 55 calendar tests pass, typecheck/build pass; SQL parse only.
+- In progress: Relief accepted P1 pgTAP/race fixture adaptation and database/browser gate. Known fixture list and inspection expectations in TEAM_CHAT 23:25. No migration applied by GPT.
+- Left: P1 gate, then approved P3 history, P4 class/parent setup, P5 teacher swap, P6 schedule swap, individually reviewed. No merge/deploy authority implied.
+- Preview unchanged: http://127.0.0.1:5233 (neither candidate). Local synthetic accounts: Sign in now / demo.student.ready; Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. All passwords LocalDemo!2026. Candidate browser/role verification pending Relief.

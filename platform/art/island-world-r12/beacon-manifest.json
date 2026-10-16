@@ -1,0 +1,23 @@
+{
+  "sha256": "e2fd2b951311cddca3140b54c3c6ffa1ff20ca6cc0d480b963ee2ea82f39ab64",
+  "bytes": 62512,
+  "triangles": 8551,
+  "draws": 3,
+  "textureCount": 0,
+  "groundBounds": {
+    "min": [
+      -4.24628258,
+      -0.590000033,
+      -3.16826415
+    ],
+    "max": [
+      4.1634099493239995,
+      0.26518813484799997,
+      3.5952168221279996
+    ]
+  },
+  "clearanceSamples": 196,
+  "maxGroundError": 0.004811865152001049,
+  "reunionClearance": "Four runtime lights at x=-1.2,-.4,.4,1.2; y=.7; z=2.3 remain unbaked",
+  "limits": "Packed geometry/contact candidate only. Actual camera/pose/browser review required. No actors or answers baked in."
+}

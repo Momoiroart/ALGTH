@@ -381,7 +381,7 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
     for (const rule of KEPT) expect(css, rule).toContain(rule);
     // keeps() models the stylesheets by hand, so the white-space rules it models are pinned: trace.css's own, and none
-    // elsewhere on code or li but two scoped to other views (the robotics guide's code, the home ticker's li). A new rule
+    // elsewhere on code or li but two scoped to other views (the robotics guide's code). A new rule
     // on the code chips (<code translate lang dir>) or the steps' li fails here first: one could show 2560 Q9's "T  R"
     // in a Thai chip as "T R" (Relief's 13:20 P3). The longhand white-space-collapse counts too (Relief's 16:54 P3).
     const spaces = stylesheetRules().filter(({ body }) => /(?:^|;)\s*white-space(?:-collapse)?\s*:/i.test(body));
@@ -401,8 +401,11 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
     // pseudo-class alone).
     const reachesChip = (selector: string) => selector.split(',').some(part => /^(?:code|li|\*)?(?:[[:]|$)|^(?:code|li)\b/i.test(part.trim().split(/[\s>+~]+/).at(-1) ?? ''));
     expect(spaces.filter(({ file, selector }) => file !== 'courses/posn/src/trace.css' && reachesChip(selector)).map(({ file, selector }) => `${file}: ${selector}`)).toEqual([
-      'apps/web/src/features/student/student.css: .ticker li', 'apps/web/src/features/student/student.css: .ticker li', 'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',
+      // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
+      'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
+      'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',
     ]);
+    expect(stylesheetRules().find(({ selector }) => selector === '.meadow-story code')?.body).toMatch(/white-space:\s*pre-wrap/);
     for (const { raw, original } of all) for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson: raw, locale, trace: original, initialHints: 2 }));
       const browser = refs(shown(html.replace(/<span class="trace-ln">\d+<\/span>/g, '')));

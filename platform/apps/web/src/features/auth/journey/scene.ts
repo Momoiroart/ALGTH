@@ -1,44 +1,78 @@
-// Lazy entry point. No React/auth/lesson dependencies, no external assets, requests or storage.
+import { beaconArrivalCamera } from './beaconCamera';
+// Optional lazy scene. Local, fingerprinted art only; no auth, lesson or storage.
 import * as THREE from 'three';
+import { antialiasFor } from '@algorithmics/stage3d';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { createJourneyAssets, AssetCancelled, type JourneyAssets, type StopIndex } from './assetManager';
+import { dressStop, dressVoyage, MEADOW_SLIME_SPOTS, type StopLife, type VoyageLife } from './stationLife';
+import { createRouteEnvironment } from './routeWorld';
+import { createJourneySky } from './sky';
+import { createMokMist } from './fog';
+import type { DemoFrame } from './demo';
 import { DPR_CAP, STOPS, JourneyQuality, clamp, nearestStop, probeTier, smooth, type JourneyRail, type Tier } from './rail';
+import { dockArrivalCamera } from './dockCamera';
+import { celMaterials, celShade, lookRenderer, pageLook, softRamp } from '@algorithmics/stage3d/look';
+import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
-export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; focus: number | null; held: boolean };
+export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
 export type SceneCallbacks = {
   read: () => JourneyView;
   station: (index: number) => void;
   layout: (point: { x: number; y: number; visible: boolean }) => void;
   failed: () => void;
   ready: () => void;
+  loading?: (state: StopLoading) => void;
 };
-export type JourneyScene = { wake: () => void; dispose: () => void };
+export type StopLoading = { index: number; status: 'loading' | 'ready' | 'failed'; arrived: boolean };
+export type JourneyScene = { wake: () => void; retryStop: () => void; dispose: () => void };
+// Verified against the real scene graph, including three simultaneous pointer ripples.
+export const ROUTE_TRIANGLE_RESERVE = 4_500;
 
-export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks, quality = new JourneyQuality()): JourneyScene {
+export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks, quality = new JourneyQuality(), requestAssets = createJourneyAssets): JourneyScene {
   const canvas = document.createElement('canvas');
-  const context = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'low-power' });
+  const antialias = antialiasFor(quality);
+  const context = canvas.getContext('webgl2', { alpha: false, antialias, powerPreference: 'low-power' });
   if (!context) throw new Error('webgl2');
-  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: false });
+  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor('#cadad8');
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  // The cel look (?look=cel, the Owner 13 Oct): AgX colour and the soft toon on every model as it arrives, and the living
+  // world (far islands, clouds, birds) travelling with the boat as a backdrop. The rail keeps the camera: no free look here.
+  const style = pageLook(); lookRenderer(renderer, style);
+  const ramp = style === 'cel' ? softRamp() : null; const celMade: { dispose(): void }[] = []; let living: LivingWorld | undefined; const livingFrom = new THREE.Vector3();
+  const restyle = (root: THREE.Object3D) => { if (ramp) celMade.push(...celMaterials(root, color => celShade(new THREE.MeshToonMaterial({ color, gradientMap: ramp })))); };
+  // Match the module preview's colour response without an extra tour-wide shadow pass.
+  renderer.shadowMap.enabled = false;
+  renderer.localClippingEnabled = true;
+  renderer.setClearColor('#bacbdb');
   host.appendChild(canvas);
   canvas.setAttribute('aria-hidden', 'true');
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color('#cadad8');
-  scene.fog = new THREE.FogExp2('#cadad8', 0.019);
+  scene.background = new THREE.Color('#bacbdb');
+  scene.fog = new THREE.FogExp2('#b7c3c9', 0.012);
   const camera = new THREE.PerspectiveCamera(48, 1, 0.1, 240);
-  const key = new THREE.DirectionalLight('#fff0d1', 2.4); key.position.set(-8, 20, 12);
-  scene.add(key, new THREE.HemisphereLight('#d5e5f3', '#5c6c67', 2.2));
+  const key = new THREE.DirectionalLight('#fff0d1', 2.7); key.position.set(-8, 20, 12);
+  const fill = new THREE.DirectionalLight('#c9e2ff', .7); fill.position.set(9, 5, -6);
+  scene.add(key, fill, new THREE.HemisphereLight('#e3f0ff', '#68776a', 1.35));
   const geometries = new Set<THREE.BufferGeometry>(), materials = new Set<THREE.Material>();
+  const sky = createJourneySky(); scene.add(sky); geometries.add(sky.geometry); materials.add(sky.material);
+  // The cel look's bright dusk (the islands' painted sky): warm horizon, clear blue above, thinner haze, a brighter sea.
+  const fogDensity = ramp ? .006 : .012;
+  if (ramp) {
+    const tint = sky.material as THREE.ShaderMaterial;
+    tint.uniforms.horizon!.value.set('#ffd2ae'); tint.uniforms.dusk!.value.set('#8aa6ef'); tint.uniforms.zenith!.value.set('#4f6bd8');
+    (scene.fog as THREE.FogExp2).color.set('#f3d9c4'); scene.background = new THREE.Color('#ffd2ae'); renderer.setClearColor('#ffd2ae');
+  }
   const geometry = <T extends THREE.BufferGeometry>(g: T) => { geometries.add(g); return g; };
   const material = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => {
     const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra }); materials.add(m); return m;
   };
-  const stone = material('#9daaa3'), ground = material('#c0c7b5'), dark = material('#53666a');
-  const wood = material('#9d8b78'), figure = material('#e2d6c5'), light = material('#ffdda0', { emissive: '#ffbc5c', emissiveIntensity: 0.55 });
-  const blue = material('#83a8bc'), water = material('#70989c', { metalness: 0.25, roughness: 0.38 });
+  const dark = material('#394b69');
+  const light = material('#fff0b8', { emissive: '#ffbc5c', emissiveIntensity: 0.55 });
+  const blue = material('#558e97'), water = material(ramp ? '#63c3d6' : '#6a91b5', { metalness: 0.2, roughness: 0.5 });
   const cube = geometry(new THREE.BoxGeometry(1, 1, 1));
   const ball = geometry(new THREE.SphereGeometry(1, 12, 8));
-  const capsule = geometry(new THREE.CapsuleGeometry(0.55, 0.9, 4, 8));
-  const cylinder = geometry(new THREE.CylinderGeometry(1, 1, 1, 16));
   const hoopGeo = geometry(new THREE.TorusGeometry(4.6, 0.12, 5, 28));
   const shadowGeo = geometry(new THREE.CircleGeometry(1, 16));
   const shadowMat = new THREE.MeshBasicMaterial({ color: '#374e4e', transparent: true, opacity: 0.22, depthWrite: false }); materials.add(shadowMat);
@@ -53,7 +87,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       tab.rotation.z = angle - Math.PI / 2;
     }
   };
-  const blob = (parent: THREE.Object3D, x: number, z: number, radius = 0.8) => { const s = mesh(parent, shadowGeo, shadowMat, x, 0.69, z, radius); s.rotation.x = -Math.PI / 2; };
+  const blob = (parent: THREE.Object3D, x: number, z: number, radius = 0.8) => { const s = mesh(parent, shadowGeo, shadowMat, x, 0.3, z, radius); s.rotation.x = -Math.PI / 2; };
   // Authored, winding rail. Progress is the sole position input; jumps traverse this same curve.
   const path = new THREE.CatmullRomCurve3([
     new THREE.Vector3(0, 0, 8), new THREE.Vector3(0, 0, -8), new THREE.Vector3(-6, 0, -25),
@@ -61,80 +95,155 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
     new THREE.Vector3(-5, 0, -103), new THREE.Vector3(4, 0, -123), new THREE.Vector3(0, 0, -143),
   ], false, 'catmullrom', 0.5);
   const sea = mesh(scene, geometry(new THREE.PlaneGeometry(400, 500)), water, 0, -0.12, -80); sea.rotation.x = -Math.PI / 2;
-  const far = new THREE.Group(); scene.add(far);
-  for (let i = 0; i < 10; i++) mesh(far, geometry(new THREE.ConeGeometry(12 + i % 3 * 4, 13 + i % 4 * 4, 5)), stone, (i % 2 ? -1 : 1) * (38 + i % 3 * 5), 5, -i * 19);
-  const islands: THREE.Group[] = [], actors: THREE.Object3D[] = [], targets: THREE.Vector3[] = [];
-  const rings: THREE.Object3D[] = [];
+  const islands: THREE.Group[] = [], targets: THREE.Vector3[] = [];
   STOPS.forEach((p, i) => {
     const root = new THREE.Group(), point = path.getPoint(p);
     root.position.copy(point).add(new THREE.Vector3(i % 2 ? 7.5 : -7.5, 0, -1)); scene.add(root); islands.push(root);
-    mesh(root, cylinder, stone, 0, -0.8, 0, 5.8, 2.8, 4.9);
-    mesh(root, cylinder, ground, 0, 0.46, 0, 5.9, 0.35, 5);
-    const ring = mesh(root, geometry(new THREE.TorusGeometry(1.05, 0.045, 4, 28)), light, 0, 0.72, 0); ring.rotation.x = -Math.PI / 2; rings.push(ring);
-    const actor = new THREE.Group(); actor.position.set(0, 1.85, 0); root.add(actor); actors.push(actor);
-    if (i > 0 && i < 5) { mesh(actor, capsule, i === 4 ? blue : figure, 0, 0, 0); mesh(actor, ball, dark, 0, 0.45, 0.51, 0.08); blob(root, 0, 0); }
-    else { mesh(actor, cylinder, wood, 0, -0.3, 0, 0.35, 2.4, 0.35); mesh(actor, ball, light, 0, 1.1, 0, 0.65); }
-    targets.push(root.position.clone().add(new THREE.Vector3(0, 1.8, 0)));
-    // Capsule stand-ins are clustered in depth, never arranged on a horizontal line.
-    if (i === 1) for (let j = 0; j < 3; j++) { const a = j * Math.PI * 2 / 3; mesh(root, ball, blue, Math.cos(a) * 2.4, 1, Math.sin(a) * 2.4, 0.65, 0.45, 0.65); blob(root, Math.cos(a) * 2.4, Math.sin(a) * 2.4, 0.6); }
-    if (i === 2) { for (let j = 0; j < 4; j++) mesh(root, cube, wood, Math.sin(j) * 2.5, 0.7, j - 2, 0.65, 0.15, 0.6); const gate = mesh(root, hoopGeo, blue, -3.7, 3.9, 0, 0.7); gate.name = 'moon-gate'; markRing(gate, 4.6); }
-    if (i === 3) { mesh(root, cube, wood, -2, 3, -2, 12, 0.3, 1.7); for (let j = 0; j < 4; j++) mesh(root, cube, dark, j * 1.5 - 4, 3.7, -2, 1.2, 1, 1); }
-    if (i === 4) for (let j = 0; j < 3; j++) mesh(root, ball, blue, j * 2 - 2, 1.1, j - 2, 1.4, 0.75, 1.2);
+    const friendX = i === 3 ? -.45 : i === 2 ? -.7 : i === 1 ? -.8 : 0;
+    const friendZ = i === 3 ? 2.7 : i === 2 ? 1.7 : 1.2;
+    targets.push(root.position.clone().add(new THREE.Vector3(friendX, 1.35, friendZ)));
+    if (i > 0 && i < 5) blob(root, friendX, friendZ);
+    if (i === 1) for (const [x, z] of MEADOW_SLIME_SPOTS) blob(root, x, z, .4);
   });
-  // Repeated posts/reeds in one draw call; aligned beside, not across, the navigation channel.
-  const posts = new THREE.InstancedMesh(cube, wood, 64), dummy = new THREE.Object3D();
-  for (let i = 0; i < 64; i++) { const p = path.getPoint(i / 63); dummy.position.copy(p).add(new THREE.Vector3(i % 2 ? 3.4 : -3.4, 0.45, 0)); dummy.scale.set(0.13, 1.2 + i % 3 * 0.2, 0.13); dummy.updateMatrix(); posts.setMatrixAt(i, dummy.matrix); } scene.add(posts);
+  const mist = createMokMist(); islands[4]!.add(mist.mesh); geometries.add(mist.geometry); materials.add(mist.material);
   const boat = new THREE.Group(); scene.add(boat);
-  mesh(boat, cube, wood, 0, 0.3, 0, 1.4, 0.55, 2.7); mesh(boat, cylinder, dark, 0, 0.9, -0.9, 0.06, 1, 0.06);
-  const lantern = mesh(boat, ball, light, 0, 1.5, -0.9, 0.22);
-  const hoops = new THREE.Group(); scene.add(hoops);
-  for (let i = 0; i < 7; i++) { const p = 0.51 + i * 0.016, h = mesh(hoops, hoopGeo, i % 2 ? light : blue, 0, 0, 0); markRing(h, 4.6); h.position.copy(path.getPoint(p)).add(new THREE.Vector3(0, 3.6, 0)); h.lookAt(path.getPoint(p + 0.001).add(new THREE.Vector3(0, 3.6, 0))); }
+  const lantern = mesh(boat, ball, light, 0, 1.35, -1.1, 0.09);
+  lantern.name = 'boat-lantern-glow';
+  const moon = mesh(scene, ball, light, -21, 29, -145, 5);
+  const beaconRing = mesh(islands[5]!, geometry(new THREE.RingGeometry(.95, 1, 32)), shadowMat, 0, .32, 0);
+  beaconRing.rotation.x = -Math.PI / 2;
+  const metLights = Array.from({ length: 4 }, (_, i) => mesh(islands[5]!, ball, light, -1.2 + i * .8, .7, 2.3, .11));
+  const hoops = new THREE.Group(); hoops.name = 'navigation-hoops'; scene.add(hoops);
+  const markedHoop = new THREE.Group(); mesh(markedHoop, hoopGeo, light, 0, 0, 0); markRing(markedHoop, 4.6); markedHoop.updateMatrixWorld(true);
+  const hoopParts = markedHoop.children.map(child => (child as THREE.Mesh).geometry.clone().applyMatrix4(child.matrixWorld));
+  const markedGeometry = geometry(mergeGeometries(hoopParts)); hoopParts.forEach(g => g.dispose());
+  for (let i = 0; i < 7; i++) { const p = 0.51 + i * 0.016, h = mesh(hoops, markedGeometry, i % 2 ? light : blue, 0, 0, 0); h.position.copy(path.getPoint(p)).add(new THREE.Vector3(0, 3.6, 0)); h.lookAt(path.getPoint(p + 0.001).add(new THREE.Vector3(0, 3.6, 0))); }
   const projected = new THREE.Vector3(), desired = new THREE.Vector3(), look = new THREE.Vector3(), facing = new THREE.Vector3();
+  const pointer = new THREE.Vector2(), ray = new THREE.Raycaster(), waterPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), .12);
+  const rippleMaterial = new THREE.MeshBasicMaterial({ color: '#c8e0df', transparent: true, opacity: .65, depthWrite: false }); materials.add(rippleMaterial);
+  const rippleGeometry = geometry(new THREE.RingGeometry(.9, 1, 24));
+  const ripples = Array.from({ length: 3 }, () => { const mesh = new THREE.Mesh(rippleGeometry, rippleMaterial); mesh.rotation.x = -Math.PI / 2; mesh.visible = false; scene.add(mesh); return { mesh, age: 1 }; });
+  let rippleIndex = 0;
+  const pointAt = (event: PointerEvent) => { const bounds = host.getBoundingClientRect(); pointer.set(clamp((event.clientX - bounds.left) / bounds.width * 2 - 1, -1, 1), clamp((event.clientY - bounds.top) / bounds.height * 2 - 1, -1, 1)); };
+  const ripple = (event: PointerEvent) => {
+    const view = cb.read(); if (view.calm || view.paused || view.sheet) return;
+    pointAt(event); ray.setFromCamera(new THREE.Vector2(pointer.x, -pointer.y), camera);
+    const hit = ray.ray.intersectPlane(waterPlane, new THREE.Vector3());
+    if (hit) { const ring = ripples[rippleIndex++ % ripples.length]!; ring.mesh.position.copy(hit); ring.mesh.position.y += .015; ring.age = 0; ring.mesh.visible = true; wake(); }
+  };
   let disposed = false, visible = true, raf = 0, timer: ReturnType<typeof setTimeout> | undefined;
-  let last = 0, station = -1, frames: number[] = [], tier: Tier = 'medium', probing = quality.tier === null, spin = 0, elapsed = 0, previousActive = false, probeFrames = quality.probeFrames;
+  let models: JourneyAssets | undefined, life: StopLife | undefined, voyage: VoyageLife | undefined, route: ReturnType<typeof createRouteEnvironment> | undefined, assetsReady = false;
+  let activeStop: StopIndex | undefined, requestedStop: StopIndex | undefined, activation = false, generation = 0;
+  let loadStatus: StopLoading['status'] = 'loading', pendingPaint = false, lastLoading = '';
+  let loadTimer: ReturnType<typeof setTimeout> | undefined;
+  let stopTimer: ReturnType<typeof setTimeout> | undefined;
+  let notified = false;
+  const ready = () => { if (!disposed && assetsReady && !probing && !notified) { notified = true; cb.ready(); } };
+  let last = 0, station = -1, frames: number[] = [], tier: Tier = 'medium', probing = quality.tier === null, spin = 0, elapsed = 0, beaconArrival = 0, previousActive = false, probeFrames = quality.probeFrames;
   let previousFocus: number | null = null, previousSheet = false, previousCalm = false, dirty = true;
   const coarse = matchMedia('(pointer: coarse)').matches;
   const nav = navigator as Navigator & { deviceMemory?: number };
   tier = quality.tier ?? (coarse ? 'low' : 'medium');
-  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); camera.updateProjectionMatrix(); dirty = true; wake(); };
+  let viewportWidth = 1;
+  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); viewportWidth = width; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (cb.read().sheet && width <= 900 || camera.aspect < .8) camera.setViewOffset(width, height, 0, height * (cb.read().sheet && width <= 900 ? .16 : .18), width, height);
+    else camera.clearViewOffset();
+    camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
   function wake() { if (!disposed && visible && !document.hidden && !raf) { clearTimeout(timer); timer = undefined; raf = requestAnimationFrame(frame); } }
-  const dispose = () => { if (disposed) return; disposed = true; cancel(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); };
+  const dispose = () => { if (disposed) return; disposed = true; generation++; cancel(); clearTimeout(loadTimer); clearTimeout(stopTimer); life?.dispose(); voyage?.dispose(); route?.dispose(); models?.dispose(); living?.dispose(); celMade.forEach(each => each.dispose()); ramp?.dispose(); observer.disconnect(); intersect?.disconnect(); document.removeEventListener('visibilitychange', visibility); window.removeEventListener('resize', resize); resolution.removeEventListener('change', resolutionChanged); canvas.removeEventListener('webglcontextlost', lost); canvas.removeEventListener('pointermove', pointAt); canvas.removeEventListener('pointerdown', ripple); geometries.forEach(g => g.dispose()); materials.forEach(m => m.dispose()); renderer.dispose(); renderer.forceContextLoss(); canvas.remove(); host.removeAttribute('data-journey-render'); host.removeAttribute('data-assets'); host.removeAttribute('data-active-stop'); host.removeAttribute('data-stop-status'); };
   const fail = () => { dispose(); cb.failed(); };
+  const reportLoading = () => {
+    if (requestedStop === undefined) return;
+    const arrived = !rail.moving && Math.abs(STOPS[requestedStop] - rail.progress) < .002;
+    const key = `${requestedStop}:${loadStatus}:${arrived}`;
+    if (key !== lastLoading) { lastLoading = key; host.dataset.stopStatus = loadStatus; cb.loading?.({index: requestedStop, status: loadStatus, arrived}); }
+  };
+  const requestStop = (index: StopIndex, retry = false) => {
+    if (!models || disposed || !retry && requestedStop === index) return;
+    generation++; requestedStop = index; activation = false; pendingPaint = false; clearTimeout(stopTimer);
+    if (activeStop === index) { models.cancelPending(); loadStatus = 'ready'; reportLoading(); return; }
+    loadStatus = 'loading'; if (retry) models.retry(index); else models.prepare(index);
+    const token = generation;
+    stopTimer = setTimeout(() => { if (disposed || token !== generation) return; generation++; models?.cancelPending(); loadStatus = 'failed'; activation = false; reportLoading(); dirty = true; wake(); }, 20_000);
+    reportLoading();
+  };
+  const stageStop = () => {
+    if (!models || !voyage) return;
+    requestStop(rail.destination as StopIndex);
+    if (requestedStop === undefined || activeStop === requestedStop || loadStatus !== 'loading' || activation) return;
+    // Fetch ahead while departing; free the old decoded world before decoding its replacement.
+    if (activeStop !== undefined && rail.moving && Math.abs(STOPS[activeStop] - rail.progress) <= .045) return;
+    life?.dispose(); life = undefined; models.release(); activeStop = undefined; delete host.dataset.activeStop;
+    activation = true; const token = generation, index = requestedStop;
+    void models.activate(index).then(loaded => {
+      if (disposed || token !== generation) return;
+      life = dressStop(loaded, islands[index]!); restyle(islands[index]!); activeStop = index; host.dataset.activeStop = String(index);
+      assetsReady = true; pendingPaint = true; clearTimeout(stopTimer); host.dataset.assets = 'ready'; dirty = true; last = 0; wake();
+    }).catch(error => {
+      if (disposed || token !== generation) return;
+      activation = false; clearTimeout(stopTimer);
+      if (!(error instanceof AssetCancelled)) { loadStatus = 'failed'; reportLoading(); dirty = true; wake(); }
+    });
+  };
   function frame(now: number) {
     raf = 0; if (disposed || !visible || document.hidden) return;
     try {
       const view = cb.read(), firstFrame = !last, gap = last ? now - last : 16.67, dt = Math.min(100, gap); last = now;
+      if (view.sheet !== previousSheet) resize();
       const calm = view.calm || view.paused, active = rail.moving || camera.position.distanceTo(desired) > 0.005;
       if (calm && rail.moving) rail.go(rail.destination, true);
       if (!view.sheet && !view.paused) rail.tick(dt);
       if (!calm) elapsed += dt / 1000;
-      const p = rail.progress, index = nearestStop(p);
-      if (index !== station) { station = index; cb.station(index); dirty = true; }
-      islands.forEach((isle, i) => { isle.visible = Math.abs(i - index) <= 1; rings[i]!.visible = view.focus === i; });
-      hoops.visible = p > 0.45 && p < 0.76;
+      stageStop(); reportLoading();
+      const p = rail.progress, index = rail.moving ? rail.destination : nearestStop(p);
+      if (index !== station) { station = index; cb.station(index); dirty = true; if (index === 5) beaconArrival = elapsed; }
+      // Low spends its geometry budget on the island being visited, not distant scenery.
+      islands.forEach((isle, i) => { isle.visible = i === activeStop; });
+      life?.setOutlines(tier !== 'low');
+      voyage?.setOutlines(tier !== 'low');
+      voyage?.tick(dt / 1000, index, calm, activeStop === index && !rail.moving && Math.abs(STOPS[index]! - p) < .002);
+      life?.tick(elapsed, dt / 1000, calm, view.focus, view.demo ?? null, view.taps ?? [], pointer);
+      const beaconAge = elapsed - beaconArrival;
+      beaconRing.visible = index === 5; beaconRing.scale.setScalar(calm ? 2.5 : 1 + Math.min(1.5, beaconAge * .8));
+      metLights.forEach((lamp, i) => { lamp.visible = index === 5 && !!view.met?.includes(i + 1) && (calm || beaconAge >= i * .2); });
+      for (const ripple of ripples) { if (!calm) ripple.age += dt / 1000; ripple.mesh.visible = ripple.age < .8; ripple.mesh.scale.setScalar(.15 + ripple.age * 1.3); }
+      hoops.visible = !view.sheet && p > 0.45 && p < 0.76;
       const point = path.getPoint(p), ahead = path.getPoint(Math.min(1, p + 0.015)), tangent = ahead.clone().sub(point).normalize();
       boat.position.copy(point); boat.position.y = 0.12 + (calm ? 0 : Math.sin(elapsed * 1.7) * 0.055); boat.rotation.y = Math.atan2(-tangent.x, -tangent.z);
-      lantern.scale.setScalar(view.held ? 1.8 : 1);
+      lantern.scale.setScalar(.09 * (view.held ? 1.8 : 1));
       desired.copy(point).addScaledVector(tangent, -6.5); desired.y = 2.0;
       facing.copy(ahead).addScaledVector(tangent, 4); facing.y = 1.1;
-      const proximity = 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038);
-      // An arrival pushes to eye level on land. Portrait has its own close framing.
-      const land = targets[index]!, portrait = camera.aspect < 0.8;
-      const landCamera = land.clone().add(new THREE.Vector3(portrait ? 3.8 : 5.5, portrait ? 1.05 : 0.75, portrait ? 7.8 : 7.5));
-      const focus = view.focus !== null && view.sheet;
-      desired.lerp(landCamera, focus ? 1 : proximity);
-      facing.lerp(land.clone().add(new THREE.Vector3(focus && !portrait ? 2.4 : 0, focus && portrait ? -0.9 : 0, 0)), focus ? 1 : proximity);
+      const proximity = activeStop === index ? 1 - smooth(Math.abs(STOPS[index]! - p) / 0.038) : 0;
+      // Portrait reserves the upper scene for the friend, above the fixed caption.
+      // Off-axis projection preserves a level view rather than tilting down at a hat.
+      const planting = index === 2 && !!life?.gardenActive;
+      const trainDemo = view.focus === 3 && view.sheet, bottomSheet = view.sheet && viewportWidth <= 900;
+      const land = trainDemo ? islands[3]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : planting ? islands[2]!.position.clone().add(new THREE.Vector3(0, 1.35, .3)) : targets[index]!, portrait = bottomSheet || camera.aspect < 0.8;
+      const focus = activeStop === index && view.focus !== null && view.sheet;
+      // Frame the inspection point: queued cars enter from the side, checked cars leave.
+      const landCamera = land.clone().add(trainDemo && bottomSheet
+        ? new THREE.Vector3(.5, 1.8, Math.max(9, 6 / (2 * Math.tan(camera.fov * Math.PI / 360) * camera.aspect)))
+        : portrait
+        ? new THREE.Vector3(3.2, .8, 10.5)
+        : new THREE.Vector3(focus && !planting && !trainDemo ? 2.4 : 4.5, trainDemo ? 3.2 : planting ? 3 : focus ? .6 : 1.8, trainDemo ? 10 : focus && !planting ? 4.8 : 7.5));
+      const arrivalFrame = index === 0 ? dockArrivalCamera(islands[0]!.position, camera.aspect, camera.fov) : index === 5 && portrait ? beaconArrivalCamera(islands[5]!.position) : null;
+      desired.lerp(arrivalFrame?.position ?? landCamera, focus ? 1 : proximity);
+      facing.lerp(arrivalFrame?.target ?? land.clone().add(new THREE.Vector3(trainDemo && !portrait ? 1.8 : focus && !portrait ? 1.45 : 0, 0, 0)), focus ? 1 : proximity);
+      if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
       else { const k = 1 - Math.exp(-dt / (focus ? 180 : 140)); camera.position.lerp(desired, k); look.lerp(facing, k); }
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
-      if (!calm) { spin += clamp(rail.velocity * 8, -Math.PI / 2, Math.PI / 2) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
-      if (!calm && !view.paused) actors[index]!.rotation.y = Math.sin(elapsed * 0.5) * 0.15;
-      const gate = islands[2]!.getObjectByName('moon-gate'); if (gate) gate.rotation.z = calm ? 0 : clamp((p - 0.38) / 0.12) * Math.PI / 2;
-      (scene.fog as THREE.FogExp2).density = index === 4 && !view.held ? 0.038 : 0.019;
-      if (probing && frames.length < 60) {
+      sky.position.copy(camera.position);
+      if (living) { living.group.position.set(camera.position.x - livingFrom.x, 0, camera.position.z - livingFrom.z); if (!calm) living.tick(dt / 1000); }
+      mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm);
+      route?.update(camera.position, view.sheet);
+      // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
+      if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
+      if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
+      (scene.fog as THREE.FogExp2).density = fogDensity;
+      if (assetsReady && probing && frames.length < 60) {
         frames.push(gap); probeFrames = frames.length;
-        if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); cb.ready(); }
+        if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); ready(); }
       } else if (previousActive && !calm && !view.sheet) {
         // Preserve actual busy samples across short rests, without measuring the idle scheduler.
         if (quality.recordBusy(gap)) { tier = quality.tier!; resize(); }
@@ -143,13 +252,19 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
         const renderStart = performance.now(); renderer.render(scene, camera);
         canvas.dataset.renderMs = (performance.now() - renderStart).toFixed(2); canvas.dataset.fps = (1000 / gap).toFixed(1);
         canvas.dataset.tier = tier; canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.calls = String(renderer.info.render.calls);
-        const pos = targets[index]!; projected.copy(pos).project(camera);
-        cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
+        const pos = targets[index]!; projected.copy(pos);
+        // The front fan occupies Wun's former feet anchor. Put its Meet control
+        // ahead of the whole group so the DOM button cannot cover a slime face.
+        if (index === 1 && viewportWidth > 600) projected.copy(islands[1]!.position).add(new THREE.Vector3(.2, .25, 3.8));
+        else projected.y = islands[index]!.position.y + .25;
+        projected.project(camera);
+        cb.layout({ x: (projected.x + 1) * host.clientWidth / 2, y: (1 - projected.y) * host.clientHeight / 2, visible: activeStop === index && loadStatus === 'ready' && projected.z < 1 && Math.abs(projected.x) < 0.9 && Math.abs(projected.y) < 0.9 });
         host.dataset.journeyRender = 'webgl2'; host.dataset.tier = tier; host.dataset.progress = p.toFixed(5);
         host.dataset.drawCalls = String(renderer.info.render.calls); host.dataset.triangles = String(renderer.info.render.triangles);
-        host.dataset.hoopSpin = spin.toFixed(3); host.dataset.cameraRoll = '0'; host.dataset.probeFrames = String(probeFrames);
+        host.dataset.hoopSpin = spin.toFixed(6); host.dataset.cameraRoll = '0'; host.dataset.probeFrames = String(probeFrames);
+        if (pendingPaint) { pendingPaint = false; loadStatus = 'ready'; activation = false; reportLoading(); ready(); }
       }
-      const continuous = probing || rail.moving || (!calm && camera.position.distanceTo(desired) > 0.005);
+      const continuous = probing && assetsReady || rail.moving || (!calm && (camera.position.distanceTo(desired) > 0.005 || !!view.demo?.running || !!life?.gardenActive));
       previousActive = continuous && !calm && !view.sheet; previousFocus = view.focus; previousSheet = view.sheet; previousCalm = calm; dirty = false;
       if (continuous) wake();
       else if (!calm) timer = setTimeout(wake, 1000 / 24); // Timer only wakes rAF; rendering happens exclusively in frame().
@@ -167,7 +282,20 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const observer = new ResizeObserver(resize); observer.observe(host);
   const intersect = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => { visible = entries[0]?.isIntersecting ?? true; if (visible) wake(); else cancel(); }); intersect?.observe(host);
   document.addEventListener('visibilitychange', visibility); canvas.addEventListener('webglcontextlost', lost);
+  canvas.addEventListener('pointermove', pointAt); canvas.addEventListener('pointerdown', ripple);
   camera.position.set(0, 8, 14); look.copy(path.getPoint(STOPS[0]));
-  resize(); if (!probing) cb.ready(); wake();
-  return { wake: () => { dirty = true; wake(); }, dispose };
+  resize(); wake();
+  loadTimer = setTimeout(fail, 20_000);
+  try { models = requestAssets(renderer); } catch { fail(); return { wake: () => {}, retryStop: () => {}, dispose }; }
+  void models.core.then(loaded => {
+    if (disposed) return;
+    route = createRouteEnvironment(loaded.route, path, targets); scene.add(route.root);
+    voyage = dressVoyage(loaded, boat); restyle(route.root); restyle(boat);
+    if (ramp) {
+      living = livingWorld({ centre: camera.position.clone().setY(0), radius: 26, tier: tier === 'lite' ? 'low' : tier, camera, sunHidden: true, seed: 0x10a1, still: matchMedia('(prefers-reduced-motion: reduce)').matches });
+      livingFrom.copy(camera.position); scene.add(living.group);
+    }
+    clearTimeout(loadTimer); requestStop(rail.destination as StopIndex); stageStop(); dirty = true; wake();
+  }).catch(() => { if (!disposed) fail(); });
+  return { wake: () => { dirty = true; wake(); }, retryStop: () => { requestStop(rail.destination as StopIndex, true); stageStop(); dirty = true; wake(); }, dispose };
 }

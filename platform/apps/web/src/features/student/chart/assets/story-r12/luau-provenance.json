@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "date": "2026-10-12",
+  "generator": "built-in image_gen.imagegen",
+  "mode": "text-to-image; one call per asset",
+  "referencePolicy": "Original text prompts derived from shipped Luau curriculum; no uploaded image references, no source screenshots, no licensed character copies.",
+  "curriculumSource": "platform/supabase/seed/20_learning.sql; platform/courses/luau/src/lessons.ts; advanced-lessons.ts",
+  "intendedUse": "Illustrative module choice artwork, not a screenshot or guarantee of runtime scene fidelity.",
+  "assets": [
+    {
+      "file": "module-luau-1.png",
+      "moduleId": "e1000000-0000-4000-8000-000000000001",
+      "prompt": "Use case: illustration-story. Create a finished original 4:3 landscape game-course module illustration. Module 1 is about object properties, variables, solid platforms and building a traversable bridge. Show a close, inviting coastal workshop island with a beautifully constructed cream-stone and honey-wood bridge crossing turquoise water between two rocky green coves. One short section is a luminous translucent platform becoming solid while two already-solid rounded stepping platforms clearly complete the route. Include small brass alignment pegs, neatly stacked spare planks, rope rails, seashells, ferns and a little architect's workbench with physical shapes but no readable paper. The main subject is the bridge, not a character. Premium cute storybook 3D illustration, soft sculptural rounded forms, hand-painted material detail, polished continuous surfaces, art-directed warm morning light, teal/cream/honey palette, atmospheric distant coast, deliberate readable composition at thumbnail size. Fill the frame with the authored environment, gently elevated three-quarter view, no circular island pedestal, no large empty sky. No text, letters, numbers, logos, code panels, UI, watermark, humanoid, bear, turtle, slime, fog creature, garden or railway. Not a screenshot or stock icon. Friendly, specific, richly crafted, original.",
+      "sourcePath": "C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-ee91cdad-d184-4676-bbf1-f1dea4e33f8d.png",
+      "toolOutputHint": "Generated images are saved to C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006 as C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-ee91cdad-d184-4676-bbf1-f1dea4e33f8d.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "inspection": "Accepted: distinct curriculum-specific authored coastal scene; no readable text or unrelated mascots; coherent teal/cream/honey materials and warm light.",
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "bytes": 3214031,
+      "sha256": "a882b575edf9891e6cf53c99b4a8274a47cd9763ec440fc70da6bc218da14734"
+    },
+    {
+      "file": "module-luau-2.png",
+      "moduleId": "e1000000-0000-4000-8000-000000000002",
+      "prompt": "Use case: illustration-story. Create a finished original 4:3 landscape game-course module illustration. Module 2 teaches conditions, loops and tables of color settings. Show a charming coastal bridge-builders' cove: a branching wooden walkway reaches a little mechanical fork gate; one safe route has solid cream stepping stones, the other visibly translucent blue stepping stones. A neat repeated series of rounded bridge arches curves toward a tiny teal-roof workshop. In the near foreground an elegant craftsman's tray holds three colored material tiles—teal, coral and honey—and matching tiles repeat along the walkway, visually connecting a set of settings with repeated objects. These are tangible objects, not a diagram or interface. Premium cute storybook 3D illustration, soft sculptural rounded forms, clean polished painted wood, little rope knots, ferns, shell clusters and gentle turquoise water. Strong readable main silhouette, warm sun, teal/cream/honey palette with restrained coral accents. Art-directed elevated three-quarter landscape, environment fills frame, no circular island pedestal. No text, letters, numbers, UI, logos, code, watermark, people or animal characters, garden or railway. Original purposeful scene, not random decorative scenery.",
+      "sourcePath": "C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-51d156a0-ffc2-454b-96d0-cf0ee2fdfa59.png",
+      "toolOutputHint": "Generated images are saved to C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006 as C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-51d156a0-ffc2-454b-96d0-cf0ee2fdfa59.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "inspection": "Accepted: distinct curriculum-specific authored coastal scene; no readable text or unrelated mascots; coherent teal/cream/honey materials and warm light.",
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "bytes": 2956358,
+      "sha256": "e52cdf2faf6128adffa85d3935e465995e00fffd5ab4ea2942862e418f3ca94d"
+    },
+    {
+      "file": "module-luau-3.png",
+      "moduleId": "e1000000-0000-4000-8000-000000000003",
+      "prompt": "Use case: illustration-story. Create a finished original 4:3 landscape game-course module illustration. Module 3 teaches touch events, hazard bricks and teleport pads. Show a cute magical coastal obstacle cove with a large rounded stone doorway whose honey-brass gate is lifting because a shell-shaped pressure switch on the path glows. Farther along the path, a short red-coral hazard tile contrasts clearly with the safe cream path; alongside it, a turquoise circular teleport pad sends a soft arcing ribbon of light to a matching pad on a nearby little island. No character is needed: the switch-to-open-gate and paired pads tell the action visually. Friendly adventure, no violence. Premium storybook 3D art with clean soft sculptural forms, sophisticated material variation in carved cream stone, smooth teal enamel, wood, rope and lush rounded ferns, golden afternoon rim light and sparkling calm water. Carefully composed at thumbnail scale, cohesive teal/cream/honey palette with tiny coral warning accent. Fill the 4:3 landscape frame, slightly elevated three-quarter camera. No text, numbers, letters, icons, UI, logos, watermark, code panels, humanoid or animal mascots, garden or train. Original polished illustration, not a screenshot.",
+      "sourcePath": "C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-0296d2c9-1c83-46d5-a787-f96cbd709a16.png",
+      "toolOutputHint": "Generated images are saved to C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006 as C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-0296d2c9-1c83-46d5-a787-f96cbd709a16.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "inspection": "Accepted: distinct curriculum-specific authored coastal scene; no readable text or unrelated mascots; coherent teal/cream/honey materials and warm light.",
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "bytes": 2767359,
+      "sha256": "dfba7e0f3c2e5a9417a8a8c214c3004a19b16450a5116f3510589b66d760cbb8"
+    },
+    {
+      "file": "module-luau-4.png",
+      "moduleId": "e1000000-0000-4000-8000-000000000004",
+      "prompt": "Use case: illustration-story. Create a finished original 4:3 landscape game-course module illustration. Module 4 teaches return values, reusable tool modules and reusable reward rules. Show an intimate exquisite open-air maker workshop on a coastal terrace. The hero is a clever little wooden-and-brass crafting machine with three distinct rounded removable tool blocks that fit into one socket; a clean curved brass chute returns one glowing honey-colored star-shaped reward token into a small receiving bowl. Three matching sturdy little bridges sit on a workshop model table behind it, showing one reusable tool serving several builds. Keep this physical and story-like, not UI or an abstract diagram. Lots of intentional beautiful small construction detail: pegged joints, polished brass handles, folded cloth, neatly arranged rope, carved shells, soft rounded plants and the sea glimpsed behind. Cute premium storybook 3D illustration, smooth sculptural handmade forms, teal/cream/honey palette, warm diffused coastal light, gentle shadows, clear main focal point. 4:3 landscape, close three-quarter composition, no empty sky. No text, letters, digits, code, logos, UI, watermark, people or mascots, bears, turtles, slimes, garden or railway. Entirely original asset.",
+      "sourcePath": "C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-aaa3bfb7-bf45-48fd-b7b2-d1ac84681c21.png",
+      "toolOutputHint": "Generated images are saved to C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006 as C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-aaa3bfb7-bf45-48fd-b7b2-d1ac84681c21.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "inspection": "Accepted: distinct curriculum-specific authored coastal scene; no readable text or unrelated mascots; coherent teal/cream/honey materials and warm light.",
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "bytes": 2791655,
+      "sha256": "98b7f4ba2fca5664ca787dba41eaf21884c5f8d8287fa9136cd25d8668279dd8"
+    },
+    {
+      "file": "module-luau-5.png",
+      "moduleId": "e1000000-0000-4000-8000-000000000005",
+      "prompt": "Use case: illustration-story. Create a finished original 4:3 landscape game-course module illustration. Module 5 teaches player score, loading and safely saving progress, and building an independent final creation. Show a beautiful coastal explorer's finish pavilion: a sturdy cream-stone bridge arrives at a small teal-and-honey wooden archive shelter. In the foreground a lovingly detailed open wooden keepsake chest safely stores neatly arranged glowing gold coin-like tokens and carved star tokens in individual slots; its solid brass latch and protective lid communicate saving. Beside it, a matching smaller drawer slides out with a few stored tokens visible, communicating loading. In the background the learner's completed miniature coastal world—bridge, gate and workshop—sits on a builder's display table under a soft celebratory pennant garland with no symbols. This is an inviting tangible scene, not a game UI or treasure-gambling image. Premium cute storybook 3D illustration, soft sculptural rounded forms, polished wood, cream stone, teal enamel, nuanced hand-painted detail, gentle warm evening light, tranquil turquoise sea and rounded ferns. Specific cohesive final-chapter mood, readable at thumbnail size. Full 4:3 landscape, elegant elevated three-quarter view. No text, letters, digits, logos, code, UI, watermark, people or mascots, garden or railway. Original crafted art.",
+      "sourcePath": "C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-f806f830-7f37-4279-b9cd-4357b6905fa4.png",
+      "toolOutputHint": "Generated images are saved to C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006 as C:\\Users\\wee__\\.codex\\generated_images\\01a130cc-ddf1-75f1-beb7-bc1d7b165006\\exec-f806f830-7f37-4279-b9cd-4357b6905fa4.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link.",
+      "inspection": "Accepted: distinct curriculum-specific authored coastal scene; no readable text or unrelated mascots; coherent teal/cream/honey materials and warm light.",
+      "width": 1448,
+      "height": 1086,
+      "format": "PNG",
+      "bytes": 2646640,
+      "sha256": "df21512ffe8151983d0803520d970cb9f8957f451571abc89c6629fbecd3e33f"
+    }
+  ]
+}

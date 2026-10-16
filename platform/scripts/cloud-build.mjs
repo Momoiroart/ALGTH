@@ -104,7 +104,7 @@ export function headersFor(url) {
 const PINNED_INERT_URL_CONSTRUCTS = [
   { url: "http://localhost:9999", source: '{a}=`2.117.2`,{b}=3e4,{c}=3*{b},{d}=2*{b},{e}=`http://localhost:9999`,{f}=`supabase.auth.token`,{g}={"X-Client-Info":`gotrue-js/${{a}}`}' },
   { url: "http://localhost", source: 'function {a}({b},{c},{d}=!1){let {e}=`http://localhost`;{b}&&({e}={b}.location.origin===`null`?{b}.location.href:{b}.location.origin),{f}({e},`No window.location.(origin|href) available to create URL`);let {g}=typeof {c}==`string`?{c}:{h}({c});return {g}={g}.replace(/ $/,`%20`),!{d}&&{i}.test({g})&&({g}={e}+{g}),new URL({g},{e})}' },
-  { url: "http://localhost", source: 'var {a}=new URL(`http://localhost`);function {b}({c}){if({c}.createURL)return {c}.createURL(`/`);try{return new URL({c}.createHref(`/`),{a})}catch{return {a}}}' },
+  { url: "http://localhost", mergedDeclaration: true, source: 'var {a}=new URL(`http://localhost`);function {b}({c}){if({c}.createURL)return {c}.createURL(`/`);try{return new URL({c}.createHref(`/`),{a})}catch{return {a}}}' },
 ];
 
 /** A pinned construct as a pattern: its text exactly, each {x} one minified name (the same name at every {x}). */
@@ -119,8 +119,11 @@ export function constructPattern(source) {
 }
 
 function localAddressScanText(text) {
-  for (const { url, source } of PINNED_INERT_URL_CONSTRUCTS) {
-    const found = text.match(constructPattern(source)) ?? [];
+  for (const { url, source, mergedDeclaration } of PINNED_INERT_URL_CONSTRUCTS) {
+    const exact = constructPattern(source);
+    // Oxc can join this initializer to the preceding var declaration. Keep its entire fallback function pinned.
+    const pattern = mergedDeclaration ? new RegExp(exact.source.replace(/^var /, '(?:var |,)'), 'g') : exact;
+    const found = text.match(pattern) ?? [];
     if (found.length === 1) text = text.replace(found[0], found[0].replace(url, "PINNED_INERT_URL_BASE"));
   }
   return text;

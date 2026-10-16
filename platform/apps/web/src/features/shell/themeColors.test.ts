@@ -80,6 +80,8 @@ describe('the focus ring in the theme’s primary', () => {
       // Focus targets of the skip link and the page heading, not controls.
       'apps/web/src/app.css: main → none',
       'apps/web/src/features/shell/platform-shell.css: .app-content:focus → none',
+      // The opened unit's heading, focused by the page when a unit opens (tabindex -1), not a control.
+      'apps/web/src/features/student/chart/chart.css: .course-map-unit #unit-heading:focus → none',
       // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
       // the light sky, the purple one does (the white is 1.12-1.34:1 there).
       'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',
@@ -186,13 +188,13 @@ describe('the focus ring in the theme’s primary', () => {
     // shadow, which was painted over a piece of its ring (Relief's 3 Oct 16:54 P3 #9).
     expect(['outline-offset', 'position', 'z-index'].map(property => value(student, '.color-choices button:focus-visible', property))).toEqual(['8px', 'relative', '1']);
   });
-  test('the Home ticker clips in its window only, so the Pause button keeps its whole ring (Relief’s 3 Oct 13:38 P3 #5)', () => {
-    const student = 'apps/web/src/features/student/student.css';
-    // Nothing on the ticker itself clips: no overflow (or its longhands), paint containment or clip (Relief's 16:54 P3 #11).
-    const clips = rules.filter(({ file, selector }) => file === student && selector === '.ticker').flatMap(({ body }) => declarations(body))
+  test('the Home dock clips its art only, so the Pause button keeps its whole ring (Relief’s 3 Oct 13:38 P3 #5)', () => {
+    const student = 'apps/web/src/features/student/dock/dock.css';
+    // Nothing on the dock itself clips: no overflow (or its longhands), paint containment or clip (Relief's 16:54 P3 #11).
+    const clips = rules.filter(({ file, selector }) => file === student && ['.dock-hero', '.dock-content', '.dock-controls'].includes(selector)).flatMap(({ body }) => declarations(body))
       .filter(([name, text]) => (/^overflow(?:-x|-y|-block|-inline)?$/.test(name) && text !== 'visible') || (name === 'contain' && /paint|strict|content/.test(text)) || /^clip(?:-path)?$/.test(name));
     expect(clips).toEqual([]);
-    expect(value(student, '.ticker-window', 'overflow')).toBe('hidden');
+    expect(value(student, '.dock-art', 'overflow')).toBe('hidden');
   });
   test('the fixed purple it replaces fell below 3:1 in dark: 2.44:1 on the page, 2.09:1 on the top bar', () => {
     expect([contrast('#663bc4', '#151b2b'), contrast('#663bc4', '#20283b')].map(value => Math.round(value * 100) / 100)).toEqual([2.44, 2.09]);

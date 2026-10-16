@@ -1,5 +1,6 @@
+import { LearnerLink as Link } from './LearnerLink';
 import { useEffect, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router';
+import { useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft } from 'lucide-react';
 import type { SupabaseClient } from '@supabase/supabase-js';

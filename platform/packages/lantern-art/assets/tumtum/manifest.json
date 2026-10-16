@@ -27,7 +27,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 0.0
+          "timeMs": 0
         },
         {
           "x": 192,
@@ -48,7 +48,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 500.0
+          "timeMs": 500
         },
         {
           "x": 768,
@@ -69,7 +69,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 1000.0
+          "timeMs": 1000
         },
         {
           "x": 1344,
@@ -90,7 +90,7 @@
           "y": 192,
           "w": 192,
           "h": 192,
-          "timeMs": 1500.0
+          "timeMs": 1500
         },
         {
           "x": 384,
@@ -111,7 +111,7 @@
           "y": 192,
           "w": 192,
           "h": 192,
-          "timeMs": 2000.0
+          "timeMs": 2000
         },
         {
           "x": 960,
@@ -132,7 +132,7 @@
           "y": 192,
           "w": 192,
           "h": 192,
-          "timeMs": 2500.0
+          "timeMs": 2500
         },
         {
           "x": 0,
@@ -153,7 +153,7 @@
           "y": 384,
           "w": 192,
           "h": 192,
-          "timeMs": 3000.0
+          "timeMs": 3000
         },
         {
           "x": 576,
@@ -174,7 +174,7 @@
           "y": 384,
           "w": 192,
           "h": 192,
-          "timeMs": 3500.0
+          "timeMs": 3500
         },
         {
           "x": 1152,
@@ -207,7 +207,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 0.0
+          "timeMs": 0
         },
         {
           "x": 192,
@@ -256,7 +256,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 260.0
+          "timeMs": 260
         }
       ]
     },
@@ -275,7 +275,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 0.0
+          "timeMs": 0
         },
         {
           "x": 192,
@@ -296,7 +296,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 110.0
+          "timeMs": 110
         },
         {
           "x": 768,
@@ -317,7 +317,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 220.0
+          "timeMs": 220
         }
       ]
     },
@@ -336,70 +336,70 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 0.0
+          "timeMs": 0
         },
         {
           "x": 192,
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 40.0
+          "timeMs": 40
         },
         {
           "x": 384,
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 80.0
+          "timeMs": 80
         },
         {
           "x": 576,
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 120.0
+          "timeMs": 120
         },
         {
           "x": 768,
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 160.0
+          "timeMs": 160
         },
         {
           "x": 960,
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 200.0
+          "timeMs": 200
         },
         {
           "x": 1152,
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 240.0
+          "timeMs": 240
         },
         {
           "x": 1344,
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 280.0
+          "timeMs": 280
         },
         {
           "x": 0,
           "y": 192,
           "w": 192,
           "h": 192,
-          "timeMs": 320.0
+          "timeMs": 320
         },
         {
           "x": 192,
           "y": 192,
           "w": 192,
           "h": 192,
-          "timeMs": 360.0
+          "timeMs": 360
         }
       ]
     },
@@ -418,7 +418,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 0.0
+          "timeMs": 0
         },
         {
           "x": 192,
@@ -467,7 +467,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 240.0
+          "timeMs": 240
         }
       ]
     },
@@ -486,7 +486,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 0.0
+          "timeMs": 0
         },
         {
           "x": 192,
@@ -535,7 +535,7 @@
           "y": 0,
           "w": 192,
           "h": 192,
-          "timeMs": 240.0
+          "timeMs": 240
         }
       ]
     }
@@ -564,7 +564,7 @@
     "workActMs": 360,
     "reactMs": 240
   },
-  "fallback": "Lite/reduced motion use the unchanged approved flat FriendArt; no animated assets requested",
+  "fallback": "Lite/reduced motion use the revised still; animated sprite sheets are full motion only.",
   "files": {
     "artsheet.webp": {
       "bytes": 89072,
@@ -575,16 +575,16 @@
       "sha256": "539f75aa96c5496dba264abc84ea21c87ae3410619349dc165dd4cf104151094"
     },
     "dig.webp": {
-      "bytes": 41520,
-      "sha256": "391329a5d94b7b07e80306a7785d7277540c549d245ac558142b12bc5f9f2aa5"
+      "bytes": 26092,
+      "sha256": "dc52b915be450b77f5ca0a78dd2ce9a37adb759c6f5ceba87d60e20fec30db10"
     },
     "drip.webp": {
-      "bytes": 49132,
-      "sha256": "eafcd6eaa1ee3aaaa9ba2e8280eb04f58dfdd936ffac61c56b9e50cb0a140633"
+      "bytes": 33634,
+      "sha256": "5d8eb8b208a3d838baad0c018361db1a528caf3d8c15c0af472806f538f91892"
     },
     "fits.webp": {
-      "bytes": 41508,
-      "sha256": "108e74f18205caa7bf49d4271e0804aea0747e3d8c04f8e4d9f6dc4893f534a8"
+      "bytes": 27008,
+      "sha256": "94d5597bd4e50075de93cff7f84e75533449d366a64c15134816da521e786ef1"
     },
     "front-left.webp": {
       "bytes": 19928,
@@ -595,20 +595,20 @@
       "sha256": "5980a8fb46d3bec472745e73de2601c6e0bf6ec3913824742ab45557fe59726a"
     },
     "idle.webp": {
-      "bytes": 124370,
-      "sha256": "66dac454bf518f313f5203ec5123bbd084663f78d47a28f6af75c1d93243212d"
+      "bytes": 80092,
+      "sha256": "504e8c8e9eedb89780ee7c161b47e8c42b8a17981afb0d56102caa170f9ee8c0"
     },
     "look.webp": {
-      "bytes": 39076,
-      "sha256": "0a4dd64737f1dc1a722a3e59801231541d473bacdec961290e9b148bd0f7987d"
+      "bytes": 26958,
+      "sha256": "5c08e071623f134b02048ecd5d53708a62688c1332c8e3b27853a46fe6820d13"
     },
     "plant.webp": {
-      "bytes": 35486,
-      "sha256": "0ba12ed905e686387e85b93d46f95de0f26ef89a45641b727cba8203e8d8fd33"
+      "bytes": 23966,
+      "sha256": "dc80540d48c056bb2518c628f12f669f47242cd8f1426f5ba43e3d1784ecdbdf"
     },
     "poster.webp": {
-      "bytes": 7024,
-      "sha256": "c5d65a2bb41880ae8eb71c555411afdefb3a0441e586b3b98323b94977b20cdf"
+      "bytes": 3980,
+      "sha256": "d89984866850c59b454e065d405ec7882883849c36f090b1a7d8b6293930cabc"
     },
     "reference-high.webp": {
       "bytes": 16792,
@@ -625,16 +625,42 @@
     "top.webp": {
       "bytes": 11970,
       "sha256": "3d2580d4f4c67c11a52fe399603b34308002a438ac307283661fbe761ffa68ad"
-    },
-    "tumtum.blend": {
-      "bytes": 233322,
-      "sha256": "6f99962178c23f54a5d6539e1991c8d4df69617cfac65f065255953e4cf4e967"
-    },
-    "tumtum.glb": {
-      "bytes": 282900,
-      "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
     }
   },
-  "runtimeBytes": 621016,
-  "glbBytes": 282900
+  "runtimeBytes": 221730,
+  "spriteSource": {
+    "path": "apps/web/src/features/auth/journey/assets/characters-r2/tumtum.glb",
+    "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+    "version": "revised r2",
+    "renderer": "scripts/art/tumtum/r2_render.py",
+    "mapping": {
+      "idle": "idle",
+      "dig": "plant first half",
+      "plant": "plant second half",
+      "drip": "plant neutral tending gesture",
+      "fits": "fits",
+      "look": "look"
+    }
+  },
+  "retired": {
+    "note": "The older-model GLB and its .blend moved to platform/art/legacy-inputs/lantern-art-tumtum (A8, 14 Oct 2026); the sprite sheets are rendered from characters-r2/tumtum.glb (spriteSource).",
+    "files": {
+      "tumtum.glb": {
+        "bytes": 282900,
+        "sha256": "ce61ffa77dfdb63dcd3908a2458b10d591c5cc64b956af6f8a09e61fcb7b6fe1"
+      },
+      "tumtum.blend": {
+        "bytes": 233322,
+        "sha256": "6f99962178c23f54a5d6539e1991c8d4df69617cfac65f065255953e4cf4e967"
+      }
+    }
+  },
+  "animationOnlyDerivative": {
+    "sha256": "63917547f84dc28fb228eff5b1131f98adae44970edb1cb35225951598a4e320",
+    "spriteSourceSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998",
+    "addedClips": [
+      "celebrate"
+    ],
+    "spritesRebaked": false
+  }
 }

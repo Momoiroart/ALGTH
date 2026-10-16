@@ -103,24 +103,39 @@ describe('the course map keeps the picked class in the URL', () => {
     lessons: [lesson('lesson-1', 'mastered'), lesson('lesson-2', 'ready')],
     byClass: new Map([['class-a', [lesson('lesson-1', 'mastered'), lesson('lesson-2', 'locked')]], ['class-b', [lesson('lesson-1', 'mastered'), lesson('lesson-2', 'ready')]]]),
   });
-  const page = (url: string, classCount = 2) => {
+  const page = (url: string, classCount = 2, courseList = true) => {
     vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en', status: 'ready', session: { user: { id: 'synthetic-student' } }, profile: { display_name: null }, student: null, roles: ['student'] } as unknown as ReturnType<typeof auth.useAuth>);
     vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ isPending: false, isError: false, data: map(classCount) } as unknown as ReturnType<typeof courseMap.useCourseMap>);
     vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as unknown as ReturnType<typeof highlights.useHighlights>);
-    const html = render(createElement(StudentHome, { courseList: true }), url);
-    return { html, hrefs: [...html.matchAll(/href="([^"]*)"/g)].map(([, href]) => href!.replaceAll('&amp;', '&')) };
+    const html = render(createElement(StudentHome, { courseList }), url);
+    return { html, hrefs: [...html.matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(([, href]) => href!.replaceAll('&amp;', '&')) };
   };
+  /** A page's links, each once (a lesson can be both the next step and a stop on the path). */
+  const unique = (url: string, classCount = 2) => [...new Set(page(url, classCount).hrefs)];
   it('a picked class (?class=) goes into its lesson links and unit tabs, so the lesson’s next step stays in that class', () => {
+    // Course first, then its module, then the lessons (R15): the class rides along through every step.
     const { html, hrefs } = page('/learn/courses?class=class-b');
     expect(html).toContain('<option value="class-b" selected="">');
-    expect(hrefs).toEqual(['/learn/courses?class=class-b', '/learn/courses?unit=unit-1&class=class-b', '/learn/lesson/lesson-1?class=class-b', '/learn/lesson/lesson-2?class=class-b']);
+    expect(hrefs).toEqual(['/learn/courses?course=luau&class=class-b']);
+    expect(page('/learn/courses?course=luau&class=class-b').hrefs).toEqual(['/learn/courses?class=class-b']);
+    expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-b')).toEqual(['/learn/courses?class=class-b', '/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b', '/learn/lesson/lesson-1?class=class-b']);
+  });
+  it('Home keeps the picked class in next, path, recent and unit links, using only that class’s unlocks', () => {
+    const { hrefs } = page('/learn?class=class-b', 2, false);
+    const lessonLinks = hrefs.filter(href => href.startsWith('/learn/lesson/'));
+    expect(lessonLinks.length).toBeGreaterThan(0);
+    expect(lessonLinks.every(href => href.endsWith('?class=class-b'))).toBe(true);
+    expect(hrefs).toContain('/learn/courses?unit=unit-1&class=class-b');
+    expect(page('/learn?class=class-a', 2, false).hrefs).not.toContain('/learn/lesson/lesson-2?class=class-a');
+    expect(page('/learn?class=class-z', 2, false).hrefs.some(href => href.includes('class-z'))).toBe(false);
   });
   it('the picked class’s own unlocks: a lesson locked in that class has no link', () => {
-    expect(page('/learn/courses?class=class-a').hrefs).toEqual(['/learn/courses?class=class-a', '/learn/courses?unit=unit-1&class=class-a', '/learn/lesson/lesson-1?class=class-a']);
+    expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-a')).toEqual(['/learn/courses?class=class-a', '/learn/courses?course=luau&class=class-a', '/learn/lesson/lesson-1?class=class-a']);
   });
   it('no class in the links for every class, an unknown class, or a student with one class here', () => {
-    for (const [url, classes] of [['/learn/courses', 2], ['/learn/courses?class=class-z', 2], ['/learn/courses?class=class-a', 1]] as const) {
-      expect(page(url, classes).hrefs, url).toEqual(['/learn/courses', '/learn/courses?unit=unit-1', '/learn/lesson/lesson-1', '/learn/lesson/lesson-2']);
+    for (const [query, classes] of [['', 2], ['&class=class-z', 2], ['&class=class-a', 1]] as const) {
+      expect(page(`/learn/courses?x=1${query}`, classes).hrefs, query).toEqual(['/learn/courses?course=luau']);
+      expect(unique(`/learn/courses?course=luau&unit=unit-1${query}`, classes), query).toEqual(['/learn/courses', '/learn/courses?course=luau', '/learn/lesson/lesson-2', '/learn/lesson/lesson-1']);
     }
   });
   it('picking a class replaces the URL (no new history entry), through withClass (courseMapModel.test.ts)', () => {

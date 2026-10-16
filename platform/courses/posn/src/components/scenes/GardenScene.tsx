@@ -10,7 +10,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { cue } from '@algorithmics/course-sdk';
-import { FriendArt, type Pose } from '@algorithmics/lantern-art';
+import type { Pose } from '@algorithmics/lantern-art';
+import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { TUMTUM_CELL, tumtumFrame, tumtumPoster, tumtumSheet, tumtumUrls, type TumtumClip } from '@algorithmics/lantern-art/tumtum';
 import { Boxed } from '../Prose.tsx';
 import { sourceName } from '../CodeStage.tsx';
@@ -20,7 +21,7 @@ import type { GameSceneProps } from './index.ts';
 import { useStops } from './primitives.tsx';
 import { worldOf, type World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
-import type { Garden3D, GardenLayout } from './garden3d.ts';
+import type { Garden3D, GardenLayout, GardenModelUrls } from './garden3d.ts';
 import { island3d } from './islandGate.ts';
 import { still, useLiveLine } from './beat.ts';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
@@ -29,6 +30,13 @@ import { VAR_COLOURS as COLOURS } from './colours.ts';
 const BED_WINDOW = 4;
 /** The plots drawn in a bed: its latest ones; older plots in it show as "⋮" (never a number, brief R5). */
 const PLOT_WINDOW = 6;
+
+/** Projected row IDs are the 3D window's authority; the flat garden keeps its independent latest-bed cap. */
+export function gardenPlotNavigation(plots: GardenLayout['plots'], row: number) {
+  const rows = Object.keys(plots).map(Number).sort((a, b) => a - b);
+  const current = rows.includes(row) ? row : -1;
+  return { rows, current, tabStop: current >= 0 ? current : rows.at(-1) ?? -1 };
+}
 
 /** A plot's plant: a seed in the soil, a sprout once its round fits, a seed with a "?" stake to look again. */
 function Plant({ state }: { state: SlotState | 'next' }) {
@@ -114,7 +122,8 @@ function TumtumSprite({ phase, act, verdict, pose }: { phase: string; act: strin
     return () => { cancelAnimationFrame(frame); if (timer) clearInterval(timer); };
   }, [moving, phase]);
   useEffect(() => { if (moving) for (const url of tumtumUrls()) { const image = new Image(); image.src = url; } }, [moving]);
-  if (!moving) return <FriendArt friend="tumtum" pose={pose} className="garden-breathe"/>;
+  // One Tumtum everywhere (A5): the flat garden shows the still of the reworked model, not the older drawing.
+  if (!moving) return <RevisedFriendArt friend="tumtum" pose={pose} className="garden-breathe"/>;
   const digging = act === 'step' || act === 'outer';
   const clip: TumtumClip | null = phase === 'act' ? (digging ? (now < 260 ? 'dig' : 'plant') : 'drip')
     : phase === 'react' ? (verdict === 'fits' ? 'fits' : verdict === 'look' ? 'look' : null)
@@ -139,8 +148,9 @@ function useGarden3d() {
   return on;
 }
 /** Tumtum's Meshy model for the 3D garden (garden-assets/provenance.json; the G1 sprites still serve the flat garden). */
-const TUMTUM_MODEL = new URL('./garden-assets/tumtum.glb', import.meta.url).href;
-function Garden3DView({ world, stage, tour, pokes, replay, finale, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; finale: number; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
+// Separate authored long garden preserves the lesson coordinates; never stretch the guest island.
+const GARDEN_MODELS: GardenModelUrls = { activity: new URL('./garden-assets/activity-r12.glb', import.meta.url).href, environment: new URL('./garden-assets/environment-r12.glb', import.meta.url).href, tumtum: new URL('./garden-assets/tumtum.glb', import.meta.url).href, mok: new URL('./garden-assets/mok.glb', import.meta.url).href };
+function Garden3DView({ world, stage, tour, pokes, replay, finale, cheer, onLayout, onReady, onFail }: { world: World; stage: DirectorStage; tour: Tour; pokes: number; replay: number | null; finale: number; cheer: number; onLayout: (layout: GardenLayout) => void; onReady: () => void; onFail: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<Garden3D | null>(null);
   const latest = useRef({ world, stage, onLayout, onReady }); latest.current = { world, stage, onLayout, onReady };
@@ -148,7 +158,7 @@ function Garden3DView({ world, stage, tour, pokes, replay, finale, onLayout, onR
     let live = true;
     // Mounts only if still live: under StrictMode the throwaway first mount must not make a renderer on this canvas, or its
     // dispose would lose the WebGL context the surviving mount shares (Relief 09:39 P2 6).
-    void import('./garden3d.ts').then(({ mountGarden3D }) => (live ? mountGarden3D(canvas.current!, TUMTUM_MODEL, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(made => {
+    void import('./garden3d.ts').then(({ mountGarden3D }) => (live ? mountGarden3D(canvas.current!, GARDEN_MODELS, layout => latest.current.onLayout(layout), () => latest.current.onReady(), () => { if (live) onFail(); }) : null)).then(made => {
       if (!made) return;
       if (!live) { made.dispose(); return; }
       view.current = made; made.update(latest.current.world, latest.current.stage);
@@ -161,6 +171,9 @@ function Garden3DView({ world, stage, tour, pokes, replay, finale, onLayout, onR
   useEffect(() => { view.current?.replay(replay); }, [replay]);
   // A saved pass on this visit: the garden's finale, once per pass.
   useEffect(() => { if (finale > 0) view.current?.finale(); }, [finale]);
+  // A round finished right on this visit: the character's cheer, once per round (never replayed by a remount).
+  const cheered = useRef(cheer);
+  useEffect(() => { if (cheer > cheered.current) view.current?.cheer(); cheered.current = cheer; }, [cheer]);
   // Tumtum turns toward the child's pointer over the island (life, never a hint).
   useEffect(() => {
     const field = canvas.current?.parentElement;
@@ -237,7 +250,7 @@ function Sky({ lit }: { lit: boolean }) {
   );
 }
 
-export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, act = null, verdict = null, quiet = false, commit = null, explorer, replay = null, finale = 0 }: GameSceneProps) {
+export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, example, target, current, view, source, roundOf, onPick, onChoose, stoneRef, soft, model, phase, act = null, verdict = null, quiet = false, commit = null, explorer, replay = null, finale = 0, cheer = 0 }: GameSceneProps) {
   // Only a checked fits cheers; a saved or own-pattern box stays neutral with its own words (the Owner, 10 Oct 21:32).
   const moodWord = (mood: string) => (mood === 'fits' ? `, ${t.stageFits}` : mood === 'look' ? `, ${t.stageLook}` : soft ? `, ${soft === 'pattern' ? t.softPattern : t.softSaved}` : '');
   // The Director (v2 plan 3.0): during the neutral act the world does the same thing for any value, so the chosen box's
@@ -297,7 +310,19 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // The 3D field shows only once its first frame is drawn; until then the sprite garden stays (no blank, Relief 01:20 P2 61).
   const [threeReady, setThreeReady] = useState(false);
   const [layout, setLayout] = useState<GardenLayout | null>(null);
-  const takeLayout = (next: GardenLayout) => setLayout(was => (JSON.stringify(was) === JSON.stringify(next) ? was : next));
+  const takeLayout = (next: GardenLayout) => {
+    const scene = sceneRef.current, field = scene?.querySelector('.garden-field');
+    // Distant labels must not show through the translucent code chip or between variable cards.
+    // Measure the actual wrapped HUD, including Thai/phone layouts, in the canvas coordinate space.
+    const top = field?.getBoundingClientRect().top ?? 0;
+    const hudBottom = Math.max(0, ...Array.from(scene?.querySelectorAll(':scope > .garden-packets, :scope > .garden-sum') ?? [])
+      .map(element => element.getBoundingClientRect().bottom - top));
+    const clear = { ...next,
+      plots: Object.fromEntries(Object.entries(next.plots).filter(([, point]) => point.y - 24 >= hudBottom)),
+      stakes: next.stakes.filter(point => point.y - 14 >= hudBottom),
+    };
+    setLayout(was => (JSON.stringify(was) === JSON.stringify(clear) ? was : clear));
+  };
   const shown3d = three && threeReady && !!layout;
   // The first-visit tour (once per device; Esc, any key or a tap skips it, and typing is never blocked).
   const [tour, setTour] = useState<Tour>(null);
@@ -330,11 +355,14 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
     return () => player.removeAttribute('data-garden-tour');
   }, [tour]);
   // The coach line: the box being written and its row, by name only.
-  const coach = target >= 0 && r >= example ? fill(t.gardenCoach, { var: names[target]!, round: roundOf(r) }) : '';
-  // Over the 3D field the arrows and the tab stop cover only the plots it draws (it shows the beds that fit its height).
-  const drawn3d = layout ? stops.filter(row => layout.plots[row]) : stops;
+  // Once the lesson is passed there is no box left to ask for (Relief 15:34).
+  const coach = finale === 0 && target >= 0 && r >= example ? fill(t.gardenCoach, { var: names[target]!, round: roundOf(r) }) : '';
+  // An earlier focused/replayed window can have no rows in the flat garden's latest-bed slice.
+  // Labels, current marker and keyboard navigation must all follow the renderer's projected global row IDs.
+  const navigation3d = gardenPlotNavigation(layout?.plots ?? {}, r);
+  const drawn3d = navigation3d.rows;
   const keys3d = useStops(drawn3d, col, onChoose);
-  const tabStop3d = drawn3d.includes(r) ? r : drawn3d.at(-1) ?? -1;
+  const tabStop3d = navigation3d.tabStop;
   // The plant tag: the child's inner value (grouped), else the value of the box being written in that round.
   const tagOf = (row: number) => norm(rows[row]?.[grouped ? innerCol : loop ? loop.column : col]) || '?';
   // One furrow: the next plot closes the last bed; grouped beds keep a bed of their own for the next round.
@@ -408,7 +436,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   // committed rounds and nothing else (brief R2, check 16), and the fog never covers a written plot.
   // A14: the fog thins with the rounds whose every checked box fits (their sprouts) and nothing else; it drifts a little
   // on a look again and holds on saved (the marks only: never a value, never a count on screen).
-  const fog = <span className="garden-fog" aria-hidden="true" style={{ ['--fog' as string]: (1 - 0.55 * thin).toFixed(2) }}><span className="garden-mok"><FriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>;
+  const fog = <span className="garden-fog" aria-hidden="true" style={{ ['--fog' as string]: (1 - 0.55 * thin).toFixed(2) }}><span className="garden-mok"><RevisedFriendArt friend="mok" pose={model.mok > 0 ? 'retreat' : 'idle'} className="garden-breathe"/></span></span>;
   // Plant on action (v2 plan 3.1): once the child settles the next round's loop value, its seed is in the plot with the
   // child's own text on the tag, before the rest of the round is written (model.planted: whether it is written, never
   // whether it fits).
@@ -416,9 +444,9 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
   const nextArt = planted
     ? <><Plant state="saved"/><code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(next)}</code>{(next === fxRow || next === burst) && <Effects burst={burst === next}/>}</>
     : <Plant state="next"/>;
-  const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>, stop = tabStop, arrows = keys) => (
-    <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === chosen || undefined} {...extra}
-      tabIndex={row === stop ? 0 : -1} aria-current={row === chosen ? 'step' : undefined} aria-label={label}
+  const plot = (row: number, label: string, art: ReactNode, extra: Record<string, unknown>, stop = tabStop, arrows = keys, currentRow = chosen) => (
+    <button key={row} ref={stoneRef(row)} type="button" className="garden-plot" data-stop={row} data-now={row === currentRow || undefined} {...extra}
+      tabIndex={row === stop ? 0 : -1} aria-current={row === currentRow ? 'step' : undefined} aria-label={label}
       onClick={() => onPick(row, col)} onKeyDown={event => arrows.onKeyDown(event, row)}>{art}</button>
   );
   // B over the 3D field (Relief 01:20 P2 58-60): the same plot buttons (keys, labels, tab stop, focus ring), each placed on
@@ -435,14 +463,14 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
             first, so every plot button paints over it. */}
         <span className="garden-poke garden-anchor" aria-hidden="true" style={{ left: at.tumtum.x, top: at.tumtum.y }} onPointerDown={() => setPokes(count => count + 1)}/>
         {at.stakes.map(each => stakeOf(each.bed) && <code key={`s${each.bed}`} className="garden-stake garden-anchor" data-edge="" translate="no" lang="en" dir="ltr" aria-hidden="true" style={{ left: each.x, top: each.y }}>{stakeOf(each.bed)}</code>)}
-        {stops.map(row => {
+        {drawn3d.map(row => {
           const spot = at.plots[row]; if (!spot) return null;
           const isNext = row === next;
           const each = round.get(row)?.state ?? 'saved';
           const art = isNext ? (planted ? <code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(next)}</code> : null)
             : <code className="garden-tag" translate="no" lang="en" dir="ltr" aria-hidden="true">{tagOf(row)}</code>;
           return <span key={row} className="garden-anchor" style={{ left: spot.x, top: spot.y }}>
-            {plot(row, isNext ? t.sceneNext : `${roundOf(row)}${word(each)}`, <>{art}{(row === fxRow || row === burst) && (!isNext || planted) && <Effects burst={burst === row}/>}</>, isNext ? { 'data-next': '' } : { 'data-state': each }, tabStop3d, keys3d)}
+            {plot(row, isNext ? t.sceneNext : `${roundOf(row)}${word(each)}`, <>{art}{(row === fxRow || row === burst) && (!isNext || planted) && <Effects burst={burst === row}/>}</>, isNext ? { 'data-next': '' } : { 'data-state': each }, tabStop3d, keys3d, navigation3d.current)}
           </span>;
         })}
         {burst !== null && <b className="garden-ghost" aria-hidden="true">{t.stageFits}</b>}
@@ -500,7 +528,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       <SeedFlight run={flight} to={row => soilRef.current?.querySelector(`[data-stop="${row}"]`)}/>
       <Sky lit={goal === 'reached'}/>
       {/* At the goal the fog is gone and Mok is blown away across the sky (pose away), never bigger or stronger. */}
-      {goal === 'reached' && !shown3d && <span className="garden-mok" data-away="" aria-hidden="true"><FriendArt friend="mok" pose="away"/></span>}
+      {goal === 'reached' && !shown3d && <span className="garden-mok" data-away="" aria-hidden="true"><RevisedFriendArt friend="mok" pose="away"/></span>}
       {/* The variables as seed packets: the one being written speaks its sum, as the slimes do. */}
       <div className="garden-packets">
         {names.map((name, k) => {
@@ -527,7 +555,7 @@ export function GardenScene({ t, locale, recipe, rows, names, at, row: r, col, e
       )}
       {/* The soil plot: always there, beds of the child's committed rounds in it, the plain next plot, fog beyond. */}
       {three ? <div className="garden-field" data-3d={(threeReady && layout) ? '' : undefined}>
-        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} replay={replay} finale={finale} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
+        <Garden3DView world={worldOf(model)} stage={{ phase, act, verdict, box: commit ? `${commit.row}-${commit.col}` : null }} tour={tour} pokes={pokes} replay={replay} finale={finale} cheer={cheer} onLayout={takeLayout} onReady={() => setThreeReady(true)} onFail={() => setThreeFailed(true)}/>
         {threeReady && layout ? overlay(layout) : soilBlock}
       </div> : soilBlock}
       {(shown3d || pinnedAway) && <CoachLine text={tour ? '' : coach} unseen={!shown3d}/>}

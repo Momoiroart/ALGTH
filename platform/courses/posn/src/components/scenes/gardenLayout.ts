@@ -10,6 +10,11 @@ export interface PathSpot { x: number; z: number; heading: number }
 
 /** Path spacing between neighbouring plots, and how far it swings left and right as it winds away. */
 export const STEP = 1.7, SWING = 1.6, BEND = 0.62;
+/** A view onto the authored island, never a limit on learner rows or saved progress. */
+export const GARDEN_WINDOW_SIZE = 16;
+export const gardenWindowStart = (row: number, given: number) => Math.floor(Math.max(0, row - given) / GARDEN_WINDOW_SIZE) * GARDEN_WINDOW_SIZE;
+export const windowSpot = (k: number, start: number): PathSpot => { const spot = plotSpot(k); return { ...spot, z: spot.z + start * STEP }; };
+export const inGardenWindow = (row: number, given: number, start: number) => row >= given + start && row < given + start + GARDEN_WINDOW_SIZE;
 
 /** The spot of the child's k-th row (0 = the first row after the examples): a gentle S-curve running into the distance. */
 export function plotSpot(k: number): PathSpot {
@@ -30,6 +35,13 @@ export function openRows(world: Pick<World, 'rounds' | 'planted' | 'next' | 'nex
 /** The plots to draw: each open row at its table position on the path. */
 export function plotLayout(world: Pick<World, 'rounds' | 'planted' | 'next' | 'nextRow' | 'given'>): { row: number; spot: PathSpot }[] {
   return openRows(world).map(row => ({ row, spot: plotSpot(row - world.given) }));
+}
+
+export function windowPlots(world: Parameters<typeof plotLayout>[0], start: number) {
+  return openRows(world).filter(row => inGardenWindow(row, world.given, start)).map(row => ({ row, spot: windowSpot(row - world.given, start) }));
+}
+export function windowBeds(world: Pick<World, 'beds' | 'given'>, start: number) {
+  return bedGroups(world).map((bed, index) => ({ ...bed, index, rows: bed.rows.filter(row => inGardenWindow(row, world.given, start)) })).filter(bed => bed.rows.length);
 }
 
 /**

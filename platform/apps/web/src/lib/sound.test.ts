@@ -180,6 +180,14 @@ async function delegation() {
   return { ctx, sound, prefs, doc, send, click, scope: (on: boolean) => { scope = on; } };
 }
 describe('learner action coverage', () => {
+  it('explicit opt-in unlock still requires both learner scope and a trusted gesture', async () => {
+    const { ctx, scope, sound } = await delegation();
+    scope(false); sound.unlockCues({ isTrusted: true }); expect(ctx.buffers).toHaveLength(0);
+    scope(true); sound.unlockCues({ isTrusted: false }); expect(ctx.buffers).toHaveLength(0);
+    sound.unlockCues({ isTrusted: true }); expect(ctx.buffers).toHaveLength(1);
+    expect(sound.playCue('step')).toBe(true); scope(false); expect(sound.playCue('step')).toBe(false);
+    vi.advanceTimersByTime(40); expect(ctx.oscillators).toHaveLength(0);
+  });
   it('covers ordinary buttons, links, summaries, switches, tabs and keyboard stone moves', async () => {
     const { ctx, click, send } = await delegation();
     for (const target of [new ElementDouble(), new ElementDouble('a', { href: '/other' }), new ElementDouble('summary'), new ElementDouble('button', { role: 'switch' })]) click(target);

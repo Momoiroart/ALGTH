@@ -38,8 +38,5 @@ export function tumtumFrame(clip: TumtumClip, elapsed: number): TumtumFrame {
   return pick;
 }
 
-/** The same model as one GLB (one rig, in-place clips), for the real-time 3D spike only: never warmed with the sheets. */
-export const tumtumGlb = () => new URL('../assets/tumtum/tumtum.glb', import.meta.url).href;
-
 /** Every sheet's URL, for a full-mode renderer to warm the cache once (never in Lite or reduced motion). */
 export const tumtumUrls = () => Object.values(URLS).map(url => url());

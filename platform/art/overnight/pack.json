@@ -1,0 +1,344 @@
+{
+  "tool": "gltfpack0.25",
+  "toolSha256": "9593e472e36de697ed8666f73ba85ff9f02446ff431a9f5c5471f44ce0b77b20",
+  "assets": [
+    {
+      "name": "mok",
+      "source": "mok-sculpt.glb",
+      "sourceSha256": "d72495e0567d2dcfad4a43e041f360d36ba886901df1ee6dabbd3236530a03c3",
+      "path": "art/legacy-inputs/journey/runtime/mok.glb",
+      "sha256": "8202c951fdc66e9b3fa1ec0bf8bf23ea8d613f856791cd054e6f4528b30ba491",
+      "bytes": 30412,
+      "triangles": 6454,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "KHR_texture_basisu"
+      ],
+      "width": 2.6,
+      "maxTriangles": 8000,
+      "maxKiB": 60,
+      "minDepthRatio": 0.35,
+      "flags": [
+        "-cc",
+        "-tc",
+        "-tl",
+        "512",
+        "-tq",
+        "10",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "station-building",
+      "source": "station-building-normalized.glb",
+      "sourceSha256": "8b6e3b1c9aed57de24d8dd01916072a7f8f70952710b28dd0f1b6f350cd90701",
+      "path": "art/overnight/station-building.glb",
+      "sha256": "16da03a76dd97c18027caca88eb2a29f53e8d8d5e0d905aa8f667ca3b849a985",
+      "bytes": 447088,
+      "triangles": 10802,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 5.2,
+      "maxTriangles": 12000,
+      "maxKiB": 600,
+      "minDepthRatio": 0.35,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "canopy",
+      "source": "canopy-normalized.glb",
+      "sourceSha256": "9a21d4663ecaf80d654fd03ab0dd1f68f7833afd078d4be6ec5e83c1a7c1d958",
+      "path": "art/overnight/canopy.glb",
+      "sha256": "dc713776b6d1cb97ef7800305048e4a4cfd16c1ea31fe474f65a588c5636adb6",
+      "bytes": 361256,
+      "triangles": 7536,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 7.2,
+      "maxTriangles": 8000,
+      "maxKiB": 600,
+      "minDepthRatio": 0.3,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "engine",
+      "source": "engine-normalized.glb",
+      "sourceSha256": "71454ba4d79f9900712563e6d71f306a8e02247f82c9d01defcfc223ebf63750",
+      "path": "art/overnight/engine.glb",
+      "sha256": "6a91959679cd0c46aef9a620d960d2b31d79889616eb676eb3e1b2b40be382bd",
+      "bytes": 380044,
+      "triangles": 7917,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 2.2,
+      "maxTriangles": 8000,
+      "maxKiB": 600,
+      "minDepthRatio": 0.25,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "cart",
+      "source": "cart-normalized.glb",
+      "sourceSha256": "c1368a06edd389d01abe01f721272d1fd61568b94ab71d8874be97f89282dd6a",
+      "path": "art/overnight/cart.glb",
+      "sha256": "b813012a734e8f5bf58377fe7d2a2df8e919305d846a2ed6f2b18eef05312d58",
+      "bytes": 320160,
+      "triangles": 5081,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 2.2,
+      "maxTriangles": 6000,
+      "maxKiB": 450,
+      "minDepthRatio": 0.25,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "detector",
+      "source": "detector-normalized.glb",
+      "sourceSha256": "462974d11ae9028e691fe2fd3be4df55e92b1bb956ebec92ba59cdcbc78b5610",
+      "path": "art/overnight/detector.glb",
+      "sha256": "8236707801d12d40673c99ff885d6013d23617e38ec72565396586bea4721bd7",
+      "bytes": 313392,
+      "triangles": 5528,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 4.8,
+      "maxTriangles": 6000,
+      "maxKiB": 450,
+      "minDepthRatio": 0.06,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "plants",
+      "source": "plants-normalized.glb",
+      "sourceSha256": "037de2ca2e08e9e12be5b88b1e6378112c3e29b78741b68e531e9b6168c6c9aa",
+      "path": "art/overnight/plants.glb",
+      "sha256": "65e42517dd5f943431205a6014daeb6b920ed7378183498358a359b989d745f5",
+      "bytes": 354064,
+      "triangles": 7800,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 3.0,
+      "maxTriangles": 8000,
+      "maxKiB": 600,
+      "minDepthRatio": 0.2,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "signal",
+      "source": "signal-normalized.glb",
+      "sourceSha256": "cd1e83db94ba81630b999c4940a579e2ba46bbc1e838b33781b403c15b406992",
+      "path": "art/overnight/signal.glb",
+      "sha256": "757030b149e3b095a9c234ce4462e0fdb84ad05095d0f188a667103789a48acb",
+      "bytes": 324536,
+      "triangles": 5746,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 1.2,
+      "maxTriangles": 6000,
+      "maxKiB": 450,
+      "minDepthRatio": 0.08,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "player",
+      "source": "player-normalized.glb",
+      "sourceSha256": "6a0e8e25a84036b10b37bb192355025140fdca693a15f7591c9f8a17de7d09ae",
+      "path": "art/overnight/player.glb",
+      "sha256": "91dd9def43850d4e76bd498ffefaf48fe4e361f6aaab78812a2e87abd8d31e0c",
+      "bytes": 209028,
+      "triangles": 7799,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 1.6,
+      "maxTriangles": 8000,
+      "maxKiB": 600,
+      "minDepthRatio": 0.2,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2"
+      ]
+    },
+    {
+      "name": "player-animated",
+      "source": "player-animated-source.glb",
+      "sourceSha256": "3804aaf0a6e174b791f0e054406952ebc029e299bfcfc73b21eaab32152d995d",
+      "path": "art/overnight/player-animated.glb",
+      "sha256": "30e30678a51df108e283b06382d16d5b7fefad1727ba35bad61b34e7806d4d67",
+      "bytes": 279504,
+      "triangles": 7786,
+      "primitives": 1,
+      "extensionsRequired": [
+        "KHR_mesh_quantization",
+        "EXT_meshopt_compression",
+        "EXT_texture_webp"
+      ],
+      "width": 1.6,
+      "maxTriangles": 8000,
+      "maxKiB": 600,
+      "minDepthRatio": 0.2,
+      "flags": [
+        "-cc",
+        "-tw",
+        "-tl",
+        "1024",
+        "-tq",
+        "9",
+        "-tj",
+        "2",
+        "-si",
+        "0.94",
+        "-af",
+        "30"
+      ]
+    }
+  ],
+  "libraries": [
+    {
+      "name": "low-static-library",
+      "path": "art/overnight/low-static-library.glb",
+      "sha256": "5c7dcd942a7a50bea799c7b8d9731aad91931331fbdd18510d45a258ef093e19",
+      "bytes": 538024,
+      "triangles": 23997,
+      "maxTriangles": 25000,
+      "maxKiB": 600,
+      "source": "low-static-source.glb",
+      "sourceSha256": "a61850abe771b224f9fb296a9b9d2a4c236014a1551fcf8cd99f47287df59f26",
+      "parts": [
+        "station-building",
+        "canopy",
+        "detector",
+        "plants",
+        "signal"
+      ],
+      "materials": 1,
+      "texturePixels": 1024,
+      "placement": "library only; bake final scene transforms and merge static geometry to get one draw call"
+    },
+    {
+      "name": "static-library",
+      "path": "art/overnight/static-library.glb",
+      "sha256": "ed319a7c0e2f8bc954693cdf805c972a7f00201c39aed9c7175b8be33d6b2897",
+      "bytes": 742972,
+      "triangles": 37412,
+      "maxTriangles": 40000,
+      "maxKiB": 900,
+      "source": "low-static-source.glb",
+      "sourceSha256": "a61850abe771b224f9fb296a9b9d2a4c236014a1551fcf8cd99f47287df59f26",
+      "parts": [
+        "station-building",
+        "canopy",
+        "detector",
+        "plants",
+        "signal"
+      ],
+      "materials": 1,
+      "texturePixels": 1024,
+      "placement": "library only; bake final scene transforms and merge static geometry to get one draw call"
+    }
+  ]
+}

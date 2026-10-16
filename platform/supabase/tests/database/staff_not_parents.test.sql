@@ -1,6 +1,11 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
+
+-- A fresh test-owned invitation; calendar time and demo acceptance must not affect this test.
+insert into public.parent_invites(id,org_id,student_id,created_by,token_hash,recipient_email,expires_at) values
+ ('a9100000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000002',repeat('91',32),'demo.parent.a@example.test',now()+interval '1 day');
+
 select no_plan();
 
 -- 080000 (Owner decision): a teacher or admin account is never a parent; invitations need a still-authorised issuer.
@@ -65,25 +70,25 @@ select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-00
 select is((select count(*)::integer from public.guardian_links where guardian_id in ('00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000003')),0,'no staff guardian link was made');
 select is((select count(*)::integer from public.parent_invites where id in ('a9000000-0000-4000-8000-000000000001','a9000000-0000-4000-8000-000000000002') and accepted_at is not null),0,'refused invitations stay unused');
 
--- The issuer re-check: the seeded invitation for pupil 4 was issued by teacher 2 (class A).
+-- The issuer re-check: the test invitation for pupil 4 was issued by teacher 2 (class A).
 delete from public.class_members where class_id='c1000000-0000-4000-8000-000000000001' and student_id='00000000-0000-4000-8000-000000000004';
-select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,
+select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,
  '42501','Invalid invitation','invitation fails once the pupil has left the issuing teacher''s class');
 insert into public.class_members(org_id,class_id,student_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000004');
 update public.classes set needs_admin_review=true where id='c1000000-0000-4000-8000-000000000001';
-select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,
+select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,
  '42501','Invalid invitation','invitation fails while the issuing class waits for admin review');
 update public.classes set needs_admin_review=false where id='c1000000-0000-4000-8000-000000000001';
 update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000002';
-select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,
+select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,
  '42501','Invalid invitation','invitation fails while the issuing teacher is frozen');
 update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000002';
 update public.classes set teacher_id='00000000-0000-4000-8000-000000000003' where id='c1000000-0000-4000-8000-000000000001';
-select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,
+select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,
  '42501','Invalid invitation','invitation fails once the class has another teacher');
 update public.classes set teacher_id='00000000-0000-4000-8000-000000000002' where id='c1000000-0000-4000-8000-000000000001';
-select is((select accepted_at from public.parent_invites where token_hash=repeat('a',64)),null,'failed attempts leave the invitation unused');
-select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,'the parent accepts once the issuer is authorised again');
+select is((select accepted_at from public.parent_invites where token_hash=repeat('91',32)),null,'failed attempts leave the invitation unused');
+select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,'the parent accepts once the issuer is authorised again');
 -- An admin's invitation does not depend on any class.
 select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('e',64))$$,'an admin''s invitation is honoured');
 select ok(exists(select 1 from public.guardian_links where guardian_id='00000000-0000-4000-8000-000000000006' and student_id='00000000-0000-4000-8000-000000000005' and verified_at is not null),

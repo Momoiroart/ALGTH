@@ -20,11 +20,13 @@ import { usePlatformHealth } from './lib/backend';
 import { en } from './i18n/en';
 import { th } from './i18n/th';
 import './features/shell/platform-shell.css';
+import { calm, useDevicePrefs } from './lib/devicePrefs';
+import { loadLessonPage } from './features/student/LearnerLink';
 import { stopCues } from './lib/sound';
 import { PageTourProvider, TourHelp } from './features/shell/PageTour';
 
 // The Luau runtime, editor and 3D world load only when a lesson opens.
-const LessonPage = lazy(() => import('./features/student/LessonPage'));
+const LessonPage = lazy(loadLessonPage);
 
 type Language = 'th' | 'en';
 const roleHome: Record<Role, string> = { student: '/learn', parent: '/family', teacher: '/teach', admin: '/admin' };
@@ -57,6 +59,7 @@ function useHashScroll() {
   }, [hash, key]);
 }
 function Shell({ language, setLanguage }: { language: Language; setLanguage: (value: Language) => void }) {
+  const prefs = useDevicePrefs();
   const auth = useAuth(); const location = useLocation(); const health = usePlatformHealth(); const t = language === 'en' ? en : th;
   const workspace = location.pathname.includes('/lesson/') || location.pathname.startsWith('/studio');
   const scenePage = location.pathname === '/login'; useHashScroll();
@@ -71,10 +74,12 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // while that forced change is on its way (Relief's 09:18 P3 #4: a focus refresh may already read the flag as false).
   const flagged = staffPasswordStep(auth);
   const brand = brandTarget(!!auth.session, flagged, auth.roles, activeRole, location);
+  const pickedClass = activeRole === 'student' ? new URLSearchParams(location.search).get('class') : null;
+  const classQuery = pickedClass ? `?class=${encodeURIComponent(pickedClass)}` : '';
   const base = activeRole === 'admin' ? '/admin' : '/teach'; const onAccounts = location.hash === '#accounts';
   const nav: { to: string; label: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? [
-    { to: '/learn', label: t.nav.home, icon: Home, end: true },
-    { to: '/learn/courses', label: t.nav.learn, icon: BookOpen },
+    { to: `/learn${classQuery}`, label: t.nav.home, icon: Home, end: true },
+    { to: `/learn/courses${classQuery}`, label: t.nav.learn, icon: BookOpen },
     { to: '/learn/schedule', label: t.nav.schedule, icon: CalendarDays },
     { to: '/learn/world', label: t.nav.world, icon: Globe2 },
     { to: '/learn/me', label: t.nav.me, icon: Palette },
@@ -91,8 +96,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged;
   return <PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav className="app-navigation" aria-label={t.nav.main}>{nav.map(({ icon: Icon, active, ...item }) => active === undefined
-    ? <NavLink key={item.to} to={item.to} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
-    : <Link key={item.to} to={item.to} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}</nav>}<main className="app-content" id="main-content" tabIndex={-1}><Routes>
+    ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
+    : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>)}</nav>}<main data-learner={activeRole === 'student' && showNavigation || undefined} className="app-content" id="main-content" tabIndex={-1}><Routes>
     <Route path="/login" element={<LoginPage/>}/>
     <Route path="/first-password" element={<RoleGate roles={['student']} allowPasswordChange><FirstPasswordPage/></RoleGate>}/>
     <Route path="/onboarding" element={<RoleGate roles={['student']} allowOnboarding><Onboarding/></RoleGate>}/>

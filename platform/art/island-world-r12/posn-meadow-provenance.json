@@ -1,0 +1,35 @@
+{
+  "status": "Qualified offline for actual lesson integration",
+  "packedSha256": "9558c03a1efa3f1e94ac370a54584d6a92f200472b778e1febe50ce170b49b23",
+  "sourceHashes": {
+    "posn-meadow-authored.blend": "e324ba2beabf5e44dc031e968850402841b7a05a9207392ce2393500f016c7a1",
+    "posn-meadow-delivery.blend": "5376d991f35c6419c72cb004c6f7a9eb65de5092c7d38d2d74a01dca689c4907"
+  },
+  "method": "Separate native landscape control cage and deliberately repositioned orchard kit. Guest scene and actor coordinates unchanged; no random scatter or scenery generator. Independent chamfered message board authored for existing animation.",
+  "fixedCamera": {
+    "eye": [
+      0,
+      3.018,
+      4.796
+    ],
+    "target": [
+      0,
+      0.75,
+      -1
+    ],
+    "verticalFov": 38,
+    "viewports": [
+      [
+        480,
+        187
+      ],
+      [
+        702,
+        187
+      ]
+    ]
+  },
+  "layoutCorrection": "Initial trees were outside actual short-wide camera. Repositioned behind lanes and scaled about soil pivots to .70 so full crowns remain visible; all153 protected field rays pass.",
+  "inspection": "D:\\prototype1\\review\\2026-10-12_island-world-r12\\posn-meadow-qualified",
+  "limits": "Offline Cycles render confirms geometry/framing only, not runtime lighting or browser/auth behavior. All actors and learner data remain runtime-owned."
+}

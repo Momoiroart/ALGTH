@@ -1,6 +1,11 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
+
+-- A fresh test-owned invitation; calendar time and demo acceptance must not affect this test.
+insert into public.parent_invites(id,org_id,student_id,created_by,token_hash,recipient_email,expires_at) values
+ ('a9100000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000004','00000000-0000-4000-8000-000000000002',repeat('91',32),'demo.parent.a@example.test',now()+interval '1 day');
+
 select plan(147);
 
 -- Ops-first migration, C2 (contract K9-K13) and C3 (K14): people without a login (roster_only), person_refs,
@@ -469,14 +474,14 @@ set local session_replication_role = replica;
 update public.profiles set status='roster_only' where id='00000000-0000-4000-8000-000000000004';
 set local session_replication_role = origin;
 set local role service_role;
-select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,'42501','Invalid invitation',
+select throws_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,'42501','Invalid invitation',
  'P17: accept_parent_token refuses an invitation for a roster_only pupil');
 reset role;
 set local session_replication_role = replica;
 update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000004';
 set local session_replication_role = origin;
 set local role service_role;
-select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('a',64))$$,
+select lives_ok($$select public.accept_parent_token('00000000-0000-4000-8000-000000000006',repeat('91',32))$$,
  'control: the same invitation is accepted once the pupil has a login');
 reset role;
 

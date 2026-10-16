@@ -4,46 +4,52 @@
   "source": "gpt/journey-assets-p2 exact f34c4829 (Relief APPROVED as an asset pack 2026-10-11 14:44), platform/apps/web/src/features/auth/journey/assets/characters/",
   "ownerApproval": "TEAM_CHAT 2026-10-11 16:30 (Relief relay): \"just look at thhe journey model approve on char model but envieonmetal need need more work.\" Characters approved (the environment's engine and carriage: see \"environment\").",
   "credits": 0,
-  "note": "Byte-identical copies; re-copy when GPT's open P3s (Wun hop squash order; atlas/outline/meshopt+KTX2) land on the source.",
+  "note": "Characters retain corrected reworked assets. Train vehicles retain approved overnight generation; scenery replaced with the detailed local props-r3 family on 12 October. Low and higher tiers use the same compact 9848-triangle library.",
   "files": {
     "tao.glb": {
-      "bytes": 278916,
-      "sha256": "8738ee9ea6ad3c58fc5fbb6a64fe608f2d76295fa91a4677355932699dadd126",
+      "bytes": 476280,
+      "sha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3",
       "clips": [
         "idle",
         "load",
         "timetable",
         "wave"
-      ]
+      ],
+      "source": "apps/web/src/features/auth/journey/assets/characters-r2/tao.glb, byte-identical. R11 same corrected sculpt/rig/clips, 1024 WebP atlas replaces ETC1S colour scratches; source and pack flags pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json."
     },
     "wun.glb": {
-      "bytes": 431740,
-      "sha256": "323509f5c31ecfba067b06a92abbd511b22fb611c2b4041a30232133cd2905b5",
+      "bytes": 252572,
+      "sha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224",
       "clips": [
         "idle",
         "count",
         "hop",
         "wave"
-      ]
+      ],
+      "source": "apps/web/src/features/auth/journey/assets/characters-r2/wun.glb, byte-identical. R12 WebP1024/q8 replaces ETC1S; R9 sculpt, paint/UVs, normals, basket, skin and four clips unchanged. Compressed nontexture bytes pinned in character manifest. No new spend. R12 semantic normal repair preserves original texture, silhouette, skin and animation payload; only approved mint/lavender/green normals appended, samplers unchanged. See characters-r2/normals-r12.json."
     },
     "young.glb": {
-      "bytes": 141680,
-      "sha256": "aa9a699209ca0718c3f13910870231b2a9afb68a64f1f077dd28ecfa4bd8e527",
+      "bytes": 102240,
+      "sha256": "9b575f6297779510e269cb49e7f12c45c8f7024513eb9018c4f7a8a01d92bb36",
       "clips": [
         "idle",
         "hop",
         "wave"
-      ]
+      ],
+      "source": "gpt/login-quality-r4 exact 5b215c55, apps/web/src/features/auth/journey/assets/slime-r2/young.glb, byte-identical; Owner 12 Oct 09:34 one revised version everywhere, GPT takeover09:39",
+      "derivation": "Approved private Meshy task 01a12e32-8074-70dd-9854-c3ffd89a42b3 consumed30; flat body rejected. Local full-volume jelly/face/rooted stem/idle-hop-wave, recovered painted sprout; exact provenance in login slime-r2/manifest.json. No spend for this copy."
     },
-    "engine.glb": {
-      "bytes": 97180,
-      "sha256": "fc0b70e7ae7f5588a3c4d4d8428f2ba9b824cc2045fe5fd4c51710ea67c58db1",
-      "clips": []
+    "train-engine.glb": {
+      "bytes": 242208,
+      "sha256": "e86ec3683c714393ab67f6238bb56590b35dda8e0391adb3cdcc1916bf9bb489",
+      "source": "packages/lantern-art/assets/models/engine.glb",
+      "note": "Shared canonical URL, no course-local copy. Full provenance in shared manifest."
     },
-    "carriage.glb": {
-      "bytes": 57576,
-      "sha256": "98f202d035de5589d9d1434a45b42c1bfd095845b5039743b46a66c51a496232",
-      "clips": []
+    "train-cart.glb": {
+      "bytes": 168140,
+      "sha256": "90268f3a8054a38ab19118fe74a4c5f86f39eedd28170fb00d614edb17a5a647",
+      "source": "packages/lantern-art/assets/models/cart.glb",
+      "note": "Shared canonical URL, no course-local copy. Full provenance in shared manifest."
     }
   },
   "environment": {

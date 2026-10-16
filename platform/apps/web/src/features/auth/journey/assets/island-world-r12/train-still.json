@@ -1,0 +1,15 @@
+{
+  "source": "D:\\prototype1\\review\\2026-10-12_island-world-r12\\guest-train-qualified\\guest-train-packed-reference.png",
+  "sourceSha256": "20317628585c2bc73b50510e1ce8235f66e37262c0929756ab1424fd5b3929ae",
+  "model": "train.glb",
+  "modelSha256": "433c684c7c333be27ee13f1a7782bdd8bead07555ab8d21721920768156bc13b",
+  "file": "train.webp",
+  "sha256": "ee551ff12c8b53ff8a2ea7c7429a644d4d836223ee4fcc91ee64fd61ab0b16d9",
+  "bytes": 52984,
+  "size": [
+    1024,
+    1024
+  ],
+  "alpha": true,
+  "scope": "Offline render of the actual packed authored environment, without character or UI. Runtime still adds the corresponding character portrait."
+}

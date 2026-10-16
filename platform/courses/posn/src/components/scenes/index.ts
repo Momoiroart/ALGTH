@@ -65,8 +65,15 @@ export interface GameSceneProps {
   explorer?: ReactNode;
   /** "Run my answers" (the Owner 13:35): the round the run is on, while it runs (a 3D island re-plays it); null otherwise. */
   replay?: number | null;
+  /** The chosen round's settled views (one per column: its mark) and which boxes have settled (a box being typed has not). */
+  views?: readonly CellView[];
+  settled?: (column: number) => boolean;
   /** A saved pass on this visit (its hand-in number; 0 for none): a 3D island plays its finale once per pass. */
   finale?: number;
+  /** Rounds the child finished right on this visit (it grows at that round's react): the scene's characters cheer. */
+  cheer?: number;
+  /** The lesson's goal is reached (the jump's answer is right): the big celebration, with `ended`. */
+  won?: boolean;
 }
 export interface GameScene {
   Scene: ComponentType<GameSceneProps>;
@@ -82,7 +89,9 @@ export interface GameScene {
 
 const slimes: GameScene = { Scene: SlimeScene, Marker: SlimeMarker, ownTrack: true, roundCue: 'slimeRound' };
 const garden: GameScene = { Scene: GardenScene, Marker: GardenMarker, ownTrack: true, fitsCue: 'seed', roundCue: 'row' };
-const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'clack', roundCue: 'whistle' };
+// A fitting box beeps like a detector (the Owner 20:5x); the train whistles as it leaves a stop (TrainScene); a finished
+// round clacks on.
+const train: GameScene = { Scene: TrainScene, Marker: TrainMarker, fitsCue: 'beep', roundCue: 'clack' };
 const scenes: Record<string, GameScene> = { 'posn-loops': slimes, 'posn-nested-loops': garden, 'posn-arrays-strings': train };
 
 /** A module without its own island yet gets the scene for its recipe's shape (brief R1: chosen by shape). */

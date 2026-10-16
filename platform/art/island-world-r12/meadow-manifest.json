@@ -1,0 +1,24 @@
+{
+  "sha256": "395abc76f366cd8881f5f8b2cf46f12eea1f113452c4a9f9bffcae760e0f2cca",
+  "bytes": 98976,
+  "triangles": 19767,
+  "draws": 2,
+  "textureCount": 0,
+  "lowGuestIncludingRouteReserve": 58433,
+  "groundBounds": {
+    "min": [
+      -4.79422617,
+      -0.405000031,
+      -3.90677619
+    ],
+    "max": [
+      4.401641770968,
+      0.270250480688,
+      4.273690108703999
+    ]
+  },
+  "clearanceSamples": 181,
+  "maxGroundError": 0.0002504806880009869,
+  "guestContact": "Wun(-.8,.27,1.2), young(-2,.27,1.9),(-.35,.27,2.7),(1.25,.27,1.85)",
+  "limits": "Packed geometry/contact candidate only. Actual camera/pose/browser review required. No actors or answers baked in."
+}

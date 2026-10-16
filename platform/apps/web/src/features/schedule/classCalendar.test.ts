@@ -338,8 +338,8 @@ describe('the learner’s route and menu', () => {
   });
   it('the menu item sits between Learn and World, with the calendar icon', () => {
     const menu = /activeRole === 'student' \? \[([\s\S]*?)\] : activeRole === 'parent'/.exec(app)![1];
-    expect([...menu.matchAll(/to: '([^']*)', label: t\.nav\.(\w+), icon: (\w+)/g)].map(match => match.slice(1, 4))).toEqual([
-      ['/learn', 'home', 'Home'], ['/learn/courses', 'learn', 'BookOpen'], ['/learn/schedule', 'schedule', 'CalendarDays'], ['/learn/world', 'world', 'Globe2'], ['/learn/me', 'me', 'Palette'],
+    expect([...menu.matchAll(/to: ['`]([^'`]+)['`], label: t\.nav\.(\w+), icon: (\w+)/g)].map(match => match.slice(1, 4))).toEqual([
+      ['/learn${classQuery}', 'home', 'Home'], ['/learn/courses${classQuery}', 'learn', 'BookOpen'], ['/learn/schedule', 'schedule', 'CalendarDays'], ['/learn/world', 'world', 'Globe2'], ['/learn/me', 'me', 'Palette'],
     ]);
     // A short word in the menu (five items share a phone's width); the page itself is titled in full.
     expect([en.nav.schedule, th.nav.schedule, studentEn.schedule.title, studentTh.schedule.title]).toEqual(['Schedule', 'ตารางเรียน', 'My schedule', 'ตารางเรียนของฉัน']);

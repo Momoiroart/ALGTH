@@ -10,33 +10,45 @@ import { loadCast, loadModel, type CastMember } from './cast3d.ts';
 import { buildDusk } from './dusk.ts';
 import { seeded, softTexture } from './gardenWorld.ts';
 import { createStage } from './stage3d.ts';
+import { mountMeadowEnvironment } from './meadowWorld.ts';
 
 export interface MeadowView {
   /** How many slimes (one per variable). */
   count: number;
   /** The slime whose box the beat belongs to (the target, or the committed one at react), or -1. */
   actor: number;
+  /** Copy source from the printed recipe, never from a reference solution. */
+  source?: number;
+  operation?: 'copy' | 'update' | 'remember' | 'output';
   /** Each slime's mood as the Director holds it (idle through highlight and act). */
   moods: readonly ('idle' | 'fits' | 'look')[];
   phase: BeatPhase;
+  /** The lesson is finished (every round right): the cast celebrates once. */
+  ended?: boolean;
+  /** Rounds finished right so far (GameStage raises it at the round's react): Wun and the slimes cheer for each. */
+  cheer?: number;
+  /** The goal is reached: the big celebration, as for `ended`. */
+  won?: boolean;
 }
 /** Where each slime's slot goes (over its head), in CSS px from the canvas's top left. */
 export interface MeadowLayout { slimes: { x: number; y: number }[] }
 export interface Meadow3D { update(view: MeadowView): void; dispose(): void }
+export interface MeadowModelUrls { wun: string; slime: string; environment?: string }
 
-/** A slime's place in the ring: spread on an arc in front of Wun, every other one a step deeper (depth, not a row). */
+/** Separate viewing lanes leave Wun's face and each slime's tag clear, including during a verdict step. */
 export function ringSpot(k: number, count: number, inside: boolean): { x: number; z: number } {
-  const spread = Math.min(Math.PI * 0.9, 0.55 * Math.max(1, count - 1));
-  const angle = count <= 1 ? 0 : -spread / 2 + (spread * k) / (count - 1);
-  const radius = inside ? 1.25 : 1.75;
-  // Every other slime a step farther from the camera (depth, not a row); the ring sits around Wun, behind the track.
-  return { x: Math.sin(angle) * radius, z: WUN_Z + Math.cos(angle) * radius - (k % 2) * 0.45 };
+  const left = Math.ceil(count / 2);
+  const lane = k < left ? k - left : k - left + 1;
+  // Reserve the middle for Wun. A fit moves towards her in depth, never into another character's lane.
+  return { x: lane * 1.6, z: WUN_Z + (inside ? 0.85 : 1.45) };
 }
 const HOP_MS = 420, WOBBLE_MS = 360, STEP_MS = 240;
+/** A round's cheer: the celebrate clip fitted to the beat's cap, so the next box is never held. */
+export const ROUND_CHEER_MS = 900;
 /** Wun stands here, toward the back of the meadow. */
 const WUN_Z = -1.6;
 
-export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: string; slime: string }, onLayout: (layout: MeadowLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Meadow3D> {
+export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModelUrls, onLayout: (layout: MeadowLayout) => void, onReady: () => void, onLost: () => void = () => {}): Promise<Meadow3D> {
   const stage = createStage(canvas, { onReady, onLost, deferProbe: true });
   const { scene, toon } = stage;
   const low = stage.tier === 'low';
@@ -45,6 +57,12 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
   const group = new THREE.Group(); scene.add(group);
   const dummy = new THREE.Object3D(); const rich: THREE.Object3D[] = [];
   const soft = own(softTexture());
+  let environment: ReturnType<typeof mountMeadowEnvironment> | undefined;
+  if (urls.environment) {
+    try { environment = mountMeadowEnvironment(stage, await loadModel(urls.environment, stage.renderer)); }
+    catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  }
+  if (!environment) {
   const rand = seeded(20261013);
   buildDusk({ stage, group, own, rand, low, rich, soft, dummy });
 
@@ -68,27 +86,47 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
   scatter(own(new THREE.IcosahedronGeometry(0.85, 1)), toon(0x5f9f5a), trees.length, i => ({ x: trees[i]![0], z: trees[i]![1], y: 1.75 * trees[i]![2], s: trees[i]![2] }));
   // Longan clusters on the crowns (warm brown fruit; the meadow's name).
   if (!low) rich.push(scatter(own(new THREE.SphereGeometry(0.11, 8, 6)), toon(0xc8a060), trees.length * 5, i => { const t = trees[Math.floor(i / 5)]!; const a = (i % 5) * 1.3; return { x: t[0] + Math.cos(a) * 0.7 * t[2], z: t[1] + Math.sin(a) * 0.7 * t[2] + 0.2, y: (1.5 + (i % 2) * 0.3) * t[2], s: 1 }; }));
+  }
 
   // Wun in the middle, facing the camera; the slimes come per view (one per variable).
   let wun: CastMember;
-  try { [wun] = await Promise.all([loadCast(stage, urls.wun), loadModel(urls.slime)]); } catch (error) { owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
+  try {
+    await Promise.all([loadModel(urls.wun, stage.renderer), loadModel(urls.slime, stage.renderer)]);
+    wun = await loadCast(stage, urls.wun);
+  } catch (error) { environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); throw error; }
   wun.root.position.set(0, 0, WUN_Z); stage.shadow(wun.root, 0.5);
+  // A cream message tag physically travels with every entry, before its verdict is known.
+  const tag = environment?.tag ?? new THREE.Group();
+  if (!environment) {
+  const paper = new THREE.Mesh(own(new THREE.BoxGeometry(0.3, 0.22, 0.045)), toon(0xfff1cd)); tag.add(paper);
+  const stem = new THREE.Mesh(own(new THREE.CylinderGeometry(0.014, 0.014, 0.1, 6)), toon(0x547c43)); stem.position.set(0, 0.15, 0); tag.add(stem);
+  // Two ink strokes make this read as a tag rather than another piece of fruit.
+  for (const y of [-0.04, 0.04]) { const ink = new THREE.Mesh(own(new THREE.BoxGeometry(0.18, 0.018, 0.01)), toon(0x547c43)); ink.position.set(0, y, 0.03); tag.add(ink); }
+  }
+  tag.visible = false; scene.add(tag);
   const slimes: { cast: CastMember; halo: THREE.Sprite | null; inside: number; tween: number }[] = [];
+  let disposed = false, buildGeneration = 0;
   const build = async (count: number) => {
-    for (const each of slimes) each.cast.dispose();
-    slimes.length = 0;
+    const generation = ++buildGeneration, pending: typeof slimes = [];
+    try {
     for (let k = 0; k < count; k++) {
       const cast = await loadCast(stage, urls.slime);
+      if (disposed || generation !== buildGeneration) { cast.dispose(); pending.forEach(each => each.cast.dispose()); return false; }
       const at = ringSpot(k, count, false); cast.root.position.set(at.x, 0, at.z); cast.root.scale.setScalar(0.72);
-      cast.root.lookAt(0, 0, 6); stage.shadow(cast.root, 0.32);
+      cast.root.lookAt(0, 0, 6);
       let halo: THREE.Sprite | null = null;
       if (!low) { halo = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: soft, color: 0xfff0a0, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }))); halo.scale.setScalar(1.6); halo.position.y = 0.45; cast.root.add(halo); }
-      slimes.push({ cast, halo, inside: 0, tween: 0 });
+      pending.push({ cast, halo, inside: 0, tween: 0 });
     }
+    } catch (error) { pending.forEach(each => each.cast.dispose()); throw error; }
+    for (const each of slimes) each.cast.dispose();
+    slimes.splice(0, slimes.length, ...pending);
+    for (const each of slimes) stage.shadow(each.cast.root, 0.32);
+    return true;
   };
 
   let last = performance.now();
-  stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now; wun.advance(dt); for (const each of slimes) each.cast.advance(dt); });
+  stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now; environment?.idle(dt); wun.advance(dt); for (const each of slimes) each.cast.advance(dt); });
   stage.idle(() => undefined);
   let laid = '';
   stage.onFrame(() => {
@@ -97,9 +135,39 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
     if (!layout.slimes.length) return;
     const key = JSON.stringify(layout); if (key !== laid) { laid = key; onLayout(layout); }
   });
+  // The cel look comes closer on the slimes (the Owner 13 Oct: "more zoomed in for slime").
+  if (stage.look === 'cel') stage.zoom(0.78);
   stage.focus(new THREE.Vector3(0, 0.35, -1.0), true, 0.92);
+  // The cel look floats the round stones over the grass at the bottom (trace.css), so the cast stands a little higher.
+  if (stage.look === 'cel') { stage.focus(new THREE.Vector3(0, 0.35, 0.45), true, 0.92); stage.fit(2); }
+  // The living world (the Owner 13 Oct: "it look empty in bg just blue"): the meadow becomes an island in a sea of islands,
+  // with grass and flowers off the slimes' ring.
+  if (stage.look === 'cel') {
+    const ground = environment?.root.getObjectByName('meadow-ground');
+    stage.world({ centre: new THREE.Vector3(0, 0, -1), radius: 10, sea: -0.35, seed: 0x3ead0, ground: ground ? [ground] : [], keepClear: (x, z) => Math.abs(x) < 5.5 && z > -3 && z < 2.5 });
+  }
 
-  const hop = (k: number) => { const each = slimes[k]; if (each) each.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS }); };
+  let delivery = 0;
+  const deliver = (next: MeadowView) => {
+    const id = ++delivery; const receiver = slimes[next.actor];
+    const sender = next.operation === 'copy' ? slimes[next.source ?? -1] : undefined;
+    const from = (sender?.cast.root.position ?? wun.root.position).clone().add(new THREE.Vector3(0, 0.85, 0));
+    const to = receiver ? receiver.cast.root.position.clone().add(new THREE.Vector3(0, 0.85, 0)) : new THREE.Vector3(0.65, 0.85, WUN_Z + 0.45);
+    // Reading the start/end of a round keeps the tag with that slime; it is not an assignment from Wun.
+    if (next.operation === 'remember' && receiver) from.copy(to).add(new THREE.Vector3(0, 0.3, 0));
+    tag.position.copy(from); tag.visible = true;
+    wun.play('count', { speed: 2.5 });
+    receiver?.cast.play('hop', { speed: (0.8 * 1000) / HOP_MS });
+    let elapsed = 0;
+    stage.animate(dt => {
+      if (id !== delivery) return false;
+      elapsed += dt * 1000; const t = Math.min(1, elapsed / 340); const e = t * t * (3 - 2 * t);
+      tag.position.lerpVectors(from, to, e); tag.position.y += Math.sin(t * Math.PI) * 0.45;
+      tag.quaternion.copy(stage.camera.quaternion);
+      // Hold it over the receiving tag through react; it disappears when this beat ends.
+      return t < 1;
+    });
+  };
   const wobble = (k: number) => {
     const each = slimes[k]; if (!each) return; const start = performance.now();
     stage.animate((_, now) => { const t = Math.min(1, (now - start) / WOBBLE_MS); each.cast.root.rotation.z = Math.sin(t * Math.PI * 3) * 0.18 * (1 - t); return t < 1; });
@@ -111,27 +179,63 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: { wun: stri
     stage.animate((_, now) => { if (id !== each.tween) return false; const t = Math.min(1, (now - start) / STEP_MS); const e = t * t * (3 - 2 * t); each.cast.root.position.set(from.x + (to.x - from.x) * e, Math.sin(t * Math.PI) * 0.15, from.z + (to.z - from.z) * e); return t < 1; });
   };
 
+  // The five moments (the Owner 13 Oct: "all of them need animation and action on user action user input code user getit
+  // worng user get it right"). A named reaction clip plays when the model carries it (GPT's A1: look, fits, celebrate);
+  // until then the nearest clip or a coded squash stands in. Each is short and returns to rest.
+  const playFirst = (cast: CastMember, names: readonly string[], speed = 1) => { for (const name of names) { const ms = cast.play(name, { speed }); if (ms) return ms; } return 0; };
+  const pop = (root: THREE.Object3D, amount = 0.22, ms = 260) => {
+    const start = performance.now(); const base = root.scale.x;
+    stage.animate((_, now) => { const t = Math.min(1, (now - start) / ms); const s = Math.sin(t * Math.PI) * amount * (1 - t * 0.4); root.scale.set(base * (1 + s * 0.6), base * (1 - s), base * (1 + s * 0.6)); if (t >= 1) root.scale.setScalar(base); return t < 1; });
+  };
+  // A clip fitted under `cap` ms (a round's cheer follows the react and must not hold the next box); 0 when the model lacks it.
+  const fitted = (cast: CastMember, name: string, cap: number) => { const ms = cast.play(name); return ms > cap ? cast.play(name, { speed: ms / cap }) : ms; };
+  // A jump on the spot, `times` in a row, back to rest: big enough to read at the lesson's camera.
+  let leapId = 0; let wunRest: number | null = null;
+  const leap = (height: number, ms: number, times = 1) => {
+    wunRest ??= wun.root.position.y; const base = wunRest; const id = ++leapId; const start = performance.now();
+    stage.animate((_, now) => { if (id !== leapId) return false; const t = Math.min(1, (now - start) / (ms * times)); wun.root.position.y = base + Math.abs(Math.sin(t * Math.PI * times)) * height * (1 - t * 0.35); if (t >= 1) wun.root.position.y = base; return t < 1; });
+  };
+  const slimeWave = (gap: number) => slimes.forEach((each, k) => setTimeout(() => { if (!disposed && !playFirst(each.cast, ['celebrate', 'fits', 'hop'])) pop(each.cast.root, 0.3, 320); }, gap * k));
+  let celebrated = false;
   let view: MeadowView | null = null; let building: Promise<void> | null = null;
   const apply = (next: MeadowView, before: MeadowView | null) => {
-    if (next.phase === 'act' && before?.phase !== 'act' && next.actor >= 0) hop(next.actor);
+    if (next.phase === 'highlight' || next.phase === 'idle') { delivery++; tag.visible = false; }
+    if (next.phase === 'act' && before?.phase !== 'act') deliver(next);
     if (next.phase === 'react' && before?.phase !== 'react' && next.actor >= 0) {
       const mood = next.moods[next.actor];
-      if (mood === 'fits') wun.play('count', { speed: 2.5 });
-      else if (mood === 'look') wobble(next.actor);
+      // (d) right: Wun cheers and the slime bounces; (c) wrong: Wun thinks and the slime wobbles. By the mark only.
+      const slime = slimes[next.actor];
+      if (mood === 'fits') { if (!playFirst(wun, ['fits'])) wun.play('count', { speed: 2.5 }); if (slime && !playFirst(slime.cast, ['fits'])) pop(slime.cast.root, 0.3, 320); }
+      else if (mood === 'look') { playFirst(wun, ['look']); if (!slime || !playFirst(slime.cast, ['look'])) wobble(next.actor); }
     }
+    // (a) focus: the slime in focus perks up (a small squash), the same for any box.
+    if ((next.phase === 'idle' || next.phase === 'highlight') && before && before.actor !== next.actor && next.actor >= 0 && slimes[next.actor]) pop(slimes[next.actor]!.cast.root, 0.16, 220);
+    // (e) all correct: Wun celebrates and the slimes hop one after another, once.
+    // The lesson won or its loop ended: the full celebrate clip with two jumps (nothing follows it). A round finished right
+    // (the Owner 14 Oct: "when you got sequence right no celebration from character"): the same clip fitted to a beat, one jump.
+    const finished = !!next.ended || !!next.won;
+    if (finished && !celebrated) { celebrated = true; if (!playFirst(wun, ['celebrate', 'wave', 'hop'])) pop(wun.root, 0.3, 420); leap(0.42, 460, 2); slimeWave(140); }
+    else if (!finished && before && (next.cheer ?? 0) > (before.cheer ?? 0)) { if (!fitted(wun, 'celebrate', ROUND_CHEER_MS) && !fitted(wun, 'wave', ROUND_CHEER_MS)) pop(wun.root, 0.3, 420); leap(0.3, 420); slimeWave(70); }
+    if (!finished) celebrated = false;
     next.moods.forEach((mood, k) => { step(k, next.count, mood === 'fits'); const halo = slimes[k]?.halo; if (halo) halo.material.opacity = mood === 'fits' ? 0.7 : 0; });
     stage.render();
   };
 
-  stage.onTier(tier => { if (tier !== 'low') return; for (const each of rich) each.visible = false; for (const each of slimes) if (each.halo) each.halo.visible = false; stage.render(); });
+  stage.onTier(tier => { if (tier !== 'low') return; environment?.lower(); for (const each of rich) each.visible = false; for (const each of slimes) if (each.halo) each.halo.visible = false; stage.render(); });
   stage.probe();
 
   return {
     update(next) {
+      if (disposed) return;
       const before = view; view = next;
-      if (!before || before.count !== next.count) { building = build(next.count).then(() => { if (view) apply(view, null); }).catch(() => onLost()); return; }
-      if (building) void building.then(() => apply(next, before)); else apply(next, before);
+      if (!before || before.count !== next.count) {
+        const pending = build(next.count).then(current => { if (current && !disposed && view) apply(view, null); })
+          .catch(() => { if (!disposed && building === pending) onLost(); }).finally(() => { if (building === pending) building = null; });
+        building = pending; return;
+      }
+      // The pending build consumes the latest view once; old queued beats must not replay after it resolves.
+      if (!building) apply(next, before);
     },
-    dispose() { wun.dispose(); for (const each of slimes) each.cast.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
+    dispose() { if (disposed) return; disposed = true; buildGeneration++; delivery++; wun.dispose(); for (const each of slimes) each.cast.dispose(); environment?.dispose(); owned.forEach(each => each.dispose()); stage.dispose(); },
   };
 }

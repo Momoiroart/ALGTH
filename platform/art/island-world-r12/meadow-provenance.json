@@ -1,0 +1,28 @@
+{
+  "status": "guest Meadow qualified offline; actual runtime acceptance pending",
+  "packedSha256": "395abc76f366cd8881f5f8b2cf46f12eea1f113452c4a9f9bffcae760e0f2cca",
+  "sources": {
+    "meadow-authored.blend": "600e0e35f696660b20074e5879d56a69d33a9270ad97566bfe52154af07d1e6d",
+    "meadow-delivery.blend": "35eb17077feacdd2149938cb8da1fe0f1aa71de6ed6cc504d46b26e0005cd195"
+  },
+  "method": "Editable inherited shoreline/closed leaf cages; deliberate orchard placement, native crate joinery, fitted fruit bunches and cap polygons. No random scattering or new external/paid art.",
+  "preservedSource": "garden-authored-refined.blend and original project Meshy branches; originals untouched",
+  "fixes": [
+    "Removed rejected opaque original leaf-card fragments",
+    "Closed six open branch/root loops per tree",
+    "Expanded front-left shore around slime contacts",
+    "Moved arrival stones and herb onto bank"
+  ],
+  "inspection": "review/2026-10-12_island-world-r12/meadow-final/meadow-packed-{reference,side,opposite,top}.png",
+  "check": "181 true foot-disc/corridor rays; max0.000251m error; 19767tri/2draw/0textures; whole guest58433tri including4500 route reserve",
+  "commitFiles": [
+    "meadow-authored.blend",
+    "meadow-delivery.blend",
+    "meadow-packed.glb",
+    "meadow-manifest.json",
+    "meadow-pack-report.json",
+    "meadow-provenance.json"
+  ],
+  "excluded": "meadow-layout-*.blend, meadow-raw.glb and meadow-inspect.glb preserved locally and ignored; review PNGs ignored",
+  "limits": "Separate POSN Meadow not complete. Baked lighting shown offline is not proof of runtime shadow quality."
+}

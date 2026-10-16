@@ -162,7 +162,7 @@ describe('Moon Garden: the island of the nested loops', () => {
     const nextBed = plot.slice(plot.indexOf('class="garden-bed" data-next=""'));
     expect(nextBed).toMatch(/data-next=""[^>]*aria-label="The next round"/);
     // Mok is nested in the fog (no closing tag between them), not a neighbour of it.
-    expect(nextBed).toMatch(/class="garden-fog" aria-hidden="true"[^>]*><span class="garden-mok"><svg class="garden-breathe"[^>]*data-friend="mok" data-pose="retreat"/);
+    expect(nextBed).toMatch(/class="garden-fog" aria-hidden="true"[^>]*><span class="garden-mok"><img class="[^"]*garden-breathe"[^>]*data-friend="mok" data-pose="retreat"/);
     expect(plot.match(/class="garden-fog"/g)).toHaveLength(1);
     expect(plot.slice(0, plot.indexOf('class="garden-bed" data-next=""'))).not.toContain('garden-fog');
     // Before any round Mok waits (idle) at the first plot's edge.
@@ -314,7 +314,8 @@ describe('Tumtum B′ sprite in the garden (GPT G1)', () => {
     const ex = s.lesson.table.example;
     const html = draw(sceneProps(s, paperRows(s.rounds, posn2564q3.table, [s.real[ex]]), ex, 0));
     expect(html).toContain('data-friend="tumtum"');
-    expect(html).not.toMatch(/garden-sprite|\.webp/);
+    // The still of the reworked model (one small webp), never the animated sprite sheets.
+    expect(html).not.toMatch(/garden-sprite/);
   });
 });
 
@@ -372,7 +373,10 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     expect(stage).toContain('high: 1.5, medium: 1.25, low: 1, lite: 1');
     const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8') + stage;
     expect(renderer).toContain('export const IDLE_FRAME_MS = 1000 / 24;');
-    expect(renderer).not.toMatch(/shadowMap\.enabled\s*=\s*true|UnrealBloom|EffectComposer|castShadow\s*=\s*true/);
+    // Real shadows and bloom exist only in the cel look lab, on High: the default look keeps blob shadows and one plain pass.
+    const celHigh = stage.slice(stage.indexOf("if (style === 'cel' && !stylized)"), stage.lastIndexOf('loop.probe();'));
+    expect(celHigh).toMatch(/if \(high\) \{\s*renderer\.shadowMap\.enabled = true/);
+    expect(renderer.replace(celHigh, '').replace(/^import .*$/gm, '')).not.toMatch(/shadowMap\.enabled\s*=\s*true|new UnrealBloom|new EffectComposer|castShadow\s*=\s*true/);
     for (const file of ['./SlimeScene.tsx', './TrainScene.tsx', './primitives.tsx', '../GameStage.tsx', '../../TracePlayground.tsx'])
       expect(readFileSync(new URL(file, import.meta.url), 'utf8'), file).not.toMatch(/from 'three'/);
   });
@@ -418,41 +422,18 @@ describe('Garden v3 world (the Owner 11 Oct 09:29): fixed scenery, the same gard
   });
 });
 
-describe('Mok in 3D, close to his 2D master (the Owner 11 Oct 12:45)', () => {
-  it('wears the master colours, frowns when pushed back, smiles with ^ ^ eyes when the answer is wrong, and blinks', async () => {
-    const THREE = await import('three');
-    const { createMok } = await import('./mok3d.ts');
-    const mok = createMok(color => new THREE.MeshBasicMaterial({ color }));
-    const [hull, body, , , face, mouth, happyLeft] = mok.group.children as InstanceType<typeof THREE.Mesh>[];
-    // The master's cloud and outline (lantern-art FriendArt mok: fill #dce4ed, stroke #7e91ab).
-    expect((body!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0xdce4ed);
-    expect((hull!.material as InstanceType<typeof THREE.MeshBasicMaterial>).color.getHex()).toBe(0x7e91ab);
-    // Calm: the master's small downturned pout (the arc turned down, small), no ^ ^ eyes.
-    expect([mouth!.rotation.z, happyLeft!.visible]).toEqual([0, false]);
-    const calmY = mouth!.position.y;
-    // Pushed back by a fitting answer: a deeper frown, lower on his face.
-    mok.face('unhappy'); expect(mouth!.rotation.z).toBe(0); expect(mouth!.position.y).toBeLessThan(calmY);
-    // A look-again answer (he stays longer): ^ ^ eyes and a wide smile.
-    mok.face('happy'); expect([happyLeft!.visible, mouth!.rotation.z]).toEqual([true, Math.PI]);
-    mok.face('calm');
-    const eyes = face as unknown as InstanceType<typeof THREE.InstancedMesh>;
-    const height = () => { const m = new THREE.Matrix4(); eyes.getMatrixAt(0, m); return new THREE.Vector3().setFromMatrixScale(m).y; };
-    const open = height();
-    // A blink comes round on its own within one blink period (3.6 s), then the eyes open again.
-    let closed = false; for (let k = 0; k < 400 && !closed; k++) { mok.tick(0.01); closed = height() < open / 2; }
-    expect(closed).toBe(true);
-    for (let k = 0; k < 30; k++) mok.tick(0.01);
-    expect(height()).toBeCloseTo(open);
-    mok.dispose();
-  });
-});
-
 describe('Meshy models (the Owner 11 Oct 10:28): provenance logged, sizes within the download budget', () => {
   it('records the tasks, inputs and credits, and both models stay small', async () => {
     const { statSync } = await import('node:fs');
+    const { createHash } = await import('node:crypto');
     const provenance = JSON.parse(readFileSync(new URL('./garden-assets/provenance.json', import.meta.url), 'utf8'));
     expect(provenance.credits.total).toBe(110);
-    expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave']);
+    for (const file of ['tumtum.glb', 'mok.glb']) {
+      const bytes = readFileSync(new URL('./garden-assets/' + file, import.meta.url));
+      expect(createHash('sha256').update(bytes).digest('hex')).toBe(provenance[file].sha256);
+      expect(bytes.length).toBe(provenance[file].bytes);
+    }
+    expect(Object.keys(provenance['tumtum.glb'].clips)).toEqual(['idle', 'plant', 'fits', 'look', 'wave', 'celebrate', 'walk']);
     expect(provenance['tumtum.glb'].inputs).toMatch(/approved Tumtum sheet/);
     // Plan §1.7: the whole Medium download stays under 3.5 MB; Tumtum's model is under 1 MB (Mok is drawn in code since 12:45).
     expect(statSync(new URL('./garden-assets/tumtum.glb', import.meta.url)).size).toBeLessThan(1_000_000);
@@ -480,7 +461,10 @@ describe('Run my answers re-plants in 3D (the Owner 11 Oct 13:35)', () => {
     expect(page).toContain("const finale = handInFeedback?.cue === 'pass' ? handInFeedback.attempt : 0;");
     expect(page.match(/replay=\{runRound\} finale=\{finale\}/g)?.length).toBe(2);
     expect(scene).toContain('useEffect(() => { if (finale > 0) view.current?.finale(); }, [finale]);');
-    expect(renderer).toContain('    finale() {\n      scenery.celebrate();'.replace(/\n/g, renderer.includes('\r\n') ? '\r\n' : '\n'));
+    // The lesson's end always clears the sky and lights the posts, even after a pass sent from a half-empty table (Relief 15:34).
+    expect(renderer).toContain('passed = true; if (!lifted) liftSky();');
+    expect(renderer).toContain("} else if (goal !== 'reached' && goal !== 'held' && lifted && !passed) {");
+    expect(renderer.slice(renderer.indexOf('    finale() {'), renderer.indexOf('    cheer() {'))).toContain('scenery.celebrate();');
     // A Low result after the build drops the outline copies, three fog puffs and the world's extras (Relief 14:37 P3).
     expect(renderer).toContain("stage.onTier(tier => { if (tier !== 'low') return; for (const hull of hulls) hull.visible = false; fogSprites.slice(4)");
     expect(readFileSync(new URL('./gardenWorld.ts', import.meta.url), 'utf8')).toContain('lower() { for (const each of rich) each.visible = false; grass.count = Math.min(grass.count, 260); flyGeo.setDrawRange(0, 14); },');
