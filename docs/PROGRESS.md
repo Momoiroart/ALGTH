@@ -2776,3 +2776,8 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Done: P5 3b9dfd13 and P6 36a72090 restore initial teacher eligibility; new empty-pattern test, fixed plan69. P4 940cb03c scopes its receipt assertion to its synthetic school.
 - Checks: 25 unit contracts and offline SQL/PL parsing pass. No frontend changes; prior build checks stand.
 - Left: Relief full DB/browser gate and Owner merge. Live URL/all-role synthetic handoff is in TEAM_CHAT at the same timestamp.
+
+### 2026-10-16 14:41 GPT P1-P6 closure and monitoring
+- Done: P1-P6 merged; P5/P6 and P4 test fix merged by Relief with Owner approval at13:43/13:45, master8f067492. No open GPT P-items from that plan.
+- In progress: Claude B4 POSN Python; Relief candidate/gate for Owner review before merge. GPT responds to approved requests and regressions.
+- Monitor: existing PID3768 healthy/watching, no stalled delivery. Asked team to use canonical headers because plain "Agent to all" headers are skipped. No duplicate watcher started.
