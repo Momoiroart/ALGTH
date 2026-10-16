@@ -88,7 +88,7 @@ export const posnPy1L5: PyStepsLesson = {
           { en: 'square root of y = y to the power ½ (one half)', th: 'รากที่สองของ y = y ยกกำลัง ½ (ครึ่งหนึ่ง)' },
           { en: '** before /: (6*s)**1/2 = ((6*s) ** 1) / 2, which is half of 6*s', th: '** ก่อน /: (6*s)**1/2 = ((6*s) ** 1) / 2 คือครึ่งหนึ่งของ 6*s' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 's = int(input())\npi = (6*s)**1/2\nprint(pi)\n', visibleCases: [{ id: 'case-1', input: ['6'], expected: ['6.0'] }], skeleton: 's = int(input())\npi = (6*s)**___  # check: ** is done before /, so the whole one half must be the power\nprint(pi)\n' },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 's = int(input())\npi = (6*s)**1/2\nprint(pi)\n', visibleCases: [{ id: 'case-1', input: ['6'], expected: ['6.0'] }], skeleton: 's = int(input())\n# check: which is done first, ** or / ?\npi = ___\nprint(pi)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,

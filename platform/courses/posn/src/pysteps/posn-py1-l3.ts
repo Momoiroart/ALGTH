@@ -120,7 +120,7 @@ export const posnPy1L3: PyStepsLesson = {
           { en: '* before +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31', th: '* ก่อน +: 5 * 2*3+1 = (5 * 2 * 3) + 1 = 31' },
           { en: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35', th: 'ans × (2 × i + 1) = 5 × (2 × 3 + 1) = 5 × 7 = 35' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'ans = int(input())\ni = int(input())\nans = ans * 2*i+1\nprint(ans)\n', visibleCases: [{ id: 'case-1', input: ['5', '3'], expected: ['35'] }], skeleton: 'ans = int(input())\ni = int(input())\nans = ans * ___  # check: 2*i+1 must be worked out as one number before ans multiplies it\nprint(ans)\n' },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'ans = int(input())\ni = int(input())\nans = ans * 2*i+1\nprint(ans)\n', visibleCases: [{ id: 'case-1', input: ['5', '3'], expected: ['35'] }], skeleton: 'ans = int(input())\ni = int(input())\n# check: what does Python work out first in ans * 2*i+1 ?\nans = ___\nprint(ans)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,

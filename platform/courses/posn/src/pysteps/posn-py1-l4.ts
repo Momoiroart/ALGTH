@@ -154,7 +154,7 @@ export const posnPy1L4: PyStepsLesson = {
         ] },
       ask: { kind: 'code', mode: 'fix', showHow: 'partial',
         starter: 'age = int(input())\nprint(age >= 10 or age <= 14)\nprint(age = 12)\nprint(not age >= 10 and age <= 14)\n',
-        visibleCases: [{ id: 'case-1', input: ['15'], expected: ['False', 'False', 'True'] }], skeleton: 'age = int(input())\nprint(age >= 10 ___ age <= 14)  # check: must both be true, or is one enough?\nprint(age ___ 12)  # check: = puts a value in a box; which sign asks equal?\nprint(not ___)  # check: not must turn round the whole range check\n' },
+        visibleCases: [{ id: 'case-1', input: ['15'], expected: ['False', 'False', 'True'] }], skeleton: 'age = int(input())\n# check: must both be true, or is one enough?\nprint(age >= 10 ___ age <= 14)\n# check: does = ask a question, or put a value in a box?\nprint(age ___ 12)\n# check: what does not turn round here: only age >= 10, or the whole range?\nprint(not ___)\n' },
     },
     // Write: the child's own program from a blank plan; the comparisons and or are known, so Show me how is partial too.
     {
@@ -173,7 +173,7 @@ export const posnPy1L4: PyStepsLesson = {
         ] },
       ask: { kind: 'code', mode: 'write', showHow: 'partial',
         starter: '# 1. Read the two dice: a, then b (whole numbers)\n\n# 2. Print: is it a double?\n\n# 3. Print: is the total more than 7?\n\n# 4. Print: is at least one dice a 6?\n',
-        visibleCases: [{ id: 'case-1', input: ['3', '5'], expected: ['False', 'True', 'False'] }], skeleton: '# 1. Read: the two dice, a then b\na = int(input())\nb = ___\n# 2. Work out and 3. Print: one question per line, each True or False\nprint(___)  # a double?\nprint(___)  # total more than 7?\nprint(___)  # at least one 6?\n' },
+        visibleCases: [{ id: 'case-1', input: ['3', '5'], expected: ['False', 'True', 'False'] }], skeleton: '# 1. Read: the two dice, a then b\na = int(input())\nb = ___\n# 2. Work out and 3. Print: one question per line, each True or False\n# a double?\nprint(___)\n# total more than 7?\nprint(___)\n# at least one 6?\nprint(___)\n' },
     },
     {
       id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,

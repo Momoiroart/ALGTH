@@ -399,6 +399,21 @@ describe('the evidence after Run (D2)', () => {
     expect(text()).toContain(t.ev.match);
     expect(dom.all().some(each => each.attributes['data-diff'])).toBe(false);
   });
+  it('only the sentence is a live region, not the columns; any edit clears an ok or timeout Run and its panel (D2 review)', async () => {
+    await mount();
+    const live = dom.all().filter(each => each.attributes['aria-live'] && each.textContent.includes(t.ev.want));
+    expect(live).toEqual([]);
+    const line = dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-line')!;
+    expect([line.attributes.role, line.attributes['aria-live']]).toEqual(['status', 'polite']);
+    await type('a = 1');
+    expect(text()).not.toContain(t.ev.want);
+    expect(text()).not.toContain(t.wrongFirst);
+    runReply = () => ({ kind: 'timeout', out: '', error: null, line: null, timedOut: true, truncated: false });
+    await press(button(t.runCode));
+    expect(text()).toContain(t.timeout);
+    await type('a = 2');
+    expect(text()).not.toContain(t.timeout);
+  });
   it('a crash names the code line; a timeout says so once; a step without expected lines has no panel', async () => {
     await mount({ initialCode: 'x = 1' });
     runReply = () => ({ kind: 'error', out: '', error: "NameError: name 'y' is not defined", line: 2, timedOut: false, truncated: false });

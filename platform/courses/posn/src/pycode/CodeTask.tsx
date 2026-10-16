@@ -68,7 +68,7 @@ function EvidencePanel({ ev, id, t }: { ev: Evidence; id: string; t: PyCopy }) {
     <div className="pc-evidence" data-match={ev.first === null || undefined}>
       <h4>{t.ev.title}</h4>
       <div className="pc-ev-cols">{column(t.ev.want, ev.want, 'ev-want')}{column(t.ev.got, ev.got, 'ev-got')}</div>
-      <p id={`${id}-ev-line`} className="pc-ev-line">{ev.sentence}</p>
+      <p id={`${id}-ev-line`} className="pc-ev-line" role="status" aria-live="polite">{ev.sentence}</p>
     </div>
   );
 }
@@ -157,7 +157,8 @@ export function CodeTask(props: CodeTaskProps) {
         <p id={`${id}-help`} className="trace-help">{t.editorHelp}</p>
         <PythonEditor ref={editorRef} value={code} locale={locale} describedBy={`${id}-help`} disabled={passed || busy}
           errorLine={failed ? run.line : null}
-          onChange={value => { props.onCode(value); setRun(previous => (previous?.steps?.length || previous?.kind === 'error' || previous?.kind === 'stepCap' ? null : previous)); }}
+          // Any edit clears the last Run: its screen and evidence belong to the program as it was (D2 review).
+          onChange={value => { props.onCode(value); setRun(null); }}
           onRun={() => void doRun()}/>
         <p className="py-tape-line">{firstInput.length ? <>{t.exampleInput}: {firstInput.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</> : t.noInput}</p>
       </div>
@@ -166,7 +167,8 @@ export function CodeTask(props: CodeTaskProps) {
         {!passed && <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => { if (!busy) void check(); }}>{checking ? (loadedOnce ? t.checking : t.loading) : t.check}</button>}
         {!passed && props.canShow && wrong >= 3 && props.onRevealStep && !model && <button type="button" className="trace-btn" aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</button>}
       </div>
-      <div className="pc-run" aria-live="polite">
+      {/* Not a live region: only the running line, alerts and the evidence sentence speak, not both columns after every Run. */}
+      <div className="pc-run">
         {running && <p role="status">{loadedOnce ? t.running : t.loading}</p>}
         {run && !running && (
           <div className="py-run">

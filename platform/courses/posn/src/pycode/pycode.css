@@ -34,3 +34,5 @@
 .pc-hints,.pc-hints>details,.pc-evidence{min-width:0}
 .pc-hints .py-hints{grid-template-columns:minmax(0,1fr)}
 .pc-hints details[open]{padding-bottom:4px}
+/* The skeleton hint wraps its long lines (a ___ plan with comments) so nothing is cut at 390; spaces kept as written. */
+.pc-hints .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}

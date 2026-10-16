@@ -98,7 +98,7 @@ export const posnPy1L2: PyStepsLesson = {
           { en: '17 / 5 = 3.4 (a decimal, not a number of packs); 17 // 5 = 3 full packs', th: '17 / 5 = 3.4 (เป็นทศนิยม ไม่ใช่จำนวนแพ็ก) ส่วน 17 // 5 = 3 แพ็กที่เต็ม' },
           { en: 'lanterns = size × packs + left, so left = 17 − 5 × 3 = 2', th: 'จำนวนโคม = จำนวนต่อแพ็ก × จำนวนแพ็ก + โคมที่เหลือ ดังนั้นโคมที่เหลือ = 17 − 5 × 3 = 2' },
         ] },
-      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'lanterns = input()\nsize = int(input())\npacks = lanterns / size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n', visibleCases: [{ id: 'case-1', input: ['17', '5'], expected: ['3', '2'] }], skeleton: 'lanterns = ___(input())  # check: what kind of value does input() give?\nsize = int(input())\npacks = lanterns ___ size  # check: / gives a decimal; which sign gives whole packs?\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n' },
+      ask: { kind: 'code', mode: 'fix', showHow: 'partial', starter: 'lanterns = input()\nsize = int(input())\npacks = lanterns / size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n', visibleCases: [{ id: 'case-1', input: ['17', '5'], expected: ['3', '2'] }], skeleton: '# check: input() gives text; can text be divided by a number?\nlanterns = ___\nsize = int(input())\n# check: does / give whole packs, or a decimal?\npacks = lanterns ___ size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)\n' },
     },
     {
       // From the old coding lesson posn-pyc1-challenge (its task, partial Show me how and trap idea).

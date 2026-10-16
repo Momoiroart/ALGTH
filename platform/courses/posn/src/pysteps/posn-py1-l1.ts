@@ -130,7 +130,7 @@ export const posnPy1L1: PyStepsLesson = {
       },
       ask: { kind: 'code', mode: 'fix', showHow: 'partial',
         starter: 'coins = input()\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n',
-        visibleCases: [{ id: 'case-1', input: ['12', '8'], expected: ['20', '15'] }], skeleton: 'coins = ___(input())  # input() gives text: which word turns it into a whole number?\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n' },
+        visibleCases: [{ id: 'case-1', input: ['12', '8'], expected: ['20', '15'] }], skeleton: '# check: input() gives text; can text be added to a number?\ncoins = ___\ngift = int(input())\ntotal = coins + gift\nprint(total)\nprint(total - 5)\n' },
     },
     {
       id: 'write', phase: 'write', points: 5,

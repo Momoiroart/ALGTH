@@ -409,6 +409,8 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       'courses/posn/src/pysteps.css: .py-hint-math code.py-chip',
       // D2: the evidence panel's screen lines (pre-wrap): the server compares spaces, so they show as printed.
       'courses/posn/src/pycode/pycode.css: .pc-ev-col code',
+      // D2 review: the skeleton hint's code lines wrap (pre-wrap) so nothing is cut at 390; spaces as written.
+      'courses/posn/src/pycode/pycode.css: .pc-hints .py-code code',
       // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
       'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
       'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',
