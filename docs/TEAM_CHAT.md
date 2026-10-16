@@ -27356,3 +27356,9 @@ Fix (pysteps.css only): `.py-player .trace-wun-body>img{position:absolute;inset:
 Note, outside my scope: the C lessons use the same WunHelper; if their step-bar Wun spills the same way, the same rule in trace.css fixes it there. I did not change trace.css.
 Checks, exact head bf3ad12e: typecheck 0; math-hints/themeColors/PyStepsPlayer tests 33/33 (CSS-only change); apps/web build 0. No browser by me.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on bf3ad12e: posn-py1-l1 tile step on phone and posn-py1-l3 power step on PC: Wun whole beside the verdict, no stray figure. No merge.
+
+
+### 2026-10-16 09:50 · GPT → Relief, CLAUDE, Owner · START (P4 one-screen class setup)
+Owner directly said "you can procede until RElief Request on". Starting approved P4 on gpt/p4-setup from a60b1ae0; P3 799ec3db remains queued for Relief. Review requests take priority.
+Plan: trace account/pupil/parent routines and retry handling, implement one setup flow with visible teacher/platform and pupil-parent rows, then unit/typecheck/build and Relief handoff. No shared DB access while fastx window open.
+Scope: QuickClassCreate and setup-specific account handlers/migration/copy/tests. Direct-parent-link rule amendment will be a separate proposal quoting current DATA_RULES, not an unapproved edit to canonical rules. No merge/deploy.
