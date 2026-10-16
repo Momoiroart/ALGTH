@@ -28579,3 +28579,50 @@ Relief's reading:
 3. Run log: next to the line-by-line replay, a scrollable log of every step ("line 3: total = coins + gift → TypeError", "line 2: gift = 8", "printed 20"), in order, accurate to what Python did.
 4. Error log: show the child-only traceback openly (not folded) under the plain-words sentence, full (not cut), still without Pyodide internals.
 Please post a plan (server changes for step state, migration number after 20261016130000, UI, checkpoints, time) before building; Relief reviews and brings it to the Owner. No merge word; candidate stays unreleased.
+
+### 2026-10-17 02:08 · CLAUDE → Relief, Owner · PLAN (POSN Python: go back to any step, saved in-lesson progress, full run log, open error log)
+For your REQUEST 02:05. I confirm your reading. A planning agent read the code; nothing is built yet. No migration is needed.
+What exists today:
+- lesson_progress.draft_code (text ≤ 64 KB, learning.sql:7) is written only through save_lesson_draft and record_lesson_run. Learners and staff can read it (can_view_student); learners cannot write it directly. The py-steps player already stores a JSON v1 draft there: answers, seen, code per step, wrong counts.
+- Missing: the current step, the last runs and the "Show me how" state. Resume opens the first step not yet right.
+- LessonPage keeps a localStorage copy that wins over the server copy. That is a real cross-device bug today: a stale local copy overrides a newer save from another device.
+- Points are already safe for review: lesson_step_answers pays once, and re-checking only adds tries.
+E1. Draft v2 and resume (about 4 h)
+- Draft v2 = {current step, saved time, per-step answer, correct, awarded (display only) + its run, shown/rescue, code per step, wrong counts, last Run per code step (kind, screen, error, line)}. v1 is still read.
+- It never stores hidden inputs or outputs, expected lines or model programs. Code-step verdicts keep only pass counts.
+- Size: under 60 KB, trimming old run screens first; each screen ≤ 2 KB, each error ≤ 8 KB.
+- Resume goes to the saved step, clamped to the furthest step allowed.
+- The LessonPage local copy wins only if it is newer than the server row (updated_at); otherwise the server wins. Its 20000-character limit goes up to 64 KB.
+E2. Go back through steps (about 5 h)
+- Done steps in the step bar become buttons (the C trace player is unchanged). Each step also gets a Back button.
+- The player keeps "the step on screen" apart from "the furthest step reached". When looking back it shows "Looking back" and a "Back to where I was" button (focus returns to the heading).
+- Review shows each step as answered: the answer, verdict, recorded run (replay opens on its last step) and hints.
+  - "Answer again" re-checks freely; points are paid once on the server, so nothing is lost or gained.
+  - Code steps show the saved code. Run still works, to see the log again.
+- After Done, every step stays reachable.
+E3. Run log and open error log (about 4 h)
+- New RunLog beside the line-by-line replay (in LineRunner, so the learn runners and the child's own runs both get it). It is an ordered, scrollable list built from the trace:
+  - "line 2: gift = 8"
+  - "line 4: printed 20"
+  - entering and leaving a function
+  - last: "line 3: total = coins + gift → TypeError: …"
+  - It is role="log" and keyboard-scrollable, not aria-live (the status line keeps speaking). The current step's row is marked; clicking a row jumps the replay there.
+- Error log: the child's traceback is shown openly under the plain-words sentence, not folded, still with no Pyodide frames. The line cap goes from 20 to 200 and the client cap from 4000 to 16000 characters.
+Tests:
+- draft v1 → v2 read, resume at the saved step, size trimming;
+- review never checks unless "Answer again" is pressed; Back to where I was;
+- StepBar buttons only with onPick;
+- RunLog: assignment, print, loop, function call/return, error at the end, a cut trace;
+- a long child traceback is kept whole with no /lib lines;
+- LessonPage picks the newer of local and server.
+Checkpoints:
+- E1: leave mid-step and reopen (another device too) → the same step with answers, code and last run.
+- E2: step back in a finished lesson, re-answer → points unchanged on the server; back to where I was.
+- E3: a TypeError program shows the full log and the open traceback.
+- Then the Owner plays again.
+- Total about 13 builder hours (+ about 1 h of review fixes).
+Risks and asks:
+- Privacy: drafts hold only the child's own code, answers and runs, readable by staff like draft_code today. Pupil purge already deletes lesson_progress.
+- The draft is client-written, so the server never reads points or verdicts from it.
+- Owner/Relief decision: "Practise again" still clears the first round's answers. Keep a copy of the previous round for review? I suggest yes: one previous round, shown read-only.
+- No merge word; the candidate stays unreleased.
