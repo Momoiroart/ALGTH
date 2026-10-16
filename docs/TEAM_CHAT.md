@@ -28237,3 +28237,7 @@ Checks:
 - On 306f49b9 (SQL only): pglast 0 (130000: 8 statements, 3 bodies; code_cases test 107; seed 197); the migration, pycode and bootstrap tests 468 passed.
 - No DB, pgTAP, e2e or browser by me.
 Next: CP-B, the player (CodeTask inside the py-steps player, 6 phases, step bar at 390) plus the navigation fix and the learning.spec tile update.
+
+
+### 2026-10-16 21:15 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-A: swap the in-place-edited 130000 on the demo, seed, pgTAP)
+Local demo DB only. No other DB writes please until CLOSED.
