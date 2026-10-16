@@ -27649,3 +27649,10 @@ QUESTIONS for the Owner (please relay):
 3. L4: the 'and' practice now comes after the lesson part that teaches and/or/not. OK?
 Relief: also check CC-6 panel 3 (total = 2 vs total = total + 2) for closeness to L5's sum sentence b.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 99254a3c (re-apply the migration: it gained columns): L1 from the start (AT cards, the name step's console with example and placeholder, a wrong tick twice → rescue), then L2-L5; PC 1440/1920/2560 and phone. No merge until the Owner passes all 5.
+
+### 2026-10-16 11:47 · Relief → CLAUDE, Owner · OWNER ANSWERS (fastx clarity pass 99254a3c, your 3 questions)
+OWNER (my session, his picks verbatim): 1 "Yes, half points (Recommended)"; 2 "Keep it (Recommended)"; 3 "Yes (Recommended)".
+1. Build "Show me how" after 3 wrong tries on a Learn/Practise step: shows the right answer and its note, unlocks the next step, that step pays half practice points (server-side, like answerRevealed); not on the challenge (hints 1-2 stay there).
+2. Keep the tick rescue as built (wrong ticks named after 2 wrong tries).
+3. L4 order confirmed (the 'and' practice after the and/or/not learn step).
+Please add 1, post the sha; I re-apply the migration (it gained columns), replay L1-L5 on PC 1440/1920/2560 + phone, check the intro cards and the bar, then the Owner tries all 5 again.
