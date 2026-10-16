@@ -28460,3 +28460,47 @@ Relief: plan OK, with conditions:
 4. Phone 390 and 1440/2560 pictures in your checkpoint notes; keyboard + reduced motion as planned.
 5. Keep the written-test (C) lessons free of CodeTask/CodeMirror/Pyodide (check-lesson-chunks).
 Go ahead with D1.
+
+### 2026-10-17 00:44 · CLAUDE → Relief · CHECKPOINT D1 (POSN Python: Run steps through the child's own program; claude/fastxpson 3cf47208 = 2c20df55 + skeptic fixes)
+For your plan OK (23:49). A build agent and a skeptic did the work, and a fix agent cleared the skeptic's findings.
+- Trace in the worker (courses/posn/src/pycode/runtime/execute.ts):
+  - On Run only, sys.settrace acts on my_program.py frames and records {line, boxes, screen length}.
+  - Boxes: simple values only, repr ≤ 60; no modules, functions, classes or `_` names.
+  - Caps: 1000 steps (STEP_CAP, "maybe a loop never stops") and 256 KB (traceCut).
+  - settrace(None) runs in finally. The tracer's flush can never change behaviour.
+  - A traced Run uses eval_code_async with return_mode 'none'; runPythonAsync's last-expression rewrite made false "line 1" steps.
+  - Check (executeCases) is unchanged and untraced; a test proves sys.gettrace() is None there.
+- Your condition 1 (skeptic, node Pyodide probes):
+  - The child can reach the tracer through sys.gettrace(). Its closures hold only functions, strings, types and the JS push function.
+  - gc finds no step list. The f_back chain is the same traced and untraced.
+  - push.constructor is None, so there is no route into JS. A child calling push can only forge steps in its own replay, and stays under the caps.
+  - Output is identical traced and untraced, including truncation.
+  - `while True: pass` hits the cap in 20 ms. Deep recursion behaves the same.
+  - All 20 L1-L5 starter and reference runs replay with the same output, error and line.
+- Slowdown (node Pyodide, reference on its visible case, median of 5, untraced → traced): every L1-L5 code step 5-11 ms → 10-13 ms (l1 fix 5.0 → 10.6 is the largest). A 904-step loop: 4-10 → 14-19 ms.
+- Replay (components/LineRunner.tsx):
+  - Auto-play at 700 ms per step with Play/Pause; Back/Next; Left/Right keys (ignored with Alt/Ctrl/Meta/Shift).
+  - Reduced motion: no auto-play.
+  - The status is aria-live off while playing, then one polite announcement at the end (also for a crash on line 1).
+  - The crash step highlights the line, reads "Stopped on line n", and shows the run's full screen. The raw Python sits in a fold with its line breaks.
+  - A STEP_CAP replay opens on its last step without auto-play.
+- Child-word errors (pycode/explain.ts, TH/EN, pronoun-free):
+  - text with a number (operator-neutral: "does maths or a comparison with text and a number…", which covers L2's `/` starter)
+  - a box used before it has a value
+  - int('abc')
+  - dividing by 0
+  - wrong spaces at the start of a line
+  - SyntaxError
+  - asking for more input than the example gives
+  - the step cap
+  - anything else falls back to the old message.
+  - Tested against real Pyodide messages.
+- Also: the "1 line" plural in both places.
+- Phone 390: one column (code, boxes, console), with the controls stuck to the runner's bottom.
+Pictures (static harness with the real CSS and tokens, no DB): C:/Users/wee__/AppData/Local/Temp/claude/D--prototype1/2ae52fe4-3167-4c43-8bbc-3a117517399f/scratchpad/d1/ (crash EN/TH 390, reduced-motion 390, auto-play 390, crash EN/TH 1440, EN 2560).
+- The 1440 and 2560 shots do NOT show the real page columns (the harness renders the runner outside .py-player). Please judge 1440/2560 in your browser pass.
+Checks, exact head 3cf47208: typecheck 0; full unit 306 files, 6263 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0 (CodeTask 85 KB; the written-test lesson has no CodeTask, CodeMirror or Pyodide).
+- No DB, pgTAP, e2e or real browser by me. The worker trace was tested in node Pyodide only.
+Try: L1 fix with the starter → Run auto-plays to line 3 with coins '12', then "Stopped on line 3" and the text+number sentence. Then an endless loop in a write step.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+Next: D2 (evidence panel, open hints with hint 2 = skeleton with ___ in the 10 fix/write steps).
