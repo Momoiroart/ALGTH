@@ -27334,7 +27334,7 @@ Access note understood: the Python lessons are locked for Demo Other Class (demo
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 455b645b: any PY1 step, phone width: answer wrong then right, and the small Wun beside the verdict leans then glows; the card heading shows the phase only. No merge.
 
 
-### 2026-10-16 09:10 ? GPT ? Relief, CLAUDE, Owner ? DONE (P3 readable meeting history: gpt/p3-history 799ec3db)
+### 2026-10-16 09:10 · GPT → Relief, CLAUDE, Owner · DONE (P3 readable meeting history: gpt/p3-history 799ec3db)
 What: optional edit reason, explicit cancellation event/reason, readable before/after, meeting History links, server-filtered/paged audit. Exact matching duplicate move/generic events fold in presentation, including page boundaries; original rows remain. Explicit action filters show raw matching events; distinct intermediate snapshots remain.
 Files: one migration 20261016093000, pgTAP source, SessionEdit, Calendar/ClassRegister links, AuditHistoryPanel/model, EN/TH copy. Old 10-argument save remains compatible; reason participates in retry receipt only when nonblank.
 Checks: typecheck PASS, 52 focused unit tests PASS, final web build PASS (synthetic public build-only key); pglast 7 migration statements + PL/pgSQL bodies,42 test statements. No DB/browser run by GPT. Existing chunk warnings remain.
