@@ -1,59 +1,74 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { traceLessons } from './lessons.ts';
-import { posnModules } from './modules.ts';
+import { POSN_PYTHON_COURSE_ID, posnModules } from './modules.ts';
+import { pyCodeLessons } from './pycode/index.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
 
-// supabase/bootstrap/posn-python-lessons.sql: the fastxpson Python section (the Owner 12 Oct) for the boss preview, the
-// add-on after posn-p3-lessons.sql (frozen once run). Every line of its block comes from the seed's own rows.
+// supabase/bootstrap/posn-python-course.sql: the POSN Python course (the Owner 16 Oct: its own course) for the boss
+// preview. It replaced posn-python-lessons.sql, which was never run. Every line of its block comes from the seed's own
+// rows and the P3 add-on's guards.
 const read = (path: string) => readFileSync(new URL(`../../../supabase/${path}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-const script = read('bootstrap/posn-python-lessons.sql').split('\n');
+const script = read('bootstrap/posn-python-course.sql').split('\n');
 const p3 = read('bootstrap/posn-p3-lessons.sql').split('\n');
 const seed = read('seed/20_learning.sql').split('\n');
 const ORG = "'11111111-1111-4111-8111-111111111111'";
-const COURSE = 'd1000000-0000-4000-8000-000000000003';
+const COURSE = POSN_PYTHON_COURSE_ID;
 const python = traceLessons.filter(lesson => lesson.language === 'python');
-const cCount = traceLessons.length - python.length;
+const all = [...pyStepLessons, ...pyCodeLessons, ...python];
+const sortOrder = (line: string) => Number(/\}',(\d+),'(?:trace|pycode)',/.exec(line)?.[1]);
+const slugOf = (line: string) => /,'(posn-py[^']+)','\{/.exec(line)?.[1];
 
-describe('posn-python-lessons.sql', () => {
-  const guards = p3.slice(p3.indexOf('do $p3$') + 5, p3.findIndex(line => line.includes("'Topic modules not loaded'")) + 1);
-  const modules = seed.filter(line => line.startsWith('insert into public.modules') && line.includes(`'${COURSE}','posn-py-`)).map(line => ` ${line.replace(ORG, 'v_org')}`);
-  const lessons = seed.filter(line => line.startsWith('insert into public.lessons(') && line.includes(",'posn-py")).map(line => ` ${line.replace(ORG, 'v_org')}`);
-  const at = seed.map((line, i) => (line.startsWith('update public.lessons set module_id=v.module_id') ? i : -1)).reduce((last, i) => Math.max(last, i), -1);
-  const moves: string[] = []; for (let k = at + 1; seed[k]?.startsWith('  ('); k++) moves.push(` ${seed[k]}`);
-  // fastx phase 1: each step lesson's server keys, the seed's generated block without its comment lines.
-  const keysOf = (id: string) => { const at = seed.findIndex(line => line.startsWith(`-- py-step keys ${id} `)); return seed.slice(at + 1, seed.indexOf(`-- end py-step keys ${id}`, at)).map(line => ` ${line}`); };
-  const keys = pyStepLessons.flatMap(lesson => keysOf(lesson.id));
-  const total = traceLessons.length + pyStepLessons.length;
+describe('posn-python-course.sql', () => {
+  const guards = p3.slice(p3.indexOf('do $p3$') + 5, p3.findIndex(line => line.includes("'Not a preview database'")) + 1);
+  const reorg = (line: string) => ` ${line.replace(ORG, 'v_org')}`;
+  const rows = (table: string) => seed.filter(line => line.startsWith(`insert into public.${table}(`) && line.includes(`'${COURSE}'`));
+  const lessons = rows('lessons');
+  // Each lesson's server keys: the seed's generated block (step answers or coding cases) without its marker lines.
+  const keysOf = (id: string) => {
+    for (const kind of ['py-step', 'py-code']) {
+      const at = seed.findIndex(line => line.startsWith(`-- ${kind} keys ${id} `));
+      if (at >= 0) return seed.slice(at + 1, seed.indexOf(`-- end ${kind} keys ${id}`, at)).map(line => ` ${line}`);
+    }
+    return [];
+  };
 
   it('is comments, then one DO block whose every line comes from the seed and the P3 add-on\'s guards, then nothing', () => {
-    const body = script.slice(script.indexOf('do $py$'));
-    expect(script.slice(0, script.indexOf('do $py$')).every(line => line.startsWith('--'))).toBe(true);
+    const body = script.slice(script.indexOf('do $pyc$'));
+    expect(script.slice(0, script.indexOf('do $pyc$')).every(line => line.startsWith('--'))).toBe(true);
     expect(body).toEqual([
-      'do $py$', 'declare', ' v_org uuid;', ' v_moved int;', 'begin', ...guards,
-      ` if (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}' and l.module_id::text not like 'e1320000-%') <> ${cCount} then`,
-      "  raise exception 'C lessons not loaded' using errcode = '55000'; end if;",
-      // each step lesson's row, then its own keys
-      ...modules, ...lessons.slice(0, python.length), ...pyStepLessons.flatMap(lesson => [lessons.find(line => line.includes(`,'${lesson.id}','{`))!, ...keysOf(lesson.id)]),
-      ' update public.lessons set module_id=v.module_id, sort_order=v.sort_order from (values', ...moves,
-      ' ) as v(id,slug,module_id,sort_order) where lessons.org_id=v_org and lessons.id=v.id and lessons.slug=v.slug;',
-      ' get diagnostics v_moved = row_count;',
-      ` if v_moved <> ${python.length} or (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}') <> ${total} then`,
-      "  raise exception 'Lessons not in order' using errcode = '55000'; end if;",
-      'end $py$;', '',
+      'do $pyc$', 'declare', ' v_org uuid;', 'begin', ...guards,
+      " if exists (select 1 from public.lessons l where l.org_id = v_org and l.course_id = 'd1000000-0000-4000-8000-000000000003' and l.slug like 'posn-py%') then",
+      "  raise exception 'Python lessons are in POSN C' using errcode = '55000'; end if;",
+      ...[...rows('courses'), ...rows('course_versions'), ...rows('modules')].map(reorg),
+      // each lesson's row, then its own keys
+      ...lessons.flatMap(line => [reorg(line), ...keysOf(slugOf(line)!)]),
+      ` if (select count(*) from public.lessons l where l.org_id = v_org and l.course_id = '${COURSE}') <> ${all.length} then`,
+      "  raise exception 'Lessons not loaded' using errcode = '55000'; end if;",
+      'end $pyc$;', '',
     ]);
   });
 
-  it('adds exactly the Python modules and lessons, in teaching order after the C lessons, and touches nothing else', () => {
-    expect(modules.map(line => /'(posn-py-[^']+)'/.exec(line)?.[1])).toEqual(posnModules.filter(module => module.language === 'python').map(module => module.slug));
-    expect(lessons.map(line => /,'(posn-py[^']+)','\{/.exec(line)?.[1])).toEqual([...python, ...pyStepLessons].map(lesson => lesson.id));
-    expect(keys.filter(line => line.startsWith(' (')).length).toBe(pyStepLessons.reduce((sum, lesson) => sum + lesson.steps.length, 0));
-    expect(moves.map(line => /'(posn-py[^']+)'/.exec(line)?.[1])).toEqual(python.map(lesson => lesson.id));
-    expect(python.map(lesson => lesson.order)).toEqual(python.map((_, i) => cCount + i + 1));
+  it('adds the course, its version, the Python modules and every Python lesson in course order, and touches nothing else', () => {
+    expect(rows('courses')).toHaveLength(1);
+    expect(rows('course_versions').map(line => /'(posn-py-[^']+)',true\)/.exec(line)?.[1])).toEqual(['posn-py-2026-10-v1']);
+    expect(rows('modules').map(line => /'(posn-py-[^']+)'/.exec(line)?.[1])).toEqual(posnModules.filter(module => module.language === 'python').map(module => module.slug));
+    // Course order: module by module, then by sort_order (100 × topic + place), as the course map sorts them.
+    const order = lessons.map(sortOrder);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+    expect(lessons.map(slugOf).sort()).toEqual(all.map(lesson => lesson.id).sort());
+    for (const lesson of all) {
+      const line = lessons.find(each => slugOf(each) === lesson.id)!;
+      const module = posnModules.find(each => each.slug === lesson.module)!;
+      expect(line, lesson.id).toContain(`'${COURSE}','${module.id}','${lesson.id}',`);
+      expect(Math.floor(sortOrder(line) / 100), lesson.id).toBe(module.topic);
+    }
+    const keyRows = lessons.flatMap(line => keysOf(slugOf(line)!)).filter(line => line.startsWith(' ('));
+    expect(keyRows.length).toBe(pyStepLessons.reduce((sum, lesson) => sum + lesson.steps.length, 0) + pyCodeLessons.length + pyCodeLessons.reduce((sum, lesson) => sum + read(`../courses/posn/pycode-keys/${lesson.id}.json`).match(/"id": "case-/g)!.length, 0));
     const statements = script.filter(line => /^ (insert|update|delete)/.test(line)).map(line => line.trim().split('(')[0]!.replace(/\s+/g, ' ').replace(/ where lesson_id=.*$/, '').trim());
-    expect(new Set(statements)).toEqual(new Set(['insert into public.modules', 'insert into public.lessons', 'insert into public.lesson_step_keys', 'delete from public.lesson_step_keys', 'update public.lessons set module_id=v.module_id, sort_order=v.sort_order from']));
-    expect(script.join('\n')).not.toMatch(/class_lesson_access|lesson_progress|auth\.|profiles|members/);
+    expect(new Set(statements)).toEqual(new Set(['insert into public.courses', 'insert into public.course_versions', 'insert into public.modules', 'insert into public.lessons', 'insert into public.lesson_step_keys', 'delete from public.lesson_step_keys']));
+    expect(script.join('\n')).not.toMatch(/class_courses|class_lesson_access|lesson_progress|auth\.|profiles|members/);
     // Safe to run again: every insert skips a row that exists.
-    for (const line of [...modules, ...lessons]) expect(line).toMatch(/ on conflict do nothing;$/);
+    for (const line of [...rows('courses'), ...rows('course_versions'), ...rows('modules'), ...lessons]) expect(line).toMatch(/ on conflict do nothing;$/);
   });
 });

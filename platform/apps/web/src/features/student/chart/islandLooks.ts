@@ -9,12 +9,13 @@ import type { LearningScene } from './learningScenes';
 /** The islands drawn for one stop, a colour wash over them (a new course's own colour), and its flag. */
 export type IslandLook = { models: readonly ModelName[]; tint?: string; flag: string };
 
-/** The exam list's families, first match wins (course slugs, lower case). */
+/** The exam list's families, first match wins (course slugs, lower case). POSN Python (posn-python) is Python's family,
+ * so Python comes before POSN; HKICO Python stays HKICO's. */
 const COURSES: readonly { match: RegExp; look: IslandLook }[] = [
   { match: /posn.*(practi|prac\b)|practical/, look: { models: ['train', 'garden'], flag: '#e0673a' } },
-  { match: /posn|olymp|สอวน/, look: { models: ['meadow', 'garden', 'train'], flag: '#d9a441' } },
   { match: /hkico|scratch|blockly/, look: { models: ['meadow', 'beacon', 'dock'], tint: '#f4b26a', flag: '#f08c3a' } },
   { match: /python|fastxpson/, look: { models: ['garden', 'dock'], tint: '#7fb2ee', flag: '#3b6fd8' } },
+  { match: /posn|olymp|สอวน/, look: { models: ['meadow', 'garden', 'train'], flag: '#d9a441' } },
   { match: /luau|roblox/, look: { models: ['dock', 'beacon'], flag: '#3f8fd4' } },
 ];
 /** Colours and islands a course or module without its own look picks from. */

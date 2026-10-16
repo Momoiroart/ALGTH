@@ -1,0 +1,37 @@
+{
+ "python": "3.14.6",
+ "cases": {
+  "case-1": {
+   "out": "1 1 1 1\n",
+   "error": null
+  },
+  "case-2": {
+   "out": "0 0 0 0\n",
+   "error": null
+  },
+  "case-3": {
+   "out": "0 0 0 59\n",
+   "error": null
+  },
+  "case-4": {
+   "out": "0 0 1 0\n",
+   "error": null
+  },
+  "case-5": {
+   "out": "0 1 0 0\n",
+   "error": null
+  },
+  "case-6": {
+   "out": "0 23 59 59\n",
+   "error": null
+  },
+  "case-7": {
+   "out": "1 0 0 0\n",
+   "error": null
+  },
+  "case-8": {
+   "out": "11574 1 46 40\n",
+   "error": null
+  }
+ }
+}

@@ -1,5 +1,6 @@
 // Lightweight course facts for the platform shell (no lesson text, traces or React).
-// The database stores the same version string on every POSN lesson (lessons.content_version);
+// The database stores the same version string on every POSN lesson (lessons.content_version), in POSN C and in the
+// POSN Python course (the Owner 16 Oct: its own course; its course version is posn-py-2026-10-v1, its lessons keep this);
 // the course map only offers lessons whose version and slug this build ships.
 export const POSN_CONTENT_VERSION = 'posn-2026-09-v1';
 export const lessonSlugs: ReadonlySet<string> = new Set([
@@ -17,6 +18,10 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-py1-l4',
   'posn-py1-l3',
   'posn-py1-l5',
+  // POSN Python B4: the coding lessons (pycode/index.ts pyCodeLessons).
+  'posn-pyc1-fix1',
+  'posn-pyc1-write1',
+  'posn-pyc1-challenge',
 ]);
 
 /**

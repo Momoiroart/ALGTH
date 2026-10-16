@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { traceLessons as allLessons } from './lessons.ts';
 
 // The P3 add-on (frozen once the Owner ran it on the preview) holds the C lessons; the fastxpson Python section has its
-// own add-on (posn-python-lessons.sql).
+// own course and add-on (posn-python-course.sql).
 const traceLessons = allLessons.filter(lesson => !lesson.language);
 import { posnModules } from './modules.ts';
 

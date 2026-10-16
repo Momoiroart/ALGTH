@@ -7,8 +7,14 @@
 import type { Topic } from './coverage.ts';
 import type { Copy } from './types.ts';
 
+/** POSN C (the C topic modules) and POSN Python, its own course since the Owner's 16 Oct decision. */
+export const POSN_COURSE_ID = 'd1000000-0000-4000-8000-000000000003';
+export const POSN_PYTHON_COURSE_ID = 'd1000000-0000-4000-8000-000000000004';
+
 export interface PosnModule { topic: Topic; id: string; slug: string; sortOrder: number; title: Copy;
-  /** The fastxpson Python section (the Owner 12 Oct: its own section): ids e1320000-…-N and sort_order 200 + 10 × N. */
+  /** A module of the POSN Python course (POSN_PYTHON_COURSE_ID; the Owner 16 Oct): ids e1400000-…-N and sort_order
+   * 200 + 10 × N. Its lessons' sort_order is 100 × N + their place in the module, so a module can grow without
+   * renumbering the next one. */
   language?: 'python' }
 
 const topicModule = (topic: Topic, slug: string, en: string, th: string): PosnModule => ({
@@ -16,15 +22,16 @@ const topicModule = (topic: Topic, slug: string, en: string, th: string): PosnMo
 });
 
 const pythonModule = (topic: Topic, slug: string, en: string, th: string): PosnModule => ({
-  topic, id: `e1320000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 200 + 10 * topic, title: { en, th }, language: 'python',
+  topic, id: `e1400000-0000-4000-8000-00000000000${topic}`, slug, sortOrder: 200 + 10 * topic, title: { en, th }, language: 'python',
 });
 
-/** The topic modules that have lessons, in course order: the C modules, then the fastxpson Python section. */
+/** The topic modules that have lessons, in course order: the C modules (POSN C), then the POSN Python course's. */
 export const posnModules: readonly PosnModule[] = [
   topicModule(4, 'posn-loops', 'POSN · Loops', 'สอวน. · ลูป'),
   topicModule(5, 'posn-nested-loops', 'POSN · Nested loops and patterns', 'สอวน. · ลูปซ้อนและรูปแบบ'),
   topicModule(6, 'posn-arrays-strings', 'POSN · Arrays and strings', 'สอวน. · อาร์เรย์และสตริง'),
   pythonModule(1, 'posn-py-values', 'POSN Python · Variables and input/output', 'สอวน. Python · ตัวแปรและการรับส่งข้อมูล'),
+  pythonModule(2, 'posn-py-operators', 'POSN Python · Operators and expressions', 'สอวน. Python · ตัวดำเนินการและนิพจน์'),
   pythonModule(4, 'posn-py-loops', 'POSN Python · Loops', 'สอวน. Python · ลูป'),
 ];
 

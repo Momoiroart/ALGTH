@@ -1,0 +1,15 @@
+{
+ "lessonUuid": "f1410000-0000-4000-8000-000000000103",
+ "reference": "lanterns = int(input())\nsize = int(input())\npacks = lanterns // size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)",
+ "how": "lanterns = int(input())\nsize = int(input())\npacks = lanterns // size\nleft = lanterns - packs * size\nprint(packs)\nprint(left)",
+ "cases": [
+  { "id": "case-1", "input": ["17", "5"], "visible": true, "points": 2 },
+  { "id": "case-2", "input": ["20", "5"], "points": 2 },
+  { "id": "case-3", "input": ["3", "5"], "points": 2 },
+  { "id": "case-4", "input": ["0", "4"], "points": 2 },
+  { "id": "case-5", "input": ["100", "7"], "points": 2 },
+  { "id": "case-6", "input": ["9", "1"], "points": 2 },
+  { "id": "case-7", "input": ["999", "10"], "points": 2 },
+  { "id": "case-8", "input": ["6", "6"], "points": 2 }
+ ]
+}

@@ -28,6 +28,9 @@ export interface PyCodeLesson {
   recap: Copy;
   notePrompt: Copy;
   trap?: TrapCard;
+  /** "Show me how" (the Owner 16 Oct): the full model program in a lesson that brings a new idea (the default); 'partial'
+   * in one that practises known ideas: a plan and the key lines only, still half points (pycode-build.ts). */
+  showHow?: 'partial';
   /** An answer-type demo id (pycode/intros.ts); default AT-8 for fix, AT-7 for write. */
   intro?: string;
 }

@@ -253,8 +253,8 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
           </div>
           {model && (
             <div className="pc-model">
-              <h4>{t.modelTitle}</h4>
-              <CodeBlock code={model.lines.join('\n')} label={t.modelTitle}/>
+              <h4>{lesson.showHow === 'partial' ? t.modelPlanTitle : t.modelTitle}</h4>
+              <CodeBlock code={model.lines.join('\n')} label={lesson.showHow === 'partial' ? t.modelPlanTitle : t.modelTitle}/>
               <p className="py-shown">{t.modelPoints}{model.awarded > 0 && <> · {fill(t.shownPoints, { n: model.awarded })}</>}</p>
             </div>
           )}

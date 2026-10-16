@@ -17,7 +17,7 @@ export const pyCodeCopy = {
     caseLine: 'line {n} of the screen is the first one that is different', caseLines: 'the screen should show {k} lines',
     allRight: 'Every test is right, {learner}!', allRightPlain: 'Every test is right!', someWrong: '{x} of {y} tests are right. Look at the ones that are not right yet.',
     caseError: 'Your program could not finish this test', nudgeCode: "Run your program and compare the screen with what the task asks for, one line at a time. Check where the input goes into a box.",
-    modelTitle: 'One way to write it', modelPoints: 'This lesson gives half its points for this part.',
+    modelTitle: 'One way to write it', modelPlanTitle: 'A plan and the key lines', modelPoints: 'This lesson gives half its points for this part.',
   },
   th: {
     ...pyCopy.th,
@@ -32,7 +32,7 @@ export const pyCodeCopy = {
     caseLine: 'บรรทัดที่ {n} บนจอเป็นบรรทัดแรกที่ไม่ตรง', caseLines: 'จอควรขึ้น {k} บรรทัด',
     allRight: 'ถูกทุกชุดเลย {learner}!', allRightPlain: 'ถูกทุกชุดเลย!', someWrong: 'ถูก {x} จาก {y} ชุด ลองดูชุดที่ยังไม่ถูก',
     caseError: 'โปรแกรมทำชุดนี้ไม่จบ', nudgeCode: "กดรันแล้วเทียบสิ่งที่ขึ้นบนจอกับสิ่งที่โจทย์ต้องการทีละบรรทัด ดูว่าสิ่งที่ป้อนเข้าไปอยู่ในกล่องไหน",
-    modelTitle: 'ตัวอย่างวิธีเขียน', modelPoints: 'ส่วนนี้ของบทเรียนได้คะแนนครึ่งหนึ่ง',
+    modelTitle: 'ตัวอย่างวิธีเขียน', modelPlanTitle: 'แผนการเขียนและบรรทัดสำคัญ', modelPoints: 'ส่วนนี้ของบทเรียนได้คะแนนครึ่งหนึ่ง',
   },
 };
 export type PyCodeCopy = typeof pyCodeCopy.en;

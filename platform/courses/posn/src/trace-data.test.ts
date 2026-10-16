@@ -5,12 +5,13 @@ import { buildTrace, lf, readEvidence, traceBytes } from '../scripts/trace-build
 import { boxProblems, numberAnswer } from './box.ts';
 import { lessonSlugs } from './catalog.ts';
 import { pyStepLessons } from './pysteps/lessons.ts';
+import { pyCodeLessons } from './pycode/index.ts';
 import { conditionProblems } from './conditions.ts';
 import { narrationCopy, traceCopy } from './copy.ts';
 import { gridProblems, productProblems } from './grid.ts';
 import { loopEnd } from './jumps.ts';
 import { traceLessons } from './lessons.ts';
-import { posnModules } from './modules.ts';
+import { POSN_COURSE_ID, POSN_PYTHON_COURSE_ID, posnModules } from './modules.ts';
 import { narrate } from './narrate.ts';
 import { answerChecks, answerFacts, expectedSets } from './sets.ts';
 import { deriveRounds, fill, holds, lessonLines, lines, MAX_TRACE_BYTES, MAX_TRACE_STEPS, states, traceFacts } from './trace-core.ts';
@@ -108,7 +109,8 @@ for (const lesson of traceLessons) {
     const meta = metadata.find(row => row.id === lesson.id)!;
     it('check ids = lesson-metadata.json = the seed row’s check_ids; the seed row is kind trace with the version and title', () => {
       expect(meta.checkIds).toEqual(ids);
-      expect(meta.courseId).toBe('posn');
+      // A Python lesson is in the POSN Python course (the Owner 16 Oct), every other in POSN C.
+      expect(meta.courseId).toBe(lesson.language === 'python' ? 'posn-python' : 'posn');
       expect(meta.title).toEqual(lesson.title);
       const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${lesson.id}',`))!;
       expect(row).toContain(`'${JSON.stringify(ids)}'`);
@@ -122,7 +124,7 @@ for (const lesson of traceLessons) {
       expect(module, lesson.module).toBeDefined();
       expect([meta.module, meta.order]).toEqual([lesson.module, lesson.order]);
       const row = seed.split('\n').find(line => line.startsWith('insert into public.lessons') && line.includes(`,'${lesson.id}',`))!;
-      expect(row).toContain(`'d1000000-0000-4000-8000-000000000003','${module.id}','${lesson.id}',`);
+      expect(row).toContain(`'${lesson.language === 'python' ? POSN_PYTHON_COURSE_ID : POSN_COURSE_ID}','${module.id}','${lesson.id}',`);
       expect(Number(row.match(new RegExp(`,(\\d+),'trace',\\d+,'${meta.contentVersion}'`))?.[1])).toBe(lesson.order);
       // The idempotent P2 move runs on every seed: a stale module or number there would silently undo a later change
       // of the inserts.
@@ -255,7 +257,7 @@ describe('player copy', () => {
       for (const text of texts) expect(`${key}: ${text}`).toMatch(THAI);
     }
   });
-  it('catalog slugs are exactly the shipped lessons', () => expect([...lessonSlugs].sort()).toEqual([...traceLessons, ...pyStepLessons].map(lesson => lesson.id).sort()));
+  it('catalog slugs are exactly the shipped lessons', () => expect([...lessonSlugs].sort()).toEqual([...traceLessons, ...pyStepLessons, ...pyCodeLessons].map(lesson => lesson.id).sort()));
   it('every printed line fits the code box’s cap in trace.css, so no line of a question is cut at 1440 px', () => {
     const cap = Number(/\.trace-code-lines\{[^}]*max-width:calc\((\d+)ch \+ 72px\)/.exec(read('src/trace.css'))?.[1]);
     expect(cap).toBeGreaterThan(0);

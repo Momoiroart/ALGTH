@@ -8,7 +8,7 @@
 //                                          cases only) and a non-gate 'how' (right_lines = the model program)
 // Checks: case ids case-<n>, unique, at most 50; the bundle's visible cases are exactly the keys' visible cases; the
 // reference passes every case without an error and inside REFERENCE_MS of CPython time per case; the model program
-// prints the same; the starter (fix or write mode) fails at least one case; the bundle carries no hidden input and no expected output (codeLessonProblems, also run by pycode.test.ts).
+// prints the same (a lesson with showHow 'partial' shows a plan and key lines instead, which must NOT pass every case); the starter (fix or write mode) fails at least one case; the bundle carries no hidden input and no expected output (codeLessonProblems, also run by pycode.test.ts).
 // Run:  node --experimental-strip-types scripts/pycode-build.ts <id>   (from courses/posn)
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -77,17 +77,22 @@ export function codeLessonProblems(lesson: PyCodeLesson, keys: CodeKeys, outputs
   if (JSON.stringify(visible) !== JSON.stringify(lesson.visibleCases.map(each => ({ id: each.id, input: [...each.input] })))) problems.push('the bundle\'s visible cases must be exactly the keys\' visible cases (ids and inputs, in order)');
   if (keys.how.split('\n').length > 200) problems.push('the model program is over 200 lines');
   let starterFails = false;
+  const partial = lesson.showHow === 'partial';
+  let howPasses = 0;
   for (const each of keys.cases) {
     const expected = outputs[each.id];
     if (!expected) { problems.push(`${each.id}: not run`); continue; }
     if (expected.error) problems.push(`${each.id}: the reference stops with ${expected.error}`);
     if ((expected.ms ?? 0) > REFERENCE_MS) problems.push(`${each.id}: the reference takes ${expected.ms} ms in CPython (over ${REFERENCE_MS} ms)`);
     const how = run(keys.how, each.input);
-    if (!passes(how, expected)) problems.push(`${each.id}: the model program prints something else`);
-    if ((how.ms ?? 0) > REFERENCE_MS) problems.push(`${each.id}: the model program takes ${how.ms} ms in CPython (over ${REFERENCE_MS} ms)`);
+    if (passes(how, expected)) howPasses++;
+    else if (!partial) problems.push(`${each.id}: the model program prints something else`);
+    if (!partial && (how.ms ?? 0) > REFERENCE_MS) problems.push(`${each.id}: the model program takes ${how.ms} ms in CPython (over ${REFERENCE_MS} ms)`);
     if (!passes(run(lesson.starter, each.input), expected)) starterFails = true;
   }
   if (!starterFails) problems.push('the starter must fail at least one case');
+  // A partial "Show me how" is a plan and key lines: it must not be the whole working program.
+  if (partial && keys.cases.length && howPasses === keys.cases.length) problems.push('a partial "Show me how" passes every case: show a plan and key lines only');
   // shortcut: a one-line output under 6 characters ("5") is not checked (prose says such numbers); a multi-line or
   // longer output is. Upgrade if a lesson's answer is a short word the prose could give away.
   for (const each of keys.cases) {

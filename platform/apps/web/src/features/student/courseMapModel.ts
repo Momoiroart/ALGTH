@@ -51,6 +51,8 @@ export function learnsElsewhere(map: Pick<CourseMap, 'classes' | 'elsewhere' | '
 const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> = {
   luau: { version: luauVersion, slugs: luauSlugs },
   posn: { version: posnVersion, slugs: posnSlugs },
+  // POSN Python (the Owner 16 Oct: its own course): its lessons carry POSN's content version and ship in the POSN package.
+  'posn-python': { version: posnVersion, slugs: posnSlugs },
 };
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
   const course = shipped[row.course_slug];

@@ -4,7 +4,7 @@ import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { paperUnits, posnModules as allModules } from './modules.ts';
 
 // The P2 snapshot (run on the preview, frozen) holds the three C topic modules; the fastxpson Python section has its
-// own add-on (posn-python-lessons.sql).
+// own course and add-on (posn-python-course.sql).
 const posnModules = allModules.filter(module => !module.language);
 
 // The hosted add-on for P2 (supabase/bootstrap/posn-topic-modules.sql). It must give a database loaded by content.sql
