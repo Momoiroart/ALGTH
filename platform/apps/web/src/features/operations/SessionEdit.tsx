@@ -15,6 +15,7 @@ import { sessionTeacherOptions, teacherOptionText } from './classFacts';
 import { isDefiniteBatchFailure, parseBatchPreview, type BatchPreview, type MixedPayChoice } from './irregularBookingModel';
 import { friendlyError, invalidateCalendarQueries, rpc, useOpsCopy, type OpsData, type Row } from './useOps';
 import './session-edit.css';
+import { historyCopy } from './auditHistory';
 
 export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocked }: {
   session: Row; data: OpsData; disabled: boolean; cutover?: string; onSaved: () => void; onLocked: (value: boolean) => void;
@@ -122,7 +123,7 @@ export function SessionEdit({ session, data, disabled, cutover, onSaved, onLocke
       <summary>{copy.overlapOptions}</summary>
       <label className="ops-check"><input type="checkbox" name="shareRoom" checked={share} onChange={e => setShare(e.target.checked)} />{bc.shareRoom}</label><p className="ops-muted">{copy.sharingHelp}</p>
       <label className="ops-field">{bc.mixedTitle}<select name="mixedPay" value={mode} onChange={e => setMode(e.target.value as MixedPayChoice)}>{Object.entries(bc.mixedOptions).filter(([value]) => !(session.mixed_group_id && value === '')).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><p className="ops-muted">{bc.mixedHelp}</p>
-    </details><label className="ops-field">{copy.changeReason}<textarea name="changeReason" maxLength={500} value={reason} onChange={e => setReason(e.target.value)} /></label><p className="ops-muted">{copy.changeReasonHelp}</p></fieldset>
+    </details><label className="ops-field">{copy.changeReason}<textarea name="changeReason" maxLength={500} aria-describedby={`${id}-reason-help`} value={reason} onChange={e => setReason(e.target.value)} /></label><p id={`${id}-reason-help`} className="ops-muted">{copy.changeReasonHelp} {historyCopy(locale).reasonLimit} {historyCopy(locale).noNames}</p></fieldset>
     <div id={`${id}-feedback`} ref={feedback} tabIndex={-1} className="session-edit-feedback" aria-live="polite">
       {error && <p role="alert" className="ops-flag">{error}</p>}
       {prepared && <><h4>{copy.stepReview}</h4><p><strong>{prepared.preview.issues.length ? bc.unknownIssue : copy.ready}</strong></p><p>{copy.preview}</p>

@@ -7,7 +7,18 @@ import { getSupabaseClient } from '../../lib/backend-client';
 
 export type HistoryData = { profiles: Row[]; rooms: Row[] };
 export const historyCopy = (locale: 'en' | 'th') => locale === 'en' ? historyEn : historyTh;
-export const auditActionLabels = (locale: 'en' | 'th'): Record<string,string> => ({ ...(locale === 'en' ? classRegisterEn : classRegisterTh).events, ...historyCopy(locale).actions });
+export const auditActionLabels = (locale: 'en' | 'th'): Record<string,string> => {
+  const copy = locale === 'en' ? classRegisterEn : classRegisterTh;
+  return { insert: copy.eventCreated, update: copy.eventUpdated, delete: copy.eventRemoved, ...copy.events, ...historyCopy(locale).actions };
+};
+export const auditEntityLabel = (entity: string, locale: 'en' | 'th') => (historyCopy(locale).entities as Record<string,string>)[entity] ?? entity;
+export function auditMeetingTitle(sessionId: string, data: HistoryData & { sessions: Row[]; classes: Row[] }, locale: 'en' | 'th') {
+  const session = data.sessions.find(row => row.id === sessionId);
+  if (!session) return historyCopy(locale).meetingUnavailable;
+  const cls = data.classes.find(row => row.id === session.class_id);
+  const when = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(session.starts_at));
+  return [cls?.name ?? historyCopy(locale).entities.sessions, when, data.profiles.find(row => row.id === session.teacher_id)?.display_name, data.rooms.find(row => row.id === session.room_id)?.name].filter(Boolean).join(' · ');
+}
 export const auditActionLabel = (action: string, locale: 'en' | 'th') => auditActionLabels(locale)[action] ?? action;
 export function readableAuditEvent(event: Row, data: HistoryData, locale: 'en' | 'th') {
   const copy = historyCopy(locale), detail = event.detail ?? {};
@@ -24,11 +35,13 @@ export function readableAuditEvent(event: Row, data: HistoryData, locale: 'en' |
     return String(item);
   };
   const changes: { label: string; before: string; after: string }[] = [];
-  if (event.action === 'session.rescheduled' && typeof before === 'string' && typeof after === 'string') {
+  if (['session.rescheduled','session.moved'].includes(event.action) && typeof before === 'string' && typeof after === 'string') {
     changes.push({ label: copy.fields.starts_at, before: value('starts_at', before), after: value('starts_at', after) });
   } else if (before && after && typeof before === 'object' && typeof after === 'object') {
     for (const [key, label] of Object.entries(copy.fields)) if (key in before && key in after && before[key] !== after[key]) changes.push({ label, before: value(key,before[key]), after: value(key,after[key]) });
-  }
+  } else if (after && typeof after === 'object') {
+    for (const [key,label] of Object.entries(copy.fields)) if (key in after) changes.push({label,before:copy.unknown,after:value(key,after[key])});
+  } else if (typeof before === 'string' || typeof after === 'string') changes.push({label:copy.fields.status,before:value('status',before),after:value('status',after)});
   return { title: auditActionLabel(event.action, locale), reason: typeof detail.reason === 'string' && detail.reason.trim() ? detail.reason : null, changes };
 }
 

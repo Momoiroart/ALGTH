@@ -1,8 +1,27 @@
 import { describe,expect,it } from 'vitest';
-import { dedupeAuditEvents, loadAuditPage, readableAuditEvent, validAuditFilters, type AuditFilters } from './auditHistory';
+import { auditActionLabel, auditEntityLabel, auditMeetingTitle, dedupeAuditEvents, loadAuditPage, readableAuditEvent, validAuditFilters, type AuditFilters } from './auditHistory';
 const filters: AuditFilters = { action:'',actor:'',from:'',to:'',session:'' };
 const data = { profiles:[{id:'t1',display_name:'Teacher One'},{id:'t2',display_name:'Teacher Two'}],rooms:[{id:'r1',name:'SY1'},{id:'r2',name:'SY2'}] };
 describe('readable audit events',() => {
+  it('localizes generic actions and entity context, and shows generic meeting snapshot facts',() => {
+    expect(auditActionLabel('update','en')).toBe('Updated');
+    expect(auditActionLabel('update','th')).not.toBe('update');
+    expect(auditEntityLabel('pay_rates','th')).toBe('อัตราค่าสอน');
+    const event = readableAuditEvent({action:'update',entity:'sessions',detail:{after:{status:'cancelled',starts_at:'2026-10-16T06:00:00Z'}}},data,'en');
+    expect(event.changes.find(change => change.label==='Status')?.after).toBe('Cancelled');
+    expect(event.changes.find(change => change.label==='Start')?.after).toContain('13:00');
+  });
+  it('describes teacher self-moves with both Bangkok dates',() => {
+    const event = readableAuditEvent({action:'session.moved',detail:{from:'2026-10-16T06:00:00Z',to:'2026-10-17T07:00:00Z'}},data,'en');
+    expect(event.changes[0].before).toContain('16 Oct 2026');
+    expect(event.changes[0].after).toContain('17 Oct 2026');
+  });
+  it('names a linked meeting using class, date, teacher and room; unavailable meetings do not expose UUIDs',() => {
+    const context={...data,classes:[{id:'c',name:'Demo class'}],sessions:[{id:'s',class_id:'c',teacher_id:'t1',room_id:'r1',starts_at:'2026-10-16T06:00:00Z'}]};
+    expect(auditMeetingTitle('s',context,'en')).toContain('Demo class');
+    expect(auditMeetingTitle('s',context,'en')).toContain('Teacher One · SY1');
+    expect(auditMeetingTitle('missing',context,'en')).toBe('Meeting details are no longer available.');
+  });
   it('shows a named teacher/room change and recorded reason without exposing a JSON-only summary',() => {
     const event = {action:'session.edited',detail:{from:{teacher_id:'t1',room_id:'r1'},to:{teacher_id:'t2',room_id:'r2'},reason:'Cover arranged'}};
     expect(readableAuditEvent(event,data,'en')).toEqual({title:'Meeting changed',reason:'Cover arranged',changes:[{label:'Teacher',before:'Teacher One',after:'Teacher Two'},{label:'Room',before:'SY1',after:'SY2'}]});

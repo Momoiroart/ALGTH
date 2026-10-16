@@ -1,4 +1,5 @@
 import { SessionChangeWorkspace } from './SessionChangeWorkspace';
+import { historyCopy } from './auditHistory';
 import { HighestOverlapCase } from './HighestOverlapCase';
 import { loadClassDetails } from './classDetails';
 import { IrregularBooking } from './IrregularBooking';
@@ -369,10 +370,11 @@ export function CalendarTab({ data, run, admin, month: controlledMonth, onMonthC
                 }}>
                   <label className="ops-field" htmlFor="calendar-cancel-reason">{copy.cancelReason}</label>
                   <input ref={cancelInput} id="calendar-cancel-reason" name="reason" required maxLength={500} value={cancelReason}
-                    aria-invalid={cancelInvalid || undefined} aria-describedby={cancelInvalid ? 'calendar-cancel-error' : 'calendar-cancel-help'}
+                    aria-invalid={cancelInvalid || undefined} aria-describedby={`calendar-cancel-help calendar-cancel-privacy${cancelInvalid ? ' calendar-cancel-error' : ''}`}
                     onChange={e => { setCancelReason(e.target.value); setCancelInvalid(false); setCancelArmed(false); setDialogError(''); }} />
                   {cancelInvalid && <p id="calendar-cancel-error" className="ops-field-error" role="alert">{calendarCopy.reasonRequired}</p>}
                   <p id="calendar-cancel-help" className="ops-muted" role="status">{cancelArmed ? calendarCopy.confirmCancelHelp : calendarCopy.cancelHelp}</p>
+                  <p id="calendar-cancel-privacy" className="ops-muted">{historyCopy(auth.locale).reasonLimit} {historyCopy(auth.locale).noNames}</p>
                   <button type="submit" className="danger">{cancelArmed ? calendarCopy.confirmCancel : copy.cancel}</button>
                 </form></fieldset>)}
         </>}

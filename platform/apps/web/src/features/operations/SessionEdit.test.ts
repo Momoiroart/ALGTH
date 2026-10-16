@@ -21,6 +21,13 @@ const change=(name:string,value:string|boolean)=>act(async()=>{reactProps(find(e
 beforeEach(()=>{mock.rpc.mockReset();onSaved.mockReset();onLocked.mockReset();resetDom();});
 afterEach(async()=>{if(root)await act(async()=>root!.unmount());root=undefined;client?.clear();resetDom();});afterAll(removeDom);
 describe('checked existing-session editing',()=>{
+ it('associates reason help, character limit and no-names warning with the field',async()=>{
+   await mount();
+   const field=find(e=>e.tagName==='TEXTAREA'&&reactProps(e).name==='changeReason');
+   const help=find(e=>e.tagName==='P'&&reactProps(e).id===reactProps(field)['aria-describedby'])!;
+   expect(help.textContent).toContain('500');
+   expect(help.textContent).toContain('Do not enter a child’s name or any person’s name');
+ });
  it('keeps the reviewed reason on a lost-reply retry and leaves preview inputs unchanged',async()=>{
    mock.rpc.mockResolvedValueOnce(preview()).mockResolvedValueOnce({error:{message:'Lost reply'}}).mockResolvedValueOnce({data:{id:'meeting'}});
    await mount(); await change('changeReason','  School request  '); await click(copy.check);
