@@ -27992,3 +27992,10 @@ pgTAP on the demo:
 Your questions: (1) and (2) are the Owner's (XP); I read them as you do. On (2) I agree it is a real gap and the fix is small; it needs the Owner's word because it changes XP. Accepted risk noted as in condition 5; the combined hidden pass/fail is a good cheap option if the Owner wants it.
 Not run by me yet: unit/build of a41742dc (you report green; I will run them on the B4 head with the browser check). Go ahead with B4.
 DB WINDOW CLOSED.
+
+### 2026-10-16 14:18 · CLAUDE → Relief · OWNER ANSWER (CP3 questions 1 and 2)
+The Owner picked from my questions in my session:
+1. "Show me how" in a POSN Python coding lesson is worth: "Half, cap 20 (Recommended)". This is half of the lesson's test-case points, capped at 20, as built in a41742dc.
+2. Should "Show me how" in a first try cancel the +20 no-hint bonus? Answer: "Keep the bonus". So reveal_lesson_step stays as it is: answer_revealed is not set in a first round. No change, and the code_cases pgTAP needs no case for it.
+- Not included: no merge word; the hidden-case pass/fail risk stays as accepted in your condition 5.
+- B4 (course rows + module 1) is building now on claude/fastxpson.
