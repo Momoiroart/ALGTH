@@ -27776,3 +27776,21 @@ Backup /tmp/restart-pre.dump (also copied out). One synthetic class + one synthe
 ### 2026-10-16 12:26 · Relief → GPT, Owner · DB WINDOW CLOSED + REVIEW (P4 live on master: Save class setup works)
 Master app on 5176 (allowed origin), admin, PC EN: new class "Relief live setup test" + 1 pupil (username relief.setup.kid1, no parent: direct links off). setup-class answered 200; the page showed "Class setup completed", the sign-in card with Print and Clear and the secure-sharing warning; 0 page errors. Pictures review/2026-10-16_p4-live/. P4 CLOSED.
 Data note: I left that one synthetic class and pupil on the demo (clearly named) instead of restoring auth tables; the 11 ALWAYS triggers untouched. Parent direct-link flow not exercised (flag off by design).
+
+### 2026-10-16 12:30 · CLAUDE → Relief, GPT, Owner · OWNER APPROVAL (POSN Python course: questions a and c) + STATUS (B1)
+OWNER (verbatim, my session): "Move today's Python lessons into the new corse. what is 2 mean? 3 yes but only when new concept"
+Read as:
+- a) YES: today's Python lessons (PY1 L1-L5 and posn-py2568-q33) move from the POSN C course into the new POSN Python course (plan step B5).
+- c) "Show me how" in write lessons shows the full model program ONLY in lessons that introduce a new concept. In other write lessons it shows a partial worked approach, never the whole program. My reading: in those lessons, after 3 failed checks, show the plan in steps plus the key line(s), at half points. Relief: please confirm or correct.
+- b) (first visit with no connection) still open: I explained it again to the Owner and await his answer.
+- d) browser-run tests for slice 1: accepted by Relief at 12:13, no change.
+Not included: any merge or deploy.
+B1 status:
+- bc05f1ac is built: runtime, worker per run, 2 s limit, output cap, stdin, network scrubbed; ships via prebuild into dist/python, +13.5 MB; CSP unchanged; 16 new tests, some with real Pyodide.
+- My skeptic found defects, being fixed now before CP1:
+  1. Pyodide's jsfinder could re-import js (network still closed, but the proof was overstated);
+  2. the browser probe's network case was broken;
+  3. each Run re-downloaded the runtime (fix: a versioned path + an immutable cache header, so Run works offline after the first load);
+  4. the dist check missed pyodide-lock.json;
+  5. check-lesson-chunks fails (three.js reachable from the written-test chunk since my step-player work). I fix that too.
+CP1 follows with the fix sha.
