@@ -105,6 +105,22 @@ export async function saveRun(saves: RetrySaves, evidence: Evidence) {
  */
 export const retryOpen = (progress: Progress|null|undefined) => progress?.status === 'completed' && progress.answer_revealed && progress.clean_retry_at == null && progress.retry_started_at != null && progress.retry_revealed === false;
 type Client = Pick<SupabaseClient, 'from'>;
+/** lesson_progress.draft_code's own check: octet_length <= 65536. */
+export const DRAFT_BYTES = 65536;
+/**
+ * The draft a visit opens with (E1): this device's copy only when it was saved after the server's row changed (a copy
+ * left by an old tab or a failed save never hides newer work from another device), the server's otherwise; no row yet
+ * (nothing saved on the server), the device's copy. A copy without savedAt (before E1) or over the column's size loses.
+ */
+export function pickDraft(local: unknown, progress: { draft_code: string; content_version: string; updated_at?: string|null }|null|undefined, version: string, starter: string): string {
+  const server = progress?.content_version === version ? progress.draft_code : starter;
+  if (!local || typeof local !== 'object') return server;
+  const { code, version: localVersion, savedAt } = local as Record<string, unknown>;
+  if (localVersion !== version || typeof code !== 'string' || typeof savedAt !== 'number' || new TextEncoder().encode(code).length > DRAFT_BYTES) return server;
+  if (!progress) return code;
+  const at = Date.parse(progress.updated_at ?? '');
+  return Number.isFinite(at) && savedAt > at ? code : server;
+}
 /**
  * The learner's row for this lesson. A backend without migration 20261005140000 has no retry columns (42703) and so no
  * retry: the row is read again without them (isMastered and retryOpen read them as none) instead of failing every
@@ -140,8 +156,9 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient(); const [params] = useSearchParams();
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
-    try { const local = JSON.parse(localStorage.getItem(draftKey) || 'null'); if (local?.version === saved.content_version && typeof local.code === 'string' && local.code.length <= 20000) return local.code as string; } catch { /* Server draft remains available. */ }
-    return saved.progress?.content_version === saved.content_version ? saved.progress.draft_code : lesson.starter;
+    let local: unknown = null;
+    try { local = JSON.parse(localStorage.getItem(draftKey) || 'null'); } catch { /* Server draft remains available. */ }
+    return pickDraft(local, saved.progress, saved.content_version, lesson.starter);
   });
   const [note, setNote] = useState(saved.note); const [saving, setSaving] = useState(false); const [error, setError] = useState(false); const [award, setAward] = useState<Award|null>(null);
   // The star on the "You did it" card: finished without the answer shown, the course map's "mastered".
@@ -209,7 +226,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     // This mounted lesson owns a stable saved ID and draft key.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const changeCode = ({code}:{code:string}) => { lastCode.current=code;setError(false);try{localStorage.setItem(draftKey,JSON.stringify({code,version:saved.content_version}));}catch{/* Cloud save still runs. */}pendingCode.current=code;setPending(true);clearTimeout(draftTimer.current);draftTimer.current=setTimeout(()=>{void flush();},700); };
+  const changeCode = ({code}:{code:string}) => { lastCode.current=code;setError(false);try{localStorage.setItem(draftKey,JSON.stringify({code,version:saved.content_version,savedAt:Date.now()}));}catch{/* Cloud save still runs. */}pendingCode.current=code;setPending(true);clearTimeout(draftTimer.current);draftTimer.current=setTimeout(()=>{void flush();},700); };
   const changeNote = (value:string) => {setNote(value);
     // Keep the cached lesson in step, so coming straight back shows this note even before the save lands.
     queries.setQueryData(['lesson',auth.session?.user.id,saved.id],(old:SavedState|null|undefined)=>old?{...old,note:value}:old);pendingNote.current=value;setPending(true);clearTimeout(noteTimer.current);noteTimer.current=setTimeout(()=>{void flush();},700);};

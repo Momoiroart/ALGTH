@@ -22,6 +22,7 @@ import { PythonEditor, type PythonEditorHandle } from './PythonEditor.tsx';
 import { runPython, runPythonCases, type RunResult } from './runtime/client.ts';
 import { TRACE_MAX_STEPS } from './runtime/execute.ts';
 import type { PyCaseInput, PyCheckResult } from './types.ts';
+import type { DraftLast } from '../pysteps/draft.ts';
 import './pycode.css';
 
 /** What Check sends the server for each case: the screen output and whether Python stopped with an error or ran too long. */
@@ -47,6 +48,10 @@ export interface CodeTaskProps {
   onChecked: (result: PyCheckResult) => void | Promise<void>;
   /** Show me how answered: its half points (paid once, the server decides). */
   onShown?: (awarded: number) => void;
+  /** E1: the last Run of this program as the draft kept it (screen, error and line; no replay), shown again on a visit. */
+  last?: DraftLast;
+  /** E1: each finished Run, for the draft (the first example's input only, never a hidden case). */
+  onRun?: (summary: DraftLast) => void;
 }
 
 const stdin = (input: readonly string[]) => input.join('\n');
@@ -77,7 +82,8 @@ export function CodeTask(props: CodeTaskProps) {
   const { id, stepId, ask, locale, t, learner, code, wrong, passed } = props;
   const [running, setRunning] = useState(false); const [loadedOnce, setLoadedOnce] = useState(false);
   // run.code: the program as it was at Run (the replay is a snapshot); id remounts the replay for each Run
-  const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(null);
+  const [run, setRun] = useState<(RunResult & { starter: boolean; code: string; id: number }) | null>(() => props.last
+    ? { ...props.last, timedOut: props.last.kind === 'timeout', truncated: false, starter: false, code, id: 0 } : null);
   const runId = useRef(0);
   const [checking, setChecking] = useState(false); const [verdict, setVerdict] = useState<PyCheckResult | null>(null);
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
@@ -98,6 +104,7 @@ export function CodeTask(props: CodeTaskProps) {
       const result = await runPython(program, stdin(firstInput), { trace: true }); setLoadedOnce(true);
       setRun({ ...result, starter: program === ask.starter && ask.mode === 'fix', code: program, id: ++runId.current });
       cue(result.kind === 'ok' ? 'fits' : 'look');
+      if (result.kind !== 'unavailable' && result.kind !== 'notRun') props.onRun?.({ kind: result.kind, out: result.out, error: result.error, line: result.line });
       if ((result.kind === 'error' || result.kind === 'stepCap') && result.line) editorRef.current?.focusLine(result.line);
     } finally { setRunning(false); }
   };

@@ -12,7 +12,8 @@ vi.mock('./pycode/CodeTask.tsx', async () => {
   const react = await import('react');
   return {
     CodeTask: (props: CodeTaskProps) => react.createElement('div', { className: 'stub-task' },
-      react.createElement('p', null, `task ${props.stepId} [${props.code}] wrong ${props.wrong} passed ${props.passed} show ${props.canShow}`),
+      react.createElement('p', null, `task ${props.stepId} [${props.code}] wrong ${props.wrong} passed ${props.passed} show ${props.canShow} last ${props.last ? `${props.last.kind}:${props.last.out}` : '-'}`),
+      react.createElement('button', { type: 'button', onClick: () => props.onRun?.({ kind: 'error', out: 'half', error: 'NameError', line: 2 }) }, 'run'),
       react.createElement('button', { type: 'button', onClick: () => props.onCode(`${props.code}#`) }, 'edit'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: false, awarded: 0, cases: [] }) }, 'wrong'),
       react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right')),
@@ -81,10 +82,32 @@ describe('code steps, used', () => {
     expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).toBeNull();
     await click('right');
     const draft = JSON.parse(saves.at(-1)!);
-    expect(draft.answers['fix-sum']).toEqual({ answer: 'starter fix-sum#', correct: true, awarded: 3 });
+    expect(draft.answers['fix-sum']).toEqual({ answer: 'starter fix-sum#', correct: true, awarded: 3, cases: { passed: 0, total: 0 } });
     expect(text()).toContain('passed true');
     await click(t.next);
     expect(text()).toContain('task write-sum [starter write-sum] wrong 0');
+    expect(JSON.parse(saves.at(-1)!).at).toBe('write-sum');
+  });
+  it('E1: a Run is kept as the step\'s last Run, an edit drops it, and a visit opens at the saved step with it', async () => {
+    const saves: string[] = [];
+    await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    await click('run');
+    expect(JSON.parse(saves.at(-1)!).last).toEqual({ 'fix-sum': { kind: 'error', out: 'half', error: 'NameError', line: 2 } });
+    expect(text()).toContain('last error:half');
+    await click('edit');
+    expect(JSON.parse(saves.at(-1)!).last).toEqual({});
+    await click('run');
+    const kept = saves.at(-1)!;
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ initialCode: kept });
+    expect(text()).toContain('task fix-sum [starter fix-sum#] wrong 0 passed false show true last error:half');
+  });
+  it('E1: a visit opens at an earlier right step it was on, shown right with Next', async () => {
+    await mount({ initialCode: JSON.stringify({ ...right('guess', 'learn1'), v: 2, at: 'learn1' }) });
+    expect(text()).toContain('prompt learn1');
+    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).not.toBeNull();
+    await click(t.next);
+    expect(text()).toContain('task fix-sum');
   });
   it('a right challenge code step saves the pass (evidence with attempts) and the challenge offers no Show me how', async () => {
     const evidence: unknown[] = [];
@@ -102,8 +125,12 @@ describe('code steps, used', () => {
     await mount({ initialCode: JSON.stringify(initial), initialCompleted: true, onRetry: async () => true, onProgress: value => { saves.push(value.code); } });
     await click(t.again);
     const draft = JSON.parse(saves.at(-1)!);
-    expect(draft.code).toBeUndefined();
-    expect(draft.wrong).toBeUndefined();
+    expect(draft.code).toEqual({});
+    expect(draft.wrong).toEqual({});
     expect(draft.answers).toEqual({});
+    // E1: the finished round is kept as the one previous round.
+    expect(draft.prev.code).toEqual({ 'fix-sum': 'mine' });
+    expect(Object.keys(draft.prev.answers)).toEqual(['guess', 'learn1', 'fix-sum', 'write-sum', 'final']);
+    expect(draft.at).toBe('guess');
   });
 });

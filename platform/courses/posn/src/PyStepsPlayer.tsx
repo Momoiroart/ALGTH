@@ -26,7 +26,8 @@ import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners } from './pysteps/lessons.ts';
-import type { PyPhase, PyStepsLesson } from './pysteps/types.ts';
+import type { PyPhase, PyStep, PyStepsLesson } from './pysteps/types.ts';
+import { emptyDraft, readDraft, resumeAt, serializeDraft, type DraftLast, type Saved } from './pysteps/draft.ts';
 import type { PyCaseOutput } from './pycode/CodeTask.tsx';
 import type { PyCaseInput, PyCheckResult } from './pycode/types.ts';
 import type { Locale, TraceResult } from './types.ts';
@@ -39,9 +40,6 @@ export { mathPieces } from './components/HintBody.tsx';
  * a console step names the first line that differs. Never a right option id. */
 export type StepRescue = { right: number; wrongIds: string[]; missing: number } | { line: number | null; lines: number };
 export type StepVerdict = { correct: boolean; awarded: number; tries: number; run?: { out: string; error: string | null } | null; rescue?: StepRescue };
-/** The worksheet draft: each step's answer, and `seen`, the intro cards (and 'R', the console reminder) this learner has met;
- * a code step's program (`code`, by step id) and its wrong Checks (`wrong`, by step id). */
-type Saved = { v: 1; answers: Record<string, { answer: string; correct: boolean; awarded: number }>; seen?: string[]; code?: Record<string, string>; wrong?: Record<string, number> };
 const PHASES: readonly PyPhase[] = ['predict', 'learn', 'practise', 'fix', 'write', 'challenge'];
 const MEADOW_MIN_PX = 480;
 const NO_NOTES: ReadonlySet<string> = new Set();
@@ -54,17 +52,15 @@ class TaskBoundary extends Component<{ fallback: ReactNode; children: ReactNode 
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-const record = (value: unknown): value is Record<string, unknown> => !!value && typeof value === 'object' && !Array.isArray(value);
-const readDraft = (code: string): Saved => {
-  try {
-    const value = JSON.parse(code) as Saved;
-    if (value?.v === 1 && value.answers && typeof value.answers === 'object') return {
-      ...value, seen: Array.isArray(value.seen) ? value.seen.filter(id => typeof id === 'string') : [],
-      code: record(value.code) ? Object.fromEntries(Object.entries(value.code).filter(([, text]) => typeof text === 'string')) as Record<string, string> : {},
-      wrong: record(value.wrong) ? Object.fromEntries(Object.entries(value.wrong).filter(([, n]) => Number.isInteger(n) && (n as number) > 0)) as Record<string, number> : {},
-    };
-  } catch { /* a first visit */ }
-  return { v: 1, answers: {}, seen: [] };
+/** A step as the draft left it: its pick or typed lines, its verdict (not a right challenge, which offers its save again,
+ * nor a code step not yet right: CodeTask shows its own), its wrong tries and whether its answer was shown (E1). */
+const stepView = (step: PyStep | undefined, saved: Saved) => {
+  const was = step ? saved.answers[step.id] : undefined; const wrong = step ? saved.wrong[step.id] ?? 0 : 0;
+  const picked = new Set(was && step?.ask.kind === 'choice' ? was.answer.split(',').filter(Boolean) : []);
+  const typed = was && step?.ask.kind === 'console' ? was.answer : '';
+  const keep = !!was && !!step && !(was.correct && step.phase === 'challenge') && (step.ask.kind !== 'code' || was.correct);
+  const verdict: StepVerdict | null = keep ? { correct: was.correct, awarded: was.correct ? was.awarded : 0, tries: wrong, run: was.run ?? null, rescue: was.rescue } : null;
+  return { picked, typed, verdict, wrong, shown: !!was?.shown };
 };
 /** The phases this lesson has, in order: the bar shows these, then Done (a lesson without a Fix step shows no Fix). */
 export const lessonPhases = (lesson: PyStepsLesson) => PHASES.filter(phase => lesson.steps.some(step => step.phase === phase));
@@ -94,22 +90,26 @@ export interface PyStepsPlayerProps {
 export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const { lesson, locale } = props; const t = pyCopy[locale];
   const programs = pyPrograms[lesson.id] ?? {}; const runners = pyRunners[lesson.id] ?? {};
-  const [saved, setSaved] = useState<Saved>(() => readDraft(props.initialCode ?? ''));
+  // E1: a visit opens where the child was (resumeAt), with that step as the draft left it.
+  const [first] = useState(() => {
+    const draft = readDraft(props.initialCode ?? ''); const index = props.initialCompleted ? lesson.steps.length : resumeAt(lesson.steps, draft);
+    return { draft, index, view: stepView(lesson.steps[index], draft) };
+  });
+  const [saved, setSaved] = useState<Saved>(first.draft);
   const [attempts, setAttempts] = useState(props.initialAttempts ?? 0);
   const [completed, setCompleted] = useState(!!props.initialCompleted);
-  const firstOpen = lesson.steps.findIndex(step => !readDraft(props.initialCode ?? '').answers[step.id]?.correct);
-  const [at, setAt] = useState(props.initialCompleted ? lesson.steps.length : firstOpen < 0 ? lesson.steps.length - 1 : firstOpen);
+  const [at, setAt] = useState(first.index);
   // This round's pass is saved (a retry starts a new round): Next after the challenge waits for it (#8).
   const [roundPassed, setRoundPassed] = useState(false);
-  const [picked, setPicked] = useState<Set<string>>(new Set()); const [typed, setTyped] = useState('');
-  const [verdict, setVerdict] = useState<StepVerdict | null>(null); const [busy, setBusy] = useState(false); const [problem, setProblem] = useState('');
+  const [picked, setPicked] = useState<Set<string>>(first.view.picked); const [typed, setTyped] = useState(first.view.typed);
+  const [verdict, setVerdict] = useState<StepVerdict | null>(first.view.verdict); const [busy, setBusy] = useState(false); const [problem, setProblem] = useState('');
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
   const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false);
   const [cheer, setCheer] = useState(0);
   // Wrong tries on the step on screen (reset on a new step): from the 2nd, the nudge and the rescue (the Owner 10:48; §4).
-  const [wrong, setWrong] = useState(0);
+  const [wrong, setWrong] = useState(first.view.wrong);
   // The answer was shown on this step ("Show me how").
-  const [shown, setShown] = useState(false);
+  const [shown, setShown] = useState(first.view.shown);
   // How far the line runner is on this step: Check waits until it reaches the end (§4).
   const [runnerAt, setRunnerAt] = useState(0);
   // The step's intro opened again ('Show the intro again', or the rescue's pointer).
@@ -119,7 +119,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const prose = useMemo(() => ({ locale, words: null, learner }), [locale, learner]);
   const id = `py-${lesson.id}`;
   const verdictRef = useRef<HTMLDivElement>(null); const headingRef = useRef<HTMLHeadingElement>(null); const moved = useRef(false);
-  useEffect(() => { if (verdict) verdictRef.current?.focus(); }, [verdict]);
+  // A verdict restored on opening is not news: focus stays put.
+  useEffect(() => { if (verdict && verdict !== first.view.verdict) verdictRef.current?.focus(); }, [verdict, first]);
   // A new step (Next, Practise again) takes focus to its heading, so the keyboard never falls back to the page (#9).
   useEffect(() => { if (moved.current) headingRef.current?.focus(); moved.current = true; }, [at]);
 
@@ -130,7 +131,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const barCopy = { ...t, steps: [...phases.map(phase => t.phase[phase]), t.doneStep] } as unknown as PlayerCopy;
   const isCode = step?.ask.kind === 'code';
 
-  const persist = (next: Saved, nextAttempts = attempts) => { setSaved(next); props.onProgress?.({ code: JSON.stringify(next), attempts: nextAttempts }); };
+  // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there.
+  const persist = (next: Saved, nextAttempts = attempts, index = at) => { const value = { ...next, at: lesson.steps[index]?.id }; setSaved(value); props.onProgress?.({ code: serializeDraft(value), attempts: nextAttempts }); };
   const answerOf = () => (step?.ask.kind === 'console' ? typed : choiceAnswer(picked));
   const ready = step && (step.ask.kind === 'console' ? typed.trim().length > 0 : picked.size > 0);
 
@@ -141,7 +143,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   // Intro cards (§3): an answer-type demo until this learner has met it, a concept card each time (one line once seen),
   // and the console reminder the first time a console step opens in the lesson.
-  const seen = new Set(saved.seen ?? []);
+  const seen = new Set(saved.seen);
   // A code step meets the editor through AT-8 (fix the bug) or AT-7 (write and run) unless it names its own intro.
   const introId = step?.intro ?? (step?.ask.kind === 'code' ? (step.ask.mode === 'fix' ? 'AT-8' : 'AT-7') : undefined);
   const intro = introId ? [...pyAnswerIntros, ...pyCodeIntros, ...(lesson.intros ?? [])].find(each => each.id === introId) : undefined;
@@ -152,11 +154,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const fresh = ids.filter((each): each is string => !!each && !seen.has(each));
     if (fresh.length) persist({ ...saved, seen: [...seen, ...fresh] });
   };
+  const withSeen = (...ids: (string | false | undefined)[]) => ({ ...saved, seen: [...seen, ...ids.filter((each): each is string => !!each && !seen.has(each))] });
 
   const pass = async (next: Saved, nextAttempts: number) => {
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: [{ id: `${lesson.id}:challenge`, label: lesson.title, passed: true }], passed: true,
-      contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: JSON.stringify(next), attempts: nextAttempts, hintsUsed: hints, answerRevealed: revealed, prediction: null,
+      contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeDraft({ ...next, at: step?.id }), attempts: nextAttempts, hintsUsed: hints, answerRevealed: revealed, prediction: null,
     };
     setSaving(true); setSaveError(false);
     try { await props.onRun?.(evidence); await props.onComplete?.(evidence); setCompleted(true); setRoundPassed(true); cue('win'); }
@@ -174,7 +177,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       setVerdict(result); cue(result.correct ? 'fits' : 'look');
       const nextAttempts = step.phase === 'challenge' ? attempts + 1 : attempts; setAttempts(nextAttempts);
       const was = saved.answers[step.id];
-      const next: Saved = { ...saved, answers: { ...saved.answers, [step.id]: { answer, correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded } } };
+      // The draft keeps the run of the child's own pick, the rescue and the wrong tries, so a reload shows the step as it was.
+      const next: Saved = { ...saved, wrong: result.correct ? saved.wrong : { ...saved.wrong, [step.id]: (saved.wrong[step.id] ?? 0) + 1 },
+        answers: { ...saved.answers, [step.id]: { answer, correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, run: result.run ?? undefined, rescue: result.rescue } } };
       persist(next, nextAttempts);
       if (!result.correct) setWrong(count => count + 1);
       if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
@@ -190,28 +195,30 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       if (step.ask.kind === 'console') setTyped(answer.join('\n')); else setPicked(new Set(answer));
       setShown(true); setVerdict({ correct: true, awarded: result.awarded, tries: wrong, run: null });
       const was = saved.answers[step.id];
-      persist({ ...saved, answers: { ...saved.answers, [step.id]: { answer: step.ask.kind === 'console' ? answer.join('\n') : answer.join(','), correct: true, awarded: (was?.awarded ?? 0) + result.awarded } } });
+      persist({ ...saved, answers: { ...saved.answers, [step.id]: { answer: step.ask.kind === 'console' ? answer.join('\n') : answer.join(','), correct: true, awarded: (was?.awarded ?? 0) + result.awarded, shown: true } } });
     } catch { setProblem(t.unavailable); } finally { setBusy(false); }
   };
   // A code step: CodeTask runs the cases and the server judges; the draft keeps the program and the wrong Checks by step.
   const codeChecked = async (result: PyCheckResult) => {
     if (!step) return;
-    setVerdict({ correct: result.correct, awarded: result.awarded, tries: (saved.wrong?.[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
+    setVerdict({ correct: result.correct, awarded: result.awarded, tries: (saved.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
     const nextAttempts = step.phase === 'challenge' ? attempts + 1 : attempts; setAttempts(nextAttempts);
     const was = saved.answers[step.id];
-    const wrongNow = { ...saved.wrong, ...(result.correct ? {} : { [step.id]: (saved.wrong?.[step.id] ?? 0) + 1 }) };
-    const next: Saved = { ...saved, wrong: wrongNow, answers: { ...saved.answers, [step.id]: { answer: saved.code?.[step.id] ?? '', correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded } } };
+    const wrongNow = { ...saved.wrong, ...(result.correct ? {} : { [step.id]: (saved.wrong[step.id] ?? 0) + 1 }) };
+    // Only the pass counts: a case list names hidden cases.
+    const cases = { passed: result.cases.filter(each => each.passed).length, total: result.cases.length };
+    const next: Saved = { ...saved, wrong: wrongNow, answers: { ...saved.answers, [step.id]: { answer: saved.code[step.id] ?? '', correct: !!was?.correct || result.correct, awarded: (was?.awarded ?? 0) + result.awarded, cases } } };
     persist(next, nextAttempts);
     if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
   };
   const codeShown = (awarded: number) => {
     if (!step || awarded <= 0) return;
     const was = saved.answers[step.id];
-    persist({ ...saved, answers: { ...saved.answers, [step.id]: { answer: was?.answer ?? '', correct: !!was?.correct, awarded: (was?.awarded ?? 0) + awarded } } });
+    persist({ ...saved, answers: { ...saved.answers, [step.id]: { ...was, answer: was?.answer ?? '', correct: !!was?.correct, awarded: (was?.awarded ?? 0) + awarded, shown: true } } });
   };
-  const freshStep = () => { setVerdict(null); setPicked(new Set()); setTyped(''); setWrong(0); setShown(false); setRunnerAt(0); setReopen(false); setProblem(''); };
-  // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed.
-  const nextStep = () => { markSeen(introFull && intro?.id, remind && 'R'); freshStep(); setAt(index => index + 1); };
+  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(0); setReopen(false); setProblem(''); };
+  // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed; the save names the next step.
+  const nextStep = () => { const next = withSeen(introFull && intro?.id, remind && 'R'); persist(next, attempts, at + 1); openStep(stepView(lesson.steps[at + 1], next)); setAt(at + 1); };
   const openHint = (count: number) => {
     const reveal = count >= 2; if (count <= hints && reveal === revealed) return;
     setHints(Math.max(hints, count)); if (reveal) setRevealed(true);
@@ -220,7 +227,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const practiseAgain = async () => {
     const opened = (await props.onRetry?.()) ?? false;
     if (!opened) return;
-    persist({ v: 1, answers: {}, seen: saved.seen ?? [] }); setAt(0); freshStep(); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
+    // One previous round is kept (the Owner, E1: "keep one"); the new round starts empty.
+    persist({ ...emptyDraft(), seen: saved.seen, prev: { finishedAt: Date.now(), answers: saved.answers, code: saved.code } }, attempts, 0); setAt(0); openStep(stepView(undefined, emptyDraft())); setHints(0); setRevealed(false); setRoundPassed(false); setSaveError(false);
   };
 
   // The cast: the 3D meadow where it can run (full mode, room for the ring), Wun alone otherwise; both answer every step.
@@ -284,8 +292,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
                   <Suspense fallback={<p role="status" className="py-code-loading">{t.loadingTask}</p>}>
                     <CodeTask key={step.id} id={`${id}-${step.id}`} stepId={step.id} ask={step.ask} locale={locale} t={t} learner={learner}
-                      code={saved.code?.[step.id] ?? step.ask.starter} onCode={value => persist({ ...saved, code: { ...saved.code, [step.id]: value } })}
-                      wrong={saved.wrong?.[step.id] ?? 0} passed={!!verdict?.correct || pendingPass} canShow={canShow(step.phase)} nudge={step.nudge} hint={step.hint}
+                      code={saved.code[step.id] ?? step.ask.starter} last={saved.last[step.id]}
+                      // An edit drops the step's last Run, as CodeTask does: it belongs to the program as it was.
+                      onCode={value => { const { [step.id]: _ran, ...last } = saved.last; persist({ ...saved, code: { ...saved.code, [step.id]: value }, last }); }}
+                      onRun={(summary: DraftLast) => persist({ ...saved, last: { ...saved.last, [step.id]: summary } })}
+                      wrong={saved.wrong[step.id] ?? 0} passed={!!verdict?.correct || pendingPass} canShow={canShow(step.phase)} nudge={step.nudge} hint={step.hint}
                       onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={codeChecked} onShown={codeShown}/>
                   </Suspense>
                 </TaskBoundary>
