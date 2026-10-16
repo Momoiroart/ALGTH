@@ -39,7 +39,8 @@ alter table public.lesson_step_keys
  add column input text check(octet_length(input)<=4000),
  add column visible boolean not null default false,
  add constraint lesson_step_keys_hidden_lines check(input is null or visible or cardinality(right_lines)=0),
- add constraint lesson_step_keys_input_gate check(input is null or (gate and step ~ '^[a-z0-9-]+:case-[1-9][0-9]?$'));
+ -- a case row has an input and is a gate, and only case rows have inputs; a :how row is never a gate (nothing could set it right)
+ add constraint lesson_step_keys_input_gate check((input is not null) = (step ~ ':case-[1-9][0-9]?$') and (input is null or gate) and (step !~ ':how$' or not gate));
 
 create function public.code_case_inputs(p_lesson_id uuid,p_step text) returns jsonb language plpgsql stable security definer set search_path=pg_catalog as $$
 declare l public.lessons;begin l:=public.require_learning_lesson(p_lesson_id);

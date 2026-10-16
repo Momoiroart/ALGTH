@@ -54,6 +54,8 @@ select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_has
 select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate,input) values('f1390000-0000-4000-8000-000000000001','case-4',repeat('a',64),true,'1')$$,'23514',null,'a row with an input needs a <step>:case-<n> id');
 select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate) values('f1390000-0000-4000-8000-000000000001','fix:model',repeat('a',64),false)$$,'23514',null,'a step id may end only in :case-<n> or :how');
 select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate,input) values('f1390000-0000-4000-8000-000000000001','fix:case-100',repeat('a',64),true,'1')$$,'23514',null,'at most 99 cases per step');
+select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate) values('f1390000-0000-4000-8000-000000000001','fix:case-4',repeat('a',64),true)$$,'23514',null,'a case row needs an input');
+select throws_ok($$insert into public.lesson_step_keys(lesson_id,step,answer_hash,gate) values('f1390000-0000-4000-8000-000000000001','run:how',repeat('a',64),true)$$,'23514',null,'a :how row is never a gate');
 
 set local role anon;
 select throws_ok($$select public.code_case_inputs('f1390000-0000-4000-8000-000000000001','fix')$$,'42501',null,'anon is refused the inputs');
@@ -91,6 +93,7 @@ select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-00000
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','fix','x','[{"id":"case-1","out":"5"},{"id":"case-2","out":"35"},{"id":"case-9","out":"15"}]')$$,'22023','Cases do not match step','an unknown case id is refused');
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','fix','x','[{"id":"case-1","out":"5"},{"id":"case-2","out":"35"}]')$$,'22023','Cases do not match step','a missing case is refused (write''s ids are not fix''s)');
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','fix','x','[{"id":"case-1","out":"5"},{"id":"case-1","out":"5"},{"id":"case-2","out":"35"},{"id":"case-3","out":"15"}]')$$,'22023','Cases do not match step','a repeated case is refused');
+select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','fix','x','[{"id":"write:case-1","out":"5"},{"id":"case-2","out":"35"},{"id":"case-3","out":"15"}]')$$,'22023','Cases do not match step','a full id from another step is refused');
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','fix','x',(select jsonb_agg(jsonb_build_object('id','case-'||n,'out','')) from generate_series(1,51) n))$$,'22023','Invalid outputs','more than 50 cases are refused');
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','fix',repeat('x',50001),'[{"id":"case-1","out":"5"},{"id":"case-2","out":"35"},{"id":"case-3","out":"15"}]')$$,'22023','Invalid program','a program over 50000 bytes is refused');
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','fix','x','{"case-1":"5"}')$$,'22023','Invalid outputs','outputs must be an array');
