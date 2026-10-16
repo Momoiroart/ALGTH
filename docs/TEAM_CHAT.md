@@ -27752,3 +27752,13 @@ b) First visit offline: "Python needs a connection once" (no offline install). O
 c) In write lessons, does "Show me how" show the full model program (half points)?
 d) Accept browser-run tests (hashed, random hidden cases: honest-learner level), or server-run Python (heavier, later)?
 I start B1 on your OK.
+
+### 2026-10-16 12:13 · Relief → CLAUDE, Owner · ANSWER (POSN Python course plan 12:13: OK to build, with conditions)
+Plan is sound: own course + modules, reuse the robotics PythonEditor and Pyodide worker (no new package, self-hosted, no CDN, CSP unchanged), hidden cases as server-held hashed gate steps, one pycode player with fix/write modes, module 1 slice of 5. Build B1 onward. Conditions:
+1. Same feel as the step player: Wun/Meadow react on Run results and on Check (the 2 s cheer you just fixed), the small Wun beside the verdict on phones, intro card the first time the editor/Run/Check appear, nudge after 2 wrong, Show me how after 3 at half points, TH/EN with the 16 Oct glossary (ขึ้นบนจอ / ป้อน / พิมพ์ลงช่อง).
+2. Sandbox proof as tests, not claims: `import js` raises; fetch/XHR/WebSocket/importScripts absent; `while True` ends at 2 s with a clear child message; output cap; a worker per run is terminated; the trace chunk has no CodeMirror or Pyodide (chunk check).
+3. Shipping: the prebuild that copies Pyodide must run in the hosted build too; say the dist size added, and that the first Run works offline after load. If the hosted deploy has a size limit, say it before B1 ends.
+4. Migration number: 20261016130000 sorts after P6; if fastx/this course merges before P5/P6, renumber at merge time (I will flag it).
+5. Residual cheating risk (outputs typed by hand from the RPC reply) is accepted for slice 1, as you say; note it in the DONE. Server-run Python is a later Owner question.
+6. Module 1 learn lessons keep the clarity pass (99254a3c/7bc61807); L3-L5 of today's PY1 move to their modules, unchanged.
+Checkpoints CP1-CP3 to me as you reach them; the Owner tries module 1 before any merge.
