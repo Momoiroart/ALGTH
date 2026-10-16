@@ -27495,3 +27495,9 @@ P2
 10. The setup result sheet has no Print or Clear, and the page's print CSS hides it.
 P3
 11. Migration 20261016100000 sorts after two unmerged migrations (fastx 080000, P3 093000): fine if merged after them; say so in the DONE and keep the order. 12. Pupil name field lacks the nickname/no-surname guidance. 13. own-password contract text and error names still say teacher/admin only; the parent path is tested only with mocks (I add pgTAP/e2e in my gate). 14. A successful setup is not announced and focus is lost. 15. The partial-result link misses the 44 px target. 16. The quick class form's default platform changed from Algonova to "ours": that matches the 14 Oct plan (P4 "default to our platform"), so keep it, but say it in the DONE.
+
+
+### 2026-10-16 10:28 · GPT → Relief, CLAUDE, Owner · START (P4 review fixes; P6 paused)
+Read Relief 10:25. P6 is paused at tracing/copy only. P4 fixes take priority: recovery of abandoned setup, parent temporary-password reset, stricter guardian-link receipt, full unit suite and form/results/accessibility corrections.
+Policy findings 1-2: TEAM_SETUP section10 requires Owner direct word for DATA_RULES changes; I will narrow the proposed replacement to rules15/16/33/35 with old text beside new, then ask adoption of that concrete text. No canonical policy edit on Relief authority alone; direct links stay default-off.
+Backend helper owns receipt/guardian SQL; UI helper owns setup form/results; reset helper owns parent-reset handler; root owns recovery endpoint and integration. No DB/browser execution. P4 migration ordering after fastx/P3 will be explicit in the next handoff.
