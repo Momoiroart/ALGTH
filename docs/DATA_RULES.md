@@ -47,11 +47,11 @@ Words: **production** is the Supabase cloud project in Singapore; the **test pro
     - Imported classes are marked as learning on learn.algonova.id. An admin can change this.
 13. Registrations: only pupils on a confirmed running roster, and only a display name (the nickname, or the first name; never a surname). A roster pupil missing from the file gets a nickname typed by the admin, or is skipped. Parent data waits for rule 35. Enquiries bring in nothing.
 14. Teacher applications: teachers of confirmed running classes bring in their email (their login) and display name. Former teachers bring in nothing in week 1; later, a display name only, with no login. Applicants who never taught, and the school list, bring in nothing.
-15. No-login pupils (classes on learn.algonova.id) hold only a display name, class membership, attendance and teacher comments.
+15. No-login pupils (classes on learn.algonova.id) hold only a display name, class membership, attendance and teacher comments. An admin may also link a parent directly under rule 35. This does not give the pupil a login.
     - Their login is unusable: no username until a login is given, a placeholder address `<random uuid>@nologin.algorithmics.invalid`, an unknown random password, no confirmation, no phone and a 100-year ban.
     - Old student and application IDs are never stored raw. The admin-only reference table keeps only keyed hashes of them. The key is kept in `D:/algth-realdata/` and in the Owner's password manager, never as an Edge secret.
 16. Never copied into platform records:
-    - parent names, phones, LINE IDs, emails (until rule 35) and addresses;
+    - parent names, phones, LINE IDs and addresses; parent emails are permitted only under rule 35;
     - child surnames, full names, ages, grades, schools and photos;
     - fees, payments and bank details;
     - LINE, LMS and group links, LMS group numbers, Drive and file-share links;
@@ -116,7 +116,7 @@ Words: **production** is the Supabase cloud project in Singapore; the **test pro
 32. The 12-row synthetic test batch stays in the demo DB for demos until real data is loaded. It never enters the real-data DB or production. Removing it needs the Owner's OK and the audited purge.
 
 ## Gates and incidents
-33. Local dry run: it may start once the Owner approves this page, the PC checks are done, and the real-data stack passes a setup check with synthetic data. The stack is rebuilt empty before the first real load. The no-login refusals (freeze, reset, invite, the status guard) are installed and tested before the first no-login person exists in any database.
+33. Local dry run: it may start once the Owner approves this page, the PC checks are done, and the real-data stack passes a setup check with synthetic data. The stack is rebuilt empty before the first real load. The no-login refusals (freeze, reset, invite, the status guard) are installed and tested before the first no-login person exists in any database. The sole parent-link exception is an admin direct link under rule 35; the pupil remains without a usable login.
 34. Before any real data goes to the cloud, all of these must be in place:
     - privacy notices for staff and for parents, in Thai and English, approved by the Owner and DELIVERED: the staff notice before any teacher account exists, the parent notice before the pupil load;
     - the record of processing (s.39), with the lawful basis for each purpose and data category (staff: contract and legitimate interest; pupils: the education contract with parents and legitimate interest), and the adviser's confirmation that consent is not the basis for week-1 processing;
@@ -127,7 +127,7 @@ Words: **production** is the Supabase cloud project in Singapore; the **test pro
     - public sign-up off; imports switched off; the roster-pupil purge; the Security Advisor with 0 errors and each warning reviewed by the Owner;
     - the cloud credential steps in rule 8.
     Git history is cleaned before any git remote is added; the go-live creates none, and deploys come from a local build. Production base setup with no real data other than the Owner's own admin login may happen earlier, with the Owner's OK.
-35. Before any student or parent account: Owner-approved parent consent wording, the consent step at linking, and export and delete on request. Parent emails come in then, for invites only.
+35. Before any student or parent account: Owner-approved parent consent wording, the consent step at linking, and export and delete on request. Parent emails may be used for parent sign-in and linking. An admin may create or link a parent directly to a pupil, including a pupil without a login, without an invitation code. Other parent data and real-data rollout remain subject to the existing rules.
 36. Incidents: a real value where it shouldn't be (git, chat, screenshot, log, test, transcript, lost device), or a leaked credential.
     - Stop, don't repeat it, tell the Owner at once and remove it. An agent's tool output or transcript holding a real value is an incident, because the value reached an AI provider abroad: delete the local transcript and log it.
     - The incident log records time, what, where, who, containment and decision.
@@ -140,7 +140,7 @@ Words: **production** is the Supabase cloud project in Singapore; the **test pro
 
 a. After the Owner adopts this rule and completes the gates in 37h, named same-school admins may manually enter four optional fields only: a parent/guardian's preferred contact name, a parent/guardian contact phone, a current teacher's contact phone, and a class LINE group invitation link. Their sole purpose is arranging the pupil's classes and contacting current staff about school work. All are optional; declining them does not block class creation, booking, attendance, pay or learning. Parent contacts are linked to the correct pupil by platform ID in separate protected records, never inside the pupil's display name or class label. Teacher contact phones are never login identifiers or matching keys in public UI.
 
-b. This is a manual-entry exception only to rules 12, 13, 15 and 16 for the four fields in 37a. Rule 12's in-memory-only teacher-phone matching and all original-export exclusions remain unchanged. Rule 15's no-login safeguards remain unchanged. This rule permits neither reading/importing contacts from the original files nor copying any other excluded field. Any contact import requires a separate Owner-approved mapping, consent verification, reviewed importer and real-data window. Parent email remains limited to rule 35's invite purpose.
+b. This is a manual-entry exception only to rules 12, 13, 15 and 16 for the four fields in 37a. Rule 12's in-memory-only teacher-phone matching and all original-export exclusions remain unchanged. Rule 15's no-login safeguards remain unchanged. This rule permits neither reading/importing contacts from the original files nor copying any other excluded field. Any contact import requires a separate Owner-approved mapping, consent verification, reviewed importer and real-data window. Parent email may be used for parent sign-in and linking under rule 35.
 
 c. Named, active same-school admins may reveal and maintain all four fields. An active same-school teacher may reveal only the LINE group link of an active or paused class for which they are the current assigned class teacher. Past teaching, a substitute session or knowing the class ID grants no contact access. Teachers cannot write links or read parent contact names, parent phones or teacher contact phones. Students, parent accounts, unrelated staff, other schools and agents have no access. An archived, declined or reassigned class removes the former teacher's link access; a frozen account has none. The Owner authorizes which named admins may handle contacts under rule 6.
 

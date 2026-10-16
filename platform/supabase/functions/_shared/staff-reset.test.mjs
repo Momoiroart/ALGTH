@@ -227,7 +227,7 @@ test('every target refusal is 403 account_not_eligible, before any write, the fl
     ['another school', { profiles: { [teacher]: { id: teacher, org_id: orgB, status: 'active' } }, roles: { [teacher]: [{ role: 'teacher', org_id: orgB }] } }, undefined, ['from:profiles']],
     ['roster_only', { profiles: { [teacher]: { id: teacher, org_id: orgA, status: 'roster_only' } }, roles: { [teacher]: [{ role: 'student', org_id: orgA }] } }, undefined, ['from:profiles']],
     ['no role', { roles: { [teacher]: [] } }, undefined, ['from:profiles', 'from:user_roles']],
-    ['a parent', { roles: { [teacher]: [{ role: 'parent', org_id: orgA }] } }, undefined, ['from:profiles', 'from:user_roles']],
+    ['a parent only in another school', { roles: { [teacher]: [{ role: 'parent', org_id: orgB }] } }, undefined, ['from:profiles', 'from:user_roles']],
     ['a teacher only in another school', { roles: { [teacher]: [{ role: 'teacher', org_id: orgB }] } }, undefined, ['from:profiles', 'from:user_roles']],
     ['a teacher and admin (Owner (a))', { roles: { [teacher]: [{ role: 'teacher', org_id: orgA }, { role: 'admin', org_id: orgA }] } }, undefined, ['from:profiles', 'from:user_roles']],
     ['a teacher here, admin elsewhere', { roles: { [teacher]: [{ role: 'teacher', org_id: orgA }, { role: 'admin', org_id: orgB }] } }, undefined, ['from:profiles', 'from:user_roles']],
@@ -342,4 +342,32 @@ test('no reply but the success carries the card, no reply carries a provider mes
   for (const line of consoleLines) {
     for (const card of cards) assert.ok(!line.includes(card), 'a card password was logged');
   }
+});
+
+
+test('same-school parent gets a replacement card through the same audited reset sequence', async () => {
+  const f = fixture({ roles: { [teacher]: [{ role: 'parent', org_id: orgA }] }, account: { email: 'parent@example.test' } });
+  const r = await run(f);
+  assert.equal(r.status, 200);
+  assert.equal(r.body.card.email, 'parent@example.test');
+  assert.deepEqual(names(f.calls).slice(-4), ['mark_staff_password_temporary', 'card', 'update', 'staff_password_reset_done']);
+  assert.deepEqual(f.calls.find(c => c[0] === 'update')[2], {password: cards[0]});
+});
+test('parent recovery retains mixed-role, cross-school, inactive, ban and in-flight guards', async () => {
+  const parent = {role: 'parent', org_id: orgA};
+  for (const extra of ['admin', 'student', 'teacher']) {
+    const f = fixture({roles: {[teacher]: [parent, {role: extra, org_id: orgB}]}});
+    assert.equal((await run(f)).status, 403); assert.ok(noWrite(f.calls));
+  }
+  for (const patch of [
+    {profiles: {[teacher]: {id: teacher, org_id: orgB, status: 'active'}}},
+    {profiles: {[teacher]: {id: teacher, org_id: orgA, status: 'roster_only'}}},
+    {account: {banned_until: '2126-01-01T00:00:00Z'}},
+  ]) {
+    const f = fixture({roles: {[teacher]: [parent]}, ...patch});
+    assert.equal((await run(f)).status, 403); assert.ok(noWrite(f.calls));
+  }
+  const pending = fixture({roles: {[teacher]: [parent]}, mark: {error: {code: '55006'}}});
+  assert.deepEqual((await run(pending)).body, {error: 'try_again'});
+  assert.ok(!pending.calls.some(c => c[0] === 'update' || c[0] === 'card'));
 });

@@ -1,0 +1,10 @@
+.setup-results h3:focus {outline:3px solid var(--color-primary);outline-offset:4px;}
+.setup-result-actions {display:flex;flex-wrap:wrap;gap:12px;align-items:center;}
+@media print {
+ body:has(.setup-results[data-print]) *:not(:has(.setup-results[data-print])):not(.setup-results[data-print]):not(.setup-results[data-print] *) {display:none !important;}
+ body:has(.setup-results[data-print]) .ops-page > :has(.setup-results[data-print]),
+ body:has(.setup-results[data-print]) .ops-workspace > :has(.setup-results[data-print]) {display:block !important;}
+ .setup-results[data-print] {color:#000;background:#fff;}
+ .setup-results[data-print] article {break-inside:avoid;}
+ .setup-results[data-print] button,.setup-results[data-print] a,.setup-results[data-print] .setup-result-actions {display:none !important;}
+}

@@ -15,6 +15,7 @@ import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type A
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
 import './workflow.css';
+import { ParentPasswordCards } from './ParentPasswordCards';
 import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry } from './staffCards';
@@ -269,7 +270,7 @@ export function ClassesTab({ data, run, admin }: { data: OpsData; run: Run; admi
     </details>
   ) : null;
   // Keyed, like the finder and the new-class form, so React keeps each by identity in both paths (Claude 04:25 #5).
-  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</Fragment> : null;
+  const accounts = admin ? <Fragment key="accounts"><TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}<ParentPasswordCards data={data} /></Fragment> : null;
   // Browse, empty and detail paths keep the same keyed browser/create/accounts order.
   // Filtering preserves the search field and one-time teacher cards; opening/back keeps browser state.
   const areas = (hidden: boolean) => admin ? <div key="areas" className="ops-class-areas" hidden={hidden}>
