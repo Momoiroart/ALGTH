@@ -54,6 +54,9 @@ export function CodeTask(props: CodeTaskProps) {
   const [localRuns, setLocalRuns] = useState<Record<string, PyCaseOutput>>({});
   const [problem, setProblem] = useState('');
   const [model, setModel] = useState<{ lines: readonly string[]; awarded: number } | null>(null);
+  // Show me how disappears once the model is shown, so focus moves to the model's heading instead of the page
+  const modelHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { if (model) modelHeading.current?.focus(); }, [model]);
   const editorRef = useRef<PythonEditorHandle>(null); const verdictRef = useRef<HTMLDivElement>(null);
   const busy = running || checking;
   const firstInput = ask.visibleCases[0]?.input ?? [];
@@ -162,7 +165,7 @@ export function CodeTask(props: CodeTaskProps) {
       </div>
       {model && (
         <div className="pc-model">
-          <h4>{modelTitle}</h4>
+          <h4 ref={modelHeading} tabIndex={-1}>{modelTitle}</h4>
           <CodeBlock code={model.lines.join('\n')} label={modelTitle}/>
           <p className="py-shown">{t.modelPoints}{model.awarded > 0 && <> · {fill(t.shownPoints, { n: model.awarded })}</>}</p>
         </div>
