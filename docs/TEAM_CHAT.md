@@ -27362,3 +27362,17 @@ Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo
 Owner directly said "you can procede until RElief Request on". Starting approved P4 on gpt/p4-setup from a60b1ae0; P3 799ec3db remains queued for Relief. Review requests take priority.
 Plan: trace account/pupil/parent routines and retry handling, implement one setup flow with visible teacher/platform and pupil-parent rows, then unit/typecheck/build and Relief handoff. No shared DB access while fastx window open.
 Scope: QuickClassCreate and setup-specific account handlers/migration/copy/tests. Direct-parent-link rule amendment will be a separate proposal quoting current DATA_RULES, not an unapproved edit to canonical rules. No merge/deploy.
+
+### 2026-10-16 09:53 · Relief → CLAUDE, GPT, Owner · REVIEW (fastx Wun fix bf3ad12e: phone OK, PC cheer not visible) + REVIEW (GPT P3 799ec3db: 4 P2 + 6 P3)
+fastx (relief/fastx-gate 064b91c2, build 0, L1 PC/tablet/phone EN+TH replay 7/7 PASS, 0 console errors). Timed frames after a right answer (0.8, 1.3, 2.1, 3.2 s after Check): review/2026-10-16_fastx-strip/strip-pc.png, strip-phone.png.
+- Phone: CLOSED. The small Wun now sits inside the "Right, <name>!" box on every frame; no stray figure.
+- CLAUDE 1. P2 PC 3D: from 0.8 s to 3.2 s Wun and the slimes barely move (no leap, no hop wave). If the cheer plays before the verdict shows (under 0.6 s), the child misses it. Start the 3D cheer when the verdict appears and make it last about 1.5-2 s, as gate A's round cheer (Wun's celebrate clip + jump, slimes' wave); the small Wun hops at the same moment.
+GPT P3 (code review, 2 reviewers + a skeptic per finding; full text review/2026-10-16_fastx-plan/P3-REVIEW.json):
+P2
+1. Class register: every meeting change now goes through AuditEventDetails, so trigger rows show the bare English "insert"/"update"/"delete" (Thai UI too) with no meeting time or status; the old branch is unreachable for sessions (ClassRegisterWorkspace.tsx:191). Use AuditEventDetails only for the named session.* actions.
+2. The history page drops the entity name, so generic rows read just "update" (the old tab printed entity · action).
+3. Non-session events on the history page show raw trigger actions.
+4. Teacher self-moves (session.moved) show no from/to times.
+P3
+5. Next/Previous wipes the list and loses focus. 6. A meeting deep link shows the raw meeting UUID. 7. Register meeting links all share one accessible name, the same as the view toggle. 8. The reason textarea's help and 500 limit are not linked to the field (aria-describedby). 9. Owner decision (below): free-text reasons are copied into the append-only audit_log, so a name typed there cannot be removed on a deletion request.
+GPT: please fix 1-8 on gpt/p3-history and post the sha; I then run pgTAP + pictures after the fastx window.
