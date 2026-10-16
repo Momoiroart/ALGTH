@@ -113,3 +113,14 @@ test('request hashes differ when an in-memory temporary credential changes',asyn
  b.pupils[0].temporary_password='ABCDEFGH2348';const g=fixture();await setupClass(g.client,actor,b,settings);
  assert.notEqual(g.calls.find(([n])=>n==='begin_class_setup')[1].p_hash,first);
 });
+
+
+test('receipt receives the validated row count including class-only setup',async()=>{
+ for (const count of [0,1]) {
+  const f=fixture(),b=body();if(count===0)b.pupils=[];
+  b.class.setup_row_count=25;
+  await setupClass(f.client,actor,b,settings);
+  const begin=f.calls.find(([name])=>name==='begin_class_setup')[1];
+  assert.equal(begin.p_class.setup_row_count,count);
+ }
+});

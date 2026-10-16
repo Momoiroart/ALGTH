@@ -76,7 +76,7 @@ export async function setupClass(client, actor, body, settings) {
  const preflight = checked(await client.rpc('preflight_class_setup',{p_actor:actor.id,p_request:input.request_id,p_hash:payloadHash,p_class:input.class,p_accounts:accounts}));
  requireValue(preflight && typeof preflight.ok === 'boolean',500,'operation_failed');
  if (!preflight.ok) throw new ApiError(409,'setup_validation_failed',{rows:preflight.rows ?? [],code:preflight.code ?? 'accounts_unavailable'});
- const receipt = checked(await client.rpc('begin_class_setup',{...base,p_hash:payloadHash,p_class:input.class}));
+ const receipt = checked(await client.rpc('begin_class_setup',{...base,p_hash:payloadHash,p_class:{...input.class,setup_row_count:input.pupils.length}}));
  const completed = new Map((receipt.rows || []).map(row=>[row.row_id,row]));
  const rows = [];
  const owned = key => ({class_setup_request:input.request_id,class_setup_actor:actor.id,class_setup_org:actor.org_id,class_setup_key:key});

@@ -66,7 +66,7 @@ describe('the staff password step', () => {
     expect(gate({ profile: profile(false), roles: ['teacher'] }, { roles: ['teacher'] })).toBe('inside the app');
     expect(gate({ profile: profile(false), roles: ['teacher'] }, { roles: ['teacher', 'admin'], allowPasswordChange: true })).toBe('inside the app');
   });
-  it('leaves pupils as they were: a flagged pupil goes to /first-password; the staff flag alone does nothing for a parent', () => {
+  it('routes flagged pupils to /first-password and flagged parents to /account/password', () => {
     const student = { user_id: 'synthetic-user', org_id: 'synthetic-org', username: 'test.pupil.1', must_change_password: true, onboarding_complete: false } as auth.StudentProfile;
     expect(redirect(gate({ profile: profile(false), roles: ['student'], student }, { roles: ['student'] }))).toBe('/first-password');
     expect(gate({ profile: profile(false), roles: ['student'], student }, { roles: ['student'], allowPasswordChange: true })).toBe('inside the app');

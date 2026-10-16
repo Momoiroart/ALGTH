@@ -50,6 +50,23 @@ describe('quick class form', () => {
 
 
 describe('one-screen setup', () => {
+  it('allows a class without pupils while preserving an earlier recovery reference',async()=>{
+    const key='class-setup-recovery:synthetic-org:',requestId='10000000-0000-4000-8000-000000000001';
+    const storage=new Map([[key,requestId]]);vi.stubGlobal('localStorage',{getItem:(k:string)=>storage.get(k)??null,setItem:(k:string,v:string)=>storage.set(k,v),removeItem:(k:string)=>storage.delete(k)});
+    vi.mocked(createClassOnce).mockResolvedValue({error:null,uncertain:false});await mount();await submit();
+    expect(createClassOnce).toHaveBeenCalledOnce();expect(storage.get(key)).toBe(requestId);expect(invoke).not.toHaveBeenCalled();
+  });
+  it('marks client-invalid pupil usernames and explains the failed field before any request',async()=>{
+    await mount();await fillPupil();
+    await act(async()=>{reactProps(find(e=>e.tagName==='INPUT'&&reactProps(e).maxLength===40)).onChange({target:{value:'bad name'}});await settle();});
+    await submit();const input=reactProps(find(e=>e.tagName==='INPUT'&&reactProps(e).maxLength===40));
+    expect(input['aria-invalid']).toBe(true);expect(input.pattern).toContain('{2,39}');expect(dom.document.body.textContent).toContain(setupCopy.errors.username_invalid);expect(invoke).not.toHaveBeenCalled();
+  });
+  it('clears the durable recovery reference immediately after confirmed completion',async()=>{
+    const storage=new Map<string,string>();vi.stubGlobal('localStorage',{getItem:(key:string)=>storage.get(key)??null,setItem:(key:string,value:string)=>storage.set(key,value),removeItem:(key:string)=>storage.delete(key)});
+    invoke.mockImplementation(async(_name,options)=>({data:{ok:true,class_id:options.body.class.id,rows:options.body.pupils.map((p:any)=>({row_id:p.row_id,student_id:'student',status:'complete',parent_status:'none'}))}}));
+    await mount();await fillPupil();await submit();expect(storage.has('class-setup-recovery:synthetic-org:')).toBe(false);expect(dom.document.body.textContent).toContain(setupCopy.success);
+  });
   it('recovers by persisted request id only and keeps a nonsecret reference for late responses',async()=>{
     const requestId='10000000-0000-4000-8000-000000000001';
     const storage=new Map([['class-setup-recovery:synthetic-org:',requestId]]);

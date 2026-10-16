@@ -217,7 +217,7 @@ test('the new password is checked before any other call: 9 characters, 73 bytes,
 
 test('the gate: a non-staff answer is 403, 5 refusals are 429, a pending reset 409 try_again, any other failure or shape 409; no password is checked', async () => {
   for (const [gate, status, error, label = error] of [
-    [{ error: { code: '42501', message: 'Staff account required' } }, 403, 'adult_required'],
+    [{ error: { code: '42501', message: 'Adult account required' } }, 403, 'adult_required'],
     [gateReply({ allowed: false }), 429, 'too_many_attempts'],
     [gateReply({ allowed: false, reset_pending: true }), 429, 'too_many_attempts', 'blocked and pending'],
     // An admin's reset has not reached Auth yet: the password it replaces may still pass the check.

@@ -173,7 +173,6 @@ from (values
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000001','an admin cannot reset the own password this way'),
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000922','an admin cannot reset another admin (admin+teacher)'),
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000005','an admin cannot reset a student this way'),
- ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000006','an admin cannot reset a parent this way'),
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000923','an admin cannot reset a roster_only pupil'),
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000924','an admin cannot reset a teacher of another school'),
  ('00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000999','an unknown account is refused the same way'),
@@ -248,25 +247,25 @@ select is((select must_change_password::text||'|'||status from public.profiles w
  'the flag is raised and the pause stays (Resume is its own step)');
 select lives_ok(format($$select public.staff_password_reset_done(%L,%L,%s)$$,'00000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000925',
  (select id from c4_paused_reset)),'reset-staff-password records that Auth took the paused teacher''s card');
-select throws_ok($$select public.own_password_gate('00000000-0000-4000-8000-000000000925')$$,'42501','Staff account required',
+select throws_ok($$select public.own_password_gate('00000000-0000-4000-8000-000000000925')$$,'42501','Adult account required',
  'while paused, the teacher still cannot start a change');
 update public.profiles set status='active' where id='00000000-0000-4000-8000-000000000925'; -- Resume (freeze-account also lifts the ban)
 select is(pg_temp.c4_state('00000000-0000-4000-8000-000000000925')-'change_open'-'reset',jsonb_build_object('allowed',true,'reset_pending',false),
  'after Resume the forced change with the card may start');
 update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000925'; -- paused again, for the list in section 9
 
--- 7. own_password_gate and own_password_refused: staff only. The gate takes the account lock, then counts, and writes
+-- 7. own_password_gate and own_password_refused: active adults only (parent acceptance is covered by class_setup.test.sql). The gate takes the account lock, then counts, and writes
 -- one 'account.password_change_attempt' row for each password check it lets go on (Relief's P3 #4), none when it
 -- blocks or a reset is pending. Per person in 15 minutes and after the newest reset: 4 wrong passwords still pass, the
 -- 5th blocks, where a try with no started row after it counts as wrong (security review of 31f699e) and refusal rows
 -- are the floor; 10 tries (attempt rows) pass, then the gate blocks.
-select throws_ok(format($$select public.own_password_gate(%L)$$,u),'42501','Staff account required','the gate refuses '||l)
-from (values ('00000000-0000-4000-8000-000000000005','a student'),('00000000-0000-4000-8000-000000000006','a parent'),
+select throws_ok(format($$select public.own_password_gate(%L)$$,u),'42501','Adult account required','the gate refuses '||l)
+from (values ('00000000-0000-4000-8000-000000000005','a student'),
  ('00000000-0000-4000-8000-000000000007','a frozen admin'),('00000000-0000-4000-8000-000000000923','a roster_only pupil'),
  ('00000000-0000-4000-8000-000000000999','an unknown account')) v(u,l);
-select throws_ok(format($$select public.%s(%L%s)$$,f,u,case f when 'own_password_change_started' then ',null' else '' end),'42501','Staff account required',f||' is only for staff: '||l)
+select throws_ok(format($$select public.%s(%L%s)$$,f,u,case f when 'own_password_change_started' then ',null' else '' end),'42501','Adult account required',f||' is only for staff: '||l)
 from unnest(array['own_password_refused','own_password_change_started','own_password_change_failed','own_password_changed']) f
-cross join (values ('00000000-0000-4000-8000-000000000005','a student'),('00000000-0000-4000-8000-000000000006','a parent'),
+cross join (values ('00000000-0000-4000-8000-000000000005','a student'),
  ('00000000-0000-4000-8000-000000000007','a frozen admin')) v(u,l);
 select is((select count(*)::integer from public.audit_log where (action like 'account.password_change%' or action='account.password_changed') and pg_temp.c4_new(id)),0,
  'the staff refusals wrote no row');
@@ -484,17 +483,16 @@ update public.profiles set must_change_password=true where id in ('00000000-0000
  '00000000-0000-4000-8000-000000000924','00000000-0000-4000-8000-000000000922');
 update public.profiles set status='frozen' where id='00000000-0000-4000-8000-000000000003';
 update public.profiles set must_change_password=true where id='00000000-0000-4000-8000-000000000003';
--- Paused and flagged, but no teacher a new card can reach, so never listed (review of 3c59802): parent A (006, no
--- teacher role) and the ready pupil (005) with the teacher role again (section 6 took it away) beside the student role.
+-- P4: paused parent A is now listed; the pupil with an extra teacher role remains excluded.
 update public.profiles set status='frozen', must_change_password=true where id in ('00000000-0000-4000-8000-000000000005','00000000-0000-4000-8000-000000000006');
 insert into public.user_roles(user_id,org_id,role) values('00000000-0000-4000-8000-000000000005','11111111-1111-4111-8111-111111111111','teacher');
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 set local role authenticated;
 select is((select string_agg(display_name,',' order by n) from public.staff_password_pending() with ordinality t(user_id,display_name,n) where pg_temp.c4_known(user_id)),
- 'Aaa Test Teacher 921,Demo Teacher First,Demo Teacher Other,Test Admin 922,Test Teacher 925',
- 'school A list by name: active flagged teachers and admins, and paused flagged teachers; not a parent (active or paused), a paused pupil who holds the teacher role, the paused admin or school B');
+ 'Aaa Test Teacher 921,Demo Parent A,Demo Teacher First,Demo Teacher Other,Test Admin 922,Test Teacher 925',
+ 'school A list by name includes frozen parent; excludes a paused pupil with teacher role, frozen admin and school B');
 select is((select string_agg(user_id::text,',' order by user_id) from public.staff_password_pending() where pg_temp.c4_known(user_id)),
- '00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000011,00000000-0000-4000-8000-000000000921,00000000-0000-4000-8000-000000000922,00000000-0000-4000-8000-000000000925',
+ '00000000-0000-4000-8000-000000000003,00000000-0000-4000-8000-000000000006,00000000-0000-4000-8000-000000000011,00000000-0000-4000-8000-000000000921,00000000-0000-4000-8000-000000000922,00000000-0000-4000-8000-000000000925',
  'with each person''s ID');
 reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000008',true);

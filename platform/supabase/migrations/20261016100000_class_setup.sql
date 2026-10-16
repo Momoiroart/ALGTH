@@ -1,7 +1,7 @@
 -- P4 service-only setup receipts. Passwords and pupil/parent names are never stored in receipts.
 create table public.class_setup_requests (
  org_id uuid not null references public.orgs(id), request_id uuid not null, actor_id uuid not null references public.profiles(id),
- class_id uuid not null references public.classes(id), payload_hash text not null check(payload_hash ~ '^[0-9a-f]{64}$'),
+ class_id uuid not null references public.classes(id), expected_rows integer not null check(expected_rows between 0 and 25), payload_hash text not null check(payload_hash ~ '^[0-9a-f]{64}$'),
  lease_id uuid, lease_until timestamptz, abandoned_at timestamptz, created_at timestamptz not null default now(), primary key(org_id,request_id)
 );
 -- Historical IDs deliberately have no pupil/parent FK: purge remains possible and a replay cannot recreate deleted people.
@@ -61,12 +61,13 @@ begin
   if receipt.lease_id is not null and receipt.lease_until>clock_timestamp() then raise exception 'Setup busy' using errcode='55P03'; end if;
   cid:=receipt.class_id;
  else
-  if jsonb_typeof(p_class) is distinct from 'object' or p_class->>'learning_platform' not in ('ours','algonova') then raise exception 'Invalid setup' using errcode='22023'; end if;
+  if jsonb_typeof(p_class) is distinct from 'object' or p_class->>'learning_platform' not in ('ours','algonova')
+   or coalesce(p_class->>'setup_row_count','') !~ '^[0-9]{1,2}$' or (p_class->>'setup_row_count')::integer not between 0 and 25 then raise exception 'Invalid setup' using errcode='22023'; end if;
   cid:=(p_class->>'id')::uuid;
   insert into public.classes(id,org_id,name,teacher_id,code,branch,learning_platform,starts_on,ends_on)
    values(cid,org,btrim(p_class->>'name'),nullif(p_class->>'teacher_id','')::uuid,nullif(p_class->>'code',''),coalesce(p_class->>'branch',''),
     p_class->>'learning_platform',nullif(p_class->>'starts_on','')::date,nullif(p_class->>'ends_on','')::date);
-  insert into public.class_setup_requests(org_id,request_id,actor_id,class_id,payload_hash) values(org,p_request,p_actor,cid,p_hash);
+  insert into public.class_setup_requests(org_id,request_id,actor_id,class_id,expected_rows,payload_hash) values(org,p_request,p_actor,cid,(p_class->>'setup_row_count')::integer,p_hash);
  end if;
  update public.class_setup_requests set lease_id=p_lease,lease_until=clock_timestamp()+interval '5 minutes' where org_id=org and request_id=p_request;
  return jsonb_build_object('class_id',cid,'rows',coalesce((select jsonb_agg(jsonb_build_object('row_id',r.row_id,'student_id',r.student_id,'status','complete',
@@ -117,6 +118,7 @@ begin
  select * into result from public.class_setup_rows where org_id=r.org_id and request_id=p_request and row_id=p_row;
  if result.row_id is not null then return jsonb_build_object('row_id',result.row_id,'student_id',result.student_id,'status','complete',
   'parent_status',case when result.parent_id is null then 'none' when result.parent_created then 'created' else 'existing' end); end if;
+ if (select count(*) from public.class_setup_rows where org_id=r.org_id and request_id=p_request)>=r.expected_rows then raise exception 'Setup row limit' using errcode='22023'; end if;
  select * into c from public.classes where id=r.class_id and org_id=r.org_id and status in ('active','paused') for share;
  if c.id is null or p_row is null or p_name is null or length(btrim(p_name)) not between 1 and 100 then raise exception 'Invalid setup row' using errcode='22023'; end if;
  select * into a from auth.users where id=p_student;
@@ -175,8 +177,9 @@ begin
   or exists(select 1 from public.profiles p where p.id=new.student_id and p.status not in ('active','frozen') and not
    (p.status='roster_only' and exists(select 1 from public.class_setup_rows r join public.class_setup_requests q using(org_id,request_id)
     where r.org_id=new.org_id and r.student_id=new.student_id and r.parent_id=new.guardian_id and r.consent_version is not null
-     and r.link_txid=txid_current() and q.abandoned_at is null and q.lease_id is not null and q.lease_until>clock_timestamp()
-     and public.ops_admin_org(q.actor_id)=new.org_id))) then
+     and ((tg_op='UPDATE' and (new.org_id,new.guardian_id,new.student_id) is not distinct from (old.org_id,old.guardian_id,old.student_id) and old.verified_at is not null)
+      or (r.link_txid=txid_current() and q.abandoned_at is null and q.lease_id is not null and q.lease_until>clock_timestamp()
+       and public.ops_admin_org(q.actor_id)=new.org_id))))) then
   raise exception 'Login not available' using errcode='42501'; end if;
  return new;
 end $$;
@@ -237,6 +240,9 @@ begin
  select * into r from public.class_setup_requests where org_id=org and request_id=p_request for update;
  if r.request_id is null then return jsonb_build_object('user_ids','[]'::jsonb,'class_id',null,'completed_count',0,'pending_count',0); end if;
  if r.actor_id<>p_actor then raise exception 'Setup unavailable' using errcode='42501'; end if;
+ if (select count(*) from public.class_setup_rows where org_id=org and request_id=p_request)=r.expected_rows then
+  return jsonb_build_object('user_ids','[]'::jsonb,'class_id',r.class_id,'completed_count',r.expected_rows,'pending_count',0);
+ end if;
  if r.abandoned_at is null and r.lease_id is not null and r.lease_until>clock_timestamp() then
   raise exception 'Setup busy' using errcode='55P03'; end if;
  update public.class_setup_requests set abandoned_at=coalesce(abandoned_at,clock_timestamp()),lease_id=null,lease_until=null
@@ -265,3 +271,40 @@ begin
 end $$;
 revoke all on function public.release_class_setup_orphans(uuid,uuid) from public,anon,authenticated,service_role;
 grant execute on function public.release_class_setup_orphans(uuid,uuid) to service_role;
+
+-- P4 adult password contract; all prior locking, role isolation and lease logic retained.
+create or replace function public.own_password_lock(p_user uuid, out o_org uuid, out o_flag boolean)
+language plpgsql security definer set search_path=pg_catalog as $$
+begin
+ perform public.lock_account_roles(p_user);
+ select p.org_id, p.must_change_password into o_org, o_flag from public.profiles p where p.id=p_user for update;
+ if o_org is null or public.own_password_staff_org(p_user) is distinct from o_org then
+  raise exception 'Adult account required' using errcode='42501'; end if;
+end $$;
+
+-- P4 adult password contract; all prior locking, role isolation and lease logic retained.
+create or replace function public.own_password_refused(p_user uuid) returns void
+language plpgsql security definer set search_path=pg_catalog as $$
+declare v_org pg_catalog.uuid := public.own_password_staff_org(p_user);
+begin
+ if v_org is null then raise exception 'Adult account required' using errcode='42501'; end if;
+ insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
+ values(v_org,p_user,'account.password_change_refused','profiles',p_user::pg_catalog.text,'{}'::pg_catalog.jsonb);
+end $$;
+
+-- P4 adult password contract; all prior locking, role isolation and lease logic retained.
+create or replace function public.staff_password_pending() returns table(user_id uuid, display_name text)
+language plpgsql stable security definer set search_path=pg_catalog as $$
+declare v_org pg_catalog.uuid := public.current_org();
+begin
+ if v_org is null or not public.has_role('admin',v_org) then raise exception 'Admin access denied' using errcode='42501'; end if;
+ return query
+  select p.id, p.display_name from public.profiles p
+  where p.org_id=v_org and p.must_change_password
+   and ((p.status='active'
+     and exists(select 1 from public.user_roles r where r.user_id=p.id and r.org_id=p.org_id and r.role in ('teacher','admin','parent')))
+    or (p.status='frozen'
+     and exists(select 1 from public.user_roles r where r.user_id=p.id and r.org_id=p.org_id and r.role in ('teacher','parent'))
+     and not exists(select 1 from public.user_roles r where r.user_id=p.id and r.role in ('admin','student'))))
+  order by p.display_name, p.id;
+end $$;

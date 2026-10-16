@@ -14,7 +14,7 @@ insert into public.user_roles(user_id,org_id,role) values
  (pg_temp.k(6),pg_temp.k(1),'student'),(pg_temp.k(7),pg_temp.k(1),'parent'),(pg_temp.k(8),pg_temp.k(2),'parent');
 insert into public.student_profiles(user_id,org_id,username) values(pg_temp.k(6),pg_temp.k(1),'setup.existing');
 create function pg_temp.cls(n int,platform text default 'ours') returns jsonb language sql as $$
- select jsonb_build_object('id',pg_temp.k(n),'name','Synthetic class '||n,'teacher_id',pg_temp.k(4),'code','setup-'||n,'branch','Samyan','learning_platform',platform,'starts_on',null,'ends_on',null) $$;
+ select jsonb_build_object('id',pg_temp.k(n),'setup_row_count',case when n=41 then 3 when n=71 then 0 else 1 end,'name','Synthetic class '||n,'teacher_id',pg_temp.k(4),'code','setup-'||n,'branch','Samyan','learning_platform',platform,'starts_on',null,'ends_on',null) $$;
 select ok(not has_function_privilege('authenticated','public.begin_class_setup(uuid,uuid,text,uuid,jsonb)','execute'),'browser cannot claim a service setup');
 select ok(not has_function_privilege('anon','public.class_setup_account(uuid,uuid,uuid,text,text,boolean)','execute'),'anonymous account lookup forbidden');
 select ok(not has_table_privilege('authenticated','public.class_setup_rows','select'),'private setup ownership rows not exposed to browser');
@@ -73,6 +73,10 @@ select ok(not has_table_privilege('service_role','public.class_setup_rows','upda
 select ok(not has_table_privilege('service_role','public.class_setup_requests','insert'),'service cannot forge setup requests');
 select ok(not has_table_privilege('service_role','public.class_setup_requests','update'),'service cannot replace setup actor/lease');
 select ok(not has_function_privilege('authenticated','public.release_class_setup_orphans(uuid,uuid)','execute'),'browser cannot select recovery Auth IDs');
+-- An existing verified link can have metadata updated without minting another relationship.
+update public.class_setup_rows set link_txid=txid_current()-1 where student_id=pg_temp.k(50);
+select lives_ok($$update public.guardian_links set verified_at=clock_timestamp() where guardian_id=pg_temp.k(52) and student_id=pg_temp.k(50)$$,'unchanged direct-link identity remains editable in a later transaction');
+select throws_ok($$update public.guardian_links set guardian_id=pg_temp.k(7) where guardian_id=pg_temp.k(52) and student_id=pg_temp.k(50)$$,'42501','Login not available','metadata update exception cannot change guardian identity');
 -- A historical receipt alone no longer permits another no-login link insertion.
 delete from public.guardian_links where guardian_id=pg_temp.k(52) and student_id=pg_temp.k(50);
 update public.class_setup_rows set link_txid=txid_current()-1 where student_id=pg_temp.k(50);
@@ -106,5 +110,20 @@ select is(public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(40))->'user_
 update auth.users set created_at=now()-interval '10 minutes' where id=pg_temp.k(61);
 select is(public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(40))->'user_ids',jsonb_build_array(pg_temp.k(60),pg_temp.k(61)),'late Auth creation is releasable after age threshold');
 select is((select count(*) from public.audit_log where action='class.setup_abandoned' and entity_id=pg_temp.k(41)::text),1::bigint,'release retry does not duplicate abandonment audit');
+-- Completed setups, including class-only setups, release stale browser references without abandonment.
+select is(public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(10)),jsonb_build_object('user_ids','[]'::jsonb,'class_id',pg_temp.k(11),'completed_count',1,'pending_count',0),'complete setup recovery is a harmless no-op');
+select is((select abandoned_at from public.class_setup_requests where request_id=pg_temp.k(10)),null::timestamptz,'completed receipt is not tombstoned');
+select is((select count(*) from public.audit_log where action='class.setup_abandoned' and entity_id=pg_temp.k(11)::text),0::bigint,'completed setup produces no abandoned audit');
+select public.begin_class_setup(pg_temp.k(3),pg_temp.k(70),repeat('d',64),pg_temp.k(72),pg_temp.cls(71));
+select is(public.release_class_setup_orphans(pg_temp.k(3),pg_temp.k(70))->>'completed_count','0','zero-row class-only setup is complete');
+select is((select abandoned_at from public.class_setup_requests where request_id=pg_temp.k(70)),null::timestamptz,'class-only receipt is not tombstoned');
+select set_config('request.jwt.claim.sub',pg_temp.k(3)::text,true);
+select ok(exists(select 1 from public.staff_password_pending() where user_id=pg_temp.k(5)),'active parent with temporary card is in pending list');
+select ok(exists(select 1 from public.staff_password_pending() where user_id=pg_temp.k(7)),'frozen parent with temporary card is in pending list');
+select ok(not exists(select 1 from public.staff_password_pending() where user_id=pg_temp.k(8)),'other school parent absent from pending list');
+select throws_ok($$select public.own_password_lock(pg_temp.k(6))$$,'42501','Adult account required','own password gate uses adult contract');
+select throws_ok($$select public.own_password_refused(pg_temp.k(6))$$,'42501','Adult account required','refusal gate uses adult contract');
+select lives_ok($$select public.own_password_lock(pg_temp.k(5))$$,'active parent passes adult password lock');
+select lives_ok($$select public.own_password_refused(pg_temp.k(5))$$,'wrong parent password is counted by the adult refusal path');
 select * from finish();
 rollback;

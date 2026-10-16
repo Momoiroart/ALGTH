@@ -11,6 +11,19 @@ function newPassword() {
   }
 }
 export const newSetupPupil = (): SetupPupil => ({ row_id: crypto.randomUUID(), display_name: '', username: '', parent_email: '' });
+export type SetupPupilIssue = {row_id:string;code:string;field?:'display_name'|'username'|'parent_email'};
+export function setupPupilIssues(rows:SetupPupil[],platform:string):SetupPupilIssue[]{
+  const usernames=rows.map(row=>row.username.trim().toLowerCase());
+  return rows.flatMap(row=>{
+    const issues:SetupPupilIssue[]=[];
+    if(!row.display_name.trim()||row.display_name.trim().length>100||/[\u0000-\u001f\u007f-\u009f]/.test(row.display_name))issues.push({row_id:row.row_id,field:'display_name',code:'name_invalid'});
+    const username=row.username.trim().toLowerCase();
+    if(platform==='ours'&&!/^[a-z0-9][a-z0-9._-]{2,39}$/.test(username))issues.push({row_id:row.row_id,field:'username',code:'username_invalid'});
+    else if(platform==='ours'&&usernames.filter(value=>value===username).length>1)issues.push({row_id:row.row_id,field:'username',code:'username_duplicate'});
+    if(row.parent_email.trim().length>254||(row.parent_email.trim()&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(row.parent_email.trim())))issues.push({row_id:row.row_id,field:'parent_email',code:'parent_email_invalid'});
+    return issues;
+  });
+}
 export function validSetupPupils(rows: SetupPupil[], platform: string) {
   const usernames = rows.map(row => row.username.trim().toLowerCase());
   return rows.length <= 25 && rows.every(row => row.display_name.trim().length > 0 && row.display_name.trim().length <= 100 &&

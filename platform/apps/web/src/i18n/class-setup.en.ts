@@ -1,9 +1,9 @@
 export const classSetupEn = {
   recheck:'Check unfinished accounts again',recheckHelp:'Recent recovery references are kept without names or passwords. Recheck if an earlier interrupted request returned late.',
   recovery: 'Unfinished setup', release: 'Release unfinished accounts',
-  recoveryHelp: 'A previous setup was interrupted. After five minutes, release only its unfinished accounts, then start again. Saved classes and completed accounts are kept.',
+  recoveryHelp: 'A previous setup was interrupted. After five minutes, release only its unfinished accounts before creating pupils. You can create a class without pupils now. Saved classes and completed accounts are kept.',
   releaseBusy: 'The setup may still be running. Wait five minutes and try again.', releaseFailed: 'Release was not confirmed. Keep this reference and retry.', released: 'Unfinished accounts released. Completed records were kept.', requestId: 'Recovery reference',
-  nameHelp: 'Use a nickname or preferred name. Do not enter a surname.',
+  nameHelp: 'Use a nickname or first name. Do not enter a surname or contact details.',
   print: 'Print these sign-in cards', clear: 'Clear sign-in details', cleared: 'Sign-in details cleared.',
   clearWarning: 'Clear only after securely sharing these details. They cannot be shown again here.',
   success: 'Class setup completed. Sign-in details are ready below.',
@@ -33,6 +33,10 @@ export const classSetupEn = {
   parentDisabled: 'Direct parent linking is not enabled. This setup cannot link parents yet.',
   consentRequired: 'Confirm the parent–child relationships and recorded notice/consent before continuing.',
   errors: {
+    name_invalid:'Enter a nickname or first name, up to 100 characters.',
+    username_invalid:'Use 3–40 lowercase letters, numbers, dots, underscores or hyphens; start with a letter or number.',
+    username_duplicate:'This username is repeated in this group. Choose a different username.',
+    parent_email_invalid:'Enter a valid parent email address, or leave it empty.',
     username_unavailable: 'This username is unavailable. Choose another username.',
     parent_unavailable: 'This email cannot be linked as a parent. Check the email and existing account role.',
     username_taken: 'This username is already used. Ask an administrator to check the existing account.',
