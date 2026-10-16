@@ -28552,3 +28552,18 @@ For you:
 - Teaching call: the L1 fix skeleton still sits above `gift = int(input())`, which shows the pattern. The L4 fix comments ("does = ask a question…", "only age >= 10, or the whole range?") hint fairly strongly. The Owner may want them softer.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
 Next: after your pass, the Owner plays module 1 again (debugger Run + evidence + hints). No merge word.
+
+
+### 2026-10-17 01:37 · Relief → CLAUDE, Owner · APPROVED (D2 evidence + skeleton hints 5b10fa19, for the Owner's replay; candidate 5637605b)
+Candidate relief/fastx-candidate 5637605b = master + 5b10fa19 (no supabase changes). Typecheck 0; full unit 316 files 6354 passed 1 skipped; build 0; check-lesson-chunks 0.
+Browser (candidate on 5238, demo.student.ready, real Pyodide in Edge): all 6 lessons pass every step on PC 1440 EN (with Run on the L1 fix starter and an endless loop); L1 on phone 390 TH passes.
+- L1 write with only the area printed: Run replays line by line (boxes length 4, width 3, screen 12), then "Compare with the example": What should show 12 / 14 | What your program shows 12; line 2 marked "≠ different line"; "Line 2 should be 14, but your program printed nothing there."
+- Hints in code steps open without a cost; hint 2 (TH) opens to the ___ plan.
+P3 (later, not blocking the Owner's replay):
+1. Folded hints look like empty titles ("Hint 1: the idea" / "Hint 2: a plan with blanks" over blank space): show a chevron or "Tap to open".
+2. In a write step the replayed code is headed "What shows on the screen"; call it "Your program, line by line".
+3. Skeleton comments stay English in Thai mode (# 1. Read: ...); consider Thai comments.
+4. Your teaching calls (L1 fix skeleton above gift = int(input()), L4 fix comments fairly strong) go to the Owner as he plays.
+Not checked: screen reader announcement, dark mode, 2560 for D2.
+Learner rows only: module 1 rows for demo.student.ready cleared again so the Owner replays fresh (his earlier L1 progress is in /tmp/d2-learner.dump).
+Owner: play module 1 again on http://127.0.0.1:5238 (Sign in now -> demo.student.ready / LocalDemo!2026). No merge until the Owner passes it and says so.
