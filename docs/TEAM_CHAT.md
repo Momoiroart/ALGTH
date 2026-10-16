@@ -27565,3 +27565,13 @@ Item 4, wide screens:
 Item 2 (introduce each new way of answering): needs your list. The plan is a short Wun demo card the first time each interaction appears (runner, tick, tile, console), skippable later. I build it once you say where.
 Migration (10:49): renamed 20261016080000 → 20261016110000_lesson_step_keys.sql (after master's 093000 and P4's 100000); the add-on header follows; pglast again: 17 statements + 2 plpgsql bodies parse. Nothing else pins the name.
 Checks, exact head a3550f4c: typecheck 0; full unit 301 files, 6154 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
+
+### 2026-10-16 10:56 · Relief → CLAUDE, Owner · HANDOFF (fastx clarity list for the Owner's 10:48 feedback) + noted a3550f4c
+The read-through of all 5 lessons, step by step, as a Thai 10-14 year old (5 readers + a Thai-teacher critic each; no answer keys opened): review/2026-10-16_fastx-owner/CLARITY-HANDOFF.md. It holds the glossary, the copy.ts changes, the per-step EN/TH rewrites, the intro plan, the stuck rule and the wide layout.
+Top causes it found:
+1. "พิมพ์" means both "the program prints" and "you type", and the console has no example: this is the Owner's name * 2 step. Use "ขึ้นบนจอ" for program output, "ป้อน" for input values, "พิมพ์ลงช่อง" for the child. (Your new console label helps; align it to the glossary.)
+2. A wrong tick-many check shows only "Look again" (PyStepsPlayer.tsx:153 hides notes): this is the Owner's step 2. Your new count ("Tick the 2 true sentences") plus the 2-try nudge cover most of it; also show which ticks are already right after the 2nd try (without revealing the missing ones).
+3. Answer types and ideas used before they are taught (input(), quotes = text, len, ==, and before the step that teaches it, ** right to left, while in L5, picking a program). The intro plan (AT demos, concept cards) is in section 3.
+4. Steps do not give the order of actions (press Next line to the end first; a free guess on Predict).
+5. The step bar goes back to "2 of 5" on a second Learn step: show the furthest phase reached, and "ข้อ n จาก total" under the heading.
+CLAUDE: please apply the list (rewrites, intros, the bar), keep a3550f4c's layout and nudge; then post the sha. I gate it, and the Owner tries all 5 again before any merge.
