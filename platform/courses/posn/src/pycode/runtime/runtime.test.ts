@@ -4,8 +4,8 @@ import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { Worker as NodeWorker } from 'node:worker_threads';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { runPython, type WorkerLike } from './client.ts';
-import { execute, type PyodideLike, type WorkerMessage } from './execute.ts';
+import { runPython, runPythonCases, type WorkerLike } from './client.ts';
+import { execute, executeCases, type CasesMessage, type CasesPyodide, type PyodideLike, type WorkerMessage } from './execute.ts';
 import { NETWORK_GLOBALS, OUTPUT_MAX_CHARS, OUTPUT_MAX_LINES, PYODIDE_VERSION, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
 import { PYODIDE_VERSION as ROBOTICS_PYODIDE_VERSION } from '../../../../robotics/src/runtime/python-client.js';
 
@@ -91,6 +91,32 @@ describe('client protocol (fake worker)', () => {
     const result = await runPython('', '', { createWorker: asWorker(fake), runtimeBase: '/python/' });
     expect(result).toMatchObject({ kind: 'ok', truncated: true, error: null, line: null });
     expect(result.out).toHaveLength(OUTPUT_MAX_CHARS);
+  });
+});
+
+describe('one worker per Check (fake worker)', () => {
+  it('posts every input to ONE worker, collects each case in order and terminates it once', async () => {
+    const fake = new FakeWorker((worker) => {
+      worker.send({ type: 'running', index: 0 }); worker.send({ type: 'result', index: 0, out: '5\n', truncated: false, error: null, line: null });
+      worker.send({ type: 'running', index: 1 }); worker.send({ type: 'result', index: 1, out: '', truncated: false, error: 'EOFError', line: 2 });
+    });
+    const results = await runPythonCases('x', ['2\n3', '7'], { createWorker: asWorker(fake), runtimeBase: '/python/' });
+    expect(fake.posted).toEqual([{ code: 'x', inputs: ['2\n3', '7'], runtimeBase: '/python/' }]);
+    expect(results.map((each) => each.kind)).toEqual(['ok', 'error']);
+    expect(results[1]).toMatchObject({ error: 'EOFError', line: 2, timedOut: false });
+    expect(fake.terminated).toBe(1);
+  });
+  it('a case past its limit times out, the rest are not run, and the worker is terminated', async () => {
+    vi.useFakeTimers();
+    const fake = new FakeWorker((worker) => worker.send({ type: 'running', index: 0 }));
+    const pending = runPythonCases('while True: pass', ['1', '2', '3'], { createWorker: asWorker(fake), runtimeBase: '/python/', timeLimitMs: 500 });
+    await vi.advanceTimersByTimeAsync(500);
+    expect((await pending).map((each) => [each.kind, each.timedOut])).toEqual([['timeout', true], ['notRun', false], ['notRun', false]]);
+    expect(fake.terminated).toBe(1);
+  });
+  it('Python that fails to start makes every case unavailable', async () => {
+    const fake = new FakeWorker((worker) => worker.send({ type: 'failed' }));
+    expect((await runPythonCases('x', ['1', '2'], { createWorker: asWorker(fake), runtimeBase: '/python/' })).map((each) => each.kind)).toEqual(['unavailable', 'unavailable']);
   });
 });
 
@@ -222,6 +248,19 @@ describe('real Pyodide', () => {
   }, 60000);
 });
 
+// B3: a Check runs every case in one Pyodide, each in a fresh namespace with its own stdin.
+describe('real Pyodide, one Check', () => {
+  it('two cases in one worker share no variables and no leftover input', async () => {
+    const pyodide = await import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href);
+    const messages: CasesMessage[] = [];
+    const code = 'print(seen if "seen" in globals() else "fresh", __name__)\nseen = input()\nprint(seen)';
+    await executeCases({ code, inputs: ['a\nleft over', 'b'], runtimeBase: pyodideDir }, (indexURL) => pyodide.loadPyodide({ indexURL }) as Promise<CasesPyodide>, {}, (message) => messages.push(message));
+    const results = messages.filter((message) => message.type === 'result');
+    expect(results.map((each) => each.out)).toEqual(['fresh __main__\na\n', 'fresh __main__\nb\n']);
+    expect(results.map((each) => each.error)).toEqual([null, null]);
+  }, 60000);
+});
+
 // Real Pyodide in a Node worker thread driven by the real client: the scrub runs on a real global, and an endless
 // loop is ended by terminate() at the time limit.
 describe('real Pyodide in a worker, through the client', () => {
@@ -256,5 +295,16 @@ describe('real Pyodide in a worker, through the client', () => {
     expect(result).toMatchObject({ kind: 'timeout', timedOut: true });
     expect(Date.now() - started).toBeGreaterThanOrEqual(2000);
     expect(workers.at(-1)!.terminated).toBe(true);
+  }, 60000);
+  it('one worker per Check: a timeout in case 1 marks the rest not run and ends the worker', async () => {
+    let created = 0;
+    const make = () => { created += 1; return nodeWorker(); };
+    const results = await runPythonCases('n = int(input())\nwhile n == 1:\n    pass\nprint(n)', ['1', '2', '3'], { createWorker: make, runtimeBase: pyodideDir, timeLimitMs: 1000 });
+    expect(results.map((each) => each.kind)).toEqual(['timeout', 'notRun', 'notRun']);
+    expect(created).toBe(1);
+    expect(workers.at(-1)!.terminated).toBe(true);
+    const ok = await runPythonCases('print(int(input()) * 2)', ['2', '3'], { createWorker: make, runtimeBase: pyodideDir });
+    expect(ok.map((each) => each.out)).toEqual(['4\n', '6\n']);
+    expect(created).toBe(2);
   }, 60000);
 });

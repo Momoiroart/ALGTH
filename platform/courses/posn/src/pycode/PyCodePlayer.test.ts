@@ -7,8 +7,12 @@ import type { RunResult } from './runtime/client.ts';
 // B2: the coding player on the demo lesson (fix mode). The editor is a plain textarea here (CodeMirror needs a browser)
 // and runPython is mocked; the real editor is rendered statically at the end.
 const runs: [string, string][] = [];
+const checks: [string, string[]][] = [];
 let runReply: (code: string, input: string) => RunResult = (_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
-vi.mock('./runtime/client.ts', () => ({ runPython: async (code: string, input: string) => { runs.push([code, input]); return runReply(code, input); } }));
+vi.mock('./runtime/client.ts', () => ({
+  runPython: async (code: string, input: string) => { runs.push([code, input]); return runReply(code, input); },
+  runPythonCases: async (code: string, inputs: string[]) => { checks.push([code, inputs]); return inputs.map(input => runReply(code, input)); },
+}));
 vi.mock('./PythonEditor.tsx', async () => {
   const react = await import('react');
   return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, _ref) => react.createElement('textarea', { className: 'fake-editor', value: props.value, onChange: (event: { target: { value: string } }) => props.onChange(event.target.value) })) };
@@ -98,7 +102,7 @@ const reactProps = (node: Node) => {
 
 let root: Root | undefined; let dom: Node;
 beforeEach(() => {
-  runs.length = 0;
+  runs.length = 0; checks.length = 0;
   runReply = (_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
   (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
   vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null });
@@ -155,6 +159,8 @@ describe('the coding player, used', () => {
     });
     await press(button(t.check));
     expect(sent[0]!.outputs).toEqual([{ id: 'v1', out: '23\n', error: null, timedOut: false }, { id: 'h1', out: '105\n', error: null, timedOut: false }]);
+    // One Check = one runPythonCases call (one worker) with every case's input.
+    expect(checks.at(-1)![1]).toEqual(['2\n3', '10\n5']);
     expect(text()).toContain('1 of 2 tests are right');
     expect(text()).toContain('Example 1: not right yet · line 1 of the screen is the first one that is different');
     expect(text()).toContain('Hidden test 1: right');

@@ -22,7 +22,7 @@ import { pyCodeCopy } from './copy.ts';
 import { pyCodeIntros } from './intros.ts';
 import { HintBody, keepMai } from '../components/HintBody.tsx';
 import { PythonEditor, type PythonEditorHandle } from './PythonEditor.tsx';
-import { runPython, type RunResult } from './runtime/client.ts';
+import { runPython, runPythonCases, type RunResult } from './runtime/client.ts';
 import type { PyCaseInput, PyCheckResult, PyCodeLesson } from './types.ts';
 import '../trace.css';
 import '../pysteps.css';
@@ -132,13 +132,12 @@ export function PyCodePlayer(props: PyCodePlayerProps) {
     setChecking(true); setProblem('');
     try {
       const cases = await props.onCaseInputs();
-      const outputs: PyCaseOutput[] = [];
-      for (const each of cases) {
-        const result = await runOnce(code, each.input);
-        // Python did not start: not a try, nothing goes to the server.
-        if (result.kind === 'unavailable') { setProblem(t.pyUnavailable); return; }
-        outputs.push({ id: each.id, out: result.out, error: result.error, timedOut: result.timedOut });
-      }
+      // One worker for the whole Check (B3): Pyodide loads once, each case runs in its own fresh namespace.
+      const results = await runPythonCases(code, cases.map(each => stdin(each.input))); setLoadedOnce(true);
+      // Python did not start: not a try, nothing goes to the server.
+      if (results.some(result => result.kind === 'unavailable')) { setProblem(t.pyUnavailable); return; }
+      const outputs: PyCaseOutput[] = cases.map((each, i) => ({ id: each.id, out: results[i]!.out, timedOut: results[i]!.timedOut,
+        error: results[i]!.kind === 'notRun' ? 'Not run: an earlier test ran too long.' : results[i]!.error }));
       const result = await props.onCheckCases(code, outputs);
       const nextAttempts = attempts + 1; setAttempts(nextAttempts); persist({ ...saved, wrong: result.correct ? wrong : wrong + 1 }, nextAttempts);
       setLocalRuns(Object.fromEntries(outputs.map(each => [each.id, each]))); setVerdict(result);

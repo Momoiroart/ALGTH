@@ -1,12 +1,13 @@
 // Runs a child's Python in a NEW self-hosted Pyodide worker per run, terminated when the run ends (POSN Python B1).
-import type { RunRequest } from './execute.ts';
+import type { CasesRequest, RunRequest } from './execute.ts';
 import { OUTPUT_MAX_CHARS, PYODIDE_VERSION } from './sandbox.ts';
 
 export const TIME_LIMIT_MS = 2000;
 export const START_LIMIT_MS = 30000;
 
-/** ok | error (Python raised; see error/line) | timeout (ran past the time limit) | unavailable (Python did not start). */
-export type RunKind = 'ok' | 'error' | 'timeout' | 'unavailable';
+/** ok | error (Python raised; see error/line) | timeout (ran past the time limit) | unavailable (Python did not start)
+ * | notRun (a Check stopped at an earlier case's time limit). */
+export type RunKind = 'ok' | 'error' | 'timeout' | 'unavailable' | 'notRun';
 
 export interface RunResult {
   kind: RunKind;
@@ -67,6 +68,64 @@ export function runPython(code: string, input = '', options: RunOptions = {}): P
       worker.postMessage(request);
     } catch (caught) {
       finish({ kind: 'unavailable', error: `Python is unavailable in this browser: ${(caught as Error).message}` });
+    }
+  });
+}
+
+/**
+ * One Check (B3): ONE fresh worker loads Pyodide once and runs the program on every input, each case in a fresh Python
+ * namespace with its own stdin, output cap and time limit. The worker is terminated after the last case, or at the first
+ * timeout (that case 'timeout', the rest 'notRun'). If Python does not start, every case is 'unavailable'.
+ */
+export function runPythonCases(code: string, inputs: readonly string[], options: RunOptions = {}): Promise<RunResult[]> {
+  const { timeLimitMs = TIME_LIMIT_MS, startLimitMs = START_LIMIT_MS } = options;
+  const base = { out: '', error: null, line: null, truncated: false, timedOut: false };
+  return new Promise((resolve) => {
+    let worker: WorkerLike | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let settled = false;
+    const results: RunResult[] = [];
+    const done = (rest?: (index: number) => RunResult) => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      try { worker?.terminate(); } catch { /* already gone */ }
+      for (let index = results.length; index < inputs.length; index++) results.push(rest!(index));
+      resolve(results);
+    };
+    const unavailable = (error: string) => done(() => ({ ...base, kind: 'unavailable', error }));
+    // The case at `index` ran past its limit: it times out and the rest are not run.
+    const timeout = () => { const at = results.length; done((index) => (index === at ? { ...base, kind: 'timeout', timedOut: true } : { ...base, kind: 'notRun' })); };
+    if (!inputs.length) { settled = true; resolve([]); return; }
+    try {
+      worker = (options.createWorker ?? browserWorker)();
+      timer = setTimeout(() => unavailable('Python did not start in time.'), startLimitMs);
+      let started = false;
+      worker.onmessage = ({ data }: MessageEvent) => {
+        if (!data || typeof data !== 'object') return;
+        const message = data as Record<string, unknown>;
+        if (message.type === 'running' && message.index === results.length) {
+          started = true;
+          clearTimeout(timer);
+          timer = setTimeout(timeout, timeLimitMs);
+        } else if (message.type === 'result' && started && message.index === results.length) {
+          const error = typeof message.error === 'string' ? message.error.slice(0, 4000) : null;
+          const line = Number.isSafeInteger(message.line) && (message.line as number) > 0 ? (message.line as number) : null;
+          const out = typeof message.out === 'string' ? message.out : '';
+          results.push({ kind: error ? 'error' : 'ok', out: out.slice(0, OUTPUT_MAX_CHARS), truncated: message.truncated === true || out.length > OUTPUT_MAX_CHARS, error, line, timedOut: false });
+          clearTimeout(timer);
+          if (results.length === inputs.length) done();
+          else timer = setTimeout(timeout, timeLimitMs); // until the next case starts
+        } else if (message.type === 'failed') {
+          unavailable('Python could not start.');
+        }
+      };
+      worker.onerror = () => unavailable('Python could not load.');
+      const runtimeBase = options.runtimeBase ?? new URL(`${import.meta.env.BASE_URL}python/${PYODIDE_VERSION}/`, location.href).href;
+      const request: CasesRequest = { code, inputs: [...inputs], runtimeBase };
+      worker.postMessage(request);
+    } catch (caught) {
+      unavailable(`Python is unavailable in this browser: ${(caught as Error).message}`);
     }
   });
 }
