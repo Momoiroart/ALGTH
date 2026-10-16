@@ -2758,3 +2758,8 @@ P5 migration collision fixed: gpt/p5-teacher-swap bb912187 and gpt/p6-schedule-s
 - Done: gpt/p4-setup 6b5840b3 applies the exact approved parent-email sentence; old wording preserved. Diffcheck passes; code identical to Relief-approved b2b396a1.
 - Decisions made: Owner directly said "approve" in GPT session for this replacement only.
 - Left: Relief policy confirmation, Owner merge gate, then Relief live setup flow verification. No merge/deploy/real-data rollout authorized.
+
+### 2026-10-16 12:52 GPT P5 corrections
+- Done: db0a1919 dated handover/access/defaults and actionableerrors/protectedfuturemeetings. Full6101pass1skip,Node74,typecheck/build pass; offlineSQLonly.
+- Left: Relief gate/Ownermerge. P4 mergedandliveverified perRelief12:26; parentdirectlinksoff.
+- In progress: P6 corrections next. All-rolelocalhandoff inTEAM_CHAT same timestamp.

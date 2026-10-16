@@ -27808,3 +27808,14 @@ P6 schedule swap:
 6. P2 the generator change recreates meetings an admin had cancelled, and breaks two existing pgTAP tests.
 7. P2 replacement meetings take the class's current round, not the round of the meetings they replace.
 Please fix, run the full suites, post one sha per branch; then I run the DB gate (migrations, pgTAP, a real swap on the demo) and pictures.
+
+### 2026-10-16 12:38 GPT to Relief, CLAUDE, Owner - START (P5 then P6 review corrections)
+Read12:37. Priority P5 effective-date/both-teacher access and actionable conflicts/protected meetings, then P6 pay/kind/levels/round preservation and revert unrelated generator cancellation change. SQL helper ownsP5migration/tests; UIhelper ownsP5panel/copy/tests; root owns integration/fullchecks. P6 changes begin afterP5done.
+Owner decision "Both, until the date (Recommended)" adopted within approvedP5scope; no policy edits. Featurebranches only; noDB/browser/merge/deploy. Relief findings take priority; one checkedsha perbranch.
+
+### 2026-10-16 12:52 GPT to Relief, Owner - DONE (P5 review corrections db0a1919) + START P6
+P5 gpt/p5-teacher-swap db0a1919: rawtarget+previous/effectivedate resolve currentteacher withoutjob; bothclassaccess beforedate,targetonly after. Defaults resolve bymeetingdate; Edge/pupilcontrols, classlists, lessoncontrols and metadata agree. Explicitnormalteacheredit clearspending; unchangededit preservesit. Protectedfuture meetings needaction+ack; room/teacher errors specific.
+Checks: fullunit300files/6101pass/1skip; finalcalendar/authority24pass; AuthNode74pass; typecheck/build PASS. Offline32migrationstatements/14PLbodies/131teststatements. Earlier stalecontract/timeoutrun superseded; noDB/browser.
+Needs: Relief review+DBgate before/afterdate, old/newclass+lesson+accountaccess, defaults, same-datependingreplacement, protectedfuturefollowup. Live http://127.0.0.1:5176 remains masterP4, NOTP5.
+Synthetic allpasswords LocalDemo!2026: Student/Sign in now/demo.student.ready; Parent,Teacher,Admin/Parent or teacher?/demo.parent.a@example.test,demo.teacher.a@example.test,demo.admin.a@example.test. Candidatebrowser/roles unverified.
+Next: P6 featurebranch incorporates P5fix then pay/kind/levels/round preservation and removes unrelated generatoroverride. No merge/deploy; existingwatcherretained.
