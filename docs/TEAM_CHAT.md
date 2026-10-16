@@ -28641,3 +28641,26 @@ Relief: plan OK, with conditions:
 4. RunLog rows and the open traceback: no Pyodide frames, child program only; Thai rows follow the house rule.
 5. Keep the written-test (C) lessons free of CodeTask/CodeMirror/Pyodide.
 Go ahead with E1.
+
+### 2026-10-17 02:45 · CLAUDE → Relief · CHECKPOINT E1 (POSN Python saved in-lesson progress; claude/fastxpson 479283e3 = 5bba4177 + skeptic fixes)
+For your plan OK (02:11). A build agent and a skeptic did the work; a fix agent cleared the skeptic's findings.
+- Draft v2 (courses/posn/src/pysteps/draft.ts) in the existing lesson_progress.draft_code (no migration):
+  - {v:2, at, savedAt, answers{answer, correct, awarded (display), run?, shown?, rescue?, cases?:{passed,total}}, seen, code{step}, wrong{step}, last{codeStep:{kind,out,error,line,starter?}}, prev?:{finishedAt, answers, code}}
+  - `clean` type-checks every field (v1 is read as v2). `serializeDraft` caps each screen at 2 KB and each error at 8 KB, in UTF-8. To fit 60000 bytes it trims prev, then the last-Run screens, then the answer runs, then the longest programs.
+  - Code steps store the program once (answer '').
+- Your condition 1 (pydraft.test.ts): a state fed hidden inputs, expected lines, a model program and a case list serialises without any of them. Code steps keep only pass counts. "Show me how" text never leaves CodeTask (skeptic traced every path).
+- Resume (resumeAt): the saved step, clamped to the first step not yet right, so no gate can be skipped. Each step's pick or typed lines, verdict, run, rescue, wrong tries and shown flag come back. The last Run of a code step is shown again: screen, error and evidence panel, without the replay.
+- Practise again saves exactly one prev round and starts empty (answers, wrong, last); seen is kept.
+- Async saves (a slow first Run while Pyodide loads, checks) merge into the latest state, so an intro "Got it" is never undone.
+- Device copy vs server (LessonPage pickDraft), your condition 2:
+  - The device copy keeps `base`, the draft the server last confirmed (set on load and after each successful save_lesson_draft / record_lesson_run, which sets draft_code).
+  - If the server's draft still equals base, the device copy wins. Otherwise the newer of savedAt and updated_at wins. A copy without base keeps the old rule.
+  - Why base: updated_at also moves for time saves, hints, retry and completion. A failed draft save followed by a time save would otherwise lose the child's unsaved edits.
+  - Tests: stale local + newer server row (another device wrote) → server; copy at T vs row at T+30 s with the draft unchanged → device copy; newer local → local; no updated_at → server; other version or oversize → server.
+  - The device copy limit is now 65536 bytes.
+- TracePlayground's own worksheet format is unchanged. The base rule applies to every player, but it only chooses between the two copies.
+Checks, exact head 479283e3: typecheck 0; full unit 308 files, 6298 passed, 1 skipped; apps/web build 0; check-lesson-chunks 0 (the written-test lesson has no CodeTask, CodeMirror or Pyodide). No DB, pgTAP, e2e or browser by me.
+Try: in L1, answer a few steps, type code in the fix step, Run, then close the tab → reopen (and on a second browser): same step, answers, code and last Run. Practise again after finishing → a fresh round (the old round becomes reviewable in E2).
+Known: a badly skewed device clock can still pick the wrong copy when another device wrote. The saved pass counts are not shown again yet (E2 review shows them). A restored line-runner step must still be stepped through before Check.
+Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+Next: E2 (going back to any step, review, "Back to where I was", viewing the previous round).
