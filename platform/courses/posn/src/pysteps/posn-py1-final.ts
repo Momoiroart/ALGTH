@@ -1,7 +1,7 @@
 // PY1 final: module 1's closing lesson is POSN camp 1 selection test 2569 Q29, its code and its 4 choices as printed
 // (program 'challenge' in posn-py1-final.programs.json). A short guess and one true/false step come first (pysteps.test:
-// every lesson opens with a predict and has a guided step), both on their own tiny example (2 ** 3 ** 2), never Q29's
-// values. Recorded with CPython; the right answers live in pysteps-keys/posn-py1-final.json.
+// every lesson opens with a predict and has a guided step), both on their own tiny examples (4 ** 3 ** 0, 2 ** 3 ** 2), never
+// Q29's values; the guess is one L3 did not show. Recorded with CPython; the right answers live in pysteps-keys/posn-py1-final.json.
 import type { PyStepsLesson } from './types.ts';
 
 export const posnPy1Final: PyStepsLesson = {
@@ -14,10 +14,10 @@ export const posnPy1Final: PyStepsLesson = {
   steps: [
     {
       id: 'predict', phase: 'predict', points: 0,
-      prompt: { en: 'Have a guess. Being wrong is OK. What does print(2 ** 3 ** 2) show? Pick 1 card, then press \'Check\'.', th: 'ลองทายดูก่อน ผิดก็ไม่เป็นไร print(2 ** 3 ** 2) จะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
+      prompt: { en: 'Have a guess. Being wrong is OK. What does print(4 ** 3 ** 0) show? Pick 1 card, then press \'Check\'.', th: 'ลองทายดูก่อน ผิดก็ไม่เป็นไร print(4 ** 3 ** 0) จะขึ้นอะไร {learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'' },
       ask: { kind: 'choice', mode: 'output', options: [
-        { id: 'a', text: { en: '64', th: '64' }, note: { en: 'That is (2 ** 3) ** 2 = 8 ** 2, working from the left. Python works a chain of ** from the right.', th: 'แบบนั้นคือ (2 ** 3) ** 2 = 8 ** 2 ซึ่งคิดจากซ้าย แต่ Python คิด ** ที่ต่อกันจากขวา' } },
-        { id: 'b', text: { en: '512', th: '512' }, note: { en: 'Python works ** from the right: 2 ** (3 ** 2) = 2 ** 9 = 512.', th: 'Python คิด ** จากขวา: 2 ** (3 ** 2) = 2 ** 9 = 512' } },
+        { id: 'a', text: { en: '1', th: '1' }, note: { en: 'That is (4 ** 3) ** 0 = 64 ** 0, working from the left. Python works a chain of ** from the right.', th: 'แบบนั้นคือ (4 ** 3) ** 0 = 64 ** 0 ซึ่งคิดจากซ้าย แต่ Python คิด ** ที่ต่อกันจากขวา' } },
+        { id: 'b', text: { en: '4', th: '4' }, note: { en: 'Python works ** from the right: 4 ** (3 ** 0) = 4 ** 1 = 4.', th: 'Python คิด ** จากขวา: 4 ** (3 ** 0) = 4 ** 1 = 4' } },
       ] },
     },
     {

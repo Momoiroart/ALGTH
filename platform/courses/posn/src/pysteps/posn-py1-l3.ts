@@ -32,17 +32,17 @@ export const posnPy1L3: PyStepsLesson = {
         th: 'Python คิด c = 2 * 3 ** 2 + 10 / 2 ตามลำดับของมันเอง โปรแกรมนี้ทำทีละงาน บรรทัดละงาน เรียงตามลำดับนั้น กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดูว่ากล่องเปลี่ยนอย่างไร จากนั้นอ่านทั้ง 4 ข้อ แล้วติ๊กทุกข้อที่ถูก (อาจถูกหลายข้อ) แล้วกด \'ตรวจคำตอบ\'',
       },
       hint: {
-        en: 'Each line of the program is one job, and the lines run from top to bottom. So the first line shows the job Python does first. Match each line with its sign in c = 2 * 3 ** 2 + 10 / 2, and look at how the number in box c is written.',
-        th: 'โปรแกรมนี้ทำบรรทัดละงาน เรียงจากบนลงล่าง บรรทัดแรกจึงบอกว่า Python ทำงานไหนก่อน ลองจับคู่แต่ละบรรทัดกับเครื่องหมายใน c = 2 * 3 ** 2 + 10 / 2 แล้วดูว่าเลขในกล่อง c เขียนแบบไหน',
+        en: 'Line 1 starting with # is only a note. After it, each line is one job, and the lines run from top to bottom. So line 2 shows the job Python does first. Match each line with its sign in c = 2 * 3 ** 2 + 10 / 2, and look at how the number in box c is written.',
+        th: 'บรรทัด 1 ที่ขึ้นต้นด้วย # เป็นแค่บันทึก หลังจากนั้นโปรแกรมทำบรรทัดละงาน เรียงจากบนลงล่าง บรรทัด 2 จึงบอกว่า Python ทำงานไหนก่อน ลองจับคู่แต่ละบรรทัดกับเครื่องหมายใน c = 2 * 3 ** 2 + 10 / 2 แล้วดูว่าเลขในกล่อง c เขียนแบบไหน',
         math: [
-          { en: 'line 1 → the job Python does first', th: 'บรรทัด 1 → งานที่ Python ทำก่อน' },
+          { en: 'line 1 (#) is a note; line 2 → the job Python does first', th: 'บรรทัด 1 (#) เป็นบันทึก บรรทัด 2 → งานที่ Python ทำก่อน' },
           { en: '6 / 3 = 2.0 but 6 // 3 = 2', th: '6 / 3 = 2.0 แต่ 6 // 3 = 2' },
         ] },
       ask: { kind: 'choice', mode: 'true', many: true, count: 2, options: [
         { id: 'a', text: { en: '** is done before * and /.', th: '** ทำก่อน * และ /' }, note: { en: 'Yes: the power is worked out first.', th: 'ใช่ ยกกำลังคิดก่อน' } },
         { id: 'b', text: { en: '+ is done before *.', th: '+ ทำก่อน *' }, note: { en: 'It is the other way round: * and / before + and -.', th: 'กลับกัน: * และ / ทำก่อน + และ -' } },
         { id: 'c', text: { en: 'One / anywhere makes the result a float.', th: 'มี / แม้แค่ตัวเดียว ผลลัพธ์ก็เป็นทศนิยม' }, note: { en: 'Yes: 10 / 2 is 5.0, so c is 23.0.', th: 'ใช่ 10 / 2 ได้ 5.0 จึงได้ c เป็น 23.0' } },
-        { id: 'd', text: { en: 'Python works out 2 * 3 before anything else.', th: 'Python คิด 2 * 3 ก่อนงานอื่น' }, note: { en: 'The first line is a = 3 ** 2, so 2 * 3 is never worked out: 2 multiplies the 9.', th: 'บรรทัดแรกคือ a = 3 ** 2 จึงไม่มีการคิด 2 * 3 เลย 2 คูณกับ 9 ต่างหาก' } },
+        { id: 'd', text: { en: 'Python works out 2 * 3 before anything else.', th: 'Python คิด 2 * 3 ก่อนงานอื่น' }, note: { en: 'The first job (line 2) is a = 3 ** 2, so 2 * 3 is never worked out: 2 multiplies the 9.', th: 'งานแรก (บรรทัด 2) คือ a = 3 ** 2 จึงไม่มีการคิด 2 * 3 เลย 2 คูณกับ 9 ต่างหาก' } },
       ] },
     },
     {

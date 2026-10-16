@@ -92,7 +92,7 @@ export const posnPy1L1: PyStepsLesson = {
       ask: { kind: 'choice', mode: 'tile', options: [
         { id: 'str', text: { en: 'str', th: 'str' }, note: { en: 'str keeps it text, and a number + text is a TypeError.', th: 'str ทำให้ยังเป็นข้อความ และตัวเลข + ข้อความจะเกิด TypeError' } },
         { id: 'int', text: { en: 'int', th: 'int' }, note: { en: 'int turns the text \'7\' into the number 7, so 5 + 7 is 12.', th: 'int เปลี่ยนข้อความ \'7\' เป็นตัวเลข 7 จึงได้ 5 + 7 = 12' } },
-        { id: 'len', text: { en: 'len', th: 'len' }, note: { en: 'len counts characters: \'7\' has 1, so the screen shows 5 + 1.', th: 'len นับจำนวนตัวอักษร \'7\' มี 1 ตัว จอจึงขึ้น 5 + 1' } },
+        { id: 'len', text: { en: 'len', th: 'len' }, note: { en: 'len counts characters: \'7\' has 1, so 5 + 1 = 6 and the screen shows 6.', th: 'len นับจำนวนตัวอักษร \'7\' มี 1 ตัว จึงได้ 5 + 1 = 6 จอจึงขึ้น 6' } },
         { id: 'print', text: { en: 'print', th: 'print' }, note: { en: 'print shows the 7 but gives back nothing (None), and 5 + None is a TypeError.', th: 'print แสดง 7 แต่ไม่ส่งค่ากลับ (None) และ 5 + None เกิด TypeError' } },
       ] },
     },
@@ -151,7 +151,7 @@ export const posnPy1L1: PyStepsLesson = {
         visibleCases: [{ id: 'case-1', input: ['4', '3'] }] },
     },
     {
-      id: 'challenge', phase: 'challenge', program: 'challenge', points: 5, intro: 'AT-5',
+      id: 'challenge', phase: 'challenge', program: 'challenge', points: 5,
       source: { en: 'POSN camp 1 selection test 2568, question 36 (the first round of its loop written out, lines as printed; the last two prints are ours).', th: 'ข้อสอบคัดเลือกค่าย 1 สอวน. 2568 ข้อ 36 (เขียนรอบแรกของลูปออกมาทีละบรรทัด บรรทัดตามที่พิมพ์ในข้อสอบ ส่วน print สองบรรทัดสุดท้ายเราเพิ่มเอง)' },
       prompt: {
         en: 'Challenge from a real POSN paper! This program has no input. print(a, b) shows a, then one space, then b. Type only what shows on the screen, one line per print, not the code. Stuck? Open \'Hint 1\' first (\'Hint 2\' shows the answer and halves your points).',

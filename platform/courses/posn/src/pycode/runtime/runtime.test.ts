@@ -246,6 +246,27 @@ describe('real Pyodide', () => {
     expect(result.error).toMatch(/ZeroDivisionError: division by zero$/);
     expect(result.line).toBe(2);
   }, 60000);
+
+  it('a runtime error shows only the child\'s frames, never Pyodide\'s own', async () => {
+    const result = await run('coins = input()\ngift = int(input())\ntotal = coins + gift\nprint(total)', '12\n8');
+    expect(result.line).toBe(3);
+    expect(result.error).not.toMatch(/_pyodide|python3\d+\.zip|<\d+ lines>|run_async/);
+    const lines = result.error!.split('\n');
+    expect(lines.slice(0, 3)).toEqual(['Traceback (most recent call last):', '  File "my_program.py", line 3, in <module>', '    total = coins + gift']);
+    expect(lines.at(-1)).toMatch(/^TypeError: /);
+  }, 60000);
+
+  it('a SyntaxError keeps its my_program.py line, the caret and the message', async () => {
+    const result = await run('x = 1\nprint(x +)\nprint(x)');
+    expect(result.line).toBe(2);
+    expect(result.error).not.toMatch(/_pyodide|python3\d+\.zip|<\d+ lines>/);
+    const lines = result.error!.split('\n');
+    expect(lines[0]).toBe('Traceback (most recent call last):');
+    expect(lines[1]).toBe('  File "my_program.py", line 2');
+    expect(lines[2]).toBe('    print(x +)');
+    expect(lines[3]).toMatch(/^\s+\^/);
+    expect(lines.at(-1)).toMatch(/^SyntaxError: /);
+  }, 60000);
 });
 
 // B3: a Check runs every case in one Pyodide, each in a fresh namespace with its own stdin.
@@ -258,6 +279,14 @@ describe('real Pyodide, one Check', () => {
     const results = messages.filter((message) => message.type === 'result');
     expect(results.map((each) => each.out)).toEqual(['fresh __main__\na\n', 'fresh __main__\nb\n']);
     expect(results.map((each) => each.error)).toEqual([null, null]);
+  }, 60000);
+  it('a case\'s error shows only the child\'s frames too', async () => {
+    const pyodide = await import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href);
+    const messages: CasesMessage[] = [];
+    await executeCases({ code: 'n = int(input())\nprint(10 // n)', inputs: ['0'], runtimeBase: pyodideDir }, (indexURL) => pyodide.loadPyodide({ indexURL }) as Promise<CasesPyodide>, {}, (message) => messages.push(message));
+    const result = messages.find((message) => message.type === 'result') as Extract<CasesMessage, { type: 'result' }>;
+    expect(result.line).toBe(2);
+    expect(result.error!.split('\n')).toEqual(['Traceback (most recent call last):', '  File "my_program.py", line 2, in <module>', '    print(10 // n)', '          ~~~^^~~', 'ZeroDivisionError: division by zero']);
   }, 60000);
   it('case 1 replacing builtins.input, print, sys.stdout and sys.stdin does not reach case 2', async () => {
     const pyodide = await import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href);

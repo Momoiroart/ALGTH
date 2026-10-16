@@ -16,6 +16,28 @@ export interface PyodideLike {
   runPythonAsync(code: string, options?: { filename?: string; globals?: unknown }): Promise<unknown>;
 }
 
+const CHILD_FRAME = `File "${FILENAME}"`;
+const ERROR_MAX_LINES = 20;
+
+/**
+ * A Python error as the child sees it: the Traceback header, only the frames in my_program.py (with their code, caret and
+ * '...' lines), then the error line itself. Pyodide's own frames (/lib/python3xx.zip/_pyodide/...) are dropped. A
+ * SyntaxError's my_program.py block (line, code, caret) is kept the same way. `line` is the last my_program.py frame's.
+ */
+export function childError(caught: unknown): { error: string; line: number | null } {
+  const raw = String((caught as Error)?.message ?? caught).trim();
+  const kept: string[] = [];
+  let keep = true;
+  for (const text of raw.split('\n')) {
+    if (/^\s+File "/.test(text)) keep = text.includes(CHILD_FRAME);
+    else if (!/^\s/.test(text)) keep = true; // 'Traceback ...', the error line, 'During handling ...'
+    if (keep) kept.push(text);
+  }
+  const frames = [...raw.matchAll(/File "my_program\.py", line (\d+)/g)];
+  const lines = kept.length > ERROR_MAX_LINES ? [kept[0]!, ...kept.slice(1 - ERROR_MAX_LINES)] : kept;
+  return { error: lines.join('\n'), line: frames.length ? Number(frames.at(-1)![1]) : null };
+}
+
 export async function execute(
   request: RunRequest,
   load: (indexURL: string) => Promise<PyodideLike>,
@@ -44,10 +66,7 @@ export async function execute(
   try {
     await py.runPythonAsync(String(request.code ?? ''), { filename: FILENAME });
   } catch (caught) {
-    const raw = String((caught as Error)?.message ?? caught).trim();
-    const frames = [...raw.matchAll(/File "my_program\.py", line (\d+)/g)];
-    line = frames.length ? Number(frames.at(-1)![1]) : null;
-    error = raw.split('\n').slice(-8).join('\n');
+    ({ error, line } = childError(caught));
   }
   try { py.runPython('import sys\nsys.stdout.flush()'); } catch { /* the program may have replaced sys.stdout */ }
   post({ type: 'result', out: output.text(), truncated: output.truncated(), error, line, ...(request.diagnose === true ? { network: networkLeft(scope) } : {}) });
@@ -117,10 +136,7 @@ export async function executeCases(
     try {
       await py.runPythonAsync(String(request.code ?? ''), { filename: FILENAME, globals });
     } catch (caught) {
-      const raw = String((caught as Error)?.message ?? caught).trim();
-      const frames = [...raw.matchAll(/File "my_program\.py", line (\d+)/g)];
-      line = frames.length ? Number(frames.at(-1)![1]) : null;
-      error = raw.split('\n').slice(-8).join('\n');
+      ({ error, line } = childError(caught));
     }
     // reset first: this case's buffered output still in sys.__stdout__ lands in its own capture, not the next case's
     try { reset(); py.runPython('import sys\nsys.stdout.flush()'); } catch { /* nothing left to flush */ }
