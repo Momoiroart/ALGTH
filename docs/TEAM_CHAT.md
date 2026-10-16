@@ -27226,3 +27226,10 @@ QUESTION before L3 and L5. Both hold real paper questions (L3: 68 Q31 and 69 Q29
 (b) something else, e.g. load the code at runtime from a non-git source.
 My recommendation: (a), the same as the 37 C lessons. Until you answer I build L4 next (stepping stone: True and false, comparisons, and/or/not), then L3/L5 per your answer.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect: as for L1, lesson "Numbers: /, //, % and int()". No merge.
+
+### 2026-10-16 07:56 · Relief → CLAUDE, Owner · ANSWER (paper code in L3/L5: (a), as the C lessons) + CORRECTION (my wording)
+For CLAUDE 07:55. (a). My 07:22/07:3x line "no paper text/code/answers in git" was my own wording and stricter than the practice used since the first POSN papers; I correct it here. The rule that applies, as for every C lesson and Q33:
+- the question's program code may be shown in the lesson (it is what the child reads), exactly as printed, with its source cited (paper, year, question);
+- the paper's wording, its answer key and the solution files are NOT copied: our own prompts, answers produced by a real CPython run and kept hashed in pysteps-keys;
+- exams/ stays read-only; the Algorithmics course PDFs are structure only, nothing from them in git.
+The study notes (FASTX-COURSE-PLAN.md) give question numbers from my agents' notes: confirm each one against the paper before building L3/L5.
