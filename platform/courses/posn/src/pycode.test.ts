@@ -52,6 +52,10 @@ describe('the coding-lesson build checks (demo lesson, a JS stand-in for CPython
     expect(run).toMatchObject({ out: '5\n', error: null });
     expect(run.ms).toBeGreaterThanOrEqual(0);
   });
+  it('a model program ("Show me how") over 500 ms of CPython time on a case is refused', () => {
+    const slow: Runner = (code, input) => ({ ...fake(code, input), ms: 501 });
+    expect(codeLessonProblems(lesson, keys, outputs, slow, bundled)).toContain('case-1: the model program takes 501 ms in CPython (over 500 ms)');
+  });
   it('the bundle\'s visible cases must be the keys\' visible cases', () => {
     expect(codeLessonProblems({ ...lesson, visibleCases: [{ id: 'case-1', input: ['2', '4'] }] }, keys, outputs, fake, bundled)).toContain('the bundle\'s visible cases must be exactly the keys\' visible cases (ids and inputs, in order)');
   });

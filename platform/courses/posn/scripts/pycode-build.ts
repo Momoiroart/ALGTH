@@ -82,7 +82,9 @@ export function codeLessonProblems(lesson: PyCodeLesson, keys: CodeKeys, outputs
     if (!expected) { problems.push(`${each.id}: not run`); continue; }
     if (expected.error) problems.push(`${each.id}: the reference stops with ${expected.error}`);
     if ((expected.ms ?? 0) > REFERENCE_MS) problems.push(`${each.id}: the reference takes ${expected.ms} ms in CPython (over ${REFERENCE_MS} ms)`);
-    if (!passes(run(keys.how, each.input), expected)) problems.push(`${each.id}: the model program prints something else`);
+    const how = run(keys.how, each.input);
+    if (!passes(how, expected)) problems.push(`${each.id}: the model program prints something else`);
+    if ((how.ms ?? 0) > REFERENCE_MS) problems.push(`${each.id}: the model program takes ${how.ms} ms in CPython (over ${REFERENCE_MS} ms)`);
     if (!passes(run(lesson.starter, each.input), expected)) starterFails = true;
   }
   if (!starterFails) problems.push('the starter must fail at least one case');

@@ -276,6 +276,17 @@ describe('real Pyodide, one Check', () => {
     expect(results.map((each) => each.out)).toEqual(['got a\n', 'got b\n']);
     expect(results.map((each) => each.error)).toEqual([null, null]);
   }, 60000);
+  it('case 1 replacing or deleting sys.__stdout__ does not reach case 2', async () => {
+    const pyodide = await import(pathToFileURL(join(pyodideDir, 'pyodide.mjs')).href);
+    for (const spoil of ['sys.__stdout__ = io.StringIO()', 'del sys.__stdout__']) {
+      const messages: CasesMessage[] = [];
+      const code = ['import io, sys', "print('got', input())", spoil].join('\n');
+      await executeCases({ code, inputs: ['a', 'b'], runtimeBase: pyodideDir }, (indexURL) => pyodide.loadPyodide({ indexURL }) as Promise<CasesPyodide>, {}, (message) => messages.push(message));
+      const results = messages.filter((message) => message.type === 'result');
+      expect(results.map((each) => each.out), spoil).toEqual(['got a\n', 'got b\n']);
+      expect(messages.some((message) => message.type === 'failed'), spoil).toBe(false);
+    }
+  }, 120000);
 });
 
 // Real Pyodide in a Node worker thread driven by the real client: the scrub runs on a real global, and an endless

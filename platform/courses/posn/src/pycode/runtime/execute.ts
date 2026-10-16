@@ -61,15 +61,17 @@ export type CasesMessage =
   | { type: 'failed' };
 
 /**
- * Before each case: sys.stdout/stderr/stdin back to sys.__stdout__ etc. and builtins back to the snapshot taken after
- * the sandbox setup (so the import block stays). Held in a closure, not in a namespace the program reads.
+ * Before each case: sys.stdout/stderr/stdin and sys.__stdout__ etc. back to the streams captured after the sandbox
+ * setup, and builtins back to the snapshot taken then (so the import block stays). Held in a closure, not in a namespace
+ * the program reads; a case that replaced or deleted sys.__stdout__ does not reach the next case.
  */
 const RESET_FACTORY = `
 def _reset_factory():
     import builtins, sys
     saved = dict(builtins.__dict__)
+    streams = sys.__stdout__, sys.__stderr__, sys.__stdin__
     def reset():
-        sys.stdout, sys.stderr, sys.stdin = sys.__stdout__, sys.__stderr__, sys.__stdin__
+        sys.stdout, sys.stderr, sys.stdin = sys.__stdout__, sys.__stderr__, sys.__stdin__ = streams
         builtins.__dict__.clear()
         builtins.__dict__.update(saved)
     return reset
@@ -100,7 +102,8 @@ export async function executeCases(
   }
   const inputs = Array.isArray(request.inputs) ? request.inputs : [];
   for (let index = 0; index < inputs.length; index++) {
-    reset(); // a case that replaced sys.stdout, builtins.input or print does not reach the next case
+    // a case that replaced sys.stdout, builtins.input or print does not reach the next case
+    try { reset(); } catch { post({ type: 'failed' }); return; }
     const output = capOutput();
     const lines = inputLines(String(inputs[index] ?? ''));
     py.setStdin({ stdin: () => lines.shift() ?? null });
