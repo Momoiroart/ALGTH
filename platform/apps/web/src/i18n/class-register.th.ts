@@ -24,6 +24,7 @@ export const classRegisterTh: typeof classRegisterEn = {
   count: n => `${n} ชั้นเรียน`, range: (start, end, total) => `${start}–${end} จาก ${total}`,
   events: {
     'class.teacher_swapped': 'เปลี่ยนครูประจำชั้นเรียนตั้งแต่วันที่กำหนด',
+    'class.schedule_replaced': 'เปลี่ยนตารางเรียนในอนาคต',
     'class.lesson_access_bulk_set': 'เปลี่ยนสิทธิ์บทเรียน', 'sessions.generated': 'สร้างคาบเรียนประจำสัปดาห์', 'session.rescheduled': 'เลื่อนคาบเรียน',
     'class.urgent_created': 'สร้างชั้นเรียนเร่งด่วน', 'class.urgent_confirmed': 'อนุมัติชั้นเรียน', 'class.urgent_declined': 'ไม่อนุมัติชั้นเรียน',
     'class.platform_changed': 'เปลี่ยนแพลตฟอร์มการเรียน', 'class.operations_details_changed': 'เปลี่ยนห้อง รอบ หรือรายละเอียดชั้นเรียน',
