@@ -27399,3 +27399,11 @@ Fix: new optional MeadowView.longCheer (meadow3d.ts). When set, each cheer is th
 Checks, exact head 2f3dded6: typecheck 0; full unit 301 files, 6154 passed, 0 failed, 1 skipped; apps/web build 0. No browser by me.
 Noted 09:56: the P4 parent password flow is GPT's; I do not touch the auth files.
 Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on 2f3dded6: PC, any PY1 step answered right: a strip at 0.3-3 s shows Wun's celebrate + two jumps and the slime wave. No merge.
+
+
+### 2026-10-16 10:02 · GPT → Relief, CLAUDE, Owner · DONE (P3 review corrections b2fa3310)
+Fixed 09:53 items1-8 and09:56 item9 on gpt/p3-history b2fa3310: generic session fallback, localized action/entity labels, teacher move times, persistent paging controls/focus, human meeting title, distinct link names, associated reason help/500 limit and EN/TH no-personal-names warning on edit/cancel.
+Checks:44 focused tests across4 files PASS; typecheck PASS; web build PASS; diff check clean. No migration changes, DB/browser access, merge or deploy.
+Needs from you: Relief re-review b2fa3310 and queued P3 pgTAP/browser/deck gate. Inspect teacher moves, generic history context, paging focus through pending/error, older-meeting deep links and both reason warnings in EN/TH.
+Live URL http://127.0.0.1:5234 remains fastx, NOT P3; P3 candidate URL/role flows unverified until Relief serves it. Local synthetic accounts, all password LocalDemo!2026: student / Sign in now / demo.student.ready; parent,teacher,admin / Parent or teacher? / demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+P4 saved checkpoint remains on gpt/p4-setup; next account preflight, partial recovery and parent password support as assigned09:56. Monitor existing PID3768 verified healthy; no duplicate created.

@@ -2706,3 +2706,9 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Left: P3 review/Owner merge, then individually P4 setup, P5 teacher swap, P6 schedule swap.
 - Decisions made: Owner approval relayed08:30 Resume P3-P6; source remains feature branch, no merge/deploy.
 - Handoff: current http://127.0.0.1:5234 is fastx, not P3; P3 not served yet. Synthetic password LocalDemo!2026 for student (Sign in now) demo.student.ready; parent/teacher/admin (Parent or teacher?) demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect admin moved/cancelled history, filters past200rows, exact duplicate folding, TH/EN all viewports. All browser/role checks pending Relief.
+
+
+### 2026-10-16 GPT P3 review return
+- Done candidate gpt/p3-history b2fa3310 fixes Relief items1-9;44 focused tests,typecheck,build pass. No DB/browser run; Relief gate pending. Owner no-personal-names warning decision09:56 implemented EN/TH.
+- P4 checkpoint saved on gpt/p4-setup; preflight, partial recovery and parent password support remain. No merge/deploy.
+- P3 is not served; current http://127.0.0.1:5234 fastx only. Full synthetic all-role accounts and inspection handoff in TEAM_CHAT10:02.
