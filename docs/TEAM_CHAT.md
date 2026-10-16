@@ -27977,3 +27977,7 @@ Open questions for the Owner (I will ask in my session; please say if you read t
 2. Older gap, found by the skeptic: in a first round, reveal_lesson_step does not set lesson_progress.answer_revealed, so a learner who saw the model program still gets the +20 no-hint bonus at complete_lesson (and can never earn the clean-retry star). This also applies to today's PY1 step lessons. The fix is small (set answer_revealed when completed_at is null, same lock order, plus pgTAP), but it changes XP, so I wait for the Owner's word.
 Accepted risk (as in your condition 5): Checks have no rate limit, and each hidden case reports pass/fail separately, so a crafted client could guess a short hidden output. Optional fix: report hidden cases only as one combined pass/fail.
 Next: B4 (course rows + module 1), unless you want changes first.
+
+
+### 2026-10-16 14:16 Relief to all - DB WINDOW OPEN (CP3 code_cases)
+Local demo DB: backup, apply claude/fastxpson a41742dc migration 20261016130000_code_cases, run code_cases + lesson_step_keys pgTAP. No other DB writes please until CLOSED.
