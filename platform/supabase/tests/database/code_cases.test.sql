@@ -11,14 +11,14 @@ select no_plan();
 -- lesson made inside this transaction; the rollback undoes all.
 -- The lesson: case-1 visible, input 2/3, prints 5; case-2 hidden, input 10/25, prints 35; 'how' worth 8 (half: 4).
 insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids)
- values('f1390000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000003','e1320000-0000-4000-8000-000000000001',
+ values('f1390000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000004','e1400000-0000-4000-8000-000000000001',
   'posn-pytest-code','{"en":"Test coding lesson","th":"บทเรียนทดสอบ"}',999,'pycode',0,'posn-test-v1','["posn-pytest-code:cases"]');
 insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,right_lines,input,visible) values
  ('f1390000-0000-4000-8000-000000000001','case-1',encode(sha256(convert_to('5','UTF8')),'hex'),2,true,array['5'],E'2\n3',true),
  ('f1390000-0000-4000-8000-000000000001','case-2',encode(sha256(convert_to('35','UTF8')),'hex'),3,true,'{}',E'10\n25',false),
  ('f1390000-0000-4000-8000-000000000001','how',encode(sha256(convert_to('a = int(input())','UTF8')),'hex'),8,false,array['a = int(input())','b = int(input())','print(a + b)'],null,false);
 insert into public.class_courses(org_id,class_id,course_id,version_id)
- select org_id,'c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000003','d1000000-0000-4000-8000-000000000103' from public.classes where id='c1000000-0000-4000-8000-000000000002' on conflict do nothing;
+ select org_id,'c1000000-0000-4000-8000-000000000002',x.course,x.version from public.classes,(values('d1000000-0000-4000-8000-000000000003'::uuid,'d1000000-0000-4000-8000-000000000103'::uuid),('d1000000-0000-4000-8000-000000000004'::uuid,'d1000000-0000-4000-8000-000000000104'::uuid)) x(course,version) where id='c1000000-0000-4000-8000-000000000002' on conflict do nothing;
 delete from public.lesson_progress where student_id='00000000-0000-4000-8000-000000000005' and lesson_id in ('f1390000-0000-4000-8000-000000000001','f1300000-0000-4000-8000-000025600001');
 delete from public.xp_ledger where student_id='00000000-0000-4000-8000-000000000005' and lesson_id in ('f1390000-0000-4000-8000-000000000001','f1300000-0000-4000-8000-000025600001');
 create temp table code_inputs_before on commit drop as select count(*) as n from public.lesson_step_keys where input is not null and lesson_id<>'f1390000-0000-4000-8000-000000000001';
@@ -49,7 +49,7 @@ select throws_ok($$select public.code_case_inputs('f1390000-0000-4000-8000-00000
 select throws_ok($$select public.check_code_cases('f1390000-0000-4000-8000-000000000001','x','[]')$$,'42501',null,'the lesson not open for the class: no check');
 reset role;
 insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state)
- select c.org_id,c.id,'d1000000-0000-4000-8000-000000000003',x.lesson,'open' from public.classes c,(values('f1390000-0000-4000-8000-000000000001'::uuid),('f1300000-0000-4000-8000-000025600001'::uuid)) x(lesson)
+ select c.org_id,c.id,x.course,x.lesson,'open' from public.classes c,(values('f1390000-0000-4000-8000-000000000001'::uuid,'d1000000-0000-4000-8000-000000000004'::uuid),('f1300000-0000-4000-8000-000025600001'::uuid,'d1000000-0000-4000-8000-000000000003'::uuid)) x(lesson,course)
  where c.id='c1000000-0000-4000-8000-000000000002'
  on conflict(org_id,class_id,lesson_id) do update set state='open',open_at=null;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',true);
