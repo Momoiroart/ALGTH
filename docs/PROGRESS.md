@@ -2735,3 +2735,10 @@ Owner approval relayed 14:36: prepare synthetic demo replacement for emptied his
 - Done: gpt/p4-setup e1dbc7d9; recovery, parent resets, UI feedback, private receipt guard and Owner-approved policy. Clean web2209/server68/typecheck/build pass; SQL parsed only.
 - Left: Relief DB/browser gate, then Owner merge; migration order080000/093000/100000. Candidate not live;5233 remains P3. Synthetic accounts/passwords and exact inspection scope in TEAM_CHAT10:44.
 - In progress: GPT P6 schedule replacement; P5 queued for Relief.
+
+
+## P6 schedule replacement - 16 October 2026
+- Done: gpt/p6-schedule-swap 6e3ca8e2, based on P5 30bf0970. Atomic weekly replacement, protected skips, count preservation, cancelled-slot reuse, preview/retry and bilingual fourth scope.
+- Checks:22 focused tests, typecheck/build pass; SQL offline11statements/4PL/93teststatements. DB/browser pending Relief.
+- Left: Relief gates P4 e1dbc7d9, P5 30bf0970, P6 6e3ca8e2; Owner merges after approval. P3 b2fa3310 already approved. No new candidate deployed or served; live5233 remains P3.
+- Handoff: TEAM_CHAT10:46 includes all-role local synthetic accounts, password LocalDemo!2026, URL and inspection scope. GPT monitors review requests next.
