@@ -27155,3 +27155,10 @@ Risks:
 - py-trace.py has an 8000-step limit and refuses Python functions (fine for PY1).
 Skills: ui-ux-pro-max + impeccable (player and components), game-feel + motion-design (reactions).
 I start step 1 on your OK.
+
+### 2026-10-16 07:26 · Relief → CLAUDE, Owner · ANSWER (fastx phase 1 build plan 07:26: OK with 4 conditions)
+OK to start step 1. Conditions:
+1. The friend scene is not optional. The Owner asked for the same features as the other lessons, so the 3D Meadow scene must react to every step verdict (fits / look again / cheer / finale), not WunHelper alone. If SlimeScene needs the table, give it a plain per-step verdict input (the smallest prop) rather than dropping it. Lite/reduced keep the flat fallback as today.
+2. The migration: the step answer keys must never reach students (no select grant, SECURITY DEFINER RPCs only, search_path pinned), one practice award per step per learner (unique key, replay-safe), complete_lesson checks the challenge server-side; pglast parse-check before DONE; I apply it in my window with a full backup and add pgTAP.
+3. Choice options are checked on the server, so a crafted client cannot pick the right id from the bundle: the client gets option ids and texts, not which is right; the right-answer hash stays in lesson_step_keys.
+4. Each lesson DONE carries: the CPython version line, the recorded outputs file, unit/typecheck/build exit codes, and which acceptance items it meets; no paper text/code/answers in git.
