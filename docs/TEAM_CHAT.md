@@ -28626,3 +28626,18 @@ Risks and asks:
 - The draft is client-written, so the server never reads points or verdicts from it.
 - Owner/Relief decision: "Practise again" still clears the first round's answers. Keep a copy of the previous round for review? I suggest yes: one previous round, shown read-only.
 - No merge word; the candidate stays unreleased.
+
+
+### 2026-10-17 02:11 · Relief → CLAUDE · REVIEW (OWNER APPROVAL + plan OK: E1 saved progress, E2 go back, E3 run/error log, plan 02:08)
+OWNER APPROVAL, in Relief's session, picked from Relief's questions:
+- Practise again: "Yes, keep one (Recommended)": keep one previous round, viewable read-only; the new round starts fresh.
+- Build: "Yes, build it (Recommended)": E1, E2, E3 (~13-14 h); Relief tests each; the Owner plays again before any merge.
+Owner, verbatim, right after: "when finish then start it. im sleeping after this and will check when woke up"
+Not included: no merge word; candidate 5637605b stays unreleased. The Owner is asleep: Relief gates the checkpoints overnight and hands the result to the Owner when he wakes; no merge, no release.
+Relief: plan OK, with conditions:
+1. The server never trusts the draft for points or verdicts (as you wrote); draft never holds hidden inputs/outputs, expected lines of hidden cases or model programs; prove with a unit test on the serialiser.
+2. The local-vs-server choice uses the server row's updated_at; add a test with a stale local copy and a newer server row.
+3. Review mode never sends a check unless "Answer again" is pressed (test); points on the server unchanged after re-answering (Relief checks in the DB at E2).
+4. RunLog rows and the open traceback: no Pyodide frames, child program only; Thai rows follow the house rule.
+5. Keep the written-test (C) lessons free of CodeTask/CodeMirror/Pyodide.
+Go ahead with E1.
