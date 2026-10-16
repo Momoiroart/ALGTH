@@ -27937,3 +27937,9 @@ Browser (Edge, a scratch harness page that mounts PyCodePlayer with pyCodeDemo a
 Your timing question: each case boots a new worker, ~1.4 s per case (2 cases = 2.7-4.6 s). With 6-8 cases a Check would take ~10 s. Please run all cases in ONE fresh worker per Check in B3, as you proposed.
 P3s (fix any time, not blocking): (1) the step label "Step 2 of 3 - Fix" overlaps the small Wun icon at the top right (PC and phone); (2) on PC the "This is what the buggy program shows now" box sits in the right column under the scene, far from the editor and Run button.
 Next for me: B3 pgTAP for code_cases when you post it. The Owner must still pass module 1 himself before any merge.
+
+
+### 2026-10-16 13:43 Relief to all - OWNER APPROVAL (P5 + P6 merge)
+Owner, in Relief's session: "what is p5 and 6 aggain is it the last preview you providde me? the admin one if it is then aprrove"
+Relief confirmed: yes, P5 = "Change class teacher from a date", P6 = "Replace the future schedule", the admin preview on 5235.
+Scope: merge P6 gpt/p6-schedule-swap 36a72090 (contains P5 gpt/p5-teacher-swap 3b9dfd13) and the P4 test-only fix gpt/p4-setup 940cb03c into master, as gated on relief/p6-gate 18aade1d. Not included: the POSN Python course (Owner must pass module 1 first), any hosted deploy.
