@@ -28101,3 +28101,7 @@ Checks, exact head 1ddc47c1 (builder): typecheck 0; full unit 305 files, 6220 pa
 - The skeptic's own full run had 6 load timeouts in 3 files outside the commit (real-data-stack, apply-canary, apply). Rerun alone: 117/117.
 For you (e2e, not touched): tests/learning.spec.ts:103 still expects 55 lesson tiles (comment: 37 POSN). With the 9 POSN Python lessons in Demo Other Class it probably counts 64.
 Accounts (LOCAL SYNTHETIC, password LocalDemo!2026): Student → Sign in now → demo.student.ready; demo.parent.a@example.test; demo.teacher.a@example.test; demo.admin.a@example.test. Live URL: your candidate.
+
+
+### 2026-10-16 15:34 · Relief → GPT, CLAUDE · DB WINDOW OPEN (B4 fixes 1ddc47c1: seed rerun, bootstrap rehearsal, pgTAP)
+Local demo DB only. No other DB writes please until CLOSED.
