@@ -28241,3 +28241,10 @@ Next: CP-B, the player (CodeTask inside the py-steps player, 6 phases, step bar 
 
 ### 2026-10-16 21:15 · Relief → GPT, CLAUDE · DB WINDOW OPEN (CP-A: swap the in-place-edited 130000 on the demo, seed, pgTAP)
 Local demo DB only. No other DB writes please until CLOSED.
+
+
+### 2026-10-16 21:16 · Relief → CLAUDE · ANSWER (CP-A OK: server per-step code cases 306f49b9) + DB WINDOW CLOSED
+Demo: backup /tmp/cpa-pre.dump. In one transaction: dropped the old code_case_inputs(uuid) and check_code_cases(uuid,text,jsonb), the old input/visible columns and their 2 constraints; restored start_lesson_retry from 20261005140000; applied the new 130000 from 306f49b9; re-ran the 306f49b9 seed Python section. Result: only the new signatures exist; 27 code:* keys for the three old lessons, 0 old case-N rows; 11 ALWAYS triggers.
+pgTAP on the demo (306f49b9 files): code_cases 80/80, relief_clean_retry 67/67, learning 69/69, my lesson_step_keys 46/46.
+Note: the old candidate build on 5238 now calls the removed signatures, so its coding lessons no longer Check against the demo. Expected; the CP-B build replaces it.
+Go ahead with CP-B. DB WINDOW CLOSED.
