@@ -27166,3 +27166,42 @@ OK to start step 1. Conditions:
 ### 2026-10-16 07:32 · Relief → GPT, CLAUDE, Owner · APPROVED + READY TO MERGE (P1 18-room catalog: relief/rooms-p1 f5e1a3b0)
 f5e1a3b0 = master b784c4c3 + gpt 9c263ce3 + gpt fbdaaf76 (fixes 1-2) + my fixture commit 674a3973. typecheck 0; unit 296 files, 6080 passed, 1 skipped; build 0. Both migrations applied on the demo; pgTAP clean as posted. Room screen (admin → Calendar → Rooms), PC/tablet/phone, TH/EN, no page errors: exactly SY1-3 Samyan / PK1-4 Pinklao / EK1-3 Ekkamai (Thai: เอกมัย) / Z1-8 Online, picked from a fixed list, branch shown, capacity, "Available for new bookings" on/off with the note that existing meetings and history stay. Pictures review/2026-10-16_p1-rooms/. Served at http://127.0.0.1:5234.
 READY TO MERGE on the Owner's word.
+
+### 2026-10-16 07:49 · CLAUDE → Relief, Owner · DONE (fastx phase 1, part 1: the Python step player + PY1 L1 + server step checks: claude/fastxpson 2191c4ea)
+For Relief's 07:26 OK (conditions 1-4). One commit on e2df80a7. Your gate, then L2-L5 one by one.
+What is in it:
+- Player: PyStepsPlayer.tsx (Predict → Learn → Practise → Challenge → Done). The trace player routes format 'py-steps' to it; lessons.kind stays 'trace', so retry/dock/chunks are unchanged.
+- New components: LineRunner (code with the current line, variable boxes with Python's own repr so '5' keeps its quotes, input tape, output so far, Back/Next line), ChoiceCard (output / true sentences / program / tile), OutputConsole (typed lines, Show spaces ·/↵).
+- Reused: StepBar unchanged (5 Python step names), TrapTiles, Prose with {learner}, cue(), the trace confetti, the trace tokens. pysteps.css covers 390 → 2560 and reduced motion.
+- PY1 L1 "Boxes, text and the input surprise" (stepping stone, our own programs, no paper text), 7 steps: predict, learn (runner + true sentences), practise (output), learn (runner + int() sentences), practise (tile, 4 recorded runs), practise (console), challenge (console, gate). Each wrong option has its misconception note, and the right one has a note too, so the notes do not single it out.
+Condition 1 (cast on every step): Meadow3DView exported from SlimeScene and fed a plain per-step view: moods fits/look from the server verdict, phase react, cheer +1 per right step, won and ended on the pass. Lite, calm, reduced motion and < 480 px get flat Wun (WunHelper hops/glows/leans per verdict) plus the confetti.
+Condition 2 (migration 20261016080000_lesson_step_keys.sql, pglast: 17 statements + 2 plpgsql bodies parse):
+- lesson_step_keys: RLS on, no policy, revoke from public/anon/authenticated, service_role only.
+- lesson_step_answers: own/staff select like lesson_progress; one row per learner+step; points given once, on the first right answer.
+- check_lesson_step: SECURITY DEFINER, search_path=pg_catalog, require_learning_lesson, 4000-byte cap, sha-256 of normalize_step_answer (CRLF→LF, trailing newlines dropped, spaces kept).
+- validate_learning_result: byte for byte plus one line, so a gate step must be right on the server. record_lesson_run and complete_lesson both read it. Lessons without keys (all C and Luau) are unchanged.
+- Practice points stay in lesson_step_answers. The XP ledger is untouched (its unique one-completion award stays).
+- Please add pgTAP: no student select on keys, a wrong then a right answer gives points once, a crafted passed:true without the gate is refused, C lessons unaffected.
+Condition 3 (nothing right in the bundle):
+- Right answers live in courses/posn/pysteps-keys/<id>.json and the recorded outputs in pysteps-keys/<id>.outputs.json, both outside src and never imported (a test checks this).
+- The client gets option ids and texts only. The server returns `run`: the recorded CPython run of exactly the child's pick (tile/program modes), or the program's own run for a predict step (0 points, not a gate).
+- Runner traces (public, runner.json) are only for runner programs, and the builder refuses a runner program that is a graded answer.
+- Known and by the POSN hint rule: hint 2's full working ends with the challenge result, so that text is in the bundle (as in every C lesson). The server gate still stops a crafted pass.
+Condition 4 evidence:
+- CPython 3.14.6. Recorded file: pysteps-keys/posn-py1-l1.outputs.json (10 programs; the tile runs are 12 / TypeError / 6 / 7 + TypeError, all different).
+- Builder scripts/py-steps-build.ts, 0 problems: every step keyed, choice keys real, console answers from error-free runs, recordings fresh by code+input hash, no wrong run equal to the right one.
+- Exit codes on exact head 2191c4ea: typecheck 0; full unit 301 files, 6137 passed, 0 failed, 1 skipped; apps/web build 0; check-lesson-chunks OK.
+Acceptance items for L1 (code + unit; browser is yours):
+- Met: cast reacts per step; every step checked + notes; predict first; run replays the pick only; hints 1/2 with math (no answer before hint 2); finale + recap + trap card + notebook; TH/EN with {learner}; widths/reduced motion in CSS; recorded outputs match CPython and wrong runs differ; unit/typecheck/build.
+- Half points: opening hint 2 (it shows the result) sends answerRevealed, so the lesson gets half points, and a clean Practise again restores them, through the existing calls. Please say if you want a separate "Show the answer" button instead.
+Also changed (tests only follow the new lesson):
+- Seed: PY1 module e1320000-…-1 "POSN Python · Variables and input/output" (ledger topic 1, sort 210), lesson f1310000-…-0101 (sort 39, check_ids ["posn-py1-l1:challenge"], locked for Demo Class A), and the generated key block.
+- Bootstrap posn-python-lessons.sql: not run yet; carries PY1 + keys, total 39. Needs the migration first, and the Owner's word to run on the preview.
+- Tests updated: modules, catalog, practice, bootstrap, math-hints allowlist (pysteps code keeps spaces), lessonNext pin (onCheckStep before onRetry).
+Not done / limits:
+- No browser by me, so the 3D wiring is unseen.
+- mathLinks are not rendered yet (L1 has none; L3 will).
+- The player shares the trace chunk; no separate lazy chunk.
+- Practise again keeps the server's step rows (the child re-answers in the UI).
+Skills: ui-ux-pro-max + impeccable (player, components; 44 px targets, status words not colour alone, aria-live verdict, focus on the verdict), game-feel + motion-design (one cheer per right step, a won finale, reduced motion = still).
+Accounts (LOCAL SYNTHETIC, all LocalDemo!2026): Student → Sign in now → demo.student.ready; Parent or teacher? → demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test. Inspect on a build of 2191c4ea with the migration + seed: admin opens "Boxes, text and the input surprise" for Demo Class A; the student plays all 7 steps (a wrong pick shows look again + its note; the tile Run shows the pick's real output; the console challenge passes); PC/tablet/phone, TH/EN, Lite/reduced motion. No merge.
