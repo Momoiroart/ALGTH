@@ -1,11 +1,12 @@
 // One run inside a fresh worker: load Pyodide, close the sandbox, feed stdin, run, report (POSN Python B1).
-import { BLOCK_PYTHON_IMPORTS, FILENAME, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
+import { BLOCK_PYTHON_IMPORTS, FILENAME, capOutput, inputLines, networkLeft, scrubNetwork } from './sandbox.ts';
 
-export interface RunRequest { code: string; input: string; runtimeBase: string }
+/** diagnose (test-only, tests/review/pyodide-sandbox.mjs): the result also lists the network globals still defined. */
+export interface RunRequest { code: string; input: string; runtimeBase: string; diagnose?: boolean }
 
 export type WorkerMessage =
   | { type: 'running' }
-  | { type: 'result'; out: string; truncated: boolean; error: string | null; line: number | null }
+  | { type: 'result'; out: string; truncated: boolean; error: string | null; line: number | null; network?: string[] }
   | { type: 'failed' };
 
 export interface PyodideLike {
@@ -48,5 +49,5 @@ export async function execute(
     error = raw.split('\n').slice(-8).join('\n');
   }
   try { py.runPython('import sys\nsys.stdout.flush()'); } catch { /* the program may have replaced sys.stdout */ }
-  post({ type: 'result', out: output.text(), truncated: output.truncated(), error, line });
+  post({ type: 'result', out: output.text(), truncated: output.truncated(), error, line, ...(request.diagnose === true ? { network: networkLeft(scope) } : {}) });
 }

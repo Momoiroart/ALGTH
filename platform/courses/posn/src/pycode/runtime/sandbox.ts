@@ -3,6 +3,8 @@
 export const OUTPUT_MAX_LINES = 100;
 export const OUTPUT_MAX_CHARS = 16000;
 export const FILENAME = 'my_program.py';
+/** The installed pyodide package; prepare-python serves it from public/python/<version>/ (cached as immutable). */
+export const PYODIDE_VERSION = '314.0.7';
 
 /** Everything in a worker scope that can reach the network, directly or by starting something that can. */
 export const NETWORK_GLOBALS = [
@@ -23,13 +25,25 @@ export function scrubNetwork(scope: object): string[] {
       }
     }
   }
+  return networkLeft(scope);
+}
+
+/** The network globals still defined on the scope (empty after a successful scrub). */
+export function networkLeft(scope: object): string[] {
   return NETWORK_GLOBALS.filter((name) => (scope as Record<string, unknown>)[name] !== undefined);
 }
 
-/** Run once after loadPyodide: the JS bridges and pyfetch cannot be imported (ModuleNotFoundError). */
+/**
+ * Run once after loadPyodide: the JS bridges and pyfetch cannot be imported (ModuleNotFoundError). Unregistering them
+ * from the JsFinder matters: the finder object stays reachable through _pyodide._importhook even when it is off
+ * sys.meta_path, and its find_spec('js') would hand back the live globalThis.
+ */
 export const BLOCK_PYTHON_IMPORTS = `
 def _block():
     import sys
+    import _pyodide._importhook as h
+    for name in ('js', 'pyodide_js'):
+        h.jsfinder.unregister_js_module(name)
     sys.meta_path[:] = [f for f in sys.meta_path if type(f).__name__ != 'JsFinder']
     for name in ('js', 'pyodide_js', 'pyodide.http'):
         sys.modules[name] = None

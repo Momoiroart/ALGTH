@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, sep } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -5,7 +6,8 @@ import { Worker as NodeWorker } from 'node:worker_threads';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { runPython, type WorkerLike } from './client.ts';
 import { execute, type PyodideLike, type WorkerMessage } from './execute.ts';
-import { NETWORK_GLOBALS, OUTPUT_MAX_CHARS, OUTPUT_MAX_LINES, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
+import { NETWORK_GLOBALS, OUTPUT_MAX_CHARS, OUTPUT_MAX_LINES, PYODIDE_VERSION, capOutput, inputLines, scrubNetwork } from './sandbox.ts';
+import { PYODIDE_VERSION as ROBOTICS_PYODIDE_VERSION } from '../../../../robotics/src/runtime/python-client.js';
 
 // The same self-hosted Pyodide that prepare-python.mjs copies into public/python.
 const pyodideDir = dirname(createRequire(new URL('../../../../robotics/package.json', import.meta.url)).resolve('pyodide')) + sep;
@@ -111,6 +113,12 @@ describe('sandbox helpers', () => {
     expect(scrubNetwork(scope)).toEqual(['fetch']);
   });
 
+  it('both Python clients load the installed Pyodide version folder that prepare-python writes', () => {
+    const installed = JSON.parse(readFileSync(join(pyodideDir, 'package.json'), 'utf8')).version;
+    expect(PYODIDE_VERSION).toBe(installed);
+    expect(ROBOTICS_PYODIDE_VERSION).toBe(installed);
+  });
+
   it('splits input into lines', () => {
     expect(inputLines('')).toEqual([]);
     expect(inputLines('3\r\n4\n')).toEqual(['3', '4']);
@@ -164,6 +172,27 @@ describe('real Pyodide', () => {
       '    print("blocked")',
     ].join('\n'));
     expect(result).toMatchObject({ out: 'blocked\n'.repeat(5), error: null });
+  }, 60000);
+
+  it('the JsFinder reached through _pyodide._importhook no longer finds js or pyodide_js (no live globalThis)', async () => {
+    const result = await run([
+      'import _pyodide._importhook as h, importlib.util',
+      "for name in ('js', 'pyodide_js'):",
+      '    s = h.jsfinder.find_spec(name, None)',
+      '    if s is None:',
+      '        print("None")',
+      '    else:',
+      '        m = importlib.util.module_from_spec(s); s.loader.exec_module(m); print("REACHED", name)',
+    ].join('\n'));
+    expect(result).toMatchObject({ out: 'None\nNone\n', error: null });
+  }, 60000);
+
+  it('lists the network globals left after the run only when the request asks to diagnose (none are left)', async () => {
+    const messages: WorkerMessage[] = [];
+    const scope = { fetch: () => {}, WebSocket: class {} };
+    await execute({ code: 'print(1)', input: '', runtimeBase: pyodideDir, diagnose: true }, await loader(), scope, (message) => messages.push(message));
+    expect(messages[1]).toMatchObject({ type: 'result', out: '1\n', network: [] });
+    expect(await run('print(1)')).not.toHaveProperty('network');
   }, 60000);
 
   it('feeds input() the given lines, then raises EOFError as CPython does', async () => {

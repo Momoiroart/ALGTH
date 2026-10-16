@@ -1,6 +1,6 @@
 import { Sailboat } from 'lucide-react';
 import type { ChartAnchor } from './scene';
-import { CHART_GRID } from './seaChartPass';
+import { CHART_GRID } from './chartGrid';
 import './sea-map.css';
 
 const LETTERS = 'ABCDEFGH';

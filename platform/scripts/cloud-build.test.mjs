@@ -144,6 +144,9 @@ test('the Netlify headers allow only this project to be contacted, no referrer a
   assert.doesNotMatch(csp, /'unsafe-eval'|\*/, 'no plain eval and no wildcard source');
   assert.match(headers, /Referrer-Policy: no-referrer/);
   assert.equal(headers.startsWith('/*\n'), true);
+  assert.match(headers, /\n\/python\/\*\n  Cache-Control: public, max-age=31536000, immutable\n/);
+  assert.match(headers, /\n\/assets\/\*\n  Cache-Control: public, max-age=31536000, immutable\n/);
+  assert.equal(headers.match(/Cache-Control/g).length, 2, 'index.html and the rest stay revalidated');
   assert.throws(() => headersFor('http://127.0.0.1:54321'));
 });
 

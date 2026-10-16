@@ -1,5 +1,8 @@
 import { normalizeSimulation } from './simulation-result';
 
+/** The installed pyodide package, served from public/python/<version>/ by prepare-python (POSN's client uses the same). */
+export const PYODIDE_VERSION = '314.0.7';
+
 export function runPython(code, inputs, onPhase = () => {}) {
   let worker;
   let channel;
@@ -39,7 +42,7 @@ export function runPython(code, inputs, onPhase = () => {}) {
     };
     worker.onerror = () => fail('error', 'The Python runner could not load. Your code is still here. Try again.');
     channel.port1.onmessageerror = () => fail('error', 'The runner returned an unreadable result. Try again.');
-    const runtimeBase = new URL(`${import.meta.env.BASE_URL}python/`, location.href).href;
+    const runtimeBase = new URL(`${import.meta.env.BASE_URL}python/${PYODIDE_VERSION}/`, location.href).href;
     worker.postMessage({ code, inputs, runtimeBase }, [channel.port2]);
   } catch (error) { fail('error', `Python is unavailable in this browser: ${error.message}`); }
   return { promise, stop: () => fail('stopped', 'Stopped. Edit your code and run again when you are ready.') };

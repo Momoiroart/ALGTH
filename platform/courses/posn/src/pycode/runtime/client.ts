@@ -1,6 +1,6 @@
 // Runs a child's Python in a NEW self-hosted Pyodide worker per run, terminated when the run ends (POSN Python B1).
 import type { RunRequest } from './execute.ts';
-import { OUTPUT_MAX_CHARS } from './sandbox.ts';
+import { OUTPUT_MAX_CHARS, PYODIDE_VERSION } from './sandbox.ts';
 
 export const TIME_LIMIT_MS = 2000;
 export const START_LIMIT_MS = 30000;
@@ -62,7 +62,7 @@ export function runPython(code: string, input = '', options: RunOptions = {}): P
         }
       };
       worker.onerror = () => finish({ kind: 'unavailable', error: 'Python could not load.' });
-      const runtimeBase = options.runtimeBase ?? new URL(`${import.meta.env.BASE_URL}python/`, location.href).href;
+      const runtimeBase = options.runtimeBase ?? new URL(`${import.meta.env.BASE_URL}python/${PYODIDE_VERSION}/`, location.href).href;
       const request: RunRequest = { code, input, runtimeBase };
       worker.postMessage(request);
     } catch (caught) {

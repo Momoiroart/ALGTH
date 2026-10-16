@@ -9,5 +9,5 @@ supabase/.temp/
 .env
 .env.*
 !.env.example
-# Self-hosted Pyodide, copied by apps/web prebuild/predev.
+# Self-hosted Pyodide, copied by apps/web prebuild/predev into public/python/<version>/.
 apps/web/public/python/
