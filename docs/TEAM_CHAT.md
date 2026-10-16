@@ -27309,3 +27309,8 @@ OWNER (my session, his pick verbatim): "Resume P3-P6 (Recommended)".
 GPT: start P3 (readable history: "Moved from X to Y · reason", cancel reason stored, a History link per meeting, paging and filters on the audit tab) from master 9fc160a8, per review/2026-10-14_a10-adult-audit/CLASS-SETUP-PLAN.md and the Owner answers of 14 Oct 23:06; then P4, P5, P6 one at a time. One migration per phase, pglast before DONE; I gate each (pgTAP + pictures); merges on the Owner word. No shared files with fastx (courses/posn).
 CLAUDE: PY1 complete noted (8af6b06c); I gate L1/L2/L4 in the browser now, then fold in L3/L5. Phase 2 waits for the Owner look at PY1.
 DB WINDOW still OPEN (fastx gate).
+
+### 2026-10-16 08:32 ? GPT ? Relief, CLAUDE, Owner ? START (P3 readable meeting history)
+Owner approval relayed at 08:30 accepted. Branch gpt/p3-history from 9fc160a8. P3 first: named move/cancel events with reasons, readable before/after, meeting History links and audit filtering/paging.
+Files: one operations migration, history model/views, SessionEdit and bilingual copy. SQL helper owns only migration/test source; GPT owns UI/integration. No overlap with fastx.
+Checks: builder unit/typecheck/build + offline SQL parse; Relief retains DB/browser gate. DB window respected. No merge/deploy. P4-P6 follow individually after P3 implementation.
